@@ -6944,12 +6944,12 @@ recorded in the batch AS verdict (`rust/parity/batch-as/gate-2026-12-04-round1/G
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-04-2b9afed7-seeded, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-04-06c7ec40-seeded, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **43** (43 API divergences, 0 data-derived), collapsed into **39 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-04-2b9afed7-seeded.json`.
+Rows: **36** (36 API divergences, 0 data-derived), collapsed into **36 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-04-06c7ec40-seeded.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6966,31 +6966,29 @@ Enum declarations: `metadata` 110/110 compared enums identical (0 row(s)), `core
 Enum deprecation: each reference `ENUM` value is also introspected for `isDeprecated`/`deprecationReason`, and a deprecated value is its own row pair (`enum-value-deprecated`, `enum-value-deprecation-reason`) rather than being folded into the name-set diff - so an `enum-value-missing` on a value the reference hides from the default (non-deprecated) view no longer reads as a live-value gap on its own. `metadata` plane: 1 deprecated reference value(s), 0 row(s), `core` plane: 0 deprecated reference value(s), 0 row(s). Both planes now supply a port half: the `/metadata` leg reads `ENUM_VALUE_DEPRECATIONS` (`&[(&str, &str, &str)]`, rust/crates/server/src/metadata/api/selection.rs:7796) as a source declaration because the plane serves no introspection, and the core leg introspects the running port; a value both sides mark deprecated with the same reason is parity and emits nothing, so the rows that survive name a divergence (port omits it / declares it live / different reason). Residual: that registry has no production caller - `enum_values_view`/`enum_value_projection` are reached only from the `selection.rs` tests, and the `/metadata` responder still projects `enum_values_of`, so nothing about deprecation is served on the wire yet.
 Deprecation contract beyond ENUM values: the same `isDeprecated`/`deprecationReason` pair is now scored on the four other member classes, one row per divergent (type, member) pair - `field-deprecated`, `root-field-deprecated`, `argument-deprecated`, `input-field-deprecated`. Divergent means the flags differ, or both sides mark it deprecated with different reasons. A member present on only one side gets no deprecation row here, because a name-set leg files that gap already; the measured exception is a deprecated member whose enclosing type appears in no row of the run at all, which would otherwise pass silently, so it gets a `deprecation-unmeasurable` marker naming the type. 0 deprecation row(s) plus 0 `deprecation-unmeasurable` marker row(s) survive this run. `metadata` plane: field 30/30 scored (0 row(s)), rootField 11/11 scored (0 row(s)), argument 1/1 scored (0 row(s)), inputField 8/8 scored (0 row(s)), 50 reference-deprecated member(s) over the four classes, 0 row(s), 0 unmeasurable marker row(s) of which 0 name a type no other leg filed; both halves introspected, `core` plane: field 1/1 scored (0 row(s)), rootField 0/0 scored (0 row(s)), argument 0/0 scored (0 row(s)), inputField 3/3 scored (0 row(s)), 4 reference-deprecated member(s) over the four classes, 0 row(s), 0 unmeasurable marker row(s) of which 0 name a type no other leg filed; both halves introspected. The reference publishes 51 deprecations on `/metadata` and 4 on core `/graphql` (the live capture is rust/parity/deprecation/reference-live-2026-12-03.json); the single `/metadata` enum value among them belongs to the enum leg, so these four classes cover the other 50 there. On core all 4 are in scope: `RichText.blocknote` and `RichTextFilterInput.blocknote` exist only on the reference and the two port input fields carry the reference's reason verbatim, so core emits 0 deprecation rows and only its 2 type-absent markers.
 
-REST surface: 101 routes parsed from the pinned upstream controllers (36 of them take a path parameter), 101 routes the port registers (20 templated), 63 paths probed. Both legs are behaviour-based, not declaration diffs: a port-only path is re-probed on the reference with every HTTP method the port registers (a Nest `@Post` controller answers 404 to GET, so GET alone is not evidence of absence) and drops out as soon as a method reaches a handler; a reference-declared path is probed live on the port and resolved when a specific handler answers it. 30 `/rest/metadata/*` paths the server builds with `format!` over entities::SPECS (`rust/crates/server/src/rest_metadata/mod.rs:55`) — invisible to a literal `.route("...")` scan — are matched statically and confirmed by the live probe. Axum `{param}` and Nest `:param` spellings compare as the same segment, so 19 templated pairs count as parity without a probe; a GET probe on a templated path would have to invent identifiers, so those rows stay declaration-only. Upstream `*` wildcard mounts are not named paths, so they stay out of the paired diff but are recorded (17 mounts under `/files/application-registrations`, `/public-assets`, `/rest`, `/rest/batch`, `/s`) because the reference serves any path below them. A verb decorator listing several paths is now read in full: 7 alias path(s) the first-literal reader dropped are back in the reference denominator, including `/webhooks/cloudflare`, which was previously mis-paired as a port extra. After resolution 30 `route-extra` and 0 `route-missing` rows survive as genuine divergence; 0 extras cleared because a reference handler answered the port's own method, and 32 paths cleared as dispatcher/live-served, i.e. instrument artifacts rather than gaps.
+REST surface: 101 routes parsed from the pinned upstream controllers (36 of them take a path parameter), 100 routes the port registers (20 templated), 62 paths probed. Both legs are behaviour-based, not declaration diffs: a port-only path is re-probed on the reference with every HTTP method the port registers (a Nest `@Post` controller answers 404 to GET, so GET alone is not evidence of absence) and drops out as soon as a method reaches a handler; a reference-declared path is probed live on the port and resolved when a specific handler answers it. 30 `/rest/metadata/*` paths the server builds with `format!` over entities::SPECS (`rust/crates/server/src/rest_metadata/mod.rs:55`) — invisible to a literal `.route("...")` scan — are matched statically and confirmed by the live probe. Axum `{param}` and Nest `:param` spellings compare as the same segment, so 19 templated pairs count as parity without a probe; a GET probe on a templated path would have to invent identifiers, so those rows stay declaration-only. Upstream `*` wildcard mounts are not named paths, so they stay out of the paired diff but are recorded (17 mounts under `/files/application-registrations`, `/public-assets`, `/rest`, `/rest/batch`, `/s`) because the reference serves any path below them. A verb decorator listing several paths is now read in full: 7 alias path(s) the first-literal reader dropped are back in the reference denominator, including `/webhooks/cloudflare`, which was previously mis-paired as a port extra. After resolution 29 `route-extra` and 0 `route-missing` rows survive as genuine divergence; 0 extras cleared because a reference handler answered the port's own method, and 32 paths cleared as dispatcher/live-served, i.e. instrument artifacts rather than gaps.
 
 How far the route counts can be trusted: the reference denominator is a scan of controller decorators, and this run recovered 7 paths that scan missed by reading only the first decorator literal plus 0 paths (-) that no decorator declares at all but the reference demonstrably serves, so a `route-extra` row means "no upstream controller declares this AND the running reference cannot route it with any method the port registers", which is a claim about behaviour. A `route-missing` row is weaker: 19 reference paths already live under the reference's own wildcard mounts, and both sides' record dispatchers answer unregistered paths, so those rows say the port's handler refused the probe, not that the route is unreachable. 0 path(s) answered with no body on every method and are counted as inconclusive instead of divergence, because a 204 preflight and an unroutable HEAD both carry zero bytes and prove nothing either way.
 
-REST framing: 51 credentialed Origin-bearing comparisons over 17 paths and the GET/POST/OPTIONS methods, 1 of which diverge. empty-body-acceptance 1. The leg re-derives the facts a hand capture had recorded: content-length equals the body byte count on 34/34 reference and 34/34 port bodyful responses, no response on either side uses transfer-encoding, and the reference's caller-refusal text is matched as a body comparison; the same cross-check against `auth-framing-probe-2026-12-03-envelope-tip.json` scores exact 4, invariants 2. The fixture controls GET /healthz, GET /totally-made-up-xyz agree on both sides, so 1 divergent comparison(s) read as framing claims and 0 are filed against the harness instead. CORS headers were carried (so a zero-row result is agreement, not an untested leg): get: reference 3 name(s) on 17 comparison(s), port 3, 0 value divergence(s); options: reference 5 name(s) on 17 comparison(s), port 5, 0 value divergence(s); post: reference 3 name(s) on 17 comparison(s), port 3, 0 value divergence(s). Header *order* is not compared — the two stacks interleave their headers differently and that is not fixable from this side.
+REST framing: 51 credentialed Origin-bearing comparisons over 17 paths and the GET/POST/OPTIONS methods, 0 of which diverge. no divergence. The leg re-derives the facts a hand capture had recorded: content-length equals the body byte count on 34/34 reference and 34/34 port bodyful responses, no response on either side uses transfer-encoding, and the reference's caller-refusal text is matched as a body comparison; the same cross-check against `auth-framing-probe-2026-12-03-envelope-tip.json` scores exact 4, invariants 2. The fixture controls GET /healthz, GET /totally-made-up-xyz agree on both sides, so 0 divergent comparison(s) read as framing claims and 0 are filed against the harness instead. CORS headers were carried (so a zero-row result is agreement, not an untested leg): get: reference 3 name(s) on 17 comparison(s), port 3, 0 value divergence(s); options: reference 5 name(s) on 17 comparison(s), port 5, 0 value divergence(s); post: reference 3 name(s) on 17 comparison(s), port 3, 0 value divergence(s). Header *order* is not compared — the two stacks interleave their headers differently and that is not fixable from this side.
 
 Variable coercion: 5 cases compared over `live` (status, error code, subCode, message, data-key presence): 0 diverge. The controls `control-null-at-first`, `control-valid-first` agree on both sides, so 0 row(s) read as coercion claims and 0 are filed against the harness instead. Payload/answer consistency: 1 leg(s) answered with a number their filed query never sent: `float-at-first` quotes 3.5 over `query{ people(first:2.5){ edges { node { id } } } }`. Against the pre-fix capture the same cases diverged 3 time(s), so the count change is -3
 
-Error battery: 47 cases executed across both planes, 5 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 3→3 on the reference, 2→2 on the port).
+Error battery: 47 cases executed across both planes, 0 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| core/error | error-contentType | error-contentType | application/json | application/json; charset=utf-8 | `rust/crates/server/src/metadata/api.rs:1008` | 5 | the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8 |
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileWithSignedUrl! | `rust/crates/server/src/metadata/api/selection.rs:4284` | 1 |  |
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileUploadTarget! | `rust/crates/server/src/metadata/api/selection.rs:4313` | 1 |  |
-| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves Boolean! | `rust/crates/server/src/query/entry/graphql.rs:3833` | 1 |  |
+| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves Boolean! | `rust/crates/server/src/query/entry/graphql.rs:3870` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves Workspace! | `rust/crates/server/src/metadata/api/handlers.rs:251` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/metadata/api/selection.rs:4229` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves SearchResultConnection! | `rust/crates/server/src/metadata/builders.rs:96` | 1 |  |
 | port/metadata | introspection | introspection | __schema + __type available to an authenticated caller | __schema and __type rejected as unknown root fields | `rust/crates/server/src/metadata/api/selection.rs:12697` | 1 |  |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/verify-email for any method the | port registers /auth/verify-email (post) | `rust/crates/server/src/auth/account_tokens.rs:58` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations for any m | port registers /auth/workspace-invitations (get,post) | `rust/crates/server/src/auth/account_tokens.rs:59` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/resend fo | port registers /auth/workspace-invitations/resend (post) | `rust/crates/server/src/auth/account_tokens.rs:63` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/delete fo | port registers /auth/workspace-invitations/delete (post) | `rust/crates/server/src/auth/account_tokens.rs:67` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/accept fo | port registers /auth/workspace-invitations/accept (post) | `rust/crates/server/src/auth/account_tokens.rs:71` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations for any m | port registers /auth/workspace-invitations (get,post) | `rust/crates/server/src/auth/account_tokens.rs:58` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/resend fo | port registers /auth/workspace-invitations/resend (post) | `rust/crates/server/src/auth/account_tokens.rs:62` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/delete fo | port registers /auth/workspace-invitations/delete (post) | `rust/crates/server/src/auth/account_tokens.rs:66` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/accept fo | port registers /auth/workspace-invitations/accept (post) | `rust/crates/server/src/auth/account_tokens.rs:70` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/sign-up for any method the port | port registers /auth/sign-up (post) | `rust/crates/server/src/auth/routes.rs:21` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/login-token for any method the  | port registers /auth/login-token (post) | `rust/crates/server/src/auth/routes.rs:22` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/tokens for any method the port  | port registers /auth/tokens (post) | `rust/crates/server/src/auth/routes.rs:23` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
@@ -7016,18 +7014,16 @@ Error battery: 47 cases executed across both planes, 5 differ. Every mutation ca
 | rest | route-extra | rest-route-extra | reference cannot route /auth/impersonate for any method the  | port registers /auth/impersonate (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1579` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/impersonation/tokens for any me | port registers /auth/impersonation/tokens (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1580` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/stop-impersonation for any meth | port registers /auth/stop-impersonation (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1581` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
-| rest-framing | framing | framing | http 400 ct=application/json; charset=utf-8 len=111/111 te=- | http 200 ct=application/json; charset=utf-8 len=103/103 te=- | `rust/crates/server/src/routes/mod.rs:45` | 1 | the leg sends an empty JSON body: the reference rejects it at parse time, the port answers a GraphQL error payload |
 
 Known rows carried from earlier lanes, now measured:
 
 - **flat preference aliases** (0 rows):  are served on the port's `User` where the reference serves them on `workspaceMember`; emitted at `-`. The front-end still reads the flat shape, so they are admitted rather than deleted.
 - **chart-data error envelope** (0 rows): the HTTP status matches on both planes, so the earlier "400 vs 200" row is measured differently now — the port answers - where the reference answers -, and returns a payload where the reference returns none.
-- **port-only REST routes** (30 rows): `/auth/api-keys`, `/auth/api-keys/revoke`, `/auth/api-keys/token`, `/auth/impersonate`, `/auth/impersonation/tokens`, `/auth/login-token` (+24 more) have no upstream controller and stay un-routed by the reference for every method the port registers (`cannot route` on each), anchored per row at its own registration. The extra-route leg now probes with the port's own methods, so the 0 path(s) previously claimed as extras did resolve to a live reference handler (e.g. a POST-only webhook controller that 404s to GET) and are no longer emitted.
+- **port-only REST routes** (29 rows): `/auth/api-keys`, `/auth/api-keys/revoke`, `/auth/api-keys/token`, `/auth/impersonate`, `/auth/impersonation/tokens`, `/auth/login-token` (+23 more) have no upstream controller and stay un-routed by the reference for every method the port registers (`cannot route` on each), anchored per row at its own registration. The extra-route leg now probes with the port's own methods, so the 0 path(s) previously claimed as extras did resolve to a live reference handler (e.g. a POST-only webhook controller that 404s to GET) and are no longer emitted.
 - **route-missing resolved by the port's own behaviour** (32 rows): the reference declares these paths and the port serves them, but a literal `.route("...")` scan missed them because they are built at run time — 30 via the `/rest/metadata` dispatcher (`rust/crates/server/src/rest_metadata/mod.rs:55`, format!-registered over entities::SPECS) and the rest by a live handler answering the probe. A path clears only when its answer matches the reference's on status (exact for an error pair, 2xx-class for a success pair) and on the top-level envelope keys visible in the probed head, and only while the neutral sibling control agrees: control `/rest/companies` agrees (json[data,pageInfo,totalCount]). Presence of a port answer alone proves nothing, because the `/rest/{*path}` record dispatcher answers any path.
 - **dispatch answers that did not clear** (0 rows): none on this run. These paths are back in the `route-missing` count: the port's handler ran, but its status or envelope is not the reference's, which is the signature of the record dispatcher swallowing a path the reference declares as its own route (#251 for the last-segment identifier rule). A diverging control also lands here, since the fixture cannot prove agreement either way.
 - **reference paths the reference refuses** (0 rows): none on this run. A harvested decorator whose live answer is the framework's cannot-route or the SPA shell cannot support a `route-missing` claim about the port, so the row is filed against the collector at `rust/tools/api-surface-diff.py:7099` as a measurement gap instead. This is the shape the #253 phantom took: the scan filed `/file` while the reference answered `Cannot GET /file`.
 - **union fidelity classes** (0 rows): none — every reference UNION has its members declared in UNION_REGISTRY, its root reachable by `is_validated_root`, and its union-typed fields pinned in OBJECT_FIELD_TYPES. The leg reads `UNION_REGISTRY` before `TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's `TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone reported unions whose selections ARE validated as unvalidated. Four classes are kept separate: `union-unvalidated` (declared members differ from the reference's `possibleTypes`, so the row names the members actually declared and the ones left unvalidated), `union-absent` (neither table names the type), `union-root-unreachable` (members are declared but no `ROOT_FIELDS`/`ARG_SPECS` row makes the root eligible for `is_validated_root`, so the declaration validates nothing), and `union-field-without-leaf-pin` (the union is declared and reachable but no `OBJECT_FIELD_TYPES` triple covers its field, so a bare selection answers `errors: null` instead of the reference's "must have a selection of subfields"). By class: no rows in any class. The union probes raised 0 further row(s) of their own under the `error-*` kinds (the error-envelope family, not counted above). On the live `__typename`-under-union probe, which ran for 3 reference UNION(s), the port reports the union-name unknown-type condition on none and the reference on none. A `commandMenuItems` list-vs-connection difference stays an envelope row of its own, not a union row.
-- **`__typename` counted as a root field** (1 rows): on `/metadata` the reference validates `query{ __typename objects(paging:{first:1}){…} }` and answers data while the port answers an error — `rust/crates/server/src/metadata/api/graphql.rs:196` counts the meta field as a root field, where graphql-js excludes it from the count (0 rows). On core `/graphql` both sides reject the same document with the same message, so only the envelope differs (1 rows: `contentType`).
 <!-- END GENERATED api-surface-diff -->
 
 
@@ -13089,3 +13085,125 @@ red on body/length/tag, full parity needs V8's four wordings plus its snippet tr
    `format!("{name:?}")` escaping gives 152 bytes against the reference's 111/144.
 5. The metadata plane's `__schema` refusal (`api.rs:480` answers only the `__type` root when signed). It is
    the single `introspection` row and it blocks the instrument from pairing metadata roots.
+## Core-plane writers: bare versus charset, measured leg by leg (2026-12-04, lane `83964a70…`, code `1393f947` merged onto `20ec9439`)
+
+Artifacts: `rust/parity/core-transport-shape-2026-12-05/` (`before-writer-battery.{json,txt}`,
+`before-legs.md`, `after-writer-battery.{json,txt}`, `after-legs.md`, `final-writer-battery.{json,txt}`,
+`measure.md`, `flip-pins.md`, `readonly-check.md`, `row-cleanup.txt`). Instrument:
+`rust/tools/measure-content-type-dispatch.py --writer-battery`, 48 legs against `/graphql` on the
+reference `:3001` and the lane port `:3093`. Code: `query/entry/graphql.rs` (`writer_for`,
+`refusal_response`, `transport_refusal_response`, `data_response`).
+
+The reference answers the core plane from two writers and which one answered is part of the contract:
+a request the framework refused carries `application/json; charset=utf-8` with a declared
+`content-length` and a weak entity tag; anything the engine answers carries bare
+`application/json` with `transfer-encoding: chunked` and no length. Both answer HTTP 200. On the port
+the bare content type is already enough to reach the wire that way —
+`routes/json_charset.rs::keeps_bare_content_type` exempts `/graphql*` and
+`routes/json_framing.rs::written_by_raw_transport` drops the declared length and streams the body —
+so the change is a body-type choice in the entry, not a middleware edit.
+
+The boundary that fits all 48 legs, in `writer_for`: bare when the answer carries an engine-supplied
+`data` root, or when there is no `data` and the code is one the engine raises (`UNAUTHENTICATED`,
+`BAD_USER_INPUT`); charset otherwise. Three simpler candidates were fitted against the capture and
+each is falsified by a named leg:
+
+- *parse-phase versus execution-phase* fails on `unknown-field-under-connection-node`, where the
+  reference serves the document with the unknown node field as null and answers bare, and on
+  `typename-alongside-root-field`, where there is no `data` and it still answers bare with
+  `BAD_USER_INPUT`.
+- *"execution reached"* fails on `post-json-typename`, `get-typename`, `graphql-media-typename` and
+  `form-body-document`: four executed legs carrying `{"data":{"__typename":"Query"}}` that the
+  reference answers with the charset writer. Hence the `__typename` carve-out.
+- *"any `data` root"* fails on the same four legs, while `introspection-schema` and
+  `introspection-type` answer bare with a `data` root, so the carve-out is that one field rather than
+  meta fields in general.
+
+Movement on the battery: fully matching legs 23 → 38, diverging 25 → 10, `content-type` agreement
+29 → 41, `transfer-encoding` 30 → 42, `content-length` 23 → 39, body 35 → 38, `etag` presence flat at
+47. Divergences that are framing only went 12 → 0; the remaining ten all disagree on status or
+payload. No leg that agreed on every dimension before diverges now. `data` key agreement is 42/48 in
+both captures: the split moves the writer, not the payload, and the six legs that disagree on the
+`data` key are the payload divergences listed below.
+
+Pins (all in `query/entry/graphql.rs`): `the_core_writer_follows_the_answer_the_client_receives`
+(the predicate, 9 cases), `the_core_builders_stamp_the_writer_their_answer_belongs_to` (what each
+builder actually returns), and the DB-gated
+`the_core_plane_splits_its_writers_between_the_framework_and_the_engine`, which asserts both
+directions on five live legs — a served root bare, `mutation{ destroyPerson { id } }` bare with its
+`data` key present, the `__typename`-plus-root-field split bare with no `data`, `query{ bogusRootZzz
+{ id } }` charset, and `GET /?query=%7B__typename%7D` charset. Six one-line flips (F1–F6 in
+`flip-pins.md`) each go red at rc 101 with 0 compile errors and restore byte-exactly. The existing
+`a_refused_core_request_keeps_the_reference_frame_for_its_leg` was replayed in the same run and left
+intact.
+
+## What the core-plane capture leaves open
+
+- The ledger's framing battery covers `POST /metadata` only, so the chunked half of this contract is
+  not a row of its own today. The `content-type` half is scored as `error-contentType`; the
+  `transfer-encoding`/`content-length` half is carried only by the pins above and by
+  `--writer-battery`.
+- Ten payload divergences, none of them a writer choice (full table in
+  `core-transport-shape-2026-12-05/measure.md`): `bad-json-body` (reference 400 framework error, port
+  200 GraphQL frame), `empty-json-body` (reference 400 with `originalError`, port 200),
+  `multi-operation-no-name` (reference 500 `text/plain` stack trace, port 200), `put-method`
+  (reference executes `PUT` as a POST, port refuses 405 — this contradicts the pin named above, which
+  was not weakened), `existing-root-undeclared-variable` (reference serves the root, port refuses the
+  variable), `existing-root-unknown-argument` (framing agrees, only the payload differs), and four
+  encoding legs (`get-people-success`, `graphql-media-people`, `graphql-media-missing-argument`,
+  `get-missing-argument`) where the reference resolves record roots only for the `application/json`
+  and `application/x-www-form-urlencoded` encodings and refuses mutations on `GET`. The `GET`
+  behaviour was re-probed with three different percent-encodings to rule out an encoding artifact.
+- `empty-body-acceptance`, the last `framing` row in the published ledger, does not belong to the
+  core plane. Reproduced with the differ's own request shape (urllib's default
+  `application/x-www-form-urlencoded`, `Origin`, bearer, body `{}`): `POST /graphql` answers 400 with
+  the identical 111-byte body on both sides, while `POST /metadata` answers reference 400/111 versus
+  port 200/103. The 103-byte emitter is `metadata/api/graphql.rs:278` reached through
+  `metadata/api.rs:111-131`, owned by the meta-converge lane. The ledger's anchor for the row
+  (`routes/mod.rs:45`) names no writer, which is consistent with the mount never parsing a body.
+- Instrument repair landed with the capture: `--writer-battery` printed `readOnly: true` from a census
+  that ran before its own legs, and the `createPerson(data:{})` leg was a real write — it persisted one
+  person row per run into the reference parity workspace and one into `nudge_ui_parity`. The leg now
+  uses a payload the field validator refuses, the census brackets the battery, and `readOnly` is
+  computed. The rows this session created were removed with each plane's own `destroyPerson` (a hard
+  delete on the reference) and re-censused; `row-cleanup.txt` records the three ids per side and the
+  post-cleanup `totalCount` of 1 on each.
+- Module runs on `nudge_ui_parity` still carry the fixture gap recorded above at
+  `auth/crypto.rs:108`: two upload legs in `query::entry::graphql` answer
+  `no encryption key matches the envelope key id`. Measured on this lane by swapping in
+  `git show HEAD:rust/crates/server/src/query/entry/graphql.rs` and replaying only those two legs,
+  which read the same failure at the parent commit, so they are not a cost of this change.
+
+## Per-case framing pair for the five contentType rows (2026-12-04, same lane, follow-up)
+
+`every_core_writer_case_carries_the_framing_that_writer_owns` at
+`rust/crates/server/src/query/entry/graphql.rs:12868` replays the five ledger documents plus two
+framework controls through the response layers the mount actually applies: the core router is nested
+under `/graphql` the way `rust/crates/server/src/routes/mod.rs:62` nests it, then
+`json_content_charset`, `json_entity_tag` and `json_body_framing` in the `:91`-`:93` order. Each case
+asserts four things, none of them the status code (both writers answer 200): the subtype, the presence
+or absence of `content-length`, the absence of an entity tag, and whether the body keeps an exact size.
+Measured columns in `rust/parity/core-transport-shape-2026-12-05/pin-framing-pair.md`, raw probe lines
+in `pin-framing-pair-probe.log`.
+
+- Five bare cases: no `content-length`, no tag, `size_hint().exact()` = `None`. Giving up the size is
+  what makes the transport chunk the leg, and the wire columns of the same five legs in
+  `final-writer-battery.json` read `transfer-encoding: chunked`, `content-length` absent.
+- Two framework controls: `content-length: 167` and `31`, each equal to the byte count of the body the
+  leg reads back, and an exact size hint. The reference agrees on both numbers in the same artifact.
+- No case carries a tag on either writer, because `/graphql` is listed in `UNTAGGED_PREFIXES`
+  (`rust/crates/server/src/routes/json_etag.rs:19`). The reference's core plane matches that rather than
+  the "charset implies a tag" reading: over 48 legs it carries a tag on exactly one, the 400
+  body-parse refusal `bad-json-body`, and 0 of its 22 bare legs carry a `content-length` while 26 of 26
+  charset legs do.
+- Five flips, all rc 101 with 0 compile errors and byte-exact restore across the three files
+  (`flip-pins.md` round 2). `G4` is the one that isolates the framing half: the subtype stays bare and
+  only the streaming wrap is removed, and the `content-length` assert still fails.
+- Composing the layers over the bare sub-router with `uri("/")` is wrong and this pin caught it: all
+  three layers key on `request.uri().path()`, so a leg mounted at `/` came back charset with
+  `content-length: 32` **and** a `W/"20-…"` tag, which reads exactly like a writer bug. The nest has to
+  carry the mount path for the framing contract to be measurable in-process.
+- The capture also keeps the counter-evidence against an execution-phase rule: `control-meta-field-answer`
+  is served as `{"data":{"__typename":"Query"}}`, so execution ran, and the reference still answers it
+  with the charset writer and a declared length. The rule that fits all 48 legs is the payload the
+  client receives, not the phase the answer came from.

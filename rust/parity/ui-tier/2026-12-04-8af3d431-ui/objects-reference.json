@@ -1,0 +1,70 @@
+{
+  "capture": {
+    "selectors": {
+      "container": "[class*=\"record-index-container\"]",
+      "headerName": ".header-cell.record-table-column-field-0",
+      "headerEmails": ".header-cell.record-table-column-field-1",
+      "headerCreated": ".header-cell.record-table-column-field-5",
+      "headerAddColumn": ".header-cell.record-table-column-add-column-button",
+      "rowFirst": "[id^=\"record-table-cell-people\"][id*=\"-0-\"]",
+      "rowName": ".table-cell-0-0 .record-table-cell-display",
+      "rowEmails": ".table-cell-0-1 .record-table-cell-display",
+      "rowCreated": ".table-cell-0-5 .record-table-cell-display"
+    },
+    "settleMs": 900,
+    "screenshot": true,
+    "format": "png",
+    "fullPage": false
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 2
+  },
+  "document": {
+    "title": "Twenty",
+    "url": "http://127.0.0.1:3001/objects/people",
+    "scrollWidth": 1440,
+    "scrollHeight": 900,
+    "bodyBackground": "color(display-p3 0.114 0.114 0.114)",
+    "bodyFont": "Inter, sans-serif"
+  },
+  "selectors": {
+    "container": {
+      "found": false,
+      "matchCount": 0
+    },
+    "headerName": {
+      "found": false,
+      "matchCount": 0
+    },
+    "headerEmails": {
+      "found": false,
+      "matchCount": 0
+    },
+    "headerCreated": {
+      "found": false,
+      "matchCount": 0
+    },
+    "headerAddColumn": {
+      "found": false,
+      "matchCount": 0
+    },
+    "rowFirst": {
+      "found": false,
+      "matchCount": 0
+    },
+    "rowName": {
+      "found": false,
+      "matchCount": 0
+    },
+    "rowEmails": {
+      "found": false,
+      "matchCount": 0
+    },
+    "rowCreated": {
+      "found": false,
+      "matchCount": 0
+    }
+  }
+}

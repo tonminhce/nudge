@@ -233,3 +233,89 @@ path from a variable, so treat it as a floor. What this lane needs alongside MC'
 `cdce8697` already did for the parity token tools; replace the `/auth/me` 401 canary with a metadata-plane
 guard; drop the `restPort` entries for each retired route), owned by whoever owns the tooling —
 `rust/tools/**` is outside this lane's write set.
+
+## The 2 "no root either side" rows: `/auth/roles`, `/auth/workspace` — kept, with the live pair measured
+
+This tip's ledger has **31 `rest-route-extra` rows, 30 of them naming an `/auth/` path**
+(`grep -c 'rest-route-extra' UI_PARITY.md`, then the same filter with `auth/`). Of those, the two the
+`affd43a9` classification called *"no root either side"* are `UI_PARITY.md:7000`
+(`/auth/roles` get, `auth/routes.rs:27`) and `UI_PARITY.md:7014` (`/auth/workspace` post,
+`auth/workspace_lifecycle.rs:1577`). A differ row of this kind says *the port registers a route the
+reference cannot route for any method*, so no GraphQL root can close it — the only moves are "drop the
+registration" or "keep it and record why". (`/auth/workspace/activate` at `:7015` looks adjacent but is a
+different class: the port has a private `activate_workspace`, so a root + caller migration does close it.)
+
+**No caller exists.** `grep -rn "auth/roles|auth/workspace" rust/crates/front*` → 0 hits, so nothing in
+the frontend depends on either route.
+
+**The reference has no carrier either.** `/roles` appears in the reference schema only as the field
+`WorkspaceMember.roles` (the roles of one membership row), never as a root returning the workspace role
+catalog; and workspace creation is already reachable from the port's own metadata plane. Dropping the
+REST pair would remove a surface, not move it.
+
+**Live two-sided capture** — lane boot on `:3067` against seeded `nudge_ui_parity`, token minted over
+`signIn`, reference on `:3001`; artifact `parity/auth-transport-2/roles-workspace-keep-2026-12-04.txt` (tracked, same capture):
+
+| probe | port | reference |
+| --- | --- | --- |
+| `GET /auth/roles`, parity token | **403** `{error, messages, statusCode}` | **404** |
+| `GET /auth/roles`, no token | **401** | — |
+| `POST /auth/workspace`, body `{}` | **400** `INVALID_INPUT` "Workspace name is required" | **404** |
+| `POST /auth/workspace`, no token | **401** | — |
+| `core.workspace` rows before / after the POST | 390 / **390** | 67 (untouched) |
+
+Two things the numbers settle. `GET /auth/roles` is permission-gated (`AuthContext` → `roles_json` at
+`auth/routes.rs:173`-`:181`) and answers **403 for the parity user, not the 200 I had assumed** when I
+tabled these rows — it is the REST view behind the port's API-key admin screen, a surface the reference
+does not ship. And the `POST /auth/workspace` probe is invalid by construction
+(`workspace_lifecycle.rs:922`-`:926` rejects an empty `displayName`), with the row census proving nothing
+was written, which is why it was safe to run against the fixture database.
+
+**Decision: keep both registrations.** They remain 2 permanently-open rows and that is the honest state.
+It also fixes the arithmetic for the next batch: of the 29 classified auth rows, those 2 will never move
+on root work, so the root-and-caller-blocked set that MC's stub roots can unlock is **27**, not 29.
+
+## The last frontend REST caller: `/auth/sign-up` still cannot move (measured on the merged tip)
+
+All six public auth roots are real now (`6ed6aa315` "Route the six public auth roots through their auth
+handlers instead of the stub node", in `origin/main` `20ec9439`, which this branch merged at `36ff0c56`):
+`metadata/api/handlers.rs:1446`-`:1461` arms `SIGN_UP_FIELD`, `EMAIL_PASSWORD_RESET_LINK_FIELD`,
+`VALIDATE_PASSWORD_RESET_TOKEN_FIELD`, `UPDATE_PASSWORD_VIA_RESET_TOKEN_FIELD`,
+`RESEND_EMAIL_VERIFICATION_TOKEN_FIELD`, `VERIFY_EMAIL_AND_GET_LOGIN_TOKEN_FIELD`, and **none of the six
+appears in `const STUB_ROOTS` any more** (`grep -c 'name: "signUp"' metadata/api/service.rs` → 0). So the
+rows 2-7 "STUB" notes above are superseded, and the onboarding quartet did migrate:
+`onboarding.rs:1325`-`:1328` now lists those four paths inside a `!product.contains(..)` assertion, i.e.
+the REST literals are gone from the shipped module body.
+
+One live REST call is left in the whole frontend: `front-app/src/auth.rs:387` (`post_json("/auth/sign-up")`,
+called from `auth.rs:145`). It cannot be retargeted onto the now-real `signUp` arm, and the reason is not
+stubness:
+
+- The port's `signUp` argument table is **already reference-shaped**: `email`, `password`, `captchaToken`,
+  `locale`, `verifyEmailRedirectPath`, `affiliatePartnerName` (`metadata/api/selection.rs:6894`-`:6904`),
+  and the reference's own DTO is `SignUpWithoutWorkspaceInput` — its resolver calls
+  `signInUpService.signUpWithoutWorkspace` (`twenty-2610/.../auth/auth.resolver.ts:587`-`:600`) and creates
+  **no workspace**.
+- The port's REST step is one-shot: the SPA sends `workspaceDisplayName` (`auth.rs:391`) and reads back
+  `accessToken` + `workspaceId` (`auth.rs:397`-`:404`), because `handlers.rs:2053`-`:2060` calls
+  `auth::service::sign_up` with `workspace_display_name: None`. Adding that argument to the port's
+  `signUp` DTO would be a deliberate divergence from the reference signature — it would trade one
+  `route-extra` row for an argument-shape row, so it is not the fix.
+
+**The reference-faithful carrier already exists on the port and is only un-armed:**
+`signUpInNewWorkspace(input: SignUpInNewWorkspaceInput)` — the port declares the input with exactly the
+four reference fields (`selection.rs:10635`-`:10642`: `affiliatePartnerName`, `captchaToken`,
+`displayName`, `subdomain`; reference DTO
+`twenty-2610/.../auth/dto/sign-up-in-new-workspace.input.ts:18`-`:34`), but the root is still a stub member
+of `STUB_ROOTS` (`service.rs:13708`, `return_type` on the mutation side). The reference resolver is
+`@AuthUser`-guarded (`auth.resolver.ts:749`-`:753`), so this is an **authenticated** dispatch, not a
+`dispatch_public` arm.
+
+**Ask for `metadata/api/**` (MC's write set, not mine):** make `signUpInNewWorkspace` real — drop it from
+`STUB_ROOTS` and arm it against the existing `auth::service::sign_up` workspace-creation path, passing
+`displayName`/`subdomain` from the input. Once it answers a created workspace with the requested
+`displayName`, this lane migrates `auth.rs:383`-`:409` to `signUp` → `signUpInNewWorkspace` (two calls,
+the reference's own order), rewrites the `auth.rs:573`/`:604`-style pin for `/auth/sign-up`, and the
+`UI_PARITY.md:6994` row closes. Introspection cannot settle any of this at runtime — both planes answer
+`GraphQL introspection has been disabled` (measured on `:3001` and on the lane boot `:3067`,
+`parity/auth-transport-2/introspection-disabled-2026-12-04.txt` (tracked)), so the DTO comparison above is source-based on purpose.

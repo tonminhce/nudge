@@ -1,0 +1,6 @@
+### http://127.0.0.1:3001
+http=200
+{"errors":[{"message":"GraphQL introspection has been disabled, but the requested query contained the field \"__type\".","locations":[{"line":1,"column":11}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"GraphQL introspection has been disabled, but the requested query contained the field \"fields\".","locations":[{"line":1,"column":43}],"extensions":{"code":"GRAPHQL_VALIDATION_FAI
+### http://127.0.0.1:3067
+http=200
+{"errors":[{"message":"GraphQL introspection has been disabled, but the requested query contained the field \"__type\".","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"GraphQL introspection has been disabled, but the requested query contained the field \"fields\".","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"GraphQL introspection has been disabled, but the reques

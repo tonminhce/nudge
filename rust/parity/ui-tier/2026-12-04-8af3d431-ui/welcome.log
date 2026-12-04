@@ -1,0 +1,45 @@
+
+=== welcome === differences 55
+UI parity diff: 55 differences
+selectors.badge.children[0].rect.right: reference=692.0625 nudge=693.390625 (delta 1.328125)
+selectors.badge.children[0].rect.width: reference=11.875 nudge=9.21875 (delta -2.65625)
+selectors.badge.children[0].rect.x: reference=736.0625 nudge=737.390625 (delta 1.328125)
+selectors.badge.children[0].text: reference="M" nudge="A"
+selectors.badge.style.background: reference="color(display-p3 0.277 0.087 0.182) none repeat scroll 0% 0% / auto padding-box border-box" nudge="color(display-p3 0.129 0.18 0.369) none repeat scroll 0% 0% / auto padding-box border-box"
+selectors.badge.style.backgroundColor: reference="color(display-p3 0.277 0.087 0.182)" nudge="color(display-p3 0.129 0.18 0.369)"
+selectors.badge.style.border: reference="0px none color(display-p3 0.966 0.834 0.906)" nudge="0px none color(display-p3 0.848 0.881 0.99)"
+selectors.badge.style.color: reference="color(display-p3 0.966 0.834 0.906)" nudge="color(display-p3 0.848 0.881 0.99)"
+selectors.badge.style.outline: reference="color(display-p3 0.966 0.834 0.906) none 3px" nudge="color(display-p3 0.848 0.881 0.99) none 3px"
+selectors.badge.text: reference="M" nudge="A"
+selectors.badgeFallback.rect.right: reference=692.0625 nudge=693.390625 (delta 1.328125)
+selectors.badgeFallback.rect.width: reference=11.875 nudge=9.21875 (delta -2.65625)
+selectors.badgeFallback.rect.x: reference=736.0625 nudge=737.390625 (delta 1.328125)
+selectors.badgeFallback.style.border: reference="0px none color(display-p3 0.966 0.834 0.906)" nudge="0px none color(display-p3 0.848 0.881 0.99)"
+selectors.badgeFallback.style.color: reference="color(display-p3 0.966 0.834 0.906)" nudge="color(display-p3 0.848 0.881 0.99)"
+selectors.badgeFallback.style.outline: reference="color(display-p3 0.966 0.834 0.906) none 3px" nudge="color(display-p3 0.848 0.881 0.99) none 3px"
+selectors.badgeFallback.style.width: reference="11.875px" nudge="9.21875px"
+selectors.badgeWrap.children[0].text: reference="M" nudge="A"
+selectors.badgeWrap.text: reference="M" nudge="A"
+selectors.brand.children[0].text: reference="M" nudge="A"
+selectors.brand.matchCount: reference=2 nudge=1 (delta -1)
+selectors.brand.text: reference="M" nudge="A"
+selectors.headingText.rect.right: reference=593.5 nudge=584.984375 (delta -8.515625)
+selectors.headingText.rect.width: reference=253.015625 nudge=270.046875 (delta 17.03125)
+selectors.headingText.rect.x: reference=593.484375 nudge=584.96875 (delta -8.515625)
+selectors.headingText.style.width: reference="253.016px" nudge="270.047px"
+selectors.headingWrap.children[0].rect.right: reference=593.5 nudge=584.984375 (delta -8.515625)
+selectors.headingWrap.children[0].rect.width: reference=253.015625 nudge=270.046875 (delta 17.03125)
+selectors.headingWrap.children[0].rect.x: reference=593.484375 nudge=584.96875 (delta -8.515625)
+selectors.headingWrap.children[0].text: reference="Welcome, My Workspace." nudge="Welcome, Aggregate Parity."
+selectors.headingWrap.rect.right: reference=593.5 nudge=584.984375 (delta -8.515625)
+selectors.headingWrap.rect.width: reference=253.015625 nudge=270.046875 (delta 17.03125)
+selectors.headingWrap.rect.x: reference=593.484375 nudge=584.96875 (delta -8.515625)
+selectors.headingWrap.style.width: reference="253.016px" nudge="270.047px"
+selectors.headingWrap.text: reference="Welcome, My Workspace." nudge="Welcome, Aggregate Parity."
+selectors.layout.children[0].text: reference="M" nudge="A"
+selectors.layout.children[1].rect.right: reference=593.5 nudge=584.984375 (delta -8.515625)
+selectors.layout.children[1].rect.width: reference=253.015625 nudge=270.046875 (delta 17.03125)
+selectors.layout.children[1].rect.x: reference=593.484375 nudge=584.96875 (delta -8.515625)
+branding-attributable entries: 4
+
+summary: welcome=55

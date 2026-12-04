@@ -1,0 +1,335 @@
+#!/bin/sh
+# Measure the UI tier two-sided and stamp an rc marker for every leg.
+#
+# rust/tools/ui-parity-scenarios.mjs already captures computed style + geometry + DOM attributes on
+# both surfaces and diffs them with tolerance 0, but nothing ran the whole scenario list against the
+# live reference on a freshly built binary, so the UI rows in rust/UI_PARITY.md were carried by
+# per-topic hand captures. This runner owns that gap the same way measure-batch-ledger.sh owns the
+# API tier: boot, prove the reference answers, run every scenario, and write a block that can be
+# spliced between the ui-parity markers in rust/UI_PARITY.md.
+#
+# Read the markers, not the exit code of the wrapper: the node process exits 0 even when a scenario
+# throws, and a scenario that never signed in measures nothing.
+set -u
+
+WORKTREE=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+BIN=$WORKTREE/rust/target/debug/nudge-server
+DIST=$WORKTREE/rust/crates/front-app/dist
+ENV_FILE=${NUDGE_MEASURE_ENV:-/tmp/nudge-server.env}
+DB=${NUDGE_MEASURE_DB:-nudge_ui_parity}
+PORT=${UI_PARITY_PORT:-3023}
+CDP_PORT=${UI_PARITY_CDP_PORT:-9441}
+REF=${REFERENCE_PARITY_ORIGIN:-http://127.0.0.1:3001}
+RUN_LABEL=${RUN_LABEL:-$(date -u +%Y-%m-%d)-$(git -C "$WORKTREE" rev-parse --short HEAD)-ui}
+OUT=${OUT:-$WORKTREE/rust/parity/ui-tier/$RUN_LABEL}
+LOG=${LOG:-/tmp/measure-ui-$(date -u +%H%M%S).log}
+
+: > "$LOG"
+say() { printf '%s\n' "$*" >> "$LOG"; }
+
+say "START=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+say "TIP=$(git -C "$WORKTREE" rev-parse --short HEAD)"
+say "RUN_LABEL=$RUN_LABEL PORT=$PORT CDP_PORT=$CDP_PORT REF=$REF OUT=$OUT"
+
+for tool in cargo node curl lsof; do
+  command -v "$tool" >/dev/null 2>&1 || { say "ENV_MISSING=$tool"; exit 3; }
+done
+[ -r "$ENV_FILE" ] || { say "ENV_FILE_MISSING=$ENV_FILE"; exit 3; }
+[ -d "$DIST" ] || { say "DIST_MISSING=$DIST (the app shell is what the browser renders)"; }
+
+# Chrome for Testing only: ui-parity-cdp.mjs refuses the production bundle, and the puppeteer cache
+# layout is <hash>/chrome-mac-<arch>/Google Chrome for Testing.app/Contents/MacOS/…
+if [ -z "${CHROME_BIN:-}" ]; then
+  for cache in "$HOME/.cache/puppeteer/chrome"/*; do
+    for arch in chrome-mac-arm64 chrome-mac-x64; do
+      cand="$cache/$arch/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
+      [ -x "$cand" ] && CHROME_BIN=$cand
+    done
+  done
+fi
+[ -x "${CHROME_BIN:-}" ] || { say "CHROME_MISSING=no executable Chrome for Testing under ~/.cache/puppeteer/chrome (set CHROME_BIN)"; exit 3; }
+case "$CHROME_BIN" in
+  *"/Google Chrome.app/"*) say "CHROME_REFUSED=production bundle"; exit 3 ;;
+esac
+say "CHROME=$CHROME_BIN"
+export CHROME_BIN
+
+if [ "${SKIP_BUILD:-0}" = 1 ]; then
+  say "BUILD_SKIPPED=1"
+else
+  ( cd "$WORKTREE/rust" && cargo build -j 2 -p nudge-server ) >> "$LOG" 2>&1
+  say "BUILD_RC=$?"
+fi
+[ -x "$BIN" ] || { say "BIN_MISSING=$BIN"; exit 1; }
+stale=$(find "$WORKTREE/rust/crates" -name '*.rs' -newer "$BIN" 2>/dev/null | head -3)
+if [ -n "$stale" ]; then
+  say "BIN_STALE=1$(printf '%s' "$stale" | tr '\n' ' ')"
+  exit 1
+fi
+say "BIN_FRESH=1"
+
+# The browser renders crates/front-app/dist, not the Rust sources, so a stale bundle measures a
+# frontend that no longer exists. The first trial run of this wrapper hit exactly that:
+# dist/nudge-front-app-*_bg.wasm still embedded the "auth/check-user" REST call that
+# rust/crates/server/src/auth/routes.rs:424 pins as removed, and 10 front-app .rs files (including the
+# whole ui-parity fold) were newer than dist/index.html. Without this guard the diff counts are a
+# verdict on an old build, which is worse than no number.
+dist_anchor=$(ls -t "$DIST"/*_bg.wasm "$DIST/index.html" 2>/dev/null | head -1)
+[ -n "$dist_anchor" ] || { say "DIST_MISSING=$DIST: rebuild with sh rust/tools/build-frontend.sh"; exit 3; }
+stale_dist=$(find "$WORKTREE/rust/crates/front-app/src" "$WORKTREE/rust/crates/front-app/assets" \
+  -type f \( -name '*.rs' -o -name '*.css' \) -newer "$dist_anchor" 2>/dev/null | head -3)
+if [ -n "$stale_dist" ]; then
+  say "DIST_STALE=1$(printf '%s' "$stale_dist" | tr '\n' ' ')"
+  if [ "${UI_SKIP_FRONTEND_BUILD:-0}" = 1 ]; then
+    say "FRONTEND_BUILD_SKIPPED=1: the browser would measure a bundle older than the sources. Not a code verdict."
+    exit 3
+  fi
+  command -v trunk >/dev/null 2>&1 || { say "TRUNK_MISSING=no trunk on PATH, so dist cannot be rebuilt. Not a code verdict."; exit 3; }
+  ( cd "$WORKTREE/rust" && sh tools/build-frontend.sh ) >> "$LOG" 2>&1
+  say "FRONTEND_BUILD_RC=$?"
+  dist_anchor=$(ls -t "$DIST"/*_bg.wasm "$DIST/index.html" 2>/dev/null | head -1)
+  stale_dist=$(find "$WORKTREE/rust/crates/front-app/src" "$WORKTREE/rust/crates/front-app/assets" \
+    -type f \( -name '*.rs' -o -name '*.css' \) -newer "$dist_anchor" 2>/dev/null | head -3)
+  [ -z "$stale_dist" ] || { say "DIST_STILL_STALE=1$(printf '%s' "$stale_dist" | tr '\n' ' '): the rebuild did not land. Not a code verdict."; exit 3; }
+fi
+say "DIST_FRESH=1 anchor=$(basename "$dist_anchor")"
+
+# The reference has to answer before any scenario runs, otherwise the "reference" surface is an empty
+# page and every diff reads as a port-side improvement.
+ref_rc=$(curl -s -o /dev/null -w '%{http_code}' --max-time 8 "$REF/healthz" 2>/dev/null || echo 000)
+[ "$ref_rc" = 200 ] || { say "REF_READY=0 healthz=$ref_rc: the UI tier is unmeasurable until twenty-ref answers. Not a code verdict."; exit 3; }
+say "REF_READY=1"
+
+for creds in "${NUDGE_PARITY_CREDS:-/tmp/nudge-parity-creds.json}" "${REFERENCE_PARITY_CREDS:-/tmp/nudge-ref-creds.json}"; do
+  [ -r "$creds" ] || say "CREDS_MISSING=$creds (the signed-in scenarios cannot sign in; a run with 0 differences on a login page is not parity)"
+done
+
+if lsof -nP -iTCP:"$PORT" -sTCP:LISTEN -t >/dev/null 2>&1; then
+  say "PORT_BUSY=$PORT pid=$(lsof -nP -iTCP:$PORT -sTCP:LISTEN -t | tr '\n' ' ')"
+  exit 1
+fi
+
+set -a
+. "$ENV_FILE"
+set +a
+# Source first, override second: the env file carries a PG_DATABASE_URL for the Homebrew :5444 server,
+# which holds no parity database, so a boot that inherits it dies on "database does not exist" while
+# every other stamp reads green.
+# shellcheck source=/dev/null
+. "$(dirname "$0")/pg-shared.sh"
+PG_DATABASE_URL=$(nudge_pg_url "$DB")
+if REDIS_URL=$(nudge_redis_url_live); then
+  export PG_DATABASE_URL REDIS_URL
+else
+  say "REDIS_UNREACHABLE=no redis answered. Not a code verdict."
+  exit 3
+fi
+secret_env=$(nudge_app_secret_env "$PG_DATABASE_URL" || true)
+case "$secret_env" in
+  CURRENT) : ;;
+  '') say "ENV_APP_SECRET_MISMATCH=no /tmp env file signs $DB's key: the boot cannot decrypt its own signing key. Not a code verdict."
+      exit 3 ;;
+  *) APP_SECRET=$(nudge_env_value "$secret_env" APP_SECRET)
+     [ -n "$APP_SECRET" ] || { say "ENV_APP_SECRET_ADOPT_FAILED=$secret_env"; exit 3; }
+     export APP_SECRET ;;
+esac
+
+SERVER_LOG="/tmp/measure-ui-server-$$.log"
+NODE_PORT="$PORT" \
+SERVER_URL="http://127.0.0.1:$PORT" \
+FRONTEND_URL="http://localhost:$PORT" \
+NUDGE_FRONTEND_DIST="$DIST" \
+SKIP_MIGRATIONS=true \
+"$BIN" > "$SERVER_LOG" 2>&1 &
+SERVER_PID=$!
+trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT INT TERM
+
+ready=0
+for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+  if curl -s -o /dev/null --max-time 3 "http://127.0.0.1:$PORT/healthz"; then
+    owners=$(lsof -nP -iTCP:"$PORT" -sTCP:LISTEN -t 2>/dev/null | tr '\n' ' ')
+    case " $owners" in
+      *" $SERVER_PID "*) ready=1 ;;
+      *) say "PORT_OWNER_MISMATCH expected=$SERVER_PID got=$owners"; exit 1 ;;
+    esac
+    break
+  fi
+  sleep 2
+done
+[ "$ready" = 1 ] || { say "PORT_READY=0"; tail -12 "$SERVER_LOG" >> "$LOG"; exit 1; }
+say "PORT_READY=1 PID=$SERVER_PID"
+
+mkdir -p "$OUT"
+
+# One node process per scenario: ui-parity-scenarios.mjs:335 runs its list in a bare loop, so a
+# scenario whose prepare step throws kills every scenario after it. The first trial lost `objects`
+# that way — `toast` threw on the port side and the run reported 3/5 with no reason attached. Separate
+# logs per scenario are what makes a NOT_RUN attributable instead of a shared stderr soup.
+SCEN_LOG_DIR="/tmp/measure-ui-scen-$$"
+mkdir -p "$SCEN_LOG_DIR"
+: > "$SCEN_LOG_DIR/rcs.txt"
+for scenario in welcome signin password toast objects; do
+  REFERENCE_PARITY_ORIGIN="$REF" NUDGE_PARITY_ORIGIN="http://127.0.0.1:$PORT" NUDGE_PARITY_PORT="$PORT" \
+    node "$WORKTREE/rust/tools/ui-parity-scenarios.mjs" --port "$CDP_PORT" --directory "$OUT" \
+      --scenario "$scenario" \
+    > "$SCEN_LOG_DIR/$scenario.log" 2>&1
+  printf '%s %s\n' "$scenario" "$?" >> "$SCEN_LOG_DIR/rcs.txt"
+done
+UI_RC=$(awk '$2 != 0 { n++ } END { print n + 0 }' "$SCEN_LOG_DIR/rcs.txt")
+# Not an exit code: the count of scenarios whose node process failed. MEASURE_RC-style names are
+# reserved for the API tier's single-process run, and reusing it here would read as an rc.
+say "UI_SCENARIO_FAILURES=$UI_RC"
+
+# One line per scenario, from the runner's own summary plus the artifact it stored, and the rc of the
+# node process that owned it. A scenario with no diff artifact is NOT_RUN with its reason, never 0.
+python3 - "$WORKTREE" "$OUT" "$SCEN_LOG_DIR" "$RUN_LABEL" "$UI_RC" >> "$LOG" 2>&1 <<'PY'
+import json
+import os
+import re
+import sys
+
+worktree, out, scendir, label, rc = sys.argv[1:6]
+rcs = dict(l.split()[:2] for l in open(os.path.join(scendir, "rcs.txt")) if l.strip())
+names = ["welcome", "signin", "password", "toast", "objects"]
+
+
+def scan(name):
+    path = os.path.join(scendir, "%s.log" % name)
+    if not os.path.exists(path):
+        return None, "no per-scenario log"
+    text = open(path, encoding="utf-8", errors="replace").read()
+    m = re.search(r"=== %s === differences (\d+)" % re.escape(name), text)
+    for pat in (r"(MISSING_[A-Z_]+ [^\n]*)", r"(Error: [^\n]*Chrome for Testing[^\n]*)",
+                r"(ENOTFOUND[^\n]*)", r"(^Error: [^\n]*)"):
+        e = re.search(pat, text, re.M)
+        if e:
+            return (m.group(1) if m else None), e.group(1).strip()[:140]
+    return (m.group(1) if m else None), "no diff artifact written"
+
+
+ran = 0
+for name in names:
+    diff_path = os.path.join(out, "%s-diff.json" % name)
+    stored = None
+    if os.path.exists(diff_path):
+        try:
+            d = json.load(open(diff_path))
+            stored = d.get("differenceCount", len(d.get("differences") or []))
+        except Exception:
+            stored = "unreadable"
+    printed, why = scan(name)
+    if stored is None:
+        state = "NOT_RUN rc=%s reason=%s" % (rcs.get(name, "?"), why)
+    elif printed is not None and str(printed) != str(stored):
+        state = "STAMP_MISMATCH node=%s artifact=%s" % (printed, stored)
+    else:
+        state = "ran"
+    ran += 1 if state == "ran" else 0
+    print("UI_DIFFERENCES %s measured=%s artifact=%s%s %s"
+          % (name, printed if printed is not None else "-",
+             "%s-diff.json" % name if stored is not None else "absent",
+             "" if stored is None else " count=%s" % stored, state))
+print("SCENARIOS_RAN=%d/%d" % (ran, len(names)))
+print("UI_INCOMPLETE=%d" % (len(names) - ran))
+# A diff only compares the same page. If the port redirects off the scenario route, both captures are
+# still written and the count looks like a style gap, so stamp where each side actually landed and
+# refuse to treat a cross-page diff as parity evidence.
+from urllib.parse import urlparse  # noqa: E402
+
+invalid_surfaces = 0
+for name in names:
+    paths = {}
+    for surface in ("reference", "nudge"):
+        cap = os.path.join(out, "%s-%s.json" % (name, surface))
+        url = ""
+        sel = {}
+        ready = ""
+        if os.path.exists(cap):
+            try:
+                data = json.load(open(cap))
+                url = (data.get("document") or {}).get("url") or ""
+                sel = data.get("selectors") or {}
+                ready = str(data.get("ready") or "")
+            except Exception:
+                url = "unreadable"
+        paths[surface] = urlparse(url).path or "-"
+        print("UI_URL %s %s=%s" % (name, surface, url or "-"))
+        if sel or ready:
+            found = sum(1 for v in sel.values() if isinstance(v, dict) and v.get("found"))
+            print("UI_SURFACE %s %s selectors=%d/%d ready=%s"
+                  % (name, surface, found, len(sel), ready or "n/a"))
+            if sel and found == 0:
+                invalid_surfaces += 1
+                print("UI_NO_SELECTOR_HIT %s %s: no selector of this surface's map resolved, so the "
+                      "count for this scenario describes an unrendered page, not a style gap"
+                      % (name, surface))
+    if paths["reference"] != paths["nudge"]:
+        print("UI_URL_MISMATCH %s reference=%s nudge=%s: this diff compares two different pages"
+              % (name, paths["reference"], paths["nudge"]))
+    # signin / password / toast all captured /welcome on BOTH surfaces in the first full run: the flow
+    # never got past the welcome screen, so their differenceCount describes a sign-in page, not the
+    # scenario target. Same path on both sides is not enough to make a row about the intended surface.
+    if paths["nudge"] == "/welcome" and not name.startswith("welcome"):
+        print("UI_NOT_SIGNED_IN %s landed=/welcome: the signed-in flow did not take, so this row is a "
+              "sign-in-page diff (check the creds files and the sign-in scenario legs)" % name)
+print("UI_INVALID_SURFACES=%d" % invalid_surfaces)
+print("UI_SCREENSHOT_FILES=%d" % len([f for f in os.listdir(out) if f.endswith('.png')]))
+print("UI_ARTIFACT_DIR=%s" % out)
+print("UI_RC=%s" % rc)
+PY
+
+say "UI_TABLE_BEGIN"
+python3 - "$OUT" "$SCEN_LOG_DIR" "$RUN_LABEL" >> "$LOG" 2>&1 <<'PY'
+import json
+import os
+import re
+import sys
+
+out, scendir, label = sys.argv[1:4]
+names = ["welcome", "signin", "password", "toast", "objects"]
+lines = ["<!-- BEGIN GENERATED ui-parity-diff -->",
+         "UI tier, measured two-sided against the live reference with `sh rust/tools/measure-ui-parity.sh`",
+         "(computed style + geometry + DOM attributes, `tolerance: 0`, branding-only text ignored).",
+         "Artifact dir: `%s`. Rows below are the per-scenario `differenceCount` from that" % out,
+         "directory's `<scenario>-diff.json`; a `-` row is an unmeasured scenario, never a parity pass.",
+         "",
+         "| scenario | differences | verdict |",
+         "| --- | --- | --- |"]
+rows = []
+for name in names:
+    diff_path = os.path.join(out, "%s-diff.json" % name)
+    n = None
+    if os.path.exists(diff_path):
+        try:
+            d = json.load(open(diff_path))
+            n = d.get("differenceCount", len(d.get("differences") or []))
+        except Exception:
+            n = None
+    log = os.path.join(scendir, "%s.log" % name)
+    why = ""
+    if n is None:
+        text = open(log, encoding="utf-8", errors="replace").read() if os.path.exists(log) else ""
+        m = re.search(r"(MISSING_[A-Z_]+ [^\n]*)", text) or re.search(r"^Error: ([^\n]*)", text, re.M)
+        why = " — %s" % (m.group(1).strip()[:90] if m else "no diff artifact written")
+    verdict = ("measured equal" if n == 0 else "open") if n is not None else "NOT_RUN%s" % why
+    lines.append("| %s | %s | %s |" % (name, n if n is not None else "-", verdict))
+    rows.append("%s %s\n" % (name, "ran" if n is not None else "NOT_RUN"))
+lines += ["", "Generated by `rust/tools/measure-ui-parity.sh`, label `%s`." % label,
+          "<!-- END GENERATED ui-parity-diff -->"]
+print("\n".join(lines))
+open(os.path.join(out, "ui-parity-block.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
+open(os.path.join(out, "scenario-status.txt"), "w", encoding="utf-8").write("".join(rows))
+PY
+say "UI_TABLE_END"
+
+# A table with a NOT_RUN row is not a UI verdict. The first trial exited 0 on a 3/5 run and wrote
+# SEEDED_UI_MEASURE_DONE=1, which is exactly the shape that gets published by mistake.
+missing=$(awk '$2 != "ran" { n++ } END { print n + 0 }' "$OUT/scenario-status.txt" 2>/dev/null || echo 6)
+if [ "$missing" != 0 ] && [ "${UI_ALLOW_PARTIAL:-0}" != 1 ]; then
+  say "UI_PARTIAL=$missing of 6 scenarios produced no diff artifact: read the NOT_RUN reasons above. Set UI_ALLOW_PARTIAL=1 to write the block anyway."
+  say "END=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  exit 1
+fi
+say "UI_PARTIAL=0"
+say "SEEDED_UI_MEASURE_DONE=1"
+say "END=$(date -u +%Y-%m-%dT%H:%M:%SZ)"

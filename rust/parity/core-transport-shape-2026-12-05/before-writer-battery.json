@@ -1,0 +1,2971 @@
+{
+ "census": {
+  "port": {
+   "after": {
+    "bodyScrub": "{\"data\": {\"people\": {\"totalCount\": 1}}}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "36",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "census-after",
+    "status": 200
+   },
+   "before": {
+    "bodyScrub": "{\"data\": {\"people\": {\"totalCount\": 1}}}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "36",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "census-before",
+    "status": 200
+   }
+  },
+  "reference": {
+   "after": {
+    "bodyScrub": "{\"data\": {\"people\": {\"totalCount\": 2}}}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "census-after",
+    "status": 200
+   },
+   "before": {
+    "bodyScrub": "{\"data\": {\"people\": {\"totalCount\": 2}}}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "census-before",
+    "status": 200
+   }
+  }
+ },
+ "instrument": "rust/tools/measure-content-type-dispatch.py",
+ "legs": {
+  "anonymous-subscription-introspection": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"locations\": [{\"column\": 1, \"line\": 1}], \"message\": \"Schema is not configured to execute subscription operation.\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      null,
+      null,
+      "Schema is not configured to execute subscription operation."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "122",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "anonymous-subscription-introspection",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"locations\": [{\"column\": 1, \"line\": 1}], \"message\": \"Schema is not configured to execute subscription operation.\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      null,
+      null,
+      "Schema is not configured to execute subscription operation."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "122",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "anonymous-subscription-introspection",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "bad-json-body": {
+   "differs": [
+    "status",
+    "cl",
+    "etag",
+    "body"
+   ],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"message\": \"POST body missing, invalid, or not JSON.\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "POST body missing, invalid, or not JSON."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "117",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "bad-json-body",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"error\": \"Bad Request\", \"message\": \"Expected ',' or '}' after property value in JSON at position 11 (line 1 column 12)\", \"statusCode\": 400}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "135",
+     "content-type": "application/json; charset=utf-8",
+     "etag": "W/\"87-qACtmZHC4hRCNwWK3lk9qtLSLXY\"",
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "bad-json-body",
+    "method": "POST",
+    "status": 400
+   }
+  },
+  "chart-data-missing-input": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 8, \"line\": 1}], \"message\": \"Cannot query field \\\"barChartData\\\" on type \\\"Query\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"barChartData\" on type \"Query\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "167",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "chart-data-missing-input",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 8, \"line\": 1}], \"message\": \"Cannot query field \\\"barChartData\\\" on type \\\"Query\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"barChartData\" on type \"Query\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "167",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "chart-data-missing-input",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "control-bare-unknown-selection": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 8, \"line\": 1}], \"message\": \"Cannot query field \\\"bogusZzz\\\" on type \\\"Query\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"bogusZzz\" on type \"Query\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "163",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "control-bare-unknown-selection",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 8, \"line\": 1}], \"message\": \"Cannot query field \\\"bogusZzz\\\" on type \\\"Query\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"bogusZzz\" on type \"Query\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "163",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "control-bare-unknown-selection",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "empty-json-body": {
+   "differs": [
+    "status",
+    "cl",
+    "body"
+   ],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"BAD_REQUEST\"}, \"message\": \"Must provide query string.\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "BAD_REQUEST",
+      null,
+      "Must provide query string."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": "GET, POST",
+     "cache-control": null,
+     "content-length": "89",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "empty-json-body",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"BAD_REQUEST\", \"originalError\": {\"message\": \"Unexpected end of JSON input, \\\"\\\" is not valid JSON\", \"name\": \"SyntaxError\"}}, \"message\": \"POST body sent invalid JSON.\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "BAD_REQUEST",
+      null,
+      "POST body sent invalid JSON."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "195",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "empty-json-body",
+    "method": "POST",
+    "status": 400
+   }
+  },
+  "existing-root-declared-variable": {
+   "differs": [
+    "ct",
+    "te",
+    "cl",
+    "body"
+   ],
+   "port": {
+    "bodyScrub": "{\"data\": {\"people\": {\"totalCount\": 1}}}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "36",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "existing-root-declared-variable",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"people\": {\"totalCount\": 2}}}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "existing-root-declared-variable",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "existing-root-empty-data-mutation": {
+   "differs": [
+    "ct",
+    "te",
+    "cl"
+   ],
+   "port": {
+    "bodyScrub": "{\"data\": {\"createPerson\": {\"id\": \"<uuid>\"}}}",
+    "dataKeys": [
+     "createPerson"
+    ],
+    "dataNulls": {
+     "createPerson": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "71",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "existing-root-empty-data-mutation",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"createPerson\": {\"id\": \"<uuid>\"}}}",
+    "dataKeys": [
+     "createPerson"
+    ],
+    "dataNulls": {
+     "createPerson": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "existing-root-empty-data-mutation",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "existing-root-record-not-found": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 11, \"line\": 1}], \"message\": \"Cannot query field \\\"updateOnePerson\\\" on type \\\"Mutation\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "174",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "existing-root-record-not-found",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 11, \"line\": 1}], \"message\": \"Cannot query field \\\"updateOnePerson\\\" on type \\\"Mutation\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "174",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "existing-root-record-not-found",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "existing-root-undeclared-variable": {
+   "differs": [
+    "ct",
+    "te",
+    "cl",
+    "data",
+    "keys",
+    "body"
+   ],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 21, \"line\": 1}, {\"column\": 1, \"line\": 1}], \"message\": \"Variable \\\"$undeclaredN\\\" is not defined.\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Variable \"$undeclaredN\" is not defined."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "177",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "existing-root-undeclared-variable",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"people\": {\"totalCount\": 2}}}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "existing-root-undeclared-variable",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "existing-root-unknown-argument": {
+   "differs": [
+    "ct",
+    "te",
+    "cl",
+    "body"
+   ],
+   "port": {
+    "bodyScrub": "{\"data\": {\"people\": {\"totalCount\": 1}}}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "36",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "existing-root-unknown-argument",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"people\": null}, \"errors\": [{\"extensions\": {\"code\": \"BAD_USER_INPUT\", \"subCode\": \"INVALID_QUERY_INPUT\", \"userFriendlyMessage\": \"An error occurred.\"}, \"message\": \"Argument not allowed: bogusZzz\"}]}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": true
+    },
+    "errorCodes": [
+     [
+      "BAD_USER_INPUT",
+      "INVALID_QUERY_INPUT",
+      "Argument not allowed: bogusZzz"
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "existing-root-unknown-argument",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "existing-root-unknown-selection": {
+   "differs": [
+    "ct",
+    "te",
+    "cl"
+   ],
+   "port": {
+    "bodyScrub": "{\"data\": {\"people\": {\"bogusZzz\": null}}}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "37",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "existing-root-unknown-selection",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"people\": {\"bogusZzz\": null}}}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "existing-root-unknown-selection",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "existing-root-wrong-argument-type": {
+   "differs": [
+    "ct",
+    "te",
+    "cl"
+   ],
+   "port": {
+    "bodyScrub": "{\"data\": {\"people\": null}, \"errors\": [{\"extensions\": {\"code\": \"BAD_USER_INPUT\", \"subCode\": \"INVALID_QUERY_INPUT\", \"userFriendlyMessage\": \"An error occurred.\"}, \"message\": \"Invalid argument: \\\"first\\\" must be a number\"}]}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": true
+    },
+    "errorCodes": [
+     [
+      "BAD_USER_INPUT",
+      "INVALID_QUERY_INPUT",
+      "Invalid argument: \"first\" must be a number"
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "208",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "existing-root-wrong-argument-type",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"people\": null}, \"errors\": [{\"extensions\": {\"code\": \"BAD_USER_INPUT\", \"subCode\": \"INVALID_QUERY_INPUT\", \"userFriendlyMessage\": \"An error occurred.\"}, \"message\": \"Invalid argument: \\\"first\\\" must be a number\"}]}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": true
+    },
+    "errorCodes": [
+     [
+      "BAD_USER_INPUT",
+      "INVALID_QUERY_INPUT",
+      "Invalid argument: \"first\" must be a number"
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "existing-root-wrong-argument-type",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "form-body-document": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"data\": {\"__typename\": \"Query\"}}",
+    "dataKeys": [
+     "__typename"
+    ],
+    "dataNulls": {
+     "__typename": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "31",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "form-body-document",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"__typename\": \"Query\"}}",
+    "dataKeys": [
+     "__typename"
+    ],
+    "dataNulls": {
+     "__typename": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "31",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "form-body-document",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "form-body-unknown-param": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"BAD_REQUEST\"}, \"message\": \"Unexpected parameter \\\"foo\\\" in the request body.\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "BAD_REQUEST",
+      null,
+      "Unexpected parameter \"foo\" in the request body."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "112",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "form-body-unknown-param",
+    "method": "POST",
+    "status": 400
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"BAD_REQUEST\"}, \"message\": \"Unexpected parameter \\\"foo\\\" in the request body.\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "BAD_REQUEST",
+      null,
+      "Unexpected parameter \"foo\" in the request body."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "112",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "form-body-unknown-param",
+    "method": "POST",
+    "status": 400
+   }
+  },
+  "form-missing-argument": {
+   "differs": [
+    "ct",
+    "te",
+    "cl"
+   ],
+   "port": {
+    "bodyScrub": "{\"data\": {\"destroyPerson\": null}, \"errors\": [{\"extensions\": {\"code\": \"BAD_USER_INPUT\", \"subCode\": \"INVALID_QUERY_INPUT\", \"userFriendlyMessage\": \"An error occurred.\"}, \"message\": \"Missing required argument: \\\"id\\\" (UUID)\"}]}",
+    "dataKeys": [
+     "destroyPerson"
+    ],
+    "dataNulls": {
+     "destroyPerson": true
+    },
+    "errorCodes": [
+     [
+      "BAD_USER_INPUT",
+      "INVALID_QUERY_INPUT",
+      "Missing required argument: \"id\" (UUID)"
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "211",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "form-missing-argument",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"destroyPerson\": null}, \"errors\": [{\"extensions\": {\"code\": \"BAD_USER_INPUT\", \"subCode\": \"INVALID_QUERY_INPUT\", \"userFriendlyMessage\": \"An error occurred.\"}, \"message\": \"Missing required argument: \\\"id\\\" (UUID)\"}]}",
+    "dataKeys": [
+     "destroyPerson"
+    ],
+    "dataNulls": {
+     "destroyPerson": true
+    },
+    "errorCodes": [
+     [
+      "BAD_USER_INPUT",
+      "INVALID_QUERY_INPUT",
+      "Missing required argument: \"id\" (UUID)"
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "form-missing-argument",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "form-people-success": {
+   "differs": [
+    "ct",
+    "te",
+    "cl",
+    "body"
+   ],
+   "port": {
+    "bodyScrub": "{\"data\": {\"people\": {\"totalCount\": 2}}}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "36",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "form-people-success",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"people\": {\"totalCount\": 3}}}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "form-people-success",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "get-missing-argument": {
+   "differs": [
+    "status",
+    "cl",
+    "data",
+    "keys",
+    "body"
+   ],
+   "port": {
+    "bodyScrub": "{\"data\": {\"destroyPerson\": null}, \"errors\": [{\"extensions\": {\"code\": \"BAD_USER_INPUT\", \"subCode\": \"INVALID_QUERY_INPUT\", \"userFriendlyMessage\": \"An error occurred.\"}, \"message\": \"Missing required argument: \\\"id\\\" (UUID)\"}]}",
+    "dataKeys": [
+     "destroyPerson"
+    ],
+    "dataNulls": {
+     "destroyPerson": true
+    },
+    "errorCodes": [
+     [
+      "BAD_USER_INPUT",
+      "INVALID_QUERY_INPUT",
+      "Missing required argument: \"id\" (UUID)"
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "211",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "get-missing-argument",
+    "method": "GET",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"BAD_REQUEST\"}, \"message\": \"Can only perform a mutation operation from a POST request.\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "BAD_REQUEST",
+      null,
+      "Can only perform a mutation operation from a POST request."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": "POST",
+     "cache-control": null,
+     "content-length": "121",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "get-missing-argument",
+    "method": "GET",
+    "status": 405
+   }
+  },
+  "get-people-success": {
+   "differs": [
+    "cl",
+    "data",
+    "keys",
+    "body"
+   ],
+   "port": {
+    "bodyScrub": "{\"data\": {\"people\": {\"totalCount\": 2}}}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "36",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "get-people-success",
+    "method": "GET",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 8, \"line\": 1}], \"message\": \"Cannot query field \\\"people\\\" on type \\\"Query\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"people\" on type \"Query\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "161",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "get-people-success",
+    "method": "GET",
+    "status": 200
+   }
+  },
+  "get-typename": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"data\": {\"__typename\": \"Query\"}}",
+    "dataKeys": [
+     "__typename"
+    ],
+    "dataNulls": {
+     "__typename": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "31",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "get-typename",
+    "method": "GET",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"__typename\": \"Query\"}}",
+    "dataKeys": [
+     "__typename"
+    ],
+    "dataNulls": {
+     "__typename": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "31",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "get-typename",
+    "method": "GET",
+    "status": 200
+   }
+  },
+  "get-unknown-field": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 8, \"line\": 1}], \"message\": \"Cannot query field \\\"bogusRootZzz\\\" on type \\\"Query\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"bogusRootZzz\" on type \"Query\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "167",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "get-unknown-field",
+    "method": "GET",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 8, \"line\": 1}], \"message\": \"Cannot query field \\\"bogusRootZzz\\\" on type \\\"Query\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"bogusRootZzz\" on type \"Query\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "167",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "get-unknown-field",
+    "method": "GET",
+    "status": 200
+   }
+  },
+  "get-with-document": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"data\": {\"__typename\": \"Query\"}}",
+    "dataKeys": [
+     "__typename"
+    ],
+    "dataNulls": {
+     "__typename": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "31",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "get-with-document",
+    "method": "GET",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"__typename\": \"Query\"}}",
+    "dataKeys": [
+     "__typename"
+    ],
+    "dataNulls": {
+     "__typename": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "31",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "get-with-document",
+    "method": "GET",
+    "status": 200
+   }
+  },
+  "graphql-media-missing-argument": {
+   "differs": [
+    "cl",
+    "data",
+    "keys",
+    "body"
+   ],
+   "port": {
+    "bodyScrub": "{\"data\": {\"destroyPerson\": null}, \"errors\": [{\"extensions\": {\"code\": \"BAD_USER_INPUT\", \"subCode\": \"INVALID_QUERY_INPUT\", \"userFriendlyMessage\": \"An error occurred.\"}, \"message\": \"Missing required argument: \\\"id\\\" (UUID)\"}]}",
+    "dataKeys": [
+     "destroyPerson"
+    ],
+    "dataNulls": {
+     "destroyPerson": true
+    },
+    "errorCodes": [
+     [
+      "BAD_USER_INPUT",
+      "INVALID_QUERY_INPUT",
+      "Missing required argument: \"id\" (UUID)"
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "211",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "graphql-media-missing-argument",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 11, \"line\": 1}], \"message\": \"Cannot query field \\\"destroyPerson\\\" on type \\\"Mutation\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"destroyPerson\" on type \"Mutation\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "172",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "graphql-media-missing-argument",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "graphql-media-people": {
+   "differs": [
+    "cl",
+    "data",
+    "keys",
+    "body"
+   ],
+   "port": {
+    "bodyScrub": "{\"data\": {\"people\": {\"totalCount\": 2}}}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "36",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "graphql-media-people",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 8, \"line\": 1}], \"message\": \"Cannot query field \\\"people\\\" on type \\\"Query\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"people\" on type \"Query\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "161",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "graphql-media-people",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "graphql-media-typename": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"data\": {\"__typename\": \"Query\"}}",
+    "dataKeys": [
+     "__typename"
+    ],
+    "dataNulls": {
+     "__typename": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "31",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "graphql-media-typename",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"__typename\": \"Query\"}}",
+    "dataKeys": [
+     "__typename"
+    ],
+    "dataNulls": {
+     "__typename": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "31",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "graphql-media-typename",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "introspection-schema": {
+   "differs": [
+    "ct",
+    "te",
+    "cl"
+   ],
+   "port": {
+    "bodyScrub": "{\"data\": {\"__schema\": {\"queryType\": {\"name\": \"Query\"}}}}",
+    "dataKeys": [
+     "__schema"
+    ],
+    "dataNulls": {
+     "__schema": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "52",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "introspection-schema",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"__schema\": {\"queryType\": {\"name\": \"Query\"}}}}",
+    "dataKeys": [
+     "__schema"
+    ],
+    "dataNulls": {
+     "__schema": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "introspection-schema",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "introspection-type": {
+   "differs": [
+    "ct",
+    "te",
+    "cl"
+   ],
+   "port": {
+    "bodyScrub": "{\"data\": {\"__type\": {\"name\": \"Person\"}}}",
+    "dataKeys": [
+     "__type"
+    ],
+    "dataNulls": {
+     "__type": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "37",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "introspection-type",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"__type\": {\"name\": \"Person\"}}}",
+    "dataKeys": [
+     "__type"
+    ],
+    "dataNulls": {
+     "__type": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "introspection-type",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "literal-in-variable-position": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 17, \"line\": 1}], \"message\": \"Cannot query field \\\"findManyPeople\\\" on type \\\"Query\\\".\"}, {\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 7, \"line\": 1}], \"message\": \"Variable \\\"$n",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"findManyPeople\" on type \"Query\"."
+     ],
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Variable \"$n\" is never used."
+     ]
+    ],
+    "errorCount": 2,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "301",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "literal-in-variable-position",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 17, \"line\": 1}], \"message\": \"Cannot query field \\\"findManyPeople\\\" on type \\\"Query\\\".\"}, {\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 7, \"line\": 1}], \"message\": \"Variable \\\"$n",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"findManyPeople\" on type \"Query\"."
+     ],
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Variable \"$n\" is never used."
+     ]
+    ],
+    "errorCount": 2,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "301",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "literal-in-variable-position",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "malformed-bearer": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"UNAUTHENTICATED\", \"subCode\": \"UNAUTHENTICATED\", \"userFriendlyMessage\": {\"id\": \"z+7x/s\", \"message\": \"You must be authenticated to perform this action.\"}}, \"message\": \"Token invalid.\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "UNAUTHENTICATED",
+      "UNAUTHENTICATED",
+      "Token invalid."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "malformed-bearer",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"UNAUTHENTICATED\", \"subCode\": \"UNAUTHENTICATED\", \"userFriendlyMessage\": {\"id\": \"z+7x/s\", \"message\": \"You must be authenticated to perform this action.\"}}, \"message\": \"Token invalid.\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "UNAUTHENTICATED",
+      "UNAUTHENTICATED",
+      "Token invalid."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "malformed-bearer",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "missing-required-argument": {
+   "differs": [
+    "ct",
+    "te",
+    "cl"
+   ],
+   "port": {
+    "bodyScrub": "{\"data\": {\"destroyPerson\": null}, \"errors\": [{\"extensions\": {\"code\": \"BAD_USER_INPUT\", \"subCode\": \"INVALID_QUERY_INPUT\", \"userFriendlyMessage\": \"An error occurred.\"}, \"message\": \"Missing required argument: \\\"id\\\" (UUID)\"}]}",
+    "dataKeys": [
+     "destroyPerson"
+    ],
+    "dataNulls": {
+     "destroyPerson": true
+    },
+    "errorCodes": [
+     [
+      "BAD_USER_INPUT",
+      "INVALID_QUERY_INPUT",
+      "Missing required argument: \"id\" (UUID)"
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "211",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "missing-required-argument",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"destroyPerson\": null}, \"errors\": [{\"extensions\": {\"code\": \"BAD_USER_INPUT\", \"subCode\": \"INVALID_QUERY_INPUT\", \"userFriendlyMessage\": \"An error occurred.\"}, \"message\": \"Missing required argument: \\\"id\\\" (UUID)\"}]}",
+    "dataKeys": [
+     "destroyPerson"
+    ],
+    "dataNulls": {
+     "destroyPerson": true
+    },
+    "errorCodes": [
+     [
+      "BAD_USER_INPUT",
+      "INVALID_QUERY_INPUT",
+      "Missing required argument: \"id\" (UUID)"
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "missing-required-argument",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "missing-token": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"UNAUTHENTICATED\", \"subCode\": \"UNAUTHENTICATED\", \"userFriendlyMessage\": {\"id\": \"z+7x/s\", \"message\": \"You must be authenticated to perform this action.\"}}, \"message\": \"Authentication required\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "UNAUTHENTICATED",
+      "UNAUTHENTICATED",
+      "Authentication required"
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "missing-token",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"UNAUTHENTICATED\", \"subCode\": \"UNAUTHENTICATED\", \"userFriendlyMessage\": {\"id\": \"z+7x/s\", \"message\": \"You must be authenticated to perform this action.\"}}, \"message\": \"Authentication required\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "UNAUTHENTICATED",
+      "UNAUTHENTICATED",
+      "Authentication required"
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "missing-token",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "multi-operation-no-name": {
+   "differs": [
+    "status",
+    "ct",
+    "cl",
+    "body"
+   ],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"message\": \"Must provide operation name if query contains multiple operations.\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Must provide operation name if query contains multiple operations."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "143",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "multi-operation-no-name",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "GraphQLError: Must provide operation name when document contains multiple operations.\n    at findOperationDefinition (/app/packages/twenty-server/dist/engine/api/graphql/direct-execution/utils/find-operation-definition.util.js:18:15)\n    at onRequest (/app/packages/twenty-server/dist/engine/api/grap",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "1079",
+     "content-type": "text/plain;charset=UTF-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "multi-operation-no-name",
+    "method": "POST",
+    "status": 500
+   }
+  },
+  "null-in-non-null-variable": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 17, \"line\": 1}], \"message\": \"Cannot query field \\\"findManyPeople\\\" on type \\\"Query\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"findManyPeople\" on type \"Query\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "170",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "null-in-non-null-variable",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 17, \"line\": 1}], \"message\": \"Cannot query field \\\"findManyPeople\\\" on type \\\"Query\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"findManyPeople\" on type \"Query\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "170",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "null-in-non-null-variable",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "page-layout-create-bad-payload": {
+   "differs": [
+    "ct",
+    "te",
+    "cl"
+   ],
+   "port": {
+    "bodyScrub": "{\"data\": {\"createPerson\": null}, \"errors\": [{\"extensions\": {\"code\": \"BAD_USER_INPUT\", \"subCode\": \"INVALID_QUERY_INPUT\", \"userFriendlyMessage\": \"An error occurred.\"}, \"message\": \"Missing required argument: \\\"data\\\" (object)\"}]}",
+    "dataKeys": [
+     "createPerson"
+    ],
+    "dataNulls": {
+     "createPerson": true
+    },
+    "errorCodes": [
+     [
+      "BAD_USER_INPUT",
+      "INVALID_QUERY_INPUT",
+      "Missing required argument: \"data\" (object)"
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "214",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "page-layout-create-bad-payload",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"createPerson\": null}, \"errors\": [{\"extensions\": {\"code\": \"BAD_USER_INPUT\", \"subCode\": \"INVALID_QUERY_INPUT\", \"userFriendlyMessage\": \"An error occurred.\"}, \"message\": \"Missing required argument: \\\"data\\\" (object)\"}]}",
+    "dataKeys": [
+     "createPerson"
+    ],
+    "dataNulls": {
+     "createPerson": true
+    },
+    "errorCodes": [
+     [
+      "BAD_USER_INPUT",
+      "INVALID_QUERY_INPUT",
+      "Missing required argument: \"data\" (object)"
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "page-layout-create-bad-payload",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "page-layout-destroy-bad-payload": {
+   "differs": [
+    "ct",
+    "te",
+    "cl"
+   ],
+   "port": {
+    "bodyScrub": "{\"data\": {\"destroyPerson\": null}, \"errors\": [{\"extensions\": {\"code\": \"BAD_USER_INPUT\", \"subCode\": \"INVALID_QUERY_INPUT\", \"userFriendlyMessage\": \"An error occurred.\"}, \"message\": \"Missing required argument: \\\"id\\\" (UUID)\"}]}",
+    "dataKeys": [
+     "destroyPerson"
+    ],
+    "dataNulls": {
+     "destroyPerson": true
+    },
+    "errorCodes": [
+     [
+      "BAD_USER_INPUT",
+      "INVALID_QUERY_INPUT",
+      "Missing required argument: \"id\" (UUID)"
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "211",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "page-layout-destroy-bad-payload",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"destroyPerson\": null}, \"errors\": [{\"extensions\": {\"code\": \"BAD_USER_INPUT\", \"subCode\": \"INVALID_QUERY_INPUT\", \"userFriendlyMessage\": \"An error occurred.\"}, \"message\": \"Missing required argument: \\\"id\\\" (UUID)\"}]}",
+    "dataKeys": [
+     "destroyPerson"
+    ],
+    "dataNulls": {
+     "destroyPerson": true
+    },
+    "errorCodes": [
+     [
+      "BAD_USER_INPUT",
+      "INVALID_QUERY_INPUT",
+      "Missing required argument: \"id\" (UUID)"
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "page-layout-destroy-bad-payload",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "post-json-missing-argument": {
+   "differs": [
+    "ct",
+    "te",
+    "cl"
+   ],
+   "port": {
+    "bodyScrub": "{\"data\": {\"destroyPerson\": null}, \"errors\": [{\"extensions\": {\"code\": \"BAD_USER_INPUT\", \"subCode\": \"INVALID_QUERY_INPUT\", \"userFriendlyMessage\": \"An error occurred.\"}, \"message\": \"Missing required argument: \\\"id\\\" (UUID)\"}]}",
+    "dataKeys": [
+     "destroyPerson"
+    ],
+    "dataNulls": {
+     "destroyPerson": true
+    },
+    "errorCodes": [
+     [
+      "BAD_USER_INPUT",
+      "INVALID_QUERY_INPUT",
+      "Missing required argument: \"id\" (UUID)"
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "211",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "post-json-missing-argument",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"destroyPerson\": null}, \"errors\": [{\"extensions\": {\"code\": \"BAD_USER_INPUT\", \"subCode\": \"INVALID_QUERY_INPUT\", \"userFriendlyMessage\": \"An error occurred.\"}, \"message\": \"Missing required argument: \\\"id\\\" (UUID)\"}]}",
+    "dataKeys": [
+     "destroyPerson"
+    ],
+    "dataNulls": {
+     "destroyPerson": true
+    },
+    "errorCodes": [
+     [
+      "BAD_USER_INPUT",
+      "INVALID_QUERY_INPUT",
+      "Missing required argument: \"id\" (UUID)"
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "post-json-missing-argument",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "post-json-typename": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"data\": {\"__typename\": \"Query\"}}",
+    "dataKeys": [
+     "__typename"
+    ],
+    "dataNulls": {
+     "__typename": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "31",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "post-json-typename",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"__typename\": \"Query\"}}",
+    "dataKeys": [
+     "__typename"
+    ],
+    "dataNulls": {
+     "__typename": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "31",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "post-json-typename",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "post-json-unknown-field": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 8, \"line\": 1}], \"message\": \"Cannot query field \\\"bogusRootZzz\\\" on type \\\"Query\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"bogusRootZzz\" on type \"Query\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "167",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "post-json-unknown-field",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 8, \"line\": 1}], \"message\": \"Cannot query field \\\"bogusRootZzz\\\" on type \\\"Query\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"bogusRootZzz\" on type \"Query\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "167",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "post-json-unknown-field",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "put-method": {
+   "differs": [
+    "status",
+    "ct",
+    "te",
+    "cl",
+    "data",
+    "keys",
+    "body"
+   ],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"BAD_REQUEST\"}, \"message\": \"GraphQL only supports GET and POST requests.\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "BAD_REQUEST",
+      null,
+      "GraphQL only supports GET and POST requests."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": "GET, POST",
+     "cache-control": null,
+     "content-length": "107",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "put-method",
+    "method": "PUT",
+    "status": 405
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"people\": {\"totalCount\": 3}}}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "put-method",
+    "method": "PUT",
+    "status": 200
+   }
+  },
+  "query-less-get": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"BAD_REQUEST\"}, \"message\": \"Must provide query string.\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "BAD_REQUEST",
+      null,
+      "Must provide query string."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": "GET, POST",
+     "cache-control": null,
+     "content-length": "89",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "query-less-get",
+    "method": "GET",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"BAD_REQUEST\"}, \"message\": \"Must provide query string.\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "BAD_REQUEST",
+      null,
+      "Must provide query string."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": "GET, POST",
+     "cache-control": null,
+     "content-length": "89",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "query-less-get",
+    "method": "GET",
+    "status": 200
+   }
+  },
+  "selection-under-scalar": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 8, \"line\": 1}], \"message\": \"Cannot query field \\\"findManyPeople\\\" on type \\\"Query\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"findManyPeople\" on type \"Query\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "169",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "selection-under-scalar",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 8, \"line\": 1}], \"message\": \"Cannot query field \\\"findManyPeople\\\" on type \\\"Query\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"findManyPeople\" on type \"Query\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "169",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "selection-under-scalar",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "success-data-only": {
+   "differs": [
+    "ct",
+    "te",
+    "cl",
+    "body"
+   ],
+   "port": {
+    "bodyScrub": "{\"data\": {\"people\": {\"totalCount\": 1}}}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "36",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "success-data-only",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"people\": {\"totalCount\": 2}}}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "success-data-only",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "text-plain-body": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": null,
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "text-plain-body",
+    "method": "POST",
+    "status": 415
+   },
+   "reference": {
+    "bodyScrub": "",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": null,
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "text-plain-body",
+    "method": "POST",
+    "status": 415
+   }
+  },
+  "typename-alongside-root-field": {
+   "differs": [
+    "ct",
+    "te",
+    "cl"
+   ],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"BAD_USER_INPUT\"}, \"message\": \"This query cannot be executed as a single request. Please split it into separate queries.\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "BAD_USER_INPUT",
+      null,
+      "This query cannot be executed as a single request. Please split it into separate queries."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "155",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "typename-alongside-root-field",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"BAD_USER_INPUT\"}, \"message\": \"This query cannot be executed as a single request. Please split it into separate queries.\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "BAD_USER_INPUT",
+      null,
+      "This query cannot be executed as a single request. Please split it into separate queries."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "typename-alongside-root-field",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "undeclared-variable": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 8, \"line\": 1}], \"message\": \"Cannot query field \\\"findManyPeople\\\" on type \\\"Query\\\".\"}, {\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 30, \"line\": 1}, {\"column\": 1, \"line\": 1}],",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"findManyPeople\" on type \"Query\"."
+     ],
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Variable \"$undeclaredN\" is not defined."
+     ]
+    ],
+    "errorCount": 2,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "334",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "undeclared-variable",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 8, \"line\": 1}], \"message\": \"Cannot query field \\\"findManyPeople\\\" on type \\\"Query\\\".\"}, {\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 30, \"line\": 1}, {\"column\": 1, \"line\": 1}],",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"findManyPeople\" on type \"Query\"."
+     ],
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Variable \"$undeclaredN\" is not defined."
+     ]
+    ],
+    "errorCount": 2,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "334",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "undeclared-variable",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "unknown-argument": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 8, \"line\": 1}], \"message\": \"Cannot query field \\\"findManyPeople\\\" on type \\\"Query\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"findManyPeople\" on type \"Query\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "169",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "unknown-argument",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 8, \"line\": 1}], \"message\": \"Cannot query field \\\"findManyPeople\\\" on type \\\"Query\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"findManyPeople\" on type \"Query\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "169",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "unknown-argument",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "unknown-field": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 8, \"line\": 1}], \"message\": \"Cannot query field \\\"bogusRootZzz\\\" on type \\\"Query\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"bogusRootZzz\" on type \"Query\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "167",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "unknown-field",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 8, \"line\": 1}], \"message\": \"Cannot query field \\\"bogusRootZzz\\\" on type \\\"Query\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"bogusRootZzz\" on type \"Query\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "167",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "unknown-field",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "unknown-field-under-connection-node": {
+   "differs": [
+    "ct",
+    "te",
+    "cl"
+   ],
+   "port": {
+    "bodyScrub": "{\"data\": {\"people\": {\"edges\": [{\"node\": {\"bogusZzz\": null, \"id\": \"<uuid>\"}}]}}}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "102",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "unknown-field-under-connection-node",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"data\": {\"people\": {\"edges\": [{\"node\": {\"bogusZzz\": null, \"id\": \"<uuid>\"}}]}}}",
+    "dataKeys": [
+     "people"
+    ],
+    "dataNulls": {
+     "people": false
+    },
+    "errorCodes": [],
+    "errorCount": 0,
+    "hasData": true,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked",
+     "vary": "Origin"
+    },
+    "leg": "unknown-field-under-connection-node",
+    "method": "POST",
+    "status": 200
+   }
+  },
+  "wrong-argument-type": {
+   "differs": [],
+   "port": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 8, \"line\": 1}], \"message\": \"Cannot query field \\\"findManyPeople\\\" on type \\\"Query\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"findManyPeople\" on type \"Query\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "169",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "wrong-argument-type",
+    "method": "POST",
+    "status": 200
+   },
+   "reference": {
+    "bodyScrub": "{\"errors\": [{\"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}, \"locations\": [{\"column\": 8, \"line\": 1}], \"message\": \"Cannot query field \\\"findManyPeople\\\" on type \\\"Query\\\".\"}]}",
+    "dataKeys": null,
+    "dataNulls": null,
+    "errorCodes": [
+     [
+      "GRAPHQL_VALIDATION_FAILED",
+      null,
+      "Cannot query field \"findManyPeople\" on type \"Query\"."
+     ]
+    ],
+    "errorCount": 1,
+    "hasData": false,
+    "headers": {
+     "allow": null,
+     "cache-control": null,
+     "content-length": "169",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null,
+     "vary": "Origin"
+    },
+    "leg": "wrong-argument-type",
+    "method": "POST",
+    "status": 200
+   }
+  }
+ },
+ "mode": "writer-battery",
+ "port": "http://127.0.0.1:3093",
+ "readOnly": true,
+ "reference": "http://127.0.0.1:3001",
+ "totals": {
+  "agree_body": 35,
+  "agree_cl": 23,
+  "agree_ct": 29,
+  "agree_data": 42,
+  "agree_etag": 47,
+  "agree_keys": 42,
+  "agree_te": 30,
+  "diverging": 25,
+  "legs": 48,
+  "matching": 23
+ }
+}

@@ -1,0 +1,13 @@
+== signUp arg declarations ==
+4470:    ("signUp", "AvailableWorkspacesAndAccessTokens"),
+5076:    ("signUp", "AvailableWorkspacesAndAccessTokens!"),
+6895:        "signUp",
+14154:                "signUp",
+== args near signUp ==
+== SIGN_UP_FIELD arm ==
+1381:pub const SIGN_UP_FIELD: &str = "signUp";
+1404:    SIGN_UP_FIELD,
+1446:        SIGN_UP_FIELD => sign_up(state, selection, variables).await,
+== REST sign-up handler signature ==
+crates/server/src/auth/service.rs:20:pub struct SignUpInput {
+crates/server/src/auth/service.rs:95:pub async fn sign_up(state: &AppState, input: SignUpInput) -> AuthResult<SignedUp> {

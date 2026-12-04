@@ -1,0 +1,20 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/core-transport/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.27s
+     Running unittests src/lib.rs (/tmp/nudge-target-core-transport/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+probe unknown-field-under-connection-node ct=application/json cl=None tag=None size=None body={"data":{"people":{"edges":[]}}}
+probe missing-required-argument ct=application/json cl=None tag=None size=None body={"data":{"destroyPerson":null},"errors":[{"message":"Missing required argument: \"id\" (UUID)","extensions":{"subCode":"INVALID_QUERY_INPUT","userFriendlyMessage":"An error occurred.","code":"BAD_USER_INPUT"}}]}
+probe typename-alongside-root-field ct=application/json cl=None tag=None size=None body={"errors":[{"message":"This query cannot be executed as a single request. Please split it into separate queries.","extensions":{"code":"BAD_USER_INPUT"}}]}
+probe page-layout-create-bad-payload ct=application/json cl=None tag=None size=None body={"data":{"createPerson":null},"errors":[{"message":"Missing required argument: \"data\" (object)","extensions":{"subCode":"INVALID_QUERY_INPUT","userFriendlyMessage":"An error occurred.","code":"BAD_USER_INPUT"}}]}
+probe page-layout-destroy-bad-payload ct=application/json cl=None tag=None size=None body={"data":{"destroyPerson":null},"errors":[{"message":"Missing required argument: \"id\" (UUID)","extensions":{"subCode":"INVALID_QUERY_INPUT","userFriendlyMessage":"An error occurred.","code":"BAD_USER_INPUT"}}]}
+probe control-root-level-refusal ct=application/json; charset=utf-8 cl=Some("167") tag=None size=Some(167) body={"errors":[{"message":"Cannot query field \"bogusRootZzz\" on type \"Query\".","locations":[{"line":1,"column":8}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+probe control-meta-field-answer ct=application/json; charset=utf-8 cl=Some("31") tag=None size=Some(31) body={"data":{"__typename":"Query"}}
+test query::entry::graphql::tests::every_core_writer_case_carries_the_framing_that_writer_owns ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2674 filtered out; finished in 2.03s
+
+PROBE_RC=0
+PROBE_DONE=1
+LIVE_3093_LISTENERS=0
+WIRE_DONE=1

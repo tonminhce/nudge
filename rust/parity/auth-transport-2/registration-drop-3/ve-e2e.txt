@@ -1,0 +1,11 @@
+user_rows_ve_probe_before=1
+SEEDED ws=9672d00b-bcf5-49e8-b0b1-3f08e1d95b77 user=556bbb9e-1008-43b7-86b4-0524283c0446 userWorkspace=0c89727d-aa62-4c54-a7ed-27e0352797e1 appToken=5dd9c19d-5b7e-4ac5-b7f7-6856073545f1 token_type=EMAIL_VERIFICATION_TOKEN
+STEP0 getPublicWorkspaceDataByDomain id=9672d00b-bcf5-49e8-b0b1-3f08e1d95b77 matches_seeded_ws=yes errors=0
+STEP1 verifyEmailAndGetLoginToken loginToken_len=468 error=
+STEP2 getAuthTokensFromLoginToken accessToken_len=590 error=
+STEP3 currentUser id= ws= error=INTERNAL_SERVER_ERROR id_matches_seeded=no ws_matches_seeded=no
+STEP4 invalid_token_error=FORBIDDEN subCode=INVALID_TOKEN
+PROBE /auth/verify-email port_get=404 port_post=404 ref_get=404 ref_post=404
+PROBE /auth/workspace-invitations port_get=401 port_post=401 ref_get=404 ref_post=404
+CLEANUP deleted_user=ve-probe-1796394652@nudge.test
+ve-probe-1796394681@nudge.test user_rows_ve_probe_after=0
