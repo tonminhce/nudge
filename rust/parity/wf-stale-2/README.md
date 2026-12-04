@@ -87,6 +87,11 @@ Reference path root, abbreviated `REF` below:
   (`cron.job.ts:160`, `"enqueuedAt" < $3` with a JS `Date`); the port computes the cutoff in
   SQL with `make_interval(secs => $2::double precision)` (`repository.rs:353`). Same predicate
   shape, different place for the arithmetic.
+* The two sweeps handle a failed workspace listing differently: the staled sweep warns and returns
+  the work already done (`recovery.rs:638-647`), the retention sweep propagates
+  (`recovery.rs:775-782`). Neither is observable from a pin on a healthy database; the asymmetry is
+  inherited from the order the two legs were written in and is worth flattening if the integrator
+  prefers one policy.
 
 ## Defects the lane's own leg tests caught
 
