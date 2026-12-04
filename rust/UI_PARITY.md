@@ -12612,6 +12612,30 @@ The same artifact stamps the REST side: `/auth/email-password-reset-link`,
 `/auth/resend-email-verification-token` and `/auth/check-user` answer **404** on the lane build, while
 `/auth/sign-up` (422) and `/auth/workspace-invitations` (401) are still registered.
 
+### Before/after for the six roots that left `STUB_ROOTS`
+
+Same request-shaped instrument run against two revisions, so the pair is comparable
+(`rust/parity/auth-transport-2/legs/stub-class-before-after-2026-12-04.json`): **147 REST call sites
+over 43 paths at `98982960` → 133 over 38 paths at `19e818d4`**, and the whole −14 / −5 sits in the
+reset/verification family. The `signUp` row did not move for a reason that is not stubness.
+
+| root (real since `1b3b4a1d`) | REST path | sites before | sites after | call sites at `98982960` |
+| --- | --- | --- | --- | --- |
+| `emailPasswordResetLink` | `/auth/email-password-reset-link` | 4 | 0 | `rust/tools/e2e/account-tokens.inc.sh:33` `:37` `:39` `:41` |
+| `validatePasswordResetToken` | `/auth/validate-password-reset-token` | 3 | 0 | `rust/tools/e2e/account-tokens.inc.sh:55` `:79` `:85` |
+| `updatePasswordViaResetToken` | `/auth/update-password-via-reset-token` | 2 | 0 | `rust/tools/e2e/account-tokens.inc.sh:60` `:89` |
+| `verifyEmailAndGetLoginToken` | `/auth/verify-email` | 4 | 0 | `rust/tools/e2e/account-tokens.inc.sh:92` `:105` `:117` `:121` |
+| `resendEmailVerificationToken` | `/auth/resend-email-verification-token` | 1 | 0 | `rust/tools/e2e/account-tokens.inc.sh:125` |
+| `signUp` | `/auth/sign-up` | 10 | 10 | 7 of them in the DTO table above, 3 in the cookie table |
+
+Nothing else moved on this tip: every remaining path either names a `STUB_ROOTS` entry (the 81), needs
+the cookie transport (the 31), is a redirect/form leg (the 12), or is one of the 2 measured
+`currentUser` refusals. The five registrations the drop owner has already deleted are now evidenced
+two-sided - `rust/parity/auth-transport-2/legs/dropped-paths-two-sided-404-2026-12-04.json` shows
+reference `:3001` **and** port `:3047` answering `404` with the same Nest template
+`Cannot POST <path>` for each, and the reference's `core."user"`/`workspace`/`"appToken"`/`"apiKey"`
+counts identical before and after the probe (76 / 67 / 2310 / 8), so the battery wrote nothing there.
+
 ### Harness totals as measured
 
 Letters match `rust/parity/auth-transport-2/legs/harness-fail-set-ab-2026-12-04.txt`.

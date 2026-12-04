@@ -1,0 +1,268 @@
+{
+ "instrument": "request-shaped call-site census, rust/tools/auth-e2e.sh + rust/tools/e2e/*.inc.sh",
+ "before_rev": "98982960",
+ "after_rev": "19e818d4",
+ "total_sites_before": 147,
+ "total_sites_after": 133,
+ "distinct_paths_before": 43,
+ "distinct_paths_after": 38,
+ "six_real_roots": {
+  "emailPasswordResetLink": {
+   "rest_path": "/auth/email-password-reset-link",
+   "sites_before": 4,
+   "sites_after": 0,
+   "before_sites": [
+    "rust/tools/e2e/account-tokens.inc.sh:33(post)",
+    "rust/tools/e2e/account-tokens.inc.sh:37(post)",
+    "rust/tools/e2e/account-tokens.inc.sh:39(post)",
+    "rust/tools/e2e/account-tokens.inc.sh:41(post)"
+   ],
+   "after_sites": []
+  },
+  "validatePasswordResetToken": {
+   "rest_path": "/auth/validate-password-reset-token",
+   "sites_before": 3,
+   "sites_after": 0,
+   "before_sites": [
+    "rust/tools/e2e/account-tokens.inc.sh:55(post)",
+    "rust/tools/e2e/account-tokens.inc.sh:79(post)",
+    "rust/tools/e2e/account-tokens.inc.sh:85(post)"
+   ],
+   "after_sites": []
+  },
+  "updatePasswordViaResetToken": {
+   "rest_path": "/auth/update-password-via-reset-token",
+   "sites_before": 2,
+   "sites_after": 0,
+   "before_sites": [
+    "rust/tools/e2e/account-tokens.inc.sh:60(post)",
+    "rust/tools/e2e/account-tokens.inc.sh:89(post)"
+   ],
+   "after_sites": []
+  },
+  "resendEmailVerificationToken": {
+   "rest_path": "/auth/resend-email-verification-token",
+   "sites_before": 1,
+   "sites_after": 0,
+   "before_sites": [
+    "rust/tools/e2e/account-tokens.inc.sh:125(post)"
+   ],
+   "after_sites": []
+  },
+  "verifyEmailAndGetLoginToken": {
+   "rest_path": "/auth/verify-email",
+   "sites_before": 4,
+   "sites_after": 0,
+   "before_sites": [
+    "rust/tools/e2e/account-tokens.inc.sh:92(post)",
+    "rust/tools/e2e/account-tokens.inc.sh:105(post)",
+    "rust/tools/e2e/account-tokens.inc.sh:117(post)",
+    "rust/tools/e2e/account-tokens.inc.sh:121(post)"
+   ],
+   "after_sites": []
+  },
+  "signUp": {
+   "rest_path": "/auth/sign-up",
+   "sites_before": 10,
+   "sites_after": 10,
+   "before_sites": [
+    "rust/tools/auth-e2e.sh:143(post)",
+    "rust/tools/auth-e2e.sh:162(post)",
+    "rust/tools/auth-e2e.sh:249(post_cookie_flow)",
+    "rust/tools/e2e/account-tokens.inc.sh:24(at_capture)",
+    "rust/tools/e2e/account-tokens.inc.sh:134(post)",
+    "rust/tools/e2e/impersonation-success.inc.sh:27(post)",
+    "rust/tools/e2e/two-factor.inc.sh:39(post)",
+    "rust/tools/e2e/workspace-lifecycle.inc.sh:5(post)",
+    "rust/tools/e2e/workspace-lifecycle.inc.sh:66(post)",
+    "rust/tools/e2e/workspace-lifecycle.inc.sh:125(post_cookie_flow)"
+   ],
+   "after_sites": [
+    "rust/tools/auth-e2e.sh:173(post)",
+    "rust/tools/auth-e2e.sh:192(post)",
+    "rust/tools/auth-e2e.sh:279(post_cookie_flow)",
+    "rust/tools/e2e/account-tokens.inc.sh:24(at_capture)",
+    "rust/tools/e2e/account-tokens.inc.sh:149(post)",
+    "rust/tools/e2e/impersonation-success.inc.sh:27(post)",
+    "rust/tools/e2e/two-factor.inc.sh:39(post)",
+    "rust/tools/e2e/workspace-lifecycle.inc.sh:5(post)",
+    "rust/tools/e2e/workspace-lifecycle.inc.sh:66(post)",
+    "rust/tools/e2e/workspace-lifecycle.inc.sh:125(post_cookie_flow)"
+   ]
+  }
+ },
+ "every_path": {
+  "/auth/api-keys": {
+   "before": 6,
+   "after": 6
+  },
+  "/auth/api-keys/revoke": {
+   "before": 1,
+   "after": 1
+  },
+  "/auth/api-keys/token": {
+   "before": 4,
+   "after": 4
+  },
+  "/auth/email-password-reset-link": {
+   "before": 4,
+   "after": 0
+  },
+  "/auth/google": {
+   "before": 2,
+   "after": 2
+  },
+  "/auth/google/redirect": {
+   "before": 2,
+   "after": 2
+  },
+  "/auth/impersonate": {
+   "before": 8,
+   "after": 8
+  },
+  "/auth/impersonation/tokens": {
+   "before": 2,
+   "after": 2
+  },
+  "/auth/login-token": {
+   "before": 3,
+   "after": 3
+  },
+  "/auth/me": {
+   "before": 16,
+   "after": 16
+  },
+  "/auth/microsoft": {
+   "before": 2,
+   "after": 2
+  },
+  "/auth/oidc/callback": {
+   "before": 2,
+   "after": 2
+  },
+  "/auth/oidc/login/$SSO_UNKNOWN_IDP": {
+   "before": 1,
+   "after": 1
+  },
+  "/auth/oidc/login/not-a-uuid": {
+   "before": 1,
+   "after": 1
+  },
+  "/auth/otp/backup-codes": {
+   "before": 1,
+   "after": 1
+  },
+  "/auth/otp/backup-codes/status": {
+   "before": 3,
+   "after": 3
+  },
+  "/auth/otp/method/delete": {
+   "before": 1,
+   "after": 1
+  },
+  "/auth/otp/provision": {
+   "before": 2,
+   "after": 2
+  },
+  "/auth/otp/provision-user": {
+   "before": 1,
+   "after": 1
+  },
+  "/auth/otp/recovery/generate": {
+   "before": 1,
+   "after": 1
+  },
+  "/auth/otp/recovery/tokens": {
+   "before": 4,
+   "after": 4
+  },
+  "/auth/otp/tokens": {
+   "before": 4,
+   "after": 4
+  },
+  "/auth/otp/verify": {
+   "before": 2,
+   "after": 2
+  },
+  "/auth/resend-email-verification-token": {
+   "before": 1,
+   "after": 0
+  },
+  "/auth/roles": {
+   "before": 8,
+   "after": 8
+  },
+  "/auth/saml/callback/$SSO_UNKNOWN_IDP": {
+   "before": 1,
+   "after": 1
+  },
+  "/auth/saml/login/$SSO_UNKNOWN_IDP": {
+   "before": 1,
+   "after": 1
+  },
+  "/auth/saml/metadata/11111111-2222-3333-4444-555555555555": {
+   "before": 1,
+   "after": 1
+  },
+  "/auth/sign-out": {
+   "before": 1,
+   "after": 1
+  },
+  "/auth/sign-up": {
+   "before": 10,
+   "after": 10
+  },
+  "/auth/sso/exchange-token": {
+   "before": 3,
+   "after": 3
+  },
+  "/auth/stop-impersonation": {
+   "before": 3,
+   "after": 3
+  },
+  "/auth/token": {
+   "before": 3,
+   "after": 3
+  },
+  "/auth/tokens": {
+   "before": 4,
+   "after": 4
+  },
+  "/auth/update-password-via-reset-token": {
+   "before": 2,
+   "after": 0
+  },
+  "/auth/validate-password-reset-token": {
+   "before": 3,
+   "after": 0
+  },
+  "/auth/verify-email": {
+   "before": 4,
+   "after": 0
+  },
+  "/auth/workspace": {
+   "before": 6,
+   "after": 6
+  },
+  "/auth/workspace-invitations": {
+   "before": 12,
+   "after": 12
+  },
+  "/auth/workspace-invitations/accept": {
+   "before": 6,
+   "after": 6
+  },
+  "/auth/workspace-invitations/delete": {
+   "before": 2,
+   "after": 2
+  },
+  "/auth/workspace-invitations/resend": {
+   "before": 1,
+   "after": 1
+  },
+  "/auth/workspace/activate": {
+   "before": 2,
+   "after": 2
+  }
+ }
+}
