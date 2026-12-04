@@ -89,20 +89,20 @@ warning: function `find_server_tool` is never used
    |              ^^^^^^^^^^^^^^^^
 
 warning: `nudge-server` (lib test) generated 14 warnings
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 42s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 49.65s
      Running unittests src/lib.rs (/tmp/nudge-target-mcp-tool/debug/deps/nudge_server-7a0bfcf78fe21c65)
 
 running 23 tests
+test workflow::actions::live::live_step_db_tests::a_live_load_balanced_pick_without_configuration_fails_as_a_step_error ... ok
 test workflow::actions::live::live_step_db_tests::a_live_classify_step_reads_questions_a_previous_step_rendered ... ok
+test workflow::actions::live::live_step_db_tests::a_live_logic_function_step_refuses_at_the_disabled_driver ... ok
+test workflow::actions::live::live_step_db_tests::a_live_create_calendar_step_refuses_before_the_event_is_written ... ok
+test workflow::actions::live::live_step_db_tests::a_live_agent_step_refuses_before_an_agent_starts ... ok
+test workflow::actions::live::live_step_db_tests::a_live_load_balanced_pick_keeps_the_first_candidate_on_a_tie ... ok
 test workflow::actions::live::live_step_db_tests::a_live_classify_step_refuses_before_any_model_answers ... ok
 test workflow::actions::live::live_step_db_tests::a_live_load_balanced_pick_chooses_the_company_with_the_fewest_people ... ok
-test workflow::actions::live::live_step_db_tests::a_live_load_balanced_pick_without_configuration_fails_as_a_step_error ... ok
-test workflow::actions::live::live_step_db_tests::a_live_load_balanced_pick_keeps_the_first_candidate_on_a_tie ... ok
 test workflow::actions::live::live_step_db_tests::a_live_agent_step_reads_a_recipient_a_previous_step_rendered ... ok
-test workflow::actions::live::live_step_db_tests::a_live_agent_step_refuses_before_an_agent_starts ... ok
 test workflow::actions::live::live_step_db_tests::a_live_code_step_refuses_at_the_disabled_builder ... ok
-test workflow::actions::live::live_step_db_tests::a_live_create_calendar_step_refuses_before_the_event_is_written ... ok
-test workflow::actions::live::live_step_db_tests::a_live_logic_function_step_refuses_at_the_disabled_driver ... ok
 test workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_fails_as_a_system_error_when_the_server_cannot_be_reached ... ok
 test workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_a_tool_input_that_is_not_an_object ... FAILED
 test workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_a_tool_the_server_no_longer_offers ... FAILED
@@ -121,7 +121,7 @@ failures:
 
 ---- workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_a_tool_input_that_is_not_an_object stdout ----
 
-thread 'workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_a_tool_input_that_is_not_an_object' (42887643) panicked at crates/server/src/workflow/actions/live.rs:1874:9:
+thread 'workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_a_tool_input_that_is_not_an_object' (43032247) panicked at crates/server/src/workflow/actions/live.rs:1874:9:
 assertion `left == right` failed
   left: Some("MCP_TOOL action execution is not available in this build")
  right: Some("Tool input of search must resolve to an object")
@@ -129,28 +129,28 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
 ---- workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_a_tool_the_server_no_longer_offers stdout ----
 
-thread 'workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_a_tool_the_server_no_longer_offers' (42887679) panicked at crates/server/src/workflow/actions/live.rs:1838:9:
+thread 'workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_a_tool_the_server_no_longer_offers' (43032277) panicked at crates/server/src/workflow/actions/live.rs:1838:9:
 assertion `left == right` failed
   left: Some("MCP_TOOL action execution is not available in this build")
  right: Some("MCP server Search Server no longer offers the tool search")
 
 ---- workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_an_inactive_mcp_server stdout ----
 
-thread 'workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_an_inactive_mcp_server' (42887781) panicked at crates/server/src/workflow/actions/live.rs:1802:9:
+thread 'workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_an_inactive_mcp_server' (43032325) panicked at crates/server/src/workflow/actions/live.rs:1802:9:
 assertion `left == right` failed
   left: Some("MCP_TOOL action execution is not available in this build")
  right: Some("MCP server Retired Server is inactive")
 
 ---- workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_an_unknown_mcp_server stdout ----
 
-thread 'workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_an_unknown_mcp_server' (42887842) panicked at crates/server/src/workflow/actions/live.rs:1766:9:
+thread 'workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_an_unknown_mcp_server' (43032343) panicked at crates/server/src/workflow/actions/live.rs:1766:9:
 assertion `left == right` failed
   left: Some("MCP_TOOL action execution is not available in this build")
  right: Some("MCP server with id 01111111-1111-4111-8111-111111111111 not found")
 
 ---- workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_when_the_workspace_flag_is_off stdout ----
 
-thread 'workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_when_the_workspace_flag_is_off' (42888010) panicked at crates/server/src/workflow/actions/live.rs:1736:9:
+thread 'workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_when_the_workspace_flag_is_off' (43032374) panicked at crates/server/src/workflow/actions/live.rs:1736:9:
 assertion `left == right` failed: the reference raises WorkflowActionType 'MCP_TOOL' is not enabled as INVALID_STEP_TYPE
   left: Some("MCP_TOOL action execution is not available in this build")
  right: Some("WorkflowActionType 'MCP_TOOL' is not enabled")
@@ -163,6 +163,6 @@ failures:
     workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_an_unknown_mcp_server
     workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_when_the_workspace_flag_is_off
 
-test result: FAILED. 18 passed; 5 failed; 0 ignored; 0 measured; 2596 filtered out; finished in 54.04s
+test result: FAILED. 18 passed; 5 failed; 0 ignored; 0 measured; 2596 filtered out; finished in 15.26s
 
 error: test failed, to rerun pass `-p nudge-server --lib`

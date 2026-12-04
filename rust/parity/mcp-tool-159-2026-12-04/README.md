@@ -89,3 +89,31 @@ every MCP_TOOL step falls through to the build-gap arm and answers
 `MCP_TOOL action execution is not available in this build`, so the pins that expect the reference's
 answer go red. The logs are `flip-red-mcp-tool.log` and `flip-green-mcp-tool.log`, with the markers in
 `flip-markers.txt`.
+
+## The ledger
+
+`sh rust/tools/measure-batch-ledger.sh`, run in this worktree with `NUDGE_BIN` pointed at this
+branch's binary, moved **no** ledger row. The two runs below are the same instrument on the two tips:
+
+| Run | Tip | Totals | Ledger row set |
+| --- | --- | --- | --- |
+| `ledger-branch.json` | this branch | `rows=64 apiDivergences=62 dataDerived=0 gaps=2` | 50 rows |
+| `ledger-base-cdce8697.json` | `cdce8697` (the base) | `rows=64 apiDivergences=62 dataDerived=0 gaps=2` | 50 rows, **the same 50** |
+
+The row sets are identical (0 added, 0 removed, every count equal), so the branch changes nothing
+the API-surface differ can see.
+
+That is the expected result, not a gap in the measurement: the differ scores the GraphQL and REST
+surface, and the reference stores a workflow step's settings as arbitrary JSON, so there is no
+`McpToolStepInput` type and no MCP_TOOL root to diverge over. MCP_TOOL execution semantics is a
+step-behaviour contract, and it is pinned in the port by the six pins above rather than by a ledger
+row.
+
+The published ledger on this repo's `main` reads 65 rows / 4 gaps
+(`rust/parity/backend/api-surface-diff-2026-12-04-9b93b1e9-seeded.json`). The 65 → 64 difference is
+**not** this branch: measuring the base `cdce8697` with the same instrument in the same session
+produced the same 64 / 2. The movement is in the `error-contentType` and `error-envelope` families —
+the expired-token probe reached the expiry rejection on both sides this time, which closed two
+measurement-gap markers and moved one expired-token case out of the `malformed-bearer` bucket. Both
+tips moved identically, so the delta belongs to the probe's state, not to any code in this branch.
+

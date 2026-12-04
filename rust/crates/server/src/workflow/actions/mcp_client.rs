@@ -5,6 +5,7 @@ use serde_json::{json, Map, Value};
 use sqlx::PgPool;
 use uuid::Uuid;
 
+use crate::routes::discovery::MCP_PROTOCOL_VERSION;
 use crate::secure_http::client::SecureHttpClient;
 use crate::secure_http::error::OutboundRequestContext;
 use crate::workflow::actions::action_type::{step_type_of, WorkflowActionType};
@@ -15,7 +16,6 @@ use crate::workflow::actions::exec::{
     MCP_TOOL_TOOL_NOT_FOUND_MESSAGE,
 };
 
-pub const MCP_PROTOCOL_VERSION: &str = "2025-06-18";
 pub const MCP_CLIENT_NAME: &str = "nudge";
 pub const MCP_CLIENT_VERSION: &str = "1.0.0";
 pub const MCP_CALL_TIMEOUT_MS: u64 = 60_000;
