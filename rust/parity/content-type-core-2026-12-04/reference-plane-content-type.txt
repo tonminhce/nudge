@@ -1,0 +1,13 @@
+healthz=200
+census-before: http=200 totalCount=1
+LEG core/unknown-field-under-connection-node http=200 content-type='application/json' transfer=chunked bodyLen=102 errors=0 data=object code=None message=''
+LEG core/missing-required-argument http=200 content-type='application/json' transfer=chunked bodyLen=211 errors=1 data=object code='BAD_USER_INPUT' message='Missing required argument: "id" (UUID)'
+LEG core/typename-alongside-root-field http=200 content-type='application/json' transfer=chunked bodyLen=155 errors=1 data=null code='BAD_USER_INPUT' message='This query cannot be executed as a single request. Please sp'
+LEG core/page-layout-create-bad-payload http=200 content-type='application/json' transfer=chunked bodyLen=214 errors=1 data=object code='BAD_USER_INPUT' message='Missing required argument: "data" (object)'
+LEG core/page-layout-destroy-bad-payload http=200 content-type='application/json' transfer=chunked bodyLen=211 errors=1 data=object code='BAD_USER_INPUT' message='Missing required argument: "id" (UUID)'
+LEG metadata/unknown-field-under-connection-node http=200 content-type='application/json; charset=utf-8' transfer=None bodyLen=165 errors=1 data=null code='GRAPHQL_VALIDATION_FAILED' message='Cannot query field "bogusZzz" on type "Object".'
+LEG metadata/missing-required-argument http=200 content-type='application/json; charset=utf-8' transfer=None bodyLen=216 errors=1 data=null code='GRAPHQL_VALIDATION_FAILED' message='Field "getPageLayoutWidget" argument "id" of type "String!" '
+LEG metadata/typename-alongside-root-field http=200 content-type='application/json; charset=utf-8' transfer=None bodyLen=108 errors=0 data=object code=None message=''
+LEG metadata/page-layout-create-bad-payload http=200 content-type='application/json; charset=utf-8' transfer=None bodyLen=232 errors=1 data=null code='GRAPHQL_VALIDATION_FAILED' message='Field "createPageLayout" argument "input" of type "CreatePag'
+LEG metadata/page-layout-destroy-bad-payload http=200 content-type='application/json; charset=utf-8' transfer=None bodyLen=412 errors=2 data=null code='GRAPHQL_VALIDATION_FAILED' message='Field "destroyPageLayout" must not have a selection since ty'
+census-after: http=200 totalCount=1

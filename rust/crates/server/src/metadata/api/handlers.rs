@@ -264,6 +264,7 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         {
             crate::ai::dispatch(ctx).await
         }
+        "resendWorkspaceInvitation" if !ctx.is_query => resend_workspace_invitation_root(ctx).await,
         name if super::service::stub_root(name).is_some() => stub_root(ctx).await,
         _ => Err(GraphQlError::validation(format!(
             "Cannot query field \"{operation_name}\" on type."
@@ -1578,8 +1579,38 @@ fn public_argument_text(
         .map(str::to_string)
 }
 
+async fn resend_workspace_invitation_root(
+    ctx: &OperationContext<'_>,
+) -> Result<Value, GraphQlError> {
+    let app_token_id = argument_value(ctx, "appTokenId");
+    let Some(app_token_id) = app_token_id.as_str() else {
+        return Err(GraphQlError::validation(
+            "Field \"resendWorkspaceInvitation\" argument \"appTokenId\" of type \"String!\" is \
+             required, but it was not provided.",
+        ));
+    };
+    let Ok(app_token_id) = Uuid::parse_str(app_token_id) else {
+        return Err(GraphQlError::internal(format!(
+            "invalid input syntax for type uuid: \"{app_token_id}\""
+        ))
+        .with_user_friendly_message("An error occurred."));
+    };
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let axum::Json(payload) = crate::auth::account_tokens::resend_workspace_invitation(
+        axum::extract::State(ctx.state.clone()),
+        auth.clone(),
+        axum::Json(crate::auth::account_tokens::AppTokenIdInput { app_token_id }),
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?;
+    Ok(payload)
+}
+
 fn auth_friendly_message(code: &str) -> &'static str {
     match code {
+        "INVALID_INVITATION" => "There is an issue with your invitation. Please try again.",
         "USER_NOT_FOUND" => "User not found.",
         "USER_WORKSPACE_NOT_FOUND" => "User workspace not found.",
         "EMAIL_NOT_VERIFIED" => "Email is not verified.",
@@ -6307,7 +6338,9 @@ mod tests {
             .expect("cleaning up the page layout fixture workspace");
     }
 
+    use super::dispatch;
     use super::dispatch_public;
+    use super::OperationContext;
     use crate::auth::jwt_service::TokenType;
     use crate::metadata::api::graphql::parse_request;
     use crate::metadata::api::graphql::select_operation;
@@ -7346,6 +7379,159 @@ mod tests {
              catalogue fallback of \"An error occurred.\" would not reproduce \
              (reference-auth-envelope.txt, LEG verifyEmailAndGetLoginToken-dead)"
         );
+    }
+
+    #[test]
+    fn the_invitation_refusal_renders_the_reference_friendly_message() {
+        let mapped = super::auth_graphql_error(&crate::auth::error::AuthError::new(
+            403,
+            "INVALID_INVITATION",
+            "Invalid appToken",
+        ));
+
+        assert_eq!(
+            (mapped.code, mapped.message.as_str()),
+            ("INTERNAL_SERVER_ERROR", "Invalid appToken"),
+            "the reference answers the dead-appToken leg of resendWorkspaceInvitation with \
+             INTERNAL_SERVER_ERROR, so the auth layer's 403 must not be re-labelled forbidden \
+             (rust/parity/resend-invitation-2fa-2026-12-04/reference-invitation-envelope.txt, \
+             LEG resendWorkspaceInvitation-dead-app-token-id)"
+        );
+        assert_eq!(
+            mapped.extensions["userFriendlyMessage"],
+            json!("There is an issue with your invitation. Please try again."),
+            "the invitation refusal carries its own descriptor, not the catalogue's fallback"
+        );
+        assert_eq!(
+            mapped.extensions["subCode"],
+            json!("INVALID_INVITATION"),
+            "the refusal keeps the auth code as its subCode, which is the plane's own convention \
+             and the one extra key the measured reference envelope does not carry"
+        );
+    }
+
+    #[tokio::test]
+    async fn the_auth_root_resend_workspace_invitation_reaches_the_invitation_lookup() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the invitation-resend test state");
+
+        let (email, _, workspace_id, _, user_id) = seed_sign_in_workspace(&state.core_pool).await;
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+        let variables = json!({});
+
+        let dead = selected_root(
+            r#"mutation { resendWorkspaceInvitation(appTokenId: "00000000-dead-4000-8000-000000000000") { result { id } errors } }"#,
+        );
+        let ctx = OperationContext {
+            state: &state,
+            workspace_id,
+            auth: Some(&auth),
+            selection: &dead.field,
+            variables: &variables,
+            is_query: false,
+        };
+        let payload = dispatch(&ctx).await;
+        assert!(
+            payload.data.is_none(),
+            "a dead app token must be refused by the invitation lookup rather than answered with \
+             the SendInvitations stub node: {:?}",
+            payload.data
+        );
+        let error = payload
+            .errors
+            .first()
+            .expect("an app token with no row is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("INTERNAL_SERVER_ERROR", "Invalid appToken"),
+            "the reference refuses a dead appTokenId with this exact pair"
+        );
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("There is an issue with your invitation. Please try again."),
+            "the dispatched answer reaches the auth handler, which is the only writer of the \
+             invitation descriptor on this plane"
+        );
+
+        let malformed = selected_root(
+            r#"mutation { resendWorkspaceInvitation(appTokenId: "") { result { id } errors } }"#,
+        );
+        let ctx = OperationContext {
+            state: &state,
+            workspace_id,
+            auth: Some(&auth),
+            selection: &malformed.field,
+            variables: &variables,
+            is_query: false,
+        };
+        let payload = dispatch(&ctx).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("an empty app token id is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "INTERNAL_SERVER_ERROR",
+                "invalid input syntax for type uuid: \"\""
+            ),
+            "the reference passes the empty string to its uuid cast, so an empty appTokenId is a \
+             cast refusal rather than the DTO's should-not-be-empty rule"
+        );
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("An error occurred."),
+            "the cast refusal has no descriptor of its own"
+        );
+
+        let absent =
+            selected_root(r#"mutation { resendWorkspaceInvitation { result { id } errors } }"#);
+        let ctx = OperationContext {
+            state: &state,
+            workspace_id,
+            auth: Some(&auth),
+            selection: &absent.field,
+            variables: &variables,
+            is_query: false,
+        };
+        let payload = dispatch(&ctx).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("the required String! argument is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "GRAPHQL_VALIDATION_FAILED",
+                "Field \"resendWorkspaceInvitation\" argument \"appTokenId\" of type \"String!\" is required, but it was not provided."
+            ),
+            "appTokenId is required on the reference root, and the refusal is the validator's own \
+             category rather than a user-input one"
+        );
+
+        cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
     }
 
     #[tokio::test]

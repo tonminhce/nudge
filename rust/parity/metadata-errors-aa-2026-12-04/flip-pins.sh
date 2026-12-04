@@ -40,6 +40,10 @@ case "$GROUP" in
     TEST=the_auth_root_
     FILES="$HDL"
     ;;
+  invitation-2fa)
+    TEST="the_invitation_refusal the_auth_root_resend_workspace_invitation the_two_factor_stages"
+    FILES="$HDL $API"
+    ;;
   *)
     TEST=every_reference_located_metadata_error
     FILES="$SEL $GQL"
@@ -74,7 +78,7 @@ git -C "$WT" diff -- $FILES > "$SNAP/baseline.patch" || exit 3
 say "BASELINE_PATCH_LINES=$(wc -l < "$SNAP/baseline.patch" | tr -d ' ')"
 
 run_leg() {
-  cargo test -j 2 -p nudge-server --lib "$TEST" > "$OUT" 2>&1
+  cargo test -j 2 -p nudge-server --lib -- $TEST > "$OUT" 2>&1
   echo "$?"
 }
 
