@@ -1,0 +1,67 @@
+   Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-parity/rust/crates/front-app)
+warning: unused variable: `view_type`
+    --> crates/front-app/src/record_index.rs:1702:5
+     |
+1702 |     view_type: RecordViewType,
+     |     ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_view_type`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `table_state`
+    --> crates/front-app/src/record_index.rs:1703:5
+     |
+1703 |     table_state: RecordTableState,
+     |     ^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_table_state`
+
+warning: unused variable: `all_visible_selected`
+    --> crates/front-app/src/record_index.rs:1704:5
+     |
+1704 |     all_visible_selected: Memo<bool>,
+     |     ^^^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_all_visible_selected`
+
+warning: unused variable: `on_select_all`
+    --> crates/front-app/src/record_index.rs:1705:5
+     |
+1705 |     on_select_all: UnsyncCallback<bool>,
+     |     ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_on_select_all`
+
+warning: unused variable: `column_drag_state`
+    --> crates/front-app/src/record_index.rs:1706:5
+     |
+1706 |     column_drag_state: ColumnDragState,
+     |     ^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_column_drag_state`
+
+warning: unused variable: `column_menu`
+    --> crates/front-app/src/record_index.rs:1707:5
+     |
+1707 |     column_menu: ColumnMenuState,
+     |     ^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_column_menu`
+
+warning: unused variable: `add_column`
+    --> crates/front-app/src/record_index.rs:1708:5
+     |
+1708 |     add_column: AddColumnState,
+     |     ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_add_column`
+
+warning: `nudge-front-app` (bin "nudge-front-app" test) generated 7 warnings (run `cargo fix --bin "nudge-front-app" -p nudge-front-app --tests` to apply 7 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 48.44s
+     Running unittests src/main.rs (/tmp/nudge-target-ui-parity-native/debug/deps/nudge_front_app-1784108bb922ffa0)
+
+running 1 test
+test record_index::tests::the_empty_grid_keeps_the_column_header_row ... FAILED
+
+failures:
+
+---- record_index::tests::the_empty_grid_keeps_the_column_header_row stdout ----
+
+thread 'record_index::tests::the_empty_grid_keeps_the_column_header_row' (43450011) panicked at crates/front-app/src/record_index.rs:7354:13:
+the reference keeps the column header row above the empty state: <div class="record-loading record-grid-empty-host"><div data-animation="empty-state" data-empty-state="" class="record-grid-empty"><div class="record-grid-empty-placeholder"><img src="/images/placeholders/background/no_record_bg.png" alt="" class="record-grid-empty-placeholder-bg"><img src="/images/placeholders/moving-image/no_record.png" alt="" class="record-grid-empty-placeholder-moving"></div><div class="record-grid-empty-content"><div class="record-grid-empty-title">Add your first person</div><div class="record-grid-empty-description">Use our API or add your first person manually</div></div><!></div></div>
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    record_index::tests::the_empty_grid_keeps_the_column_header_row
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 502 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p nudge-front-app --bin nudge-front-app`

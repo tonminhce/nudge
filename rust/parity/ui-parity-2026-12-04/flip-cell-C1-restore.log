@@ -1,5 +1,5 @@
    Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-parity/rust/crates/front-app)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.09s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.62s
      Running unittests src/main.rs (/tmp/nudge-target-ui-parity-native/debug/deps/nudge_front_app-1784108bb922ffa0)
 
 running 13 tests
@@ -17,5 +17,5 @@ test record_index::tests::the_label_identifier_cell_renders_the_avatar_chip_and_
 test record_merge::tests::cancelled_search_completion_cannot_wedge_a_reopened_dialog ... ok
 test records::tests::record_scan_cancellation_is_shared_with_in_flight_clones ... ok
 
-test result: ok. 12 passed; 0 failed; 1 ignored; 0 measured; 489 filtered out; finished in 0.01s
+test result: ok. 12 passed; 0 failed; 1 ignored; 0 measured; 490 filtered out; finished in 0.01s
 

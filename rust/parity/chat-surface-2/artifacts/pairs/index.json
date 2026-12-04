@@ -1,0 +1,1888 @@
+{
+ "instrument": "rust/parity/chat/compare-chat-dom.py + rust/tools/compare-objects-plane-pixels.py",
+ "tolerances": {
+  "geometryPx": 0.6,
+  "colourChannel": 2.0,
+  "colourSpace": "display-p3 normalised to sRGB"
+ },
+ "surfaces": [
+  {
+   "surface": "agents",
+   "theme": "dark",
+   "referenceNodes": 48,
+   "portNodes": 46,
+   "deltaCount": 105,
+   "byKind": {
+    "attribute": 10,
+    "geometry": 14,
+    "node-count": 1,
+    "style": 45,
+    "tag": 32,
+    "text": 3
+   },
+   "pixel": {
+    "sameSize": true,
+    "width": null,
+    "differentPixels": 90945,
+    "differentRatio": 0.017543
+   },
+   "topDeltas": [
+    {
+     "kind": "node-count",
+     "index": null,
+     "tag": 48,
+     "property": null,
+     "reference": null,
+     "port": null,
+     "detail": "the page subtree differs in element count"
+    },
+    {
+     "kind": "style",
+     "index": 0,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div"
+    },
+    {
+     "kind": "geometry",
+     "index": 0,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div"
+    },
+    {
+     "kind": "style",
+     "index": 1,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 1,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div"
+    },
+    {
+     "kind": "style",
+     "index": 2,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 2,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "style",
+     "index": 3,
+     "tag": "div",
+     "property": "backgroundColor",
+     "reference": "rgba(0, 0, 0, 0)",
+     "port": "color(display-p3 0.106 0.106 0.106)",
+     "detail": "div/div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 3,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      221,
+      0,
+      1219,
+      48
+     ],
+     "port": [
+      222,
+      0,
+      1218,
+      48
+     ],
+     "detail": "div/div/div/div"
+    },
+    {
+     "kind": "text",
+     "index": 5,
+     "tag": "div",
+     "property": null,
+     "reference": null,
+     "port": "Agents",
+     "detail": "div/div/div/div"
+    },
+    {
+     "kind": "tag",
+     "index": 6,
+     "tag": "div",
+     "property": null,
+     "reference": null,
+     "port": null,
+     "detail": "div/div/div/span"
+    },
+    {
+     "kind": "attribute",
+     "index": 7,
+     "tag": "span",
+     "property": "aria-hidden",
+     "reference": "true",
+     "port": null,
+     "detail": "div/div/span/span"
+    },
+    {
+     "kind": "attribute",
+     "index": 7,
+     "tag": "span",
+     "property": "data-animated",
+     "reference": "false",
+     "port": null,
+     "detail": "div/div/span/span"
+    },
+    {
+     "kind": "attribute",
+     "index": 7,
+     "tag": "span",
+     "property": "data-color",
+     "reference": "blue",
+     "port": null,
+     "detail": "div/div/span/span"
+    },
+    {
+     "kind": "attribute",
+     "index": 7,
+     "tag": "span",
+     "property": "data-face",
+     "reference": "default",
+     "port": null,
+     "detail": "div/div/span/span"
+    },
+    {
+     "kind": "tag",
+     "index": 9,
+     "tag": "span",
+     "property": null,
+     "reference": null,
+     "port": null,
+     "detail": "span/span/span/div"
+    },
+    {
+     "kind": "tag",
+     "index": 11,
+     "tag": "div",
+     "property": null,
+     "reference": null,
+     "port": null,
+     "detail": "span/div/div/button"
+    },
+    {
+     "kind": "tag",
+     "index": 12,
+     "tag": "button",
+     "property": null,
+     "reference": null,
+     "port": null,
+     "detail": "div/div/button/span"
+    },
+    {
+     "kind": "text",
+     "index": 37,
+     "tag": "div",
+     "property": null,
+     "reference": null,
+     "port": "Add your first Agent",
+     "detail": "img/img/div/div"
+    },
+    {
+     "kind": "text",
+     "index": 38,
+     "tag": "div",
+     "property": null,
+     "reference": null,
+     "port": "Create an Agent to automate your work.",
+     "detail": "img/div/div/div"
+    }
+   ]
+  },
+  {
+   "surface": "agents",
+   "theme": "light",
+   "referenceNodes": 48,
+   "portNodes": 46,
+   "deltaCount": 105,
+   "byKind": {
+    "attribute": 10,
+    "geometry": 14,
+    "node-count": 1,
+    "style": 45,
+    "tag": 32,
+    "text": 3
+   },
+   "pixel": {
+    "sameSize": true,
+    "width": null,
+    "differentPixels": 92546,
+    "differentRatio": 0.017852
+   },
+   "topDeltas": [
+    {
+     "kind": "node-count",
+     "index": null,
+     "tag": 48,
+     "property": null,
+     "reference": null,
+     "port": null,
+     "detail": "the page subtree differs in element count"
+    },
+    {
+     "kind": "style",
+     "index": 0,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div"
+    },
+    {
+     "kind": "geometry",
+     "index": 0,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div"
+    },
+    {
+     "kind": "style",
+     "index": 1,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 1,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div"
+    },
+    {
+     "kind": "style",
+     "index": 2,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 2,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "style",
+     "index": 3,
+     "tag": "div",
+     "property": "backgroundColor",
+     "reference": "rgba(0, 0, 0, 0)",
+     "port": "color(display-p3 0.988 0.988 0.988)",
+     "detail": "div/div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 3,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      221,
+      0,
+      1219,
+      48
+     ],
+     "port": [
+      222,
+      0,
+      1218,
+      48
+     ],
+     "detail": "div/div/div/div"
+    },
+    {
+     "kind": "text",
+     "index": 5,
+     "tag": "div",
+     "property": null,
+     "reference": null,
+     "port": "Agents",
+     "detail": "div/div/div/div"
+    },
+    {
+     "kind": "tag",
+     "index": 6,
+     "tag": "div",
+     "property": null,
+     "reference": null,
+     "port": null,
+     "detail": "div/div/div/span"
+    },
+    {
+     "kind": "attribute",
+     "index": 7,
+     "tag": "span",
+     "property": "aria-hidden",
+     "reference": "true",
+     "port": null,
+     "detail": "div/div/span/span"
+    },
+    {
+     "kind": "attribute",
+     "index": 7,
+     "tag": "span",
+     "property": "data-animated",
+     "reference": "false",
+     "port": null,
+     "detail": "div/div/span/span"
+    },
+    {
+     "kind": "attribute",
+     "index": 7,
+     "tag": "span",
+     "property": "data-color",
+     "reference": "blue",
+     "port": null,
+     "detail": "div/div/span/span"
+    },
+    {
+     "kind": "attribute",
+     "index": 7,
+     "tag": "span",
+     "property": "data-face",
+     "reference": "default",
+     "port": null,
+     "detail": "div/div/span/span"
+    },
+    {
+     "kind": "tag",
+     "index": 9,
+     "tag": "span",
+     "property": null,
+     "reference": null,
+     "port": null,
+     "detail": "span/span/span/div"
+    },
+    {
+     "kind": "tag",
+     "index": 11,
+     "tag": "div",
+     "property": null,
+     "reference": null,
+     "port": null,
+     "detail": "span/div/div/button"
+    },
+    {
+     "kind": "tag",
+     "index": 12,
+     "tag": "button",
+     "property": null,
+     "reference": null,
+     "port": null,
+     "detail": "div/div/button/span"
+    },
+    {
+     "kind": "text",
+     "index": 37,
+     "tag": "div",
+     "property": null,
+     "reference": null,
+     "port": "Add your first Agent",
+     "detail": "img/img/div/div"
+    },
+    {
+     "kind": "text",
+     "index": 38,
+     "tag": "div",
+     "property": null,
+     "reference": null,
+     "port": "Create an Agent to automate your work.",
+     "detail": "img/div/div/div"
+    }
+   ]
+  },
+  {
+   "surface": "chat",
+   "theme": "dark",
+   "referenceNodes": 134,
+   "portNodes": 134,
+   "deltaCount": 8,
+   "byKind": {
+    "geometry": 5,
+    "style": 3
+   },
+   "pixel": {
+    "sameSize": true,
+    "width": null,
+    "differentPixels": 22263,
+    "differentRatio": 0.004295
+   },
+   "topDeltas": [
+    {
+     "kind": "style",
+     "index": 0,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div"
+    },
+    {
+     "kind": "geometry",
+     "index": 0,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div"
+    },
+    {
+     "kind": "style",
+     "index": 1,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 1,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div"
+    },
+    {
+     "kind": "style",
+     "index": 2,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 2,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 47,
+     "tag": "span",
+     "property": null,
+     "reference": [
+      813.7,
+      324.78,
+      40,
+      40
+     ],
+     "port": [
+      810.5,
+      324.78,
+      40,
+      40
+     ],
+     "detail": "span/span/span/span"
+    }
+   ]
+  },
+  {
+   "surface": "chat",
+   "theme": "light",
+   "referenceNodes": 134,
+   "portNodes": 134,
+   "deltaCount": 8,
+   "byKind": {
+    "geometry": 5,
+    "style": 3
+   },
+   "pixel": {
+    "sameSize": true,
+    "width": null,
+    "differentPixels": 15616,
+    "differentRatio": 0.003012
+   },
+   "topDeltas": [
+    {
+     "kind": "style",
+     "index": 0,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div"
+    },
+    {
+     "kind": "geometry",
+     "index": 0,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div"
+    },
+    {
+     "kind": "style",
+     "index": 1,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 1,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div"
+    },
+    {
+     "kind": "style",
+     "index": 2,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 2,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 47,
+     "tag": "span",
+     "property": null,
+     "reference": [
+      813.7,
+      324.78,
+      40,
+      40
+     ],
+     "port": [
+      810.5,
+      324.78,
+      40,
+      40
+     ],
+     "detail": "span/span/span/span"
+    }
+   ]
+  },
+  {
+   "surface": "chat-menu",
+   "theme": "dark",
+   "referenceNodes": 134,
+   "portNodes": 134,
+   "deltaCount": 6,
+   "byKind": {
+    "geometry": 3,
+    "style": 3
+   },
+   "pixel": {
+    "sameSize": true,
+    "width": null,
+    "differentPixels": 21694,
+    "differentRatio": 0.004185
+   },
+   "topDeltas": [
+    {
+     "kind": "style",
+     "index": 0,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div"
+    },
+    {
+     "kind": "geometry",
+     "index": 0,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div"
+    },
+    {
+     "kind": "style",
+     "index": 1,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 1,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div"
+    },
+    {
+     "kind": "style",
+     "index": 2,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 2,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div/div"
+    }
+   ]
+  },
+  {
+   "surface": "chat-menu",
+   "theme": "light",
+   "referenceNodes": 134,
+   "portNodes": 134,
+   "deltaCount": 6,
+   "byKind": {
+    "geometry": 3,
+    "style": 3
+   },
+   "pixel": {
+    "sameSize": true,
+    "width": null,
+    "differentPixels": 15052,
+    "differentRatio": 0.002904
+   },
+   "topDeltas": [
+    {
+     "kind": "style",
+     "index": 0,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div"
+    },
+    {
+     "kind": "geometry",
+     "index": 0,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div"
+    },
+    {
+     "kind": "style",
+     "index": 1,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 1,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div"
+    },
+    {
+     "kind": "style",
+     "index": 2,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 2,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div/div"
+    }
+   ]
+  },
+  {
+   "surface": "chat-thread",
+   "theme": "dark",
+   "referenceNodes": 32,
+   "portNodes": 32,
+   "deltaCount": 7,
+   "byKind": {
+    "geometry": 4,
+    "style": 3
+   },
+   "pixel": {
+    "sameSize": true,
+    "width": null,
+    "differentPixels": 21561,
+    "differentRatio": 0.004159
+   },
+   "topDeltas": [
+    {
+     "kind": "style",
+     "index": 0,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div"
+    },
+    {
+     "kind": "geometry",
+     "index": 0,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div"
+    },
+    {
+     "kind": "style",
+     "index": 1,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 1,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div"
+    },
+    {
+     "kind": "style",
+     "index": 2,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 2,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 11,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      1428,
+      -9999,
+      0,
+      0
+     ],
+     "port": [
+      1440,
+      -9999,
+      0,
+      0
+     ],
+     "detail": "div/div/div/div"
+    }
+   ]
+  },
+  {
+   "surface": "chat-thread",
+   "theme": "light",
+   "referenceNodes": 32,
+   "portNodes": 32,
+   "deltaCount": 7,
+   "byKind": {
+    "geometry": 4,
+    "style": 3
+   },
+   "pixel": {
+    "sameSize": true,
+    "width": null,
+    "differentPixels": 14908,
+    "differentRatio": 0.002876
+   },
+   "topDeltas": [
+    {
+     "kind": "style",
+     "index": 0,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div"
+    },
+    {
+     "kind": "geometry",
+     "index": 0,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div"
+    },
+    {
+     "kind": "style",
+     "index": 1,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 1,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div"
+    },
+    {
+     "kind": "style",
+     "index": 2,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 2,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 11,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      1428,
+      -9999,
+      0,
+      0
+     ],
+     "port": [
+      1440,
+      -9999,
+      0,
+      0
+     ],
+     "detail": "div/div/div/div"
+    }
+   ]
+  },
+  {
+   "surface": "chat-thread-typing",
+   "theme": "dark",
+   "referenceNodes": 32,
+   "portNodes": 32,
+   "deltaCount": 7,
+   "byKind": {
+    "geometry": 4,
+    "style": 3
+   },
+   "pixel": {
+    "sameSize": true,
+    "width": null,
+    "differentPixels": 21561,
+    "differentRatio": 0.004159
+   },
+   "topDeltas": [
+    {
+     "kind": "style",
+     "index": 0,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div"
+    },
+    {
+     "kind": "geometry",
+     "index": 0,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div"
+    },
+    {
+     "kind": "style",
+     "index": 1,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 1,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div"
+    },
+    {
+     "kind": "style",
+     "index": 2,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 2,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 11,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      1428,
+      -9999,
+      0,
+      0
+     ],
+     "port": [
+      1440,
+      -9999,
+      0,
+      0
+     ],
+     "detail": "div/div/div/div"
+    }
+   ]
+  },
+  {
+   "surface": "chat-thread-typing",
+   "theme": "light",
+   "referenceNodes": 32,
+   "portNodes": 32,
+   "deltaCount": 7,
+   "byKind": {
+    "geometry": 4,
+    "style": 3
+   },
+   "pixel": {
+    "sameSize": true,
+    "width": null,
+    "differentPixels": 14908,
+    "differentRatio": 0.002876
+   },
+   "topDeltas": [
+    {
+     "kind": "style",
+     "index": 0,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div"
+    },
+    {
+     "kind": "geometry",
+     "index": 0,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div"
+    },
+    {
+     "kind": "style",
+     "index": 1,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 1,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div"
+    },
+    {
+     "kind": "style",
+     "index": 2,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 2,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 11,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      1428,
+      -9999,
+      0,
+      0
+     ],
+     "port": [
+      1440,
+      -9999,
+      0,
+      0
+     ],
+     "detail": "div/div/div/div"
+    }
+   ]
+  },
+  {
+   "surface": "chat-typing",
+   "theme": "dark",
+   "referenceNodes": 134,
+   "portNodes": 134,
+   "deltaCount": 8,
+   "byKind": {
+    "geometry": 5,
+    "style": 3
+   },
+   "pixel": {
+    "sameSize": true,
+    "width": null,
+    "differentPixels": 22263,
+    "differentRatio": 0.004295
+   },
+   "topDeltas": [
+    {
+     "kind": "style",
+     "index": 0,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div"
+    },
+    {
+     "kind": "geometry",
+     "index": 0,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div"
+    },
+    {
+     "kind": "style",
+     "index": 1,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 1,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div"
+    },
+    {
+     "kind": "style",
+     "index": 2,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 2,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 47,
+     "tag": "span",
+     "property": null,
+     "reference": [
+      813.7,
+      324.78,
+      40,
+      40
+     ],
+     "port": [
+      810.5,
+      324.78,
+      40,
+      40
+     ],
+     "detail": "span/span/span/span"
+    }
+   ]
+  },
+  {
+   "surface": "chat-typing",
+   "theme": "light",
+   "referenceNodes": 134,
+   "portNodes": 134,
+   "deltaCount": 6,
+   "byKind": {
+    "geometry": 3,
+    "style": 3
+   },
+   "pixel": {
+    "sameSize": true,
+    "width": null,
+    "differentPixels": 15052,
+    "differentRatio": 0.002904
+   },
+   "topDeltas": [
+    {
+     "kind": "style",
+     "index": 0,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div"
+    },
+    {
+     "kind": "geometry",
+     "index": 0,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div"
+    },
+    {
+     "kind": "style",
+     "index": 1,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 1,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div"
+    },
+    {
+     "kind": "style",
+     "index": 2,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 2,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div/div"
+    }
+   ]
+  },
+  {
+   "surface": "inbox",
+   "theme": "dark",
+   "referenceNodes": 134,
+   "portNodes": 134,
+   "deltaCount": 8,
+   "byKind": {
+    "geometry": 5,
+    "style": 3
+   },
+   "pixel": {
+    "sameSize": true,
+    "width": null,
+    "differentPixels": 22263,
+    "differentRatio": 0.004295
+   },
+   "topDeltas": [
+    {
+     "kind": "style",
+     "index": 0,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div"
+    },
+    {
+     "kind": "geometry",
+     "index": 0,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div"
+    },
+    {
+     "kind": "style",
+     "index": 1,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 1,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div"
+    },
+    {
+     "kind": "style",
+     "index": 2,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 2,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 47,
+     "tag": "span",
+     "property": null,
+     "reference": [
+      813.7,
+      324.78,
+      40,
+      40
+     ],
+     "port": [
+      810.5,
+      324.78,
+      40,
+      40
+     ],
+     "detail": "span/span/span/span"
+    }
+   ]
+  },
+  {
+   "surface": "inbox",
+   "theme": "light",
+   "referenceNodes": 134,
+   "portNodes": 134,
+   "deltaCount": 6,
+   "byKind": {
+    "geometry": 3,
+    "style": 3
+   },
+   "pixel": {
+    "sameSize": true,
+    "width": null,
+    "differentPixels": 15052,
+    "differentRatio": 0.002904
+   },
+   "topDeltas": [
+    {
+     "kind": "style",
+     "index": 0,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div"
+    },
+    {
+     "kind": "geometry",
+     "index": 0,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div"
+    },
+    {
+     "kind": "style",
+     "index": 1,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 1,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div"
+    },
+    {
+     "kind": "style",
+     "index": 2,
+     "tag": "div",
+     "property": "width",
+     "reference": "1220px",
+     "port": "1219px",
+     "detail": "div/div/div"
+    },
+    {
+     "kind": "geometry",
+     "index": 2,
+     "tag": "div",
+     "property": null,
+     "reference": [
+      220,
+      0,
+      1220,
+      900
+     ],
+     "port": [
+      221,
+      0,
+      1219,
+      900
+     ],
+     "detail": "div/div/div"
+    }
+   ]
+  }
+ ],
+ "totals": {
+  "legs": 14,
+  "deltaCount": 294
+ }
+}

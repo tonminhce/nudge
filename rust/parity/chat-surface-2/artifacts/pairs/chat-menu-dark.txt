@@ -1,0 +1,7 @@
+DELTA_COUNT=6 BY_KIND={"geometry": 3, "style": 3}
+{"kind": "style", "index": 0, "reference": "div", "property": "width", "reference_value": "1220px", "port_value": "1219px", "detail": "div"}
+{"kind": "geometry", "index": 0, "reference": "div", "reference_value": [220, 0, 1220, 900], "port_value": [221, 0, 1219, 900], "detail": "div"}
+{"kind": "style", "index": 1, "reference": "div", "property": "width", "reference_value": "1220px", "port_value": "1219px", "detail": "div/div"}
+{"kind": "geometry", "index": 1, "reference": "div", "reference_value": [220, 0, 1220, 900], "port_value": [221, 0, 1219, 900], "detail": "div/div"}
+{"kind": "style", "index": 2, "reference": "div", "property": "width", "reference_value": "1220px", "port_value": "1219px", "detail": "div/div/div"}
+{"kind": "geometry", "index": 2, "reference": "div", "reference_value": [220, 0, 1220, 900], "port_value": [221, 0, 1219, 900], "detail": "div/div/div"}

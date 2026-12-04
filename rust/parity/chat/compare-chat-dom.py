@@ -93,10 +93,28 @@ def linear(v):
     return v * 12.92 if v <= 0.04045 else 1.055 * (v ** (1 / 2.4)) - 0.055
 
 
+def _alpha(token):
+    if token is None:
+        return 1.0
+    text = token.strip()
+    if text.endswith("%"):
+        return float(text[:-1]) / 100.0
+    return float(text)
+
+
+def _split_rgb(tokens):
+    """CSS Color 4 allows `r g b / a` as well as `r, g, b, a`."""
+    if "/" in tokens:
+        cut = tokens.index("/")
+        return tokens[:cut], tokens[cut + 1] if len(tokens) > cut + 1 else None
+    return tokens, None
+
+
 def to_rgb(value):
     text = str(value).strip()
     if text.startswith("color(display-p3"):
         parts = text.replace("color(display-p3", "").replace(")", "").strip().split()
+        parts, alpha_token = _split_rgb(parts)
         if len(parts) >= 3:
             r, g, b = (float(p) for p in parts[:3])
             rl, gl, bl = linear(r), linear(g), linear(b)
@@ -117,15 +135,17 @@ def to_rgb(value):
                 lin = max(0.0, min(1.0, lin))
                 srgb = lin / 12.92 if lin <= 0.0031308 else 1.055 * (lin ** (1 / 2.4)) - 0.055
                 out.append(round(max(0.0, min(1.0, srgb)) * 255))
-            alpha = parts[3] if len(parts) > 3 else "1"
-            return tuple(out), float(alpha)
+            return tuple(out), _alpha(alpha_token)
     for prefix in ("rgb(", "rgba("):
         if text.startswith(prefix):
             inner = text[text.index("(") + 1 : -1]
-            vals = [v.strip() for v in inner.split(",")]
-            nums = [float(v) for v in vals[:3]]
-            alpha = float(vals[3]) if len(vals) > 3 else 1.0
-            return (round(nums[0]), round(nums[1]), round(nums[2])), alpha
+            vals = [v.strip() for v in inner.replace(",", " ").split()]
+            vals, alpha_token = _split_rgb(vals)
+            nums = [
+                float(v[:-1]) * 255.0 / 100.0 if v.endswith("%") else float(v)
+                for v in vals[:3]
+            ]
+            return (round(nums[0]), round(nums[1]), round(nums[2])), _alpha(alpha_token)
     if text.startswith("#"):
         hexd = text[1:]
         if len(hexd) == 8:
