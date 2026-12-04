@@ -1,0 +1,16 @@
+# flip proof for the check-user registration pin, 2026-12-04T13:35Z
+# cargo test -p nudge-server --lib auth::routes, CARGO_TARGET_DIR=/tmp/nudge-target-auth-transport
+# NUDGE_TEST_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/nudge_ui_parity (host 127.0.0.1:5432 = infra-db-1)
+
+GREEN   RC=0   failed=0  2664 filtered out  (product = registration dropped)
+FLIP    test auth::routes::tests::the_check_user_flow_is_routed_on_the_metadata_plane_only ... FAILED
+FLIP    test auth::routes::tests::client_metadata_document_keeps_a_configured_base_without_a_trailing_slash ... ok
+FLIP    test auth::routes::tests::client_metadata_document_matches_the_reference_contract ... ok
+FLIP    test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 2664 filtered out; finished in 0.00s
+FLIP    error: test failed, to rerun pass `-p nudge-server --lib`
+
+RESTORE RC=0   failed=0  byte_identical=True (routes.rs cmp'd against the pre-flip copy)
+
+The flip re-added only the product side (.route("/auth/check-user", post(check_user)) and its handler);
+the pin text was untouched, so the single FAILED leg is the registration's presence, not a compile error.
+test result: FAILED. 2 passed; 1 failed line above proves the leg ran.

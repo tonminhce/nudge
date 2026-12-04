@@ -1,0 +1,41 @@
+# 35 /auth route-extra paths: reference vs port, both sides measured 2026-12-04T13:38Z
+# reference = http://127.0.0.1:3001 (twenty-ref, read-only, empty JSON body, nothing mutated)
+# port      = http://127.0.0.1:3067 (lane build of feature/auth-transport-2 tip, DB nudge_ui_parity)
+# SERVES=1 means the port answers any method with a status other than 404, i.e. the registration is live
+path	ref_GET	ref_POST	port_GET	port_POST	SERVES
+/auth/api-keys	404	404	404	401	1
+/auth/api-keys/revoke	404	404	404	401	1
+/auth/api-keys/token	404	404	404	401	1
+/auth/check-user	404	404	404	404	0
+/auth/email-password-reset-link	404	404	404	422	1
+/auth/impersonate	404	404	404	401	1
+/auth/impersonation/tokens	404	404	404	422	1
+/auth/login-token	404	404	404	422	1
+/auth/me	404	404	401	404	1
+/auth/otp/backup-codes	404	404	404	401	1
+/auth/otp/backup-codes/status	404	404	401	404	1
+/auth/otp/method/delete	404	404	404	401	1
+/auth/otp/provision	404	404	404	422	1
+/auth/otp/provision-user	404	404	404	401	1
+/auth/otp/recovery/generate	404	404	404	401	1
+/auth/otp/recovery/tokens	404	404	404	422	1
+/auth/otp/tokens	404	404	404	422	1
+/auth/otp/verify	404	404	404	401	1
+/auth/resend-email-verification-token	404	404	404	422	1
+/auth/roles	404	404	401	404	1
+/auth/sign-out	404	404	404	200	1
+/auth/sign-up	404	404	404	422	1
+/auth/sso/exchange-token	404	404	404	400	1
+/auth/stop-impersonation	404	404	404	401	1
+/auth/token	404	404	404	422	1
+/auth/tokens	404	404	404	422	1
+/auth/update-password-via-reset-token	404	404	404	422	1
+/auth/validate-password-reset-token	404	404	404	422	1
+/auth/verify-email	404	404	404	422	1
+/auth/workspace	404	404	404	401	1
+/auth/workspace-invitations	404	404	401	401	1
+/auth/workspace-invitations/accept	404	404	404	422	1
+/auth/workspace-invitations/delete	404	404	404	401	1
+/auth/workspace-invitations/resend	404	404	404	401	1
+/auth/workspace/activate	404	404	404	401	1
+# PATHS=35 SERVES=34 CLOSED_BY_404_MATCH=1
