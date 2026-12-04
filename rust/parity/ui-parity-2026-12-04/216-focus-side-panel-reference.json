@@ -1,0 +1,394 @@
+{
+  "target": "reference",
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "route": "/objects/people",
+  "capturedAt": "2026-12-04T09:24:26.464Z",
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "opened": true,
+  "idle": {
+    "url": "/objects/people",
+    "focus": {
+      "tag": "body",
+      "cls": [],
+      "ariaLabel": null,
+      "role": null,
+      "tabindex": null,
+      "placeholder": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 900
+      }
+    },
+    "items": [],
+    "itemTabindexTally": {
+      "zero": 0,
+      "minus1": 0
+    },
+    "overlay": {
+      "cls": [
+        "sobflnn"
+      ],
+      "position": "static",
+      "inset": "auto",
+      "zIndex": "auto",
+      "width": "0px",
+      "height": "900px",
+      "rect": {
+        "x": 1440,
+        "y": 0,
+        "w": 0,
+        "h": 900
+      }
+    },
+    "sidePanelPresent": true
+  },
+  "addColumnOpen": {
+    "url": "/objects/people",
+    "focus": {
+      "tag": "input",
+      "cls": [
+        "_input_9s89k_1",
+        "_md_9s89k_68",
+        "_search_wvat8_100"
+      ],
+      "ariaLabel": "Search fields",
+      "role": null,
+      "tabindex": null,
+      "placeholder": "Search fields",
+      "rect": {
+        "x": 1244,
+        "y": 131.5,
+        "w": 182,
+        "h": 15
+      }
+    },
+    "items": [
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "0",
+        "ariaLabel": null,
+        "text": "Calendar events"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Notes"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Message Participants"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Calendar Event Participa"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Opportunities"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Avatar File"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Avatar"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Events"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Updated by"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Attachments"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Lists"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Last update"
+      }
+    ],
+    "itemTabindexTally": {
+      "zero": 1,
+      "minus1": 16
+    },
+    "overlay": {
+      "cls": [
+        "sobflnn"
+      ],
+      "position": "static",
+      "inset": "auto",
+      "zIndex": "auto",
+      "width": "0px",
+      "height": "900px",
+      "rect": {
+        "x": 1440,
+        "y": 0,
+        "w": 0,
+        "h": 900
+      }
+    },
+    "sidePanelPresent": true
+  },
+  "afterArrowDown": {
+    "url": "/objects/people",
+    "focus": {
+      "tag": "button",
+      "cls": [
+        "_root_fylp5_2"
+      ],
+      "ariaLabel": null,
+      "role": null,
+      "tabindex": "0",
+      "placeholder": null,
+      "rect": {
+        "x": 1240,
+        "y": 162,
+        "w": 175,
+        "h": 32
+      }
+    },
+    "items": [
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "0",
+        "ariaLabel": null,
+        "text": "Calendar events"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Notes"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Message Participants"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Calendar Event Participa"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Opportunities"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Avatar File"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Avatar"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Events"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Updated by"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Attachments"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Lists"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_root_fylp5_2"
+        ],
+        "tabindex": "-1",
+        "ariaLabel": null,
+        "text": "Last update"
+      }
+    ],
+    "itemTabindexTally": {
+      "zero": 1,
+      "minus1": 16
+    },
+    "overlay": {
+      "cls": [
+        "sobflnn"
+      ],
+      "position": "static",
+      "inset": "auto",
+      "zIndex": "auto",
+      "width": "0px",
+      "height": "900px",
+      "rect": {
+        "x": 1440,
+        "y": 0,
+        "w": 0,
+        "h": 900
+      }
+    },
+    "sidePanelPresent": true
+  },
+  "recordLinkClicked": true,
+  "sidePanel": {
+    "url": "/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+    "focus": {
+      "tag": "div",
+      "cls": [
+        "s153snif"
+      ],
+      "ariaLabel": "Add column",
+      "role": "button",
+      "tabindex": "0",
+      "placeholder": null,
+      "rect": {
+        "x": 1408,
+        "y": 88,
+        "w": 32,
+        "h": 32
+      }
+    },
+    "items": [],
+    "itemTabindexTally": {
+      "zero": 0,
+      "minus1": 0
+    },
+    "overlay": {
+      "cls": [
+        "sobflnn"
+      ],
+      "position": "static",
+      "inset": "auto",
+      "zIndex": "auto",
+      "width": "400px",
+      "height": "900px",
+      "rect": {
+        "x": 1040,
+        "y": 0,
+        "w": 400,
+        "h": 900
+      }
+    },
+    "sidePanelPresent": true
+  }
+}

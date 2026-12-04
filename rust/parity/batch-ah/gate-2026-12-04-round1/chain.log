@@ -1,0 +1,18 @@
+[2026-12-04T09:27:48Z] start batch=AH tip=d751cff0 origin_main=36b92882
+FMT_RC=0
+[2026-12-04T09:27:50Z] fmt leg rc=0 (0 output lines)
+CLIPPY_RC=0
+[2026-12-04T09:28:03Z] clippy leg rc=0 (0 error tags, 1 nudge-server checking lines)
+WASM_CLIPPY_RC[nudge-front-core --lib]=0
+[2026-12-04T09:28:04Z] wasm clippy leg nudge-front-core --lib rc=0 (0 error lines, 1 checking lines)
+WASM_CLIPPY_RC[nudge-front-ui --lib]=0
+[2026-12-04T09:28:05Z] wasm clippy leg nudge-front-ui --lib rc=0 (0 error lines, 1 checking lines)
+WASM_CLIPPY_RC[nudge-front-app --bins]=0
+[2026-12-04T09:28:08Z] wasm clippy leg nudge-front-app --bins rc=0 (0 error lines, 1 checking lines)
+[2026-12-04T09:28:08Z] harness precheck free_kib=47034780
+[2026-12-04T09:28:08Z] harness leg start (canonical test-workspace.sh)
+HARNESS_RC=0
+[2026-12-04T09:33:22Z] harness leg rc=0 passed=3450 failed=0
+[2026-12-04T09:33:22Z] batch AH legs GREEN, marker /tmp/gate-AH-legs-green written
+[2026-12-04T09:33:22Z] the caller writes /tmp/gate-AH-done only after the verdict commit and a PUSH_RC=0
+GATE_DONE

@@ -361,8 +361,6 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .record-table-aggregates .record-aggregate-value { flex: none; color: var(--t-font-color-primary); max-width: 100%; overflow: visible; }
 .record-table-aggregates .record-aggregate-caret { align-items: center; display: flex; flex: 0 0 auto; height: 20px; justify-content: center; padding-right: var(--t-spacing-2); }
 .t-table-row { transition: background-color calc(var(--t-animation-duration-normal) * 1s); }
-.record-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 24px; border-bottom: 1px solid var(--t-color-gray5); }
-.record-filter-bar .t-input { max-width: 360px; }
 .record-create-view { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding: 12px 24px; border-bottom: 1px solid var(--t-color-gray5); background: var(--t-background-secondary); }
 .record-create-view label { display: grid; gap: 4px; font-size: var(--t-font-size-sm); color: var(--t-font-color-secondary); }
 .record-create-view .t-input { max-width: 260px; }

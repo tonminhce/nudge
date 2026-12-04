@@ -1,0 +1,22 @@
+   Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-parity/rust/crates/front-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.57s
+     Running unittests src/main.rs (/tmp/nudge-target-ui-parity-native/debug/deps/nudge_front_app-1784108bb922ffa0)
+
+running 1 test
+test record_index::tests::the_filter_panel_autofocuses_the_search_field ... FAILED
+
+failures:
+
+---- record_index::tests::the_filter_panel_autofocuses_the_search_field stdout ----
+
+thread 'record_index::tests::the_filter_panel_autofocuses_the_search_field' (43158946) panicked at crates/front-app/src/record_index.rs:7206:13:
+the reference focuses the filter search field when the dropdown opens: <div class="record-filter-header"><button type="button" aria-label="Close" class="record-filter-close"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-x"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg></button><div class="record-filter-title">Filter</div></div><form class="record-filter-form"><div class="record-filter-search"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-search"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M21 21l-6 -6"></path></svg><input placeholder="Search by Name" class="t-input"></div><div class="record-filter-rules"><div class="record-filter-rule"><select aria-label="Filter field" class="t-input"><option value="name" selected>name</option><!></select><select aria-label="Filter operator" class="t-input"><option value="eq" selected>eq</option><option value="neq">neq</option><option value="contains">contains</option><option value="startsWith">startsWith</option><option value="endsWith">endsWith</option><option value="isEmpty">isEmpty</option><option value="isNotEmpty">isNotEmpty</option><!></select><input aria-label="Filter value" value="" class="t-input"><button type="button" aria-label="Remove filter" class="app-icon-button"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-x"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg></button></div><!><button type="button" data-variant="outline" data-color="neutral" data-size="md" class="t-button">Add filter</button></div><div class="record-filter-actions"><button class="t-button" type="submit" data-variant="solid" data-color="accent" data-size="md">Apply</button></div></form>
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    record_index::tests::the_filter_panel_autofocuses_the_search_field
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 498 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p nudge-front-app --bin nudge-front-app`

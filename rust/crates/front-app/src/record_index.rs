@@ -1955,7 +1955,7 @@ fn record_sort_picker(state: SortPickerState) -> AnyView {
                 data-icon-size="sm"
                 on:click=move |_| state.open.set(false)
             >
-                <IconX size=14 stroke=IconStroke::Sm />
+                <IconX size=14 stroke=IconStroke::Md />
             </button>
             <div class="record-sort-title">"Sort"</div>
         </div>
@@ -2062,6 +2062,91 @@ fn record_sort_picker(state: SortPickerState) -> AnyView {
 
 fn record_sort_trigger() -> AnyView {
     view! { <span class="record-sort-trigger-label">"Sort"</span> }.into_any()
+}
+
+#[derive(Clone)]
+struct FilterPanelState {
+    open: RwSignal<bool>,
+    search: RwSignal<String>,
+    rules: RwSignal<Vec<FilterRule>>,
+    fields: RwSignal<Vec<FieldMetadata>>,
+    label: Callback<(), String>,
+    on_apply: Callback<()>,
+    on_add_rule: Callback<()>,
+    on_change_rule: Callback<(usize, FilterRule)>,
+    on_remove_rule: Callback<usize>,
+}
+
+fn record_filter_panel(state: FilterPanelState) -> AnyView {
+    let search = state.search;
+    let label = state.label;
+    view! {
+        <div class="record-filter-header">
+            <button
+                type="button"
+                class="record-filter-close"
+                aria-label="Close"
+                on:click=move |_| state.open.set(false)
+            >
+                <IconX size=14 stroke=IconStroke::Md />
+            </button>
+            <div class="record-filter-title">"Filter"</div>
+        </div>
+        <form
+            class="record-filter-form"
+            on:submit=move |event| {
+                event.prevent_default();
+                state.on_apply.run(());
+            }
+        >
+            <div class="record-filter-search">
+                <IconSearch size=16 />
+                <input
+                    class="t-input"
+                    autofocus
+                    placeholder=move || format!("Search by {}", label.run(()))
+                    bind:value=search
+                />
+            </div>
+            <div class="record-filter-rules">
+                <For
+                    each=move || state.rules.get().into_iter().enumerate()
+                    key=|(index, _)| *index
+                    let((index, rule))
+                >
+                    <FilterRuleRow
+                        index=index
+                        rule=rule
+                        fields=state.fields
+                        on_change=state.on_change_rule
+                        on_remove=state.on_remove_rule
+                    />
+                </For>
+                <button
+                    type="button"
+                    class="t-button"
+                    data-variant="outline"
+                    data-color="neutral"
+                    data-size="md"
+                    on:click=move |_| state.on_add_rule.run(())
+                >
+                    "Add filter"
+                </button>
+            </div>
+            <div class="record-filter-actions">
+                <button
+                    class="t-button"
+                    type="submit"
+                    data-variant="solid"
+                    data-color="accent"
+                    data-size="md"
+                >
+                    "Apply"
+                </button>
+            </div>
+        </form>
+    }
+    .into_any()
 }
 
 fn record_table_head(
@@ -3851,7 +3936,7 @@ pub fn RecordIndexPage() -> impl IntoView {
             .unwrap_or_default();
         filterable_fields.set(fields);
     });
-    let add_filter_rule = move |_| {
+    let add_filter_rule = Callback::new(move |_: ()| {
         let Some(field) = filterable_fields.get().first().cloned() else {
             return;
         };
@@ -3866,7 +3951,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                 value: String::new(),
             });
         });
-    };
+    });
     let update_filter_rule = Callback::new(move |(index, rule): (usize, FilterRule)| {
         filter_rules.update(|rules| {
             if let Some(current) = rules.get_mut(index) {
@@ -3880,6 +3965,52 @@ pub fn RecordIndexPage() -> impl IntoView {
                 rules.remove(index);
             }
         });
+    });
+    let apply_filters = Callback::new({
+        let auth = auth.clone();
+        move |_: ()| {
+            applied_search.set(search.get());
+            let rules = filter_rules.get();
+            let Some(view_id) = selected_view_id.get_untracked() else {
+                applied_filters.set(rules);
+                return;
+            };
+            if !can_persist_view_changes.get_untracked() {
+                applied_filters.set(rules);
+                return;
+            }
+            let Some(token) = auth.token.get_untracked() else {
+                applied_filters.set(rules);
+                return;
+            };
+            let Some(record_metadata) = metadata.get_untracked() else {
+                applied_filters.set(rules);
+                return;
+            };
+            let Some(object) = record_metadata.objects.first().cloned() else {
+                applied_filters.set(rules);
+                return;
+            };
+            let (payloads, unsupported) = view_filter_payloads(&object, &rules);
+            let view_metadata = record_metadata.view_metadata.clone();
+            let cache = metadata_cache_for_filters.get_value();
+            leptos::task::spawn_local(async move {
+                match set_view_filters(&token, &view_id, &payloads, &view_metadata).await {
+                    Ok(()) => {
+                        applied_filters.set(Vec::new());
+                        cache.invalidate();
+                        revision.update(|revision| *revision += 1);
+                        if !unsupported.is_empty() {
+                            error.set(Some(format!(
+                                "These filters stay for this session only: {}",
+                                unsupported.join(", ")
+                            )));
+                        }
+                    }
+                    Err(message) => error.set(Some(message)),
+                }
+            });
+        }
     });
     let select_view = move |label: String| {
         if label == "Rename view" {
@@ -4408,6 +4539,17 @@ pub fn RecordIndexPage() -> impl IntoView {
             apply_sort.run((field, direction));
         }),
     };
+    let filter_panel = FilterPanelState {
+        open: show_filters,
+        search,
+        rules: filter_rules,
+        fields: filterable_fields,
+        label: Callback::new(move |_: ()| label_name()),
+        on_apply: apply_filters,
+        on_add_rule: add_filter_rule,
+        on_change_rule: update_filter_rule,
+        on_remove_rule: remove_filter_rule,
+    };
 
     view! {
         <div class="record-index">
@@ -4498,77 +4640,6 @@ pub fn RecordIndexPage() -> impl IntoView {
                     </button>
                 </form>
             </Show>
-            <Show when=move || show_filters.get() fallback=|| view! { <span /> }>
-                <form class="record-filter-bar" on:submit=move |event| {
-                    event.prevent_default();
-                    applied_search.set(search.get());
-                    let rules = filter_rules.get();
-                    let Some(view_id) = selected_view_id.get_untracked() else {
-                        applied_filters.set(rules);
-                        return;
-                    };
-                    if !can_persist_view_changes.get_untracked() {
-                        applied_filters.set(rules);
-                        return;
-                    }
-                    let Some(token) = auth.token.get_untracked() else {
-                        applied_filters.set(rules);
-                        return;
-                    };
-                    let Some(record_metadata) = metadata.get_untracked() else {
-                        applied_filters.set(rules);
-                        return;
-                    };
-                    let Some(object) = record_metadata.objects.first().cloned() else {
-                        applied_filters.set(rules);
-                        return;
-                    };
-                    let (payloads, unsupported) = view_filter_payloads(&object, &rules);
-                    let view_metadata = record_metadata.view_metadata.clone();
-                    let cache = metadata_cache_for_filters.get_value();
-                    leptos::task::spawn_local(async move {
-                        match set_view_filters(&token, &view_id, &payloads, &view_metadata).await {
-                            Ok(()) => {
-                                applied_filters.set(Vec::new());
-                                cache.invalidate();
-                                revision.update(|revision| *revision += 1);
-                                if !unsupported.is_empty() {
-                                    error.set(Some(format!(
-                                        "These filters stay for this session only: {}",
-                                        unsupported.join(", ")
-                                    )));
-                                }
-                            }
-                            Err(message) => error.set(Some(message)),
-                        }
-                    });
-                }>
-                    <IconSearch size=16 />
-                    <input class="t-input" placeholder=move || format!("Search by {}", label_name()) bind:value=search />
-                    <div class="record-filter-rules">
-                        <For each=move || filter_rules.get().into_iter().enumerate() key=|(index, _)| *index let((index, rule))>
-                            <FilterRuleRow
-                                index=index
-                                rule=rule
-                                fields=filterable_fields
-                                on_change=update_filter_rule
-                                on_remove=remove_filter_rule
-                            />
-                        </For>
-                        <button
-                            type="button"
-                            class="t-button"
-                            data-variant="outline"
-                            data-color="neutral"
-                            data-size="md"
-                            on:click=move |_| add_filter_rule(())
-                        >
-                            "Add filter"
-                        </button>
-                    </div>
-                    <button class="t-button" type="submit" data-variant="solid" data-color="accent" data-size="md">"Apply"</button>
-                </form>
-            </Show>
             <div class="record-index-toolbar">
                 <div class="view-picker">
                     <button node_ref=view_trigger_ref class="view-picker-trigger" aria-expanded=move || if show_views.get() { "true" } else { "false" } on:click=move |_| show_views.set(!show_views.get())>
@@ -4653,11 +4724,15 @@ pub fn RecordIndexPage() -> impl IntoView {
                 </For>
                 </div>
                 <div class="record-index-toolbar-actions">
-                    <div class="record-index-toolbar-action">
-                        <button class="record-index-toolbar-button" type="button" aria-expanded=move || if show_filters.get() { "true" } else { "false" } data-active=move || show_filters.get().then_some("") on:click=move |_| show_filters.set(!show_filters.get())>
-                            <span class="record-index-toolbar-button-label">"Filter"</span>
-                        </button>
-                    </div>
+                    <Popover
+                        class="record-filter-popover"
+                        kind=PopoverKind::Picker
+                        placement=PopoverPlacement::BottomEnd
+                        open=move || show_filters.get()
+                        on_open_change=Callback::new(move |next: bool| show_filters.set(next))
+                        trigger=view! { <span class="record-index-toolbar-button-label">"Filter"</span> }.into_any()
+                        content=ChildrenFn::to_children(move || record_filter_panel(filter_panel.clone()))
+                    />
                     <Popover
                         class="record-sort-popover"
                         kind=PopoverKind::Picker
@@ -7063,6 +7138,216 @@ mod tests {
             assert_eq!(label.tag, "span");
             assert!(html.contains(">Sort</span>"), "{html}");
         });
+    }
+
+    fn filter_panel_fixture() -> FilterPanelState {
+        FilterPanelState {
+            open: RwSignal::new(false),
+            search: RwSignal::new(String::new()),
+            rules: RwSignal::new(vec![FilterRule {
+                field: String::from("name"),
+                operator: FilterOperator::Eq,
+                value: String::new(),
+            }]),
+            fields: RwSignal::new(vec![metadata_field("name", "FULL_NAME")]),
+            label: Callback::new(move |_: ()| String::from("Name")),
+            on_apply: Callback::new(move |_: ()| {}),
+            on_add_rule: Callback::new(move |_: ()| {}),
+            on_change_rule: Callback::new(move |_: (usize, FilterRule)| {}),
+            on_remove_rule: Callback::new(move |_: usize| {}),
+        }
+    }
+
+    #[test]
+    fn the_filter_panel_renders_the_reference_header() {
+        let owner = Owner::default();
+        owner.with(|| {
+            let state = filter_panel_fixture();
+            let html =
+                Memo::new(move |_| record_filter_panel(state.clone()).to_html()).get_untracked();
+            let nodes = rendered_nodes(&html);
+            let header = nodes
+                .iter()
+                .find(|node| node.has_class("record-filter-header"))
+                .expect("the filter popover must open with the reference header row");
+            assert_eq!(header.tag, "div");
+            let close = nodes
+                .iter()
+                .find(|node| node.has_class("record-filter-close"))
+                .expect("the filter header must carry the close control");
+            assert_eq!(close.tag, "button");
+            assert_eq!(
+                close.attribute("aria-label"),
+                Some("Close"),
+                "the filter close control must expose the reference accessible name"
+            );
+            assert!(
+                html.contains(">Filter</div>"),
+                "the filter header must carry the reference title: {html}"
+            );
+            assert!(
+                html.contains("stroke-width=\"2\""),
+                "the reference close icon draws a 2px stroke: {html}"
+            );
+        });
+    }
+
+    #[test]
+    fn the_filter_panel_autofocuses_the_search_field() {
+        let owner = Owner::default();
+        owner.with(|| {
+            let state = filter_panel_fixture();
+            let html =
+                Memo::new(move |_| record_filter_panel(state.clone()).to_html()).get_untracked();
+            let nodes = rendered_nodes(&html);
+            let search = nodes
+                .iter()
+                .find(|node| node.has_class("t-input"))
+                .expect("the filter panel must expose the search field");
+            assert!(
+                html.contains("<input autofocus"),
+                "the reference focuses the filter search field when the dropdown opens: {html}"
+            );
+            assert!(
+                search
+                    .attribute("placeholder")
+                    .is_some_and(|value| value.contains("Name")),
+                "the filter search field must be labelled by the record label identifier"
+            );
+            assert!(html.contains("Add filter"), "{html}");
+            assert!(html.contains(">Apply</button>"), "{html}");
+        });
+    }
+
+    #[test]
+    fn the_filter_cta_css_carries_the_reference_geometry() {
+        let css = include_str!("../assets/record-filters.css");
+        assert!(
+            css.contains("\n  width: 322px;\n"),
+            "the reference filter dropdown measures 322px wide: {css}"
+        );
+        assert!(
+            css.contains("\n  min-width: 322px;\n"),
+            "the reference filter dropdown never shrinks below 322px: {css}"
+        );
+        assert!(
+            css.contains("border-radius: 16px;"),
+            "the reference filter panel rounds its corners at 16px: {css}"
+        );
+        assert!(
+            css.contains("background: var(--t-background-transparent-medium);"),
+            "the open filter trigger must carry the reference active background: {css}"
+        );
+        assert!(
+            css.contains("color: var(--t-font-color-tertiary);"),
+            "the reference close icon draws in the tertiary font colour: {css}"
+        );
+    }
+
+    #[test]
+    fn the_filter_cta_css_does_not_fade_the_panel() {
+        let css = include_str!("../assets/record-filters.css");
+        assert!(
+            css.contains("transition: none;"),
+            "the reference filter dropdown does not fade its panel: {css}"
+        );
+    }
+
+    #[test]
+    fn the_filter_cta_capture_matches_the_reference() {
+        let reference: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../parity/ui-parity-2026-12-04/filter-cta-reference.json"
+        ))
+        .expect("the reference filter capture");
+        let port: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../parity/ui-parity-2026-12-04/filter-cta-port.json"
+        ))
+        .expect("the port filter capture");
+
+        assert_eq!(
+            port["closed"]["triggerButton"]["rect"], reference["closed"]["triggerButton"]["rect"],
+            "the filter trigger must keep the reference geometry"
+        );
+        for key in [
+            "height",
+            "padding",
+            "borderRadius",
+            "color",
+            "backgroundColor",
+            "fontSize",
+            "fontWeight",
+            "whiteSpace",
+            "textAlign",
+            "cursor",
+            "transitionProperty",
+            "transitionDuration",
+            "transitionTimingFunction",
+        ] {
+            assert_eq!(
+                port["closed"]["triggerButton"]["style"][key],
+                reference["closed"]["triggerButton"]["style"][key],
+                "the filter trigger {key} must match the reference"
+            );
+        }
+        assert_eq!(
+            port["openState"]["triggerButton"]["style"]["backgroundColor"],
+            reference["openState"]["triggerButton"]["style"]["backgroundColor"],
+            "the open filter trigger must carry the reference active background"
+        );
+
+        assert_eq!(
+            port["openState"]["content"]["rect"]["w"],
+            reference["openState"]["content"]["rect"]["w"],
+            "the filter popover must be as wide as the reference dropdown"
+        );
+        assert_eq!(
+            port["openState"]["content"]["rect"]["w"], 322.0,
+            "the reference filter dropdown measures 322px wide"
+        );
+        assert_eq!(
+            port["openState"]["content"]["rect"]["y"],
+            reference["openState"]["content"]["rect"]["y"],
+            "the filter popover must open at the reference offset below the trigger"
+        );
+        assert_eq!(
+            port["openState"]["content"]["rect"]["y"], 87.5,
+            "the reference filter dropdown opens 8px below the trigger"
+        );
+        for key in [
+            "backgroundColor",
+            "borderRadius",
+            "boxShadow",
+            "backdropFilter",
+        ] {
+            assert_eq!(
+                port["openState"]["visual"]["style"][key],
+                reference["openState"]["visual"]["style"][key],
+                "the filter popover surface {key} must match the reference"
+            );
+        }
+        assert_eq!(
+            port["openState"]["visual"]["style"]["transition"], "none",
+            "the reference filter dropdown does not fade its panel"
+        );
+        assert!(
+            port["openingAnimations"]
+                .as_array()
+                .expect("opening animations")
+                .is_empty(),
+            "the filter popover must not animate on open"
+        );
+        assert_eq!(
+            port["openState"]["focus"]["tag"], "input",
+            "the filter popover must focus its search field on open"
+        );
+        assert_eq!(
+            port["openState"]["focus"]["tag"], reference["openState"]["focus"]["tag"],
+            "the filter popover focus entry must match the reference"
+        );
+        assert_eq!(
+            port["openState"]["headerIcons"], reference["openState"]["headerIcons"],
+            "the filter popover close icon must match the reference icon set"
+        );
     }
 
     #[test]

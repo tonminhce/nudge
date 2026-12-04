@@ -1,0 +1,18 @@
+[2026-12-04T09:35:06Z] start batch=AI tip=fff54d7c origin_main=4f812476
+FMT_RC=0
+[2026-12-04T09:35:09Z] fmt leg rc=0 (0 output lines)
+CLIPPY_RC=0
+[2026-12-04T09:35:37Z] clippy leg rc=0 (0 error tags, 1 nudge-server checking lines)
+WASM_CLIPPY_RC[nudge-front-core --lib]=0
+[2026-12-04T09:35:38Z] wasm clippy leg nudge-front-core --lib rc=0 (0 error lines, 1 checking lines)
+WASM_CLIPPY_RC[nudge-front-ui --lib]=0
+[2026-12-04T09:35:40Z] wasm clippy leg nudge-front-ui --lib rc=0 (0 error lines, 1 checking lines)
+WASM_CLIPPY_RC[nudge-front-app --bins]=0
+[2026-12-04T09:35:54Z] wasm clippy leg nudge-front-app --bins rc=0 (0 error lines, 1 checking lines)
+[2026-12-04T09:35:54Z] harness precheck free_kib=41369180
+[2026-12-04T09:35:54Z] harness leg start (canonical test-workspace.sh)
+HARNESS_RC=0
+[2026-12-04T09:42:33Z] harness leg rc=0 passed=3455 failed=0
+[2026-12-04T09:42:33Z] batch AI legs GREEN, marker /tmp/gate-AI-legs-green written
+[2026-12-04T09:42:33Z] the caller writes /tmp/gate-AI-done only after the verdict commit and a PUSH_RC=0
+GATE_DONE
