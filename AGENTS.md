@@ -62,8 +62,10 @@
   live on `infra-db-1`. Never `docker stop`, `docker compose stop`, or `docker compose down` on them —
   the reference then answers `getaddrinfo ENOTFOUND infra-db-1` and the harness loses its database
   mid-run.
-- A red harness leg is only a code verdict when the stamps say the environment held: `db_up=1` at the
-  precheck, no `DB_DIED_MID_RUN` line, `HARNESS_DB_UP_AT_END=1`, and a `0` in
-  `HARNESS_DB_LOSS_LINES`. Any of those wrong is an environment event — restart the container, keep the
-  logs as `/tmp/gate-<X>-runN-*.log`, and re-run. Never publish on a red leg with a dead stamp.
+- A red harness leg is only a code verdict when the stamps say the environment held: `db_state=reachable`
+  at the precheck, no `DB_TRANSITION=down@` line, `HARNESS_DB_STATE=reachable` at the end, and a `0` in
+  `HARNESS_DB_LOSS_LINES`. Any of those wrong is an environment event — `docker start infra-db-1
+  infra-redis-1`, keep the logs as `/tmp/gate-<X>-runN-*.log`, and re-run. Never publish on a red leg
+  with a dead stamp. `rust/tools/pg-shared.sh` decides this state by probing the port, not by trusting
+  `docker ps`, so a daemon hiccup cannot fake a failure either.
 - Push only after the gate's `GATE_DONE` marker exists. Never force-push.

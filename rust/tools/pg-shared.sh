@@ -30,8 +30,47 @@ nudge_pg_assert_writable() {
   esac
 }
 
-nudge_pg_up() {
+nudge_pg_can_connect() {
+  PGPASSWORD="$nudge_pg_user" psql -h "$nudge_pg_host" -p "$nudge_pg_port" -U "$nudge_pg_user" \
+    -d postgres -tAc 'select 1' >/dev/null 2>&1
+}
+
+nudge_pg_listed() {
   docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "$nudge_pg_container"
+}
+
+# What the caller actually needs is a server that answers. A `docker ps` that errors while the daemon is
+# busy starting containers must not read as "the server is gone", so the port probe comes first and the
+# listing is only consulted to explain a failure.
+nudge_pg_up() {
+  local attempt
+  for attempt in 1 2 3 4 5 6; do
+    if command -v psql >/dev/null 2>&1 && nudge_pg_can_connect; then
+      return 0
+    fi
+    if docker ps --format '{{.Names}}' >/dev/null 2>&1; then
+      nudge_pg_listed || return 1
+    fi
+    sleep 5
+  done
+  nudge_pg_can_connect || nudge_pg_listed
+}
+
+nudge_pg_state() {
+  if nudge_pg_up; then
+    if nudge_pg_can_connect; then
+      printf 'reachable'
+    else
+      printf 'listed_not_answering'
+    fi
+    return 0
+  fi
+  docker ps --format '{{.Names}}' >/dev/null 2>&1 || {
+    printf 'docker_cli_error'
+    return 1
+  }
+  printf 'not_running'
+  return 1
 }
 
 # psql against a database on the single server (host binary, docker port).
@@ -45,7 +84,7 @@ nudge_psql() {
 nudge_pg_recreate() {
   local db="$1"
   nudge_pg_assert_writable "$db"
-  nudge_pg_up || nudge_pg_die "the $nudge_pg_container container is not running - start it, do not initdb a new cluster"
+  nudge_pg_up || nudge_pg_die "no Postgres answers on $nudge_pg_host:$nudge_pg_port (state: $(nudge_pg_state)) - start the container, do not initdb a new cluster"
   docker exec "$nudge_pg_container" psql -U "$nudge_pg_user" -v ON_ERROR_STOP=1 -q \
     -c "drop database if exists $db with (force)" \
     -c "create database $db" || nudge_pg_die "could not recreate $db"
