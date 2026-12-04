@@ -72,6 +72,16 @@ RESTORE_B=byte_identical RESTORE_B_RC=0 CLIPPY_RC=0`.
 
 Merged tree (`at-merged2.log`): `SERVER_RC=0 FRONT_RC=0 FMT_RC=0 BUILD_RC=0 WASM_CLIPPY_RC=0`.
 
+After merging the AV tip `20ec9439` (merge commit `36ff0c56`) the six legs were re-run
+(`legs-av-merged.txt`): `SERVER_RC=0` (189 passed / 0 failed / 2482 filtered out), `FRONT_RC=0`
+(523 passed / 0 failed / 1 pre-existing ignore), `FMT_RC=0`, `CLIPPY_RC=0` (`nudge-server
+--all-targets -D warnings`), `BUILD_RC=0`, `WASM_CLIPPY_RC=0`, and 0 `^error` lines in the log. The
+merge touched no file under `crates/server/src/auth/` and neither `front-app/src/auth.rs` nor
+`pages/onboarding.rs` (`main-delta-since-0105f0ef.txt`, 93 files), and the post-merge symbol check
+(`post-merge-symbols.txt`) shows 4 registrations in `account_tokens.rs`, both pin names present,
+`VERIFY_EMAIL_REST_PATH` gone, and `auth/verify-email` surviving only as the two retired-path pin
+literals.
+
 ## 5. Correction to the routing ask I filed earlier
 
 I asked you to route "adding `workspace` to `VerifyEmailAndGetLoginToken` around
