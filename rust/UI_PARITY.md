@@ -10965,3 +10965,20 @@ reference cannot route (`rust/crates/server/src/auth/routes.rs:21`-`:31`,
 `rust/crates/server/src/auth/workspace_lifecycle.rs:1575`-`:1579`, `rust/crates/server/src/auth/sso.rs:135`),
 while upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus
 SSO callbacks under `/auth`. Second: **15 error rows** (7 contentType + 6 hasLocations + 2 envelope).
+
+**Dispatch census for the 69 measured rows** (one exclusive owner per row family, so no two lanes edit the
+same file; sessions run model `efficient`, each in its own worktree, none of them runs the canonical gate):
+
+| rows | family | owner | state |
+| --- | --- | --- | --- |
+| 37 | `route-extra` on `/auth/**` (#296/#228) | `c63f9ed8-a2e7-58b5-aa44-1d75ce0f9cf0`, `.worktrees/auth-transport`, branch `feature/auth-transport-2` | running |
+| 4 | `deprecation-unmeasurable` = the type-absent `RichTextBody` / `IndexFilter` / `RichText` / `RichTextFilterInput` (#310) | metadata half `9162a9af-e1bd-5528-abb8-df5b61a2a8ff`; core half held for `83964a70-d53b-5136-a9bd-df25a137a99b` until #304b folds | running / held |
+| 7 + 6 + 1 | `error-contentType` (all 7 at `rust/crates/server/src/metadata/api.rs:991`), `error-hasLocations` (all 6 at `rust/crates/server/src/metadata/api/errors.rs:189`), `introspection` (#297/#249/#268/#283) | `9162a9af-e1bd-5528-abb8-df5b61a2a8ff` (sole owner of `metadata/**`) | queued behind #310 |
+| 5 | metadata-side `op-extra` roots (#297) | same lane | queued third |
+| 3 | `route-missing` `/rest/dashboards/{}/duplicate`, `/rest/metadata/fields/{}`, `/rest/metadata/objects/{}` (#251) | `898706f6-ceb8-5a31-a03c-de881e17222d`, fresh branch `feature/rest-dispatch-2` | running |
+| 2 | `error-envelope` expired-token pair (#185/#188/#219) | coordinator - the instrument, not a lane | `540d9f37` landed the reference-token chronicle; the case is decidable on the run after the next one, because a reference access token must age ~30 min before the reference side can answer the expiry branch. `EXPIRED_PROOF` now states `referenceTokenSource` so an aged-entry run cannot be confused with a fresh-token gap |
+| 3 + 1 | `framing` (`GET`/`POST /graphql`, `POST /metadata`) and core-side `op-extra:abortFileUpload` (#289) | `83964a70-d53b-5136-a9bd-df25a137a99b` (`query/entry/graphql.rs`) | held until #304b commits and folds |
+
+Nothing above is a parity claim: each family closes when its owner's re-measure shows the row gone with a
+two-sided capture under `rust/parity/`, and the batch AA gate runs once, after every fold.
+
