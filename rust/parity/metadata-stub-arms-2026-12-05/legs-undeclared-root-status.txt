@@ -10,10 +10,11 @@
 # `Cannot query field ... on type Query`, which is why the arming guard is `if !ctx.is_query`
 # rather than a fallthrough inside the arm.
 #
-# The census is objectRecordCounts summed. It reads 11 here where the same query printed 4883 in
-# legs-carrier-required-args.txt an hour earlier: the reference workspace was re-seeded between the
-# two runs. Nothing here depends on record volume - every leg is refused before resolution - and
-# before == after in this run, which is the no-write proof for these four frames.
+# The census here is the GraphQL `objectRecordCounts` sum (11); the 4883 in
+# legs-carrier-required-args.txt and the 2437 in legs-reference-arg-errors.txt are psql sums over
+# different sets of core tables, so the three figures are three counters and NOT evidence that the
+# reference changed between runs. What matters here is before == after within this run, which is the
+# no-write proof for these four frames - every leg is refused by the validator before resolution.
 
 CENSUS_BEFORE=11
 LEG undeclared-query-root http=200 ctype=application/json; charset=utf-8 dataKeys=None errCount=1 err=GRAPHQL_VALIDATION_FAILED|None|Cannot query field "zzzUndeclaredQueryRoot" on type "Query".

@@ -269,6 +269,7 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
             delete_two_factor_authentication_method_root(ctx).await
         }
         "revokeApiKey" if !ctx.is_query => revoke_api_key_root(ctx).await,
+        "generateApiKeyToken" if !ctx.is_query => generate_api_key_token_root(ctx).await,
         name if super::service::upload_permission_gate_root(name) && !ctx.is_query => {
             super::service::upload_root(ctx).await
         }
@@ -1657,6 +1658,58 @@ async fn revoke_api_key_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQ
         // so the lookup's not-found collapses to the null node instead of an envelope the nullable
         // `ApiKey` root would only wrap again.
         Err(error) if error.code == "API_KEY_NOT_FOUND" => Ok(Value::Null),
+        Err(error) => Err(auth_graphql_error(&error)),
+    }
+}
+
+async fn generate_api_key_token_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let workspace_id = crate::auth::api_keys::workspace_id_from(auth)
+        .map_err(|error| auth_graphql_error(&error))?;
+    let raw_id = argument_value(ctx, "apiKeyId");
+    let Some(raw_id) = raw_id.as_str() else {
+        return Err(GraphQlError::validation(
+            "Field \"generateApiKeyToken\" argument \"apiKeyId\" of type \"UUID!\" is required, \
+             but it was not provided.",
+        ));
+    };
+    let Ok(api_key_id) = Uuid::parse_str(raw_id) else {
+        return Err(GraphQlError::user_input("apiKeyId must be a UUID")
+            .with_user_friendly_message("An error occurred."));
+    };
+    // Measured precedence: a key the workspace does not own is refused before the reference looks at
+    // `expiresAt` (`legs-reference-arg-errors.txt`, LEG expires-at-not-a-date answers the not-found
+    // frame), so an unparseable date is carried as `None` through the minting validation and only
+    // refused once the key itself is good. The REST route parses first; the metadata plane does not.
+    let raw_expires_at = argument_value(ctx, "expiresAt");
+    let parsed_expires_at = raw_expires_at
+        .as_str()
+        .and_then(|raw| DateTime::parse_from_rfc3339(raw).ok())
+        .map(|at| at.with_timezone(&Utc));
+    let expires_at_refused = raw_expires_at
+        .as_str()
+        .is_some_and(|_| parsed_expires_at.is_none());
+
+    match crate::auth::api_keys::generate_api_key_token(
+        ctx.state,
+        workspace_id,
+        api_key_id,
+        parsed_expires_at,
+    )
+    .await
+    {
+        Ok(_) if expires_at_refused => Err(GraphQlError::user_input(
+            "expiresAt must be an ISO 8601 date",
+        )),
+        Ok(token) => Ok(json!({ "token": token })),
+        // The reference carries the lookup's own sentence as an internal error with its generic
+        // descriptor, not the auth layer's 404 category.
+        Err(error) if error.code == "API_KEY_NOT_FOUND" => {
+            Err(GraphQlError::internal(error.messages.join(", "))
+                .with_user_friendly_message("API key not found."))
+        }
         Err(error) => Err(auth_graphql_error(&error)),
     }
 }
@@ -5240,6 +5293,7 @@ mod tests {
     use super::push_filter_clauses;
     use super::workspace_labels_from_origin;
     use super::FilterParam;
+    use super::ResponsePayload;
     use super::COMMAND_MENU_ITEM_FILTER_FIELDS;
     use super::DEFAULT_METADATA_PAGE_SIZE;
     use super::MAX_COMMAND_MENU_PAGE_SIZE;
@@ -6509,6 +6563,25 @@ mod tests {
         .expect("parsing the auth operation");
 
         select_operation(&request).expect("selecting the auth operation root")
+    }
+
+    async fn dispatch_auth_root(
+        state: &crate::state::AppState,
+        workspace_id: Uuid,
+        auth: Option<&crate::auth::middleware::AuthContext>,
+        query: &str,
+    ) -> ResponsePayload {
+        let selected = selected_root(query);
+        let variables = json!({});
+        let ctx = OperationContext {
+            state,
+            workspace_id,
+            auth,
+            selection: &selected.field,
+            variables: &variables,
+            is_query: false,
+        };
+        dispatch(&ctx).await
     }
 
     async fn seed_sign_in_workspace(pool: &sqlx::PgPool) -> (String, String, Uuid, String, Uuid) {
@@ -8044,6 +8117,196 @@ mod tests {
 
         sqlx::query("DELETE FROM core.\"apiKey\" WHERE id = ANY($1)")
             .bind(vec![api_key_id, anonymous])
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the seeded api keys");
+        cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn the_auth_root_generate_api_key_token_mints_a_token_that_verifies() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the api-key minting test state");
+
+        let (email, _, workspace_id, _, _) = seed_sign_in_workspace(&state.core_pool).await;
+        let live_key = Uuid::new_v4();
+        let revoked_key = Uuid::new_v4();
+        for (id, revoked) in [(live_key, false), (revoked_key, true)] {
+            sqlx::query(if revoked {
+                "INSERT INTO core.\"apiKey\" (id, name, \"expiresAt\", \"revokedAt\", \"workspaceId\") \
+                 VALUES ($1, 'MC revoked fixture', now() + interval '1 day', now(), $2)"
+            } else {
+                "INSERT INTO core.\"apiKey\" (id, name, \"expiresAt\", \"revokedAt\", \"workspaceId\") \
+                 VALUES ($1, 'MC mint fixture', now() + interval '1 day', NULL, $2)"
+            })
+            .bind(id)
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("seeding the api keys the carrier is handed");
+        }
+
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(Uuid::new_v4()),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+        let mint_document = format!(
+            r#"mutation {{ generateApiKeyToken(apiKeyId: "{live_key}", expiresAt: "2030-01-01T00:00:00.000Z") {{ token }} }}"#
+        );
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), &mint_document).await;
+        assert!(
+            payload.errors.is_empty(),
+            "the reference mints for a key the workspace owns: {:?}",
+            payload
+                .errors
+                .first()
+                .map(|error| (error.code, error.message.as_str()))
+        );
+        let token = payload.data.as_ref().and_then(|data| {
+            data["generateApiKeyToken"]["token"]
+                .as_str()
+                .map(str::to_owned)
+        });
+        let token = token.expect("the armed root answers the ApiKeyToken node with a token string");
+        let claims = state
+            .jwt
+            .verify_typed(&token, crate::auth::jwt_service::TokenType::ApiKey)
+            .await
+            .expect(
+                "the independent counter: the minted string verifies against the server's own keys",
+            );
+        assert_eq!(
+            claims["jti"],
+            json!(live_key.to_string()),
+            "the token is bound to the key the caller named, which a stub placeholder cannot be"
+        );
+        assert_eq!(
+            claims["workspaceId"],
+            json!(workspace_id.to_string()),
+            "the token carries the workspace the credential resolved to"
+        );
+
+        let orphan = Uuid::new_v4();
+        let orphan_document = format!(
+            r#"mutation {{ generateApiKeyToken(apiKeyId: "{orphan}", expiresAt: "2030-01-01T00:00:00.000Z") {{ token }} }}"#
+        );
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), &orphan_document).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("a key the workspace does not own is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "INTERNAL_SERVER_ERROR",
+                format!("API Key with id {orphan} not found").as_str()
+            ),
+            "rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors.txt, LEG \
+             id-owns-no-row, carries the lookup's own sentence as an internal error"
+        );
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("API key not found."),
+            "the descriptor is the reference's, not the auth layer's 404 wording"
+        );
+        assert_eq!(
+            payload.to_json()["data"],
+            Value::Null,
+            "ApiKeyToken! is non-null, so the frame the transport renders carries a null data \
+             node rather than a node slot: \
+             rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors-root3.txt, LEG \
+             id-owns-no-row RAW ends with `\"data\":null`"
+        );
+
+        let malformed_document = r#"mutation { generateApiKeyToken(apiKeyId: "not-a-uuid", expiresAt: "2030-01-01T00:00:00.000Z") { token } }"#;
+        let payload =
+            dispatch_auth_root(&state, workspace_id, Some(&auth), malformed_document).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("the reference refuses a non-uuid apiKeyId as user input");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("BAD_USER_INPUT", "apiKeyId must be a UUID"),
+            "the live reference answers this pair rather than leaking a database cast, which is \
+             how it differs from the revokeApiKey root"
+        );
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("An error occurred."),
+            "the refusal keeps the generic descriptor the reference sends"
+        );
+
+        let compound_document = r#"mutation { generateApiKeyToken(apiKeyId: "bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6", expiresAt: "tomorrow") { token } }"#;
+        let payload =
+            dispatch_auth_root(&state, workspace_id, Some(&auth), compound_document).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("the missing key is still refused");
+        assert!(
+            error.message.contains("API Key with id"),
+            "the measured precedence is the key lookup first: the reference answers the not-found \
+             frame for a bad `expiresAt` on a key it does not own, got {}/{}",
+            error.code,
+            error.message
+        );
+
+        let anonymous_document = format!(
+            r#"mutation {{ generateApiKeyToken(apiKeyId: "{live_key}", expiresAt: "2030-01-01T00:00:00.000Z") {{ token }} }}"#
+        );
+        let payload = dispatch_auth_root(&state, workspace_id, None, &anonymous_document).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("an unauthenticated caller is refused before the mint");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("UNAUTHENTICATED", "Missing authentication token"),
+            "the credential check precedes the uuid cast, which is what the anonymous \
+             not-a-uuid leg measures"
+        );
+
+        let revoked_document = format!(
+            r#"mutation {{ generateApiKeyToken(apiKeyId: "{revoked_key}", expiresAt: "2030-01-01T00:00:00.000Z") {{ token }} }}"#
+        );
+        let payload =
+            dispatch_auth_root(&state, workspace_id, Some(&auth), &revoked_document).await;
+        assert!(
+            !payload.errors.is_empty(),
+            "a revoked key must not mint through the carrier"
+        );
+        let leaked = payload
+            .data
+            .as_ref()
+            .and_then(|data| data["generateApiKeyToken"]["token"].as_str())
+            .unwrap_or_default();
+        assert!(
+            leaked.is_empty(),
+            "the refusal carries no token string in the data slot: {leaked}"
+        );
+
+        sqlx::query("DELETE FROM core.\"apiKey\" WHERE id = ANY($1)")
+            .bind(vec![live_key, revoked_key])
             .execute(&state.core_pool)
             .await
             .expect("removing the seeded api keys");

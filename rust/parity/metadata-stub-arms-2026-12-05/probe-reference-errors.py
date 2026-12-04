@@ -6,6 +6,10 @@ documented happy path is often unmeasurable because it would mutate the referenc
 real key writes). So this probes only shapes that cannot succeed: a missing required field, a field of the
 wrong word, and a well-formed uuid that owns no row. The core row census is printed before and after so a
 write is visible in the log rather than assumed away.
+
+Each case is `(label, document, auth_modes)`. `auth_modes` defaults to both for roots whose probe is inert
+either way; a root that takes no argument (so any bearer call is a real write) lists only the modes that
+cannot reach a resolver.
 """
 
 import json
@@ -21,25 +25,72 @@ CENSUS_SQL = (
     "+ (select count(*) from core.\"twoFactorAuthenticationMethod\") "
     "+ (select count(*) from core.\"userWorkspace\") + (select count(*) from core.\"userSession\")"
 )
+AUTH_MODES = ("bearer", "anonymous")
+
 CASES = {
     "revokeApiKey": [
-        ("missing-input", "mutation { revokeApiKey(input: {}) { id } }"),
-        ("id-not-a-uuid", 'mutation { revokeApiKey(input: {id: "not-a-uuid"}) { id } }'),
+        ("missing-input", "mutation { revokeApiKey(input: {}) { id } }", AUTH_MODES),
+        (
+            "id-not-a-uuid",
+            'mutation { revokeApiKey(input: {id: "not-a-uuid"}) { id } }',
+            AUTH_MODES,
+        ),
         (
             "id-owns-no-row",
             'mutation { revokeApiKey(input: {id: "bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6"}) { id name revokedAt } }',
+            AUTH_MODES,
         ),
-        ("no-input-key", "mutation { revokeApiKey { id } }"),
+        ("no-input-key", "mutation { revokeApiKey { id } }", AUTH_MODES),
     ],
     "generateApiKeyToken": [
-        ("missing-api-key-id", "mutation { generateApiKeyToken(input: {}) { token } }"),
+        (
+            "missing-api-key-id",
+            "mutation { generateApiKeyToken(input: {}) { token } }",
+            AUTH_MODES,
+        ),
+        (
+            "api-key-id-not-a-uuid",
+            'mutation { generateApiKeyToken(apiKeyId: "not-a-uuid", '
+            'expiresAt: "2030-01-01T00:00:00.000Z") { token } }',
+            AUTH_MODES,
+        ),
+        (
+            "expires-at-not-a-date",
+            'mutation { generateApiKeyToken(apiKeyId: "bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6", '
+            'expiresAt: "tomorrow") { token } }',
+            AUTH_MODES,
+        ),
         (
             "id-owns-no-row",
             'mutation { generateApiKeyToken(apiKeyId: "bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6", '
             'expiresAt: "2030-01-01T00:00:00.000Z") { token } }',
+            AUTH_MODES,
+        ),
+    ],
+    # `initiateOTPProvisioningForAuthenticatedUser` takes no argument, so a bearer call is always the
+    # real enrollment write. Only the frames that cannot reach the resolver are probed here; the happy
+    # path is in `legs-reference-answers.txt`, captured once against a dedicated parity-probe user with
+    # the row census on either side.
+    "initiateOTPProvisioningForAuthenticatedUser": [
+        (
+            "anonymous-valid",
+            "mutation { initiateOTPProvisioningForAuthenticatedUser { uri __typename } }",
+            ("anonymous",),
+        ),
+        (
+            "unknown-arg",
+            'mutation { initiateOTPProvisioningForAuthenticatedUser(method: "TOTP") { uri } }',
+            ("bearer",),
+        ),
+        ("selection-on-scalar", "mutation { initiateOTPProvisioningForAuthenticatedUser }", ("bearer",)),
+        (
+            "unknown-subfield",
+            "mutation { initiateOTPProvisioningForAuthenticatedUser { secret } }",
+            ("bearer",),
         ),
     ],
 }
+
 
 
 def census():
@@ -77,8 +128,9 @@ roots = sys.argv[1:] or ["revokeApiKey"]
 secret = token()
 for root in roots:
     print(f"ROOT={root} CENSUS_BEFORE={census()}")
-    for label, document in CASES.get(root, []):
-        for auth_label, bearer in (("bearer", secret), ("anonymous", None)):
+    for label, document, auth_modes in CASES.get(root, []):
+        for auth_label in auth_modes:
+            bearer = secret if auth_label == "bearer" else None
             status, ctype, text = send(document, bearer)
             try:
                 parsed = json.loads(text)

@@ -1,0 +1,56 @@
+# Reference argument/refusal legs for root 4, `initiateOTPProvisioningForAuthenticatedUser`.
+
+Captured 2026-12-05 against the live reference `twenty-ref` on 127.0.0.1:3001 with the parity-workspace
+bearer from `/tmp/mc-av-ref-token.json` (Host `ws-17jjf9u2w16ju9hkk0noxopgi.localhost`). Re-run:
+`python3 probe-reference-errors.py initiateOTPProvisioningForAuthenticatedUser`.
+
+This root takes NO argument (`legs-carrier-required-args.txt`, ROOT initiateOTP... args=[] required=0), so
+unlike roots 2 and 3 there is no malformed-input family to probe: any bearer call that passes validation IS
+the real enrollment write, and `initiate_provisioning` upserts a PENDING
+`core."twoFactorAuthenticationMethod"` row. Every case below therefore stops at the validator or at the
+credential guard and cannot reach a resolver. The `CENSUS` lines are the five-table core count
+(user, apiKey, twoFactorAuthenticationMethod, userWorkspace, userSession) taken before and after the whole
+run; it reads 2439 on both sides, so this probe wrote nothing.
+
+What each leg decides for the arm:
+
+* `anonymous-valid` — the credential guard's identity, and it is the same pair the other auth carriers
+  answer: `UNAUTHENTICATED` with `subCode: UNAUTHENTICATED`, message `Missing authentication token`,
+  friendly `You must be authenticated to perform this action.`, and `"data":null`. So the arm's first
+  statement is the token check, and a token that carries no user is a DIFFERENT sentence ("Token invalid.",
+  which is what the port's own REST `authenticated_user_id` answers) — that second leg is not measurable
+  against the reference here because minting a userless-but-valid token requires writing a credential into
+  the reference.
+* `unknown-arg` — the reference declares no arguments, so `method:` is refused by the validator at http 400
+  before any resolver runs. The port must not accept an argument the reference does not declare.
+* `selection-on-scalar` — proves the root's return type is `InitiateTwoFactorAuthenticationProvisioning!`
+  and is NON_NULL in the reference's own schema text, matching the port's declaration at
+  `selection.rs:5022` (the `initiateOTPProvisioningForAuthenticatedUser` entry) and `:5023`.
+* `unknown-subfield` — the provisioned node has NO `secret` field: the reference exposes only the `otpauth`
+  URI, so the port must not leak the secret through the metadata plane either.
+
+UNMEASURED against the reference, and recorded as open rather than assumed:
+
+1. The happy-path frame is in `legs-reference-answers.txt` (ROOT initiateOTPProvisioningForAuthenticatedUser,
+   `data.initiateOTPProvisioningForAuthenticatedUser.uri` + `__typename`), captured once against the dedicated
+   `parity-probe-55ec671a@refhq.test` user. Its secret is workspace-encrypted so the value is not comparable
+   across instances; only the parameter SET (secret/period/digits/algorithm/issuer) is.
+2. Calling it for a user whose method is already `VERIFIED` (the port answers
+   `TWO_FACTOR_AUTHENTICATION_METHOD_ALREADY_PROVISIONED`) — would require enrolling a real second factor in
+   the reference.
+3. Calling it while an enrollment is reserved for recovery (`RECOVERY_ENROLLMENT_RESTRICTED`) — would require
+   redeeming a recovery code in the reference. The port's REST route enforces this twice around the write
+   (`auth/two_factor.rs:1653` and `:1667`), so the metadata arm has to enforce it too or it becomes a bypass
+   that overwrites the authenticator issued with a recovery code.
+
+REF_HOST=ws-17jjf9u2w16ju9hkk0noxopgi.localhost
+ROOT=initiateOTPProvisioningForAuthenticatedUser CENSUS_BEFORE=2439
+LEG anonymous-valid auth=anonymous http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=UNAUTHENTICATED|UNAUTHENTICATED|Missing authentication token
+  RAW={"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+LEG unknown-arg auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Unknown argument "method" on field "Mutation.initiateOTPProvisioningForAuthenticatedUser".
+  RAW={"errors":[{"message":"Unknown argument \"method\" on field \"Mutation.initiateOTPProvisioningForAuthenticatedUser\".","locations":[{"line":1,"column":56}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG selection-on-scalar auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "initiateOTPProvisioningForAuthenticatedUser" of type "InitiateTwoFactorAuthenticationProvisioning!" must have a selection of subfields. Did you mean "initiateOTPProvisioningForAuthenticatedUser { ... }"?
+  RAW={"errors":[{"message":"Field \"initiateOTPProvisioningForAuthenticatedUser\" of type \"InitiateTwoFactorAuthenticationProvisioning!\" must have a selection of subfields. Did you mean \"initiateOTPProvisioningForAuthenticatedUser { ... }\"?","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG unknown-subfield auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Cannot query field "secret" on type "InitiateTwoFactorAuthenticationProvisioning".
+  RAW={"errors":[{"message":"Cannot query field \"secret\" on type \"InitiateTwoFactorAuthenticationProvisioning\".","locations":[{"line":1,"column":58}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+ROOT=initiateOTPProvisioningForAuthenticatedUser CENSUS_AFTER=2439

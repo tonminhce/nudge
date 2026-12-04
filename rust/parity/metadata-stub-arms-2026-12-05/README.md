@@ -190,6 +190,65 @@ depend on the arm existing. `RESTORE_MATCH` is now a blob-hash comparison agains
 `git hash-object` of the file rather than a `diff` of the snapshot against the copy the script itself
 just wrote, which could only ever report 1.
 
+## Root 3, `generateApiKeyToken`
+
+Same guard order as root 2 for the credential (`legs-reference-arg-errors-root3.txt`): an anonymous
+`apiKeyId: "not-a-uuid"` answers `UNAUTHENTICATED`, so the token check runs before any parsing. Two
+things differ from `revokeApiKey`, and both are measured rather than carried over:
+
+* this root validates the uuid itself — `BAD_USER_INPUT` `apiKeyId must be a UUID` with
+  `userFriendlyMessage: "An error occurred."` — where `revokeApiKey` leaks
+  `invalid input syntax for type uuid: …` as an `INTERNAL_SERVER_ERROR`;
+* the key lookup precedes the `expiresAt` parse: `expiresAt: "tomorrow"` on a key the workspace does
+  not own answers the not-found frame. The port's REST route (`auth/routes.rs:216`) parses the date
+  before calling, so the arm cannot simply mirror the route; it carries an unparseable date as `None`
+  through the minting validation and refuses it only once the key itself is good, which keeps the
+  measured order and still leaks no token (the pin asserts the refusal carries no token string).
+
+`API_KEY_NOT_FOUND` maps to `INTERNAL_SERVER_ERROR` with the lookup's own sentence and
+`userFriendlyMessage: "API key not found."`, and the rendered frame carries a null `data` node rather than
+a node slot because `ApiKeyToken!` is non-null (`selection.rs:4983`), unlike root 2's nullable `ApiKey`.
+That claim has to be asserted on `payload.to_json()` and not on `payload.data`: `ResponsePayload::to_json`
+(`handlers.rs:102-105`) inserts `data` as `self.data.unwrap_or(Value::Null)`, so the transport renders
+`None` and `Some(Null)` as the same bytes. The first version of the pin compared `payload.data` and went red
+on a tree that already matched the reference frame — an assertion about the port's internal representation
+dressed up as a parity leg.
+
+The independent counter here is not a row census: `generateApiKeyToken` writes nothing. The pin takes
+the returned string and verifies it with the server's own key ring through
+`jwt.verify_typed(token, TokenType::ApiKey)`, then pins `jti` to the api key id the caller named and
+`workspaceId` to the workspace the credential resolved to. A stub placeholder is not a signature the
+service accepts, and the revoked-key leg asserts the refusal carries no token in the data slot.
+
+## Root 4, `initiateOTPProvisioningForAuthenticatedUser`
+
+This root takes no argument (`legs-carrier-required-args.txt`, `required=0`), so the argument-error family
+roots 2 and 3 were designed from does not exist here: any bearer call that survives validation IS the
+enrollment write. `legs-reference-arg-errors-root4.txt` therefore captures only the four shapes that
+cannot reach a resolver — the anonymous credential frame, an unknown argument, a missing subselection, and
+an unknown subfield — with the five-table core census on either side (2439 before, 2439 after). The happy
+path is already in `legs-reference-answers.txt`: the reference answers
+`data.initiateOTPProvisioningForAuthenticatedUser.uri` = an `otpauth://totp/…` string carrying
+`secret`, `period`, `digits`, `algorithm`, `issuer`, plus `__typename`, and the `unknown-subfield` leg
+proves the node has no `secret` field, so the metadata plane must not leak the secret either.
+
+Two things about the arm are worth recording because they were not obvious from the reference:
+
+* the anonymous refusal is the same `UNAUTHENTICATED`/`Missing authentication token` pair as roots 2 and 3,
+  but a token that carries no user is the REST route's `"Token invalid."` sentence
+  (`auth/two_factor.rs:1588`) — two different refusals, and only the first is measurable here, because a
+  valid-but-userless token means minting a credential into the reference;
+* the REST route wraps the write in `assert_enrollment_not_reserved_for_recovery` on both sides
+  (`auth/two_factor.rs:1653`, `:1667`). That predicate is module-private, and `auth/**` is another lane's
+  files, so the arm cannot call it. Arming this root without it would be a bypass: the reservation exists
+  to stop a password-holder from replacing the authenticator issued with a redeemed recovery code, and
+  `initiate_provisioning` upserts the PENDING method, so a metadata call would overwrite it. The arm
+  therefore carries the predicate itself (one `EXISTS` on a VERIFIED method, one on the soft-deleted
+  `TWO_FACTOR_AUTHENTICATION_RECOVERY_CODE` app token created after the membership) and the pin plants that
+  state and asserts both the refusal and that the pending secret is unchanged. This is a duplicate of an
+  authorization rule, not a re-implementation of it, and it should collapse into one public helper once the
+  auth lane exposes one — tracked as an open cross-owner item, not a closed question.
+
 ## Question #3: an undeclared root is a validator answer, not a transport one
 
 `probe-undeclared-root-status.py` → `legs-undeclared-root-status.txt`, on the live reference with the
