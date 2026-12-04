@@ -64,46 +64,46 @@ restored byte-identical.
 
 ## Ledger movement (derived, not measured)
 
-The generated block still in `rust/UI_PARITY.md` was produced by run
-`2026-12-04-70786dae-seeded` (header `Rows: **55** … **44 groups**`, `:6952`) and predates both
-drops. Inside it, `grep -c "| rest | route-extra |"` = 35 rows, all 35 anchored in
-`crates/server/src/auth/**` (11 at `auth/routes.rs`, 9 at `auth/account_tokens.rs`, 15 in
-`two_factor.rs`/`sso.rs`/`workspace_lifecycle.rs`). The rows naming the paths this diff drops are
-`:6991`, `:6992`, `:6993`, `:6994` (anchors `account_tokens.rs:59`/`:63`/`:67`/`:71`), plus `:6999`
-for the earlier `/auth/check-user` drop.
+The block spliced by `c3d05d9b` (run `2026-12-04-dec54aa3-seeded`, header at `rust/UI_PARITY.md:6952`)
+reads **50 rows / 46 groups** with `route-extra` = 35. That measure is of `dec54aa3`, so all 35 rows
+still have their registration upstream. Cross-referencing the block against the 40 live registrations
+on my merged tip: **5 of the 35 rows have no registration left in this tree** — `/auth/check-user`
+(`routes.rs`, dropped in `587fc96e`) and the four paths here (`UI_PARITY.md:6991`-`:6994`, anchors
+`account_tokens.rs:59`/`:63`/`:67`/`:71`).
 
-Derived expectation for the next instrument run: route-extra 35 → 30, total rows 55 → 50, groups
-44 → 39 (each of the five rows is single-row and single-path, so it collapses with its group).
-**This is arithmetic on my diff, not a measurement** — `sh rust/tools/measure-batch-ledger.sh` has
-not been re-run since the drop, and if the run lands elsewhere that difference is the finding.
+Derived expectation for the next canonical run: `route-extra` 35 → 30, total rows 50 → 45, and each
+dropped path is a single-row group so groups 46 → 41. **This is arithmetic on my diff, not a
+measurement** — `sh rust/tools/measure-batch-ledger.sh` was not run from this lane (one writer at a
+time on `nudge_ui_parity`, and the runner owns 3027/3021). If the run lands elsewhere, that
+difference is the finding.
 
-Registration census with the same instrument before/after (`/tmp/regcount.py`, router slices only,
-`auth/*.rs`): 44 unique `/auth/` paths → 40. The gap between 44 registrations and 35 rows is the
-differ's per-path grouping, so only the instrument can state the row count.
+Registration census with one instrument (`/tmp/regcount.py`, router slices of `auth/*.rs` only):
+44 unique `/auth/` paths before the drops → 40 after. The gap between 40 registrations and 30 open
+rows is because 10 of the 40 are paths the reference does route (SSO redirects/callbacks,
+`/auth/apps/client-metadata.json`) and therefore are not `route-extra` rows at all.
 
-## What is still open after this diff
+## The other 30 rows, classified on the merged tip `fab6368e`
 
-1. `rust/tools/email-flow-e2e.py:143` `:162` `:181` `:189` `:191` still POST the four dropped paths.
-   The script is tracked, invoked by nothing in CI, and its `check()` records `FAIL` lines rather
-   than passing silently, so it now fails loudly instead of measuring a transport that no longer
-   exists. Migrating those five legs belongs to `feature/auth-harness-legs`.
-2. `rust/tools/build-rest-route-artifact.py:65`-`:68` maps the four dropped paths to their root
-   names; five of its entries are now dead. Owner: the instrument.
-3. Prose in `rust/UI_PARITY.md` outside the generated block cites the old anchors and needs the
-   next pass by its owner: `:11839` (`auth/account_tokens.rs:58-87`), `:11894`
-   (`/auth/resend-email-verification-token` at `:59`), `:11895`, `:10237`
-   (`auth/account_tokens.rs:58-95`, 7 rows), `:11528`.
-4. Held paths, unchanged by this diff: `/auth/tokens`, `/auth/token`, `/auth/sign-out`
-   (session-cookie transport — `response_with_cookies` at `routes.rs:38`, issuing at `:108`/`:131`,
-   clearing at `:163`; the metadata plane emits no `Set-Cookie`); `/auth/verify-email`
-   (`selection.rs:4566`/`:5173` carrier shape); `/auth/sign-up` (`handlers.rs:1380` region vs
-   `auth/service.rs:128`); the invitations family
-   (`account_tokens.rs:58`-`:74`) and `/auth/workspace-invitations/{resend,delete,accept}` —
-   `verifyWorkspaceInvitation` has 0 occurrences anywhere in `crates/server/src`, so its REST path
-   still has no carrier at all, and `resendWorkspaceInvitation` remains a stub
-   (`metadata/api/service.rs:13553` at the pre-roots tip).
-5. 15 rows sit in `two_factor.rs:1845`-`:1853`, `sso.rs`, `workspace_lifecycle.rs:1577`-`:1581` —
-   those files are in this lane's ownership and each needs its root proven real before a drop.
+Census instrument: `rust/parity/auth-transport-2/dropcensus.py` over the 40 live `/auth`
+registrations, cross-referenced with the 35 `route-extra` rows in the generated block. 5 of the 35
+have no registration left in this tree (`/auth/check-user` plus these four); the remaining 30 are
+blocked by a named upstream condition, not by this lane's caution:
+
+| blocker | rows | paths (anchor) |
+| --- | --- | --- |
+| root still in `STUB_ROOTS` — a dropped route has no replacement | 24 | api-keys trio `routes.rs:28`-`:30`; nine `otp/**` `two_factor.rs:1845`-`:1853`; `sso/exchange-token` `sso.rs:135`; four `workspace-invitations/**` `account_tokens.rs:59`-`:74`; `impersonate`, `impersonation/tokens`, `workspace/activate`, `stop-impersonation` `workspace_lifecycle.rs:1577`-`:1581`; `login-token` `routes.rs:22`; `sign-out` `routes.rs:25`; `tokens` `routes.rs:23` |
+| no metadata root in the instrument's ops map | 2 | `/auth/roles` `routes.rs:27`, `/auth/workspace` `workspace_lifecycle.rs:1577` |
+| root exists but has no `dispatch_public` arm | 1 | `/auth/me` `routes.rs:26` (`currentUser`) |
+| root is real, caller or transport gap | 3 | `/auth/sign-up` `routes.rs:21` (1 product caller); `/auth/verify-email` `account_tokens.rs:58` (`selection.rs:2566` selects `loginToken`, `workspaceUrls` only, so the onboarding page cannot read `workspace.id` from the root); `/auth/token` `routes.rs:24` (0 product callers, but it is the only issuer of the `CreationOrigin::RenewalBridge` session cookie and the metadata plane emits no `Set-Cookie`) |
+
+Product-caller counts are the exact literals in the product regions of `front-app/src`,
+`front-core/src`, `front-ui/src`: `/auth/token`, `/auth/tokens`, `/auth/sign-out`, `/auth/me` are
+each **0**, so the cookie family is held for the missing `Set-Cookie` on the metadata plane, not for
+a frontend dependency.
+
+The 9 `ABSENT_FROM_OPS` paths that are *not* ledger rows (`/auth/google`, `/auth/microsoft`,
+`/auth/oidc/**`, `/auth/saml/**`, `/auth/apps/client-metadata.json`) are routes the reference does
+serve, so they are outside the 35 and must stay registered.
 
 ## Environment notes for the instrument owner
 

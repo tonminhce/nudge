@@ -12470,13 +12470,13 @@ Instrument: `bash rust/tools/auth-e2e.sh` against the lane server on `:3047` (da
 `nudge_ui_parity`, redis `:6391`). Wire captures under
 `rust/parity/auth-transport-2/legs/` (JWT values and fixture passwords masked, 0 `eyJ` hits).
 
-Counts below are **HTTP call sites**, not assertions. Re-measured on tip `2d272aa1` with a
-request-shaped instrument (a line whose first argument to `post`/`get`/`at_capture`/
-`post_cookie_flow`/`get_cookie_flow`/`imp_post`/`imp_get`/`sso_get_redirect`/`sso_post_form` is an
-`/auth/**` path): **177 sites, 44 moved to the metadata plane, 133 still REST across 38 distinct
-paths, of which 31 are cookie-carried** (28 through `post_cookie_flow`/`get_cookie_flow`/`imp_post`/
-`imp_get`, 2 passing an explicit `cookie: twenty-session` header, 1 `at_capture` that reads
-`SET_COOKIE`). The figures this section carried before
+Counts below are **HTTP call sites**, not assertions. Re-measured on tip `b0aaf6a2` (first at
+`2d272aa1`) with a request-shaped instrument (a line whose first argument to
+`post`/`get`/`at_capture`/`post_cookie_flow`/`get_cookie_flow`/`imp_post`/`imp_get`/
+`sso_get_redirect`/`sso_post_form` is an `/auth/**` path): **177 sites, 44 moved to the metadata
+plane, 133 still REST across 38 distinct paths, of which 31 are cookie-carried** (28 through
+`post_cookie_flow`/`get_cookie_flow`/`imp_post`/`imp_get`, 2 passing an explicit
+`cookie: twenty-session` header, 1 `at_capture` that reads `SET_COOKIE`). The figures this section carried before
 (`178 / 30 / 148`) came from an occurrence-shaped census that also counted a path appearing in a
 label or comment on a request line; the moved and blocked counts are superseded by the numbers above,
 and `rust/parity/auth-transport-2/REGISTER-DROP-CENSUS-2026-12-04.md` separately counts 259
@@ -12631,40 +12631,107 @@ legs of its own: `/auth/sign-up` `:100`, `/auth/login-token` `:130` `:149` `:196
 those paths are the ones this lane just moved inside `auth-e2e.sh`, so a registration drop that makes
 `auth-e2e.sh` green still breaks that tool. The drop owner has to take `email-flow-e2e.py` with it.
 
+### Re-probe on the merged tip: which block reasons survive the real roots
+
+`rust/parity/auth-transport-2/legs/block-reason-reprobe-2026-12-04.json` - 28 root names, one
+anonymous `POST /metadata` each on `:3047`, classified from the wire. `STUB_ROOTS` parses to **342**
+entries and none of the six roots `1b3b4a1d` made real is among them; `dispatch_public` carries
+**16** arms (`metadata/api/handlers.rs:1419`-`:1461`). Of the 28 probed names, **5** have a public arm
+(the reset/verification family this lane moved), and for every other name the arm column is `0`:
+
+| anonymous answer class | names | meaning for a moved leg |
+| --- | --- | --- |
+| argument validation error | 19 | the field is typed from the stub table, not served - a leg would carry real arguments into a canned node |
+| `UNAUTHENTICATED` / `Missing authentication token` | 5 | the authenticated plane is reached first, so the public arm does not exist; with a bearer the answer is shape-only (the `getRoles` capture above) |
+| `Cannot query field "X" on type` | 4 | no root on either plane |
+
+So the stub block reason survives in full for invitations, impersonation, roles/api-keys, the 2FA
+family, workspace lifecycle and SSO; only the reset/verification rows left it, and `signUp` moved from
+"stub" to "real root, narrower DTO". Caveat recorded in the artifact: names absent from `STUB_ROOTS`
+were probed with the `mutation` kind, so their message is operation-kind dependent - `getRoles` is a
+Query root dispatched at `metadata/api/handlers.rs:226`, and `validatePasswordResetToken` is
+`OperationKind::Query` (`metadata/api/operation_kind.rs:141`).
+
+The same artifact stamps the REST side: `/auth/email-password-reset-link`,
+`/auth/validate-password-reset-token`, `/auth/update-password-via-reset-token`,
+`/auth/resend-email-verification-token` and `/auth/check-user` answer **404** on the lane build, while
+`/auth/sign-up` (422) and `/auth/workspace-invitations` (401) are still registered.
+
+### Before/after for the six roots that left `STUB_ROOTS`
+
+Same request-shaped instrument run against two revisions, so the pair is comparable
+(`rust/parity/auth-transport-2/legs/stub-class-before-after-2026-12-04.json`): **147 REST call sites
+over 43 paths at `98982960` → 133 over 38 paths at `19e818d4`**, and the whole −14 / −5 sits in the
+reset/verification family. The `signUp` row did not move for a reason that is not stubness.
+
+| root (real since `1b3b4a1d`) | REST path | sites before | sites after | call sites at `98982960` |
+| --- | --- | --- | --- | --- |
+| `emailPasswordResetLink` | `/auth/email-password-reset-link` | 4 | 0 | `rust/tools/e2e/account-tokens.inc.sh:33` `:37` `:39` `:41` |
+| `validatePasswordResetToken` | `/auth/validate-password-reset-token` | 3 | 0 | `rust/tools/e2e/account-tokens.inc.sh:55` `:79` `:85` |
+| `updatePasswordViaResetToken` | `/auth/update-password-via-reset-token` | 2 | 0 | `rust/tools/e2e/account-tokens.inc.sh:60` `:89` |
+| `verifyEmailAndGetLoginToken` | `/auth/verify-email` | 4 | 0 | `rust/tools/e2e/account-tokens.inc.sh:92` `:105` `:117` `:121` |
+| `resendEmailVerificationToken` | `/auth/resend-email-verification-token` | 1 | 0 | `rust/tools/e2e/account-tokens.inc.sh:125` |
+| `signUp` | `/auth/sign-up` | 10 | 10 | 7 of them in the DTO table above, 3 in the cookie table |
+
+Nothing else moved on this tip: every remaining path either names a `STUB_ROOTS` entry (the 81), needs
+the cookie transport (the 31), is a redirect/form leg (the 12), or is one of the 2 measured
+`currentUser` refusals. The five registrations the drop owner has already deleted are now evidenced
+two-sided - `rust/parity/auth-transport-2/legs/dropped-paths-two-sided-404-2026-12-04.json` shows
+reference `:3001` **and** port `:3047` answering `404` with the same Nest template
+`Cannot POST <path>` for each, and the reference's `core."user"`/`workspace`/`"appToken"`/`"apiKey"`
+counts identical before and after the probe (76 / 67 / 2310 / 8), so the battery wrote nothing there.
+
 ### Harness totals as measured
 
-| run | harness tip | server build | checks | failures |
-| --- | --- | --- | --- | --- |
-| default, grace `60s` | `587fc96e` | 20:58, four reset/verification registrations already dropped (those paths answer 404) | 396 | 21 |
-| default, grace `60s` | `587fc96e` | 20:37, same tree, registrations present | 396 | 21 |
-| default, grace `60s` | `36191712` (pre-merge, pre-move) | lane build, 13:xx | 378 | 21 |
-| earlier in this lane, pre-pollution | `36191712` | lane build | 393 | 6 |
+Letters match `rust/parity/auth-transport-2/legs/harness-fail-set-ab-2026-12-04.txt`.
 
-The load-bearing row is the first: the lane server rebuilt at 20:58 answers **404** on
+| run | harness state | server build | checks | failures |
+| --- | --- | --- | --- | --- |
+| A | tip `587fc96e` + the 14 reset/verification moves | 20:58, four reset/verification registrations already dropped (those paths answer 404) | 396 | 21 |
+| B | same harness | 20:37, registrations still present | 396 | 21 |
+| C | same tip, before the moves | post-`1b3b4a1d` build | 378 | 21 |
+| D | same harness as C | pre-`1b3b4a1d` build | 378 | 21 |
+| E | first reset group moved only | lane build, as C | 382 | 21 |
+| F | harness as C, `EXPECT_ROTATED_REUSE=401` | lane build of that run, server env `REFRESH_TOKEN_REUSE_GRACE_PERIOD=0` | 378 | 21 |
+| G | `36191712`, before this lane merged | lane build, `nudge_ui_parity` unpolluted | 393 | 6 |
+
+**A, B, C, D, E and F carry the identical 21-line fail set** - the moves, the merge and the
+registration drop each changed the check count but never a verdict.
+
+A and B are the load-bearing pair: the 20:58 build answers **404** on
 `/auth/email-password-reset-link`, `/auth/validate-password-reset-token`,
 `/auth/update-password-via-reset-token`, `/auth/resend-email-verification-token` and
 `/auth/check-user`, and the suite still reports **47 `tokens:` checks with 0 failures** - the moved
-legs do not fall back to REST. `ZEROES=0` in the same run, so no leg failed on a dropped connection.
+legs do not fall back to REST. `ZEROES=0` in run A, so no leg failed on a dropped connection.
 
-The 21 default-mode failures split 15 impersonation legs (`impersonation token exchange`,
+The check total grew 378 → 382 → 396 as the move groups landed, not because a moved leg counts twice:
+the reset block in `rust/tools/e2e/account-tokens.inc.sh` used to be gated on finding the link in the
+server log, which the lane instance never prints (delivery is enqueued and no in-process email worker
+runs there), so 18 legs were silently skipped. Minting a live `PASSWORD_RESET_TOKEN` row the way the
+verification legs mint `EMAIL_VERIFICATION_TOKEN` made that block execute.
+
+The 21 failures split 15 impersonation legs (`impersonation token exchange`,
 `founder impersonates target cross workspace`, `me as impersonated target`, `stop impersonation`,
 `me after restore` and their `check_value` companions), 2 SAML URL legs, and 4 pre-existing
 divergences. All 15 trace to `rust/tools/e2e/impersonation-success.inc.sh:32`-`:35`, which selects the
 admin by earliest `createdAt` among `canImpersonate` users: repeated suite runs by other sessions on
-`nudge_ui_parity` (263 workspaces) moved that row, so the leg authenticates as someone else and gets
-`Missing authentication token`/401. Proven an environment event, not a verdict: the same tree replayed
-against the pre-merge binary produced the identical 21-line fail set (`IDENTICAL_FAIL_SET`), the count
-went 6 → 21 as the database filled rather than as the harness changed, and no assertion was edited to
-get here. The two SAML legs and `rest: unauthenticated list` (port answer 403 where the reference
-answers 401) are carried in `rust/parity/auth-transport-2/` from earlier batches.
+`nudge_ui_parity` (359 `core.workspace` rows measured at 14:12Z, up from the 263 read earlier the same
+day) moved that row, so the leg authenticates as someone else and gets
+`Missing authentication token`/401. The artifact carries the proof: the 21 labels are identical across
+A/B (drop vs no drop), C/D (post-merge vs pre-`1b3b4a1d` binary) and F (grace-`0s` mode), while the G →
+C delta is **+15 −0**, exactly the impersonation family and nothing else - the count moved 6 → 21 as
+the database filled, not as the harness changed. No assertion was edited to get here. The two SAML legs
+and `rest: unauthenticated list` (port answer 403 where the reference answers 401) are carried in
+`rust/parity/auth-transport-2/` from earlier batches.
 
 `EXPECT_ROTATED_REUSE` (the grace-`0s` mode) swaps two check labels at
 `rust/tools/auth-e2e.sh:233`-`:252` and does not change the totals, so it is not a second count of the
-same surface. That mode was exercised earlier in this lane - `rotated reuse rejected` and `signed out
-token beyond grace` passed, which is the evidence that the revocation path is real rather than a stub
-answer - but it is **not** re-measured on this tip: it needs the lane server restarted with
-`REFRESH_TOKEN_REUSE_GRACE_PERIOD=0`, and the lane server is shared with the session that owns the
-registration drop.
+same surface. Row F in `rust/parity/auth-transport-2/legs/harness-fail-set-ab-2026-12-04.txt` is that
+mode: `rotated reuse rejected` and `signed out token rejected` both appear as `PASS`, which is the
+evidence that the revocation path is real rather than a stub answer - a metadata stub could not fail a
+reuse that the auth layer has revoked. The mode is **not** re-measured on this tip: it needs the lane
+server restarted with `REFRESH_TOKEN_REUSE_GRACE_PERIOD=0`, and that server is shared with the session
+that owns the registration drop.
 
 ## The six public auth roots answer through their auth handlers (2026-12-04, lane `9162a9af…`, tip `4ed7acdf`)
 

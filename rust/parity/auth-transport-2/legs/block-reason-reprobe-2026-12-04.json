@@ -1,0 +1,433 @@
+{
+ "base": "http://127.0.0.1:3047",
+ "stub_root_entries": 342,
+ "dispatch_public_arms": [
+  "getPublicWorkspaceDataByDomain",
+  "signIn",
+  "getAuthTokensFromLoginToken",
+  "checkUserExists",
+  "getLoginTokenFromCredentials",
+  "trackAnalytics",
+  "checkWorkspaceInviteHashIsValid",
+  "findWorkspaceFromInviteHash",
+  "signOut",
+  "renewToken",
+  "signUp",
+  "emailPasswordResetLink",
+  "validatePasswordResetToken",
+  "updatePasswordViaResetToken",
+  "resendEmailVerificationToken",
+  "verifyEmailAndGetLoginToken"
+ ],
+ "rest_route_liveness": {
+  "/auth/email-password-reset-link": "404",
+  "/auth/validate-password-reset-token": "404",
+  "/auth/update-password-via-reset-token": "404",
+  "/auth/resend-email-verification-token": "404",
+  "/auth/check-user": "404",
+  "/auth/sign-up": "422",
+  "/auth/workspace-invitations": "401"
+ },
+ "families": {
+  "workspace-invitations": {
+   "sendInvitations": {
+    "in_stub_roots": true,
+    "stub_kind": "Mutation",
+    "has_public_arm": false,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Field \"sendInvitations\" argument \"emails\" of type \"[String!]!\" is required, but it was not provided.",
+     "token_shaped_string_in_raw": false
+    }
+   },
+   "findWorkspaceInvitations": {
+    "in_stub_roots": true,
+    "stub_kind": "Query",
+    "has_public_arm": false,
+    "wire": {
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "message": "Missing authentication token",
+     "data_shape": "null",
+     "data_preview": "null",
+     "token_shaped_string_in_raw": false
+    }
+   },
+   "deleteWorkspaceInvitation": {
+    "in_stub_roots": true,
+    "stub_kind": "Mutation",
+    "has_public_arm": false,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Field \"deleteWorkspaceInvitation\" must not have a selection since type \"String!\" has no subfields.",
+     "token_shaped_string_in_raw": false
+    }
+   },
+   "resendWorkspaceInvitation": {
+    "in_stub_roots": true,
+    "stub_kind": "Mutation",
+    "has_public_arm": false,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Field \"resendWorkspaceInvitation\" argument \"appTokenId\" of type \"String!\" is required, but it was not provided.",
+     "token_shaped_string_in_raw": false
+    }
+   },
+   "acceptWorkspaceInvitation": {
+    "in_stub_roots": false,
+    "stub_kind": null,
+    "has_public_arm": false,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Cannot query field \"acceptWorkspaceInvitation\" on type \"Mutation\".",
+     "token_shaped_string_in_raw": false
+    }
+   }
+  },
+  "impersonation": {
+   "impersonate": {
+    "in_stub_roots": true,
+    "stub_kind": "Mutation",
+    "has_public_arm": false,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Field \"impersonate\" argument \"userId\" of type \"UUID!\" is required, but it was not provided.",
+     "token_shaped_string_in_raw": false
+    }
+   },
+   "stopImpersonation": {
+    "in_stub_roots": true,
+    "stub_kind": "Mutation",
+    "has_public_arm": false,
+    "wire": {
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "message": "Missing authentication token",
+     "data_shape": "null",
+     "data_preview": "null",
+     "token_shaped_string_in_raw": false
+    }
+   },
+   "getAuthTokensFromImpersonation": {
+    "in_stub_roots": false,
+    "stub_kind": null,
+    "has_public_arm": false,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Cannot query field \"getAuthTokensFromImpersonation\" on type \"Mutation\".",
+     "token_shaped_string_in_raw": false
+    }
+   }
+  },
+  "roles/api-keys": {
+   "getRoles": {
+    "in_stub_roots": false,
+    "stub_kind": null,
+    "has_public_arm": false,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Cannot query field \"getRoles\" on type \"Mutation\".",
+     "token_shaped_string_in_raw": false
+    }
+   },
+   "apiKeys": {
+    "in_stub_roots": true,
+    "stub_kind": "Query",
+    "has_public_arm": false,
+    "wire": {
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "message": "Missing authentication token",
+     "data_shape": "null",
+     "data_preview": "null",
+     "token_shaped_string_in_raw": false
+    }
+   },
+   "createApiKey": {
+    "in_stub_roots": true,
+    "stub_kind": "Mutation",
+    "has_public_arm": false,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Field \"createApiKey\" argument \"input\" of type \"CreateApiKeyInput!\" is required, but it was not provided.",
+     "token_shaped_string_in_raw": false
+    }
+   },
+   "generateApiKeyToken": {
+    "in_stub_roots": true,
+    "stub_kind": "Mutation",
+    "has_public_arm": false,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Field \"generateApiKeyToken\" argument \"apiKeyId\" of type \"UUID!\" is required, but it was not provided.",
+     "token_shaped_string_in_raw": false
+    }
+   },
+   "revokeApiKey": {
+    "in_stub_roots": true,
+    "stub_kind": "Mutation",
+    "has_public_arm": false,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Field \"revokeApiKey\" argument \"input\" of type \"RevokeApiKeyInput!\" is required, but it was not provided.",
+     "token_shaped_string_in_raw": false
+    }
+   }
+  },
+  "two-factor": {
+   "initiateOTPProvisioning": {
+    "in_stub_roots": true,
+    "stub_kind": "Mutation",
+    "has_public_arm": false,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Field \"initiateOTPProvisioning\" argument \"loginToken\" of type \"String!\" is required, but it was not provided.",
+     "token_shaped_string_in_raw": false
+    }
+   },
+   "getAuthTokensFromOTP": {
+    "in_stub_roots": true,
+    "stub_kind": "Mutation",
+    "has_public_arm": false,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Field \"getAuthTokensFromOTP\" argument \"otp\" of type \"String!\" is required, but it was not provided.",
+     "token_shaped_string_in_raw": false
+    }
+   },
+   "verifyTwoFactorAuthenticationMethodForAuthenticatedUser": {
+    "in_stub_roots": true,
+    "stub_kind": "Mutation",
+    "has_public_arm": false,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Field \"verifyTwoFactorAuthenticationMethodForAuthenticatedUser\" argument \"otp\" of type \"String!\" is required, but it was not provided.",
+     "token_shaped_string_in_raw": false
+    }
+   },
+   "twoFactorAuthenticationBackupCodeStatus": {
+    "in_stub_roots": true,
+    "stub_kind": "Query",
+    "has_public_arm": false,
+    "wire": {
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "message": "Missing authentication token",
+     "data_shape": "null",
+     "data_preview": "null",
+     "token_shaped_string_in_raw": false
+    }
+   },
+   "generateTwoFactorAuthenticationBackupCodes": {
+    "in_stub_roots": true,
+    "stub_kind": "Mutation",
+    "has_public_arm": false,
+    "wire": {
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "message": "Missing authentication token",
+     "data_shape": "null",
+     "data_preview": "null",
+     "token_shaped_string_in_raw": false
+    }
+   },
+   "revokeTwoFactorAuthenticationRecoveryCode": {
+    "in_stub_roots": true,
+    "stub_kind": "Mutation",
+    "has_public_arm": false,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Field \"revokeTwoFactorAuthenticationRecoveryCode\" must not have a selection since type \"Boolean!\" has no subfields.",
+     "token_shaped_string_in_raw": false
+    }
+   }
+  },
+  "workspace lifecycle": {
+   "activateWorkspace": {
+    "in_stub_roots": true,
+    "stub_kind": "Mutation",
+    "has_public_arm": false,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Field \"activateWorkspace\" argument \"data\" of type \"ActivateWorkspaceInput!\" is required, but it was not provided.",
+     "token_shaped_string_in_raw": false
+    }
+   },
+   "verifyEmailAndGetWorkspaceAgnosticToken": {
+    "in_stub_roots": true,
+    "stub_kind": "Mutation",
+    "has_public_arm": false,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Field \"verifyEmailAndGetWorkspaceAgnosticToken\" argument \"emailVerificationToken\" of type \"String!\" is required, but it was not provided.",
+     "token_shaped_string_in_raw": false
+    }
+   }
+  },
+  "sso": {
+   "createSAMLIdentityProvider": {
+    "in_stub_roots": true,
+    "stub_kind": "Mutation",
+    "has_public_arm": false,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Field \"createSAMLIdentityProvider\" argument \"input\" of type \"SetupSAMLSsoInput!\" is required, but it was not provided.",
+     "token_shaped_string_in_raw": false
+    }
+   },
+   "createOIDCIdentityProvider": {
+    "in_stub_roots": true,
+    "stub_kind": "Mutation",
+    "has_public_arm": false,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Field \"createOIDCIdentityProvider\" argument \"input\" of type \"SetupOIDCSsoInput!\" is required, but it was not provided.",
+     "token_shaped_string_in_raw": false
+    }
+   }
+  },
+  "reset/verification (moved this batch)": {
+   "emailPasswordResetLink": {
+    "in_stub_roots": false,
+    "stub_kind": null,
+    "has_public_arm": true,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Field \"emailPasswordResetLink\" argument \"email\" of type \"String!\" is required, but it was not provided.",
+     "token_shaped_string_in_raw": false
+    }
+   },
+   "validatePasswordResetToken": {
+    "in_stub_roots": false,
+    "stub_kind": null,
+    "has_public_arm": true,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Cannot query field \"validatePasswordResetToken\" on type \"Mutation\".",
+     "token_shaped_string_in_raw": false
+    }
+   },
+   "updatePasswordViaResetToken": {
+    "in_stub_roots": false,
+    "stub_kind": null,
+    "has_public_arm": true,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Field \"updatePasswordViaResetToken\" argument \"passwordResetToken\" of type \"String!\" is required, but it was not provided.",
+     "token_shaped_string_in_raw": false
+    }
+   },
+   "resendEmailVerificationToken": {
+    "in_stub_roots": false,
+    "stub_kind": null,
+    "has_public_arm": true,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Field \"resendEmailVerificationToken\" argument \"email\" of type \"String!\" is required, but it was not provided.",
+     "token_shaped_string_in_raw": false
+    }
+   },
+   "verifyEmailAndGetLoginToken": {
+    "in_stub_roots": false,
+    "stub_kind": null,
+    "has_public_arm": true,
+    "wire": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "subCode": null,
+     "message": "Field \"verifyEmailAndGetLoginToken\" argument \"emailVerificationToken\" of type \"String!\" is required, but it was not provided.",
+     "token_shaped_string_in_raw": false
+    }
+   }
+  }
+ },
+ "canned_jwt_strings_masked": 0,
+ "canned_node_demonstration": {
+  "impersonate": {
+   "query": "mutation { impersonate(userId: \"00000000-0000-0000-0000-000000000000\") { __typename } }",
+   "why_inert": "inert: the zero uuid matches no core.user row",
+   "wire": {
+    "raw_len": 216,
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "message": "Field \"impersonate\" argument \"workspaceId\" of type \"UUID!\" is required, but it was not provided.",
+    "data": null
+   }
+  },
+  "activateWorkspace": {
+   "query": "mutation { activateWorkspace(data: {}) { __typename } }",
+   "why_inert": "inert: empty data satisfies no real activation",
+   "wire": {
+    "raw_len": 209,
+    "code": "UNAUTHENTICATED",
+    "message": "Missing authentication token",
+    "data": null
+   }
+  },
+  "resendWorkspaceInvitation": {
+   "query": "mutation { resendWorkspaceInvitation(appTokenId: \"00000000-0000-0000-0000-000000000000\") { __typename } }",
+   "why_inert": "inert: no appToken row carries the zero uuid",
+   "wire": {
+    "raw_len": 209,
+    "code": "UNAUTHENTICATED",
+    "message": "Missing authentication token",
+    "data": null
+   }
+  },
+  "apiKeys": {
+   "query": "query { apiKeys { __typename } }",
+   "why_inert": "read-only, no bearer supplied",
+   "wire": {
+    "raw_len": 209,
+    "code": "UNAUTHENTICATED",
+    "message": "Missing authentication token",
+    "data": null
+   }
+  }
+ },
+ "notes": {
+  "arm_column": "has_public_arm is the discriminator: 16 names have a dispatch_public arm, every blocked family name has 0",
+  "kind_default": "names absent from STUB_ROOTS were probed as mutations, so their message is operation-kind dependent; validatePasswordResetToken is OperationKind::Query (metadata/api/operation_kind.rs:141)"
+ },
+ "summary": {
+  "probed_names": 28,
+  "with_dispatch_public_arm": 5,
+  "still_in_STUB_ROOTS": 20,
+  "anonymous_answer_class": {
+   "typed but argument-refused (stub shape only)": 19,
+   "anonymous call refused by the auth gate": 5,
+   "no root on this plane at all": 4
+  },
+  "rest_routes_dropped_by_the_registration_owner": [
+   "/auth/email-password-reset-link",
+   "/auth/validate-password-reset-token",
+   "/auth/update-password-via-reset-token",
+   "/auth/resend-email-verification-token",
+   "/auth/check-user"
+  ],
+  "rest_routes_still_live": [
+   "/auth/sign-up",
+   "/auth/workspace-invitations"
+  ]
+ }
+}
