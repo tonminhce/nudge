@@ -1873,7 +1873,7 @@ def render_ledger(artifact, ledger):
                 for method, block in sorted((framing.get("corsCoverage") or {}).items())
                 if block["comparisons"]) or "no comparison carried CORS headers"),
         "",
-        "Variable coercion: %s. %s" % (
+        "Variable coercion: %s" % (
             ("this artifact carries no graphqlCoercion block, so the leg had not run when it was "
              "written and the coercion rows below are not covered by it")
             if not coercion else
@@ -2227,6 +2227,32 @@ def route_selftest():
             check("record-export-methods", sorted(record["methods"]), ["get"])
             check("record-export-declared", record["declared"], "/file/record-export/:id")
         check("reference-decorators-all-resolved", REF_SCAN_UNRESOLVED, [])
+
+        # #253 generalised beyond /file: a controller base joins the reference set only because a verb
+        # decorator registers the base itself, so every handler-less base must stay outside it. The
+        # denominator is asserted first because a scan that harvested no base at all would otherwise
+        # satisfy the exclusion without measuring anything.
+        base_paths = set()
+        root_handler_bases = set()
+        for controller_file in sorted(glob.glob(os.path.join(UPSTREAM_SRC, "**/*.controller.ts"),
+                                                recursive=True)):
+            controller = _CONTROLLER_DEC_RE.search(load_source(controller_file))
+            if not controller:
+                continue
+            source_text = load_source(controller_file)
+            for base in decorator_bases(controller.group(1), enums):
+                norm = normalize_route("/" + base.strip("/"))
+                if norm in ("/", ""):
+                    continue
+                base_paths.add(norm)
+                if _EMPTY_ARG_VERB_DEC_RE.search(source_text):
+                    root_handler_bases.add(norm)
+        check("controller-bases-are-harvested-from-the-tree", len(base_paths) >= 20, True)
+        check("handler-less-bases-exist-to-be-excluded", bool(base_paths - root_handler_bases), True)
+        check("every-harvested-base-registers-the-base-itself",
+              sorted((base_paths & set(ref_routes)) - root_handler_bases), [])
+        check("no-handler-less-controller-base-is-harvested",
+              sorted((base_paths - root_handler_bases) & set(ref_routes)), [])
 
     # A harvested route the running reference refuses is the collector's problem, not the port's.
     phantom = reference_handler_for(
@@ -2631,6 +2657,76 @@ def fidelity_selftest():
     if "fixtureControl" not in ledger_text or "filed against the harness" not in ledger_text:
         failures.append("the renderer never reports the fixture-control outcome, so a run whose "
                         "fixture cannot prove agreement reads as silence")
+
+    # ---- the ledger must actually be writable for every artifact shape it is handed ----
+    # render_ledger runs only after the probes finish, so a format string with more placeholders than
+    # arguments raises at the moment the ledger is written and every fixture-only leg above stays green.
+    seeded_artifacts = sorted(glob.glob(os.path.join(OUT_DIR, "api-surface-diff-*-seeded.json")))
+    if not seeded_artifacts:
+        failures.append("no tracked seeded artifact is present to render, so the ledger's "
+                        "raise-on-write failure class is untested")
+    else:
+
+        def coercion_fixture(control_usable, mismatch):
+            return {
+                "source": "live", "comparisons": 6, "divergentComparisons": 2,
+                "controlCases": ["scalar-at-list", "string-at-int"],
+                "control": {"usable": control_usable,
+                            "legs": [{"name": "scalar-at-list",
+                                      "axis": None if control_usable else "status ref=200 port=400"}]},
+                "rowsReleased": 2 if control_usable else 0,
+                "rowsVoided": 0 if control_usable else 2,
+                "payloadMismatch": mismatch,
+                "baselineDivergentComparisons": 3 if control_usable else None,
+            }
+
+        def render_shape(coercion_value, drop_framing):
+            art = json.loads(json.dumps(json.load(open(seeded_artifacts[-1]))))
+            if coercion_value is None:
+                art.pop("graphqlCoercion", None)
+            else:
+                art["graphqlCoercion"] = coercion_value
+            if drop_framing:
+                art.pop("restFraming", None)
+            rendered = group_rows(art["rows"])
+            art["totals"]["groups"] = len(rendered)
+            return render_ledger(art, rendered)
+
+        mismatch_legs = [{"name": "offset-str", "quoted": "3", "query": "people(offset: \"3\") {"}]
+        for shape_label, shape_coercion, shape_framing_absent, must_contain in (
+                ("absent block", None, False, ["carries no graphqlCoercion block"]),
+                ("agreeing controls", coercion_fixture(True, []), False,
+                 ["cases compared over", "agree on both sides",
+                  "all filed answers quote a value their own query sent",
+                  "the count change is -1"]),
+                ("diverging control and a payload mismatch", coercion_fixture(False, mismatch_legs),
+                 False, ["DIVERGED (scalar-at-list: status ref=200 port=400)",
+                         "leg(s) answered with a number their filed query never sent",
+                         "not measured (no pre-fix capture readable)"]),
+                ("framing leg never run", coercion_fixture(True, []), True,
+                 ["Variable coercion: "])):
+            try:
+                rendered = render_shape(shape_coercion, shape_framing_absent)
+            except Exception as exc:
+                failures.append("render_ledger raised %s for the %s artifact shape, so the batch "
+                                "measure would lose its ledger at write time: %s"
+                                % (type(exc).__name__, shape_label, exc))
+                continue
+            coercion_paras = [ln for ln in rendered.split("\n") if ln.startswith("Variable coercion:")]
+            framing_paras = [ln for ln in rendered.split("\n") if ln.startswith("REST framing:")]
+            if len(coercion_paras) != 1 or len(framing_paras) != 1:
+                failures.append("the %s artifact shape renders %d coercion and %d framing paragraph(s), "
+                                "so the ledger either double-reports or drops a leg"
+                                % (shape_label, len(coercion_paras), len(framing_paras)))
+                continue
+            missing = [frag for frag in must_contain if frag not in rendered]
+            if missing:
+                failures.append("the %s artifact shape renders without the clause(s) %s, so the ledger "
+                                "states something other than what the block records"
+                                % (shape_label, missing))
+            if "%s" in "".join(coercion_paras) + "".join(framing_paras):
+                failures.append("the %s artifact shape leaves an unfilled %%s in the coercion or "
+                                "framing paragraph, so the ledger publishes a format string" % shape_label)
 
     # ---- the coercion leg must probe the payloads it claims to cover, and be gated ----
     finding_names = {n for n, _q in COERCION_FINDINGS}
@@ -3478,6 +3574,39 @@ def dispatch_clear_selftest():
     if ledger_body.count("dispatch_control_note") < 2:
         failures.append("the control leg's outcome is never stated, so a run whose fixture cannot prove "
                         "agreement would read as a clean clear")
+    leg_start = re.search(r"^def run_rest_surface\(", source, re.M)
+    if not leg_start:
+        failures.append("the REST leg is not in the differ source, so the clearing rule has no proven "
+                        "application site and only the function is tested")
+    else:
+        leg_body = source[leg_start.start():].split("\ndef ", 1)[0]
+        release = re.search(
+            r'dispatch_clear_outcome\(clears, dispatch_control\["clears"\]\) == "covered":\s*\n\s*'
+            r'dispatch_covered\.append\(record\)\n\s*continue', leg_body)
+        if not release:
+            failures.append("the REST leg releases a path from the route-missing count on something other "
+                            "than a covered verdict, so a bare handler answer clears the row again")
+        if leg_body.count("dispatch_clear_outcome(") != 1:
+            failures.append("the REST leg consults the clearing rule %d time(s), so a second release site "
+                            "could bypass the control gate" % leg_body.count("dispatch_clear_outcome("))
+        if leg_body.count("dispatch_clear_verdict(ref_status, ref_body,") != 1:
+            failures.append("the REST leg does not compare the two heads it probed, so the verdict is "
+                            "computed over something other than the captured answer pair")
+        if "if served or static_dispatch:" not in leg_body:
+            failures.append("the REST leg no longer requires a specific handler answer before it may clear "
+                            "a route-missing row")
+        if "served, why = port_specific_handler(port_status, port_body)" not in leg_body:
+            failures.append("the REST leg never asks port_specific_handler about the port's own answer")
+        if 'dispatch_gaps.append(record)' not in leg_body:
+            failures.append("the gap bucket is never filled, so a path this rule re-opened has no record "
+                            "naming the axis it diverged on")
+        if '"controlUsable": dispatch_control["clears"]}' not in leg_body:
+            failures.append("a gap record does not carry the control outcome, so the artifact cannot show "
+                            "whether the release was voided by the fixture or by the comparison")
+        if ('dispatch_gaps.append(record)' in leg_body and '"missing-route:%s"' in leg_body
+                and leg_body.index('dispatch_gaps.append(record)') > leg_body.index('"missing-route:%s"')):
+            failures.append("the route-missing row is emitted before the gap record is filed, so the ledger "
+                            "bullet and the artifact would disagree about which paths the rule re-opened")
     build_index()
     anchor = str(ANCHORS.get("routes") or "")
     if "rest" not in anchor and "routes" not in anchor:
@@ -6191,6 +6320,8 @@ UPSTREAM_SRC = os.environ.get(
 _GLOBAL_PREFIX_RE = re.compile(r"setGlobalPrefix\(\s*['\"]([^'\"]+)['\"]")
 _CONTROLLER_DEC_RE = re.compile(r"@Controller\(([^)]*)\)")
 _HTTP_VERB_DEC_RE = re.compile(r"@(Get|Post|Put|Patch|Delete|All|Head)\(([^)]*)\)")
+_EMPTY_ARG_VERB_DEC_RE = re.compile(
+    r"@(Get|Post|Put|Patch|Delete|All|Head)\s*\(\s*(?:['\"]\s*['\"])?\s*\)")
 _DECORATOR_STRING_RE = re.compile(r"`([^`]*)`|'([^']*)'|\"([^\"]*)\"")
 _API_PATH_REF_RE = re.compile(r"\bApiPath\.(\w+)")
 _LONE_API_PATH_REF_RE = re.compile(r"[`'\"]?(?:\$\{)?ApiPath\.\w+(?:\})?[`'\"]?")
