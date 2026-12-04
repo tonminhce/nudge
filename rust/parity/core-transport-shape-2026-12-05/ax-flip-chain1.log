@@ -1,0 +1,59 @@
+FLIP_START 2026-12-04T16:05:32Z
+BASE_SHA=2dd2447d887aa3e0114ecdd6591ffaa826b3f189297d12cfede1162371400eaa
+DB_ENV db_url_set=1 redis_set=1
+ANCHORS unexpected=617 query_type=628 json_body=762 unknown=809 opres=303 docgiven=276 qtret=793 parsemsg=660
+--- green-a pin=every_json_body_refusal_answers_the_document_the_reference_writes RC=0
+compile_errors=0
+test query::entry::graphql::tests::every_json_body_refusal_answers_the_document_the_reference_writes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2677 filtered out; finished in 0.17s
+--- green-b pin=a_form_parameter_name_reaches_the_wire_the_way_the_reference_serialises_it RC=0
+compile_errors=0
+test query::entry::graphql::tests::a_form_parameter_name_reaches_the_wire_the_way_the_reference_serialises_it ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2677 filtered out; finished in 0.02s
+--- green-c pin=a_body_document_and_a_search_string_disagree_on_an_empty_query RC=0
+compile_errors=0
+test query::entry::graphql::tests::a_body_document_and_a_search_string_disagree_on_an_empty_query ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2677 filtered out; finished in 9.77s
+--- f1 pin=every_json_body_refusal_answers_the_document_the_reference_writes RC=101
+compile_errors=1
+test query::entry::graphql::tests::every_json_body_refusal_answers_the_document_the_reference_writes ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2677 filtered out; finished in 0.01s
+RESTORE_OK f1
+--- f2 pin=every_json_body_refusal_answers_the_document_the_reference_writes RC=101
+compile_errors=1
+test query::entry::graphql::tests::every_json_body_refusal_answers_the_document_the_reference_writes ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2677 filtered out; finished in 0.01s
+RESTORE_OK f2
+--- f3 pin=every_json_body_refusal_answers_the_document_the_reference_writes RC=0
+compile_errors=0
+test query::entry::graphql::tests::every_json_body_refusal_answers_the_document_the_reference_writes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2677 filtered out; finished in 0.01s
+RESTORE_OK f3
+--- f4a pin=a_form_parameter_name_reaches_the_wire_the_way_the_reference_serialises_it RC=101
+compile_errors=1
+test query::entry::graphql::tests::a_form_parameter_name_reaches_the_wire_the_way_the_reference_serialises_it ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2677 filtered out; finished in 0.01s
+--- f4b pin=every_json_body_refusal_answers_the_document_the_reference_writes RC=101
+compile_errors=1
+test query::entry::graphql::tests::every_json_body_refusal_answers_the_document_the_reference_writes ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2677 filtered out; finished in 0.00s
+RESTORE_OK f4
+--- f5 pin=every_json_body_refusal_answers_the_document_the_reference_writes RC=101
+compile_errors=1
+test query::entry::graphql::tests::every_json_body_refusal_answers_the_document_the_reference_writes ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2677 filtered out; finished in 0.01s
+RESTORE_OK f5
+--- f6 pin=every_json_body_refusal_answers_the_document_the_reference_writes RC=101
+compile_errors=1
+test query::entry::graphql::tests::every_json_body_refusal_answers_the_document_the_reference_writes ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2677 filtered out; finished in 0.00s
+RESTORE_OK f6
+--- f7 pin=a_body_document_and_a_search_string_disagree_on_an_empty_query RC=143
+compile_errors=0
+RESTORE_OK f7
+--- f8 pin=a_body_document_and_a_search_string_disagree_on_an_empty_query RC=101
+compile_errors=1
+test query::entry::graphql::tests::a_body_document_and_a_search_string_disagree_on_an_empty_query ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2677 filtered out; finished in 3.01s
+RESTORE_OK f8
+FLIP_DONE 2026-12-04T16:11:42Z

@@ -1,0 +1,8 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running unittests src/lib.rs (/tmp/nudge-target-core-transport/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test query::entry::graphql::tests::a_body_document_and_a_search_string_disagree_on_an_empty_query ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2677 filtered out; finished in 9.77s
+

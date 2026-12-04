@@ -13006,6 +13006,83 @@ intact.
   `git show HEAD:rust/crates/server/src/query/entry/graphql.rs` and replaying only those two legs,
   which read the same failure at the parent commit, so they are not a cost of this change.
 
+## Core-plane JSON body parameters: what the reference refuses before its handler (2026-12-04, same lane, 87-leg capture)
+
+Re-measured with `rust/tools/measure-content-type-dispatch.py --writer-battery` against `:3001`,
+read-only (`census_brackets_battery=1 read_only=True`). Artifacts:
+`rust/parity/core-transport-shape-2026-12-05/ax-before-writer-battery.{json,txt}` and
+`ax-after-writer-battery.{json,txt}`. The battery grew from 48 to 87 legs: 27 new legs probe the body
+itself (absent, `{}`, `[]`, `["a"]`, a null / wrong-typed / missing `query`, an `operationName` of
+every type, unknown keys in both document orders, and parameter names carrying a quote, a backslash,
+a newline or a non-ASCII letter, each through the JSON, form, search-string and
+`application/graphql` encodings).
+
+Before: `writer_legs=87 matching=50 diverging=37`
+(`agree_ct=80 agree_te=81 agree_cl=51 agree_etag=83 agree_allow=74 agree_data=76 agree_keys=76 agree_body=50`).
+After: `writer_legs=87 matching=75 diverging=12`
+(`agree_ct=80 agree_te=81 agree_cl=76 agree_etag=83 agree_allow=85 agree_data=81 agree_keys=81 agree_body=75`).
+25 legs closed, 0 regressed. `allow` became a compared dimension for this capture, and no leg that
+already agreed moved when it was added, so the earlier totals stay comparable.
+
+The body contract the port now implements, each cell measured on both sides (status / wire byte count):
+
+| request body | reference | port before | port after |
+| --- | --- | --- | --- |
+| absent (`Content-Length: 0`) | 400 / 195 | 200 / 117 | 400 / 195 |
+| `{}`, `[]` | 400 / 195 | 200 / 89 | 400 / 195 |
+| `["a"]` | 400 / 89 `Batching is not supported.` | 200 / 144 | 400 / 89 |
+| first key neither plane reads, in document order | 400 / 112 (109 for the empty name) | 200 / 89, or 200 / 31 when a valid `query` sits beside it | 400 / 112 |
+| a name carrying `"` or `\` or a newline | 400 / 113 | 200 / 31 (executed) | 400 / 113 |
+| `query` a number / boolean / array / object | 400 / 121 · 122 · 120 · 121, **with** `allow: GET, POST` | 200 / 117, no allowance | 400 / identical, allowance present |
+| `query: null`, `operationName` alone, `variables` alone | 200 / 89 `Must provide query string.` with the allowance | 200 / 89 (already agreed) | unchanged |
+| `{"query":""}` in a body vs `?query=` in a search string | 200 / 139 parse error vs 200 / 89 missing document | 200 / 89 on both | 200 / 139 and 200 / 89 |
+| an `operationName` matching nothing | 400 / 126 `Could not determine what operation to execute.` | 200 / 113 · 200 / 117 | 400 / 126 |
+| …beside a field that does not exist | 400 / 126 (settled before validation) | 200 / 113 | 400 / 126 |
+| …beside a document that does not parse | 200 / 150 parse error (settled after parsing) | 200 / 150 (already agreed) | unchanged |
+| a form body whose name carries `"` / `\` / newline | 400 / 113 | 400 / 115 · 115 · 114 | 400 / 113 |
+| `variables` given a string | 400 / 135 with the allowance | 400 / 135 (already agreed) | unchanged |
+| a search string with an unrecognised parameter | 200 / 31 (search params are not validated) | 200 / 31 | unchanged |
+
+The four writer paths that already agreed are untouched: the served-root data leg and the engine-side
+refusals still answer bare and chunked, and the capture re-confirms `agree_ct=80` and `agree_te=81` at
+exactly their previous values. Every new refusal answers through the framework writer
+(`charset=utf-8`, declared length, no entity tag), which is what the reference does for them.
+
+Three pins carry the contract: `every_json_body_refusal_answers_the_document_the_reference_writes`
+(fifteen body shapes through the decoder, each asserting status, content type, allowance, the verbatim
+document and the measured byte count, plus the four inputs the decoder refuses to own),
+`a_form_parameter_name_reaches_the_wire_the_way_the_reference_serialises_it` (the escaping pair), and
+the db-gated `a_body_document_and_a_search_string_disagree_on_an_empty_query` (the encoding split, the
+resolution refusal on three variants, and the parse-error precedence leg).
+
+Nine single-line flips, each restoring the file byte-exactly (start hash
+`2dd2447d887aa3e0114ecdd6591ffaa826b3f189297d12cfede1162371400eaa`, re-checked after every leg), are
+tabulated as H1–H8 in `core-transport-shape-2026-12-05/flip-pins.md` with the per-leg logs copied
+aside. The three pins are green on the unbroken tree — the db-gated one in 9.77 s against
+`nudge_ui_parity`, so it executed rather than skipping — and every break reddens exactly one selected
+test with `^error[` count 0. Restoring the debug escape (H4) reddens the form pin and the body-table
+pin in the same run, and disabling the resolution pre-check (H8) makes the request fall through to the
+metadata plane's `Unknown operation named "missing".` instead of the reference 400.
+
+What still diverges, twelve legs, none of them a writer choice this lane can make:
+
+- Four legs (`bad-json-body`, `json-body-null`, `json-body-number`, `json-body-string`) are refused by
+  the framework body parser before the plane is entered, and the answer is the framework envelope:
+  reference `400 / 135 · 101 · 98 · 103` with an entity tag, port `200 / 117` in the plane's own GraphQL
+  frame. The message text is the V8 parser's own sentence, which is input-dependent and not portable,
+  and the envelope itself is written by `routes/**`, not by this file. The decoder keeps these four as
+  `Unusable` and pins that decision rather than pretending to match it.
+- `multi-operation-no-name`: reference `500 / 1079` `text/plain;charset=UTF-8` — an unhandled
+  `GraphQLParseError` escaping the framework. A 500 stack trace is not a contract worth copying.
+- `put-method`: the reference executes `PUT /graphql` as a `POST` (`200 / 36`, bare engine writer), the
+  port answers `405 / 107` with `allow: GET, POST`. Closing it means widening the method guard in this
+  file, which is an HTTP-semantics decision outside the three residuals this capture was asked about.
+- The remaining six are the pre-existing payload/framing set recorded above (`get-missing-argument`,
+  `graphql-media-missing-argument`, `get-people-success`, `graphql-media-people`,
+  `existing-root-undeclared-variable`, `existing-root-unknown-argument`): the reference resolves record
+  roots only for the JSON and form encodings and refuses mutations on `GET`, and the last two now
+  differ on the body alone, their framing agreeing.
+
 ## Per-case framing pair for the five contentType rows (2026-12-04, same lane, follow-up)
 
 `every_core_writer_case_carries_the_framing_that_writer_owns` at

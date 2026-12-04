@@ -244,11 +244,10 @@ async fn execute_graphql(
         if content_type == GRAPHQL_MEDIA_TYPE {
             query_parameters.query = Some(String::from_utf8_lossy(&bytes).to_string());
         } else if content_type == JSON_MEDIA_TYPE {
-            let parsed: Result<GraphqlRequestBody, _> = serde_json::from_slice(&bytes);
-
-            match parsed {
-                Ok(parsed) => query_parameters = parsed,
-                Err(_) => {
+            match json_body_parameters(&bytes) {
+                JsonBody::Parameters(parameters) => query_parameters = parameters,
+                JsonBody::Refusal(refusal) => return *refusal,
+                JsonBody::Unusable => {
                     return error_response(
                         &parts.headers,
                         &[GraphQlError::validation(
@@ -267,11 +266,18 @@ async fn execute_graphql(
         }
     }
 
-    if !query_parameters
-        .query
-        .as_deref()
-        .is_some_and(|query| !query.is_empty())
-    {
+    // A search string and a body answer differently for an empty document: the reference parses an
+    // empty `query` out of a body into its own syntax error, while an empty `query` in a search
+    // string never reaches the parser and is refused as a missing document.
+    let document_given = match body_kind {
+        RequestBodyKind::Json => query_parameters
+            .query
+            .as_deref()
+            .is_some_and(|query| !query.is_empty()),
+        RequestBodyKind::Http => query_parameters.query.is_some(),
+    };
+
+    if !document_given {
         return query_less_refusal_response();
     }
 
@@ -283,6 +289,22 @@ async fn execute_graphql(
         Ok(request) => request,
         Err(error) => return error_response(&parts.headers, &[error]),
     };
+
+    // The reference settles which operation to execute before it validates the selection, and the
+    // refusal does not echo the name it was given. A parsed document is required first so a syntax
+    // error still answers ahead of the resolution.
+    if let (Some(operation_name), Some(document)) = (
+        execution_request.operation_name.as_deref(),
+        execution_request.document.as_ref(),
+    ) {
+        if !document
+            .operations
+            .iter()
+            .any(|operation| operation.name.as_deref() == Some(operation_name))
+        {
+            return operation_resolution_refusal_response();
+        }
+    }
 
     let cached = match workspace_cache::cached_workspace(&state, workspace_id).await {
         Ok(cached) => cached,
@@ -582,16 +604,90 @@ fn unsupported_media_response() -> Response {
     (StatusCode::UNSUPPORTED_MEDIA_TYPE, Body::empty()).into_response()
 }
 
-/// A form body is read as parameter pairs and an unrecognised name is refused before the document
-/// is parsed; that leg carries no allowance because the reference never reaches its handler.
-fn form_parameter_refusal_response(name: &str) -> Response {
+/// A parameter neither plane reads is refused before the document is parsed, out of a form body and
+/// out of a JSON body alike. The name is interpolated raw and the serializer does the only escaping,
+/// so a name carrying a quote, a backslash or a control character reaches the wire at the byte count
+/// the reference uses. The leg carries no allowance because the handler is never reached.
+fn parameter_refusal_response(name: &str) -> Response {
     (
         StatusCode::BAD_REQUEST,
         [(CONTENT_TYPE, SERIALISED_JSON)],
         Json(json!({
             "errors": [GraphQlError::new(
-                format!("Unexpected parameter {name:?} in the request body."),
+                format!("Unexpected parameter \"{name}\" in the request body."),
                 "BAD_REQUEST",
+            )
+            .to_json()]
+        })),
+    )
+        .into_response()
+}
+
+/// `query` is the document text, so a JSON value of any other type is refused inside the served
+/// allowance and names its JavaScript type the way the reference's `typeof` settles it.
+fn query_type_refusal_response(js_type: &str) -> Response {
+    (
+        StatusCode::BAD_REQUEST,
+        [
+            (CONTENT_TYPE, SERIALISED_JSON),
+            (ALLOW, METADATA_ALLOW_METHODS),
+        ],
+        Json(json!({
+            "errors": [GraphQlError::new(
+                format!("Expected \"query\" param to be a string, but given {js_type}."),
+                "BAD_REQUEST",
+            )
+            .to_json()]
+        })),
+    )
+        .into_response()
+}
+
+/// A body that yields no parameter at all is refused as an unparsable document, with the parse
+/// failure of the empty text the reference re-reads attached as `originalError`. The `code` key is
+/// written into the extensions first because the serialiser appends its own and the reference emits
+/// the pair in the other order.
+fn invalid_json_body_response() -> Response {
+    (
+        StatusCode::BAD_REQUEST,
+        [(CONTENT_TYPE, SERIALISED_JSON)],
+        Json(json!({
+            "errors": [GraphQlError::new("POST body sent invalid JSON.", "BAD_REQUEST")
+                .with_extensions(json!({
+                    "code": "BAD_REQUEST",
+                    "originalError": {
+                        "name": "SyntaxError",
+                        "message": "Unexpected end of JSON input, \"\" is not valid JSON",
+                    }
+                }))
+                .to_json()]
+        })),
+    )
+        .into_response()
+}
+
+/// An array body is a batch request, which the reference refuses before it looks at an element.
+fn batching_refusal_response() -> Response {
+    (
+        StatusCode::BAD_REQUEST,
+        [(CONTENT_TYPE, SERIALISED_JSON)],
+        Json(json!({
+            "errors": [GraphQlError::new("Batching is not supported.", "BAD_REQUEST").to_json()]
+        })),
+    )
+        .into_response()
+}
+
+/// A name that matches no operation is a resolution failure raised before the selection is
+/// validated, outside the served allowance and without the name echoed back.
+fn operation_resolution_refusal_response() -> Response {
+    (
+        StatusCode::BAD_REQUEST,
+        [(CONTENT_TYPE, SERIALISED_JSON)],
+        Json(json!({
+            "errors": [GraphQlError::new(
+                "Could not determine what operation to execute.",
+                "OPERATION_RESOLUTION_FAILURE",
             )
             .to_json()]
         })),
@@ -610,7 +706,7 @@ fn form_parameter_type_refusal_response(name: &str) -> Response {
         ],
         Json(json!({
             "errors": [GraphQlError::new(
-                format!("Expected {name:?} param to be empty or an object, but given string."),
+                format!("Expected \"{name}\" param to be empty or an object, but given string."),
                 "BAD_REQUEST",
             )
             .to_json()]
@@ -639,7 +735,7 @@ fn form_body_parameters(body: &[u8]) -> Result<GraphqlRequestBody, Box<Response>
             "operationName" => parameters.operation_name = Some(value),
             "variables" if !value.is_empty() => parameters.variables = Some(Value::String(value)),
             "extensions" if !value.is_empty() => parameters.extensions = Some(Value::String(value)),
-            other => return Err(Box::new(form_parameter_refusal_response(other))),
+            other => return Err(Box::new(parameter_refusal_response(other))),
         }
     }
 
@@ -650,6 +746,82 @@ fn form_field_decoded(raw: &str) -> String {
     percent_encoding::percent_decode_str(&raw.replace('+', " "))
         .decode_utf8_lossy()
         .into_owned()
+}
+
+/// What a JSON body decoded to: a usable parameter map, a refusal the transport answers itself, or a
+/// document the plane never sees because the failure belongs to the body parser ahead of it.
+enum JsonBody {
+    Parameters(GraphqlRequestBody),
+    Refusal(Box<Response>),
+    Unusable,
+}
+
+/// Reads a JSON body the way the reference does: as a parameter map in the order the document lists
+/// its keys, so the first unrecognised one decides the refusal, with `query` required to be a string,
+/// an array refused as a batch, and no parameter at all refused as an unparsable document.
+fn json_body_parameters(body: &[u8]) -> JsonBody {
+    if body.is_empty() {
+        return JsonBody::Refusal(Box::new(invalid_json_body_response()));
+    }
+
+    let fields = match serde_json::from_slice::<Value>(body) {
+        Ok(Value::Object(fields)) => fields,
+        Ok(Value::Array(entries)) if entries.is_empty() => {
+            return JsonBody::Refusal(Box::new(invalid_json_body_response()))
+        }
+        Ok(Value::Array(_)) => return JsonBody::Refusal(Box::new(batching_refusal_response())),
+        Ok(_) | Err(_) => return JsonBody::Unusable,
+    };
+
+    if fields.is_empty() {
+        return JsonBody::Refusal(Box::new(invalid_json_body_response()));
+    }
+
+    let mut parameters = GraphqlRequestBody {
+        query: None,
+        operation_name: None,
+        variables: None,
+        extensions: None,
+    };
+
+    for (name, value) in &fields {
+        match name.as_str() {
+            "query" => match value {
+                Value::Null => {}
+                Value::String(query) => parameters.query = Some(query.clone()),
+                other => {
+                    return JsonBody::Refusal(Box::new(query_type_refusal_response(js_type_name(
+                        other,
+                    ))))
+                }
+            },
+            "operationName" => match value {
+                Value::Null => {}
+                Value::String(operation_name) => {
+                    parameters.operation_name = Some(operation_name.clone())
+                }
+                // Any other value can name no operation, and the reference reaches its resolution
+                // refusal with the serialised text rather than with a type complaint.
+                other => parameters.operation_name = Some(other.to_string()),
+            },
+            "variables" => parameters.variables = Some(value.clone()),
+            "extensions" => parameters.extensions = Some(value.clone()),
+            other => return JsonBody::Refusal(Box::new(parameter_refusal_response(other))),
+        }
+    }
+
+    JsonBody::Parameters(parameters)
+}
+
+/// The JavaScript type name the reference reports for a `query` value, where `null` is an object.
+fn js_type_name(value: &Value) -> &'static str {
+    match value {
+        Value::Null | Value::Object(_) => "object",
+        Value::Bool(_) => "boolean",
+        Value::Number(_) => "number",
+        Value::String(_) => "string",
+        Value::Array(_) => "array",
+    }
 }
 
 /// The reference checks `variables` and `extensions` for object shape after it has settled the
@@ -12943,6 +13115,361 @@ mod tests {
                 );
             }
         }
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    async fn refusal_shape(response: Response) -> (u16, Option<String>, Option<String>, String) {
+        let status = response.status().as_u16();
+        let content_type = response
+            .headers()
+            .get(CONTENT_TYPE)
+            .and_then(|value| value.to_str().ok())
+            .map(str::to_owned);
+        let allowance = response
+            .headers()
+            .get(ALLOW)
+            .and_then(|value| value.to_str().ok())
+            .map(str::to_owned);
+        let bytes = axum::body::to_bytes(response.into_body(), 65_536)
+            .await
+            .expect("reading the refusal body");
+
+        (
+            status,
+            content_type,
+            allowance,
+            String::from_utf8_lossy(&bytes).into_owned(),
+        )
+    }
+
+    #[tokio::test]
+    async fn every_json_body_refusal_answers_the_document_the_reference_writes() {
+        struct RefusalCase<'a> {
+            body: &'a str,
+            allowance: Option<&'a str>,
+            document: &'a str,
+            length: usize,
+        }
+
+        let invalid_json = "{\"errors\":[{\"message\":\"POST body sent invalid JSON.\",\"extensions\":{\"code\":\"BAD_REQUEST\",\"originalError\":{\"name\":\"SyntaxError\",\"message\":\"Unexpected end of JSON input, \\\"\\\" is not valid JSON\"}}}]}".to_string();
+        let batching =
+            "{\"errors\":[{\"message\":\"Batching is not supported.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}".to_string();
+        let unexpected = |name: &str| {
+            format!("{{\"errors\":[{{\"message\":\"Unexpected parameter {name} in the request body.\",\"extensions\":{{\"code\":\"BAD_REQUEST\"}}}}]}}")
+        };
+        let query_type = |js_type: &str| {
+            format!("{{\"errors\":[{{\"message\":\"Expected \\\"query\\\" param to be a string, but given {js_type}.\",\"extensions\":{{\"code\":\"BAD_REQUEST\"}}}}]}}")
+        };
+        let allow = Some("GET, POST");
+        let foo = unexpected("\\\"foo\\\"");
+        let zzz = unexpected("\\\"zzz\\\"");
+        let empty_name = unexpected("\\\"\\\"");
+        let quote_name = unexpected("\\\"a\\\"b\\\"");
+        let backslash_name = unexpected("\\\"a\\\\b\\\"");
+        let newline_name = unexpected("\\\"a\\nb\\\"");
+        let nonascii_name = unexpected("\\\"dữ\\\"");
+        let number = query_type("number");
+        let boolean = query_type("boolean");
+        let array = query_type("array");
+        let object = query_type("object");
+
+        let cases = [
+            RefusalCase {
+                body: "",
+                allowance: None,
+                document: &invalid_json,
+                length: 195,
+            },
+            RefusalCase {
+                body: "{}",
+                allowance: None,
+                document: &invalid_json,
+                length: 195,
+            },
+            RefusalCase {
+                body: "[]",
+                allowance: None,
+                document: &invalid_json,
+                length: 195,
+            },
+            RefusalCase {
+                body: "[\"a\"]",
+                allowance: None,
+                document: &batching,
+                length: 89,
+            },
+            RefusalCase {
+                body: "{\"foo\":1}",
+                allowance: None,
+                document: &foo,
+                length: 112,
+            },
+            RefusalCase {
+                body: "{\"query\":\"query{ __typename }\",\"zzz\":1,\"aaa\":2}",
+                allowance: None,
+                document: &zzz,
+                length: 112,
+            },
+            RefusalCase {
+                body: "{\"\":1}",
+                allowance: None,
+                document: &empty_name,
+                length: 109,
+            },
+            RefusalCase {
+                body: "{\"query\":\"query{ __typename }\",\"a\\\"b\":1}",
+                allowance: None,
+                document: &quote_name,
+                length: 113,
+            },
+            RefusalCase {
+                body: "{\"query\":\"query{ __typename }\",\"a\\\\b\":1}",
+                allowance: None,
+                document: &backslash_name,
+                length: 113,
+            },
+            RefusalCase {
+                body: "{\"query\":\"query{ __typename }\",\"a\\nb\":1}",
+                allowance: None,
+                document: &newline_name,
+                length: 113,
+            },
+            RefusalCase {
+                body: "{\"query\":\"query{ __typename }\",\"dữ\":1}",
+                allowance: None,
+                document: &nonascii_name,
+                length: 113,
+            },
+            RefusalCase {
+                body: "{\"query\":5}",
+                allowance: allow,
+                document: &number,
+                length: 121,
+            },
+            RefusalCase {
+                body: "{\"query\":true}",
+                allowance: allow,
+                document: &boolean,
+                length: 122,
+            },
+            RefusalCase {
+                body: "{\"query\":[1]}",
+                allowance: allow,
+                document: &array,
+                length: 120,
+            },
+            RefusalCase {
+                body: "{\"query\":{}}",
+                allowance: allow,
+                document: &object,
+                length: 121,
+            },
+        ];
+
+        for case in cases {
+            let JsonBody::Refusal(response) = json_body_parameters(case.body.as_bytes()) else {
+                panic!("{:?} must be refused by the transport", case.body);
+            };
+            let shape = refusal_shape(*response).await;
+
+            assert_eq!(shape.0, 400, "the refusal status of {:?}", case.body);
+            assert_eq!(
+                shape.1.as_deref(),
+                Some(SERIALISED_JSON),
+                "the refusal content type of {:?}",
+                case.body
+            );
+            assert_eq!(
+                shape.2.as_deref(),
+                case.allowance,
+                "the refusal allowance of {:?}",
+                case.body
+            );
+            assert_eq!(
+                shape.3, case.document,
+                "the refusal document of {:?}",
+                case.body
+            );
+            assert_eq!(
+                shape.3.len(),
+                case.length,
+                "the measured byte count of {:?}",
+                case.body
+            );
+        }
+
+        for body in ["{\"query\": 5", "null", "5", "\"x\""] {
+            assert!(
+                matches!(json_body_parameters(body.as_bytes()), JsonBody::Unusable),
+                "{body:?} fails in the body parser ahead of the plane, so the plane keeps its own refusal"
+            );
+        }
+
+        let JsonBody::Parameters(known) = json_body_parameters(
+            b"{\"query\":\"query{ __typename }\",\"operationName\":null,\"variables\":{},\"extensions\":{}}",
+        ) else {
+            panic!("a body of known parameters must decode, not refuse");
+        };
+        assert_eq!(known.query.as_deref(), Some("query{ __typename }"));
+        assert!(
+            known.operation_name.is_none(),
+            "a null operationName is the absent one"
+        );
+        assert!(matches!(known.variables, Some(Value::Object(_))));
+        assert!(matches!(known.extensions, Some(Value::Object(_))));
+
+        let JsonBody::Parameters(null_query) = json_body_parameters(b"{\"query\":null}") else {
+            panic!("a null query is an absent document, not a refusal");
+        };
+        assert!(
+            null_query.query.is_none(),
+            "the reference reads a null document as no document at all"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_form_parameter_name_reaches_the_wire_the_way_the_reference_serialises_it() {
+        let cases = [
+            (
+                "foo=1",
+                "{\"errors\":[{\"message\":\"Unexpected parameter \\\"foo\\\" in the request body.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}",
+                112,
+            ),
+            (
+                "a%22b=1",
+                "{\"errors\":[{\"message\":\"Unexpected parameter \\\"a\\\"b\\\" in the request body.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}",
+                113,
+            ),
+            (
+                "a%5Cb=1",
+                "{\"errors\":[{\"message\":\"Unexpected parameter \\\"a\\\\b\\\" in the request body.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}",
+                113,
+            ),
+            (
+                "a%0Ab=1",
+                "{\"errors\":[{\"message\":\"Unexpected parameter \\\"a\\nb\\\" in the request body.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}",
+                113,
+            ),
+        ];
+
+        for (body, expected, length) in cases {
+            let refusal = form_body_parameters(body.as_bytes())
+                .expect_err("a name neither plane reads is refused before the document is parsed");
+            let shape = refusal_shape(*refusal).await;
+
+            assert_eq!(shape.0, 400, "the form refusal status of {body:?}");
+            assert_eq!(
+                shape.1.as_deref(),
+                Some(SERIALISED_JSON),
+                "the form refusal content type of {body:?}"
+            );
+            assert_eq!(
+                shape.2, None,
+                "the reference never reaches its handler: {body:?}"
+            );
+            assert_eq!(shape.3, expected, "the form refusal document of {body:?}");
+            assert_eq!(shape.3.len(), length, "the measured byte count of {body:?}");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_body_document_and_a_search_string_disagree_on_an_empty_query() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!("skipping, NUDGE_TEST_DATABASE_URL is not set");
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeded core parameter workspace");
+        let auth = seeded_connection_auth(&seeded).await;
+        let json = Some("application/json");
+        let resolution = "{\"errors\":[{\"message\":\"Could not determine what operation to execute.\",\"extensions\":{\"code\":\"OPERATION_RESOLUTION_FAILURE\"}}]}";
+
+        let empty_body = core_writer_leg(
+            &seeded.state,
+            &auth,
+            Method::POST,
+            "/",
+            json,
+            "{\"query\":\"\"}",
+        )
+        .await;
+        assert_eq!(
+            empty_body.0, SERIALISED_JSON,
+            "the parse refusal carried {:?}",
+            empty_body.1
+        );
+        assert_eq!(
+            empty_body.1,
+            "{\"errors\":[{\"message\":\"Syntax Error: Unexpected <EOF>.\",\"locations\":[{\"line\":1,\"column\":1}],\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}"
+        );
+
+        let empty_string =
+            core_writer_leg(&seeded.state, &auth, Method::GET, "/?query=", None, "").await;
+        assert_eq!(
+            empty_string.1,
+            "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}",
+            "an empty query in a search string is no document, unlike an empty query in a body"
+        );
+
+        let unmatched = core_writer_leg(
+            &seeded.state,
+            &auth,
+            Method::POST,
+            "/",
+            json,
+            "{\"query\":\"query A{ __typename }\",\"operationName\":\"missing\"}",
+        )
+        .await;
+        assert_eq!(unmatched.1, resolution, "a name that matches nothing");
+        assert_eq!(unmatched.0, SERIALISED_JSON);
+
+        let unvalidated = core_writer_leg(
+            &seeded.state,
+            &auth,
+            Method::POST,
+            "/",
+            json,
+            "{\"query\":\"query A{ bogusRootZzz { id } }\",\"operationName\":\"missing\"}",
+        )
+        .await;
+        assert_eq!(
+            unvalidated.1, resolution,
+            "the resolution refusal answers before the selection is validated"
+        );
+
+        let wrong_type = core_writer_leg(
+            &seeded.state,
+            &auth,
+            Method::POST,
+            "/",
+            json,
+            "{\"query\":\"query{ __typename }\",\"operationName\":5}",
+        )
+        .await;
+        assert_eq!(
+            wrong_type.1, resolution,
+            "a name of another type can match no operation either"
+        );
+
+        let unparsed = core_writer_leg(
+            &seeded.state,
+            &auth,
+            Method::POST,
+            "/",
+            json,
+            "{\"query\":\"query A{ \",\"operationName\":\"missing\"}",
+        )
+        .await;
+        assert!(
+            unparsed.1.contains("GRAPHQL_PARSE_FAILED"),
+            "a document that does not parse is refused before the operation is settled: {:?}",
+            unparsed.1
+        );
 
         test_support::drop_workspace(&seeded).await;
     }

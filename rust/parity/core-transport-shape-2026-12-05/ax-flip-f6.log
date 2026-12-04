@@ -1,0 +1,25 @@
+    Blocking waiting for file lock on package cache
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/core-transport/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.59s
+     Running unittests src/lib.rs (/tmp/nudge-target-core-transport/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test query::entry::graphql::tests::every_json_body_refusal_answers_the_document_the_reference_writes ... FAILED
+
+failures:
+
+---- query::entry::graphql::tests::every_json_body_refusal_answers_the_document_the_reference_writes stdout ----
+
+thread 'query::entry::graphql::tests::every_json_body_refusal_answers_the_document_the_reference_writes' (45131888) panicked at crates/server/src/query/entry/graphql.rs:13289:13:
+assertion `left == right` failed: the refusal document of ""
+  left: "{\"errors\":[{\"message\":\"POST body sent invalid JSON.\",\"extensions\":{\"originalError\":{\"name\":\"SyntaxError\",\"message\":\"Unexpected end of JSON input, \\\"\\\" is not valid JSON\"},\"code\":\"BAD_REQUEST\"}}]}"
+ right: "{\"errors\":[{\"message\":\"POST body sent invalid JSON.\",\"extensions\":{\"code\":\"BAD_REQUEST\",\"originalError\":{\"name\":\"SyntaxError\",\"message\":\"Unexpected end of JSON input, \\\"\\\" is not valid JSON\"}}}]}"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    query::entry::graphql::tests::every_json_body_refusal_answers_the_document_the_reference_writes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2677 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-server --lib`

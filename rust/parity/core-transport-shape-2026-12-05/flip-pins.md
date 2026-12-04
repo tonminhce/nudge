@@ -73,3 +73,40 @@ by the status code, which is 200 on both writers.
 
 Reproduction: `/tmp/ct-flips2.sh`, `/tmp/ct-flips3.sh`, logs `/tmp/ct-flips2.log`,
 `/tmp/ct-flips3.log`, per-flip output `/tmp/ct-flip2-G[1-3].txt`, `/tmp/ct-flip3-G[45].txt`.
+
+## H-family: the JSON body parameter contract (2026-12-04, 87-leg capture)
+
+Run against this lane's own `CARGO_TARGET_DIR=/tmp/nudge-target-core-transport` with
+`cargo test -p nudge-server --lib -- <pin>`. The filter is a substring, not `--exact`: a bare fn name
+with `--exact` selects `0 passed; 2676 filtered out` and reads green, which is how the first two
+attempts of this battery produced nothing. Chain 1 is `/tmp/ct-flip.sh`, chain 2 (the two legs chain 1
+never measured) is `/tmp/ct-flip2.sh` at `-j 1`; outputs are copied aside as `ax-flip-chain1.log`,
+`ax-flip-chain2.log` and `ax-flip-<leg>.log`.
+
+Every red leg carries `^error[` count `0` and exactly one `test result:` line, so none of them is a
+compile failure masquerading as a verdict. The only `^error` line in each log is cargo's own
+`error: test failed, to rerun pass`. Each break is a single line, applied and reverted by a byte copy,
+and `shasum -a 256` of the source after every restore equals the start hash
+`2dd2447d887aa3e0114ecdd6591ffaa826b3f189297d12cfede1162371400eaa`.
+
+Controls, on the unbroken tree: `every_json_body_refusal_answers_the_document_the_reference_writes`
+1 passed (0.17 s), `a_form_parameter_name_reaches_the_wire_the_way_the_reference_serialises_it`
+1 passed (0.02 s), `a_body_document_and_a_search_string_disagree_on_an_empty_query` 1 passed (9.77 s,
+db-gated against `nudge_ui_parity`, so it executed rather than skipping on a missing
+`NUDGE_TEST_DATABASE_URL`).
+
+| leg | the one-line break | rc | failed | the assertion that fired |
+| --- | --- | --- | --- | --- |
+| H1 | the unrecognised-key arm of `json_body_parameters` stops refusing (`other => { let _ = other; }`) | 101 | 1 | `"{\"foo\":1}" must be refused by the transport` |
+| H2 | a non-string `query` is accepted instead of refused (`parameters.query = Some(other.to_string())`) | 101 | 1 | `"{\"query\":5}" must be refused by the transport` |
+| H3 | an absent body falls through to the plane's own refusal instead of the reference document | 101 | 1 | `"" must be refused by the transport` |
+| H4 | the refused name goes back through `format!("{name:?}")` | 101 | 1 + 1 | `the form refusal document of "a%22b=1"` and the same assert in the JSON table: the wire shows `a\\\"b` (escaped twice) |
+| H5 | the `allow: GET, POST` pair is dropped from the query-type refusal | 101 | 1 | `the refusal allowance of "{\"query\":5}"` with `left: None` |
+| H6 | `code` is left to the serialiser instead of being written first | 101 | 1 | `the refusal document of ""` — extensions read `originalError` then `code`, the reference order is the other way |
+| H7 | the empty-document test stops being encoding-aware (`RequestBodyKind::Json` also uses `is_some()`) | 101 | 1 | `an empty query in a search string is no document, unlike an empty query in a body` — the `GET /?query=` leg answers the parse error |
+| H8 | the operation-resolution pre-check can no longer miss (`any(name.is_some())`) | 101 | 1 | `a name that matches nothing` — the answer becomes `Unknown operation named "missing".` with `GRAPHQL_VALIDATION_FAILED`, which is the metadata-plane wording the core plane is not supposed to reach |
+
+H4 is the row that answers the escaping ask: one break reddens both the form pin and the JSON-body
+pin, and the doubled escape is visible in the `left:` value. H8 is the row that shows the pre-check is
+load-bearing rather than cosmetic — without it the request continues into field validation and the
+refusal comes from a different module with a different message.
