@@ -996,6 +996,50 @@ pub fn dropped_record_position(
     dragged_view_field_position(ordered, dragged_id, &target.id)
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RecordRowDrop {
+    pub source: usize,
+    pub destination: usize,
+    pub position: f64,
+}
+
+pub fn record_row_drop(
+    records: &[Value],
+    dragged_id: &str,
+    seam: usize,
+    active_sort_count: usize,
+) -> Option<RecordRowDrop> {
+    if !record_row_drag_enabled(active_sort_count) {
+        return None;
+    }
+    let ordered = record_row_positions(records);
+    let source = ordered.iter().position(|row| row.id == dragged_id)?;
+    let destination = column_drag_destination(seam, source);
+    if destination == source {
+        return None;
+    }
+    let position = dropped_record_position(&ordered, dragged_id, destination)?;
+    Some(RecordRowDrop {
+        source,
+        destination,
+        position,
+    })
+}
+
+pub fn reorder_records(
+    records: &[Value],
+    source: usize,
+    destination: usize,
+) -> Option<Vec<Value>> {
+    let mut next = records.to_vec();
+    if source >= next.len() {
+        return None;
+    }
+    let record = next.remove(source);
+    next.insert(destination.min(next.len()), record);
+    Some(next)
+}
+
 pub async fn set_view_field_position(
     token: &str,
     view_field_id: &str,
@@ -2220,6 +2264,109 @@ mod tests {
     #[test]
     fn a_record_dropped_into_an_empty_view_is_not_moved() {
         assert_eq!(dropped_record_position(&[], "a", 0), None);
+    }
+
+    fn record_rows_fixture() -> Vec<Value> {
+        [
+            serde_json::json!({"id": "a", "position": 1}),
+            serde_json::json!({"id": "b", "position": 2}),
+            serde_json::json!({"id": "c", "position": 3}),
+            serde_json::json!({"id": "d", "position": 4}),
+        ]
+        .to_vec()
+    }
+
+    fn row_ids(records: &[Value]) -> Vec<&str> {
+        records
+            .iter()
+            .filter_map(|record| record["id"].as_str())
+            .collect()
+    }
+
+    #[test]
+    fn a_row_dropped_between_two_rows_resolves_the_seam_target_and_position() {
+        let rows = record_rows_fixture();
+
+        assert_eq!(
+            record_row_drop(&rows, "a", 2, 0),
+            Some(RecordRowDrop {
+                source: 0,
+                destination: 1,
+                position: 2.5,
+            })
+        );
+    }
+
+    #[test]
+    fn a_row_dropped_at_the_trailing_seam_moves_after_the_last_row() {
+        let rows = record_rows_fixture();
+
+        assert_eq!(
+            record_row_drop(&rows, "a", 4, 0),
+            Some(RecordRowDrop {
+                source: 0,
+                destination: 3,
+                position: 5.0,
+            })
+        );
+    }
+
+    #[test]
+    fn a_row_dropped_at_the_leading_seam_moves_to_the_top() {
+        let rows = record_rows_fixture();
+
+        assert_eq!(
+            record_row_drop(&rows, "c", 0, 0),
+            Some(RecordRowDrop {
+                source: 2,
+                destination: 0,
+                position: 0.0,
+            })
+        );
+    }
+
+    #[test]
+    fn a_row_dropped_on_its_own_seam_is_not_moved() {
+        let rows = record_rows_fixture();
+
+        assert_eq!(record_row_drop(&rows, "b", 1, 0), None);
+        assert_eq!(record_row_drop(&rows, "b", 2, 0), None);
+    }
+
+    #[test]
+    fn a_row_drag_with_active_sorts_is_not_persisted() {
+        let rows = record_rows_fixture();
+
+        assert_eq!(record_row_drop(&rows, "a", 2, 1), None);
+        assert_eq!(record_row_drop(&rows, "a", 2, 2), None);
+    }
+
+    #[test]
+    fn an_unknown_dragged_record_is_not_moved() {
+        let rows = record_rows_fixture();
+
+        assert_eq!(record_row_drop(&rows, "z", 2, 0), None);
+    }
+
+    #[test]
+    fn reordering_moves_the_record_to_the_destination_index() {
+        let rows = record_rows_fixture();
+
+        assert_eq!(
+            row_ids(&reorder_records(&rows, 0, 1).expect("reordered")),
+            vec!["b", "a", "c", "d"]
+        );
+        assert_eq!(
+            row_ids(&reorder_records(&rows, 3, 0).expect("reordered")),
+            vec!["d", "a", "b", "c"]
+        );
+    }
+
+    #[test]
+    fn reordering_an_unknown_source_index_returns_nothing() {
+        let rows = record_rows_fixture();
+
+        assert!(reorder_records(&rows, 9, 0).is_none());
     }
 
     #[test]
