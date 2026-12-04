@@ -11638,7 +11638,7 @@ clear a ledger line without the feature, which is the failure mode the whole bat
 
 
 
-## Batch AC leg — chat-surface two-sided DOM pair (#201, twenty-two open rows and one blocked pair, port anchors verified)
+## Batch AC leg — chat-surface two-sided DOM pair (#201, twenty-six open rows and one blocked pair, port anchors verified)
 
 ## Batch AC leg — chat-surface two-sided DOM pair (#201, twenty-six open rows and one blocked pair, port anchors verified)
  c8ccc4c1
