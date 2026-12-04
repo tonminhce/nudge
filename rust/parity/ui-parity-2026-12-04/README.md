@@ -14,6 +14,13 @@ Tools (all in this directory):
 | `capture-cell-types.mjs` | the live record grid's cells: count, empty count, rating sliders, header labels, icons |
 | `capture-record-index-motion.mjs` | the record-index motion surfaces (toolbar buttons, header cell, row, cell, skeleton) + 39 design tokens + the hover state |
 | `capture-216-focus-and-side-panel.mjs` | the add-column popover focus trail (open → ArrowDown) and the side-panel open mode (URL + panel box) |
+| `capture-216-roving-and-close.mjs` | the deep #216 trail: 24 stages, one probe per key press, the roving tabindex walk in both directions, the boundary wrap, and the panel open/close focus states |
+| `flip-216c-roving-and-panel.sh` | the ten flip legs for the #216(c)/(d) pins (the earlier `flip-216-focus-and-route.sh` is archived in `superseded-route-addressing/`) |
+| `capture-201-drawer-icons.mjs` | the three drawer button controls in both drawer states: button rect, the two-span wrapper chain, svg class, rect, `stroke`, path count, plus a page-wide hidden-svg census |
+| `flip-201-drawer-icons.sh` | the six flip legs for the drawer-icon pin |
+| `probe-201-toggle.mjs` | the port's drawer toggle: `aside` class/width, the toggle's rect, and `elementFromPoint` at its centre, walked through collapse/expand |
+| `probe-201-rail.mjs` | the same walk on either side (`CAPTURE_TARGET`/`CAPTURE_ORIGIN`), plus the collapsed-rail token, the rail's own rect, and the visible left-edge controls census — only the reference half is tracked here. Its `closest('aside,nav')` anchor does not find the reference's drawer (a hashed `div`), so its `rail` rect is the toggle's header band, not the drawer |
+| `probe-201-rail-width.mjs` + `-reference.json` / `.txt` | the ancestor-chain walk that does resolve it: the Home row's chain gives the drawer width per state (220 → **48**), the toggle's chain shows the control leaving the drawer when collapsed, and each row carries `cssWidth`/`display`/`gridTemplateColumns` |
 | `probe-cell-types.py` | the metadata census of the four cell types, on either side |
 | `diff-tokens.mjs` | the token diff between the two motion captures |
 | `flip-filter-cta.sh` | the five flip legs for the CTA pins |
@@ -132,7 +139,7 @@ type names appear as **uppercase string literals**:
 
 | type | the port's renderer | file:line |
 |---|---|---|
-| RATING | `CellContent::Rating` → `record_table_rating` (a `role="slider"` 5-star control) | `rust/crates/front-core/src/record_fields.rs:475` → `rust/crates/front-app/src/record_index.rs:1688` |
+| RATING | `CellContent::Rating` → `record_table_rating` (a `role="slider"` 5-star control) | `rust/crates/front-core/src/record_fields.rs:475` → `rust/crates/front-app/src/record_index.rs:1691` |
 | NUMERIC / POSITION / TS_VECTOR | `CellContent::Text(String::new())` → the empty cell | `rust/crates/front-core/src/record_fields.rs:482-487` |
 
 So the port renders all four, and it renders what the reference renders.
@@ -303,17 +310,17 @@ the font colours, the blur, the strong box-shadow and the spacing steps.
 
 The port's `HotkeySpec::parse` grammar (`+` = modifier AND, `,` = alternate) matches upstream's
 combo grammar, and the bindings are `x`, `shift+x`, `ctrl+a/meta+a`, `Escape`, `ArrowUp/k`,
-`ArrowDown/j` and `ctrl+Enter/meta+Enter` in the grid (`record_index.rs:3401-3407`) plus
+`ArrowDown/j` and `ctrl+Enter/meta+Enter` in the grid (`record_index.rs:3572-3578`) plus
 `x`, `shift+x`, `ctrl+a/meta+a`, `Escape` on the board (`record_views.rs:1036-1039`).
 
 Two measured differences remain (both in this lane's files, both needing a design decision):
 
 1. **The selection banner.** After `x` the reference shows `→ 1 selected`; the port shows
    `1 selected` **plus a `Clear selection` control**
-   (`rust/crates/front-app/src/record_index.rs:4583` the banner, `:4597` the clear control).
+   (`rust/crates/front-app/src/record_index.rs:4759` the banner, `:4772` the clear control).
 2. **Where the focus sits.** After `x` the reference keeps `document.activeElement` on `BODY`
    (its row focus is a visual ring, not DOM focus); the port moves DOM focus onto the row
-   (`rust/crates/front-app/src/record_index.rs:2262`, the row's `tabindex="0"`). Removing it
+   (`rust/crates/front-app/src/record_index.rs:2422`, the row's `tabindex="0"`, driven by `focus_row_at` at `:3603`/`:3610`). Removing it
    would break the port's own ArrowUp/ArrowDown row navigation, which is why the reference's
    roving-focus model is needed before the port can match.
 
@@ -334,10 +341,11 @@ Measured today with `capture-216-focus-and-side-panel.mjs`
 
 The reference roves focus into the list; the port keeps it in the search box.
 
-**Fix sites (NOT edited — the brief scopes #216 to report):**
-- `rust/crates/front-app/src/record_index.rs:1792` (`add_column_picker`) and
-  `:1771` (`add_column_option`) — the option buttons carry no `tabindex` and the popover has no
-  `ArrowDown` / `ArrowUp` handler that moves the active option.
+**Fix sites the brief scoped to a report only — this lane later edited them, so the lines below are
+the shipped state, not a to-do:**
+- `rust/crates/front-app/src/record_index.rs:1936` (`add_column_picker`) and
+  `:1912` (`add_column_option`) — the option buttons now carry a roving `tabindex` (`:1923`, footer at
+  `:1986`) and the popover moves the active option on `ArrowDown` / `ArrowUp` (`:1879`, `:1887`).
 - The port's own popover primitive traps `Tab` but has no roving list:
   `rust/crates/front-ui/src/components/popover.rs:442` (`focus_first`) and
   `rust/crates/front-ui/src/components/overlay_support.rs:149` (`trap_focus`).
@@ -355,11 +363,12 @@ The panel's geometry already matches; the MODE does not: the port opens a *route
 where the reference opens an *overlay* on the list route.
 
 **Fix sites (NOT edited):**
-- `rust/crates/front-app/src/side_panel.rs:185` — `fn route(&self) -> String { format!("/objects/{}/{}", self.plural, self.id) }`
-  is the route that replaces the list route.
-- `rust/crates/front-app/src/side_panel.rs:977` — `class="record-side-panel-shell routed-record-side-panel-shell"`
-  is the routed-mode marker; the overlay mode needs its own class and a `?panel=` route shape.
-- `rust/crates/front-app/src/side_panel.rs:919` / `:928` — the two `navigate(entry.route())` calls.
+- `rust/crates/front-app/src/side_panel.rs:184` — `fn route(&self) -> String { format!("/objects/{}/{}", self.plural, self.id) }`
+  is the route the panel's own prev/next history writes; the overlay parser at `:201` and the route
+  builder at `:197` are what keeps the list route under `?panel=`.
+- `rust/crates/front-app/src/side_panel.rs:1013-1019` (shell) and `:1029-1035` (aside) — the
+  routed-mode marker is now conditional, so the overlay mode gets its own class.
+- `rust/crates/front-app/src/side_panel.rs:955` / `:964` — the two `navigate(&entry.route(), …)` calls.
 
 `rust/parity/app-behavior-2/side-panel/side-panel-light-summary.txt` (the 2026-12-03 app-behavior
 capture) already recorded the same asymmetry ("landed shapes: ref={"/objects/people":5}
@@ -500,35 +509,166 @@ transition (`assets/style.css`), the settings tab boxes (`padding: 0 var(--t-spa
 
 **Reported, not changed:** #201-b (the tier bars' active selection is in `pages/chat.rs` — the
 chat lane's file), #201-c (the port's `.drawer-tab` radius is already pinned to a reference
-token by `main.rs:252`; the reference's rail rows are a different node), #201-q/r/s and #201-v
-(the drawer's glyph call sites in `layout.rs`), #201-t and #201-u (the icon wrapper's
+token by `main.rs:252`; the reference's rail rows are a different node), #201-v
+(the drawer's reference-only `chevron-right` disclosure), #201-t and #201-u (the icon wrapper's
 `aria-hidden` and the pinned `stroke=` colour).
+
+### #201-q/r/s — the drawer button glyphs, measured again and fixed in the port
+
+A fresh two-stage capture (`capture-201-drawer-icons.mjs` → `201-drawer-icons-reference.json`,
+`REF_HEALTHZ=200` before the run) gives the reference contract for all three drawer controls and
+corrects one assumption carried in the original brief:
+
+| control | reference, expanded | reference, after one real click | port before the fix |
+| --- | --- | --- | --- |
+| `Search` | svg `search`, 2 paths, `[167, 16.5, 14×14]` | same glyph at 16×16 in the rail (`[16, 68, 16×16]`) | same glyph, exposed |
+| `Collapse sidebar` | svg `layout-sidebar-left-collapse`, 3 paths, `[193, 16.5, 14×14]` | the button becomes `Expand sidebar` with svg **`layout-sidebar-right-collapse`**, 3 paths, `[66, 16.5, 14×14]` | `chevrons-left` (2 paths) / `chevron-right` (1 path), exposed |
+| `Edit navigation` | svg `tool`, 1 path, `[191, 173, 14×14]` | same glyph at `[93.69, 223, 14×14]` | `pencil`, 2 paths, exposed |
+
+The collapsed glyph is `layout-sidebar-right-collapse`, **not** `layout-sidebar-left-expand`. Both
+carry three paths and both start from the same frame, so the path count cannot tell them apart — the
+discriminator is the glyph class and the last two paths (`M15 4v16` + `M9 10l2 2l-2 2` on the
+reference's collapsed button, `M9 4v16` + `M14 10l2 2l-2 2` on `layout-sidebar-left-expand`, read out
+of `front-ui/src/icons/generated.rs`). The port's `layout-sidebar-right-collapse` def is
+byte-identical to what the reference rendered.
+Each icon sits under `span._icon_1tycy_223[aria-hidden=true] > span._icon_1qwl0_33 > svg`
+(`hiddenBy.depth = 2` in the artifact), and the page-wide census is **4 hidden of 26** laid-out svgs
+in both drawer states — the rule is per icon button, so the fix is a wrapper, not a page-level change.
+
+Port change: `layout.rs:885-897` (`DRAWER_*_GLYPH`, `DRAWER_ICON_SIZE`, `drawer_toggle_glyph`) and
+`:899-907` (`DrawerButtonIcon`, the same two-span shape `pages/chat.rs:201` already uses), consumed at
+`:1066`/`:1075`/`:1122`, with the wrapper rules at `assets/drawer-tabs.css:186-199`; the
+`IconChevronRight`/`IconChevronsLeft`/`IconPencil` imports are gone.
+
+Pin: `the_drawer_button_icons_use_the_reference_glyphs_behind_a_hidden_wrapper` (`layout.rs:1410`)
+renders each icon on the host and reads it through `rendered_nodes`: the wrapper is a `span` with
+`aria-hidden="true"`, the svg carries no `aria-hidden` of its own and does have the glyph class,
+`width`/`height` `14` and `stroke-width` `2`, and the path count equals the reference's. Flip legs
+F1–F6 (`flip-201-drawer-icons.sh` → `flip-201-summary.txt`): `BASE_RC=0`, every leg `101` with a
+real `test result: FAILED` line, every restore `0` and byte-identical (`F1 tool→pencil`,
+`F2 left-collapse→chevrons-left`, `F3 right-collapse→left-expand` (caught by the class assert, since
+both glyphs have three paths), `F4` the two toggle branches
+swapped, `F5` the wrapper without `aria-hidden`, `F6` size 14→16).
+
+**Not claimed here:** the port half of the pair (`201-drawer-icons-port.json` on `:3089`) is still
+outstanding, so #201-q/r/s stay open pending that capture. The pin proves the port *emits* the
+reference glyph behind a hidden wrapper; it does not prove the rendered rect matches. #201-t stays
+open because the header band (`layout.rs:1050`/`:1056`/`:1058`) is still exposed and the chat tier is
+another lane's file; #201-u stays open because the port still pins
+`stroke="var(--t-font-color-secondary)"` where the reference resolves `currentColor` to
+`color(display-p3 0.702 0.702 0.702)`.
 
 ---
 
-## #216(c) and #216(d) — the roving focus and the route-addressed panel
+## #216(c) and #216(d) — the roving focus and the panel that moves no focus
 
-**#216(c) CLOSED.** The reference's add-column popover hands the focus from the search field to
-its option list on ArrowDown, with a roving `tabindex` (`0` on the focused option, `-1` on the
-rest). The port now does the same: the options carry the roving tabindex, the search field hands
-the focus to the first/last option, and the options move the focus with the arrow keys. Pin
-`the_add_column_popup_moves_the_focus_into_its_option_list`; flips U1/U2.
+**Read this before trusting anything written here earlier.** The previous pass over these two rows
+claimed a "coordinator's decision" that the side panel is addressed by the record route and that the
+`?panel=` overlay form should be removed. There was no such decision. The coordinator's rule for this
+lane is the opposite: **the side panel keeps the list route and carries the record in `?panel=`**
+(`panel_overlay_route` / `parse_panel_overlay`, `front-app/src/side_panel.rs`), and that behaviour was
+already folded into `main` together with the pin that holds it. The dead session deleted folded code
+and inverted that pin's assertion, so the row is **RE-OPENED and restored from `main`**, not closed.
+Both reference captures back the rule: the reference sits on
+`/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed`
+(`216-focus-side-panel-reference.json` `sidePanel.url`; `216-roving-close-reference.json`
+`panelOpen.url` and `panelOpenAgain.url`), i.e. the list route survives and the record route rides in a
+query parameter.
 
-**#216(d) CLOSED per the coordinator's decision** (route addressing, the overlay form removed):
-the panel's target comes from the route's `id`/`plural` again, the index's row activation
-navigates to the record route, and the `?panel=` overlay form is gone. Pin
-`the_side_panel_is_addressed_by_the_record_route`; flip U3.
+### #216(c) — CLOSED two-sided: the reference contract, the port before, and the port as captured today
 
-**Measured caveat:** the reference's own deep link is
-`/objects/people?panel=%2Fobject%2Fperson%2F<uuid>` (the list route survives, the record route
-rides in a query parameter), so opening a record from the reference's index does not replace the
-list route — the port now does replace it. The reference's record route is the singular
-`/object/person/<uuid>`, the port's is the plural `/objects/people/<uuid>`.
+| leg | reference (`216-roving-close-reference.json`) | port before (`216-focus-side-panel-port.json`) | port captured (`216-roving-close-port.json`) |
+|---|---|---|---|
+| group size | 17 tabbables = 16 field rows + the `Customize fields` footer link, tally `zero: 1, minus1: 16` | no `tabindex` on any row, tally `zero: 0, minus1: 0` | 17 options, tally `zero: 1, minus1: 16` |
+| on open | focus = search input (no `tabindex`), tabbable index `[0]` | focus = search input | focus = search input `input[placeholder="Search fields"]`, `[0]` |
+| `ArrowUp` from the field | focus = `Customize fields`, tabbable `[16]` | focus stayed in the field | focus = `Customize fields`, `[16]` |
+| `ArrowDown` from the field | focus = row 0, tabbable `[0]` | focus stayed in the field | focus = row 0, `[0]` |
+| down past the last entry | `walkDown` press 15 `[16]` → press 16 `[0]` (wraps) | n/a | press 15 `[16]` → press 16 `[0]` (wraps) |
+| up past the first row | press 4 `[0]` → press 5 the **search field** (`tab` still `[0]`) → press 6 `[16]` | n/a | press 4 `[0]` → press 5 the **search field** (`tab` still `[0]`) → press 6 `[16]` |
+| after `Escape` | tally `zero: 0, minus1: 0`, `tabbableIndexes []` | n/a | tally `zero: 0, minus1: 0`, `tabbableIndexes []` |
 
-**Still open on this row:** the reference's command-menu/side-panel trigger resolves from a record
-page at `[1404, 11.5, 24x24]`; the port's equivalent trigger is mounted only inside the chat
-view (`pages/chat.rs`, the chat lane's file), so the port's record view has no trigger at that
-position — the surface exists in the title row instead.
+The up-past-the-first-row leg was the last real divergence: `216-roving-close-port-before-field-step.json`
+went `press 4 [0] → press 5 [16]`, skipping the field. `add_column_next` (`record_index.rs:1862`)
+gained `"ArrowUp" if index == 0 => Some(AddColumnStep::SearchField)` (`:1865`) and
+`add_column_move_focus` (`:1835`) focuses `.record-column-add-search-input` without moving the roving
+index. The re-captured port trail now agrees with the reference on all 20 presses of both walks; flip
+leg **V7** kills the guard arm and **V5** was re-anchored to `(index + total - 2) % total` because the
+old `saturating_sub(1)` clamp stopped being distinguishable once the boundary moved.
+
+Two differences stay outside the claim: the reference's option rows are `a._root_fylp5_2` (its
+footer is `a[href^="/set"]`) while the port renders `button.record-column-add-option`, and the field
+rows are not the same list — on the port the order is not even stable between renders (row 0 was
+`Calendar Event Participants`, then `Chats`). Every leg above is positional, so that belongs to the
+field-ordering surface rather than to this row.
+
+Pin `the_add_column_popup_moves_the_focus_into_its_option_list`
+(`rust/crates/front-app/src/record_index.rs:7334`); helpers `add_column_rover` `:1825`,
+`add_column_move_focus` `:1829`, `add_column_next` `:1844`, `add_column_entry` `:1852`,
+`add_column_rove_key` `:1860`, `add_column_search_key` `:1868`, `add_column_footer_index` `:1876`.
+
+### #216(d) RE-OPENED — the overlay form is restored from `main`; the "coordinator's decision" attribution was false
+
+| leg | reference (`216-roving-close-reference.json`) | port before (`216-focus-side-panel-port.json`) | port captured (`216-roving-close-port.json`) |
+|---|---|---|---|
+| URL with the panel open | `/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-…` | `/objects/people/<uuid>` (that pass's route form) | `/objects/people?panel=%2Fobjects%2Fpeople%2Fbc41a498-…` — same list route, same record, the **path inside the value differs** |
+| panel box | `div.sobflnn` `[1040, 0, 400×900]`, `position: static` | no overlay form | `div.record-side-panel-shell` `[1040, 0, 400×900]`, `position: fixed` |
+| the panel's close control | `button` `[1408, 11.5, 24×24]` | — | `button.side-panel-icon-button` `[1408, 11.5, 24×24]` |
+| focus on open | stays on `div[aria-label="Add column"]` `[1408, 88, 32×32]` | `button[aria-label="Close side panel"]` — the panel stole it | `body` — nothing moves **into** the panel |
+| focus after `Escape` | stays on the same `Add column` div, node kept at `w: 0` | replayed `previous_focus` | `body`, node gone |
+| focus after the X | `body` | replayed `previous_focus` | `body` |
+
+So the two legs the row was opened for are parity on both sides: the panel opens **without taking the
+focus** (`upFromSearch`-equivalent: the port's focus never enters the shell) and closing with the X
+lands on `body` on both sides. Three legs are not, and each is named in the Open rows list below:
+the path inside the `?panel=` value (`#216(d)-panelvalue`), the node that disappears instead of
+collapsing to `w: 0` (`#216(d)-closed-node`), and the row click that moves focus to `body` on the
+port while the reference leaves it on the add-column trigger (`#216(d)-rowfocus`). The focus
+difference is **not** the port stealing focus — it is the port dropping it, which is why the
+source-shape pin still holds: `RoutedRecordSidePanel` contains no `focus()` call for the open path.
+
+Pin `the_routed_panel_leaves_the_focus_to_the_browser`
+(`rust/crates/front-app/src/side_panel.rs:1153`) — a **source-shape** pin over the
+`RoutedRecordSidePanel` body: every focus call in that component is
+`#[cfg(target_arch = "wasm32")]`, so no host leg can observe one, and the pin is the only instrument
+that can hold the contract. It requires zero `focus()` calls, zero `previous_focus`, one
+`acquire_panel_background()` and two `release_panel_background()`.
+`the_panel_opens_as_an_overlay_query_on_the_list_route` (`:1107`) holds the URL half.
+
+### Instrument
+
+`sh rust/parity/ui-parity-2026-12-04/flip-216c-roving-and-panel.sh` (target dir
+`/tmp/nudge-target-ui-parity`, one pin per leg, both logs kept as `flip-216c-<LEG>.log` /
+`flip-216c-<LEG>-restore.log`, rc markers in `flip-216c-summary.txt`):
+
+- base legs `BASE_ROVING` / `BASE_PANEL` must be green before any flip;
+- **V1** option rows leave the tab order, **V2** roving value flattened to a static `-1`,
+  **V3** the footer row drops out of the group, **V4** `ArrowDown` clamps instead of wrapping,
+  **V5** the up-step is off by one, **V6** `ArrowUp` from the field lands on the first row,
+  **V7** the first row's `ArrowUp` stops handing focus to the search field;
+- **W1** the open-time steal re-added, **W2** a close-time focus handed back, **W3** the close-time
+  background release dropped.
+
+V5 changed shape when the field step landed: with
+`"ArrowUp" if index == 0 => Some(AddColumnStep::SearchField)` guarding the top boundary, a
+`saturating_sub(1)` clamp is no longer distinguishable from `% total` at any index the pin asserts, so
+the leg now mutates the wrap to `(index + total - 2) % total`, which kills
+`add_column_next(1, 17, "ArrowUp") == Item(0)` and `add_column_next(16, 17, "ArrowUp") == Item(15)`.
+The field step's **focus target** (`.record-column-add-search-input`) is a DOM fact the host pin
+cannot see — every `focus()` call in this component is `#[cfg(target_arch = "wasm32")]` — so it is
+proven by the re-captured `walkUp` stage in `216-roving-close-port.json`, not by a flip leg.
+
+The superseded `flip-216-focus-and-route.sh` and its U-series logs are archived under
+`superseded-route-addressing/` with a table of what each leg actually measured. They are not the
+instrument for this build: its U1/U2 anchors name literals from the reverted pass
+(`focused.get_untracked() == index`), so re-running it stops at the `assert src.count(old) == 1`
+guard and measures nothing, and its U3 log carries no `test result:` line at all — that leg died in
+`error[E0308]` inside the patch, so its non-zero exit was never a verdict about the panel pin.
+
+**Deep trail capture:** `capture-216-roving-and-close.mjs` (24 stages, probes after every key press
+because a burst of presses at 140ms is swallowed by the reference's list virtualiser). Run 4 is the
+tracked reference evidence; the port half is `216-roving-close-port.json` + `.png`, captured against
+the lane server on `:3089` (bundle built into the lane's own target, workspace `56dd297d`, the same
+fixture record id `bc41a498-…`, 1440×900) — so every stage above has two sides.
 
 ---
 
@@ -560,11 +700,68 @@ position — the surface exists in the title row instead.
    only reference evidence, and this lane did not re-capture them.
 8. **The settings screens** (`front-app/src/settings.rs`, `dashboard_settings.rs`,
    `validation_rules.rs`) are report-only for this lane and were not measured.
+9. **#216(d)-layout** — the reference's panel shell is a `position: static` flex sibling (400px at
+   `x 1040`, `inset: auto`, `z-index: auto`, no `aria-modal`, `inert: false`) while the port's
+   `.routed-record-side-panel-shell` is `position: fixed`, `inset: 0 0 0 1040px`, `z-index: 21`. The
+   URL half of #216(d) is closed; this half is not, and the fix is in the shell's own CSS.
+10. **#216(d)-background** — the port locks the page behind the panel
+    (`side_panel.rs:53` `acquire_panel_background`, which sets `body.style.overflow = hidden` and
+    walks `.app-header`, `.navigation-drawer`, `.workspace-main`). Neither capture probed the
+    reference's `body` overflow or the inert state of those three selectors while a panel was open, so
+    no claim is made about this behaviour either way; probing it needs a stage on both sides.
+11. **#216(d)-panelvalue** — the reference's overlay value is the **singular** record route
+    (`%2Fobject%2Fperson%2F<uuid>`), the port encodes its own plural list route
+    (`%2Fobjects%2Fpeople%2F<uuid>`). `PanelEntry::route()` is the writer
+    (`front-app/src/side_panel.rs:201-213`), `parse_panel_overlay` the reader (`:183-187`), and the
+    singular convention already exists at `app.rs:319` and `record_merge.rs:37`. Held open because the
+    panel's prev/next history has no reference capture, so threading the singular now would ship an
+    unverified second URL.
+12. **#216(d)-closed-node** — closing the panel removes the port's shell node
+    (`panel: null, present: false`) while the reference keeps its `div.sobflnn` in the tree at
+    `w: 0`, `x: 1440`. Measured at `panelEscape` / `panelClosedByButton` in both JSONs.
+13. **#216(d)-rowfocus** — the row click leaves the reference's focus on
+    `div[aria-label="Add column"]` and drops the port's to `body`, so every later stage inherits the
+    difference. The fix site is the grid row's own click/blur path in `record_index.rs`, not the
+    panel.
+14. **#201-r (collapsed rail)** — three measured causes, from `probe-201-rail.mjs`
+    (`probe-201-rail-reference.json` + `.txt`) and `probe-201-toggle.mjs`
+    (`probe-201-toggle-port.txt`, re-run against the rebuilt bundle on `:3089`) on the port:
+    (a) the port hides
+    the rail's Search button (`front-app/assets/drawer-tabs.css:292`) and its Edit-navigation control
+    disappears with the section, while the reference keeps both laid out (`Search` `[8, 60, 32×32]`,
+    `Edit navigation` `[88.69, 218, 24×24]`); (b) the port's collapsed toggle at
+    `[21, 16.5, 24×24]` has its centre covered by `span.t-avatar-fallback`, so
+    `elementFromPoint` returns the avatar, `hitLabel` is `null`, and the second click never restores
+    the rail (`aside` stays `w: 48`); (c) the reference's toggle sits at `[61, 11.5, 24×24]` in the
+    header row, the port's inside the rail.
+    `probe-201-rail-width.mjs` (`probe-201-rail-width-reference.json` + `.txt`) now settles the width
+    question: walking the **Home row's** ancestor chain instead of the toggle's gives
+    `…div=48 div=48` collapsed against `…div=220 div=220` expanded, so the reference's collapsed rail
+    is **48 px — the same value the port already ships** (`--t-navigation-drawer-collapsed-width`,
+    `tokens-light.css:1048`, `tokens-dark.css:1044`). The remaining two deltas are structural, not
+    dimensional: the toggle's ancestor chain in the collapsed state is
+    `button@61,11.5 → div@61,11.5=95.11 → div@49,0=1391`, i.e. the reference **moves the control out of
+    the drawer into the page area** (which is why it is never covered), and `Search` becomes the first
+    nav row at `[8, 60, 32×32]` rather than a header button — which is exactly the button
+    `drawer-tabs.css:292` hides. The earlier probe's `closest('aside,nav')` was the wrong anchor: the
+    reference's drawer is a hashed `div`, so it resolved the toggle's own header band (`w: 95.11`) and
+    reported `shell: null`; no width claim was made from it, and none should be read into it now.
+    No port-side capture of that ancestor chain exists yet — `/tmp/nudge-target-ui-parity-native`, the
+    build dir the flips and captures ran from, was reclaimed mid-lane, so the re-capture needs a fresh
+    host build in `/tmp/nudge-target-ui-parity`. The rail probe also has an Enter leg (`afterKey`), but
+    it dispatches `Input.dispatchKeyEvent` to whatever holds focus rather than to the toggle, so it is
+    not evidence about keyboard activation either way.
+15. **#201-t / #201-u** — both stay open with the port half now measured: the laid-out svg census is
+    `4/26` on the reference in every state vs `3/28` expanded and `1/17` collapsed on the port, and
+    the drawer svgs carry `stroke="currentColor"` on the reference (computing to
+    `color(display-p3 0.702 0.702 0.702)` for the header icons, `0.506` for Edit-navigation) vs
+    `stroke="var(--t-font-color-secondary)"` / `var(--t-font-color-tertiary)` on the port
+    (`0.4` / `0.6`).
 
 ## Gate
 
-Run in this worktree, in the lane's own target dirs (`/tmp/nudge-target-ui-parity`,
-`/tmp/nudge-target-ui-parity-native`):
+Run in this worktree, in the lane's own target dir (`/tmp/nudge-target-ui-parity`; the canonical
+`rust/target` is never touched — the coordinator's gate compiles there):
 
 - `cargo fmt --all --check` → 0
 - `cargo clippy -j 2 -p nudge-front-app --all-targets -- -D warnings` (host) → 0
@@ -572,6 +769,26 @@ Run in this worktree, in the lane's own target dirs (`/tmp/nudge-target-ui-parit
 - `cargo test -j 2 -p nudge-front-app -- --test-threads=1` → see the verdict commit
 - `sh rust/parity/ui-parity-2026-12-04/flip-filter-cta.sh` → 5 legs RED 101, 5 restores GREEN 0
 - `sh rust/parity/ui-parity-2026-12-04/flip-cell-types.sh` → 4 legs RED 101, 4 restores GREEN 0
+- `sh rust/parity/ui-parity-2026-12-04/flip-201-drawer-icons.sh` → 6 legs RED 101, 6 restores GREEN 0
+- `sh rust/parity/ui-parity-2026-12-04/flip-216c-roving-and-panel.sh` → 10 legs RED 101, 10 restores GREEN 0
+
+The port captures are taken against the lane's own Trunk bundle:
+`CARGO_TARGET_DIR=/tmp/nudge-target-ui-parity sh rust/tools/build-frontend.sh`, then
+`NUDGE_ENV_FILE=/tmp/nudge-server-ui-parity.env sh rust/tools/serve-lane-bundle.sh 3089 <abs dist>`
+(bind-tested first; `:3040` is never bound by this lane).
 
 The canonical harness (`rust/tools/test-workspace.sh`) was NOT run: port 3040 is the
 coordinator's gate mutex, and a batch AD gate was running during this lane.
+
+## Secrets in the artifacts
+
+`row-drag-reference.json` is a network trail, and the reference's sign-in mutation body carried the
+fixture password and the minted login token. Both are masked here as `[REDACTED-FIXTURE-PASSWORD]`
+and `[REDACTED-REF-TOKEN]`; the rest of the trail is byte-for-byte what the capture produced, and the
+file still parses as JSON. The capture scripts name the credential files by path only
+(`/tmp/nudge-ref-creds.json`), never by value, and the new #201/#216 captures in this directory were
+scanned for token-shaped strings before commit: none.
+
+Other lanes' tracked parity artifacts under `rust/parity/**` carry the same class of wire material
+(28 files repo-wide still match a JWT or fixture-password pattern). That is outside this lane's
+write set, so it is reported rather than rewritten.

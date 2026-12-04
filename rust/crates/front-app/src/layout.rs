@@ -21,12 +21,10 @@ use front_ui::icons::color::FONT_TERTIARY;
 use front_ui::icons::icon_def;
 use front_ui::icons::object_icon;
 use front_ui::icons::render_icon;
+use front_ui::icons::Icon;
 use front_ui::icons::IconBell;
 use front_ui::icons::IconChevronDown;
-use front_ui::icons::IconChevronRight;
-use front_ui::icons::IconChevronsLeft;
 use front_ui::icons::IconHome;
-use front_ui::icons::IconPencil;
 use front_ui::icons::IconSearch;
 use front_ui::icons::IconSettings;
 use front_ui::icons::IconStroke;
@@ -884,6 +882,31 @@ pub fn WorkspaceSwitcher(#[prop(into)] collapsed: Signal<bool>) -> impl IntoView
     }
 }
 
+const DRAWER_ICON_SIZE: u16 = 14;
+const DRAWER_SEARCH_GLYPH: &str = "search";
+const DRAWER_EDIT_GLYPH: &str = "tool";
+const DRAWER_COLLAPSE_GLYPH: &str = "layout-sidebar-left-collapse";
+const DRAWER_EXPAND_GLYPH: &str = "layout-sidebar-right-collapse";
+
+fn drawer_toggle_glyph(collapsed: bool) -> &'static str {
+    if collapsed {
+        DRAWER_EXPAND_GLYPH
+    } else {
+        DRAWER_COLLAPSE_GLYPH
+    }
+}
+
+#[component]
+fn DrawerButtonIcon(name: &'static str, color: &'static str) -> impl IntoView {
+    view! {
+        <span class="drawer-button-icon" aria-hidden="true">
+            <span>
+                <Icon name=name size=DRAWER_ICON_SIZE color=color />
+            </span>
+        </span>
+    }
+}
+
 #[component]
 pub fn WorkspaceLayout() -> impl IntoView {
     let auth = expect_context::<AuthState>();
@@ -1040,7 +1063,7 @@ pub fn WorkspaceLayout() -> impl IntoView {
                         <WorkspaceSwitcher collapsed=drawer_collapsed />
                         <div class="drawer-header-actions">
                             <button class="drawer-header-button" aria-label="Search" title="Search" on:click=move |_| command_menu_open.set(true)>
-                                <IconSearch size=14 color=FONT_SECONDARY />
+                                <DrawerButtonIcon name=DRAWER_SEARCH_GLYPH color=FONT_SECONDARY />
                             </button>
                             <button
                                 class="drawer-header-button"
@@ -1048,10 +1071,10 @@ pub fn WorkspaceLayout() -> impl IntoView {
                                 title=move || if drawer_collapsed.get() { "Expand sidebar" } else { "Collapse sidebar" }
                                 on:click=move |_| drawer_collapsed.update(|collapsed| *collapsed = !*collapsed)
                             >
-                                {move || if drawer_collapsed.get() {
-                                    view! { <IconChevronRight size=14 color=FONT_SECONDARY /> }.into_any()
-                                } else {
-                                    view! { <IconChevronsLeft size=14 color=FONT_SECONDARY /> }.into_any()
+                                {move || {
+                                    let glyph = drawer_toggle_glyph(drawer_collapsed.get());
+                                    view! { <DrawerButtonIcon name=glyph color=FONT_SECONDARY /> }
+                                        .into_any()
                                 }}
                             </button>
                         </div>
@@ -1096,7 +1119,7 @@ pub fn WorkspaceLayout() -> impl IntoView {
                             <div class="drawer-section-label">
                                 <span>"Workspace"</span>
                                 <button class="drawer-section-action" aria-label="Edit navigation" title="Edit navigation">
-                                    <IconPencil size=14 color=FONT_TERTIARY />
+                                    <DrawerButtonIcon name=DRAWER_EDIT_GLYPH color=FONT_TERTIARY />
                                 </button>
                             </div>
                             <For each=move || navigation_objects.get() key=|object| object.id.clone() let(object)>
@@ -1335,5 +1358,61 @@ mod tests {
         assert!(menu_icon("chevron-right", 14, IconStroke::Md).contains("stroke-width=\"2\""));
         let fallback = menu_icon("not-an-icon", 16, IconStroke::Sm);
         assert!(fallback.contains("tabler-icon-file"), "{fallback}");
+    }
+
+    fn drawer_icon_html(name: &'static str, color: &'static str) -> String {
+        let owner = Owner::default();
+        owner.with(|| {
+            view! { <DrawerButtonIcon name=name color=color /> }
+                .into_view()
+                .to_html()
+        })
+    }
+
+    fn drawer_icon_leg(name: &'static str, color: &'static str, paths: usize) {
+        let html = drawer_icon_html(name, color);
+        let nodes = crate::rendered_dom::rendered_nodes(&html);
+        let wrappers = nodes
+            .iter()
+            .filter(|node| node.has_class("drawer-button-icon"))
+            .collect::<Vec<_>>();
+        assert_eq!(wrappers.len(), 1, "one hidden wrapper expected: {html}");
+        assert_eq!(wrappers[0].tag, "span", "{html}");
+        assert_eq!(
+            wrappers[0].attribute("aria-hidden"),
+            Some("true"),
+            "the reference hides the icon from assistive tech on the outer wrapper: {html}"
+        );
+        let svg = nodes
+            .iter()
+            .find(|node| node.tag == "svg")
+            .expect("the rendered drawer icon contains an svg");
+        assert!(
+            svg.has_ancestor_class("drawer-button-icon"),
+            "the svg must sit inside the hidden wrapper: {html}"
+        );
+        assert_eq!(svg.attribute("aria-hidden"), None, "{html}");
+        assert!(
+            svg.has_class(&format!("tabler-icon-{name}")),
+            "the reference glyph {name} must be the one rendered: {html}"
+        );
+        assert_eq!(svg.attribute("stroke-width"), Some("2"), "{html}");
+        assert_eq!(svg.attribute("width"), Some("14"), "{html}");
+        assert_eq!(svg.attribute("height"), Some("14"), "{html}");
+        assert_eq!(
+            nodes.iter().filter(|node| node.tag == "path").count(),
+            paths,
+            "the reference {name} glyph carries {paths} paths: {html}"
+        );
+    }
+
+    #[test]
+    fn the_drawer_button_icons_use_the_reference_glyphs_behind_a_hidden_wrapper() {
+        assert_eq!(drawer_toggle_glyph(false), "layout-sidebar-left-collapse");
+        assert_eq!(drawer_toggle_glyph(true), "layout-sidebar-right-collapse");
+        drawer_icon_leg(DRAWER_SEARCH_GLYPH, FONT_SECONDARY, 2);
+        drawer_icon_leg(DRAWER_COLLAPSE_GLYPH, FONT_SECONDARY, 3);
+        drawer_icon_leg(DRAWER_EXPAND_GLYPH, FONT_SECONDARY, 3);
+        drawer_icon_leg(DRAWER_EDIT_GLYPH, FONT_TERTIARY, 1);
     }
 }

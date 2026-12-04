@@ -3241,6 +3241,32 @@ def fidelity_selftest():
         os.remove("/tmp/nudge-chronicle-selftest.json")
     except OSError:
         pass
+    if expired_port_secret({"APP_SECRET": '"exported"'}) != ("exported", "env"):
+        failures.append("expired_port_secret does not prefer the exported APP_SECRET (or does not strip "
+                        "its quotes), so a forged expired token is signed with a secret the running "
+                        "instance never had and the port answers its signature refusal instead of its "
+                        "expiry refusal")
+    if expired_port_secret({"APP_SECRET": '"e"', "NUDGE_SERVER_ENV": "/tmp/unused.env"},
+                           file_reader=lambda _p: 'APP_SECRET="f"\n') != ("e", "env"):
+        failures.append("expired_port_secret reads a fixed env file even when APP_SECRET is exported, so "
+                        "the secret the measure run fingerprint-matched to the live signing key is "
+                        "ignored and the #219 port half scores a divergence it cannot fix")
+    if expired_port_secret({"NUDGE_SERVER_ENV": "/tmp/unused.env"},
+                           file_reader=lambda _p: 'OTHER=1\nAPP_SECRET="f"\n') != ("f", "file"):
+        failures.append("expired_port_secret does not fall back to the env file the caller names, so a "
+                        "standalone differ run cannot mint an expired port token at all")
+    if expired_port_secret({"NUDGE_SERVER_ENV": "/tmp/unused.env"},
+                           file_reader=lambda _p: 'OTHER=1\n') != ("", "no-secret"):
+        failures.append("expired_port_secret invents a secret when the env file has none, so the expiry "
+                        "leg would sign with garbage and be reported as a product divergence")
+
+    def _unreadable_env(_p):
+        raise OSError("no such env file")
+
+    if expired_port_secret({"NUDGE_SERVER_ENV": "/tmp/definitely-not-an-env"},
+                           file_reader=_unreadable_env) != ("", "missing-file"):
+        failures.append("expired_port_secret raises instead of reporting an unreadable env file, so the "
+                        "battery would die rather than stamp the source it could not read")
     unresolved_probe = {"broken": "x.rs:0"}
     if not [k for k in ("broken",) if str(unresolved_probe.get(k, "")).endswith(":0")]:
         failures.append("the loud anchor guard predicate never flags an unresolved :0 anchor, so a "
@@ -5102,14 +5128,37 @@ def _os_stat_perm(path):
     return os.stat(path).st_mode & 0o777
 
 
+EXPIRED_PORT_SECRET_SOURCE = ""
+
+
+def expired_port_secret(env=None, file_reader=None):
+    """The APP_SECRET the running instance actually verifies with, and where it came from.
+
+    The measure run fingerprints core."signingKey" and exports the matching secret, so a probe that
+    reads a fixed file path instead signs its forged token with a secret the instance never had: the
+    port then answers its signature refusal rather than its expiry refusal and the leg scores as a
+    divergence that is only an environment split.
+    """
+    env = dict(os.environ) if env is None else env
+    secret = (env.get("APP_SECRET") or "").strip().strip('"').strip("'")
+    if secret:
+        return secret, "env"
+    path = env.get("NUDGE_SERVER_ENV") or "/tmp/nudge-server.env"
+    read = file_reader or (lambda p: open(p, encoding="utf-8").read())
+    try:
+        text = read(path)
+    except OSError:
+        return "", "missing-file"
+    match = re.search(r'^APP_SECRET="?([^"\n]+)"?', text, re.M)
+    if not match:
+        return "", "no-secret"
+    return match.group(1).strip(), "file"
+
+
 def mint_expired_token():
-    env_path = os.environ.get("NUDGE_SERVER_ENV", "/tmp/nudge-server.env")
-    if not os.path.exists(env_path):
-        return None
-    secret = None
-    for line in open(env_path):
-        if line.startswith("APP_SECRET="):
-            secret = line.strip().split("=", 1)[1]
+    global EXPIRED_PORT_SECRET_SOURCE
+    secret, source = expired_port_secret()
+    EXPIRED_PORT_SECRET_SOURCE = source
     if not secret:
         return None
     import hashlib
@@ -5367,8 +5416,11 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
                     and jwt_claims(expired_port).get("exp", 0) < int(time.time()))),
                 ("referenceReachedExpiry", ref_reached),
                 ("portReachedExpiry", port_reached),
+                ("portSecretSource", EXPIRED_PORT_SECRET_SOURCE),
             ))
             if not (ref_reached and port_reached):
+                blocked = [name for name, reached in (("reference", ref_reached), ("port", port_reached))
+                           if not reached]
                 add("%s/error" % plane, "%s/unproven" % case["name"],
                     "both sides reject the token for being expired",
                     "reference reachedExpiry=%s (code=%s), port reachedExpiry=%s (code=%s)" % (
@@ -5376,12 +5428,15 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
                         port_reached, (port_env or {}).get("code")),
                     line_for(None, None, "error-code", plane),
                     "error-envelope",
-                    note="measurement gap: the expired-token probe did not reach the expiry "
-                         "rejection on both sides, so parity for this case is unproven (reference "
-                         "token source %s, %d aged entry(ies) held; the reference half needs a token "
-                         "from a run at least one access-token lifetime earlier, since its signing "
-                         "secret is not ours to forge an expiry with)" % (
-                             expired_ref_source, len(chronicle)))
+                    note="measurement gap: %s did not reach the expiry rejection (it answered code=%s "
+                         "with a non-expiry message), so parity for this case is unproven. Reference "
+                         "token source %s with %d aged entry(ies) held; the port token was minted with "
+                         "APP_SECRET source %s (referenceReachedExpiry=%s, so an aging failure on the "
+                         "reference half is not what is missing here)" % (
+                             " and ".join(blocked),
+                             ((port_env or {}) if "port" in blocked else (ref_env or {})).get("code"),
+                             expired_ref_source, len(chronicle), EXPIRED_PORT_SECRET_SOURCE or "unknown",
+                             ref_reached))
                 continue
         elif case["name"].startswith("wrong-token-type:"):
             if not login_token:

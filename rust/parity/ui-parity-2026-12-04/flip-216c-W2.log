@@ -1,0 +1,22 @@
+   Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-parity/rust/crates/front-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.35s
+     Running unittests src/main.rs (/tmp/nudge-target-ui-parity/debug/deps/nudge_front_app-1784108bb922ffa0)
+
+running 1 test
+test side_panel::tests::the_routed_panel_leaves_the_focus_to_the_browser ... FAILED
+
+failures:
+
+---- side_panel::tests::the_routed_panel_leaves_the_focus_to_the_browser stdout ----
+
+thread 'side_panel::tests::the_routed_panel_leaves_the_focus_to_the_browser' (44453483) panicked at crates/front-app/src/side_panel.rs:1158:9:
+the reference opens the panel without taking the focus into it and closes it without putting the focus back, so the port must not call focus at all
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    side_panel::tests::the_routed_panel_leaves_the_focus_to_the_browser
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 522 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-front-app --bin nudge-front-app`
