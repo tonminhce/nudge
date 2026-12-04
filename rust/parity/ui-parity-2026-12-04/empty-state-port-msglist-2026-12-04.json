@@ -1,0 +1,555 @@
+{
+  "side": "port",
+  "referenceVersion": "2.61.0",
+  "capturedAt": "2026-12-04T10:12:08.863Z",
+  "source": "http://127.0.0.1:3000/objects/messageList",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "title": "Nudge",
+  "bodyText": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nmessageList\nAll messageList\n· 0\nFilter\nSort\nOptions\nObject 'messageList' was not found\nSomething went wrong\nWe could not load your messageList. Please try again later.",
+  "emptyState": {
+    "depth": 0,
+    "tag": "div",
+    "attributes": {
+      "class": "record-grid-empty",
+      "data-animation": "empty-state",
+      "data-empty-state": "",
+      "width": "1219"
+    },
+    "ownText": "",
+    "text": "Something went wrongWe could not load your messageList. Please try again later.",
+    "box": {
+      "x": 221,
+      "y": 152,
+      "width": 1219,
+      "height": 748
+    },
+    "style": {
+      "display": "flex",
+      "position": "static",
+      "flexDirection": "column",
+      "alignItems": "center",
+      "justifyContent": "center",
+      "gap": "24px",
+      "width": "1219px",
+      "height": "748px",
+      "minHeight": "0px",
+      "maxWidth": "none",
+      "maxHeight": "none",
+      "padding": "0px",
+      "margin": "0px",
+      "border": "0px none color(display-p3 0.2 0.2 0.2)",
+      "borderRadius": "0px",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "fontFamily": "Inter, sans-serif",
+      "fontSize": "13px",
+      "fontWeight": "400",
+      "lineHeight": "normal",
+      "textAlign": "center",
+      "whiteSpace": "normal",
+      "overflow": "visible",
+      "opacity": "1",
+      "zIndex": "auto",
+      "transform": "none",
+      "animationName": "emptyStateFadeIn-s15il85r",
+      "animationDuration": "0.15s",
+      "animationTimingFunction": "ease"
+    },
+    "children": [
+      {
+        "depth": 1,
+        "tag": "div",
+        "attributes": {
+          "class": "record-grid-empty-placeholder"
+        },
+        "ownText": "",
+        "text": "",
+        "box": {
+          "x": 750.5,
+          "y": 441.4,
+          "width": 160,
+          "height": 100.2
+        },
+        "style": {
+          "display": "flex",
+          "position": "relative",
+          "flexDirection": "row",
+          "alignItems": "center",
+          "justifyContent": "center",
+          "gap": "normal",
+          "width": "160px",
+          "height": "100.188px",
+          "minHeight": "100px",
+          "maxWidth": "none",
+          "maxHeight": "none",
+          "padding": "0px",
+          "margin": "0px",
+          "border": "0px none color(display-p3 0.2 0.2 0.2)",
+          "borderRadius": "0px",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "fontFamily": "Inter, sans-serif",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "lineHeight": "normal",
+          "textAlign": "center",
+          "whiteSpace": "normal",
+          "overflow": "visible",
+          "opacity": "1",
+          "zIndex": "auto",
+          "transform": "none",
+          "animationName": "none",
+          "animationDuration": "0s",
+          "animationTimingFunction": "ease"
+        },
+        "children": [
+          {
+            "depth": 2,
+            "tag": "img",
+            "attributes": {
+              "class": "record-grid-empty-placeholder-bg",
+              "src": "/images/placeholders/background/error_index_bg.png",
+              "alt": ""
+            },
+            "ownText": "",
+            "text": "",
+            "box": {
+              "x": 750.5,
+              "y": 441.4,
+              "width": 160,
+              "height": 100.2
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "flexDirection": "row",
+              "alignItems": "normal",
+              "justifyContent": "normal",
+              "gap": "normal",
+              "width": "160px",
+              "height": "100.188px",
+              "minHeight": "auto",
+              "maxWidth": "160px",
+              "maxHeight": "160px",
+              "padding": "0px",
+              "margin": "0px",
+              "border": "0px none color(display-p3 0.2 0.2 0.2)",
+              "borderRadius": "0px",
+              "color": "color(display-p3 0.2 0.2 0.2)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Inter, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "normal",
+              "textAlign": "center",
+              "whiteSpace": "normal",
+              "overflow": "clip",
+              "opacity": "1",
+              "zIndex": "auto",
+              "transform": "none",
+              "animationName": "none",
+              "animationDuration": "0s",
+              "animationTimingFunction": "ease"
+            },
+            "src": "/images/placeholders/background/error_index_bg.png",
+            "currentSrc": "http://127.0.0.1:3000/images/placeholders/background/error_index_bg.png",
+            "children": []
+          },
+          {
+            "depth": 2,
+            "tag": "img",
+            "attributes": {
+              "class": "record-grid-empty-placeholder-moving",
+              "src": "/images/placeholders/moving-image/error_index.png",
+              "alt": ""
+            },
+            "ownText": "",
+            "text": "",
+            "box": {
+              "x": 765.5,
+              "y": 454.5,
+              "width": 130,
+              "height": 74
+            },
+            "style": {
+              "display": "block",
+              "position": "absolute",
+              "flexDirection": "row",
+              "alignItems": "normal",
+              "justifyContent": "normal",
+              "gap": "normal",
+              "width": "130px",
+              "height": "74px",
+              "minHeight": "0px",
+              "maxWidth": "130px",
+              "maxHeight": "130px",
+              "padding": "0px",
+              "margin": "0px",
+              "border": "0px none color(display-p3 0.2 0.2 0.2)",
+              "borderRadius": "0px",
+              "color": "color(display-p3 0.2 0.2 0.2)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Inter, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "normal",
+              "textAlign": "center",
+              "whiteSpace": "normal",
+              "overflow": "clip",
+              "opacity": "1",
+              "zIndex": "2",
+              "transform": "matrix(1, 0, 0, 1, 0, 0)",
+              "animationName": "none",
+              "animationDuration": "0s",
+              "animationTimingFunction": "ease"
+            },
+            "src": "/images/placeholders/moving-image/error_index.png",
+            "currentSrc": "http://127.0.0.1:3000/images/placeholders/moving-image/error_index.png",
+            "children": []
+          }
+        ]
+      },
+      {
+        "depth": 1,
+        "tag": "div",
+        "attributes": {
+          "class": "record-grid-empty-content"
+        },
+        "ownText": "",
+        "text": "Something went wrongWe could not load your messageList. Please try again later.",
+        "box": {
+          "x": 221,
+          "y": 565.6,
+          "width": 1219,
+          "height": 44.9
+        },
+        "style": {
+          "display": "flex",
+          "position": "static",
+          "flexDirection": "column",
+          "alignItems": "center",
+          "justifyContent": "center",
+          "gap": "8px",
+          "width": "1219px",
+          "height": "44.9219px",
+          "minHeight": "auto",
+          "maxWidth": "none",
+          "maxHeight": "none",
+          "padding": "0px",
+          "margin": "0px",
+          "border": "0px none color(display-p3 0.2 0.2 0.2)",
+          "borderRadius": "0px",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "fontFamily": "Inter, sans-serif",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "lineHeight": "normal",
+          "textAlign": "center",
+          "whiteSpace": "normal",
+          "overflow": "visible",
+          "opacity": "1",
+          "zIndex": "auto",
+          "transform": "none",
+          "animationName": "none",
+          "animationDuration": "0s",
+          "animationTimingFunction": "ease"
+        },
+        "children": [
+          {
+            "depth": 2,
+            "tag": "div",
+            "attributes": {
+              "class": "record-grid-empty-title"
+            },
+            "ownText": "Something went wrong",
+            "text": "Something went wrong",
+            "box": {
+              "x": 741.3,
+              "y": 565.6,
+              "width": 178.5,
+              "height": 19
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "flexDirection": "row",
+              "alignItems": "normal",
+              "justifyContent": "normal",
+              "gap": "normal",
+              "width": "178.484px",
+              "height": "19px",
+              "minHeight": "auto",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "padding": "0px",
+              "margin": "0px",
+              "border": "0px none color(display-p3 0.2 0.2 0.2)",
+              "borderRadius": "0px",
+              "color": "color(display-p3 0.2 0.2 0.2)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Inter, sans-serif",
+              "fontSize": "15.99px",
+              "fontWeight": "600",
+              "lineHeight": "normal",
+              "textAlign": "center",
+              "whiteSpace": "normal",
+              "overflow": "visible",
+              "opacity": "1",
+              "zIndex": "auto",
+              "transform": "none",
+              "animationName": "none",
+              "animationDuration": "0s",
+              "animationTimingFunction": "ease"
+            },
+            "children": []
+          },
+          {
+            "depth": 2,
+            "tag": "div",
+            "attributes": {
+              "class": "record-grid-empty-description"
+            },
+            "ownText": "We could not load your messageList. Please try again later.",
+            "text": "We could not load your messageList. Please try again later.",
+            "box": {
+              "x": 525.8,
+              "y": 592.6,
+              "width": 609.5,
+              "height": 17.9
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "flexDirection": "row",
+              "alignItems": "normal",
+              "justifyContent": "normal",
+              "gap": "normal",
+              "width": "609.5px",
+              "height": "17.9219px",
+              "minHeight": "auto",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "padding": "0px",
+              "margin": "0px",
+              "border": "0px none color(display-p3 0.6 0.6 0.6)",
+              "borderRadius": "0px",
+              "color": "color(display-p3 0.6 0.6 0.6)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Inter, sans-serif",
+              "fontSize": "11.96px",
+              "fontWeight": "400",
+              "lineHeight": "17.94px",
+              "textAlign": "center",
+              "whiteSpace": "normal",
+              "overflow": "visible",
+              "opacity": "1",
+              "zIndex": "auto",
+              "transform": "none",
+              "animationName": "none",
+              "animationDuration": "0s",
+              "animationTimingFunction": "ease"
+            },
+            "children": []
+          }
+        ]
+      }
+    ]
+  },
+  "emptyAncestors": [
+    {
+      "tag": "div",
+      "class": "record-grid-empty",
+      "id": "",
+      "box": {
+        "width": 1219,
+        "height": 748,
+        "y": 152
+      },
+      "style": {
+        "height": "748px",
+        "minHeight": "0px",
+        "maxHeight": "none",
+        "display": "flex",
+        "flexDirection": "column",
+        "flex": "0 1 auto",
+        "position": "static",
+        "overflow": "visible",
+        "alignItems": "center",
+        "justifyContent": "center"
+      }
+    },
+    {
+      "tag": "div",
+      "class": "record-loading record-grid-empty-host",
+      "id": "",
+      "box": {
+        "width": 1219,
+        "height": 748,
+        "y": 152
+      },
+      "style": {
+        "height": "748px",
+        "minHeight": "auto",
+        "maxHeight": "none",
+        "display": "grid",
+        "flexDirection": "row",
+        "flex": "1 1 0%",
+        "position": "static",
+        "overflow": "visible",
+        "alignItems": "normal",
+        "justifyContent": "normal"
+      }
+    },
+    {
+      "tag": "div",
+      "class": "record-index",
+      "id": "",
+      "box": {
+        "width": 1219,
+        "height": 852,
+        "y": 48
+      },
+      "style": {
+        "height": "852px",
+        "minHeight": "100%",
+        "maxHeight": "none",
+        "display": "flex",
+        "flexDirection": "column",
+        "flex": "0 1 auto",
+        "position": "static",
+        "overflow": "visible",
+        "alignItems": "normal",
+        "justifyContent": "normal"
+      }
+    },
+    {
+      "tag": "main",
+      "class": "workspace-main",
+      "id": "",
+      "box": {
+        "width": 1220,
+        "height": 852,
+        "y": 48
+      },
+      "style": {
+        "height": "852px",
+        "minHeight": "auto",
+        "maxHeight": "none",
+        "display": "block",
+        "flexDirection": "row",
+        "flex": "0 1 auto",
+        "position": "static",
+        "overflow": "auto",
+        "alignItems": "normal",
+        "justifyContent": "normal"
+      }
+    },
+    {
+      "tag": "div",
+      "class": "workspace-shell is-record-band",
+      "id": "",
+      "box": {
+        "width": 1440,
+        "height": 900,
+        "y": 0
+      },
+      "style": {
+        "height": "900px",
+        "minHeight": "0px",
+        "maxHeight": "none",
+        "display": "grid",
+        "flexDirection": "row",
+        "flex": "0 1 auto",
+        "position": "relative",
+        "overflow": "visible",
+        "alignItems": "normal",
+        "justifyContent": "normal"
+      }
+    },
+    {
+      "tag": "div",
+      "class": "",
+      "id": "root",
+      "box": {
+        "width": 1440,
+        "height": 900,
+        "y": 0
+      },
+      "style": {
+        "height": "900px",
+        "minHeight": "0px",
+        "maxHeight": "none",
+        "display": "block",
+        "flexDirection": "row",
+        "flex": "0 1 auto",
+        "position": "static",
+        "overflow": "visible",
+        "alignItems": "normal",
+        "justifyContent": "normal"
+      }
+    },
+    {
+      "tag": "body",
+      "class": "",
+      "id": "",
+      "box": {
+        "width": 1440,
+        "height": 900,
+        "y": 0
+      },
+      "style": {
+        "height": "900px",
+        "minHeight": "900px",
+        "maxHeight": "none",
+        "display": "block",
+        "flexDirection": "row",
+        "flex": "0 1 auto",
+        "position": "static",
+        "overflow": "visible",
+        "alignItems": "normal",
+        "justifyContent": "normal"
+      }
+    },
+    {
+      "tag": "html",
+      "class": "light",
+      "id": "",
+      "box": {
+        "width": 1440,
+        "height": 900,
+        "y": 0
+      },
+      "style": {
+        "height": "900px",
+        "minHeight": "0px",
+        "maxHeight": "none",
+        "display": "block",
+        "flexDirection": "row",
+        "flex": "0 1 auto",
+        "position": "static",
+        "overflow": "visible",
+        "alignItems": "normal",
+        "justifyContent": "normal"
+      }
+    }
+  ],
+  "aggregateFooter": null,
+  "parallax": {
+    "before": {
+      "x": "",
+      "y": ""
+    },
+    "moved": {
+      "x": "0.7777777777777777px",
+      "y": "-0.6666666666666667px"
+    },
+    "left": {
+      "x": "0px",
+      "y": "0px"
+    }
+  }
+}

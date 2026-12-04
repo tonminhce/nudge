@@ -1,0 +1,14 @@
+[
+  {
+    "page": "empty",
+    "path": "/objects/opportunities",
+    "json": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-parity/rust/parity/ui-parity-2026-12-04/empty-state-reference-empty-2026-12-04.json",
+    "png": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-parity/rust/parity/ui-parity-2026-12-04/empty-state-reference-empty-2026-12-04.png"
+  },
+  {
+    "page": "index",
+    "path": "/objects/people",
+    "json": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-parity/rust/parity/ui-parity-2026-12-04/empty-state-reference-index-2026-12-04.json",
+    "png": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-parity/rust/parity/ui-parity-2026-12-04/empty-state-reference-index-2026-12-04.png"
+  }
+]
