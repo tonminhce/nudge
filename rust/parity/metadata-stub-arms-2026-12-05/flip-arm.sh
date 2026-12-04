@@ -6,12 +6,16 @@ ROOT="${1:?root name}"
 PIN="${2:?pin test name}"
 WT="/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge"
 SRC="$WT/rust/crates/server/src/metadata/api/handlers.rs"
-SNAP_DIR="/tmp/mc-arm-snap"
-LOG="$WT/rust/parity/metadata-stub-arms-2026-12-05/logs-arm-flip.log"
+SNAP_DIR="/tmp/mc-arm-snap-${ROOT}"
+LOG="$WT/rust/parity/metadata-stub-arms-2026-12-05/logs-arm-flip${LOG_SUFFIX:-}.log"
 source "$WT/rust/tools/pg-shared.sh"
 export CARGO_TARGET_DIR="$WT/rust/target"
 mkdir -p "$SNAP_DIR"
 cp "$SRC" "$SNAP_DIR/handlers.rs"
+# `cp` then `diff` against the same snapshot only proves the copy happened. The blob hash is the
+# check that the file returned to the exact pre-flip bytes, so a half-written restore cannot read as
+# a green restore leg.
+PRE_HASH=$(git -C "$WT/rust" hash-object "$SRC")
 : > "$LOG"
 cd "$WT/rust" || exit 2
 
@@ -58,10 +62,12 @@ grep -E "^test result:" "$LOG.flip" | sed 's/^/FLIP_RESULT=/' >> "$LOG"
 sed -n '/panicked/,/note: run/p' "$LOG.flip" | head -8 | sed 's/^/PANIC=/' >> "$LOG"
 
 cp "$SNAP_DIR/handlers.rs" "$SRC"
-if diff -q "$SNAP_DIR/handlers.rs" "$SRC" > /dev/null; then
-    echo "RESTORE_MATCH=1" >> "$LOG"
+POST_HASH=$(git -C "$WT/rust" hash-object "$SRC")
+if [ "$PRE_HASH" = "$POST_HASH" ]; then
+    echo "RESTORE_MATCH=1 blob=$POST_HASH" >> "$LOG"
 else
-    echo "RESTORE_MATCH=0" >> "$LOG"
+    echo "RESTORE_MATCH=0 pre=$PRE_HASH post=$POST_HASH ABORT=restore_leg_would_not_be_a_verdict" >> "$LOG"
+    exit 4
 fi
 cargo test -p nudge-server "$PIN" -- --nocapture > "$LOG.restore" 2>&1
 echo "RESTORE_RC=$?" >> "$LOG"

@@ -11,6 +11,7 @@ the region from `pub async fn dispatch` to the stub fallthrough is read, so a `d
 cannot be mistaken for an authenticated one.
 """
 
+import os
 import re
 import subprocess
 import sys
@@ -68,7 +69,10 @@ while index < len(source):
             arms.setdefault(name, index + 1)
     index += 1
 
-carriers = [name for name in open("/tmp/mc-carrier-roots.txt").read().split() if name]
+# The denominator travels with the instrument: an import in /tmp is what a sweep deletes, and a
+# census that silently loses its carrier list reports ARMED 0/0 as if the queue were empty.
+carrier_file = os.environ.get("CARRIER_ROOTS", f"{WT}/rust/parity/metadata-stub-arms-2026-12-05/carrier-roots.txt")
+carriers = [name for name in open(carrier_file).read().split() if name]
 armed = [name for name in carriers if name in arms]
 
 print(f"REVISION={tip} SOURCE={'git HEAD' if shown.returncode == 0 else 'worktree'}")

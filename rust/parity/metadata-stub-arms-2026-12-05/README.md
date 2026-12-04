@@ -87,7 +87,7 @@ get their arms last and their shape from the reference, not from the REST route.
 
 Arm and pin landed in `6b9c4738`. Measured on that tree: `FMT_RC=0`, `CLIPPY_RC=0` with
 `CLIPPY_ERRORS=0`, and `DB_RC=0` / `test result: ok. 1 passed; 0 failed` with
-`DB=nudge_ui_parity DB_STATE=reachable` (`logs-arm-legs.log`).
+`DB=nudge_ui_parity DB_STATE=reachable` (`logs-arm-legs-root1.log`).
 
 **The flip is verified as of this run** (`logs-arm-flip.log`, driver rc 0):
 
@@ -142,6 +142,65 @@ continuing. That pass is kept verbatim as `logs-flip-chain-2026-12-04-c-run1-abo
 above, not that file, for the verdict; its `A_*` framing re-check and root-1 `B_*` sections are
 already superseded by the tracked logs beside it.
 
+## Root 2, `revokeApiKey`
+
+Arm in `dispatch`, fn `revoke_api_key_root`, pin
+`the_auth_root_revoke_api_key_revokes_the_row_it_names`. The order of the three refusals is measured
+(`legs-reference-arg-errors.txt`), not assumed:
+
+| measured leg | reference frame | what it fixes |
+| --- | --- | --- |
+| `input.id` omitted, bearer **and** anonymous | 400, errors-only, `GRAPHQL_VALIDATION_FAILED` `Field "RevokeApiKeyInput.id" of required type "UUID!" was not provided.` | the shape check runs before any credential test |
+| `id: "not-a-uuid"`, bearer | 200, `data.revokeApiKey: null`, `INTERNAL_SERVER_ERROR` `invalid input syntax for type uuid: "not-a-uuid"`, userFriendly `An error occurred.` | the cast error is the database's own text, carried beside a null data slot |
+| `id: "not-a-uuid"`, anonymous | 200, `data.revokeApiKey: null`, `UNAUTHENTICATED` `Missing authentication token` | the credential check precedes the cast |
+| an id owning no row, bearer | 200, `{"data":{"revokeApiKey":null}}`, no error frame at all | the arm maps the auth layer's `API_KEY_NOT_FOUND` to the null node instead of an envelope |
+
+`revokeApiKey` returns the nullable `ApiKey` (`selection.rs:4453`), and the unarmed stub already answers
+`null`, so the null legs corroborate but cannot decide the arm. The counter that does is the row
+census: the seed inserts `revokedAt IS NULL`, the pin asserts the returned node carries a real
+`revokedAt` string, and `SELECT "revokedAt" IS NOT NULL` for that id only flips through the auth
+layer's `UPDATE` — which the `stub_root` fallthrough never issues. A second seeded key proves the
+refused anonymous call writes nothing.
+
+One divergence recorded rather than asserted around: the reference's anonymous frame also carries
+`subCode: UNAUTHENTICATED` and `userFriendlyMessage: "You must be authenticated to perform this
+action."`, which `GraphQlError::unauthenticated` does not emit. That belongs to the metadata
+error-extension family in `errors.rs`, the same writer the ledger's contentType rows point at, so the
+pin asserts the `(code, message)` pair this root actually answers.
+
+Legs (`logs-arm-legs-root2.log`): `FMT_RC=0`, `CLIPPY_RC=0` with `CLIPPY_ERRORS=0`, `DB_RC=0` and
+`test result: ok. 1 passed; 0 failed; … 2690 filtered out` under `DB=nudge_ui_parity
+DB_STATE=reachable`.
+
+Flip (`logs-arm-flip-root2.log`, driver rc 0):
+
+```
+APPLIED=arm_removed chars=75
+DB_UP_RC=0 DB=nudge_ui_parity DB_STATE=reachable
+FLIP_RC=101 COMPILE_ERRORS=0 LEG_HIT_LINES=1
+FLIP_RESULT=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2690 filtered out
+RESTORE_MATCH=1 blob=97f27ecd0fd8e25b3d5ec99bfd649b57076b15ec
+RESTORE_RC=0
+RESTORE_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2690 filtered out
+```
+
+The mutant panics on `the node is the row the carrier was handed, not a stub placeholder` with
+`left: Null` — the unarmed root projects the stub's null, so the node legs and the row census both
+depend on the arm existing. `RESTORE_MATCH` is now a blob-hash comparison against the pre-flip
+`git hash-object` of the file rather than a `diff` of the snapshot against the copy the script itself
+just wrote, which could only ever report 1.
+
+## Question #3: an undeclared root is a validator answer, not a transport one
+
+`probe-undeclared-root-status.py` → `legs-undeclared-root-status.txt`, on the live reference with the
+bearer minted by `mint-ref-token.py`. A root the schema never declared answers **HTTP 200** with an
+errors-only frame (`data` absent), `GRAPHQL_VALIDATION_FAILED`, and
+`Cannot query field "<name>" on type "Query".` / `… on type "Mutation".` plus a `locations` entry — so
+it is not a status bug for the coordinator; the name belongs in the op-extra table and the fix is a
+name comparison against the declared set. The same refusal shape decides a plane mistake
+(`query { revokeApiKey }` → `Cannot query field "revokeApiKey" on type "Query".`), which is what the
+`if !ctx.is_query` guard on each arming mirrors. Census unchanged across the four legs.
+
 ## Framing group: 30 of 30 legs bite
 
 `metadata-parse-framing-2026-12-04/flip-pins-resolution.sh` on the tip, `TARGET=$WT/rust/target`
@@ -185,10 +244,13 @@ ARMED 1/19
 ```
 
 `ARMED n/19` is the number of carrier roots with a real `dispatch` arm; the earlier `126` arm count
-in this file came from a line scan that stopped at a guard it could not parse. The denominator is 19,
-not the 20 in the batch brief: `signOut` and `getAuthTokensFromLoginToken` already have arms in
-`dispatch_public`, which is a different dispatcher, and the six-public-name commit decided their
-split deliberately.
+in this file came from a line scan that stopped at a guard it could not parse. The script reads
+`HEAD`, not the worktree, so the figure is a property of a commit rather than of whatever edit is in
+flight, and the denominator now comes from the tracked `carrier-roots.txt` instead of a file under
+`/tmp` that a sweep can delete while the census still prints `CARRIERS=0` as if the queue were empty.
+The denominator is 19, not the 20 in the batch brief: `signOut` and `getAuthTokensFromLoginToken`
+already have arms in `dispatch_public`, which is a different dispatcher, and the six-public-name
+commit decided their split deliberately.
 
 
 ## Two numbers the fleet was carrying

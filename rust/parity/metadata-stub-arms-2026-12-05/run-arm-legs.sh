@@ -6,7 +6,7 @@ PIN="${2:?pin test name}"
 WT="/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge"
 source "$WT/rust/tools/pg-shared.sh"
 export CARGO_TARGET_DIR="$WT/rust/target"
-LOG="$WT/rust/parity/metadata-stub-arms-2026-12-05/logs-arm-legs.log"
+LOG="$WT/rust/parity/metadata-stub-arms-2026-12-05/logs-arm-legs${LOG_SUFFIX:-}.log"
 : > "$LOG"
 cd "$WT/rust" || exit 2
 echo "START=$(date -u +%FT%TZ) ROOT=$ROOT PIN=$PIN" >> "$LOG"

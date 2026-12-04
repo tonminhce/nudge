@@ -268,6 +268,7 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         "deleteTwoFactorAuthenticationMethod" if !ctx.is_query => {
             delete_two_factor_authentication_method_root(ctx).await
         }
+        "revokeApiKey" if !ctx.is_query => revoke_api_key_root(ctx).await,
         name if super::service::upload_permission_gate_root(name) && !ctx.is_query => {
             super::service::upload_root(ctx).await
         }
@@ -1621,6 +1622,43 @@ async fn delete_two_factor_authentication_method_root(
         .map_err(|error| auth_graphql_error(&error))?;
 
     Ok(json!({ "success": true }))
+}
+
+async fn revoke_api_key_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    // Required-field shape first: the reference answers the omitted `id` with the validator's own
+    // text identically for a bearer call and an anonymous one, so no credential check can precede
+    // it. The credential check precedes the uuid cast, which is what the anonymous `not-a-uuid`
+    // leg measures.
+    let input = input_argument(ctx.selection, ctx.variables);
+    if input.get("id").and_then(Value::as_str).is_none() {
+        return Err(GraphQlError::validation(
+            "Field \"RevokeApiKeyInput.id\" of required type \"UUID!\" was not provided.",
+        ));
+    }
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let workspace_id = crate::auth::api_keys::workspace_id_from(auth)
+        .map_err(|error| auth_graphql_error(&error))?;
+    let raw_id = input
+        .get("id")
+        .and_then(Value::as_str)
+        .expect("the required id was checked above");
+    let Ok(id) = Uuid::parse_str(raw_id) else {
+        return Err(GraphQlError::internal(format!(
+            "invalid input syntax for type uuid: \"{raw_id}\""
+        ))
+        .with_user_friendly_message("An error occurred."));
+    };
+
+    match crate::auth::api_keys::revoke_api_key(ctx.state, workspace_id, id).await {
+        Ok(row) => Ok(crate::auth::api_keys::api_key_json(&row)),
+        // An id owning no row answers `{"data":{"revokeApiKey":null}}` with no error frame at all,
+        // so the lookup's not-found collapses to the null node instead of an envelope the nullable
+        // `ApiKey` root would only wrap again.
+        Err(error) if error.code == "API_KEY_NOT_FOUND" => Ok(Value::Null),
+        Err(error) => Err(auth_graphql_error(&error)),
+    }
 }
 
 async fn resend_workspace_invitation_root(
@@ -7796,6 +7834,219 @@ mod tests {
             "the refusal carries the descriptor the reference sends, as a bare string"
         );
 
+        cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn the_auth_root_revoke_api_key_revokes_the_row_it_names() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the api-key revocation test state");
+
+        let (email, _, workspace_id, _, _) = seed_sign_in_workspace(&state.core_pool).await;
+        let api_key_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"apiKey\" (id, name, \"expiresAt\", \"revokedAt\", \"workspaceId\") \
+             VALUES ($1, 'MC carrier fixture', now() + interval '1 hour', NULL, $2)",
+        )
+        .bind(api_key_id)
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("seeding an unrevoked api key");
+
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(Uuid::new_v4()),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+        let variables = json!({});
+
+        let owned_document = format!(
+            r#"mutation {{ revokeApiKey(input: {{ id: "{api_key_id}" }}) {{ id name revokedAt }} }}"#
+        );
+        let owned = selected_root(&owned_document);
+        let ctx = OperationContext {
+            state: &state,
+            workspace_id,
+            auth: Some(&auth),
+            selection: &owned.field,
+            variables: &variables,
+            is_query: false,
+        };
+        let payload = dispatch(&ctx).await;
+        assert!(
+            payload.errors.is_empty(),
+            "the reference returns the node with no error frame: {:?}",
+            payload
+                .errors
+                .first()
+                .map(|error| (error.code, error.message.as_str()))
+        );
+        let data = payload
+            .data
+            .expect("the armed root answers a data slot, not an errors-only frame");
+        let node = &data["revokeApiKey"];
+        assert_eq!(
+            node["id"],
+            json!(api_key_id.to_string()),
+            "the node is the row the carrier was handed, not a stub placeholder"
+        );
+        assert_eq!(
+            node["name"],
+            json!("MC carrier fixture"),
+            "the node is projected from the stored row through the caller's own selection"
+        );
+        assert!(
+            node["revokedAt"].is_string(),
+            "the reference stamps revokedAt on the node it returns; the stub shape leaves the \
+             whole selection null: {node}"
+        );
+
+        let (revoked,): (bool,) =
+            sqlx::query_as("SELECT \"revokedAt\" IS NOT NULL FROM core.\"apiKey\" WHERE id = $1")
+                .bind(api_key_id)
+                .fetch_one(&state.core_pool)
+                .await
+                .expect("reading the api key row after the carrier ran");
+        assert!(
+            revoked,
+            "the row census is the independent counter for this arm: the seed left revokedAt NULL \
+             and only the auth layer's UPDATE sets it, which the stub_root fallthrough never issues"
+        );
+
+        let orphan = Uuid::new_v4();
+        let orphan_document = format!(
+            r#"mutation {{ revokeApiKey(input: {{ id: "{orphan}" }}) {{ id revokedAt }} }}"#
+        );
+        let orphan_selection = selected_root(&orphan_document);
+        let ctx = OperationContext {
+            state: &state,
+            workspace_id,
+            auth: Some(&auth),
+            selection: &orphan_selection.field,
+            variables: &variables,
+            is_query: false,
+        };
+        let payload = dispatch(&ctx).await;
+        assert!(
+            payload.errors.is_empty(),
+            "an id owning no row is answered without an error frame on the reference, so the arm \
+             must not turn the lookup's API_KEY_NOT_FOUND into an envelope: {:?}",
+            payload
+                .errors
+                .first()
+                .map(|error| (error.code, error.message.as_str()))
+        );
+        assert_eq!(
+            payload.data,
+            Some(json!({ "revokeApiKey": Value::Null })),
+            "rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors.txt, LEG \
+             id-owns-no-row, is data.revokeApiKey = null"
+        );
+
+        let malformed = selected_root(
+            r#"mutation { revokeApiKey(input: { id: "not-a-uuid" }) { id revokedAt } }"#,
+        );
+        let ctx = OperationContext {
+            state: &state,
+            workspace_id,
+            auth: Some(&auth),
+            selection: &malformed.field,
+            variables: &variables,
+            is_query: false,
+        };
+        let payload = dispatch(&ctx).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("the reference leaks the postgres uuid cast through the root");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "INTERNAL_SERVER_ERROR",
+                "invalid input syntax for type uuid: \"not-a-uuid\""
+            ),
+            "the live reference answers this pair rather than a validation refusal for a \
+             syntactically invalid UUID inside the input object"
+        );
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("An error occurred."),
+            "the internal error keeps the reference's own generic descriptor"
+        );
+        assert_eq!(
+            payload.data,
+            Some(json!({ "revokeApiKey": Value::Null })),
+            "the nullable ApiKey root carries a null data slot beside the error"
+        );
+
+        let anonymous = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"apiKey\" (id, name, \"expiresAt\", \"revokedAt\", \"workspaceId\") \
+             VALUES ($1, 'MC untouched fixture', now() + interval '1 hour', NULL, $2)",
+        )
+        .bind(anonymous)
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("seeding the row the refused call must leave alone");
+        let anonymous_document = format!(
+            r#"mutation {{ revokeApiKey(input: {{ id: "{anonymous}" }}) {{ id revokedAt }} }}"#
+        );
+        let anonymous_selection = selected_root(&anonymous_document);
+        let ctx = OperationContext {
+            state: &state,
+            workspace_id,
+            auth: None,
+            selection: &anonymous_selection.field,
+            variables: &variables,
+            is_query: false,
+        };
+        let payload = dispatch(&ctx).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("an unauthenticated caller is refused before the row is touched");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("UNAUTHENTICATED", "Missing authentication token"),
+            "the anonymous not-a-uuid leg on the reference answers the credential refusal, which \
+             places the auth check ahead of the uuid cast"
+        );
+        let (still_valid,): (bool,) =
+            sqlx::query_as("SELECT \"revokedAt\" IS NULL FROM core.\"apiKey\" WHERE id = $1")
+                .bind(anonymous)
+                .fetch_one(&state.core_pool)
+                .await
+                .expect("re-reading the second row after the anonymous call");
+        assert!(
+            still_valid,
+            "a caller the carrier refused must leave the row it named unrevoked"
+        );
+
+        sqlx::query("DELETE FROM core.\"apiKey\" WHERE id = ANY($1)")
+            .bind(vec![api_key_id, anonymous])
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the seeded api keys");
         cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
     }
 
