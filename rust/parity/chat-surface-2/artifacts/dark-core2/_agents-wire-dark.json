@@ -1,0 +1,1704 @@
+{
+ "wire": [
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/metadataStoreState-CGi0t9Mb.js",
+   "kind": "query",
+   "operationName": null,
+   "roots": []
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "subscription",
+   "operationName": "OnEventSubscription",
+   "roots": [
+    "OnEventSubscription",
+    "onEventSubscription",
+    "objectRecordEventsWithQueryIds",
+    "objectRecordEvent",
+    "properties",
+    "metadataEvents",
+    "properties",
+    "queueJobEvents"
+   ]
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "query",
+   "operationName": "GetCurrentUser",
+   "roots": [
+    "GetCurrentUser",
+    "currentUser",
+    "WorkspaceMember",
+    "name",
+    "WorkspaceMember",
+    "name",
+    "DeletedWorkspaceMember",
+    "name",
+    "RowLevelPermissionPredicate",
+    "RowLevelPermissionPredicateGroup"
+   ]
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "query",
+   "operationName": "FindMinimalMetadata",
+   "roots": [
+    "FindMinimalMetadata",
+    "minimalMetadata",
+    "objectMetadataItems",
+    "views",
+    "collectionHashes"
+   ]
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "query",
+   "operationName": "GetPublicWorkspaceDataByDomain",
+   "roots": [
+    "GetPublicWorkspaceDataByDomain",
+    "getPublicWorkspaceDataByDomain",
+    "workspaceUrls",
+    "authProviders",
+    "sso",
+    "authBypassProviders",
+    "WorkspaceUrls"
+   ]
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "query",
+   "operationName": "FindManyApplications",
+   "roots": [
+    "FindManyApplications",
+    "findManyApplications",
+    "applicationRegistration"
+   ]
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "query",
+   "operationName": "MyConnectedAccounts",
+   "roots": [
+    "MyConnectedAccounts",
+    "myConnectedAccounts",
+    "connectionParameters",
+    "IMAP",
+    "SMTP",
+    "CALDAV"
+   ]
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "query",
+   "operationName": "GetAiChatUsage",
+   "roots": [
+    "GetAiChatUsage",
+    "aiChatUsage",
+    "aiChatUserCreditsUsage"
+   ]
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "query",
+   "operationName": "GetAgentChatOpenThreadsSummary",
+   "roots": [
+    "GetAgentChatOpenThreadsSummary",
+    "agentChatOpenThreadsSummary"
+   ]
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+   "kind": "query",
+   "operationName": "AggregateProbes",
+   "roots": [
+    "AggregateProbes",
+    "probes"
+   ]
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+   "kind": "query",
+   "operationName": "FindManyProbes",
+   "roots": [
+    "FindManyProbes",
+    "probes",
+    "edges",
+    "node",
+    "createdBy",
+    "context",
+    "updatedBy",
+    "context",
+    "pageInfo"
+   ]
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+   "kind": "query",
+   "operationName": "FindOneWorkspaceMember",
+   "roots": [
+    "FindOneWorkspaceMember",
+    "workspaceMember",
+    "accountOwnerForCompanies",
+    "edges",
+    "node",
+    "domainName",
+    "secondaryLinks",
+    "agentChatThreadParticipants",
+    "edges",
+    "node"
+   ]
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+   "kind": "query",
+   "operationName": "Search",
+   "roots": [
+    "Search",
+    "search",
+    "edges",
+    "node",
+    "pageInfo"
+   ]
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+   "kind": "query",
+   "operationName": "FindOnePerson",
+   "roots": [
+    "FindOnePerson",
+    "person",
+    "agentChatThreadTargets",
+    "edges",
+    "node",
+    "attachments",
+    "edges",
+    "node",
+    "avatarFile",
+    "company"
+   ]
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "query",
+   "operationName": "CurrentUserSessions",
+   "roots": [
+    "CurrentUserSessions",
+    "currentUserSessions"
+   ]
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "query",
+   "operationName": "CurrentUserApplicationAuthorizations",
+   "roots": [
+    "CurrentUserApplicationAuthorizations",
+    "currentUserApplicationAuthorizations"
+   ]
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "query",
+   "operationName": "FindManyAgents",
+   "roots": [
+    "FindManyAgents",
+    "findManyAgents",
+    "Agent"
+   ]
+  }
+ ],
+ "blocked": [
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "TrackAnalytics",
+   "roots": [
+    "TrackAnalytics",
+    "trackAnalytics"
+   ],
+   "head": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Twenty\",\"properties\":{\"pathname\":\"/chat\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessC"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"e73e6bf2-d96e-406a-b1f0-33f8372d02a5\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"e73e6bf2-d96e-406a-b1f0-33f8372d02a5\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"b9d96015-455e-44a8-8a95-5b8af18e801e\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "TrackAnalytics",
+   "roots": [
+    "TrackAnalytics",
+    "trackAnalytics"
+   ],
+   "head": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Twenty\",\"properties\":{\"pathname\":\"/chat\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessC"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "TrackAnalytics",
+   "roots": [
+    "TrackAnalytics",
+    "trackAnalytics"
+   ],
+   "head": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Twenty\",\"properties\":{\"pathname\":\"/objects/probes\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko)"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"b9d96015-455e-44a8-8a95-5b8af18e801e\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"b9d96015-455e-44a8-8a95-5b8af18e801e\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"0ac65553-c59a-4cb0-bf02-090fb6cef28e\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "TrackAnalytics",
+   "roots": [
+    "TrackAnalytics",
+    "trackAnalytics"
+   ],
+   "head": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Twenty\",\"properties\":{\"pathname\":\"/chat/00000000-0000-4000-8000-000000000000\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"e069ae58-6f3a-4bed-a37d-845084e26250\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"e069ae58-6f3a-4bed-a37d-845084e26250\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"451828d4-cc01-423e-839d-c684b7cb4790\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "TrackAnalytics",
+   "roots": [
+    "TrackAnalytics",
+    "trackAnalytics"
+   ],
+   "head": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Twenty\",\"properties\":{\"pathname\":\"/chat/00000000-0000-4000-8000-000000000000\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"451828d4-cc01-423e-839d-c684b7cb4790\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"451828d4-cc01-423e-839d-c684b7cb4790\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"d4f42af0-5bb7-4715-bc6b-5ed4d458d9f7\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"451828d4-cc01-423e-839d-c684b7cb4790\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"d4f42af0-5bb7-4715-bc6b-5ed4d458d9f7\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"7f4b29bc-0055-43ca-943d-b3d542215686\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "TrackAnalytics",
+   "roots": [
+    "TrackAnalytics",
+    "trackAnalytics"
+   ],
+   "head": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Twenty\",\"properties\":{\"pathname\":\"/objects/probes\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko)"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "TrackAnalytics",
+   "roots": [
+    "TrackAnalytics",
+    "trackAnalytics"
+   ],
+   "head": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Twenty\",\"properties\":{\"pathname\":\"/objects/probes\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko)"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"7f4b29bc-0055-43ca-943d-b3d542215686\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"7f4b29bc-0055-43ca-943d-b3d542215686\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"5ce12bcd-6ac0-4857-a70c-8384e7eae510\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"5ce12bcd-6ac0-4857-a70c-8384e7eae510\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"7f4b29bc-0055-43ca-943d-b3d542215686\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"8ff72f43-5b05-4c2c-81d3-5b050fe35fe7\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"8ff72f43-5b05-4c2c-81d3-5b050fe35fe7\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"e0b734ef-9cde-4dd9-a948-6b5e55c1629c\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"e0b734ef-9cde-4dd9-a948-6b5e55c1629c\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"df29af88-e3bb-4336-844e-0cd8b029ae04\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"df29af88-e3bb-4336-844e-0cd8b029ae04\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"5d2cbab6-8865-48a4-9035-3f461d1a9843\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"5d2cbab6-8865-48a4-9035-3f461d1a9843\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"b20306fe-1864-4d55-b951-92f62de99c88\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"b20306fe-1864-4d55-b951-92f62de99c88\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"0bbcf660-6997-4e93-9ac9-c25a53202f66\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"0bbcf660-6997-4e93-9ac9-c25a53202f66\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"a807908f-fdf6-4f9f-b76c-15fd4658d0e2\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "TrackAnalytics",
+   "roots": [
+    "TrackAnalytics",
+    "trackAnalytics"
+   ],
+   "head": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Profile - Settings\",\"properties\":{\"pathname\":\"/settings/profile\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTM"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "TrackAnalytics",
+   "roots": [
+    "TrackAnalytics",
+    "trackAnalytics"
+   ],
+   "head": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Profile - Settings\",\"properties\":{\"pathname\":\"/settings/profile\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTM"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"a807908f-fdf6-4f9f-b76c-15fd4658d0e2\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"e0dadf5f-b669-46bd-bbf4-149db761cffb\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"e0dadf5f-b669-46bd-bbf4-149db761cffb\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"8f164e7c-7954-49ec-bba2-90cdc2832b57\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"8f164e7c-7954-49ec-bba2-90cdc2832b57\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"12b74951-3999-47fa-8f7c-f49e44ddbeb2\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"12b74951-3999-47fa-8f7c-f49e44ddbeb2\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"a34c9e45-91dd-42c4-9126-ff1fb802fa5b\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"0af32374-9736-478d-9dd3-6312fb7bea82\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "TrackAnalytics",
+   "roots": [
+    "TrackAnalytics",
+    "trackAnalytics"
+   ],
+   "head": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Twenty\",\"properties\":{\"pathname\":\"/agents\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Headles"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"0af32374-9736-478d-9dd3-6312fb7bea82\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"ea23b3c3-8b6f-4bc9-b574-d41dc398ba84\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "TrackAnalytics",
+   "roots": [
+    "TrackAnalytics",
+    "trackAnalytics"
+   ],
+   "head": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Twenty\",\"properties\":{\"pathname\":\"/agents\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Headles"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"ea23b3c3-8b6f-4bc9-b574-d41dc398ba84\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"ffce4f1f-f604-440c-ab33-f1d04ad76a0a\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"ffce4f1f-f604-440c-ab33-f1d04ad76a0a\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"e661af72-d8f5-4ab0-8e03-98a5510af4ed\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"e661af72-d8f5-4ab0-8e03-98a5510af4ed\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"e543bf8d-43fe-4c79-803e-bdad8094d736\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"e543bf8d-43fe-4c79-803e-bdad8094d736\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"f13f3c83-85c4-47c1-8931-f7ab459bf534\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"f13f3c83-85c4-47c1-8931-f7ab459bf534\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"bd201e71-a6c6-4ac9-85c0-85931127eff2\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "CreateOneAgent",
+   "roots": [
+    "CreateOneAgent",
+    "createOneAgent",
+    "Agent"
+   ],
+   "head": "{\"operationName\":\"CreateOneAgent\",\"variables\":{\"input\":{\"name\":\"untitledAgent7a134934\",\"label\":\"Untitled agent\",\"icon\":\"IconLego\",\"prompt\":\"You are a helpful AI assistant.\",\"modelId\":\"workspace-default-model\"}},\"query\":\"mutation CreateOneAg"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "CreateOneAgent",
+   "roots": [
+    "CreateOneAgent",
+    "createOneAgent",
+    "Agent"
+   ],
+   "head": "{\"operationName\":\"CreateOneAgent\",\"variables\":{\"input\":{\"name\":\"untitledAgent7a134934\",\"label\":\"Untitled agent\",\"icon\":\"IconLego\",\"prompt\":\"You are a helpful AI assistant.\",\"modelId\":\"workspace-default-model\"}},\"query\":\"mutation CreateOneAg"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"bd201e71-a6c6-4ac9-85c0-85931127eff2\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"1d021488-db19-48f9-a196-fe5fde6332b0\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"1d021488-db19-48f9-a196-fe5fde6332b0\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"7b5e5fa9-3ff2-422c-a8d7-a9f9d0f3dee0\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"7b5e5fa9-3ff2-422c-a8d7-a9f9d0f3dee0\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"261a9f5c-b4b4-4bc9-93b1-e88873dace7a\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"261a9f5c-b4b4-4bc9-93b1-e88873dace7a\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"4f49c8c3-b6ba-4839-a04e-3e6f7b027fcb\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"4f49c8c3-b6ba-4839-a04e-3e6f7b027fcb\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"d9dc3fc4-7ed2-42fc-ab95-876571a58485\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"d9dc3fc4-7ed2-42fc-ab95-876571a58485\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"22253548-f531-4c45-bcc7-59f32ba032be\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"22253548-f531-4c45-bcc7-59f32ba032be\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"c7e13f06-1959-4fde-aaf4-37ce46555b61\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"c7e13f06-1959-4fde-aaf4-37ce46555b61\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"ca4783b3-15da-451c-ab07-90c18df3f8bd\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"ca4783b3-15da-451c-ab07-90c18df3f8bd\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"8f3e7722-eb89-4d51-a6e0-39a1ec7b66fc\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"8f3e7722-eb89-4d51-a6e0-39a1ec7b66fc\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"8a371575-ee30-45ef-8b5e-76842fdff10d\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"8a371575-ee30-45ef-8b5e-76842fdff10d\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"5956ab6b-1b95-450e-a0bb-24df40fde3eb\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"5956ab6b-1b95-450e-a0bb-24df40fde3eb\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"904d6a8f-a150-47d4-9ba2-748e5b0c59ea\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"904d6a8f-a150-47d4-9ba2-748e5b0c59ea\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"bf43165a-b815-4347-adef-2585ba112923\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"bf43165a-b815-4347-adef-2585ba112923\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"98ea7d0a-978f-4506-9532-d055daff5134\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"98ea7d0a-978f-4506-9532-d055daff5134\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"58cfba40-4335-42ec-bdee-f0c47c30347b\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"58cfba40-4335-42ec-bdee-f0c47c30347b\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"47f19a0f-9ec3-4a7f-9ced-c064aa6eb118\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"47f19a0f-9ec3-4a7f-9ced-c064aa6eb118\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"8d726c8f-b6f7-40ac-9878-de8bb74d1cec\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"8d726c8f-b6f7-40ac-9878-de8bb74d1cec\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"1e82dfcb-2822-40c3-bdc2-e159a3f3ffff\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"1e82dfcb-2822-40c3-bdc2-e159a3f3ffff\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"b4a02695-c018-406e-90ea-8f53272ac107\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"b4a02695-c018-406e-90ea-8f53272ac107\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"0def4fa8-0d48-4f5d-b0ba-e229f25dc2dc\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"0def4fa8-0d48-4f5d-b0ba-e229f25dc2dc\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"838555e7-6376-4e28-ab9b-32969ef21023\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"838555e7-6376-4e28-ab9b-32969ef21023\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"f51e7e8a-73a7-472f-8920-be3110a396d6\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"f51e7e8a-73a7-472f-8920-be3110a396d6\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"244a738f-eb00-4f87-af09-d74206c65b2d\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"244a738f-eb00-4f87-af09-d74206c65b2d\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"1947eb0d-5492-4813-b2bc-ca1b6b6b913a\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"1947eb0d-5492-4813-b2bc-ca1b6b6b913a\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"74f942ab-20a0-4502-a002-cf2f22001c43\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"74f942ab-20a0-4502-a002-cf2f22001c43\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"870ae85f-6d0b-48be-b936-164acc12857a\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"870ae85f-6d0b-48be-b936-164acc12857a\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"5198c07e-883a-4b9e-bcb5-433267fa9a09\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"5198c07e-883a-4b9e-bcb5-433267fa9a09\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"0ca5167e-687d-460b-8368-122b01d8e56a\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"0ca5167e-687d-460b-8368-122b01d8e56a\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"e3ee55f2-7a3c-43fc-8905-18125ab98017\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"e3ee55f2-7a3c-43fc-8905-18125ab98017\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"7eca1bb1-bb8a-429f-ac57-6e25ecc306c1\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"7eca1bb1-bb8a-429f-ac57-6e25ecc306c1\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"979b4c76-a260-4667-8958-a3b7cbbd8de4\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"979b4c76-a260-4667-8958-a3b7cbbd8de4\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"4515a2cd-16f6-450e-95b4-4f3333481096\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"4515a2cd-16f6-450e-95b4-4f3333481096\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"b9ac862d-eb0a-46dc-8ffb-4cbbd1ce784a\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"b9ac862d-eb0a-46dc-8ffb-4cbbd1ce784a\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"e1940ab4-e1f4-4534-a806-717e50ce7dbf\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"e1940ab4-e1f4-4534-a806-717e50ce7dbf\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"18f5b2eb-6bb1-4964-8c06-97318e3b7af0\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"18f5b2eb-6bb1-4964-8c06-97318e3b7af0\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"dcd8d37a-5849-4ad7-b929-19cc00542dab\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"dcd8d37a-5849-4ad7-b929-19cc00542dab\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"f8d3bcae-f5cf-4311-b5d5-4ba4f4e5d9f0\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"f8d3bcae-f5cf-4311-b5d5-4ba4f4e5d9f0\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "TrackAnalytics",
+   "roots": [
+    "TrackAnalytics",
+    "trackAnalytics"
+   ],
+   "head": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Profile - Settings\",\"properties\":{\"pathname\":\"/settings/profile\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTM"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"f2f27be6-a288-44e8-8b7d-c737c3e58450\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "TrackAnalytics",
+   "roots": [
+    "TrackAnalytics",
+    "trackAnalytics"
+   ],
+   "head": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Profile - Settings\",\"properties\":{\"pathname\":\"/settings/profile\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTM"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"f2f27be6-a288-44e8-8b7d-c737c3e58450\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"61a3cd3a-8b42-4c22-b4f2-5f03fde47498\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"61a3cd3a-8b42-4c22-b4f2-5f03fde47498\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  },
+  {
+   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"19333d22-6d61-4449-8664-7f0f64246310\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipan"
+  }
+ ],
+ "netlog": []
+}

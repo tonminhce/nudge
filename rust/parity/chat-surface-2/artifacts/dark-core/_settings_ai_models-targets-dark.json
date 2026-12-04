@@ -1,0 +1,134 @@
+[
+ {
+  "i": 8,
+  "tag": "button",
+  "cls": "_button_1tycy_1",
+  "label": "New Company",
+  "w": 127,
+  "h": 24,
+  "x": 1229,
+  "y": 12,
+  "inMain": true
+ },
+ {
+  "i": 9,
+  "tag": "button",
+  "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+  "label": "",
+  "w": 24,
+  "h": 24,
+  "x": 1364,
+  "y": 12,
+  "inMain": true
+ },
+ {
+  "i": 10,
+  "tag": "button",
+  "cls": "_button_1tycy_1",
+  "label": "",
+  "w": 32,
+  "h": 24,
+  "x": 1396,
+  "y": 12,
+  "inMain": true
+ },
+ {
+  "i": 11,
+  "tag": "input",
+  "cls": "",
+  "label": "",
+  "w": 1,
+  "h": 1,
+  "x": 0,
+  "y": 0,
+  "inMain": true
+ },
+ {
+  "i": 12,
+  "tag": "input",
+  "cls": "",
+  "label": "",
+  "w": 1,
+  "h": 1,
+  "x": 0,
+  "y": 0,
+  "inMain": true
+ },
+ {
+  "i": 13,
+  "tag": "input",
+  "cls": "",
+  "label": "",
+  "w": 1,
+  "h": 1,
+  "x": 0,
+  "y": 0,
+  "inMain": true
+ },
+ {
+  "i": 14,
+  "tag": "input",
+  "cls": "",
+  "label": "",
+  "w": 1,
+  "h": 1,
+  "x": 0,
+  "y": 0,
+  "inMain": true
+ },
+ {
+  "i": 15,
+  "tag": "input",
+  "cls": "",
+  "label": "",
+  "w": 1,
+  "h": 1,
+  "x": 0,
+  "y": 0,
+  "inMain": true
+ },
+ {
+  "i": 16,
+  "tag": "input",
+  "cls": "",
+  "label": "",
+  "w": 1,
+  "h": 1,
+  "x": 0,
+  "y": 0,
+  "inMain": true
+ },
+ {
+  "i": 17,
+  "tag": "input",
+  "cls": "",
+  "label": "",
+  "w": 1,
+  "h": 1,
+  "x": 0,
+  "y": 0,
+  "inMain": true
+ },
+ {
+  "i": 18,
+  "tag": "input",
+  "cls": "",
+  "label": "",
+  "w": 1,
+  "h": 1,
+  "x": 0,
+  "y": 0,
+  "inMain": true
+ },
+ {
+  "i": 19,
+  "tag": "input",
+  "cls": "",
+  "label": "",
+  "w": 1,
+  "h": 1,
+  "x": 0,
+  "y": 0,
+  "inMain": true
+ }
+]

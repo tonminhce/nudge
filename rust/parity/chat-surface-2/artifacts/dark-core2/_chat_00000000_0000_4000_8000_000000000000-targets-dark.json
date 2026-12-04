@@ -1,0 +1,57 @@
+[
+ {
+  "i": 0,
+  "tag": "div",
+  "cls": "s1jucczu",
+  "label": "MMy Workspace",
+  "w": 154,
+  "h": 28,
+  "x": 8,
+  "y": 10,
+  "inMain": false
+ },
+ {
+  "i": 1,
+  "tag": "button",
+  "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+  "label": "",
+  "w": 24,
+  "h": 24,
+  "x": 162,
+  "y": 12,
+  "inMain": false
+ },
+ {
+  "i": 2,
+  "tag": "button",
+  "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+  "label": "",
+  "w": 24,
+  "h": 24,
+  "x": 188,
+  "y": 12,
+  "inMain": false
+ },
+ {
+  "i": 3,
+  "tag": "button",
+  "cls": "s1uu8zwp",
+  "label": "Home",
+  "w": 28,
+  "h": 28,
+  "x": 8,
+  "y": 54,
+  "inMain": false
+ },
+ {
+  "i": 4,
+  "tag": "button",
+  "cls": "s1uu8zwp",
+  "label": "Settings",
+  "w": 28,
+  "h": 28,
+  "x": 38,
+  "y": 54,
+  "inMain": false
+ }
+]

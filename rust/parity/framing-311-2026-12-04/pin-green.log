@@ -1,0 +1,19 @@
+START=2026-12-04T07:54:24Z
+TIP=d6e57e35
+DISK avail=33799772 KiB
+redis6411=PONG redis6380=PONG
+pg_isready=0
+CREATEDB_RC=0
+FMT_WRITE_RC=0
+FMT_CHECK_RC=0
+PIN_RC=0
+PIN_RESULT_LINES=1
+PIN_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2603 filtered out; finished in 1.31s
+PIN_OK_LINE=1
+SKIP_LINE=0
+    Checking nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/core-introspection/rust/crates/server)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.29s
+CHECK_RC=0
+DISK avail=33031772 KiB
+END=2026-12-04T07:55:36Z
+PIN_DONE=1

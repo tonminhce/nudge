@@ -6,6 +6,8 @@ use serde_json::Value;
 use crate::metadata::flat::FieldMetadataType;
 use crate::query::filter::arg_processor::field_reference_comparison;
 use crate::query::filter::arg_processor::is_field_reference_operator;
+use crate::query::filter::arg_processor::is_operator_allowed_for_field_type;
+use crate::query::filter::arg_processor::operators_for_field_type;
 use crate::query::filter::arg_processor::parse_field_reference_value;
 use crate::query::filter::arg_processor::MAX_RELATION_FILTER_DEPTH;
 use crate::query::filter::sql::compute_where_condition_parts;
@@ -116,20 +118,70 @@ impl Operator {
     }
 }
 
+/// Reach the compiler from shipped callers the reference's per-type allowlist does not cover:
+/// keyset cursors (`query/cursor/mod.rs:253`-`:284`) and the tsvector search leg.
+const TYPE_GATE_EXEMPT_OPERATORS: [Operator; 4] = [
+    Operator::IsStrictly,
+    Operator::GtStrict,
+    Operator::EqStrict,
+    Operator::Search,
+];
+
+pub fn validate_operator_and_operand(
+    operator_name: &str,
+    field: &str,
+    field_type: FieldMetadataType,
+    operand: &Value,
+) -> Result<Operator, FilterError> {
+    let Some(operator) = Operator::parse(operator_name) else {
+        return Err(FilterError::OperatorNotAllowed {
+            operator: operator_name.to_string(),
+            field: field.to_string(),
+            field_type,
+        });
+    };
+
+    if !TYPE_GATE_EXEMPT_OPERATORS.contains(&operator)
+        && !is_operator_allowed_for_field_type(operator, field_type)
+    {
+        return Err(FilterError::OperatorNotAllowed {
+            operator: operator.as_str().to_string(),
+            field: field.to_string(),
+            field_type,
+        });
+    }
+
+    if operator == Operator::Is {
+        validate_is_operand(operand)?;
+    }
+
+    Ok(operator)
+}
+
+pub fn validate_is_operand(operand: &Value) -> Result<(), FilterError> {
+    if operand.as_str().and_then(Is::parse).is_some() {
+        return Ok(());
+    }
+
+    Err(FilterError::InvalidIsOperand)
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FilterError {
-    UnsupportedOperator {
-        operator: String,
-    },
     EmptyArrayOperator {
         key: String,
     },
     NotOneOperator {
         field: String,
     },
+    FilterValueNotObject {
+        field: String,
+    },
+    InvalidIsOperand,
     OperatorNotAllowed {
         operator: String,
         field: String,
+        field_type: FieldMetadataType,
     },
     UnknownField {
         object: String,
@@ -167,11 +219,12 @@ pub enum FilterError {
 impl FilterError {
     pub fn code(&self) -> &'static str {
         match self {
-            FilterError::UnsupportedOperator { .. } => "UNSUPPORTED_OPERATOR",
             FilterError::EmptyArrayOperator { .. }
             | FilterError::FieldReferenceNotFound { .. }
             | FilterError::FieldReferenceParentScope { .. } => "INVALID_QUERY_INPUT",
             FilterError::NotOneOperator { .. }
+            | FilterError::FilterValueNotObject { .. }
+            | FilterError::InvalidIsOperand
             | FilterError::OperatorNotAllowed { .. }
             | FilterError::UnknownField { .. }
             | FilterError::UnknownSubField { .. }
@@ -184,20 +237,33 @@ impl FilterError {
 
     pub fn message(&self) -> String {
         match self {
-            FilterError::UnsupportedOperator { operator } => {
-                format!("Operator \"{operator}\" is not supported")
-            }
             FilterError::EmptyArrayOperator { key } => {
                 format!("Invalid filter value for field {key}. Expected non-empty array")
             }
             FilterError::NotOneOperator { field } => {
                 format!("Filter for field \"{field}\" must have exactly one operator")
             }
-            FilterError::OperatorNotAllowed { operator, field } => {
-                format!("Operator \"{operator}\" is not valid for field \"{field}\"")
+            FilterError::FilterValueNotObject { field } => {
+                format!("Filter value for field \"{field}\" must be an object")
             }
-            FilterError::UnknownField { key, .. } => {
-                format!("Field metadata not found for field: {key}")
+            FilterError::InvalidIsOperand => String::from(
+                "Invalid filter value for \"is\" operator. Expected \"NULL\" or \"NOT_NULL\"",
+            ),
+            FilterError::OperatorNotAllowed {
+                operator,
+                field,
+                field_type,
+            } => {
+                format!(
+                    "Operator \"{operator}\" is not valid for field \"{field}\" of type {} - Allowed operators: {}",
+                    field_type.as_str(),
+                    operators_for_field_type(*field_type).join(", ")
+                )
+            }
+            FilterError::UnknownField { object, key } => {
+                format!(
+                    "Object {object} doesn't have any \"{key}\" field. Filter keys must be field names or and/or/not, with operators nested under a field: {{ <fieldName>: {{ <operator>: <value> }} }}."
+                )
             }
             FilterError::UnknownSubField {
                 field: _,
@@ -715,7 +781,7 @@ fn compile_scalar_filter(
     sink: &mut ParamSink,
 ) -> Result<WhereClause, FilterError> {
     let Some(entries) = value.as_object() else {
-        return Err(FilterError::NotOneOperator {
+        return Err(FilterError::FilterValueNotObject {
             field: key.to_string(),
         });
     };
@@ -753,11 +819,7 @@ fn compile_scalar_filter(
         return Ok(WhereClause::sql(JoinOp::And, condition));
     }
 
-    let Some(operator) = Operator::parse(operator_name) else {
-        return Err(FilterError::UnsupportedOperator {
-            operator: operator_name.clone(),
-        });
-    };
+    let operator = validate_operator_and_operand(operator_name, key, field_type, operand)?;
 
     assert_array_operator_value_is_non_empty_array(operator, operand, key)?;
 
@@ -951,10 +1013,10 @@ fn compile_composite_filter(
     let mut clauses = Vec::new();
 
     for (index, (sub_field_key, sub_value)) in entries.iter().enumerate() {
-        if !sub_fields
+        let Some(sub_field) = sub_fields
             .iter()
-            .any(|sub_field| &sub_field.name == sub_field_key)
-        {
+            .find(|sub_field| &sub_field.name == sub_field_key)
+        else {
             return Err(FilterError::UnknownSubField {
                 field: field_name.to_string(),
                 composite_type: composite_type_name(field_type),
@@ -964,7 +1026,7 @@ fn compile_composite_filter(
                     .map(|sub_field| sub_field.name.clone())
                     .collect(),
             });
-        }
+        };
 
         let Some(operator_entries) = sub_value.as_object() else {
             return Err(FilterError::NotOneOperator {
@@ -987,11 +1049,12 @@ fn compile_composite_filter(
             });
         }
 
-        let Some(operator) = Operator::parse(operator_name) else {
-            return Err(FilterError::UnsupportedOperator {
-                operator: operator_name.clone(),
-            });
-        };
+        let operator = validate_operator_and_operand(
+            operator_name,
+            &format!("{field_name}.{sub_field_key}"),
+            sub_field.field_type,
+            operand,
+        )?;
 
         assert_array_operator_value_is_non_empty_array(operator, operand, sub_field_key)?;
 
@@ -1117,6 +1180,38 @@ mod tests {
                         to_many: true,
                         join_column: String::new(),
                     }),
+                    "id" => Some(FilterKeyInfo::Scalar(FieldMetadataType::Uuid)),
+                    "searchVector" => Some(FilterKeyInfo::Scalar(FieldMetadataType::TsVector)),
+                    "bodyV2" => Some(FilterKeyInfo::Composite {
+                        field_type: FieldMetadataType::RichText,
+                        sub_fields: vec![
+                            CompositeSubFieldInfo {
+                                name: "blocknote".into(),
+                                field_type: FieldMetadataType::Text,
+                            },
+                            CompositeSubFieldInfo {
+                                name: "markdown".into(),
+                                field_type: FieldMetadataType::Text,
+                            },
+                            CompositeSubFieldInfo {
+                                name: "tiptap".into(),
+                                field_type: FieldMetadataType::Text,
+                            },
+                        ],
+                    }),
+                    "emails" => Some(FilterKeyInfo::Composite {
+                        field_type: FieldMetadataType::Emails,
+                        sub_fields: vec![
+                            CompositeSubFieldInfo {
+                                name: "primaryEmail".into(),
+                                field_type: FieldMetadataType::Text,
+                            },
+                            CompositeSubFieldInfo {
+                                name: "additionalEmails".into(),
+                                field_type: FieldMetadataType::Text,
+                            },
+                        ],
+                    }),
                     _ => None,
                 },
                 "company" if key == "name" => Some(FilterKeyInfo::Scalar(FieldMetadataType::Text)),
@@ -1216,12 +1311,12 @@ mod tests {
             (
                 "unknown_op",
                 r#"{"name": {"regex": "x"}}"#,
-                "Operator \"regex\" is not supported",
+                "Operator \"regex\" is not valid for field \"name\" of type TEXT - Allowed operators: eq, neq, gt, gte, lt, lte, in, is, like, ilike, startsWith, endsWith",
             ),
             (
                 "unknown_field",
                 r#"{"nope": {"eq": 1}}"#,
-                "Field metadata not found for field: nope",
+                "Object person doesn't have any \"nope\" field. Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }.",
             ),
             (
                 "empty_array_in",
@@ -1252,6 +1347,121 @@ mod tests {
                 .err()
                 .unwrap_or_else(|| panic!("{name} expected an error"));
             assert_eq!(error.message(), message, "{name}");
+        }
+    }
+
+    #[test]
+    fn a_rejected_filter_leg_answers_the_reference_message_for_its_field_type() {
+        let cases: Vec<(&str, &str, &str)> = vec![
+            (
+                "uuid bogus operator",
+                r#"{"id": {"bogusOp": "x"}}"#,
+                "Operator \"bogusOp\" is not valid for field \"id\" of type UUID - Allowed operators: eq, neq, gt, gte, lt, lte, in, is",
+            ),
+            (
+                "text bogus operator",
+                r#"{"jobTitle": {"bogusOp": "x"}}"#,
+                "Operator \"bogusOp\" is not valid for field \"jobTitle\" of type TEXT - Allowed operators: eq, neq, gt, gte, lt, lte, in, is, like, ilike, startsWith, endsWith",
+            ),
+            (
+                "date bogus operator",
+                r#"{"createdAt": {"bogusOp": "x"}}"#,
+                "Operator \"bogusOp\" is not valid for field \"createdAt\" of type DATE_TIME - Allowed operators: eq, neq, gt, gte, lt, lte, in, is, gtField, gteField, ltField, lteField",
+            ),
+            (
+                "ts_vector bogus operator",
+                r#"{"searchVector": {"bogusOp": "x"}}"#,
+                "Operator \"bogusOp\" is not valid for field \"searchVector\" of type TS_VECTOR - Allowed operators: eq, neq, is",
+            ),
+            (
+                "text contains",
+                r#"{"jobTitle": {"contains": "x"}}"#,
+                "Operator \"contains\" is not valid for field \"jobTitle\" of type TEXT - Allowed operators: eq, neq, gt, gte, lt, lte, in, is, like, ilike, startsWith, endsWith",
+            ),
+            (
+                "composite text contains",
+                r#"{"bodyV2": {"markdown": {"contains": "x"}}}"#,
+                "Operator \"contains\" is not valid for field \"bodyV2.markdown\" of type TEXT - Allowed operators: eq, neq, gt, gte, lt, lte, in, is, like, ilike, startsWith, endsWith",
+            ),
+            (
+                "scalar on uuid",
+                r#"{"id": "x"}"#,
+                "Filter value for field \"id\" must be an object",
+            ),
+            (
+                "scalar on text",
+                r#"{"jobTitle": "x"}"#,
+                "Filter value for field \"jobTitle\" must be an object",
+            ),
+            (
+                "bad is operand",
+                r#"{"jobTitle": {"is": "nope"}}"#,
+                "Invalid filter value for \"is\" operator. Expected \"NULL\" or \"NOT_NULL\"",
+            ),
+            (
+                "unknown field",
+                r#"{"nopeNotAField": {"eq": "x"}}"#,
+                "Object person doesn't have any \"nopeNotAField\" field. Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }.",
+            ),
+            (
+                "two operators",
+                r#"{"jobTitle": {"eq": "a", "neq": "b"}}"#,
+                "Filter for field \"jobTitle\" must have exactly one operator",
+            ),
+            (
+                "composite scalar",
+                r#"{"bodyV2": "x"}"#,
+                "Sub field \"0\" not found for composite type: RICH_TEXT. Available sub fields: blocknote, markdown, tiptap.",
+            ),
+            (
+                "composite bogus sub",
+                r#"{"bodyV2": {"bogusSub": {"eq": "x"}}}"#,
+                "Sub field \"bogusSub\" not found for composite type: RICH_TEXT. Available sub fields: blocknote, markdown, tiptap.",
+            ),
+            (
+                "emails bogus sub",
+                r#"{"emails": {"bogusSub": {"eq": "x"}}}"#,
+                "Sub field \"bogusSub\" not found for composite type: EMAILS. Available sub fields: primaryEmail, additionalEmails.",
+            ),
+        ];
+
+        for (name, filter, message) in cases {
+            let filter: Value = serde_json::from_str(filter).unwrap();
+            let mut suffixes = Suffixes::fixed("0000000000");
+            let error = compile_filter(&filter, "person", &TestSchema, &mut suffixes)
+                .err()
+                .unwrap_or_else(|| panic!("{name} expected the filter to be refused"));
+
+            assert_eq!(error.message(), message, "{name} message");
+            assert_eq!(error.code(), "INVALID_ARGS_FILTER", "{name} code");
+        }
+    }
+
+    #[test]
+    fn the_keyset_and_search_operators_stay_reachable_past_the_type_gate() {
+        let cases: Vec<(&str, Value)> = vec![
+            (
+                "isStrictly",
+                json!({"jobTitle": {"isStrictly": "NOT_NULL"}}),
+            ),
+            ("gtStrict", json!({"age": {"gtStrict": 30}})),
+            ("eqStrict", json!({"companyId": {"eqStrict": "c1"}})),
+            ("search", json!({"searchVector": {"search": "ada"}})),
+            (
+                "cursor pair",
+                json!({"and": [
+                    {"jobTitle": {"gtStrict": "Ada"}},
+                    {"id": {"isStrictly": "NOT_NULL"}}
+                ]}),
+            ),
+        ];
+
+        for (name, filter) in cases {
+            let mut suffixes = Suffixes::fixed("0000000000");
+
+            if let Err(error) = compile_filter(&filter, "person", &TestSchema, &mut suffixes) {
+                panic!("{name} refused: {}", error.message());
+            }
         }
     }
 

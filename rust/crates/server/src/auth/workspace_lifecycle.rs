@@ -1488,7 +1488,9 @@ async fn resolve_credential_payload(state: &AppState, headers: &HeaderMap) -> Au
         return Ok(resolved.payload);
     }
 
-    Err(AuthError::missing_authentication_token())
+    Err(AuthError::unauthenticated(
+        super::error::MISSING_AUTHENTICATION_TOKEN,
+    ))
 }
 
 async fn stop_impersonation(

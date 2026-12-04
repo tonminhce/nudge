@@ -88,14 +88,6 @@ pub fn router() -> Router<AppState> {
             "/auth/workspace-invitations/accept",
             post(accept_workspace_invitation),
         )
-        .route(
-            "/auth/workspace-invite-hash-valid",
-            post(workspace_invite_hash_valid),
-        )
-        .route(
-            "/auth/workspace-from-invite-hash",
-            post(workspace_from_invite_hash),
-        )
 }
 
 fn hash_token(token: &str) -> String {
@@ -1686,48 +1678,6 @@ async fn accept_workspace_invitation(
     })))
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct InviteHashInput {
-    invite_hash: String,
-}
-
-async fn workspace_invite_hash_valid(
-    State(state): State<AppState>,
-    Json(input): Json<InviteHashInput>,
-) -> AuthResult<Json<serde_json::Value>> {
-    let row: Option<(Uuid,)> =
-        sqlx::query_as("SELECT id FROM core.\"workspace\" WHERE \"inviteHash\" = $1")
-            .bind(&input.invite_hash)
-            .fetch_optional(&state.core_pool)
-            .await?;
-
-    Ok(Json(json!({ "isValid": row.is_some() })))
-}
-
-async fn workspace_from_invite_hash(
-    State(state): State<AppState>,
-    Json(input): Json<InviteHashInput>,
-) -> AuthResult<Json<serde_json::Value>> {
-    let row: Option<(Uuid, Option<String>, bool)> = sqlx::query_as(
-        "SELECT id, \"displayName\", \"allowImpersonation\" FROM core.\"workspace\" \
-         WHERE \"inviteHash\" = $1",
-    )
-    .bind(&input.invite_hash)
-    .fetch_optional(&state.core_pool)
-    .await?;
-
-    let (id, display_name, allow_impersonation) =
-        row.ok_or_else(|| AuthError::invalid_input("Workspace does not exist."))?;
-
-    Ok(Json(json!({
-        "id": id,
-        "displayName": display_name,
-        "logo": "",
-        "allowImpersonation": allow_impersonation,
-    })))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2081,5 +2031,16 @@ mod tests {
         assert!(!rendered_without_logo
             .html
             .contains("https://app.test/files/logo.png"));
+    }
+
+    #[test]
+    fn the_invite_hash_flows_are_routed_on_the_metadata_plane_only() {
+        let source = include_str!("account_tokens.rs");
+        let start = source.find("pub fn router()").expect("router");
+        let router = &source[start..start + source[start..].find("\n}").expect("router end")];
+
+        assert!(!router.contains("/auth/workspace-invite-hash-valid"));
+        assert!(!router.contains("/auth/workspace-from-invite-hash"));
+        assert_eq!(router.matches(".route(").count(), 9);
     }
 }

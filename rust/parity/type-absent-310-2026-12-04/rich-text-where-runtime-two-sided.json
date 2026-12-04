@@ -1,0 +1,144 @@
+{
+ "port:json_scalar": {
+  "code": "BAD_USER_INPUT",
+  "error": "Sub field \"0\" not found for composite type: RICH_TEXT. Available sub fields: blocknote, markdown, tiptap."
+ },
+ "port:notes_args": {
+  "args": [
+   {
+    "name": "first",
+    "type": {
+     "kind": "SCALAR",
+     "name": "Int",
+     "ofType": null
+    }
+   },
+   {
+    "name": "last",
+    "type": {
+     "kind": "SCALAR",
+     "name": "Int",
+     "ofType": null
+    }
+   },
+   {
+    "name": "offset",
+    "type": {
+     "kind": "SCALAR",
+     "name": "Int",
+     "ofType": null
+    }
+   },
+   {
+    "name": "before",
+    "type": {
+     "kind": "SCALAR",
+     "name": "String",
+     "ofType": null
+    }
+   },
+   {
+    "name": "after",
+    "type": {
+     "kind": "SCALAR",
+     "name": "String",
+     "ofType": null
+    }
+   },
+   {
+    "name": "filter",
+    "type": {
+     "kind": "INPUT_OBJECT",
+     "name": "NoteFilterInput",
+     "ofType": null
+    }
+   },
+   {
+    "name": "orderBy",
+    "type": {
+     "kind": "LIST",
+     "name": null,
+     "ofType": {
+      "name": "NoteOrderByInput"
+     }
+    }
+   }
+  ],
+  "name": "notes"
+ },
+ "port:shaped": {
+  "edges": 0,
+  "ok": true
+ },
+ "ref:json_scalar": {
+  "code": "BAD_USER_INPUT",
+  "error": "Sub field \"0\" not found for composite type: RICH_TEXT. Available sub fields: blocknote, markdown, tiptap."
+ },
+ "ref:notes_args": {
+  "args": [
+   {
+    "name": "first",
+    "type": {
+     "kind": "SCALAR",
+     "name": "Int",
+     "ofType": null
+    }
+   },
+   {
+    "name": "last",
+    "type": {
+     "kind": "SCALAR",
+     "name": "Int",
+     "ofType": null
+    }
+   },
+   {
+    "name": "offset",
+    "type": {
+     "kind": "SCALAR",
+     "name": "Int",
+     "ofType": null
+    }
+   },
+   {
+    "name": "before",
+    "type": {
+     "kind": "SCALAR",
+     "name": "String",
+     "ofType": null
+    }
+   },
+   {
+    "name": "after",
+    "type": {
+     "kind": "SCALAR",
+     "name": "String",
+     "ofType": null
+    }
+   },
+   {
+    "name": "filter",
+    "type": {
+     "kind": "INPUT_OBJECT",
+     "name": "NoteFilterInput",
+     "ofType": null
+    }
+   },
+   {
+    "name": "orderBy",
+    "type": {
+     "kind": "LIST",
+     "name": null,
+     "ofType": {
+      "name": "NoteOrderByInput"
+     }
+    }
+   }
+  ],
+  "name": "notes"
+ },
+ "ref:shaped": {
+  "edges": 0,
+  "ok": true
+ }
+}

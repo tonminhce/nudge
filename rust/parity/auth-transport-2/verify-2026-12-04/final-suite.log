@@ -1,0 +1,18 @@
+START 09:11:31 tip=15a3a4bf
+RS_DELTA_A002=0
+FREE_PORT=3090
+CREATE_RC=0
+SERVER_PID=85048
+HEALTH iters=1 code=200
+CANARY_me_without_token=401
+E2E_RC=1
+PASS  api key creation needs auth        HTTP 401
+
+379 checks, 4 failures
+155:FAIL    mix subCode                     
+181:FAIL    UNAUTHENTICATED code            
+183:FAIL    returns person                  
+195:FAIL  rest: unauthenticated list         HTTP 403 (expected 401)
+PASS_LINES=379
+PASS_401_LEGS=18
+DONE 09:12:38
