@@ -13556,6 +13556,10 @@ mod tests {
             "the reference types the relation join column as UUIDFilter, the specs surface publishes {task_members:?}"
         );
         assert!(
+            task_members.contains(&String::from("and:[TaskFilterInput]")),
+            "the reference declares the self-reference as a list of nullable filter inputs, the specs surface publishes {task_members:?}"
+        );
+        assert!(
             !task_members.iter().any(|member| member.ends_with(":JSON")),
             "every measurable member of the fixture must publish a reference filter type, the specs surface publishes {task_members:?}"
         );

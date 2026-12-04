@@ -698,9 +698,9 @@ pub fn group_by_filter_input_fields(
 ) -> Vec<(String, String)> {
     let type_name = pascal_case(object_name);
     let mut fields = vec![
-        (String::from("and"), format!("[{type_name}FilterInput!]")),
+        (String::from("and"), format!("[{type_name}FilterInput]")),
         (String::from("not"), format!("{type_name}FilterInput")),
-        (String::from("or"), format!("[{type_name}FilterInput!]")),
+        (String::from("or"), format!("[{type_name}FilterInput]")),
     ];
     for field in schema.fields(object_name) {
         match field.field_type {
@@ -2281,6 +2281,27 @@ mod tests {
             );
         }
 
+        for (name, expected) in [
+            ("and", "[TaskFilterInput]"),
+            ("not", "TaskFilterInput"),
+            ("or", "[TaskFilterInput]"),
+        ] {
+            assert_eq!(
+                members.get(name).map(String::as_str),
+                Some(expected),
+                "the live reference declares TaskFilterInput.{name} as {expected}, with a nullable list element"
+            );
+        }
+
+        assert_eq!(
+            members
+                .values()
+                .filter(|value| value.contains("[TaskFilterInput!]"))
+                .count(),
+            0,
+            "no FilterInput member may type the self-reference with a non-null list element"
+        );
+
         assert_eq!(
             members
                 .values()
@@ -2301,6 +2322,9 @@ mod tests {
             .expect("TaskFilterInput block in the SDL surface");
 
         for line in [
+            "  and: [TaskFilterInput]",
+            "  not: TaskFilterInput",
+            "  or: [TaskFilterInput]",
             "  id: UUIDFilter",
             "  title: StringFilter",
             "  dueAt: DateTimeFilter",
