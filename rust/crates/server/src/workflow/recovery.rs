@@ -1343,6 +1343,7 @@ mod db_tests {
             None,
         )
         .await;
+        age_run_column(&workspace, run_id, "enqueuedAt", 0).await;
 
         let probe = probe_workspace(&workspace.state, workspace.workspace_id())
             .await
@@ -1391,6 +1392,61 @@ mod db_tests {
             .await
             .iter()
             .any(|job| job == &jobs_key));
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn an_enqueued_run_without_an_enqueue_time_is_matched() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let run_id = Uuid::new_v4();
+
+        insert_run(
+            &workspace,
+            run_id,
+            RUN_STATUS_ENQUEUED,
+            &running_state(),
+            None,
+        )
+        .await;
+
+        assert!(
+            repository::has_staled_workflow_runs(
+                workspace.pool(),
+                workspace.workspace_id(),
+                WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS
+            )
+            .await
+            .expect("probing a run without an enqueue time"),
+            "the reference takes an enqueued run whose enqueue time is missing"
+        );
+
+        let claimed = repository::claim_staled_workflow_runs(
+            workspace.pool(),
+            workspace.workspace_id(),
+            WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS,
+            &[run_id],
+        )
+        .await
+        .expect("claiming a run without an enqueue time");
+        let (status, enqueued_at, ended) = read_run(&workspace, run_id).await;
+
+        assert_eq!(claimed, vec![run_id]);
+        assert_eq!(status, RUN_STATUS_ENQUEUED);
+        assert!(enqueued_at, "the claim stamps the enqueue time it needs");
+        assert!(!ended);
+        assert!(
+            enqueued_age_secs(&workspace, run_id)
+                .await
+                .is_some_and(|age| age < 60),
+            "a stamped enqueue cannot look staled to the next sweep"
+        );
 
         drop_workflow_workspace(&workspace).await;
     }
@@ -1724,8 +1780,8 @@ mod db_tests {
             WORKFLOW_RUNS_TO_CLEAN_THRESHOLD_DAYS + 6,
         )
         .await;
-        age_run_column(&workspace, excess, "createdAt", 60).await;
-        age_run_column(&workspace, workflow_less, "createdAt", 120).await;
+        age_run_column(&workspace, excess, "createdAt", 6).await;
+        age_run_column(&workspace, workflow_less, "createdAt", 12).await;
 
         assert!(repository::has_workflow_runs_to_clean(
             workspace.pool(),
@@ -1817,6 +1873,30 @@ mod db_tests {
             .await
             .expect("workflow workspace");
         let workspace_id = workspace.workspace_id();
+        let mut extras = Vec::new();
+
+        for _ in 0..2 {
+            let extra_id = Uuid::new_v4();
+            let stem = extra_id.simple().to_string();
+
+            sqlx::query(
+                "INSERT INTO core.\"workspace\" (id, \"displayName\", \"inviteHash\", \
+                 \"activationStatus\", subdomain, \"workspaceCustomApplicationId\", \
+                 \"databaseSchema\", \"defaultRoleId\") \
+                 SELECT $1, 'Universe Extra', $2, 'ACTIVE', $3, \
+                        \"workspaceCustomApplicationId\", $4, \"defaultRoleId\" \
+                 FROM core.\"workspace\" WHERE id = $5",
+            )
+            .bind(extra_id)
+            .bind(Uuid::new_v4().to_string())
+            .bind(format!("universe-{stem}"))
+            .bind(format!("ws_universe_{stem}"))
+            .bind(workspace_id)
+            .execute(workspace.pool())
+            .await
+            .expect("seeding an active workspace beside the fixture");
+            extras.push(extra_id);
+        }
 
         set_activation(&workspace, "ACTIVE").await;
         let active = repository::active_workspace_ids(workspace.pool(), None, 500)
@@ -1869,6 +1949,14 @@ mod db_tests {
             active.first().copied(),
             "the paged walk starts from the same workspace as the single query"
         );
+
+        for extra_id in extras {
+            sqlx::query("DELETE FROM core.\"workspace\" WHERE id = $1")
+                .bind(extra_id)
+                .execute(workspace.pool())
+                .await
+                .expect("removing the seeded active workspace");
+        }
 
         drop_workflow_workspace(&workspace).await;
     }
@@ -2016,6 +2104,7 @@ mod db_tests {
             None,
         )
         .await;
+        age_run_column(&workspace, fresh_enqueued, "enqueuedAt", 0).await;
         insert_run(
             &workspace,
             not_started,

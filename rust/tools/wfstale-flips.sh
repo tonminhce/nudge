@@ -42,12 +42,24 @@ printf 'DB_READY=1\n' | tee -a "$log"
 
 redis_pid=""
 chosen=""
+# A foreign (non-Redis) listener answers redis-cli with a protocol error, not a refusal, so it has to
+# be skipped too: binding a second redis-server there fails silently and every redis leg reads IoError.
 for candidate in $(seq "$redis_port" $((redis_port + 9))); do
-  if ! redis-cli -p "$candidate" ping >/dev/null 2>&1; then
-    chosen="$candidate"
-    break
-  fi
-  printf 'REDIS_PORT_BUSY=%s\n' "$candidate" | tee -a "$log"
+  probe="$(redis-cli -p "$candidate" ping 2>&1)"
+  case "$probe" in
+    *PONG*)
+      printf 'REDIS_PORT_BUSY=%s\n' "$candidate" | tee -a "$log"
+      continue
+      ;;
+    *rror*)
+      printf 'REDIS_PORT_FOREIGN=%s probe=%s\n' "$candidate" "$(printf '%s' "$probe" | head -1)" | tee -a "$log"
+      continue
+      ;;
+    *)
+      chosen="$candidate"
+      break
+      ;;
+  esac
 done
 if [ -z "$chosen" ]; then
   printf 'REDIS_PORT_FREE_FOUND=0 refusing to share a redis with another lane\n' | tee -a "$log"

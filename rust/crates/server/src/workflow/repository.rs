@@ -602,7 +602,7 @@ pub async fn has_workflow_runs_to_clean(
     let table = format!("{}.\"workflowRun\"", workflow_run_table(&schema_name));
     let status_type = workflow_run_enum_type(&schema_name, "status");
 
-    let old_exists: Option<i64> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+    let old_exists: Option<i32> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
         "SELECT 1 FROM {table} \
          WHERE status IN ($1::text::{status_type}, $2::text::{status_type}) \
          AND \"createdAt\" < now() - make_interval(days => $3::int) \

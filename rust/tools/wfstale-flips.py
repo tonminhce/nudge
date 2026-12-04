@@ -120,6 +120,9 @@ flips = [
     .map_err(|error| WorkflowError::Database(error.to_string()))?;
 
     Ok(false)"""),
+    ("d15-retention-exists-decode", "repository.rs",
+     "    let old_exists: Option<i32> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(",
+     "    let old_exists: Option<i64> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!("),
 ]
 
 tests = {
@@ -137,10 +140,12 @@ tests = {
     "d4-enqueued-comparator": [D + "the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one",
                                D + "the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given"],
     "d5-enqueued-null-leg": [D + "a_not_started_run_is_matched_through_the_text_status_comparison",
-                             D + "the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one"],
+                             D + "the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one",
+                             D + "an_enqueued_run_without_an_enqueue_time_is_matched"],
     "d6-claim-predicate": [D + "the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given"],
     "d7-claim-enqueuedat-stamp": [D + "a_run_with_a_live_queue_job_is_left_for_its_job",
-                                  D + "the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given"],
+                                  D + "the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given",
+                                  D + "an_enqueued_run_without_an_enqueue_time_is_matched"],
     "d8-stuck-updated-comparator": [D + "a_stuck_stopping_run_is_finalized_as_stopped",
                                     D + "a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized"],
     "d9-retention-strict-count": [D + "retention_removes_old_runs_then_the_excess_of_each_workflow"],
@@ -153,6 +158,8 @@ tests = {
     "d14-probe-never-matches": [D + "the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one",
                                 D + "the_sweep_only_reaches_the_workspaces_inside_its_partition",
                                 D + "a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized"],
+    "d15-retention-exists-decode": [
+        D + "retention_removes_old_runs_then_the_excess_of_each_workflow"],
 }
 
 bodies = {name: path.read_text() for name, path in files.items()}
