@@ -64,7 +64,7 @@ Reference path root, abbreviated `REF` below:
 * The flagged-runs leg of the probe swallows a redis failure: `recovery.rs:259-265` ends in
   `unwrap_or_default()`, so an unreachable cache reads as "nothing flagged" and the other three
   legs can still trigger the workspace. The reference lets the cache error reject that workspace
-  and reports it (`cron.job.ts:85-98`), because for it the probes only decide whether to enqueue.
+  and reports it (`cron.job.ts:84-99`), because for it the probes only decide whether to enqueue.
   Kept as-is deliberately — in the port the same call decides whether recovery runs at all, and a
   cache outage should not stop a stuck run from being finalised. Worth a second look if the
   flag map ever becomes load-bearing for correctness rather than for repeat warnings.
@@ -76,6 +76,18 @@ Reference path root, abbreviated `REF` below:
   provisioned or deactivated mid-walk shifts the indices of every later page in both implementations
   — the reference has the same property, so it is not a divergence, but it is why the partition
   counter is per-job cache state and not derived from the id.
+* The in-flight set has one source in the port and two in the reference. The port reads the keys of
+  its own job hash (`queue.rs:283-294`, `HKEYS` of `<prefix>:jobs`) and takes the part of each key
+  before a `:` when it parses as a UUID (`queue.rs:217-225`). The reference unions
+  `job.data.workflowRunId` with the first capture of `/^<uuid>-/i` on `job.id`
+  (`utils/build-in-flight-workflow-run-ids.util.ts:14-25`) over whatever its driver reports as
+  in-flight. The single port source covers both reference legs because a run job's id IS its run id
+  (`queue.rs:131-133`, pinned at `queue.rs:785-793`) and a wake-bearing job's id is
+  `<run>:wake:<wake_up_id>` (`queue.rs:135-140`, pinned at `queue.rs:796-808`), so the `:` split
+  recovers the run and a run parked on a wake-up is protected from a second job the same way the
+  reference's `data.workflowRunId` leg protects it. Two cosmetic differences: the separator is `:`
+  not `-`, and `Uuid::parse_str` also accepts the 32-hex form the reference regex rejects. Neither
+  is reachable from ids the port writes, so no pin distinguishes them.
 * A refused enqueue terminalises the run: `handle_staled_runs_for_workspace` calls
   `fail_workflow_run` when `queue.enqueue` errors (`recovery.rs:357-376`). The reference has no
   such branch — the claim already stamped `ENQUEUED`/`enqueuedAt`, so a rejected
