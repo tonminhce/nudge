@@ -1,0 +1,23 @@
+connect=http://127.0.0.1:3001/metadata path=/metadata
+__type(Query) http=200 fields=162
+__type(Query, includeDeprecated) http=200 fields=163 deprecated=1
+    DEPRECATED_ROOT Query listPlans reason=Use billingPlans instead. marked=no
+__type(Mutation) http=200 fields=299
+__type(Mutation, includeDeprecated) http=200 fields=309 deprecated=10
+    DEPRECATED_ROOT Mutation enqueueJob reason=Use enqueueJobs instead. marked=no
+    DEPRECATED_ROOT Mutation installMarketplaceApp reason=Use installApplication instead marked=no
+    DEPRECATED_ROOT Mutation triggerInstallApplicationJob reason=Use triggerInstallApplication instead marked=no
+    DEPRECATED_ROOT Mutation triggerUninstallApplicationJob reason=Use triggerUninstallApplication instead marked=no
+    DEPRECATED_ROOT Mutation uploadAppTarball reason=Use createFileUpload with the AppTarball folder and completeAppTarballUpload, which send the tarball straight to file storage. marked=no
+    DEPRECATED_ROOT Mutation uploadApplicationFile reason=Use createApplicationFileUploads and completeApplicationFileUploads, which send the files straight to file storage. marked=no
+    DEPRECATED_ROOT Mutation uploadFilesFieldFileByUniversalIdentifier reason=Use createFileUpload with the FilesField folder and the fieldMetadataUniversalIdentifier, then completeFileUpload, which send the file straight to file storage. marked=no
+    DEPRECATED_ROOT Mutation uploadNewWorkspaceLogo reason=Use createNewWorkspaceLogoUpload and completeNewWorkspaceLogoUpload, which send the logo straight to file storage. marked=no
+    DEPRECATED_ROOT Mutation uploadWorkspaceLogo reason=Use createFileUpload with the CorePicture folder and completeWorkspaceLogoUpload, which send the logo straight to file storage. marked=no
+    DEPRECATED_ROOT Mutation uploadWorkspaceMemberProfilePicture reason=Use createFileUpload with the CorePicture folder and completeWorkspaceMemberProfilePictureUpload, which send the picture straight to file storage. marked=no
+currentWorkspace     http=200 declared=present data[-] code=GRAPHQL_VALIDATION_FAILED message=Cannot query field "name" on type "Workspace".
+recordPermissions    http=200 declared=present data[-] code=INTERNAL_SERVER_ERROR message=Invalid UUID: 'nope'
+search               http=200 declared=absent data[-] code=GRAPHQL_VALIDATION_FAILED message=Cannot query field "search" on type "Query".
+abortFileUpload      http=200 declared=absent data[-] code=GRAPHQL_VALIDATION_FAILED message=Cannot query field "abortFileUpload" on type "Mutation". Did you mean "createFileUpload" or "completeFileUpload"?
+completeFileUpload   http=200 declared=present data[-] code=FORBIDDEN message=Entity performing the request does not have permission
+createFileUpload     http=200 declared=present data[-] code=GRAPHQL_VALIDATION_FAILED message=Cannot query field "id" on type "FileUploadTarget".
+search-typename      http=200 declared=absent data[-] code=GRAPHQL_VALIDATION_FAILED message=Cannot query field "search" on type "Query".

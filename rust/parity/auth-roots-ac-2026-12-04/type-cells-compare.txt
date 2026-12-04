@@ -1,0 +1,20 @@
+MATCH_ANSWERED=9/18 scored=9
+MATCH_ENVELOPE=9/18 scored=9
+CELL ANON input-object port_fields=-1 reference_fields=-1
+CELL ANON literal-fields port_fields=-1 reference_fields=-1
+CELL ANON literal-fields-args port_fields=-1 reference_fields=-1
+CELL ANON literal-fields-type port_fields=-1 reference_fields=-1
+CELL ANON literal-include-deprecated port_fields=-1 reference_fields=-1
+CELL ANON name-only port_fields=-1 reference_fields=-1
+CELL ANON object-nested port_fields=-1 reference_fields=-1
+CELL ANON ofType-nested port_fields=-1 reference_fields=-1
+CELL ANON variable-fields port_fields=-1 reference_fields=-1
+CELL SIGNED input-object port_fields=4 reference_fields=4
+CELL SIGNED literal-fields port_fields=162 reference_fields=162
+CELL SIGNED literal-fields-args port_fields=162 reference_fields=162
+CELL SIGNED literal-fields-type port_fields=162 reference_fields=162
+CELL SIGNED literal-include-deprecated port_fields=163 reference_fields=163
+CELL SIGNED name-only port_fields=-1 reference_fields=-1
+CELL SIGNED object-nested port_fields=3 reference_fields=3
+CELL SIGNED ofType-nested port_fields=162 reference_fields=162
+CELL SIGNED variable-fields port_fields=162 reference_fields=162

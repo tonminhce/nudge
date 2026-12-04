@@ -1,0 +1,57 @@
+# reference raw error headers, read-only, captured 2026-12-04
+
+Reference at `http://127.0.0.1:3001` with `Host: ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`.
+Header lines and error codes only; no credential appears in any line. The credential cells used a
+literal `Bearer not.a.token` (rejected) and no `Authorization` header at all.
+
+## Reference, both planes
+
+| plane | credential | http | content-type | errors[0] |
+| --- | --- | --- | --- | --- |
+| `/metadata` | rejected bearer | 200 | `application/json` | `UNAUTHENTICATED` "Token invalid." |
+| `/metadata` | no bearer header | 200 | `application/json; charset=utf-8` | `GRAPHQL_VALIDATION_FAILED` 'Unknown argument "first" on field "Query.objects".' |
+| `/graphql` | rejected bearer | 200 | `application/json` | auth rejection |
+| `/graphql` | no bearer header | 200 | `application/json` | (core plane keeps bare for every error) |
+
+So on the metadata plane the reference splits by the WRITER, not by the path or the status: a
+presented-but-rejected credential is answered bare, and a document that fails validation is
+answered with the charset. Both answers are HTTP 200 with an `errors` envelope, so no status rule
+separates them.
+
+## Port, same documents (from `port-metadata-errors.txt`, same probe)
+
+| case | http | content-type |
+| --- | --- | --- |
+| `malformed-bearer` | 200 | `application/json; charset=utf-8` |
+| `wrong-token-type` | 200 | `application/json; charset=utf-8` |
+| every metadata validation case | 200 | `application/json; charset=utf-8` |
+
+## Where the port decides it
+
+- `rust/crates/server/src/metadata/api.rs:70` `JSON_CONTENT_TYPE = "application/json"` and
+  `graphql_json_response` (`metadata/api.rs:991`) set that bare value through
+  `negotiated_content_type` (`metadata/api.rs:1007`) — the metadata error writer already answers
+  `application/json`.
+- `rust/crates/server/src/routes/json_charset.rs:20` `json_content_charset` runs after the handler
+  and rewrites a bare `application/json` to `application/json; charset=utf-8` on every path that
+  `keeps_bare_content_type` (`routes/json_charset.rs:11`) does not exempt: `/graphql*` on any
+  status and `/rest/*` on 401/403 only. `/metadata` is not exempt, and the port answers both
+  metadata cases at 200, so the writer's bare header cannot survive to the wire from this file.
+- The middleware's own pins state that behaviour as a decision:
+  `routes/json_charset.rs:84` `the_graphql_plane_and_the_rest_authorisation_refusal_keep_a_bare_content_type`
+  and `routes/json_charset.rs:91` `every_other_json_leg_carries_the_utf8_charset`, which lists
+  `/metadata` among the legs that must carry the charset.
+- The five `:core/contentType` rows are a different writer:
+  `rust/crates/server/src/query/entry/graphql.rs:94` `SERIALISED_JSON`
+  (`application/json; charset=utf-8`) against `:95` `TRANSPORT_JSON`; `/graphql` is exempt from the
+  middleware, so that value reaches the wire unchanged. `core-error-leg.sh` holds that capture.
+
+## Ledger attribution (tracked artifact `rust/parity/backend/api-surface-diff-2026-12-04-e6fe9923-auth-transport.json`)
+
+`error_field_anchor()` cites one file:line per kind, so every `error-contentType` row prints
+`metadata/api.rs:991`. The rows' own `surface` fields split them:
+`metadata/error/error-contentType = 2` (`malformed-bearer`, `wrong-token-type`) and
+`core/error/error-contentType = 5` (`unknown-field-under-connection-node`,
+`missing-required-argument`, `typename-alongside-root-field`, `page-layout-create-bad-payload`,
+`page-layout-destroy-bad-payload`). The newly measurable `expired-token:metadata/contentType` is a
+third metadata case of the same rejected-credential class.
