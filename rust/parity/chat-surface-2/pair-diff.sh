@@ -60,6 +60,9 @@ pair() {
 }
 
 pair chat chat core core
+# The rules pass dumps /chat without touching any control, so this is the composer's idle state
+# paired against the reference's idle state on the same instrument.
+pair chat-idle chat rules rules
 pair chat-thread "chat_$UUID" core core
 pair inbox inbox core core
 pair agents agents core core

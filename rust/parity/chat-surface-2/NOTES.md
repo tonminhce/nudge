@@ -1187,3 +1187,236 @@ capture — this pair has no reference pixel for "queued" on either theme. What 
 surface the queued UI would attach to: identical 134-node structure, identical 40 px avatar geometry, the
 same progress ring markup, and no writer on the port. Rows #201-a (composer disabled), #201-z (the queueing
 contract) and §9.9 carry this; no parity is claimed for the queued state itself.
+
+## 12. The composer becomes a state surface (implementation leg, 2026-12-04)
+
+§9.8, §9.9 and §11 are the measurements of the **before** state and stay as written: the routed rows
+(#201-w, #201-j, #201-k, #201-i, #201-p) asked for implementation, not another capture. This section
+records what the port now renders, how each behaviour is pinned, what the flip suite proved, and the
+legs that are still ceilings rather than gaps.
+
+### 12.1 The port side, with anchors
+
+All anchors are `rust/crates/front-app/src/pages/chat.rs` unless a file is named.
+
+| behaviour | anchor |
+| --- | --- |
+| the editor is a focusable contenteditable region carrying the reference's own classes | `:475` `class=move \|\| editor_class(focused.get())`, `:477` `contenteditable="true"`, `:29` `CHAT_EDITOR_CLASS = "tiptap ProseMirror"`, `:30` `CHAT_EDITOR_FOCUS_CLASS = "ProseMirror-focused"` |
+| the focus state is observable, not implied | `:480` `on:focus`, `:481` `on:blur`, `editor_class` at `:60`; `assets/chat.css:414` `.chat-composer-editor .ProseMirror-focused { outline: none; }` |
+| the placeholder is the reference's markup pair | `:496` `data-placeholder=move \|\| is_empty().then_some(…)`, `:499` the `ProseMirror-trailingBreak` `<br>`, `:31` `CHAT_PLACEHOLDER_CLASSES`, `:68` `placeholder_class`; `assets/chat.css:422` the `p.is-editor-empty:first-of-type::before` block |
+| typed text reaches the gate | `:482` `on:input` → `editor_text(&event)` → `draft.set(…)`; the gate is `composer_controls` at `:72`, whose expression is the reference's `!canSendAiChatMessage \|\| aiChatInputIsEmpty \|\| aiChatIsLoading` with `canSendAiChatMessage = aiModels.length > 0 \|\| isAiChatInboxEnabled` (`useCanSendAiChatMessage.ts:12`, read at `AiChatEditorSection.tsx:155`; the button itself is `SendMessageButton.tsx:78`) |
+| Enter sends, Shift+Enter does not | `:56` `enter_is_send`, bound at `:487`; the reference dispatches the send path on Enter with no run-state check (`useAiChatEditor.ts:68-89`) |
+| a send routes on run state | `:88` `send_route` → `Blocked` / `Queue` / `Run`; the tier gate is `:84` `tier_is_disabled` (the reference gates `Fast` on `aiModels.length === 0`, `AiChatComposerActionsRow.tsx:47-52`) |
+| disabled is published as state, on both buttons | `:533` / `:551` `data-disabled=move \|\| …_disabled().then_some("")`, `:539` / `:558` the matching `disabled`, `:559` `on:click=move \|\| submit()` |
+| the queued list exists in this tier | `:348` `ChatQueuedRuns`, mounted at `:400` with `aria-label="Queued messages"`; `:98` `queued_visible_count` (collapse at `:37` `CHAT_QUEUED_COLLAPSED_COUNT = 3`), `:106` `queued_toggle` ("{n} more" / `:35` `CHAT_QUEUED_SHOW_LESS`), `:34` `CHAT_QUEUED_REMOVE_LABEL`, `:36` the items id the toggle controls; styles at `assets/chat.css:450-520` |
+
+### 12.2 Why the attribute reads as `disabled=""` and not `disabled`
+
+Measured with a throwaway test rendered through the same `html(\|\| …)` path the pins use, then deleted:
+
+- `disabled=move \|\| flag.get()` (a reactive bool) serialises as a **valueless** `disabled`.
+  `rendered_nodes` keeps attribute values in a map (`front-app/src/rendered_dom.rs:86-94`), so a
+  valueless attribute reads as absent to a pin asserting `Some("…")` — the DOM evidence for the state
+  silently disappears even though the browser sees it.
+- `disabled=move \|\| flag.get().then_some("")` serialises as `disabled=""` — still reactive, and visible.
+- `attr:data-disabled=move \|\| …` **leaks the `attr:` prefix into the rendered name**. The bare
+  hyphenated form `data-disabled=move \|\| …` is the one that renders `data-disabled=""`.
+- `attr:disabled=…` does not parse (rustc: `expected one of … found ':'`).
+
+The consequence for the pair: the reference publishes both `disabled` and `data-disabled` on the
+composer buttons, and the port now does too, with the same empty values.
+
+### 12.3 Pins and the flip suite
+
+`sh rust/parity/chat-surface-2/flip-composer.sh` (`LOG=/tmp/cs2-flip.log`), ten legs, one pin each, each
+leg rewriting exactly one expression in `chat.rs` or one selector in `chat.css`. Read from
+`/tmp/cs2-flip3-driver.log`; every `summary=` field shows `1 passed` / `1 failed` so a leg cannot pass
+by matching zero tests (the first pass of this suite used `--exact` with a bare function name, matched
+`0 passed; 510 filtered out`, and reported rc 0 for all ten legs).
+
+| leg | flip | pin | FLIP rc | RESTORE rc |
+| --- | --- | --- | --- | --- |
+| 1 | `send_disabled` forced to `true` | `:1024` `the_composer_gate_reproduces_the_reference_send_conditions` | 101 | 0 |
+| 2 | Shift dropped from the Enter test | `:1047` `enter_sends_and_shift_enter_falls_through_to_the_editor` | 101 | 0 |
+| 3 | focus class removed from `editor_class` | `:1056` `the_editor_carries_the_reference_focus_and_placeholder_states` | 101 | 0 |
+| 4 | the `is_running` arm removed from `send_route` | `:1067` `the_composer_routes_a_send_by_run_state` | 101 | 0 |
+| 5 | collapse count 3 → 4 | `:1113` `the_queued_list_collapses_at_three_and_labels_its_toggle` | 101 | 0 |
+| 6 | remove-label text changed | `:1151` `the_queued_list_renders_the_reference_controls` | 101 | 0 |
+| 7 | one reactive `disabled` replaced by a literal | `:1079` `the_queueing_contract_is_bound_to_state_not_written_as_literals` | 101 | 0 |
+| 8 | `.chat-icon-button--send[data-disabled]` selector renamed | `:965` `the_chat_stylesheet_carries_the_measured_geometry` | 101 | 0 |
+| 9 | `.chat-icon-button[data-disabled]` selector renamed | `:965` the same pin | 101 | 0 |
+| 10 | placeholder `:first-of-type` → `:first-child` | `:965` the same pin | 101 | 0 |
+
+Leg 6 read **0** on the first pass because the pin compared the rendered `aria-label` against
+`CHAT_QUEUED_REMOVE_LABEL`, the same constant the leg rewrites — a tautology, not evidence. It now
+compares against the reference's literal string (`AiChatQueuedMessageList.tsx:155`) and asserts the
+constant separately, which is what makes the leg bite. No compile error entered any leg: `grep -c
+"could not compile" /tmp/cs2-flip3.log` → 0, and the nine `^error` lines in that log are all
+`error: test failed`.
+
+### 12.4 The buttons' state appearance came from the stylesheet, not the live page
+
+The reference's composer buttons are styled by vanilla-extract classes (`_button_1tycy_1`,
+`_button_1qwl0_1`, `_button_k3e4y_1`) whose rules sit **inside nested `@layer` blocks**. The instrument's
+first stylesheet walk skipped them (`rule.type !== 1` on a layer group), so the `send` and `tier` rule
+buckets came back empty; `capture-ai-ref.mjs` now flattens nested groups before matching, and the
+buckets are recorded per theme in `artifacts/<theme>-rules/composer-buttons-<theme>.json`.
+
+What the reference actually declares for the disabled state:
+
+```css
+._button_1tycy_1[data-disabled] { cursor: not-allowed; opacity: 0.5; }
+._button_1qwl0_1[data-shape="round"][data-variant="solid"][data-color="accent"][data-disabled] {
+  --tw-button-background: var(--t-background-quaternary);
+  --tw-button-color: var(--t-font-color-tertiary); cursor: default; opacity: 1;
+}
+._button_1tycy_1:focus-visible { outline: 2px solid var(--t-color-blue); outline-offset: 1px; }
+```
+
+so the Send button (round, solid, accent) is **not** dimmed when disabled: the more specific rule wins,
+and the measured computed style on both themes agrees with it — light `opacity 1, cursor default,
+background color(display-p3 0.922 0.922 0.922), color color(display-p3 0.6 0.6 0.6)`, dark the same with
+`background color(display-p3 0.133 0.133 0.133)` and `color color(display-p3 0.506 0.506 0.506)`. The
+port's tokens produce those numbers exactly (`front-ui/theme/generated/tokens-light.css:98`
+`--t-background-quaternary`, `:166` `--t-font-color-tertiary`), which is why `chat.css` now gates the
+appearance on the attribute instead of painting it onto the class:
+
+- `assets/chat.css:129` the `:focus-visible` ring,
+- `assets/chat.css:133` the generic `[data-disabled]` rule (opacity 0.5, not-allowed) that the tier
+  button lands on — measured tier computed style: light `opacity 0.5, cursor not-allowed, background
+  rgba(0, 0, 0, 0), 42×24, radius 16px`,
+- `assets/chat.css:137` the enabled send (the reference's accent/solid pair: `background:
+  var(--t-color-blue)`, `color: #fff`),
+- `assets/chat.css:144` the disabled send override.
+
+**Ceiling, and it is a reference-side one:** the *enabled* appearance of `Send`/`Fast` is not reachable
+live on the reference. No AI provider is configured on the parity workspace, so `canSendAiChatMessage`
+stays false and the button keeps `data-disabled` through all three input paths (§9.8,
+`flipsFromBefore=0`). The enabled rules above are therefore stylesheet evidence, not a captured computed
+style, and no port pixel can be paired against them.
+
+### 12.5 #201-i recorded as a dependency with its exact contract
+
+Both operations were captured on the reference with the request bodies they actually sent
+(`variables: {}`, `POST /metadata`), and are projected in
+`artifacts/light-core/_chat-wire-light.json` (12 operations for `/chat`, these two among them):
+
+```graphql
+query GetAiChatUsage {
+  aiChatUsage { limitValue consumedValue periodEnd kind __typename }
+  aiChatUserCreditsUsage { limitValue consumedValue periodEnd __typename }
+}
+query GetAgentChatOpenThreadsSummary {
+  agentChatOpenThreadsSummary {
+    openThreadCount unreadOpenThreadCount needsInputThreadCount mentionThreadCount
+    assignedToMeThreadCount assignedThreadCount unassignedThreadCount
+    hasUnreadOpenThread hasUnreadMentionThread hasUnreadAssignedThread __typename
+  }
+}
+```
+
+Response shapes, from the reference introspection the repo already tracks
+(`rust/parity/ai/upstream-contract-2026-12-03.json`, `operations[]`):
+
+| root | return type | field types |
+| --- | --- | --- |
+| `aiChatUsage` | `AiChatUsage` (nullable) | `consumedValue: BigInt`, `kind: String!`, `limitValue: BigInt!`, `periodEnd: DateTime` |
+| `aiChatUserCreditsUsage` | `AiChatUserCreditsUsage` (nullable) | `consumedValue: BigInt`, `limitValue: BigInt!`, `periodEnd: DateTime!` |
+| `agentChatOpenThreadsSummary` | `AgentChatOpenThreadsSummary!` | `openThreadCount`/`unreadOpenThreadCount`/`needsInputThreadCount`/`mentionThreadCount`/`assignedToMeThreadCount`/`assignedThreadCount`/`unassignedThreadCount`: `Int!`; `hasUnreadOpenThread`/`hasUnreadMentionThread`/`hasUnreadAssignedThread`: `Boolean!` |
+
+Port-side state of that dependency, measured rather than assumed:
+
+- Both roots are already declared in the metadata plane: `metadata/api/selection.rs:4077`, `:4081`,
+  `:4082` (query field → type), with the argument tables at `:4663`, `:4669-4670` and `:5600`, `:5613`.
+- `GetAgentChatOpenThreadsSummary` **answers on the port today** (`parity/chat/port/roots-table.md:4` —
+  `data{agentChatOpenThreadsSummary:{…nulls}}`), so its only missing piece is the caller.
+- `GetAiChatUsage` as the reference authors it is **refused by the port's own engine rule**: two root
+  fields in one operation → `errors[Operation "GetAiChatUsage" has more than one root field.
+  code=GRAPHQL_VALIDATION_FAILED]` (`roots-table.md:3`). The rule lives at
+  `metadata/api/graphql.rs:406` (`more_than_one_root_field`, called at `:283` and `:331`, message at
+  `:411`); the server crate is outside this lane, so the choice — split the document into two
+  single-root queries, or relax the rule — belongs to the metadata lane.
+- What is left in the frontend tier is the caller: a query helper in `front-core` (the SSE/query layer
+  at `front-core/src/sse.rs:254` is this lane's nearest neighbour but `front-core/**` is not owned
+  here) plus the mount points in the composer (`ChatComposerBlock` at `:576`) and the drawer summary.
+  Row #201-i therefore stays **OPEN with the contract recorded**, not closed.
+
+### 12.6 Legs the pair still cannot decide
+
+- **#201-p (queued / running / finished)** stays a two-sided ceiling, unchanged from §4 and §9.9: same
+  `AddQueryToEventStream` guard on both halves, no provider, no thread with queued rows. The port now
+  has the component, so the ceiling moved from "no UI" to "no live run to render into the UI".
+- **Escape and arrow keys**: the pair has no reference measurement for them — the typing and `kf` passes
+  record no Escape/Arrow binding on the reference editor. The `!enter_is_send("Escape")` and
+  `!enter_is_send("ArrowUp")` cases in the pin at `:1047` are the port's own contract, not a paired
+  observation, and are cited that way in the row.
+- **Enabled-button appearance**: see §12.4 — stylesheet-only on the reference.
+- **No editor dependency was added.** Every leg the brief lists (real input reaching the composer, an
+  observable focus class, the caret/trailing-break markup, Enter vs Shift+Enter, the disabled contract)
+  is satisfied by a native contenteditable region plus the reactive attributes above; nothing measured
+  requires ProseMirror's document model, because the reference's observable difference was the class
+  list and the attribute state, both of which the port now produces.
+
+### 12.7 Claims elsewhere in this file that the implementation retired
+
+§4, §9.8, §9.9 and §11 were written against the 753-line stub of `pages/chat.rs`. Three of their
+measured greps no longer reproduce, and a reader who acts on them will be wrong about the current tree:
+
+| claim (as written) | now |
+| --- | --- |
+| §11 / §9.9: `grep -niE "queue" pages/chat.rs` → **0 matches** | **72** matching lines in a 1235-line file (§12.1) |
+| §11: `pages/chat.rs` has 0 `create_signal`, 0 `Signal`, 0 `on:` handlers | **12** `on:` bindings, **19** `RwSignal::new` sites |
+| §9.9: "no such component exists" for the queued list; "the attributes are written as literals … they cannot change" | `ChatQueuedRuns` at `:348` renders the group; both buttons publish reactive `data-disabled` / `disabled` (§12.1) |
+| §11 closing sentence: "the port implements the queue on the server and has **no consumer for it in the frontend tier**" | the frontend tier has the surface; what is still missing is the **caller** (the send request itself, §12.5) and any live run to fill the list (§12.6) |
+
+`sendChatMessage` is still 0 requests from this page — that sentence holds, and it is why #201-k is
+recorded as a ported surface rather than a closed parity row.
+
+### 12.8 The port half re-captured against the bundle that contains the implementation
+
+The bundle under test is `dist/nudge-front-app-9a2d5ff713dcfe3f_bg.wasm`, mtime 18:57 local, built by
+`sh rust/parity/chat-surface-2/postmerge.sh` after the merge of `e0e61d74` (`FMT_RC=0`, `TEST_RC=0`,
+`CLIPPY_RC=0`, `BUILD_RC=0`, `BUNDLE_DONE`). The instance was this lane's 3080 (`PORT_CAPTURE_DONE` in
+`/tmp/cs2-port-final-1.log`), the instrument and the route order are the reference leg's, and a fresh
+token is minted per theme (`token len 590`).
+
+Light, `/chat`, the same three control points the reference leg used:
+
+| measurement | port before | port after | reference |
+| --- | --- | --- | --- |
+| editor class at the typing snapshot | `tiptap ProseMirror` | `tiptap ProseMirror ProseMirror-focused` | `tiptap ProseMirror ProseMirror-focused` |
+| editor class after the 3-path probe | `tiptap ProseMirror` | `tiptap ProseMirror ProseMirror-focused` | `tiptap ProseMirror ProseMirror-focused` |
+| editor text held | `Parity probe, never sent` / `probe` | identical | identical |
+| editor rect | `[472, 552, 718, 24]` | unchanged | `[472, 552, 718, 24]` |
+| `usedPath` / `flipsFromBefore` | `cdp-key-events/no-flip` / 0 | unchanged | `cdp-key-events/no-flip` / 0 |
+| idle composer DOM (comparator, `div[data-page-surface=main]` subtree) | — | 134 nodes, 6 deltas, all 6 already row #201-x | 134 nodes |
+
+The `ProseMirror-focused` half is the leg §9.7 recorded as "focus state the port cannot enter", and it is
+now entered through the same external input path the reference is driven with — no editor dependency, the
+class comes from the `on:focus` / `on:blur` pair at `pages/chat.rs:480`/`:481` feeding
+`editor_class()` at `:60`. The `flipsFromBefore=0` row did **not** move and cannot: it is the §12.4
+reference-side ceiling (no provider ⇒ `canSendAiChatMessage` false), so both halves answer the same string
+for the same reason. What changed underneath it is the mechanism — the attributes are signals
+(`:533`/`:539`/`:551`/`:558`) and the appearance is gated on `[data-disabled]` (`assets/chat.css:133`,
+`:144`), which legs 1/4/7/8/9 of §12.3 prove the pins notice.
+
+The three composer buttons' computed appearance pairs property-for-property against the reference in the
+`rules` leg, which reads the *disabled* state both halves can actually reach:
+
+| button | properties compared | agreement |
+| --- | --- | --- |
+| `Send message` | backgroundColor `color(display-p3 0.922 0.922 0.922)`, color `…0.6 0.6 0.6`, opacity `1`, cursor `default`, radius `50%`, 24×24 | 7/7 |
+| `Fast` | backgroundColor `rgba(0, 0, 0, 0)`, color `…0.6 0.6 0.6`, opacity `0.5`, cursor `not-allowed`, radius `16px`, 42×24 | 7/7 |
+| `Add files, records or skills` | backgroundColor `rgba(0, 0, 0, 0)`, color `…0.4 0.4 0.4`, opacity `1`, cursor `pointer`, radius `16px`, 24×24 | 7/7 |
+
+`artifacts/<theme>-rules/composer-buttons-<theme>.json` (ref) vs
+`artifacts/port-<theme>-rules/composer-buttons-<theme>.json` (port) carry the rule lists behind those
+numbers; `stage-artifacts.sh` now copies them, and `pair-diff.sh` pairs the idle `rules` dumps as the
+`chat-idle` surface.
+
+Idle node counts did **not** move: `/chat` is 288/210 and `/chat/<uuid>` is 186/114 before and after,
+because the stub already emitted the same three editor nodes and `ChatQueuedRuns` contributes nothing to
+an empty queue (pinned by `an_empty_queue_adds_nothing_to_the_composer_area`, `:1130`). The implementation
+changes state behaviour and attribute mechanism, not the static shape — which is exactly why the typing
+and rules legs, not the node census, are what #201-w and #201-j turn on.
+

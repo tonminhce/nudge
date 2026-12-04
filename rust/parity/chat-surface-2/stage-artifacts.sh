@@ -11,7 +11,7 @@ WT=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/chat-surface-2/rust/pari
 SRC=/tmp
 TOOLS="$WT"
 SIDES=${SIDES:-"ref port"}
-LABELS=${LABELS:-"core core2 hash bar named kf paths typing menu"}
+LABELS=${LABELS:-"core core2 hash bar named kf paths typing menu rules"}
 
 stage() {
   side=$1   # ref | port
@@ -60,6 +60,12 @@ stage() {
     cp "$d/$f" "$out/"
   done
   for f in "$d"/tab-initial-"$theme".png "$d"/tab-active-tools-"$theme".png; do
+    [ -e "$f" ] || continue
+    cp "$f" "$out/"
+  done
+  # The rules pass writes the button rule buckets and the composer rule census; §12.4 cites them and
+  # they are the only tracked evidence for an appearance the reference cannot reach live.
+  for f in "$d"/composer-buttons-"$theme".json "$d"/composer-rules-"$theme".json; do
     [ -e "$f" ] || continue
     cp "$f" "$out/"
   done
