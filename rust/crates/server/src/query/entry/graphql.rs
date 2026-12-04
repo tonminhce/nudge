@@ -3,10 +3,12 @@ use std::collections::HashMap;
 use std::collections::HashSet;
 use std::sync::Arc;
 
+use axum::body::Body;
 use axum::extract::FromRequestParts;
 use axum::extract::Query;
 use axum::extract::Request;
 use axum::extract::State;
+use axum::http::header::ALLOW;
 use axum::http::header::CONTENT_TYPE;
 use axum::http::HeaderMap;
 use axum::http::Method;
@@ -42,6 +44,7 @@ use crate::metadata::api::selection::union_member_types;
 #[cfg(test)]
 use crate::metadata::api::service::load_flat_maps;
 use crate::metadata::api::service::OperationContext;
+use crate::metadata::api::METADATA_ALLOW_METHODS;
 use crate::metadata::flat::FieldMetadataType;
 use crate::metadata::names::camel_case;
 use crate::metadata::names::compute_composite_column_name;
@@ -93,16 +96,23 @@ use super::schema::WorkspaceSchema;
 pub const MAX_BODY_BYTES: usize = 1024 * 1024;
 const SERIALISED_JSON: &str = "application/json; charset=utf-8";
 const TRANSPORT_JSON: &str = "application/json";
+const JSON_MEDIA_TYPE: &str = "application/json";
+const GRAPHQL_MEDIA_TYPE: &str = "application/graphql";
+const FORM_MEDIA_TYPE: &str = "application/x-www-form-urlencoded";
+const MUST_PROVIDE_QUERY_STRING: &str = "Must provide query string.";
+const ONLY_GET_POST_MESSAGE: &str = "GraphQL only supports GET and POST requests.";
 
 pub fn router() -> Router<AppState> {
     Router::new().route("/", any(graphql_any_endpoint))
 }
 
-async fn graphql_any_endpoint(state: State<AppState>, mut request: Request) -> Response {
-    if matches!(request.method(), &Method::GET | &Method::HEAD) {
+async fn graphql_any_endpoint(state: State<AppState>, request: Request) -> Response {
+    if request.method() == Method::GET {
         return graphql_read_request(state, request).await;
     }
-    *request.method_mut() = Method::POST;
+    if request.method() != Method::POST {
+        return method_refusal_response();
+    }
     graphql_endpoint(state, request).await
 }
 
@@ -216,7 +226,7 @@ async fn execute_graphql(
         .next()
         .unwrap_or_default()
         .trim()
-        .to_string();
+        .to_lowercase();
 
     if let RequestBodyKind::Http = body_kind {
         let bytes = match axum::body::to_bytes(body, MAX_BODY_BYTES).await {
@@ -231,9 +241,9 @@ async fn execute_graphql(
             }
         };
 
-        if content_type == "application/graphql" {
+        if content_type == GRAPHQL_MEDIA_TYPE {
             query_parameters.query = Some(String::from_utf8_lossy(&bytes).to_string());
-        } else {
+        } else if content_type == JSON_MEDIA_TYPE {
             let parsed: Result<GraphqlRequestBody, _> = serde_json::from_slice(&bytes);
 
             match parsed {
@@ -247,7 +257,26 @@ async fn execute_graphql(
                     )
                 }
             }
+        } else if content_type == FORM_MEDIA_TYPE || content_type.is_empty() {
+            match form_body_parameters(&bytes) {
+                Ok(parameters) => query_parameters = parameters,
+                Err(refusal) => return *refusal,
+            }
+        } else {
+            return unsupported_media_response();
         }
+    }
+
+    if !query_parameters
+        .query
+        .as_deref()
+        .is_some_and(|query| !query.is_empty())
+    {
+        return query_less_refusal_response();
+    }
+
+    if let Some(name) = string_parameter_name(&query_parameters) {
+        return form_parameter_type_refusal_response(name);
     }
 
     let execution_request = match parse_request_lenient(query_parameters) {
@@ -476,6 +505,126 @@ fn error_response_with(
         Json(payload),
     )
         .into_response()
+}
+
+/// The reference refuses a verb neither GraphQL plane serves with the allowance it serves, and a
+/// head leg carries the same frame with the body stripped by the transport.
+fn method_refusal_response() -> Response {
+    (
+        StatusCode::METHOD_NOT_ALLOWED,
+        [
+            (CONTENT_TYPE, SERIALISED_JSON),
+            (ALLOW, METADATA_ALLOW_METHODS),
+        ],
+        Json(json!({
+            "errors": [GraphQlError::new(ONLY_GET_POST_MESSAGE, "BAD_REQUEST").to_json()]
+        })),
+    )
+        .into_response()
+}
+
+/// A request that reaches the plane without a document is a transport refusal: the frame declares
+/// the served verbs and the code is `BAD_REQUEST`, not a GraphQL validation failure.
+fn query_less_refusal_response() -> Response {
+    (
+        StatusCode::OK,
+        [
+            (CONTENT_TYPE, SERIALISED_JSON),
+            (ALLOW, METADATA_ALLOW_METHODS),
+        ],
+        Json(json!({
+            "errors": [GraphQlError::new(MUST_PROVIDE_QUERY_STRING, "BAD_REQUEST").to_json()]
+        })),
+    )
+        .into_response()
+}
+
+/// A body media type neither plane parses answers with an empty streamed frame, so the transport
+/// gives up the length and no content type is declared.
+fn unsupported_media_response() -> Response {
+    (StatusCode::UNSUPPORTED_MEDIA_TYPE, Body::empty()).into_response()
+}
+
+/// A form body is read as parameter pairs and an unrecognised name is refused before the document
+/// is parsed; that leg carries no allowance because the reference never reaches its handler.
+fn form_parameter_refusal_response(name: &str) -> Response {
+    (
+        StatusCode::BAD_REQUEST,
+        [(CONTENT_TYPE, SERIALISED_JSON)],
+        Json(json!({
+            "errors": [GraphQlError::new(
+                format!("Unexpected parameter {name:?} in the request body."),
+                "BAD_REQUEST",
+            )
+            .to_json()]
+        })),
+    )
+        .into_response()
+}
+
+/// `variables` and `extensions` are decoded only out of a JSON body or a search string, so a form
+/// value for either is still a string where the reference checks its type.
+fn form_parameter_type_refusal_response(name: &str) -> Response {
+    (
+        StatusCode::BAD_REQUEST,
+        [
+            (CONTENT_TYPE, SERIALISED_JSON),
+            (ALLOW, METADATA_ALLOW_METHODS),
+        ],
+        Json(json!({
+            "errors": [GraphQlError::new(
+                format!("Expected {name:?} param to be empty or an object, but given string."),
+                "BAD_REQUEST",
+            )
+            .to_json()]
+        })),
+    )
+        .into_response()
+}
+
+/// Reads a form body the way the reference does: pairs in request order, the first unrecognised
+/// name deciding the refusal and every value kept as the string it decoded to.
+fn form_body_parameters(body: &[u8]) -> Result<GraphqlRequestBody, Box<Response>> {
+    let text = String::from_utf8_lossy(body);
+    let mut parameters = GraphqlRequestBody {
+        query: None,
+        operation_name: None,
+        variables: None,
+        extensions: None,
+    };
+
+    for pair in text.split('&').filter(|pair| !pair.is_empty()) {
+        let (raw_name, raw_value) = pair.split_once('=').unwrap_or((pair, ""));
+        let name = form_field_decoded(raw_name);
+        let value = form_field_decoded(raw_value);
+        match name.as_str() {
+            "query" => parameters.query = Some(value),
+            "operationName" => parameters.operation_name = Some(value),
+            "variables" if !value.is_empty() => parameters.variables = Some(Value::String(value)),
+            "extensions" if !value.is_empty() => parameters.extensions = Some(Value::String(value)),
+            other => return Err(Box::new(form_parameter_refusal_response(other))),
+        }
+    }
+
+    Ok(parameters)
+}
+
+fn form_field_decoded(raw: &str) -> String {
+    percent_encoding::percent_decode_str(&raw.replace('+', " "))
+        .decode_utf8_lossy()
+        .into_owned()
+}
+
+/// The reference checks `variables` and `extensions` for object shape after it has settled the
+/// document, and a form value reaches that check as the string it is.
+fn string_parameter_name(parameters: &GraphqlRequestBody) -> Option<&'static str> {
+    if matches!(parameters.variables, Some(Value::String(_))) {
+        return Some("variables");
+    }
+    if matches!(parameters.extensions, Some(Value::String(_))) {
+        return Some("extensions");
+    }
+    None
 }
 
 fn subscription_not_configured_response(_headers: &HeaderMap) -> Response {
@@ -4577,13 +4726,19 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
             field_entry("currencyCode", scalar_type("String")),
         ],
     }));
+    let mut rich_text_object_fields = vec![
+        field_entry("blocknote", scalar_type("String")),
+        field_entry("markdown", scalar_type("String")),
+        field_entry("tiptap", scalar_type("String")),
+    ];
+    if let Some(reason) = super::schema::input_field_deprecation("RichText", "blocknote") {
+        rich_text_object_fields[0]["isDeprecated"] = json!(true);
+        rich_text_object_fields[0]["deprecationReason"] = json!(reason);
+    }
     specs.push(json!({
         "kind": "OBJECT",
         "name": "RichText",
-        "fields": [
-            field_entry("markdown", scalar_type("String")),
-            field_entry("tiptap", scalar_type("String")),
-        ],
+        "fields": rich_text_object_fields,
     }));
 
     let uuid_filter_fields = vec![
@@ -4621,6 +4776,43 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         "name": "DateTimeFilter",
         "inputFields": date_time_filter_fields,
     }));
+
+    let string_filter_fields = vec![
+        input_value_entry("eq", scalar_type("String")),
+        input_value_entry("gt", scalar_type("String")),
+        input_value_entry("gte", scalar_type("String")),
+        input_value_entry("in", list(non_null(scalar_type("String")))),
+        input_value_entry("lt", scalar_type("String")),
+        input_value_entry("lte", scalar_type("String")),
+        input_value_entry("neq", scalar_type("String")),
+        input_value_entry("startsWith", scalar_type("String")),
+        input_value_entry("endsWith", scalar_type("String")),
+        input_value_entry("like", scalar_type("String")),
+        input_value_entry("ilike", scalar_type("String")),
+        input_value_entry("regex", scalar_type("String")),
+        input_value_entry("iregex", scalar_type("String")),
+        input_value_entry("is", schema_type("ENUM", "FilterIs")),
+    ];
+    specs.push(json!({
+        "kind": "INPUT_OBJECT",
+        "name": "StringFilter",
+        "inputFields": string_filter_fields,
+    }));
+    let mut rich_text_filter_input = input_object_spec(
+        String::from("RichTextFilterInput"),
+        vec![
+            (String::from("blocknote"), String::from("StringFilter")),
+            (String::from("markdown"), String::from("StringFilter")),
+            (String::from("tiptap"), String::from("StringFilter")),
+        ],
+    );
+    let rich_text_filter_fields = rich_text_filter_input["inputFields"]
+        .as_array_mut()
+        .expect("rich text filter input fields");
+    for entry in rich_text_filter_fields.iter_mut() {
+        entry["type"] = schema_type("INPUT_OBJECT", "StringFilter");
+    }
+    specs.push(rich_text_filter_input);
     specs.push(json!({
         "kind": "INPUT_OBJECT",
         "name": "ObjectRecordFilterInput",
@@ -7688,6 +7880,156 @@ mod tests {
         assert_eq!(target["fields"].as_array().expect("fields").len(), 4);
         assert_eq!(signed["kind"], "OBJECT");
         assert_eq!(signed["fields"].as_array().expect("fields").len(), 5);
+    }
+
+    /// `abortFileUpload` answers `Boolean!` for a single required `fileId` and exists only on
+    /// this plane: the reference serves no abort root on either plane, so the shape is pinned by
+    /// the shipped file-upload caller rather than by a reference contract.
+    #[test]
+    fn the_abort_file_upload_core_root_keeps_the_shape_its_caller_sends() {
+        let specs = schema_type_specs(&WorkspaceSchema::build(&FlatWorkspaceMaps::default()));
+        let mutation = specs
+            .iter()
+            .find(|spec| spec["name"] == "Mutation")
+            .expect("Mutation type");
+        let abort = mutation["fields"]
+            .as_array()
+            .expect("mutation fields")
+            .iter()
+            .find(|entry| entry["name"] == "abortFileUpload")
+            .cloned()
+            .expect("abortFileUpload field");
+        let args = abort["args"].as_array().expect("abort args");
+
+        assert_eq!(
+            args.iter()
+                .map(|arg| arg["name"].as_str().expect("arg name"))
+                .collect::<Vec<_>>(),
+            ["fileId"],
+            "abortFileUpload gained or lost an argument the shipped caller never sends"
+        );
+        assert_eq!(args[0]["type"]["kind"], "NON_NULL");
+        assert_eq!(args[0]["type"]["ofType"]["name"], "String");
+        assert_eq!(abort["type"]["kind"], "NON_NULL");
+        assert_eq!(abort["type"]["ofType"]["name"], "Boolean");
+    }
+
+    #[test]
+    fn the_core_plane_declares_the_rich_text_filter_family() {
+        let schema = single_composite_field_schema(FieldMetadataType::RichText);
+        let published = |name: &str, slot: &str| -> Vec<Value> {
+            let answer = core_introspect(
+                &schema,
+                &format!(
+                    "query {{ __type(name: \"{name}\") {{ kind {slot}(includeDeprecated: true) {{ \
+                     name isDeprecated deprecationReason type {{ kind name ofType {{ kind name \
+                     ofType {{ kind name }} }} }} }} }} }}"
+                ),
+            );
+            assert_eq!(
+                answer["kind"].as_str(),
+                Some(if slot == "fields" {
+                    "OBJECT"
+                } else {
+                    "INPUT_OBJECT"
+                }),
+                "{name} published the wrong kind: {answer}"
+            );
+            answer[slot]
+                .as_array()
+                .unwrap_or_else(|| panic!("{name} publishes no {slot}: {answer}"))
+                .clone()
+        };
+        let names = |entries: &[Value]| -> Vec<String> {
+            entries
+                .iter()
+                .map(|entry| entry["name"].as_str().unwrap_or_default().to_string())
+                .collect()
+        };
+
+        let rich_text = published("RichText", "fields");
+        assert_eq!(names(&rich_text), ["blocknote", "markdown", "tiptap"]);
+        assert_eq!(rich_text[0]["isDeprecated"], json!(true));
+        assert_eq!(
+            rich_text[0]["deprecationReason"],
+            json!(super::super::schema::RICH_TEXT_BLOCKNOTE_DEPRECATION_REASON)
+        );
+        assert_eq!(rich_text[1]["isDeprecated"], json!(false));
+        assert_eq!(rich_text[1]["deprecationReason"], Value::Null);
+        assert_eq!(rich_text[1]["type"]["kind"], "SCALAR");
+        assert_eq!(rich_text[1]["type"]["name"], "String");
+
+        let string_filter = published("StringFilter", "inputFields");
+        assert_eq!(
+            names(&string_filter),
+            [
+                "eq",
+                "gt",
+                "gte",
+                "in",
+                "lt",
+                "lte",
+                "neq",
+                "startsWith",
+                "endsWith",
+                "like",
+                "ilike",
+                "regex",
+                "iregex",
+                "is"
+            ]
+        );
+        let in_field = &string_filter[3];
+        assert_eq!(in_field["type"]["kind"], "LIST");
+        assert_eq!(in_field["type"]["ofType"]["kind"], "NON_NULL");
+        assert_eq!(
+            in_field["type"]["ofType"]["ofType"]["name"].as_str(),
+            Some("String")
+        );
+        let is_field = &string_filter[13];
+        assert_eq!(is_field["type"]["kind"], "ENUM");
+        assert_eq!(is_field["type"]["name"], "FilterIs");
+        for entry in string_filter.iter().take(13) {
+            if entry["name"] == json!("in") {
+                continue;
+            }
+            assert_eq!(
+                (
+                    entry["type"]["kind"].as_str(),
+                    entry["type"]["name"].as_str()
+                ),
+                (Some("SCALAR"), Some("String")),
+                "{} lost its scalar type",
+                entry["name"]
+            );
+        }
+
+        let rich_text_filter = published("RichTextFilterInput", "inputFields");
+        assert_eq!(
+            names(&rich_text_filter),
+            ["blocknote", "markdown", "tiptap"]
+        );
+        for entry in &rich_text_filter {
+            assert_eq!(entry["type"]["kind"], "INPUT_OBJECT");
+            assert_eq!(entry["type"]["name"], "StringFilter");
+        }
+        assert_eq!(rich_text_filter[0]["isDeprecated"], json!(true));
+        assert_eq!(
+            rich_text_filter[0]["deprecationReason"],
+            json!(super::super::schema::RICH_TEXT_BLOCKNOTE_DEPRECATION_REASON)
+        );
+        assert_eq!(rich_text_filter[1]["isDeprecated"], json!(false));
+        assert_eq!(rich_text_filter[1]["deprecationReason"], Value::Null);
+
+        let sdl = schema.sdl();
+        assert!(sdl.contains("input StringFilter {"), "{sdl}");
+        assert!(
+            sdl.contains(&format!(
+                "input RichTextFilterInput {{\n  blocknote: StringFilter @deprecated(reason: \"{}\")\n",
+                super::super::schema::RICH_TEXT_BLOCKNOTE_DEPRECATION_REASON
+            )),
+            "the printed core SDL lost the blocknote deprecation on RichTextFilterInput"
+        );
     }
 
     fn rich_type_schema() -> WorkspaceSchema {
@@ -11895,6 +12237,210 @@ mod tests {
             3
         );
         assert_eq!(connection["pageInfo"]["hasNextPage"], json!(false));
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    async fn core_frame_leg(
+        state: &AppState,
+        auth: &AuthContext,
+        method: Method,
+        uri: &str,
+        content_type: Option<&str>,
+        body: &str,
+    ) -> (u16, String, String) {
+        use tower::ServiceExt as _;
+
+        let mut builder = Request::builder().method(method).uri(uri);
+        if let Some(content_type) = content_type {
+            builder = builder.header(CONTENT_TYPE, content_type);
+        }
+        let mut request = builder
+            .body(Body::from(body.to_string()))
+            .expect("building the core frame request");
+        request.extensions_mut().insert(auth.clone());
+
+        let response = router()
+            .with_state(state.clone())
+            .oneshot(request)
+            .await
+            .expect("serving the core frame request");
+        let status = response.status().as_u16();
+        let allow = response
+            .headers()
+            .get(ALLOW)
+            .and_then(|value| value.to_str().ok())
+            .unwrap_or_default()
+            .to_string();
+        let bytes = axum::body::to_bytes(response.into_body(), 512_000)
+            .await
+            .expect("reading the core frame response");
+
+        (status, allow, String::from_utf8_lossy(&bytes).into_owned())
+    }
+
+    #[tokio::test]
+    async fn a_refused_core_request_keeps_the_reference_frame_for_its_leg() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!("skipping, NUDGE_TEST_DATABASE_URL is not set");
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeded core-frame workspace");
+        let auth = seeded_connection_auth(&seeded).await;
+
+        let query_less = "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}".to_string();
+        let unexpected = |name: &str| {
+            format!("{{\"errors\":[{{\"message\":\"Unexpected parameter \\\"{name}\\\" in the request body.\",\"extensions\":{{\"code\":\"BAD_REQUEST\"}}}}]}}")
+        };
+        let wrong_type = |name: &str| {
+            format!("{{\"errors\":[{{\"message\":\"Expected \\\"{name}\\\" param to be empty or an object, but given string.\",\"extensions\":{{\"code\":\"BAD_REQUEST\"}}}}]}}")
+        };
+        let only_get_post = "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}".to_string();
+        let typename = "{\"data\":{\"__typename\":\"Query\"}}".to_string();
+
+        let urlencoded = Some("application/x-www-form-urlencoded");
+        let json = Some("application/json");
+
+        for (label, method, uri, content_type, body, want) in [
+            (
+                "get without a document",
+                Method::GET,
+                "/",
+                None,
+                "",
+                (200, "GET, POST", &query_less),
+            ),
+            (
+                "get with an empty document",
+                Method::GET,
+                "/?query=",
+                None,
+                "",
+                (200, "GET, POST", &query_less),
+            ),
+            (
+                "post without a content type",
+                Method::POST,
+                "/",
+                None,
+                "{}",
+                (400, "", &unexpected("{}")),
+            ),
+            (
+                "post urlencoded unknown parameters",
+                Method::POST,
+                "/",
+                urlencoded,
+                "foo=1&bar=2",
+                (400, "", &unexpected("foo")),
+            ),
+            (
+                "post urlencoded document",
+                Method::POST,
+                "/",
+                urlencoded,
+                "query=%7B__typename%7D",
+                (200, "", &typename),
+            ),
+            (
+                "post urlencoded variables",
+                Method::POST,
+                "/",
+                urlencoded,
+                "query=%7B__typename%7D&variables=%7B%22x%22%3A1%7D",
+                (400, "GET, POST", &wrong_type("variables")),
+            ),
+            (
+                "post urlencoded extensions",
+                Method::POST,
+                "/",
+                urlencoded,
+                "query=%7B__typename%7D&extensions=%7B%7D",
+                (400, "GET, POST", &wrong_type("extensions")),
+            ),
+            (
+                "post urlencoded without a document",
+                Method::POST,
+                "/",
+                urlencoded,
+                "operationName=x",
+                (200, "GET, POST", &query_less),
+            ),
+            (
+                "post a media type neither plane parses",
+                Method::POST,
+                "/",
+                Some("application/vnd.api+json"),
+                "{}",
+                (415, "", &String::new()),
+            ),
+            (
+                "post json with a document",
+                Method::POST,
+                "/",
+                json,
+                "{\"query\":\"{__typename}\"}",
+                (200, "", &typename),
+            ),
+            (
+                "post json without a charset",
+                Method::POST,
+                "/",
+                Some("application/json;charset=UTF-8"),
+                "{\"query\":\"{__typename}\"}",
+                (200, "", &typename),
+            ),
+            (
+                "post application/graphql",
+                Method::POST,
+                "/",
+                Some("application/graphql"),
+                "{__typename}",
+                (200, "", &typename),
+            ),
+            (
+                "put",
+                Method::PUT,
+                "/",
+                json,
+                "{}",
+                (405, "GET, POST", &only_get_post),
+            ),
+            (
+                "delete",
+                Method::DELETE,
+                "/",
+                None,
+                "",
+                (405, "GET, POST", &only_get_post),
+            ),
+            (
+                "head",
+                Method::HEAD,
+                "/",
+                None,
+                "",
+                (405, "GET, POST", &String::new()),
+            ),
+        ] {
+            let (status, allow, text) =
+                core_frame_leg(&seeded.state, &auth, method, uri, content_type, body).await;
+            assert_eq!(
+                (status, allow.as_str(), text.as_str()),
+                (want.0, want.1, want.2.as_str()),
+                "the core plane framed the {label} leg differently: {status} allow={allow:?} body={text:?}"
+            );
+            assert_eq!(
+                text.len(),
+                want.2.len(),
+                "the {label} leg declares the payload it carries"
+            );
+        }
 
         test_support::drop_workspace(&seeded).await;
     }

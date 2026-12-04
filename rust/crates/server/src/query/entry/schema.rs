@@ -258,6 +258,12 @@ impl WorkspaceSchema {
         sdl.push_str("enum FilterIs {\n  NULL\n  NOT_NULL\n}\n\n");
         sdl.push_str("input UUIDFilter {\n  eq: UUID\n  gt: UUID\n  gte: UUID\n  in: [UUID]\n  lt: UUID\n  lte: UUID\n  neq: UUID\n  is: FilterIs\n}\n\n");
         sdl.push_str("input DateTimeFilter {\n  eq: DateTime\n  gt: DateTime\n  gte: DateTime\n  in: [DateTime!]\n  lt: DateTime\n  lte: DateTime\n  neq: DateTime\n  is: FilterIs\n  gtField: String\n  gteField: String\n  ltField: String\n  lteField: String\n}\n\n");
+        let rich_text_filter_name = String::from("RichTextFilterInput");
+        sdl.push_str("input StringFilter {\n  eq: String\n  gt: String\n  gte: String\n  in: [String!]\n  lt: String\n  lte: String\n  neq: String\n  startsWith: String\n  endsWith: String\n  like: String\n  ilike: String\n  regex: String\n  iregex: String\n  is: FilterIs\n}\n\n");
+        sdl.push_str(&format!(
+            "input {rich_text_filter_name} {{\n  blocknote: StringFilter{}\n  markdown: StringFilter\n  tiptap: StringFilter\n}}\n\n",
+            deprecation_suffix(&rich_text_filter_name, "blocknote")
+        ));
         sdl.push_str("input ObjectRecordFilterInput {\n  and: [ObjectRecordFilterInput]\n  not: ObjectRecordFilterInput\n  or: [ObjectRecordFilterInput]\n  id: UUIDFilter\n  createdAt: DateTimeFilter\n  updatedAt: DateTimeFilter\n  deletedAt: DateTimeFilter\n}\n\n");
         sdl.push_str("type PageInfo {\n  startCursor: String\n  endCursor: String\n  hasNextPage: Boolean!\n  hasPreviousPage: Boolean!\n}\n\n");
         sdl.push_str("enum DateGranularityEnum {\n  DAY\n  MONTH\n  QUARTER\n  YEAR\n  WEEK\n  DAY_OF_THE_WEEK\n  MONTH_OF_THE_YEAR\n  QUARTER_OF_THE_YEAR\n  NONE\n}\n\n");

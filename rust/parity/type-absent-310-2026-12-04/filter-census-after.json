@@ -1,0 +1,55 @@
+{
+ "portAfter": {
+  "cursors": 0,
+  "enumFilter": 0,
+  "filter": 3,
+  "filterInput": 40,
+  "total": 648
+ },
+ "portRichTextKinds": {
+  "RichText": "OBJECT",
+  "RichTextFilterInput": "INPUT_OBJECT",
+  "StringFilter": "INPUT_OBJECT"
+ },
+ "refFilterInputMissing": [
+  "ActorFilterInput",
+  "AddressFilterInput",
+  "CurrencyFilterInput",
+  "EmailsFilterInput",
+  "FullNameFilterInput",
+  "LinksFilterInput",
+  "PhonesFilterInput"
+ ],
+ "refFilterMissing": [
+  "ActorSourceEnumFilter",
+  "AgentChatThreadConversationTypeEnumFilter",
+  "ArrayFilter",
+  "AttachmentFileCategoryEnumFilter",
+  "BigFloatFilter",
+  "BlocklistScopeEnumFilter",
+  "BooleanFilter",
+  "CalendarEventParticipantResponseStatusEnumFilter",
+  "CallRecordingRecordingRequestStatusEnumFilter",
+  "CallRecordingStatusEnumFilter",
+  "FloatFilter",
+  "IntFilter",
+  "MessageCampaignStatusEnumFilter",
+  "MessageChannelMessageAssociationDirectionEnumFilter",
+  "MessageParticipantRoleEnumFilter",
+  "OpportunityStageEnumFilter",
+  "RawJsonFilter",
+  "TSVectorFilter",
+  "TaskStatusEnumFilter",
+  "WorkflowRunStatusEnumFilter",
+  "WorkspaceMemberDateFormatEnumFilter",
+  "WorkspaceMemberNumberFormatEnumFilter",
+  "WorkspaceMemberTimeFormatEnumFilter"
+ ],
+ "reference": {
+  "cursors": 2,
+  "enumFilter": 16,
+  "filter": 26,
+  "filterInput": 46,
+  "total": 664
+ }
+}

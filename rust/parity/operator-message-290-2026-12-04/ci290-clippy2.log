@@ -1,0 +1,37 @@
+    Checking nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/core-introspection/rust/crates/server)
+warning: taken reference of right operand
+   --> crates/server/src/query/entry/graphql.rs:110:8
+    |
+110 |     if request.method() == &Method::GET {
+    |        ^^^^^^^^^^^^^^^^^^^^------------
+    |                            |
+    |                            help: use the right value directly: `Method::GET`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#op_ref
+    = note: `#[warn(clippy::op_ref)]` on by default
+
+warning: taken reference of right operand
+   --> crates/server/src/query/entry/graphql.rs:113:8
+    |
+113 |     if request.method() != &Method::POST {
+    |        ^^^^^^^^^^^^^^^^^^^^-------------
+    |                            |
+    |                            help: use the right value directly: `Method::POST`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#op_ref
+
+warning: the `Err`-variant returned from this function is very large
+   --> crates/server/src/query/entry/graphql.rs:587:41
+    |
+587 | fn form_body_parameters(body: &[u8]) -> Result<GraphqlRequestBody, Response> {
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the `Err`-variant is at least 128 bytes
+    |
+    = help: try reducing the size of `axum::http::Response<axum::body::Body>`, for example by boxing large elements or replacing it with `Box<axum::http::Response<axum::body::Body>>`
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#result_large_err
+    = note: `#[warn(clippy::result_large_err)]` on by default
+
+warning: `nudge-server` (lib) generated 3 warnings (run `cargo clippy --fix --lib -p nudge-server -- ` to apply 2 suggestions)
+warning: `nudge-server` (lib test) generated 3 warnings (3 duplicates)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.28s
+CLIPPY2_RC=0
+CLIPPY2_WARNINGS=5

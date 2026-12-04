@@ -1,0 +1,284 @@
+{
+  "target": "reference",
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "route": "/objects/people",
+  "capturedAt": "2026-12-04T08:56:10.637Z",
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "idle": {
+    "tokens": {
+      "--t-animation-duration-instant": ".075",
+      "--t-animation-duration-fast": ".15",
+      "--t-animation-duration-normal": ".3",
+      "--t-animation-duration-slow": "1.5",
+      "--t-font-size-sm": ".92rem",
+      "--t-font-size-md": "1rem"
+    },
+    "filterButton": {
+      "cls": [
+        "_button_1tycy_1",
+        "_button_k3e4y_1"
+      ],
+      "rect": {
+        "x": 1270.09,
+        "y": 55.5,
+        "w": 48.77,
+        "h": 24
+      },
+      "transitionProperty": "background",
+      "transitionDuration": "0.1s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "cursor": "pointer",
+      "outline": "color(display-p3 0.4 0.4 0.4) none 3px"
+    },
+    "sortButton": {
+      "cls": [
+        "_button_1tycy_1",
+        "_button_k3e4y_1"
+      ],
+      "rect": {
+        "x": 1320.86,
+        "y": 55.5,
+        "w": 43.5,
+        "h": 24
+      },
+      "transitionProperty": "background",
+      "transitionDuration": "0.1s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "cursor": "pointer",
+      "outline": "color(display-p3 0.4 0.4 0.4) none 3px"
+    },
+    "optionsButton": {
+      "cls": [
+        "_button_1tycy_1",
+        "_button_k3e4y_1"
+      ],
+      "rect": {
+        "x": 1366.36,
+        "y": 55.5,
+        "w": 65.64,
+        "h": 24
+      },
+      "transitionProperty": "background",
+      "transitionDuration": "0.1s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "cursor": "pointer",
+      "outline": "color(display-p3 0.4 0.4 0.4) none 3px"
+    },
+    "headerCell": null,
+    "row": {
+      "cls": [
+        "slojy2m"
+      ],
+      "rect": {
+        "x": 221,
+        "y": 121,
+        "w": 1332,
+        "h": 33
+      },
+      "transitionProperty": "all",
+      "transitionDuration": "0s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "opacity": "1",
+      "cursor": "auto",
+      "outline": "color(display-p3 0.2 0.2 0.2) none 3px"
+    },
+    "cell": {
+      "cls": [
+        "table-cell",
+        "record-table-column-drag-and-drop",
+        "s1e51d2w"
+      ],
+      "rect": {
+        "x": 221,
+        "y": 121,
+        "w": 12,
+        "h": 33
+      },
+      "transitionProperty": "all",
+      "transitionDuration": "0s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "color(display-p3 1 1 1)",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "opacity": "1",
+      "cursor": "auto",
+      "outline": "color(display-p3 0.2 0.2 0.2) none 3px"
+    },
+    "skeleton": null
+  },
+  "hovered": {
+    "tokens": {
+      "--t-animation-duration-instant": ".075",
+      "--t-animation-duration-fast": ".15",
+      "--t-animation-duration-normal": ".3",
+      "--t-animation-duration-slow": "1.5",
+      "--t-font-size-sm": ".92rem",
+      "--t-font-size-md": "1rem"
+    },
+    "filterButton": {
+      "cls": [
+        "_button_1tycy_1",
+        "_button_k3e4y_1"
+      ],
+      "rect": {
+        "x": 1270.09,
+        "y": 55.5,
+        "w": 48.77,
+        "h": 24
+      },
+      "transitionProperty": "background",
+      "transitionDuration": "0.1s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "color(display-p3 0 0 0 / 0.039)",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "cursor": "pointer",
+      "outline": "color(display-p3 0.4 0.4 0.4) none 3px"
+    },
+    "sortButton": {
+      "cls": [
+        "_button_1tycy_1",
+        "_button_k3e4y_1"
+      ],
+      "rect": {
+        "x": 1320.86,
+        "y": 55.5,
+        "w": 43.5,
+        "h": 24
+      },
+      "transitionProperty": "background",
+      "transitionDuration": "0.1s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "cursor": "pointer",
+      "outline": "color(display-p3 0.4 0.4 0.4) none 3px"
+    },
+    "optionsButton": {
+      "cls": [
+        "_button_1tycy_1",
+        "_button_k3e4y_1"
+      ],
+      "rect": {
+        "x": 1366.36,
+        "y": 55.5,
+        "w": 65.64,
+        "h": 24
+      },
+      "transitionProperty": "background",
+      "transitionDuration": "0.1s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "cursor": "pointer",
+      "outline": "color(display-p3 0.4 0.4 0.4) none 3px"
+    },
+    "headerCell": null,
+    "row": {
+      "cls": [
+        "slojy2m"
+      ],
+      "rect": {
+        "x": 221,
+        "y": 121,
+        "w": 1332,
+        "h": 33
+      },
+      "transitionProperty": "all",
+      "transitionDuration": "0s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "opacity": "1",
+      "cursor": "auto",
+      "outline": "color(display-p3 0.2 0.2 0.2) none 3px"
+    },
+    "cell": {
+      "cls": [
+        "table-cell",
+        "record-table-column-drag-and-drop",
+        "s1e51d2w"
+      ],
+      "rect": {
+        "x": 221,
+        "y": 121,
+        "w": 12,
+        "h": 33
+      },
+      "transitionProperty": "all",
+      "transitionDuration": "0s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "color(display-p3 1 1 1)",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "opacity": "1",
+      "cursor": "auto",
+      "outline": "color(display-p3 0.2 0.2 0.2) none 3px"
+    },
+    "skeleton": null
+  }
+}

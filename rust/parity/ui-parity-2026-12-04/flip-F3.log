@@ -1,0 +1,134 @@
+   Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-parity/rust/crates/front-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.01s
+     Running unittests src/main.rs (/tmp/nudge-target-ui-parity-native/debug/deps/nudge_front_app-1784108bb922ffa0)
+
+running 1 test
+test record_index::tests::the_filter_cta_css_carries_the_reference_geometry ... FAILED
+
+failures:
+
+---- record_index::tests::the_filter_cta_css_carries_the_reference_geometry stdout ----
+
+thread 'record_index::tests::the_filter_cta_css_carries_the_reference_geometry' (43160476) panicked at crates/front-app/src/record_index.rs:7225:9:
+the reference filter dropdown measures 322px wide: .record-index-toolbar-button {
+  box-sizing: border-box;
+  padding: 0 var(--t-spacing-2);
+  border: 1px solid transparent;
+  border-radius: 16px;
+}
+
+.record-index-toolbar-button[data-active] {
+  color: var(--t-font-color-secondary);
+  background: color(display-p3 0 0 0 / 0.078);
+}
+
+.record-index-toolbar-button[data-active]:hover:not(:disabled) {
+  background: color(display-p3 0 0 0 / 0.078);
+}
+
+.record-index-toolbar-actions .record-filter-popover {
+  display: contents;
+}
+
+.record-index-toolbar-actions .record-filter-popover[data-state="open"] > .t-popover-trigger {
+  background: var(--t-background-transparent-medium);
+}
+
+.t-popover-content.record-filter-popover {
+  box-sizing: border-box;
+  width: 320px;
+  min-width: 322px;
+  max-block-size: var(--available-height, 80vh);
+  gap: 0;
+  padding: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  transition: none;
+}
+
+.record-filter-header {
+  display: flex;
+  box-sizing: border-box;
+  flex: none;
+  align-items: center;
+  gap: 0;
+  min-block-size: 33px;
+  padding: 4px;
+  border-radius: 12px 12px 0 0;
+}
+
+.record-filter-close {
+  display: inline-flex;
+  flex: none;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  color: var(--t-font-color-tertiary);
+  background: transparent;
+  cursor: pointer;
+  transition: var(--t-clickable-element-background-transition);
+}
+
+.record-filter-close:hover {
+  background: var(--t-background-tertiary);
+}
+
+.record-filter-title {
+  padding: 0 var(--t-spacing-1);
+  color: var(--t-font-color-primary);
+  font-family: var(--t-font-family);
+  font-size: var(--t-font-size-md);
+  font-weight: var(--t-font-weight-medium);
+}
+
+.record-filter-form {
+  display: flex;
+  box-sizing: border-box;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--t-spacing-2);
+  padding: var(--t-spacing-2);
+  overflow-y: auto;
+}
+
+.record-filter-search {
+  display: flex;
+  box-sizing: border-box;
+  flex: none;
+  align-items: center;
+  gap: var(--t-spacing-2);
+  min-block-size: 36px;
+}
+
+.record-filter-search .t-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.record-filter-rules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--t-spacing-2);
+}
+
+.record-filter-actions {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  gap: var(--t-spacing-2);
+}
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    record_index::tests::the_filter_cta_css_carries_the_reference_geometry
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 498 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-front-app --bin nudge-front-app`
