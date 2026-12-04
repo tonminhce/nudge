@@ -274,3 +274,48 @@ was written, which is why it was safe to run against the fixture database.
 **Decision: keep both registrations.** They remain 2 permanently-open rows and that is the honest state.
 It also fixes the arithmetic for the next batch: of the 29 classified auth rows, those 2 will never move
 on root work, so the root-and-caller-blocked set that MC's stub roots can unlock is **27**, not 29.
+
+## The last frontend REST caller: `/auth/sign-up` still cannot move (measured on the merged tip)
+
+All six public auth roots are real now (`6ed6aa315` "Route the six public auth roots through their auth
+handlers instead of the stub node", in `origin/main` `20ec9439`, which this branch merged at `36ff0c56`):
+`metadata/api/handlers.rs:1446`-`:1461` arms `SIGN_UP_FIELD`, `EMAIL_PASSWORD_RESET_LINK_FIELD`,
+`VALIDATE_PASSWORD_RESET_TOKEN_FIELD`, `UPDATE_PASSWORD_VIA_RESET_TOKEN_FIELD`,
+`RESEND_EMAIL_VERIFICATION_TOKEN_FIELD`, `VERIFY_EMAIL_AND_GET_LOGIN_TOKEN_FIELD`, and **none of the six
+appears in `const STUB_ROOTS` any more** (`grep -c 'name: "signUp"' metadata/api/service.rs` → 0). So the
+rows 2-7 "STUB" notes above are superseded, and the onboarding quartet did migrate:
+`onboarding.rs:1325`-`:1328` now lists those four paths inside a `!product.contains(..)` assertion, i.e.
+the REST literals are gone from the shipped module body.
+
+One live REST call is left in the whole frontend: `front-app/src/auth.rs:387` (`post_json("/auth/sign-up")`,
+called from `auth.rs:145`). It cannot be retargeted onto the now-real `signUp` arm, and the reason is not
+stubness:
+
+- The port's `signUp` argument table is **already reference-shaped**: `email`, `password`, `captchaToken`,
+  `locale`, `verifyEmailRedirectPath`, `affiliatePartnerName` (`metadata/api/selection.rs:6894`-`:6904`),
+  and the reference's own DTO is `SignUpWithoutWorkspaceInput` — its resolver calls
+  `signInUpService.signUpWithoutWorkspace` (`twenty-2610/.../auth/auth.resolver.ts:587`-`:600`) and creates
+  **no workspace**.
+- The port's REST step is one-shot: the SPA sends `workspaceDisplayName` (`auth.rs:391`) and reads back
+  `accessToken` + `workspaceId` (`auth.rs:397`-`:404`), because `handlers.rs:2053`-`:2060` calls
+  `auth::service::sign_up` with `workspace_display_name: None`. Adding that argument to the port's
+  `signUp` DTO would be a deliberate divergence from the reference signature — it would trade one
+  `route-extra` row for an argument-shape row, so it is not the fix.
+
+**The reference-faithful carrier already exists on the port and is only un-armed:**
+`signUpInNewWorkspace(input: SignUpInNewWorkspaceInput)` — the port declares the input with exactly the
+four reference fields (`selection.rs:10635`-`:10642`: `affiliatePartnerName`, `captchaToken`,
+`displayName`, `subdomain`; reference DTO
+`twenty-2610/.../auth/dto/sign-up-in-new-workspace.input.ts:18`-`:34`), but the root is still a stub member
+of `STUB_ROOTS` (`service.rs:13708`, `return_type` on the mutation side). The reference resolver is
+`@AuthUser`-guarded (`auth.resolver.ts:749`-`:753`), so this is an **authenticated** dispatch, not a
+`dispatch_public` arm.
+
+**Ask for `metadata/api/**` (MC's write set, not mine):** make `signUpInNewWorkspace` real — drop it from
+`STUB_ROOTS` and arm it against the existing `auth::service::sign_up` workspace-creation path, passing
+`displayName`/`subdomain` from the input. Once it answers a created workspace with the requested
+`displayName`, this lane migrates `auth.rs:383`-`:409` to `signUp` → `signUpInNewWorkspace` (two calls,
+the reference's own order), rewrites the `auth.rs:573`/`:604`-style pin for `/auth/sign-up`, and the
+`UI_PARITY.md:6994` row closes. Introspection cannot settle any of this at runtime — both planes answer
+`GraphQL introspection has been disabled` (measured on `:3001` and on the lane boot `:3067`,
+`/tmp/intro-debug.sh`), so the DTO comparison above is source-based on purpose.
