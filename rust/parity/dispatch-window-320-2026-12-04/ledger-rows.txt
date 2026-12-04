@@ -1,0 +1,22 @@
+# rows lines + family histograms, same tip dec54aa3
+
+## BEFORE (label 2026-12-04-dec54aa3-ledger)
+ledger: /Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/backend/api-surface-diff-2026-12-04-dec54aa3-ledger-ledger.md (47 groups)
+rows=82 apiDivergences=80 dataDerived=0 gaps=2
+  route-extra        35
+  route-missing      32
+  op-extra           6
+  error-contentType  5
+  error-envelope     2
+  introspection      1
+  framing            1
+
+## AFTER (label 2026-12-04-dec54aa3-seeded)
+ledger: /Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/backend/api-surface-diff-2026-12-04-dec54aa3-seeded-ledger.md (46 groups)
+rows=50 apiDivergences=48 dataDerived=0 gaps=2
+  route-extra        35
+  op-extra           6
+  error-contentType  5
+  error-envelope     2
+  introspection      1
+  framing            1

@@ -91,6 +91,12 @@ if [ "$ready" != 1 ]; then
   exit 1
 fi
 
+# The token is minted for whatever email the creds file carries, and the differ's record legs filter by
+# the workspace that email owns. When the fixture seeded a different workspace the ports disagree and the
+# ledger reads an empty workspace, so both halves of a measurement take the same identity file.
+nudge_ledger_creds > /dev/null || true
+echo "instance creds=${NUDGE_PARITY_CREDS:-/tmp/nudge-parity-creds.json}"
+
 python3 "$WORKTREE/rust/tools/mint-port-token.py" "http://localhost:$NUDGE_PORT" "$TOKEN_FILE"
 python3 "$WORKTREE/rust/tools/mint-reference-token.py" /tmp/nudge-ref-creds.json "$REF_TOKEN_FILE"
 

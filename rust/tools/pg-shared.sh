@@ -171,3 +171,33 @@ match = re.search(r"^%s=\"?([^\"\n]+)\"?" % os.environ["NUDGE_ENV_KEY"], open(os
 print(match.group(1) if match else "")
 ' 2>/dev/null
 }
+
+# The ledger fixture and the differ both authenticate through the creds file named by
+# NUDGE_PARITY_CREDS. The canonical /tmp/nudge-parity-creds.json belongs to the UI parity lane's
+# identity, whose workspace is not the one the ledger seeds: signing in as that email while pinning
+# another workspace makes the metadata API refuse the fixture's relation create with a field-validation
+# error that reads like a product bug. The ledger therefore carries its own identity file.
+nudge_ledger_creds() {
+  if [ -n "${NUDGE_PARITY_CREDS:-}" ] && [ -r "${NUDGE_PARITY_CREDS}" ]; then
+    printf '%s' "${NUDGE_PARITY_CREDS}"
+    return 0
+  fi
+  want="${NUDGE_LEDGER_CREDS:-/tmp/nudge-ledger-creds.json}"
+  if [ -r "$want" ]; then
+    export NUDGE_PARITY_CREDS="$want"
+    printf '%s' "$want"
+    return 0
+  fi
+  printf '%s' "${NUDGE_PARITY_CREDS:-/tmp/nudge-parity-creds.json}"
+  return 1
+}
+
+nudge_creds_email() {
+  NUDGE_CREDS_FILE="$1" python3 -c '
+import json, os
+try:
+    print(json.load(open(os.environ["NUDGE_CREDS_FILE"])).get("email") or "")
+except Exception:
+    print("")
+' 2>/dev/null
+}
