@@ -31,11 +31,24 @@
 ## Worktrees and lanes
 
 - One lane = one worktree under `.worktrees/` + one branch, with exclusive file ownership.
-- After a lane's work is folded into `main`, **remove its worktree and delete its branch** in the same
-  batch (`git worktree remove <path>`, `git branch -d <name>`), and delete its `/tmp/nudge-target-*`
-  build directory once no process references it.
 - Fold with `git merge <lane-tip>` (always pass the ref), then verify with
   `git merge-tree --write-tree origin/main <tip>` before committing.
+- After a lane's work is folded into `main`, **remove its worktree, delete its branch, and delete its
+  build cache** in the same batch:
+  1. `git worktree remove <path>` then `git branch -d <name>` (only after `git merge-base
+     --is-ancestor <lane-tip> HEAD` proves the fold).
+  2. Delete the lane's build cache: `rm -rf /tmp/nudge-target-<lane>` and any
+     `.worktrees/<lane>/**/target`.
+  3. Probe first: a target dir is safe to delete only when `lsof +D <dir> | wc -l` is 0 **and**
+     `find <dir> -type f -mmin -180` is empty. An idle-looking lane can restart a build; deleting a
+     live target forces a full cold rebuild.
+- A lane builds into its own `CARGO_TARGET_DIR=/tmp/nudge-target-<lane>` and removes it when its own
+  work lands. Never point a lane at the canonical `rust/target`: the gate compiles from it, and a
+  lane building there while a gate runs corrupts the gate's fingerprint.
+- `rust/target` belongs to the gate. Never `cargo clean`, never delete `rust/target/debug/incremental`
+  while any `cargo` process from this workspace is alive (`pgrep -fl 'gate-batch|test-workspace|cargo'`).
+- Scratch dirs a session made for itself (`/tmp/*probe*/target`, one-off fixtures) get removed in the
+  same turn the measurement is captured, not left for the next batch.
 
 ## Gates
 
@@ -44,4 +57,24 @@
   `bash rust/tools/test-workspace.sh`.
 - Clippy runs with `-D warnings`. Never weaken, delete, or `#[ignore]` a failing test to make a gate
   pass; fix the product code or the fixture.
+- **The docker stack is part of the gate.** `infra-db-1`, `infra-redis-1` and `twenty-ref` stay running
+  for the whole batch: `twenty_ref` (the read-only reference database) and `nudge_workspace_test` both
+  live on `infra-db-1`. Never `docker stop`, `docker compose stop`, or `docker compose down` on them —
+  the reference then answers `getaddrinfo ENOTFOUND infra-db-1` and the harness loses its database
+  mid-run.
+- `nudge_workspace_test` is the **gate harness's** database. Before a lane runs any
+  `cargo test -p nudge-server` db_test, `pgrep -f test-workspace.sh` must return nothing: a flip script
+  that seeds or drops that database while a harness leg is running produces a red leg that is not a
+  code verdict.
+- Never hardcode a redis port in a test. The harness exports `TEST_REDIS_URL` for the port it actually
+  started and `query/runner/test_support.rs::test_config` honours it. An ambient `redis-server` left on
+  some other port is not part of the environment contract — that is how 16 redis legs went red on a
+  healthy gate. `Connection refused (os error 61)` in a harness log is the test redis, not the code;
+  `HARNESS_REDIS_REFUSALS=` stamps it, and it reads `0` on every green run.
+- A red harness leg is only a code verdict when the stamps say the environment held: `db_state=reachable`
+  at the precheck, no `DB_TRANSITION=down@` line, `HARNESS_DB_STATE=reachable` at the end, and a `0` in
+  `HARNESS_DB_LOSS_LINES`. Any of those wrong is an environment event — `docker start infra-db-1
+  infra-redis-1`, keep the logs as `/tmp/gate-<X>-runN-*.log`, and re-run. Never publish on a red leg
+  with a dead stamp. `rust/tools/pg-shared.sh` decides this state by probing the port, not by trusting
+  `docker ps`, so a daemon hiccup cannot fake a failure either.
 - Push only after the gate's `GATE_DONE` marker exists. Never force-push.

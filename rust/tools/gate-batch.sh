@@ -72,15 +72,46 @@ for SPEC in "nudge-front-core|front-core|--lib" "nudge-front-ui|front-ui|--lib" 
 done
 
 FREE=$(/bin/df -k /System/Volumes/Data | /usr/bin/tail -1 | /usr/bin/awk '{print $4}')
-STAMP "harness precheck free_kib=$FREE"
+# shellcheck source=/dev/null
+. "$REPO/rust/tools/pg-shared.sh"
+DB_STATE="$(nudge_pg_state)"
+STAMP "harness precheck free_kib=$FREE db_state=$DB_STATE"
 [ "$FREE" -ge 6000000 ] || FAIL "harness SKIPPED on disk guard (environment event, not a code verdict)"
+[ "$DB_STATE" = "reachable" ] ||
+  FAIL "harness SKIPPED: no Postgres answers on $nudge_pg_host:$nudge_pg_port ($DB_STATE; environment event, not a code verdict)"
+
+# A database that disappears mid-run fails the connection-dependent tests while every rc still reads
+# like a code verdict, so each reachability transition is stamped with its timestamp.
+(
+  prev=up
+  while :; do
+    sleep 15
+    if nudge_pg_can_connect; then cur=up; else cur=down; fi
+    if [ "$cur" != "$prev" ]; then
+      printf 'DB_TRANSITION=%s@%s\n' "$cur" "$(/bin/date -u +%FT%TZ)" >> "$GLOG"
+      prev="$cur"
+    fi
+  done
+) &
+DBWATCH=$!
 
 STAMP "harness leg start (canonical test-workspace.sh)"
 bash "$REPO/rust/tools/test-workspace.sh" > "$HLOG" 2>&1
 HRC=$?
+/usr/bin/kill "$DBWATCH" 2>/dev/null
+DB_END="$(nudge_pg_state)"
+LOST=$(/usr/bin/grep -cE 'connection closed|ConnectionRefused|PoolTimedOut|getaddrinfo|db error' "$HLOG")
+# The postgres probe only covers the database. A harness whose test redis is gone fails the
+# redis-dependent legs with `Connection refused (os error 61)` while every rc still reads like a code
+# verdict; that string appears 0 times in every green harness log, so it is a clean environment signal.
+REDIS_REFUSED=$(/usr/bin/grep -c 'Connection refused (os error 61)' "$HLOG")
 TALLY=$(/usr/bin/grep -E '^test result:' "$HLOG" | /usr/bin/awk '{p+=$4; f+=$6} END {print "passed="p" failed="f}')
 echo "HARNESS_RC=$HRC" >> "$GLOG"
-STAMP "harness leg rc=$HRC $TALLY"
+echo "HARNESS_RESULT_LINES=$(/usr/bin/grep -cE '^test result:' "$HLOG")" >> "$GLOG"
+echo "HARNESS_DB_STATE=$DB_END" >> "$GLOG"
+echo "HARNESS_DB_LOSS_LINES=$LOST" >> "$GLOG"
+echo "HARNESS_REDIS_REFUSALS=$REDIS_REFUSED" >> "$GLOG"
+STAMP "harness leg rc=$HRC $TALLY db_state=$DB_END db_loss_lines=$LOST redis_refusals=$REDIS_REFUSED transitions=$(/usr/bin/grep -c '^DB_TRANSITION=down' "$GLOG")"
 [ "$HRC" -eq 0 ] || FAIL "gate RED: harness, nothing to record as green"
 
 : > "/tmp/gate-${BATCH}-legs-green"
