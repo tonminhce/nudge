@@ -8,6 +8,7 @@ pub mod expression;
 pub mod filter;
 pub mod pending_wake_up;
 pub mod queue;
+pub mod recovery;
 pub mod repository;
 pub mod runner;
 pub mod trigger;

@@ -8,6 +8,10 @@ use sha2::Sha256;
 use sqlx::PgPool;
 use uuid::Uuid;
 
+use super::runner::status::RUN_STATUS_COMPLETED;
+use super::runner::status::RUN_STATUS_FAILED;
+use super::runner::status::RUN_STATUS_NOT_STARTED;
+use super::runner::status::RUN_STATUS_STOPPED;
 use super::trigger::WorkflowTriggerDefinition;
 use super::trigger::WorkflowTriggerType;
 
@@ -342,35 +346,20 @@ pub async fn fail_workflow_run(
     Ok(())
 }
 
-pub async fn mark_workflow_run_requeued(
-    pool: &PgPool,
-    workspace_id: Uuid,
-    workflow_run_id: Uuid,
-) -> Result<(), WorkflowError> {
-    let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
-    let table = format!("{}.\"workflowRun\"", workflow_run_table(&schema_name));
-
-    sqlx::query(sqlx::AssertSqlSafe(format!(
-        "UPDATE {table} SET \"enqueuedAt\" = now() WHERE id = $1 AND \"endedAt\" IS NULL"
-    )))
-    .bind(workflow_run_id)
-    .execute(pool)
-    .await
-    .map_err(|error| WorkflowError::Database(error.to_string()))?;
-
-    Ok(())
+pub fn staled_runs_where(status_type: &str) -> String {
+    format!(
+        "(\"status\"::text = $3 \
+         OR (\"status\" = $1::text::{status_type} \
+             AND (\"enqueuedAt\" < now() - make_interval(secs => $2::double precision) \
+                  OR \"enqueuedAt\" IS NULL)))"
+    )
 }
 
-pub async fn stale_enqueued_workflow_run_ids(
+pub async fn workflow_run_table_exists(
     pool: &PgPool,
     workspace_id: Uuid,
-    older_than_seconds: i64,
-    after_run_id: Option<Uuid>,
-    limit: i64,
-) -> Result<Vec<Uuid>, WorkflowError> {
+) -> Result<bool, WorkflowError> {
     let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
-    let table = format!("{}.\"workflowRun\"", workflow_run_table(&schema_name));
-    let status_type = workflow_run_enum_type(&schema_name, "status");
 
     let registered: bool = sqlx::query_scalar(
         "SELECT to_regclass(format('\"%s\".\"workflowRun\"', $1::text)) IS NOT NULL",
@@ -380,27 +369,181 @@ pub async fn stale_enqueued_workflow_run_ids(
     .await
     .map_err(|error| WorkflowError::Database(error.to_string()))?;
 
-    if !registered {
+    Ok(registered)
+}
+
+pub async fn stale_workflow_run_ids(
+    pool: &PgPool,
+    workspace_id: Uuid,
+    older_than_seconds: i64,
+    after_run_id: Option<Uuid>,
+    limit: i64,
+) -> Result<Vec<Uuid>, WorkflowError> {
+    if !workflow_run_table_exists(pool, workspace_id).await? {
         return Ok(Vec::new());
     }
 
+    let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
+    let table = format!("{}.\"workflowRun\"", workflow_run_table(&schema_name));
+    let where_clause = staled_runs_where(&workflow_run_enum_type(&schema_name, "status"));
+
     let ids = sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(format!(
-        "SELECT id FROM {table} \
-         WHERE status = $1::text::{status_type} \
-         AND \"endedAt\" IS NULL \
-         AND \"enqueuedAt\" < now() - make_interval(secs => $2::double precision) \
+        "SELECT id FROM {table} WHERE {where_clause} \
          AND ($4::uuid IS NULL OR id > $4) \
-         ORDER BY id ASC LIMIT $3"
+         ORDER BY id ASC LIMIT $5"
     )))
     .bind(WORKFLOW_RUN_STATUS_ENQUEUED)
     .bind(older_than_seconds as f64)
-    .bind(limit)
+    .bind(RUN_STATUS_NOT_STARTED)
     .bind(after_run_id)
+    .bind(limit)
     .fetch_all(pool)
     .await
     .map_err(|error| WorkflowError::Database(error.to_string()))?;
 
     Ok(ids)
+}
+
+pub async fn has_staled_workflow_runs(
+    pool: &PgPool,
+    workspace_id: Uuid,
+    older_than_seconds: i64,
+) -> Result<bool, WorkflowError> {
+    if !workflow_run_table_exists(pool, workspace_id).await? {
+        return Ok(false);
+    }
+
+    let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
+    let table = format!("{}.\"workflowRun\"", workflow_run_table(&schema_name));
+    let where_clause = staled_runs_where(&workflow_run_enum_type(&schema_name, "status"));
+
+    let found: Option<i64> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+        "SELECT 1 FROM {table} WHERE {where_clause} LIMIT 1"
+    )))
+    .bind(WORKFLOW_RUN_STATUS_ENQUEUED)
+    .bind(older_than_seconds as f64)
+    .bind(RUN_STATUS_NOT_STARTED)
+    .fetch_optional(pool)
+    .await
+    .map_err(|error| WorkflowError::Database(error.to_string()))?;
+
+    Ok(found.is_some())
+}
+
+pub async fn claim_staled_workflow_runs(
+    pool: &PgPool,
+    workspace_id: Uuid,
+    older_than_seconds: i64,
+    run_ids: &[Uuid],
+) -> Result<Vec<Uuid>, WorkflowError> {
+    if run_ids.is_empty() {
+        return Ok(Vec::new());
+    }
+
+    if !workflow_run_table_exists(pool, workspace_id).await? {
+        return Ok(Vec::new());
+    }
+
+    let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
+    let table = format!("{}.\"workflowRun\"", workflow_run_table(&schema_name));
+    let status_type = workflow_run_enum_type(&schema_name, "status");
+    let where_clause = staled_runs_where(status_type.as_str());
+
+    let ids = sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(format!(
+        "UPDATE {table} SET status = $1::text::{status_type}, \"enqueuedAt\" = now() \
+         WHERE {where_clause} AND id = ANY($4::uuid[]) RETURNING id"
+    )))
+    .bind(WORKFLOW_RUN_STATUS_ENQUEUED)
+    .bind(older_than_seconds as f64)
+    .bind(RUN_STATUS_NOT_STARTED)
+    .bind(run_ids)
+    .fetch_all(pool)
+    .await
+    .map_err(|error| WorkflowError::Database(error.to_string()))?;
+
+    Ok(ids)
+}
+
+pub fn stuck_runs_where(status_type: &str) -> String {
+    format!(
+        "\"status\" = $1::text::{status_type} \
+         AND \"updatedAt\" < now() - make_interval(secs => $2::double precision)"
+    )
+}
+
+pub async fn stuck_workflow_run_ids(
+    pool: &PgPool,
+    workspace_id: Uuid,
+    status: &str,
+    older_than_seconds: i64,
+    after_run_id: Option<Uuid>,
+    limit: i64,
+) -> Result<Vec<Uuid>, WorkflowError> {
+    if !workflow_run_table_exists(pool, workspace_id).await? {
+        return Ok(Vec::new());
+    }
+
+    let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
+    let table = format!("{}.\"workflowRun\"", workflow_run_table(&schema_name));
+    let where_clause = stuck_runs_where(&workflow_run_enum_type(&schema_name, "status"));
+
+    let ids = sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(format!(
+        "SELECT id FROM {table} WHERE {where_clause} \
+         AND ($4::uuid IS NULL OR id > $4) \
+         ORDER BY id ASC LIMIT $5"
+    )))
+    .bind(status)
+    .bind(older_than_seconds as f64)
+    .bind(after_run_id)
+    .bind(limit)
+    .fetch_all(pool)
+    .await
+    .map_err(|error| WorkflowError::Database(error.to_string()))?;
+
+    Ok(ids)
+}
+
+pub async fn has_stuck_workflow_runs(
+    pool: &PgPool,
+    workspace_id: Uuid,
+    status: &str,
+    older_than_seconds: i64,
+) -> Result<bool, WorkflowError> {
+    if !workflow_run_table_exists(pool, workspace_id).await? {
+        return Ok(false);
+    }
+
+    let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
+    let table = format!("{}.\"workflowRun\"", workflow_run_table(&schema_name));
+    let where_clause = stuck_runs_where(&workflow_run_enum_type(&schema_name, "status"));
+
+    let found: Option<i64> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+        "SELECT 1 FROM {table} WHERE {where_clause} LIMIT 1"
+    )))
+    .bind(status)
+    .bind(older_than_seconds as f64)
+    .fetch_optional(pool)
+    .await
+    .map_err(|error| WorkflowError::Database(error.to_string()))?;
+
+    Ok(found.is_some())
+}
+
+pub async fn stop_workflow_run(
+    pool: &PgPool,
+    workspace_id: Uuid,
+    workflow_run_id: Uuid,
+    state: &Value,
+    step_logs: &Value,
+) -> Result<(), WorkflowError> {
+    let progress = WorkflowRunProgress {
+        status: RUN_STATUS_STOPPED.to_string(),
+        state: state.clone(),
+        step_logs: step_logs.clone(),
+        finished: true,
+    };
+
+    persist_workflow_run_progress(pool, workspace_id, workflow_run_id, &progress).await
 }
 
 pub async fn provisioned_workspace_ids(
@@ -422,6 +565,140 @@ pub async fn provisioned_workspace_ids(
     .map_err(|error| WorkflowError::Database(error.to_string()))?;
 
     Ok(ids)
+}
+
+pub async fn active_workspace_ids(
+    pool: &PgPool,
+    after_workspace_id: Option<Uuid>,
+    limit: i64,
+) -> Result<Vec<Uuid>, WorkflowError> {
+    let ids = sqlx::query_scalar::<_, Uuid>(
+        "SELECT id FROM core.\"workspace\" \
+         WHERE \"databaseSchema\" IS NOT NULL \
+         AND \"activationStatus\"::text = 'ACTIVE' \
+         AND ($2::uuid IS NULL OR id > $2) \
+         ORDER BY id ASC LIMIT $1",
+    )
+    .bind(limit)
+    .bind(after_workspace_id)
+    .fetch_all(pool)
+    .await
+    .map_err(|error| WorkflowError::Database(error.to_string()))?;
+
+    Ok(ids)
+}
+
+pub async fn has_workflow_runs_to_clean(
+    pool: &PgPool,
+    workspace_id: Uuid,
+    threshold_days: i64,
+    runs_to_keep: i64,
+) -> Result<bool, WorkflowError> {
+    if !workflow_run_table_exists(pool, workspace_id).await? {
+        return Ok(false);
+    }
+
+    let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
+    let table = format!("{}.\"workflowRun\"", workflow_run_table(&schema_name));
+    let status_type = workflow_run_enum_type(&schema_name, "status");
+
+    let old_exists: Option<i64> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+        "SELECT 1 FROM {table} \
+         WHERE status IN ($1::text::{status_type}, $2::text::{status_type}) \
+         AND \"createdAt\" < now() - make_interval(days => $3::double precision) \
+         LIMIT 1"
+    )))
+    .bind(RUN_STATUS_COMPLETED)
+    .bind(RUN_STATUS_FAILED)
+    .bind(threshold_days as f64)
+    .fetch_optional(pool)
+    .await
+    .map_err(|error| WorkflowError::Database(error.to_string()))?;
+
+    if old_exists.is_some() {
+        return Ok(true);
+    }
+
+    let ended_count: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+        "SELECT count(*) FROM {table} \
+         WHERE status IN ($1::text::{status_type}, $2::text::{status_type})"
+    )))
+    .bind(RUN_STATUS_COMPLETED)
+    .bind(RUN_STATUS_FAILED)
+    .fetch_one(pool)
+    .await
+    .map_err(|error| WorkflowError::Database(error.to_string()))?;
+
+    Ok(ended_count > runs_to_keep)
+}
+
+pub async fn delete_old_workflow_runs(
+    pool: &PgPool,
+    workspace_id: Uuid,
+    threshold_days: i64,
+    batch_size: i64,
+) -> Result<usize, WorkflowError> {
+    if !workflow_run_table_exists(pool, workspace_id).await? {
+        return Ok(0);
+    }
+
+    let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
+    let table = format!("{}.\"workflowRun\"", workflow_run_table(&schema_name));
+    let status_type = workflow_run_enum_type(&schema_name, "status");
+
+    let ids = sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(format!(
+        "DELETE FROM {table} WHERE id IN ( \
+            SELECT id FROM {table} \
+            WHERE status IN ($1::text::{status_type}, $2::text::{status_type}) \
+            AND \"createdAt\" < now() - make_interval(days => $3::double precision) \
+            ORDER BY id ASC LIMIT $4) RETURNING id"
+    )))
+    .bind(RUN_STATUS_COMPLETED)
+    .bind(RUN_STATUS_FAILED)
+    .bind(threshold_days as f64)
+    .bind(batch_size)
+    .fetch_all(pool)
+    .await
+    .map_err(|error| WorkflowError::Database(error.to_string()))?;
+
+    Ok(ids.len())
+}
+
+pub async fn delete_excess_workflow_runs(
+    pool: &PgPool,
+    workspace_id: Uuid,
+    runs_to_keep: i64,
+    batch_size: i64,
+) -> Result<usize, WorkflowError> {
+    if !workflow_run_table_exists(pool, workspace_id).await? {
+        return Ok(0);
+    }
+
+    let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
+    let table = format!("{}.\"workflowRun\"", workflow_run_table(&schema_name));
+    let status_type = workflow_run_enum_type(&schema_name, "status");
+
+    let ids = sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(format!(
+        "WITH ranked_runs AS ( \
+            SELECT id, ROW_NUMBER() OVER ( \
+                PARTITION BY \"coreWorkflowId\", CASE WHEN \"coreWorkflowId\" IS NULL THEN id END \
+                ORDER BY \"createdAt\" DESC) AS rn \
+            FROM {table} \
+            WHERE status IN ($1::text::{status_type}, $2::text::{status_type}) \
+         ), runs_to_delete AS ( \
+            SELECT id FROM ranked_runs WHERE rn > $3 ORDER BY rn ASC LIMIT $4 \
+         ) \
+         DELETE FROM {table} WHERE id IN (SELECT id FROM runs_to_delete) RETURNING id"
+    )))
+    .bind(RUN_STATUS_COMPLETED)
+    .bind(RUN_STATUS_FAILED)
+    .bind(runs_to_keep)
+    .bind(batch_size)
+    .fetch_all(pool)
+    .await
+    .map_err(|error| WorkflowError::Database(error.to_string()))?;
+
+    Ok(ids.len())
 }
 
 pub fn workflow_run_trigger_settings(
@@ -746,15 +1023,9 @@ mod db_tests {
         .expect("failing the ended run");
 
         assert_eq!(
-            stale_enqueued_workflow_run_ids(
-                workspace.pool(),
-                workspace.workspace_id(),
-                120,
-                None,
-                50
-            )
-            .await
-            .expect("reading the fresh runs"),
+            stale_workflow_run_ids(workspace.pool(), workspace.workspace_id(), 120, None, 50)
+                .await
+                .expect("reading the fresh runs"),
             Vec::<Uuid>::new()
         );
         let all_workspaces = provisioned_workspace_ids(workspace.pool(), None, i64::MAX)
@@ -799,19 +1070,13 @@ mod db_tests {
             "the sweep reaches a workspace created after the ones already provisioned"
         );
         assert_eq!(
-            stale_enqueued_workflow_run_ids(
-                workspace.pool(),
-                workspace.workspace_id(),
-                0,
-                None,
-                50
-            )
-            .await
-            .expect("reading the open runs"),
+            stale_workflow_run_ids(workspace.pool(), workspace.workspace_id(), 0, None, 50)
+                .await
+                .expect("reading the open runs"),
             vec![enqueued.workflow_run_id]
         );
         assert_eq!(
-            stale_enqueued_workflow_run_ids(
+            stale_workflow_run_ids(
                 workspace.pool(),
                 workspace.workspace_id(),
                 0,
@@ -824,7 +1089,7 @@ mod db_tests {
             "a run already behind the cursor is offered once"
         );
         assert_eq!(
-            stale_enqueued_workflow_run_ids(workspace.pool(), Uuid::new_v4(), 0, None, 50)
+            stale_workflow_run_ids(workspace.pool(), Uuid::new_v4(), 0, None, 50)
                 .await
                 .expect("reading the runs of a workspace without the table"),
             Vec::<Uuid>::new()
