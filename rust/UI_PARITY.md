@@ -11636,13 +11636,12 @@ clear a ledger line without the feature, which is the failure mode the whole bat
 | who should take it | the coordinator - the work spans `modules/dashboard/**` equivalents (record insert + page-layout copy + rollback), i.e. a runner feature, not a route | - |
 
 
-<<<<<<< HEAD
 
 
 ## Batch AC leg — chat-surface two-sided DOM pair (#201, twenty-two open rows and one blocked pair, port anchors verified)
-=======
+
 ## Batch AC leg — chat-surface two-sided DOM pair (#201, twenty-six open rows and one blocked pair, port anchors verified)
->>>>>>> c8ccc4c1
+ c8ccc4c1
 
 Artifacts and the full write-up: `rust/parity/chat-surface-2/NOTES.md` §§1–11 with
 `rust/parity/chat-surface-2/artifacts/**` (reference half under `<theme>-<label>`, port half under
