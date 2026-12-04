@@ -90,6 +90,105 @@ an **enum**, the port's metadata plane already emits the enum
 `search` closes by deleting the false positive from the instrument's core-roots side (or by pairing it
 through the executor rather than `__schema`). `abortFileUpload` closes with this directory as its evidence.
 
+## 6. The upload trio is a permission-flag gate on the reference, a stub on our plane
+
+`capture-record-permissions-raw.py`-style raw bodies for the upload roots are in `legs-file-upload-raw.txt`
+(reference `/metadata`, port `/metadata`, port `/graphql`, reference `/graphql`). The reference refuses
+**both** `completeFileUpload` with an unresolvable fileId **and** `createFileUpload` with a valid
+`FileFolder` member, identically, at 212 bytes:
+
+```
+{"errors":[{"message":"Entity performing the request does not have permission","extensions":{"userFriendlyMessage":"User does not have permission.","subCode":"PERMISSION_DENIED","code":"FORBIDDEN"}}],"data":null}
+```
+
+Our metadata plane fabricates the DTO instead: 95 bytes `{"data":{"completeFileUpload":{"id":null,"path":null,"size":null,"createdAt":null,"url":null}}}`
+and 98 bytes for `createFileUpload`. The reference's `/graphql` refuses the roots outright (175-177 bytes,
+`Cannot query field "completeFileUpload" on type "Mutation".`), which is the row itself.
+
+The refusal is not identity noise. The reference resolver is
+`/Users/tonminh-mac/Documents/GitHub/twenty-2610/packages/twenty-server/src/engine/core-modules/file/file-upload/resolvers/file-upload.resolver.ts`:
+
+- `@MetadataResolver()` at `:29` - metadata plane, which is why `/graphql` has no such field.
+- `completeFileUpload` guard at `:76-90`: `requiredPermissionFlags: [PermissionFlagType.UPLOAD_FILE]`.
+- `createFileUpload` guards at `:35-50`: `requiredPermissionFlags: []` plus `CreateFileUploadPermissionGuard`.
+  That guard (`guards/create-file-upload-permission.guard.ts`) denies `AppTarball` when a scoped calling
+  application is present, returns early for a `PENDING_CREATION`/`ONGOING_CREATION` workspace, and otherwise
+  accepts `CORE_PICTURE_UPLOAD_PERMISSION_FLAGS` for `fileFolder: CorePicture` and
+  `[PermissionFlagType.UPLOAD_FILE]` for every other folder - then throws
+  `buildPermissionFlagDeniedException()`, the 212-byte frame above.
+
+The port already has every piece of this outside `query/entry/graphql.rs`: `ai/errors.rs:105
+permission_flag_denied()` produces the same FORBIDDEN/PERMISSION_DENIED frame (asserted at
+`metadata/api/service.rs:9169` and `ai/errors.rs:411`), and `permissions/settings.rs:25
+has_permission_flag(role, key)` answers the flag for a role. The metadata plane already reads the flags
+from SQL (`metadata/api/roles.rs:312`, `core."rolePermissionFlag"`), and `UPLOAD_FILE` is tabled in its own
+enum (`metadata/api/selection.rs:8621`). So the gate is reachable from my files; the stub arm
+(`metadata/api/handlers.rs:268`) is what has to stop answering these three roots.
+
+Open, and not mine: the port's core plane declares `createFileUpload(fileFolder: String!)`, so the frontend
+sends the wire value `"files-field"` (`front-core/src/file_upload.rs:251`), while the reference declares the
+`FileFolder!` enum whose member is `FilesField`. A `createFileUpload(fileFolder: FilesField)` leg against
+the port's core plane fails coercion (`Argument "fileFolder" got invalid value "FilesField"`,
+`legs-file-upload-raw.txt`), so any caller move to `/metadata` also changes that argument's wire form.
+`query/entry/graphql.rs:3991/:3996` is the core lane's half of that decision.
+
+## 7. `recordPermissions` is a real resolver on the reference and a `[]` stub on our plane
+
+`capture-record-permissions-nesting.py` → `legs-record-permissions-nesting.txt`,
+`capture-record-permissions-raw.py` → `legs-record-permissions-raw.txt`,
+`capture-record-permissions-contract.py` → `legs-record-permissions-contract.txt`,
+`capture-record-permissions-shape.py` → `legs-record-permissions-typerefs.txt` and
+`legs-record-permissions-leaf-selection.txt`.
+
+The reference's resolver is
+`twenty-2610/packages/twenty-server/src/engine/permissions/record-permissions/record-permissions.resolver.ts`:
+`@MetadataResolver()` at `:23`, `MAX_PERMISSION_TARGETS = 100` at `:21`, `[]` for an empty list at `:64`,
+grouping through a `Map<string, Set<string>>` at `:70-78`, an unknown object mapping to
+`DENIED_RECORD_PERMISSIONS` (`constants/denied-record-permissions.constant.ts`, all four booleans false),
+and the per-record values coming from `record-permissions-read.service.ts:111-142` - `canRead` from the
+`read` grant, `canUpdate`/`canDelete`/`canSoftDelete` each additionally requiring the `read` grant.
+
+Measured on both sides with random, unresolvable UUIDs:
+
+| leg | reference `/metadata` | port `/metadata` | port `/graphql` |
+| --- | --- | --- | --- |
+| `targets: []` | `{"data":{"recordPermissions":[]}}` 33 B | same 33 B | same 33 B |
+| one unknown target | 1 row, `permissions` 4 booleans false, 232 B | `[]`, 33 B | 232 B, byte-identical to the reference |
+| two unknown targets | 432 B | 33 B | 432 B |
+| duplicate target sent twice | 232 B (the `Set` collapses it) | 33 B | - |
+| 101 targets | `Too many permission targets` 148 B, http 200, `data:null` | 33 B | - |
+| `targets: [{}]` | 400, two `required type "UUID!" was not provided` | 400, same two messages, no `http` extension | - |
+| `objectMetadataId: "not-a-uuid"` | 400 `Invalid UUID: 'not-a-uuid'` with `extensions.value` | 33 B, no error | 200 `recordId must be a UUID` |
+
+So the answer half already exists in this repo, on the wrong plane: `query/entry/graphql.rs:4017
+record_permissions`, `:4144 denied_record_permissions`, `:4191 effective_record_permissions`, with the type
+entries at `:5037/:5047/:5051`. It is a private function of the core lane's file, so the fold needs either
+that function exposed to `metadata::api` or a deliberate decision to re-implement it there. Re-implementing
+it would duplicate the row-level-rules and access-group paths that `findRecordsActions` walks, which is the
+kind of divergence the ledger scores; this block records that rather than choosing for the batch.
+
+The validation half is in `metadata/api/selection.rs` and landed with this directory: `RecordPermissionsDTO`
+is now tabled in `TYPE_REGISTRY` with `RecordPermissionsResult.permissions` as its child, `OBJECT_FIELD_TYPES`
+carries the `RecordPermissionsDTO!` reference, and `SCALAR_FIELD_TYPES` carries the two `UUID!` leaves plus the
+four `Boolean!` leaves. Without those rows the plane emitted none of the four messages the reference does:
+
+```
+Field "permissions" of type "RecordPermissionsDTO!" must have a selection of subfields. Did you mean "permissions { ... }"?
+Cannot query field "canRed" on type "RecordPermissionsDTO". Did you mean "canRead"?
+Field "objectMetadataId" must not have a selection since type "UUID!" has no subfields.
+Field "canRead" must not have a selection since type "Boolean!" has no subfields.
+```
+
+(the strings are quoted from `legs-record-permissions-leaf-selection.txt`; `Cannot query field "notAFlag" on
+type "RecordPermissionsDTO".` - the same message without the suggestion - is in
+`legs-record-permissions-nesting.txt`.)
+
+What the rows still need before they can close: the resolver move, the 100-target cap, UUID coercion for
+`RecordTargetInput`, and the `extensions.http.status` member that the reference puts on pre-execution
+refusals and our plane does not. The `metadata/api/selection.rs` typing changes nothing about the answer, so
+`recordPermissions` on `/metadata` remains a `[]` stub.
+
+
 ## 5. The `introspection` row is bigger than one row (captured 15:58Z)
 
 `capture-schema-introspection.py` → `legs-schema-introspection-probe.txt`: the

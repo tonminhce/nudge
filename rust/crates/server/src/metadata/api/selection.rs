@@ -2309,9 +2309,14 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         &[],
     ),
     (
+        "RecordPermissionsDTO",
+        &["canDelete", "canRead", "canSoftDelete", "canUpdate"],
+        &[],
+    ),
+    (
         "RecordPermissionsResult",
         &["objectMetadataId", "permissions", "recordId"],
-        &[],
+        &[("permissions", "RecordPermissionsDTO")],
     ),
     (
         "RecordSharingDTO",
@@ -3054,6 +3059,11 @@ const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("Relation", "sourceObjectMetadata", "Object!"),
     ("Relation", "targetFieldMetadata", "Field!"),
     ("Relation", "targetObjectMetadata", "Object!"),
+    (
+        "RecordPermissionsResult",
+        "permissions",
+        "RecordPermissionsDTO!",
+    ),
     ("Role", "agents", "[Agent!]!"),
     ("Role", "apiKeys", "[ApiKeyForRole!]!"),
     ("Role", "fieldPermissions", "[FieldPermission!]"),
@@ -3607,6 +3617,12 @@ const SCALAR_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("RecordIdentifier", "id", "UUID!"),
     ("RecordIdentifier", "imageIdentifier", "String"),
     ("RecordIdentifier", "labelIdentifier", "String!"),
+    ("RecordPermissionsDTO", "canDelete", "Boolean!"),
+    ("RecordPermissionsDTO", "canRead", "Boolean!"),
+    ("RecordPermissionsDTO", "canSoftDelete", "Boolean!"),
+    ("RecordPermissionsDTO", "canUpdate", "Boolean!"),
+    ("RecordPermissionsResult", "objectMetadataId", "UUID!"),
+    ("RecordPermissionsResult", "recordId", "UUID!"),
     ("RichTextBody", "blocknote", "String"),
     ("RichTextBody", "markdown", "String"),
     ("RichTextBody", "tiptap", "String"),
@@ -17981,6 +17997,65 @@ mod tests {
                 { "line": 1, "column": 16 }
             ])),
             "the introspection refusal locates the top level field the way the reference does"
+        );
+    }
+
+    #[test]
+    fn record_permissions_targets_the_reference_permission_dto() {
+        assert_eq!(
+            object_field_type("RecordPermissionsResult", "permissions"),
+            Some("RecordPermissionsDTO!")
+        );
+        assert_eq!(
+            messages(
+                "query{ recordPermissions(targets: []) { objectMetadataId recordId permissions } }",
+                json!({})
+            ),
+            vec![
+                "Field \"permissions\" of type \"RecordPermissionsDTO!\" must have a selection of subfields. Did you mean \"permissions { ... }\"?"
+            ]
+        );
+        assert_eq!(
+            messages(
+                "query{ recordPermissions(targets: []) { objectMetadataId recordId permissions { notAFlag } } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"notAFlag\" on type \"RecordPermissionsDTO\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ recordPermissions(targets: []) { objectMetadataId recordId permissions { canRed } } }",
+                json!({})
+            ),
+            vec![
+                "Cannot query field \"canRed\" on type \"RecordPermissionsDTO\". Did you mean \"canRead\"?"
+            ]
+        );
+        assert_eq!(
+            messages(
+                "query{ recordPermissions(targets: []) { objectMetadataId { x } recordId permissions } }",
+                json!({})
+            ),
+            vec![
+                "Field \"objectMetadataId\" must not have a selection since type \"UUID!\" has no subfields.",
+                "Field \"permissions\" of type \"RecordPermissionsDTO!\" must have a selection of subfields. Did you mean \"permissions { ... }\"?",
+            ]
+        );
+        assert_eq!(
+            messages(
+                "query{ recordPermissions(targets: []) { objectMetadataId recordId permissions { canRead { y } } } }",
+                json!({})
+            ),
+            vec![
+                "Field \"canRead\" must not have a selection since type \"Boolean!\" has no subfields."
+            ]
+        );
+        assert_eq!(
+            messages(
+                "query RecordPermissions($targets: [RecordTargetInput!]!) { recordPermissions(targets: $targets) { objectMetadataId recordId permissions { canRead canUpdate canDelete canSoftDelete } } }",
+                json!({"targets": []})
+            ),
+            Vec::<String>::new()
         );
     }
 

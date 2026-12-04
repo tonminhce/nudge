@@ -1,0 +1,18 @@
+CENSUS_REF_BEFORE=objects=38 records=11
+RESOLVE_REF object=fd6d81f2-32a9-4684-894d-e61e3293a37b plural=timelineActivities record=unresolved via=none
+side=ref plane=metadata leg=rp-leaf-no-subfields http=200 ct=application/json; charset=utf-8 len=243 data:data=None errors=1 codes=[GRAPHQL_VALIDATION_FAILED/None] msgs=Field "permissions" of type "RecordPermissionsDTO!" must have a selection of subfields. Did you mean "permissions { ... }"?
+side=ref plane=metadata leg=rp-empty-list-sub http=200 ct=application/json; charset=utf-8 len=33 data:recordPermissions[0]{} errors=0 codes=[] msgs=
+side=ref plane=metadata leg=rp-bogus-subfield http=200 ct=application/json; charset=utf-8 len=179 data:data=None errors=1 codes=[GRAPHQL_VALIDATION_FAILED/None] msgs=Cannot query field "notAFlag" on type "RecordPermissionsDTO".
+side=ref plane=metadata leg=rp-unknown-pair-sub http=200 ct=application/json; charset=utf-8 len=232 data:recordPermissions[1]{['objectMetadataId', 'permissions', 'recordId'],permissions{canDelete=False,canRead=False,canSoftDelete=False,canUpdate=False}} errors=0 codes=[] msgs=
+side=ref plane=metadata leg=rp-real-pair-sub http=400 ct=application/json; charset=utf-8 len=189 data:data=None errors=1 codes=[GRAPHQL_VALIDATION_FAILED/None] msgs=Invalid UUID: 'unresolved'
+CENSUS_REF_AFTER=objects=38 records=11
+CENSUS_PORT_BEFORE=objects=0 records=0
+RESOLVE_PORT object=ff59549e-62eb-4631-ac56-a5cda9cedae1 plural=messageListMembers record=unresolved via=none
+side=port plane=metadata leg=rp-leaf-no-subfields http=200 ct=application/json; charset=utf-8 len=33 data:recordPermissions[0]{} errors=0 codes=[] msgs=
+side=port plane=metadata leg=rp-empty-list-sub http=200 ct=application/json; charset=utf-8 len=33 data:recordPermissions[0]{} errors=0 codes=[] msgs=
+side=port plane=metadata leg=rp-bogus-subfield http=200 ct=application/json; charset=utf-8 len=33 data:recordPermissions[0]{} errors=0 codes=[] msgs=
+side=port plane=metadata leg=rp-unknown-pair-sub http=200 ct=application/json; charset=utf-8 len=33 data:recordPermissions[0]{} errors=0 codes=[] msgs=
+side=port plane=metadata leg=rp-real-pair-sub http=200 ct=application/json; charset=utf-8 len=33 data:recordPermissions[0]{} errors=0 codes=[] msgs=
+side=port plane=core leg=rp-unknown-pair-sub http=200 ct=application/json; charset=utf-8 len=232 data:recordPermissions[1]{['objectMetadataId', 'permissions', 'recordId'],permissions{canDelete=False,canRead=False,canSoftDelete=False,canUpdate=False}} errors=0 codes=[] msgs=
+side=port plane=core leg=rp-real-pair-sub http=200 ct=application/json; charset=utf-8 len=123 data:recordPermissions=NoneType errors=1 codes=[BAD_USER_INPUT/None] msgs=recordId must be a UUID
+CENSUS_PORT_AFTER=objects=0 records=0
