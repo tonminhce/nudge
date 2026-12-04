@@ -1,0 +1,10 @@
+WALL sent=16777225 http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+WALL sent=18874376 http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+WALL sent=20971528 http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+WALL sent=25165832 http=413 {'content-type': 'application/json; charset=utf-8', 'content-length': '98'} body={"errors":[{"message":"Request body too large","extensions":{"code":"REQUEST_ENTITY_TOO_LARGE"}}]}
+WALL sent=26214408 http=413 {'content-type': 'application/json; charset=utf-8', 'content-length': '98'} body={"errors":[{"message":"Request body too large","extensions":{"code":"REQUEST_ENTITY_TOO_LARGE"}}]}
+WALL sent=27262984 http=413 {'content-type': 'application/json; charset=utf-8', 'content-length': '98'} body={"errors":[{"message":"Request body too large","extensions":{"code":"REQUEST_ENTITY_TOO_LARGE"}}]}
+WALL sent=31457288 http=413 {'content-type': 'application/json; charset=utf-8', 'content-length': '98'} body={"errors":[{"message":"Request body too large","extensions":{"code":"REQUEST_ENTITY_TOO_LARGE"}}]}
+WALL sent=32505864 http=413 {'content-type': 'application/json; charset=utf-8', 'content-length': '98'} body={"errors":[{"message":"Request body too large","extensions":{"code":"REQUEST_ENTITY_TOO_LARGE"}}]}
+WALL last_accepted_bytes=20971528
+RC=0

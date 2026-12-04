@@ -1,0 +1,32 @@
+measured: dispatch_public_arms=16 authenticated_arms=42 stub_names=357 ops_table=38 registrations=39
+/auth/api-keys                     root=createApiKey                                         no-arm stub service.rs:13068        product=0 ci_legs=6 transport=json
+/auth/api-keys/revoke              root=revokeApiKey                                         no-arm stub service.rs:13588        product=0 ci_legs=1 transport=json
+/auth/api-keys/token               root=generateApiKeyToken                                  no-arm stub service.rs:13388        product=0 ci_legs=4 transport=json
+/auth/impersonate                  root=impersonate                                          no-arm stub service.rs:13458        product=0 ci_legs=8 transport=json
+/auth/impersonation/tokens         root=getAuthTokensFromLoginToken                          ARM stub service.rs:13418        product=0 ci_legs=1 transport=json
+/auth/login-token                  root=getLoginTokenFromCredentials                         ARM stub service.rs:13443        product=0 ci_legs=2 transport=json
+/auth/me                           root=currentUser                                          ARM not-in-stub-table            product=0 ci_legs=13 transport=json
+/auth/otp/backup-codes             root=generateTwoFactorAuthenticationBackupCodes           no-arm stub service.rs:13408        product=0 ci_legs=1 transport=json
+/auth/otp/backup-codes/status      root=twoFactorAuthenticationBackupCodeStatus              no-arm stub service.rs:12888        product=0 ci_legs=3 transport=json
+/auth/otp/method/delete            root=deleteTwoFactorAuthenticationMethod                  no-arm stub service.rs:13303        product=0 ci_legs=1 transport=json
+/auth/otp/provision                root=initiateOTPProvisioning                              no-arm stub service.rs:13468        product=0 ci_legs=2 transport=json
+/auth/otp/provision-user           root=initiateOTPProvisioningForAuthenticatedUser          no-arm stub service.rs:13473        product=0 ci_legs=1 transport=json
+/auth/otp/recovery/generate        root=generateTwoFactorAuthenticationRecoveryCode          no-arm stub service.rs:13413        product=0 ci_legs=1 transport=json
+/auth/otp/recovery/tokens          root=getAuthTokensFromTwoFactorAuthenticationRecoveryCode no-arm stub service.rs:13433        product=0 ci_legs=4 transport=json
+/auth/otp/tokens                   root=getAuthTokensFromOTP                                 no-arm stub service.rs:13423        product=0 ci_legs=4 transport=json
+/auth/otp/verify                   root=verifyTwoFactorAuthenticationMethodForAuthenticatedUser no-arm stub service.rs:14038        product=0 ci_legs=2 transport=json
+/auth/sign-out                     root=signOut                                              ARM stub service.rs:13703        product=0 ci_legs=1 transport=json
+/auth/sign-up                      root=signUp                                               ARM not-in-stub-table            product=1 ci_legs=9 transport=json
+/auth/sso/exchange-token           root=getAuthTokensFromSSOExchangeToken                    no-arm stub service.rs:13428        product=0 ci_legs=3 transport=COOKIE
+/auth/stop-impersonation           root=stopImpersonation                                    no-arm stub service.rs:13748        product=0 ci_legs=3 transport=json
+/auth/token                        root=renewToken                                           ARM not-in-stub-table            product=0 ci_legs=3 transport=json
+/auth/tokens                       root=getAuthTokensFromLoginToken                          ARM stub service.rs:13418        product=0 ci_legs=3 transport=json
+/auth/workspace-invitations        root=sendInvitations                                      no-arm stub service.rs:13658        product=0 ci_legs=12 transport=json
+/auth/workspace-invitations/accept root=signUpInWorkspace                                    no-arm stub service.rs:13713        product=0 ci_legs=6 transport=json
+/auth/workspace-invitations/delete root=deleteWorkspaceInvitation                            no-arm stub service.rs:13328        product=0 ci_legs=2 transport=json
+/auth/workspace-invitations/resend root=resendWorkspaceInvitation                            no-arm not-in-stub-table            product=0 ci_legs=1 transport=json
+/auth/workspace/activate           root=activateWorkspace                                    no-arm stub service.rs:12938        product=0 ci_legs=2 transport=json
+CLOSEABLE_NOW(0): (none)
+BLOCKED_ON_CARRIER(20): /auth/api-keys, /auth/api-keys/revoke, /auth/api-keys/token, /auth/impersonate, /auth/otp/backup-codes, /auth/otp/backup-codes/status, /auth/otp/method/delete, /auth/otp/provision, /auth/otp/provision-user, /auth/otp/recovery/generate, /auth/otp/recovery/tokens, /auth/otp/tokens, /auth/otp/verify, /auth/sso/exchange-token, /auth/stop-impersonation, /auth/workspace-invitations, /auth/workspace-invitations/accept, /auth/workspace-invitations/delete, /auth/workspace-invitations/resend, /auth/workspace/activate
+BLOCKED_ON_CALLER(7): [('/auth/impersonation/tokens', 0, 1, 'json'), ('/auth/login-token', 0, 2, 'json'), ('/auth/me', 0, 13, 'json'), ('/auth/sign-out', 0, 1, 'json'), ('/auth/sign-up', 1, 9, 'json'), ('/auth/token', 0, 3, 'json'), ('/auth/tokens', 0, 3, 'json')]
+NO_ROOT(14): [('/auth/apps/client-metadata.json', 'NO-ROOT-IN-OPS-TABLE'), ('/auth/google', 'NO-ROOT-IN-OPS-TABLE'), ('/auth/google/redirect', 'NO-ROOT-IN-OPS-TABLE'), ('/auth/microsoft', 'NO-ROOT-IN-OPS-TABLE'), ('/auth/microsoft/redirect', 'NO-ROOT-IN-OPS-TABLE'), ('/auth/oidc/callback', 'NO-ROOT-IN-OPS-TABLE'), ('/auth/oidc/login/{identityProviderId}', 'NO-ROOT-IN-OPS-TABLE'), ('/auth/roles', 'NO_EQUIVALENT'), ('/auth/roles', 'NO-ROOT-IN-OPS-TABLE'), ('/auth/saml/callback/{identityProviderId}', 'NO-ROOT-IN-OPS-TABLE'), ('/auth/saml/login/{identityProviderId}', 'NO-ROOT-IN-OPS-TABLE'), ('/auth/saml/metadata/{identityProviderId}', 'NO-ROOT-IN-OPS-TABLE'), ('/auth/workspace', 'NO_EQUIVALENT'), ('/auth/workspace', 'NO-ROOT-IN-OPS-TABLE')]

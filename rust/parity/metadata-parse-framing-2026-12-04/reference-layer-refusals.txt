@@ -1,0 +1,4 @@
+LEG json-variables-string http=400 allow='GET, POST' len=135 body={"errors":[{"message":"Expected \"variables\" param to be empty or an object, but given string.","extensions":{"code":"BAD_REQUEST"}}]}
+LEG json-extensions-string http=400 allow='GET, POST' len=136 body={"errors":[{"message":"Expected \"extensions\" param to be empty or an object, but given string.","extensions":{"code":"BAD_REQUEST"}}]}
+LEG json-unknown-key http=400 allow=None len=114 body={"errors":[{"message":"Unexpected parameter \"bogus\" in the request body.","extensions":{"code":"BAD_REQUEST"}}]}
+LEG get-variables-bad http=500 allow=None len=96 body={"errors":[{"message":"Expected property name or '}' in JSON at position 1 (line 1 column 2)"}]}

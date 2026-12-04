@@ -1,0 +1,16 @@
+CAPTURE_START=2026-12-04T14:19:20Z
+TIP=f56b9cba
+healthz_ref=200 healthz_port=200
+BODY post-empty-object/reference http=400 len=195 ct='application/json; charset=utf-8' body={"errors":[{"message":"POST body sent invalid JSON.","extensions":{"code":"BAD_REQUEST","originalError":{"name":"SyntaxError","message":"Unexpected end of JSON input, \"\" is not valid JSON"}}}]}
+BODY post-empty-object/port http=200 len=103 ct='application/json; charset=utf-8' body={"errors":[{"message":"Must provide query string.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+BODY post-empty-json-string/reference http=400 len=102 ct='application/json; charset=utf-8' body={"message":"Unexpected token '\"', \"\"\"\" is not valid JSON","error":"Bad Request","statusCode":400}
+BODY post-empty-json-string/port http=200 len=117 ct='application/json; charset=utf-8' body={"errors":[{"message":"POST body missing, invalid, or not JSON.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+BODY post-not-json/reference http=400 len=81 ct='application/json; charset=utf-8' body={"message":"Unexpected end of JSON input","error":"Bad Request","statusCode":400}
+BODY post-not-json/port http=200 len=117 ct='application/json; charset=utf-8' body={"errors":[{"message":"POST body missing, invalid, or not JSON.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+BODY post-two-operations/reference http=400 len=126 ct='application/json; charset=utf-8' body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+BODY post-two-operations/port http=200 len=143 ct='application/json; charset=utf-8' body={"errors":[{"message":"Must provide operation name if query contains multiple operations.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+BODY get-without-query/reference http=200 len=89 ct='application/json; charset=utf-8' body={"errors":[{"message":"Must provide query string.","extensions":{"code":"BAD_REQUEST"}}]}
+BODY get-without-query/port http=200 len=89 ct='application/json; charset=utf-8' body={"errors":[{"message":"Must provide query string.","extensions":{"code":"BAD_REQUEST"}}]}
+BODY post-empty-object-core/reference http=400 len=195 ct='application/json; charset=utf-8' body={"errors":[{"message":"POST body sent invalid JSON.","extensions":{"code":"BAD_REQUEST","originalError":{"name":"SyntaxError","message":"Unexpected end of JSON input, \"\" is not valid JSON"}}}]}
+BODY post-empty-object-core/port http=200 len=89 ct='application/json; charset=utf-8' body={"errors":[{"message":"Must provide query string.","extensions":{"code":"BAD_REQUEST"}}]}
+CAPTURE_DONE=2026-12-04T14:19:20Z

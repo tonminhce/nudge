@@ -55,7 +55,6 @@ return count";
 
 pub fn router() -> Router<AppState> {
     Router::new()
-        .route("/auth/verify-email", post(verify_email_login_token))
         .route(
             "/auth/workspace-invitations",
             post(send_invitations).get(find_workspace_invitations),
@@ -2025,7 +2024,7 @@ mod tests {
 
         assert!(!router.contains("/auth/workspace-invite-hash-valid"));
         assert!(!router.contains("/auth/workspace-from-invite-hash"));
-        assert_eq!(router.matches(".route(").count(), 5);
+        assert_eq!(router.matches(".route(").count(), 4);
     }
 
     #[test]
@@ -2035,21 +2034,30 @@ mod tests {
         let router = &source[start..start + source[start..].find("\n}").expect("router end")];
         let dispatcher = include_str!("../metadata/api/handlers.rs");
 
-        for (path, handler) in [
+        for (path, handler, carrier) in [
+            (
+                "/auth/verify-email",
+                "verify_email_login_token",
+                "verify_email_and_get_login_token",
+            ),
             (
                 "/auth/resend-email-verification-token",
+                "resend_email_verification_token",
                 "resend_email_verification_token",
             ),
             (
                 "/auth/email-password-reset-link",
                 "email_password_reset_link",
+                "email_password_reset_link",
             ),
             (
                 "/auth/validate-password-reset-token",
                 "validate_password_reset_token",
+                "validate_password_reset_token",
             ),
             (
                 "/auth/update-password-via-reset-token",
+                "update_password_via_reset_token",
                 "update_password_via_reset_token",
             ),
         ] {
@@ -2064,6 +2072,10 @@ mod tests {
             assert!(
                 dispatcher.contains(&format!("crate::auth::account_tokens::{handler}(")),
                 "{handler} has no metadata-plane caller after its REST route went away"
+            );
+            assert!(
+                dispatcher.contains(&format!("async fn {carrier}(")),
+                "{carrier} is not dispatched as a metadata root"
             );
         }
     }

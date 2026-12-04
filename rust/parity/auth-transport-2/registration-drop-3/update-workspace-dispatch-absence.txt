@@ -1,0 +1,6 @@
+233:        | "updateWorkspaceMemberRole"
+238:        | "updateWorkspaceMemberSettings" => super::roles::dispatch(ctx).await,
+=== UpdateWorkspaceInput members ===
+7298:            "UpdateWorkspaceInput!",
+7300:            "I:UpdateWorkspaceInput",
+11211:        "UpdateWorkspaceInput",

@@ -58,7 +58,6 @@ OUT=/tmp/mc-$GROUP-test.out
 # retyped. A per-lane runtime-generated name is what let 113 databases accumulate on this server.
 . "$WT/rust/tools/pg-shared.sh"
 export NUDGE_TEST_DATABASE_URL=${NUDGE_TEST_DATABASE_URL:-$(nudge_pg_url nudge_ui_parity)}
-export NUDGE_TEST_REDIS_URL=${NUDGE_TEST_REDIS_URL:-redis://127.0.0.1:6379/9}
 export TEST_REDIS_URL=${TEST_REDIS_URL:-redis://127.0.0.1:6379/9}
 export TEST_METADATA_REDIS_URL=${TEST_METADATA_REDIS_URL:-redis://127.0.0.1:6379/10}
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$WT/rust/target}
@@ -122,6 +121,9 @@ for name in $(python3 "$MUT" names "$GROUP"); do
   failed=$(grep -c '\.\.\. FAILED' "$OUT")
   hit=$(grep -F -c "$expect" "$OUT")
   say "FLIP_${name}_RC=$red COMPILE_ERRORS=$errs FAILED_LEGS=$failed LEG_HIT_LINES=$hit WANT=\"$expect\""
+  # A leg count above one is only readable when the names are in the marker file: the evidence
+  # capture keeps eight lines per panic, which is not enough to list two panicking tests.
+  say "FLIP_${name}_FAILED_NAMES=$(grep -E '\.\.\. FAILED$' "$OUT" | awk '{print $2}' | tr '\n' ' ')"
   leg_evidence "$name" "$expect"
 
   for f in $FILES; do cp "$SNAP/$(basename "$f")" "$f" || exit 3; done

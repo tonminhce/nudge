@@ -1,0 +1,45 @@
+
+=== objects === differences 327
+UI parity diff: 327 differences
+selectors.container.children[0].rect.bottom: reference=undefined nudge=900
+selectors.container.children[0].rect.height: reference=undefined nudge=0
+selectors.container.children[0].rect.right: reference=undefined nudge=1440
+selectors.container.children[0].rect.width: reference=undefined nudge=0
+selectors.container.children[0].rect.x: reference=undefined nudge=0
+selectors.container.children[0].rect.y: reference=undefined nudge=0
+selectors.container.children[0].tag: reference=undefined nudge="SPAN"
+selectors.container.children[0].text: reference=undefined nudge=""
+selectors.container.children[1].rect.bottom: reference=undefined nudge=852
+selectors.container.children[1].rect.height: reference=undefined nudge=48
+selectors.container.children[1].rect.right: reference=undefined nudge=140
+selectors.container.children[1].rect.width: reference=undefined nudge=1067
+selectors.container.children[1].rect.x: reference=undefined nudge=233
+selectors.container.children[1].rect.y: reference=undefined nudge=0
+selectors.container.children[1].tag: reference=undefined nudge="HEADER"
+selectors.container.children[1].text: reference=undefined nudge="People"
+selectors.container.children[2].rect.bottom: reference=undefined nudge=852
+selectors.container.children[2].rect.height: reference=undefined nudge=0
+selectors.container.children[2].rect.right: reference=undefined nudge=0
+selectors.container.children[2].rect.width: reference=undefined nudge=1219
+selectors.container.children[2].rect.x: reference=undefined nudge=221
+selectors.container.children[2].rect.y: reference=undefined nudge=48
+selectors.container.children[2].tag: reference=undefined nudge="SPAN"
+selectors.container.children[2].text: reference=undefined nudge=""
+selectors.container.children[3].rect.bottom: reference=undefined nudge=852
+selectors.container.children[3].rect.height: reference=undefined nudge=0
+selectors.container.children[3].rect.right: reference=undefined nudge=0
+selectors.container.children[3].rect.width: reference=undefined nudge=1219
+selectors.container.children[3].rect.x: reference=undefined nudge=221
+selectors.container.children[3].rect.y: reference=undefined nudge=48
+selectors.container.children[3].tag: reference=undefined nudge="SPAN"
+selectors.container.children[3].text: reference=undefined nudge=""
+selectors.container.children[4].rect.bottom: reference=undefined nudge=812
+selectors.container.children[4].rect.height: reference=undefined nudge=40
+selectors.container.children[4].rect.right: reference=undefined nudge=0
+selectors.container.children[4].rect.width: reference=undefined nudge=1207
+selectors.container.children[4].rect.x: reference=undefined nudge=233
+selectors.container.children[4].rect.y: reference=undefined nudge=48
+selectors.container.children[4].tag: reference=undefined nudge="DIV"
+branding-attributable entries: 0
+
+summary: objects=327

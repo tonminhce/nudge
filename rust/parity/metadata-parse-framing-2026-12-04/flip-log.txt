@@ -1,0 +1,228 @@
+FLIP_START=2026-12-04T14:55:37Z
+GROUP=parse-framing TEST_FILTER=a_metadata_payload_is_refused MUTANTS=array-word-is-object boolean-word-is-object bracketed-name-not-a-list bracketed-name-suffix-kept empty-form-variables-exempt form-media-arm-narrowed graphql-media-arm-dropped json-media-arm-parsed-as-form media-case-and-parameters-unnormalized media-refusal-carries-a-body media-refusal-status-400 method-declaration-flag-ignored missing-query-key-parsed null-document-refused null-parameter-refused number-word-is-string parameter-order-flipped parser-refusal-loses-original-error parser-refusal-message-swapped percent-decoding-dropped plus-sign-not-a-space query-less-gate-removed query-less-refusal-status-400 repeated-form-name-not-a-list unexpected-parameter-declares-methods unknown-form-name-accepted unknown-json-key-accepted 
+TIP=f56b9cba WORKTREE_DIRTY=1
+ANCHOR array-word-is-object hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR boolean-word-is-object hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR bracketed-name-not-a-list hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR bracketed-name-suffix-kept hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR empty-form-variables-exempt hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR form-media-arm-narrowed hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR graphql-media-arm-dropped hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR json-media-arm-parsed-as-form hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR media-case-and-parameters-unnormalized hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR media-refusal-carries-a-body hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR media-refusal-status-400 hits=1 reverse_hits=15 file=crates/server/src/metadata/api.rs
+ANCHOR method-declaration-flag-ignored hits=1 reverse_hits=16 file=crates/server/src/metadata/api.rs
+ANCHOR missing-query-key-parsed hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR null-document-refused hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR null-parameter-refused hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR number-word-is-string hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR parameter-order-flipped hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR parser-refusal-loses-original-error hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR parser-refusal-message-swapped hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR percent-decoding-dropped hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR plus-sign-not-a-space hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR query-less-gate-removed hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR query-less-refusal-status-400 hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR repeated-form-name-not-a-list hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR unexpected-parameter-declares-methods hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR unknown-form-name-accepted hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR unknown-json-key-accepted hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR_CENSUS_RC=0
+BASELINE_PATCH_LINES=657
+BASE_RC=0
+BASE_FAILED=0 BASE_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2671 filtered out; finished in 0.01s
+BASE_COMPILE_ERRORS=0
+APPLY array-word-is-object crates/server/src/metadata/api.rs
+FLIP_array-word-is-object_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=0 WANT="leg body with an array variables value"
+FLIP_array-word-is-object_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_array-word-is-object_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_array-word-is-object_EXPECT_HITS=0
+FLIP_array-word-is-object_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44682050) panicked at crates/server/src/metadata/api.rs:2692:21: assertion `left == right` failed: leg form document with a bracketed variables value 
+FLIP_array-word-is-object_RESTORE_MATCH=1
+APPLY boolean-word-is-object crates/server/src/metadata/api.rs
+FLIP_boolean-word-is-object_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg body with a boolean extensions value"
+FLIP_boolean-word-is-object_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_boolean-word-is-object_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_boolean-word-is-object_EXPECT_HITS=1
+FLIP_boolean-word-is-object_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44682807) panicked at crates/server/src/metadata/api.rs:2692:21: assertion `left == right` failed: leg body with a boolean extensions value 
+FLIP_boolean-word-is-object_RESTORE_MATCH=1
+APPLY bracketed-name-not-a-list crates/server/src/metadata/api.rs
+FLIP_bracketed-name-not-a-list_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg form document with a bracketed variables value"
+FLIP_bracketed-name-not-a-list_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_bracketed-name-not-a-list_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_bracketed-name-not-a-list_EXPECT_HITS=1
+FLIP_bracketed-name-not-a-list_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44683876) panicked at crates/server/src/metadata/api.rs:2692:21: assertion `left == right` failed: leg form document with a bracketed variables value 
+FLIP_bracketed-name-not-a-list_RESTORE_MATCH=1
+APPLY bracketed-name-suffix-kept crates/server/src/metadata/api.rs
+FLIP_bracketed-name-suffix-kept_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg form document with a bracketed variables value"
+FLIP_bracketed-name-suffix-kept_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_bracketed-name-suffix-kept_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_bracketed-name-suffix-kept_EXPECT_HITS=1
+FLIP_bracketed-name-suffix-kept_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44684832) panicked at crates/server/src/metadata/api.rs:2683:21: assertion `left == right` failed: leg form document with a bracketed variables value: only the handler's own refusals declare the supported methods, the body parser answers before it 
+FLIP_bracketed-name-suffix-kept_RESTORE_MATCH=1
+APPLY empty-form-variables-exempt crates/server/src/metadata/api.rs
+FLIP_empty-form-variables-exempt_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg form document with an empty variables value"
+FLIP_empty-form-variables-exempt_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_empty-form-variables-exempt_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_empty-form-variables-exempt_EXPECT_HITS=1
+FLIP_empty-form-variables-exempt_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44687456) panicked at crates/server/src/metadata/api.rs:2685:51: leg form document with an empty variables value: no frame answered 
+FLIP_empty-form-variables-exempt_RESTORE_MATCH=1
+APPLY form-media-arm-narrowed crates/server/src/metadata/api.rs
+FLIP_form-media-arm-narrowed_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg body with no declared media type"
+FLIP_form-media-arm-narrowed_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_form-media-arm-narrowed_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_form-media-arm-narrowed_EXPECT_HITS=1
+FLIP_form-media-arm-narrowed_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44689911) panicked at crates/server/src/metadata/api.rs:2682:21: assertion `left == right` failed: leg body with no declared media type 
+FLIP_form-media-arm-narrowed_RESTORE_MATCH=1
+APPLY graphql-media-arm-dropped crates/server/src/metadata/api.rs
+FLIP_graphql-media-arm-dropped_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg raw document media type"
+FLIP_graphql-media-arm-dropped_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_graphql-media-arm-dropped_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_graphql-media-arm-dropped_EXPECT_HITS=1
+FLIP_graphql-media-arm-dropped_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44694565) panicked at crates/server/src/metadata/api.rs:2647:21: leg raw document media type: the reference hands this payload to its document parser, so no framing layer may refuse it 
+FLIP_graphql-media-arm-dropped_RESTORE_MATCH=1
+APPLY json-media-arm-parsed-as-form crates/server/src/metadata/api.rs
+FLIP_json-media-arm-parsed-as-form_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg json object with no document parameter"
+FLIP_json-media-arm-parsed-as-form_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_json-media-arm-parsed-as-form_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_json-media-arm-parsed-as-form_EXPECT_HITS=1
+FLIP_json-media-arm-parsed-as-form_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44697525) panicked at crates/server/src/metadata/api.rs:2692:21: assertion `left == right` failed: leg json object with no document parameter 
+FLIP_json-media-arm-parsed-as-form_RESTORE_MATCH=1
+APPLY media-case-and-parameters-unnormalized crates/server/src/metadata/api.rs
+FLIP_media-case-and-parameters-unnormalized_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg media type with parameters and mixed case"
+FLIP_media-case-and-parameters-unnormalized_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_media-case-and-parameters-unnormalized_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_media-case-and-parameters-unnormalized_EXPECT_HITS=1
+FLIP_media-case-and-parameters-unnormalized_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44701270) panicked at crates/server/src/metadata/api.rs:2652:21: leg media type with parameters and mixed case: the reference hands this payload to its document parser, so no framing layer may refuse it 
+FLIP_media-case-and-parameters-unnormalized_RESTORE_MATCH=1
+APPLY media-refusal-carries-a-body crates/server/src/metadata/api.rs
+FLIP_media-refusal-carries-a-body_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg media type neither layer parses"
+FLIP_media-refusal-carries-a-body_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_media-refusal-carries-a-body_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_media-refusal-carries-a-body_EXPECT_HITS=1
+FLIP_media-refusal-carries-a-body_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44704439) panicked at crates/server/src/metadata/api.rs:2671:21: leg media type neither layer parses: the reference gives up the body and the length together 
+FLIP_media-refusal-carries-a-body_RESTORE_MATCH=1
+APPLY media-refusal-status-400 crates/server/src/metadata/api.rs
+FLIP_media-refusal-status-400_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg media type neither layer parses"
+FLIP_media-refusal-status-400_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_media-refusal-status-400_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_media-refusal-status-400_EXPECT_HITS=1
+FLIP_media-refusal-status-400_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44705317) panicked at crates/server/src/metadata/api.rs:2666:21: assertion `left == right` failed: leg media type neither layer parses 
+FLIP_media-refusal-status-400_RESTORE_MATCH=1
+APPLY method-declaration-flag-ignored crates/server/src/metadata/api.rs
+FLIP_method-declaration-flag-ignored_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg document parameter that is not a string"
+FLIP_method-declaration-flag-ignored_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_method-declaration-flag-ignored_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_method-declaration-flag-ignored_EXPECT_HITS=1
+FLIP_method-declaration-flag-ignored_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44708793) panicked at crates/server/src/metadata/api.rs:2679:21: assertion `left == right` failed: leg document parameter that is not a string: only the handler's own refusals declare the supported methods, the body parser answers before it 
+FLIP_method-declaration-flag-ignored_RESTORE_MATCH=1
+APPLY missing-query-key-parsed crates/server/src/metadata/api.rs
+FLIP_missing-query-key-parsed_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg json object with no document parameter"
+FLIP_missing-query-key-parsed_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_missing-query-key-parsed_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_missing-query-key-parsed_EXPECT_HITS=1
+FLIP_missing-query-key-parsed_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44715867) panicked at crates/server/src/metadata/api.rs:2687:21: assertion `left == right` failed: leg json object with no document parameter 
+FLIP_missing-query-key-parsed_RESTORE_MATCH=1
+APPLY null-document-refused crates/server/src/metadata/api.rs
+FLIP_null-document-refused_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg document parameter that is null"
+FLIP_null-document-refused_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_null-document-refused_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_null-document-refused_EXPECT_HITS=1
+FLIP_null-document-refused_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44720939) panicked at crates/server/src/metadata/api.rs:2682:21: assertion `left == right` failed: leg document parameter that is null 
+FLIP_null-document-refused_RESTORE_MATCH=1
+APPLY null-parameter-refused crates/server/src/metadata/api.rs
+FLIP_null-parameter-refused_RC=0 COMPILE_ERRORS=0 FAILED_LEGS=0 LEG_HIT_LINES=0 WANT="leg body with a null variables value"
+FLIP_null-parameter-refused_FAILED_NAMES=
+FLIP_null-parameter-refused_PANIC_LINES=0 PANICING_TESTS=0
+FLIP_null-parameter-refused_EXPECT_HITS=0
+FLIP_null-parameter-refused_PANIC=
+FLIP_null-parameter-refused_RESTORE_MATCH=1
+APPLY number-word-is-string crates/server/src/metadata/api.rs
+FLIP_number-word-is-string_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=0 WANT="leg body with a number variables value"
+FLIP_number-word-is-string_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_number-word-is-string_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_number-word-is-string_EXPECT_HITS=0
+FLIP_number-word-is-string_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44730228) panicked at crates/server/src/metadata/api.rs:2692:21: assertion `left == right` failed: leg document parameter that is not a string 
+FLIP_number-word-is-string_RESTORE_MATCH=1
+APPLY parameter-order-flipped crates/server/src/metadata/api.rs
+FLIP_parameter-order-flipped_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg body with two unusable parameters"
+FLIP_parameter-order-flipped_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_parameter-order-flipped_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_parameter-order-flipped_EXPECT_HITS=1
+FLIP_parameter-order-flipped_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44731119) panicked at crates/server/src/metadata/api.rs:2692:21: assertion `left == right` failed: leg body with two unusable parameters 
+FLIP_parameter-order-flipped_RESTORE_MATCH=1
+APPLY parser-refusal-loses-original-error crates/server/src/metadata/api.rs
+FLIP_parser-refusal-loses-original-error_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg json object with no document parameter"
+FLIP_parser-refusal-loses-original-error_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_parser-refusal-loses-original-error_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_parser-refusal-loses-original-error_EXPECT_HITS=1
+FLIP_parser-refusal-loses-original-error_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44733123) panicked at crates/server/src/metadata/api.rs:2692:21: assertion `left == right` failed: leg json object with no document parameter 
+FLIP_parser-refusal-loses-original-error_RESTORE_MATCH=1
+APPLY parser-refusal-message-swapped crates/server/src/metadata/api.rs
+FLIP_parser-refusal-message-swapped_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg json object with no document parameter"
+FLIP_parser-refusal-message-swapped_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_parser-refusal-message-swapped_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_parser-refusal-message-swapped_EXPECT_HITS=1
+FLIP_parser-refusal-message-swapped_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44735022) panicked at crates/server/src/metadata/api.rs:2692:21: assertion `left == right` failed: leg json object with no document parameter 
+FLIP_parser-refusal-message-swapped_RESTORE_MATCH=1
+APPLY percent-decoding-dropped crates/server/src/metadata/api.rs
+FLIP_percent-decoding-dropped_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg form document with a bracketed variables value"
+FLIP_percent-decoding-dropped_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_percent-decoding-dropped_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_percent-decoding-dropped_EXPECT_HITS=1
+FLIP_percent-decoding-dropped_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44738657) panicked at crates/server/src/metadata/api.rs:2681:21: assertion `left == right` failed: leg form document with a bracketed variables value: only the handler's own refusals declare the supported methods, the body parser answers before it 
+FLIP_percent-decoding-dropped_RESTORE_MATCH=1
+APPLY plus-sign-not-a-space crates/server/src/metadata/api.rs
+FLIP_plus-sign-not-a-space_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg form document whose spacing came from a plus sign"
+FLIP_plus-sign-not-a-space_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_plus-sign-not-a-space_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_plus-sign-not-a-space_EXPECT_HITS=1
+FLIP_plus-sign-not-a-space_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44740922) panicked at crates/server/src/metadata/api.rs:2657:21: assertion `left == right` failed: leg form document whose spacing came from a plus sign: the text reaching the document parser is the decoded body the reference executes 
+FLIP_plus-sign-not-a-space_RESTORE_MATCH=1
+APPLY query-less-gate-removed crates/server/src/metadata/api.rs
+FLIP_query-less-gate-removed_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg document parameter that is null"
+FLIP_query-less-gate-removed_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_query-less-gate-removed_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_query-less-gate-removed_EXPECT_HITS=1
+FLIP_query-less-gate-removed_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44744994) panicked at crates/server/src/metadata/api.rs:2679:51: leg document parameter that is null: no frame answered 
+FLIP_query-less-gate-removed_RESTORE_MATCH=1
+APPLY query-less-refusal-status-400 crates/server/src/metadata/api.rs
+FLIP_query-less-refusal-status-400_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg document parameter that is null"
+FLIP_query-less-refusal-status-400_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_query-less-refusal-status-400_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_query-less-refusal-status-400_EXPECT_HITS=1
+FLIP_query-less-refusal-status-400_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44748500) panicked at crates/server/src/metadata/api.rs:2682:21: assertion `left == right` failed: leg document parameter that is null 
+FLIP_query-less-refusal-status-400_RESTORE_MATCH=1
+APPLY repeated-form-name-not-a-list crates/server/src/metadata/api.rs
+FLIP_repeated-form-name-not-a-list_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg form document repeated so the reference sees a list"
+FLIP_repeated-form-name-not-a-list_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_repeated-form-name-not-a-list_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_repeated-form-name-not-a-list_EXPECT_HITS=1
+FLIP_repeated-form-name-not-a-list_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44751985) panicked at crates/server/src/metadata/api.rs:2681:51: leg form document repeated so the reference sees a list: no frame answered 
+FLIP_repeated-form-name-not-a-list_RESTORE_MATCH=1
+APPLY unexpected-parameter-declares-methods crates/server/src/metadata/api.rs
+FLIP_unexpected-parameter-declares-methods_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg form body that is not a parameter pair"
+FLIP_unexpected-parameter-declares-methods_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_unexpected-parameter-declares-methods_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_unexpected-parameter-declares-methods_EXPECT_HITS=1
+FLIP_unexpected-parameter-declares-methods_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44753889) panicked at crates/server/src/metadata/api.rs:2683:21: assertion `left == right` failed: leg form body that is not a parameter pair: only the handler's own refusals declare the supported methods, the body parser answers before it 
+FLIP_unexpected-parameter-declares-methods_RESTORE_MATCH=1
+APPLY unknown-form-name-accepted crates/server/src/metadata/api.rs
+FLIP_unknown-form-name-accepted_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg form body that is not a parameter pair"
+FLIP_unknown-form-name-accepted_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_unknown-form-name-accepted_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_unknown-form-name-accepted_EXPECT_HITS=1
+FLIP_unknown-form-name-accepted_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44758405) panicked at crates/server/src/metadata/api.rs:2680:21: assertion `left == right` failed: leg form body that is not a parameter pair 
+FLIP_unknown-form-name-accepted_RESTORE_MATCH=1
+APPLY unknown-json-key-accepted crates/server/src/metadata/api.rs
+FLIP_unknown-json-key-accepted_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="leg json body with an unknown parameter"
+FLIP_unknown-json-key-accepted_FAILED_NAMES=metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it 
+FLIP_unknown-json-key-accepted_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_unknown-json-key-accepted_EXPECT_HITS=1
+FLIP_unknown-json-key-accepted_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (44764288) panicked at crates/server/src/metadata/api.rs:2676:51: leg json body with an unknown parameter: no frame answered 
+FLIP_unknown-json-key-accepted_RESTORE_MATCH=1
+RESTORED_PATCH_LINES=657 BASELINE_PATCH_LINES=657
+FLIP_GREEN_RC=0
+GREEN_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2671 filtered out; finished in 0.01s
+FLIP_DONE=2026-12-04T15:11:07Z

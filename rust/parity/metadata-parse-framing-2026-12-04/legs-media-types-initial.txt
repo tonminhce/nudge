@@ -1,0 +1,16 @@
+MEDIA graphql-media ref  /metadata http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+MEDIA graphql-media port /metadata http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '117'} body={"errors":[{"message":"POST body missing, invalid, or not JSON.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+MEDIA text-plain ref  /metadata http=415 {} body=
+MEDIA text-plain port /metadata http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+MEDIA json-charset ref  /metadata http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+MEDIA json-charset port /metadata http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+MEDIA no-media-post ref  /metadata http=400 {'content-type': 'application/json; charset=utf-8', 'content-length': '144'} body={"errors":[{"message":"Unexpected parameter \"{\"query\":\"query{ __typename }\"}\" in the request body.","extensions":{"code":"BAD_REQUEST"}}]}
+MEDIA no-media-post port /metadata http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+MEDIA graphql-media ref  /graphql http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+MEDIA graphql-media port /graphql http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+MEDIA text-plain ref  /graphql http=415 {} body=
+MEDIA text-plain port /graphql http=415 {} body=
+MEDIA json-charset ref  /graphql http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+MEDIA json-charset port /graphql http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+MEDIA no-media-post ref  /graphql http=400 {'content-type': 'application/json; charset=utf-8', 'content-length': '144'} body={"errors":[{"message":"Unexpected parameter \"{\"query\":\"query{ __typename }\"}\" in the request body.","extensions":{"code":"BAD_REQUEST"}}]}
+MEDIA no-media-post port /graphql http=400 {'content-type': 'application/json; charset=utf-8', 'content-length': '152'} body={"errors":[{"message":"Unexpected parameter \"{\\\"query\\\":\\\"query{ __typename }\\\"}\" in the request body.","extensions":{"code":"BAD_REQUEST"}}

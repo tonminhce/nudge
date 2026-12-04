@@ -201,6 +201,7 @@ const scenarios = {
   objects: {
     route: '/objects/people',
     signedIn: true,
+    ready: 'Boolean(document.querySelector(".record-table-row, .table-cell"))',
     signIn: {
       reference: process.env.REFERENCE_PARITY_CREDS ?? '/tmp/nudge-ref-creds.json',
       nudge: process.env.NUDGE_PARITY_CREDS ?? '/tmp/nudge-parity-creds.json',
@@ -287,6 +288,11 @@ async function runScenario(name, scenario, options) {
         await session.storage({ 'nudge.serverUrl': NUDGE });
       }
       await session.settle(1200);
+      let ready = 'not-required';
+      if (scenario.ready) {
+        ready = (await session.wait(scenario.ready, 30000)) ? 'ready' : 'TIMEOUT';
+        console.log(`READY ${name} ${surface}=${ready}`);
+      }
       if (scenario.prepare) {
         await scenario.prepare(session, scenario);
       }
@@ -296,6 +302,7 @@ async function runScenario(name, scenario, options) {
         continue;
       }
       const capture = await captureSurface(session.tab, selectors, { settleMs: options.settleMs ?? 900 });
+      capture.ready = ready;
       surfaces[surface] = capture;
       await saveCapture(capture, `${name}-${surface}`, options.directory);
     }

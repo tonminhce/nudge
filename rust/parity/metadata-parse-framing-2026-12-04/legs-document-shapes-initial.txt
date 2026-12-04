@@ -1,0 +1,12 @@
+LEG metadata/query-empty ref=200 len=139 body={"errors":[{"message":"Syntax Error: Unexpected <EOF>.","locations":[{"line":1,"column":1}],"extensions":{"code":"GRAPHQL_PARSE_FAILED"}}]}
+LEG metadata/query-empty port=200 len=139 body={"errors":[{"message":"Syntax Error: Unexpected <EOF>.","locations":[{"line":1,"column":1}],"extensions":{"code":"GRAPHQL_PARSE_FAILED"}}]}
+LEG metadata/query-null ref=200 len=89 body={"errors":[{"message":"Must provide query string.","extensions":{"code":"BAD_REQUEST"}}]}
+LEG metadata/query-null port=200 len=103 body={"errors":[{"message":"Must provide query string.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG metadata/query-spaces ref=200 len=139 body={"errors":[{"message":"Syntax Error: Unexpected <EOF>.","locations":[{"line":1,"column":4}],"extensions":{"code":"GRAPHQL_PARSE_FAILED"}}]}
+LEG metadata/query-spaces port=200 len=139 body={"errors":[{"message":"Syntax Error: Unexpected <EOF>.","locations":[{"line":1,"column":4}],"extensions":{"code":"GRAPHQL_PARSE_FAILED"}}]}
+LEG metadata/query-nonstring ref=400 len=121 body={"errors":[{"message":"Expected \"query\" param to be a string, but given number.","extensions":{"code":"BAD_REQUEST"}}]}
+LEG metadata/query-nonstring port=200 len=117 body={"errors":[{"message":"POST body missing, invalid, or not JSON.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG metadata/body-array ref=400 len=195 body={"errors":[{"message":"POST body sent invalid JSON.","extensions":{"code":"BAD_REQUEST","originalError":{"name":"SyntaxError","message":"Unexpected end of JSON input, \"\
+LEG metadata/body-array port=200 len=103 body={"errors":[{"message":"Must provide query string.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG metadata/body-null ref=400 len=101 body={"message":"Unexpected token 'n', \"null\" is not valid JSON","error":"Bad Request","statusCode":400}
+LEG metadata/body-null port=200 len=117 body={"errors":[{"message":"POST body missing, invalid, or not JSON.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}

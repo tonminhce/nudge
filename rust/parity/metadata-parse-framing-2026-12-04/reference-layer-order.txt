@@ -1,0 +1,5 @@
+ORD json-only-unknown-key http=400 allow=None len=114 body={"errors":[{"message":"Unexpected parameter \"bogus\" in the request body.","extensions":{"code":"BAD_REQUEST"}}]}
+ORD query-null-plus-var-string http=200 allow='GET, POST' len=89 body={"errors":[{"message":"Must provide query string.","extensions":{"code":"BAD_REQUEST"}}]}
+ORD graphql-media-empty-body http=200 allow=None len=139 body={"errors":[{"message":"Syntax Error: Unexpected <EOF>.","locations":[{"line":1,"column":1}],"extensions":{"code":"GRAPHQL_PARSE_FAILED"}}]}
+ORD operation-name-null http=200 allow=None len=31 body={"data":{"__typename":"Query"}}
+ORD unknown-keys-order http=400 allow=None len=114 body={"errors":[{"message":"Unexpected parameter \"bogus\" in the request body.","extensions":{"code":"BAD_REQUEST"}}]}
