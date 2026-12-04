@@ -1,0 +1,27 @@
+FLIP_START 2026-12-04T13:54:00Z
+BASE_ROVING_RC=0
+BASE_PANEL_RC=0
+V1_RC=101
+V1_RESTORE_RC=0
+V2_RC=101
+V2_RESTORE_RC=0
+V3_RC=101
+V3_RESTORE_RC=0
+V4_RC=101
+V4_RESTORE_RC=0
+V5_RC=101
+V5_RESTORE_RC=0
+V6_RC=101
+V6_RESTORE_RC=0
+V7_RC=101
+V7_RESTORE_RC=0
+W1_RC=101
+W1_RESTORE_RC=0
+W2_RC=101
+W2_RESTORE_RC=0
+W3_RC=101
+W3_RESTORE_RC=0
+ rust/crates/front-app/src/record_index.rs | 175 +++++++++++++++++++++++++++++-
+ rust/crates/front-app/src/side_panel.rs   |  56 ++++++----
+ 2 files changed, 209 insertions(+), 22 deletions(-)
+FLIP_DONE 2026-12-04T13:58:54Z ten legs went red with a FAILED line and restored green

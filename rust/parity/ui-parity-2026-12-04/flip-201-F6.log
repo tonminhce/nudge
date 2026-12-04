@@ -1,0 +1,24 @@
+   Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-parity/rust/crates/front-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.25s
+     Running unittests src/main.rs (/tmp/nudge-target-ui-parity/debug/deps/nudge_front_app-1784108bb922ffa0)
+
+running 1 test
+test layout::tests::the_drawer_button_icons_use_the_reference_glyphs_behind_a_hidden_wrapper ... FAILED
+
+failures:
+
+---- layout::tests::the_drawer_button_icons_use_the_reference_glyphs_behind_a_hidden_wrapper stdout ----
+
+thread 'layout::tests::the_drawer_button_icons_use_the_reference_glyphs_behind_a_hidden_wrapper' (44327152) panicked at crates/front-app/src/layout.rs:1400:9:
+assertion `left == right` failed: <span aria-hidden="true" class="drawer-button-icon"><span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--t-font-color-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-search"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M21 21l-6 -6"></path></svg></span></span>
+  left: Some("16")
+ right: Some("14")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    layout::tests::the_drawer_button_icons_use_the_reference_glyphs_behind_a_hidden_wrapper
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 522 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-front-app --bin nudge-front-app`

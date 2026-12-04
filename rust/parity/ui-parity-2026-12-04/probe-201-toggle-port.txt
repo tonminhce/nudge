@@ -1,0 +1,8 @@
+start    {"asideCls":"navigation-drawer","asideW":220,"label":"Collapse sidebar","btnRect":{"x":188,"y":12,"w":24},"disabled":null,"pointerEvents":"auto","hit":"path.","hitLabel":"Collapse sidebar"}
+collapse_target {"x":200,"y":23.5}
+collapsed {"asideCls":"navigation-drawer","asideW":48,"label":"Expand sidebar","btnRect":{"x":16,"y":12,"w":24},"disabled":null,"pointerEvents":"auto","hit":"span.t-avatar-fallback","hitLabel":null}
+expand_target {"x":28,"y":23.5}
+after1   {"asideCls":"navigation-drawer","asideW":48,"label":"Expand sidebar","btnRect":{"x":16,"y":12,"w":24},"disabled":null,"pointerEvents":"auto","hit":"span.t-avatar-fallback","hitLabel":null}
+after2   {"asideCls":"navigation-drawer","asideW":48,"label":"Expand sidebar","btnRect":{"x":16,"y":12,"w":24},"disabled":null,"pointerEvents":"auto","hit":"span.t-avatar-fallback","hitLabel":null}
+afterKey {"asideCls":"navigation-drawer","asideW":48,"label":"Expand sidebar","btnRect":{"x":16,"y":12,"w":24},"disabled":null,"pointerEvents":"auto","hit":"span.t-avatar-fallback","hitLabel":null}
+TOGGLE_RC=0

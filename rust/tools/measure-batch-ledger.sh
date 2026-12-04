@@ -84,6 +84,10 @@ done
 set -a
 . "$ENV_FILE"
 set +a
+# The differ mints its own expired port token, and it can only sign one the instance accepts if it reads
+# the same file this script booted the server from. Name it instead of letting the child fall back to a
+# hardcoded path: the fingerprint-matched secret is usually a different /tmp file.
+export NUDGE_SERVER_ENV="$ENV_FILE"
 
 # The env file is a hand-written /tmp artifact and it drifts: it carried PG_DATABASE_URL for the Homebrew
 # server on :5444, which holds no parity database at all, so the seed server died with
@@ -111,6 +115,7 @@ case "$secret_env" in
   *) APP_SECRET=$(nudge_env_value "$secret_env" APP_SECRET)
      [ -n "$APP_SECRET" ] || { say "ENV_APP_SECRET_ADOPT_FAILED=$secret_env"; exit 3; }
      export APP_SECRET
+     export NUDGE_SERVER_ENV="$secret_env"
      say "ENV_APP_SECRET_ADOPTED=$secret_env (that secret signed $DB's signing key)" ;;
 esac
 

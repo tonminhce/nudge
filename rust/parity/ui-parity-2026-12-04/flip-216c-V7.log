@@ -1,0 +1,24 @@
+   Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-parity/rust/crates/front-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.99s
+     Running unittests src/main.rs (/tmp/nudge-target-ui-parity/debug/deps/nudge_front_app-1784108bb922ffa0)
+
+running 1 test
+test record_index::tests::the_add_column_popup_moves_the_focus_into_its_option_list ... FAILED
+
+failures:
+
+---- record_index::tests::the_add_column_popup_moves_the_focus_into_its_option_list stdout ----
+
+thread 'record_index::tests::the_add_column_popup_moves_the_focus_into_its_option_list' (44448808) panicked at crates/front-app/src/record_index.rs:7378:13:
+assertion `left == right` failed: the reference steps from the first row up into the search field, not to the footer
+  left: Some(Item(16))
+ right: Some(SearchField)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    record_index::tests::the_add_column_popup_moves_the_focus_into_its_option_list
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 522 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p nudge-front-app --bin nudge-front-app`

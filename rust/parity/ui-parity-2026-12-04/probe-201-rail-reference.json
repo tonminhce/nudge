@@ -1,0 +1,258 @@
+{
+  "target": "reference",
+  "origin": "http://127.0.0.1:3001",
+  "route": "/objects/people",
+  "capturedAt": "2026-12-04T13:55:58.408Z",
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "expanded": {
+    "shell": null,
+    "rail": {
+      "tag": "div",
+      "cls": [
+        "strockt"
+      ],
+      "rect": {
+        "x": 162,
+        "y": 11.5,
+        "w": 50,
+        "h": 24
+      },
+      "cssWidth": "50px"
+    },
+    "railCollapsedToken": null,
+    "toggle": {
+      "label": "Collapse sidebar",
+      "rect": {
+        "x": 188,
+        "y": 11.5,
+        "w": 24,
+        "h": 24
+      },
+      "disabled": false,
+      "pointerEvents": "auto"
+    },
+    "centreHit": {
+      "tag": "path",
+      "cls": [],
+      "label": null,
+      "isToggle": true
+    },
+    "railStack": [],
+    "visibleLeftControls": [
+      {
+        "label": "Search",
+        "rect": {
+          "x": 162,
+          "y": 11.5,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "label": "Collapse sidebar",
+        "rect": {
+          "x": 188,
+          "y": 11.5,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "label": "Home",
+        "rect": {
+          "x": 8,
+          "y": 53.5,
+          "w": 68.72,
+          "h": 28
+        }
+      },
+      {
+        "label": "Settings",
+        "rect": {
+          "x": 78.72,
+          "y": 53.5,
+          "w": 28,
+          "h": 28
+        }
+      },
+      {
+        "label": "Edit navigation",
+        "rect": {
+          "x": 186,
+          "y": 168,
+          "w": 24,
+          "h": 24
+        }
+      }
+    ]
+  },
+  "clickOne": true,
+  "collapsed": {
+    "shell": null,
+    "rail": {
+      "tag": "div",
+      "cls": [
+        "s5vs2pt"
+      ],
+      "rect": {
+        "x": 61,
+        "y": 11.5,
+        "w": 95.11,
+        "h": 24
+      },
+      "cssWidth": "95.1094px"
+    },
+    "railCollapsedToken": null,
+    "toggle": {
+      "label": "Expand sidebar",
+      "rect": {
+        "x": 61,
+        "y": 11.5,
+        "w": 24,
+        "h": 24
+      },
+      "disabled": false,
+      "pointerEvents": "auto"
+    },
+    "centreHit": {
+      "tag": "path",
+      "cls": [],
+      "label": null,
+      "isToggle": true
+    },
+    "railStack": [],
+    "visibleLeftControls": [
+      {
+        "label": "Search",
+        "rect": {
+          "x": 8,
+          "y": 60,
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
+        "label": "Home",
+        "rect": {
+          "x": 8,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
+        "label": "Settings",
+        "rect": {
+          "x": 8,
+          "y": 130,
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
+        "label": "Edit navigation",
+        "rect": {
+          "x": 88.69,
+          "y": 218,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "label": "Expand sidebar",
+        "rect": {
+          "x": 61,
+          "y": 11.5,
+          "w": 24,
+          "h": 24
+        }
+      }
+    ]
+  },
+  "clickTwo": true,
+  "afterSecondClick": {
+    "shell": null,
+    "rail": {
+      "tag": "div",
+      "cls": [
+        "strockt"
+      ],
+      "rect": {
+        "x": 162,
+        "y": 11.5,
+        "w": 50,
+        "h": 24
+      },
+      "cssWidth": "50px"
+    },
+    "railCollapsedToken": null,
+    "toggle": {
+      "label": "Collapse sidebar",
+      "rect": {
+        "x": 188,
+        "y": 11.5,
+        "w": 24,
+        "h": 24
+      },
+      "disabled": false,
+      "pointerEvents": "auto"
+    },
+    "centreHit": {
+      "tag": "path",
+      "cls": [],
+      "label": null,
+      "isToggle": true
+    },
+    "railStack": [],
+    "visibleLeftControls": [
+      {
+        "label": "Search",
+        "rect": {
+          "x": 162,
+          "y": 11.5,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "label": "Collapse sidebar",
+        "rect": {
+          "x": 188,
+          "y": 11.5,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "label": "Home",
+        "rect": {
+          "x": 8,
+          "y": 53.5,
+          "w": 68.72,
+          "h": 28
+        }
+      },
+      {
+        "label": "Settings",
+        "rect": {
+          "x": 78.72,
+          "y": 53.5,
+          "w": 28,
+          "h": 28
+        }
+      },
+      {
+        "label": "Edit navigation",
+        "rect": {
+          "x": 186,
+          "y": 168,
+          "w": 24,
+          "h": 24
+        }
+      }
+    ]
+  }
+}
