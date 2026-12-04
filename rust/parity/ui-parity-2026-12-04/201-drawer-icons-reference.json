@@ -1,0 +1,1650 @@
+{
+  "target": "reference",
+  "origin": "http://127.0.0.1:3001",
+  "route": "/objects/people",
+  "capturedAt": "2026-12-04T13:25:29.082Z",
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "expanded": {
+    "url": "/objects/people",
+    "drawerCls": [
+      "navigation-drawer-item",
+      "ssah544"
+    ],
+    "drawerRect": {
+      "x": 8,
+      "y": 126,
+      "w": 204,
+      "h": 28
+    },
+    "controls": [
+      {
+        "present": true,
+        "label": "Search",
+        "buttonCls": [
+          "_button_1tycy_1",
+          "_button_1qwl0_1",
+          "_button_prhtf_1"
+        ],
+        "buttonRect": {
+          "x": 162,
+          "y": 11.5,
+          "w": 24,
+          "h": 24
+        },
+        "wrapper": {
+          "cls": [
+            "_icon_1qwl0_33"
+          ],
+          "ariaHidden": null,
+          "rect": {
+            "x": 167,
+            "y": 16.5,
+            "w": 14,
+            "h": 14
+          }
+        },
+        "svg": {
+          "cls": [
+            "tabler-icon",
+            "tabler-icon-search"
+          ],
+          "rect": {
+            "x": 167,
+            "y": 16.5,
+            "w": 14,
+            "h": 14
+          },
+          "viewBox": "0 0 24 24",
+          "strokeAttr": "currentColor",
+          "strokeWidth": "2",
+          "ariaHidden": null,
+          "paths": 2,
+          "computedStroke": "color(display-p3 0.702 0.702 0.702)",
+          "hiddenBy": {
+            "at": "span",
+            "cls": [
+              "_icon_1tycy_223"
+            ],
+            "depth": 2
+          },
+          "inner": "<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"></path><path d=\"M21 21l-6 -6\"></path>"
+        }
+      },
+      {
+        "present": true,
+        "label": "Collapse sidebar",
+        "buttonCls": [
+          "_button_1tycy_1",
+          "_button_1qwl0_1",
+          "_button_prhtf_1"
+        ],
+        "buttonRect": {
+          "x": 188,
+          "y": 11.5,
+          "w": 24,
+          "h": 24
+        },
+        "wrapper": {
+          "cls": [
+            "_icon_1qwl0_33"
+          ],
+          "ariaHidden": null,
+          "rect": {
+            "x": 193,
+            "y": 16.5,
+            "w": 14,
+            "h": 14
+          }
+        },
+        "svg": {
+          "cls": [
+            "tabler-icon",
+            "tabler-icon-layout-sidebar-left-collapse"
+          ],
+          "rect": {
+            "x": 193,
+            "y": 16.5,
+            "w": 14,
+            "h": 14
+          },
+          "viewBox": "0 0 24 24",
+          "strokeAttr": "currentColor",
+          "strokeWidth": "2",
+          "ariaHidden": null,
+          "paths": 3,
+          "computedStroke": "color(display-p3 0.702 0.702 0.702)",
+          "hiddenBy": {
+            "at": "span",
+            "cls": [
+              "_icon_1tycy_223"
+            ],
+            "depth": 2
+          },
+          "inner": "<path d=\"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12\"></path><path d=\"M9 4v16\"></path><path d=\"M15 10l-2 2l2 2\"></path>"
+        }
+      },
+      {
+        "present": false,
+        "label": "Expand sidebar"
+      },
+      {
+        "present": true,
+        "label": "Edit navigation",
+        "buttonCls": [
+          "_button_1tycy_1",
+          "_button_1qwl0_1",
+          "_button_prhtf_1"
+        ],
+        "buttonRect": {
+          "x": 186,
+          "y": 168,
+          "w": 24,
+          "h": 24
+        },
+        "wrapper": {
+          "cls": [
+            "_icon_1qwl0_33"
+          ],
+          "ariaHidden": null,
+          "rect": {
+            "x": 191,
+            "y": 173,
+            "w": 14,
+            "h": 14
+          }
+        },
+        "svg": {
+          "cls": [
+            "tabler-icon",
+            "tabler-icon-tool"
+          ],
+          "rect": {
+            "x": 191,
+            "y": 173,
+            "w": 14,
+            "h": 14
+          },
+          "viewBox": "0 0 24 24",
+          "strokeAttr": "currentColor",
+          "strokeWidth": "2",
+          "ariaHidden": null,
+          "paths": 1,
+          "computedStroke": "color(display-p3 0.506 0.506 0.506)",
+          "hiddenBy": {
+            "at": "span",
+            "cls": [
+              "_icon_1tycy_223"
+            ],
+            "depth": 2
+          },
+          "inner": "<path d=\"M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1 -3 3l-6 -6a6 6 0 0 1 -8 -8l3.5 3.5\"></path>"
+        }
+      }
+    ],
+    "census": {
+      "laid": 26,
+      "hidden": 4,
+      "svgs": [
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 137.33,
+            "y": 15.5,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 1,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 167,
+            "y": 16.5,
+            "w": 14,
+            "h": 14
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": {
+            "at": "span",
+            "cls": [
+              "_icon_1tycy_223"
+            ],
+            "depth": 2
+          },
+          "inButton": "Search"
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 193,
+            "y": 16.5,
+            "w": 14,
+            "h": 14
+          },
+          "paths": 3,
+          "ariaHidden": null,
+          "hiddenBy": {
+            "at": "span",
+            "cls": [
+              "_icon_1tycy_223"
+            ],
+            "depth": 2
+          },
+          "inButton": "Collapse sidebar"
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 14,
+            "y": 59.5,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 3,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": "Home"
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 84.72,
+            "y": 59.5,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": "Settings"
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 58.13,
+            "y": 104,
+            "w": 12,
+            "h": 12
+          },
+          "paths": 1,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 13,
+            "y": 132,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 76.69,
+            "y": 174,
+            "w": 12,
+            "h": 12
+          },
+          "paths": 1,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 191,
+            "y": 173,
+            "w": 14,
+            "h": 14
+          },
+          "paths": 1,
+          "ariaHidden": null,
+          "hiddenBy": {
+            "at": "span",
+            "cls": [
+              "_icon_1tycy_223"
+            ],
+            "depth": 2
+          },
+          "inButton": "Edit navigation"
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 13,
+            "y": 202,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 3,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 233,
+            "y": 15.5,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 1408,
+            "y": 15.5,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 3,
+          "ariaHidden": null,
+          "hiddenBy": {
+            "at": "span",
+            "cls": [
+              "_icon_1tycy_223"
+            ],
+            "depth": 2
+          },
+          "inButton": "Command Menu"
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 237,
+            "y": 59.5,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 3,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 339.77,
+            "y": 60.5,
+            "w": 14,
+            "h": 14
+          },
+          "paths": 1,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 269,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 479,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 629,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 3,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 779,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 7,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 929,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 1,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 1079,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 6,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 1229,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 4,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 1379,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 5,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 1529,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "",
+          "rect": {
+            "x": 221,
+            "y": 121,
+            "w": 8,
+            "h": 32
+          },
+          "paths": 3,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 240,
+            "y": 162.5,
+            "w": 14,
+            "h": 14
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 448,
+            "y": 195,
+            "w": 14,
+            "h": 14
+          },
+          "paths": 1,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        }
+      ]
+    }
+  },
+  "clicked": true,
+  "collapsed": {
+    "url": "/objects/people",
+    "drawerCls": [
+      "navigation-drawer-item",
+      "ssah544"
+    ],
+    "drawerRect": {
+      "x": 8,
+      "y": 172,
+      "w": 32,
+      "h": 32
+    },
+    "controls": [
+      {
+        "present": true,
+        "label": "Search",
+        "buttonCls": [
+          "_button_1tycy_1",
+          "_button_1qwl0_1",
+          "_button_prhtf_1"
+        ],
+        "buttonRect": {
+          "x": 8,
+          "y": 60,
+          "w": 32,
+          "h": 32
+        },
+        "wrapper": {
+          "cls": [
+            "_icon_1qwl0_33"
+          ],
+          "ariaHidden": null,
+          "rect": {
+            "x": 16,
+            "y": 68,
+            "w": 16,
+            "h": 16
+          }
+        },
+        "svg": {
+          "cls": [
+            "tabler-icon",
+            "tabler-icon-search"
+          ],
+          "rect": {
+            "x": 16,
+            "y": 68,
+            "w": 16,
+            "h": 16
+          },
+          "viewBox": "0 0 24 24",
+          "strokeAttr": "currentColor",
+          "strokeWidth": "2",
+          "ariaHidden": null,
+          "paths": 2,
+          "computedStroke": "color(display-p3 0.702 0.702 0.702)",
+          "hiddenBy": {
+            "at": "span",
+            "cls": [
+              "_icon_1tycy_223"
+            ],
+            "depth": 2
+          },
+          "inner": "<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"></path><path d=\"M21 21l-6 -6\"></path>"
+        }
+      },
+      {
+        "present": false,
+        "label": "Collapse sidebar"
+      },
+      {
+        "present": true,
+        "label": "Expand sidebar",
+        "buttonCls": [
+          "_button_1tycy_1",
+          "_button_1qwl0_1",
+          "_button_prhtf_1"
+        ],
+        "buttonRect": {
+          "x": 61,
+          "y": 11.5,
+          "w": 24,
+          "h": 24
+        },
+        "wrapper": {
+          "cls": [
+            "_icon_1qwl0_33"
+          ],
+          "ariaHidden": null,
+          "rect": {
+            "x": 66,
+            "y": 16.5,
+            "w": 14,
+            "h": 14
+          }
+        },
+        "svg": {
+          "cls": [
+            "tabler-icon",
+            "tabler-icon-layout-sidebar-right-collapse"
+          ],
+          "rect": {
+            "x": 66,
+            "y": 16.5,
+            "w": 14,
+            "h": 14
+          },
+          "viewBox": "0 0 24 24",
+          "strokeAttr": "currentColor",
+          "strokeWidth": "2",
+          "ariaHidden": null,
+          "paths": 3,
+          "computedStroke": "color(display-p3 0.702 0.702 0.702)",
+          "hiddenBy": {
+            "at": "span",
+            "cls": [
+              "_icon_1tycy_223"
+            ],
+            "depth": 2
+          },
+          "inner": "<path d=\"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12\"></path><path d=\"M15 4v16\"></path><path d=\"M9 10l2 2l-2 2\"></path>"
+        }
+      },
+      {
+        "present": true,
+        "label": "Edit navigation",
+        "buttonCls": [
+          "_button_1tycy_1",
+          "_button_1qwl0_1",
+          "_button_prhtf_1"
+        ],
+        "buttonRect": {
+          "x": 88.69,
+          "y": 218,
+          "w": 24,
+          "h": 24
+        },
+        "wrapper": {
+          "cls": [
+            "_icon_1qwl0_33"
+          ],
+          "ariaHidden": null,
+          "rect": {
+            "x": 93.69,
+            "y": 223,
+            "w": 14,
+            "h": 14
+          }
+        },
+        "svg": {
+          "cls": [
+            "tabler-icon",
+            "tabler-icon-tool"
+          ],
+          "rect": {
+            "x": 93.69,
+            "y": 223,
+            "w": 14,
+            "h": 14
+          },
+          "viewBox": "0 0 24 24",
+          "strokeAttr": "currentColor",
+          "strokeWidth": "2",
+          "ariaHidden": null,
+          "paths": 1,
+          "computedStroke": "color(display-p3 0.506 0.506 0.506)",
+          "hiddenBy": {
+            "at": "span",
+            "cls": [
+              "_icon_1tycy_223"
+            ],
+            "depth": 2
+          },
+          "inner": "<path d=\"M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1 -3 3l-6 -6a6 6 0 0 1 -8 -8l3.5 3.5\"></path>"
+        }
+      }
+    ],
+    "census": {
+      "laid": 26,
+      "hidden": 4,
+      "svgs": [
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 32,
+            "y": 23.5,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 1,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 16,
+            "y": 68,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": {
+            "at": "span",
+            "cls": [
+              "_icon_1tycy_223"
+            ],
+            "depth": 2
+          },
+          "inButton": "Search"
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 16,
+            "y": 104,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 3,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": "Home"
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 16,
+            "y": 138,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": "Settings"
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 58.13,
+            "y": 178,
+            "w": 12,
+            "h": 12
+          },
+          "paths": 1,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 16,
+            "y": 180,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 76.69,
+            "y": 224,
+            "w": 12,
+            "h": 12
+          },
+          "paths": 1,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 93.69,
+            "y": 223,
+            "w": 14,
+            "h": 14
+          },
+          "paths": 1,
+          "ariaHidden": null,
+          "hiddenBy": {
+            "at": "span",
+            "cls": [
+              "_icon_1tycy_223"
+            ],
+            "depth": 2
+          },
+          "inButton": "Edit navigation"
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 16,
+            "y": 226,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 3,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 66,
+            "y": 16.5,
+            "w": 14,
+            "h": 14
+          },
+          "paths": 3,
+          "ariaHidden": null,
+          "hiddenBy": {
+            "at": "span",
+            "cls": [
+              "_icon_1tycy_223"
+            ],
+            "depth": 2
+          },
+          "inButton": "Expand sidebar"
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 93,
+            "y": 15.5,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 1408,
+            "y": 15.5,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 3,
+          "ariaHidden": null,
+          "hiddenBy": {
+            "at": "span",
+            "cls": [
+              "_icon_1tycy_223"
+            ],
+            "depth": 2
+          },
+          "inButton": "Command Menu"
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 65,
+            "y": 59.5,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 3,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 167.77,
+            "y": 60.5,
+            "w": 14,
+            "h": 14
+          },
+          "paths": 1,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 97,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 307,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 457,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 3,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 607,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 7,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 757,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 1,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 907,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 6,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 1057,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 4,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 1207,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 5,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 1357,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "",
+          "rect": {
+            "x": 49,
+            "y": 121,
+            "w": 8,
+            "h": 32
+          },
+          "paths": 3,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 68,
+            "y": 162.5,
+            "w": 14,
+            "h": 14
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 276,
+            "y": 195,
+            "w": 14,
+            "h": 14
+          },
+          "paths": 1,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        }
+      ]
+    }
+  },
+  "clickedBack": true,
+  "restored": {
+    "url": "/objects/people",
+    "drawerCls": [
+      "navigation-drawer-item",
+      "ssah544"
+    ],
+    "drawerRect": {
+      "x": 8,
+      "y": 126,
+      "w": 204,
+      "h": 28
+    },
+    "controls": [
+      {
+        "present": true,
+        "label": "Search",
+        "buttonCls": [
+          "_button_1tycy_1",
+          "_button_1qwl0_1",
+          "_button_prhtf_1"
+        ],
+        "buttonRect": {
+          "x": 162,
+          "y": 11.5,
+          "w": 24,
+          "h": 24
+        },
+        "wrapper": {
+          "cls": [
+            "_icon_1qwl0_33"
+          ],
+          "ariaHidden": null,
+          "rect": {
+            "x": 167,
+            "y": 16.5,
+            "w": 14,
+            "h": 14
+          }
+        },
+        "svg": {
+          "cls": [
+            "tabler-icon",
+            "tabler-icon-search"
+          ],
+          "rect": {
+            "x": 167,
+            "y": 16.5,
+            "w": 14,
+            "h": 14
+          },
+          "viewBox": "0 0 24 24",
+          "strokeAttr": "currentColor",
+          "strokeWidth": "2",
+          "ariaHidden": null,
+          "paths": 2,
+          "computedStroke": "color(display-p3 0.702 0.702 0.702)",
+          "hiddenBy": {
+            "at": "span",
+            "cls": [
+              "_icon_1tycy_223"
+            ],
+            "depth": 2
+          },
+          "inner": "<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"></path><path d=\"M21 21l-6 -6\"></path>"
+        }
+      },
+      {
+        "present": true,
+        "label": "Collapse sidebar",
+        "buttonCls": [
+          "_button_1tycy_1",
+          "_button_1qwl0_1",
+          "_button_prhtf_1"
+        ],
+        "buttonRect": {
+          "x": 188,
+          "y": 11.5,
+          "w": 24,
+          "h": 24
+        },
+        "wrapper": {
+          "cls": [
+            "_icon_1qwl0_33"
+          ],
+          "ariaHidden": null,
+          "rect": {
+            "x": 193,
+            "y": 16.5,
+            "w": 14,
+            "h": 14
+          }
+        },
+        "svg": {
+          "cls": [
+            "tabler-icon",
+            "tabler-icon-layout-sidebar-left-collapse"
+          ],
+          "rect": {
+            "x": 193,
+            "y": 16.5,
+            "w": 14,
+            "h": 14
+          },
+          "viewBox": "0 0 24 24",
+          "strokeAttr": "currentColor",
+          "strokeWidth": "2",
+          "ariaHidden": null,
+          "paths": 3,
+          "computedStroke": "color(display-p3 0.702 0.702 0.702)",
+          "hiddenBy": {
+            "at": "span",
+            "cls": [
+              "_icon_1tycy_223"
+            ],
+            "depth": 2
+          },
+          "inner": "<path d=\"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12\"></path><path d=\"M9 4v16\"></path><path d=\"M15 10l-2 2l2 2\"></path>"
+        }
+      },
+      {
+        "present": false,
+        "label": "Expand sidebar"
+      },
+      {
+        "present": true,
+        "label": "Edit navigation",
+        "buttonCls": [
+          "_button_1tycy_1",
+          "_button_1qwl0_1",
+          "_button_prhtf_1"
+        ],
+        "buttonRect": {
+          "x": 186,
+          "y": 168,
+          "w": 24,
+          "h": 24
+        },
+        "wrapper": {
+          "cls": [
+            "_icon_1qwl0_33"
+          ],
+          "ariaHidden": null,
+          "rect": {
+            "x": 191,
+            "y": 173,
+            "w": 14,
+            "h": 14
+          }
+        },
+        "svg": {
+          "cls": [
+            "tabler-icon",
+            "tabler-icon-tool"
+          ],
+          "rect": {
+            "x": 191,
+            "y": 173,
+            "w": 14,
+            "h": 14
+          },
+          "viewBox": "0 0 24 24",
+          "strokeAttr": "currentColor",
+          "strokeWidth": "2",
+          "ariaHidden": null,
+          "paths": 1,
+          "computedStroke": "color(display-p3 0.506 0.506 0.506)",
+          "hiddenBy": {
+            "at": "span",
+            "cls": [
+              "_icon_1tycy_223"
+            ],
+            "depth": 2
+          },
+          "inner": "<path d=\"M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1 -3 3l-6 -6a6 6 0 0 1 -8 -8l3.5 3.5\"></path>"
+        }
+      }
+    ],
+    "census": {
+      "laid": 26,
+      "hidden": 4,
+      "svgs": [
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 137.33,
+            "y": 15.5,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 1,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 167,
+            "y": 16.5,
+            "w": 14,
+            "h": 14
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": {
+            "at": "span",
+            "cls": [
+              "_icon_1tycy_223"
+            ],
+            "depth": 2
+          },
+          "inButton": "Search"
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 193,
+            "y": 16.5,
+            "w": 14,
+            "h": 14
+          },
+          "paths": 3,
+          "ariaHidden": null,
+          "hiddenBy": {
+            "at": "span",
+            "cls": [
+              "_icon_1tycy_223"
+            ],
+            "depth": 2
+          },
+          "inButton": "Collapse sidebar"
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 14,
+            "y": 59.5,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 3,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": "Home"
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 84.72,
+            "y": 59.5,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": "Settings"
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 58.13,
+            "y": 104,
+            "w": 12,
+            "h": 12
+          },
+          "paths": 1,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 13,
+            "y": 132,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 76.69,
+            "y": 174,
+            "w": 12,
+            "h": 12
+          },
+          "paths": 1,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 191,
+            "y": 173,
+            "w": 14,
+            "h": 14
+          },
+          "paths": 1,
+          "ariaHidden": null,
+          "hiddenBy": {
+            "at": "span",
+            "cls": [
+              "_icon_1tycy_223"
+            ],
+            "depth": 2
+          },
+          "inButton": "Edit navigation"
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 13,
+            "y": 202,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 3,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 233,
+            "y": 15.5,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 1408,
+            "y": 15.5,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 3,
+          "ariaHidden": null,
+          "hiddenBy": {
+            "at": "span",
+            "cls": [
+              "_icon_1tycy_223"
+            ],
+            "depth": 2
+          },
+          "inButton": "Command Menu"
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 237,
+            "y": 59.5,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 3,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 339.77,
+            "y": 60.5,
+            "w": 14,
+            "h": 14
+          },
+          "paths": 1,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 269,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 479,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 629,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 3,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 779,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 7,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 929,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 1,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 1079,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 6,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 1229,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 4,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 1379,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 5,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 1529,
+            "y": 96,
+            "w": 16,
+            "h": 16
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "",
+          "rect": {
+            "x": 221,
+            "y": 121,
+            "w": 8,
+            "h": 32
+          },
+          "paths": 3,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 240,
+            "y": 162.5,
+            "w": 14,
+            "h": 14
+          },
+          "paths": 2,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        },
+        {
+          "cls": "tabler-icon",
+          "rect": {
+            "x": 448,
+            "y": 195,
+            "w": 14,
+            "h": 14
+          },
+          "paths": 1,
+          "ariaHidden": null,
+          "hiddenBy": null,
+          "inButton": null
+        }
+      ]
+    }
+  }
+}
