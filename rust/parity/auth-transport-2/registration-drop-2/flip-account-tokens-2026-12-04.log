@@ -1,0 +1,15 @@
+GREEN leg (tree after the drop, cargo test -p nudge-server --lib auth::account_tokens::tests::)
+  test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 2646 filtered out; finished in 0.01s
+TEST_RC=0
+
+FLIP leg (the .route block for /auth/email-password-reset-link re-added at account_tokens.rs:59)
+
+  test auth::account_tokens::tests::the_invite_hash_flows_are_routed_on_the_metadata_plane_only ... FAILED
+  test auth::account_tokens::tests::the_reset_and_verification_flows_keep_only_their_metadata_carrier ... FAILED
+  test result: FAILED. 20 passed; 2 failed; 0 ignored; 0 measured; 2646 filtered out; finished in 0.01s
+flip_RC=101
+
+RESTORE: cp from /tmp/at-orig-bytes.rs, filecmp byte_identical=True
+POST-RESTORE leg: cargo test -p nudge-server --lib auth::account_tokens::tests:: -> TEST_RC=0, test result: ok. 22 passed; 0 failed
+cargo fmt --all --check -> FMT_RC=0
+cargo clippy -j 2 -p nudge-server --all-targets -- -D warnings -> CLIPPY_RC=0

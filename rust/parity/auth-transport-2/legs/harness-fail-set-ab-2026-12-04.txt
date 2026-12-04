@@ -1,0 +1,37 @@
+auth-e2e.sh harness fail-set A/B, captured 2026-12-04 by this lane
+instrument: bash rust/tools/auth-e2e.sh against the lane server on :3047,
+database nudge_ui_parity, REFRESH_TOKEN_REUSE_GRACE_PERIOD=60s unless noted.
+
+== runs ==
+A  harness 587fc96e+14 moves, build 20:58 (drop included) 396 checks, 21 failures fail_labels=21
+B  harness 587fc96e+14 moves, build 20:37 (routes present) 396 checks, 21 failures fail_labels=21
+C  merged tip, before the moves                         378 checks, 21 failures fail_labels=21
+D  same harness as C, pre-1b3b4a1d binary               378 checks, 21 failures fail_labels=21
+E  first reset group moved only                         382 checks, 21 failures fail_labels=21
+F  run C harness with EXPECT_ROTATED_REUSE=401          378 checks, 21 failures fail_labels=21
+G  lane baseline, nudge_ui_parity unpolluted            393 checks, 6 failures fail_labels=6
+
+== pairwise comparison ==
+C vs D: identical fail set
+A vs B: identical fail set
+A vs C: identical fail set
+F vs C: identical fail set
+G vs C: +15 -0
+
+in C, not in G (15) - the delta between the two baselines:
+  FAIL    admin identity back
+  FAIL    founder session parked
+  FAIL    founder session restored
+  FAIL    impersonation cleared
+  FAIL    impersonation flagged
+  FAIL    impersonation session issued
+  FAIL    impersonator cookies cleared
+  FAIL    parked carries the admin session
+  FAIL    restore reported
+  FAIL    target email served
+  FAIL  founder impersonates target cross workspace
+  FAIL  impersonation token exchange
+  FAIL  me after restore
+  FAIL  me as impersonated target
+  FAIL  stop impersonation
+in G, not in C (0):

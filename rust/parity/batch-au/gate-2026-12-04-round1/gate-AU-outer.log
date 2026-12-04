@@ -1,0 +1,11 @@
+[2026-12-04T14:03:57Z] start batch=AU tip=3888794a origin_main=dec54aa3
+[2026-12-04T14:04:00Z] fmt leg rc=0 (0 output lines)
+[2026-12-04T14:04:30Z] clippy leg rc=0 (0 error tags, 1 nudge-server checking lines)
+[2026-12-04T14:04:31Z] wasm clippy leg nudge-front-core --lib rc=0 (0 error lines, 1 checking lines)
+[2026-12-04T14:04:32Z] wasm clippy leg nudge-front-ui --lib rc=0 (0 error lines, 1 checking lines)
+[2026-12-04T14:04:39Z] wasm clippy leg nudge-front-app --bins rc=0 (0 error lines, 1 checking lines)
+[2026-12-04T14:04:39Z] harness precheck free_kib=238841136 db_state=reachable
+[2026-12-04T14:04:39Z] harness leg start (canonical test-workspace.sh)
+[2026-12-04T14:14:40Z] harness leg rc=0 passed=3532 failed=0 db_state=reachable db_loss_lines=0 redis_refusals=0 transitions=0
+[2026-12-04T14:14:40Z] batch AU legs GREEN, marker /tmp/gate-AU-legs-green written
+[2026-12-04T14:14:40Z] the caller writes /tmp/gate-AU-done only after the verdict commit and a PUSH_RC=0

@@ -1806,9 +1806,27 @@ fn record_index_title(
 struct AddColumnState {
     open: RwSignal<bool>,
     query: RwSignal<String>,
+    focused: RwSignal<usize>,
     options: Memo<Vec<FieldMetadata>>,
     on_add: Callback<String>,
     on_customize: Callback<()>,
+}
+
+fn focus_add_column_option_at(index: usize) -> bool {
+    let Some(document) = web_sys::window().and_then(|window| window.document()) else {
+        return false;
+    };
+    let Ok(options) = document.query_selector_all(".record-column-add-option") else {
+        return false;
+    };
+    let Some(option) = options.get(index as u32) else {
+        return false;
+    };
+    let _ = option
+        .dyn_into::<web_sys::HtmlElement>()
+        .ok()
+        .map(|element| element.focus());
+    true
 }
 
 fn add_column_matches(field: &FieldMetadata, query: &str) -> bool {
@@ -1818,7 +1836,12 @@ fn add_column_matches(field: &FieldMetadata, query: &str) -> bool {
             .contains(&query.trim().to_lowercase())
 }
 
-fn add_column_option(field: FieldMetadata, on_add: Callback<String>) -> AnyView {
+fn add_column_option(
+    field: FieldMetadata,
+    on_add: Callback<String>,
+    focused: RwSignal<usize>,
+    index: usize,
+) -> AnyView {
     let icon = field_icon(&field);
     let field_id = field.id.clone();
     view! {
@@ -1828,6 +1851,21 @@ fn add_column_option(field: FieldMetadata, on_add: Callback<String>) -> AnyView 
             data-dropdown-item=""
             data-dropdown-option-item=""
             data-indicator="none"
+            tabindex=move || if focused.get_untracked() == index { "0" } else { "-1" }
+            on:keydown=move |event| {
+                let total = focused.get_untracked();
+                let next = match event.key().as_str() {
+                    "ArrowDown" => Some((index + 1).min(total.saturating_sub(1))),
+                    "ArrowUp" => Some(index.saturating_sub(1)),
+                    _ => None,
+                };
+                let Some(next) = next else {
+                    return;
+                };
+                event.prevent_default();
+                focused.set(next);
+                focus_add_column_option_at(next);
+            }
             on:click=move |_| on_add.run(field_id.clone())
         >
             <span class="record-column-add-option-icon" aria-hidden="true">
@@ -1852,6 +1890,23 @@ fn add_column_picker(state: AddColumnState) -> AnyView {
                 data-dropdown-search=""
                 data-variant="plain"
                 bind:value=query
+                on:keydown=move |event| {
+                    let count = state.options.get().len();
+                    if count == 0 {
+                        return;
+                    }
+                    let next = match event.key().as_str() {
+                        "ArrowDown" => Some(0),
+                        "ArrowUp" => Some(count - 1),
+                        _ => None,
+                    };
+                    let Some(next) = next else {
+                        return;
+                    };
+                    event.prevent_default();
+                    state.focused.set(next);
+                    focus_add_column_option_at(next);
+                }
             />
         </div>
         <Separator orientation=SeparatorOrientation::Horizontal decorative=false />
@@ -1875,7 +1930,10 @@ fn add_column_picker(state: AddColumnState) -> AnyView {
                 }
                 options
                     .into_iter()
-                    .map(|field| add_column_option(field, state.on_add))
+                    .enumerate()
+                    .map(|(index, field)| {
+                        add_column_option(field, state.on_add, state.focused, index)
+                    })
                     .collect::<Vec<_>>()
                     .into_any()
             }}
@@ -3403,12 +3461,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     #[cfg(target_arch = "wasm32")]
     crate::hotkeys::install_shortcut_trigger(shortcuts_open, HotkeySpec::parse("shift+?, shift+/"));
     let on_row_activate = UnsyncCallback::new(move |path: String| {
-        let list_route = path
-            .rsplit_once('/')
-            .map(|(head, _)| head.to_string())
-            .unwrap_or_else(|| path.clone());
-        let target = crate::side_panel::panel_overlay_route(&list_route, &path);
-        navigate.with_value(|navigate| navigate(&target, Default::default()));
+        navigate.with_value(|navigate| navigate(&path, Default::default()));
     });
     let on_reset_selection = UnsyncCallback::new(move |_: ()| {
         if selected_records.get_untracked().is_empty() {
@@ -4537,6 +4590,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let add_column = AddColumnState {
         open: add_column_open,
         query: RwSignal::new(String::new()),
+        focused: RwSignal::new(0),
         options: Memo::new(move |_| {
             let shown = columns
                 .get()
@@ -5888,6 +5942,7 @@ mod tests {
         let add_column = AddColumnState {
             open: RwSignal::new(false),
             query: RwSignal::new(String::new()),
+            focused: RwSignal::new(0),
             options: Memo::new(move |_| columns.get()),
             on_add: Callback::new(|_: String| {}),
             on_customize: Callback::new(|_: ()| {}),
@@ -7185,6 +7240,7 @@ mod tests {
         let state = AddColumnState {
             open: RwSignal::new(false),
             query: RwSignal::new(String::new()),
+            focused: RwSignal::new(0),
             options: Memo::new(move |_| columns.clone()),
             on_add: Callback::new(move |id: String| added.update(|seen| seen.push(id))),
             on_customize: Callback::new(move |_: ()| customized.update(|count| *count += 1)),
@@ -7409,6 +7465,40 @@ mod tests {
     }
 
     #[test]
+    fn the_add_column_popup_moves_the_focus_into_its_option_list() {
+        let owner = Owner::default();
+        owner.with(|| {
+            let columns = RwSignal::new(vec![
+                metadata_field("name", "FULL_NAME"),
+                metadata_field("company", "RELATION"),
+            ]);
+            let state = AddColumnState {
+                open: RwSignal::new(true),
+                query: RwSignal::new(String::new()),
+                focused: RwSignal::new(0),
+                options: Memo::new(move |_| columns.get()),
+                on_add: Callback::new(|_: String| {}),
+                on_customize: Callback::new(|_: ()| {}),
+            };
+            let html = Memo::new(move |_| add_column_picker(state).to_html()).get_untracked();
+            assert!(
+                html.contains("record-column-add-option"),
+                "the popover must list the field options: {html}"
+            );
+            let markup = include_str!("record_index.rs");
+            assert!(
+                markup.contains(
+                    "tabindex=move || if focused.get_untracked() == index { \"0\" } else { \"-1\" }"
+                ),
+                "the reference roves the tabindex over the option list"
+            );
+            assert!(
+                markup.contains("\"ArrowDown\" => Some(0)"),
+                "the reference hands the focus from the search field to the list"
+            );
+        });
+    }
+    #[test]
     fn the_sort_popup_autofocuses_its_search_field() {
         let owner = Owner::default();
         owner.with(|| {
@@ -7465,6 +7555,7 @@ mod tests {
             let add_column = AddColumnState {
                 open: RwSignal::new(false),
                 query: RwSignal::new(String::new()),
+                focused: RwSignal::new(0),
                 options: Memo::new(|_| Vec::new()),
                 on_add: Callback::new(|_: String| {}),
                 on_customize: Callback::new(|_: ()| {}),

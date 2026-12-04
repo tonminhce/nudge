@@ -57,22 +57,6 @@ pub fn router() -> Router<AppState> {
     Router::new()
         .route("/auth/verify-email", post(verify_email_login_token))
         .route(
-            "/auth/resend-email-verification-token",
-            post(resend_email_verification_token),
-        )
-        .route(
-            "/auth/email-password-reset-link",
-            post(email_password_reset_link),
-        )
-        .route(
-            "/auth/validate-password-reset-token",
-            post(validate_password_reset_token),
-        )
-        .route(
-            "/auth/update-password-via-reset-token",
-            post(update_password_via_reset_token),
-        )
-        .route(
             "/auth/workspace-invitations",
             post(send_invitations).get(find_workspace_invitations),
         )
@@ -2041,6 +2025,46 @@ mod tests {
 
         assert!(!router.contains("/auth/workspace-invite-hash-valid"));
         assert!(!router.contains("/auth/workspace-from-invite-hash"));
-        assert_eq!(router.matches(".route(").count(), 9);
+        assert_eq!(router.matches(".route(").count(), 5);
+    }
+
+    #[test]
+    fn the_reset_and_verification_flows_keep_only_their_metadata_carrier() {
+        let source = include_str!("account_tokens.rs");
+        let start = source.find("pub fn router()").expect("router");
+        let router = &source[start..start + source[start..].find("\n}").expect("router end")];
+        let dispatcher = include_str!("../metadata/api/handlers.rs");
+
+        for (path, handler) in [
+            (
+                "/auth/resend-email-verification-token",
+                "resend_email_verification_token",
+            ),
+            (
+                "/auth/email-password-reset-link",
+                "email_password_reset_link",
+            ),
+            (
+                "/auth/validate-password-reset-token",
+                "validate_password_reset_token",
+            ),
+            (
+                "/auth/update-password-via-reset-token",
+                "update_password_via_reset_token",
+            ),
+        ] {
+            assert!(
+                !router.contains(path),
+                "{path} is still registered as a REST route"
+            );
+            assert!(
+                source.contains(&format!("pub(crate) async fn {handler}(")),
+                "{handler} is the body the metadata root needs"
+            );
+            assert!(
+                dispatcher.contains(&format!("crate::auth::account_tokens::{handler}(")),
+                "{handler} has no metadata-plane caller after its REST route went away"
+            );
+        }
     }
 }

@@ -106,6 +106,8 @@ check_value "  opaque invalid token error" "$([ "$(error_code)" = "INVALID_INPUT
 post /auth/sso/exchange-token "{\"ssoExchangeToken\":\"$(printf 'a%.0s' $(seq 1 64))\"}"
 check "unknown sso exchange token rejected" 400 "$STATUS"
 
+# Blocked: metadata currentUser answers FORBIDDEN/WORKSPACE_NOT_DEFINED for a workspace-agnostic
+# app token, where REST /auth/me resolves the user (measured 2026-12-04, see UI_PARITY auth-transport-2).
 get /auth/me -H "authorization: Bearer $SSO_AGNOSTIC_TOKEN"
 check "sso session token resolves the user" 200 "$STATUS"
 check_value "  exchange user email" "$(printf '%s' "$BODY" | grep -c "$SSO_EXCHANGE_EMAIL")"

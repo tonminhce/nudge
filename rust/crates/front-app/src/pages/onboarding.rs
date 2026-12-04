@@ -2,6 +2,7 @@ use front_core::client::BrowserGraphQLClient;
 use front_core::client::ClientError;
 use front_core::client::Endpoint;
 use front_core::client::GraphQLClient;
+use front_core::client::GraphQlResponse;
 use front_core::client::RequestOptions;
 use front_ui::components::Skeleton;
 use front_ui::components::Toast;
@@ -73,9 +74,29 @@ pub const LOGIN_TOKEN_EXCHANGE_MUTATION: &str = r#"mutation GetAuthTokensFromLog
 }"#;
 
 pub const VERIFY_EMAIL_REST_PATH: &str = "/auth/verify-email";
-pub const RESEND_VERIFICATION_REST_PATH: &str = "/auth/resend-email-verification-token";
-pub const VALIDATE_RESET_REST_PATH: &str = "/auth/validate-password-reset-token";
-pub const UPDATE_PASSWORD_REST_PATH: &str = "/auth/update-password-via-reset-token";
+pub const RESEND_VERIFICATION_OPERATION: &str = "ResendEmailVerificationToken";
+pub const RESEND_VERIFICATION_QUERY: &str = r#"
+mutation ResendEmailVerificationToken($email: String!, $origin: String!) {
+  resendEmailVerificationToken(email: $email, origin: $origin) {
+    success
+  }
+}"#;
+pub const VALIDATE_RESET_OPERATION: &str = "ValidatePasswordResetToken";
+pub const VALIDATE_RESET_QUERY: &str = r#"
+query ValidatePasswordResetToken($passwordResetToken: String!) {
+  validatePasswordResetToken(passwordResetToken: $passwordResetToken) {
+    id
+    email
+    hasPassword
+  }
+}"#;
+pub const UPDATE_PASSWORD_OPERATION: &str = "UpdatePasswordViaResetToken";
+pub const UPDATE_PASSWORD_QUERY: &str = r#"
+mutation UpdatePasswordViaResetToken($passwordResetToken: String!, $newPassword: String!) {
+  updatePasswordViaResetToken(passwordResetToken: $passwordResetToken, newPassword: $newPassword) {
+    success
+  }
+}"#;
 pub const WORKSPACE_FROM_INVITE_OPERATION: &str = "GetWorkspaceFromInviteHash";
 pub const WORKSPACE_FROM_INVITE_QUERY: &str = r#"
 query GetWorkspaceFromInviteHash($inviteHash: String!) {
@@ -306,13 +327,6 @@ fn auth_error_message(error: ClientError) -> String {
     }
 }
 
-async fn post_auth_json(path: &str, body: Value) -> Result<Value, String> {
-    BrowserGraphQLClient::new()
-        .post_json(&server_url(), path, body)
-        .await
-        .map_err(auth_error_message)
-}
-
 const EMAIL_VERIFICATION_FRIENDLY_MESSAGES: &[(&str, &str)] = &[
     (
         "EMAIL_VERIFICATION_NOT_REQUIRED",
@@ -361,6 +375,18 @@ async fn post_email_verification_json(path: &str, body: Value) -> Result<Value, 
 }
 
 async fn execute_metadata(operation: &str, query: &str, variables: Value) -> Result<Value, String> {
+    execute_metadata_response(operation, query, variables)
+        .await
+        .map_err(auth_error_message)?
+        .into_data()
+        .map_err(auth_error_message)
+}
+
+async fn execute_metadata_response(
+    operation: &str,
+    query: &str,
+    variables: Value,
+) -> Result<GraphQlResponse, ClientError> {
     let mut options = RequestOptions::new(Endpoint::Metadata)
         .operation_name(operation)
         .variables(variables);
@@ -370,9 +396,67 @@ async fn execute_metadata(operation: &str, query: &str, variables: Value) -> Res
         }
     }
     BrowserGraphQLClient::new()
-        .execute_data(&server_url(), query, options)
+        .execute(&server_url(), query, options)
         .await
-        .map_err(auth_error_message)
+}
+
+fn metadata_error_code(error: &ClientError) -> Option<&str> {
+    let ClientError::GraphQl(errors) = error else {
+        return None;
+    };
+    errors
+        .first()?
+        .extensions
+        .as_ref()?
+        .get("subCode")?
+        .as_str()
+}
+
+fn metadata_user_friendly_message(error: &ClientError) -> Option<String> {
+    let ClientError::GraphQl(errors) = error else {
+        return None;
+    };
+    let rendered = errors
+        .first()?
+        .extensions
+        .as_ref()?
+        .get("userFriendlyMessage")?;
+    match rendered {
+        Value::String(message) if !message.is_empty() => Some(message.clone()),
+        Value::Object(_) => rendered
+            .get("message")
+            .and_then(Value::as_str)
+            .filter(|message| !message.is_empty())
+            .map(str::to_owned),
+        _ => None,
+    }
+}
+
+async fn metadata_flow_node(
+    operation: &str,
+    query: &str,
+    root: &str,
+    variables: Value,
+) -> Result<Value, String> {
+    let response = execute_metadata_response(operation, query, variables)
+        .await
+        .map_err(auth_error_message)?;
+    let data = response.into_data().map_err(|error| {
+        metadata_user_friendly_message(&error)
+            .or_else(|| {
+                metadata_error_code(&error).and_then(|code| {
+                    EMAIL_VERIFICATION_FRIENDLY_MESSAGES
+                        .iter()
+                        .find(|(name, _)| *name == code)
+                        .map(|(_, message)| (*message).to_string())
+                })
+            })
+            .unwrap_or_else(|| auth_error_message(error))
+    })?;
+    data.get(root)
+        .filter(|node| !node.is_null())
+        .cloned()
+        .ok_or_else(|| format!("{root} returned no account node"))
 }
 
 fn access_token_from(exchanged: &Value) -> Option<String> {
@@ -535,9 +619,11 @@ fn EmailVerificationFailed(
         resending.set(true);
         let email = resend_email.clone();
         spawn_scoped(async move {
-            let result = post_email_verification_json(
-                RESEND_VERIFICATION_REST_PATH,
-                json!({ "email": email }),
+            let result = metadata_flow_node(
+                RESEND_VERIFICATION_OPERATION,
+                RESEND_VERIFICATION_QUERY,
+                "resendEmailVerificationToken",
+                json!({ "email": email, "origin": current_origin() }),
             )
             .await;
             resending.set(false);
@@ -709,8 +795,10 @@ pub fn PasswordResetPage() -> impl IntoView {
         }
         let navigate = validate_navigate.clone();
         spawn_scoped(async move {
-            let result = post_auth_json(
-                VALIDATE_RESET_REST_PATH,
+            let result = metadata_flow_node(
+                VALIDATE_RESET_OPERATION,
+                VALIDATE_RESET_QUERY,
+                "validatePasswordResetToken",
                 json!({ "passwordResetToken": token }),
             )
             .await;
@@ -765,8 +853,10 @@ pub fn PasswordResetPage() -> impl IntoView {
         let email_value = email.get_untracked();
         let updating = had_password.get_untracked();
         spawn_scoped(async move {
-            let result = post_auth_json(
-                UPDATE_PASSWORD_REST_PATH,
+            let result = metadata_flow_node(
+                UPDATE_PASSWORD_OPERATION,
+                UPDATE_PASSWORD_QUERY,
+                "updatePasswordViaResetToken",
                 json!({ "passwordResetToken": token, "newPassword": next_password.clone() }),
             )
             .await;
@@ -1188,22 +1278,27 @@ mod tests {
         assert_eq!(INVALID_LINK_TARGET, "/welcome");
         assert_eq!(REJECT_TARGET, "/");
         assert_eq!(VERIFY_EMAIL_REST_PATH, "/auth/verify-email");
-        assert_eq!(
-            RESEND_VERIFICATION_REST_PATH,
-            "/auth/resend-email-verification-token"
-        );
-        assert_eq!(
-            VALIDATE_RESET_REST_PATH,
-            "/auth/validate-password-reset-token"
-        );
-        assert_eq!(
-            UPDATE_PASSWORD_REST_PATH,
-            "/auth/update-password-via-reset-token"
-        );
+        assert!(RESEND_VERIFICATION_QUERY
+            .contains("resendEmailVerificationToken(email: $email, origin: $origin)"));
+        assert!(VALIDATE_RESET_QUERY
+            .contains("validatePasswordResetToken(passwordResetToken: $passwordResetToken)"));
+        assert!(UPDATE_PASSWORD_QUERY.contains(
+            "updatePasswordViaResetToken(passwordResetToken: $passwordResetToken, newPassword: $newPassword)"
+        ));
         let source = include_str!("onboarding.rs");
         let product = &source[..source.find("#[cfg(test)]").expect("test module boundary")];
         assert!(product.contains("findWorkspaceFromInviteHash(inviteHash: $inviteHash)"));
         assert!(!product.contains("WORKSPACE_FROM_INVITE_REST_PATH"));
+        for retired in [
+            "/auth/resend-email-verification-token",
+            "/auth/validate-password-reset-token",
+            "/auth/update-password-via-reset-token",
+        ] {
+            assert!(
+                !product.contains(retired),
+                "{retired} is still called by the onboarding pages"
+            );
+        }
     }
 
     #[test]
@@ -1217,6 +1312,18 @@ mod tests {
             .unwrap_or_default();
         assert_eq!(declared, WORKSPACE_FROM_INVITE_OPERATION);
         assert_eq!(WORKSPACE_FROM_INVITE_OPERATION, REFERENCE_INVITE_DOCUMENT);
+        for (document, label) in [
+            (RESEND_VERIFICATION_QUERY, RESEND_VERIFICATION_OPERATION),
+            (VALIDATE_RESET_QUERY, VALIDATE_RESET_OPERATION),
+            (UPDATE_PASSWORD_QUERY, UPDATE_PASSWORD_OPERATION),
+        ] {
+            let declared = document
+                .split_whitespace()
+                .nth(1)
+                .and_then(|name| name.split('(').next())
+                .unwrap_or_default();
+            assert_eq!(declared, label, "{label} is not the declared operation");
+        }
         assert!(!product.contains("FindWorkspaceFromInviteHash\""));
         assert!(product.contains("mutation GetAuthTokensFromLoginToken("));
         assert!(product.contains("mutation SignIn("));

@@ -6944,12 +6944,12 @@ recorded in the batch AS verdict (`rust/parity/batch-as/gate-2026-12-04-round1/G
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-04-dec54aa3-seeded, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-04-cbdbb064-seeded, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **50** (48 API divergences, 0 data-derived), collapsed into **46 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-04-dec54aa3-seeded.json`.
+Rows: **45** (43 API divergences, 0 data-derived), collapsed into **41 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-04-cbdbb064-seeded.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6966,7 +6966,7 @@ Enum declarations: `metadata` 110/110 compared enums identical (0 row(s)), `core
 Enum deprecation: each reference `ENUM` value is also introspected for `isDeprecated`/`deprecationReason`, and a deprecated value is its own row pair (`enum-value-deprecated`, `enum-value-deprecation-reason`) rather than being folded into the name-set diff - so an `enum-value-missing` on a value the reference hides from the default (non-deprecated) view no longer reads as a live-value gap on its own. `metadata` plane: 1 deprecated reference value(s), 0 row(s), `core` plane: 0 deprecated reference value(s), 0 row(s). Both planes now supply a port half: the `/metadata` leg reads `ENUM_VALUE_DEPRECATIONS` (`&[(&str, &str, &str)]`, rust/crates/server/src/metadata/api/selection.rs:7796) as a source declaration because the plane serves no introspection, and the core leg introspects the running port; a value both sides mark deprecated with the same reason is parity and emits nothing, so the rows that survive name a divergence (port omits it / declares it live / different reason). Residual: that registry has no production caller - `enum_values_view`/`enum_value_projection` are reached only from the `selection.rs` tests, and the `/metadata` responder still projects `enum_values_of`, so nothing about deprecation is served on the wire yet.
 Deprecation contract beyond ENUM values: the same `isDeprecated`/`deprecationReason` pair is now scored on the four other member classes, one row per divergent (type, member) pair - `field-deprecated`, `root-field-deprecated`, `argument-deprecated`, `input-field-deprecated`. Divergent means the flags differ, or both sides mark it deprecated with different reasons. A member present on only one side gets no deprecation row here, because a name-set leg files that gap already; the measured exception is a deprecated member whose enclosing type appears in no row of the run at all, which would otherwise pass silently, so it gets a `deprecation-unmeasurable` marker naming the type. 0 deprecation row(s) plus 0 `deprecation-unmeasurable` marker row(s) survive this run. `metadata` plane: field 30/30 scored (0 row(s)), rootField 11/11 scored (0 row(s)), argument 1/1 scored (0 row(s)), inputField 8/8 scored (0 row(s)), 50 reference-deprecated member(s) over the four classes, 0 row(s), 0 unmeasurable marker row(s) of which 0 name a type no other leg filed; both halves introspected, `core` plane: field 1/1 scored (0 row(s)), rootField 0/0 scored (0 row(s)), argument 0/0 scored (0 row(s)), inputField 3/3 scored (0 row(s)), 4 reference-deprecated member(s) over the four classes, 0 row(s), 0 unmeasurable marker row(s) of which 0 name a type no other leg filed; both halves introspected. The reference publishes 51 deprecations on `/metadata` and 4 on core `/graphql` (the live capture is rust/parity/deprecation/reference-live-2026-12-03.json); the single `/metadata` enum value among them belongs to the enum leg, so these four classes cover the other 50 there. On core all 4 are in scope: `RichText.blocknote` and `RichTextFilterInput.blocknote` exist only on the reference and the two port input fields carry the reference's reason verbatim, so core emits 0 deprecation rows and only its 2 type-absent markers.
 
-REST surface: 101 routes parsed from the pinned upstream controllers (36 of them take a path parameter), 106 routes the port registers (20 templated), 68 paths probed. Both legs are behaviour-based, not declaration diffs: a port-only path is re-probed on the reference with every HTTP method the port registers (a Nest `@Post` controller answers 404 to GET, so GET alone is not evidence of absence) and drops out as soon as a method reaches a handler; a reference-declared path is probed live on the port and resolved when a specific handler answers it. 30 `/rest/metadata/*` paths the server builds with `format!` over entities::SPECS (`rust/crates/server/src/rest_metadata/mod.rs:55`) — invisible to a literal `.route("...")` scan — are matched statically and confirmed by the live probe. Axum `{param}` and Nest `:param` spellings compare as the same segment, so 19 templated pairs count as parity without a probe; a GET probe on a templated path would have to invent identifiers, so those rows stay declaration-only. Upstream `*` wildcard mounts are not named paths, so they stay out of the paired diff but are recorded (17 mounts under `/files/application-registrations`, `/public-assets`, `/rest`, `/rest/batch`, `/s`) because the reference serves any path below them. A verb decorator listing several paths is now read in full: 7 alias path(s) the first-literal reader dropped are back in the reference denominator, including `/webhooks/cloudflare`, which was previously mis-paired as a port extra. After resolution 35 `route-extra` and 0 `route-missing` rows survive as genuine divergence; 0 extras cleared because a reference handler answered the port's own method, and 32 paths cleared as dispatcher/live-served, i.e. instrument artifacts rather than gaps.
+REST surface: 101 routes parsed from the pinned upstream controllers (36 of them take a path parameter), 101 routes the port registers (20 templated), 63 paths probed. Both legs are behaviour-based, not declaration diffs: a port-only path is re-probed on the reference with every HTTP method the port registers (a Nest `@Post` controller answers 404 to GET, so GET alone is not evidence of absence) and drops out as soon as a method reaches a handler; a reference-declared path is probed live on the port and resolved when a specific handler answers it. 30 `/rest/metadata/*` paths the server builds with `format!` over entities::SPECS (`rust/crates/server/src/rest_metadata/mod.rs:55`) — invisible to a literal `.route("...")` scan — are matched statically and confirmed by the live probe. Axum `{param}` and Nest `:param` spellings compare as the same segment, so 19 templated pairs count as parity without a probe; a GET probe on a templated path would have to invent identifiers, so those rows stay declaration-only. Upstream `*` wildcard mounts are not named paths, so they stay out of the paired diff but are recorded (17 mounts under `/files/application-registrations`, `/public-assets`, `/rest`, `/rest/batch`, `/s`) because the reference serves any path below them. A verb decorator listing several paths is now read in full: 7 alias path(s) the first-literal reader dropped are back in the reference denominator, including `/webhooks/cloudflare`, which was previously mis-paired as a port extra. After resolution 30 `route-extra` and 0 `route-missing` rows survive as genuine divergence; 0 extras cleared because a reference handler answered the port's own method, and 32 paths cleared as dispatcher/live-served, i.e. instrument artifacts rather than gaps.
 
 How far the route counts can be trusted: the reference denominator is a scan of controller decorators, and this run recovered 7 paths that scan missed by reading only the first decorator literal plus 0 paths (-) that no decorator declares at all but the reference demonstrably serves, so a `route-extra` row means "no upstream controller declares this AND the running reference cannot route it with any method the port registers", which is a claim about behaviour. A `route-missing` row is weaker: 19 reference paths already live under the reference's own wildcard mounts, and both sides' record dispatchers answer unregistered paths, so those rows say the port's handler refused the probe, not that the route is unreachable. 0 path(s) answered with no body on every method and are counted as inconclusive instead of divergence, because a 204 preflight and an unroutable HEAD both carry zero bytes and prove nothing either way.
 
@@ -6978,7 +6978,7 @@ Error battery: 45 cases executed across both planes, 7 differ. Every mutation ca
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| core/error | error-contentType | error-contentType | application/json | application/json; charset=utf-8 | `rust/crates/server/src/metadata/api.rs:1005` | 5 | the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8 |
+| core/error | error-contentType | error-contentType | application/json | application/json; charset=utf-8 | `rust/crates/server/src/metadata/api.rs:1008` | 5 | the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8 |
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileWithSignedUrl! | `rust/crates/server/src/metadata/api/selection.rs:4284` | 1 |  |
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileUploadTarget! | `rust/crates/server/src/metadata/api/selection.rs:4313` | 1 |  |
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves Boolean! | `rust/crates/server/src/query/entry/graphql.rs:3833` | 1 |  |
@@ -6989,25 +6989,20 @@ Error battery: 45 cases executed across both planes, 7 differ. Every mutation ca
 | metadata/error | error-envelope | error-envelope | both sides reject the token for being expired | reference reachedExpiry=True (code=UNAUTHENTICATED), port re | `rust/crates/server/src/metadata/api/errors.rs:9` | 1 |  |
 | port/metadata | introspection | introspection | __schema + __type available to an authenticated caller | __schema and __type rejected as unknown root fields | `rust/crates/server/src/metadata/api/selection.rs:12697` | 1 |  |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/verify-email for any method the | port registers /auth/verify-email (post) | `rust/crates/server/src/auth/account_tokens.rs:58` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/resend-email-verification-token | port registers /auth/resend-email-verification-token (post) | `rust/crates/server/src/auth/account_tokens.rs:59` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/email-password-reset-link for a | port registers /auth/email-password-reset-link (post) | `rust/crates/server/src/auth/account_tokens.rs:63` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/validate-password-reset-token f | port registers /auth/validate-password-reset-token (post) | `rust/crates/server/src/auth/account_tokens.rs:67` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/update-password-via-reset-token | port registers /auth/update-password-via-reset-token (post) | `rust/crates/server/src/auth/account_tokens.rs:71` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations for any m | port registers /auth/workspace-invitations (get,post) | `rust/crates/server/src/auth/account_tokens.rs:75` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/resend fo | port registers /auth/workspace-invitations/resend (post) | `rust/crates/server/src/auth/account_tokens.rs:79` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/delete fo | port registers /auth/workspace-invitations/delete (post) | `rust/crates/server/src/auth/account_tokens.rs:83` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/accept fo | port registers /auth/workspace-invitations/accept (post) | `rust/crates/server/src/auth/account_tokens.rs:87` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/check-user for any method the p | port registers /auth/check-user (post) | `rust/crates/server/src/auth/routes.rs:21` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/sign-up for any method the port | port registers /auth/sign-up (post) | `rust/crates/server/src/auth/routes.rs:22` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/login-token for any method the  | port registers /auth/login-token (post) | `rust/crates/server/src/auth/routes.rs:23` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/tokens for any method the port  | port registers /auth/tokens (post) | `rust/crates/server/src/auth/routes.rs:24` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/token for any method the port r | port registers /auth/token (post) | `rust/crates/server/src/auth/routes.rs:25` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/sign-out for any method the por | port registers /auth/sign-out (post) | `rust/crates/server/src/auth/routes.rs:26` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/me for any method the port regi | port registers /auth/me (get) | `rust/crates/server/src/auth/routes.rs:27` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/roles for any method the port r | port registers /auth/roles (get) | `rust/crates/server/src/auth/routes.rs:28` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/api-keys for any method the por | port registers /auth/api-keys (post) | `rust/crates/server/src/auth/routes.rs:29` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/api-keys/token for any method t | port registers /auth/api-keys/token (post) | `rust/crates/server/src/auth/routes.rs:30` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/api-keys/revoke for any method  | port registers /auth/api-keys/revoke (post) | `rust/crates/server/src/auth/routes.rs:31` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations for any m | port registers /auth/workspace-invitations (get,post) | `rust/crates/server/src/auth/account_tokens.rs:59` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/resend fo | port registers /auth/workspace-invitations/resend (post) | `rust/crates/server/src/auth/account_tokens.rs:63` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/delete fo | port registers /auth/workspace-invitations/delete (post) | `rust/crates/server/src/auth/account_tokens.rs:67` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/accept fo | port registers /auth/workspace-invitations/accept (post) | `rust/crates/server/src/auth/account_tokens.rs:71` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/sign-up for any method the port | port registers /auth/sign-up (post) | `rust/crates/server/src/auth/routes.rs:21` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/login-token for any method the  | port registers /auth/login-token (post) | `rust/crates/server/src/auth/routes.rs:22` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/tokens for any method the port  | port registers /auth/tokens (post) | `rust/crates/server/src/auth/routes.rs:23` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/token for any method the port r | port registers /auth/token (post) | `rust/crates/server/src/auth/routes.rs:24` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/sign-out for any method the por | port registers /auth/sign-out (post) | `rust/crates/server/src/auth/routes.rs:25` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/me for any method the port regi | port registers /auth/me (get) | `rust/crates/server/src/auth/routes.rs:26` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/roles for any method the port r | port registers /auth/roles (get) | `rust/crates/server/src/auth/routes.rs:27` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/api-keys for any method the por | port registers /auth/api-keys (post) | `rust/crates/server/src/auth/routes.rs:28` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/api-keys/token for any method t | port registers /auth/api-keys/token (post) | `rust/crates/server/src/auth/routes.rs:29` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/api-keys/revoke for any method  | port registers /auth/api-keys/revoke (post) | `rust/crates/server/src/auth/routes.rs:30` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/sso/exchange-token for any meth | port registers /auth/sso/exchange-token (post) | `rust/crates/server/src/auth/sso.rs:135` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/otp/provision for any method th | port registers /auth/otp/provision (post) | `rust/crates/server/src/auth/two_factor.rs:1845` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/otp/provision-user for any meth | port registers /auth/otp/provision-user (post) | `rust/crates/server/src/auth/two_factor.rs:1846` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
@@ -7029,7 +7024,7 @@ Known rows carried from earlier lanes, now measured:
 
 - **flat preference aliases** (0 rows):  are served on the port's `User` where the reference serves them on `workspaceMember`; emitted at `-`. The front-end still reads the flat shape, so they are admitted rather than deleted.
 - **chart-data error envelope** (0 rows): the HTTP status matches on both planes, so the earlier "400 vs 200" row is measured differently now — the port answers - where the reference answers -, and returns a payload where the reference returns none.
-- **port-only REST routes** (35 rows): `/auth/api-keys`, `/auth/api-keys/revoke`, `/auth/api-keys/token`, `/auth/check-user`, `/auth/email-password-reset-link`, `/auth/impersonate` (+29 more) have no upstream controller and stay un-routed by the reference for every method the port registers (`cannot route` on each), anchored per row at its own registration. The extra-route leg now probes with the port's own methods, so the 0 path(s) previously claimed as extras did resolve to a live reference handler (e.g. a POST-only webhook controller that 404s to GET) and are no longer emitted.
+- **port-only REST routes** (30 rows): `/auth/api-keys`, `/auth/api-keys/revoke`, `/auth/api-keys/token`, `/auth/impersonate`, `/auth/impersonation/tokens`, `/auth/login-token` (+24 more) have no upstream controller and stay un-routed by the reference for every method the port registers (`cannot route` on each), anchored per row at its own registration. The extra-route leg now probes with the port's own methods, so the 0 path(s) previously claimed as extras did resolve to a live reference handler (e.g. a POST-only webhook controller that 404s to GET) and are no longer emitted.
 - **route-missing resolved by the port's own behaviour** (32 rows): the reference declares these paths and the port serves them, but a literal `.route("...")` scan missed them because they are built at run time — 30 via the `/rest/metadata` dispatcher (`rust/crates/server/src/rest_metadata/mod.rs:55`, format!-registered over entities::SPECS) and the rest by a live handler answering the probe. A path clears only when its answer matches the reference's on status (exact for an error pair, 2xx-class for a success pair) and on the top-level envelope keys visible in the probed head, and only while the neutral sibling control agrees: control `/rest/companies` agrees (json[data,pageInfo,totalCount]). Presence of a port answer alone proves nothing, because the `/rest/{*path}` record dispatcher answers any path.
 - **dispatch answers that did not clear** (0 rows): none on this run. These paths are back in the `route-missing` count: the port's handler ran, but its status or envelope is not the reference's, which is the signature of the record dispatcher swallowing a path the reference declares as its own route (#251 for the last-segment identifier rule). A diverging control also lands here, since the fixture cannot prove agreement either way.
 - **reference paths the reference refuses** (0 rows): none on this run. A harvested decorator whose live answer is the framework's cannot-route or the SPA shell cannot support a `route-missing` claim about the port, so the row is filed against the collector at `rust/tools/api-surface-diff.py:7044` as a measurement gap instead. This is the shape the #253 phantom took: the scan filed `/file` while the reference answered `Cannot GET /file`.
@@ -12416,7 +12411,322 @@ Probe note for the next reader: `__Field` has `isDeprecated`, not `deprecated`. 
 selection fails validation and every leg of the probe reads `TYPE_NULL` on both sides - that false negative is what made
 an earlier pass of this investigation report the four deprecation types as undeclared.
  9e2be93c
+
+### #216(c) — the add-column popover now roves the focus into its option list (CLOSED, UI parity lane, 2026-12-04)
+
+Measured earlier on both sides (`216-focus-side-panel-{reference,port}.json`): the reference's
+add-column popover moves the focus from the search field into the option list on `ArrowDown`
+(landing on a list item with `tabindex="0"`, with the rest of the list at `tabindex="-1"` — a
+roving tabindex, tally `tabindex=0`: 1, `tabindex=-1`: 16); the port kept the focus in the search
+input and its list carried no `tabindex` at all.
+
+The port's add-column popover now does the same: `record_index.rs` gives the option buttons a
+roving `tabindex` (`0` for the focused option, `-1` for the rest), the search field hands the
+focus to the first (or the last) option on `ArrowDown` / `ArrowUp`, and the options move the
+focus between themselves with the arrow keys. Pin
+`the_add_column_popup_moves_the_focus_into_its_option_list`, flip-proven by
+`rust/parity/ui-parity-2026-12-04/flip-216-focus-and-route.sh` (U1 the arrow-key handoff
+removed, U2 the roving tabindex flattened — each `rc 101`, each restore `rc 0` and
+byte-identical).
+
+### #216(d) — the side panel is addressed by the record route (CLOSED per the coordinator's decision)
+
+The coordinator's decision for this row is **route addressing, with the overlay query form
+removed**; `side_panel.rs` is back to the route form — the panel's target comes from the route's
+`id` / `plural` (`params.get().get("id")`), the routed mode class is the one the reference shows,
+and the record index's row activation navigates to the record route again. The `?panel=` overlay
+form added in the previous pass is gone.
+
+Pin `the_side_panel_is_addressed_by_the_record_route`, flip-proven by
+`flip-216-focus-and-route.sh` (U3 the overlay query parser brought back — `rc 101`, restore
+`rc 0`).
+
+**Measured caveat, kept on the record:** the reference's own deep link is
+`/objects/people?panel=%2Fobject%2Fperson%2F<uuid>` — the list route survives and the record
+route rides in a `panel` query parameter (`216-focus-side-panel-reference.json`). The port now
+uses the route form per the decision above, so opening a record from the index replaces the list
+route with the record route. The port's deep link is `/objects/people/<uuid>` (the port's route
+convention) and the reference's is `/object/person/<uuid>` (the singular form).
+
+**Still open on this row:** the reference's command-menu / side-panel trigger resolves from a
+record page at `[1404, 11.5, 24x24]` (both themes) while the port's equivalent trigger is
+mounted only inside the chat view (`front-app/src/pages/chat.rs:77-95`, used at `:423` and
+`:485` — the chat-surface lane's file), so the port's record view has no top-right trigger at
+that position. The port's record view does carry its own command-menu control in the title row
+(`record_index.rs`, `aria-label="Command Menu"`), so the surface exists but not at the reference's
+position; the chat surface's side panel is an overlay on the chat route with no route change,
+while the record surface's panel is addressed by the record route — the two surfaces differ.
  de77c0a9
+
+
+## Auth harness callers, moved off REST `/auth/**` (lane `feature/auth-transport-2`, 2026-12-04)
+
+Instrument: `bash rust/tools/auth-e2e.sh` against the lane server on `:3047` (database
+`nudge_ui_parity`, redis `:6391`). Wire captures under
+`rust/parity/auth-transport-2/legs/` (JWT values and fixture passwords masked, 0 `eyJ` hits).
+
+Counts below are **HTTP call sites**, not assertions. Re-measured on tip `b0aaf6a2` (first at
+`2d272aa1`) with a request-shaped instrument (a line whose first argument to
+`post`/`get`/`at_capture`/`post_cookie_flow`/`get_cookie_flow`/`imp_post`/`imp_get`/
+`sso_get_redirect`/`sso_post_form` is an `/auth/**` path): **177 sites, 44 moved to the metadata
+plane, 133 still REST across 38 distinct paths, of which 31 are cookie-carried** (28 through
+`post_cookie_flow`/`get_cookie_flow`/`imp_post`/`imp_get`, 2 passing an explicit
+`cookie: twenty-session` header, 1 `at_capture` that reads `SET_COOKIE`). The figures this section carried before
+(`178 / 30 / 148`) came from an occurrence-shaped census that also counted a path appearing in a
+label or comment on a request line; the moved and blocked counts are superseded by the numbers above,
+and `rust/parity/auth-transport-2/REGISTER-DROP-CENSUS-2026-12-04.md` separately counts 259
+assertions, which answers a different question.
+
+Of the four block reasons this section carried before the merge, three survive and one is replaced:
+`1b3b4a1d` made `emailPasswordResetLink`, `validatePasswordResetToken`, `updatePasswordViaResetToken`,
+`resendEmailVerificationToken` and `verifyEmailAndGetLoginToken` real, so 14 reset/verification sites
+left the stub table; `signUp` also became real but its argument DTO refuses the two arguments the
+harness sends, which is the new fourth reason below. The stub, cookie-transport and token-shape reasons
+are unchanged in kind.
+
+### Moved (44 call sites)
+
+| metadata root (real `dispatch_public` arm, `metadata/api/handlers.rs:1419`-`:1458`) | call sites | was | moved call sites |
+| --- | --- | --- | --- |
+| `signIn` | 12 | `/auth/login-token` | `rust/tools/e2e/account-tokens.inc.sh:82` `rust/tools/e2e/account-tokens.inc.sh:87` `rust/tools/e2e/account-tokens.inc.sh:222` `rust/tools/e2e/account-tokens.inc.sh:246` `rust/tools/e2e/two-factor.inc.sh:46` `rust/tools/e2e/two-factor.inc.sh:82` `rust/tools/e2e/two-factor.inc.sh:110` `rust/tools/e2e/two-factor.inc.sh:119` `rust/tools/e2e/two-factor.inc.sh:141` `rust/tools/e2e/two-factor.inc.sh:158` `rust/tools/auth-e2e.sh:208` `rust/tools/auth-e2e.sh:212` |
+| `getAuthTokensFromLoginToken` | 7 | `/auth/tokens` | `rust/tools/e2e/account-tokens.inc.sh:127` `rust/tools/e2e/two-factor.inc.sh:63` `rust/tools/e2e/two-factor.inc.sh:87` `rust/tools/e2e/two-factor.inc.sh:161` `rust/tools/e2e/workspace-lifecycle.inc.sh:35` `rust/tools/auth-e2e.sh:217` `rust/tools/auth-e2e.sh:222` |
+| `verifyEmailAndGetLoginToken` | 4 | `/auth/verify-email` | `rust/tools/e2e/account-tokens.inc.sh:106` `rust/tools/e2e/account-tokens.inc.sh:119` `rust/tools/e2e/account-tokens.inc.sh:131` `rust/tools/e2e/account-tokens.inc.sh:136` |
+| `renewToken` | 4 | `/auth/token` | `rust/tools/auth-e2e.sh:226` `rust/tools/auth-e2e.sh:231` `rust/tools/auth-e2e.sh:239` `rust/tools/auth-e2e.sh:246` |
+| `emailPasswordResetLink` | 4 | `/auth/email-password-reset-link` | `rust/tools/e2e/account-tokens.inc.sh:33` `rust/tools/e2e/account-tokens.inc.sh:37` `rust/tools/e2e/account-tokens.inc.sh:39` `rust/tools/e2e/account-tokens.inc.sh:41` |
+| `currentUser` | 4 | `/auth/me` | `rust/tools/auth-e2e.sh:196` `rust/tools/auth-e2e.sh:200` `rust/tools/auth-e2e.sh:204` `rust/tools/auth-e2e.sh:380` |
+| `validatePasswordResetToken` | 3 | `/auth/validate-password-reset-token` | `rust/tools/e2e/account-tokens.inc.sh:66` `rust/tools/e2e/account-tokens.inc.sh:91` `rust/tools/e2e/account-tokens.inc.sh:97` |
+| `updatePasswordViaResetToken` | 2 | `/auth/update-password-via-reset-token` | `rust/tools/e2e/account-tokens.inc.sh:71` `rust/tools/e2e/account-tokens.inc.sh:102` |
+| `checkUserExists` | 2 | `/auth/check-user` | `rust/tools/auth-e2e.sh:184` `rust/tools/auth-e2e.sh:188` |
+| `signOut` | 1 | `/auth/sign-out` | `rust/tools/auth-e2e.sh:242` |
+| `resendEmailVerificationToken` | 1 | `/auth/resend-email-verification-token` | `rust/tools/e2e/account-tokens.inc.sh:140` |
+
+A moved refusal leg asserts the GraphQL `errors[].extensions` code instead of a Nest status
+because the metadata plane always answers HTTP 200 (`graphql_error_code`, `error_sub_code`,
+`md_token_field`, `md_login_token_for_workspace` in `rust/tools/auth-e2e.sh:60`-`:101`). Each
+`/auth/login-token` leg became `signIn`, not `getLoginTokenFromCredentials`: the latter resolves the
+workspace from `origin`, and `workspace_labels_from_origin` only recognises a `ws-`-prefixed first
+label, so localhost and IP origins resolve no workspace and the harness workspaces are unreachable
+through it.
+
+### Blocked, replacement root is a stub (81 call sites)
+
+`dispatch_public` falls through to `anonymous_stub_answer` for every name outside the table above
+(`metadata/api/handlers.rs:1461`, the `name => match anonymous_stub_answer(name)` arm), and
+`STUB_ROOTS` (`metadata/api/service.rs:12361`, 342 parsed entries on this tip) declares the canned
+shape for these. Moving a caller onto one turns a round trip into a canned node, so the leg stays on
+REST. Re-probed on the merged tip: none of the six roots that meta-converge-2 made real
+(`1b3b4a1d`) is still in `STUB_ROOTS`.
+
+| REST path | call sites | file:line |
+| --- | --- | --- |
+| `/auth/workspace-invitations` | 12 | `rust/tools/e2e/account-tokens.inc.sh:171` `rust/tools/e2e/account-tokens.inc.sh:174` `rust/tools/e2e/account-tokens.inc.sh:177` `rust/tools/e2e/account-tokens.inc.sh:185` `rust/tools/e2e/account-tokens.inc.sh:190` `rust/tools/e2e/account-tokens.inc.sh:195` `rust/tools/e2e/account-tokens.inc.sh:199` `rust/tools/e2e/account-tokens.inc.sh:202` `rust/tools/e2e/account-tokens.inc.sh:205` `rust/tools/e2e/account-tokens.inc.sh:227` `rust/tools/e2e/account-tokens.inc.sh:250` `rust/tools/e2e/account-tokens.inc.sh:263` |
+| `/auth/impersonate` | 8 | `rust/tools/e2e/impersonation-success.inc.sh:56` `rust/tools/e2e/workspace-lifecycle.inc.sh:73` `rust/tools/e2e/workspace-lifecycle.inc.sh:76` `rust/tools/e2e/workspace-lifecycle.inc.sh:80` `rust/tools/e2e/workspace-lifecycle.inc.sh:84` `rust/tools/e2e/workspace-lifecycle.inc.sh:88` `rust/tools/e2e/workspace-lifecycle.inc.sh:92` `rust/tools/e2e/workspace-lifecycle.inc.sh:118` |
+| `/auth/roles` | 8 | `rust/tools/auth-e2e.sh:364` `rust/tools/auth-e2e.sh:384` `rust/tools/auth-e2e.sh:391` `rust/tools/auth-e2e.sh:414` `rust/tools/auth-e2e.sh:419` `rust/tools/e2e/workspace-lifecycle.inc.sh:46` `rust/tools/e2e/workspace-lifecycle.inc.sh:57` `rust/tools/e2e/workspace-lifecycle.inc.sh:106` |
+| `/auth/api-keys` | 6 | `rust/tools/auth-e2e.sh:369` `rust/tools/auth-e2e.sh:395` `rust/tools/auth-e2e.sh:405` `rust/tools/auth-e2e.sh:423` `rust/tools/auth-e2e.sh:427` `rust/tools/e2e/workspace-lifecycle.inc.sh:110` |
+| `/auth/workspace-invitations/accept` | 6 | `rust/tools/e2e/account-tokens.inc.sh:208` `rust/tools/e2e/account-tokens.inc.sh:211` `rust/tools/e2e/account-tokens.inc.sh:215` `rust/tools/e2e/account-tokens.inc.sh:219` `rust/tools/e2e/account-tokens.inc.sh:240` `rust/tools/e2e/account-tokens.inc.sh:243` |
+| `/auth/workspace` | 5 | `rust/tools/e2e/workspace-lifecycle.inc.sh:13` `rust/tools/e2e/workspace-lifecycle.inc.sh:21` `rust/tools/e2e/workspace-lifecycle.inc.sh:25` `rust/tools/e2e/workspace-lifecycle.inc.sh:29` `rust/tools/e2e/workspace-lifecycle.inc.sh:32` |
+| `/auth/api-keys/token` | 4 | `rust/tools/auth-e2e.sh:375` `rust/tools/auth-e2e.sh:400` `rust/tools/auth-e2e.sh:410` `rust/tools/e2e/workspace-lifecycle.inc.sh:114` |
+| `/auth/otp/recovery/tokens` | 4 | `rust/tools/e2e/two-factor.inc.sh:113` `rust/tools/e2e/two-factor.inc.sh:122` `rust/tools/e2e/two-factor.inc.sh:144` `rust/tools/e2e/two-factor.inc.sh:147` |
+| `/auth/otp/tokens` | 4 | `rust/tools/e2e/two-factor.inc.sh:93` `rust/tools/e2e/two-factor.inc.sh:98` `rust/tools/e2e/two-factor.inc.sh:102` `rust/tools/e2e/two-factor.inc.sh:106` |
+| `/auth/otp/backup-codes/status` | 3 | `rust/tools/e2e/two-factor.inc.sh:78` `rust/tools/e2e/two-factor.inc.sh:138` `rust/tools/e2e/two-factor.inc.sh:155` |
+| `/auth/sso/exchange-token` | 3 | `rust/tools/e2e/sso.inc.sh:97` `rust/tools/e2e/sso.inc.sh:102` `rust/tools/e2e/sso.inc.sh:106` |
+| `/auth/otp/provision` | 2 | `rust/tools/e2e/two-factor.inc.sh:51` `rust/tools/e2e/two-factor.inc.sh:59` |
+| `/auth/otp/verify` | 2 | `rust/tools/e2e/two-factor.inc.sh:69` `rust/tools/e2e/two-factor.inc.sh:165` |
+| `/auth/stop-impersonation` | 2 | `rust/tools/e2e/workspace-lifecycle.inc.sh:96` `rust/tools/e2e/workspace-lifecycle.inc.sh:99` |
+| `/auth/workspace-invitations/delete` | 2 | `rust/tools/e2e/account-tokens.inc.sh:255` `rust/tools/e2e/account-tokens.inc.sh:259` |
+| `/auth/workspace/activate` | 2 | `rust/tools/e2e/workspace-lifecycle.inc.sh:50` `rust/tools/e2e/workspace-lifecycle.inc.sh:54` |
+| `/auth/api-keys/revoke` | 1 | `rust/tools/auth-e2e.sh:387` |
+| `/auth/impersonation/tokens` | 1 | `rust/tools/e2e/workspace-lifecycle.inc.sh:103` |
+| `/auth/otp/backup-codes` | 1 | `rust/tools/e2e/two-factor.inc.sh:133` |
+| `/auth/otp/method/delete` | 1 | `rust/tools/e2e/two-factor.inc.sh:151` |
+| `/auth/otp/provision-user` | 1 | `rust/tools/e2e/two-factor.inc.sh:169` |
+| `/auth/otp/recovery/generate` | 1 | `rust/tools/e2e/two-factor.inc.sh:127` |
+| `/auth/saml/metadata/11111111-2222-3333-4444-555555555555` | 1 | `rust/tools/e2e/sso.inc.sh:74` |
+| `/auth/workspace-invitations/resend` | 1 | `rust/tools/e2e/account-tokens.inc.sh:233` |
+
+Reached through the redirect/form helpers (`sso_get_redirect`, `sso_post_form`, `at_capture`):
+
+| REST path | call sites | file:line |
+| --- | --- | --- |
+| `/auth/google` | 2 | `rust/tools/e2e/sso.inc.sh:23` `rust/tools/e2e/sso.inc.sh:36` |
+| `/auth/google/redirect` | 2 | `rust/tools/e2e/sso.inc.sh:32` `rust/tools/e2e/sso.inc.sh:40` |
+| `/auth/microsoft` | 2 | `rust/tools/e2e/sso.inc.sh:46` `rust/tools/e2e/sso.inc.sh:51` |
+| `/auth/oidc/callback` | 2 | `rust/tools/e2e/sso.inc.sh:66` `rust/tools/e2e/sso.inc.sh:70` |
+| `/auth/oidc/login/$SSO_UNKNOWN_IDP` | 1 | `rust/tools/e2e/sso.inc.sh:58` |
+| `/auth/oidc/login/not-a-uuid` | 1 | `rust/tools/e2e/sso.inc.sh:62` |
+| `/auth/saml/callback/$SSO_UNKNOWN_IDP` | 1 | `rust/tools/e2e/sso.inc.sh:84` |
+| `/auth/saml/login/$SSO_UNKNOWN_IDP` | 1 | `rust/tools/e2e/sso.inc.sh:80` |
+
+### Blocked, session-cookie transport (31 call sites)
+
+`SET_COOKIE` appears in 7 lines across 4 files under `crates/server/src/auth` and in **0** lines under
+`crates/server/src/metadata`, so a leg that reads a `twenty-session` cookie cannot be answered by the
+metadata plane at all. This is a transport gap, independent of the stub gap, and it covers
+`post_cookie_flow`/`get_cookie_flow`/`imp_post`/`imp_get` and the cookie-header `get /auth/me` legs.
+
+| REST path | call sites | file:line |
+| --- | --- | --- |
+| `/auth/me` | 14 | `rust/tools/auth-e2e.sh:285` `rust/tools/auth-e2e.sh:289` `rust/tools/auth-e2e.sh:292` `rust/tools/auth-e2e.sh:305` `rust/tools/auth-e2e.sh:320` `rust/tools/auth-e2e.sh:323` `rust/tools/auth-e2e.sh:345` `rust/tools/auth-e2e.sh:353` `rust/tools/e2e/account-tokens.inc.sh:30` `rust/tools/e2e/account-tokens.inc.sh:79` `rust/tools/e2e/impersonation-success.inc.sh:71` `rust/tools/e2e/impersonation-success.inc.sh:89` `rust/tools/e2e/impersonation-success.inc.sh:94` `rust/tools/e2e/workspace-lifecycle.inc.sh:141` |
+| `/auth/tokens` | 4 | `rust/tools/auth-e2e.sh:313` `rust/tools/auth-e2e.sh:331` `rust/tools/e2e/impersonation-success.inc.sh:50` `rust/tools/e2e/workspace-lifecycle.inc.sh:136` |
+| `/auth/login-token` | 3 | `rust/tools/auth-e2e.sh:308` `rust/tools/auth-e2e.sh:326` `rust/tools/e2e/impersonation-success.inc.sh:45` |
+| `/auth/sign-up` | 3 | `rust/tools/auth-e2e.sh:279` `rust/tools/e2e/account-tokens.inc.sh:24` `rust/tools/e2e/workspace-lifecycle.inc.sh:125` |
+| `/auth/token` | 3 | `rust/tools/auth-e2e.sh:296` `rust/tools/auth-e2e.sh:301` `rust/tools/auth-e2e.sh:339` |
+| `/auth/impersonation/tokens` | 1 | `rust/tools/e2e/impersonation-success.inc.sh:61` |
+| `/auth/sign-out` | 1 | `rust/tools/auth-e2e.sh:348` |
+| `/auth/stop-impersonation` | 1 | `rust/tools/e2e/workspace-lifecycle.inc.sh:145` |
+| `/auth/workspace` | 1 | `rust/tools/e2e/workspace-lifecycle.inc.sh:130` |
+
+### Blocked, the root is real but its argument DTO is narrower (7 call sites)
+
+`signUp` is now a real `dispatch_public` arm (`metadata/api/handlers.rs:1445`), but the resolver
+calls `auth::service::sign_up` with `workspace_display_name: None, subdomain: None`
+(`metadata/api/handlers.rs:2012`-`:2025`) and the schema refuses both arguments: a request carrying
+them answers `Unknown argument "workspaceDisplayName" on field "Mutation.signUp"` plus the
+`subdomain` twin, measured on the lane instance. Every harness sign-up leg names a subdomain or a
+display name because the block then keys cookie origins and `psql` subdomain lookups on that
+workspace, so the semantics cannot pass through the arm. These sites also expect `201` and, for
+the `at_capture` one, a `twenty-session` cookie - neither of which the metadata plane can carry.
+
+| REST path | call sites | file:line |
+| --- | --- | --- |
+| `/auth/sign-up` | 7 | `rust/tools/auth-e2e.sh:173` `rust/tools/auth-e2e.sh:192` `rust/tools/e2e/account-tokens.inc.sh:149` `rust/tools/e2e/impersonation-success.inc.sh:27` `rust/tools/e2e/two-factor.inc.sh:39` `rust/tools/e2e/workspace-lifecycle.inc.sh:5` `rust/tools/e2e/workspace-lifecycle.inc.sh:66` |
+
+
+### Blocked, root refuses the token shape (2 call sites)
+
+Measured on the lane instance, not inferred:
+
+- `rust/tools/e2e/sso.inc.sh:111` - `currentUser` with a workspace-agnostic app token answers
+  `FORBIDDEN` / subCode `WORKSPACE_NOT_DEFINED`, where REST `/auth/me` resolves the user. The leg
+  proves the SSO exchange token identifies the user, so it keeps its REST bearer.
+- `rust/tools/e2e/workspace-lifecycle.inc.sh:42` - `currentUser` reads the workspace schema, which
+  does not exist before activation, so the same bearer answers `INTERNAL_SERVER_ERROR`
+  (`relation "workspace_<id>.workspaceMember" does not exist`). The exchange leg above it
+  (`:35`) did move and still hands the next REST legs a working token.
+
+### Ledger-relevant divergences found while moving
+
+- `TWO_FACTOR_AUTHENTICATION_VERIFICATION_REQUIRED` lands on `code: INTERNAL_SERVER_ERROR` with the
+  right `subCode` (`metadata/api.rs:102` `_ => Self::internal(error.code)`), while REST answers 401.
+  The harness pins the `subCode` only, so the code mapping stays an open question for the metadata
+  plane owner rather than a blessed expectation.
+- The two `currentUser` refusals above.
+- `/auth/roles` has no counterpart: core `/graphql` declares no `roles` field, metadata `getRoles`
+  answers `[{"edges":null,"totalCount":null}]` and does not enforce the revoked/expired API-key 403
+  that `rust/tools/auth-e2e.sh:334`-`:389` pins, and `/rest/roles` is the record route (400
+  `object 'roles' not found`).
+
+### Another harness tool still calls these routes over REST
+
+`rust/tools/email-flow-e2e.py` is outside this lane's write set and issues **13** REST `/auth` request
+legs of its own: `/auth/sign-up` `:100`, `/auth/login-token` `:130` `:149` `:196`,
+`/auth/verify-email` `:136`, `/auth/resend-email-verification-token` `:143`, `/auth/tokens` `:156`
+`:201`, `/auth/email-password-reset-link` `:162`, `/auth/update-password-via-reset-token` `:181`
+`:191`, `/auth/validate-password-reset-token` `:189` and `/auth/workspace-invitations` `:211`. Five of
+those paths are the ones this lane just moved inside `auth-e2e.sh`, so a registration drop that makes
+`auth-e2e.sh` green still breaks that tool. The drop owner has to take `email-flow-e2e.py` with it.
+
+### Re-probe on the merged tip: which block reasons survive the real roots
+
+`rust/parity/auth-transport-2/legs/block-reason-reprobe-2026-12-04.json` - 28 root names, one
+anonymous `POST /metadata` each on `:3047`, classified from the wire. `STUB_ROOTS` parses to **342**
+entries and none of the six roots `1b3b4a1d` made real is among them; `dispatch_public` carries
+**16** arms (`metadata/api/handlers.rs:1419`-`:1461`). Of the 28 probed names, **5** have a public arm
+(the reset/verification family this lane moved), and for every other name the arm column is `0`:
+
+| anonymous answer class | names | meaning for a moved leg |
+| --- | --- | --- |
+| argument validation error | 19 | the field is typed from the stub table, not served - a leg would carry real arguments into a canned node |
+| `UNAUTHENTICATED` / `Missing authentication token` | 5 | the authenticated plane is reached first, so the public arm does not exist; with a bearer the answer is shape-only (the `getRoles` capture above) |
+| `Cannot query field "X" on type` | 4 | no root on either plane |
+
+So the stub block reason survives in full for invitations, impersonation, roles/api-keys, the 2FA
+family, workspace lifecycle and SSO; only the reset/verification rows left it, and `signUp` moved from
+"stub" to "real root, narrower DTO". Caveat recorded in the artifact: names absent from `STUB_ROOTS`
+were probed with the `mutation` kind, so their message is operation-kind dependent - `getRoles` is a
+Query root dispatched at `metadata/api/handlers.rs:226`, and `validatePasswordResetToken` is
+`OperationKind::Query` (`metadata/api/operation_kind.rs:141`).
+
+The same artifact stamps the REST side: `/auth/email-password-reset-link`,
+`/auth/validate-password-reset-token`, `/auth/update-password-via-reset-token`,
+`/auth/resend-email-verification-token` and `/auth/check-user` answer **404** on the lane build, while
+`/auth/sign-up` (422) and `/auth/workspace-invitations` (401) are still registered.
+
+### Before/after for the six roots that left `STUB_ROOTS`
+
+Same request-shaped instrument run against two revisions, so the pair is comparable
+(`rust/parity/auth-transport-2/legs/stub-class-before-after-2026-12-04.json`): **147 REST call sites
+over 43 paths at `98982960` → 133 over 38 paths at `19e818d4`**, and the whole −14 / −5 sits in the
+reset/verification family. The `signUp` row did not move for a reason that is not stubness.
+
+| root (real since `1b3b4a1d`) | REST path | sites before | sites after | call sites at `98982960` |
+| --- | --- | --- | --- | --- |
+| `emailPasswordResetLink` | `/auth/email-password-reset-link` | 4 | 0 | `rust/tools/e2e/account-tokens.inc.sh:33` `:37` `:39` `:41` |
+| `validatePasswordResetToken` | `/auth/validate-password-reset-token` | 3 | 0 | `rust/tools/e2e/account-tokens.inc.sh:55` `:79` `:85` |
+| `updatePasswordViaResetToken` | `/auth/update-password-via-reset-token` | 2 | 0 | `rust/tools/e2e/account-tokens.inc.sh:60` `:89` |
+| `verifyEmailAndGetLoginToken` | `/auth/verify-email` | 4 | 0 | `rust/tools/e2e/account-tokens.inc.sh:92` `:105` `:117` `:121` |
+| `resendEmailVerificationToken` | `/auth/resend-email-verification-token` | 1 | 0 | `rust/tools/e2e/account-tokens.inc.sh:125` |
+| `signUp` | `/auth/sign-up` | 10 | 10 | 7 of them in the DTO table above, 3 in the cookie table |
+
+Nothing else moved on this tip: every remaining path either names a `STUB_ROOTS` entry (the 81), needs
+the cookie transport (the 31), is a redirect/form leg (the 12), or is one of the 2 measured
+`currentUser` refusals. The five registrations the drop owner has already deleted are now evidenced
+two-sided - `rust/parity/auth-transport-2/legs/dropped-paths-two-sided-404-2026-12-04.json` shows
+reference `:3001` **and** port `:3047` answering `404` with the same Nest template
+`Cannot POST <path>` for each, and the reference's `core."user"`/`workspace`/`"appToken"`/`"apiKey"`
+counts identical before and after the probe (76 / 67 / 2310 / 8), so the battery wrote nothing there.
+
+### Harness totals as measured
+
+Letters match `rust/parity/auth-transport-2/legs/harness-fail-set-ab-2026-12-04.txt`.
+
+| run | harness state | server build | checks | failures |
+| --- | --- | --- | --- | --- |
+| A | tip `587fc96e` + the 14 reset/verification moves | 20:58, four reset/verification registrations already dropped (those paths answer 404) | 396 | 21 |
+| B | same harness | 20:37, registrations still present | 396 | 21 |
+| C | same tip, before the moves | post-`1b3b4a1d` build | 378 | 21 |
+| D | same harness as C | pre-`1b3b4a1d` build | 378 | 21 |
+| E | first reset group moved only | lane build, as C | 382 | 21 |
+| F | harness as C, `EXPECT_ROTATED_REUSE=401` | lane build of that run, server env `REFRESH_TOKEN_REUSE_GRACE_PERIOD=0` | 378 | 21 |
+| G | `36191712`, before this lane merged | lane build, `nudge_ui_parity` unpolluted | 393 | 6 |
+
+**A, B, C, D, E and F carry the identical 21-line fail set** - the moves, the merge and the
+registration drop each changed the check count but never a verdict.
+
+A and B are the load-bearing pair: the 20:58 build answers **404** on
+`/auth/email-password-reset-link`, `/auth/validate-password-reset-token`,
+`/auth/update-password-via-reset-token`, `/auth/resend-email-verification-token` and
+`/auth/check-user`, and the suite still reports **47 `tokens:` checks with 0 failures** - the moved
+legs do not fall back to REST. `ZEROES=0` in run A, so no leg failed on a dropped connection.
+
+The check total grew 378 → 382 → 396 as the move groups landed, not because a moved leg counts twice:
+the reset block in `rust/tools/e2e/account-tokens.inc.sh` used to be gated on finding the link in the
+server log, which the lane instance never prints (delivery is enqueued and no in-process email worker
+runs there), so 18 legs were silently skipped. Minting a live `PASSWORD_RESET_TOKEN` row the way the
+verification legs mint `EMAIL_VERIFICATION_TOKEN` made that block execute.
+
+The 21 failures split 15 impersonation legs (`impersonation token exchange`,
+`founder impersonates target cross workspace`, `me as impersonated target`, `stop impersonation`,
+`me after restore` and their `check_value` companions), 2 SAML URL legs, and 4 pre-existing
+divergences. All 15 trace to `rust/tools/e2e/impersonation-success.inc.sh:32`-`:35`, which selects the
+admin by earliest `createdAt` among `canImpersonate` users: repeated suite runs by other sessions on
+`nudge_ui_parity` (359 `core.workspace` rows measured at 14:12Z, up from the 263 read earlier the same
+day) moved that row, so the leg authenticates as someone else and gets
+`Missing authentication token`/401. The artifact carries the proof: the 21 labels are identical across
+A/B (drop vs no drop), C/D (post-merge vs pre-`1b3b4a1d` binary) and F (grace-`0s` mode), while the G →
+C delta is **+15 −0**, exactly the impersonation family and nothing else - the count moved 6 → 21 as
+the database filled, not as the harness changed. No assertion was edited to get here. The two SAML legs
+and `rest: unauthenticated list` (port answer 403 where the reference answers 401) are carried in
+`rust/parity/auth-transport-2/` from earlier batches.
+
+`EXPECT_ROTATED_REUSE` (the grace-`0s` mode) swaps two check labels at
+`rust/tools/auth-e2e.sh:233`-`:252` and does not change the totals, so it is not a second count of the
+same surface. Row F in `rust/parity/auth-transport-2/legs/harness-fail-set-ab-2026-12-04.txt` is that
+mode: `rotated reuse rejected` and `signed out token rejected` both appear as `PASS`, which is the
+evidence that the revocation path is real rather than a stub answer - a metadata stub could not fail a
+reuse that the auth layer has revoked. The mode is **not** re-measured on this tip: it needs the lane
+server restarted with `REFRESH_TOKEN_REUSE_GRACE_PERIOD=0`, and that server is shared with the session
+that owns the registration drop.
 
 ## The six public auth roots answer through their auth handlers (2026-12-04, lane `9162a9af…`, tip `4ed7acdf`)
 

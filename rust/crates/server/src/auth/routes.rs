@@ -18,7 +18,6 @@ use crate::state::AppState;
 
 pub fn router() -> Router<AppState> {
     Router::new()
-        .route("/auth/check-user", post(check_user))
         .route("/auth/sign-up", post(sign_up))
         .route("/auth/login-token", post(login_token))
         .route("/auth/tokens", post(auth_tokens))
@@ -55,25 +54,6 @@ fn session_context(headers: &HeaderMap, addr: Option<SocketAddr>) -> SessionRequ
         headers,
         ip_address: addr.map(|addr| addr.ip().to_string()),
     }
-}
-
-async fn check_user(
-    State(state): State<AppState>,
-    Json(body): Json<serde_json::Value>,
-) -> AuthResult<(StatusCode, Json<serde_json::Value>)> {
-    let email = body
-        .get("email")
-        .and_then(serde_json::Value::as_str)
-        .ok_or_else(|| super::error::AuthError::invalid_input("email is required"))?
-        .to_string();
-
-    let exists = if service::normalize_email(&email).is_err() {
-        false
-    } else {
-        service::check_user_exists(&state, &email).await?
-    };
-
-    Ok((StatusCode::OK, Json(json!({ "exists": exists }))))
 }
 
 async fn sign_up(
@@ -438,5 +418,16 @@ mod tests {
             document["logo_uri"],
             "https://app.example.com/images/icons/ios/192.png"
         );
+    }
+
+    #[test]
+    fn the_check_user_flow_is_routed_on_the_metadata_plane_only() {
+        let source = include_str!("routes.rs");
+        let product = source.split("#[cfg(test)]").next().expect("product region");
+        let start = product.find("pub fn router()").expect("router");
+        let router = &product[start..start + product[start..].find("\n}").expect("router end")];
+
+        assert!(!router.contains("/auth/check-user"));
+        assert!(!product.contains("async fn check_user"));
     }
 }

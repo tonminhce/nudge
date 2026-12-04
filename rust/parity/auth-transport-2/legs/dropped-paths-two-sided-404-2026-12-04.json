@@ -1,0 +1,68 @@
+{
+ "ref_health": 200,
+ "port_health": 200,
+ "rows_before": {
+  "\"user\"": "76",
+  "workspace": "67",
+  "\"appToken\"": "2310",
+  "\"apiKey\"": "8"
+ },
+ "paths": {
+  "/auth/email-password-reset-link": {
+   "reference": {
+    "status": 404,
+    "body": "{\"message\":\"Cannot POST /auth/email-password-reset-link\",\"error\":\"Not Found\",\"statusCode\":404}"
+   },
+   "port": {
+    "status": 404,
+    "body": "{\"message\":\"Cannot POST /auth/email-password-reset-link\",\"error\":\"Not Found\",\"statusCode\":404}"
+   }
+  },
+  "/auth/validate-password-reset-token": {
+   "reference": {
+    "status": 404,
+    "body": "{\"message\":\"Cannot POST /auth/validate-password-reset-token\",\"error\":\"Not Found\",\"statusCode\":404}"
+   },
+   "port": {
+    "status": 404,
+    "body": "{\"message\":\"Cannot POST /auth/validate-password-reset-token\",\"error\":\"Not Found\",\"statusCode\":404}"
+   }
+  },
+  "/auth/update-password-via-reset-token": {
+   "reference": {
+    "status": 404,
+    "body": "{\"message\":\"Cannot POST /auth/update-password-via-reset-token\",\"error\":\"Not Found\",\"statusCode\":404}"
+   },
+   "port": {
+    "status": 404,
+    "body": "{\"message\":\"Cannot POST /auth/update-password-via-reset-token\",\"error\":\"Not Found\",\"statusCode\":404}"
+   }
+  },
+  "/auth/resend-email-verification-token": {
+   "reference": {
+    "status": 404,
+    "body": "{\"message\":\"Cannot POST /auth/resend-email-verification-token\",\"error\":\"Not Found\",\"statusCode\":404}"
+   },
+   "port": {
+    "status": 404,
+    "body": "{\"message\":\"Cannot POST /auth/resend-email-verification-token\",\"error\":\"Not Found\",\"statusCode\":404}"
+   }
+  },
+  "/auth/check-user": {
+   "reference": {
+    "status": 404,
+    "body": "{\"message\":\"Cannot POST /auth/check-user\",\"error\":\"Not Found\",\"statusCode\":404}"
+   },
+   "port": {
+    "status": 404,
+    "body": "{\"message\":\"Cannot POST /auth/check-user\",\"error\":\"Not Found\",\"statusCode\":404}"
+   }
+  }
+ },
+ "rows_after": {
+  "\"user\"": "76",
+  "workspace": "67",
+  "\"appToken\"": "2310",
+  "\"apiKey\"": "8"
+ }
+}

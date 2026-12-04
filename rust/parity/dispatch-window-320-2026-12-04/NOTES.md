@@ -82,7 +82,16 @@ SEEDED_MEASURE_DONE=1`.
   `rust/crates/server/src/auth/account_tokens.rs:58-87` and
   `rust/crates/server/src/auth/workspace_lifecycle.rs:1581`. They close when each root answers over
   `/metadata` and the registration is dropped with a two-sided 404 capture.
-- 5 `error-contentType`: one writer, `rust/crates/server/src/metadata/api.rs:1005`.
+- 5 `error-contentType`: the printed anchor `rust/crates/server/src/metadata/api.rs:1005` is the
+  metadata plane's writer and is **not** what decides these five. `error_field_anchor()` cites one
+  file:line per kind, so the whole kind inherits it; the published block's `byFamily` split is
+  `core/error/error-contentType: 5` and the five cases are core-plane legs. The deciding writer is
+  `SERIALISED_JSON` at `rust/crates/server/src/query/entry/graphql.rs:97`, which reaches the wire
+  because `routes/json_charset.rs::keeps_bare_content_type` exempts `/graphql*`. Captured
+  two-sided 2026-12-04 in `rust/parity/core-transport-shape-2026-12-04/`: the reference's bare
+  subtype is its **execution-phase** writer, not an error-path quirk - every leg where execution
+  started answers bare (even a 200 with only `errors`), and the charset appears only on refusals
+  raised before execution. Read `surface` and `totals.byFamily`, never `portFileLine`.
 - 2 `error-envelope` measurement gaps: `rust/crates/server/src/metadata/api/errors.rs:9` - the
   expired-token probe reports `reference reachedExpiry=True` and did not reach the expiry rejection on
   both sides, so parity for that case is unproven rather than divergent. Needs a token aged on both
@@ -94,3 +103,13 @@ SEEDED_MEASURE_DONE=1`.
 - 1 `framing` (`empty-body-acceptance`): `rust/crates/server/src/routes/mod.rs:45`.
 - Measurement surface still short of the denominator, unrelated to any row: `/metadata` DTO fields
   3802/4562 (83.3%) and DTO types 357/409 (87.3%).
+
+## Which artifact is authoritative
+
+A lane that re-measured before this fix landed sees the **`…-dec54aa3-ledger`** triple — 82 rows /
+80 api / 47 groups / 2 gaps with `route-missing 32` — and that number is the pre-fix instrument, not a
+regression in the port. The publishable ledger is the **`…-dec54aa3-seeded`** triple: 50 rows / 48 api /
+46 groups / 2 gaps, `route-missing 0`, and it is the block spliced into `rust/UI_PARITY.md` inside the
+GENERATED markers. The 32-row delta is entirely the head-window envelope read described above. Any
+follow-up count must be compared against `-seeded`; if a report cites 82 rows or 32 `route-missing`
+after this tip, ask which artifact produced it.
