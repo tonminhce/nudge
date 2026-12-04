@@ -1,13 +1,20 @@
 # Ledger re-measure of the 32 declarations (measured, not derived)
 
-Both runs use the mandated wrapper: `sh rust/tools/measure-batch-ledger.sh` from this worktree,
-tip `d3116358`. Markers below are the script's own `^`-anchored lines; the wrapper's exit code means
-nothing (`Read the markers, not the exit code of the wrapper`).
+Three runs use the mandated wrapper: `sh rust/tools/measure-batch-ledger.sh` from this worktree.
+Markers below are the script's own `^`-anchored lines; the wrapper's exit code means nothing
+(`Read the markers, not the exit code of the wrapper`).
 
 | run label | port binary actually measured | rows | groups | `type-missing` | markers |
 | --- | --- | --- | --- | --- | --- |
-| `2026-12-04-d3116358-seeded` | the **main repo's** `rust/target/debug/nudge-server` (16:46, main tip `5ecafc61`) | **89** | **78** | **32** | `BUILD_RC=0 GUARD=depinfo sources=315 newer_than_bin=0 BIN_FRESH=1 SEED_RC=0 MEASURE_RC=0` |
+| `2026-12-04-d3116358-seeded` | the **main repo's** `rust/target/debug/nudge-server` (16:46, main tip `5ecafc61`) - the wrapper default, see the trap below | **89** | **78** | **32** | `BUILD_RC=0 GUARD=depinfo sources=315 newer_than_bin=0 BIN_FRESH=1 SEED_RC=0 MEASURE_RC=0` |
 | `2026-12-04-d3116358-lanebin` | this lane's `rust/target/debug/nudge-server` (16:50, tip `d3116358`) | **57** | **46** | **0** | same markers, all `0` |
+| `2026-12-04-5d6c2acc-lanebin` | same lane binary after merging the published batch AH tip `98718629` | **57** | **46** | **0** | `BUILD_RC=0 GUARD=depinfo sources=315 newer_than_bin=0 BIN_FRESH=1 SEED_RC=0 MEASURE_RC=0` |
+
+The post-merge run is the one that describes the pushed branch: merging `origin/main` (`98718629`,
+rc 0 / 0 CONFLICT, tree `0b929d53`) moved nothing - same 57 rows, same 46 groups, same zero
+`type-missing`. On that tree `cargo fmt --all --check` is 0, `cargo clippy -j 2 -p nudge-server
+--all-targets -- -D warnings` is 0 with 0 `^error` lines, `query::entry::graphql::` is 84 passed / 0
+failed and `query::entry::schema::` is 18 passed / 0 failed.
 
 Row-level diff of the two artifacts (`api-surface-diff-2026-12-04-d3116358-{seeded,lanebin}.json`),
 keyed on `(surface, kind, reference, port, detail)`: **closed 32, new 0**. Every closed row is
