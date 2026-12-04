@@ -88,4 +88,19 @@ if [ -d /tmp/cs2-pixdiff ]; then
   cp /tmp/cs2-pixdiff/*.json "$WT/artifacts/pixdiff/" 2>/dev/null || true
   echo "== pixdiff: $(ls "$WT/artifacts/pixdiff" | wc -l) files"
 fi
+# The pair run (pair-diff.sh) is the per-surface residual census: differ JSON, its text leg, the
+# pixel report, and the ~50 KB diff PNG each leg produces. Small enough to track whole, unlike the
+# raw dumps, which stay in /tmp.
+if [ -d /tmp/cs2-pairs ]; then
+  mkdir -p "$WT/artifacts/pairs"
+  cp /tmp/cs2-pairs/*.json /tmp/cs2-pairs/*.txt /tmp/cs2-pairs/*.png "$WT/artifacts/pairs/" 2>/dev/null || true
+  echo "== pairs: $(ls "$WT/artifacts/pairs" | wc -l) files $(du -ck "$WT/artifacts/pairs" | tail -1 | cut -f1)K"
+fi
+# The settings legs (pair-settings.py) root the port at its <main> element because the port emits no
+# data-page-surface there (#201-e). Their diff PNGs are ~220 KB each, so only the reports are tracked.
+if [ -d /tmp/cs2-pairs-settings ]; then
+  mkdir -p "$WT/artifacts/pairs-settings"
+  cp /tmp/cs2-pairs-settings/*.json /tmp/cs2-pairs-settings/*.txt "$WT/artifacts/pairs-settings/" 2>/dev/null || true
+  echo "== pairs-settings: $(ls "$WT/artifacts/pairs-settings" | wc -l) files $(du -ck "$WT/artifacts/pairs-settings" | tail -1 | cut -f1)K"
+fi
 echo "TOTAL $(du -ck "$WT/artifacts" | tail -1 | cut -f1)K"

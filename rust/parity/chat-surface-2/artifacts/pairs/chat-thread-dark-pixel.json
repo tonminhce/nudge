@@ -1,0 +1,16 @@
+{
+  "referenceSize": [
+    2880,
+    1800
+  ],
+  "nudgeSize": [
+    2880,
+    1800
+  ],
+  "sameSize": true,
+  "differentPixels": 21561,
+  "totalPixels": 5184000,
+  "differentRatio": 0.004159,
+  "tolerance": 8,
+  "diffImage": "/tmp/cs2-pairs/chat-thread-dark-diff.png"
+}
