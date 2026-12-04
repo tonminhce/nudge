@@ -93,7 +93,7 @@ Reference path root, abbreviated `REF` below:
   such branch — the claim already stamped `ENQUEUED`/`enqueuedAt`, so a rejected
   `messageQueueService.add` (`workspace-service.ts:118-127`, no `catch`) rejects the job, the queue
   retries it, and the row only turns stale again an hour later. This is pre-existing port
-  behaviour carried over from the old `dispatcher.rs` reconcile path, and `dispatcher.rs:2316`
+  behaviour carried over from the old `dispatcher.rs` reconcile path, and `dispatcher.rs:2358`
   (`a_stale_run_with_a_refused_job_is_marked_failed`) pins it, so the lane kept the contract rather
   than changing a pinned behaviour as a side effect. Recorded as the row 9 residual.
 * Row 5, second loop, tests the ORIGINAL flag map: `recovery.rs:547` reads `flagged.contains_key`
@@ -165,19 +165,26 @@ lane had just written, not in the pin:
 
 `rust/tools/wfstale-flips.sh` is the prelude: it checks for `cargo python3 redis-cli createdb
 dropdb df`, runs `rust/tools/wfstale-flips.py check`, then refuses to go further below
-8,000,000 KiB of free space, creates one throwaway database on the existing postgres at port
+`WFSTALE_DISK_FLOOR_KIB` (default 8,000,000 KiB; the cycle behind `pins/DB-FLIPS-2026-12-04.md` set
+3,000,000 because the batch gate in the main worktree held the rest of the volume), creates one
+throwaway database on the existing postgres at port
 5444, and starts its own private redis. The port scan begins at `WFSTALE_REDIS_PORT` (default 3049)
-and walks up to ten ports, printing `REDIS_PORT_BUSY=<n>` for each occupied one and refusing to run
-at all (`REDIS_PORT_FREE_FOUND=0`, exit 6) rather than adopting a redis it did not start — 3047 and
+and walks up to ten ports, printing `REDIS_PORT_BUSY=<n>` for each live redis and
+`REDIS_PORT_FOREIGN=<n> probe=…` for a listener that answers `redis-cli ping` with anything other than
+`PONG` — an HTTP port replies `Error: Protocol error, got "H" as reply type byte`, which is a nonzero
+exit and therefore read as "free" by an exit-code test, so `redis-server` then silently fails to bind
+and every redis leg comes back `Multiplexed connection driver unexpectedly terminated- IoError`. The
+scan refuses to run at all (`REDIS_PORT_FREE_FOUND=0`, exit 6) rather than adopting a redis it did not
+start — 3047 and
 3048 were measured occupied by another lane's pair at `2026-12-04T01:06:36Z`, and the shared `:6380`
-is known to produce cross-claim reds. The `.py` driver holds the flip table and runs the legs: 20
+is known to produce cross-claim reds. The `.py` driver holds the flip table and runs the legs: 21
 flips, each a literal single-occurrence replacement across `recovery.rs` / `repository.rs`, mapped to
-30 test legs. It exits before any build when an anchor does not match exactly once, refuses to flip
+35 test legs. It exits before any build when an anchor does not match exactly once, refuses to flip
 anything unless the unflipped `workflow::recovery` baseline exits 0, restores each file from the
 bytes it read, proves the restore two ways (`cmp -s` against a side copy and `git diff --numstat`
 against the committed tree), and re-runs the same legs from the restored state.
 
-Markers, one set per flip: `ANCHOR_CHECK=ok flips=20 legs=30`, `DISK_AVAIL_KIB`, `DB_READY`,
+Markers, one set per flip: `ANCHOR_CHECK=ok flips=21 legs=35`, `DISK_AVAIL_KIB`, `DB_READY`,
 `REDIS_READY`, `REDIS_PORT=<n> owner=lane`, `BASELINE_RC` / `BASELINE_COMPILE_ERRORS` /
 `BASELINE_RESULT` / `BASELINE_FAILED`, `FLIP_APPLIED`, `FLIP_RED_RC[flip]` with
 `FLIP_RED_RC_DISK_KIB`, `_COMPILE_ERRORS`, `_RESULT`, `_FAILED`, `_SELECTED` variants,
@@ -189,3 +196,20 @@ Alarms, any of which invalidates the run: `ANCHOR_ALARM` / `ANCHOR_GUARD_TRIPPED
 `NON_VACUITY_ALARM=<flip>` when a flip stayed green, `GREEN_ALARM=<flip>` when the restored tree
 went red, `COMPILE_ALARM=<flip>` when a leg failed to build rather than failing an assertion,
 `RESTORE_ALARM=<flip>` (also fired by a non-zero `cmp` or any diff line against the committed tree).
+
+Artifacts kept here, so a ledger row can cite a file rather than a chat log:
+
+* `pins/PURE-FLIPS-2026-12-04.md` — the DB-free legs (`p2`, `p4`, `p5`, `p6`, `d13`'s pure leg,
+  `p-mount`), with `raw-pure-flip-markers.log` and `raw-pure-flip-legs.log` beside it.
+* `pins/DB-FLIPS-2026-12-04.md` — all 21 anchors against a real database: anchor `file:line`, legs
+  selected, the failing leg names per flip, `RED`/`GREEN`/`COMPILE`/`RESTORE` columns, and the panic
+  site cargo printed inside each flip window. Verbatim driver output in
+  `pins/raw-db-flip-markers.log`, full cycle (cargo included) in `pins/raw-db-flip-cycle.log`.
+* `pins/raw-base-pin-green.log` — the base-green snapshot the module ran from.
+
+`NON_VACUITY_ALARM` is the marker worth reading: it fires when a flipped product line leaves every
+listed leg green, i.e. the pin does not test what it claims. `d10-probe-gate-inverted` produced one in the first full cycle (`/tmp/wfstale-flips-full2.log`,
+`02:13Z`–`02:43Z`) — the flip inverts the early return in `check_and_handle_workspace` (`recovery.rs:591`), and
+the two legs it was mapped to call the repository probes directly, so they never reach that function.
+The anchor was sound and the mapping was not; the fix was to point it at the legs whose call path goes
+through it, which is what `pins/DB-FLIPS-2026-12-04.md` records.
