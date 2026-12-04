@@ -1,0 +1,29 @@
+7f755c29 Merge commit '4c54d613'
+5aac916a Merge lane work and keep both ledger sections
+9f1bb303 Merge commit '4602f604'
+ba2d1dae Merge commit 'ddb66989'
+de77c0a9 Merge commit '1a06c960' into feature/ui-parity
+4c54d613 Move the composer gate's source citations out of the Rust file
+4602f604 Re-verify the auth migration anchors on main e0e61d74 and record the tooling blocker for the check-user drop
+0cb33cc4 Merge the published main tip (e0e61d74) so the composer implementation sits on the post-AC ledger
+6cc17a19 Compare the queued-row label against the reference string, not the constant a flip rewrites
+68469d4c Address the settings AI tabs by hash and mark the active tab
+e9212f34 Merge origin/main e0e61d74 into feature/auth-transport-2
+77924ded Keep the invite hash prefix out of the committed capture table
+ddb66989 Merge published tip e0e61d74: the batch AQ verdict and the post-AC ledger
+36fd177f Capture the account-status probe on the migrated metadata transport
+208ca6ab Make the composer flip legs decisive: full test path, errexit around the run, CSS legs
+ff6105cd Record the account-status flip cycle and re-point the migration table
+9aa40e48 Read account status over the metadata plane instead of REST
+487ceb69 Make the chat composer a state-bearing editor surface (#201-w / #201-j / #201-k)
+bc110093 Merge published tip 1a06c960: the auth visibility grant, prose union below the GENERATED block
+c0813b62 Answer the five core-plane content types with a plane rule and the metadata leg with a narrower mark
+8be91b93 Record the post-merge verification legs on the auth-transport tip
+47c9d011 Re-point the migration table at the post-merge call sites and settle the path count
+df31c6f6 Fold the re-capture measurements and the post-merge anchors into the migration plan
+adb551fd Merge origin/main 1a06c960 into feature/auth-transport-2
+5296a89d Record the two-sided auth session re-capture and the invite-page legs
+ca8b5154 Keep the invite-page error message across the redirect to /welcome
+d3d14ca0 Widen the auth input fields so the metadata plane can reuse them
+c2d092ca Merge origin/main df47c2d7 into feature/auth-transport-2
+8de7a045 Merge origin/main c4004239 (batch AL published) into feature/auth-transport-2
