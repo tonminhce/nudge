@@ -1,4 +1,4 @@
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.25s
      Running unittests src/main.rs (/tmp/nudge-target-ui-parity-native/debug/deps/nudge_front_app-1784108bb922ffa0)
 
 running 5 tests
@@ -8,5 +8,5 @@ test record_index::tests::the_filter_cta_css_does_not_fade_the_panel ... ok
 test record_index::tests::the_filter_panel_autofocuses_the_search_field ... ok
 test record_index::tests::the_filter_panel_renders_the_reference_header ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 497 filtered out; finished in 0.11s
 

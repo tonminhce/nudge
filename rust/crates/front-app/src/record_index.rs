@@ -1621,52 +1621,59 @@ pub fn record_table_cell(
     is_label_identifier: bool,
 ) -> AnyView {
     let value = record[field.name.as_str()].clone();
-    let inner = match record_cell_content(&field, &value, &record, is_label_identifier) {
-        CellContent::Text(text) => {
-            let zone_field = field.clone();
-            let zone_value = value.clone();
-            match (field.field_type.as_str(), use_context::<AuthState>()) {
-                ("DATE_TIME", Some(auth)) => view! {
-                    <span>{move || {
-                        let _ = auth.user.get();
-                        display_field_value(&zone_field, &zone_value)
-                    }}</span>
-                }
-                .into_any(),
-                _ => view! { <span>{text}</span> }.into_any(),
-            }
-        }
-        CellContent::Chip(chip) => {
-            let name = chip.name.clone();
-            let image_url = chip.avatar_url.clone();
-            let color_seed = chip.color_seed.clone();
-            let shape = avatar_shape(chip.shape);
-            let variant = if chip.plain {
-                ChipVariant::Plain
-            } else {
-                ChipVariant::Soft
-            };
-            view! {
-                <Chip
-                    variant=variant
-                    size=ChipSize::Sm
-                    start_element=view! {
-                        <Avatar
-                            name=name.clone()
-                            color_seed=color_seed
-                            image_url=image_url
-                            size=AvatarSize::Sm
-                            shape=shape
-                        />
+    let inner = match field.field_type.as_str() {
+        "RATING" => match record_cell_content(&field, &value, &record, is_label_identifier) {
+            CellContent::Rating(rating) => record_table_rating(rating),
+            _ => record_table_empty_cell(),
+        },
+        "NUMERIC" | "POSITION" | "TS_VECTOR" => record_table_empty_cell(),
+        _ => match record_cell_content(&field, &value, &record, is_label_identifier) {
+            CellContent::Text(text) => {
+                let zone_field = field.clone();
+                let zone_value = value.clone();
+                match (field.field_type.as_str(), use_context::<AuthState>()) {
+                    ("DATE_TIME", Some(auth)) => view! {
+                        <span>{move || {
+                            let _ = auth.user.get();
+                            display_field_value(&zone_field, &zone_value)
+                        }}</span>
                     }
-                    .into_any()
-                >
-                    {name}
-                </Chip>
+                    .into_any(),
+                    _ => view! { <span>{text}</span> }.into_any(),
+                }
             }
-            .into_any()
-        }
-        CellContent::Rating(rating) => record_table_rating(rating),
+            CellContent::Chip(chip) => {
+                let name = chip.name.clone();
+                let image_url = chip.avatar_url.clone();
+                let color_seed = chip.color_seed.clone();
+                let shape = avatar_shape(chip.shape);
+                let variant = if chip.plain {
+                    ChipVariant::Plain
+                } else {
+                    ChipVariant::Soft
+                };
+                view! {
+                    <Chip
+                        variant=variant
+                        size=ChipSize::Sm
+                        start_element=view! {
+                            <Avatar
+                                name=name.clone()
+                                color_seed=color_seed
+                                image_url=image_url
+                                size=AvatarSize::Sm
+                                shape=shape
+                            />
+                        }
+                        .into_any()
+                    >
+                        {name}
+                    </Chip>
+                }
+                .into_any()
+            }
+            CellContent::Rating(rating) => record_table_rating(rating),
+        },
     };
     let cell_class = if is_label_identifier {
         "record-table-cell table-cell table-cell-0-0"
@@ -1683,6 +1690,10 @@ pub fn record_table_cell(
         </div>
     }
     .into_any()
+}
+
+fn record_table_empty_cell() -> AnyView {
+    view! { <span>{String::new()}</span> }.into_any()
 }
 
 fn record_table_rating(rating: CellRating) -> AnyView {
@@ -2018,6 +2029,7 @@ fn record_sort_picker(state: SortPickerState) -> AnyView {
                 data-dropdown-search=""
                 data-variant="plain"
                 data-focus-ring="false"
+                autofocus
                 bind:value=query
             />
         </div>
@@ -6399,7 +6411,7 @@ mod tests {
     }
 
     #[test]
-    fn a_rating_cell_renders_the_star_slider_and_a_numeric_cell_renders_empty() {
+    fn a_rating_cell_renders_the_reference_star_slider() {
         let owner = Owner::default();
         let html = owner.with(|| {
             let rating = record_table_cell(
@@ -6409,25 +6421,45 @@ mod tests {
             )
             .into_view()
             .to_html();
-            let numeric = record_table_cell(
-                metadata_field("credits", "NUMERIC"),
-                serde_json::json!({"id": "record-1", "credits": 42}),
+            let empty = record_table_cell(
+                metadata_field("rating", "RATING"),
+                serde_json::json!({"id": "record-1", "rating": null}),
                 false,
             )
             .into_view()
             .to_html();
-            (rating, numeric)
+            (rating, empty)
         });
         let nodes = rendered_nodes(&html.0);
         let slider = nodes
             .iter()
             .find(|node| node.role.as_deref() == Some("slider"))
-            .expect("rating slider");
-        assert_eq!(slider.attribute("aria-label"), Some("Rating"));
-        assert_eq!(slider.attribute("aria-valuemin"), Some("1"));
-        assert_eq!(slider.attribute("aria-valuemax"), Some("5"));
-        assert_eq!(slider.attribute("aria-valuenow"), Some("3"));
-        assert_eq!(slider.attribute("tabindex"), Some("0"));
+            .expect("the reference renders a rating cell as a 5-star slider");
+        assert_eq!(
+            slider.attribute("aria-label"),
+            Some("Rating"),
+            "the rating slider must expose the reference accessible name"
+        );
+        assert_eq!(
+            slider.attribute("aria-valuemin"),
+            Some("1"),
+            "the reference rating slider starts at 1"
+        );
+        assert_eq!(
+            slider.attribute("aria-valuemax"),
+            Some("5"),
+            "the reference rating slider ends at 5"
+        );
+        assert_eq!(
+            slider.attribute("aria-valuenow"),
+            Some("3"),
+            "the rating slider must report the filled star count"
+        );
+        assert_eq!(
+            slider.attribute("tabindex"),
+            Some("0"),
+            "the reference rating slider must be reachable by keyboard"
+        );
         assert!(slider.has_ancestor_class("record-table-cell-content"));
         let stars: Vec<_> = nodes
             .iter()
@@ -6456,27 +6488,34 @@ mod tests {
             "{}",
             html.0
         );
-        assert!(
-            html.1.contains("record-table-cell-inner") && !html.1.contains("42"),
-            "{}",
-            html.1
+        let empty_nodes = rendered_nodes(&html.1);
+        let empty_slider = empty_nodes
+            .iter()
+            .find(|node| node.role.as_deref() == Some("slider"))
+            .expect("a null rating still renders the slider");
+        assert_eq!(
+            empty_slider.attribute("aria-valuenow"),
+            Some("0"),
+            "a null rating reports no filled star"
+        );
+        assert_eq!(
+            empty_nodes
+                .iter()
+                .filter(|node| node.has_class("record-table-rating-star"))
+                .filter(|node| node.attribute("data-active") == Some("true"))
+                .count(),
+            0,
+            "a null rating lights no star"
         );
     }
 
     #[test]
-    fn position_and_ts_vector_cells_render_an_empty_display_and_no_chip() {
+    fn a_numeric_cell_renders_the_reference_empty_display() {
         let owner = Owner::default();
         let html = owner.with(|| {
-            let position = record_table_cell(
-                metadata_field("position", "POSITION"),
-                serde_json::json!({"id": "record-1", "position": 3}),
-                false,
-            )
-            .into_view()
-            .to_html();
-            let vector = record_table_cell(
-                metadata_field("searchVector", "TS_VECTOR"),
-                serde_json::json!({"id": "record-1", "searchVector": "'mint':1"}),
+            let numeric = record_table_cell(
+                metadata_field("credits", "NUMERIC"),
+                serde_json::json!({"id": "record-1", "credits": 42}),
                 false,
             )
             .into_view()
@@ -6488,21 +6527,64 @@ mod tests {
             )
             .into_view()
             .to_html();
-            (position, vector, numeric_label)
+            (numeric, numeric_label)
         });
-        for dump in [&html.0, &html.1] {
-            assert!(
-                dump.contains("record-table-cell-inner")
-                    && !dump.contains(">3<")
-                    && !dump.contains("mint")
-                    && !dump.contains("t-chip"),
-                "{dump}"
-            );
-        }
         assert!(
-            !html.2.contains("t-chip") && !html.2.contains(">7<"),
-            "{}",
-            html.2
+            html.0.contains("record-table-cell-inner") && !html.0.contains("42"),
+            "the reference has no numeric display branch, so the cell must stay empty: {}",
+            html.0
+        );
+        assert!(
+            !html.0.contains("t-chip") && !html.0.contains("role=\"slider\""),
+            "a numeric cell must not render a chip or a slider: {}",
+            html.0
+        );
+        assert!(
+            !html.1.contains("t-chip") && !html.1.contains(">7<"),
+            "a numeric label identifier must not fall back to a chip: {}",
+            html.1
+        );
+    }
+
+    #[test]
+    fn a_position_cell_renders_the_reference_empty_display() {
+        let owner = Owner::default();
+        let html = owner.with(|| {
+            record_table_cell(
+                metadata_field("position", "POSITION"),
+                serde_json::json!({"id": "record-1", "position": 3}),
+                false,
+            )
+            .into_view()
+            .to_html()
+        });
+        assert!(
+            html.contains("record-table-cell-inner")
+                && !html.contains(">3<")
+                && !html.contains("mint")
+                && !html.contains("t-chip"),
+            "the reference has no position display branch, so the cell must stay empty: {html}"
+        );
+    }
+
+    #[test]
+    fn a_ts_vector_cell_renders_the_reference_empty_display() {
+        let owner = Owner::default();
+        let html = owner.with(|| {
+            record_table_cell(
+                metadata_field("searchVector", "TS_VECTOR"),
+                serde_json::json!({"id": "record-1", "searchVector": "'mint':1"}),
+                false,
+            )
+            .into_view()
+            .to_html()
+        });
+        assert!(
+            html.contains("record-table-cell-inner")
+                && !html.contains(">3<")
+                && !html.contains("mint")
+                && !html.contains("t-chip"),
+            "the reference hides searchVector, so the cell must stay empty: {html}"
         );
     }
 
@@ -7156,6 +7238,31 @@ mod tests {
             on_change_rule: Callback::new(move |_: (usize, FilterRule)| {}),
             on_remove_rule: Callback::new(move |_: usize| {}),
         }
+    }
+
+    #[test]
+    fn the_sort_popup_autofocuses_its_search_field() {
+        let owner = Owner::default();
+        owner.with(|| {
+            let (state, _) = sort_picker_fixture(
+                vec![metadata_field("name", "FULL_NAME")],
+                vec![metadata_field("createdAt", "DATE_TIME")],
+            );
+            let html = Memo::new(move |_| record_sort_picker(state).to_html()).get_untracked();
+            let input = html
+                .split("<input")
+                .nth(1)
+                .and_then(|rest| rest.split('>').next())
+                .unwrap_or("");
+            assert!(
+                input.contains("record-sort-search-input"),
+                "the sort popup must expose the reference search field: {html}"
+            );
+            assert!(
+                input.contains("autofocus"),
+                "the reference focuses the sort search field when the popup opens: {html}"
+            );
+        });
     }
 
     #[test]
