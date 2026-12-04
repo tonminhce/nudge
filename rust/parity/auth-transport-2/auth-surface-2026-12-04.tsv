@@ -1,0 +1,49 @@
+path	ref_get	ref_post+ctype	ref_post_bytes	port_get	port_post+ctype	port_post_bytes	port_post_shape
+/auth/api-keys	404	404 application/json; charset=utf-8	77	404	401 application/json; charset=utf-8	88	{"statusCode":401,"messages":["Missing authentication toke
+/auth/api-keys/revoke	404	404 application/json; charset=utf-8	84	404	401 application/json; charset=utf-8	88	{"statusCode":401,"messages":["Missing authentication toke
+/auth/api-keys/token	404	404 application/json; charset=utf-8	83	404	401 application/json; charset=utf-8	88	{"statusCode":401,"messages":["Missing authentication toke
+/auth/apps/client-metadata.json	200	404 application/json; charset=utf-8	94	200	404 application/json; charset=utf-8	94	{"message":"Cannot POST /auth/apps/client-metadata.json","
+/auth/check-user	404	404 application/json; charset=utf-8	79	404	400 application/json; charset=utf-8	75	{"statusCode":400,"messages":["email is required"],"error"
+/auth/email-password-reset-link	404	404 application/json; charset=utf-8	94	404	422 text/plain; charset=utf-8	98	Failed to deserialize the JSON body into the target type: 
+/auth/google	302	404 application/json; charset=utf-8	75	302	404 application/json; charset=utf-8	75	{"message":"Cannot POST /auth/google","error":"Not Found",
+/auth/google/redirect	302	404 application/json; charset=utf-8	84	302	404 application/json; charset=utf-8	84	{"message":"Cannot POST /auth/google/redirect","error":"No
+/auth/impersonate	404	404 application/json; charset=utf-8	80	404	401 application/json; charset=utf-8	88	{"statusCode":401,"messages":["Missing authentication toke
+/auth/impersonation/tokens	404	404 application/json; charset=utf-8	89	404	422 text/plain; charset=utf-8	103	Failed to deserialize the JSON body into the target type: 
+/auth/login-token	404	404 application/json; charset=utf-8	80	404	422 text/plain; charset=utf-8	98	Failed to deserialize the JSON body into the target type: 
+/auth/me	404	404 application/json; charset=utf-8	71	401	404 application/json; charset=utf-8	71	{"message":"Cannot POST /auth/me","error":"Not Found","sta
+/auth/microsoft	302	404 application/json; charset=utf-8	78	302	404 application/json; charset=utf-8	78	{"message":"Cannot POST /auth/microsoft","error":"Not Foun
+/auth/microsoft/redirect	302	404 application/json; charset=utf-8	87	302	404 application/json; charset=utf-8	87	{"message":"Cannot POST /auth/microsoft/redirect","error":
+/auth/oidc/callback	302	404 application/json; charset=utf-8	82	302	404 application/json; charset=utf-8	82	{"message":"Cannot POST /auth/oidc/callback","error":"Not 
+/auth/oidc/login/{identityProviderId}	302	404 application/json; charset=utf-8	100	302	404 application/json; charset=utf-8	100	{"message":"Cannot POST /auth/oidc/login/{identityProvider
+/auth/otp/backup-codes	404	404 application/json; charset=utf-8	85	404	401 application/json; charset=utf-8	88	{"statusCode":401,"messages":["Missing authentication toke
+/auth/otp/backup-codes/status	404	404 application/json; charset=utf-8	92	401	404 application/json; charset=utf-8	92	{"message":"Cannot POST /auth/otp/backup-codes/status","er
+/auth/otp/method/delete	404	404 application/json; charset=utf-8	86	404	401 application/json; charset=utf-8	88	{"statusCode":401,"messages":["Missing authentication toke
+/auth/otp/provision	404	404 application/json; charset=utf-8	82	404	422 text/plain; charset=utf-8	103	Failed to deserialize the JSON body into the target type: 
+/auth/otp/provision-user	404	404 application/json; charset=utf-8	87	404	401 application/json; charset=utf-8	88	{"statusCode":401,"messages":["Missing authentication toke
+/auth/otp/recovery/generate	404	404 application/json; charset=utf-8	90	404	401 application/json; charset=utf-8	88	{"statusCode":401,"messages":["Missing authentication toke
+/auth/otp/recovery/tokens	404	404 application/json; charset=utf-8	88	404	422 text/plain; charset=utf-8	103	Failed to deserialize the JSON body into the target type: 
+/auth/otp/tokens	404	404 application/json; charset=utf-8	79	404	422 text/plain; charset=utf-8	103	Failed to deserialize the JSON body into the target type: 
+/auth/otp/verify	404	404 application/json; charset=utf-8	79	404	401 application/json; charset=utf-8	88	{"statusCode":401,"messages":["Missing authentication toke
+/auth/resend-email-verification-token	404	404 application/json; charset=utf-8	100	404	422 text/plain; charset=utf-8	98	Failed to deserialize the JSON body into the target type: 
+/auth/roles	404	404 application/json; charset=utf-8	74	401	404 application/json; charset=utf-8	74	{"message":"Cannot POST /auth/roles","error":"Not Found","
+/auth/saml/callback/{identityProviderId}	404	302 text/plain; charset=utf-8	99	404	415 text/plain; charset=utf-8	73	Form requests must have `Content-Type: application/x-www-f
+/auth/saml/login/{identityProviderId}	302	404 application/json; charset=utf-8	100	302	404 application/json; charset=utf-8	100	{"message":"Cannot POST /auth/saml/login/{identityProvider
+/auth/saml/metadata/{identityProviderId}	302	404 application/json; charset=utf-8	103	200	404 application/json; charset=utf-8	103	{"message":"Cannot POST /auth/saml/metadata/{identityProvi
+/auth/sign-out	404	404 application/json; charset=utf-8	77	404	200 application/json; charset=utf-8	16	{"success":true}
+/auth/sign-up	404	404 application/json; charset=utf-8	76	404	422 text/plain; charset=utf-8	98	Failed to deserialize the JSON body into the target type: 
+/auth/sso/exchange-token	404	404 application/json; charset=utf-8	87	404	400 application/json; charset=utf-8	86	{"statusCode":400,"messages":["ssoExchangeToken is require
+/auth/stop-impersonation	404	404 application/json; charset=utf-8	87	404	401 application/json; charset=utf-8	88	{"statusCode":401,"messages":["Missing authentication toke
+/auth/token	404	404 application/json; charset=utf-8	74	404	422 text/plain; charset=utf-8	105	Failed to deserialize the JSON body into the target type: 
+/auth/tokens	404	404 application/json; charset=utf-8	75	404	422 text/plain; charset=utf-8	103	Failed to deserialize the JSON body into the target type: 
+/auth/update-password-via-reset-token	404	404 application/json; charset=utf-8	100	404	422 text/plain; charset=utf-8	111	Failed to deserialize the JSON body into the target type: 
+/auth/validate-password-reset-token	404	404 application/json; charset=utf-8	98	404	422 text/plain; charset=utf-8	111	Failed to deserialize the JSON body into the target type: 
+/auth/verify-email	404	404 application/json; charset=utf-8	81	404	422 text/plain; charset=utf-8	115	Failed to deserialize the JSON body into the target type: 
+/auth/workspace	404	404 application/json; charset=utf-8	78	404	401 application/json; charset=utf-8	88	{"statusCode":401,"messages":["Missing authentication toke
+/auth/workspace-from-invite-hash	404	404 application/json; charset=utf-8	95	404	404 application/json; charset=utf-8	95	{"message":"Cannot POST /auth/workspace-from-invite-hash",
+/auth/workspace-invitations	404	404 application/json; charset=utf-8	90	401	401 application/json; charset=utf-8	88	{"statusCode":401,"messages":["Missing authentication toke
+/auth/workspace-invitations/accept	404	404 application/json; charset=utf-8	97	404	422 text/plain; charset=utf-8	108	Failed to deserialize the JSON body into the target type: 
+/auth/workspace-invitations/delete	404	404 application/json; charset=utf-8	97	404	401 application/json; charset=utf-8	88	{"statusCode":401,"messages":["Missing authentication toke
+/auth/workspace-invitations/resend	404	404 application/json; charset=utf-8	97	404	401 application/json; charset=utf-8	88	{"statusCode":401,"messages":["Missing authentication toke
+/auth/workspace-invite-hash-valid	404	404 application/json; charset=utf-8	96	404	404 application/json; charset=utf-8	96	{"message":"Cannot POST /auth/workspace-invite-hash-valid"
+/auth/workspace/activate	404	404 application/json; charset=utf-8	87	404	401 application/json; charset=utf-8	88	{"statusCode":401,"messages":["Missing authentication toke
+REF_HEALTH=200 PORT_HEALTH=200
