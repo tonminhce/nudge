@@ -1,0 +1,118 @@
+START=2026-12-04T09:43:14Z
+START_AVAIL_KIB=31611788
+SAVED gql /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/core-introspection/rust/crates/server/src/query/entry/graphql.rs
+SAVED sch /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/core-introspection/rust/crates/server/src/query/entry/schema.rs
+BASE_PRE_AVAIL_KIB=31612032
+BASE_RC=0
+BASE_RESULT=test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 2619 filtered out; finished in 0.20s
+BASE_COMPILE_ERRORS=0
+BASE_FAILED=0
+BASE_FAILEDNAMES=
+BASE_ENOSPC=0
+BASE_PANIC=
+BASE_POST_AVAIL_KIB=29908652
+FLIP F1 file=gql
+APPLIED gql line=4886 -> for shape in super::schema::CORE_FILTER_SHAPES.iter().take(0) {
+F1_PRE_AVAIL_KIB=29908652
+F1_RC=101
+F1_RESULT=test result: FAILED. 1 passed; 6 failed; 0 ignored; 0 measured; 2619 filtered out; finished in 0.01s
+F1_COMPILE_ERRORS=0
+F1_FAILED=6
+F1_FAILEDNAMES=the_composite_core_filter_inputs_declare_the_literal_reference_member_types,every_declared_core_filter_type_keeps_the_reference_member_order_and_nullability,the_cursor_types_are_declared_as_scalars_without_members,the_enum_filter_family_publishes_the_reference
+F1_ENOSPC=0
+F1_PANIC=thread 'query::entry::graphql::tests::the_composite_core_filter_inputs_declare_the_literal_reference_member_types' (43251098) panicked at crates/server/src/query/entry/graphql.rs:13146:17:|ActorFilterInput is not declared in the core introspection specs|note: 
+F1_POST_AVAIL_KIB=28819132
+RESTORE_EXACT gql True
+RESTORE_EXACT sch True
+FLIP F2 file=gql
+APPLIED gql line=4401 -> if rendered.ends_with("Enum!") || rendered == "FilterIs" {
+F2_PRE_AVAIL_KIB=28782112
+F2_RC=101
+F2_RESULT=test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 2619 filtered out; finished in 0.07s
+F2_COMPILE_ERRORS=0
+F2_FAILED=2
+F2_FAILEDNAMES=the_enum_filter_family_publishes_the_reference_operator_set_over_its_own_enum,every_declared_core_filter_type_keeps_the_reference_member_order_and_nullability,
+F2_ENOSPC=0
+F2_PANIC=thread 'query::entry::graphql::tests::the_enum_filter_family_publishes_the_reference_operator_set_over_its_own_enum' (43255186) panicked at crates/server/src/query/entry/graphql.rs:13265:13:|assertion `left == right` failed: ActorSourceEnumFilter must carry th
+F2_POST_AVAIL_KIB=27100792
+RESTORE_EXACT gql True
+RESTORE_EXACT sch True
+FLIP F3 file=sch
+APPLIED sch line=1108 ->             ("in", "[BigFloat]"),
+F3_PRE_AVAIL_KIB=27100792
+F3_RC=101
+F3_RESULT=test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 2619 filtered out; finished in 0.22s
+F3_COMPILE_ERRORS=0
+F3_FAILED=1
+F3_FAILEDNAMES=the_numeric_core_filters_keep_the_non_empty_list_operand_and_the_field_reference_operators,
+F3_ENOSPC=0
+F3_PANIC=thread 'query::entry::graphql::tests::the_numeric_core_filters_keep_the_non_empty_list_operand_and_the_field_reference_operators' (43258726) panicked at crates/server/src/query/entry/graphql.rs:13393:13:|BigFloatFilter must declare in as [BigFloat!] like the r
+F3_POST_AVAIL_KIB=28055644
+RESTORE_EXACT gql True
+RESTORE_EXACT sch True
+FLIP F4 file=sch
+APPLIED sch line=1037 ->             ("containsSome", "[ActorSourceEnum]"),
+F4_PRE_AVAIL_KIB=28052168
+F4_RC=101
+F4_RESULT=test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 2619 filtered out; finished in 0.18s
+F4_COMPILE_ERRORS=0
+F4_FAILED=1
+F4_FAILEDNAMES=the_enum_filter_family_publishes_the_reference_operator_set_over_its_own_enum,
+F4_ENOSPC=0
+F4_PANIC=thread 'query::entry::graphql::tests::the_enum_filter_family_publishes_the_reference_operator_set_over_its_own_enum' (43261491) panicked at crates/server/src/query/entry/graphql.rs:13265:13:|assertion `left == right` failed: ActorSourceEnumFilter must carry th
+F4_POST_AVAIL_KIB=28060188
+RESTORE_EXACT gql True
+RESTORE_EXACT sch True
+FLIP F5 file=gql
+APPLIED gql line=4413 ->             "kind": "INPUT_OBJECT",
+F5_PRE_AVAIL_KIB=28060188
+F5_RC=101
+F5_RESULT=test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 2619 filtered out; finished in 0.20s
+F5_COMPILE_ERRORS=0
+F5_FAILED=2
+F5_FAILEDNAMES=the_core_plane_declares_every_reference_filter_type_with_the_reference_kind,the_cursor_types_are_declared_as_scalars_without_members,
+F5_ENOSPC=0
+F5_PANIC=thread 'query::entry::graphql::tests::the_core_plane_declares_every_reference_filter_type_with_the_reference_kind' (43266879) panicked at crates/server/src/query/entry/graphql.rs:13203:13:|assertion `left == right` failed: ConnectionCursor publishes kind INPUT
+F5_POST_AVAIL_KIB=26948504
+RESTORE_EXACT gql True
+RESTORE_EXACT sch True
+FLIP F6 file=sch
+APPLIED sch line=268 ->         sdl.push_str("");
+F6_PRE_AVAIL_KIB=26917760
+F6_RC=101
+F6_RESULT=test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 2619 filtered out; finished in 0.20s
+F6_COMPILE_ERRORS=0
+F6_FAILED=1
+F6_FAILEDNAMES=the_sdl_surface_declares_the_same_reference_filter_types_as_the_specs,
+F6_ENOSPC=0
+F6_PANIC=thread 'query::entry::graphql::tests::the_sdl_surface_declares_the_same_reference_filter_types_as_the_specs' (43272774) panicked at crates/server/src/query/entry/graphql.rs:13438:13:|the SDL surface does not declare ActorFilterInput with the reference's member
+F6_POST_AVAIL_KIB=26300628
+RESTORE_EXACT gql True
+RESTORE_EXACT sch True
+FLIP F7 file=gql
+APPLIED gql line=4405 ->         return scalar_type(rendered);
+F7_PRE_AVAIL_KIB=26235492
+F7_RC=101
+F7_RESULT=test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 2619 filtered out; finished in 0.10s
+F7_COMPILE_ERRORS=0
+F7_FAILED=2
+F7_FAILEDNAMES=the_composite_core_filter_inputs_declare_the_literal_reference_member_types,every_declared_core_filter_type_keeps_the_reference_member_order_and_nullability,
+F7_ENOSPC=0
+F7_PANIC=thread 'query::entry::graphql::tests::the_composite_core_filter_inputs_declare_the_literal_reference_member_types' (43275717) panicked at crates/server/src/query/entry/graphql.rs:13376:13:|assertion `left == right` failed: ActorFilterInput must publish the ref
+F7_POST_AVAIL_KIB=25943232
+RESTORE_EXACT gql True
+RESTORE_EXACT sch True
+GREEN_PRE_AVAIL_KIB=25941464
+GREEN_RC=0
+GREEN_RESULT=test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 2619 filtered out; finished in 0.18s
+GREEN_COMPILE_ERRORS=0
+GREEN_FAILED=0
+GREEN_FAILEDNAMES=
+GREEN_ENOSPC=0
+GREEN_PANIC=
+GREEN_POST_AVAIL_KIB=26023036
+DISK avail=26023036 KiB
+RC_LEGS=9
+RESTORES=14
+END=2026-12-04T09:49:16Z
+FLIPS_DONE=1

@@ -1,0 +1,240 @@
+{
+  "label": "reference",
+  "mode": "reference",
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "route": "/objects/people",
+  "capturedAt": "2026-12-04T09:38:04.936Z",
+  "steps": [
+    {
+      "action": "initial",
+      "result": {
+        "selectedLabel": 0,
+        "rowCount": 1,
+        "checked": 0,
+        "pageChecked": 0,
+        "focusedRowIndex": -1,
+        "activeTag": "BODY",
+        "activeText": "People\nAll People\n· 1\nFilter\nSort\nOption",
+        "bodyHead": "People\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n6 days ago\nAdd New",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,dir,style",
+        "loadedWasm": "",
+        "path": "",
+        "debug": "none",
+        "lastKey": "none"
+      }
+    },
+    {
+      "action": "page-focus-ready",
+      "result": {
+        "selectedLabel": 0,
+        "rowCount": 1,
+        "checked": 0,
+        "pageChecked": 0,
+        "focusedRowIndex": -1,
+        "activeTag": "BODY",
+        "activeText": "People\nAll People\n· 1\nFilter\nSort\nOption",
+        "bodyHead": "People\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n6 days ago\nAdd New",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,dir,style",
+        "loadedWasm": "",
+        "path": "",
+        "debug": "none",
+        "lastKey": "none"
+      }
+    },
+    {
+      "action": "press-j",
+      "result": {
+        "selectedLabel": 0,
+        "rowCount": 1,
+        "checked": 0,
+        "pageChecked": 0,
+        "focusedRowIndex": 0,
+        "activeTag": "BODY",
+        "activeText": "People\nAll People\n· 1\nFilter\nSort\nOption",
+        "bodyHead": "People\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n6 days ago\nAdd New",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,dir,style",
+        "loadedWasm": "",
+        "path": "doc-capture:j > body-bubble:j",
+        "debug": "none",
+        "lastKey": "j"
+      }
+    },
+    {
+      "action": "press-x",
+      "result": {
+        "selectedLabel": 1,
+        "rowCount": 1,
+        "checked": 0,
+        "pageChecked": 0,
+        "focusedRowIndex": 0,
+        "activeTag": "BODY",
+        "activeText": "People\n->\n1 selected\nAll People\n· 1\nFilt",
+        "bodyHead": "People\n->\n1 selected\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n6 days ago\nAdd New",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,dir,style",
+        "loadedWasm": "",
+        "path": "doc-capture:j > body-bubble:j > doc-capture:x > body-bubble:x > doc-bubble:x",
+        "debug": "none",
+        "lastKey": "x"
+      }
+    },
+    {
+      "action": "press-shift-x",
+      "result": {
+        "selectedLabel": 1,
+        "rowCount": 1,
+        "checked": 0,
+        "pageChecked": 0,
+        "focusedRowIndex": 0,
+        "activeTag": "BODY",
+        "activeText": "People\n->\n1 selected\nAll People\n· 1\nFilt",
+        "bodyHead": "People\n->\n1 selected\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n6 days ago\nAdd New",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,dir,style",
+        "loadedWasm": "",
+        "path": "doc-capture:x > body-bubble:x > doc-bubble:x > doc-capture:X > body-bubble:X > doc-bubble:X",
+        "debug": "none",
+        "lastKey": "X+shift"
+      }
+    },
+    {
+      "action": "press-ctrl-a",
+      "result": {
+        "selectedLabel": 0,
+        "rowCount": 1,
+        "checked": 0,
+        "pageChecked": 0,
+        "focusedRowIndex": 0,
+        "activeTag": "BODY",
+        "activeText": "People\nAll People\n· 1\nFilter\nSort\nOption",
+        "bodyHead": "People\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n6 days ago\nAdd New",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,dir,style",
+        "loadedWasm": "",
+        "path": "doc-capture:X > body-bubble:X > doc-bubble:X > doc-capture:a > body-bubble:a > doc-bubble:a",
+        "debug": "none",
+        "lastKey": "a+ctrl"
+      }
+    },
+    {
+      "action": "press-escape",
+      "result": {
+        "selectedLabel": 0,
+        "rowCount": 1,
+        "checked": 0,
+        "pageChecked": 0,
+        "focusedRowIndex": -1,
+        "activeTag": "BODY",
+        "activeText": "People\nAll People\n· 1\nFilter\nSort\nOption",
+        "bodyHead": "People\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n6 days ago\nAdd New",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,dir,style",
+        "loadedWasm": "",
+        "path": "doc-capture:a > body-bubble:a > doc-bubble:a > doc-capture:Escape > body-bubble:Escape > doc-bubble:Escape",
+        "debug": "none",
+        "lastKey": "Escape"
+      }
+    },
+    {
+      "action": "press-arrow-down",
+      "result": {
+        "selectedLabel": 0,
+        "rowCount": 1,
+        "checked": 0,
+        "pageChecked": 0,
+        "focusedRowIndex": 0,
+        "activeTag": "BODY",
+        "activeText": "People\nAll People\n· 1\nFilter\nSort\nOption",
+        "bodyHead": "People\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n6 days ago\nAdd New",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,dir,style",
+        "loadedWasm": "",
+        "path": "doc-bubble:a > doc-capture:Escape > body-bubble:Escape > doc-bubble:Escape > doc-capture:ArrowDown > body-bubble:ArrowDown",
+        "debug": "none",
+        "lastKey": "ArrowDown"
+      }
+    },
+    {
+      "action": "press-arrow-up",
+      "result": {
+        "selectedLabel": 0,
+        "rowCount": 1,
+        "checked": 0,
+        "pageChecked": 0,
+        "focusedRowIndex": 0,
+        "activeTag": "BODY",
+        "activeText": "People\nAll People\n· 1\nFilter\nSort\nOption",
+        "bodyHead": "People\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n6 days ago\nAdd New",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,dir,style",
+        "loadedWasm": "",
+        "path": "doc-bubble:Escape > doc-capture:ArrowDown > body-bubble:ArrowDown > doc-capture:ArrowUp > body-bubble:ArrowUp > doc-bubble:ArrowUp",
+        "debug": "none",
+        "lastKey": "ArrowUp"
+      }
+    },
+    {
+      "action": "press-k",
+      "result": {
+        "selectedLabel": 0,
+        "rowCount": 1,
+        "checked": 0,
+        "pageChecked": 0,
+        "focusedRowIndex": 0,
+        "activeTag": "BODY",
+        "activeText": "People\nAll People\n· 1\nFilter\nSort\nOption",
+        "bodyHead": "People\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n6 days ago\nAdd New",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,dir,style",
+        "loadedWasm": "",
+        "path": "doc-capture:ArrowUp > body-bubble:ArrowUp > doc-bubble:ArrowUp > doc-capture:k > body-bubble:k > doc-bubble:k",
+        "debug": "none",
+        "lastKey": "k"
+      }
+    },
+    {
+      "action": "press-x-again",
+      "result": {
+        "selectedLabel": 1,
+        "rowCount": 1,
+        "checked": 0,
+        "pageChecked": 0,
+        "focusedRowIndex": 0,
+        "activeTag": "BODY",
+        "activeText": "People\n->\n1 selected\nAll People\n· 1\nFilt",
+        "bodyHead": "People\n->\n1 selected\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n6 days ago\nAdd New",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,dir,style",
+        "loadedWasm": "",
+        "path": "doc-capture:k > body-bubble:k > doc-bubble:k > doc-capture:x > body-bubble:x > doc-bubble:x",
+        "debug": "none",
+        "lastKey": "x"
+      }
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.34s
+     Running unittests src/lib.rs (/tmp/nudge-target-core-introspection/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 142 tests
+test query::entry::graphql::tests::a_filtered_page_connection_carries_the_count_the_separate_aggregate_returns ... ok
+test query::entry::graphql::tests::a_refused_core_request_keeps_the_reference_frame_for_its_leg ... ok
+test query::entry::graphql::tests::a_fractional_connection_limit_answers_the_measured_database_envelope ... ok
+test query::entry::graphql::tests::a_float_literal_at_a_required_int_argument_position_refuses_before_the_handler_runs ... ok
+test query::entry::graphql::tests::a_mis_shaped_connection_argument_answers_the_measured_response_tuple ... ok
+test query::entry::graphql::tests::a_select_field_is_declared_as_its_enum_and_still_reads_and_filters ... ok
+test query::entry::graphql::tests::a_root_connection_selection_of_total_count_counts_the_seeded_rows ... ok
+test query::entry::graphql::tests::a_root_connection_computes_aggregates_over_the_whole_filtered_set ... ok
+test query::entry::graphql::tests::a_fractional_integer_connection_argument_answers_the_measured_database_text ... ok
+test query::entry::graphql::tests::a_non_integer_literal_at_a_required_int_argument_position_names_the_position_and_its_value ... ok
+test query::entry::graphql::tests::a_workspace_root_is_rejected_on_its_variables_before_it_runs ... ok
+test query::entry::graphql::tests::an_unknown_core_root_names_the_field_before_its_unused_variable ... ok
+test query::entry::graphql::tests::an_unknown_mutation_root_names_the_mutation_type_and_carries_the_field_location ... ok
+test query::entry::graphql::tests::a_served_core_root_reports_only_the_variable_rule ... ok
+test query::entry::graphql::tests::an_unknown_core_root_names_the_field_before_its_undefined_variable ... ok
+test query::entry::graphql::tests::a_document_without_variable_problems_passes_the_core_gate ... ok
+test query::entry::graphql::tests::a_non_boolean_dry_run_is_rejected_before_the_merge_runs ... ok
+test query::entry::graphql::tests::an_unknown_query_root_reports_the_query_type_with_its_own_location ... ok
+test query::entry::graphql::tests::a_total_count_selection_is_never_a_record_column_on_any_connection_shape ... ok
+test query::entry::graphql::tests::bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks ... ok
+test query::entry::graphql::tests::answer_tool_call_mutations_reach_the_ai_resolver_on_the_core_plane ... ok
+test query::entry::graphql::tests::a_typename_only_files_selection_reports_the_upstream_file_object_type ... ok
+test query::entry::graphql::tests::a_files_selection_without_file_id_still_projects_the_upstream_file_object ... ok
+test query::entry::graphql::tests::connection_argument_shapes_match_the_measured_core_plane_contract ... ok
+test query::entry::graphql::tests::create_one_upsert_publishes_updated_only_for_existing_records ... ok
+test query::entry::graphql::tests::database_user_input_errors_keep_the_upstream_code_and_guidance ... ok
+test query::entry::graphql::tests::direct_file_upload_graphql_mutations_deny_without_permission_and_create_no_rows ... ok
+test query::entry::graphql::tests::dry_run_reads_booleans_from_variables_and_literals ... ok
+test query::entry::graphql::tests::core_subscription_answers_bare_not_configured_error_without_data ... ok
+test query::entry::graphql::tests::direct_field_projection_on_relation_array_evaluates_to_nulls ... ok
+test query::entry::graphql::tests::file_preview_metadata_is_derived_from_the_persisted_filename ... ok
+test query::entry::graphql::tests::group_by_argument_validation_matches_the_pinned_upstream_assertion ... ok
+test query::entry::graphql::tests::core_schema_publishes_the_eight_introspection_meta_types ... ok
+test query::entry::graphql::tests::group_by_connection_selections_skip_aggregates_they_do_not_declare ... ok
+test query::entry::graphql::tests::core_schema_publishes_the_five_builtin_directives ... ok
+test query::entry::graphql::tests::group_by_rejects_field_types_upstream_cannot_group ... ok
+test query::entry::graphql::tests::group_by_order_resolves_dimensions_and_forces_aggregate_selection ... ok
+test query::entry::graphql::tests::core_schema_types_answer_carries_no_schema_field_names ... ok
+test query::entry::graphql::tests::introspection_declares_the_upload_mutation_contract ... ok
+test query::entry::graphql::tests::introspection_declares_the_relation_scalar_siblings_of_an_object ... ok
+test query::entry::graphql::tests::core_schema_declares_workflow_run_status_as_its_enum ... ok
+test query::entry::graphql::tests::group_by_introspection_exposes_the_plural_root_and_connection_fields ... ok
+test query::entry::graphql::tests::introspection_declares_the_upstream_file_object_output_shape ... ok
+test query::entry::graphql::tests::mutation_returning_fields_flatten_composite_selections ... ok
+test query::entry::graphql::tests::record_event_streams_drop_records_each_subscriber_cannot_read ... ok
+test query::entry::graphql::tests::nested_record_typenames_follow_field_types_and_connection_targets ... ok
+test query::entry::graphql::tests::record_event_streams_mask_the_fields_each_subscriber_cannot_read ... ok
+test query::entry::graphql::tests::every_record_object_publishes_the_relation_input_family ... ok
+test query::entry::graphql::tests::record_permission_results_require_read_access_for_update_and_delete ... ok
+test query::entry::graphql::tests::required_id_reports_the_reference_missing_argument_envelope ... ok
+test query::entry::graphql::tests::required_object_reports_the_reference_missing_argument_envelope ... ok
+test query::entry::graphql::tests::search_filter_validation_matches_the_upstream_input_type ... ok
+test query::entry::graphql::tests::record_permissions_introspection_matches_the_frontend_target_contract ... ok
+test query::entry::graphql::tests::introspection_pins_the_reference_rich_type_shapes ... ok
+test query::entry::graphql::tests::search_introspection_exposes_the_upstream_filter_contract ... ok
+test query::entry::graphql::tests::the_abort_file_upload_graphql_mutation_cancels_unattached_files_only ... ok
+test query::entry::graphql::tests::introspection_hides_the_morph_head_from_objects_and_connection_aggregates ... ok
+test query::entry::graphql::tests::the_abort_file_upload_graphql_mutation_denies_a_co_workers_upload ... ok
+test query::entry::graphql::tests::the_app_tarball_upload_denies_a_scoped_calling_application ... ok
+test query::entry::graphql::tests::search_locale_header_normalization_matches_upstream ... ok
+test query::entry::graphql::tests::the_core_credential_errors_carry_the_measured_reference_shape ... ok
+test query::entry::graphql::tests::record_roots_declare_the_measured_reference_arguments ... ok
+test query::entry::graphql::tests::the_abort_file_upload_core_root_keeps_the_shape_its_caller_sends ... ok
+test query::entry::graphql::tests::the_core_plane_declares_every_reference_filter_type_with_the_reference_kind ... ok
+test query::entry::graphql::tests::the_core_root_catalog_matches_the_roots_the_handler_serves ... ok
+test query::entry::graphql::tests::the_core_plane_keeps_the_answer_root_out_of_the_introspection_specs ... ok
+test query::entry::graphql::tests::the_bulk_plural_roots_answer_with_the_reference_record_list_shape ... ok
+test query::entry::graphql::tests::core_schema_meta_type_field_shapes_match_the_reference ... ok
+test query::entry::graphql::tests::the_file_upload_core_roots_stay_served_because_the_shipped_front_caller_reads_them ... ok
+test query::entry::graphql::tests::the_files_limit_validation_error_reaches_the_client_with_the_upstream_extensions ... ok
+test query::entry::graphql::tests::the_live_core_entry_hides_the_morph_head_and_answers_the_reference_column_error ... ok
+test query::entry::graphql::tests::core_schema_publishes_the_five_builtin_scalars ... ok
+test query::entry::graphql::tests::the_possible_types_leg_answers_the_declared_union_and_stays_null_for_other_kinds ... ok
+test query::entry::graphql::tests::the_sdl_surface_declares_the_same_reference_filter_types_as_the_specs ... ok
+test query::entry::graphql::tests::the_upstream_files_selection_projects_file_objects_instead_of_nulls ... ok
+test query::entry::graphql::tests::the_create_roots_declare_the_reference_argument_order ... ok
+test query::entry::rest::db_tests::rest_group_by_request_mirrors_the_upstream_parameter_surface ... FAILED
+test query::entry::rest::db_tests::rest_group_by_rejects_unreadable_dimensions_and_aggregates_before_sql ... FAILED
+test query::entry::rest::db_tests::rest_group_by_samples_ranked_records_and_defaults_to_fifty_groups ... FAILED
+test query::entry::rest::tests::a_batch_prefixed_path_still_answers_the_arity_message ... ok
+test query::entry::rest::tests::a_credential_less_rest_request_is_the_reference_forbidden_exception ... ok
+test query::entry::graphql::tests::introspection_marks_blocknote_input_fields_deprecated ... ok
+test query::entry::rest::tests::a_path_deeper_than_the_record_shape_answers_the_arity_message ... ok
+test query::entry::rest::tests::a_malformed_body_answers_the_reference_error_shape ... ok
+test query::entry::rest::tests::a_rejected_bearer_token_is_the_reference_unauthenticated_exception ... ok
+test query::entry::rest::tests::a_restore_shape_validates_its_identifier_ahead_of_the_object_name ... ok
+test query::entry::graphql::tests::the_core_plane_declares_the_rich_text_filter_family ... ok
+test query::entry::rest::tests::a_to_many_relation_stays_under_its_field_name_and_normalizes_its_members ... ok
+test query::entry::rest::tests::a_populated_many_to_one_relation_is_returned_under_its_join_key ... ok
+test query::entry::rest::tests::an_expanded_relation_carries_the_object_and_its_join_key ... ok
+test query::entry::rest::tests::a_uuid_shaped_record_identifier_still_resolves_through_the_path ... ok
+test query::entry::rest::tests::an_expanded_unset_relation_keeps_the_name_and_adds_the_join_key ... ok
+test query::entry::rest::tests::an_unset_many_to_one_relation_is_returned_under_its_join_key ... ok
+test query::entry::graphql::tests::the_cursor_types_are_declared_as_scalars_without_members ... ok
+test query::entry::rest::tests::an_unknown_object_leaves_the_record_untouched ... ok
+test query::entry::rest::tests::permission_errors_include_the_upstream_code ... ok
+test query::entry::rest::tests::an_unknown_object_path_is_a_bad_request ... ok
+test query::entry::rest::tests::ordinary_rest_errors_keep_their_existing_shape ... ok
+test query::entry::rest::tests::the_body_is_parsed_before_the_credential_is_checked ... ok
+test query::entry::rest::tests::merge_body_only_accepts_a_boolean_dry_run ... ok
+test query::entry::rest::tests::the_batch_prefix_is_consumed_before_the_object_name ... ok
+test query::entry::rest::tests::the_identifier_rule_is_the_upstream_uuid_shape_and_not_version_four_only ... ok
+test query::entry::rest::tests::the_invalid_identifier_answers_the_reference_body ... ok
+test query::entry::rest::tests::shaping_picks_the_join_key_after_renaming ... ok
+test query::entry::rest::tests::the_dispatcher_answers_the_arity_message_before_the_object_name ... ok
+test query::entry::rest::tests::the_dispatcher_resolves_the_object_only_after_the_path_is_valid ... ok
+test query::entry::rest::tests::the_object_name_is_resolved_after_the_path_shape ... ok
+test query::entry::rest::tests::the_over_long_path_answers_the_reference_body ... ok
+test query::entry::rest::tests::the_plain_object_route_is_read_from_the_first_core_segment ... ok
+test query::entry::rest::tests::the_trailing_segment_is_validated_before_the_object_name ... ok
+test query::entry::rest_parser::tests::group_by_rest_inputs_preserve_relation_unnest_timezone_and_quarter_definitions ... ok
+test query::entry::rest_parser::tests::limit_cursor_depth_and_booleans_follow_the_upstream_contracts ... ok
+test query::entry::rest_parser::tests::filter_dsl_matches_the_upstream_leaf_and_logical_grammar ... ok
+test query::entry::rest_parser::tests::record_fields_are_trimmed_while_id_is_always_kept ... ok
+test query::entry::rest_parser::tests::order_by_and_fields_parse_to_runner_arguments ... ok
+test query::entry::schema::tests::aggregate_output_fields_match_the_upstream_get_available_aggregations_rule ... ok
+test query::entry::schema::tests::aggregate_sub_fields_match_the_upstream_concat_columns ... ok
+test query::entry::schema::tests::a_morph_child_over_a_custom_object_carries_the_target_probe_aggregate_family ... ok
+test query::entry::schema::tests::introspection_classifications_are_stable ... ok
+test query::entry::rest::tests::a_batch_prefixed_post_keeps_the_create_many_body_contract ... ok
+test query::entry::rest::tests::the_reserved_batch_word_matches_only_the_exact_lowercase_literal ... ok
+test query::entry::rest::tests::the_second_segment_batch_spelling_answers_the_identifier_rule ... ok
+test query::entry::schema::tests::record_create_inputs_match_the_measured_reference_field_types ... ok
+test query::entry::schema::tests::composite_and_relation_input_families_match_the_measured_reference_shapes ... ok
+test query::entry::schema::tests::relation_scalar_siblings_apply_the_measured_many_to_one_rule ... ok
+test query::entry::schema::tests::roots_are_classified_into_the_three_upstream_execution_paths ... ok
+test query::entry::schema::tests::resolver_names_match_the_upstream_get_resolver_name_contract ... ok
+test query::entry::schema::tests::record_update_inputs_drop_the_create_nullability_and_retarget_composites ... ok
+test query::entry::schema::tests::sdl_contains_the_workspace_object_and_connection_names ... ok
+test query::entry::schema::tests::the_relation_classifier_splits_heads_from_children_and_plain_relations ... ok
+test query::entry::schema::tests::the_morph_head_stays_out_of_the_core_sdl_declarations ... ok
+test query::entry::schema::tests::the_sdl_declares_the_upload_mutation_contract ... ok
+test query::entry::schema::tests::the_sdl_declares_files_fields_as_the_upstream_file_object_list ... ok
+test query::entry::schema::tests::the_plain_connection_sdl_declares_the_reference_aggregate_fields ... ok
+test query::entry::schema::tests::the_core_object_sdl_gains_a_sibling_for_every_new_many_to_one_relation ... ok
+test query::entry::workspace_cache::tests::cached_workspace_is_reused_until_metadata_moves ... FAILED
+test query::entry::schema::tests::sdl_declares_the_measured_input_families ... ok
+test query::entry::graphql::tests::the_numeric_core_filters_keep_the_non_empty_list_operand_and_the_field_reference_operators ... ok
+test query::entry::graphql::tests::the_composite_core_filter_inputs_declare_the_literal_reference_member_types ... ok
+test query::entry::graphql::tests::core_schema_meta_type_type_refs_and_args_match_the_reference ... ok
+test query::entry::graphql::tests::the_enum_filter_family_publishes_the_reference_operator_set_over_its_own_enum ... ok
+test query::entry::graphql::tests::every_declared_core_filter_type_keeps_the_reference_member_order_and_nullability ... ok
+
+failures:
+
+---- query::entry::rest::db_tests::rest_group_by_request_mirrors_the_upstream_parameter_surface stdout ----
+
+thread 'query::entry::rest::db_tests::rest_group_by_request_mirrors_the_upstream_parameter_surface' (43301033) panicked at crates/server/src/query/entry/rest.rs:2828:14:
+rest database tests require the isolated workspace test database: NotPresent
+
+---- query::entry::rest::db_tests::rest_group_by_rejects_unreadable_dimensions_and_aggregates_before_sql stdout ----
+
+thread 'query::entry::rest::db_tests::rest_group_by_rejects_unreadable_dimensions_and_aggregates_before_sql' (43301032) panicked at crates/server/src/query/entry/rest.rs:2721:14:
+REST GroupBy security test requires an isolated workspace database: NotPresent
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- query::entry::rest::db_tests::rest_group_by_samples_ranked_records_and_defaults_to_fifty_groups stdout ----
+
+thread 'query::entry::rest::db_tests::rest_group_by_samples_ranked_records_and_defaults_to_fifty_groups' (43301034) panicked at crates/server/src/query/entry/rest.rs:2963:14:
+rest database tests require the isolated workspace test database: NotPresent
+
+---- query::entry::workspace_cache::tests::cached_workspace_is_reused_until_metadata_moves stdout ----
+
+thread 'query::entry::workspace_cache::tests::cached_workspace_is_reused_until_metadata_moves' (43301089) panicked at crates/server/src/query/entry/workspace_cache.rs:219:14:
+workspace cache test requires an isolated workspace database: NotPresent
+
+
+failures:
+    query::entry::rest::db_tests::rest_group_by_rejects_unreadable_dimensions_and_aggregates_before_sql
+    query::entry::rest::db_tests::rest_group_by_request_mirrors_the_upstream_parameter_surface
+    query::entry::rest::db_tests::rest_group_by_samples_ranked_records_and_defaults_to_fifty_groups
+    query::entry::workspace_cache::tests::cached_workspace_is_reused_until_metadata_moves
+
+test result: FAILED. 138 passed; 4 failed; 0 ignored; 0 measured; 2484 filtered out; finished in 0.27s
+
+error: test failed, to rerun pass `-p nudge-server --lib`

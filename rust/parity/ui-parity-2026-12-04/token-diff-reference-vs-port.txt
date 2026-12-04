@@ -1,0 +1,47 @@
+# Token parity: reference vs port (2026-12-04)
+# Source: record-index-motion-{reference,port}.json -> idle.tokens (the computed value of each
+# custom property on the themed root). Values are compared after normalising the CSS text:
+# the reference stylesheet is minified without leading zeros and with the compact colour
+# alpha syntax, so "0.15" vs ".15" and "rgb(1 1 1/.5)" vs "rgb(1 1 1 / 0.5)" are the same
+# computed value.
+tokens compared: 39 | same: 39 | differing: 0
+
+MATCH --t-animation-duration-instant         ".075"
+MATCH --t-animation-duration-fast            ".15"
+MATCH --t-animation-duration-normal          ".3"
+MATCH --t-animation-duration-slow            "1.5"
+MATCH --t-icon-size-sm                       "14"
+MATCH --t-icon-size-md                       "16"
+MATCH --t-icon-size-lg                       "20"
+MATCH --t-icon-stroke-sm                     "1.6"
+MATCH --t-icon-stroke-md                     "2"
+MATCH --t-icon-stroke-lg                     "2.5"
+MATCH --t-font-size-xs                       ".85rem"
+MATCH --t-font-size-sm                       ".92rem"
+MATCH --t-font-size-md                       "1rem"
+MATCH --t-font-weight-regular                "400"
+MATCH --t-font-weight-medium                 "500"
+MATCH --t-font-weight-semi-bold              "600"
+MATCH --t-text-line-height-md                "1.1"
+MATCH --t-border-radius-sm                   "8px"
+MATCH --t-border-radius-md                   "16px"
+MATCH --t-border-radius-lg                   "32px"
+MATCH --t-background-transparent-primary     "color(display-p3 1 1 1/.5)"
+MATCH --t-background-transparent-secondary   "color(display-p3 1 1 1/.4)"
+MATCH --t-background-transparent-medium      "color(display-p3 0 0 0/.078)"
+MATCH --t-background-transparent-light       "color(display-p3 0 0 0/.039)"
+MATCH --t-background-transparent-lighter     "color(display-p3 0 0 0/.02)"
+MATCH --t-font-color-primary                 "color(display-p3 .2 .2 .2)"
+MATCH --t-font-color-secondary               "color(display-p3 .4 .4 .4)"
+MATCH --t-font-color-tertiary                "color(display-p3 .6 .6 .6)"
+MATCH --t-font-color-light                   "color(display-p3 .702 .702 .702)"
+MATCH --t-background-primary                 "color(display-p3 1 1 1)"
+MATCH --t-background-secondary               "color(display-p3 .988 .988 .988)"
+MATCH --t-background-tertiary                "color(display-p3 .945 .945 .945)"
+MATCH --t-border-color-light                 "color(display-p3 .945 .945 .945)"
+MATCH --t-border-color-medium                "color(display-p3 .922 .922 .922)"
+MATCH --t-blur-medium                        "blur(12px) saturate(200%) contrast(50%) brightness(130%)"
+MATCH --t-box-shadow-strong                  "2px 4px 16px 0px color(display-p3 0 0 0/.161), 0px 2px 4px 0px color(display-p3 0 0 0/.078)"
+MATCH --t-spacing-1                          "4px"
+MATCH --t-spacing-2                          "8px"
+MATCH --t-spacing-4                          "16px"

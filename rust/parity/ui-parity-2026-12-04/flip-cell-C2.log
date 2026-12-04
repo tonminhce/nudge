@@ -1,0 +1,22 @@
+   Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-parity/rust/crates/front-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.06s
+     Running unittests src/main.rs (/tmp/nudge-target-ui-parity-native/debug/deps/nudge_front_app-1784108bb922ffa0)
+
+running 1 test
+test record_index::tests::a_numeric_cell_renders_the_reference_empty_display ... FAILED
+
+failures:
+
+---- record_index::tests::a_numeric_cell_renders_the_reference_empty_display stdout ----
+
+thread 'record_index::tests::a_numeric_cell_renders_the_reference_empty_display' (43296605) panicked at crates/front-app/src/record_index.rs:6533:9:
+the reference has no numeric display branch, so the cell must stay empty: <div class="record-table-cell table-cell" style="min-width: var(--record-field-width-credits); max-width: var(--record-field-width-credits); width: var(--record-field-width-credits);"><div class="record-table-cell-content"><div class="record-table-cell-display"><div class="record-table-cell-inner"><span>42</span></div></div></div></div>
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    record_index::tests::a_numeric_cell_renders_the_reference_empty_display
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 501 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-front-app --bin nudge-front-app`

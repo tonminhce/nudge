@@ -81,7 +81,17 @@ const PROBE = `(() => {
   const tokens = {};
   const themed = document.querySelector('.light, .dark') ?? document.documentElement;
   const rs = getComputedStyle(themed);
-  for (const key of ['--t-animation-duration-instant', '--t-animation-duration-fast', '--t-animation-duration-normal', '--t-animation-duration-slow', '--t-font-size-sm', '--t-font-size-md']) {
+  for (const key of [
+    '--t-animation-duration-instant', '--t-animation-duration-fast', '--t-animation-duration-normal', '--t-animation-duration-slow',
+    '--t-icon-size-sm', '--t-icon-size-md', '--t-icon-size-lg', '--t-icon-stroke-sm', '--t-icon-stroke-md', '--t-icon-stroke-lg',
+    '--t-font-size-xs', '--t-font-size-sm', '--t-font-size-md', '--t-font-weight-regular', '--t-font-weight-medium', '--t-font-weight-semi-bold',
+    '--t-text-line-height-md', '--t-border-radius-sm', '--t-border-radius-md', '--t-border-radius-lg',
+    '--t-background-transparent-primary', '--t-background-transparent-secondary', '--t-background-transparent-medium', '--t-background-transparent-light', '--t-background-transparent-lighter',
+    '--t-font-color-primary', '--t-font-color-secondary', '--t-font-color-tertiary', '--t-font-color-light',
+    '--t-background-primary', '--t-background-secondary', '--t-background-tertiary',
+    '--t-border-color-light', '--t-border-color-medium', '--t-blur-medium', '--t-box-shadow-strong',
+    '--t-spacing-1', '--t-spacing-2', '--t-spacing-4',
+  ]) {
     tokens[key] = rs.getPropertyValue(key).trim();
   }
   return JSON.stringify({
