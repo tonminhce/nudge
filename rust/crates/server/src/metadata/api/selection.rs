@@ -7836,6 +7836,7 @@ const FIELD_DEPRECATIONS: &[(&str, &str, &str)] = &[
     ("MarketplaceAppDetail", "screenshots", "Use galleryImages instead"),
     ("NavigationMenuItem", "folderId", "Use parentId instead."),
     ("Object", "isUIReadOnly", "Use isUIEditable"),
+    ("ObjectMetadataCommandMenuItemPayload", "objectMetadataItemId", "Never returned anymore: navigation targets moved to CommandMenuItem.navigationTargetObjectMetadataId. This variant only remains one release so frontends deployed after the server keep validating; it will be removed in the next release."),
     ("ObjectPermission", "restrictedFields", "Use unreadableFields and uneditableFields"),
     ("ObjectRecordsPermissions", "restrictedFields", "Use unreadableFields and uneditableFields"),
     ("PageLayoutTab", "isOverridden", "isOverridden is deprecated"),
