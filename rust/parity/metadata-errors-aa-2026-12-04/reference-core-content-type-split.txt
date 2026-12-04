@@ -1,0 +1,18 @@
+unknown-field                            status=200 ctype=application/json; charset=utf-8        CHARSET code=GRAPHQL_VALIDATION_FAILED msg=Cannot_query_field_"bogusRootZzz"_on_type_"Query".
+unknown-field-under-connection-node      status=200 ctype=application/json                       BARE code=None msg=
+unknown-argument                         status=200 ctype=application/json; charset=utf-8        CHARSET code=GRAPHQL_VALIDATION_FAILED msg=Cannot_query_field_"findManyPeople"_on_type_"Query".
+wrong-argument-type                      status=200 ctype=application/json; charset=utf-8        CHARSET code=GRAPHQL_VALIDATION_FAILED msg=Cannot_query_field_"findManyPeople"_on_type_"Query".
+missing-required-argument                status=200 ctype=application/json                       BARE code=BAD_USER_INPUT msg=Missing_required_argument:_"id"_(UUID)
+undeclared-variable                      status=200 ctype=application/json; charset=utf-8        CHARSET code=GRAPHQL_VALIDATION_FAILED msg=Cannot_query_field_"findManyPeople"_on_type_"Query".
+null-in-non-null-variable                status=200 ctype=application/json; charset=utf-8        CHARSET code=GRAPHQL_VALIDATION_FAILED msg=Cannot_query_field_"findManyPeople"_on_type_"Query".
+literal-in-variable-position             status=200 ctype=application/json; charset=utf-8        CHARSET code=GRAPHQL_VALIDATION_FAILED msg=Cannot_query_field_"findManyPeople"_on_type_"Query".
+selection-under-scalar                   status=200 ctype=application/json; charset=utf-8        CHARSET code=GRAPHQL_VALIDATION_FAILED msg=Cannot_query_field_"findManyPeople"_on_type_"Query".
+anonymous-subscription-introspection     status=200 ctype=application/json; charset=utf-8        CHARSET code=None msg=Schema_is_not_configured_to_execute_subscription_operation.
+typename-alongside-root-field            status=200 ctype=application/json                       BARE code=BAD_USER_INPUT msg=This_query_cannot_be_executed_as_a_single_request._Please_sp
+page-layout-create-bad-payload           status=200 ctype=application/json                       BARE code=BAD_USER_INPUT msg=Missing_required_argument:_"data"_(object)
+page-layout-destroy-bad-payload          status=200 ctype=application/json                       BARE code=BAD_USER_INPUT msg=Missing_required_argument:_"id"_(UUID)
+chart-data-missing-input                 status=200 ctype=application/json; charset=utf-8        CHARSET code=GRAPHQL_VALIDATION_FAILED msg=Cannot_query_field_"barChartData"_on_type_"Query".
+chart-data-non-numeric-aggregate         status=200 ctype=application/json; charset=utf-8        CHARSET code=GRAPHQL_VALIDATION_FAILED msg=Cannot_query_field_"barChartData"_on_type_"Query".
+BARE=5 ['missing-required-argument', 'page-layout-create-bad-payload', 'page-layout-destroy-bad-payload', 'typename-alongside-root-field', 'unknown-field-under-connection-node']
+CHARSET=10 ['anonymous-subscription-introspection', 'chart-data-missing-input', 'chart-data-non-numeric-aggregate', 'literal-in-variable-position', 'null-in-non-null-variable', 'selection-under-scalar', 'undeclared-variable', 'unknown-argument', 'unknown-field', 'wrong-argument-type']
+OTHER=0 []

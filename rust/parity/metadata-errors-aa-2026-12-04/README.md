@@ -234,45 +234,87 @@ extension:
   `a_credential_less_rejection_keeps_the_bare_content_type_unmarked` asserts
   `extensions().get::<BareContentType>().is_none()` for the missing-token variant, which is what keeps
   the charset leg from silently passing on the same code path. On the middleware side
-  `routes/json_charset.rs:159` `a_marked_writer_leg_keeps_the_bare_content_type` asserts the marker is
-  honoured, `routes/json_charset.rs:141`
-  `the_graphql_plane_answers_the_bare_content_type_even_when_its_writer_stamps_a_charset` asserts the
-  core downgrade on `/graphql/stamped` and `/graphql/nested/stamped` while pinning that
-  `/metadata/stamped` KEEPS the charset (so the rule cannot silently become a global downgrade), and
-  `:134`/`:168` keep the `/rest/*` exemption and the other charset legs as they were.
-- Flip evidence: `logs/flip-content-type-2026-12-04-planerule.log`, group `content-type`, four mutants —
-  `charset-layer-ignores-marker`, `core-plane-bare-downgrade-removed`, `rejection-marker-removed` and
-  `rejection-marks-the-credential-less-leg` — over `BASELINE_PATCH_LINES=161`, each `RC=101` with
-  `COMPILE_ERRORS=0`, `FAILED_LEGS=1`, `LEG_HIT_LINES=1`, the panic naming its own leg and
-  `RESTORE_MATCH=1`, then `RESTORED_PATCH_LINES=161` and `FLIP_GREEN_RC=0` with `BASE_RC=0` re-measured
-  after the restores. Two of the four are the ones that would hide a regression:
-  `rejection-marks-the-credential-less-leg` moves the marker onto the credential-less leg, which is
-  exactly the over-claim the first version of this seam made, and
-  `core-plane-bare-downgrade-removed` deletes only the downgrade while leaving the exemption, which is
-  the difference between "the middleware does not touch `/graphql`" and "the core plane is bare".
+  `routes/json_charset.rs:134` `a_marked_writer_leg_keeps_the_bare_content_type` asserts the marker is
+  honoured, and `routes/json_charset.rs:123`
+  `the_graphql_plane_keeps_a_stamped_charset_and_never_the_bare_content_type` asserts that a writer which
+  stamped the charset keeps it on BOTH planes (`/graphql/stamped`, `/metadata/stamped`).
+  `:116`/`:143` keep the `/rest/*` exemption and the other charset legs as they were.
+- Flip evidence: `logs/flip-content-type-2026-12-04-revert.log`, group `content-type`, four mutants —
+  `charset-layer-ignores-marker`, `core-plane-bare-downgrade-added`, `rejection-marker-removed` and
+  `rejection-marks-the-credential-less-leg` — over `BASE_RC=0` and `BASELINE_PATCH_LINES=77`, each
+  `RC=101` with `COMPILE_ERRORS=0`, `FAILED_LEGS=1`, `LEG_HIT_LINES=1`, the panic naming its own leg and
+  `RESTORE_MATCH=1`, then `RESTORED_PATCH_LINES=77` and `FLIP_GREEN_RC=0`. The second mutant is the
+  inverse of the one this block shipped with: it ADDS a core-plane charset→bare downgrade inside the
+  exemption, and the pin goes red on `/graphql/stamped` alone — which is what keeps a future reader from
+  re-introducing the rule that this file used to describe as the fix.
+- `logs/flip-content-type-2026-12-04-planerule.log` is the SUPERSEDED run of the rule that was reverted
+  below (same group, mutant `core-plane-bare-downgrade-removed`, `BASELINE_PATCH_LINES=161`). It stays
+  in the directory because it is the record of a flip that passed against a rule that measured worse.
 
-The five core rows are a different mechanism, and the earlier reading of them in this file was wrong.
-`/graphql` was already exempt from the middleware, but an exemption only stops the bare→charset
-*upgrade*: the core plane stamps the charset itself, at `query/entry/graphql.rs:97`
-(`SERIALISED_JSON`, applied at `:465`, `:477`, `:516`, `:532`, `:553`, `:571`, `:633`, `:776`), so the
-header reaches the wire as charset and no exemption can remove it. Since the reference answers the
-core plane bare on every leg, including a successful `{ people(first:1){…} }`, the rule that matches
-the contract is plane-scoped and lives in the file that owns content types: `graphql_plane(path)` in
-`routes/json_charset.rs` returns the response with the charset replaced by bare `application/json`,
-and every other path keeps the upgrade/marker logic unchanged. `query/entry/graphql.rs:97` remains the
-writer that diverges from the reference — the core lane can drop `SERIALISED_JSON` in favour of
-`axum::Json`'s bare header, at which point this rule becomes redundant rather than wrong.
+The core rows are not one behaviour, and both readings in this file before this line were wrong. The
+first said the fix was a core-writer change because `/graphql` was exempt from the middleware; that was
+right about the exemption (it only stops the bare→charset *upgrade*, while
+`query/entry/graphql.rs:97` `SERIALISED_JSON`, applied at `:465`, `:477`, `:516`, `:532`, `:553`,
+`:571`, `:633`, `:776`, stamps the charset itself) and wrong about the contract. The second said the
+reference answers the core plane bare on EVERY leg — including a successful
+`{ people(first:1){…} }` — and that is what the reverted plane rule encoded.
+
+Measured against the live reference with the differ's own core-plane documents
+(`capture-reference-core-content-type-split.py` → `reference-core-content-type-split.txt`), the core
+plane is SPLIT 10 charset / 5 bare, and the bare half is not the validation half:
+
+| reference answers bare | reference answers `application/json; charset=utf-8` |
+| --- | --- |
+| `missing-required-argument` (`BAD_USER_INPUT` `Missing required argument: "id" (UUID)`) | `unknown-field`, `unknown-argument`, `wrong-argument-type`, `undeclared-variable`, `null-in-non-null-variable`, `literal-in-variable-position`, `selection-under-scalar` (all `GRAPHQL_VALIDATION_FAILED`) |
+| `page-layout-create-bad-payload` (`Missing required argument: "data" (object)`) | `anonymous-subscription-introspection` (`Schema is not configured to execute subscription operation`) |
+| `page-layout-destroy-bad-payload` (`Missing required argument: "id" (UUID)`) | `chart-data-missing-input`, `chart-data-non-numeric-aggregate` (`GRAPHQL_VALIDATION_FAILED`) |
+| `typename-alongside-root-field` (`This query cannot be executed as a single request…`) | |
+| `unknown-field-under-connection-node` (an error entry with no `extensions.code`) | |
+
+So the discriminator is the writer inside the core entry, not the plane and not the error class: the
+five bare legs are the argument-coercion and single-request guards (`query/entry/graphql.rs:311`,
+`:368`, `:6074`, `:6093`) plus the connection-node shape, and the ten charset legs are the ones the
+reference's own writer stamps. A blanket downgrade in `routes/json_charset.rs` therefore cannot be
+correct in either direction — it closed the five and opened the ten, and it also stripped the charset
+from successful `/graphql` payloads, which is why the same run added `framing:GET /graphql` and
+`framing:POST /graphql`. The rule is gone; the pin at `routes/json_charset.rs:123` is what keeps it
+from coming back.
+
+## Ledger measurement of this seam
+
+Two things about the instrument had to be settled before any number here meant anything.
+
+1. `rust/tools/differ-fidelity-run.sh:13` defaults `NUDGE_BIN` to the MAIN repo's
+   `rust/target/debug/nudge-server`, while `measure-batch-ledger.sh` guards (and prints `BIN_FRESH=1`
+   for) its OWN worktree binary. A lane that runs the canonical measure script therefore scores
+   main's build and still reports a fresh binary. `measure-lane-ledger.sh` in this directory exports
+   `NUDGE_BIN` to the worktree build and a sha-labelled `RUN_LABEL` before delegating; use it for any
+   lane-side number.
+2. The first lane run of this block used that unguarded path, so its 49-row reading was main's, not the
+   branch's. It is kept as `/tmp/mislabel-lanebin-measure-of-main-bin.json` for the record and agrees
+   with the published ledger exactly (`error-contentType 6`, `framing 1`, `op-extra 6`,
+   `introspection 1`, `route-extra 35`, 49 rows) — which is what proved the instrument was reading the
+   wrong binary rather than the branch being wrong.
+
+Measured on the branch WITH the plane rule (`planerule/api-surface-diff-ddb66989-planerule.json`,
+`planerule/measure-log.txt` stamps `BIN_FRESH=1 SEED_RC=0 MEASURE_RC=0`): **55 rows**,
+`error-contentType 10`, `framing 3`, `op-extra 6`, `introspection 1`, `route-extra 35`. The row SET
+moved, not just the count: all six of main's contentType rows closed and ten new ones appeared, plus
+`framing:GET /graphql` and `framing:POST /graphql`. That is the measurement that reversed the decision
+above.
 
 ## Items this block leaves open
 
-1. `error-contentType` `:core/contentType` (5 rows): answered by the plane rule in
-   `routes/json_charset.rs:40-47`, not on the core plane — `plane-content-types-2026-12-04.txt` carries
-   the two-sided legs and `logs/flip-content-type-2026-12-04-planerule.log` the flip that proves the pin
-   reads the downgrade. The earlier text here said the fix "is on the core plane" because `/graphql` was
-   exempt from the middleware; that reasoning was wrong, since an exemption cannot remove a header the
-   writer already stamped (`query/entry/graphql.rs:97`, used at eight sites). The core lane can still
-   take the writer-side cleanup: `SERIALISED_JSON` is what makes the port disagree with the reference,
-   and once it goes the plane rule becomes redundant. The ledger prints
+1. `error-contentType` `:core/contentType` (5 rows) stays OPEN and is NOT answerable from the files this
+   lane owns. `capture-reference-core-content-type-split.py` → `reference-core-content-type-split.txt` is
+   the measurement the coordinator asked for: the reference's core plane answers bare for the five
+   legs in the table above and with the utf-8 charset for the other ten, so the port has to make the
+   same split inside `query/entry/graphql.rs` — that file's `SERIALISED_JSON` writer (`:97`, applied at
+   `:465`, `:477`, `:516`, `:532`, `:553`, `:571`, `:633`, `:776`) is what the five bare legs disagree
+   with, and `routes/json_charset.rs` cannot see the difference because every one of those fifteen
+   answers leaves the core entry with the same headers. `plane-content-types-2026-12-04.txt` keeps the
+   legs as captured while the reverted plane rule was in the build (its port half therefore reads bare
+   on `/graphql` for legs the reference answers with the charset). The ledger prints
    `metadata/api.rs:991`-ish for all of these because `error_field_anchor()` cites one anchor per kind;
    the rows' own `surface` fields separate them (`metadata/error/error-contentType` vs
    `core/error/error-contentType`).
