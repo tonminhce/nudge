@@ -259,10 +259,31 @@ same two files, so the difference is the environment this lane assembled (an `AP
 match `core.signingKey`, plus a shared `nudge_ui_parity` another lane is seeding), not the code. Recorded as
 an open item for the fold: the gate runs the canonical harness and is the authority here.
 
-### Correction to a number I quoted in chat
+### The published baseline re-read on current main (`cac6b5e3`)
 
-Against `origin/main` 534 = 116 Query + 418 Mutation, I stated "the port serves 537 before, 534 after" by
-adding three roots to the main-side figure. That is arithmetic, not a measurement, and the two published
-core numbers are reference denominators. Stage 7 replaces it with measured counts for the port's core
-surface before and after `66db2ffa`.
+The "537 → 534" figure I quoted in chat was arithmetic at the time, but it turns out the instrument
+publishes the same number: the ledger block on `cac6b5e3` (artifact
+`rust/parity/backend/api-surface-diff-2026-12-05-9f44e9f7-seeded.json`, tracked) says *"Root fields counted
+before the exclusion: reference `/metadata` 477 (after: 477), reference core 534 (after: 534), **port core
+537** (after: 537)"* — measured against `port.core = http://127.0.0.1:3021/graphql` from the artifact. So
+the port-side count is an instrument reading, not my sum, and the expected post-fold reading is
+**port core 534** with the reference denominator still 534 (116 Query + 418 Mutation, corroborated by the
+coverage-census artifact `core_query_count = 116`).
+
+The row detail in that artifact names my trio exactly, and all three hang off one differ anchor:
+
+| case | surface | port half | anchor |
+| --- | --- | --- | --- |
+| `extra-op:recordPermissions` | core/Query | `port serves [RecordPermissionsResult!]!` | `query/entry/schema.rs:254` |
+| `extra-op:createFileUpload` | core/Mutation | `port serves FileUploadTarget!` | `query/entry/schema.rs:254` |
+| `extra-op:completeFileUpload` | core/Mutation | `port serves FileWithSignedUrl!` | `query/entry/schema.rs:254` |
+
+Two corrections to the numbers this document carried from `4712b394`: the current published summary reads
+**21 rows collapsed into 20 groups**, not 21/21 — the table has 20 lines because the two `core/Mutation`
+rows share a line (`rows` column = 2). And `schema.rs:254` is the differ's core-surface reader anchor, not
+one of this lane's pin lines, so the row's file:line does not move when the pins shift.
+
+The prediction for the next re-measure, written before it: **21 → 18 rows, 20 → 18 groups**, both
+root-op-extra table lines gone, `rest-route-extra` untouched at 18, and the prose count reading
+`port core 534 (after: 534)`.
 
