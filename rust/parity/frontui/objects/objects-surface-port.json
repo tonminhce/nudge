@@ -1,6 +1,6 @@
 {
   "origin": "http://127.0.0.1:3000",
-  "capturedAt": "2026-12-05T16:20:35.357Z",
+  "capturedAt": "2026-12-05T16:22:01.597Z",
   "url": "/objects/people",
   "viewport": {
     "w": 1440,
@@ -17,7 +17,45 @@
     "bottom": 218,
     "right": 1440,
     "minWidthRules": [],
-    "inlineStyle": "--record-columns: 12px 28px 210px 150px 150px 150px 150px 150px 150px 150px 32px minmax(0, 1fr); --record-field-tracks: 210px 150px 150px 150px 150px 150px 150px 150px; --record-add-new-width: 210px; --record-min-width: 1340px; --record-field-widths-rest: 150px 150px 150px 150px 150px 150px 150px; --record-fields-sum: 1050px; --record-field-width-name: 210px; --record-field-width-emails: 150px; --record-field-width-createdBy: 150px; --record-field-width-company: 150px; --record-field-width-phones: 150px; --record-field-width-createdAt: 150px; --record-field-width-jobTitle: 150px; --record-field-width-linkedinLink: 150px;"
+    "inlineStyle": "--record-columns: 12px 28px 210px 150px 150px 150px 150px 150px 150px 150px 32px minmax(0, 1fr); --record-field-tracks: 210px 150px 150px 150px 150px 150px 150px 150px; --record-add-new-width: 210px; --record-min-width: 1340px; --record-field-widths-rest: 150px 150px 150px 150px 150px 150px 150px; --record-fields-sum: 1050px; --record-field-width-name: 210px; --record-field-width-emails: 150px; --record-field-width-createdBy: 150px; --record-field-width-company: 150px; --record-field-width-phones: 150px; --record-field-width-createdAt: 150px; --record-field-width-jobTitle: 150px; --record-field-width-linkedinLink: 150px;",
+    "columnWidths": [
+      {
+        "cls": "record-header-cell header-cell record-table-column-field-0",
+        "width": "210px",
+        "minWidth": "210px",
+        "maxWidth": "210px"
+      },
+      {
+        "cls": "record-header-cell header-cell record-table-column-field-1",
+        "width": "150px",
+        "minWidth": "150px",
+        "maxWidth": "150px"
+      },
+      {
+        "cls": "record-header-cell header-cell record-table-column-field-2",
+        "width": "150px",
+        "minWidth": "150px",
+        "maxWidth": "150px"
+      },
+      {
+        "cls": "record-header-cell header-cell record-table-column-field-3",
+        "width": "150px",
+        "minWidth": "150px",
+        "maxWidth": "150px"
+      },
+      {
+        "cls": "record-header-cell header-cell record-table-column-field-4",
+        "width": "150px",
+        "minWidth": "150px",
+        "maxWidth": "150px"
+      },
+      {
+        "cls": "record-header-cell header-cell record-table-column-field-5",
+        "width": "150px",
+        "minWidth": "150px",
+        "maxWidth": "150px"
+      }
+    ]
   },
   "header": {
     "cls": "record-header-cell header-cell record-table-column-field-0",

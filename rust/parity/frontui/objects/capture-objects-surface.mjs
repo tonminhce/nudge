@@ -112,6 +112,12 @@ const report = await session.evaluate(`(() => {
           }));
       }),
       inlineStyle: container.getAttribute('style'),
+      columnWidths: [...document.querySelectorAll('.record-table-column-field-0, .record-table-column-field-1, .record-table-column-field-2, [class*="record-table-column-field-"]')]
+        .slice(0, 6)
+        .map((cell) => {
+          const style = getComputedStyle(cell);
+          return { cls: String(cell.className).slice(0, 60), width: style.width, minWidth: style.minWidth, maxWidth: style.maxWidth };
+        }),
     } : null,
     header: header ? {
       cls: String(header.className).slice(0, 80),

@@ -87,5 +87,26 @@ echo "C2_RESTORE_RC=$C2_RESTORE_RC"
 [ "$C2_RC" -ne 0 ] || fail "C2 must go red"
 [ "$C2_RESTORE_RC" -eq 0 ] || fail "C2 restore must go green"
 
+echo "C3 shrink the container back to its shell width"
+python3 - "$STYLE" <<'PY2'
+import sys
+path = sys.argv[1]
+src = open(path).read()
+old = ".record-index .record-table { width: fit-content; }"
+assert src.count(old) == 1, src.count(old)
+open(path, 'w').write(src.replace(old, ".record-index .record-table { width: 100%; }"))
+PY2
+C3_RC=0
+run_pins || C3_RC=$?
+echo "C3_RC=$C3_RC"
+grep -E "^test .* FAILED|^test result:" "$LOG_DIR/flip-label.log" "$LOG_DIR/flip-minwidth.log" || true
+restore
+cmp -s "$SNAP_DIR/style.css" "$STYLE" || fail "C3 restore"
+C3_RESTORE_RC=0
+run_pins || C3_RESTORE_RC=$?
+echo "C3_RESTORE_RC=$C3_RESTORE_RC"
+[ "$C3_RC" -ne 0 ] || fail "C3 must go red"
+[ "$C3_RESTORE_RC" -eq 0 ] || fail "C3 restore must go green"
+
 rm -rf "$SNAP_DIR"
 echo "FLIP_DONE every objects leg went red and restored green"
