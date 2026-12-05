@@ -1,1 +1,1505 @@
-{"source": "twenty_ref core.workflowVersion (SELECT only)", "versions": [{"id": "5db3c6bb-e22d-54bb-9784-e2dc5d189aa4", "steps": [{"id": "6e089bc9-aabd-435f-865f-f31c01c8f4a7", "name": "Quick Lead Form", "type": "FORM", "valid": false, "settings": {"input": [{"id": "14d669f0-5249-4fa4-b0bb-f8bd408328d5", "name": "firstName", "type": "TEXT", "label": "First name", "placeholder": "Tim"}, {"id": "4eb6ce85-d231-4aef-9837-744490c026d0", "name": "lastName", "type": "TEXT", "label": "Last Name", "placeholder": "Apple"}, {"id": "adbf0e9f-1427-49be-b4fb-092b34d97350", "name": "email", "type": "TEXT", "label": "Email", "placeholder": "timapple@apple.com"}, {"id": "4ffc7992-9e65-4a4d-9baf-b52e62f2c273", "name": "jobTitle", "type": "TEXT", "label": "Job title", "placeholder": "CEO"}, {"id": "42f11926-04ea-4924-94a4-2293cc748362", "name": "companyName", "type": "TEXT", "label": "Company name", "placeholder": "Apple"}, {"id": "d6ca80ee-26cd-466d-91bf-984d7205451c", "name": "companyDomain", "type": "TEXT", "label": "Company domain", "placeholder": "https://www.apple.com"}], "outputSchema": {"email": {"type": "TEXT", "label": "Email", "value": "My text", "isLeaf": true}, "jobTitle": {"type": "TEXT", "label": "Job title", "value": "My text", "isLeaf": true}, "lastName": {"type": "TEXT", "label": "Last Name", "value": "My text", "isLeaf": true}, "firstName": {"type": "TEXT", "label": "First name", "value": "My text", "isLeaf": true}, "companyName": {"type": "TEXT", "label": "Company name", "value": "My text", "isLeaf": true}, "companyDomain": {"type": "TEXT", "label": "Company domain", "value": "My text", "isLeaf": true}}, "errorHandlingOptions": {"retryOnFailure": {"value": 0}, "continueOnFailure": {"value": false}}}, "__typename": "WorkflowAction", "nextStepIds": ["0715b6cd-7cc1-4b98-971b-00f54dfe643b"]}, {"id": "0715b6cd-7cc1-4b98-971b-00f54dfe643b", "name": "Create Company", "type": "CREATE_RECORD", "valid": false, "settings": {"input": {"objectName": "company", "objectRecord": {"name": "{{6e089bc9-aabd-435f-865f-f31c01c8f4a7.companyName}}", "domainName": {"primaryLinkUrl": "{{6e089bc9-aabd-435f-865f-f31c01c8f4a7.companyDomain}}", "primaryLinkLabel": ""}}}, "outputSchema": {"fields": {"id": {"icon": "Icon123", "type": "UUID", "label": "ID", "value": "123e4567-e89b-12d3-a456-426614174000", "isLeaf": true, "fieldMetadataId": "e5e7844e-35fd-4d01-8ed6-1aae7fbcc34b"}, "name": {"icon": "IconBuildingSkyscraper", "type": "TEXT", "label": "Name", "value": "My text", "isLeaf": true, "fieldMetadataId": "c09c706e-e7d2-4aae-9f4c-00729ce32fa0"}, "address": {"icon": "IconMap", "type": "ADDRESS", "label": "Address", "value": {"addressLat": {"type": "NUMERIC", "label": "Address Lat", "value": null, "isLeaf": true, "fieldMetadataId": "af5b07ee-25ba-454e-bc66-32da83fbfb17", "isCompositeSubField": true}, "addressLng": {"type": "NUMERIC", "label": "Address Lng", "value": null, "isLeaf": true, "fieldMetadataId": "af5b07ee-25ba-454e-bc66-32da83fbfb17", "isCompositeSubField": true}, "addressCity": {"type": "TEXT", "label": "Address City", "value": "My text", "isLeaf": true, "fieldMetadataId": "af5b07ee-25ba-454e-bc66-32da83fbfb17", "isCompositeSubField": true}, "addressState": {"type": "TEXT", "label": "Address State", "value": "My text", "isLeaf": true, "fieldMetadataId": "af5b07ee-25ba-454e-bc66-32da83fbfb17", "isCompositeSubField": true}, "addressCountry": {"type": "TEXT", "label": "Address Country", "value": "My text", "isLeaf": true, "fieldMetadataId": "af5b07ee-25ba-454e-bc66-32da83fbfb17", "isCompositeSubField": true}, "addressStreet1": {"type": "TEXT", "label": "Address Street1", "value": "My text", "isLeaf": true, "fieldMetadataId": "af5b07ee-25ba-454e-bc66-32da83fbfb17", "isCompositeSubField": true}, "addressStreet2": {"type": "TEXT", "label": "Address Street2", "value": "My text", "isLeaf": true, "fieldMetadataId": "af5b07ee-25ba-454e-bc66-32da83fbfb17", "isCompositeSubField": true}, "addressPostcode": {"type": "TEXT", "label": "Address Postcode", "value": "My text", "isLeaf": true, "fieldMetadataId": "af5b07ee-25ba-454e-bc66-32da83fbfb17", "isCompositeSubField": true}}, "isLeaf": false, "fieldMetadataId": "af5b07ee-25ba-454e-bc66-32da83fbfb17"}, "createdAt": {"icon": "IconCalendar", "type": "DATE_TIME", "label": "Creation date", "value": "01/23/2025 15:16", "isLeaf": true, "fieldMetadataId": "a96133e2-5abd-49b0-aaa7-38aae4697d65"}, "createdBy": {"icon": "IconCreativeCommonsSa", "type": "ACTOR", "label": "Created by", "value": {"name": {"type": "TEXT", "label": "Name", "value": "My text", "isLeaf": true, "fieldMetadataId": "2f74fa9a-7926-4366-ae3a-b505f0170ba4", "isCompositeSubField": true}, "source": {"type": "SELECT", "label": "Source", "value": null, "isLeaf": true, "fieldMetadataId": "2f74fa9a-7926-4366-ae3a-b505f0170ba4", "isCompositeSubField": true}, "context": {"type": "RAW_JSON", "label": "Context", "value": null, "isLeaf": true, "fieldMetadataId": "2f74fa9a-7926-4366-ae3a-b505f0170ba4", "isCompositeSubField": true}, "workspaceMemberId": {"type": "UUID", "label": "Workspace Member Id", "value": "123e4567-e89b-12d3-a456-426614174000", "isLeaf": true, "fieldMetadataId": "2f74fa9a-7926-4366-ae3a-b505f0170ba4", "isCompositeSubField": true}}, "isLeaf": false, "fieldMetadataId": "2f74fa9a-7926-4366-ae3a-b505f0170ba4"}, "deletedAt": {"icon": "IconCalendarMinus", "type": "DATE_TIME", "label": "Deleted at", "value": "01/23/2025 15:16", "isLeaf": true, "fieldMetadataId": "3d84777a-2bd3-45a0-aca5-a06f272b69c2"}, "updatedAt": {"icon": "IconCalendarClock", "type": "DATE_TIME", "label": "Last update", "value": "01/23/2025 15:16", "isLeaf": true, "fieldMetadataId": "bbca8701-c9e1-49c2-99d9-56e7f8c48cc1"}, "updatedBy": {"icon": "IconUserCircle", "type": "ACTOR", "label": "Updated by", "value": {"name": {"type": "TEXT", "label": "Name", "value": "My text", "isLeaf": true, "fieldMetadataId": "dac07d51-97ad-45a0-acc8-7be15020e203", "isCompositeSubField": true}, "source": {"type": "SELECT", "label": "Source", "value": null, "isLeaf": true, "fieldMetadataId": "dac07d51-97ad-45a0-acc8-7be15020e203", "isCompositeSubField": true}, "context": {"type": "RAW_JSON", "label": "Context", "value": null, "isLeaf": true, "fieldMetadataId": "dac07d51-97ad-45a0-acc8-7be15020e203", "isCompositeSubField": true}, "workspaceMemberId": {"type": "UUID", "label": "Workspace Member Id", "value": "123e4567-e89b-12d3-a456-426614174000", "isLeaf": true, "fieldMetadataId": "dac07d51-97ad-45a0-acc8-7be15020e203", "isCompositeSubField": true}}, "isLeaf": false, "fieldMetadataId": "dac07d51-97ad-45a0-acc8-7be15020e203"}, "domainName": {"icon": "IconLink", "type": "LINKS", "label": "Domain Name", "value": {"primaryLinkUrl": {"type": "TEXT", "label": "Primary Link Url", "value": "My text", "isLeaf": true, "fieldMetadataId": "e7579e60-6647-48c4-8f42-ae236b179cd8", "isCompositeSubField": true}, "secondaryLinks": {"type": "RAW_JSON", "label": "Secondary Links", "value": null, "isLeaf": true, "fieldMetadataId": "e7579e60-6647-48c4-8f42-ae236b179cd8", "isCompositeSubField": true}, "primaryLinkLabel": {"type": "TEXT", "label": "Primary Link Label", "value": "My text", "isLeaf": true, "fieldMetadataId": "e7579e60-6647-48c4-8f42-ae236b179cd8", "isCompositeSubField": true}}, "isLeaf": false, "fieldMetadataId": "e7579e60-6647-48c4-8f42-ae236b179cd8"}, "linkedinLink": {"icon": "IconBrandLinkedin", "type": "LINKS", "label": "Linkedin", "value": {"primaryLinkUrl": {"type": "TEXT", "label": "Primary Link Url", "value": "My text", "isLeaf": true, "fieldMetadataId": "b8883c22-29ca-48ae-99ba-79b4f679fd40", "isCompositeSubField": true}, "secondaryLinks": {"type": "RAW_JSON", "label": "Secondary Links", "value": null, "isLeaf": true, "fieldMetadataId": "b8883c22-29ca-48ae-99ba-79b4f679fd40", "isCompositeSubField": true}, "primaryLinkLabel": {"type": "TEXT", "label": "Primary Link Label", "value": "My text", "isLeaf": true, "fieldMetadataId": "b8883c22-29ca-48ae-99ba-79b4f679fd40", "isCompositeSubField": true}}, "isLeaf": false, "fieldMetadataId": "b8883c22-29ca-48ae-99ba-79b4f679fd40"}, "annualRevenue": {"icon": "IconMoneybag", "type": "CURRENCY", "label": "Annual Revenue", "value": {"amountMicros": {"type": "NUMERIC", "label": "Amount Micros", "value": null, "isLeaf": true, "fieldMetadataId": "77127f7e-def7-4e6e-ac69-7a3f561cbea0", "isCompositeSubField": true}, "currencyCode": {"type": "TEXT", "label": "Currency Code", "value": "My text", "isLeaf": true, "fieldMetadataId": "77127f7e-def7-4e6e-ac69-7a3f561cbea0", "isCompositeSubField": true}}, "isLeaf": false, "fieldMetadataId": "77127f7e-def7-4e6e-ac69-7a3f561cbea0"}, "accountOwnerId": {"icon": "IconUserCircle", "type": "UUID", "label": "Account Owner Id", "value": "123e4567-e89b-12d3-a456-426614174000", "isLeaf": true, "fieldMetadataId": "e662db70-9384-43fd-8f8c-a89e09b88112"}}, "object": {"icon": "IconBuildingSkyscraper", "label": "Company", "value": "A company", "isLeaf": true, "fieldIdName": "id", "nameSingular": "company"}, "_outputSchemaType": "RECORD"}, "errorHandlingOptions": {"retryOnFailure": {"value": 0}, "continueOnFailure": {"value": false}}}, "__typename": "WorkflowAction", "nextStepIds": ["6f553ea7-b00e-4371-9d88-d8298568a246"]}, {"id": "6f553ea7-b00e-4371-9d88-d8298568a246", "name": "Create Person", "type": "CREATE_RECORD", "valid": false, "settings": {"input": {"objectName": "person", "objectRecord": {"name": {"lastName": "{{6e089bc9-aabd-435f-865f-f31c01c8f4a7.lastName}}", "firstName": "{{6e089bc9-aabd-435f-865f-f31c01c8f4a7.firstName}}"}, "emails": {"primaryEmail": "{{6e089bc9-aabd-435f-865f-f31c01c8f4a7.email}}", "additionalEmails": []}, "jobTitle": "{{6e089bc9-aabd-435f-865f-f31c01c8f4a7.jobTitle}}", "companyId": "{{0715b6cd-7cc1-4b98-971b-00f54dfe643b.id}}"}}, "outputSchema": {"fields": {"id": {"icon": "Icon123", "type": "UUID", "label": "ID", "value": "123e4567-e89b-12d3-a456-426614174000", "isLeaf": true, "fieldMetadataId": "5791a792-9d76-4cd3-aaad-c72cd33b7c2c"}, "name": {"icon": "IconUser", "type": "FULL_NAME", "label": "Name", "value": {"lastName": {"type": "TEXT", "label": "Last Name", "value": "My text", "isLeaf": true, "fieldMetadataId": "70539232-0189-406e-9591-fe27e34deb5e", "isCompositeSubField": true}, "firstName": {"type": "TEXT", "label": "First Name", "value": "My text", "isLeaf": true, "fieldMetadataId": "70539232-0189-406e-9591-fe27e34deb5e", "isCompositeSubField": true}}, "isLeaf": false, "fieldMetadataId": "70539232-0189-406e-9591-fe27e34deb5e"}, "emails": {"icon": "IconMail", "type": "EMAILS", "label": "Emails", "value": {"primaryEmail": {"type": "TEXT", "label": "Primary Email", "value": "My text", "isLeaf": true, "fieldMetadataId": "aedf2198-8123-4e64-8854-358d7112d02e", "isCompositeSubField": true}, "additionalEmails": {"type": "RAW_JSON", "label": "Additional Emails", "value": null, "isLeaf": true, "fieldMetadataId": "aedf2198-8123-4e64-8854-358d7112d02e", "isCompositeSubField": true}}, "isLeaf": false, "fieldMetadataId": "aedf2198-8123-4e64-8854-358d7112d02e"}, "phones": {"icon": "IconPhone", "type": "PHONES", "label": "Phones", "value": {"additionalPhones": {"type": "RAW_JSON", "label": "Additional Phones", "value": null, "isLeaf": true, "fieldMetadataId": "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d", "isCompositeSubField": true}, "primaryPhoneNumber": {"type": "TEXT", "label": "Primary Phone Number", "value": "My text", "isLeaf": true, "fieldMetadataId": "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d", "isCompositeSubField": true}, "primaryPhoneCallingCode": {"type": "TEXT", "label": "Primary Phone Calling Code", "value": "My text", "isLeaf": true, "fieldMetadataId": "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d", "isCompositeSubField": true}, "primaryPhoneCountryCode": {"type": "TEXT", "label": "Primary Phone Country Code", "value": "My text", "isLeaf": true, "fieldMetadataId": "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d", "isCompositeSubField": true}}, "isLeaf": false, "fieldMetadataId": "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d"}, "jobTitle": {"icon": "IconBriefcase", "type": "TEXT", "label": "Job Title", "value": "My text", "isLeaf": true, "fieldMetadataId": "eb4ea6d9-adcf-4962-be9f-f778772e4d99"}, "avatarUrl": {"icon": "IconFileUpload", "type": "TEXT", "label": "Avatar", "value": "My text", "isLeaf": true, "fieldMetadataId": "b6c0687f-5d6e-4a96-b662-8ff9d69554c6"}, "companyId": {"icon": "IconBuildingSkyscraper", "type": "UUID", "label": "Company Id", "value": "123e4567-e89b-12d3-a456-426614174000", "isLeaf": true, "fieldMetadataId": "a0eecb1b-611d-4f1c-8dac-79309dcfc296"}, "createdAt": {"icon": "IconCalendar", "type": "DATE_TIME", "label": "Creation date", "value": "01/23/2025 15:16", "isLeaf": true, "fieldMetadataId": "35d51e47-9f13-4674-af96-f31a737aa6e6"}, "createdBy": {"icon": "IconCreativeCommonsSa", "type": "ACTOR", "label": "Created by", "value": {"name": {"type": "TEXT", "label": "Name", "value": "My text", "isLeaf": true, "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84", "isCompositeSubField": true}, "source": {"type": "SELECT", "label": "Source", "value": null, "isLeaf": true, "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84", "isCompositeSubField": true}, "context": {"type": "RAW_JSON", "label": "Context", "value": null, "isLeaf": true, "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84", "isCompositeSubField": true}, "workspaceMemberId": {"type": "UUID", "label": "Workspace Member Id", "value": "123e4567-e89b-12d3-a456-426614174000", "isLeaf": true, "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84", "isCompositeSubField": true}}, "isLeaf": false, "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84"}, "deletedAt": {"icon": "IconCalendarMinus", "type": "DATE_TIME", "label": "Deleted at", "value": "01/23/2025 15:16", "isLeaf": true, "fieldMetadataId": "5c39d6cd-6d04-48cc-9b34-6c52dc9c8b0b"}, "updatedAt": {"icon": "IconCalendarClock", "type": "DATE_TIME", "label": "Last update", "value": "01/23/2025 15:16", "isLeaf": true, "fieldMetadataId": "b3355a5a-3917-473c-ba0f-e5b0537ad504"}, "updatedBy": {"icon": "IconUserCircle", "type": "ACTOR", "label": "Updated by", "value": {"name": {"type": "TEXT", "label": "Name", "value": "My text", "isLeaf": true, "fieldMetadataId": "a1038f3f-763d-4ff4-80fd-e359c2f652fc", "isCompositeSubField": true}, "source": {"type": "SELECT", "label": "Source", "value": null, "isLeaf": true, "fieldMetadataId": "a1038f3f-763d-4ff4-80fd-e359c2f652fc", "isCompositeSubField": true}, "context": {"type": "RAW_JSON", "label": "Context", "value": null, "isLeaf": true, "fieldMetadataId": "a1038f3f-763d-4ff4-80fd-e359c2f652fc", "isCompositeSubField": true}, "workspaceMemberId": {"type": "UUID", "label": "Workspace Member Id", "value": "123e4567-e89b-12d3-a456-426614174000", "isLeaf": true, "fieldMetadataId": "a1038f3f-763d-4ff4-80fd-e359c2f652fc", "isCompositeSubField": true}}, "isLeaf": false, "fieldMetadataId": "a1038f3f-763d-4ff4-80fd-e359c2f652fc"}, "avatarFile": {"icon": "IconFileUpload", "type": "FILES", "label": "Avatar File", "value": null, "isLeaf": true, "fieldMetadataId": "b24e4226-422f-4640-a81b-65fa3989af2c"}, "linkedinLink": {"icon": "IconBrandLinkedin", "type": "LINKS", "label": "Linkedin", "value": {"primaryLinkUrl": {"type": "TEXT", "label": "Primary Link Url", "value": "My text", "isLeaf": true, "fieldMetadataId": "7abb6304-5b1d-47cc-8f01-0bcd7ab8d14f", "isCompositeSubField": true}, "secondaryLinks": {"type": "RAW_JSON", "label": "Secondary Links", "value": null, "isLeaf": true, "fieldMetadataId": "7abb6304-5b1d-47cc-8f01-0bcd7ab8d14f", "isCompositeSubField": true}, "primaryLinkLabel": {"type": "TEXT", "label": "Primary Link Label", "value": "My text", "isLeaf": true, "fieldMetadataId": "7abb6304-5b1d-47cc-8f01-0bcd7ab8d14f", "isCompositeSubField": true}}, "isLeaf": false, "fieldMetadataId": "7abb6304-5b1d-47cc-8f01-0bcd7ab8d14f"}}}, "errorHandlingOptions": {"retryOnFailure": {"value": 0}, "continueOnFailure": {"value": false}}}, "__typename": "WorkflowAction", "nextStepIds": null}], "status": "ACTIVE", "triggers": [{"name": "Launch manually", "type": "MANUAL", "settings": {"icon": "IconUserPlus", "availability": {"type": "GLOBAL"}, "outputSchema": {}}, "nextStepIds": ["6e089bc9-aabd-435f-865f-f31c01c8f4a7"]}], "workflowId": null}, {"id": "07b0d539-d774-5ae1-9f2f-a70fa08f75a0", "steps": [{"id": "c30d7cbe-00e0-4966-bc1a-99b0a11a2cca", "name": "Is this a personal email?", "type": "CODE", "valid": false, "settings": {"input": {"code": "const psl = require('psl');\n\nconst PERSONAL_EMAIL_DOMAINS = new Set([\n  'aol.com',\n  'att.net',\n  'btinternet.com',\n  'comcast.net',\n  'fastmail.com',\n  'free.fr',\n  'gmx.com',\n  'gmx.de',\n  'googlemail.com',\n  'hotmail.com',\n  'hotmail.fr',\n  'icloud.com',\n  'laposte.net',\n  'live.com',\n  'mac.com',\n  'mail.com',\n  'me.com',\n  'msn.com',\n  'orange.fr',\n  'outlook.com',\n  'outlook.fr',\n  'pm.me',\n  'proton.me',\n  'protonmail.com',\n  'sfr.fr',\n  'verizon.net',\n  'wanadoo.fr',\n  'yahoo.co.jp',\n  'yahoo.co.uk',\n  'yahoo.com',\n  'yandex.com',\n  'yandex.ru',\n  'zoho.com',\n  'gmail.com',\n]);\n\nexport const main = async (params) => {\n  const email =\n    typeof params?.primaryEmail === 'string'\n      ? params.primaryEmail.trim().toLowerCase()\n      : '';\n\n  if (!email || !email.includes('@')) {\n    return { isPersonal: true };\n  }\n\n  const host = email.split('@')[1] ?? '';\n  const registrableDomain = host ? (psl.get(host) ?? '') : '';\n\n  return {\n    isPersonal:\n      !registrableDomain ||\n      PERSONAL_EMAIL_DOMAINS.has(host) ||\n      PERSONAL_EMAIL_DOMAINS.has(registrableDomain),\n  };\n};", "logicFunctionInput": {"primaryEmail": "{{trigger.properties.after.emails.primaryEmail}}"}}, "outputSchema": {"isPersonal": {"type": "boolean", "label": "isPersonal", "value": true, "isLeaf": true}}, "errorHandlingOptions": {"retryOnFailure": {"value": 0}, "continueOnFailure": {"value": false}}}, "__typename": "WorkflowAction", "nextStepIds": ["01f3db05-aae5-4e4b-b361-96684f09c704"]}, {"id": "01f3db05-aae5-4e4b-b361-96684f09c704", "name": "If business email", "type": "FILTER", "valid": false, "settings": {"input": {"stepFilters": [{"id": "0e595385-9e18-4869-abfd-cf72952b124c", "type": "boolean", "value": "false", "operand": "IS", "isFullRecord": false, "stepOutputKey": "{{c30d7cbe-00e0-4966-bc1a-99b0a11a2cca.isPersonal}}", "stepFilterGroupId": "5204d5f5-7b23-428c-9f84-c37971d497d3", "positionInStepFilterGroup": 0}], "stepFilterGroups": [{"id": "5204d5f5-7b23-428c-9f84-c37971d497d3", "logicalOperator": "AND"}]}, "outputSchema": {}, "errorHandlingOptions": {"retryOnFailure": {"value": 0}, "continueOnFailure": {"value": false}}}, "__typename": "WorkflowAction", "nextStepIds": ["1b01193b-8300-4d79-940b-44464bf45505"]}, {"id": "1b01193b-8300-4d79-940b-44464bf45505", "name": "Extract domain from email", "type": "CODE", "valid": false, "settings": {"input": {"code": "const psl = require('psl');\n\nexport const main = async (params) => {\n  const email =\n    typeof params?.email === 'string' ? params.email.trim().toLowerCase() : '';\n  const host = email.split('@')[1] ?? '';\n  const domain = host ? (psl.get(host) ?? host) : '';\n\n  return {\n    url: domain ? `https://${domain}` : '',\n    domain,\n  };\n};", "logicFunctionInput": {"email": "{{trigger.properties.after.emails.primaryEmail}}"}}, "outputSchema": {"url": {"icon": "IconVariable", "type": "string", "label": "url", "value": "https://twenty.com", "isLeaf": true}, "domain": {"icon": "IconVariable", "type": "string", "label": "domain", "value": "twenty.com", "isLeaf": true}}, "errorHandlingOptions": {"retryOnFailure": {"value": 0}, "continueOnFailure": {"value": false}}}, "__typename": "WorkflowAction", "nextStepIds": ["becb3acf-79bb-4672-8a42-3696e94957b5"]}, {"id": "becb3acf-79bb-4672-8a42-3696e94957b5", "name": "Search Company", "type": "FIND_RECORDS", "valid": false, "settings": {"input": {"limit": 25, "filter": {"recordFilters": [{"id": "a9b917a0-5c4c-4e8f-bf91-160d0b888693", "value": "{{1b01193b-8300-4d79-940b-44464bf45505.domain}}", "operand": "CONTAINS", "subFieldName": "primaryLinkUrl", "fieldMetadataId": "e7579e60-6647-48c4-8f42-ae236b179cd8", "recordFilterGroupId": "194e151c-cf46-4e8f-a48b-649c36082dfa"}], "recordFilterGroups": [{"id": "194e151c-cf46-4e8f-a48b-649c36082dfa", "logicalOperator": "AND"}]}, "objectName": "company"}, "outputSchema": {}, "errorHandlingOptions": {"retryOnFailure": {"value": 0}, "continueOnFailure": {"value": false}}}, "__typename": "WorkflowAction", "nextStepIds": ["9d0b6ef2-aad2-4853-92e1-95f2abf10d5b"]}, {"id": "9d0b6ef2-aad2-4853-92e1-95f2abf10d5b", "name": "Find exact company match", "type": "CODE", "valid": false, "settings": {"input": {"code": "const psl = require('psl');\n\nconst normalizeHost = (value) => {\n  if (typeof value !== 'string') {\n    return '';\n  }\n\n  return value\n    .trim()\n    .toLowerCase()\n    .replace(/^https?:\\/\\//, '')\n    .replace(/^www\\./, '')\n    .split('/')[0]\n    .split('?')[0]\n    .split('#')[0]\n    .split(':')[0];\n};\n\nconst getRegistrableDomain = (value) => {\n  const host = normalizeHost(value);\n\n  if (!host) {\n    return '';\n  }\n\n  return psl.get(host) ?? host;\n};\n\nexport const main = async (params) => {\n  const domain = getRegistrableDomain(params?.domain);\n  const companies = Array.isArray(params?.companies) ? params.companies : [];\n\n  const matchingCompany = companies.find((company) => {\n    const companyDomain = getRegistrableDomain(\n      company?.domainName?.primaryLinkUrl,\n    );\n\n    return companyDomain !== '' && companyDomain === domain;\n  });\n\n  const companyId =\n    typeof matchingCompany?.id === 'string' ? matchingCompany.id : '';\n\n  return {\n    companyId,\n    hasMatch: companyId !== '',\n  };\n};", "logicFunctionInput": {"domain": "{{1b01193b-8300-4d79-940b-44464bf45505.domain}}", "companies": "{{becb3acf-79bb-4672-8a42-3696e94957b5.all}}"}}, "outputSchema": {"hasMatch": {"type": "boolean", "label": "hasMatch", "value": true, "isLeaf": true}, "companyId": {"type": "string", "label": "companyId", "value": "00000000-0000-0000-0000-000000000000", "isLeaf": true}}, "errorHandlingOptions": {"retryOnFailure": {"value": 0}, "continueOnFailure": {"value": false}}}, "__typename": "WorkflowAction", "nextStepIds": ["0c99a900-656a-40e8-977e-5a7357be33b9"]}, {"id": "0c99a900-656a-40e8-977e-5a7357be33b9", "name": "If a company already exists", "type": "IF_ELSE", "valid": false, "settings": {"input": {"branches": [{"id": "1344c151-15ff-40e2-a1a3-925fabaf5b1c", "nextStepIds": ["ffdd4271-75d4-4805-b1f8-2167a113c3b2"], "filterGroupId": "f5c41047-2a6e-49fb-968a-fa7789a90ee5"}, {"id": "fe6dd152-1103-4324-af51-3ff994d1f8a7", "nextStepIds": ["ddafb9db-a94f-40b9-a5c9-becce857edf7"]}], "stepFilters": [{"id": "290cc6a3-08fd-4be5-b42e-966d0bb90ff7", "type": "boolean", "value": "true", "operand": "IS", "isFullRecord": false, "stepOutputKey": "{{9d0b6ef2-aad2-4853-92e1-95f2abf10d5b.hasMatch}}", "stepFilterGroupId": "f5c41047-2a6e-49fb-968a-fa7789a90ee5", "positionInStepFilterGroup": 0}], "stepFilterGroups": [{"id": "f5c41047-2a6e-49fb-968a-fa7789a90ee5", "logicalOperator": "AND"}]}, "outputSchema": {}, "errorHandlingOptions": {"retryOnFailure": {"value": 0}, "continueOnFailure": {"value": false}}}, "__typename": "WorkflowAction"}, {"id": "ffdd4271-75d4-4805-b1f8-2167a113c3b2", "name": "Attach person to existing company", "type": "UPDATE_RECORD", "valid": false, "settings": {"input": {"objectName": "person", "objectRecord": {"companyId": "{{9d0b6ef2-aad2-4853-92e1-95f2abf10d5b.companyId}}"}, "fieldsToUpdate": ["companyId"], "objectRecordId": "{{trigger.properties.after.id}}"}, "outputSchema": {}, "errorHandlingOptions": {"retryOnFailure": {"value": 0}, "continueOnFailure": {"value": false}}}, "__typename": "WorkflowAction"}, {"id": "ddafb9db-a94f-40b9-a5c9-becce857edf7", "name": "Create a new company", "type": "CREATE_RECORD", "valid": false, "settings": {"input": {"objectName": "company", "objectRecord": {"name": "{{1b01193b-8300-4d79-940b-44464bf45505.domain}}", "domainName": {"primaryLinkUrl": "{{1b01193b-8300-4d79-940b-44464bf45505.url}}", "primaryLinkLabel": "{{1b01193b-8300-4d79-940b-44464bf45505.domain}}"}}}, "outputSchema": {}, "errorHandlingOptions": {"retryOnFailure": {"value": 0}, "continueOnFailure": {"value": false}}}, "__typename": "WorkflowAction", "nextStepIds": ["d5d5d6e1-391f-4142-83c1-670f7087f079"]}, {"id": "d5d5d6e1-391f-4142-83c1-670f7087f079", "name": "Attach person to this company", "type": "UPDATE_RECORD", "valid": false, "settings": {"input": {"objectName": "person", "objectRecord": {"companyId": "{{ddafb9db-a94f-40b9-a5c9-becce857edf7.id}}"}, "fieldsToUpdate": ["companyId"], "objectRecordId": "{{trigger.properties.after.id}}"}, "outputSchema": {}, "errorHandlingOptions": {"retryOnFailure": {"value": 0}, "continueOnFailure": {"value": false}}}, "__typename": "WorkflowAction"}], "status": "ACTIVE", "triggers": [{"name": "Record is created or updated", "type": "DATABASE_EVENT", "settings": {"fields": ["emails"], "filter": {"stepFilters": [{"id": "3e8b2a4c-7c5f-4d9b-8a23-6b4c5d7e9f01", "type": "ACTOR", "value": "[\"EMAIL\"]", "operand": "IS_NOT", "stepOutputKey": "{{trigger.properties.after.createdBy.source}}", "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84", "stepFilterGroupId": "2d9c1f3a-6b4e-4c8a-9f12-7a3b5c6d8e90", "positionInStepFilterGroup": 0, "compositeFieldSubFieldName": "source"}, {"id": "4f9c3b5d-8d6a-4e0c-9b34-7c5d6e8f0a12", "type": "ACTOR", "value": "[\"CALENDAR\"]", "operand": "IS_NOT", "stepOutputKey": "{{trigger.properties.after.createdBy.source}}", "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84", "stepFilterGroupId": "2d9c1f3a-6b4e-4c8a-9f12-7a3b5c6d8e90", "positionInStepFilterGroup": 1, "compositeFieldSubFieldName": "source"}], "stepFilterGroups": [{"id": "2d9c1f3a-6b4e-4c8a-9f12-7a3b5c6d8e90", "logicalOperator": "AND"}]}, "eventName": "person.upserted", "outputSchema": {"fields": {"properties.after.id": {"icon": "Icon123", "type": "UUID", "label": "ID", "value": "123e4567-e89b-12d3-a456-426614174000", "isLeaf": true, "fieldMetadataId": "5791a792-9d76-4cd3-aaad-c72cd33b7c2c"}, "properties.after.name": {"icon": "IconUser", "type": "FULL_NAME", "label": "Name", "value": {"lastName": {"type": "TEXT", "label": "Last Name", "value": "My text", "isLeaf": true, "fieldMetadataId": "70539232-0189-406e-9591-fe27e34deb5e", "isCompositeSubField": true}, "firstName": {"type": "TEXT", "label": "First Name", "value": "My text", "isLeaf": true, "fieldMetadataId": "70539232-0189-406e-9591-fe27e34deb5e", "isCompositeSubField": true}}, "isLeaf": false, "fieldMetadataId": "70539232-0189-406e-9591-fe27e34deb5e"}, "properties.after.emails": {"icon": "IconMail", "type": "EMAILS", "label": "Emails", "value": {"primaryEmail": {"type": "TEXT", "label": "Primary Email", "value": "My text", "isLeaf": true, "fieldMetadataId": "aedf2198-8123-4e64-8854-358d7112d02e", "isCompositeSubField": true}, "additionalEmails": {"type": "RAW_JSON", "label": "Additional Emails", "value": null, "isLeaf": true, "fieldMetadataId": "aedf2198-8123-4e64-8854-358d7112d02e", "isCompositeSubField": true}}, "isLeaf": false, "fieldMetadataId": "aedf2198-8123-4e64-8854-358d7112d02e"}, "properties.after.phones": {"icon": "IconPhone", "type": "PHONES", "label": "Phones", "value": {"additionalPhones": {"type": "RAW_JSON", "label": "Additional Phones", "value": null, "isLeaf": true, "fieldMetadataId": "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d", "isCompositeSubField": true}, "primaryPhoneNumber": {"type": "TEXT", "label": "Primary Phone Number", "value": "My text", "isLeaf": true, "fieldMetadataId": "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d", "isCompositeSubField": true}, "primaryPhoneCallingCode": {"type": "TEXT", "label": "Primary Phone Calling Code", "value": "My text", "isLeaf": true, "fieldMetadataId": "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d", "isCompositeSubField": true}, "primaryPhoneCountryCode": {"type": "TEXT", "label": "Primary Phone Country Code", "value": "My text", "isLeaf": true, "fieldMetadataId": "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d", "isCompositeSubField": true}}, "isLeaf": false, "fieldMetadataId": "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d"}, "properties.after.jobTitle": {"icon": "IconBriefcase", "type": "TEXT", "label": "Job Title", "value": "My text", "isLeaf": true, "fieldMetadataId": "eb4ea6d9-adcf-4962-be9f-f778772e4d99"}, "properties.after.avatarUrl": {"icon": "IconFileUpload", "type": "TEXT", "label": "Avatar", "value": "My text", "isLeaf": true, "fieldMetadataId": "b6c0687f-5d6e-4a96-b662-8ff9d69554c6"}, "properties.after.companyId": {"icon": "IconBuildingSkyscraper", "type": "UUID", "label": "Company Id", "value": "123e4567-e89b-12d3-a456-426614174000", "isLeaf": true, "fieldMetadataId": "a0eecb1b-611d-4f1c-8dac-79309dcfc296"}, "properties.after.createdAt": {"icon": "IconCalendar", "type": "DATE_TIME", "label": "Creation date", "value": "01/23/2025 15:16", "isLeaf": true, "fieldMetadataId": "35d51e47-9f13-4674-af96-f31a737aa6e6"}, "properties.after.createdBy": {"icon": "IconCreativeCommonsSa", "type": "ACTOR", "label": "Created by", "value": {"name": {"type": "TEXT", "label": "Name", "value": "My text", "isLeaf": true, "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84", "isCompositeSubField": true}, "source": {"type": "SELECT", "label": "Source", "value": null, "isLeaf": true, "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84", "isCompositeSubField": true}, "context": {"type": "RAW_JSON", "label": "Context", "value": null, "isLeaf": true, "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84", "isCompositeSubField": true}, "workspaceMemberId": {"type": "UUID", "label": "Workspace Member Id", "value": "123e4567-e89b-12d3-a456-426614174000", "isLeaf": true, "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84", "isCompositeSubField": true}}, "isLeaf": false, "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84"}, "properties.after.deletedAt": {"icon": "IconCalendarMinus", "type": "DATE_TIME", "label": "Deleted at", "value": "01/23/2025 15:16", "isLeaf": true, "fieldMetadataId": "5c39d6cd-6d04-48cc-9b34-6c52dc9c8b0b"}, "properties.after.updatedAt": {"icon": "IconCalendarClock", "type": "DATE_TIME", "label": "Last update", "value": "01/23/2025 15:16", "isLeaf": true, "fieldMetadataId": "b3355a5a-3917-473c-ba0f-e5b0537ad504"}, "properties.after.updatedBy": {"icon": "IconUserCircle", "type": "ACTOR", "label": "Updated by", "value": {"name": {"type": "TEXT", "label": "Name", "value": "My text", "isLeaf": true, "fieldMetadataId": "a1038f3f-763d-4ff4-80fd-e359c2f652fc", "isCompositeSubField": true}, "source": {"type": "SELECT", "label": "Source", "value": null, "isLeaf": true, "fieldMetadataId": "a1038f3f-763d-4ff4-80fd-e359c2f652fc", "isCompositeSubField": true}, "context": {"type": "RAW_JSON", "label": "Context", "value": null, "isLeaf": true, "fieldMetadataId": "a1038f3f-763d-4ff4-80fd-e359c2f652fc", "isCompositeSubField": true}, "workspaceMemberId": {"type": "UUID", "label": "Workspace Member Id", "value": "123e4567-e89b-12d3-a456-426614174000", "isLeaf": true, "fieldMetadataId": "a1038f3f-763d-4ff4-80fd-e359c2f652fc", "isCompositeSubField": true}}, "isLeaf": false, "fieldMetadataId": "a1038f3f-763d-4ff4-80fd-e359c2f652fc"}, "properties.after.avatarFile": {"icon": "IconFileUpload", "type": "FILES", "label": "Avatar File", "value": null, "isLeaf": true, "fieldMetadataId": "b24e4226-422f-4640-a81b-65fa3989af2c"}, "properties.after.linkedinLink": {"icon": "IconBrandLinkedin", "type": "LINKS", "label": "Linkedin", "value": {"primaryLinkUrl": {"type": "TEXT", "label": "Primary Link Url", "value": "My text", "isLeaf": true, "fieldMetadataId": "7abb6304-5b1d-47cc-8f01-0bcd7ab8d14f", "isCompositeSubField": true}, "secondaryLinks": {"type": "RAW_JSON", "label": "Secondary Links", "value": null, "isLeaf": true, "fieldMetadataId": "7abb6304-5b1d-47cc-8f01-0bcd7ab8d14f", "isCompositeSubField": true}, "primaryLinkLabel": {"type": "TEXT", "label": "Primary Link Label", "value": "My text", "isLeaf": true, "fieldMetadataId": "7abb6304-5b1d-47cc-8f01-0bcd7ab8d14f", "isCompositeSubField": true}}, "isLeaf": false, "fieldMetadataId": "7abb6304-5b1d-47cc-8f01-0bcd7ab8d14f"}}, "object": {"icon": "IconUser", "label": "Person", "value": "A person", "isLeaf": true, "fieldIdName": "properties.after.id", "objectMetadataId": "6870246a-d0ff-4464-949b-6d9501dc1a72"}, "_outputSchemaType": "RECORD"}}, "nextStepIds": ["c30d7cbe-00e0-4966-bc1a-99b0a11a2cca"]}], "workflowId": null}], "measuredAt": "2026-12-05"}
+{
+ "source": "twenty_ref core.workflowVersion (SELECT only)",
+ "versions": [
+  {
+   "id": "5db3c6bb-e22d-54bb-9784-e2dc5d189aa4",
+   "steps": [
+    {
+     "id": "6e089bc9-aabd-435f-865f-f31c01c8f4a7",
+     "name": "Quick Lead Form",
+     "type": "FORM",
+     "valid": false,
+     "settings": {
+      "input": [
+       {
+        "id": "14d669f0-5249-4fa4-b0bb-f8bd408328d5",
+        "name": "firstName",
+        "type": "TEXT",
+        "label": "First name",
+        "placeholder": "Tim"
+       },
+       {
+        "id": "4eb6ce85-d231-4aef-9837-744490c026d0",
+        "name": "lastName",
+        "type": "TEXT",
+        "label": "Last Name",
+        "placeholder": "Apple"
+       },
+       {
+        "id": "adbf0e9f-1427-49be-b4fb-092b34d97350",
+        "name": "email",
+        "type": "TEXT",
+        "label": "Email",
+        "placeholder": "timapple@apple.com"
+       },
+       {
+        "id": "4ffc7992-9e65-4a4d-9baf-b52e62f2c273",
+        "name": "jobTitle",
+        "type": "TEXT",
+        "label": "Job title",
+        "placeholder": "CEO"
+       },
+       {
+        "id": "42f11926-04ea-4924-94a4-2293cc748362",
+        "name": "companyName",
+        "type": "TEXT",
+        "label": "Company name",
+        "placeholder": "Apple"
+       },
+       {
+        "id": "d6ca80ee-26cd-466d-91bf-984d7205451c",
+        "name": "companyDomain",
+        "type": "TEXT",
+        "label": "Company domain",
+        "placeholder": "https://www.apple.com"
+       }
+      ],
+      "outputSchema": {
+       "email": {
+        "type": "TEXT",
+        "label": "Email",
+        "value": "My text",
+        "isLeaf": true
+       },
+       "jobTitle": {
+        "type": "TEXT",
+        "label": "Job title",
+        "value": "My text",
+        "isLeaf": true
+       },
+       "lastName": {
+        "type": "TEXT",
+        "label": "Last Name",
+        "value": "My text",
+        "isLeaf": true
+       },
+       "firstName": {
+        "type": "TEXT",
+        "label": "First name",
+        "value": "My text",
+        "isLeaf": true
+       },
+       "companyName": {
+        "type": "TEXT",
+        "label": "Company name",
+        "value": "My text",
+        "isLeaf": true
+       },
+       "companyDomain": {
+        "type": "TEXT",
+        "label": "Company domain",
+        "value": "My text",
+        "isLeaf": true
+       }
+      },
+      "errorHandlingOptions": {
+       "retryOnFailure": {
+        "value": 0
+       },
+       "continueOnFailure": {
+        "value": false
+       }
+      }
+     },
+     "__typename": "WorkflowAction",
+     "nextStepIds": [
+      "0715b6cd-7cc1-4b98-971b-00f54dfe643b"
+     ]
+    },
+    {
+     "id": "0715b6cd-7cc1-4b98-971b-00f54dfe643b",
+     "name": "Create Company",
+     "type": "CREATE_RECORD",
+     "valid": false,
+     "settings": {
+      "input": {
+       "objectName": "company",
+       "objectRecord": {
+        "name": "{{6e089bc9-aabd-435f-865f-f31c01c8f4a7.companyName}}",
+        "domainName": {
+         "primaryLinkUrl": "{{6e089bc9-aabd-435f-865f-f31c01c8f4a7.companyDomain}}",
+         "primaryLinkLabel": ""
+        }
+       }
+      },
+      "outputSchema": {
+       "fields": {
+        "id": {
+         "icon": "Icon123",
+         "type": "UUID",
+         "label": "ID",
+         "value": "123e4567-e89b-12d3-a456-426614174000",
+         "isLeaf": true,
+         "fieldMetadataId": "e5e7844e-35fd-4d01-8ed6-1aae7fbcc34b"
+        },
+        "name": {
+         "icon": "IconBuildingSkyscraper",
+         "type": "TEXT",
+         "label": "Name",
+         "value": "My text",
+         "isLeaf": true,
+         "fieldMetadataId": "c09c706e-e7d2-4aae-9f4c-00729ce32fa0"
+        },
+        "address": {
+         "icon": "IconMap",
+         "type": "ADDRESS",
+         "label": "Address",
+         "value": {
+          "addressLat": {
+           "type": "NUMERIC",
+           "label": "Address Lat",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "af5b07ee-25ba-454e-bc66-32da83fbfb17",
+           "isCompositeSubField": true
+          },
+          "addressLng": {
+           "type": "NUMERIC",
+           "label": "Address Lng",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "af5b07ee-25ba-454e-bc66-32da83fbfb17",
+           "isCompositeSubField": true
+          },
+          "addressCity": {
+           "type": "TEXT",
+           "label": "Address City",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "af5b07ee-25ba-454e-bc66-32da83fbfb17",
+           "isCompositeSubField": true
+          },
+          "addressState": {
+           "type": "TEXT",
+           "label": "Address State",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "af5b07ee-25ba-454e-bc66-32da83fbfb17",
+           "isCompositeSubField": true
+          },
+          "addressCountry": {
+           "type": "TEXT",
+           "label": "Address Country",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "af5b07ee-25ba-454e-bc66-32da83fbfb17",
+           "isCompositeSubField": true
+          },
+          "addressStreet1": {
+           "type": "TEXT",
+           "label": "Address Street1",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "af5b07ee-25ba-454e-bc66-32da83fbfb17",
+           "isCompositeSubField": true
+          },
+          "addressStreet2": {
+           "type": "TEXT",
+           "label": "Address Street2",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "af5b07ee-25ba-454e-bc66-32da83fbfb17",
+           "isCompositeSubField": true
+          },
+          "addressPostcode": {
+           "type": "TEXT",
+           "label": "Address Postcode",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "af5b07ee-25ba-454e-bc66-32da83fbfb17",
+           "isCompositeSubField": true
+          }
+         },
+         "isLeaf": false,
+         "fieldMetadataId": "af5b07ee-25ba-454e-bc66-32da83fbfb17"
+        },
+        "createdAt": {
+         "icon": "IconCalendar",
+         "type": "DATE_TIME",
+         "label": "Creation date",
+         "value": "01/23/2025 15:16",
+         "isLeaf": true,
+         "fieldMetadataId": "a96133e2-5abd-49b0-aaa7-38aae4697d65"
+        },
+        "createdBy": {
+         "icon": "IconCreativeCommonsSa",
+         "type": "ACTOR",
+         "label": "Created by",
+         "value": {
+          "name": {
+           "type": "TEXT",
+           "label": "Name",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "2f74fa9a-7926-4366-ae3a-b505f0170ba4",
+           "isCompositeSubField": true
+          },
+          "source": {
+           "type": "SELECT",
+           "label": "Source",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "2f74fa9a-7926-4366-ae3a-b505f0170ba4",
+           "isCompositeSubField": true
+          },
+          "context": {
+           "type": "RAW_JSON",
+           "label": "Context",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "2f74fa9a-7926-4366-ae3a-b505f0170ba4",
+           "isCompositeSubField": true
+          },
+          "workspaceMemberId": {
+           "type": "UUID",
+           "label": "Workspace Member Id",
+           "value": "123e4567-e89b-12d3-a456-426614174000",
+           "isLeaf": true,
+           "fieldMetadataId": "2f74fa9a-7926-4366-ae3a-b505f0170ba4",
+           "isCompositeSubField": true
+          }
+         },
+         "isLeaf": false,
+         "fieldMetadataId": "2f74fa9a-7926-4366-ae3a-b505f0170ba4"
+        },
+        "deletedAt": {
+         "icon": "IconCalendarMinus",
+         "type": "DATE_TIME",
+         "label": "Deleted at",
+         "value": "01/23/2025 15:16",
+         "isLeaf": true,
+         "fieldMetadataId": "3d84777a-2bd3-45a0-aca5-a06f272b69c2"
+        },
+        "updatedAt": {
+         "icon": "IconCalendarClock",
+         "type": "DATE_TIME",
+         "label": "Last update",
+         "value": "01/23/2025 15:16",
+         "isLeaf": true,
+         "fieldMetadataId": "bbca8701-c9e1-49c2-99d9-56e7f8c48cc1"
+        },
+        "updatedBy": {
+         "icon": "IconUserCircle",
+         "type": "ACTOR",
+         "label": "Updated by",
+         "value": {
+          "name": {
+           "type": "TEXT",
+           "label": "Name",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "dac07d51-97ad-45a0-acc8-7be15020e203",
+           "isCompositeSubField": true
+          },
+          "source": {
+           "type": "SELECT",
+           "label": "Source",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "dac07d51-97ad-45a0-acc8-7be15020e203",
+           "isCompositeSubField": true
+          },
+          "context": {
+           "type": "RAW_JSON",
+           "label": "Context",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "dac07d51-97ad-45a0-acc8-7be15020e203",
+           "isCompositeSubField": true
+          },
+          "workspaceMemberId": {
+           "type": "UUID",
+           "label": "Workspace Member Id",
+           "value": "123e4567-e89b-12d3-a456-426614174000",
+           "isLeaf": true,
+           "fieldMetadataId": "dac07d51-97ad-45a0-acc8-7be15020e203",
+           "isCompositeSubField": true
+          }
+         },
+         "isLeaf": false,
+         "fieldMetadataId": "dac07d51-97ad-45a0-acc8-7be15020e203"
+        },
+        "domainName": {
+         "icon": "IconLink",
+         "type": "LINKS",
+         "label": "Domain Name",
+         "value": {
+          "primaryLinkUrl": {
+           "type": "TEXT",
+           "label": "Primary Link Url",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "e7579e60-6647-48c4-8f42-ae236b179cd8",
+           "isCompositeSubField": true
+          },
+          "secondaryLinks": {
+           "type": "RAW_JSON",
+           "label": "Secondary Links",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "e7579e60-6647-48c4-8f42-ae236b179cd8",
+           "isCompositeSubField": true
+          },
+          "primaryLinkLabel": {
+           "type": "TEXT",
+           "label": "Primary Link Label",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "e7579e60-6647-48c4-8f42-ae236b179cd8",
+           "isCompositeSubField": true
+          }
+         },
+         "isLeaf": false,
+         "fieldMetadataId": "e7579e60-6647-48c4-8f42-ae236b179cd8"
+        },
+        "linkedinLink": {
+         "icon": "IconBrandLinkedin",
+         "type": "LINKS",
+         "label": "Linkedin",
+         "value": {
+          "primaryLinkUrl": {
+           "type": "TEXT",
+           "label": "Primary Link Url",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "b8883c22-29ca-48ae-99ba-79b4f679fd40",
+           "isCompositeSubField": true
+          },
+          "secondaryLinks": {
+           "type": "RAW_JSON",
+           "label": "Secondary Links",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "b8883c22-29ca-48ae-99ba-79b4f679fd40",
+           "isCompositeSubField": true
+          },
+          "primaryLinkLabel": {
+           "type": "TEXT",
+           "label": "Primary Link Label",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "b8883c22-29ca-48ae-99ba-79b4f679fd40",
+           "isCompositeSubField": true
+          }
+         },
+         "isLeaf": false,
+         "fieldMetadataId": "b8883c22-29ca-48ae-99ba-79b4f679fd40"
+        },
+        "annualRevenue": {
+         "icon": "IconMoneybag",
+         "type": "CURRENCY",
+         "label": "Annual Revenue",
+         "value": {
+          "amountMicros": {
+           "type": "NUMERIC",
+           "label": "Amount Micros",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "77127f7e-def7-4e6e-ac69-7a3f561cbea0",
+           "isCompositeSubField": true
+          },
+          "currencyCode": {
+           "type": "TEXT",
+           "label": "Currency Code",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "77127f7e-def7-4e6e-ac69-7a3f561cbea0",
+           "isCompositeSubField": true
+          }
+         },
+         "isLeaf": false,
+         "fieldMetadataId": "77127f7e-def7-4e6e-ac69-7a3f561cbea0"
+        },
+        "accountOwnerId": {
+         "icon": "IconUserCircle",
+         "type": "UUID",
+         "label": "Account Owner Id",
+         "value": "123e4567-e89b-12d3-a456-426614174000",
+         "isLeaf": true,
+         "fieldMetadataId": "e662db70-9384-43fd-8f8c-a89e09b88112"
+        }
+       },
+       "object": {
+        "icon": "IconBuildingSkyscraper",
+        "label": "Company",
+        "value": "A company",
+        "isLeaf": true,
+        "fieldIdName": "id",
+        "nameSingular": "company"
+       },
+       "_outputSchemaType": "RECORD"
+      },
+      "errorHandlingOptions": {
+       "retryOnFailure": {
+        "value": 0
+       },
+       "continueOnFailure": {
+        "value": false
+       }
+      }
+     },
+     "__typename": "WorkflowAction",
+     "nextStepIds": [
+      "6f553ea7-b00e-4371-9d88-d8298568a246"
+     ]
+    },
+    {
+     "id": "6f553ea7-b00e-4371-9d88-d8298568a246",
+     "name": "Create Person",
+     "type": "CREATE_RECORD",
+     "valid": false,
+     "settings": {
+      "input": {
+       "objectName": "person",
+       "objectRecord": {
+        "name": {
+         "lastName": "{{6e089bc9-aabd-435f-865f-f31c01c8f4a7.lastName}}",
+         "firstName": "{{6e089bc9-aabd-435f-865f-f31c01c8f4a7.firstName}}"
+        },
+        "emails": {
+         "primaryEmail": "{{6e089bc9-aabd-435f-865f-f31c01c8f4a7.email}}",
+         "additionalEmails": []
+        },
+        "jobTitle": "{{6e089bc9-aabd-435f-865f-f31c01c8f4a7.jobTitle}}",
+        "companyId": "{{0715b6cd-7cc1-4b98-971b-00f54dfe643b.id}}"
+       }
+      },
+      "outputSchema": {
+       "fields": {
+        "id": {
+         "icon": "Icon123",
+         "type": "UUID",
+         "label": "ID",
+         "value": "123e4567-e89b-12d3-a456-426614174000",
+         "isLeaf": true,
+         "fieldMetadataId": "5791a792-9d76-4cd3-aaad-c72cd33b7c2c"
+        },
+        "name": {
+         "icon": "IconUser",
+         "type": "FULL_NAME",
+         "label": "Name",
+         "value": {
+          "lastName": {
+           "type": "TEXT",
+           "label": "Last Name",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "70539232-0189-406e-9591-fe27e34deb5e",
+           "isCompositeSubField": true
+          },
+          "firstName": {
+           "type": "TEXT",
+           "label": "First Name",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "70539232-0189-406e-9591-fe27e34deb5e",
+           "isCompositeSubField": true
+          }
+         },
+         "isLeaf": false,
+         "fieldMetadataId": "70539232-0189-406e-9591-fe27e34deb5e"
+        },
+        "emails": {
+         "icon": "IconMail",
+         "type": "EMAILS",
+         "label": "Emails",
+         "value": {
+          "primaryEmail": {
+           "type": "TEXT",
+           "label": "Primary Email",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "aedf2198-8123-4e64-8854-358d7112d02e",
+           "isCompositeSubField": true
+          },
+          "additionalEmails": {
+           "type": "RAW_JSON",
+           "label": "Additional Emails",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "aedf2198-8123-4e64-8854-358d7112d02e",
+           "isCompositeSubField": true
+          }
+         },
+         "isLeaf": false,
+         "fieldMetadataId": "aedf2198-8123-4e64-8854-358d7112d02e"
+        },
+        "phones": {
+         "icon": "IconPhone",
+         "type": "PHONES",
+         "label": "Phones",
+         "value": {
+          "additionalPhones": {
+           "type": "RAW_JSON",
+           "label": "Additional Phones",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d",
+           "isCompositeSubField": true
+          },
+          "primaryPhoneNumber": {
+           "type": "TEXT",
+           "label": "Primary Phone Number",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d",
+           "isCompositeSubField": true
+          },
+          "primaryPhoneCallingCode": {
+           "type": "TEXT",
+           "label": "Primary Phone Calling Code",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d",
+           "isCompositeSubField": true
+          },
+          "primaryPhoneCountryCode": {
+           "type": "TEXT",
+           "label": "Primary Phone Country Code",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d",
+           "isCompositeSubField": true
+          }
+         },
+         "isLeaf": false,
+         "fieldMetadataId": "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d"
+        },
+        "jobTitle": {
+         "icon": "IconBriefcase",
+         "type": "TEXT",
+         "label": "Job Title",
+         "value": "My text",
+         "isLeaf": true,
+         "fieldMetadataId": "eb4ea6d9-adcf-4962-be9f-f778772e4d99"
+        },
+        "avatarUrl": {
+         "icon": "IconFileUpload",
+         "type": "TEXT",
+         "label": "Avatar",
+         "value": "My text",
+         "isLeaf": true,
+         "fieldMetadataId": "b6c0687f-5d6e-4a96-b662-8ff9d69554c6"
+        },
+        "companyId": {
+         "icon": "IconBuildingSkyscraper",
+         "type": "UUID",
+         "label": "Company Id",
+         "value": "123e4567-e89b-12d3-a456-426614174000",
+         "isLeaf": true,
+         "fieldMetadataId": "a0eecb1b-611d-4f1c-8dac-79309dcfc296"
+        },
+        "createdAt": {
+         "icon": "IconCalendar",
+         "type": "DATE_TIME",
+         "label": "Creation date",
+         "value": "01/23/2025 15:16",
+         "isLeaf": true,
+         "fieldMetadataId": "35d51e47-9f13-4674-af96-f31a737aa6e6"
+        },
+        "createdBy": {
+         "icon": "IconCreativeCommonsSa",
+         "type": "ACTOR",
+         "label": "Created by",
+         "value": {
+          "name": {
+           "type": "TEXT",
+           "label": "Name",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84",
+           "isCompositeSubField": true
+          },
+          "source": {
+           "type": "SELECT",
+           "label": "Source",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84",
+           "isCompositeSubField": true
+          },
+          "context": {
+           "type": "RAW_JSON",
+           "label": "Context",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84",
+           "isCompositeSubField": true
+          },
+          "workspaceMemberId": {
+           "type": "UUID",
+           "label": "Workspace Member Id",
+           "value": "123e4567-e89b-12d3-a456-426614174000",
+           "isLeaf": true,
+           "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84",
+           "isCompositeSubField": true
+          }
+         },
+         "isLeaf": false,
+         "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84"
+        },
+        "deletedAt": {
+         "icon": "IconCalendarMinus",
+         "type": "DATE_TIME",
+         "label": "Deleted at",
+         "value": "01/23/2025 15:16",
+         "isLeaf": true,
+         "fieldMetadataId": "5c39d6cd-6d04-48cc-9b34-6c52dc9c8b0b"
+        },
+        "updatedAt": {
+         "icon": "IconCalendarClock",
+         "type": "DATE_TIME",
+         "label": "Last update",
+         "value": "01/23/2025 15:16",
+         "isLeaf": true,
+         "fieldMetadataId": "b3355a5a-3917-473c-ba0f-e5b0537ad504"
+        },
+        "updatedBy": {
+         "icon": "IconUserCircle",
+         "type": "ACTOR",
+         "label": "Updated by",
+         "value": {
+          "name": {
+           "type": "TEXT",
+           "label": "Name",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "a1038f3f-763d-4ff4-80fd-e359c2f652fc",
+           "isCompositeSubField": true
+          },
+          "source": {
+           "type": "SELECT",
+           "label": "Source",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "a1038f3f-763d-4ff4-80fd-e359c2f652fc",
+           "isCompositeSubField": true
+          },
+          "context": {
+           "type": "RAW_JSON",
+           "label": "Context",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "a1038f3f-763d-4ff4-80fd-e359c2f652fc",
+           "isCompositeSubField": true
+          },
+          "workspaceMemberId": {
+           "type": "UUID",
+           "label": "Workspace Member Id",
+           "value": "123e4567-e89b-12d3-a456-426614174000",
+           "isLeaf": true,
+           "fieldMetadataId": "a1038f3f-763d-4ff4-80fd-e359c2f652fc",
+           "isCompositeSubField": true
+          }
+         },
+         "isLeaf": false,
+         "fieldMetadataId": "a1038f3f-763d-4ff4-80fd-e359c2f652fc"
+        },
+        "avatarFile": {
+         "icon": "IconFileUpload",
+         "type": "FILES",
+         "label": "Avatar File",
+         "value": null,
+         "isLeaf": true,
+         "fieldMetadataId": "b24e4226-422f-4640-a81b-65fa3989af2c"
+        },
+        "linkedinLink": {
+         "icon": "IconBrandLinkedin",
+         "type": "LINKS",
+         "label": "Linkedin",
+         "value": {
+          "primaryLinkUrl": {
+           "type": "TEXT",
+           "label": "Primary Link Url",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "7abb6304-5b1d-47cc-8f01-0bcd7ab8d14f",
+           "isCompositeSubField": true
+          },
+          "secondaryLinks": {
+           "type": "RAW_JSON",
+           "label": "Secondary Links",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "7abb6304-5b1d-47cc-8f01-0bcd7ab8d14f",
+           "isCompositeSubField": true
+          },
+          "primaryLinkLabel": {
+           "type": "TEXT",
+           "label": "Primary Link Label",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "7abb6304-5b1d-47cc-8f01-0bcd7ab8d14f",
+           "isCompositeSubField": true
+          }
+         },
+         "isLeaf": false,
+         "fieldMetadataId": "7abb6304-5b1d-47cc-8f01-0bcd7ab8d14f"
+        }
+       }
+      },
+      "errorHandlingOptions": {
+       "retryOnFailure": {
+        "value": 0
+       },
+       "continueOnFailure": {
+        "value": false
+       }
+      }
+     },
+     "__typename": "WorkflowAction",
+     "nextStepIds": null
+    }
+   ],
+   "status": "ACTIVE",
+   "triggers": [
+    {
+     "name": "Launch manually",
+     "type": "MANUAL",
+     "settings": {
+      "icon": "IconUserPlus",
+      "availability": {
+       "type": "GLOBAL"
+      },
+      "outputSchema": {}
+     },
+     "nextStepIds": [
+      "6e089bc9-aabd-435f-865f-f31c01c8f4a7"
+     ]
+    }
+   ],
+   "workflowId": null
+  },
+  {
+   "id": "07b0d539-d774-5ae1-9f2f-a70fa08f75a0",
+   "steps": [
+    {
+     "id": "c30d7cbe-00e0-4966-bc1a-99b0a11a2cca",
+     "name": "Is this a personal email?",
+     "type": "CODE",
+     "valid": false,
+     "settings": {
+      "input": {
+       "code": "const psl = require('psl');\n\nconst PERSONAL_EMAIL_DOMAINS = new Set([\n  'aol.com',\n  'att.net',\n  'btinternet.com',\n  'comcast.net',\n  'fastmail.com',\n  'free.fr',\n  'gmx.com',\n  'gmx.de',\n  'googlemail.com',\n  'hotmail.com',\n  'hotmail.fr',\n  'icloud.com',\n  'laposte.net',\n  'live.com',\n  'mac.com',\n  'mail.com',\n  'me.com',\n  'msn.com',\n  'orange.fr',\n  'outlook.com',\n  'outlook.fr',\n  'pm.me',\n  'proton.me',\n  'protonmail.com',\n  'sfr.fr',\n  'verizon.net',\n  'wanadoo.fr',\n  'yahoo.co.jp',\n  'yahoo.co.uk',\n  'yahoo.com',\n  'yandex.com',\n  'yandex.ru',\n  'zoho.com',\n  'gmail.com',\n]);\n\nexport const main = async (params) => {\n  const email =\n    typeof params?.primaryEmail === 'string'\n      ? params.primaryEmail.trim().toLowerCase()\n      : '';\n\n  if (!email || !email.includes('@')) {\n    return { isPersonal: true };\n  }\n\n  const host = email.split('@')[1] ?? '';\n  const registrableDomain = host ? (psl.get(host) ?? '') : '';\n\n  return {\n    isPersonal:\n      !registrableDomain ||\n      PERSONAL_EMAIL_DOMAINS.has(host) ||\n      PERSONAL_EMAIL_DOMAINS.has(registrableDomain),\n  };\n};",
+       "logicFunctionInput": {
+        "primaryEmail": "{{trigger.properties.after.emails.primaryEmail}}"
+       }
+      },
+      "outputSchema": {
+       "isPersonal": {
+        "type": "boolean",
+        "label": "isPersonal",
+        "value": true,
+        "isLeaf": true
+       }
+      },
+      "errorHandlingOptions": {
+       "retryOnFailure": {
+        "value": 0
+       },
+       "continueOnFailure": {
+        "value": false
+       }
+      }
+     },
+     "__typename": "WorkflowAction",
+     "nextStepIds": [
+      "01f3db05-aae5-4e4b-b361-96684f09c704"
+     ]
+    },
+    {
+     "id": "01f3db05-aae5-4e4b-b361-96684f09c704",
+     "name": "If business email",
+     "type": "FILTER",
+     "valid": false,
+     "settings": {
+      "input": {
+       "stepFilters": [
+        {
+         "id": "0e595385-9e18-4869-abfd-cf72952b124c",
+         "type": "boolean",
+         "value": "false",
+         "operand": "IS",
+         "isFullRecord": false,
+         "stepOutputKey": "{{c30d7cbe-00e0-4966-bc1a-99b0a11a2cca.isPersonal}}",
+         "stepFilterGroupId": "5204d5f5-7b23-428c-9f84-c37971d497d3",
+         "positionInStepFilterGroup": 0
+        }
+       ],
+       "stepFilterGroups": [
+        {
+         "id": "5204d5f5-7b23-428c-9f84-c37971d497d3",
+         "logicalOperator": "AND"
+        }
+       ]
+      },
+      "outputSchema": {},
+      "errorHandlingOptions": {
+       "retryOnFailure": {
+        "value": 0
+       },
+       "continueOnFailure": {
+        "value": false
+       }
+      }
+     },
+     "__typename": "WorkflowAction",
+     "nextStepIds": [
+      "1b01193b-8300-4d79-940b-44464bf45505"
+     ]
+    },
+    {
+     "id": "1b01193b-8300-4d79-940b-44464bf45505",
+     "name": "Extract domain from email",
+     "type": "CODE",
+     "valid": false,
+     "settings": {
+      "input": {
+       "code": "const psl = require('psl');\n\nexport const main = async (params) => {\n  const email =\n    typeof params?.email === 'string' ? params.email.trim().toLowerCase() : '';\n  const host = email.split('@')[1] ?? '';\n  const domain = host ? (psl.get(host) ?? host) : '';\n\n  return {\n    url: domain ? `https://${domain}` : '',\n    domain,\n  };\n};",
+       "logicFunctionInput": {
+        "email": "{{trigger.properties.after.emails.primaryEmail}}"
+       }
+      },
+      "outputSchema": {
+       "url": {
+        "icon": "IconVariable",
+        "type": "string",
+        "label": "url",
+        "value": "https://twenty.com",
+        "isLeaf": true
+       },
+       "domain": {
+        "icon": "IconVariable",
+        "type": "string",
+        "label": "domain",
+        "value": "twenty.com",
+        "isLeaf": true
+       }
+      },
+      "errorHandlingOptions": {
+       "retryOnFailure": {
+        "value": 0
+       },
+       "continueOnFailure": {
+        "value": false
+       }
+      }
+     },
+     "__typename": "WorkflowAction",
+     "nextStepIds": [
+      "becb3acf-79bb-4672-8a42-3696e94957b5"
+     ]
+    },
+    {
+     "id": "becb3acf-79bb-4672-8a42-3696e94957b5",
+     "name": "Search Company",
+     "type": "FIND_RECORDS",
+     "valid": false,
+     "settings": {
+      "input": {
+       "limit": 25,
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "a9b917a0-5c4c-4e8f-bf91-160d0b888693",
+          "value": "{{1b01193b-8300-4d79-940b-44464bf45505.domain}}",
+          "operand": "CONTAINS",
+          "subFieldName": "primaryLinkUrl",
+          "fieldMetadataId": "e7579e60-6647-48c4-8f42-ae236b179cd8",
+          "recordFilterGroupId": "194e151c-cf46-4e8f-a48b-649c36082dfa"
+         }
+        ],
+        "recordFilterGroups": [
+         {
+          "id": "194e151c-cf46-4e8f-a48b-649c36082dfa",
+          "logicalOperator": "AND"
+         }
+        ]
+       },
+       "objectName": "company"
+      },
+      "outputSchema": {},
+      "errorHandlingOptions": {
+       "retryOnFailure": {
+        "value": 0
+       },
+       "continueOnFailure": {
+        "value": false
+       }
+      }
+     },
+     "__typename": "WorkflowAction",
+     "nextStepIds": [
+      "9d0b6ef2-aad2-4853-92e1-95f2abf10d5b"
+     ]
+    },
+    {
+     "id": "9d0b6ef2-aad2-4853-92e1-95f2abf10d5b",
+     "name": "Find exact company match",
+     "type": "CODE",
+     "valid": false,
+     "settings": {
+      "input": {
+       "code": "const psl = require('psl');\n\nconst normalizeHost = (value) => {\n  if (typeof value !== 'string') {\n    return '';\n  }\n\n  return value\n    .trim()\n    .toLowerCase()\n    .replace(/^https?:\\/\\//, '')\n    .replace(/^www\\./, '')\n    .split('/')[0]\n    .split('?')[0]\n    .split('#')[0]\n    .split(':')[0];\n};\n\nconst getRegistrableDomain = (value) => {\n  const host = normalizeHost(value);\n\n  if (!host) {\n    return '';\n  }\n\n  return psl.get(host) ?? host;\n};\n\nexport const main = async (params) => {\n  const domain = getRegistrableDomain(params?.domain);\n  const companies = Array.isArray(params?.companies) ? params.companies : [];\n\n  const matchingCompany = companies.find((company) => {\n    const companyDomain = getRegistrableDomain(\n      company?.domainName?.primaryLinkUrl,\n    );\n\n    return companyDomain !== '' && companyDomain === domain;\n  });\n\n  const companyId =\n    typeof matchingCompany?.id === 'string' ? matchingCompany.id : '';\n\n  return {\n    companyId,\n    hasMatch: companyId !== '',\n  };\n};",
+       "logicFunctionInput": {
+        "domain": "{{1b01193b-8300-4d79-940b-44464bf45505.domain}}",
+        "companies": "{{becb3acf-79bb-4672-8a42-3696e94957b5.all}}"
+       }
+      },
+      "outputSchema": {
+       "hasMatch": {
+        "type": "boolean",
+        "label": "hasMatch",
+        "value": true,
+        "isLeaf": true
+       },
+       "companyId": {
+        "type": "string",
+        "label": "companyId",
+        "value": "00000000-0000-0000-0000-000000000000",
+        "isLeaf": true
+       }
+      },
+      "errorHandlingOptions": {
+       "retryOnFailure": {
+        "value": 0
+       },
+       "continueOnFailure": {
+        "value": false
+       }
+      }
+     },
+     "__typename": "WorkflowAction",
+     "nextStepIds": [
+      "0c99a900-656a-40e8-977e-5a7357be33b9"
+     ]
+    },
+    {
+     "id": "0c99a900-656a-40e8-977e-5a7357be33b9",
+     "name": "If a company already exists",
+     "type": "IF_ELSE",
+     "valid": false,
+     "settings": {
+      "input": {
+       "branches": [
+        {
+         "id": "1344c151-15ff-40e2-a1a3-925fabaf5b1c",
+         "nextStepIds": [
+          "ffdd4271-75d4-4805-b1f8-2167a113c3b2"
+         ],
+         "filterGroupId": "f5c41047-2a6e-49fb-968a-fa7789a90ee5"
+        },
+        {
+         "id": "fe6dd152-1103-4324-af51-3ff994d1f8a7",
+         "nextStepIds": [
+          "ddafb9db-a94f-40b9-a5c9-becce857edf7"
+         ]
+        }
+       ],
+       "stepFilters": [
+        {
+         "id": "290cc6a3-08fd-4be5-b42e-966d0bb90ff7",
+         "type": "boolean",
+         "value": "true",
+         "operand": "IS",
+         "isFullRecord": false,
+         "stepOutputKey": "{{9d0b6ef2-aad2-4853-92e1-95f2abf10d5b.hasMatch}}",
+         "stepFilterGroupId": "f5c41047-2a6e-49fb-968a-fa7789a90ee5",
+         "positionInStepFilterGroup": 0
+        }
+       ],
+       "stepFilterGroups": [
+        {
+         "id": "f5c41047-2a6e-49fb-968a-fa7789a90ee5",
+         "logicalOperator": "AND"
+        }
+       ]
+      },
+      "outputSchema": {},
+      "errorHandlingOptions": {
+       "retryOnFailure": {
+        "value": 0
+       },
+       "continueOnFailure": {
+        "value": false
+       }
+      }
+     },
+     "__typename": "WorkflowAction"
+    },
+    {
+     "id": "ffdd4271-75d4-4805-b1f8-2167a113c3b2",
+     "name": "Attach person to existing company",
+     "type": "UPDATE_RECORD",
+     "valid": false,
+     "settings": {
+      "input": {
+       "objectName": "person",
+       "objectRecord": {
+        "companyId": "{{9d0b6ef2-aad2-4853-92e1-95f2abf10d5b.companyId}}"
+       },
+       "fieldsToUpdate": [
+        "companyId"
+       ],
+       "objectRecordId": "{{trigger.properties.after.id}}"
+      },
+      "outputSchema": {},
+      "errorHandlingOptions": {
+       "retryOnFailure": {
+        "value": 0
+       },
+       "continueOnFailure": {
+        "value": false
+       }
+      }
+     },
+     "__typename": "WorkflowAction"
+    },
+    {
+     "id": "ddafb9db-a94f-40b9-a5c9-becce857edf7",
+     "name": "Create a new company",
+     "type": "CREATE_RECORD",
+     "valid": false,
+     "settings": {
+      "input": {
+       "objectName": "company",
+       "objectRecord": {
+        "name": "{{1b01193b-8300-4d79-940b-44464bf45505.domain}}",
+        "domainName": {
+         "primaryLinkUrl": "{{1b01193b-8300-4d79-940b-44464bf45505.url}}",
+         "primaryLinkLabel": "{{1b01193b-8300-4d79-940b-44464bf45505.domain}}"
+        }
+       }
+      },
+      "outputSchema": {},
+      "errorHandlingOptions": {
+       "retryOnFailure": {
+        "value": 0
+       },
+       "continueOnFailure": {
+        "value": false
+       }
+      }
+     },
+     "__typename": "WorkflowAction",
+     "nextStepIds": [
+      "d5d5d6e1-391f-4142-83c1-670f7087f079"
+     ]
+    },
+    {
+     "id": "d5d5d6e1-391f-4142-83c1-670f7087f079",
+     "name": "Attach person to this company",
+     "type": "UPDATE_RECORD",
+     "valid": false,
+     "settings": {
+      "input": {
+       "objectName": "person",
+       "objectRecord": {
+        "companyId": "{{ddafb9db-a94f-40b9-a5c9-becce857edf7.id}}"
+       },
+       "fieldsToUpdate": [
+        "companyId"
+       ],
+       "objectRecordId": "{{trigger.properties.after.id}}"
+      },
+      "outputSchema": {},
+      "errorHandlingOptions": {
+       "retryOnFailure": {
+        "value": 0
+       },
+       "continueOnFailure": {
+        "value": false
+       }
+      }
+     },
+     "__typename": "WorkflowAction"
+    }
+   ],
+   "status": "ACTIVE",
+   "triggers": [
+    {
+     "name": "Record is created or updated",
+     "type": "DATABASE_EVENT",
+     "settings": {
+      "fields": [
+       "emails"
+      ],
+      "filter": {
+       "stepFilters": [
+        {
+         "id": "3e8b2a4c-7c5f-4d9b-8a23-6b4c5d7e9f01",
+         "type": "ACTOR",
+         "value": "[\"EMAIL\"]",
+         "operand": "IS_NOT",
+         "stepOutputKey": "{{trigger.properties.after.createdBy.source}}",
+         "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84",
+         "stepFilterGroupId": "2d9c1f3a-6b4e-4c8a-9f12-7a3b5c6d8e90",
+         "positionInStepFilterGroup": 0,
+         "compositeFieldSubFieldName": "source"
+        },
+        {
+         "id": "4f9c3b5d-8d6a-4e0c-9b34-7c5d6e8f0a12",
+         "type": "ACTOR",
+         "value": "[\"CALENDAR\"]",
+         "operand": "IS_NOT",
+         "stepOutputKey": "{{trigger.properties.after.createdBy.source}}",
+         "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84",
+         "stepFilterGroupId": "2d9c1f3a-6b4e-4c8a-9f12-7a3b5c6d8e90",
+         "positionInStepFilterGroup": 1,
+         "compositeFieldSubFieldName": "source"
+        }
+       ],
+       "stepFilterGroups": [
+        {
+         "id": "2d9c1f3a-6b4e-4c8a-9f12-7a3b5c6d8e90",
+         "logicalOperator": "AND"
+        }
+       ]
+      },
+      "eventName": "person.upserted",
+      "outputSchema": {
+       "fields": {
+        "properties.after.id": {
+         "icon": "Icon123",
+         "type": "UUID",
+         "label": "ID",
+         "value": "123e4567-e89b-12d3-a456-426614174000",
+         "isLeaf": true,
+         "fieldMetadataId": "5791a792-9d76-4cd3-aaad-c72cd33b7c2c"
+        },
+        "properties.after.name": {
+         "icon": "IconUser",
+         "type": "FULL_NAME",
+         "label": "Name",
+         "value": {
+          "lastName": {
+           "type": "TEXT",
+           "label": "Last Name",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "70539232-0189-406e-9591-fe27e34deb5e",
+           "isCompositeSubField": true
+          },
+          "firstName": {
+           "type": "TEXT",
+           "label": "First Name",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "70539232-0189-406e-9591-fe27e34deb5e",
+           "isCompositeSubField": true
+          }
+         },
+         "isLeaf": false,
+         "fieldMetadataId": "70539232-0189-406e-9591-fe27e34deb5e"
+        },
+        "properties.after.emails": {
+         "icon": "IconMail",
+         "type": "EMAILS",
+         "label": "Emails",
+         "value": {
+          "primaryEmail": {
+           "type": "TEXT",
+           "label": "Primary Email",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "aedf2198-8123-4e64-8854-358d7112d02e",
+           "isCompositeSubField": true
+          },
+          "additionalEmails": {
+           "type": "RAW_JSON",
+           "label": "Additional Emails",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "aedf2198-8123-4e64-8854-358d7112d02e",
+           "isCompositeSubField": true
+          }
+         },
+         "isLeaf": false,
+         "fieldMetadataId": "aedf2198-8123-4e64-8854-358d7112d02e"
+        },
+        "properties.after.phones": {
+         "icon": "IconPhone",
+         "type": "PHONES",
+         "label": "Phones",
+         "value": {
+          "additionalPhones": {
+           "type": "RAW_JSON",
+           "label": "Additional Phones",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d",
+           "isCompositeSubField": true
+          },
+          "primaryPhoneNumber": {
+           "type": "TEXT",
+           "label": "Primary Phone Number",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d",
+           "isCompositeSubField": true
+          },
+          "primaryPhoneCallingCode": {
+           "type": "TEXT",
+           "label": "Primary Phone Calling Code",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d",
+           "isCompositeSubField": true
+          },
+          "primaryPhoneCountryCode": {
+           "type": "TEXT",
+           "label": "Primary Phone Country Code",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d",
+           "isCompositeSubField": true
+          }
+         },
+         "isLeaf": false,
+         "fieldMetadataId": "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d"
+        },
+        "properties.after.jobTitle": {
+         "icon": "IconBriefcase",
+         "type": "TEXT",
+         "label": "Job Title",
+         "value": "My text",
+         "isLeaf": true,
+         "fieldMetadataId": "eb4ea6d9-adcf-4962-be9f-f778772e4d99"
+        },
+        "properties.after.avatarUrl": {
+         "icon": "IconFileUpload",
+         "type": "TEXT",
+         "label": "Avatar",
+         "value": "My text",
+         "isLeaf": true,
+         "fieldMetadataId": "b6c0687f-5d6e-4a96-b662-8ff9d69554c6"
+        },
+        "properties.after.companyId": {
+         "icon": "IconBuildingSkyscraper",
+         "type": "UUID",
+         "label": "Company Id",
+         "value": "123e4567-e89b-12d3-a456-426614174000",
+         "isLeaf": true,
+         "fieldMetadataId": "a0eecb1b-611d-4f1c-8dac-79309dcfc296"
+        },
+        "properties.after.createdAt": {
+         "icon": "IconCalendar",
+         "type": "DATE_TIME",
+         "label": "Creation date",
+         "value": "01/23/2025 15:16",
+         "isLeaf": true,
+         "fieldMetadataId": "35d51e47-9f13-4674-af96-f31a737aa6e6"
+        },
+        "properties.after.createdBy": {
+         "icon": "IconCreativeCommonsSa",
+         "type": "ACTOR",
+         "label": "Created by",
+         "value": {
+          "name": {
+           "type": "TEXT",
+           "label": "Name",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84",
+           "isCompositeSubField": true
+          },
+          "source": {
+           "type": "SELECT",
+           "label": "Source",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84",
+           "isCompositeSubField": true
+          },
+          "context": {
+           "type": "RAW_JSON",
+           "label": "Context",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84",
+           "isCompositeSubField": true
+          },
+          "workspaceMemberId": {
+           "type": "UUID",
+           "label": "Workspace Member Id",
+           "value": "123e4567-e89b-12d3-a456-426614174000",
+           "isLeaf": true,
+           "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84",
+           "isCompositeSubField": true
+          }
+         },
+         "isLeaf": false,
+         "fieldMetadataId": "9180c5bb-cd36-49fc-9c51-6b76ec1e4f84"
+        },
+        "properties.after.deletedAt": {
+         "icon": "IconCalendarMinus",
+         "type": "DATE_TIME",
+         "label": "Deleted at",
+         "value": "01/23/2025 15:16",
+         "isLeaf": true,
+         "fieldMetadataId": "5c39d6cd-6d04-48cc-9b34-6c52dc9c8b0b"
+        },
+        "properties.after.updatedAt": {
+         "icon": "IconCalendarClock",
+         "type": "DATE_TIME",
+         "label": "Last update",
+         "value": "01/23/2025 15:16",
+         "isLeaf": true,
+         "fieldMetadataId": "b3355a5a-3917-473c-ba0f-e5b0537ad504"
+        },
+        "properties.after.updatedBy": {
+         "icon": "IconUserCircle",
+         "type": "ACTOR",
+         "label": "Updated by",
+         "value": {
+          "name": {
+           "type": "TEXT",
+           "label": "Name",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "a1038f3f-763d-4ff4-80fd-e359c2f652fc",
+           "isCompositeSubField": true
+          },
+          "source": {
+           "type": "SELECT",
+           "label": "Source",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "a1038f3f-763d-4ff4-80fd-e359c2f652fc",
+           "isCompositeSubField": true
+          },
+          "context": {
+           "type": "RAW_JSON",
+           "label": "Context",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "a1038f3f-763d-4ff4-80fd-e359c2f652fc",
+           "isCompositeSubField": true
+          },
+          "workspaceMemberId": {
+           "type": "UUID",
+           "label": "Workspace Member Id",
+           "value": "123e4567-e89b-12d3-a456-426614174000",
+           "isLeaf": true,
+           "fieldMetadataId": "a1038f3f-763d-4ff4-80fd-e359c2f652fc",
+           "isCompositeSubField": true
+          }
+         },
+         "isLeaf": false,
+         "fieldMetadataId": "a1038f3f-763d-4ff4-80fd-e359c2f652fc"
+        },
+        "properties.after.avatarFile": {
+         "icon": "IconFileUpload",
+         "type": "FILES",
+         "label": "Avatar File",
+         "value": null,
+         "isLeaf": true,
+         "fieldMetadataId": "b24e4226-422f-4640-a81b-65fa3989af2c"
+        },
+        "properties.after.linkedinLink": {
+         "icon": "IconBrandLinkedin",
+         "type": "LINKS",
+         "label": "Linkedin",
+         "value": {
+          "primaryLinkUrl": {
+           "type": "TEXT",
+           "label": "Primary Link Url",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "7abb6304-5b1d-47cc-8f01-0bcd7ab8d14f",
+           "isCompositeSubField": true
+          },
+          "secondaryLinks": {
+           "type": "RAW_JSON",
+           "label": "Secondary Links",
+           "value": null,
+           "isLeaf": true,
+           "fieldMetadataId": "7abb6304-5b1d-47cc-8f01-0bcd7ab8d14f",
+           "isCompositeSubField": true
+          },
+          "primaryLinkLabel": {
+           "type": "TEXT",
+           "label": "Primary Link Label",
+           "value": "My text",
+           "isLeaf": true,
+           "fieldMetadataId": "7abb6304-5b1d-47cc-8f01-0bcd7ab8d14f",
+           "isCompositeSubField": true
+          }
+         },
+         "isLeaf": false,
+         "fieldMetadataId": "7abb6304-5b1d-47cc-8f01-0bcd7ab8d14f"
+        }
+       },
+       "object": {
+        "icon": "IconUser",
+        "label": "Person",
+        "value": "A person",
+        "isLeaf": true,
+        "fieldIdName": "properties.after.id",
+        "objectMetadataId": "6870246a-d0ff-4464-949b-6d9501dc1a72"
+       },
+       "_outputSchemaType": "RECORD"
+      }
+     },
+     "nextStepIds": [
+      "c30d7cbe-00e0-4966-bc1a-99b0a11a2cca"
+     ]
+    }
+   ],
+   "workflowId": null
+  }
+ ],
+ "measuredAt": "2026-12-05",
+ "status": {
+  "question": "the ledger says the reference serves 21 step types and the port enum has 23 - mirror the missing two or say why not",
+  "decidedAt": "2026-12-05T16:45Z",
+  "answer": "NO EDIT: the 21 figure does not reproduce on any surface this lane can measure, so there is nothing to mirror.",
+  "measured": [
+   {
+    "surface": "port enum",
+    "anchor": "rust/crates/server/src/workflow/actions/action_type.rs:8",
+    "count": 23,
+    "note": "twenty-three variants; pinned by workflow::actions::mod tests the_action_type_names_are_the_reference_twenty_sixty_one_set"
+   },
+   {
+    "surface": "reference /metadata enum WorkflowActionType",
+    "anchor": "rust/parity/workflow/re-measure-equals-2026-12-05.json graphql[0]",
+    "count": 23,
+    "note": "captured 2026-12-05T15:55:55Z over HTTP, reference side; set-equal to the port, same order"
+   },
+   {
+    "surface": "reference /metadata enum (2026-12-03 schema census)",
+    "anchor": "rust/parity/workflow/reference-workflow-schema-2026-12-03.json workflowTypes.WorkflowActionType",
+    "count": 23,
+    "note": "the same 23 names, independently captured three days earlier"
+   },
+   {
+    "surface": "reference saved core.workflowVersion step types",
+    "anchor": "this file versions[].steps[].type",
+    "count": 7,
+    "note": "SELECT-only recount 2026-12-05: 2 published versions, 12 steps, 7 distinct types (CODE CREATE_RECORD FILTER FIND_RECORDS FORM IF_ELSE UPDATE_RECORD) - the stored data cannot be the source of a 21"
+   },
+   {
+    "surface": "metadata selection plane",
+    "anchor": "rust/crates/server/src/metadata/api/selection.rs",
+    "count": 0,
+    "note": "contains no string literal for any of the 23 action-type names, so the plane does not publish a 19- or 21-member action-type list either"
+   },
+   {
+    "surface": "query entry",
+    "anchor": "rust/crates/server/src/query/entry/graphql.rs:3981",
+    "count": 0,
+    "note": "dispatches workflow RECORD surfaces (core_workflows); it registers no action-type enum"
+   }
+  ],
+  "ownership": "metadata/api/selection.rs and query/entry/graphql.rs are other lanes' files; this lane did not edit either.",
+  "whatWouldChangeTheAnswer": "a reproducible selector that yields 21 reference step types (a route, a table, or a bundle list) - name it and the port enum can be diffed leg by leg.",
+  "request2_mcpToolFrame": {
+   "refutesCodeInspectionOnly": true,
+   "liveHttpLeg": "IMPOSSIBLE in this container, measured: the shipped server bundle contains no step-test route at all (grep -rlo testStep /app/packages/twenty-server/dist = no file) and /metadata answers GRAPHQL_VALIDATION_FAILED \"GraphQL introspection has been disabled\" without a token, so no read-only call reaches the factory frame.",
+   "extraMeasured": "the reference does ship an MCP step TEST surface at /app/packages/twenty-server/dist/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.js, and it throws WorkflowVersionStepException codes (NOT_FOUND, INVALID_REQUEST) with userFriendlyMessage ids - NOT the factory INVALID_STEP_TYPE. So INVALID_STEP_TYPE belongs to the run/dispatch channel specifically.",
+   "flagState": "core.featureFlag in twenty_ref carries no WORKFLOW_MCP_TOOL / WORKFLOW_SEND_CHAT_MESSAGE row (SELECT-only), so the factory default applies: MCP_TOOL false, SEND_CHAT_MESSAGE true (ref-source/wf-WorkflowActionFeatureFlags.cjs).",
+   "portSide": "the port answer IS live-measured: 8 db_tests execute the real executor on nudge_ui_parity (live.rs:1742 a_live_mcp_tool_step_refuses_before_any_client_connection, :1907 refuses_on_its_own_flag, :1943 with_the_reference_message, :1979 sets_the_error_extensions, :2012 a_live_send_chat_step_with_its_flag_on_answers_success, :2039 refuses_on_its_own_flag, :2074 refuses_with_the_mcp_step, :2109 with_the_reference_frame)."
+  }
+ }
+}
