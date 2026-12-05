@@ -7291,3 +7291,26 @@ Consequence for the objective: on the REST plane the port is a superset, not a s
 needs the 15 extras removed or justified (auth-transport lane), and nothing on that plane is missing.
 The route count difference (101 vs 86) is not a coverage gap by itself: the reference denominator is
 a decorator scan, and this run recovered 7 paths that scan missed by reading the controllers.
+
+### Row ownership map for the 21 open ledger rows (dispatched 2026-12-05 ~19:17Z)
+
+A count over the ledger's headings and table rows finds **21 rows in an open or split state**:
+`CC-1 CC-2 CC-3 CC-4 CC-5 CC-6 CC-7 CC-8 CC-9 CC-11 CC-16 CC-17 CC-19 CC-20 CC-21 CC-22 CC-23 CC-28
+CC-29 CO-1 KS-1`. The ledger itself carries no `owner:` column for them — ownership has lived in
+coordinator dispatch messages, which is exactly how `CC-4..CC-9` ended up unowned in an earlier batch.
+Recorded here so a fold does not depend on a chat log surviving:
+
+| row | lane | why / what is owed |
+| --- | --- | --- |
+| CC-1 | workflow-tier | MCP_TOOL dispatch leg; the lane is also fixing `workflow/actions/live.rs:1293` from the BM7 red |
+| CC-2, CC-3, CO-1 | meta-converge | enum-label and run-status planes, plus the 7 remaining `with_sub_code` sites in `metadata/api.rs` |
+| CC-4..CC-9, CC-11 | front-ui | the app-behavior rows and the row-drag `data-dnd-sortable-handle` delta |
+| CC-16, CC-17 | coverage-census | recount under CO-4 (workspace 41==41, core ref 83 / port 85, four port-only tables) |
+| CC-19..CC-22 | coverage-census measures, meta-converge provides | re-measure per type now that main carries the 12 object types (`selection.rs +915`); live `__type` is the contract, not the source grep |
+| CC-23, CC-28, CC-29, KS-1 | coverage-census | ref-only type recount, the census anchors, and the hotkey tier that no instrument scores |
+| 15 `rest-route-extra` rows | auth-transport | single frontend caller `front-app/src/auth.rs:396` migrates to the GraphQL mutation, then 15 registrations go and the pin list at `auth/routes.rs:749-764` moves into the `assert_cannot_route_frame` family |
+
+`front-app/src/auth.rs` is granted to auth-transport for that migration only; front-ui keeps the rest
+of `front-app/src/**`. Unowned after this pass: nothing among the 21, but `CC-18 CC-24 CC-25` remain
+measurement ceilings with recorded reasons (webhook wire contract, live event emission, live queue
+contents) and are not closable by any lane without a port-side decision.
