@@ -1,6 +1,11 @@
 
 ## How to splice this file into `rust/UI_PARITY.md`
 
+Measured against the ledger as published: `origin/main` is `69a836f7` (batch BH) and the stale claim is
+still in its `rust/UI_PARITY.md` — `git grep -c 'front-ui-redo' origin/main -- rust/UI_PARITY.md` answers
+**2** and `git grep -c '85a68c56' origin/main -- rust/UI_PARITY.md` answers **1**. Nothing below assumes a
+splice that has already happened.
+
 Four operations, all in the lane's own region of the ledger (nothing here touches a `GENERATED`
 marker pair except operation 1, which replaces prose inside the `ui-parity-diff` block):
 

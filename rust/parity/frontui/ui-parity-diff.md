@@ -640,6 +640,16 @@ Three things the block below cannot claim, stated before the rows rather than af
    The published ledger's *The created-by cell … the actor name is trimmed* section is contradicted by its own
    table (reference `[45, 32]`, port "after this change" `[45]`) and is replaced from
    `rust/parity/frontui/2026-12-05-ledger-rows.md`.
+8. Fold state re-measured after batch BH: `origin/main` is `69a836f7` (its gate's chain log ends
+   `harness leg rc=0 passed=3581 failed=0 db_state=reachable db_loss_lines=0 redis_refusals=0
+   transitions=0` at 13:09:24Z with `GATE_DONE`), this lane merged it as `c41bc811`, and on that tip
+   `git merge-base --is-ancestor origin/main HEAD` is true, `git merge-tree --write-tree origin/main HEAD`
+   returns rc 0 with **0** `CONFLICT` lines, and `git diff origin/main HEAD -- rust/UI_PARITY.md` is empty
+   — the lane carries the published ledger byte-for-byte. The upstream delta since `7f8e79fc` is 44 files
+   with 3 `.rs`, all under `rust/crates/server/src/metadata/`, so no lane-owned source moved under the
+   pins. **The stale claim is still published**: `git grep -c 'front-ui-redo' origin/main -- rust/UI_PARITY.md`
+   answers 2 and `85a68c56` answers 1, so the splice described in item 7 has not been applied yet and
+   `rust/parity/frontui/2026-12-05-ledger-rows.md` remains its source.
 
 ### The motion tier, classified per family (front-ui lane, 2026-12-05)
 
