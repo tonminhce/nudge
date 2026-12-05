@@ -390,3 +390,82 @@ clean `auth-e2e.sh` run with `DB_STATE`/`SCHEMA_*` stamps agreeing before and af
 `rustfmt --edition 2021 --check` is already clean on all four edited `.rs` files and `sh -n` passes on
 all four edited shell files at this commit.
 
+## Batch BF: the arming revision, and the arm census I had wrong
+
+The coordinator armed `5bb8eba7` as this lane's BF half. That revision is three commits behind the
+then-pushed tip `65c7c0ee`, and the difference cannot change a product verdict: the newer
+`c1563f49` touches `auth/routes.rs` only at `:406` and `:414`, both after `#[cfg(test)]` at `:194`.
+`5bb8eba7` already carries the drop that closes a row - its `two_factor.rs` registers `:1782`-`:1787`
+and has no `provision-user` route.
+
+A retraction first. I reported that only `createApiKey` and `currentUser` are armed in the metadata
+dispatcher. That was a single-spelling grep. `arm2-census.sh` reads both spellings, which is what
+`build-rest-route-artifact.py:101` `port_op_status` does - it resolves a `const X: &str = "root"`
+alias before it looks for a fat arrow. At `origin main` the armed set is:
+
+| root | arm site | spelling |
+| --- | --- | --- |
+| `initiateOTPProvisioningForAuthenticatedUser` | `handlers.rs:273` | guarded string, `if !ctx.is_query` |
+| `sendInvitations` | `handlers.rs:281` | guarded string, `if !ctx.is_query` |
+| `getAuthTokensFromLoginToken` | `handlers.rs:1449` | `GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD` in `dispatch_public` |
+| `signOut` | `handlers.rs:1463` | `SIGN_OUT_FIELD` |
+| `renewToken` | `handlers.rs:1464` | `RENEW_TOKEN_FIELD` |
+| `signUp` | `handlers.rs:1465` | `SIGN_UP_FIELD` |
+
+and the rest of the roots the open rows name are `StubRoot{ name: ... }` entries in
+`metadata/api/service.rs` (341 of them), which is why `arm2-census.sh` prints `STUB` rather than
+`NO_ARM` for `getAuthTokensFromOTP`, `getAuthTokensFromTwoFactorAuthenticationRecoveryCode`,
+`initiateOTPProvisioning`, `getAuthTokensFromSSOExchangeToken`, `signUpInWorkspace`,
+`generateTwoFactorAuthenticationRecoveryCode`, `generateTwoFactorAuthenticationBackupCodes`,
+`verifyTwoFactorAuthenticationMethodForAuthenticatedUser`, `impersonate`, `stopImpersonation`,
+`activateWorkspace`, `findWorkspaceInvitations`.
+
+## The 19 rows, scored with the instrument's own two conditions
+
+`readiness.sh` reproduces the differ's classifier at `build-rest-route-artifact.py:281` (carrier
+implemented AND zero caller sites) and its output is tracked as
+`readiness-HEAD-2026-12-05.txt`:
+
+* closed by this branch, 1 row: `/auth/otp/provision-user` (`two_factor.rs:1809` on main) - arms=1,
+  regs=0, tool_legs=0 at HEAD.
+* carrier armed but callers remain, 6 rows: `/auth/workspace-invitations` (`account_tokens.rs:58`,
+  19 legs, and only its POST half - the GET half needs `findWorkspaceInvitations`, a stub),
+  `/auth/sign-up` (`routes.rs:18`, 17 legs), `/auth/tokens` (`:19`, 10), `/auth/token` (`:20`, 14),
+  `/auth/sign-out` (`:21`, 1), `/auth/impersonation/tokens` (`workspace_lifecycle.rs:1580`, 3 legs -
+  the differ maps it to `getAuthTokensFromLoginToken`, which I flag as a suspect mapping rather than
+  trust).
+* blocked on a stub root, 12 rows, including `/auth/workspace` (`workspace_lifecycle.rs:1577`) which
+  has no root in the instrument's map at all.
+
+## `/auth/me` re-probed live, and the cookie claim measured
+
+`probe-auth-me-status.py` against the running reference: `GET /auth/me` and `POST /auth/me` answer
+**404** `{"message":"Cannot GET /auth/me",...}` with no bearer and with an invalid bearer.
+`/auth/roles` is 404 on the reference too. `/rest/people` answers **403**
+`{"statusCode":403,"messages":["Missing authentication token"],"error":"FORBIDDEN_EXCEPTION"}`.
+So the 401-vs-403 pair the brief carries is the metadata plane's `extensions.code` and the REST
+guard's 403 on a different path, not the HTTP status of `/auth/me`. Output:
+`ref-auth-me-status-2026-12-05.txt`.
+
+`probe-ref-carrier-cookies.py` exercises the carriers with payloads invalid by construction, so
+nothing can be written on the reference, and measures the cookie contract: `signOut` answers
+`data {"signOut": true}` for an anonymous caller with **`set-cookie: None`** - a success path, which
+proves no-cookie-on-the-carrier on that root. The other five probes stop at
+`GRAPHQL_VALIDATION_FAILED` for a missing subfield selection, so their success-path cookie state is
+unmeasured here, and I did not mint a real credential on the reference because `signUp` persists a
+workspace and a user. One more shape correction from the same run: `initiateOTPProvisioning` is a
+**Mutation** on the reference (`Cannot query field "initiateOTPProvisioning" on type "Query"`), and
+the port's armed arm at `handlers.rs:273` is the differently-named
+`initiateOTPProvisioningForAuthenticatedUser`, so the differ's `OPS` pair for
+`/auth/otp/provision` names a root the port does not arm.
+
+## Why the window stayed shut even with the fleet idle
+
+At 07:00Z `cargo=0`, `rustc=0`, no `gate-batch.sh`/`test-workspace.sh` process - yet usable RAM is
+3.52 GiB and swap used is 5.44 GiB, because the compressor and the reference VM hold the rest. The
+first `window-wait2.sh` printed an empty swap value, and an empty value compared as `0 < 3`, which
+would have opened the window on a vacuous truth; the measurement is now python and a non-numeric
+field makes the loop skip instead of fire. `TEST=1 sh window-wait2.sh` prints the real numbers
+before the monitor is armed.
+
+
