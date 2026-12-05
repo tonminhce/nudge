@@ -27,3 +27,12 @@ POST /auth/workspace-invitations/accept signUpInWorkspace                       
 #   dispatch_public fn head  1444 -> 1445 (so :1452/:1465/:1479/:1480/:1481 in the earlier notes are now :1453/:1466/:1480/:1481/:1482)
 #   initiateOTPProvisioning  still lacks both guards: grep -c assert_enrollment_not_reserved_for_recovery handlers.rs = 0,
 #                            grep -c "AuthProvider::Impersonation" handlers.rs = 0
+
+# Read the new arm before scoring a row off it: sign_up_in_workspace (handlers.rs:2755) is a refusal
+# ladder only. It validates email/password against the reference DTO rules and then returns
+# forbidden("New workspace setup is disabled", SIGNUP_DISABLED) for every input; its own doc comment
+# (handlers.rs:2746-2753) says the join lives only in the auth plane. Supporting counts:
+#   grep -c invitationToken handlers.rs = 0
+#   join_workspace_if_invited: definition auth/account_tokens.rs:474, one caller :535 (the REST
+#     accept path registered at auth/account_tokens.rs:62-65)
+# So this arm does NOT carry the accept capability and /auth/workspace-invitations/accept stays open.

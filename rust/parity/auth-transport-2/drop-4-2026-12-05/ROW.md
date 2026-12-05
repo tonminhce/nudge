@@ -1350,14 +1350,19 @@ Re-running the same instrument against the merged tree (`../sso-drop-2026-12-05/
 gives a different arm table, because `metadata/api/handlers.rs` gained 352 lines in `origin/main`:
 
 - `signUpInWorkspace` had **no arm at all** at `66c93b19` (verified: `grep -c 'signUpInWorkspace" =>\|SIGN_UP_IN_WORKSPACE_FIELD =>' = 0`),
-  and now dispatches at `handlers.rs:1483` to the root `sign_up_in_workspace` (`:2755`), with the reference-measured
-  refusal ladder shipped alongside it. So `/auth/workspace-invitations/accept` moved from "no carrier counterpart"
-  to "droppable": fifteen → fourteen. What it still needs, and why this tip does not do it: six e2e legs are written
-  against the REST path (`rust/tools/e2e/account-tokens.inc.sh:210`, `:213`, `:217`, `:221`, `:242`, `:245`), the
-  mount pin in that file asserts exactly two registrations (`auth/account_tokens.rs:2019`), and the path is listed
-  in the still-mounted frame family (`auth/routes.rs:752`). Re-homing those six legs onto the carrier, retargeting
-  the mount count, and re-running that section's battery is a batch of its own, and it belongs to whichever lane
-  owns the account-tokens suite.
+  and now dispatches at `handlers.rs:1483` to the root `sign_up_in_workspace` (`:2755`). **Correction, measured after
+  I first wrote this bullet:** reading the root shows the arm is a refusal ladder only — it validates `email`
+  and `password` against the reference's DTO rules and then returns
+  `forbidden("New workspace setup is disabled", SIGNUP_DISABLED)` for every input; its own doc comment
+  (`handlers.rs:2746-2753`) says the join exists only in the auth plane. The evidence that it does not carry the
+  accept capability: `grep -c invitationToken rust/crates/server/src/metadata/api/handlers.rs` = **0**, and
+  `join_workspace_if_invited` (`auth/account_tokens.rs:474`) has exactly one caller — `auth/account_tokens.rs:535`,
+  inside the REST `accept_workspace_invitation` path registered at `auth/account_tokens.rs:62-65`. So dropping that
+  route today deletes the port's only invitation-join implementation. The row stays **open**: fifteen, not fourteen.
+  What closes it is a carrier root that performs the join from an `invitationToken`, which needs
+  `join_workspace_if_invited` exposed out of the auth module — a `metadata/api/handlers.rs` change, not this lane's file.
+  (The six e2e legs on the REST path are at `rust/tools/e2e/account-tokens.inc.sh:210`, `:213`, `:217`, `:221`, `:242`,
+  `:245`, and the mount pin `auth/account_tokens.rs:2019` asserts two registrations, so those move with the drop.)
 - `initiateOTPProvisioning` is still the guard gap it was: `handlers.rs` carries zero hits for
   `assert_enrollment_not_reserved_for_recovery` and zero for `AuthProvider::Impersonation`, so `/auth/otp/provision`
   stays open for the same reason, unchanged.
@@ -1366,9 +1371,68 @@ gives a different arm table, because `metadata/api/handlers.rs` gained 352 lines
 - Worth stating plainly, because the drop's justification depends on it: the three paths this tip removes all had
   live carrier arms **at the tree the binary was built from** (`getAuthTokensFromSSOExchangeToken` at `66c93b19:1455`,
   `getAuthTokensFromOTP` at `:1458`, `getAuthTokensFromTwoFactorAuthenticationRecoveryCode` at `:1459`), and the
-  the re-homed legs that exercise them are the ones that went green at `E2E_RC=0`. The `NO-ARM` labels quoted in
+  re-homed legs that exercise them are the ones that went green at `E2E_RC=0`. The `NO-ARM` labels quoted in
   the row table further up this file came from an earlier probe; the same instrument run on `66c93b19`
   (`../sso-drop-2026-12-05/carrier-arm-census-2026-12-05.txt`, lines 5/8/9) already read those three as armed, and
   it is that file's `signUpInWorkspace arm=none` (line 18) that the merge changed.
+
+## The `/auth/me` valid-credential leg is now measured, and it is still a 404
+
+The brief repeated the requirement, and the earlier capture could not answer it:
+`/tmp/nudge-ref-creds.json` holds only `email`/`origin`/`password`, so
+`ref-auth-me-status-2026-12-05.txt` printed `skipped, no stored token` for the row that mattered. With a live
+reference token available again, `../auth-me-2026-12-05/probe-ref-auth-me-live-token.py` walks every
+`/tmp/*ref-token*` file, keeps the one the reference actually authenticates (`currentUser { id }` returns a row;
+one of 44 files qualifies, length 668), and probes read-only. Full output kept in
+`../auth-me-2026-12-05/ref-auth-me-live-token-2026-12-06.txt`; the tokens themselves are never printed:
+
+    REF GET  /auth/me                    valid-token -> 404 application/json ['error','message','statusCode']
+    REF POST /auth/me                    valid-token -> 404 application/json ['error','message','statusCode']
+    REF GET  /definitely-not-a-route-xyz valid-token -> 200 text/html  (the SPA shell control)
+    REF POST /auth/sso/exchange-token    valid-token -> 404 application/json
+    REF POST /auth/otp/tokens            valid-token -> 404 application/json
+    REF GET  /auth/roles                 valid-token -> 404 application/json
+
+So the 401 requirement is now refuted by measurement rather than by argument: an authenticated caller gets the
+same three-key JSON frame as an unauthenticated one, which is what Nest's path table implies — routing is decided
+before any guard runs. The control in the same run rules out the alternative reading that the reference just
+returns 404 for everything: a non-`/auth` unknown path still answers `200 text/html`. `auth_me_answers_the_reference_frame`
+(`auth/routes.rs:694`) pins the measured frame; a pin asserting 401 would describe an endpoint the reference does
+not have, and the port does not have it either — its own `GET`/`POST /auth/me` bytes are already equal to the
+reference's (`../rest-surface-2026-12-05/header-frame-compare.txt:42-49`).
+
+## Second instrument on the fifteen: none of them is free to drop
+
+The row blocker is always stated as "the carrier has no counterpart yet", which is only the real blocker if the
+port itself depends on the route. `../sso-drop-2026-12-05/consumer-census.py` (output
+`consumer-census-2026-12-06.txt`) counts, per path, the callers in the shipped front-end sources
+(`rust/crates/front-app|front-ui|front-core/src`), the legs in `rust/tools/**/*.sh`, and `rust/crates` references
+outside the defining file, next to the carrier arm line:
+
+    /auth/sign-up                  client 1 (front-app/src/auth.rs:389)  e2e 15  arm handlers.rs:1482
+    /auth/tokens                   client 0  e2e 4   arm handlers.rs:1453
+    /auth/token                    client 0  e2e 7   arm handlers.rs:1481
+    /auth/sign-out                 client 0  e2e 1   arm handlers.rs:1480
+    /auth/otp/provision            client 0  e2e 3   arm handlers.rs:1466
+    /auth/otp/verify               client 0  e2e 2   no arm
+    /auth/otp/backup-codes         client 0  e2e 3   no arm
+    /auth/otp/recovery/generate    client 0  e2e 1   no arm
+    /auth/workspace                client 0  e2e 29  no arm
+    /auth/workspace/activate       client 0  e2e 2   no arm
+    /auth/impersonate              client 0  e2e 8   no arm
+    /auth/impersonation/tokens     client 0  e2e 2   arm handlers.rs:1453
+    /auth/stop-impersonation       client 0  e2e 4   no arm
+    /auth/workspace-invitations    client 0  e2e 21  no arm
+    /auth/workspace-invitations/accept client 0 e2e 6 arm handlers.rs:1483
+
+Two conclusions, both against a shortcut. First: **every one of the fifteen has at least one battery leg**
+(the minimum is one, on `/auth/sign-out` and `/auth/otp/recovery/generate`), so there is no row that closes by
+deleting a dead route — each drop has to re-home its legs, which is the work the blocker list describes.
+Second: the six routes that already have a carrier arm are not six closable rows either; the arm exists, but for
+the sign-in pair it is the cookie the REST plane provides, and for `signUpInWorkspace` it is a refusal ladder.
+`/auth/sign-up` is additionally the only one of the fifteen the shipped front-end calls
+(`front-app/src/auth.rs:389`), so its drop needs a client-side change as well, which is the front-ui lane's file.
+
+
 
 

@@ -1,0 +1,32 @@
+route                                    client e2e   rust  carrier arm (handlers.rs)
+POST /auth/sign-up                       1      15    0     handlers.rs:1482
+      client: src/auth.rs:389:            "/auth/sign-up",
+      e2e:    pg-shared.sh:127:# out of /auth/sign-up, and the parity fixt | measure-batch-ledger.sh:109:# own signing key, so /auth/sign | differ-fidelity-run.sh:51:# /auth/sign-up answer 500 `no enc | capture-event-bus-two-process.sh:95:sign_up="$(curl -s -X PO | capture-event-bus-two-process.sh:99:record "curl -s -X POST 
+POST /auth/tokens                        0      4     0     handlers.rs:1453
+      e2e:    e2e/workspace-lifecycle.inc.sh:139:post_cookie_flow /auth/to | e2e/impersonation-success.inc.sh:52:imp_post /auth/tokens "{ | auth-e2e.sh:410:post_cookie_flow /auth/tokens "{\"loginToken | auth-e2e.sh:432:post_cookie_flow /auth/tokens "{\"loginToken
+POST /auth/token                         0      7     0     handlers.rs:1481
+      e2e:    e2e/workspace-lifecycle.inc.sh:139:post_cookie_flow /auth/to | e2e/impersonation-success.inc.sh:52:imp_post /auth/tokens "{ | auth-e2e.sh:391:post_cookie_flow /auth/token "{\"refreshToke | auth-e2e.sh:396:post_cookie_flow /auth/token "{\"refreshToke | auth-e2e.sh:410:post_cookie_flow /auth/tokens "{\"loginToken
+POST /auth/sign-out                      0      1     0     handlers.rs:1480
+      e2e:    auth-e2e.sh:450:post_cookie_flow /auth/sign-out "{}" -H "coo
+POST /auth/otp/provision                 0      3     0     handlers.rs:1466
+      e2e:    e2e/two-factor.inc.sh:51:post /auth/otp/provision "{\"loginT | e2e/two-factor.inc.sh:59:post /auth/otp/provision "{\"loginT | auth-e2e.sh:223:# The metadata carrier of the dropped REST /
+POST /auth/otp/verify                    0      2     0     no arm
+      e2e:    e2e/two-factor.inc.sh:69:post /auth/otp/verify "{\"otp\":\"$ | e2e/two-factor.inc.sh:169:post /auth/otp/verify "{\"otp\":\"
+POST /auth/otp/backup-codes              0      3     0     no arm
+      e2e:    e2e/two-factor.inc.sh:136:post /auth/otp/backup-codes "{\"ot | auth-e2e.sh:97:# /auth/workspace-invitations/delete, /auth/o | auth-e2e.sh:213:# The metadata carrier of the dropped REST /
+POST /auth/otp/recovery/generate         0      1     0     no arm
+      e2e:    e2e/two-factor.inc.sh:130:post /auth/otp/recovery/generate "
+POST /auth/workspace                     0      29    0     no arm
+      e2e:    e2e/workspace-lifecycle.inc.sh:13:post /auth/workspace "{\"d | e2e/workspace-lifecycle.inc.sh:21:post /auth/workspace "{\"d | e2e/workspace-lifecycle.inc.sh:25:post /auth/workspace "{\"d | e2e/workspace-lifecycle.inc.sh:29:post /auth/workspace "{\"s | e2e/workspace-lifecycle.inc.sh:32:post /auth/workspace "{\"d
+POST /auth/workspace/activate            0      2     0     no arm
+      e2e:    e2e/workspace-lifecycle.inc.sh:50:post /auth/workspace/activ | e2e/workspace-lifecycle.inc.sh:54:post /auth/workspace/activ
+POST /auth/impersonate                   0      8     0     no arm
+      e2e:    e2e/workspace-lifecycle.inc.sh:73:post /auth/impersonate "{\ | e2e/workspace-lifecycle.inc.sh:76:post /auth/impersonate "{\ | e2e/workspace-lifecycle.inc.sh:80:post /auth/impersonate "{\ | e2e/workspace-lifecycle.inc.sh:84:post /auth/impersonate "{\ | e2e/workspace-lifecycle.inc.sh:88:post /auth/impersonate "{\
+POST /auth/impersonation/tokens          0      2     0     handlers.rs:1453
+      e2e:    e2e/workspace-lifecycle.inc.sh:103:post /auth/impersonation/ | e2e/impersonation-success.inc.sh:63:imp_post /auth/impersona
+POST /auth/stop-impersonation            0      4     0     no arm
+      e2e:    e2e/workspace-lifecycle.inc.sh:96:post /auth/stop-impersonat | e2e/workspace-lifecycle.inc.sh:99:post /auth/stop-impersonat | e2e/workspace-lifecycle.inc.sh:148:post_cookie_flow /auth/st | e2e/impersonation-success.inc.sh:81:IMP_STOP_RESPONSE="$(cur
+GET|POST /auth/workspace-invitations     0      21    0     no arm
+      e2e:    e2e/account-tokens.inc.sh:173:post /auth/workspace-invitatio | e2e/account-tokens.inc.sh:176:get /auth/workspace-invitation | e2e/account-tokens.inc.sh:179:post /auth/workspace-invitatio | e2e/account-tokens.inc.sh:187:get /auth/workspace-invitation | e2e/account-tokens.inc.sh:192:post /auth/workspace-invitatio
+POST /auth/workspace-invitations/accept  0      6     0     handlers.rs:1483
+      e2e:    e2e/account-tokens.inc.sh:210:post /auth/workspace-invitatio | e2e/account-tokens.inc.sh:213:post /auth/workspace-invitatio | e2e/account-tokens.inc.sh:217:post /auth/workspace-invitatio | e2e/account-tokens.inc.sh:221:post /auth/workspace-invitatio | e2e/account-tokens.inc.sh:242:post /auth/workspace-invitatio
