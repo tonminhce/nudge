@@ -1,0 +1,231 @@
+{
+  "note": "Shared input matrix for the workflow step-input resolver parity legs. Both the reference leg (the deployed twenty-shared resolver, executed offline) and the port leg (workflow/variable + workflow/filter) read THIS file, so the two answer sets are measured on identical inputs.",
+  "contexts": {
+    "core": {
+      "user": { "name": "John Doe", "age": 30, "tags": ["a", "b"] },
+      "step": {
+        "key with space": "spaced",
+        "key.with.dots": "dotted",
+        "0": "zero"
+      },
+      "list": ["a", { "x": "x1" }, [1, 2]],
+      "text": "hi",
+      "nullValue": null,
+      "empty": "",
+      "zero": 0,
+      "falseFlag": false,
+      "nested": { "child": null },
+      "deep": { "a": { "b": { "c": "leaf" } } },
+      "date": "2020-01-02T03:04:05.000Z",
+      "obj": { "true": "T", "null": "N", "5": "five" },
+      "@meta": "at-sign-value"
+    },
+    "falsy": {
+      "zero": 0,
+      "emptyString": "",
+      "falseFlag": false,
+      "nullValue": null,
+      "obj": { "p": 1 },
+      "list": [10, 20]
+    },
+    "fallbacks": {
+      "name": "Ada",
+      "blank": "",
+      "nulled": null,
+      "count": 7,
+      "flag": true,
+      "list": ["one", "two"]
+    }
+  },
+  "cases": [
+    { "id": "plain-name", "context": "core", "input": "{{user.name}}" },
+    { "id": "plain-number", "context": "core", "input": "{{user.age}}" },
+    { "id": "dotted-deep", "context": "core", "input": "{{deep.a.b.c}}" },
+    { "id": "missing-leaf", "context": "core", "input": "{{user.email}}" },
+    { "id": "missing-deep-path", "context": "core", "input": "{{missing.deep.path}}" },
+    { "id": "null-leaf", "context": "core", "input": "{{nullValue}}" },
+    { "id": "null-intermediate", "context": "core", "input": "{{nested.child}}" },
+    { "id": "past-null", "context": "core", "input": "{{nested.child.whatever}}" },
+    { "id": "past-null-deeper", "context": "core", "input": "{{nullValue.a.b}}" },
+    { "id": "empty-string-leaf", "context": "core", "input": "{{empty}}" },
+    { "id": "zero-leaf", "context": "core", "input": "{{zero}}" },
+    { "id": "false-leaf", "context": "core", "input": "{{falseFlag}}" },
+    { "id": "literal-bracket-space", "context": "core", "input": "{{step.[key with space]}}" },
+    { "id": "literal-bracket-dots", "context": "core", "input": "{{step.[key.with.dots]}}" },
+    { "id": "bracket-index", "context": "core", "input": "{{list.[0]}}" },
+    { "id": "bracket-index-nested", "context": "core", "input": "{{list.[1].x}}" },
+    { "id": "bracket-index-inner-array", "context": "core", "input": "{{list.[2].[1]}}" },
+    { "id": "dot-index-number", "context": "core", "input": "{{list.0}}" },
+    { "id": "dot-index-object", "context": "core", "input": "{{list.1.x}}" },
+    { "id": "array-length", "context": "core", "input": "{{list.length}}" },
+    { "id": "string-length", "context": "core", "input": "{{text.length}}" },
+    { "id": "array-index-then-length", "context": "core", "input": "{{list.0.length}}" },
+    { "id": "leading-zero-index", "context": "falsy", "input": "{{list.01}}" },
+    { "id": "plus-index", "context": "falsy", "input": "{{list.+1}}" },
+    { "id": "negative-index", "context": "falsy", "input": "{{list.[-1]}}" },
+    { "id": "inherited-prop", "context": "core", "input": "{{user.toString}}" },
+    { "id": "proto", "context": "core", "input": "{{user.__proto__}}" },
+    { "id": "has-own-property", "context": "core", "input": "{{user.hasOwnProperty}}" },
+    { "id": "string-method", "context": "core", "input": "{{text.constructor}}" },
+    { "id": "whole-context-dot", "context": "core", "input": "{{.}}" },
+    { "id": "whole-context-this", "context": "core", "input": "{{this}}" },
+    { "id": "whole-context-atroot", "context": "core", "input": "{{@root}}" },
+    { "id": "prefix-dot-path", "context": "falsy", "input": "{{./obj.p}}" },
+    { "id": "prefix-this-path", "context": "falsy", "input": "{{this.obj.p}}" },
+    { "id": "prefix-atroot-path", "context": "falsy", "input": "{{@root.obj.p}}" },
+    { "id": "prefix-dot-slash-only", "context": "falsy", "input": "{{./}}" },
+    { "id": "prefix-atroot-double-dot", "context": "falsy", "input": "{{@root..obj}}" },
+    { "id": "prefix-atroot-falsy-walk", "context": "falsy", "input": "{{@root.zero.missing}}" },
+    { "id": "prefix-root-null-walk", "context": "falsy", "input": "{{@root.nullValue.x}}" },
+    { "id": "prefix-this-falsy-walk", "context": "falsy", "input": "{{this.zero.missing}}" },
+    { "id": "bare-at-key", "context": "core", "input": "{{@meta}}" },
+    { "id": "at-helper", "context": "core", "input": "{{@index}}" },
+    { "id": "literal-true", "context": "core", "input": "{{true}}" },
+    { "id": "literal-false", "context": "core", "input": "{{false}}" },
+    { "id": "literal-null", "context": "core", "input": "{{null}}" },
+    { "id": "literal-undefined", "context": "core", "input": "{{undefined}}" },
+    { "id": "literal-integer", "context": "core", "input": "{{42}}" },
+    { "id": "literal-negative", "context": "core", "input": "{{-7}}" },
+    { "id": "literal-decimal", "context": "core", "input": "{{1.5}}" },
+    { "id": "literal-double-minus", "context": "core", "input": "{{--3}}" },
+    { "id": "literal-exponent", "context": "core", "input": "{{1e5}}" },
+    { "id": "literal-trailing-dot", "context": "core", "input": "{{3.}}" },
+    { "id": "quoted-double", "context": "core", "input": "{{\"quoted\"}}" },
+    { "id": "quoted-single", "context": "core", "input": "{{'single'}}" },
+    { "id": "keyword-key-true", "context": "core", "input": "{{obj.[true]}}" },
+    { "id": "keyword-key-null", "context": "core", "input": "{{obj.[null]}}" },
+    { "id": "keyword-key-number", "context": "core", "input": "{{obj.[5]}}" },
+    { "id": "dot-then-keyword", "context": "core", "input": "{{obj.true}}" },
+    { "id": "parent-scope", "context": "core", "input": "{{../user.name}}" },
+    { "id": "parent-scope-inside", "context": "core", "input": "{{user/../name}}" },
+    { "id": "empty-token", "context": "core", "input": "{{}}" },
+    { "id": "whitespace-token", "context": "core", "input": "{{   }}" },
+    { "id": "unclosed-bracket", "context": "core", "input": "{{step.[unclosed}}" },
+    { "id": "not-a-token", "context": "core", "input": "plain text" },
+    { "id": "double-brace-wrap", "context": "core", "input": "{{{{user.name}}}}" },
+    { "id": "adjacent-tokens", "context": "core", "input": "{{user.name}}-{{user.age}}" },
+    { "id": "padded-token", "context": "core", "input": " {{user.name}} " },
+    { "id": "inner-space-around", "context": "core", "input": "{{ user.name }}" },
+    { "id": "trailing-expression", "context": "core", "input": "{{user.name ignored}}" },
+    { "id": "trailing-bracket-expression", "context": "core", "input": "{{step.[key with space] ignored}}" },
+    { "id": "double-dot-in-path", "context": "core", "input": "{{deep..a}}" },
+    { "id": "trailing-dot", "context": "core", "input": "{{deep.a.}}" },
+    { "id": "leading-dot-path", "context": "falsy", "input": "{{.obj.p}}" },
+    { "id": "default-fallback-present", "context": "fallbacks", "input": "{{name | default: \"Grace\"}}" },
+    { "id": "default-fallback-missing", "context": "fallbacks", "input": "{{nobody | default: \"Grace\"}}" },
+    { "id": "default-fallback-null", "context": "fallbacks", "input": "{{nulled | default: \"Grace\"}}" },
+    { "id": "default-fallback-empty", "context": "fallbacks", "input": "{{blank | default: \"Grace\"}}" },
+    { "id": "default-fallback-single-token", "context": "fallbacks", "input": "{{missing | default: \"x\"}} " },
+    { "id": "pipe-no-space", "context": "fallbacks", "input": "{{name|default:\"Grace\"}}" },
+    { "id": "unknown-filter", "context": "fallbacks", "input": "{{name | uppercase}}" },
+    { "id": "unclosed-brace-input", "context": "core", "input": "Hi {{user.name" },
+    { "id": "token-then-brace", "context": "core", "input": "{{user.name}} {{broken" }
+  ],
+  "inputTrees": [
+    {
+      "id": "object-string-value",
+      "context": "core",
+      "input": { "name": "{{user.name}}", "age": "{{user.age}}" }
+    },
+    {
+      "id": "object-missing-key",
+      "context": "core",
+      "input": { "kept": "yes", "gone": "{{no.such.key}}" }
+    },
+    {
+      "id": "object-null-key",
+      "context": "core",
+      "input": { "kept": "yes", "nulled": "{{nullValue}}" }
+    },
+    {
+      "id": "object-empty-key",
+      "context": "core",
+      "input": { "{{user.name}}": "value" }
+    },
+    {
+      "id": "object-missing-key-as-key",
+      "context": "core",
+      "input": { "{{no.such.key}}": "value" }
+    },
+    {
+      "id": "object-number-key",
+      "context": "core",
+      "input": { "{{user.age}}": "value" }
+    },
+    {
+      "id": "array-with-missing",
+      "context": "core",
+      "input": ["{{user.name}}", "{{no.such.key}}", "flat"]
+    },
+    {
+      "id": "array-with-object",
+      "context": "core",
+      "input": ["{{list}}", "{{deep}}"]
+    },
+    {
+      "id": "nested-object",
+      "context": "core",
+      "input": { "outer": { "inner": "{{user.tags}}", "lit": 5, "flag": false } }
+    },
+    {
+      "id": "null-input",
+      "context": "core",
+      "input": null
+    },
+    {
+      "id": "number-input",
+      "context": "core",
+      "input": 12
+    },
+    {
+      "id": "bool-input",
+      "context": "core",
+      "input": true
+    },
+    {
+      "id": "template-number-leaf",
+      "context": "core",
+      "input": "id={{user.age}}"
+    },
+    {
+      "id": "template-missing",
+      "context": "core",
+      "input": "id={{no.such.key}}"
+    },
+    {
+      "id": "template-null",
+      "context": "core",
+      "input": "id={{nullValue}}"
+    },
+    {
+      "id": "template-object",
+      "context": "core",
+      "input": "id={{deep.a}}"
+    },
+    {
+      "id": "template-array",
+      "context": "core",
+      "input": "id={{list}}"
+    },
+    {
+      "id": "template-bool",
+      "context": "core",
+      "input": "id={{falseFlag}}"
+    },
+    {
+      "id": "template-empty-string",
+      "context": "core",
+      "input": "id={{empty}}"
+    },
+    {
+      "id": "template-fallback",
+      "context": "fallbacks",
+      "input": "hi {{name | default: \"Grace\"}}"
+    },
+    {
+      "id": "template-fallback-missing",
+      "context": "fallbacks",
+      "input": "hi {{nobody | default: \"Grace\"}}"
+    }
+  ]
+}

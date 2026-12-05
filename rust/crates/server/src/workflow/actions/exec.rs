@@ -1268,10 +1268,6 @@ pub fn form_action_output() -> ActionOutput {
     ActionOutput::suspended(Value::Object(wait))
 }
 
-pub fn unsupported_action(kind: WorkflowActionType) -> &'static str {
-    kind.as_str()
-}
-
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct EmailPlan {
     pub mode: &'static str,
@@ -3064,7 +3060,7 @@ pub const LOGIC_FUNCTION_NOT_A_LOGIC_FUNCTION_ACTION: &str = "Step is not a logi
 pub const LOGIC_FUNCTION_TRANSPILE_DISABLED_MESSAGE: &str = "Logic function transpilation is disabled. Set LOGIC_FUNCTION_TYPE to LOCAL or LAMBDA to enable.";
 pub const LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE: &str =
     "Logic function execution is disabled. Set LOGIC_FUNCTION_TYPE to LOCAL or LAMBDA to enable.";
-pub const MCP_TOOL_DISABLED_MESSAGE: &str = "WorkflowActionType 'MCP_TOOL' is not enabled";
+pub const ACTION_TYPE_NOT_ENABLED_MESSAGE: &str = "WorkflowActionType '{type}' is not enabled";
 pub const MCP_TOOL_SERVER_NOT_FOUND_MESSAGE: &str = "MCP server with id {id} not found";
 pub const MCP_TOOL_SERVER_INACTIVE_MESSAGE: &str = "MCP server {label} is inactive";
 pub const MCP_TOOL_TOOL_NOT_FOUND_MESSAGE: &str =
@@ -3072,6 +3068,10 @@ pub const MCP_TOOL_TOOL_NOT_FOUND_MESSAGE: &str =
 pub const MCP_TOOL_INVALID_ARGUMENTS_MESSAGE: &str =
     "Tool input of {tool_name} must resolve to an object";
 pub const MCP_TOOL_REPORTED_ERROR_MESSAGE: &str = "The MCP server reported an error";
+
+pub fn action_type_not_enabled_message(kind: WorkflowActionType) -> String {
+    ACTION_TYPE_NOT_ENABLED_MESSAGE.replace("{type}", kind.as_str())
+}
 
 fn js_text(value: &Value) -> String {
     match value {

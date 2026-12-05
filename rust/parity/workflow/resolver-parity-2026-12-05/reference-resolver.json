@@ -1,0 +1,2155 @@
+{
+  "capturedVia": "node execution of the deployed twenty-shared resolver modules read out of the twenty-ref container (the reference is never written to)",
+  "modules": {
+    "variable-resolver.mjs": "packages/twenty-shared/dist/utils/variable-resolver.mjs",
+    "evalFromContext.mjs": "packages/twenty-shared/dist/utils/evalFromContext.mjs",
+    "validation/isDefined.mjs": "packages/twenty-shared/dist/utils/validation/isDefined.mjs",
+    "guards": "@sniptt/guards shipped build, copied verbatim rather than reimplemented"
+  },
+  "stateLegend": {
+    "undefined": "the resolver returned JavaScript undefined",
+    "null": "the resolver returned null",
+    "value": "the resolver returned a defined non-null value; json holds the serialization",
+    "threw": "the resolver threw; threw holds the message"
+  },
+  "matrix": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/workflow-tier/rust/parity/workflow/resolve-matrix.json",
+  "cases": [
+    {
+      "id": "plain-name",
+      "context": "core",
+      "input": "{{user.name}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"John Doe\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"John Doe\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "plain-number",
+      "context": "core",
+      "input": "{{user.age}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "30",
+        "type": "number"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"30\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "dotted-deep",
+      "context": "core",
+      "input": "{{deep.a.b.c}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"leaf\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"leaf\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "missing-leaf",
+      "context": "core",
+      "input": "{{user.email}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "missing-deep-path",
+      "context": "core",
+      "input": "{{missing.deep.path}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "null-leaf",
+      "context": "core",
+      "input": "{{nullValue}}",
+      "whole": {
+        "threw": null,
+        "state": "null",
+        "json": "null",
+        "type": "object"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"null\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "null-intermediate",
+      "context": "core",
+      "input": "{{nested.child}}",
+      "whole": {
+        "threw": null,
+        "state": "null",
+        "json": "null",
+        "type": "object"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"null\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "past-null",
+      "context": "core",
+      "input": "{{nested.child.whatever}}",
+      "whole": {
+        "threw": null,
+        "state": "null",
+        "json": "null",
+        "type": "object"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"null\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "past-null-deeper",
+      "context": "core",
+      "input": "{{nullValue.a.b}}",
+      "whole": {
+        "threw": null,
+        "state": "null",
+        "json": "null",
+        "type": "object"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"null\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "empty-string-leaf",
+      "context": "core",
+      "input": "{{empty}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "zero-leaf",
+      "context": "core",
+      "input": "{{zero}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "0",
+        "type": "number"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"0\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "false-leaf",
+      "context": "core",
+      "input": "{{falseFlag}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "false",
+        "type": "boolean"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"false\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "literal-bracket-space",
+      "context": "core",
+      "input": "{{step.[key with space]}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"spaced\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"spaced\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "literal-bracket-dots",
+      "context": "core",
+      "input": "{{step.[key.with.dots]}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"dotted\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"dotted\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "bracket-index",
+      "context": "core",
+      "input": "{{list.[0]}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"a\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"a\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "bracket-index-nested",
+      "context": "core",
+      "input": "{{list.[1].x}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"x1\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"x1\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "bracket-index-inner-array",
+      "context": "core",
+      "input": "{{list.[2].[1]}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "2",
+        "type": "number"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"2\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "dot-index-number",
+      "context": "core",
+      "input": "{{list.0}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "dot-index-object",
+      "context": "core",
+      "input": "{{list.1.x}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"x1\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"x1\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "array-length",
+      "context": "core",
+      "input": "{{list.length}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "3",
+        "type": "number"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"3\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "string-length",
+      "context": "core",
+      "input": "{{text.length}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "2",
+        "type": "number"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"2\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "array-index-then-length",
+      "context": "core",
+      "input": "{{list.0.length}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "1",
+        "type": "number"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"1\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "leading-zero-index",
+      "context": "falsy",
+      "input": "{{list.01}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "plus-index",
+      "context": "falsy",
+      "input": "{{list.+1}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "negative-index",
+      "context": "falsy",
+      "input": "{{list.[-1]}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "inherited-prop",
+      "context": "core",
+      "input": "{{user.toString}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "proto",
+      "context": "core",
+      "input": "{{user.__proto__}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "has-own-property",
+      "context": "core",
+      "input": "{{user.hasOwnProperty}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "string-method",
+      "context": "core",
+      "input": "{{text.constructor}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "whole-context-dot",
+      "context": "core",
+      "input": "{{.}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "{\"user\":{\"name\":\"John Doe\",\"age\":30,\"tags\":[\"a\",\"b\"]},\"step\":{\"0\":\"zero\",\"key with space\":\"spaced\",\"key.with.dots\":\"dotted\"},\"list\":[\"a\",{\"x\":\"x1\"},[1,2]],\"text\":\"hi\",\"nullValue\":null,\"empty\":\"\",\"zero\":0,\"falseFlag\":false,\"nested\":{\"child\":null},\"deep\":{\"a\":{\"b\":{\"c\":\"leaf\"}}},\"date\":\"2020-01-02T03:04:05.000Z\",\"obj\":{\"5\":\"five\",\"true\":\"T\",\"null\":\"N\"},\"@meta\":\"at-sign-value\"}",
+        "type": "object"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"{\\\"user\\\":{\\\"name\\\":\\\"John Doe\\\",\\\"age\\\":30,\\\"tags\\\":[\\\"a\\\",\\\"b\\\"]},\\\"step\\\":{\\\"0\\\":\\\"zero\\\",\\\"key with space\\\":\\\"spaced\\\",\\\"key.with.dots\\\":\\\"dotted\\\"},\\\"list\\\":[\\\"a\\\",{\\\"x\\\":\\\"x1\\\"},[1,2]],\\\"text\\\":\\\"hi\\\",\\\"nullValue\\\":null,\\\"empty\\\":\\\"\\\",\\\"zero\\\":0,\\\"falseFlag\\\":false,\\\"nested\\\":{\\\"child\\\":null},\\\"deep\\\":{\\\"a\\\":{\\\"b\\\":{\\\"c\\\":\\\"leaf\\\"}}},\\\"date\\\":\\\"2020-01-02T03:04:05.000Z\\\",\\\"obj\\\":{\\\"5\\\":\\\"five\\\",\\\"true\\\":\\\"T\\\",\\\"null\\\":\\\"N\\\"},\\\"@meta\\\":\\\"at-sign-value\\\"}\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "whole-context-this",
+      "context": "core",
+      "input": "{{this}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "{\"user\":{\"name\":\"John Doe\",\"age\":30,\"tags\":[\"a\",\"b\"]},\"step\":{\"0\":\"zero\",\"key with space\":\"spaced\",\"key.with.dots\":\"dotted\"},\"list\":[\"a\",{\"x\":\"x1\"},[1,2]],\"text\":\"hi\",\"nullValue\":null,\"empty\":\"\",\"zero\":0,\"falseFlag\":false,\"nested\":{\"child\":null},\"deep\":{\"a\":{\"b\":{\"c\":\"leaf\"}}},\"date\":\"2020-01-02T03:04:05.000Z\",\"obj\":{\"5\":\"five\",\"true\":\"T\",\"null\":\"N\"},\"@meta\":\"at-sign-value\"}",
+        "type": "object"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"{\\\"user\\\":{\\\"name\\\":\\\"John Doe\\\",\\\"age\\\":30,\\\"tags\\\":[\\\"a\\\",\\\"b\\\"]},\\\"step\\\":{\\\"0\\\":\\\"zero\\\",\\\"key with space\\\":\\\"spaced\\\",\\\"key.with.dots\\\":\\\"dotted\\\"},\\\"list\\\":[\\\"a\\\",{\\\"x\\\":\\\"x1\\\"},[1,2]],\\\"text\\\":\\\"hi\\\",\\\"nullValue\\\":null,\\\"empty\\\":\\\"\\\",\\\"zero\\\":0,\\\"falseFlag\\\":false,\\\"nested\\\":{\\\"child\\\":null},\\\"deep\\\":{\\\"a\\\":{\\\"b\\\":{\\\"c\\\":\\\"leaf\\\"}}},\\\"date\\\":\\\"2020-01-02T03:04:05.000Z\\\",\\\"obj\\\":{\\\"5\\\":\\\"five\\\",\\\"true\\\":\\\"T\\\",\\\"null\\\":\\\"N\\\"},\\\"@meta\\\":\\\"at-sign-value\\\"}\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "whole-context-atroot",
+      "context": "core",
+      "input": "{{@root}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "{\"user\":{\"name\":\"John Doe\",\"age\":30,\"tags\":[\"a\",\"b\"]},\"step\":{\"0\":\"zero\",\"key with space\":\"spaced\",\"key.with.dots\":\"dotted\"},\"list\":[\"a\",{\"x\":\"x1\"},[1,2]],\"text\":\"hi\",\"nullValue\":null,\"empty\":\"\",\"zero\":0,\"falseFlag\":false,\"nested\":{\"child\":null},\"deep\":{\"a\":{\"b\":{\"c\":\"leaf\"}}},\"date\":\"2020-01-02T03:04:05.000Z\",\"obj\":{\"5\":\"five\",\"true\":\"T\",\"null\":\"N\"},\"@meta\":\"at-sign-value\"}",
+        "type": "object"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"{\\\"user\\\":{\\\"name\\\":\\\"John Doe\\\",\\\"age\\\":30,\\\"tags\\\":[\\\"a\\\",\\\"b\\\"]},\\\"step\\\":{\\\"0\\\":\\\"zero\\\",\\\"key with space\\\":\\\"spaced\\\",\\\"key.with.dots\\\":\\\"dotted\\\"},\\\"list\\\":[\\\"a\\\",{\\\"x\\\":\\\"x1\\\"},[1,2]],\\\"text\\\":\\\"hi\\\",\\\"nullValue\\\":null,\\\"empty\\\":\\\"\\\",\\\"zero\\\":0,\\\"falseFlag\\\":false,\\\"nested\\\":{\\\"child\\\":null},\\\"deep\\\":{\\\"a\\\":{\\\"b\\\":{\\\"c\\\":\\\"leaf\\\"}}},\\\"date\\\":\\\"2020-01-02T03:04:05.000Z\\\",\\\"obj\\\":{\\\"5\\\":\\\"five\\\",\\\"true\\\":\\\"T\\\",\\\"null\\\":\\\"N\\\"},\\\"@meta\\\":\\\"at-sign-value\\\"}\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "prefix-dot-path",
+      "context": "falsy",
+      "input": "{{./obj.p}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "1",
+        "type": "number"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"1\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "prefix-this-path",
+      "context": "falsy",
+      "input": "{{this.obj.p}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "1",
+        "type": "number"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"1\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "prefix-atroot-path",
+      "context": "falsy",
+      "input": "{{@root.obj.p}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "1",
+        "type": "number"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"1\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "prefix-dot-slash-only",
+      "context": "falsy",
+      "input": "{{./}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "{\"zero\":0,\"emptyString\":\"\",\"falseFlag\":false,\"nullValue\":null,\"obj\":{\"p\":1},\"list\":[10,20]}",
+        "type": "object"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"{\\\"zero\\\":0,\\\"emptyString\\\":\\\"\\\",\\\"falseFlag\\\":false,\\\"nullValue\\\":null,\\\"obj\\\":{\\\"p\\\":1},\\\"list\\\":[10,20]}\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "prefix-atroot-double-dot",
+      "context": "falsy",
+      "input": "{{@root..obj}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "{\"zero\":0,\"emptyString\":\"\",\"falseFlag\":false,\"nullValue\":null,\"obj\":{\"p\":1},\"list\":[10,20]}",
+        "type": "object"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"{\\\"zero\\\":0,\\\"emptyString\\\":\\\"\\\",\\\"falseFlag\\\":false,\\\"nullValue\\\":null,\\\"obj\\\":{\\\"p\\\":1},\\\"list\\\":[10,20]}\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "prefix-atroot-falsy-walk",
+      "context": "falsy",
+      "input": "{{@root.zero.missing}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "0",
+        "type": "number"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"0\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "prefix-root-null-walk",
+      "context": "falsy",
+      "input": "{{@root.nullValue.x}}",
+      "whole": {
+        "threw": null,
+        "state": "null",
+        "json": "null",
+        "type": "object"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"null\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "prefix-this-falsy-walk",
+      "context": "falsy",
+      "input": "{{this.zero.missing}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "bare-at-key",
+      "context": "core",
+      "input": "{{@meta}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "at-helper",
+      "context": "core",
+      "input": "{{@index}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "literal-true",
+      "context": "core",
+      "input": "{{true}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"true\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "literal-false",
+      "context": "core",
+      "input": "{{false}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "false",
+        "type": "boolean"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"false\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "literal-null",
+      "context": "core",
+      "input": "{{null}}",
+      "whole": {
+        "threw": null,
+        "state": "null",
+        "json": "null",
+        "type": "object"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"null\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "literal-undefined",
+      "context": "core",
+      "input": "{{undefined}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "literal-integer",
+      "context": "core",
+      "input": "{{42}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "42",
+        "type": "number"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"42\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "literal-negative",
+      "context": "core",
+      "input": "{{-7}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "-7",
+        "type": "number"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"-7\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "literal-decimal",
+      "context": "core",
+      "input": "{{1.5}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "1.5",
+        "type": "number"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"1.5\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "literal-double-minus",
+      "context": "core",
+      "input": "{{--3}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "literal-exponent",
+      "context": "core",
+      "input": "{{1e5}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "literal-trailing-dot",
+      "context": "core",
+      "input": "{{3.}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "quoted-double",
+      "context": "core",
+      "input": "{{\"quoted\"}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"quoted\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"quoted\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "quoted-single",
+      "context": "core",
+      "input": "{{'single'}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"single\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"single\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "keyword-key-true",
+      "context": "core",
+      "input": "{{obj.[true]}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"T\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"T\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "keyword-key-null",
+      "context": "core",
+      "input": "{{obj.[null]}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"N\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"N\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "keyword-key-number",
+      "context": "core",
+      "input": "{{obj.[5]}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"five\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"five\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "dot-then-keyword",
+      "context": "core",
+      "input": "{{obj.true}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "parent-scope",
+      "context": "core",
+      "input": "{{../user.name}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "parent-scope-inside",
+      "context": "core",
+      "input": "{{user/../name}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "empty-token",
+      "context": "core",
+      "input": "{{}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"{{}}\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"{{}}\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "false",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "whitespace-token",
+      "context": "core",
+      "input": "{{   }}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "unclosed-bracket",
+      "context": "core",
+      "input": "{{step.[unclosed}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "not-a-token",
+      "context": "core",
+      "input": "plain text",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"plain text\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"plain text\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "false",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "double-brace-wrap",
+      "context": "core",
+      "input": "{{{{user.name}}}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"{{John Doe}}\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"{{John Doe}}\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "adjacent-tokens",
+      "context": "core",
+      "input": "{{user.name}}-{{user.age}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"John Doe-30\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"John Doe-30\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "padded-token",
+      "context": "core",
+      "input": " {{user.name}} ",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\" John Doe \"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\" John Doe \"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "inner-space-around",
+      "context": "core",
+      "input": "{{ user.name }}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"John Doe\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"John Doe\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "trailing-expression",
+      "context": "core",
+      "input": "{{user.name ignored}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"John Doe\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"John Doe\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "trailing-bracket-expression",
+      "context": "core",
+      "input": "{{step.[key with space] ignored}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"spaced\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"spaced\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "double-dot-in-path",
+      "context": "core",
+      "input": "{{deep..a}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "{\"a\":{\"b\":{\"c\":\"leaf\"}}}",
+        "type": "object"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"{\\\"a\\\":{\\\"b\\\":{\\\"c\\\":\\\"leaf\\\"}}}\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "trailing-dot",
+      "context": "core",
+      "input": "{{deep.a.}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "{\"b\":{\"c\":\"leaf\"}}",
+        "type": "object"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"{\\\"b\\\":{\\\"c\\\":\\\"leaf\\\"}}\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "leading-dot-path",
+      "context": "falsy",
+      "input": "{{.obj.p}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "default-fallback-present",
+      "context": "fallbacks",
+      "input": "{{name | default: \"Grace\"}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"Ada\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"Ada\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "default-fallback-missing",
+      "context": "fallbacks",
+      "input": "{{nobody | default: \"Grace\"}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "default-fallback-null",
+      "context": "fallbacks",
+      "input": "{{nulled | default: \"Grace\"}}",
+      "whole": {
+        "threw": null,
+        "state": "null",
+        "json": "null",
+        "type": "object"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"null\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "default-fallback-empty",
+      "context": "fallbacks",
+      "input": "{{blank | default: \"Grace\"}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "default-fallback-single-token",
+      "context": "fallbacks",
+      "input": "{{missing | default: \"x\"}} ",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined \"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined \"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "pipe-no-space",
+      "context": "fallbacks",
+      "input": "{{name|default:\"Grace\"}}",
+      "whole": {
+        "threw": null,
+        "state": "undefined",
+        "json": null
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"undefined\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "unknown-filter",
+      "context": "fallbacks",
+      "input": "{{name | uppercase}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"Ada\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"Ada\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "unclosed-brace-input",
+      "context": "core",
+      "input": "Hi {{user.name",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"Hi {{user.name\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"Hi {{user.name\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "false",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "token-then-brace",
+      "context": "core",
+      "input": "{{user.name}} {{broken",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"John Doe {{broken\"",
+        "type": "string"
+      },
+      "template": {
+        "threw": null,
+        "state": "value",
+        "json": "\"John Doe {{broken\"",
+        "type": "string"
+      },
+      "isReference": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    }
+  ],
+  "trees": [
+    {
+      "id": "object-string-value",
+      "context": "core",
+      "input": {
+        "name": "{{user.name}}",
+        "age": "{{user.age}}"
+      },
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "{\"name\":\"John Doe\",\"age\":30}",
+        "type": "object"
+      }
+    },
+    {
+      "id": "object-missing-key",
+      "context": "core",
+      "input": {
+        "kept": "yes",
+        "gone": "{{no.such.key}}"
+      },
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "{\"kept\":\"yes\"}",
+        "type": "object"
+      }
+    },
+    {
+      "id": "object-null-key",
+      "context": "core",
+      "input": {
+        "kept": "yes",
+        "nulled": "{{nullValue}}"
+      },
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "{\"kept\":\"yes\",\"nulled\":null}",
+        "type": "object"
+      }
+    },
+    {
+      "id": "object-empty-key",
+      "context": "core",
+      "input": {
+        "{{user.name}}": "value"
+      },
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "{\"John Doe\":\"value\"}",
+        "type": "object"
+      }
+    },
+    {
+      "id": "object-missing-key-as-key",
+      "context": "core",
+      "input": {
+        "{{no.such.key}}": "value"
+      },
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "{\"undefined\":\"value\"}",
+        "type": "object"
+      }
+    },
+    {
+      "id": "object-number-key",
+      "context": "core",
+      "input": {
+        "{{user.age}}": "value"
+      },
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "{\"30\":\"value\"}",
+        "type": "object"
+      }
+    },
+    {
+      "id": "array-with-missing",
+      "context": "core",
+      "input": [
+        "John Doe",
+        null,
+        "flat"
+      ],
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "[\"John Doe\",null,\"flat\"]",
+        "type": "array"
+      }
+    },
+    {
+      "id": "array-with-object",
+      "context": "core",
+      "input": [
+        [
+          "a",
+          {
+            "x": "x1"
+          },
+          [
+            1,
+            2
+          ]
+        ],
+        {
+          "a": {
+            "b": {
+              "c": "leaf"
+            }
+          }
+        }
+      ],
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "[[\"a\",{\"x\":\"x1\"},[1,2]],{\"a\":{\"b\":{\"c\":\"leaf\"}}}]",
+        "type": "array"
+      }
+    },
+    {
+      "id": "nested-object",
+      "context": "core",
+      "input": {
+        "outer": {
+          "inner": "{{user.tags}}",
+          "lit": 5,
+          "flag": false
+        }
+      },
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "{\"outer\":{\"inner\":[\"a\",\"b\"],\"lit\":5,\"flag\":false}}",
+        "type": "object"
+      }
+    },
+    {
+      "id": "null-input",
+      "context": "core",
+      "input": null,
+      "whole": {
+        "threw": null,
+        "state": "null",
+        "json": "null",
+        "type": "object"
+      }
+    },
+    {
+      "id": "number-input",
+      "context": "core",
+      "input": 12,
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "12",
+        "type": "number"
+      }
+    },
+    {
+      "id": "bool-input",
+      "context": "core",
+      "input": true,
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "true",
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "template-number-leaf",
+      "context": "core",
+      "input": "id={{user.age}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"id=30\"",
+        "type": "string"
+      }
+    },
+    {
+      "id": "template-missing",
+      "context": "core",
+      "input": "id={{no.such.key}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"id=undefined\"",
+        "type": "string"
+      }
+    },
+    {
+      "id": "template-null",
+      "context": "core",
+      "input": "id={{nullValue}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"id=null\"",
+        "type": "string"
+      }
+    },
+    {
+      "id": "template-object",
+      "context": "core",
+      "input": "id={{deep.a}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"id={\\\"b\\\":{\\\"c\\\":\\\"leaf\\\"}}\"",
+        "type": "string"
+      }
+    },
+    {
+      "id": "template-array",
+      "context": "core",
+      "input": "id={{list}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"id=[\\\"a\\\",{\\\"x\\\":\\\"x1\\\"},[1,2]]\"",
+        "type": "string"
+      }
+    },
+    {
+      "id": "template-bool",
+      "context": "core",
+      "input": "id={{falseFlag}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"id=false\"",
+        "type": "string"
+      }
+    },
+    {
+      "id": "template-empty-string",
+      "context": "core",
+      "input": "id={{empty}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"id=\"",
+        "type": "string"
+      }
+    },
+    {
+      "id": "template-fallback",
+      "context": "fallbacks",
+      "input": "hi {{name | default: \"Grace\"}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"hi Ada\"",
+        "type": "string"
+      }
+    },
+    {
+      "id": "template-fallback-missing",
+      "context": "fallbacks",
+      "input": "hi {{nobody | default: \"Grace\"}}",
+      "whole": {
+        "threw": null,
+        "state": "value",
+        "json": "\"hi undefined\"",
+        "type": "string"
+      }
+    }
+  ]
+}
