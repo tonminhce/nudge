@@ -1,0 +1,19 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 40.31s
+     Running unittests src/lib.rs (target/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+
+thread 'metadata::api::handlers::tests::the_metadata_mutation_root_delete_workspace_invitation_answers_the_service_outcome' (45638883) panicked at crates/server/src/metadata/api/handlers.rs:8990:14:
+seeding an app token: Database(PgDatabaseError { severity: Error, code: "23503", message: "insert or update on table \"appToken\" violates foreign key constraint \"FK_d6ae19a7aa2bbd4919053257772\"", detail: Some("Key (workspaceId)=(cc424cb8-7b48-4ecb-8a6e-192e0fdb2f44) is not present in table \"workspace\"."), hint: None, position: None, where: None, schema: Some("core"), table: Some("appToken"), column: None, data_type: None, constraint: Some("FK_d6ae19a7aa2bbd4919053257772"), file: Some("ri_triggers.c"), line: Some(2663), routine: Some("ri_ReportViolation") })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test metadata::api::handlers::tests::the_metadata_mutation_root_delete_workspace_invitation_answers_the_service_outcome ... FAILED
+
+failures:
+
+failures:
+    metadata::api::handlers::tests::the_metadata_mutation_root_delete_workspace_invitation_answers_the_service_outcome
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2694 filtered out; finished in 0.80s
+
+error: test failed, to rerun pass `-p nudge-server --lib`

@@ -1,0 +1,11 @@
+REF_TOKEN=ok len=668 PORT_TOKEN=ok len=590
+REF_CENSUS_BEFORE=b'{"data":{"objectRecordCounts":[{"totalCount":0},{"totalCount":0},{"totalCount":0},{"totalC'
+ref/metadata Workspace     status=200 field_count=61
+port/metadata Workspace    status=200 field_count=61
+FIELD_COUNT ref=61 port=61
+ONLY_IN_REFERENCE=0 []
+ONLY_IN_PORT=0 []
+ref/metadata current       status=200 keys=None error="Cannot query field \"domainName\" on type \"Workspace\"."
+port/metadata current      status=200 keys=None error="Cannot query field \"domainName\" on type \"Workspace\"."
+REF_CENSUS_AFTER=b'{"data":{"objectRecordCounts":[{"totalCount":0},{"totalCount":0},{"totalCount":0},{"totalC'
+CURRENT_WORKSPACE_RC=0

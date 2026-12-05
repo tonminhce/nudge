@@ -1,0 +1,40 @@
+CHAIN_START=2026-12-04T19:28:55Z TARGET=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/target
+APPLY query-less-gate-removed crates/server/src/metadata/api.rs
+A_APPLY_RC=0
+A_FRAMING_query-less-gate-removed_RC=101 COMPILE_ERRORS=0 RESULT=test result: FAILED. 37 passed; 1 failed; 0 ignored; 0 measured; 2652 filtered out; finished in 0.01s
+A_EXPECT_HITS=1
+A_PANIC=thread 'metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it' (45447838) panicked at crates/server/src/metadata/api.rs:2926:51:
+A_PANIC=leg document parameter that is null: no frame answered
+A_PANIC=note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+A_RESTORE_MATCH=1
+A_RESTORE_RC=0 RESULT=test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 2652 filtered out; finished in 0.01s
+FLIP_START=2026-12-04T19:29:48Z ROOT=deleteTwoFactorAuthenticationMethod PIN=the_auth_root_delete_two_factor_method_removes_the_row_it_names
+APPLIED=arm_removed chars=146
+FLIP_START=2026-12-04T19:29:48Z ROOT=deleteTwoFactorAuthenticationMethod PIN=the_auth_root_delete_two_factor_method_removes_the_row_it_names
+APPLIED=arm_removed chars=146
+DB_UP_RC=0 DB=nudge_ui_parity DB_STATE=reachable
+FLIP_RC=101
+COMPILE_ERRORS=0
+LEG_HIT_LINES=1
+FLIP_RESULT=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2689 filtered out; finished in 0.75s
+RESTORE_MATCH=1
+RESTORE_RC=0
+RESTORE_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2689 filtered out; finished in 0.37s
+RESTORE_RESULT=test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+RESTORE_RESULT=test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+FLIP_DONE=2026-12-04T19:30:40Z
+B_ARM_FLIP_DRIVER_RC=0
+FLIP_START=2026-12-04T19:30:40Z TARGET=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/target
+BASE_RC=0
+BASE_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2689 filtered out; finished in 0.00s
+BASE_RESULT=test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+BASE_RESULT=test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+BASE_COMPILE_ERRORS=0
+FLIP_drop-sign-up-in-workspace-from-public_RC=101 COMPILE_ERRORS=0 WANT_HITS=1 RESULT=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2689 filtered out; finished in 0.00s
+FLIP_drop-sign-up-in-workspace-from-public_PANIC=thread 'metadata::api::handlers::tests::the_six_unarmed_public_auth_roots_split_as_the_reference_guards_them' (45453187) panicked at crates/server/src/metadata/api/handlers.rs:5714:13:
+FLIP_drop-sign-up-in-workspace-from-public_PANIC=signUpInWorkspace reaches its resolver on the reference without any credential (measured frames: BAD_USER_INPUT "Invalid SSO exchange token", NOT_FOUND "Identity Provider not found", BAD_USER_INPUT "email must be an email", FORBIDDEN "Invalid email verification token"), so the port keeps it public
+FLIP_drop-sign-up-in-workspace-from-public_PANIC=note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FLIP_drop-sign-up-in-workspace-from-public_PANIC=
+RESTORE_MATCH=0 drop-sign-up-in-workspace-from-public
+C_READD_DRIVER_RC=143
+CHAIN_DONE=2026-12-04T19:31:07Z

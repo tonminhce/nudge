@@ -1,0 +1,240 @@
+TIP=554bfae2
+ENV_REDIS_LISTEN=1
+ENV_DB_REACHABLE=1
+ENCRYPTION_KEY_ID_TEST=b102ebe2
+SIGNING_KEY_ID_PARITY=82e2b213
+SIGNING_KEY_ID_HARNESS=b102ebe2
+FMT_START=2026-12-04T17:36:50Z
+FMT_RC=0
+CLIPPY_START=2026-12-04T17:36:53Z
+    Checking nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.89s
+CLIPPY_RC=0
+BUILD_START=2026-12-04T17:37:05Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 22.98s
+BUILD_RC=0
+MODULE_PURE_START=2026-12-04T17:37:28Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 37.05s
+     Running unittests src/lib.rs (target/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 38 tests
+test metadata::api::tests::a_scalar_representation_error_belongs_to_the_variable_coercion_class ... ok
+test metadata::api::tests::a_field_rejection_keeps_the_variable_errors_behind_it ... ok
+test metadata::api::tests::a_rejected_bearer_token_keeps_the_descriptor_shaped_friendly_message ... ok
+test metadata::api::tests::a_structural_registry_error_keeps_precedence_over_the_variable_rejection ... ok
+test metadata::api::tests::a_variable_rejection_carries_no_data_key ... ok
+test metadata::api::tests::a_credential_less_rejection_keeps_the_bare_content_type_unmarked ... ok
+test metadata::api::tests::a_non_string_operation_name_is_carried_as_a_name_that_matches_nothing ... ok
+test metadata::api::tests::a_request_without_a_query_declares_the_supported_methods ... ok
+test metadata::api::tests::a_non_read_write_method_answers_the_apollo_refusal_with_the_allow_set ... ok
+test metadata::api::tests::an_empty_bearer_scheme_leaves_the_metadata_request_credential_less ... ok
+test metadata::api::tests::an_executed_request_declares_no_supported_methods ... ok
+test metadata::api::tests::a_root_still_answers_under_the_kind_the_reference_declares ... ok
+test metadata::api::tests::an_unmatched_metadata_path_answers_404_with_no_body ... ok
+test metadata::api::tests::an_unverifiable_jwt_shape_carries_the_reference_error_occurred_descriptor ... ok
+test metadata::api::tests::a_misplaced_root_gets_the_reference_rejection_with_its_location ... ok
+test metadata::api::tests::an_unresolvable_operation_is_refused_with_the_reference_status_and_frame ... ok
+test metadata::api::tests::event_logs_live_under_query_is_rejected_before_the_measured_suggestion_clause ... ok
+test metadata::api::tests::only_variable_coercion_changes_the_http_status ... ok
+test metadata::api::tests::only_a_coercion_rule_produces_the_bad_request_rejection ... ok
+test metadata::api::tests::roots_the_reference_query_type_does_not_define_stay_rejected ... ok
+test metadata::api::tests::record_view_and_command_menu_queries_are_authenticated_metadata_roots ... ok
+test metadata::api::tests::sign_in_mutations_route_to_the_public_dispatch_without_an_access_token ... ok
+test metadata::api::tests::a_signed_introspection_outcome_answers_the_type_root ... ok
+test metadata::api::tests::the_credential_less_metadata_error_matches_the_reference_guard_payload ... ok
+test metadata::api::tests::record_export_subscription_keeps_the_upstream_input_and_payload_shape ... ok
+test metadata::api::tests::every_credential_rejection_marks_the_bare_content_type ... ok
+test metadata::api::tests::the_field_metadata_aliases_are_not_metadata_roots ... ok
+test metadata::api::tests::the_agent_chat_subscription_frames_the_projected_dto_as_a_next_payload ... ok
+test metadata::api::tests::the_five_subscription_roots_answer_no_query_and_no_mutation ... ok
+test metadata::api::tests::a_metadata_payload_is_refused_by_the_layer_that_reads_it ... ok
+test metadata::api::tests::the_two_factor_stages_render_as_an_authentication_refusal_not_an_internal_error ... ok
+test metadata::api::tests::the_root_gate_names_the_operation_type_the_reference_names ... ok
+test metadata::api::tests::validation_rule_mutations_are_accepted_metadata_roots ... ok
+test metadata::api::tests::the_metadata_body_limit_answers_the_entity_too_large_frame_above_it ... ok
+test metadata::api::tests::the_introspection_outcome_keeps_the_credential_boundaries ... ok
+test metadata::api::tests::the_roots_that_answered_under_several_kinds_now_answer_one ... ok
+test metadata::api::tests::the_event_logs_live_subscription_contract_matches_the_measured_reference ... ok
+test metadata::api::tests::the_metadata_body_limit_reads_up_to_the_reference_wall_and_no_further ... ok
+
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 2649 filtered out; finished in 0.01s
+
+MODULE_PURE_RC=0
+MODULE_PURE_test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 2649 filtered out; finished in 0.01s
+MODULE_DB_START=2026-12-04T17:38:05Z
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.42s
+     Running unittests src/lib.rs (target/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 28 tests
+test file::drivers::s3::tests::multipart_upload_id_parsing_decodes_entities_and_rejects_invalid_xml ... ok
+test file::upload::db_tests::a_storage_failure_keeps_the_cancellation_tombstone_for_a_retry ... FAILED
+test file::upload::db_tests::aborting_a_file_already_attached_to_a_record_is_refused ... ok
+test file::upload::db_tests::aborting_a_pending_upload_removes_the_row_and_the_staged_object ... ok
+test file::upload::db_tests::aborting_a_file_owned_by_another_workspace_is_refused ... ok
+test metadata::api::service::db_tests::the_folder_enum_literal_reaches_the_storage_slug_the_uploader_parses ... ok
+test metadata::api::service::db_tests::the_upload_gate_accepts_the_reference_flag_sets ... ok
+test metadata::api::service::db_tests::the_app_tarball_upload_denies_a_scoped_calling_application_on_the_metadata_plane ... FAILED
+test file::upload::db_tests::a_completed_upload_that_is_never_attached_expires_and_is_reaped ... FAILED
+test metadata::api::service::db_tests::the_upload_gate_answers_the_measured_refusal_frame_on_both_planes ... ok
+test query::entry::graphql::tests::introspection_declares_the_upload_mutation_contract ... ok
+test query::entry::graphql::tests::the_abort_file_upload_core_root_keeps_the_shape_its_caller_sends ... ok
+test file::upload::db_tests::aborting_a_completed_but_unattached_upload_removes_the_row_and_both_objects ... FAILED
+test metadata::api::service::db_tests::the_upload_gate_opens_for_a_role_holding_the_uploaded_file_flag ... ok
+test file::upload::db_tests::cleanup_leaves_a_soft_deleted_row_outside_the_files_field_folder ... FAILED
+test query::entry::graphql::tests::the_file_upload_core_roots_stay_served_because_the_shipped_front_caller_reads_them ... ok
+test query::entry::schema::tests::the_sdl_declares_the_upload_mutation_contract ... ok
+test file::upload::db_tests::aborting_an_upload_recorded_for_another_principal_is_refused ... ok
+test file::upload::db_tests::cleanup_removes_a_soft_deleted_file_row_with_both_stored_objects ... ok
+test file::upload::db_tests::cleanup_removes_a_staged_copy_left_by_a_replayed_upload ... ok
+test file::upload::db_tests::expiry_cleanup_skips_a_file_a_record_claimed_after_the_select ... FAILED
+test file::upload::db_tests::the_stored_file_row_reads_the_camel_case_core_columns ... ok
+test query::entry::graphql::tests::direct_file_upload_graphql_mutations_deny_without_permission_and_create_no_rows ... ok
+test query::entry::graphql::tests::the_abort_file_upload_graphql_mutation_cancels_unattached_files_only ... ok
+test query::entry::graphql::tests::the_abort_file_upload_graphql_mutation_denies_a_co_workers_upload ... FAILED
+test query::entry::graphql::tests::the_app_tarball_upload_denies_a_scoped_calling_application ... FAILED
+test query::runner::files_field_sync::db_tests::a_file_uploaded_for_another_field_is_rejected_before_claiming ... ok
+test query::runner::files_field_sync::db_tests::an_uncompleted_upload_cannot_be_attached_and_creates_no_record ... ok
+
+failures:
+
+---- file::upload::db_tests::a_storage_failure_keeps_the_cancellation_tombstone_for_a_retry stdout ----
+
+thread 'file::upload::db_tests::a_storage_failure_keeps_the_cancellation_tombstone_for_a_retry' (45265709) panicked at crates/server/src/file/upload.rs:2476:14:
+completing the upload: UploadError { code: StorageInconsistent, message: "INTERNAL_SERVER_ERROR: no encryption key matches the envelope key id", user_friendly: "The file url could not be signed." }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- metadata::api::service::db_tests::the_app_tarball_upload_denies_a_scoped_calling_application_on_the_metadata_plane stdout ----
+
+thread 'metadata::api::service::db_tests::the_app_tarball_upload_denies_a_scoped_calling_application_on_the_metadata_plane' (45266882) panicked at crates/server/src/metadata/api/service.rs:9968:9:
+assertion `left == right` failed: an oauth-only application is not scoped, so the flag grant alone opens the gate and the uploader answers a target: {"data":null,"errors":[{"message":"INTERNAL_SERVER_ERROR: no encryption key matches the envelope key id","extensions":{"subCode":"STORAGE_INCONSISTENT","userFriendlyMessage":{"message":"The upload target could not be signed."},"code":"INTERNAL_SERVER_ERROR"}}]}
+  left: 1
+ right: 0
+
+---- file::upload::db_tests::a_completed_upload_that_is_never_attached_expires_and_is_reaped stdout ----
+
+thread 'file::upload::db_tests::a_completed_upload_that_is_never_attached_expires_and_is_reaped' (45265708) panicked at crates/server/src/file/upload.rs:2064:14:
+completing the upload: UploadError { code: StorageInconsistent, message: "INTERNAL_SERVER_ERROR: no encryption key matches the envelope key id", user_friendly: "The file url could not be signed." }
+
+---- file::upload::db_tests::aborting_a_completed_but_unattached_upload_removes_the_row_and_both_objects stdout ----
+
+thread 'file::upload::db_tests::aborting_a_completed_but_unattached_upload_removes_the_row_and_both_objects' (45265710) panicked at crates/server/src/file/upload.rs:2276:14:
+completing the upload: UploadError { code: StorageInconsistent, message: "INTERNAL_SERVER_ERROR: no encryption key matches the envelope key id", user_friendly: "The file url could not be signed." }
+
+---- file::upload::db_tests::cleanup_leaves_a_soft_deleted_row_outside_the_files_field_folder stdout ----
+
+thread 'file::upload::db_tests::cleanup_leaves_a_soft_deleted_row_outside_the_files_field_folder' (45265715) panicked at crates/server/src/file/upload.rs:2144:9:
+assertion `left == right` failed
+  left: 3
+ right: 0
+
+---- file::upload::db_tests::expiry_cleanup_skips_a_file_a_record_claimed_after_the_select stdout ----
+
+thread 'file::upload::db_tests::expiry_cleanup_skips_a_file_a_record_claimed_after_the_select' (45265972) panicked at crates/server/src/file/upload.rs:2564:14:
+completing the upload: UploadError { code: StorageInconsistent, message: "INTERNAL_SERVER_ERROR: no encryption key matches the envelope key id", user_friendly: "The file url could not be signed." }
+
+---- query::entry::graphql::tests::the_abort_file_upload_graphql_mutation_denies_a_co_workers_upload stdout ----
+
+thread 'query::entry::graphql::tests::the_abort_file_upload_graphql_mutation_denies_a_co_workers_upload' (45267288) panicked at crates/server/src/query/entry/graphql.rs:7237:10:
+an authorized member declares an upload: GraphQlError { message: "INTERNAL_SERVER_ERROR: no encryption key matches the envelope key id", code: "INTERNAL_SERVER_ERROR", extensions: Object {"subCode": String("STORAGE_INCONSISTENT"), "userFriendlyMessage": Object {"message": String("The upload target could not be signed.")}}, locations: None, sub_code_for_rest_only: false }
+
+---- query::entry::graphql::tests::the_app_tarball_upload_denies_a_scoped_calling_application stdout ----
+
+thread 'query::entry::graphql::tests::the_app_tarball_upload_denies_a_scoped_calling_application' (45267302) panicked at crates/server/src/query/entry/graphql.rs:6864:10:
+the same scoped application keeps every other file folder: GraphQlError { message: "INTERNAL_SERVER_ERROR: no encryption key matches the envelope key id", code: "INTERNAL_SERVER_ERROR", extensions: Object {"subCode": String("STORAGE_INCONSISTENT"), "userFriendlyMessage": Object {"message": String("The upload target could not be signed.")}}, locations: None, sub_code_for_rest_only: false }
+
+
+failures:
+    file::upload::db_tests::a_completed_upload_that_is_never_attached_expires_and_is_reaped
+    file::upload::db_tests::a_storage_failure_keeps_the_cancellation_tombstone_for_a_retry
+    file::upload::db_tests::aborting_a_completed_but_unattached_upload_removes_the_row_and_both_objects
+    file::upload::db_tests::cleanup_leaves_a_soft_deleted_row_outside_the_files_field_folder
+    file::upload::db_tests::expiry_cleanup_skips_a_file_a_record_claimed_after_the_select
+    metadata::api::service::db_tests::the_app_tarball_upload_denies_a_scoped_calling_application_on_the_metadata_plane
+    query::entry::graphql::tests::the_abort_file_upload_graphql_mutation_denies_a_co_workers_upload
+    query::entry::graphql::tests::the_app_tarball_upload_denies_a_scoped_calling_application
+
+test result: FAILED. 20 passed; 8 failed; 0 ignored; 0 measured; 2659 filtered out; finished in 96.39s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+MODULE_DB_RC=101
+PANIC_LINES_THROUGH_DB_LEG=8
+MODULE_DB_test result: FAILED. 20 passed; 8 failed; 0 ignored; 0 measured; 2659 filtered out; finished in 96.39s
+SERVER_START=2026-12-04T17:39:42Z
+SERVER_OLD_PROCS=1
+SERVER_PID=17331
+SERVER_HEALTH=000
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 1335, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              encode_chunked=req.has_header('Transfer-encoding'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/client.py", line 1398, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/client.py", line 1444, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/client.py", line 1393, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/client.py", line 1153, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/client.py", line 1097, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/client.py", line 1063, in connect
+    self.sock = self._create_connection(
+                ~~~~~~~~~~~~~~~~~~~~~~~^
+        (self.host,self.port), self.timeout, self.source_address)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socket.py", line 883, in create_connection
+    raise exceptions[0]
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socket.py", line 868, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 61] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/tools/mint-port-token.py", line 139, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/tools/mint-port-token.py", line 92, in main
+    login = graphql(
+        f"{origin}/metadata",
+    ...<2 lines>...
+        % (json.dumps(creds["email"]), json.dumps(creds["password"])),
+    )
+  File "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/tools/mint-port-token.py", line 47, in graphql
+    with urllib.request.urlopen(request, timeout=60) as response:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 489, in open
+    response = self._open(req, data)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 506, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 1364, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 1338, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 61] Connection refused>
+MINT_PORT_RC=1
+CENSUS_START=2026-12-04T17:39:53Z
+CENSUS_RC=0
+CENSUS2_RC=0
+CENSUS3_RC=0
+AF_LEGS legs-framing-status-census-2026-12-04-af.txt lines=50 status_divergent=12 frame_divergent=0 non_json=0
+AF_LEGS legs-framing-status-census-af-3.txt lines=41 status_divergent=1 frame_divergent=1 non_json=0
+AF_LEGS legs-framing-status-census-af-b.txt lines=67 status_divergent=17 frame_divergent=0 non_json=0
+FLIP_FRAMING_START=2026-12-04T17:39:54Z

@@ -1,0 +1,8 @@
+LEG schema_roots http=200 bytes=106
+   {"data":{"__schema":{"queryType":{"name":"Query"},"mutationType":{"name":"Mutation"},"description":null}}}
+LEG type_count http=200 bytes=37304
+  types=730 by_kind={'OBJECT': 378, 'SCALAR': 12, 'ENUM': 112, 'UNION': 3, 'INPUT_OBJECT': 225}
+LEG directives http=200 bytes=829
+   directives=['include', 'skip', 'deprecated', 'specifiedBy', 'oneOf']
+LEG field_shape http=200 bytes=34619
+    {"data":{"__schema":{"queryType":{"fields":[{"name":"applicationSdkClientChecksums","args":[{"name":"applicationId","type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"UUID","ofType":null}}}],"type":{

@@ -1,0 +1,40 @@
+# Root 3, `generateApiKeyToken`, reference frames for the four shapes the arm has to answer.
+#
+# Captured 2026-12-04T19:44Z by `probe-reference-errors.py generateApiKeyToken` (bearer in both
+# `Authorization` and the `token` cookie, body limited to `query`). The api key id in these
+# documents belongs to no row, which is what makes the mutation legs write nothing: the census is
+# the psql sum over core.user/apiKey/twoFactorAuthenticationMethod/userWorkspace/userSession, and
+# it reads 2437 before and 2437 after. Two of the four cases are new since legs-reference-arg-errors.txt
+# because the arm's guard order depends on them.
+#
+# What they decide:
+#   - omitted arguments: 400 errors-only for BOTH auth states -> the validator answers the shape
+#     before any credential check, so the arm need not reproduce it (and does not get to);
+#   - apiKeyId not a uuid: bearer answers BAD_USER_INPUT "apiKeyId must be a UUID", anonymous
+#     answers UNAUTHENTICATED -> the credential check precedes the cast, and unlike revokeApiKey
+#     this root validates the uuid itself rather than leaking the database cast;
+#   - expiresAt "tomorrow" on a key that owns no row: the reference answers the NOT-FOUND frame, so
+#     the key lookup precedes the date parse. The port's REST route parses the date first
+#     (auth/routes.rs:216), which is why the metadata arm does not simply copy that route;
+#   - the reference's revoked-key and bad-date-on-a-live-key frames are UNMEASURED: producing them
+#     needs a real api key in the reference workspace, and `createApiKey` writes rows. The arm's
+#     refusal for those two is the port's own wording, pinned as a no-token-leak property.
+
+ROOT=generateApiKeyToken CENSUS_BEFORE=2437
+LEG missing-api-key-id auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Unknown argument "input" on field "Mutation.generateApiKeyToken".
+  RAW={"errors":[{"message":"Unknown argument \"input\" on field \"Mutation.generateApiKeyToken\".","locations":[{"line":1,"column":32}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Field \"generateApiKeyToken\" argument \"apiKeyId\" of type \"UUID!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message
+LEG missing-api-key-id auth=anonymous http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Unknown argument "input" on field "Mutation.generateApiKeyToken".
+  RAW={"errors":[{"message":"Unknown argument \"input\" on field \"Mutation.generateApiKeyToken\".","locations":[{"line":1,"column":32}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Field \"generateApiKeyToken\" argument \"apiKeyId\" of type \"UUID!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message
+LEG api-key-id-not-a-uuid auth=bearer http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=BAD_USER_INPUT|None|apiKeyId must be a UUID
+  RAW={"errors":[{"message":"apiKeyId must be a UUID","extensions":{"code":"BAD_USER_INPUT","userFriendlyMessage":"An error occurred."}}],"data":null}
+LEG api-key-id-not-a-uuid auth=anonymous http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=UNAUTHENTICATED|UNAUTHENTICATED|Missing authentication token
+  RAW={"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+LEG expires-at-not-a-date auth=bearer http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=INTERNAL_SERVER_ERROR|None|API Key with id bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6 not found
+  RAW={"errors":[{"message":"API Key with id bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6 not found","extensions":{"code":"INTERNAL_SERVER_ERROR","userFriendlyMessage":"API key not found."}}],"data":null}
+LEG expires-at-not-a-date auth=anonymous http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=UNAUTHENTICATED|UNAUTHENTICATED|Missing authentication token
+  RAW={"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+LEG id-owns-no-row auth=bearer http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=INTERNAL_SERVER_ERROR|None|API Key with id bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6 not found
+  RAW={"errors":[{"message":"API Key with id bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6 not found","extensions":{"code":"INTERNAL_SERVER_ERROR","userFriendlyMessage":"API key not found."}}],"data":null}
+LEG id-owns-no-row auth=anonymous http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=UNAUTHENTICATED|UNAUTHENTICATED|Missing authentication token
+  RAW={"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+ROOT=generateApiKeyToken CENSUS_AFTER=2437

@@ -433,19 +433,13 @@ fn matched_operation<'a>(
             .filter(|operation| operation.name.as_deref() == Some(name))
             .collect(),
         None if document.operations.len() == 1 => document.operations.iter().collect(),
-        None => {
-            return Err(GraphQlError::validation(
-                "Must provide operation name if query contains multiple operations.",
-            ))
-        }
+        None => return Err(GraphQlError::operation_resolution()),
     };
 
-    matched.first().copied().ok_or_else(|| {
-        GraphQlError::validation(format!(
-            "Unknown operation named \"{}\".",
-            operation_name.unwrap_or_default()
-        ))
-    })
+    matched
+        .first()
+        .copied()
+        .ok_or_else(GraphQlError::operation_resolution)
 }
 
 #[derive(Debug, Clone)]
@@ -1669,6 +1663,8 @@ fn utf8_sequence_length(first_byte: u8) -> usize {
 mod tests {
     use serde_json::json;
 
+    use super::super::errors::OPERATION_RESOLUTION_FAILURE;
+    use super::super::errors::OPERATION_RESOLUTION_MESSAGE;
     use super::*;
 
     fn parse(query: &str, variables: Value) -> Result<ParsedDocument, GraphQlError> {
@@ -1898,8 +1894,8 @@ mod tests {
         let request = parse_request(body).unwrap();
         let error = select_operation(&request).expect_err("unknown operation");
 
-        assert_eq!(error.code, "GRAPHQL_VALIDATION_FAILED");
-        assert!(error.message.contains("Unknown operation named \"C\""));
+        assert_eq!(error.code, OPERATION_RESOLUTION_FAILURE);
+        assert_eq!(error.message, OPERATION_RESOLUTION_MESSAGE);
     }
 
     #[test]
@@ -1914,7 +1910,11 @@ mod tests {
         let request = parse_request(body).unwrap();
         let error = select_operation(&request).expect_err("must name operation");
 
-        assert!(error.message.contains("multiple operations"));
+        assert_eq!(error.code, OPERATION_RESOLUTION_FAILURE);
+        assert_eq!(
+            error.message, OPERATION_RESOLUTION_MESSAGE,
+            "the reference names one resolution failure, not one per cause"
+        );
     }
 
     #[test]

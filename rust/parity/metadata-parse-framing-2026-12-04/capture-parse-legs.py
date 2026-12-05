@@ -29,7 +29,7 @@ import urllib.request
 
 WT = "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge"
 REF = "http://127.0.0.1:3001"
-REF_TOKEN_FILE = "/tmp/mc-ae-ref-token.json"
+REF_TOKEN_FILE = os.environ.get("MC_REF_TOKEN_FILE", "/tmp/mc-av-ref-token.json")
 PORT_TOKEN_FILE = "/tmp/mc-ae-port-token.json"
 
 PORT = os.environ.get("MC_PORT_ORIGIN", "http://127.0.0.1:3095")

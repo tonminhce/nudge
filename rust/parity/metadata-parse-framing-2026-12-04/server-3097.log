@@ -1,0 +1,4 @@
+Error: reading the server configuration
+
+Caused by:
+    missing required environment variable: PG_DATABASE_URL

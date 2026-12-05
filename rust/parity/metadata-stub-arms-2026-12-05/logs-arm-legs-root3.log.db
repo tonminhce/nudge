@@ -1,0 +1,21 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 26.97s
+     Running unittests src/lib.rs (target/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+
+thread 'metadata::api::handlers::tests::the_auth_root_generate_api_key_token_mints_a_token_that_verifies' (45485834) panicked at crates/server/src/metadata/api/handlers.rs:8231:9:
+assertion `left == right` failed: ApiKeyToken! is non-null, so the denial frame carries `data: null` rather than a node slot
+  left: None
+ right: Some(Null)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test metadata::api::handlers::tests::the_auth_root_generate_api_key_token_mints_a_token_that_verifies ... FAILED
+
+failures:
+
+failures:
+    metadata::api::handlers::tests::the_auth_root_generate_api_key_token_mints_a_token_that_verifies
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2691 filtered out; finished in 0.80s
+
+error: test failed, to rerun pass `-p nudge-server --lib`

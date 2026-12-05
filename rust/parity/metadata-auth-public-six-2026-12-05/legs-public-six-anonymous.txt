@@ -1,0 +1,28 @@
+REF_HOST=ws-17jjf9u2w16ju9hkk0noxopgi
+REF_CENSUS_BEFORE={"objectRecordCounts": [{"totalCount": 0}, {"totalCount": 0}, {"totalCount": 0}, {"totalCount": 0}, {"totalCount": 0}, {"totalCount": 0}, {"totalCount": 0}, {"totalCount": 0}, {"totalCount": 0}, {"tot
+ROOT getAuthTokensFromOTP ref_args=[["otp", "NON_NULL<String>"], ["loginToken", "NON_NULL<String>"], ["captchaToken", "String"], ["origin", "NON_NULL<String>"]] ref_returns=NON_NULL<AuthTokens>
+  ANON ref  status=200 ct=application/json; charset=utf-8 {"has_data": false, "data_keys": [], "code": "UNAUTHENTICATED", "message": "Token invalid."}
+  ANON ref  body={"errors":[{"message":"Token invalid.","extensions":{"userFriendlyMessage":"You must be authenticated to perform this action.","subCode":"UNAUTHENTICATED","code":"UNAUTHENTICATED"}}],"data":null}
+  PORT_DOWN=true body=<urlopen error [Errno 61] Connection refused>
+ROOT getAuthTokensFromSSOExchangeToken ref_args=[["ssoExchangeToken", "NON_NULL<String>"]] ref_returns=NON_NULL<AuthTokens>
+  ANON ref  status=200 ct=application/json; charset=utf-8 {"has_data": false, "data_keys": [], "code": "BAD_USER_INPUT", "message": "Invalid SSO exchange token"}
+  ANON ref  body={"errors":[{"message":"Invalid SSO exchange token","extensions":{"subCode":"INVALID_INPUT","userFriendlyMessage":"Authentication failed, please sign in again.","code":"BAD_USER_INPUT"}}],"data":null}
+  PORT_DOWN=true body=<urlopen error [Errno 61] Connection refused>
+ROOT getAuthTokensFromTwoFactorAuthenticationRecoveryCode ref_args=[["recoveryCode", "NON_NULL<String>"], ["loginToken", "NON_NULL<String>"], ["captchaToken", "String"], ["origin", "NON_NULL<String>"]] ref_returns=NON_NULL<TwoFactorAuthenticationRecoveryCodeRedemption>
+  ANON ref  status=200 ct=application/json; charset=utf-8 {"has_data": false, "data_keys": [], "code": "UNAUTHENTICATED", "message": "Token invalid."}
+  ANON ref  body={"errors":[{"message":"Token invalid.","extensions":{"userFriendlyMessage":"You must be authenticated to perform this action.","subCode":"UNAUTHENTICATED","code":"UNAUTHENTICATED"}}],"data":null}
+  PORT_DOWN=true body=<urlopen error [Errno 61] Connection refused>
+ROOT getAuthorizationUrlForSSO ref_args=[["input", "NON_NULL<GetAuthorizationUrlForSSOInput>"]] ref_returns=NON_NULL<GetAuthorizationUrlForSSO>
+  ANON ref  status=200 ct=application/json; charset=utf-8 {"has_data": false, "data_keys": [], "code": "NOT_FOUND", "message": "Identity Provider not found"}
+  ANON ref  body={"errors":[{"message":"Identity Provider not found","extensions":{"subCode":"IDENTITY_PROVIDER_NOT_FOUND","userFriendlyMessage":"Identity provider not found.","code":"NOT_FOUND"}}],"data":null}
+  PORT_DOWN=true body=<urlopen error [Errno 61] Connection refused>
+ROOT signUpInWorkspace ref_args=[["email", "NON_NULL<String>"], ["password", "NON_NULL<String>"], ["workspaceId", "UUID"], ["workspaceInviteHash", "String"], ["workspacePersonalInviteToken", "String"], ["captchaToken", "String"], ["locale", "String"], ["verifyEmailRedirectPath", "String"]] ref_returns=NON_NULL<SignUp>
+  ANON ref  status=200 ct=application/json; charset=utf-8 {"has_data": false, "data_keys": [], "code": "BAD_USER_INPUT", "message": "email must be an email"}
+  ANON ref  body={"errors":[{"message":"email must be an email","extensions":{"code":"BAD_USER_INPUT","userFriendlyMessage":"An error occurred."}}],"data":null}
+  PORT_DOWN=true body=<urlopen error [Errno 61] Connection refused>
+ROOT verifyEmailAndGetWorkspaceAgnosticToken ref_args=[["emailVerificationToken", "NON_NULL<String>"], ["email", "NON_NULL<String>"], ["captchaToken", "String"]] ref_returns=NON_NULL<AvailableWorkspacesAndAccessTokens>
+  ANON ref  status=200 ct=application/json; charset=utf-8 {"has_data": false, "data_keys": [], "code": "FORBIDDEN", "message": "Invalid email verification token"}
+  ANON ref  body={"errors":[{"message":"Invalid email verification token","extensions":{"subCode":"INVALID_TOKEN","userFriendlyMessage":"There is an issue with your token. Please try again.","code":"FORBIDDEN"}}],"data":null}
+  PORT_DOWN=true body=<urlopen error [Errno 61] Connection refused>
+REF_CENSUS_AFTER={"objectRecordCounts": [{"totalCount": 0}, {"totalCount": 0}, {"totalCount": 0}, {"totalCount": 0}, {"totalCount": 0}, {"totalCount": 0}, {"totalCount": 0}, {"totalCount": 0}, {"totalCount": 0}, {"tot
+CENSUS_UNCHANGED=True

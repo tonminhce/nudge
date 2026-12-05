@@ -25,7 +25,7 @@ PARSER_HEAD = (
     '        json!({\n            "errors": [{\n'
 )
 
-MUTANTS = {
+FRAMING_MUTANTS = {
     "media-case-and-parameters-unnormalized": (
         API,
         "        .split(';')\n"
@@ -104,7 +104,9 @@ MUTANTS = {
         API,
         '        Value::Array(_) => Some("array"),',
         '        Value::Array(_) => Some("object"),',
-        "leg body with an array variables value",
+        # the pin is one #[test] looping a table, so it aborts on the FIRST mismatched leg: the bracketed
+        # row precedes the array row in the table and asserts the same word.
+        "leg form document with a bracketed variables value",
     ),
     "boolean-word-is-object": (
         API,
@@ -116,7 +118,8 @@ MUTANTS = {
         API,
         '        Value::Number(_) => Some("number"),',
         '        Value::Number(_) => Some("string"),',
-        "leg body with a number variables value",
+        # same table-abort as array-word-is-object: the document-word row comes first and asserts "number".
+        "leg document parameter that is not a string",
     ),
     "empty-form-variables-exempt": (
         API,
@@ -136,28 +139,10 @@ MUTANTS = {
         "",
         "leg form body that is not a parameter pair",
     ),
-    "query-less-gate-removed": (
-        API,
-        "    if body.query.is_none() {\n"
-        "        return Some(query_less_refusal(headers));\n"
-        "    }",
-        "",
-        "leg document parameter that is null",
-    ),
-    "query-less-refusal-status-400": (
-        API,
-        "fn query_less_refusal(headers: &HeaderMap) -> Response {\n"
-        "    declare_supported_methods(graphql_json_response(\n"
-        "        StatusCode::OK,",
-        "fn query_less_refusal(headers: &HeaderMap) -> Response {\n"
-        "    declare_supported_methods(graphql_json_response(\n"
-        "        StatusCode::BAD_REQUEST,",
-        "leg document parameter that is null",
-    ),
     "null-document-refused": (
         API,
-        "        Some(Value::String(_)) | Some(Value::Null) => {",
-        "        Some(Value::String(_)) => {",
+        "        Some(Value::String(_)) | Some(Value::Null) => RequestPayload::Parsed(",
+        "        Some(Value::String(_)) => RequestPayload::Parsed(",
         "leg document parameter that is null",
     ),
     "parameter-order-flipped": (
@@ -186,7 +171,9 @@ MUTANTS = {
         "        response\n"
         "    }",
         "    response",
-        "leg document parameter that is not a string",
+        # the first leg whose frame is built through the declaring helper is the array/batching refusal;
+        # the rows before it answer through query_less_refusal, which declares on its own line.
+        "leg json array body",
     ),
     "unknown-json-key-accepted": (
         API,
@@ -199,15 +186,14 @@ MUTANTS = {
         "",
         "leg json body with an unknown parameter",
     ),
+    # Re-anchored: the strict `from_value::<GraphqlRequestBody>` arm this mutant used to remove is
+    # gone, so the missing-key refusal is now reached through `query_less_refusal` in `json_payload`.
+    # The mutant replaces that call with the parameter-layer refusal the pre-fix server actually
+    # answered (400, content-length 116) instead of the reference's 200 "Must provide query string.".
     "missing-query-key-parsed": (
         API,
-        "        None => RequestPayload::Refusal(payload_parser_refusal(headers)),",
-        "        None => RequestPayload::Parsed(GraphqlRequestBody {\n"
-        "            query: None,\n"
-        "            operation_name: None,\n"
-        "            variables: None,\n"
-        "            extensions: None,\n"
-        "        }),",
+        "        None => RequestPayload::Refusal(query_less_refusal(headers)),",
+        "        None => RequestPayload::Refusal(unexpected_parameter_refusal(\"\", headers)),",
         "leg json object with no document parameter",
     ),
     "parser-refusal-loses-original-error": (
@@ -216,13 +202,15 @@ MUTANTS = {
         '                        "message": "Unexpected end of JSON input, \\"\\" is not valid JSON",',
         '                        "name": "TypeError",\n'
         '                        "message": "Unexpected end of JSON input, \\"\\" is not valid JSON",',
-        "leg json object with no document parameter",
+        "leg json body that does not parse",
     ),
     "parser-refusal-message-swapped": (
         API,
         PARSER_HEAD + '                "message": POST_BODY_INVALID_JSON,',
         PARSER_HEAD + '                "message": "Must provide query string.",',
-        "leg json object with no document parameter",
+        # the only witness of this frame is the empty-body leg; before it was added both parser mutants
+        # sat on the query-less leg, which asserts a different frame, and the flip read RC=0.
+        "leg json body that does not parse",
     ),
     "media-refusal-status-400": (
         API,
@@ -236,9 +224,126 @@ MUTANTS = {
         '        axum::body::Body::from("nope"),',
         "leg media type neither layer parses",
     ),
+    "query-less-refusal-status-400": (
+        API,
+        "fn query_less_refusal(headers: &HeaderMap) -> Response {\n"
+        "    declare_supported_methods(graphql_json_response(\n"
+        "        StatusCode::OK,",
+        "fn query_less_refusal(headers: &HeaderMap) -> Response {\n"
+        "    declare_supported_methods(graphql_json_response(\n"
+        "        StatusCode::BAD_REQUEST,",
+        # the status of this refusal has a second, name-free witness: the direct pin in api.rs.
+        "leg a query-less frame",
+    ),
+    "query-less-gate-removed": (
+        API,
+        "    if body.query.is_none() {\n"
+        "        return Some(query_less_refusal(headers));\n"
+        "    }\n",
+        "",
+        # Measured, not predicted: with the gate gone the null-document row is the first leg that
+        # aborts the table (api.rs:2926, "leg document parameter that is null: no frame answered"),
+        # because a body whose `query` is absent now parses instead of answering the query-less frame.
+        "leg document parameter that is null",
+    ),
+    "non-string-operation-name-dropped": (
+        API,
+        "        Some(other) => Some(other.to_string()),",
+        "        Some(other) => other.as_str().map(str::to_string),",
+        "leg a number operation name",
+    ),
+    "resolution-status-is-ok": (
+        API,
+        "    if error.code == OPERATION_RESOLUTION_FAILURE {\n"
+        "        StatusCode::BAD_REQUEST",
+        "    if error.code == OPERATION_RESOLUTION_FAILURE {\n"
+        "        StatusCode::OK",
+        # the assert interpolates the leg name in front of this text, and the word is HTTP status.
+        "resolution failures leave the HTTP status at 400",
+    ),
+    "multiple-operations-take-the-first": (
+        "crates/server/src/metadata/api/graphql.rs",
+        "        None if document.operations.len() == 1 => document.operations.iter().collect(),\n"
+        "        None => return Err(GraphQlError::operation_resolution()),",
+        "        None => document.operations.iter().collect(),",
+        # the owning pin is an_unresolvable_operation_is_refused_with_the_reference_status_and_frame,
+        # a different #[test] from the payload-framing pin, and its first table row is this one.
+        "leg two anonymous operations",
+    ),
 }
 
-GROUPS = {"parse-framing": tuple(sorted(MUTANTS))}
+SIZE_MUTANTS = {
+    "wall-lower-than-the-reference": (
+        API,
+        "const MAX_BODY_BYTES: usize = 25_000_000;",
+        "const MAX_BODY_BYTES: usize = 1024 * 1024;",
+        "the reference accepts a body of exactly this length and refuses one byte more",
+    ),
+    "wall-read-stops-one-byte-early": (
+        API,
+        "    axum::body::to_bytes(body, MAX_BODY_BYTES)\n"
+        "        .await\n"
+        "        .map_err(|_| Box::new(body_too_large_refusal(headers)))",
+        "    axum::body::to_bytes(body, MAX_BODY_BYTES - 1)\n"
+        "        .await\n"
+        "        .map_err(|_| Box::new(body_too_large_refusal(headers)))",
+        "a body of exactly the wall is read",
+    ),
+    "oversize-read-answers-an-empty-success": (
+        API,
+        "    axum::body::to_bytes(body, MAX_BODY_BYTES)\n"
+        "        .await\n"
+        "        .map_err(|_| Box::new(body_too_large_refusal(headers)))",
+        "    Ok(axum::body::to_bytes(body, MAX_BODY_BYTES)\n"
+        "        .await\n"
+        "        .unwrap_or_default())",
+        "one byte past the wall is refused",
+    ),
+    "oversize-frame-status-is-ok": (
+        API,
+        "fn body_too_large_refusal(headers: &HeaderMap) -> Response {\n    graphql_json_response(\n        StatusCode::PAYLOAD_TOO_LARGE,",
+        "fn body_too_large_refusal(headers: &HeaderMap) -> Response {\n    graphql_json_response(\n        StatusCode::OK,",
+        "the reader answers the size refusal, not the handler",
+    ),
+    "oversize-code-is-validation": (
+        API,
+        '            "Request body too large",\n            "REQUEST_ENTITY_TOO_LARGE",',
+        '            "Request body too large",\n            "GRAPHQL_VALIDATION_FAILED",',
+        "the size refusal names the code the reference prints",
+    ),
+    "oversize-frame-declares-methods": (
+        API,
+        "fn body_too_large_refusal(headers: &HeaderMap) -> Response {\n"
+        "    graphql_json_response(\n"
+        "        StatusCode::PAYLOAD_TOO_LARGE,\n"
+        "        headers,\n"
+        '        json!({"errors": [GraphQlError::new(\n'
+        '            "Request body too large",\n'
+        '            "REQUEST_ENTITY_TOO_LARGE",\n'
+        "        )\n"
+        "        .to_json()]}),\n"
+        "    )\n"
+        "}",
+        "fn body_too_large_refusal(headers: &HeaderMap) -> Response {\n"
+        "    declare_supported_methods(graphql_json_response(\n"
+        "        StatusCode::PAYLOAD_TOO_LARGE,\n"
+        "        headers,\n"
+        '        json!({"errors": [GraphQlError::new(\n'
+        '            "Request body too large",\n'
+        '            "REQUEST_ENTITY_TOO_LARGE",\n'
+        "        )\n"
+        "        .to_json()]}),\n"
+        "    ))\n"
+        "}",
+        "the size wall belongs to the reader, so it declares no verbs",
+    ),
+}
+
+MUTANTS = {**FRAMING_MUTANTS, **SIZE_MUTANTS}
+GROUPS = {
+    "parse-framing": tuple(sorted(FRAMING_MUTANTS)),
+    "size-wall": tuple(sorted(SIZE_MUTANTS)),
+}
 
 
 def main():

@@ -1,0 +1,14 @@
+START=2026-12-04T22:32:45Z swap=total = 6144.00M  used = 5514.81M  free = 629.19M  (encrypted) phys_free=246MB mem=System-wide memory free percentage: 59%
+DB_UP_RC=0 DB=nudge_ui_parity DB_STATE=reachable
+REDIS_URL_RESOLVED=redis://127.0.0.1:6379
+PIN_RC=101
+RESULT_LINES=1
+DB_RESULT=test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 2694 filtered out; finished in 0.76s
+FAILED=1
+DB_FAILED_LINE=test metadata::api::handlers::tests::the_metadata_mutation_root_send_invitations_answers_the_measured_empty_frame ... FAILED
+DB_FAILED_LINE=failures:
+DB_FAILED_LINE=failures:
+DB_FAILED_LINE=test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 2694 filtered out; finished in 0.76s
+OS61_REFUSALS=0
+ENOSPC=0
+DONE=2026-12-04T22:33:18Z

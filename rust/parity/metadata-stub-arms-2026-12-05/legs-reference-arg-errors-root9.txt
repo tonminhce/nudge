@@ -1,0 +1,90 @@
+ROOT=sendInvitations CENSUS_BEFORE=2443 INVITES_BEFORE=appToken=2385 invited=10 user=76 roleTarget=76
+LEG no-arg auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "sendInvitations" argument "emails" of type "[String!]!" is required, but it was not provided.
+  RAW={"errors":[{"message":"Field \"sendInvitations\" argument \"emails\" of type \"[String!]!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG no-arg auth=anonymous http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "sendInvitations" argument "emails" of type "[String!]!" is required, but it was not provided.
+  RAW={"errors":[{"message":"Field \"sendInvitations\" argument \"emails\" of type \"[String!]!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG empty-list-node auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Cannot query field "status" on type "WorkspaceInvitation".
+  RAW={"errors":[{"message":"Cannot query field \"status\" on type \"WorkspaceInvitation\".","locations":[{"line":1,"column":97}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG empty-list-node auth=anonymous http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Cannot query field "status" on type "WorkspaceInvitation".
+  RAW={"errors":[{"message":"Cannot query field \"status\" on type \"WorkspaceInvitation\".","locations":[{"line":1,"column":97}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG malformed-email auth=bearer http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=BAD_USER_INPUT|None|each value in emails must be an email
+  RAW={"errors":[{"message":"each value in emails must be an email","extensions":{"code":"BAD_USER_INPUT","userFriendlyMessage":"An error occurred."}}],"data":null}
+LEG malformed-email auth=anonymous http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=UNAUTHENTICATED|UNAUTHENTICATED|Missing authentication token
+  RAW={"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+LEG duplicate-emails auth=bearer http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=BAD_USER_INPUT|None|All emails's elements must be unique
+  RAW={"errors":[{"message":"All emails's elements must be unique","extensions":{"code":"BAD_USER_INPUT","userFriendlyMessage":"An error occurred."}}],"data":null}
+LEG bad-email-unknown-role auth=bearer http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=BAD_USER_INPUT|None|each value in emails must be an email
+  RAW={"errors":[{"message":"each value in emails must be an email","extensions":{"code":"BAD_USER_INPUT","userFriendlyMessage":"An error occurred."}}],"data":null}
+LEG role-id-not-a-uuid auth=bearer http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=BAD_USER_INPUT|None|roleId must be a UUID
+  RAW={"errors":[{"message":"roleId must be a UUID","extensions":{"code":"BAD_USER_INPUT","userFriendlyMessage":"An error occurred."}}],"data":null}
+LEG unknown-subfield auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Cannot query field "notAField" on type "SendInvitations".
+  RAW={"errors":[{"message":"Cannot query field \"notAField\" on type \"SendInvitations\".","locations":[{"line":1,"column":42}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG unknown-arg auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Unknown argument "bogus" on field "Mutation.sendInvitations".
+  RAW={"errors":[{"message":"Unknown argument \"bogus\" on field \"Mutation.sendInvitations\".","locations":[{"line":1,"column":40}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+ROOT=sendInvitations CENSUS_AFTER=2443 INVITES_AFTER=appToken=2385 invited=10 user=76 roleTarget=76
+
+## The empty-list leg, re-run without the subfield the validator rejected
+
+`empty-list-node` above died in the reference's own validator on `status`, which is how the element type
+was identified without a write. With the four declared fields the same document answers a real success
+frame, and the invitation census is identical on both sides (appToken=2385, invited=10, user=76), so the
+reference created nothing:
+
+  CENSUS_BEFORE appToken=2385 invited=10 user=76
+  LEG empty-list-frame auth=bearer http=200 RAW={"data":{"sendInvitations":{"__typename":"SendInvitations","success":true,"errors":[],"result":[]}}}
+  LEG empty-list-frame auth=anonymous http=200 RAW={"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+  CENSUS_AFTER appToken=2385 invited=10 user=76
+
+## Introspected shapes (read-only, `__type`)
+
+  SHAPE SendInvitations kind=OBJECT success:!Boolean errors:!NON_NULL<list> result:!NON_NULL<list>
+  SHAPE WorkspaceInvitation kind=OBJECT id:!UUID email:!String roleId:UUID expiresAt:!DateTime
+  MUTATION_ARGS sendInvitations emails=NON_NULL<LIST<NON_NULL<String>>> roleId=UUID (nullable)
+
+The port already matches all three: `selection.rs:6839` declares the args (`emails:[String!]!` required,
+`roleId:UUID` optional), `selection.rs:2377` declares `SendInvitations` as `errors, result, success`, and
+`selection.rs:2607` declares `WorkspaceInvitation` as the same four fields in the same nullability. Unlike
+root 8, arming this carrier needs no declaration change.
+
+## Reading of the frames
+
+* The missing-argument sentence arrives for the anonymous caller too, so the argument layer runs before
+  the credential guard on both planes. The arm's own `emails` presence check therefore reproduces a frame
+  the caller would otherwise get from the validator; the pin keeps it because the sentence, not the layer,
+  is the parity surface.
+* `roleId: "not-a-uuid"` is refused by the reference's DTO with no `subCode`. The port's DTO would fail
+  that field during deserialization, so the arm answers the same frame itself rather than letting a serde
+  error surface as something else.
+* `each value in emails must be an email` and `All emails's elements must be unique` are the reference's
+  class-validator sentences. The port's equivalents come from `auth/service.rs:65` and
+  `auth/account_tokens.rs:112` inside the delegated helper, so they carry the port's wording plus
+  `subCode: INVALID_INPUT`. Same category, different sentence: matching the words here would mean
+  restating the auth lane's validation rules in this plane.
+* The `bad-email-unknown-role` leg answers the email rule even with a role id supplied, so email validation
+  precedes the role lookup on both planes. Root 8's capture showed the opposite order for `createApiKey`;
+  this carrier needs no precedence note.
+
+## A well-formed role that owns no row, probed with a valid address (census-guarded)
+
+The earlier `bad-email-unknown-role` leg only shows that a *malformed* address is refused by the DTO, so it
+cannot say what the reference does with a resolvable-looking batch and an unresolvable role. This leg uses a
+syntactically valid address, and the point of running it is that the invitation plane answers a **different**
+role frame from the api-key plane:
+
+  CENSUS_BEFORE appToken=2385 invited=10 apiKey=8 roleTarget=76
+  LEG valid-email-ghost-role http=200 RAW={"errors":[{"message":"Role not found","extensions":{"subCode":"ROLE_NOT_FOUND","userFriendlyMessage":"Role not found.","code":"NOT_FOUND"}}],"data":null}
+  LEG createApiKey-name-date-ghost-role http=200 RAW={"errors":[{"message":"Could not find flat entity in maps","extensions":{"subCode":"ENTITY_NOT_FOUND","userFriendlyMessage":"An error occurred.","code":"NOT_FOUND"}}],"data":null}
+  LEG createApiKey-role-not-a-uuid http=200 RAW={"errors":[{"message":"Could not find flat entity in maps","extensions":{"subCode":"ENTITY_NOT_FOUND","userFriendlyMessage":"An error occurred.","code":"NOT_FOUND"}}],"data":null}
+  CENSUS_AFTER appToken=2385 invited=10 apiKey=8 roleTarget=76
+
+Nothing moved, so the role refusal happens before any insert on the reference too. Two consequences:
+
+* `sendInvitations` answers `NOT_FOUND`/`ROLE_NOT_FOUND` "Role not found" with the specific friendly text
+  "Role not found.", while `createApiKey` answers `NOT_FOUND`/`ENTITY_NOT_FOUND` "Could not find flat entity
+  in maps" with the generic "An error occurred.". The auth plane's single sentence
+  (`auth/account_tokens.rs` and `auth/api_keys.rs:216` both say "Role not found in this workspace") cannot
+  produce either, so each arm re-frames its own plane's answer. Re-framing in the arm — rather than a second
+  `SELECT id FROM core.role` in the metadata plane — is what keeps this from duplicating the auth lane's
+  query.
+* On `createApiKey` the reference gives the identical frame for a word in the uuid slot and for a uuid that
+  owns no row, so the port may not distinguish them either. Both now route through `role_lookup_error()`.

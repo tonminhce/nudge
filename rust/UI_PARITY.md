@@ -12986,10 +12986,11 @@ http=400 bytes=111` against `port … http=400 bytes=111` with the same header s
 (`legs-differ-framing-{before,after}.txt`; before was `port http=200 bytes=103`).
 
 **Responder path now** (`crates/server/src/metadata/api.rs`): `POST_BODY_INVALID_JSON` `:78`,
-`query_less_refusal` `:127`, `request_media_type` `:164`, `payload_parser_refusal` `:190`,
-`unexpected_parameter_refusal` `:209`, `unsupported_media_refusal` `:217`, `parameter_type_refusal` `:227`,
-`unaccepted_type_word` `:242`, `form_payload` `:258`, `query_parameter_refusal` `:312`,
-`json_payload` `:323`, `request_payload` `:350`, `framing_gate` `:366`, `graphql_endpoint` `:382`.
+`query_less_refusal` `:127`, `request_media_type` `:160`, `payload_parser_refusal` `:186`,
+`unexpected_parameter_refusal` `:205`, `unsupported_media_refusal` `:213`, `body_too_large_refusal` `:221`,
+`read_metadata_body` `:233`, `parameter_type_refusal` `:242`, `unaccepted_type_word` `:255`,
+`form_payload` `:271`, `query_parameter_refusal` `:325`, `json_payload` `:336`, `request_payload` `:363`,
+`framing_gate` `:377`, `graphql_endpoint` `:393`.
 Media type selects the reader: `application/json` parses an object, `application/graphql` is the document,
 `application/x-www-form-urlencoded` and an undeclared type go through a qs-shaped pair reader (percent and
 `+` decoding, repeated names and a trailing `[]` becoming lists), anything else is the empty 415 streamed
@@ -12998,7 +12999,7 @@ accepted, `variables` checked before `extensions` regardless of key order. 29 of
 byte-identical on both sides.
 
 **Non-vacuity.** 27 mutants over the 28-leg pin
-`a_metadata_payload_is_refused_by_the_layer_that_reads_it` (`api.rs:2361`), log
+`a_metadata_payload_is_refused_by_the_layer_that_reads_it` (`api.rs:2364`), log
 `rust/parity/metadata-parse-framing-2026-12-04/flip-log.txt`: `BASE_RC=0`
 (`test result: ok. 1 passed; 0 failed; … 2671 filtered out`), `ANCHOR_CENSUS_RC=0` with every anchor
 `hits=1`, 26 mutants `RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1`, `RESTORE_MATCH=1` on 27/27,
@@ -13053,18 +13054,71 @@ port's own metadata roots are invisible to the instrument.
 contains `abort` or `search`. Every mutation leg in that directory omits its required arguments so nothing
 can persist, with a record census before and after.
 
-**The reference's request wall is 25,000,000 bytes; the port caps at 1 MiB and answers 200.**
+**The one `introspection` row has a measured blast radius of roughly 135 rows, so it is a decision, not a
+leg.** The reference's /metadata answers `__schema` for a signed caller: 730 types, `queryType`/`mutationType`
+present, `description` null, directives `include, skip, deprecated, specifiedBy, oneOf`
+(`capture-schema-introspection.py`, `legs-schema-introspection-probe.txt`). Counting what the port *could*
+serve from the same registries the handler reads (`count-port-metadata-types.py`,
+`legs-port-metadata-type-census.txt`: `SCALAR_TYPES`, `TYPE_REGISTRY`, `UNION_REGISTRY`, `ENUM_VALUES`,
+`INPUT_TYPES`, `META_TYPES`) gives 604 — 247 OBJECT, 225 INPUT_OBJECT, 110 ENUM, 10 SCALAR, 3 UNION. So the
+first `__schema` a caller sees is 131 missing object types plus 2 enums and 2 scalars, while input objects and
+unions pair exactly. Enabling the root converts one unmeasured row into ~135 measured ones and hands the
+coordinator a differ run over type shape; the count is reported here instead of the root being flipped in this
+batch.
+
+**The reference's request wall is 25,000,000 bytes and the port now refuses there too.**
 Bisection on the reference metadata plane with a valid document inside (`legs-size-{limit,exact,edge}.txt`):
 2 MB through **25,000,000** answer `200 {"data":{"__typename":"Query"}}`; **25,000,001** and above answer
 `413 {"errors":[{"message":"Request body too large","extensions":{"code":"REQUEST_ENTITY_TOO_LARGE"}}]}`
-(98 bytes, no `allow`), and the core plane moves identically at every size. The port compares against
-`MAX_BODY_BYTES` (`api.rs:74`, used at `:385`) and answers **200** with
-`Request body was too large or could not be read.` (`legs-body-limit.txt`). Two halves to a fix, both in
-this file: the constant with the reference's `> limit` equality semantics, and `DefaultBodyLimit::max(...)`
-on the metadata router built at `api.rs:117` — no `DefaultBodyLimit` exists anywhere in the crate, so
-axum's 2 MiB default silently gates the 1–2 MiB band before the handler ever runs. Not changed in this
-commit: it is a new divergence class, not the row under test, and the oversized-body answer is a
-DoS-shaped tradeoff the coordinator should see the numbers for first.
+(98 bytes, no `allow`), and the core plane moves identically at every size. The port compared against
+`MAX_BODY_BYTES = 1 MiB` and answered **200** with
+`Request body was too large or could not be read.` (`legs-body-limit.txt`). Landed: the constant is the
+reference's `25_000_000` (`api.rs:74`), the read happens in `read_metadata_body` (`:233`, called from
+`graphql_endpoint` at `:396`) as `axum::body::to_bytes(body, MAX_BODY_BYTES)`, and above the wall the answer
+is built by `body_too_large_refusal` (`:221`) — 413, the reference's message and code, no `allow`.
+No tower layer is needed and none was added: `to_bytes` is `Limited::new(body, limit).collect()`
+(`axum-0.8.9/src/body/mod.rs:48`), so the limit is applied by the read itself, and `DefaultBodyLimit` is
+consulted only by the `Bytes`/`String`/`Json` extractors (`axum-core-0.5.6/src/extract/default_body_limit.rs`)
+while `graphql_endpoint` takes a raw `Request`. An earlier note in this section claimed axum's 2 MiB default
+"gated the 1–2 MiB band before the handler ever runs" — that was read off the extractor docs and never
+measured, and it is wrong. Two pins, `the_metadata_body_limit_reads_up_to_the_reference_wall_and_no_further`
+(`:2706`, inclusive accept at the wall and refusal one byte past) and
+`the_metadata_body_limit_answers_the_entity_too_large_frame_above_it` (`:2734`, status, code, content type,
+absence of `allow`, and the 98-byte frame length), drive the same functions the endpoint calls. Flip group
+`size-wall` (`flip-log-size-wall.txt`): `BASE_RC=0` (2 passed, 2672 filtered), 6/6 mutants
+`RC=101 COMPILE_ERRORS=0` with the failing leg named in the stamp, 6/6 `RESTORE_MATCH=1`,
+`RESTORED_PATCH_LINES=163 == BASELINE_PATCH_LINES=163`, `FLIP_GREEN_RC=0`, `DRIVER_RC=0`. The live two-sided
+leg is not in this commit: `run-size-wall-legs.sh` probes a running port, and the census showed the ledger
+instrument live on `nudge_ui_parity`, so the lane server was left alone rather than rebooted through its
+migrations. Three other 1 MiB caps are unchanged and out of scope for this row:
+`metadata/rest_metadata/mod.rs:53`, `query/entry/graphql.rs:96`, `routes/rest_app/ai_front_components.rs:27`.
+
+**The framing row on the published tip needs no `routes/**` change; the decode legs still differ in wording.**
+Re-extracted from the generated block on `c8e55770` (origin/main, 112 lines) and on my `c3c90a53` (113 lines):
+one `framing` row, reference `400 / application/json; charset=utf-8 / 111` against port
+`200 / … / 103`, anchor `routes/mod.rs:45`. That anchor is the `pub fn router(state: AppState) -> Router {`
+line — `framing_anchor()` maps a cause to one file, so it never names a writer — and the cause label
+`empty-body-acceptance` is derived purely from `status ref=400 port=200` (`api-surface-diff.py:6165`) on the
+leg `framing_probe` sends with body `b"{}"` (`:153`, `:162`). The landed code already answers that leg
+`400 / charset / 111` byte-identically on both planes (`legs-differ-framing-after.txt`, 14:34:32Z), and the
+charset on the wire comes from `json_content_charset` (`routes/json_charset.rs:28-47`), which exempts only
+`/graphql*` and `/rest/*` 401/403 (`:19-26`) and whose pin `every_other_json_leg_carries_the_utf8_charset`
+(`:143`) already lists `/metadata` — so no `routes/**` edit and no re-scoped pin. What still diverges is the
+document family for a body that fails to **decode** (`legs-decode-envelope-two-sided.txt`, 15:49:30Z, nine
+shapes, headers stamped, record census `objects=38 records=11` unchanged on the reference): the reference
+answers its framework exception document at 101–133 bytes with a Nest-shaped etag, while
+`payload_parser_refusal` (`api.rs:186`) returns the same constant GraphQL envelope (`POST_BODY_INVALID_JSON`,
+`:78`) at 195 for every shape, including a text that describes an empty input. Status, content type and the
+absence of `allow` match; the bytes do not, because the message is V8's (`Unterminated string in JSON at
+position 35 (line 1 column 36)`) and not serde's. The etag needs no `routes/**` either:
+`UNTAGGED_PREFIXES` (`routes/json_etag.rs:18`) keeps `/metadata` untagged, the reference also leaves a
+successful `/metadata` answer untagged (48 bytes, no etag), and `entity_tag` (`:89`) reproduces the reference's
+tag exactly — hashing its 122-byte body gives the observed `W/"7a-/N2fvWWrahpz7QZkVEFOEuR+u4k"` — so a
+handler-stamped tag survives (`is_taggable` returns false once `ETAG` is present, `:58-60`). Adopting the
+framework document is therefore a scope decision, not a blocked leg: shape-only adoption leaves all eight legs
+red on body/length/tag, full parity needs V8's four wordings plus its snippet truncation. `#181` in
+`rust/FEATURE-PARITY.md` is the separate core-plane half of the same question and lives in
+`query/entry/graphql.rs`.
 
 **Open after this block.**
 1. Operation-name resolution, metadata plane (`metadata/api/graphql.rs`): four legs where the reference
@@ -13077,7 +13131,7 @@ DoS-shaped tradeoff the coordinator should see the numbers for first.
 4. Core-plane framing residuals for `query/entry/graphql.rs`: the port answers 200 / 89 and 200 / 117 where
    the reference answers 400 / 195, the reference's two-operations leg is a 500 / 1079 stack trace, and
    `format!("{name:?}")` escaping gives 152 bytes against the reference's 111/144.
-5. The metadata plane's `__schema` refusal (`api.rs:477` answers only the `__type` root when signed). It is
+5. The metadata plane's `__schema` refusal (`api.rs:480` answers only the `__type` root when signed). It is
    the single `introspection` row and it blocks the instrument from pairing metadata roots.
 ## Core-plane writers: bare versus charset, measured leg by leg (2026-12-04, lane `83964a70…`, code `1393f947` merged onto `20ec9439`)
 
