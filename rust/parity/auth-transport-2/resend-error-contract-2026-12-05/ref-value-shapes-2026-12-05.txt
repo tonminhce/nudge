@@ -1,0 +1,8 @@
+TOKEN len=668
+COUNT before http=200 rows=1
+nil-uuid         00000000-0000-0000-0000-000000000000     http=200 code=INTERNAL_SERVER_ERROR sub=None msg=Invalid appToken
+dead-hex-uuid    00000000-dead-4000-8000-000000000000     http=200 code=INTERNAL_SERVER_ERROR sub=None msg=Invalid appToken
+random-v4-a      c68661b6-2376-46c8-92a1-fab7ba364234     http=200 code=INTERNAL_SERVER_ERROR sub=None msg=Invalid appToken
+random-v4-b      713ea540-c97c-4f8c-8e37-b6c7ded35799     http=200 code=INTERNAL_SERVER_ERROR sub=None msg=Invalid appToken
+non-uuid         not-a-uuid                               http=200 code=INTERNAL_SERVER_ERROR sub=None msg=invalid input syntax for type uuid: "not-a-uuid"
+COUNT after http=200 rows=1

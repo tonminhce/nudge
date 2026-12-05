@@ -1,0 +1,3 @@
+round 1 after-read: Invalid appToken | 2nd: Invalid appToken | 3rd: Invalid appToken | 4th: Invalid appToken | invitation=b9968e56
+round 2 after-read: Invalid appToken | 2nd: Invalid appToken | 3rd: Invalid appToken | 4th: Invalid appToken | invitation=b9968e56
+round 3 after-read: Invalid appToken | 2nd: Invalid appToken | 3rd: Invalid appToken | 4th: Invalid appToken | invitation=b9968e56

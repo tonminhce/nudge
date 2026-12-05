@@ -1,0 +1,8 @@
+ref-dead-literal   n_errors=1 extensions={"code": "INTERNAL_SERVER_ERROR", "userFriendlyMessage": "There is an issue with your invitation. Please try again."}
+                   message=Invalid appToken
+non-uuid           n_errors=1 extensions={"code": "INTERNAL_SERVER_ERROR", "userFriendlyMessage": "An error occurred."}
+                   message=invalid input syntax for type uuid: "not-a-uuid"
+empty-string       n_errors=1 extensions={"code": "INTERNAL_SERVER_ERROR", "userFriendlyMessage": "An error occurred."}
+                   message=invalid input syntax for type uuid: ""
+delete-with-sel extensions={"code": "GRAPHQL_VALIDATION_FAILED"} msg=Field "deleteWorkspaceInvitation" must not have a selection since type "String!"
+delete-plain data={"deleteWorkspaceInvitation": "error"} errors=null

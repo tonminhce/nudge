@@ -1,0 +1,9 @@
+TOKEN len=668
+GET   /auth/roles                              http=404  ct=application/json; charset=utf-8  body={"message":"Cannot GET /auth/roles","error":"Not Found","statusCode":404}
+POST  /auth/roles                              http=404  ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/roles","error":"Not Found","statusCode":404}
+GET   /auth/me                                 http=404  ct=application/json; charset=utf-8  body={"message":"Cannot GET /auth/me","error":"Not Found","statusCode":404}
+POST  /auth/me                                 http=404  ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/me","error":"Not Found","statusCode":404}
+POST  /auth/login-token                        http=404  ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/login-token","error":"Not Found","statusCode":404}
+GET   /auth/login-token                        http=404  ct=application/json; charset=utf-8  body={"message":"Cannot GET /auth/login-token","error":"Not Found","statusCode":404}
+POST  /auth/workspace-invitations/resend       http=404  ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/workspace-invitations/resend","error":"Not Found","statusCode":404}
+GET   /auth/workspace-invitations/resend       http=404  ct=application/json; charset=utf-8  body={"message":"Cannot GET /auth/workspace-invitations/resend","error":"Not Found","statusCode":404}

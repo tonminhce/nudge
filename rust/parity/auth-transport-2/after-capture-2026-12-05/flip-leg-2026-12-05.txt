@@ -1,0 +1,38 @@
+# chain 5, leg 1 + leg 1b, on the merged tip e0b9680f (batch BA d4dcf37d folded in).
+# source log /tmp/at-chain5-2026-12-05.log, CHAIN_START 040752Z, CHAIN_DONE 041431Z.
+# each flip edits metadata/api/handlers.rs transiently, runs the 5 auth transport pins, restores.
+
+=== leg 1: module auth:: legs on the merged tip ===
+running 193 tests
+test result: ok. 193 passed; 0 failed; 0 ignored; 0 measured; 2509 filtered out; finished in 1.12s
+MODULE_RC=0 module_result_lines=1 module_FAILED_lines=0
+=== leg 1b: carrier-absence flip (handlers.rs edited transiently, restored) ===
+SAVED=ok orig=379737 bytes
+BASELINE rc=0
+FLIP_D applied
+FLIP_D rc=101
+FLIP_E applied
+FLIP_E rc=101
+FLIP_F applied
+FLIP_F rc=101
+FLIP_G applied
+FLIP_G rc=101
+RESTORED rc=0
+== BASELINE rc=0 result=test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 2697 filtered out; finished in 0.00s failed=0
+== FLIP_D rc=101 result=test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 2697 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::routes::tests::the_current_user_flow_is_routed_on_the_metadata_plane_only ... FAILED
+RESTORE_D cmp=byte_identical
+== FLIP_E rc=101 result=test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 2697 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::routes::tests::the_credentials_to_login_token_flow_is_routed_on_the_metadata_plane_only ... FAILED
+RESTORE_E cmp=byte_identical
+== FLIP_F rc=101 result=test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 2697 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::account_tokens::tests::the_resend_invitation_flow_is_routed_on_the_metadata_plane_only ... FAILED
+RESTORE_F cmp=byte_identical
+== FLIP_G rc=101 result=test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 2697 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::routes::tests::the_roles_flow_is_routed_on_the_metadata_plane_only ... FAILED
+RESTORE_G cmp=byte_identical
+== RESTORED rc=0 result=test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 2697 filtered out; finished in 0.00s failed=0
+FLIP_DONE handlers_dirty=0
+FLIP_LEG_RC=0
+METADATA_RESTORED=hashes_match_HEAD
+=== leg 2: server binary ===
