@@ -1,0 +1,641 @@
+{
+ "measuredAt": "2026-12-06T02:16:57+0700",
+ "tip": "9ec328c4",
+ "inputs": {
+  "refArtifact": "rust/parity/dto-field-parity/dto-reference-metadata-2026-12-06.json",
+  "liveArtifact": null,
+  "sourceParser": "rust/tools/api-surface-diff.py::parse_port_metadata"
+ },
+ "expect": {
+  "dtoTypes": "357/409",
+  "dtoFields": "3802/4562"
+ },
+ "totals": {
+  "richRoots": 395,
+  "paired": 343,
+  "fieldUnits": 3762,
+  "nameHits": 3762,
+  "chargedUnits": 760,
+  "unpaired": 52
+ },
+ "parser": {
+  "opsParsed": 477,
+  "registryKeys": 248,
+  "opsWithResolvedName": 423
+ },
+ "byCause": {
+  "noEdge": {
+   "roots": 46,
+   "fieldUnits": 703,
+   "types": [
+    "AccessGroupPropagationProgress",
+    "Analytics",
+    "CommandMenuItem",
+    "FieldConnection",
+    "FieldPermission",
+    "NavigationMenuItem",
+    "Object",
+    "ObjectPermission",
+    "PermissionFlag",
+    "Role",
+    "RolePermissionFlag",
+    "UpsertRowLevelPermissionRulesResult",
+    "ValidationRule",
+    "ViewField",
+    "ViewFieldGroup",
+    "ViewFilter",
+    "ViewFilterGroup",
+    "ViewGroup",
+    "Webhook",
+    "WorkspaceMember"
+   ]
+  },
+  "edgeNamesUndeclaredType": {
+   "roots": 6,
+   "fieldUnits": 57,
+   "types": [
+    "ValidationRule",
+    "Webhook"
+   ]
+  }
+ },
+ "rows": [
+  {
+   "root": "accessGroupPropagationProgress",
+   "kind": "Query",
+   "refType": "AccessGroupPropagationProgress",
+   "refFieldUnits": 3,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "commandMenuItem",
+   "kind": "Query",
+   "refType": "CommandMenuItem",
+   "refFieldUnits": 25,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "fields",
+   "kind": "Query",
+   "refType": "FieldConnection",
+   "refFieldUnits": 2,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "getPermissionFlags",
+   "kind": "Query",
+   "refType": "PermissionFlag",
+   "refFieldUnits": 10,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "getRole",
+   "kind": "Query",
+   "refType": "Role",
+   "refFieldUnits": 27,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "getRoles",
+   "kind": "Query",
+   "refType": "Role",
+   "refFieldUnits": 27,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "navigationMenuItem",
+   "kind": "Query",
+   "refType": "NavigationMenuItem",
+   "refFieldUnits": 24,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "validationRules",
+   "kind": "Query",
+   "refType": "ValidationRule",
+   "refFieldUnits": 9,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "validationRulesReadingField",
+   "kind": "Query",
+   "refType": "ValidationRule",
+   "refFieldUnits": 9,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "webhook",
+   "kind": "Query",
+   "refType": "Webhook",
+   "refFieldUnits": 10,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "webhooks",
+   "kind": "Query",
+   "refType": "Webhook",
+   "refFieldUnits": 10,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "createCommandMenuItem",
+   "kind": "Mutation",
+   "refType": "CommandMenuItem",
+   "refFieldUnits": 25,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "createManyNavigationMenuItems",
+   "kind": "Mutation",
+   "refType": "NavigationMenuItem",
+   "refFieldUnits": 24,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "createManyViewFieldGroups",
+   "kind": "Mutation",
+   "refType": "ViewFieldGroup",
+   "refFieldUnits": 12,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "createManyViewGroups",
+   "kind": "Mutation",
+   "refType": "ViewGroup",
+   "refFieldUnits": 9,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "createNavigationMenuItem",
+   "kind": "Mutation",
+   "refType": "NavigationMenuItem",
+   "refFieldUnits": 24,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "createOneRole",
+   "kind": "Mutation",
+   "refType": "Role",
+   "refFieldUnits": 27,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "createValidationRule",
+   "kind": "Mutation",
+   "refType": "ValidationRule",
+   "refFieldUnits": 9,
+   "portReturnNamedType": "ValidationRule",
+   "cause": "edgeNamesUndeclaredType",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": "rust/crates/server/src/metadata/api/selection.rs:4605",
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "createViewFieldGroup",
+   "kind": "Mutation",
+   "refType": "ViewFieldGroup",
+   "refFieldUnits": 12,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "createViewFilterGroup",
+   "kind": "Mutation",
+   "refType": "ViewFilterGroup",
+   "refFieldUnits": 9,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "createViewGroup",
+   "kind": "Mutation",
+   "refType": "ViewGroup",
+   "refFieldUnits": 9,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "createWebhook",
+   "kind": "Mutation",
+   "refType": "Webhook",
+   "refFieldUnits": 10,
+   "portReturnNamedType": "Webhook",
+   "cause": "edgeNamesUndeclaredType",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": "rust/crates/server/src/metadata/api/selection.rs:4610",
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "deleteCommandMenuItem",
+   "kind": "Mutation",
+   "refType": "CommandMenuItem",
+   "refFieldUnits": 25,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "deleteManyNavigationMenuItems",
+   "kind": "Mutation",
+   "refType": "NavigationMenuItem",
+   "refFieldUnits": 24,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "deleteNavigationMenuItem",
+   "kind": "Mutation",
+   "refType": "NavigationMenuItem",
+   "refFieldUnits": 24,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "deleteValidationRule",
+   "kind": "Mutation",
+   "refType": "ValidationRule",
+   "refFieldUnits": 9,
+   "portReturnNamedType": "ValidationRule",
+   "cause": "edgeNamesUndeclaredType",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": "rust/crates/server/src/metadata/api/selection.rs:4614",
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "deleteViewFieldGroup",
+   "kind": "Mutation",
+   "refType": "ViewFieldGroup",
+   "refFieldUnits": 12,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "deleteViewFilter",
+   "kind": "Mutation",
+   "refType": "ViewFilter",
+   "refFieldUnits": 13,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "deleteViewGroup",
+   "kind": "Mutation",
+   "refType": "ViewGroup",
+   "refFieldUnits": 9,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "deleteWebhook",
+   "kind": "Mutation",
+   "refType": "Webhook",
+   "refFieldUnits": 10,
+   "portReturnNamedType": "Webhook",
+   "cause": "edgeNamesUndeclaredType",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": "rust/crates/server/src/metadata/api/selection.rs:4616",
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "destroyViewField",
+   "kind": "Mutation",
+   "refType": "ViewField",
+   "refFieldUnits": 19,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "destroyViewFieldGroup",
+   "kind": "Mutation",
+   "refType": "ViewFieldGroup",
+   "refFieldUnits": 12,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "destroyViewFilter",
+   "kind": "Mutation",
+   "refType": "ViewFilter",
+   "refFieldUnits": 13,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "destroyViewGroup",
+   "kind": "Mutation",
+   "refType": "ViewGroup",
+   "refFieldUnits": 9,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "resetCommandMenuItem",
+   "kind": "Mutation",
+   "refType": "CommandMenuItem",
+   "refFieldUnits": 25,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "trackAnalytics",
+   "kind": "Mutation",
+   "refType": "Analytics",
+   "refFieldUnits": 1,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "updateCommandMenuItem",
+   "kind": "Mutation",
+   "refType": "CommandMenuItem",
+   "refFieldUnits": 25,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "updateManyNavigationMenuItems",
+   "kind": "Mutation",
+   "refType": "NavigationMenuItem",
+   "refFieldUnits": 24,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "updateManyObjects",
+   "kind": "Mutation",
+   "refType": "Object",
+   "refFieldUnits": 32,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "updateManyViewGroups",
+   "kind": "Mutation",
+   "refType": "ViewGroup",
+   "refFieldUnits": 9,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "updateNavigationMenuItem",
+   "kind": "Mutation",
+   "refType": "NavigationMenuItem",
+   "refFieldUnits": 24,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "updateOneRole",
+   "kind": "Mutation",
+   "refType": "Role",
+   "refFieldUnits": 27,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "updateValidationRule",
+   "kind": "Mutation",
+   "refType": "ValidationRule",
+   "refFieldUnits": 9,
+   "portReturnNamedType": "ValidationRule",
+   "cause": "edgeNamesUndeclaredType",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": "rust/crates/server/src/metadata/api/selection.rs:4621",
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "updateViewFieldGroup",
+   "kind": "Mutation",
+   "refType": "ViewFieldGroup",
+   "refFieldUnits": 12,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "updateViewFilterGroup",
+   "kind": "Mutation",
+   "refType": "ViewFilterGroup",
+   "refFieldUnits": 9,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "updateViewGroup",
+   "kind": "Mutation",
+   "refType": "ViewGroup",
+   "refFieldUnits": 9,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "updateWebhook",
+   "kind": "Mutation",
+   "refType": "Webhook",
+   "refFieldUnits": 10,
+   "portReturnNamedType": "Webhook",
+   "cause": "edgeNamesUndeclaredType",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": "rust/crates/server/src/metadata/api/selection.rs:4626",
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "updateWorkspaceMemberRole",
+   "kind": "Mutation",
+   "refType": "WorkspaceMember",
+   "refFieldUnits": 16,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "upsertFieldPermissions",
+   "kind": "Mutation",
+   "refType": "FieldPermission",
+   "refFieldUnits": 7,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "upsertObjectPermissions",
+   "kind": "Mutation",
+   "refType": "ObjectPermission",
+   "refFieldUnits": 10,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "upsertPermissionFlags",
+   "kind": "Mutation",
+   "refType": "RolePermissionFlag",
+   "refFieldUnits": 3,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  },
+  {
+   "root": "upsertRowLevelPermissionRules",
+   "kind": "Mutation",
+   "refType": "UpsertRowLevelPermissionRulesResult",
+   "refFieldUnits": 3,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 248
+  }
+ ],
+ "tieOutFails": [
+  "richRoots=395 != published dtoTypes denominator 409",
+  "paired=343 != published dtoTypes numerator 357",
+  "fieldUnits=3762 nameHits=3762 != published dtoFields numerator 3802"
+ ]
+}
