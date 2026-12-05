@@ -394,3 +394,27 @@ move with them (`front-core/src/file_upload.rs`, `front-app/src/record_merge.rs`
 
 The UI block was re-spliced at BG's tip (`2026-12-05-d4539425`); read its family rows for the
 created-by and motion families rather than the API count.
+
+## Refresh 15:11:04Z — batch BK published: the API ledger is 18 rows, ALL of them auth route-extra
+
+`origin/main` = **`c988bc7d`** (batch BK published `bed192b6` then `c78d9400`, plus the api-surface
+block consolidation). Ledger: **18 rows / 18 groups**, and every row is `rest-route-extra` in
+`rust/crates/server/src/auth/**`:
+`account_tokens.rs:58`, `:62`; `routes.rs:18`, `:19`, `:20`, `:21`; `sso.rs:135`;
+`two_factor.rs:1782`..`:1787`; `workspace_lifecycle.rs:1577`..`:1581`.
+The `root-op-extra` family (3) and the `op-extra` family (2) are CLOSED - the core lane's removal of
+the three core registrations (`query/entry/graphql.rs:3940/:3942/:3943` + their arms
+`:3988/:3994/:4014` + their SDL lines `:5177/:5359/:5369`, replaced by the absence pin at `:8922`)
+did exactly what the prediction said.
+
+The reference's frame for a path it cannot route, measured over 36/36 legs: `http=404`,
+`content-type=application/json; charset=utf-8`,
+`{"message":"Cannot <METHOD> <path>","error":"Not Found","statusCode":404}` - that is the frame the
+port's 18 dropped paths must answer.
+
+**The objective is still NOT achieved**: 18 measured API rows open, the UI tier has open families
+(`objects` 16/20 on the current tree vs the old 68, `toast` 5, `password` 4) plus 2 honest
+NOT_MEASURED scenarios, the motion tier's column-header duration (0.075s vs 0.1s) is still open, the
+census's 9 divergences are measured but not closed, and four objective tiers (workflow engine, AI/agents/
+skills/MCP, app behaviour, the remaining pages) have only a census - of which five items are explicit
+CEILINGS whose success frame can only be observed by mutating the read-only reference.
