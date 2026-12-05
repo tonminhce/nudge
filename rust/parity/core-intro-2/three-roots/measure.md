@@ -200,3 +200,69 @@ file on `4712b394`). Those are prose, not instrument output, so this lane leaves
 de-duplication to whoever owns the ledger file; the re-derived port anchors are in the "Open items"
 section above.
 
+## Re-measure on the merged tip (`2046456e`)
+
+Driver `/tmp/ci-three-roots-verify/stage6.py`, log `stage6.log`, per-leg logs in the same directory. Every
+cargo leg is preceded by a `pgrep`-based harness/chain probe so no build starts while a canonical gate's
+harness is alive. All builds use `CARGO_TARGET_DIR=/tmp/nudge-target-core-introspection`.
+
+Static legs, measured on the merge (not inherited from `325ec7f1`):
+
+| leg | rc | detail |
+| --- | --- | --- |
+| `cargo fmt --all --check` | 0 | `diff_files=0` |
+| `cargo clippy -p nudge-server --all-targets -- -D warnings` | 0 | `error_lines=0 warning_lines=0` |
+| `cargo test -p nudge-server --lib` (no db) | 101 | 2,667 passed / **39** failed — the db-gated and redis-gated classes |
+| `cargo test -p nudge-server --lib` (this lane's db + redis) | 101 | 2,699 passed / **13** failed |
+
+Pins: the eight non-db pins each `rc=0` with `test result: … 1 passed`. The two db pins were run twice to
+separate a false green from a real one — with the environment unset both report
+`PASSED-but-unrun ran=False`, i.e. the early-return is exactly the trap the coordinator named, and with
+`NUDGE_TEST_DATABASE_URL` + `TEST_REDIS_URL` they actually execute; `direct_file_upload_graphql_mutations_deny_without_permission_and_create_no_rows`
+then answers `1 passed`, and `the_app_tarball_upload_denies_a_scoped_calling_application` answers
+`1 failed` at `graphql.rs:6753` with `STORAGE_INCONSISTENT: no encryption key matches the envelope key id`.
+
+Nine flip legs re-applied on the merged tree, all `rc=101` **with** a `test result:` line, so none of them
+is the compile-error class; the assertion site after each is the line the merged file really reports (the
+pre-merge table above is 6 lines earlier in `graphql.rs` because the merge shifted it):
+
+- A2 → `the_core_root_catalog_matches_the_roots_the_handler_serves` `graphql.rs:13368`, →
+  `the_file_upload_roots_leave_the_core_surface…` `graphql.rs:9368`
+- B → `the_core_schema_publishes_no_upload_contract…` `graphql.rs:7454`, →
+  `the_core_schema_answers_no_metadata_plane_upload_or_permission_type` `graphql.rs:13484`
+- D → `the_dropped_roots_stay_declared_on_the_metadata_carrier` `graphql.rs:13426`
+- E → `the_sdl_drops_the_metadata_plane_upload_roots…` `schema.rs:1980`
+- F → `roots_are_classified_into_the_three_upstream_execution_paths` `schema.rs:1945`
+- H → `the_core_query_table_publishes_no_record_permissions…` `graphql.rs:8916`
+- I → same pin, payload-shape leg `graphql.rs:8952`
+
+Each leg was followed by a byte-compare against the pre-edit copy: `RESTORED byte_identical=True` for all
+nine, and the phase ended `S6_RESTORE_CHECK dirty=[]`.
+
+**C, G and G2 are not proven on this tree.** Their target pins are the two db legs, and the second one is
+red *before* any edit (the signing-key event above), so an rc 101 after the flip would prove nothing.
+Stage 7 (`/tmp/ci-three-roots-verify/stage7.py`) re-establishes a green baseline by adopting the value the
+parity database is actually signed with — through `nudge_app_secret_env` / `nudge_env_value` from
+`rust/tools/pg-shared.sh`, the same adoption the ledger instrument performs, with the secret never printed
+or committed — then re-runs the two pins, the three db flips and a full `--lib`, and measures the core root
+counts. Results are appended below that section when the run lands.
+
+### The "13 failures" read as an environment class, not this block
+
+All thirteen name storage, signing, export-fixture or auth-token behaviour
+(`signed_local_files_enforce_workspace_folder_expiry_and_ranges`, four `file::upload::db_tests::*`, three
+`query::record_export::tests::*`, `…_on_the_metadata_plane`, `sign_in_and_login_token_exchange_round_trip…`,
+`the_auth_root_generate_api_key_token_mints…`, `the_renew_token_root_rotates…`). **None of them reads a core
+root catalog, a core type table, the SDL surface or the root classifier** — the four surfaces this block
+edits. The canonical gate that produced `69a836f7` measured 3,459 pass / 0 fail on a tree containing the
+same two files, so the difference is the environment this lane assembled (an `APP_SECRET` that does not
+match `core.signingKey`, plus a shared `nudge_ui_parity` another lane is seeding), not the code. Recorded as
+an open item for the fold: the gate runs the canonical harness and is the authority here.
+
+### Correction to a number I quoted in chat
+
+Against `origin/main` 534 = 116 Query + 418 Mutation, I stated "the port serves 537 before, 534 after" by
+adding three roots to the main-side figure. That is arithmetic, not a measurement, and the two published
+core numbers are reference denominators. Stage 7 replaces it with measured counts for the port's core
+surface before and after `66db2ffa`.
+
