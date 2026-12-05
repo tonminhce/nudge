@@ -12,6 +12,7 @@ REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 RUST_DIR="$REPO/rust"
 TARGET_DIR="${FLIP_TARGET_DIR:-/tmp/nudge-target-front-ui}"
 LOG_DIR="${FLIP_LOG_DIR:-$REPO/rust/parity/frontui}"
+JOBS="${FLIP_JOBS:-2}"
 
 CORE_SRC="$RUST_DIR/crates/front-core/src/file_upload.rs"
 APP_SRC="$RUST_DIR/crates/front-app/src/record_merge.rs"
@@ -40,14 +41,14 @@ fail() {
 run_pins() {
     prefix="$1"
     rc=0
-    CARGO_TARGET_DIR="$TARGET_DIR" cargo test -j 2 -p nudge-front-core -- --test-threads=1 upload \
-        > "$LOG_DIR/$prefix-core.log" 2>&1 || rc=1
-    CARGO_TARGET_DIR="$TARGET_DIR" cargo test -j 2 -p nudge-front-app -- --test-threads=1 command_menu_carries_no_listbox \
-        > "$LOG_DIR/$prefix-menu.log" 2>&1 || rc=1
-    CARGO_TARGET_DIR="$TARGET_DIR" cargo test -j 2 -p nudge-front-app -- --test-threads=1 record_permissions_query_rides \
-        > "$LOG_DIR/$prefix-merge.log" 2>&1 || rc=1
-    CARGO_TARGET_DIR="$TARGET_DIR" cargo test -j 2 -p nudge-front-app -- --test-threads=1 name_cell_opens_the_full_record_page \
-        > "$LOG_DIR/$prefix-show.log" 2>&1 || rc=1
+    CARGO_TARGET_DIR="$TARGET_DIR" cargo test -j "$JOBS" -p nudge-front-core -- --test-threads=1 upload \
+        > "$LOG_DIR/$prefix-core.log" 2>&1 || rc=$?
+    CARGO_TARGET_DIR="$TARGET_DIR" cargo test -j "$JOBS" -p nudge-front-app -- --test-threads=1 command_menu_carries_no_listbox \
+        > "$LOG_DIR/$prefix-menu.log" 2>&1 || rc=$?
+    CARGO_TARGET_DIR="$TARGET_DIR" cargo test -j "$JOBS" -p nudge-front-app -- --test-threads=1 record_permissions_query_rides \
+        > "$LOG_DIR/$prefix-merge.log" 2>&1 || rc=$?
+    CARGO_TARGET_DIR="$TARGET_DIR" cargo test -j "$JOBS" -p nudge-front-app -- --test-threads=1 name_cell_opens_the_full_record_page \
+        > "$LOG_DIR/$prefix-show.log" 2>&1 || rc=$?
     return $rc
 }
 

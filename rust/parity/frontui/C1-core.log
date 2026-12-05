@@ -1,0 +1,41 @@
+   Compiling nudge-front-core v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/crates/front-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.86s
+     Running unittests src/lib.rs (/tmp/nudge-target-front-ui/debug/deps/front_core-a8e9e67401c96ced)
+
+running 10 tests
+test file_upload::tests::an_in_flight_upload_is_cleaned_up_without_the_draft_cancelling_it ... ok
+test file_upload::tests::cancellation_only_touches_rows_that_are_still_in_flight ... ok
+test file_upload::tests::completion_uses_the_existing_graphql_mutation_payload ... FAILED
+test file_upload::tests::create_upload_uses_the_existing_graphql_mutation_payload ... FAILED
+test file_upload::tests::file_count_uses_metadata_settings_and_the_upstream_default ... ok
+test file_upload::tests::file_extension_matches_the_upstream_split_behavior ... ok
+test file_upload::tests::file_field_accepts_any_mime_and_enforces_nonempty_one_gib_uploads ... ok
+test file_upload::tests::file_field_payload_matches_the_record_value_shape ... ok
+test file_upload::tests::files_field_input_keeps_only_file_ids_and_labels ... ok
+test file_upload::tests::upload_state_tracks_progress_and_rejects_terminal_transitions ... ok
+
+failures:
+
+---- file_upload::tests::completion_uses_the_existing_graphql_mutation_payload stdout ----
+
+thread 'file_upload::tests::completion_uses_the_existing_graphql_mutation_payload' (52371096) panicked at crates/front-core/src/file_upload.rs:621:9:
+assertion `left == right` failed
+  left: Core
+ right: Metadata
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- file_upload::tests::create_upload_uses_the_existing_graphql_mutation_payload stdout ----
+
+thread 'file_upload::tests::create_upload_uses_the_existing_graphql_mutation_payload' (52371097) panicked at crates/front-core/src/file_upload.rs:605:9:
+assertion `left == right` failed
+  left: Core
+ right: Metadata
+
+
+failures:
+    file_upload::tests::completion_uses_the_existing_graphql_mutation_payload
+    file_upload::tests::create_upload_uses_the_existing_graphql_mutation_payload
+
+test result: FAILED. 8 passed; 2 failed; 0 ignored; 0 measured; 151 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-front-core --lib`
