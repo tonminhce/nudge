@@ -147,6 +147,30 @@ reference's header cells are `div`s, the port's are `button`s after the grip-foc
 the port's extra animated nodes, the `Probes` label collision and the duplicated `Options` control
 are recorded, not fixed.
 
+**`:tooltip` was the tier's last `NOT_MEASURED` marker and it is now measured on both sides.** The
+hover selector (`rust/tools/capture-motion-tokens.mjs`) only ever matched the reference, so the port
+produced a `:tooltip` capture and the reference produced none. With an icon-only-button rule plus a
+width fallback and a 2 s hover settle, the re-run (`rust/parity/frontui/motion-2026-12-05-tooltip/`,
+13:24Z, `CAPTURE_TOTALS reference_surfaces=6 port_surfaces=6 shared=6`, `TOOLTIP_PORT_RC=0`,
+`TOOLTIP_REF_RC=0`, `TOOLTIP_DIFF_RC=0`) yields no `motion-surface-missing` row in either direction
+and 4 rows on `:tooltip` — the same four families as the base leg. That is the finding: **hovering the
+icon button adds zero animated nodes on either side.** Both sides' `:tooltip` capture is a fingerprint
+repeat of its own `/objects/people` base (`intra-side repeats=['reference:/objects/people,
+/objects/people:tooltip', 'port:/objects/people,/objects/people:row-hover,/objects/people:command-menu,
+/objects/people:tooltip']`), so neither the reference nor the port animates a tooltip into existence
+here, and the `:tooltip` numbers must not be read as a tooltip's motion being compared.
+
+Two cautions on that artifact. Its totals are **31 rows over 6 surfaces** and are not comparable to
+the 27 above, which count 13 captures over three routes — this run covers `/objects/people` and
+`welcome` only, and the newly measured `:tooltip` leg contributes 4 of the 31. And `welcome` reads
+`DIFF 1` here where the full run had it `PASS_DISTINCT`: the port's welcome page in this boot lists
+different buttons (`port-only: A, Welcome, API Test.`), a capture-context difference from the fresh
+`SKIP_MIGRATIONS=true` boot rather than a code divergence, so the welcome row stays where the full run
+put it. The first attempt at this leg is kept in the same directory and is **not** evidence: the port
+rode a 74-minute-old token, its index rendered `div#record-grid-empty` ("Something went wrong"), and it
+lost `:row-hover` and `:side-panel` (`port_surfaces=4`). The leg script now mints its own token
+(`TOKEN_MINTED=1`), stamps `PORT_INDEX_HEALTH=healthy|empty_state` and exits 3 on the error page.
+
 ### The objects family (front-ui lane, 2026-12-05) — still open
 
 `rust/parity/ui-tier/2026-12-05-87b286d0-before/objects-diff.json` and
@@ -261,6 +285,23 @@ its selector is `aside.record-side-panel, [role="dialog"][aria-label="Record det
 own panel does not currently match either, so that leg is a selector miss rather than a measurement. The
 fix for the remaining half of the row is a lane decision between the reference's `?panel=` contract and the
 port's route-addressed panel, and it is filed open below.
+
+**The shape the port would have to build, worked out from its own code.** The reference's target is
+already the port's route: `record_show_path` gives `/object/{singular}/{id}`
+(`rust/crates/front-app/src/record_index.rs:1767`), and the port already has an overlay encoder —
+`panel_overlay_route(list_route, record_route)` (`side_panel.rs:197`) — which the **row** click uses via
+`on_row_activate` (`record_index.rs:3634`). Two things stop the name cell from riding it: the name cell
+calls `on_show` (whose handler at `record_index.rs:3631` navigates to the bare path) instead of
+`on_activate`, and the decoder
+`parse_panel_overlay` (`side_panel.rs:201`) accepts only `(Some("objects"), Some(plural), Some(id), None)`,
+so an encoded `/object/person/<uuid>` parses to `None` and the panel would render nothing. Closing the
+row therefore means: route the name cell through the overlay **and** teach the decoder the singular
+`object/<singular>/<id>` arm, resolving singular → plural for the record fetch — no such helper exists in
+`front-app`/`front-core` today (grep empty), so it needs one from the metadata store the panel already
+holds. Left undone deliberately: it is a behaviour change on a shared route surface with its own overlay
+pin (`side_panel.rs:1107` `the_panel_opens_as_an_overlay_query_on_the_list_route`, whose
+`parse_panel_overlay` legs are `:1114`, `:1119`, `:1124`), it needs a `trunk` rebuild plus a live
+two-sided click to prove, and it is not part of the block this batch was asked for.
 
 ### The flip proof for the census rows (front-ui lane, 2026-12-05)
 
