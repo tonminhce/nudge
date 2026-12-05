@@ -211,6 +211,34 @@ mod tests {
     }
 
     #[test]
+    fn the_header_label_box_fills_the_reference_cell() {
+        let css = include_str!("../assets/parity-cells.css");
+        assert!(
+            css.contains(".record-header-title {\n  display: flex;\n  align-items: center;\n  box-sizing: border-box;\n  gap: var(--t-spacing-1);\n  height: 100%;\n"),
+            "the reference's label box fills the 31px content area of its 32px cell"
+        );
+        assert!(
+            !css.contains(".record-header-title {\n  display: flex;\n  align-items: center;\n  box-sizing: border-box;\n  gap: var(--t-spacing-1);\n  height: var(--t-spacing-8);\n"),
+            "the port's label box must not pin 32px inside a 31px content area"
+        );
+    }
+
+    #[test]
+    fn the_table_container_keeps_the_reference_min_width() {
+        let css = include_str!("../assets/style.css");
+        assert!(
+            css.contains(".record-index .record-table { width: 100%; }"),
+            "the reference's table container reads min-width auto and reaches 1340px through its columns"
+        );
+        assert!(
+            !css.contains(
+                ".record-index .record-table { width: 100%; min-width: var(--record-min-width); }"
+            ),
+            "the port's table container must not pin an explicit min-width"
+        );
+    }
+
+    #[test]
     fn the_add_column_icon_keeps_the_reference_size() {
         let css = include_str!("../assets/record-table.css");
         assert!(
