@@ -49,6 +49,7 @@ use super::status::STEP_STATUS_SUCCESS;
 use super::status::TRIGGER_STEP_ID;
 use crate::workflow::actions::action_type::step_id_of;
 use crate::workflow::actions::action_type::step_next_ids_of;
+use crate::workflow::actions::error::WorkflowStepExecutorErrorCode;
 
 pub const MAX_EXECUTED_STEPS_COUNT: usize = 20;
 pub const MAX_STEP_LOG_BYTES: usize = 256_000;
@@ -60,6 +61,7 @@ pub const STEP_NOT_FOUND_ERROR: &str = "Step not found";
 pub struct ActionOutput {
     pub result: Option<Value>,
     pub error: Option<String>,
+    pub code: Option<WorkflowStepExecutorErrorCode>,
     pub is_user_error: bool,
     pub is_usage_refused: bool,
     pub should_end_workflow_run: bool,
@@ -92,6 +94,22 @@ impl ActionOutput {
             error: Some(error.into()),
             ..ActionOutput::default()
         }
+    }
+
+    pub fn refused(error: impl Into<String>, code: WorkflowStepExecutorErrorCode) -> ActionOutput {
+        ActionOutput {
+            error: Some(error.into()),
+            code: Some(code),
+            is_user_error: code.is_user_facing(),
+            ..ActionOutput::default()
+        }
+    }
+
+    pub fn with_code(mut self, code: WorkflowStepExecutorErrorCode) -> ActionOutput {
+        self.code = Some(code);
+        self.is_user_error = code.is_user_facing();
+
+        self
     }
 
     pub fn skipped() -> ActionOutput {
