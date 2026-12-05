@@ -51,6 +51,41 @@ itself going 42 → 0, which is a real two-sided measurement of that page.
 only; the toast family is filed below with the sampling analysis, because the honest statement is "this
 family alternates", not "the toast surface matches".
 
+## Cross-run audit of the captures already tracked
+
+Same test applied offline to every UI-tier dir in the repo: group each run's screenshots by sha256 per
+side, and check each scenario's own target selectors resolved. No compiler involved, so this holds for
+the runs nobody can re-measure cheaply.
+
+| capture dir | distinct surfaces /side | duplicate group | target selectors that never resolved |
+| --- | --- | --- | --- |
+| `rust/parity/ui-tier/2026-12-04-8af3d431-ui` | 4 / 6 | `signin` = `welcome-common` = `welcome` | reference `password.forgot`, reference `objects.container`, reference `objects.rowFirst` |
+| `rust/parity/ui-tier/2026-12-04-d129a46c-ui-r4` | 4 / 5 | `signin` = `welcome` | none |
+| `2026-12-05-5acc3433-ui` | 4 / 5 | `signin` = `welcome` | none |
+| `2026-12-05-d1d630e4-ui` | 4 / 5 | `signin` = `welcome` | none |
+| `2026-12-05-865080b0-ui` | 4 / 5 | `signin` = `welcome` | none |
+| `2026-12-05-80d2219b-r2-ui` | 4 / 6 | `signin` = `welcome-common` = `welcome` | none |
+
+Three things follow, and they are not about my run only:
+
+- `2026-12-04-8af3d431-ui/ui-parity-block.md` stamps `welcome-common | 0 | measured equal`. That run's
+  `welcome-common` screenshots are byte-identical to its `welcome` screenshots on both sides
+  (reference `5ead1c0b`, port `7b872b20`), so the row is the welcome page counted a third time. The same
+  dir's `runner.log` also carries `SCENARIOS_RAN=6/6` and `UI_PARTIAL=6 of 6 scenarios produced no diff
+  artifact` in the same run, which is why the fingerprint column exists here rather than a count column.
+- In that same run the reference side of `objects` had its two target selectors unresolved
+  (`[id^="record-table-people"]`, `div:has(> .table-cell-0-0)`) while the port side resolved, so its 327
+  legs include `found:false` vs `found:true` structural noise rather than a two-sided table comparison.
+  On every later capture listed here both sides resolve.
+- A hash over the artifact's `document` field is not a DOM fingerprint. That field is exactly
+  `{title, url, scrollWidth, scrollHeight, bodyBackground, bodyFont}`, so every scenario that lives on
+  `/welcome` collapses to one value by construction: on `d1d630e4` all four auth scenarios hash to
+  `652bc0eaf72bd0` (reference) and `732c881ce64a38` (port) while their `selectors` payloads hash apart
+  (`a1a8c621` / `76515276` / `91f58a67` / `e67af326` on the reference side, 30535 / 10158 / 18037 / 27832
+  bytes). `password` and `toast` were genuinely reached there — `input[type=password]`, the forgot
+  control, `#toast-1` and the countdown all resolve on both sides, and their pixels differ. The
+  duplicate class is `signin` and `welcome-common` only, which is what the detector above now stamps.
+
 ## Splice table
 
 One row per family. Columns match the ledger shape with `scenario` added, so each row names the surface,
