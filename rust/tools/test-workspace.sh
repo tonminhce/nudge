@@ -107,6 +107,8 @@ for candidate in 6380 $(seq 6401 6419); do
   if port_is_open "$candidate"; then
     redis-cli -p "$candidate" ping 2>/dev/null | grep -q PONG || continue
     metadata_redis_port="$candidate"
+    redis-cli -p "$candidate" -n 15 FLUSHDB >/dev/null 2>&1 \
+      || printf 'could not clear the adopted metadata redis on %s\n' "$candidate" >&2
     printf 'Reusing the metadata redis already answering on %s\n' "$candidate"
     break
   fi
