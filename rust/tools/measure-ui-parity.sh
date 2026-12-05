@@ -217,6 +217,45 @@ done
 [ "$ready" = 1 ] || { say "PORT_READY=0"; tail -12 "$SERVER_LOG" >> "$LOG"; exit 1; }
 say "PORT_READY=1 PID=$SERVER_PID"
 
+# The auth plane renders the workspace the origin resolves to, and that name drives the heading text,
+# the badge glyph and the badge colour seed. A ledger re-seed adds a newer workspace, so the port can
+# answer with its own name while the reference still shows its demo one — that is a fixture event, not
+# a style verdict, and it used to arrive as ~35 divergence rows. Normalize the served row only.
+IDENTITY_TARGET=${UI_IDENTITY_TARGET:-My Workspace}
+identity_probe() {
+  curl -s --max-time 10 -X POST "http://127.0.0.1:$PORT/metadata" \
+    -H 'content-type: application/json' \
+    -d "{\"query\":\"query { getPublicWorkspaceDataByDomain(origin: \\\"http://127.0.0.1:$PORT\\\") { id displayName } }\"}" \
+    | python3 -c '
+import json, sys
+try:
+    workspace = (json.load(sys.stdin).get("data") or {}).get("getPublicWorkspaceDataByDomain") or {}
+except Exception:
+    print("  ")
+else:
+    print(workspace.get("id") or "", workspace.get("displayName") or "")
+' 2>/dev/null
+}
+read -r served_id served_name <<EOF
+$(identity_probe)
+EOF
+case "$served_id" in
+  *[!0-9a-fA-F-]*|"") say "UI_IDENTITY=skipped served_id_shape=invalid"; normalized=0 ;;
+  *)
+    if [ "$served_name" = "$IDENTITY_TARGET" ]; then
+      normalized=0
+    else
+      nudge_psql "$DB" -qtA -v tgt="$IDENTITY_TARGET" -v wid="$served_id" \
+        -c "update core.workspace set \"displayName\" = :'tgt' where id = :'wid'" >> "$LOG" 2>&1
+      read -r _ served_name <<EOF
+$(identity_probe)
+EOF
+      normalized=1
+    fi
+    say "UI_IDENTITY target=$IDENTITY_TARGET served_id=$served_id served_name=$served_name normalized=$normalized"
+    ;;
+esac
+
 mkdir -p "$OUT"
 
 # One node process per scenario: ui-parity-scenarios.mjs:335 runs its list in a bare loop, so a
