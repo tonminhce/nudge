@@ -9576,6 +9576,26 @@ claim: (1) enumerate the reference's own shortcut registry from its shipped bund
 key on both sides through the browser harness and record the resulting DOM/state change, (3) add a
 scored row family (`hotkey-<action>`) to `rust/tools/api-surface-diff.py` or a sibling instrument so
 a regression fails a batch instead of a lane's prose going stale. Owner: coverage-census lane.
+
+### MO-1 | OPEN — animation parity has instruments but no batch scores them
+
+Objective item (3) requires every enter/exit/hover/focus/active/loading transition, its duration and
+easing, and icon behavioural state. The tooling exists: `rust/tools/capture-motion-tokens.mjs`,
+`measure-reference-transition.mjs`, `measure-port-css-transition.mjs`, `scan-motion-tokens.py`,
+`test-animation-browser.mjs`. It is simply not wired into the verdict:
+
+- the `GENERATED motion-parity-diff` block is **32 lines of narrative** with **0** `OPEN`/`CLOSED`
+  state markers (its first heading is the icon-colour divergence measured 2026-12-01, evidence
+  `rust/parity/icons/`), so a tally over it reports cleanliness from format, not from measurement;
+- `grep -i 'motion|anim' rust/tools/measure-batch-ledger.sh` returns **nothing** — the canonical
+  batch measurement never runs the motion instruments, so a transition regression cannot fail a gate.
+
+Required to close: extend `rust/tools/measure-batch-ledger.sh` (or a sibling tracked instrument) to
+run the two-sided transition sweep, and emit its per-family result inside a marker pair using the
+same `OPEN`/`CLOSED` row grammar as the api-surface block, so families such as
+`animated-element-set`, `animated-node-tag`, `transitionProperty`, `token-format` carry state across
+batches instead of living in a lane log. Owner: front-ui-2 for the family verdicts, coordinator for
+the measurement wiring (it touches the shared instrument, so it lands in its own batch).
 <!-- END GENERATED coordinator-rows -->
 
 The managed block is the batch U pre-merge snapshot (2026-12-03, artifact
