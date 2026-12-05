@@ -52,6 +52,8 @@ use crate::auth::error::{
 };
 use crate::auth::middleware::parse_bearer_scheme;
 use crate::auth::middleware::AuthContext;
+use crate::auth::session::is_request_allowed_to_receive_session_cookie;
+use crate::auth::session::SESSION_COOKIE_ISSUE_FORBIDDEN_MESSAGE;
 use crate::events::EventStreamRegistry;
 use crate::metadata::api::errors::GraphQlError;
 use crate::metadata::api::errors::OPERATION_RESOLUTION_FAILURE;
@@ -660,6 +662,11 @@ async fn execute_metadata_request(
         return rejection;
     }
     if handlers::is_public_metadata_root_field(&selected.field.name) {
+        if let Some(rejection) =
+            carrier_origin_rejection(&selected.field.name, &parts.headers, &state.config)
+        {
+            return graphql_json_response(StatusCode::OK, &parts.headers, rejection);
+        }
         let payload =
             handlers::dispatch_public(&state, &selected.field, &execution_request.variables).await;
         return graphql_json_response(StatusCode::OK, &parts.headers, payload.to_json());
@@ -1281,6 +1288,29 @@ fn error_payload(errors: &[GraphQlError]) -> Value {
     })
 }
 
+fn carrier_origin_rejection(
+    root: &str,
+    headers: &HeaderMap,
+    config: &nudge_core::Config,
+) -> Option<Value> {
+    if root != handlers::SIGN_IN_FIELD {
+        return None;
+    }
+
+    if is_request_allowed_to_receive_session_cookie(headers, config) {
+        return None;
+    }
+
+    let error = GraphQlError::forbidden(SESSION_COOKIE_ISSUE_FORBIDDEN_MESSAGE)
+        .with_sub_code("FORBIDDEN_EXCEPTION")
+        .with_user_friendly_message("You do not have permission to perform this action.");
+
+    Some(json!({
+        "data": Value::Null,
+        "errors": [error.to_json()],
+    }))
+}
+
 fn graphql_json_response(status: StatusCode, headers: &HeaderMap, payload: Value) -> Response {
     (
         status,
@@ -1713,6 +1743,126 @@ mod tests {
             assert_eq!(selected.field.name, root);
             assert!(is_metadata_root_field(root));
             assert!(handlers::is_public_metadata_root_field(root));
+        }
+    }
+
+    #[test]
+    fn the_metadata_sign_in_success_response_carries_the_token_in_the_body_and_no_session_cookie() {
+        let response = graphql_json_response(
+            StatusCode::OK,
+            &HeaderMap::new(),
+            json!({
+                "data": {
+                    "signIn": {
+                        "availableWorkspaces": {
+                            "availableWorkspacesForSignIn": [
+                                { "id": "ws-1", "loginToken": "login-token-value" }
+                            ]
+                        }
+                    }
+                }
+            }),
+        );
+
+        assert!(
+            response
+                .headers()
+                .get(axum::http::header::SET_COOKIE)
+                .is_none(),
+            "the /metadata carrier returns the token in the body and never a Set-Cookie: {:?}",
+            response.headers()
+        );
+        assert!(
+            response.headers().contains_key(CONTENT_TYPE),
+            "the success frame is still a JSON GraphQL response: {:?}",
+            response.headers()
+        );
+    }
+
+    #[test]
+    fn the_sign_in_carrier_refuses_a_disallowed_origin_with_the_reference_forbidden_frame() {
+        let config = origin_gate_config();
+
+        assert_eq!(
+            carrier_origin_rejection("signIn", &HeaderMap::new(), &config),
+            None,
+            "an origin-less sign-in must not be rejected"
+        );
+
+        let mut allowed = HeaderMap::new();
+        allowed.insert(
+            axum::http::header::HOST,
+            HeaderValue::from_static("127.0.0.1:3040"),
+        );
+        allowed.insert(
+            axum::http::header::ORIGIN,
+            HeaderValue::from_static("http://127.0.0.1:3040"),
+        );
+        assert_eq!(
+            carrier_origin_rejection("signIn", &allowed, &config),
+            None,
+            "a credentialed Origin that matches the request base origin must not be rejected"
+        );
+
+        let mut foreign = HeaderMap::new();
+        foreign.insert(
+            axum::http::header::ORIGIN,
+            HeaderValue::from_static("http://evil.example"),
+        );
+        assert_eq!(
+            carrier_origin_rejection("checkUserExists", &foreign, &config),
+            None,
+            "only the sign-in carrier is origin-gated"
+        );
+
+        let rejection = carrier_origin_rejection("signIn", &foreign, &config)
+            .expect("a disallowed Origin must refuse the sign-in carrier");
+
+        assert_eq!(rejection["data"], Value::Null);
+        let error = &rejection["errors"][0];
+        assert_eq!(error["message"], json!(SESSION_COOKIE_ISSUE_FORBIDDEN_MESSAGE));
+        assert_eq!(error["extensions"]["code"], json!("FORBIDDEN"));
+        assert_eq!(error["extensions"]["subCode"], json!("FORBIDDEN_EXCEPTION"));
+        assert_eq!(
+            error["extensions"]["userFriendlyMessage"],
+            json!("You do not have permission to perform this action.")
+        );
+    }
+
+    fn origin_gate_config() -> nudge_core::Config {
+        nudge_core::Config {
+            node_env: nudge_core::NodeEnv::Development,
+            node_port: 3040,
+            server_url: "http://127.0.0.1:3040".to_string(),
+            pg_database_url: "postgres://localhost/default".to_string(),
+            pg_pool_max_connections: 4,
+            redis_url: "redis://127.0.0.1:6380".to_string(),
+            redis_cache_prefix: String::new(),
+            app_secret: "origin-gate-test-secret".to_string(),
+            encryption_key: None,
+            fallback_encryption_key: None,
+            access_token_expires_in_secs: 1800,
+            refresh_token_expires_in_secs: 60 * 24 * 60 * 60,
+            login_token_expires_in_secs: 900,
+            workspace_agnostic_token_expires_in_secs: 1800,
+            refresh_token_reuse_grace_period_secs: 60,
+            frontend_url: "http://127.0.0.1:3023".to_string(),
+            auth_cookie_same_site: "lax".to_string(),
+            auth_cookie_allowed_origins: String::new(),
+            session_absolute_lifetime_secs: 180 * 24 * 60 * 60,
+            session_idle_timeout_secs: 30 * 24 * 60 * 60,
+            is_cloudflare_geolocation_enabled: false,
+            workspace_schema_ddl_locked: false,
+            search_ilike_fallback_timeout_ms: 2000,
+            allow_requests_to_twenty_icons: true,
+            file_token_expires_in_secs: 86400,
+            storage_local_path: ".local-storage".into(),
+            api_rate_limiting_short_ttl_in_ms: 1000,
+            api_rate_limiting_short_limit: 100,
+            api_rate_limiting_long_ttl_in_ms: 60000,
+            api_rate_limiting_long_limit: 100,
+            application_api_rate_limiting_ttl_in_ms: 60_000,
+            application_api_rate_limiting_limit: 500,
         }
     }
 

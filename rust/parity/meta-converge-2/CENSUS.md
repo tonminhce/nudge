@@ -127,6 +127,75 @@ its rc) runs in the window before the batch folds.
 | activateWorkspace | Family B | happy frame needs a workspace-seed fixture |
 | findWorkspaceInvitations | PINNED (list shape) | selection.rs:4774 already declares `[WorkspaceInvitation!]!`; added `find_workspace_invitations_publishes_the_measured_list_shape_not_a_relay_connection` (selection.rs) asserting NON_NULL→LIST→NON_NULL→OBJECT `WorkspaceInvitation` on `__type("Query")`, matching the reference's `edges`-rejection. Flip-prove in window. |
 
+## BLOCK B — session cookie: RESOLVED as two pins + an origin gate (2026-12-05)
+
+The reference's GraphQL carriers on `/metadata` emit ZERO `Set-Cookie`: `signIn`,
+`getAuthTokensFromLoginToken`, `signOut` each answer 200 with the token in the body
+and `setCookieCount=0` (`session-cookie/reference-cookie-behaviour.json`). The cookie
+writer is therefore DROPPED — the port already never sets a cookie on this plane.
+
+Two-sided evidence + the two pins:
+
+- **(a) no-cookie-on-success** — `the_metadata_sign_in_success_response_carries_the_token_in_the_body_and_no_session_cookie`
+  (metadata/api.rs tests). The carrier path builds every frame through
+  `graphql_json_response`, which sets only CONTENT_TYPE, so a success answer can never
+  carry a Set-Cookie. Matches reference-cookie-behaviour.json `setCookieCount=0`.
+- **(b) disallowed-Origin refusal** — `the_sign_in_carrier_refuses_a_disallowed_origin_with_the_reference_forbidden_frame`
+  (metadata/api.rs tests), backed by the new
+  `carrier_origin_rejection` helper wired into the public-root branch
+  (metadata/api.rs:662) for the `signIn` carrier only (the one measured carrier).
+  Reference frame (`session-cookie/reference-origin-refusal-frame.json`):
+  `data:null`, `code:FORBIDDEN`, `subCode:FORBIDDEN_EXCEPTION`,
+  `userFriendlyMessage:"You do not have permission to perform this action."`,
+  `message:"Request origin is not allowed to receive a session cookie"`
+  (`auth/session.rs:23 SESSION_COOKIE_ISSUE_FORBIDDEN_MESSAGE`). The gate calls the
+  auth-lane `is_request_allowed_to_receive_session_cookie` (pub) — no auth/** file is
+  written. Re-probe with `python3 session-cookie/probe-origin-frame.py`.
+
+Only `signIn` is gated: the disallowed-Origin frame was measured for that carrier;
+the exchange carriers (`getAuthTokensFromLoginToken`, the family-A roots) take origin
+as a GraphQL ARGUMENT (`assert_origin_serves_workspace` → "Workspace not found") — a
+different check, not the session-cookie gate, so they are untouched. Flip-prove both
+pins in-window (drop the gate → the refusal pin goes red).
+
+## DIFFER op-extra fix — behaviour probe + anchor de-mis-anchoring (2026-12-05)
+
+Scoped carve-out on `rust/tools/api-surface-diff.py`, ONLY the core op-extra/op-missing
+scoring and its anchor derivation (coordinator decision 3, condition ii).
+
+**Behaviour probe** — `reference_serves_core_root` (read-only `post`, never a write):
+a port-only core root is scored op-extra only when the reference is PROVEN not to serve
+it (a live `Cannot query field "<op>"`). A root hidden from `__schema` but actually served
+(the `search` publication gap) is dropped. `core_op_extra_decision(derived, serves)` is the
+pure gate (derived stays; served→drop; None/inconclusive stays). Live premise
+(`op-extra-placement/reference-core-behaviour.json`, read-only :3001 sign-in then /graphql):
+
+| root | reference /graphql answer | served? |
+| --- | --- | --- |
+| search | `Field "search" argument "limit" ... required` (no "Cannot query field") | YES → suppressed |
+| recordPermissions | `Cannot query field "recordPermissions" on type "Query"` | no → stays |
+| createFileUpload | `Cannot query field "createFileUpload" on type "Query"` | no → stays |
+| completeFileUpload | `Cannot query field "completeFileUpload" on type "Query"` | no → stays |
+
+→ op-extra family **4 → 3** (search removed), exactly one row. The other 19 rows + the
+family counts are unchanged by design (the probe only suppresses a root the reference
+serves); a full `measure-batch-ledger.sh` confirms the identical-inventory in-window.
+
+**Anchor fix** — `line_for` returned the FIRST arbitrary literal hit for the op token
+before the surface fallback, so a core op-extra row landed on an unrelated file (the
+ledger showed `metadata/builders.rs:96`; on this tree the token `search` first hits my
+own `selection.rs:18244`). Now a `core` op-missing/op-extra row short-circuits to
+`ANCHORS["core_sdl"]` = `query/entry/schema.rs:254` (the core SDL declaration the port
+builds), attributed by surface/family, never a stray literal. This is an ANCHOR-column
+correction, not a row-count change.
+
+**Selftest rc=0 (offline, Python-only, no build):** `--introspection-selftest` now also
+asserts `core_op_extra_decision` suppresses a served-but-hidden root / keeps absent +
+inconclusive + derived, and that `line_for(None,"search","op-extra","core") == core_sdl`
+with no `builders.rs`. `--route-selftest --enum-selftest --dispatch-clear-selftest
+--differ-fidelity-selftest` all still rc=0. (`--deprecation-selftest` is rc=1 on this
+tip for a pre-existing registry-count drift — untouched by this change, condition ii.)
+
 ## BLOCK B — session cookie (prep)
 
 metadata/api has zero `Set-Cookie`; every Family-A/B anonymous refusal above came

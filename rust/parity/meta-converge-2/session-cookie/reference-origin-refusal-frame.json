@@ -1,0 +1,15 @@
+{
+  "data": null,
+  "errorCount": 1,
+  "firstError": {
+    "extensions": {
+      "code": "FORBIDDEN",
+      "subCode": "FORBIDDEN_EXCEPTION",
+      "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "message": "Request origin is not allowed to receive a session cookie"
+  },
+  "hasData": false,
+  "http": 200,
+  "setCookieCount": 0
+}

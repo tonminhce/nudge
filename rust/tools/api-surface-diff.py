@@ -1194,6 +1194,8 @@ def line_for(entry=None, token=None, kind=None, surface=None):
     if entry:
         path, lineno = entry
         return "%s:%s" % (rel(path), lineno)
+    if kind in ("op-missing", "op-extra") and surface and surface.startswith("core"):
+        return ANCHORS["core_sdl"]
     if token:
         hit = _INDEX["lit"].get(token) or _INDEX["ident"].get(token)
         if hit:
@@ -4096,6 +4098,24 @@ def introspection_leg_selftest():
     if not meta_field_refused({}, "__type"):
         failures.append("an empty body did not read as a refusal")
 
+    if core_op_extra_decision(False, True):
+        failures.append("a core root the reference serves though __schema hides it scored as op-extra")
+    if not core_op_extra_decision(False, False):
+        failures.append("a core root the reference refuses was dropped instead of scored")
+    if not core_op_extra_decision(False, None):
+        failures.append("an inconclusive behaviour probe dropped a core op-extra row")
+    if not core_op_extra_decision(True, True):
+        failures.append("a data-derived port-only root must stay a row even when probed served")
+
+    build_index()
+    search_anchor = line_for(None, "search", "op-extra", "core")
+    if search_anchor != ANCHORS["core_sdl"]:
+        failures.append("the core op-extra row anchors at %r, not the core SDL declaration" % search_anchor)
+    if "builders.rs" in search_anchor:
+        failures.append("the search op-extra row still anchors at the metadata keyword table: %s" % search_anchor)
+    if line_for(None, "search", "op-missing", "core") != ANCHORS["core_sdl"]:
+        failures.append("the core op-missing row is not attributed to the core SDL family")
+
     for line in failures:
         log("FAIL introspection-selftest: %s" % line)
     if failures:
@@ -4105,6 +4125,34 @@ def introspection_leg_selftest():
         "answer each read as a refusal; only a populated data answer reads as served, so the leg fires "
         "when the reference answers and the port refuses and stays silent when the port answers alike")
     return 0
+
+
+def reference_serves_core_root(ref_core_url, token, host, op):
+    """Behavioural existence check for a port-only core root (read-only against the reference).
+
+    The reference can serve a root while hiding it from `__schema` (the measured `search` gap), so the
+    schema dump alone cannot call it extra. Ask for it directly: only `Cannot query field "<op>"` proves
+    absence; an argument/selection error or a data answer means the field is served. A transport failure
+    returns None so the leg stays conservative and never drops a row to a hiccup."""
+    status, body = post(ref_core_url, token, host, 'query { %s { __typename } }' % op)
+    if status == 0:
+        return None
+    for error in body.get("errors") or []:
+        if ('Cannot query field "%s"' % op) in (error.get("message") or ""):
+            return False
+    return True
+
+
+def core_op_extra_decision(derived, behaviour_serves):
+    """Whether a port-only core root scores as op-extra.
+
+    A derived root stays a row: the port provisioned an object the reference workspace lacks, a real
+    surface delta, not a publication gap. A root the reference actually serves while hiding it from
+    __schema (behaviour_serves True) is NOT extra (the search case). None from the probe is inconclusive
+    and stays a row, so a transport failure never erases a divergence."""
+    if derived:
+        return True
+    return behaviour_serves is not True
 
 
 def main():
@@ -4585,7 +4633,11 @@ def main():
         for op, meta in sorted(port_ops.items()):
             if op in ref_ops:
                 continue
-            if derived(op):
+            is_derived = derived(op)
+            if not core_op_extra_decision(is_derived, reference_serves_core_root(
+                    ref_core_url, ref_token["token"], ref_host, op)):
+                continue
+            if is_derived:
                 add("core/%s" % kind, "extra-op:%s" % op, "no reference counterpart",
                     "port serves %s" % meta["returnType"],
                     line_for(None, op, "op-extra", "core"),
