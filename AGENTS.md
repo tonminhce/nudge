@@ -80,11 +80,7 @@
   must never hardcode a port: read the exported names, or use the shared one through
   `rust/tools/pg-shared.sh`'s `nudge_redis_url_live`. Measured 2026-12-05: four stray native
   redis-servers (6377, 6389, 6400, 6411) plus two three-hour-old harness containers were running at
-  once; the strays are stopped and the rule is recorded here. The harness exports `TEST_REDIS_URL` for the port it actually
-  started and `query/runner/test_support.rs::test_config` honours it. An ambient `redis-server` left on
-  some other port is not part of the environment contract — that is how 16 redis legs went red on a
-  healthy gate. `Connection refused (os error 61)` in a harness log is the test redis, not the code;
-  `HARNESS_REDIS_REFUSALS=` stamps it, and it reads `0` on every green run.
+  once; the strays are stopped and the rule is recorded here. 
 
 - **One Postgres AND one shared Redis for the whole fleet.** The shared Redis is the docker
   `infra-redis-1` on `127.0.0.1:6379`; the shared Postgres is `infra-db-1` on `127.0.0.1:5432`.
