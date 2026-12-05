@@ -182,6 +182,29 @@ The 664 in this file reconciles exactly: the differ excludes the 8 `__*` meta ty
 664 − 8 = 656, while both sides agree on the roots (116 / 418). The capture holds 664 unique names
 and 730 metadata names with no duplicates, so the gap is methodology, not measurement.
 
+## BLOCK B, the static half
+
+`arm-census.sh` (same directory, output `arm-census.txt`) greps the declaration surface for every
+core-plane operation and reports one line number per spelling, so it runs inside a build hold. Each
+reported line was read back before this was written.
+
+| root | catalog | arm | dispatch | classify | publish | hide |
+| --- | --- | --- | --- | --- | --- | --- |
+| `recordPermissions` | yes | :3988 | - | - | :5177 | - |
+| `coreWorkflows` | yes | :3991 | - | - | **none** | - |
+| `createFileUpload` | yes | :3994 | - | - | :5359 | - |
+| `completeFileUpload` | yes | :4014 | - | - | :5369 | - |
+| `answerToolCall` | yes | :4018 (`if !is_query`) | - | - | **none** | - |
+| `search` | **none** | **none** | :1038 | schema.rs:1844 | :5158 | :5717 |
+
+Two things fall out of it. The census's two `publish = none` rows are exactly the instrument's
+`unpublished=['coreWorkflows', 'answerToolCall']` line in `rust/parity/batch-be/measure-ledger-be.log`,
+so the static reading reproduces what the differ measures - the arm census and the ledger agree. And
+this change adds no core operation, so no new spelling is owed: the root that left publication keeps
+both forms the census checks (the guarded dispatch at `graphql.rs:1038` and the classification test at
+`schema.rs:1844`), which is what `the_search_root_stays_served_and_validator_visible…` asserts with
+line-level evidence rather than a name count.
+
 ## Expectation stated before measuring
 
 For the folded tip, with `SYNC_UI_PARITY=0` and a redirected `OUT_DIR` on this lane's own port:
