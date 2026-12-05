@@ -127,6 +127,46 @@ its rc) runs in the window before the batch folds.
 | activateWorkspace | Family B | happy frame needs a workspace-seed fixture |
 | findWorkspaceInvitations | PINNED (list shape) | selection.rs:4774 already declares `[WorkspaceInvitation!]!`; added `find_workspace_invitations_publishes_the_measured_list_shape_not_a_relay_connection` (selection.rs) asserting NON_NULL→LIST→NON_NULL→OBJECT `WorkspaceInvitation` on `__type("Query")`, matching the reference's `edges`-rejection. Flip-prove in window. |
 
+## Coordinator RELAY — delivery REFUSED, coordinator must carry from main (2026-12-05)
+
+The coordinator asked meta-converge to relay two instructions verbatim, assuming a
+top-level lane channel permits cross-session forwarding. It does NOT here: this session is
+itself delegated from the coordinator turn, and `send_message_to_chat_session` returned:
+
+> 由其他会话委派的任务必须直接执行，不能继续向其他会话转发消息。
+> ("a task delegated from another session must be executed directly; you cannot forward
+> messages to other sessions")
+
+No delivery was made to `83964a70` or `fa9e2d22`. The two texts are recorded below VERBATIM
+so the coordinator can carry them from the main conversation.
+
+### TO THE CORE-INTROSPECTION LANE `83964a70`:
+
+> MC measured both reference planes with a signed, validation-only probe: the reference
+> serves `recordPermissions`, `createFileUpload` and `completeFileUpload` on /metadata and
+> NOT on core (`Cannot query field`), while the PORT registers all three on the core
+> transport at `query/entry/graphql.rs:3940/:3942/:3943` (arms `:3988/:3994/:4014`, schema
+> decl `:5177`). The reference's core is 534 roots (116 Query + 418 Mutation) against the
+> port's 538 — four extra core roots. Drop the three that the reference serves only on
+> /metadata, and make `search` match the reference's PUBLICATION: served, but hidden from
+> the port's core `__schema`/`__type`. Do not edit the frontend yourself:
+> `front-core/src/file_upload.rs` (Endpoint::Core) and `front-app/src/record_merge.rs` are
+> front-ui's files and the caller move must happen there. Evidence:
+> `rust/parity/meta-converge-2/op-extra-placement/reference-placement-signed.json`. The
+> differ's mis-anchored `search` row (anchored at `metadata/builders.rs:96`, which is inside
+> `RESERVED_METADATA_NAME_KEYWORDS` — naming keywords, not a type) is being fixed by the
+> coordinator's scoped carve-out on `rust/tools/api-surface-diff.py`; the core lane owns the
+> ROOT behaviour, the instrument owns the row's scoring.
+
+### TO THE FRONT-UI LANE `fa9e2d22`:
+
+> The file-upload and record-permission callers must move from the core transport to
+> /metadata, because the reference serves those roots on /metadata only:
+> `front-core/src/file_upload.rs` (Endpoint::Core) and `front-app/src/record_merge.rs`. You
+> own those files; the core lane owns the server side. Keep your UI pins measuring the
+> reference's real behaviour, and keep your deliverable carrying exactly ONE marker pair
+> (or none) — the splice strips any markers a lane ships and wraps exactly one pair.
+
 ## BLOCK B — session cookie: RESOLVED as two pins + an origin gate (2026-12-05)
 
 The reference's GraphQL carriers on `/metadata` emit ZERO `Set-Cookie`: `signIn`,
