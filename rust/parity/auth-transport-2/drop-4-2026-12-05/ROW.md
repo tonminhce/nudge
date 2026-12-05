@@ -124,6 +124,22 @@ correction, and the correction changes what the fix is:
   (`/rest/people`, `/metadata`). The suite legs agree: `/auth/workspace`, `/auth/impersonate` and
   `/auth/stop-impersonation` without a token answer 401 (`workspace-lifecycle.inc.sh:33, :74, :97`).
   Nothing in this batch changes that behaviour, so nothing here weakens it either.
+- Where the "401" actually lives: the reference's anonymous credential check is a **GraphQL extension
+  code**, not a transport status. Measured on the live reference (`ref-metadata-anon-frames-2026-12-05.txt`):
+  `POST /metadata { currentUser { id } }` with no bearer answers **HTTP 200** with
+  `extensions.code = "UNAUTHENTICATED"`, `subCode = "UNAUTHENTICATED"`, message
+  `"Missing authentication token"` and `userFriendlyMessage` as a plain **string**; the core `/graphql`
+  plane answers the same 200 with message `"Authentication required"` and `userFriendlyMessage` as an
+  **object** `{id:"z+7x/s", message}`; only the REST data plane (`GET /rest/companies?limit=1`) uses a
+  real HTTP status — `403 FORBIDDEN_EXCEPTION`. The port matches all three: `metadata/api.rs:89-94` maps
+  `AuthError::missing_authentication_token()` to that exact payload, reached from the product dispatch at
+  `:532`/`:671` through `credential_rejection` (`:810`), and `metadata/api.rs:1615-1631` pins the bytes
+  while `:1634-1648` pins the object shape. So Block B needs no code change from this lane: the frame the
+  ledger is scoring is already the reference's, and the two routes that would have diverged (`/auth/me`)
+  are gone on both sides. The remaining auth-plane work is the three family-A roots
+  (`getAuthTokensFromOTP`, `getAuthTokensFromTwoFactorAuthenticationRecoveryCode`,
+  `initiateOTPProvisioning`) that are not in `PUBLIC_AUTH_ROOT_FIELDS` yet
+  (`metadata/api/handlers.rs:1415-1434`) — that is meta-converge's move, and this lane stays out of it.
 
 ## The reference's-answer pin for a dropped path (rebrief item c)
 
@@ -314,6 +330,26 @@ proof available while the build window is closed:
 The provisioning root is also covered inside the metadata plane's own harness test
 (`handlers.rs:8710`, `:8747`, `:8821` — anonymous refused, node carries an `otpauth` uri, a repeat call
 answers a uri), so the carrier's response shape is already pinned by a leg the canonical gate runs.
+
+## Carrier frames the ports must reach (coordinator's battery, cross-checked against the tree)
+
+Read-only reference battery, families as reported. Cross-checked against `PUBLIC_AUTH_ROOT_FIELDS`
+(`metadata/api/handlers.rs:1415-1434`) on the merged tree:
+
+| family | roots | state on this tree |
+| --- | --- | --- |
+| A — resolver runs with no bearer | `getAuthTokensFromSSOExchangeToken`, `signUpInWorkspace` | already public → the arms answer the reference's argument refusals |
+| A — same | `getAuthTokensFromOTP`, `getAuthTokensFromTwoFactorAuthenticationRecoveryCode`, `initiateOTPProvisioning` | **not public yet** — meta-converge owns that move, this lane does not duplicate it |
+| B — a bearer is required | `generateTwoFactorAuthenticationRecoveryCode`, `generateTwoFactorAuthenticationBackupCodes`, `impersonate`, `stopImpersonation`, `activateWorkspace` | correctly absent from the public list, so a credential-less call reaches `credential_rejection` → "Missing authentication token" |
+
+All family-A/B roots answer HTTP 200 with the reason in `extensions.code`/`.subCode` and `setCookie=null`,
+which is the same plane contract `ref-metadata-anon-frames-2026-12-05.txt` records.
+
+`findWorkspaceInvitations` is a **list**, not a connection: the reference rejects `edges` with
+`GRAPHQL_VALIDATION_FAILED "Cannot query field edges on type WorkspaceInvitation"`. That is the GET half
+of the `/auth/workspace-invitations` row (`account_tokens.rs:59`), so when that root is armed the port's
+node must be a bare array and any port-side leg that reads `edges` would be arming the wrong shape — the
+carrier must be pinned against a list selection, not a relay one.
 
 ## Pin note
 
