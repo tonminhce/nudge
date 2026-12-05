@@ -526,12 +526,26 @@ refusal recorded above), so these are recorded verbatim for the coordinator to d
    merge `229cd388`. The fold target for the next batch is therefore this branch's own fast-forward tip,
    not those five.
 3. **The `21 → 3` expectation is already partly spent, and the published table no longer reads 21.** On
-   `origin/main` the `GENERATED api-surface-diff` block is labelled `measured 2026-12-05-24e970d0-seeded`
-   and its divergence table is **18 rows** (`grep -c "^| rest "` = 18, all `rest-route-extra` on `/auth/*`)
-   plus the 2-row coverage table — the 3 `root-op-extra` rows that made the brief's count 21 are gone.
-   `grep -c` inside that block for `signUpInWorkspace`, `findWorkspaceInvitations`,
-   `upsertWorkspaceCustomDomain`, `revokeUploadToken`, `abortFileUpload`: **0 for each**. So no remaining
-   row belongs to this lane's files; the 18 close only when the auth lane drops its REST registrations.
+   `origin/main` `c78d9400` the divergence table is **18 distinct `rest-route-extra` rows** (the doc's own
+   line says `Rows: **18** (18 API divergences, 0 data-derived), collapsed into **18 groups**`), all on
+   `/auth/*` paths — `grep -E '^\| rest ' … | grep -v /auth` returns **nothing** — and their
+   `port file:line` column points only at `auth/routes.rs:18` and siblings, `auth/account_tokens.rs:58`/`:62`,
+   `auth/sso.rs:135`, `auth/two_factor.rs:1782-1787`, `auth/workspace_lifecycle.rs:1577-1581`. This lane's
+   files contribute none: `grep -c` inside the block for `signUpInWorkspace`, `findWorkspaceInvitations`,
+   `upsertWorkspaceCustomDomain`, `revokeUploadToken`, `abortFileUpload` = **0 for each**. So the 18 close
+   only when the auth lane drops its REST registrations, and this tip is expected to move **0** rows.
+4. **Ledger-integrity finding for the next splice (measured on `origin/main` `c78d9400`):** the file
+   carries the api-surface block **twice** — `git grep -c 'BEGIN GENERATED api-surface-diff'` = **2**,
+   `'END GENERATED api-surface-diff'` = **3**. Block A = `:6921`–`:6985` labelled
+   `measured 2026-12-05-a0724978-seeded`; block B = `:14819`–`:14883` labelled
+   `measured 2026-12-05-bed192b6-seeded`. They are 65 lines each and differ in only three lines: the run
+   label, and `:6985`, where the api-surface **END is glued to the ui-parity BEGIN on one line** — the
+   defect commit `a0724978` is titled for splitting. Consequences to handle before the next re-measure: a
+   naive `awk '/BEGIN GENERATED api-surface-diff/,/END GENERATED api-surface-diff/'` reads **36** rows
+   because the range re-opens at the second BEGIN (that is how I briefly mis-reported the count as 36), and
+   a splice that matches only the first marker pair leaves block B stale at `:14819`. Grep marker LINES,
+   not file occurrences, and delete or re-splice both pairs deliberately.
+
 
 
 ## signUpInWorkspace armed + findWorkspaceInvitations flip-proven (2026-12-05)
@@ -673,10 +687,12 @@ merged, `origin/main` = `a0724978`: the hit is at **`:13433`** (the `:13374` anc
 `:13349`, `:13394`, `:14430` — all of them after the `END GENERATED api-surface-diff` marker at `:6985`
 and after `END GENERATED ui-parity-diff` at `:7817`, so none is a differ row either.
 
-The published table on that tip is **18 rows**, not the 21 the brief assumed: `grep -c "^| rest "` inside
-the block = 18, all `rest-route-extra`, and their `port file:line` column points at `auth/routes.rs:18`
-and its siblings plus `auth/account_tokens.rs:58`/`:62` — the auth lane's registrations, not this lane's
-files. So **no published differ row names either root, and this tip is expected to close 0 rows.**
+The published table on that tip is **18 distinct rows**, not the 21 the brief assumed: the block's own
+line reads `Rows: **18** (18 API divergences, 0 data-derived)`, all `rest-route-extra`, and their
+`port file:line` column points at `auth/routes.rs:18` and its siblings plus `auth/account_tokens.rs:58`/`:62`
+— the auth lane's registrations, not this lane's files. (Counted on one marker pair only; see relay item 4
+for why a plain range grep reads 36.) So **no published differ row names either root, and this tip is
+expected to close 0 rows.**
 What it changes is the port's live behaviour for an anonymous `/metadata` caller — from
 `UNAUTHENTICATED "Missing authentication token"` to the reference's validation-ladder frames — plus the
 pins above. If the coordinator wants the fix visible in the ledger, the ask belongs to the differ's owner
