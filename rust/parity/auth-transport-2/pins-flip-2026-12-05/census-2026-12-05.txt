@@ -1,0 +1,35 @@
+/auth/login-token                      before=13 after=12
+/auth/roles                            before=10 after=3
+/auth/workspace-invitations/resend     before=3 after=3
+=== after-side remaining lines (all three paths) ===
+  rust/crates/server/src/auth/account_tokens.rs:2034:            !router.contains("/auth/workspace-invitations/resend"),
+  rust/crates/server/src/auth/routes.rs:368:            !router.contains("/auth/login-token"),
+  rust/crates/server/src/auth/routes.rs:392:            !router.contains("/auth/roles"),
+  rust/tools/user-shape-probe.py:56:        "/auth/login-token",
+  rust/tools/record-validation-live.py:129:        f"{BASE_URL.rstrip('/')}/auth/login-token",
+  rust/tools/email-flow-e2e.py:130:        status, body = request("/auth/login-token", {
+  rust/tools/email-flow-e2e.py:149:status, body = request("/auth/login-token", {
+  rust/tools/email-flow-e2e.py:196:    status, body = request("/auth/login-token", {
+  rust/tools/access-group-parity.py:122:            "/auth/login-token",
+  rust/tools/build-rest-route-artifact.py:43:    "/auth/login-token": "getLoginTokenFromCredentials",
+  rust/tools/build-rest-route-artifact.py:75:    "/auth/workspace-invitations/resend": "resendWorkspaceInvitation",
+  rust/tools/build-rest-route-artifact.py:82:    "/auth/roles": "the reference has no REST roles route and no root roles operation for this payload",
+  rust/tools/e2e/impersonation-success.inc.sh:45:# The dropped REST /auth/login-token route is carried here by signIn: the seeded admin workspace has
+  rust/tools/auth-e2e.sh:134:# The metadata carrier of the dropped REST /auth/login-token route. The root resolves the workspace
+  rust/tools/auth-e2e.sh:144:# The metadata carrier of the dropped REST /auth/roles route: the root answers the same rows the
+  rust/tools/auth-e2e.sh:150:# The metadata carrier of the dropped REST /auth/workspace-invitations/resend route.
+  rust/tools/perf-mint-token.py:46:        login = post(f"{args.origin}/auth/login-token", body, args.host_header)
+=== router registration totals ===
+  routes.rs                before=10 after=8
+  account_tokens.rs        before=5 after=4
+  two_factor.rs            before=9 after=9
+  workspace_lifecycle.rs   before=5 after=5
+  sso.rs                   before=10 after=10
+TOTAL before=39 after=36
+=== ledger absolute anchors for the three rows ===
+6990:| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/resend fo | port registers /auth/workspace-invitations/resend (post) | `rust/crates/server/src/auth/account_tokens.rs:62` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+6994:| rest | route-extra | rest-route-extra | reference cannot route /auth/login-token for any method the  | port registers /auth/login-token (post) | `rust/crates/server/src/auth/routes.rs:22` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+6999:| rest | route-extra | rest-route-extra | reference cannot route /auth/roles for any method the port r | port registers /auth/roles (get) | `rust/crates/server/src/auth/routes.rs:27` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+=== rows_total / route_extra in the tracked block ===
+0
+0

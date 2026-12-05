@@ -42,10 +42,12 @@ check_value "  admin holds canImpersonate" \
   "$([ "$(imp_founder_can_impersonate)" = "t" ] && echo 1 || echo 0)" 1
 check_value "  admin workspace resolved" "$([ -n "$IMP_ADMIN_WORKSPACE" ] && echo 1 || echo 0)" 1
 
-imp_post /auth/login-token "{\"email\":\"$IMP_ADMIN_EMAIL\",\"password\":\"$PASSWORD\",\"workspaceId\":\"$IMP_ADMIN_WORKSPACE\"}" \
-  -H "origin: $IMP_ORIGIN"
+# The dropped REST /auth/login-token route is carried here by signIn: the seeded admin workspace has
+# no "ws-" subdomain label, so getLoginTokenFromCredentials cannot resolve it from an origin.
+md_sign_in "$IMP_ADMIN_EMAIL" "$PASSWORD"
 check "admin login token for session" 200 "$STATUS"
-IMP_LOGIN="$(extract loginToken)"
+IMP_LOGIN="$(md_login_token_for_workspace "$IMP_ADMIN_WORKSPACE")"
+check_value "  signIn carries the admin login token" "$([ -n "$IMP_LOGIN" ] && echo 1 || echo 0)"
 
 imp_post /auth/tokens "{\"loginToken\":\"$IMP_LOGIN\",\"workspaceId\":\"$IMP_ADMIN_WORKSPACE\"}"
 check "admin session established" 200 "$STATUS"

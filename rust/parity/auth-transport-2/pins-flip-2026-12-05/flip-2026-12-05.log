@@ -1,0 +1,67 @@
+== BASELINE (all three routes dropped) ==
+
+== BASELINE rc=0 ==
+test auth::routes::tests::the_check_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_current_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_roles_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::account_tokens::tests::the_resend_invitation_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_credentials_to_login_token_flow_is_routed_on_the_metadata_plane_only ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 2670 filtered out; finished in 0.00s
+BASELINE rc=0 failed_lines=0 result_lines=1
+== FLIP A: re-register /auth/login-token with the surviving sign_out handler ==
+19:        .route("/auth/sign-up", post(sign_up))        .route("/auth/login-token", post(sign_out))
+368:            !router.contains("/auth/login-token"),
+
+== FLIP_A rc=101 ==
+test auth::routes::tests::the_check_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_roles_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_current_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::account_tokens::tests::the_resend_invitation_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_credentials_to_login_token_flow_is_routed_on_the_metadata_plane_only ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 2670 filtered out; finished in 0.00s
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_A rc=101 failed_lines=1 result_lines=1
+test auth::routes::tests::the_credentials_to_login_token_flow_is_routed_on_the_metadata_plane_only ... FAILED
+RESTORE_A cmp=byte_identical
+== FLIP B: re-register /auth/roles with the surviving client-metadata handler ==
+22:        .route("/auth/sign-out", post(sign_out))        .route("/auth/roles", get(apps_client_metadata))
+392:            !router.contains("/auth/roles"),
+
+== FLIP_B rc=101 ==
+test auth::routes::tests::the_check_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_current_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::account_tokens::tests::the_resend_invitation_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_credentials_to_login_token_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_roles_flow_is_routed_on_the_metadata_plane_only ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 2670 filtered out; finished in 0.00s
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_B rc=101 failed_lines=1 result_lines=1
+test auth::routes::tests::the_roles_flow_is_routed_on_the_metadata_plane_only ... FAILED
+RESTORE_B cmp=byte_identical
+== FLIP C: re-register /auth/workspace-invitations/resend on its own surviving handler ==
+63:            "/auth/workspace-invitations/resend",
+2038:            !router.contains("/auth/workspace-invitations/resend"),
+
+== FLIP_C rc=101 ==
+test auth::routes::tests::the_check_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_roles_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_current_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_credentials_to_login_token_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::account_tokens::tests::the_resend_invitation_flow_is_routed_on_the_metadata_plane_only ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 2670 filtered out; finished in 0.00s
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_C rc=101 failed_lines=1 result_lines=1
+test auth::account_tokens::tests::the_resend_invitation_flow_is_routed_on_the_metadata_plane_only ... FAILED
+RESTORE_C cmp=byte_identical
+== RESTORED (all three) ==
+
+== RESTORED rc=0 ==
+test auth::routes::tests::the_check_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_current_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_roles_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::account_tokens::tests::the_resend_invitation_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_credentials_to_login_token_flow_is_routed_on_the_metadata_plane_only ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 2670 filtered out; finished in 0.00s
+RESTORED rc=0 failed_lines=0 result_lines=1
+login_token_literals_in_routes_rs=1 roles_literals_in_routes_rs=1 resend_literals_in_account_tokens_router=1
+FLIP_DONE

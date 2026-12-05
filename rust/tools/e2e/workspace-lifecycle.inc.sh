@@ -43,9 +43,9 @@ md_current_workspace -H "authorization: Bearer $WL_SECOND_TOKEN"
 check "me shows the second workspace" 200 "$STATUS"
 check_value "  second workspace in me" "$(printf '%s' "$BODY" | grep -c "\"currentWorkspace\":{\"id\":\"$WL_SECOND_WORKSPACE\"}")"
 
-get /auth/roles -H "authorization: Bearer $WL_SECOND_TOKEN"
+md_get_roles -H "authorization: Bearer $WL_SECOND_TOKEN"
 check "roles empty before activation" 200 "$STATUS"
-check_value "  no roles yet" "$(printf '%s' "$BODY" | grep -c '"roles":\[\]')"
+check_value "  no roles yet" "$(printf '%s' "$BODY" | grep -c '"getRoles":\[\]')"
 
 post /auth/workspace/activate "{}" -H "authorization: Bearer $WL_SECOND_TOKEN"
 check "activate second workspace" 200 "$STATUS"
@@ -54,7 +54,7 @@ check_value "  activation status" "$(printf '%s' "$BODY" | grep -c '"activationS
 post /auth/workspace/activate "{}" -H "authorization: Bearer $WL_SECOND_TOKEN"
 check "activation is idempotent" 200 "$STATUS"
 
-get /auth/roles -H "authorization: Bearer $WL_SECOND_TOKEN"
+md_get_roles -H "authorization: Bearer $WL_SECOND_TOKEN"
 check "roles after activation" 200 "$STATUS"
 check_value "  admin role seeded" "$(printf '%s' "$BODY" | grep -c '"label":"Admin"')"
 check_value "  member role seeded" "$(printf '%s' "$BODY" | grep -c '"label":"Member"')"
@@ -103,7 +103,7 @@ check_value "  not impersonating message" "$(printf '%s' "$BODY" | grep -c 'Not 
 post /auth/impersonation/tokens "{\"loginToken\":\"garbage\",\"workspaceId\":\"$WL_SECOND_WORKSPACE\"}"
 check "impersonation exchange rejects garbage" 401 "$STATUS"
 
-get /auth/roles -H "authorization: Bearer $WL_SECOND_TOKEN"
+md_get_roles -H "authorization: Bearer $WL_SECOND_TOKEN"
 WL_ADMIN_ROLE_ID="$(printf '%s' "$BODY" | grep -o '{"id":"[^"]*","label":"Admin"' | cut -d'"' -f4)"
 plus_one_year="$(date -u -v+1y "+%Y-%m-%dT%H:%M:%SZ" 2>/dev/null || date -u -d "+1 year" "+%Y-%m-%dT%H:%M:%SZ")"
 

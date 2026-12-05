@@ -10,18 +10,16 @@ use std::net::SocketAddr;
 
 use super::error::AuthResult;
 use super::middleware::AuthContext;
-use super::service::{self, CredentialsInput, LoginTokenInput, SignUpInput};
+use super::service::{self, LoginTokenInput, SignUpInput};
 use super::session::{self, CreationOrigin, SessionRequestContext};
 use crate::state::AppState;
 
 pub fn router() -> Router<AppState> {
     Router::new()
         .route("/auth/sign-up", post(sign_up))
-        .route("/auth/login-token", post(login_token))
         .route("/auth/tokens", post(auth_tokens))
         .route("/auth/token", post(renew_token))
         .route("/auth/sign-out", post(sign_out))
-        .route("/auth/roles", get(roles))
         .route("/auth/api-keys", post(create_api_key))
         .route("/auth/api-keys/token", post(api_key_token))
         .route("/auth/api-keys/revoke", post(revoke_api_key))
@@ -81,15 +79,6 @@ async fn sign_up(
         }),
         cookies,
     ))
-}
-
-async fn login_token(
-    State(state): State<AppState>,
-    Json(input): Json<CredentialsInput>,
-) -> AuthResult<Json<serde_json::Value>> {
-    let login_token = service::get_login_token_from_credentials(&state, input).await?;
-
-    Ok(Json(json!({ "loginToken": login_token })))
 }
 
 async fn auth_tokens(
@@ -165,17 +154,6 @@ async fn sign_out(
         json!({ "success": true }),
         cookies,
     ))
-}
-
-async fn roles(
-    State(state): State<AppState>,
-    context: AuthContext,
-) -> AuthResult<Json<serde_json::Value>> {
-    let workspace_id = super::api_keys::workspace_id_from(&context)?;
-
-    let roles = super::api_keys::roles_json(&state, workspace_id).await?;
-
-    Ok(Json(roles))
 }
 
 async fn create_api_key(
@@ -376,5 +354,56 @@ mod tests {
             "the REST identity route must stay dropped: metadata currentUser carries it"
         );
         assert!(!product.contains("async fn me("));
+    }
+
+    #[test]
+    fn the_credentials_to_login_token_flow_is_routed_on_the_metadata_plane_only() {
+        let source = include_str!("routes.rs");
+        let product = source.split("#[cfg(test)]").next().expect("product region");
+        let start = product.find("pub fn router()").expect("router");
+        let router = &product[start..start + product[start..].find("\n}").expect("router end")];
+        let dispatcher = include_str!("../metadata/api/handlers.rs");
+
+        assert!(
+            !router.contains("/auth/login-token"),
+            "the REST credential route must stay dropped: metadata getLoginTokenFromCredentials carries it"
+        );
+        assert!(!product.contains("async fn login_token("));
+        assert!(
+            dispatcher.contains("async fn get_login_token_from_credentials("),
+            "the credentials root has no metadata implementation"
+        );
+        assert!(
+            dispatcher.contains("GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD =>"),
+            "the metadata carrier loses its dispatch arm while the REST route is gone"
+        );
+    }
+
+    #[test]
+    fn the_roles_flow_is_routed_on_the_metadata_plane_only() {
+        let source = include_str!("routes.rs");
+        let product = source.split("#[cfg(test)]").next().expect("product region");
+        let start = product.find("pub fn router()").expect("router");
+        let router = &product[start..start + product[start..].find("\n}").expect("router end")];
+        let dispatcher = include_str!("../metadata/api/handlers.rs");
+        let api_keys = include_str!("api_keys.rs");
+
+        assert!(
+            !router.contains("/auth/roles"),
+            "the REST roles route must stay dropped: metadata getRoles carries it"
+        );
+        assert!(!product.contains("async fn roles("));
+        assert!(
+            !api_keys.contains("fn roles_json("),
+            "the REST-only roles payload survives with no route to serve it"
+        );
+        assert!(
+            dispatcher.contains("\"getRoles\""),
+            "the metadata carrier root has no dispatch reference"
+        );
+        assert!(
+            dispatcher.contains("super::roles::dispatch"),
+            "the metadata carrier loses its dispatch target while the REST route is gone"
+        );
     }
 }

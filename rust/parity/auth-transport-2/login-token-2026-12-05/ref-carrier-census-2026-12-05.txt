@@ -1,0 +1,4 @@
+REF LoginToken type http=200 fields=[]
+REF  unknown email, anonymous           http=200 code=UNAUTHENTICATED sub=USER_NOT_FOUND msg=User not found data=None
+REF  unknown email, with token          http=200 code=UNAUTHENTICATED sub=USER_NOT_FOUND msg=User not found data=None
+REF  loopback origin, unknown email     http=200 code=UNAUTHENTICATED sub=USER_NOT_FOUND msg=User not found data=None

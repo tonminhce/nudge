@@ -232,7 +232,7 @@ check "tokens: second invitation sent" 200 "$STATUS"
 AT_SECOND_ID="$(at_db "SELECT id FROM core.\"appToken\" WHERE type = 'INVITATION_TOKEN' AND \"workspaceId\" = '$AT_INV_WS_ID' AND context->>'email' = '$AT_INVITEE_EMAIL'")"
 AT_SECOND_TOKEN="$(at_db "SELECT value FROM core.\"appToken\" WHERE type = 'INVITATION_TOKEN' AND \"workspaceId\" = '$AT_INV_WS_ID' AND context->>'email' = '$AT_INVITEE_EMAIL'")"
 
-post /auth/workspace-invitations/resend "{\"appTokenId\":\"$AT_SECOND_ID\"}" -H "authorization: Bearer $AT_INVITER_TOKEN"
+md_resend_invitation "$AT_SECOND_ID" -H "authorization: Bearer $AT_INVITER_TOKEN"
 check "tokens: invitation resent" 200 "$STATUS"
 check_value "  resend success" "$(printf '%s' "$BODY" | grep -c '"success":true')"
 
