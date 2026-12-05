@@ -318,8 +318,9 @@ mod tests {
         assert!(shared.contains(
             ".auth-password-field { position: relative; display: flex; width: 100%; height: 32px; }"
         ));
-        assert!(shared
-            .contains("body:has(.auth-layout) > #root { display: flex; flex-direction: column; }"));
+        assert!(shared.contains(
+            "body:has(.auth-layout) > #root {\n  display: flex;\n  height: 100vh;\n  flex-direction: column;\n}"
+        ));
         assert!(markup.contains(
             "autocomplete=\"off\"\n                                            tabindex=\"0\""
         ));

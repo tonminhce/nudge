@@ -245,14 +245,17 @@ case "$served_id" in
     if [ "$served_name" = "$IDENTITY_TARGET" ]; then
       normalized=0
     else
-      nudge_psql "$DB" -qtA -v tgt="$IDENTITY_TARGET" -v wid="$served_id" \
-        -c "update core.workspace set \"displayName\" = :'tgt' where id = :'wid'" >> "$LOG" 2>&1
+      safe_target=$(printf '%s' "$IDENTITY_TARGET" | tr -d "'\"\\")
+      nudge_psql "$DB" -qtA \
+        -c "update core.workspace set \"displayName\" = '$safe_target' where id = '$served_id'" \
+        >> "$LOG" 2>&1
+      identity_rc=$?
       read -r _ served_name <<EOF
 $(identity_probe)
 EOF
       normalized=1
     fi
-    say "UI_IDENTITY target=$IDENTITY_TARGET served_id=$served_id served_name=$served_name normalized=$normalized"
+    say "UI_IDENTITY target=$IDENTITY_TARGET served_id=$served_id served_name=$served_name normalized=$normalized update_rc=$identity_rc"
     ;;
 esac
 
