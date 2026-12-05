@@ -402,3 +402,95 @@ code path**, not a measurement: the differ builds the port's core inventory from
 exactly one row disappears. The measured figure comes from a port built off this branch with
 `OUT_DIR`/`UI_PARITY_MD` redirected and `SYNC_UI_PARITY=0`, so the published ledger is untouched; if it
 lands anywhere other than 35/35/5 the difference is the finding.
+
+## Verification contract armed against `f25f92b2` (status: NOT YET RUN)
+
+Nothing in the row-count section above has been compiled yet. The lane's build cache
+`/tmp/nudge-target-core-introspection` was reclaimed mid-batch (`ls -d /tmp/nudge-target-*` shows only
+auth-transport, front-ui, front-ui-trunk, meta-converge), so every leg below needs a cold build, and the
+coordinator's `gate-batch.sh BA` harness (`test-workspace.sh`, pid 70340) owns `nudge_workspace_test` and
+port 3040 while it runs. The job `/tmp/ci-pin-verify2.sh` (log `/tmp/ci-pin-verify2-2026-12-05.log`)
+therefore waits for a real window (`free >= 48%`, `pgrep -x cargo` = 0, `pgrep -x rustc` = 0,
+`pgrep -f 'gate-batch.sh|test-workspace.sh|measure-batch-ledger.sh|api-surface-diff.py'` = 0, two
+consecutive samples) and re-checks the gate before **each** db_test leg, skipping rather than sharing the
+database. It refuses to start at all if the worktree is dirty, and a job killed mid-flip restores
+`graphql.rs` from an EXIT/TERM trap so the deliberate break cannot outlive the leg.
+
+Legs, each run by full path with `-- --exact` and proven by its `running 1 test` / `test result:` line,
+never by the exit code:
+
+| tag | pin |
+| --- | --- |
+| `abort_pin` | `query::entry::graphql::tests::the_core_plane_publishes_no_abort_root_because_the_reference_ships_none` (`graphql.rs:7625`) |
+| `catalog_pin` | `…::the_core_root_catalog_matches_the_roots_the_handler_serves` (`graphql.rs:13462`) |
+| `blocker_pin` | `…::the_file_upload_core_roots_stay_served_because_the_shipped_front_caller_reads_them` (`graphql.rs:9470`) |
+| `sdl_pin` | `query::entry::schema::tests::the_sdl_declares_the_upload_mutation_contract` (`schema.rs:1960`) |
+| `verb_pin` | `…::the_core_plane_applies_the_verb_allowance_only_where_the_reference_framework_answers` (`graphql.rs:12182`) |
+| `perm_pin` | `…::direct_file_upload_graphql_mutations_deny_without_permission_and_create_no_rows` (`graphql.rs:6477`) |
+
+The last two are `#[tokio::test]` legs that `return` when `NUDGE_TEST_DATABASE_URL` is unset, so they
+pass vacuously unless the variable is exported; the job exports the sanctioned
+`nudge_workspace_test` URL (reuse only — it never creates or drops a database) plus `TEST_REDIS_URL` on a
+private redis on 6497 and `NUDGE_REQUIRE_REDIS_TESTS=1`, and shuts its own redis down at the end.
+
+Two non-vacuity flips, each restored with `git checkout -- <src>` and re-run green:
+
+- **flip A** — `        RootClassification::Core => false,` (`graphql.rs:498`, anchor count 1) becomes
+  `=> core_root_field(name),`. Expected RED on `verb_pin`: it proves the verb leg measures the claim
+  rather than the wording.
+- **flip B** — `const CORE_ROOT_FIELDS: [&str; 7] = [` (`graphql.rs:3939`) becomes `[&str; 8]` with
+  `"abortFileUpload"` re-inserted. Expected RED on `abort_pin` (its `assert!(!core_root_field(…))`) and on
+  `catalog_pin`. This is the half the removal could otherwise have faked: publishing is not the only place
+  a port-only root can survive, and a pin that only reads `schema_type_specs` would stay green while the
+  dispatch arm still answered.
+
+Then `cargo test -j 2 -p nudge-front-core --lib`, the two wasm32 legs the canonical gate runs
+(`cargo clippy -j 2 -p nudge-front-core --target wasm32-unknown-unknown --lib -- -D warnings` and
+`-p nudge-front-app --bins`, both required to emit a `Checking` line so a warm-cache replay cannot read
+as green), and `cargo fmt --all --check`.
+
+### Ledger re-measure, redirected
+
+The published block is untouched by this job: it calls `rust/tools/differ-fidelity-run.sh` with
+`SYNC_UI_PARITY=0`, `OUT_DIR=/tmp/ci-ledger-out`, a unique `RUN_LABEL=core-abort-removal-2026-12-05`,
+`NUDGE_PORT=3061` and `NUDGE_BIN=/tmp/nudge-target-core-introspection/debug/nudge-server`. The runner
+already refuses a busy port, normalizes `PG_DATABASE_URL` to `nudge_ui_parity` (reused as seeded, never
+dropped or re-seeded), refuses to boot under an `APP_SECRET` that does not match the database's
+`core.signingKey`, and needs `redis://127.0.0.1:6379` alive. Totals are read out of
+`api-surface-diff-core-abort-removal-2026-12-05.json` at `totals.rows` / `totals.groups` /
+`totals.byKind`, so the numbers land comparable to the published 36/36 rather than to a hand count.
+Expected, from the prediction above: **35 rows / 35 groups, `op-extra` 5, `core/*` op-extra 0, no new
+`op-missing` or `type-missing` row.** Not yet measured.
+
+## The framing rows: zero left in the published block
+
+The coordinator's "if the framing rows are still open on your tip, take them" is answered by a census, not
+a recollection. Counting the kind column of the generated block (`rust/UI_PARITY.md:6921`-`:7001`, measured
+`2026-12-05-7ee834ef-seeded`) gives `route-extra` 29, `op-extra` 6, `introspection` 1 = 36 rows, and
+**`framing` 0**. The `GET`/`POST /graphql` leg is what `0d62ca00` closed (verb allowance pinned by the
+`verb_pin` leg above); the `POST /metadata` and `OPTIONS`/bad-JSON legs sit in `routes/**`, owned by the
+auth-transport lane. Nothing left for this lane there.
+
+## Next block: the `search` root is published by the port and only executed by the reference
+
+Of the five `op-extra` rows that survive this removal, one is reachable from this lane's file and is the
+cheapest remaining: `| core/Query | op-extra | root-op-extra | port serves SearchResultConnection! |
+rust/crates/server/src/metadata/builders.rs:96 |`. Measured on the reference by `ci-ghost-roots.json` /
+`ci-ghost-exec.json`: `search` is absent from core `__schema` (116 Query + 418 Mutation = 534, the exact
+denominator the differ scores against) yet the same document executes there and returns a real connection.
+The port does not match that split: it **publishes** the root at `graphql.rs:5193`
+(`field_entry("search", non_null(named_type("SearchResultConnection")))`) and in the SDL at
+`schema.rs:215`, while execution never depended on those lines — `classify_root` sends `search` to the
+workspace plane at `schema.rs:1845`, the engine claims it at `graphql.rs:497`
+(`RootClassification::Workspace => name != "search"`), and the resolver is entered at `graphql.rs:1038`.
+
+So the row can close without touching the front end: drop the two published declarations, keep the
+execution path, and the port's `__schema` matches the reference's 534 while `search` still answers. The
+risk that must be measured rather than assumed is query validation — if the entry validates a root against
+`schema_type_specs` before dispatch, removing the declaration turns an executing root into
+`Cannot query field`, which is the opposite regression. The proof shape is therefore: a pin asserting
+`search` is absent from the published core `Query` **and** a leg showing the same document still returns a
+`SearchResultConnection` shape, plus a flip on the `classify_root`/`graphql.rs:1038` arm so the execution
+half cannot be vacuous. That needs a compile window, so it is queued behind the verification job, and it
+also depends on the coordinator's side of the instrument (a behaviour leg in `api-surface-diff.py` would make
+every ghost root measurable instead of scoring it as a divergence).
