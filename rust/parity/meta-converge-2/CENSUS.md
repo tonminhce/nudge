@@ -243,3 +243,25 @@ back `setCookie=no` (a refused call sets none, as expected). The reference's coo
 attributes can only be read from a **successful** auth answer, which needs valid
 credentials — deferred to the window / creds check. `session::issue_session_for_token_pair`
 is the writer already used by the REST `exchange_token` (auth/sso.rs).
+
+## FMT + anchor refresh (commit `662ff48f`)
+
+Ran `rustfmt --edition 2021 --check` (no `rustfmt.toml` → defaults) on the three owned
+`.rs`: all **parse cleanly (stderr=0, no syntax error)** and, after one fmt pass, all
+`--check` rc=0. Diff scope = my 3 files only (+17/−10, mechanical re-wraps). This locks
+the gate's `cargo fmt --all --check` leg offline; clippy + flip still need the window.
+
+Refreshed pin anchors (line numbers shifted after fmt — use THESE, not the pre-fmt ones):
+| pin | file:line |
+| --- | --- |
+| login-token roots public+listed (rewritten) | `metadata/api/handlers.rs:6295` |
+| anonymous OTP/recovery/provisioning → "Token invalid." (rewritten, async) | `metadata/api/handlers.rs:7311` |
+| over-served roots publish reference type text | `metadata/api/selection.rs:18201` |
+| search absent from metadata Query | `metadata/api/selection.rs:18241` |
+| findWorkspaceInvitations list shape (not relay) | `metadata/api/selection.rs:18254` |
+| signIn success: token in body, no Set-Cookie | `metadata/api.rs:1750` |
+| signIn carrier refuses disallowed Origin | `metadata/api.rs:1783` |
+| origin gate helper `carrier_origin_rejection` | `metadata/api.rs:1291` |
+
+Flip-prove (bỏ guard/cổng → FAILED gọi tên pin → restore → ghi rc) và build-prove SSO arm
+vẫn **PENDING** — cửa sổ build đóng (fleet cargo/rustc còn sống). Không đo, không bịa rc.
