@@ -1,0 +1,1 @@
+const e=require("../../types/FeatureFlagKey.cjs"),t=require("../types/WorkflowActionType.cjs");var n={[t.WorkflowActionType.SEND_CHAT_MESSAGE]:e.FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,[t.WorkflowActionType.MCP_TOOL]:e.FeatureFlagKey.IS_MCP_SERVERS_ENABLED};exports.WORKFLOW_ACTION_FEATURE_FLAGS=n;

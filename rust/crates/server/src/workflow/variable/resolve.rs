@@ -30,7 +30,7 @@ pub fn find_variable_tokens(input: &str) -> Vec<(usize, usize, String)> {
             continue;
         }
 
-        search_from = start + 2;
+        search_from = start + 1;
     }
 
     tokens

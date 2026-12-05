@@ -87,7 +87,7 @@ fn find_pattern_tokens(input: &str) -> Vec<(usize, usize)> {
             continue;
         }
 
-        search_from = inner_start;
+        search_from = start + 1;
     }
 
     tokens

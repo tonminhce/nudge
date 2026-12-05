@@ -7,6 +7,8 @@ use serde::Deserialize;
 use serde::Serialize;
 use serde_json::Value;
 
+use crate::workflow::variable;
+
 pub const TRIGGER_STEP_ID: &str = "trigger";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -54,142 +56,8 @@ impl std::fmt::Display for FilterError {
 
 impl std::error::Error for FilterError {}
 
-fn is_variable_reference(value: &Value) -> bool {
-    let Value::String(text) = value else {
-        return false;
-    };
-
-    text.contains("{{") && text.contains("}}")
-}
-
-fn read_own_property<'a>(target: &'a Value, key: &str) -> Option<&'a Value> {
-    target.as_object().and_then(|fields| fields.get(key))
-}
-
-fn read_path(context: &Value, path: &str) -> Option<Value> {
-    let mut current = context;
-
-    for segment in path.split('.') {
-        if segment.is_empty() {
-            return None;
-        }
-        current = read_own_property(current, segment)?;
-    }
-
-    Some(current.clone())
-}
-
-pub fn eval_from_context(input: &str, context: &Value) -> Option<Value> {
-    let trimmed = input.trim();
-    let inner = trimmed
-        .strip_prefix("{{")
-        .and_then(|value| value.strip_suffix("}}"))
-        .map(|value| value.trim().to_string())?;
-
-    if inner.is_empty() {
-        return None;
-    }
-
-    if inner == "." || inner == "this" || inner == "@root" {
-        return Some(context.clone());
-    }
-
-    let normalized = inner
-        .strip_prefix("./")
-        .or_else(|| inner.strip_prefix("this."))
-        .or_else(|| inner.strip_prefix("@root."))
-        .map(|value| value.to_string())
-        .unwrap_or(inner.clone());
-
-    if normalized.starts_with('@') {
-        return None;
-    }
-
-    match normalized.as_str() {
-        "true" => return Some(Value::Bool(true)),
-        "false" => return Some(Value::Bool(false)),
-        "null" => return Some(Value::Null),
-        "undefined" => return None,
-        _ => {}
-    }
-
-    if let Ok(number) = normalized.parse::<f64>() {
-        if normalized
-            .chars()
-            .all(|character| character.is_ascii_digit() || character == '-' || character == '.')
-        {
-            return Some(Value::from(number));
-        }
-    }
-
-    if normalized.len() > 1
-        && ((normalized.starts_with('"') && normalized.ends_with('"'))
-            || (normalized.starts_with('\'') && normalized.ends_with('\'')))
-    {
-        return Some(Value::String(
-            normalized[1..normalized.len() - 1].to_string(),
-        ));
-    }
-
-    read_path(context, normalized.as_str())
-}
-
-fn resolve_string(input: &str, context: &Value) -> Value {
-    let mut resolved = String::new();
-    let mut rest = input;
-
-    while let Some(start) = rest.find("{{") {
-        let Some(end) = rest[start..].find("}}") else {
-            resolved.push_str(rest);
-            return Value::String(resolved);
-        };
-
-        let token = &rest[start..start + end + 2];
-        resolved.push_str(&rest[..start]);
-
-        match eval_from_context(token, context) {
-            Some(Value::String(text)) => resolved.push_str(text.as_str()),
-            Some(Value::Null) | None => {}
-            Some(value) => {
-                resolved.push_str(serde_json::to_string(&value).unwrap_or_default().as_str())
-            }
-        }
-
-        rest = &rest[start + end + 2..];
-    }
-
-    resolved.push_str(rest);
-
-    Value::String(resolved)
-}
-
 pub fn resolve_input(value: &Value, context: &Value) -> Value {
-    match value {
-        Value::String(text) => {
-            if !is_variable_reference(value) {
-                return value.clone();
-            }
-
-            if text.trim() == *text && text.starts_with("{{") && text.ends_with("}}") {
-                return eval_from_context(text, context).unwrap_or(Value::Null);
-            }
-
-            resolve_string(text, context)
-        }
-        Value::Array(values) => Value::Array(
-            values
-                .iter()
-                .map(|value| resolve_input(value, context))
-                .collect(),
-        ),
-        Value::Object(fields) => Value::Object(
-            fields
-                .iter()
-                .map(|(key, value)| (key.clone(), resolve_input(value, context)))
-                .collect(),
-        ),
-        other => other.clone(),
-    }
+    variable::resolve::resolve_input(value, context).unwrap_or_null()
 }
 
 fn emptiness_operand(operand: &str) -> Option<&'static str> {
@@ -207,14 +75,17 @@ fn resolve_filter_value_and_operand(
     operand: &str,
     context: &Value,
 ) -> (Value, String) {
-    let resolved = resolve_input(value, context);
+    let resolved = variable::resolve::resolve_input(value, context);
+    let switches_to_emptiness = variable::resolve::is_variable_reference(value)
+        && matches!(resolved.as_json(), Some(Value::Null));
+    let resolved_value = resolved.unwrap_or_null();
 
-    if !is_variable_reference(value) || !resolved.is_null() {
-        return (resolved, operand.to_string());
+    if !switches_to_emptiness {
+        return (resolved_value, operand.to_string());
     }
 
     (
-        resolved,
+        resolved_value,
         emptiness_operand(operand)
             .map(|operand| operand.to_string())
             .unwrap_or_else(|| operand.to_string()),
@@ -753,6 +624,288 @@ mod tests {
     fn a_missing_path_resolves_to_null() {
         let resolved = resolve_input(&json!("{{trigger.properties.after.nope}}"), &context());
         assert_eq!(resolved, json!(null));
+    }
+
+    fn reference_capture() -> Value {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../parity/workflow/handlebars/resolveInput.ref-2026-12-05.json"
+        );
+        let raw = std::fs::read_to_string(path)
+            .unwrap_or_else(|error| panic!("reference capture at {path}: {error}"));
+
+        serde_json::from_str(&raw).expect("the reference capture is json")
+    }
+
+    fn matrix_context() -> Value {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../parity/workflow/resolver-matrix.json"
+        );
+        let raw = std::fs::read_to_string(path)
+            .unwrap_or_else(|error| panic!("resolver matrix at {path}: {error}"));
+        let matrix: Value = serde_json::from_str(&raw).expect("the matrix is json");
+
+        matrix
+            .get("context")
+            .cloned()
+            .expect("the matrix carries its context")
+    }
+
+    fn sort_keys(value: &Value) -> Value {
+        match value {
+            Value::Object(fields) => {
+                let mut entries = fields
+                    .iter()
+                    .map(|(key, entry)| (key.clone(), sort_keys(entry)))
+                    .collect::<Vec<(String, Value)>>();
+
+                entries.sort_by(|left, right| left.0.cmp(&right.0));
+
+                Value::Object(entries.into_iter().collect())
+            }
+            Value::Array(values) => Value::Array(values.iter().map(sort_keys).collect()),
+            other => other.clone(),
+        }
+    }
+
+    fn answer(row: &Value, field: &str) -> Option<RefAnswer> {
+        let state = row.get(field)?;
+
+        if state.is_null() {
+            return None;
+        }
+
+        match state.get("state").and_then(Value::as_str) {
+            Some("undefined") => Some(RefAnswer::Undefined),
+            Some("json") => Some(RefAnswer::Json(
+                state
+                    .get("value")
+                    .unwrap_or_else(|| panic!("{field} carries no value"))
+                    .clone(),
+            )),
+            other => panic!("{field} state is {other:?}"),
+        }
+    }
+
+    #[derive(Debug, PartialEq)]
+    enum RefAnswer {
+        Undefined,
+        Json(Value),
+    }
+
+    fn assert_answer(
+        row: &Value,
+        field: &str,
+        actual: variable::value::VariableValue,
+        label: &str,
+    ) {
+        let input = row.get("input").cloned().unwrap_or(Value::Null);
+        let id = row.get("id").and_then(Value::as_str).unwrap_or_default();
+        let expected = answer(row, field)
+            .unwrap_or_else(|| panic!("{id} carries no {field} leg in the reference capture"));
+
+        match expected {
+            RefAnswer::Undefined => assert!(
+                actual.is_undefined(),
+                "{id} {label} for {input}: the reference says undefined, the port answers {actual:?}"
+            ),
+            RefAnswer::Json(value) => {
+                let port = sort_keys(&actual.as_json().cloned().unwrap_or(Value::Null));
+
+                assert_eq!(
+                    port, value,
+                    "{id} {label} for {input}: the port answers {port}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_step_filter_resolver_answers_the_reference_matrix() {
+        let capture = reference_capture();
+        let context = matrix_context();
+        let rows = capture
+            .get("rows")
+            .and_then(Value::as_array)
+            .expect("the capture carries rows");
+        let mut checked = 0_usize;
+
+        for row in rows {
+            let input = row
+                .get("input")
+                .cloned()
+                .unwrap_or_else(|| panic!("a matrix row has no input"));
+            let id = row
+                .get("id")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string();
+            let resolved = variable::resolve::resolve_input(&input, &context);
+
+            assert_answer(row, "resolved", resolved, "resolveInput");
+            assert_eq!(
+                variable::resolve::is_variable_reference(&input),
+                row.get("isReference").and_then(Value::as_bool) == Some(true),
+                "{id} isVariableReference for {input}"
+            );
+            let flattened = answer(row, "resolved")
+                .map(|expected| match expected {
+                    RefAnswer::Undefined => Value::Null,
+                    RefAnswer::Json(value) => value,
+                })
+                .unwrap_or_else(|| panic!("{id} carries no resolved leg in the reference capture"));
+
+            assert_eq!(
+                sort_keys(&resolve_input(&input, &context)),
+                sort_keys(&flattened),
+                "{id} step-filter surface for {input}: an unresolved reference reaches the filter as null"
+            );
+
+            if let Value::String(text) = &input {
+                assert_answer(
+                    row,
+                    "eval",
+                    variable::path::eval_from_context(text, &context),
+                    "evalFromContext",
+                );
+
+                let rendered = variable::resolve::resolve_string_template(text, &context);
+                let expected = answer(row, "template").unwrap_or_else(|| {
+                    panic!("{id} carries no template leg in the reference capture")
+                });
+
+                match expected {
+                    RefAnswer::Undefined => {
+                        assert_eq!(rendered, "undefined", "{id} template for {text}")
+                    }
+                    RefAnswer::Json(value) => {
+                        let reference_text = value.as_str().unwrap_or_else(|| {
+                            panic!("{id} template reference answer is not a string: {value}")
+                        });
+                        let comparable = |text: &str| -> Value {
+                            match serde_json::from_str::<Value>(text) {
+                                Ok(parsed @ (Value::Object(_) | Value::Array(_))) => {
+                                    sort_keys(&parsed)
+                                }
+                                _ => Value::String(text.to_string()),
+                            }
+                        };
+
+                        assert_eq!(
+                            comparable(rendered.as_str()),
+                            comparable(reference_text),
+                            "{id} template for {text}"
+                        );
+                    }
+                }
+            }
+
+            let (pair_value, switched) = resolve_filter_value_and_operand(&input, "IS", &context);
+
+            assert_eq!(
+                sort_keys(&pair_value),
+                sort_keys(&flattened),
+                "{id} value slot of the operand pair for {input}"
+            );
+            assert_eq!(
+                switched == "IS_EMPTY",
+                row.get("operandSwitch").and_then(Value::as_bool) == Some(true),
+                "{id} emptiness operand switch for {input}: the reference switches on a resolved null only"
+            );
+
+            checked += 6;
+
+            if matches!(input, Value::String(_)) {
+                checked += 2;
+            }
+        }
+
+        assert!(
+            rows.len() >= 40,
+            "the reference capture carries {} rows, not the 48 the resolver matrix declares",
+            rows.len()
+        );
+        println!(
+            "RESOLVER_MATRIX MATCHED={checked} ROWS={} STRINGS={}",
+            rows.len(),
+            rows.iter()
+                .filter(|row| matches!(row.get("input"), Some(Value::String(_))))
+                .count()
+        );
+    }
+
+    #[test]
+    fn the_emptiness_operand_table_matches_the_reference() {
+        let context = matrix_context();
+        let capture = reference_capture();
+        let rows = capture
+            .get("rows")
+            .and_then(Value::as_array)
+            .expect("the capture carries rows");
+        let null_row = rows
+            .iter()
+            .find(|row| row.get("id").and_then(Value::as_str) == Some("R16"))
+            .expect(
+                "the reference capture carries the row whose reference answer is a resolved null",
+            );
+        let undefined_row = rows
+            .iter()
+            .find(|row| {
+                row.get("resolved")
+                    .and_then(|state| state.get("state"))
+                    .and_then(Value::as_str)
+                    == Some("undefined")
+                    && row.get("isReference").and_then(Value::as_bool) == Some(true)
+            })
+            .expect("the reference capture carries a variable reference the reference resolves to undefined");
+
+        let mapping = [
+            ("IS", "IS_EMPTY"),
+            ("IS_NOT", "IS_NOT_EMPTY"),
+            ("CONTAINS", "IS_EMPTY"),
+            ("DOES_NOT_CONTAIN", "IS_NOT_EMPTY"),
+            ("BEFORE", "BEFORE"),
+            ("IN", "IN"),
+        ];
+
+        let null_id = null_row
+            .get("id")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_string();
+        let null_input = null_row
+            .get("input")
+            .cloned()
+            .unwrap_or_else(|| panic!("{null_id} carries no input"));
+        let undefined_id = undefined_row
+            .get("id")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_string();
+        let undefined_input = undefined_row
+            .get("input")
+            .cloned()
+            .unwrap_or_else(|| panic!("{undefined_id} carries no input"));
+
+        for (operand, expected) in mapping {
+            assert_eq!(
+                resolve_filter_value_and_operand(&null_input, operand, &context).1,
+                expected,
+                "a resolved null turns {operand} into the reference's emptiness operand"
+            );
+
+            assert_eq!(
+                resolve_filter_value_and_operand(&undefined_input, operand, &context).1,
+                operand,
+                "the reference compares the resolved value with !== null, so an undefined answer keeps {operand}"
+            );
+        }
+
+        println!(
+            "OPERAND_TABLE MATCHED={} NULL={null_id} UNDEFINED={undefined_id}",
+            mapping.len() * 2,
+        );
     }
 
     #[test]

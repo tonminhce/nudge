@@ -1,0 +1,1138 @@
+{
+  "captureMethod": "the reference's own shipped twenty-shared bundle evaluated inside the twenty-ref container (pure functions, read-only, no HTTP mutation, no database write); the matrix and context come from resolver-matrix.json",
+  "capturedAt": "2026-12-05T15:31:35+00:00",
+  "container": "twenty-ref",
+  "evaluatorModule": "/app/packages/twenty-shared/dist/utils/evalFromContext.mjs",
+  "resolverModule": "/app/packages/twenty-shared/dist/utils/variable-resolver.mjs",
+  "rowCount": 48,
+  "rows": [
+    {
+      "eval": {
+        "state": "json",
+        "value": "Acme"
+      },
+      "id": "R01",
+      "input": "{{trigger.name}}",
+      "isReference": true,
+      "kind": "plain",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": "Acme"
+      },
+      "template": {
+        "state": "json",
+        "value": "Acme"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": "Ada"
+      },
+      "id": "R02",
+      "input": "{{trigger.properties.after.name}}",
+      "isReference": true,
+      "kind": "dotted",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": "Ada"
+      },
+      "template": {
+        "state": "json",
+        "value": "Ada"
+      }
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R03",
+      "input": "{{trigger.missing}}",
+      "isReference": true,
+      "kind": "missing-leaf",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "undefined"
+      },
+      "template": {
+        "state": "json",
+        "value": "undefined"
+      }
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R04",
+      "input": "{{trigger.properties.after.nope.deep}}",
+      "isReference": true,
+      "kind": "missing-deep",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "undefined"
+      },
+      "template": {
+        "state": "json",
+        "value": "undefined"
+      }
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R05",
+      "input": "Hello {{trigger.name}}!",
+      "isReference": true,
+      "kind": "embedded",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": "Hello Acme!"
+      },
+      "template": {
+        "state": "json",
+        "value": "Hello Acme!"
+      }
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R06",
+      "input": "Hello {{trigger.missing}}!",
+      "isReference": true,
+      "kind": "embedded-missing",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": "Hello undefined!"
+      },
+      "template": {
+        "state": "json",
+        "value": "Hello undefined!"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": [
+          "a",
+          "b"
+        ]
+      },
+      "id": "R07",
+      "input": "{{trigger.tags}}",
+      "isReference": true,
+      "kind": "whole-array",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": [
+          "a",
+          "b"
+        ]
+      },
+      "template": {
+        "state": "json",
+        "value": "[\"a\",\"b\"]"
+      }
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R08",
+      "input": "tags: {{trigger.tags}}",
+      "isReference": true,
+      "kind": "embedded-array",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": "tags: [\"a\",\"b\"]"
+      },
+      "template": {
+        "state": "json",
+        "value": "tags: [\"a\",\"b\"]"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": {
+          "employees": 500,
+          "empty": "",
+          "isActive": true,
+          "key with space": "spaced",
+          "key.with.dots": "dotted",
+          "name": "Acme",
+          "nil": null,
+          "properties": {
+            "after": {
+              "employees": 36,
+              "name": "Ada"
+            }
+          },
+          "recordId": "record-1",
+          "tags": [
+            "a",
+            "b"
+          ],
+          "zero": 0
+        }
+      },
+      "id": "R09",
+      "input": "{{trigger | default: \"x\"}}",
+      "isReference": true,
+      "kind": "fallback-present",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": {
+          "employees": 500,
+          "empty": "",
+          "isActive": true,
+          "key with space": "spaced",
+          "key.with.dots": "dotted",
+          "name": "Acme",
+          "nil": null,
+          "properties": {
+            "after": {
+              "employees": 36,
+              "name": "Ada"
+            }
+          },
+          "recordId": "record-1",
+          "tags": [
+            "a",
+            "b"
+          ],
+          "zero": 0
+        }
+      },
+      "template": {
+        "state": "json",
+        "value": "{\"recordId\":\"record-1\",\"name\":\"Acme\",\"employees\":500,\"isActive\":true,\"nil\":null,\"empty\":\"\",\"zero\":0,\"tags\":[\"a\",\"b\"],\"key with space\":\"spaced\",\"key.with.dots\":\"dotted\",\"properties\":{\"after\":{\"name\":\"Ada\",\"employees\":36}}}"
+      }
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R10",
+      "input": "{{trigger.missing | default: \"fallback\"}}",
+      "isReference": true,
+      "kind": "fallback-missing",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "undefined"
+      },
+      "template": {
+        "state": "json",
+        "value": "undefined"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": "spaced"
+      },
+      "id": "R11",
+      "input": "{{trigger.[key with space]}}",
+      "isReference": true,
+      "kind": "dot-bracket",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": "spaced"
+      },
+      "template": {
+        "state": "json",
+        "value": "spaced"
+      }
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R12",
+      "input": "{{trigger[\"key with space\"]}}",
+      "isReference": true,
+      "kind": "quote-bracket",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "undefined"
+      },
+      "template": {
+        "state": "json",
+        "value": "undefined"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": 0
+      },
+      "id": "R13",
+      "input": "{{trigger.zero}}",
+      "isReference": true,
+      "kind": "zero",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": 0
+      },
+      "template": {
+        "state": "json",
+        "value": "0"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": ""
+      },
+      "id": "R14",
+      "input": "{{trigger.empty}}",
+      "isReference": true,
+      "kind": "empty-string",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": ""
+      },
+      "template": {
+        "state": "json",
+        "value": ""
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": true
+      },
+      "id": "R15",
+      "input": "{{trigger.isActive}}",
+      "isReference": true,
+      "kind": "boolean",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": true
+      },
+      "template": {
+        "state": "json",
+        "value": "true"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": null
+      },
+      "id": "R16",
+      "input": "{{trigger.nil}}",
+      "isReference": true,
+      "kind": "null",
+      "operandSwitch": true,
+      "resolved": {
+        "state": "json",
+        "value": null
+      },
+      "template": {
+        "state": "json",
+        "value": "null"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": 2
+      },
+      "id": "R17",
+      "input": "{{list.length}}",
+      "isReference": true,
+      "kind": "array-length",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": 2
+      },
+      "template": {
+        "state": "json",
+        "value": "2"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": 2
+      },
+      "id": "R18",
+      "input": "{{trigger.tags.length}}",
+      "isReference": true,
+      "kind": "nested-array-length",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": 2
+      },
+      "template": {
+        "state": "json",
+        "value": "2"
+      }
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R19",
+      "input": "{{list.0}}",
+      "isReference": true,
+      "kind": "numeric-last-segment",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "undefined"
+      },
+      "template": {
+        "state": "json",
+        "value": "undefined"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": {
+          "x": 1
+        }
+      },
+      "id": "R20",
+      "input": "{{list.[0]}}",
+      "isReference": true,
+      "kind": "bracket-index",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": {
+          "x": 1
+        }
+      },
+      "template": {
+        "state": "json",
+        "value": "{\"x\":1}"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": 4
+      },
+      "id": "R21",
+      "input": "{{trigger.name.length}}",
+      "isReference": true,
+      "kind": "string-length",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": 4
+      },
+      "template": {
+        "state": "json",
+        "value": "4"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": {
+          "list": [
+            {
+              "x": 1
+            },
+            {
+              "x": 2
+            }
+          ],
+          "text": "hi",
+          "trigger": {
+            "employees": 500,
+            "empty": "",
+            "isActive": true,
+            "key with space": "spaced",
+            "key.with.dots": "dotted",
+            "name": "Acme",
+            "nil": null,
+            "properties": {
+              "after": {
+                "employees": 36,
+                "name": "Ada"
+              }
+            },
+            "recordId": "record-1",
+            "tags": [
+              "a",
+              "b"
+            ],
+            "zero": 0
+          }
+        }
+      },
+      "id": "R22",
+      "input": "{{this}}",
+      "isReference": true,
+      "kind": "this",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": {
+          "list": [
+            {
+              "x": 1
+            },
+            {
+              "x": 2
+            }
+          ],
+          "text": "hi",
+          "trigger": {
+            "employees": 500,
+            "empty": "",
+            "isActive": true,
+            "key with space": "spaced",
+            "key.with.dots": "dotted",
+            "name": "Acme",
+            "nil": null,
+            "properties": {
+              "after": {
+                "employees": 36,
+                "name": "Ada"
+              }
+            },
+            "recordId": "record-1",
+            "tags": [
+              "a",
+              "b"
+            ],
+            "zero": 0
+          }
+        }
+      },
+      "template": {
+        "state": "json",
+        "value": "{\"trigger\":{\"recordId\":\"record-1\",\"name\":\"Acme\",\"employees\":500,\"isActive\":true,\"nil\":null,\"empty\":\"\",\"zero\":0,\"tags\":[\"a\",\"b\"],\"key with space\":\"spaced\",\"key.with.dots\":\"dotted\",\"properties\":{\"after\":{\"name\":\"Ada\",\"employees\":36}}},\"list\":[{\"x\":1},{\"x\":2}],\"text\":\"hi\"}"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": {
+          "list": [
+            {
+              "x": 1
+            },
+            {
+              "x": 2
+            }
+          ],
+          "text": "hi",
+          "trigger": {
+            "employees": 500,
+            "empty": "",
+            "isActive": true,
+            "key with space": "spaced",
+            "key.with.dots": "dotted",
+            "name": "Acme",
+            "nil": null,
+            "properties": {
+              "after": {
+                "employees": 36,
+                "name": "Ada"
+              }
+            },
+            "recordId": "record-1",
+            "tags": [
+              "a",
+              "b"
+            ],
+            "zero": 0
+          }
+        }
+      },
+      "id": "R23",
+      "input": "{{.}}",
+      "isReference": true,
+      "kind": "dot",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": {
+          "list": [
+            {
+              "x": 1
+            },
+            {
+              "x": 2
+            }
+          ],
+          "text": "hi",
+          "trigger": {
+            "employees": 500,
+            "empty": "",
+            "isActive": true,
+            "key with space": "spaced",
+            "key.with.dots": "dotted",
+            "name": "Acme",
+            "nil": null,
+            "properties": {
+              "after": {
+                "employees": 36,
+                "name": "Ada"
+              }
+            },
+            "recordId": "record-1",
+            "tags": [
+              "a",
+              "b"
+            ],
+            "zero": 0
+          }
+        }
+      },
+      "template": {
+        "state": "json",
+        "value": "{\"trigger\":{\"recordId\":\"record-1\",\"name\":\"Acme\",\"employees\":500,\"isActive\":true,\"nil\":null,\"empty\":\"\",\"zero\":0,\"tags\":[\"a\",\"b\"],\"key with space\":\"spaced\",\"key.with.dots\":\"dotted\",\"properties\":{\"after\":{\"name\":\"Ada\",\"employees\":36}}},\"list\":[{\"x\":1},{\"x\":2}],\"text\":\"hi\"}"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": {
+          "list": [
+            {
+              "x": 1
+            },
+            {
+              "x": 2
+            }
+          ],
+          "text": "hi",
+          "trigger": {
+            "employees": 500,
+            "empty": "",
+            "isActive": true,
+            "key with space": "spaced",
+            "key.with.dots": "dotted",
+            "name": "Acme",
+            "nil": null,
+            "properties": {
+              "after": {
+                "employees": 36,
+                "name": "Ada"
+              }
+            },
+            "recordId": "record-1",
+            "tags": [
+              "a",
+              "b"
+            ],
+            "zero": 0
+          }
+        }
+      },
+      "id": "R24",
+      "input": "{{@root}}",
+      "isReference": true,
+      "kind": "at-root",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": {
+          "list": [
+            {
+              "x": 1
+            },
+            {
+              "x": 2
+            }
+          ],
+          "text": "hi",
+          "trigger": {
+            "employees": 500,
+            "empty": "",
+            "isActive": true,
+            "key with space": "spaced",
+            "key.with.dots": "dotted",
+            "name": "Acme",
+            "nil": null,
+            "properties": {
+              "after": {
+                "employees": 36,
+                "name": "Ada"
+              }
+            },
+            "recordId": "record-1",
+            "tags": [
+              "a",
+              "b"
+            ],
+            "zero": 0
+          }
+        }
+      },
+      "template": {
+        "state": "json",
+        "value": "{\"trigger\":{\"recordId\":\"record-1\",\"name\":\"Acme\",\"employees\":500,\"isActive\":true,\"nil\":null,\"empty\":\"\",\"zero\":0,\"tags\":[\"a\",\"b\"],\"key with space\":\"spaced\",\"key.with.dots\":\"dotted\",\"properties\":{\"after\":{\"name\":\"Ada\",\"employees\":36}}},\"list\":[{\"x\":1},{\"x\":2}],\"text\":\"hi\"}"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": "Acme"
+      },
+      "id": "R25",
+      "input": "{{this.trigger.name}}",
+      "isReference": true,
+      "kind": "this-prefix",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": "Acme"
+      },
+      "template": {
+        "state": "json",
+        "value": "Acme"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": "Acme"
+      },
+      "id": "R26",
+      "input": "{{@root.trigger.name}}",
+      "isReference": true,
+      "kind": "root-prefix",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": "Acme"
+      },
+      "template": {
+        "state": "json",
+        "value": "Acme"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": "Acme"
+      },
+      "id": "R27",
+      "input": "{{./trigger.name}}",
+      "isReference": true,
+      "kind": "slash-prefix",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": "Acme"
+      },
+      "template": {
+        "state": "json",
+        "value": "Acme"
+      }
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R28",
+      "input": "{{../trigger.name}}",
+      "isReference": true,
+      "kind": "parent-ref",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "undefined"
+      },
+      "template": {
+        "state": "json",
+        "value": "undefined"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": 5
+      },
+      "id": "R29",
+      "input": "{{5}}",
+      "isReference": true,
+      "kind": "number-literal",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": 5
+      },
+      "template": {
+        "state": "json",
+        "value": "5"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": "literal"
+      },
+      "id": "R30",
+      "input": "{{\"literal\"}}",
+      "isReference": true,
+      "kind": "quoted-literal",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": "literal"
+      },
+      "template": {
+        "state": "json",
+        "value": "literal"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": true
+      },
+      "id": "R31",
+      "input": "{{true}}",
+      "isReference": true,
+      "kind": "true-literal",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": true
+      },
+      "template": {
+        "state": "json",
+        "value": "true"
+      }
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R32",
+      "input": "{{undefined}}",
+      "isReference": true,
+      "kind": "undefined-literal",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "undefined"
+      },
+      "template": {
+        "state": "json",
+        "value": "undefined"
+      }
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R33",
+      "input": "{{}}",
+      "isReference": false,
+      "kind": "empty-token",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": "{{}}"
+      },
+      "template": {
+        "state": "json",
+        "value": "{{}}"
+      }
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R34",
+      "input": "{{{trigger.name}}}",
+      "isReference": true,
+      "kind": "triple-brace",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": "{Acme}"
+      },
+      "template": {
+        "state": "json",
+        "value": "{Acme}"
+      }
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R35",
+      "input": "{{{{trigger.name}}}",
+      "isReference": true,
+      "kind": "quad-brace",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": "{{Acme}"
+      },
+      "template": {
+        "state": "json",
+        "value": "{{Acme}"
+      }
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R36",
+      "input": {
+        "a": "{{trigger.missing}}",
+        "b": "{{trigger.name}}"
+      },
+      "isReference": false,
+      "kind": "object-mixed",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": {
+          "b": "Acme"
+        }
+      },
+      "template": null
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R37",
+      "input": [
+        null,
+        "Acme"
+      ],
+      "isReference": false,
+      "kind": "array-mixed",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": [
+          null,
+          "Acme"
+        ]
+      },
+      "template": null
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R38",
+      "input": {
+        "{{trigger.name}}": 1
+      },
+      "isReference": false,
+      "kind": "dynamic-key",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": {
+          "Acme": 1
+        }
+      },
+      "template": null
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R39",
+      "input": 5,
+      "isReference": false,
+      "kind": "passthrough-number",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": 5
+      },
+      "template": null
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R40",
+      "input": "{{trigger.name}}{{trigger.employees}}",
+      "isReference": true,
+      "kind": "two-tokens",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": "Acme500"
+      },
+      "template": {
+        "state": "json",
+        "value": "Acme500"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": "Acme"
+      },
+      "id": "R41",
+      "input": "{{ trigger.name }}",
+      "isReference": true,
+      "kind": "padded",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": "Acme"
+      },
+      "template": {
+        "state": "json",
+        "value": "Acme"
+      }
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R42",
+      "input": "static text",
+      "isReference": false,
+      "kind": "static",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": "static text"
+      },
+      "template": {
+        "state": "json",
+        "value": "static text"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": {
+          "employees": 36,
+          "name": "Ada"
+        }
+      },
+      "id": "R43",
+      "input": "{{trigger.properties.after}}",
+      "isReference": true,
+      "kind": "whole-object",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": {
+          "employees": 36,
+          "name": "Ada"
+        }
+      },
+      "template": {
+        "state": "json",
+        "value": "{\"name\":\"Ada\",\"employees\":36}"
+      }
+    },
+    {
+      "eval": {
+        "state": "json",
+        "value": "dotted"
+      },
+      "id": "R44",
+      "input": "{{trigger.[key.with.dots]}}",
+      "isReference": true,
+      "kind": "dotted-key-name",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": "dotted"
+      },
+      "template": {
+        "state": "json",
+        "value": "dotted"
+      }
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R45",
+      "input": "{{trigger.missing}}/{{trigger.name}}",
+      "isReference": true,
+      "kind": "embedded-two-missing",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": "undefined/Acme"
+      },
+      "template": {
+        "state": "json",
+        "value": "undefined/Acme"
+      }
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R46",
+      "input": "v={{trigger.nil}}",
+      "isReference": true,
+      "kind": "null-then-text",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": "v=null"
+      },
+      "template": {
+        "state": "json",
+        "value": "v=null"
+      }
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R47",
+      "input": "v={{trigger.zero}}",
+      "isReference": true,
+      "kind": "zero-then-text",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": "v=0"
+      },
+      "template": {
+        "state": "json",
+        "value": "v=0"
+      }
+    },
+    {
+      "eval": {
+        "state": "undefined"
+      },
+      "id": "R48",
+      "input": "v={{trigger.isActive}}",
+      "isReference": true,
+      "kind": "bool-then-text",
+      "operandSwitch": false,
+      "resolved": {
+        "state": "json",
+        "value": "v=true"
+      },
+      "template": {
+        "state": "json",
+        "value": "v=true"
+      }
+    }
+  ],
+  "whyNotHttp": "neither plane of the reference exposes a workflow dry-run, test or execute root that renders a step input, so resolveInput has no live wire surface to capture"
+}
