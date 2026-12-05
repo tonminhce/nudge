@@ -647,3 +647,48 @@ pairing the path with a carrier root.
 | /auth/impersonation/tokens | 2 | 2 | maps to an armed root, but parks the founder session via cookies |
 | /auth/stop-impersonation | 4 | 2 | `stopImpersonation` unarmed |
 | **18 rows** | **145** | **41** | **DROP 0 / CARRY-COOKIE 5 / CARRY 23 across all 28 scored paths** |
+
+The table above is the `4a5271da` measurement and is kept as the record of what blocked at that tip. It is
+superseded on the merged tree by the next section.
+
+
+## Re-measure on the merge of `4712b394`: one row opened, three changed class
+
+`4712b394` folded meta-converge's carrier work, which touched
+`metadata/api/handlers.rs` by +247/−17. Re-ran the same instrument on the merged tree
+(`carrier-equivalence-HEAD-196883bd.txt`, `python3 carrier-equivalence.py --rev HEAD`): totals moved from
+`DROP 0 / CARRY-COOKIE 5 / CARRY 23` to **`DROP 1 / CARRY-COOKIE 8 / CARRY 19`** over the same 28 scored
+paths. Four roots gained an armed dispatch arm; the per-path deltas are:
+
+| path | at `4a5271da` | at `196883bd` | measured reason |
+| --- | --- | --- | --- |
+| `/auth/otp/provision` | CARRY (arm=NONE) | **DROP** | `initiateOTPProvisioning` armed, `handlers.rs:1465`, public auth root; `carrier_fn=initiate_otp_provisioning_root`, `rest_cookie_surface=none`, `rest_only_service=NONE` |
+| `/auth/otp/tokens` | CARRY (arm=NONE) | CARRY-COOKIE | armed, but the REST handler is the sole vehicle for `issue_session_for_token_pair` |
+| `/auth/otp/recovery/tokens` | CARRY (arm=NONE) | CARRY-COOKIE | same cookie binding |
+| `/auth/sso/exchange-token` | CARRY (arm=NONE, public) | CARRY-COOKIE | armed for the token contract; the REST handler still owns the session cookie |
+
+`grep -c HeaderMap metadata/api/handlers.rs` is still **0** on the merged tree, so the metadata plane
+cannot read a request header or emit `Set-Cookie`: the three CARRY-COOKIE rows and the five earlier ones
+stay REST-only for the same measured reason as before, not for lack of an arm.
+
+**The first droppable row is `/auth/otp/provision`** (`auth/two_factor.rs:1782`, one
+`post(provision)` verb, `suite_legs=3` — two call sites in `rust/tools/e2e/two-factor.inc.sh:51` and
+`:59` — `instrument_legs=2`, one of them the differ pairing at
+`rust/tools/build-rest-route-artifact.py:51`). It is held out of this push because the drop needs a
+compiled and flip-proven leg move and no cargo may start while a canonical gate's harness is alive, so it
+lands as its own commit the moment the harness ends: delete the `.route("/auth/otp/provision", …)`
+registration and the now-dead handler, move `two-factor.inc.sh:51/:59` onto
+`POST /metadata {"query":"mutation($t:String!,$o:String){initiateOTPProvisioning(loginToken:$t,origin:$o){…}"}`
+with the SAME assertions (the metadata plane answers HTTP 200 for a refusal, so those legs read
+`graphql_error_code()` and payload greps instead of the status), add the carrier-arm assertion to the pin,
+then flip the arm key at `handlers.rs:1465` and record the FAILED line naming the pin.
+
+
+## Ledger rows scored for this family, measured per tip
+
+`grep -c 'rest-route-extra' rust/UI_PARITY.md` reads **19** at `7f8e79fc`, `4a5271da` and `4712b394`; one
+of those is the legend line, so the `GENERATED api-surface-diff` table carries **18** scored rows on the
+merged tree and **all 18 name a `/auth` path** (block lines 40-57). `/auth/otp/provision` is block line 47.
+The family therefore stands at 18, not the 21 named in the brief: three rows closed in earlier folds, and
+none of the four rows MC's `4712b394` un-armed for the 2FA trio is a scored row of its own. Dropping
+`/auth/otp/provision` moves the measured table 18 -> 17.
