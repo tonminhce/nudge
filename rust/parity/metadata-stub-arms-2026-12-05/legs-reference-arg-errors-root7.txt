@@ -1,0 +1,35 @@
+# Reference legs for root 7, `deleteWorkspaceInvitation`.
+#
+# Captured 2026-12-05 against the live reference twenty-ref at 127.0.0.1:3001 with the parity workspace
+# bearer (../metadata-op-extra-2026-12-04/mint-ref-token.py). Reproduce with:
+#   python3 probe-reference-errors.py deleteWorkspaceInvitation
+#
+# The root returns a scalar String!, so there is no node to shape: what the arming has to match is the
+# two answer values (`success` / `error`) and the sentence a non-uuid id produces. The id used here is a
+# literal that owns no row, so the DELETE affects zero rows and the core census is identical on either
+# side of the run - the frame is a real resolver answer, not a write.
+
+ROOT=deleteWorkspaceInvitation CENSUS_BEFORE=2441
+LEG no-arg auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "deleteWorkspaceInvitation" argument "appTokenId" of type "String!" is required, but it was not provided.
+  RAW={"errors":[{"message":"Field \"deleteWorkspaceInvitation\" argument \"appTokenId\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG no-arg auth=anonymous http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "deleteWorkspaceInvitation" argument "appTokenId" of type "String!" is required, but it was not provided.
+  RAW={"errors":[{"message":"Field \"deleteWorkspaceInvitation\" argument \"appTokenId\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG random-id auth=bearer http=200 ctype=application/graphql-response+json; charset=utf-8 data={'deleteWorkspaceInvitation': 'error'} err=-
+  RAW={"data":{"deleteWorkspaceInvitation":"error"}}
+LEG id-not-a-uuid auth=bearer http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=INTERNAL_SERVER_ERROR|None|invalid input syntax for type uuid: "not-a-uuid"
+  RAW={"errors":[{"message":"invalid input syntax for type uuid: \"not-a-uuid\"","extensions":{"code":"INTERNAL_SERVER_ERROR","userFriendlyMessage":"An error occurred."}}],"data":null}
+LEG anonymous-random-id auth=anonymous http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=UNAUTHENTICATED|UNAUTHENTICATED|Missing authentication token
+  RAW={"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+LEG unknown-arg auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Unknown argument "invitationId" on field "Mutation.deleteWorkspaceInvitation".
+  RAW={"errors":[{"message":"Unknown argument \"invitationId\" on field \"Mutation.deleteWorkspaceInvitation\".","locations":[{"line":1,"column":38}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Field \"deleteWorkspaceInvitation\" argument \"appTokenId\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDAT
+LEG subselection-on-scalar auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "deleteWorkspaceInvitation" must not have a selection since type "String!" has no subfields.
+  RAW={"errors":[{"message":"Field \"deleteWorkspaceInvitation\" must not have a selection since type \"String!\" has no subfields.","locations":[{"line":1,"column":90}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+ROOT=deleteWorkspaceInvitation CENSUS_AFTER=2441
+
+# Reading of the frames:
+# * random-id answers data.deleteWorkspaceInvitation = "error" at HTTP 200: the reference treats a
+#   token that matches nothing as a failed delete, not an authorization error, so the port must not 404.
+# * id-not-a-uuid answers the database sentence as INTERNAL_SERVER_ERROR, the same shape
+#   handlers.rs:`resend_workspace_invitation_root` already synthesises for a non-uuid appTokenId.
+# * anonymous-random-id is the credential pair the other carriers answer: UNAUTHENTICATED /
+#   "Missing authentication token", data null.

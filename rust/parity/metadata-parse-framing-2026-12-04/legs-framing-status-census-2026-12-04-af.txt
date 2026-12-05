@@ -1,0 +1,50 @@
+REF_TOKEN_PRESENT=0 PORT_TOKEN_PRESENT=0
+CASE control-valid-query
+  ref  status=200 ct=application/json; charset=utf-8 te=None cl=31 body={"data":{"__typename":"Query"}}
+  port status=ERR ct=URLError te= cl= body=<urlopen error [Errno 61] Connection refused>
+  DIVERGENT_STATUS
+CASE malformed-json
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=114 body={"message":"Unexpected token '}', ...\" }\", \"x\": }\" is not valid JSON","error":"Bad Request","statusCode":400}
+  port status=ERR ct=URLError te= cl= body=<urlopen error [Errno 61] Connection refused>
+  DIVERGENT_STATUS
+CASE no-query-key
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=117 body={"errors":[{"message":"Unexpected parameter \"notQuery\" in the request body.","extensions":{"code":"BAD_REQUEST"}}]}
+  port status=ERR ct=URLError te= cl= body=<urlopen error [Errno 61] Connection refused>
+  DIVERGENT_STATUS
+CASE query-not-string
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=121 body={"errors":[{"message":"Expected \"query\" param to be a string, but given number.","extensions":{"code":"BAD_REQUEST"}}]}
+  port status=ERR ct=URLError te= cl= body=<urlopen error [Errno 61] Connection refused>
+  DIVERGENT_STATUS
+CASE operation-name-not-string
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=ERR ct=URLError te= cl= body=<urlopen error [Errno 61] Connection refused>
+  DIVERGENT_STATUS
+CASE variables-not-object
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=135 body={"errors":[{"message":"Expected \"variables\" param to be empty or an object, but given number.","extensions":{"code":"BAD_REQUEST"}}]}
+  port status=ERR ct=URLError te= cl= body=<urlopen error [Errno 61] Connection refused>
+  DIVERGENT_STATUS
+CASE empty-body
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=195 body={"errors":[{"message":"POST body sent invalid JSON.","extensions":{"code":"BAD_REQUEST","originalError":{"name":"SyntaxError","message":"Unexpected end of JSON input, \"\" is not valid JSON"}}}]}
+  port status=ERR ct=URLError te= cl= body=<urlopen error [Errno 61] Connection refused>
+  DIVERGENT_STATUS
+CASE array-body
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=89 body={"errors":[{"message":"Batching is not supported.","extensions":{"code":"BAD_REQUEST"}}]}
+  port status=ERR ct=URLError te= cl= body=<urlopen error [Errno 61] Connection refused>
+  DIVERGENT_STATUS
+CASE null-body
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=101 body={"message":"Unexpected token 'n', \"null\" is not valid JSON","error":"Bad Request","statusCode":400}
+  port status=ERR ct=URLError te= cl= body=<urlopen error [Errno 61] Connection refused>
+  DIVERGENT_STATUS
+CASE string-body
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=115 body={"message":"Unexpected token '\"', \"\"just a string\"\" is not valid JSON","error":"Bad Request","statusCode":400}
+  port status=ERR ct=URLError te= cl= body=<urlopen error [Errno 61] Connection refused>
+  DIVERGENT_STATUS
+CASE trailing-junk
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=133 body={"message":"Unexpected non-whitespace character after JSON at position 33 (line 1 column 34)","error":"Bad Request","statusCode":400}
+  port status=ERR ct=URLError te= cl= body=<urlopen error [Errno 61] Connection refused>
+  DIVERGENT_STATUS
+CASE unknown-top-level-key
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=117 body={"errors":[{"message":"Unexpected parameter \"bogusKey\" in the request body.","extensions":{"code":"BAD_REQUEST"}}]}
+  port status=ERR ct=URLError te= cl= body=<urlopen error [Errno 61] Connection refused>
+  DIVERGENT_STATUS
+DIVERGENT_CASES=control-valid-query malformed-json no-query-key query-not-string operation-name-not-string variables-not-object empty-body array-body null-body string-body trailing-junk unknown-top-level-key

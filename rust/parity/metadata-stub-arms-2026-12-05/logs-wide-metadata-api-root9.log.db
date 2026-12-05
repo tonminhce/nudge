@@ -1,0 +1,49 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+error[E0609]: no field `message` on type `AuthError`
+    --> crates/server/src/metadata/api/handlers.rs:1948:51
+     |
+1948 |         if error.code == "INVALID_INPUT" && error.message == "Role not found in this workspace" {
+     |                                                   ^^^^^^^ unknown field
+     |
+help: a field with a similar name exists
+     |
+1948 |         if error.code == "INVALID_INPUT" && error.messages == "Role not found in this workspace" {
+     |                                                          +
+
+error[E0609]: no field `message` on type `AuthError`
+    --> crates/server/src/metadata/api/handlers.rs:2028:18
+     |
+2028 |         if error.message == "Role not found in this workspace" {
+     |                  ^^^^^^^ unknown field
+     |
+help: a field with a similar name exists
+     |
+2028 |         if error.messages == "Role not found in this workspace" {
+     |                         +
+
+error[E0609]: no field `message` on type `auth::error::AuthError`
+    --> crates/server/src/metadata/api/handlers.rs:1948:51
+     |
+1948 |         if error.code == "INVALID_INPUT" && error.message == "Role not found in this workspace" {
+     |                                                   ^^^^^^^ unknown field
+     |
+help: a field with a similar name exists
+     |
+1948 |         if error.code == "INVALID_INPUT" && error.messages == "Role not found in this workspace" {
+     |                                                          +
+
+error[E0609]: no field `message` on type `auth::error::AuthError`
+    --> crates/server/src/metadata/api/handlers.rs:2028:18
+     |
+2028 |         if error.message == "Role not found in this workspace" {
+     |                  ^^^^^^^ unknown field
+     |
+help: a field with a similar name exists
+     |
+2028 |         if error.messages == "Role not found in this workspace" {
+     |                         +
+
+For more information about this error, try `rustc --explain E0609`.
+error: could not compile `nudge-server` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `nudge-server` (lib test) due to 2 previous errors

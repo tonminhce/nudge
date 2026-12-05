@@ -1,0 +1,23 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 31.63s
+     Running unittests src/lib.rs (target/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 3 tests
+
+thread 'metadata::api::handlers::tests::the_metadata_mutation_root_send_invitations_answers_the_measured_empty_frame' (46578842) panicked at crates/server/src/metadata/api/handlers.rs:9866:9:
+assertion `left == right` failed: the unknown key projects away rather than reaching the carrier's node, which is what makes the reference's refusal observable at all
+  left: Object {"notAField": Null}
+ right: Object {}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test metadata::api::handlers::tests::the_metadata_mutation_root_send_invitations_answers_the_measured_empty_frame ... FAILED
+test metadata::api::handlers::tests::the_metadata_mutation_root_create_api_key_writes_the_key_it_names ... ok
+test metadata::api::handlers::tests::the_metadata_mutation_root_delete_workspace_invitation_answers_the_service_outcome ... ok
+
+failures:
+
+failures:
+    metadata::api::handlers::tests::the_metadata_mutation_root_send_invitations_answers_the_measured_empty_frame
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 2694 filtered out; finished in 0.76s
+
+error: test failed, to rerun pass `-p nudge-server --lib`

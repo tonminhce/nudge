@@ -1,0 +1,20 @@
+PORT_PRECHECK=http=200
+CENSUS_REF_BEFORE=objects=38 records=11
+CENSUS_PORT_BEFORE=unparsable body={"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICA
+WALL ref bytes=1048577 http=200 body_bytes=31 allow=- content_type=application/json; charset=utf-8 body={"data":{"__typename":"Query"}}
+WALL ref bytes=2097152 http=200 body_bytes=31 allow=- content_type=application/json; charset=utf-8 body={"data":{"__typename":"Query"}}
+WALL ref bytes=2097153 http=200 body_bytes=31 allow=- content_type=application/json; charset=utf-8 body={"data":{"__typename":"Query"}}
+WALL ref bytes=24000000 http=200 body_bytes=31 allow=- content_type=application/json; charset=utf-8 body={"data":{"__typename":"Query"}}
+WALL ref bytes=25000000 http=200 body_bytes=31 allow=- content_type=application/json; charset=utf-8 body={"data":{"__typename":"Query"}}
+WALL ref bytes=25000001 http=413 body_bytes=98 allow=- content_type=application/json; charset=utf-8 body={"errors":[{"message":"Request body too large","extensions":{"code":"REQUEST_ENTITY_TOO_LARGE"}}]}
+WALL ref bytes=26000000 http=413 body_bytes=98 allow=- content_type=application/json; charset=utf-8 body={"errors":[{"message":"Request body too large","extensions":{"code":"REQUEST_ENTITY_TOO_LARGE"}}]}
+WALL port bytes=1048577 http=200 body_bytes=31 allow=- content_type=application/json; charset=utf-8 body={"data":{"__typename":"Query"}}
+WALL port bytes=2097152 http=200 body_bytes=31 allow=- content_type=application/json; charset=utf-8 body={"data":{"__typename":"Query"}}
+WALL port bytes=2097153 http=200 body_bytes=31 allow=- content_type=application/json; charset=utf-8 body={"data":{"__typename":"Query"}}
+WALL port bytes=24000000 http=200 body_bytes=31 allow=- content_type=application/json; charset=utf-8 body={"data":{"__typename":"Query"}}
+WALL port bytes=25000000 http=200 body_bytes=31 allow=- content_type=application/json; charset=utf-8 body={"data":{"__typename":"Query"}}
+WALL port bytes=25000001 http=413 body_bytes=98 allow=- content_type=application/json; charset=utf-8 body={"errors":[{"message":"Request body too large","extensions":{"code":"REQUEST_ENTITY_TOO_LARGE"}}]}
+WALL port bytes=26000000 http=413 body_bytes=98 allow=- content_type=application/json; charset=utf-8 body={"errors":[{"message":"Request body too large","extensions":{"code":"REQUEST_ENTITY_TOO_LARGE"}}]}
+CENSUS_REF_AFTER=objects=38 records=11
+CENSUS_PORT_AFTER=unparsable body={"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICA
+CAPTURE_RC=0

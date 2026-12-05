@@ -1,0 +1,14 @@
+PORT_METADATA_TYPES total=604
+PORT_METADATA_TYPES OBJECT       247
+PORT_METADATA_TYPES INPUT_OBJECT 225
+PORT_METADATA_TYPES ENUM         110
+PORT_METADATA_TYPES SCALAR       10
+PORT_METADATA_TYPES UNION        3
+PORT_METADATA_TYPES META         6
+PORT_METADATA_TYPES ROOT         3 Query,Mutation,Subscription
+REFERENCE_METADATA_TYPES total=730 OBJECT=378 SCALAR=12 ENUM=112 UNION=3 INPUT_OBJECT=225
+DELTA OBJECT       port=247 reference=378 missing_at_least=131
+DELTA INPUT_OBJECT port=225 reference=225 missing_at_least=0
+DELTA ENUM         port=110 reference=112 missing_at_least=2
+DELTA SCALAR       port=10 reference=12 missing_at_least=2
+DELTA UNION        port=3 reference=3 missing_at_least=0

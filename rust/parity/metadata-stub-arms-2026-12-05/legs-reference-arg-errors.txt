@@ -1,0 +1,35 @@
+# Reference argument-error legs for the root-2/root-3 carriers, captured 2026-12-04T19:23Z (read-only, twenty_ref).
+# Driver: parity/metadata-stub-arms-2026-12-05/probe-reference-errors.py <root> [root...]
+# Re-minted the bearer first with parity/metadata-op-extra-2026-12-04/mint-ref-token.py: the previous
+#   /tmp/mc-av-ref-token.json had expired (30-minute token), which turned every signed leg into
+#   UNAUTHENTICATED "Token has expired." That mint is what moved the core row census 2435 -> 2437
+#   (a userSession + login-token row from signIn); the probe legs themselves wrote nothing, as the
+#   per-root CENSUS_BEFORE/AFTER pair below shows.
+ROOT=revokeApiKey CENSUS_BEFORE=2437
+LEG missing-input auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "RevokeApiKeyInput.id" of required type "UUID!" was not provided.
+  RAW={"errors":[{"message":"Field \"RevokeApiKeyInput.id\" of required type \"UUID!\" was not provided.","locations":[{"line":1,"column":32}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG missing-input auth=anonymous http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "RevokeApiKeyInput.id" of required type "UUID!" was not provided.
+  RAW={"errors":[{"message":"Field \"RevokeApiKeyInput.id\" of required type \"UUID!\" was not provided.","locations":[{"line":1,"column":32}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG id-not-a-uuid auth=bearer http=200 ctype=application/graphql-response+json; charset=utf-8 data={'revokeApiKey': None} err=INTERNAL_SERVER_ERROR|None|invalid input syntax for type uuid: "not-a-uuid"
+  RAW={"errors":[{"message":"invalid input syntax for type uuid: \"not-a-uuid\"","extensions":{"code":"INTERNAL_SERVER_ERROR","userFriendlyMessage":"An error occurred."}}],"data":{"revokeApiKey":null}}
+LEG id-not-a-uuid auth=anonymous http=200 ctype=application/graphql-response+json; charset=utf-8 data={'revokeApiKey': None} err=UNAUTHENTICATED|UNAUTHENTICATED|Missing authentication token
+  RAW={"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":{"revokeApiKey":null}}
+LEG id-owns-no-row auth=bearer http=200 ctype=application/graphql-response+json; charset=utf-8 data={'revokeApiKey': None} err=-
+  RAW={"data":{"revokeApiKey":null}}
+LEG id-owns-no-row auth=anonymous http=200 ctype=application/graphql-response+json; charset=utf-8 data={'revokeApiKey': None} err=UNAUTHENTICATED|UNAUTHENTICATED|Missing authentication token
+  RAW={"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":{"revokeApiKey":null}}
+LEG no-input-key auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "revokeApiKey" argument "input" of type "RevokeApiKeyInput!" is required, but it was not provided.
+  RAW={"errors":[{"message":"Field \"revokeApiKey\" argument \"input\" of type \"RevokeApiKeyInput!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG no-input-key auth=anonymous http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "revokeApiKey" argument "input" of type "RevokeApiKeyInput!" is required, but it was not provided.
+  RAW={"errors":[{"message":"Field \"revokeApiKey\" argument \"input\" of type \"RevokeApiKeyInput!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+CENSUS_AFTER=2437
+ROOT=generateApiKeyToken CENSUS_BEFORE=2437
+LEG missing-api-key-id auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Unknown argument "input" on field "Mutation.generateApiKeyToken".
+  RAW={"errors":[{"message":"Unknown argument \"input\" on field \"Mutation.generateApiKeyToken\".","locations":[{"line":1,"column":32}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Field \"generateApiKeyToken\" argument \"apiKeyId\" of type \"UUID!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message
+LEG missing-api-key-id auth=anonymous http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Unknown argument "input" on field "Mutation.generateApiKeyToken".
+  RAW={"errors":[{"message":"Unknown argument \"input\" on field \"Mutation.generateApiKeyToken\".","locations":[{"line":1,"column":32}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Field \"generateApiKeyToken\" argument \"apiKeyId\" of type \"UUID!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message
+LEG id-owns-no-row auth=bearer http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=INTERNAL_SERVER_ERROR|None|API Key with id bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6 not found
+  RAW={"errors":[{"message":"API Key with id bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6 not found","extensions":{"code":"INTERNAL_SERVER_ERROR","userFriendlyMessage":"API key not found."}}],"data":null}
+LEG id-owns-no-row auth=anonymous http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=UNAUTHENTICATED|UNAUTHENTICATED|Missing authentication token
+  RAW={"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+ROOT=generateApiKeyToken CENSUS_AFTER=2437

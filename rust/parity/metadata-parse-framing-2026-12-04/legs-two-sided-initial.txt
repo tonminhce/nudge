@@ -1,0 +1,22 @@
+CAPTURE_START=2026-12-04T14:17:45Z
+TIP=25fe4826
+healthz_ref=200 healthz_port=200
+census-before ref=http=200 totalCount=None port=http=200 totalCount=None
+FRAME metadata/reference/empty-object http=400 content-length=195 content-type='application/json; charset=utf-8' bytes=195 graphql-envelope errors=1 code='BAD_REQUEST' message='POST body sent invalid JSON.' data=null
+FRAME metadata/port/empty-object http=200 content-length=103 content-type='application/json; charset=utf-8' bytes=103 graphql-envelope errors=1 code='GRAPHQL_VALIDATION_FAILED' message='Must provide query string.' data=null
+FRAME metadata/reference/empty-json-string http=400 content-length=102 content-type='application/json; charset=utf-8' bytes=102 http-error-keys=['error', 'message', 'statusCode'] body='{"message":"Unexpected token \'\\"\', \\"\\"\\"\\" is not valid JSON","error":"Bad Request","statusCode":400}'
+FRAME metadata/port/empty-json-string http=200 content-length=117 content-type='application/json; charset=utf-8' bytes=117 graphql-envelope errors=1 code='GRAPHQL_VALIDATION_FAILED' message='POST body missing, invalid, or not JSON.' data=null
+FRAME metadata/reference/not-json http=400 content-length=81 content-type='application/json; charset=utf-8' bytes=81 http-error-keys=['error', 'message', 'statusCode'] body='{"message":"Unexpected end of JSON input","error":"Bad Request","statusCode":400}'
+FRAME metadata/port/not-json http=200 content-length=117 content-type='application/json; charset=utf-8' bytes=117 graphql-envelope errors=1 code='GRAPHQL_VALIDATION_FAILED' message='POST body missing, invalid, or not JSON.' data=null
+FRAME metadata/reference/two-operations-no-name http=400 content-length=126 content-type='application/json; charset=utf-8' bytes=126 graphql-envelope errors=1 code='OPERATION_RESOLUTION_FAILURE' message='Could not determine what operation to execute.' data=null
+FRAME metadata/port/two-operations-no-name http=200 content-length=143 content-type='application/json; charset=utf-8' bytes=143 graphql-envelope errors=1 code='GRAPHQL_VALIDATION_FAILED' message='Must provide operation name if query contains multiple operations.' data=null
+FRAME core/reference/empty-object http=400 content-length=195 content-type='application/json; charset=utf-8' bytes=195 graphql-envelope errors=1 code='BAD_REQUEST' message='POST body sent invalid JSON.' data=null
+FRAME core/port/empty-object http=200 content-length=89 content-type='application/json; charset=utf-8' bytes=89 graphql-envelope errors=1 code='BAD_REQUEST' message='Must provide query string.' data=null
+FRAME core/reference/empty-json-string http=400 content-length=102 content-type='application/json; charset=utf-8' bytes=102 http-error-keys=['error', 'message', 'statusCode'] body='{"message":"Unexpected token \'\\"\', \\"\\"\\"\\" is not valid JSON","error":"Bad Request","statusCode":400}'
+FRAME core/port/empty-json-string http=200 content-length=117 content-type='application/json; charset=utf-8' bytes=117 graphql-envelope errors=1 code='GRAPHQL_VALIDATION_FAILED' message='POST body missing, invalid, or not JSON.' data=null
+FRAME core/reference/not-json http=400 content-length=81 content-type='application/json; charset=utf-8' bytes=81 http-error-keys=['error', 'message', 'statusCode'] body='{"message":"Unexpected end of JSON input","error":"Bad Request","statusCode":400}'
+FRAME core/port/not-json http=200 content-length=117 content-type='application/json; charset=utf-8' bytes=117 graphql-envelope errors=1 code='GRAPHQL_VALIDATION_FAILED' message='POST body missing, invalid, or not JSON.' data=null
+FRAME core/reference/two-operations-no-name http=500 content-length=1079 content-type='text/plain;charset=UTF-8' bytes=1079 non-json body
+FRAME core/port/two-operations-no-name http=200 content-length=143 content-type='application/json; charset=utf-8' bytes=143 graphql-envelope errors=1 code='GRAPHQL_VALIDATION_FAILED' message='Must provide operation name if query contains multiple operations.' data=null
+census-after ref=http=200 totalCount=None port=http=200 totalCount=None
+CAPTURE_DONE=2026-12-04T14:17:46Z

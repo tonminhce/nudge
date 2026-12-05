@@ -1,0 +1,10 @@
+START=2026-12-04T22:34:11Z swap=total = 6144.00M  used = 5490.81M  free = 653.19M  (encrypted) phys_free=1246MB mem=System-wide memory free percentage: 54%
+DB_UP_RC=0 DB=nudge_ui_parity DB_STATE=reachable
+REDIS_URL_RESOLVED=redis://127.0.0.1:6379
+PIN_RC=0
+RESULT_LINES=1
+DB_RESULT=test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2694 filtered out; finished in 0.79s
+FAILED=0
+OS61_REFUSALS=0
+ENOSPC=0
+DONE=2026-12-04T22:34:24Z

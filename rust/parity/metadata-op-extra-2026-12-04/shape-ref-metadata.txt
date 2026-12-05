@@ -1,0 +1,4 @@
+ref /metadata recordPermissions(targets:[?!]!) -> [?!]!
+ref /metadata currentWorkspace() -> Workspace!
+ref /metadata createFileUpload(filename:String!,size:Float!,fileFolder:FileFolder!,fieldMetadataId:String,fieldMetadataUniversalIdentifier:String) -> FileUploadTarget!
+ref /metadata completeFileUpload(fileId:String!) -> FileWithSignedUrl!

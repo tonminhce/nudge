@@ -1,0 +1,6 @@
+port /graphql currentWorkspace() -> Workspace!
+port /graphql search(searchInput:String!,limit:Int!,after:String,includedObjectNameSingulars:[String!],filter:ObjectRecordFilterInput,excludedObjectNameSingulars:[String!]) -> SearchResultConnection!
+port /graphql recordPermissions(targets:[?!]!) -> [?!]!
+port /graphql createFileUpload(filename:String!,size:Float!,fileFolder:String!,fieldMetadataId:String,fieldMetadataUniversalIdentifier:String) -> FileUploadTarget!
+port /graphql completeFileUpload(fileId:String!) -> FileWithSignedUrl!
+port /graphql abortFileUpload(fileId:String!) -> Boolean!

@@ -1,0 +1,12 @@
+START=2026-12-04T18:14:39Z ROOT=deleteTwoFactorAuthenticationMethod PIN=the_auth_root_delete_two_factor_method_removes_the_row_it_names
+FMT_RC=0
+CLIPPY_RC=0
+CLIPPY_ERRORS=0
+DB_UP_RC=0 DB=nudge_ui_parity DB_STATE=reachable
+REDIS_URL_RESOLVED=redis://127.0.0.1:6379
+DB_RC=0
+DB_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2689 filtered out; finished in 0.82s
+DB_RESULT=test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+DB_RESULT=test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+DB_FAILED=0
+DONE=2026-12-04T18:15:03Z

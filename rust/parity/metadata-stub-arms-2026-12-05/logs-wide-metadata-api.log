@@ -1,0 +1,29 @@
+START=2026-12-04T20:42:55Z
+swap=total = 6144.00M  used = 4704.69M  free = 1439.31M  (encrypted) mem=System-wide memory free percentage: 55%
+Diff in /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server/src/metadata/api/service.rs:9656:
+             )
+             .bind(workspace_id)
+             .bind(status)
+[31m-                .execute(&state.core_pool)
+(B[m[31m-                .await
+(B[m[31m-                .expect("put the test workspace into a creation status");
+(B[m[32m+            .execute(&state.core_pool)
+(B[m[32m+            .await
+(B[m[32m+            .expect("put the test workspace into a creation status");
+(B[m             state.permission_cache.invalidate_workspace(workspace_id);
+ 
+             let pending = run_field_with_auth(
+FMT_RC=1
+CLIPPY_RC=0
+CLIPPY_ERRORS=0
+DB_UP_RC=0 DB=nudge_ui_parity DB_STATE=reachable
+REDIS_URL_RESOLVED=redis://127.0.0.1:6379
+WIDE_RC=0
+DB_RESULT=test result: ok. 397 passed; 0 failed; 0 ignored; 0 measured; 2299 filtered out; finished in 29.50s
+DB_RESULT=test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+DB_RESULT=test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+DB_FAILED=0
+RESULT_LINES=3
+OS61_REFUSALS=0
+ENOSPC=0
+DONE=2026-12-04T20:43:51Z

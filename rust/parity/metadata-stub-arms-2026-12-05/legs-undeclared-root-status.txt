@@ -1,0 +1,28 @@
+# Question #3, measured on the live reference: which status carries an undeclared root name?
+#
+# 2026-12-04T19:41Z, `probe-undeclared-root-status.py`, bearer from $MC_REF_TOKEN_FILE
+# (default /tmp/mc-av-ref-token.json) and the Host derived from that token's own origin.
+#
+# The reference answers HTTP 200 with an errors-only frame - no `data` key - so an undeclared
+# root is a validator answer, not a transport one. The coordinator's op-extra rows therefore need
+# a name comparison against the declared set, not a status change. The fourth leg shows the same
+# shape decides a plane mistake: `revokeApiKey` named on a query operation is refused as
+# `Cannot query field ... on type Query`, which is why the arming guard is `if !ctx.is_query`
+# rather than a fallthrough inside the arm.
+#
+# The census here is the GraphQL `objectRecordCounts` sum (11); the 4883 in
+# legs-carrier-required-args.txt and the 2437 in legs-reference-arg-errors.txt are psql sums over
+# different sets of core tables, so the three figures are three counters and NOT evidence that the
+# reference changed between runs. What matters here is before == after within this run, which is the
+# no-write proof for these four frames - every leg is refused by the validator before resolution.
+
+CENSUS_BEFORE=11
+LEG undeclared-query-root http=200 ctype=application/json; charset=utf-8 dataKeys=None errCount=1 err=GRAPHQL_VALIDATION_FAILED|None|Cannot query field "zzzUndeclaredQueryRoot" on type "Query".
+  RAW={"errors":[{"message":"Cannot query field \"zzzUndeclaredQueryRoot\" on type \"Query\".","locations":[{"line":1,"column":9}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG undeclared-mutation-root http=200 ctype=application/json; charset=utf-8 dataKeys=None errCount=1 err=GRAPHQL_VALIDATION_FAILED|None|Cannot query field "zzzUndeclaredMutationRoot" on type "Mutation".
+  RAW={"errors":[{"message":"Cannot query field \"zzzUndeclaredMutationRoot\" on type \"Mutation\".","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG undeclared-root-with-args http=200 ctype=application/json; charset=utf-8 dataKeys=None errCount=1 err=GRAPHQL_VALIDATION_FAILED|None|Cannot query field "zzzUndeclaredRoot" on type "Mutation".
+  RAW={"errors":[{"message":"Cannot query field \"zzzUndeclaredRoot\" on type \"Mutation\".","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG declared-root-typed-wrong http=200 ctype=application/json; charset=utf-8 dataKeys=None errCount=1 err=GRAPHQL_VALIDATION_FAILED|None|Cannot query field "revokeApiKey" on type "Query".
+  RAW={"errors":[{"message":"Cannot query field \"revokeApiKey\" on type \"Query\".","locations":[{"line":1,"column":9}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+CENSUS_AFTER=11

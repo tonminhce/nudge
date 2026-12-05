@@ -1,0 +1,21 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.34s
+     Running unittests src/lib.rs (target/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+
+thread 'metadata::api::handlers::tests::the_auth_root_delete_two_factor_method_removes_the_row_it_names' (45450586) panicked at crates/server/src/metadata/api/handlers.rs:7740:9:
+assertion `left == right` failed: the reference answers its own method id with the success node, so the carrier must reach the enrollment table rather than the stub shape (rust/parity/metadata-stub-arms-2026-12-05/legs-reference-answers.txt, LEG deleteTwoFactorAuthenticationMethod-owned-row)
+  left: Some(Object {"deleteTwoFactorAuthenticationMethod": Object {"success": Null}})
+ right: Some(Object {"deleteTwoFactorAuthenticationMethod": Object {"success": Bool(true)}})
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test metadata::api::handlers::tests::the_auth_root_delete_two_factor_method_removes_the_row_it_names ... FAILED
+
+failures:
+
+failures:
+    metadata::api::handlers::tests::the_auth_root_delete_two_factor_method_removes_the_row_it_names
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2689 filtered out; finished in 0.75s
+
+error: test failed, to rerun pass `-p nudge-server --lib`

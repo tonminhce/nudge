@@ -1,0 +1,22 @@
+DUMP ref /metadata ok query=162 mutation=299 -> ref-metadata-roots.txt
+SHAPE ref /metadata recordPermissions(targets:[?!]!) -> [?!]!
+SHAPE ref /metadata currentWorkspace() -> Workspace!
+SHAPE ref /metadata createFileUpload(filename:String!,size:Float!,fileFolder:FileFolder!,fieldMetadataId:String,fieldMetadataUniversalIdentifier:String) -> FileUploadTarget!
+SHAPE ref /metadata completeFileUpload(fileId:String!) -> FileWithSignedUrl!
+SHAPE ref /metadata abortFileUpload absent
+SHAPE ref /metadata search absent
+DUMP ref /graphql ok query=116 mutation=418 -> ref-core-roots.txt
+SHAPE ref /graphql currentWorkspace absent
+SHAPE ref /graphql recordPermissions absent
+SHAPE ref /graphql completeFileUpload absent
+SHAPE ref /graphql createFileUpload absent
+SHAPE ref /graphql abortFileUpload absent
+SHAPE ref /graphql search absent
+DUMP port /graphql ok query=119 mutation=421 -> port-core-roots.txt
+SHAPE port /graphql currentWorkspace() -> Workspace!
+SHAPE port /graphql search(searchInput:String!,limit:Int!,after:String,includedObjectNameSingulars:[String!],filter:ObjectRecordFilterInput,excludedObjectNameSingulars:[String!]) -> SearchResultConnection!
+SHAPE port /graphql recordPermissions(targets:[?!]!) -> [?!]!
+SHAPE port /graphql createFileUpload(filename:String!,size:Float!,fileFolder:String!,fieldMetadataId:String,fieldMetadataUniversalIdentifier:String) -> FileUploadTarget!
+SHAPE port /graphql completeFileUpload(fileId:String!) -> FileWithSignedUrl!
+SHAPE port /graphql abortFileUpload(fileId:String!) -> Boolean!
+CENSUS before http=200 {"errors": [{"message": "Cannot query field \"findManyCompanies\" on type \"Query\".", "locations": [{"line": 1, "column": 8}], "extensions": {"code": "GRAPHQL_

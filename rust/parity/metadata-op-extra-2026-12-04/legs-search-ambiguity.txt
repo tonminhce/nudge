@@ -1,0 +1,16 @@
+=== full error list for the search leg
+SEARCH ref /metadata http=200 errors=1
+   - [GRAPHQL_VALIDATION_FAILED] Cannot query field "search" on type "Query".
+SEARCH ref /graphql  http=200 errors=3
+   - [GRAPHQL_VALIDATION_FAILED] Cannot query field "id" on type "SearchRecord".
+   - [GRAPHQL_VALIDATION_FAILED] Field "search" argument "searchInput" of type "String!" is required, but it was not provided.
+   - [GRAPHQL_VALIDATION_FAILED] Field "search" argument "limit" of type "Int!" is required, but it was not provided.
+SEARCH port /graphql http=200 errors=1
+   - [BAD_USER_INPUT] searchInput is required
+=== candidate root signatures on the reference metadata plane
+CAND ref /metadata objectRecordCounts()
+CAND ref /metadata commandMenuItems()
+CAND ref /metadata commandMenuItem(id:UUID!)
+CAND ref /metadata recordPermissions(targets:[?]!)
+CAND ref /metadata roots matching /search|command|count/ = ['applicationConnectedAccounts', 'commandMenuItem', 'commandMenuItems', 'getConnectedImapSmtpCaldavAccount', 'myConnectedAccounts', 'objectRecordCounts', 'workspaceApplicationConnectedMemberCounts']
+CAND port /graphql roots matching /search|command|count/ = ['search']

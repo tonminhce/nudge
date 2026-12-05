@@ -1,0 +1,24 @@
+CENSUS before ref /metadata {"data": {"objectRecordCounts": [{"__typename": "ObjectRecordCount"}, {"__typename": "ObjectRecordCount"}, {"__typename": "ObjectRecordCount"}, {"__typename": "ObjectRecordCount"}, {"__typename": "Obj
+SEARCH ref unknown-arg    /graphql   http=200 errors=1 GRAPHQL_VALIDATION_FAILED:Unknown argument "zzz" on field "Query.search".
+SEARCH ref unknown-arg    /metadata  http=200 errors=1 GRAPHQL_VALIDATION_FAILED:Cannot query field "search" on type "Query".
+SEARCH ref wrong-types    /graphql   http=200 errors=2 GRAPHQL_VALIDATION_FAILED:String cannot represent a non string value: 1 | GRAPHQL_VALIDATION_FAILED:Int cannot represent non-integer value: "x"
+SEARCH ref wrong-types    /metadata  http=200 errors=1 GRAPHQL_VALIDATION_FAILED:Cannot query field "search" on type "Query".
+SEARCH ref valid-min      /graphql   http=200 data={"search": {"edges": [{"node": {"__typename": "SearchRecord"}}]}}
+SEARCH ref valid-min      /metadata  http=200 errors=1 GRAPHQL_VALIDATION_FAILED:Cannot query field "search" on type "Query".
+SEARCH ref conn-fields    /graphql   http=200 data={"search": {"pageInfo": {"__typename": "SearchResultPageInfo"}}}
+SEARCH ref conn-fields    /metadata  http=200 errors=1 GRAPHQL_VALIDATION_FAILED:Cannot query field "search" on type "Query".
+SEARCH ref node-inline    /graphql   http=200 errors=1 GRAPHQL_VALIDATION_FAILED:Cannot query field "id" on type "SearchRecord".
+SEARCH ref node-inline    /metadata  http=200 errors=1 GRAPHQL_VALIDATION_FAILED:Cannot query field "search" on type "Query".
+SEARCH ref extra-arg-after /graphql   http=200 errors=1 INTERNAL_SERVER_ERROR:Invalid cursor: x
+SEARCH ref extra-arg-after /metadata  http=200 errors=1 GRAPHQL_VALIDATION_FAILED:Cannot query field "search" on type "Query".
+SEARCH ref extra-arg-objects /graphql   http=200 data={"search": {"edges": [{"node": {"__typename": "SearchRecord"}}]}}
+SEARCH ref extra-arg-objects /metadata  http=200 errors=1 GRAPHQL_VALIDATION_FAILED:Cannot query field "search" on type "Query".
+SEARCH ref extra-arg-filter /graphql   http=200 data={"search": {"edges": [{"node": {"__typename": "SearchRecord"}}]}}
+SEARCH ref extra-arg-filter /metadata  http=200 errors=1 GRAPHQL_VALIDATION_FAILED:Cannot query field "search" on type "Query".
+SEARCH ref scalar-node    /graphql   http=200 errors=1 GRAPHQL_VALIDATION_FAILED:Cannot query field "nodes" on type "SearchResultConnection". Did you mean "edges"?
+SEARCH ref scalar-node    /metadata  http=200 errors=1 GRAPHQL_VALIDATION_FAILED:Cannot query field "search" on type "Query".
+SEARCH port valid-min     /graphql   http=200 data={"search": {"edges": []}}
+CENSUS after  ref /metadata {"data": {"objectRecordCounts": [{"__typename": "ObjectRecordCount"}, {"__typename": "ObjectRecordCount"}, {"__typename": "ObjectRecordCount"}, {"__typename": "ObjectRecordCount"}, {"__typename": "Obj
+=== deep arg types for the roots the reference metadata plane declares
+ARGS ref /metadata objectRecordCounts []
+ARGS ref /metadata recordPermissions [{"name": "targets", "type": {"kind": "NON_NULL", "name": null, "ofType": {"kind": "LIST", "name": null, "ofType": {"kind": "NON_NULL", "name": null, "ofType": {"name": "RecordTargetInput"}}}}}]
