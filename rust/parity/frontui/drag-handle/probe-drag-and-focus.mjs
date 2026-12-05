@@ -33,6 +33,37 @@ mkdirSync(dirname(out), { recursive: true });
 
 const ROUTES = (args.routes ?? '/objects/people,/settings').split(',');
 const DRAG_SELECTOR = '[class*="drag"], [class*="handle"], [data-dnd-sortable-handle], [aria-roledescription]';
+// The CC-11/CC-13 recount: one named selector per row, counted over the whole document, with the matched
+// nodes' FULL class strings. The census rows this replaces were read out of artifacts that clipped every
+// class attribute (40 characters) and sampled the drag list, which is how "5 vs 14 handles" survived a round
+// in which both sides had three.
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const SELECTOR_MAP = {
+  cellDrag: '.cell-drag',
+  anyDragClass: '[class*="drag"]',
+  anyHandleClass: '[class*="handle"]',
+  sortableHandleAttr: '[data-dnd-sortable-handle]',
+  draggableAttr: '[draggable]',
+  gripRoledescription: '[aria-roledescription="draggable"]',
+  columnDragDropClass: '.record-table-column-drag-and-drop',
+  gaterAny: '[class*="gater"]',
+  gaterDragSelect: '[class*="gater-for-drag-select"]',
+  gaterDragScroll: '[class*="gater-for-drag-scroll"]',
+  recordHeaderCell: '.record-header-cell',
+  anyHeaderCell: '[class*="header-cell"]',
+  anyTableCell: '[class*="table-cell"]',
+  thElement: 'th',
+  roleRow: '[role="row"]',
+  roleSeparator: '[role="separator"]',
+  recordTitleKebab: '.record-title-kebab',
+  searchControls: '[class*="global-search"], [class*="drawer-header-button"], [class*="mobile-nav-button"]',
+  toastViewport: '[class*="toast-viewport"], [class*="snack-bar"], [class*="toast"]',
+  focusables: FOCUSABLE_SELECTOR,
+  anyTabindex: '[tabindex]',
+  negativeTabindex: '[tabindex="-1"]',
+  zeroTabindex: '[tabindex="0"]',
+};
 
 const SHAPE = `(() => {
   const cls = (node) => {
@@ -123,7 +154,67 @@ const SHAPE = `(() => {
   const rowTestids = [...document.querySelectorAll('[data-testid]')]
     .map((node) => node.getAttribute('data-testid'))
     .filter((id) => /^row-id-/.test(id ?? ''));
+  const selectorCounts = {};
+  const selectorClasses = {};
+  for (const [label, selector] of Object.entries(${JSON.stringify(SELECTOR_MAP)})) {
+    const found = [...document.querySelectorAll(selector)];
+    selectorCounts[label] = found.length;
+    selectorClasses[label] = found.slice(0, 14).map((node) => String(node.getAttribute('class') ?? ''));
+  }
+  const attrDump = (node) => [...node.attributes]
+    .map((attr) => attr.name + '="' + attr.value + '"')
+    .join(' ');
+  const gaterDump = [...document.querySelectorAll('[class*="gater"]')].slice(0, 4).map((node) => {
+    const style = getComputedStyle(node);
+    return {
+      tag: node.tagName.toLowerCase(),
+      attrs: attrDump(node),
+      parentTag: node.parentElement ? node.parentElement.tagName.toLowerCase() : null,
+      parentCls: String((node.parentElement && node.parentElement.getAttribute('class')) ?? ''),
+      children: node.children.length,
+      userSelect: style.userSelect,
+      cursor: style.cursor,
+      position: style.position,
+      overflow: style.overflow,
+      touchAction: style.touchAction,
+      pointerEvents: style.pointerEvents,
+      zIndex: style.zIndex,
+    };
+  });
+  const toastDump = [...document.querySelectorAll('[class*="toast"], [class*="snack-bar"]')].slice(0, 4).map((node) => {
+    const style = getComputedStyle(node);
+    return {
+      tag: node.tagName.toLowerCase(),
+      cls: String(node.getAttribute('class') ?? ''),
+      zIndex: style.zIndex,
+      position: style.position,
+      parentChain: (() => {
+        const chain = [];
+        let cursor = node;
+        while (cursor && chain.length < 6) {
+          chain.push(cursor.tagName.toLowerCase() + '.' + String((cursor.getAttribute && cursor.getAttribute('class')) ?? '').split(' ')[0]);
+          cursor = cursor.parentElement;
+        }
+        return chain.join(' < ');
+      })(),
+    };
+  });
+  const rootStyle = getComputedStyle(document.documentElement);
+  const cssTokens = {
+    lastLayerZ: rootStyle.getPropertyValue('--t-last-layer-z-index').trim() || null,
+    maxZ: rootStyle.getPropertyValue('--t-max-z-index').trim() || null,
+    styleElements: [...document.querySelectorAll('style')].reduce((sum, node) => sum + (node.textContent || '').length, 0),
+    lastLayerInStyleTags: [...document.querySelectorAll('style')]
+      .map((node) => (node.textContent || '').match(/--t-last-layer-z-index:\\s*[^;}]+/g) || [])
+      .flat()
+      .slice(0, 4),
+    toastZFromStyleTags: [...document.querySelectorAll('style')]
+      .map((node) => (node.textContent || '').match(/[^{}]*(?:toast|snack)[^{}]*\\{[^}]*z-index:[^}]*\\}/gi) || [])
+      .flat()
+      .slice(0, 4),
+  };
   return JSON.stringify({
+    cssTokens,
     path: location.pathname + location.search,
     counts: {
       dragSelectorHits: dragNodes.length,
@@ -146,14 +237,28 @@ const SHAPE = `(() => {
     gater: gaterNode
       ? { cls: cls(gaterNode).slice(0, 160), tag: gaterNode.tagName.toLowerCase(), children: gaterNode.children.length, style: gaterStyle }
       : null,
+    selectorCounts,
+    selectorClasses,
+    gaterDump,
+    toastDump,
     firstDrag: drag.slice(0, 6),
     dragSample: drag.slice(0, 40),
     focusSample: focusables.slice(0, 40).map((node) => node.tagName.toLowerCase() + '|' + cls(node).slice(0, 60) + '|' + (node.getAttribute('tabindex') ?? '')),
   });
 })();`;
 
-const session = await openSession({ port: Number(args.port ?? 9551), width: 1440, height: 900 });
-const wait = (cond, ms = 30000) => session.wait(cond, ms);
+// SHAPE is built inside a template literal, so a single backslash in an injected regex arrives here already
+// stripped and a `??` next to `&&` is a parse error. Both of those cost a whole two-sided round (the surfaces
+// looked empty rather than broken), so the emitted expression is parsed before any browser is opened.
+try {
+  new Function('return ' + SHAPE);
+  console.log('SHAPE_PARSE=ok');
+} catch (err) {
+  console.log(`SHAPE_PARSE=FAIL ${err.message}`);
+  process.exit(2);
+}
+
+const session = await openSession({ port: Number(args.port ?? 9551), width: 1440, height: 900 });const wait = (cond, ms = 30000) => session.wait(cond, ms);
 
 if (args.token) {
   const seeded = JSON.parse(readFileSync(args.token, 'utf8'));
@@ -210,6 +315,11 @@ for (const route of ROUTES) {
   );
   console.log(`  dragTokens=${JSON.stringify(seen.dragTokens)}`);
   console.log(`  tabindexTally=${JSON.stringify(seen.tabindexTally)}`);
+  console.log(`  selectorCounts=${JSON.stringify(seen.selectorCounts)}`);
+  console.log(`  cellDragClasses=${JSON.stringify(seen.selectorClasses.cellDrag)}`);
+  console.log(`  gaterDump=${JSON.stringify(seen.gaterDump)}`);
+  console.log(`  toastDump=${JSON.stringify(seen.toastDump)}`);
+  console.log(`  cssTokens=${JSON.stringify(seen.cssTokens)}`);
 }
 
 writeFileSync(

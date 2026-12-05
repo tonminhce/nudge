@@ -354,3 +354,22 @@ failed`, in C2 the core/merge/show pins read green, in C3 the core/menu/merge pi
 ends `FLIP_DONE every census leg went red and restored green` with `CENSUS_FLIP_EXIT=0`, and
 `git status` after the run shows no `.rs` difference — the tree the pins pass on is the tree that gets
 pushed.
+
+### The CC-11 / CC-12 / CC-13 row operations (front-ui lane, 2026-12-06)
+
+All three rows were re-probed with one un-cut selector on both surfaces before anything was edited. The
+measurements and the refuted claims are in `ui-parity-diff.md` (section "CC-11 / CC-12 / CC-13 re-measured
+with one un-cut selector"); what the ledger itself should say:
+
+| row | census wording | measured state | ledger operation |
+|---|---|---|---|
+| CC-12 | port toast `z-index 2147483647` vs reference `10002` | the toaster is **equal** — both compute `10002` (`style.css:158` sheet rule vs `2026-12-05-5acc3433-ui/toast-reference.json` inline `style="z-index: 10002;"`). The divergence was the token: port `--t-last-layer-z-index: 2147483647` vs reference `2147480000`, live on `:root` and in both served sheets | **CLOSE as a token row, not a toast row.** The token moves to `2147480000` in `front-ui/src/tokens/generated.rs` (both schemes) and all six derived sheets; pinned by `tokens::tests::the_last_layer_token_matches_the_value_the_reference_serves`, both arms flip-proven red (`flip-last-layer-token.sh`, `rc=101` ×2, census `173 filtered out`, restores byte-identical) |
+| CC-11 | port attaches `cell-drag` to 4 handles; reference lacks `…-gater-for-drag-scroll` | handles are **equal in population** (`columnDragDropClass 3 == 3`, grips `8 == 8`, `[data-dnd-sortable-handle] 7 == 7`); the surviving deltas are the class hook (`cell-drag 3 vs 0`) and an **inert** wrapper (`gater-for-drag-select 0 vs 1`, every computed value at its initial). The census's spellings were wrong: 3 not 4, `-drag-select` not `-drag-scroll` | **KEEP OPEN, narrowed** to those two nodes. No fix is warranted for the wrapper: the instrument cannot observe it, and adding a `<div>` that changes no computed value would be a capture-shaped change, not parity |
+| CC-13 | port `121 focusable / 61 negative` vs reference `35 / 5`; kebab `tabindex=null` vs `0` | magnitudes refuted: `71 / 30 / 19(zero)` vs `52 / 3 / 44(zero)`; the tabindex-attribute leg closed earlier this session (`button[tabindex=0] 7 == 7`) | **KEEP OPEN, magnitude corrected.** The mechanism is the port's eagerly-mounted menu DOM (24 `button[tabindex=-1][role=menuitem]` + 6 `[role=menuitemradio]` present where the reference mounts none), not tabindex values |
+| new (this round) | — | `draggableAttr` `0` port vs `2` reference on `/objects/people`, and the port's `.record-column-drag-clone` (`record-table.css:395`) sits at the int32 ceiling with **no measured reference counterpart** (the reference's single `2147483647` is `.react-datepicker__portal`) | **OPEN a row** for the HTML5 `draggable` attribute (the reference marks two nodes draggable, the port marks none) and record the clone's stack level as an unverified port choice now that the token no longer ties with it |
+
+One instrument lesson belongs with these rows: after this round, `10002` must not be grepped as a z-index
+literal in the reference's CSS. It occurs there exactly once and it is a colour
+(`--t-color-transparent-brown1:#91110002`). Every stacked-surface claim needs either a mounted-node capture
+or the sheet rule plus its inline override — a substring count in a stylesheet is neither.
+

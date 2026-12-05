@@ -1,0 +1,184 @@
+{
+  "origin": "http://127.0.0.1:3093",
+  "stylesheets": [
+    {
+      "url": "http://127.0.0.1:3093/tokens-light-0ab56bd2c4605c93.css",
+      "bytes": 66714,
+      "last_layer": [
+        "2147483647"
+      ],
+      "toast_rules": [],
+      "count_2147483647": 1,
+      "count_10002": 0
+    },
+    {
+      "url": "http://127.0.0.1:3093/tokens-dark-181bf8dd5d6dcb26.css",
+      "bytes": 88395,
+      "last_layer": [
+        "2147483647"
+      ],
+      "toast_rules": [],
+      "count_2147483647": 1,
+      "count_10002": 1
+    },
+    {
+      "url": "http://127.0.0.1:3093/style-bd62a87801a1bff9.css",
+      "bytes": 60350,
+      "last_layer": [],
+      "toast_rules": [
+        [
+          ".t-toast-viewport",
+          [
+            "10002"
+          ]
+        ]
+      ],
+      "count_2147483647": 0,
+      "count_10002": 1
+    },
+    {
+      "url": "http://127.0.0.1:3093/command-menu-669671262c227b59.css",
+      "bytes": 6292,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://127.0.0.1:3093/drawer-tabs-1cca19dea9c69c00.css",
+      "bytes": 12050,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://127.0.0.1:3093/settings-leaf-2d6eacc4611fe7b1.css",
+      "bytes": 39642,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://127.0.0.1:3093/parity-cells-4f95525f0749f67f.css",
+      "bytes": 8226,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://127.0.0.1:3093/record-table-2844494fe3fbb843.css",
+      "bytes": 21075,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 1,
+      "count_10002": 0
+    },
+    {
+      "url": "http://127.0.0.1:3093/empty-states-b25b6bf552e21db2.css",
+      "bytes": 2727,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://127.0.0.1:3093/primitives-0e989600b302a3ad.css",
+      "bytes": 13497,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://127.0.0.1:3093/animations-190b7fefa469e1cf.css",
+      "bytes": 48899,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://127.0.0.1:3093/icon-states-5fe40f29d780fda7.css",
+      "bytes": 4544,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://127.0.0.1:3093/show-page-c0b6d47a7a3e9620.css",
+      "bytes": 9031,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://127.0.0.1:3093/record-board-761767672c5fc418.css",
+      "bytes": 6238,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://127.0.0.1:3093/record-filters-a11d057fa3356612.css",
+      "bytes": 2336,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://127.0.0.1:3093/create-form-55171437d09c603f.css",
+      "bytes": 5935,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://127.0.0.1:3093/dashboard-28a264daf8e85e3d.css",
+      "bytes": 25683,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://127.0.0.1:3093/record-skeleton-b561b5252059060b.css",
+      "bytes": 348,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://127.0.0.1:3093/record-aggregate-8c8446416de81c3a.css",
+      "bytes": 2449,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://127.0.0.1:3093/record-kanban-header-9b48c3b2ef163779.css",
+      "bytes": 958,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://127.0.0.1:3093/chat-5f2a77234a8ec2cb.css",
+      "bytes": 15638,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    }
+  ]
+}

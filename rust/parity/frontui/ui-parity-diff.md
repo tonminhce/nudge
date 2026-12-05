@@ -1480,4 +1480,128 @@ live port page (`position: fixed`, `bottom: 12px`, `right: 12px`, `pointerEvents
 on the served bundle rather than only in source. The reference's toast viewport is not in the DOM at all
 (`toast=null` on every reference leg), which is why CC-12 was always a port-side token-value row and not a
 two-sided comparison.
+### CC-11 / CC-12 / CC-13 re-measured with one un-cut selector; the toast row's real divergence was the token (front-ui lane, 2026-12-06)
+
+The coordinator's brief ordered all three census rows re-probed before anything was edited, "the same class as
+CC-11's `5 vs 14 handles` that was really 3==3". `drag-handle/probe-drag-and-focus.mjs` was extended to do
+exactly that: a 23-entry named selector map, every count taken over the whole document with the matched nodes'
+FULL class strings (`selectorCounts` + `selectorClasses`), plus the live `:root` token read and a served-sheet
+fetch (`css-token-probe.py`). `drag-handle/run-recount-cc11.sh` drives one navigation per side. Artifacts:
+`drag-handle/recount-cc11-{port,reference}.json` (+ `.log`, `.png`), `recount-cc11-css-port.json`,
+`recount-cc11-css-reference.json`, `recount-cc11-score.log`. Both captures are 17:47:05Z / 17:47:16Z on bundle
+`style-bd62a87801a1bff9.css` (`SERVED_BUNDLE_STALE=0`).
+
+**Every relayed number that did not reproduce.**
+
+| row | what the census said | what one un-cut selector says on this tip |
+| --- | --- | --- |
+| CC-11 handles | port attaches `cell-drag` to **4** column handles, reference has none | **3** `.cell-drag` on the port, **0** on the reference — but the reference has **3** `.record-table-column-drag-and-drop` and the port has **3** too (`columnDragDropClass 3 == 3`). The handle population is equal; the class *hook* is the delta |
+| CC-11 gater | reference has `record-index-container-gater-for-drag-scroll`, port lacks it | the spelling is **`-for-drag-select`** (`gaterDragSelect 0 vs 1`, `gaterDragScroll 0 vs 0`), and the node is inert — computed `userSelect: auto`, `cursor: auto`, `position: static`, `overflow: visible`, `touchAction: auto`, `pointerEvents: auto`, `zIndex: auto`. Every one of those is the initial value of a plain `<div>`, so the wrapper is not observable by this instrument |
+| CC-13 magnitudes | port `focusableCount 121 / negativeTabindex 61`, reference `35 / 5` | **71 / 30** on the port and **52 / 3** on the reference (`focusables`, `negativeTabindex`). The direction is right, the magnitudes were not: the relayed pair came from a sampled read — the probe now tallies `tabindex` over *every* `[tabindex]` node, not the 60-node name sample |
+| CC-12 pair | port toast `z-index 2147483647` vs reference `10002` | the **toaster already matches** (both compute `10002`); the divergent artifact is the **token** `--t-last-layer-z-index`, port `2147483647` vs reference `2147480000` |
+
+Two more rows the same round settles as equal: `[aria-roledescription="draggable"]` grips **8 == 8**, and
+`[data-dnd-sortable-handle]` **7 == 7** — the latter is the CC-11 fix already landed in this bundle, confirmed on
+the served page rather than only in source.
+
+**Why the reference's `10002` was real but for a different reason than the census thought.** The string
+`10002` occurs exactly once in the reference's shipped sheet, and it is a colour
+(`--t-color-transparent-brown1:#91110002`). A source grep for `10002` therefore lands on the wrong thing. The
+live capture is the authority: `2026-12-05-5acc3433-ui/toast-reference.json` (same-day, committed `d1d630e4`;
+the original 2026-11-28 pair is `rust/parity/ui/toast-reference.json`) records the reference's toast region as
+`class="_root_1q2cc_1"` with **`style="z-index: 10002;"`** (computed `zIndex: "10002"`,
+`position: fixed`, `inset: 834px 12px 12px 1132px`). The same component's *sheet* rule says otherwise —
+`._root_1q2cc_1{--toaster-offset:40px;pointer-events:none;z-index:var(--t-last-layer-z-index);…}` — so the
+reference sets the toaster layer with an inline override at mount time, and `10002` is what actually paints.
+The port reaches the same computed value from a sheet rule (`.t-toast-viewport { … z-index: 10002; …}`,
+`style.css:158`), which `main.rs:391-399` pins. **Equal on the attribute the instrument reads, different in
+mechanism, and the mechanism is not a divergence a browser can see.**
+
+**The token is the row worth closing, and it is not cosmetic.** The port defines `--t-last-layer-z-index:
+2147483647` (int32 max) where the reference ships `2147480000` — measured live on `:root` on both sides and in
+the served sheets: `css[port] tokens-light-0ab56bd2c4605c93.css last_layer=['2147483647']` against
+`css[ref] index-CU0Df6zP.css last_layer=['2147480000', '2147480000']` (light + dark). Eight port rules consume
+the token — `primitives.css:195` `.t-select-popup`, `:207` `.t-select-positioner`, `:229` `.t-tooltip-positioner`,
+`:251` `.t-tooltip-popup`, `:333` `.view-picker .t-menu-root`, `record-table.css:459`
+`.record-header-cell .record-column-menu`, `record-aggregate.css:65` `.record-aggregate-menu`, `style.css:511`
+`.not-found-overlay` — and the reference has the same idiom (`._positioner_1d0uo_1{z-index:var(--t-last-layer-z-index)}`,
+`._positioner_zlrze_1`, `._positioner_hijh9_42`). At `2147483647` the token **ties** the port's own
+`.record-column-drag-clone` literal (`record-table.css:395`, `z-index: 2147483647`), so a column being dragged
+and a tooltip/select/menu share one stacking level and paint order decides which covers which. The reference
+carries `2147483647` exactly once and it belongs to a third-party portal
+(`.react-datepicker__portal{z-index:2147483647;…}`), never to the last-layer token.
+
+Fix: the token table and every sheet derived from it move to the reference's value.
+
+- `front-ui/src/tokens/generated.rs` — both `LIGHT_TOKENS` (`:80`) and `DARK_TOKENS` (`:1086`) entries now
+  `" 2147480000"`.
+- `front-ui/theme/generated/tokens-{light,dark}.css:74`, `front-ui/fixtures/theme-{light,dark}.css:77`
+  (the byte-equality fixtures), `front-app/assets/tokens-{light,dark}.css:74` — all `--t-last-layer-z-index:
+  2147480000;`. The generated sheets were regenerated with
+  `cargo run -j 1 -q -p nudge-front-ui --bin gen-tokens` (`GEN_RC=0`; the tables carry 1003 light and 1028 dark
+  entries), not hand-edited.
+- `front-ui/src/tokens/tests.rs` — `the_last_layer_token_matches_the_value_the_reference_serves` asserts the
+  token per scheme in the table AND that each served asset sheet carries the new declaration exactly once AND
+  that it no longer carries the ceiling. Three requirements, no ordering assumption.
+
+`flip-last-layer-token.sh` proves the pin bites on both of its independent arms
+(`CARGO_TARGET_DIR=/tmp/nudge-target-front-ui`, `-j 1`):
+
+```
+TIP=aa8b0ceb  2026-12-05T19:10:06Z
+baseline rc=0  running=2 results=2 census=176 failed=0
+   test result: ok. 174 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+asset_ceiling_now=1                    (flip1: the served asset sheet back to 2147483647)
+flip1 rc=101 running=1 results=1 census=2 failed=1
+   test tokens::tests::the_last_layer_token_matches_the_value_the_reference_serves ... FAILED
+   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 173 filtered out
+RESTORE1_BYTE_IDENTICAL=1
+table_ceiling_now=1                    (flip2: the LIGHT table entry only, value flip)
+flip2 rc=101 running=1 results=1 census=2 failed=1
+   test tokens::tests::the_last_layer_token_matches_the_value_the_reference_serves ... FAILED
+   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 173 filtered out
+RESTORE2_BYTE_IDENTICAL=1
+restored rc=0 running=2 results=2 census=176 failed=0
+   test result: ok. 174 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+```
+
+`173 filtered out` on both flipped legs is the census stamp: the binary still contains the same 174 tests, so
+each red can only be the named pin. flip1 reddens the sheet arm, flip2 the table arm, and because the asset was
+restored before flip2 that red cannot have come from the file.
+
+The first attempt at this driver was stopped between flip1 and its restore. The flipped asset then read as
+**clean** in `git status`, because the flipped value *is* HEAD's value — a flip can hide inside the baseline.
+The driver now traps `INT`/`TERM` and restores both files, and the post-fix values are re-stamped by the
+measurement rather than by `git status`.
+
+Gate legs on the same tree (`-j 1`, lane target dir): `cargo fmt --all --check` `FMT_RC=0`;
+`cargo clippy -p nudge-front-ui --all-targets -- -D warnings` `CLIPPY_UI_RC=0`;
+`cargo clippy -p nudge-front-app --all-targets -- -D warnings` `CLIPPY_APP_RC=0`;
+`cargo test -p nudge-front-ui` 174 passed / 0 failed; `cargo test -p nudge-front-app --bins` 541 passed /
+0 failed / 1 ignored.
+
+**Post-fix, measured on the served page rather than in the tree.** `sh rust/tools/build-frontend.sh` succeeded
+and the token sheets changed hash: `tokens-light-0ab56bd2c4605c93.css` → `tokens-light-b12147e953177bfe.css`,
+`tokens-dark-181bf8dd5d6dcb26.css` → `tokens-dark-6e61fe0023f7bf69.css`, each carrying
+`--t-last-layer-z-index: 2147480000`. `run-recount-cc11.sh` with `SKIP_REFERENCE=1` (the reference token ships
+in a static bundle, so its half stays the 17:47 capture; and two browser sessions at once is what the OOM
+killer took the earlier round down on) re-ran the port leg at 19:16:23Z:
+
+| side | live `:root` `--t-last-layer-z-index` | focusables | `[tabindex]` | `tabindex=-1` | drag hits | grips |
+| --- | --- | --- | --- | --- | --- | --- |
+| port, pre-fix bundle | 2147483647 | 71 | 49 | 30 | 11 | 8 |
+| port, post-fix bundle | **2147480000** | 71 | 49 | 30 | 11 | 8 |
+| reference | 2147480000 | 52 | 47 | 3 | 12 | 8 |
+
+The token row therefore closes on the value the reference serves, and the DOM columns prove the change moved
+nothing else: the same counts on the same bundle shape, only the token differs. After the rebuild the only
+`2147483647` left anywhere in `dist/*.css` is the single `.record-column-drag-clone` rule.
+
+**What CC-12 closes and what it does not.** The token row closes two-sided. Still open, with this round's
+numbers: the `.cell-drag` class hook (3 port / 0 reference) and the inert `gater-for-drag-select` wrapper
+(0 / 1) as CC-11 residue; `draggableAttr` 0 port / 2 reference on the people route; the port's eagerly-mounted
+menu DOM behind `focusables 71 / 52`, `negativeTabindex 30 / 3`, `zeroTabindex 19 / 44`; and a new sub-row this
+measurement created — the port's `.record-column-drag-clone` at the int32 ceiling has **no measured reference
+counterpart** (the reference's only ceiling is its datepicker portal), so the clone's stack level is an
+unverified port choice rather than parity.
 <!-- END GENERATED ui-parity-diff -->
