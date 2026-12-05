@@ -81,6 +81,24 @@ makes them true from their own literal; they now read the region before `#[cfg(t
 
 `rustfmt --check` clean on the four edited `.rs`; all four shell files pass `sh -n`; a python re-run of
 every assertion in the three pins against the tree reads 0 failures (that is a text check, not a cargo
-run). `cargo fmt/clippy/test`, the carrier-absence flips, the booted-binary AFTER capture and
-`rust/tools/auth-e2e.sh` are still pending — the gate harness held port 3040 and the compile window had
-not opened when this was committed.
+run), and the same re-read after merging `origin/main` `882ee302` still reads 0 — the merge neither
+re-registered a dropped route nor re-worded any carrier arm these pins match.
+
+### The `carriers-full` suite run is an environment event, not a verdict
+
+`drop4-suite-run.sh carriers-full` booted the 11:11 binary (built before this batch's drops) on the
+shared `nudge_ui_parity` and reported **378 checks / 62 failures**
+(`/tmp/drop4-suite-carriers-full.log`). Its boot log carries
+**6 × `terminating connection due to administrator command`** plus
+`workspace standard object seeding failed after activation` at 05:35:34Z: a peer recreated the database
+under the run. That explains the shape of the red — `roles listed` passes on status while
+`roles listed without error` and `admin role found` fail, so the api-key legs receive an empty `roleId`
+and the whole family cascades (`create answered without error`, `key id present`, `token present`,
+`revokedAt set`). The same labels pass on the 2026-12-04 tracked runs with an intact database, so this is
+not evidence that the carriers are broken — and it is not evidence that they work either. The verdict
+needs a rebuild from this tree plus a run whose schema stamps agree before and after.
+
+Still pending after the rebuild: `cargo fmt --check`, `cargo clippy -j 2 -p nudge-server --all-targets
+-- -D warnings`, `cargo test -p nudge-server --lib -- auth::`, the carrier-absence flips, the booted 404
+capture for the six dropped paths, and a clean `auth-e2e.sh` run.
+
