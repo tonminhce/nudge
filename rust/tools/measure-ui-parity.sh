@@ -242,6 +242,7 @@ EOF
 case "$served_id" in
   *[!0-9a-fA-F-]*|"") say "UI_IDENTITY=skipped served_id_shape=invalid"; normalized=0 ;;
   *)
+    identity_rc=0
     if [ "$served_name" = "$IDENTITY_TARGET" ]; then
       normalized=0
     else

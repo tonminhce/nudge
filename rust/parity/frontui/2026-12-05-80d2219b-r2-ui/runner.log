@@ -1,0 +1,97 @@
+START=2026-12-05T03:33:50Z
+TIP=02a8133f
+RUN_LABEL=2026-12-05-02a8133f-ui PORT=3091 CDP_PORT=9473 REF=http://127.0.0.1:3001 OUT=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/2026-12-05-80d2219b-r2-ui SCENARIOS=welcome signin password toast objects welcome-common
+CHROME=/Users/tonminh-mac/.cache/puppeteer/chrome/mac_arm-158.0.8127.88/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.47s
+BUILD_RC=0
+CRATE_CLOSURE server=2 wasm=3
+BIN_FRESH=1
+DIST_STALE=1/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/crates/front-app/assets/record-table.css /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/crates/front-app/assets/style.css /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/crates/front-app/src/record_index.rs
+2026-12-05T03:33:50.850954Z  INFO 🚀 Starting trunk 0.22.2
+2026-12-05T03:33:50.853876Z  INFO 📦 starting build
+2026-12-05T03:33:50.857567Z  INFO node packages []
+   Compiling nudge-front-ui v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/crates/front-ui)
+   Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/crates/front-app)
+    Finished `release` profile [optimized] target(s) in 1m 58s
+warning: the `target_features` custom section is missing, likely due to `strip = true`, so wasm-bindgen cannot detect which Wasm features are enabled. Avoid `strip = true` and run `wasm-opt` on the wasm-bindgen output instead.
+2026-12-05T03:37:36.732908Z  INFO applying new distribution
+2026-12-05T03:37:36.742827Z  INFO ✅ success
+FRONTEND_BUILD_RC=0
+DIST_FRESH=1 anchor=index.html
+REF_READY=1
+PORT_READY=1 PID=3572
+UI_IDENTITY target=My Workspace served_id=2fa2200d-b39d-4e7e-886a-c38295317691 served_name=My Workspace normalized=1 update_rc=0
+UI_SCENARIO_FAILURES=0
+UI_DIFFERENCES welcome measured=0 artifact=welcome-diff.json count=0 ran
+UI_DIFFERENCES signin measured=0 artifact=signin-diff.json count=0 ran
+UI_DIFFERENCES password measured=4 artifact=password-diff.json count=4 ran
+UI_DIFFERENCES toast measured=5 artifact=toast-diff.json count=5 ran
+UI_DIFFERENCES objects measured=68 artifact=objects-diff.json count=68 ran
+UI_DIFFERENCES welcome-common measured=0 artifact=welcome-common-diff.json count=0 ran
+SCENARIOS_RAN=6/6
+UI_INCOMPLETE=0
+UI_URL welcome reference=http://127.0.0.1:3001/welcome
+UI_ROUTE welcome reference=/welcome
+UI_SURFACE welcome reference selectors=16/16 ready=not-required
+UI_URL welcome nudge=http://127.0.0.1:3091/welcome
+UI_ROUTE welcome nudge=/welcome
+UI_SURFACE welcome nudge selectors=16/16 ready=not-required
+UI_URL signin reference=http://127.0.0.1:3001/welcome
+UI_ROUTE signin reference=/welcome
+UI_SURFACE signin reference selectors=5/5 ready=not-required
+UI_URL signin nudge=http://127.0.0.1:3091/welcome
+UI_ROUTE signin nudge=/welcome
+UI_SURFACE signin nudge selectors=5/5 ready=not-required
+UI_URL password reference=http://127.0.0.1:3001/welcome
+UI_ROUTE password reference=/welcome
+UI_SURFACE password reference selectors=8/8 ready=not-required
+UI_URL password nudge=http://127.0.0.1:3091/welcome
+UI_ROUTE password nudge=/welcome
+UI_SURFACE password nudge selectors=8/8 ready=not-required
+UI_URL toast reference=http://127.0.0.1:3001/welcome
+UI_ROUTE toast reference=/welcome
+UI_SURFACE toast reference selectors=11/11 ready=not-required
+UI_URL toast nudge=http://127.0.0.1:3091/welcome
+UI_ROUTE toast nudge=/welcome
+UI_SURFACE toast nudge selectors=11/11 ready=not-required
+UI_URL objects reference=http://127.0.0.1:3001/objects/people
+UI_ROUTE objects reference=/objects/people
+UI_SURFACE objects reference selectors=9/9 ready=ready
+UI_URL objects nudge=http://127.0.0.1:3091/objects/people
+UI_ROUTE objects nudge=/objects/people
+UI_SURFACE objects nudge selectors=9/9 ready=ready
+UI_ROW_COUNT objects reference=1 port=1
+UI_URL welcome-common reference=http://127.0.0.1:3001/welcome
+UI_ROUTE welcome-common reference=/welcome
+UI_SURFACE welcome-common reference selectors=6/6 ready=not-required
+UI_URL welcome-common nudge=http://127.0.0.1:3091/welcome
+UI_ROUTE welcome-common nudge=/welcome
+UI_SURFACE welcome-common nudge selectors=6/6 ready=not-required
+UI_INVALID_SURFACES=0
+UI_SCREENSHOT_FILES=12
+UI_ARTIFACT_DIR=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/2026-12-05-80d2219b-r2-ui
+UI_RC=0
+UI_TABLE_BEGIN
+<!-- BEGIN GENERATED ui-parity-diff -->
+UI tier, measured two-sided against the live reference with `sh rust/tools/measure-ui-parity.sh`
+(computed style + geometry + DOM attributes, `tolerance: 0`, branding-only text ignored).
+Artifact dir: `/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/2026-12-05-80d2219b-r2-ui`. Rows below are the per-scenario `differenceCount` from that
+directory's `<scenario>-diff.json`; a `-` row is an unmeasured scenario, never a parity pass.
+
+| scenario | differences | verdict |
+| --- | --- | --- |
+
+**Filtered run: this table covers `welcome signin password toast objects welcome-common` only.**
+| welcome | 0 | measured equal |
+| signin | 0 | measured equal |
+| password | 4 | open |
+| toast | 5 | open |
+| objects | 68 | open |
+| welcome-common | 0 | measured equal |
+
+Generated by `rust/tools/measure-ui-parity.sh`, label `2026-12-05-02a8133f-ui`.
+<!-- END GENERATED ui-parity-diff -->
+UI_TABLE_END
+UI_PARTIAL=0
+SEEDED_UI_MEASURE_DONE=1
+END=2026-12-05T03:38:59Z
