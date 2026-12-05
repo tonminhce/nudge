@@ -281,7 +281,6 @@ That sums to 20, which is the artifact's `differenceCount`, and the `password` (
   `UI_PRE_RUN_CMD` hook that executes between the port boot and the first scenario with
   `NUDGE_PORT_ORIGIN` pointed at this lane's port.
 
-<!-- END GENERATED ui-parity-diff -->
 
 ## Actor re-measurement on `87b286d0` (`parity/ui-tier/2026-12-05-87b286d0-actor`)
 
@@ -648,15 +647,23 @@ Three things the block below cannot claim, stated before the rows rather than af
    returns rc 0 with **0** `CONFLICT` lines, and `git diff origin/main HEAD -- rust/UI_PARITY.md` is empty
    — the lane carries the published ledger byte-for-byte. The upstream delta since `7f8e79fc` is 44 files
    with 3 `.rs`, all under `rust/crates/server/src/metadata/`, so no lane-owned source moved under the
-   pins. **The stale claim is still published**: `git grep -c 'front-ui-redo' origin/main -- rust/UI_PARITY.md`
-   answers 2 and `85a68c56` answers 1, so the splice described in item 7 has not been applied yet and
-   `rust/parity/frontui/2026-12-05-ledger-rows.md` remains its source.
+   pins.
+
+   **Re-measured on `cac6b5e3` (the publish that carried this lane's rows): the stale claim survived the
+   splice and the retraction landed beside it.** `git grep -c 'front-ui-redo' cac6b5e3 -- rust/UI_PARITY.md`
+   now answers **5** and `85a68c56` answers **5** (on `40f29c76` they were 2 and 1). The five-line false
+   bullet is still in place at `rust/UI_PARITY.md:7559`-`:7562`, inside the `ui-parity-diff` region
+   (`:6988`-`:7662`), while the retraction text went into a separate new `front-ui-rows` region
+   (`:8039`-`:8373`, my `2026-12-05-ledger-rows.md` wrapped in one pair). So the ledger currently asserts
+   both that a second animation tier exists and that it never did. `rust/parity/frontui/2026-12-05-ledger-rows.md`
+   stays the splice source; the replacement block for `:7559`-`:7562` is unchanged and the line numbers
+   I gave for `40f29c76` still point at the same bullet on `cac6b5e3`.
 
 ### The motion tier, classified per family (front-ui lane, 2026-12-05)
 
 The two-sided capture (`rust/parity/frontui/motion-2026-12-05/frontui-motion-{ref,port}-2026-12-05.json`
 — reference `2026-12-05T11:59:43Z`, port `2026-12-05T12:02:09Z`, both after the bundle rebuild) and the
-differ's `GENERATED motion-parity-diff` block give **27 divergence rows across 13 captures**, down
+differ's motion-parity block in `rust/UI_PARITY.md` give **27 divergence rows across 13 captures**, down
 from 45: the `motion-transitionDuration` family (28 rows) is closed by one declaration and the
 re-captured port leg. Each family, with what it actually is:
 
@@ -794,3 +801,5 @@ pass) gives:
 Each leg reports one `Checking` line, which is the gate's own guard against a leg that "passed" by
 rebuilding nothing (`gate-batch.sh:65`-`:68` turns that into rc 99). So the lane's gate-facing picture
 on `14850b8a` is: fmt 0 with 0 diffs, host clippy 0, all three wasm legs 0, five pin legs green.
+
+<!-- END GENERATED ui-parity-diff -->
