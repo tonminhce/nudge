@@ -2,9 +2,9 @@
 # Hold the mounted-frame suite until no canonical gate harness is alive, then run it.
 set -u
 D=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/auth-transport/rust/parity/auth-transport-2/drop-4-2026-12-05
-LOG=$D/mounted-frame-hold-2026-12-05.log
+LOG=$D/mounted-frame-hold-2026-12-05-run2.log
 MAX_MINUTES=110
-: > "$LOG"
+echo "$(date -u +%FT%TZ) HOLD_START armed_after_the_readiness_tip" > "$LOG"
 waited=0
 while [ "$waited" -lt "$MAX_MINUTES" ]; do
   ws=$(pgrep -f 'test-workspac[e].sh' | wc -l | tr -d ' ')

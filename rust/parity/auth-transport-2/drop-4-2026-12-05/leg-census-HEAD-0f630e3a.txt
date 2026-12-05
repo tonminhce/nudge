@@ -1,0 +1,23 @@
+=== whole-token consumer census on HEAD (`/auth/...` bounded, so /auth/workspace does not inherit /auth/workspace-invitations)
+path                                 suite   instrument  front-app server-src / notes
+/auth/sign-up                        24      5           0         2          routes.rs:18; routes.rs:545; access-group-parity.py:160; auth-e2e.sh:257; auth-e2e.sh:276
+/auth/tokens                         11      1           0         2          routes.rs:19; routes.rs:546; access-group-parity.py:146; auth-e2e.sh:395; auth-e2e.sh:417
+/auth/token                          4       1           0         2          routes.rs:20; routes.rs:547; auth-e2e.sh:376; auth-e2e.sh:381; auth-e2e.sh:425
+/auth/sign-out                       1       1           0         2          routes.rs:21; routes.rs:548; auth-e2e.sh:435
+/auth/impersonation/tokens           2       2           0         2          routes.rs:558; workspace_lifecycle.rs:1580; impersonation-success.inc.sh:63; workspace-lifecycle.inc.sh:103
+/auth/workspace                      6       1           0         2          routes.rs:555; workspace_lifecycle.rs:1577; workspace-lifecycle.inc.sh:13; workspace-lifecycle.inc.sh:21; workspace-lifecycle.inc.sh:25
+/auth/workspace/activate             2       1           0         2          routes.rs:556; workspace_lifecycle.rs:1578; workspace-lifecycle.inc.sh:50; workspace-lifecycle.inc.sh:54
+/auth/impersonate                    8       3           0         2          routes.rs:557; workspace_lifecycle.rs:1579; impersonation-success.inc.sh:58; workspace-lifecycle.inc.sh:73; workspace-lifecycle.inc.sh:76
+/auth/stop-impersonation             4       2           0         2          routes.rs:559; workspace_lifecycle.rs:1581; impersonation-success.inc.sh:81; workspace-lifecycle.inc.sh:96; workspace-lifecycle.inc.sh:99
+/auth/sso/exchange-token             3       1           0         2          routes.rs:549; sso.rs:135; sso.inc.sh:97; sso.inc.sh:104; sso.inc.sh:108
+/auth/otp/provision                  2       1           0         2          routes.rs:541; two_factor.rs:1782; two-factor.inc.sh:51; two-factor.inc.sh:59
+/auth/otp/verify                     2       1           0         2          routes.rs:550; two_factor.rs:1783; two-factor.inc.sh:69; two-factor.inc.sh:165
+/auth/otp/tokens                     4       1           0         2          routes.rs:551; two_factor.rs:1784; two-factor.inc.sh:93; two-factor.inc.sh:98; two-factor.inc.sh:102
+/auth/otp/recovery/tokens            4       1           0         2          routes.rs:552; two_factor.rs:1785; two-factor.inc.sh:113; two-factor.inc.sh:122; two-factor.inc.sh:144
+/auth/otp/backup-codes               1       1           0         2          routes.rs:553; two_factor.rs:1786; two-factor.inc.sh:133
+/auth/otp/recovery/generate          1       1           0         2          routes.rs:554; two_factor.rs:1787; two-factor.inc.sh:127
+/auth/workspace-invitations          13      1           0         3          account_tokens.rs:59; routes.rs:542; routes.rs:543; account-tokens.inc.sh:173; account-tokens.inc.sh:176
+/auth/workspace-invitations/accept   6       1           0         2          account_tokens.rs:63; routes.rs:544; account-tokens.inc.sh:210; account-tokens.inc.sh:213; account-tokens.inc.sh:217
+/auth/me                             0       1           0         3          routes.rs:288; routes.rs:411; routes.rs:481
+/auth/api-keys                       2       1           0         3          routes.rs:359; routes.rs:402; routes.rs:472; auth-e2e.sh:93; auth-e2e.sh:174
+/auth/roles                          1       1           0         3          routes.rs:331; routes.rs:412; routes.rs:482; auth-e2e.sh:155

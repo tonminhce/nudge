@@ -195,6 +195,24 @@ def dto_fields(text, name):
     return sorted(set(re.findall(r"^\s*(?:pub )?([a-z_0-9]+):", m.group(1), re.M)))
 
 
+def whole_token(text, path):
+    """True when `path` appears as a complete path token, not as the prefix of a longer one.
+
+    A plain substring match made `/auth/workspace` inherit every `/auth/workspace-invitations`,
+    `/auth/workspace/activate` and `/auth/workspace-*` line (it reported 30 legs where the path has 6),
+    which reads as "this row has heavy suite coverage" for the shortest name in a family.
+    """
+    for m in re.finditer(re.escape(path), text):
+        before = text[:m.start()][-1:]
+        after = text[m.end():m.end() + 1]
+        if before in ("/", "-", "_", "{"):
+            continue
+        if after and re.match(r"[A-Za-z0-9_/{}.-]", after):
+            continue
+        return True
+    return False
+
+
 def legs(path):
     hits = subprocess.run(["git", "-C", WT, "grep", "-n", path, rev, "--", "rust/tools"],
                           capture_output=True, text=True).stdout
@@ -203,6 +221,8 @@ def legs(path):
     for line in hits.splitlines():
         parts = line.split(":")
         if len(parts) < 3:
+            continue
+        if not whole_token(":".join(parts[2:]), path):
             continue
         if "build-rest-route-artifact.py" in parts[1] or "api-surface-diff.py" in parts[1]:
             instrument += 1
