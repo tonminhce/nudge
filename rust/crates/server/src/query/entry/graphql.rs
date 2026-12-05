@@ -12243,7 +12243,7 @@ mod tests {
                 r#"{"query":"query{ p: people { totalCount } }"}"#,
             ),
             (
-                "record-plus-core-extra",
+                "record-plus-refused-core-field",
                 json,
                 r#"{"query":"query{ people { totalCount } currentWorkspace { id } }"}"#,
             ),
@@ -12330,7 +12330,7 @@ mod tests {
                 r#"{"query":"query{ t: __typename }"}"#,
             ),
             (
-                "core-extra-current-workspace",
+                "refused-current-workspace-on-core",
                 json,
                 r#"{"query":"query{ currentWorkspace { id } }"}"#,
             ),
@@ -13408,13 +13408,29 @@ mod tests {
 
     #[test]
     fn a_served_core_root_reports_only_the_variable_rule() {
-        assert_eq!(
-            core_messages(
-                "query($n:Int!){ currentWorkspace { id } }",
-                RootClassification::Core,
-            ),
-            ["Variable \"$n\" is never used."]
+        assert!(
+            core_root_field("coreWorkflows"),
+            "the pin needs a root the core plane still serves"
         );
+
+        let messages = core_messages(
+            "query($n:Int!){ coreWorkflows { id } }",
+            RootClassification::Core,
+        );
+
+        assert!(
+            messages
+                .iter()
+                .all(|message| !message.contains("Cannot query field")),
+            "a served core root must not draw the unknown-root rule: {messages:?}"
+        );
+        assert!(
+            messages
+                .iter()
+                .any(|message| { message == "Variable \"$n\" is never used." }),
+            "the unused-variable rule must still fire: {messages:?}"
+        );
+        assert_eq!(messages.len(), 1, "unexpected core messages: {messages:?}");
     }
 
     #[test]
