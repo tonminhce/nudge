@@ -1068,4 +1068,48 @@ whitespace-only actor `"  "` asserting `>  <` (the raw value, which is what prod
 actor and keeps the raw whitespace for a blank one, and the census section above shows the reference has no
 non-blank creator row to observe directly — that half is pinned on the port's renderer, labelled as such.
 
+### CC-14 and CC-15 are contradicted by the reference itself, and a control proves it
+
+`rust/parity/frontui/settings-sections/run-ref-settings-sections.sh` (new, read-only, live reference at
+:3001, origin keyed to the capture workspace) captured four reference routes with `document.body` as the root.
+The discriminator is the reference's own not-found copy plus the presence of section headings:
+
+| captured route | `<` in html | body innerText | `<h*>` headings found | not-found copy present |
+| --- | --- | --- | --- | --- |
+| `/settings/profile` (**control**) | 1197 | 4000 | `Picture, Name, Email, Two Factor Authentication, Change Password, Devices` | no |
+| `/settings/workflows` | 1142 | 2256 | none | **yes** |
+| `/settings/ai-templates` | 1142 | 2256 | none | **yes** |
+| `/settings/emails` | 1142 | 2256 | none | **yes** |
+
+The control is what makes the three identical rows readable: a working section renders a different node count
+and real headings, and the three questioned routes render byte-for-byte the same shell containing *"The page
+you're seeking is either gone or never was. Let's get you back on track"*. So the reference does **not** serve
+`/settings/workflows` or `/settings/ai-templates`; the census's `{nodes: 2277, nf: false}` counted the SPA
+shell plus the not-found message and its own not-found detector missed text that is plainly in `innerText`.
+Two consequences pointing in opposite directions:
+
+1. **CC-14/CC-15 must not be closed by adding a section.** Adding Workflows/AiTemplates to `SettingsSection`
+   (`front-core/src/access_context.rs:172-201`, whose `as_str`/`label`/`route` tables are at `:203`/`:220`/
+   `:237`) would create a screen the reference does not have — that opens a divergence instead of closing
+   one. As stated, both rows are **NOT_DIVERGENT**.
+2. **The same capture kills CC-9's naming half.** The reference nav rendered on all four routes lists
+   `profile, experience, general, objects, layout, members, developers, applications, ai, communications,
+   community` — it carries **`/settings/communications`**, which is exactly the port's slug
+   (`access_context.rs:214`, `:248`). `/settings/emails` was the census's invented test URL, and the reference
+   404s it. There is no slug-name divergence to fix.
+3. **A real row takes their place, in the opposite direction.** For a slug it does not know, the port
+   redirects and the reference 404s. The port has the not-found surface with the reference's exact copy
+   (`front-app/src/pages.rs:739-767`, wired as the router fallback at `app.rs:301`, `:331`, `:333`) but a
+   `/settings/*rest` URL never reaches it: `parse_settings_section` (`settings.rs:48-53`) returns `None`, so
+   `resolve_settings_section` (`:103-116`) picks the first allowed section and the effect at `:326-331`
+   navigates there. Closing this means separating *unparseable* (→ not found) from *parseable but
+   unpermitted* (→ today's redirect), and `settings.rs:3767` is the pin that currently asserts the redirect
+   for `"missing"` — it would have to change, deliberately, on a two-sided capture rather than to match a
+   brief. `run-ref-unknown-slugs.sh` captures `/settings/roles` (a section absent from this account's nav)
+   beside `/settings/zz-not-a-section` to separate those two cases; the port half needs a served bundle.
+
+Note the census's own ledger already retracted two invented slugs the same way (`ledger-rows.md:27-29`:
+`/settings/data-model` and `/settings/apps` were wrong test slugs, not divergences). CC-14, CC-15 and the
+`emails` half of CC-9 are the same class that the retraction caught, one row later.
+
 <!-- END GENERATED ui-parity-diff -->
