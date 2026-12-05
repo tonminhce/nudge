@@ -259,6 +259,89 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
             "PublicImapSmtpCaldavConnectionParameters",
         )],
     ),
+    ("EnqueuedJob", &["jobId", "sizeBytes"], &[]),
+    ("EventLogPageInfo", &["endCursor", "hasNextPage"], &[]),
+    (
+        "MarketplaceAppRoleFieldPermission",
+        &[
+            "canReadFieldValue",
+            "canUpdateFieldValue",
+            "fieldUniversalIdentifier",
+            "objectUniversalIdentifier",
+            "universalIdentifier",
+        ],
+        &[],
+    ),
+    (
+        "MarketplaceAppRoleObjectPermission",
+        &[
+            "canDestroyObjectRecords",
+            "canReadObjectRecords",
+            "canSoftDeleteObjectRecords",
+            "canUpdateObjectRecords",
+            "objectUniversalIdentifier",
+            "universalIdentifier",
+        ],
+        &[],
+    ),
+    (
+        "MetadataEvent",
+        &[
+            "metadataName",
+            "properties",
+            "recordId",
+            "type",
+            "updatedCollectionHash",
+        ],
+        &[("properties", "ObjectRecordEventProperties")],
+    ),
+    (
+        "ObjectRecordEvent",
+        &[
+            "action",
+            "objectNameSingular",
+            "properties",
+            "recordId",
+            "userId",
+            "workspaceMemberId",
+        ],
+        &[("properties", "ObjectRecordEventProperties")],
+    ),
+    (
+        "ObjectRecordEventProperties",
+        &["after", "before", "diff", "updatedFields"],
+        &[],
+    ),
+    (
+        "ObjectRecordEventWithQueryIds",
+        &["objectRecordEvent", "queryIds"],
+        &[("objectRecordEvent", "ObjectRecordEvent")],
+    ),
+    (
+        "PermissionFlag",
+        &[
+            "applicationId",
+            "createdAt",
+            "description",
+            "icon",
+            "id",
+            "key",
+            "label",
+            "permissionType",
+            "universalIdentifier",
+            "updatedAt",
+        ],
+        &[],
+    ),
+    (
+        "UpsertRowLevelPermissionRulesResult",
+        &["predicateGroups", "predicates", "rules"],
+        &[
+            ("predicateGroups", "RowLevelPermissionPredicateGroup"),
+            ("predicates", "RowLevelPermissionPredicate"),
+            ("rules", "RowLevelPermissionRule"),
+        ],
+    ),
     (
         "UserSession",
         &[
@@ -883,6 +966,22 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
             "workspaceId",
         ],
         &[],
+    ),
+    (
+        "Webhook",
+        &[
+            "applicationId",
+            "createdAt",
+            "deletedAt",
+            "description",
+            "id",
+            "operations",
+            "role",
+            "secret",
+            "targetUrl",
+            "updatedAt",
+        ],
+        &[("role", "Role")],
     ),
     ("WidgetConfiguration", &[], &[]),
     (
@@ -2159,6 +2258,11 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
             "updatedAt",
             "url",
         ],
+        &[("tools", "McpServerTool")],
+    ),
+    (
+        "McpServerTool",
+        &["annotations", "description", "inputSchema", "name"],
         &[],
     ),
     (
@@ -2969,6 +3073,14 @@ const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &[
         "PublicImapSmtpCaldavConnectionParameters",
     ),
     ("DeletedWorkspaceMember", "name", "FullName!"),
+    ("EnqueueJobsResult", "jobs", "[EnqueuedJob!]!"),
+    ("EventLogQueryResult", "pageInfo", "EventLogPageInfo!"),
+    ("EventSubscription", "metadataEvents", "[MetadataEvent!]!"),
+    (
+        "EventSubscription",
+        "objectRecordEventsWithQueryIds",
+        "[ObjectRecordEventWithQueryIds!]!",
+    ),
     ("Field", "morphRelations", "[Relation!]"),
     ("Field", "object", "Object"),
     ("Field", "relation", "Relation"),
@@ -2987,6 +3099,12 @@ const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("IndexEdge", "node", "Index!"),
     ("LineChartData", "series", "[LineChartSeries!]!"),
     ("LineChartSeries", "data", "[LineChartDataPoint!]!"),
+    ("McpServer", "tools", "[McpServerTool!]!"),
+    (
+        "MetadataEvent",
+        "properties",
+        "ObjectRecordEventProperties!",
+    ),
     ("MinimalMetadata", "collectionHashes", "[CollectionHash!]!"),
     (
         "MinimalMetadata",
@@ -3024,6 +3142,16 @@ const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &[
         "ObjectPermission",
         "rowLevelPermissionPredicates",
         "[RowLevelPermissionPredicate!]",
+    ),
+    (
+        "ObjectRecordEvent",
+        "properties",
+        "ObjectRecordEventProperties!",
+    ),
+    (
+        "ObjectRecordEventWithQueryIds",
+        "objectRecordEvent",
+        "ObjectRecordEvent!",
     ),
     (
         "ObjectRecordsPermissions",
@@ -3100,6 +3228,21 @@ const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &[
         "predicates",
         "[RowLevelPermissionPredicate!]!",
     ),
+    (
+        "UpsertRowLevelPermissionRulesResult",
+        "predicateGroups",
+        "[RowLevelPermissionPredicateGroup!]!",
+    ),
+    (
+        "UpsertRowLevelPermissionRulesResult",
+        "predicates",
+        "[RowLevelPermissionPredicate!]!",
+    ),
+    (
+        "UpsertRowLevelPermissionRulesResult",
+        "rules",
+        "[RowLevelPermissionRule!]!",
+    ),
     ("User", "availableWorkspaces", "AvailableWorkspaces!"),
     ("User", "currentUserWorkspace", "UserWorkspace"),
     ("User", "currentWorkspace", "Workspace"),
@@ -3130,6 +3273,7 @@ const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("View", "viewGroups", "[ViewGroup!]!"),
     ("View", "viewSorts", "[ViewSort!]!"),
     ("ViewFieldGroup", "viewFields", "[ViewField!]!"),
+    ("Webhook", "role", "Role"),
     ("Workspace", "views", "[View!]"),
     ("Workspace", "viewFields", "[ViewField!]"),
     ("Workspace", "viewFilters", "[ViewFilter!]"),
@@ -3348,6 +3492,10 @@ const SCALAR_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("DeletedWorkspaceMember", "id", "UUID!"),
     ("DeletedWorkspaceMember", "userEmail", "String!"),
     ("DeletedWorkspaceMember", "userWorkspaceId", "UUID"),
+    ("EnqueuedJob", "jobId", "String!"),
+    ("EnqueuedJob", "sizeBytes", "Int!"),
+    ("EventLogPageInfo", "endCursor", "String"),
+    ("EventLogPageInfo", "hasNextPage", "Boolean!"),
     ("Field", "applicationId", "UUID!"),
     ("Field", "createdAt", "DateTime!"),
     ("Field", "defaultValue", "JSON"),
@@ -3465,6 +3613,65 @@ const SCALAR_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("LogicFunction", "universalIdentifier", "UUID"),
     ("LogicFunction", "updatedAt", "DateTime!"),
     ("LogicFunction", "workflowActionTriggerSettings", "JSON"),
+    (
+        "MarketplaceAppRoleFieldPermission",
+        "canReadFieldValue",
+        "Boolean",
+    ),
+    (
+        "MarketplaceAppRoleFieldPermission",
+        "canUpdateFieldValue",
+        "Boolean",
+    ),
+    (
+        "MarketplaceAppRoleFieldPermission",
+        "fieldUniversalIdentifier",
+        "String!",
+    ),
+    (
+        "MarketplaceAppRoleFieldPermission",
+        "objectUniversalIdentifier",
+        "String!",
+    ),
+    (
+        "MarketplaceAppRoleFieldPermission",
+        "universalIdentifier",
+        "String!",
+    ),
+    (
+        "MarketplaceAppRoleObjectPermission",
+        "canDestroyObjectRecords",
+        "Boolean",
+    ),
+    (
+        "MarketplaceAppRoleObjectPermission",
+        "canReadObjectRecords",
+        "Boolean",
+    ),
+    (
+        "MarketplaceAppRoleObjectPermission",
+        "canSoftDeleteObjectRecords",
+        "Boolean",
+    ),
+    (
+        "MarketplaceAppRoleObjectPermission",
+        "canUpdateObjectRecords",
+        "Boolean",
+    ),
+    (
+        "MarketplaceAppRoleObjectPermission",
+        "objectUniversalIdentifier",
+        "String!",
+    ),
+    (
+        "MarketplaceAppRoleObjectPermission",
+        "universalIdentifier",
+        "String!",
+    ),
+    ("MetadataEvent", "metadataName", "String!"),
+    ("MetadataEvent", "recordId", "String!"),
+    ("MetadataEvent", "type", "MetadataEventAction!"),
+    ("MetadataEvent", "updatedCollectionHash", "String"),
     ("MinimalObjectMetadata", "color", "String"),
     ("MinimalObjectMetadata", "icon", "String"),
     ("MinimalObjectMetadata", "id", "UUID!"),
@@ -3477,6 +3684,10 @@ const SCALAR_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("MinimalObjectMetadata", "nameSingular", "String!"),
     ("MinimalView", "id", "UUID!"),
     ("MinimalView", "objectMetadataId", "UUID!"),
+    ("McpServerTool", "annotations", "JSON"),
+    ("McpServerTool", "description", "String"),
+    ("McpServerTool", "inputSchema", "JSON!"),
+    ("McpServerTool", "name", "String!"),
     ("NavigationMenuItem", "agentChatChannelId", "UUID"),
     ("NavigationMenuItem", "agentId", "UUID"),
     ("NavigationMenuItem", "applicationId", "UUID"),
@@ -3530,6 +3741,16 @@ const SCALAR_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("ObjectPermission", "objectMetadataId", "UUID!"),
     ("ObjectPermission", "uneditableFields", "[UUID!]"),
     ("ObjectPermission", "unreadableFields", "[UUID!]"),
+    ("ObjectRecordEvent", "action", "DatabaseEventAction!"),
+    ("ObjectRecordEvent", "objectNameSingular", "String!"),
+    ("ObjectRecordEvent", "recordId", "String!"),
+    ("ObjectRecordEvent", "userId", "String"),
+    ("ObjectRecordEvent", "workspaceMemberId", "String"),
+    ("ObjectRecordEventProperties", "after", "JSON"),
+    ("ObjectRecordEventProperties", "before", "JSON"),
+    ("ObjectRecordEventProperties", "diff", "JSON"),
+    ("ObjectRecordEventProperties", "updatedFields", "[String!]"),
+    ("ObjectRecordEventWithQueryIds", "queryIds", "[String!]!"),
     (
         "ObjectRecordsPermissions",
         "canCreateAllRecords",
@@ -3604,6 +3825,16 @@ const SCALAR_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("PageLayoutWidget", "title", "String!"),
     ("PageLayoutWidget", "universalIdentifier", "UUID!"),
     ("PageLayoutWidget", "updatedAt", "DateTime!"),
+    ("PermissionFlag", "applicationId", "UUID!"),
+    ("PermissionFlag", "createdAt", "DateTime!"),
+    ("PermissionFlag", "description", "String"),
+    ("PermissionFlag", "icon", "String"),
+    ("PermissionFlag", "id", "UUID!"),
+    ("PermissionFlag", "key", "String!"),
+    ("PermissionFlag", "label", "String!"),
+    ("PermissionFlag", "permissionType", "String!"),
+    ("PermissionFlag", "universalIdentifier", "UUID!"),
+    ("PermissionFlag", "updatedAt", "DateTime!"),
     ("PieChartData", "formattedToRawLookup", "JSON!"),
     ("PieChartData", "hasTooManyGroups", "Boolean!"),
     ("PieChartData", "showCenterMetric", "Boolean!"),
@@ -3912,6 +4143,15 @@ const SCALAR_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("ViewSort", "updatedAt", "DateTime!"),
     ("ViewSort", "viewId", "UUID!"),
     ("ViewSort", "workspaceId", "UUID!"),
+    ("Webhook", "applicationId", "UUID!"),
+    ("Webhook", "createdAt", "DateTime!"),
+    ("Webhook", "deletedAt", "DateTime"),
+    ("Webhook", "description", "String"),
+    ("Webhook", "id", "UUID!"),
+    ("Webhook", "operations", "[String!]!"),
+    ("Webhook", "secret", "String!"),
+    ("Webhook", "targetUrl", "String!"),
+    ("Webhook", "updatedAt", "DateTime!"),
     ("Workspace", "id", "UUID!"),
     ("Workspace", "displayName", "String"),
     ("Workspace", "logo", "String"),
@@ -4624,6 +4864,12 @@ const ROOT_TYPE_TEXTS: &[(&str, &str)] = &[
     ("updateViewFilter", "ViewFilter!"),
     ("updateViewSort", "ViewSort!"),
     ("updateWebhook", "Webhook!"),
+    ("webhooks", "[Webhook!]!"),
+    ("getPermissionFlags", "[PermissionFlag!]!"),
+    (
+        "upsertRowLevelPermissionRules",
+        "UpsertRowLevelPermissionRulesResult!",
+    ),
     ("field", "Field!"),
     ("getPageLayout", "PageLayout"),
     ("getPageLayoutTab", "PageLayoutTab!"),
@@ -16685,6 +16931,675 @@ mod tests {
                 ]
             })
         );
+    }
+
+    #[test]
+    fn the_metadata_plane_declares_mcp_server_tool_the_way_the_reference_does() {
+        // rust/parity/meta-converge-2/mcp-type-gate/ref-mcpserver-tool-kind.json: OBJECT, no
+        // interfaces, four fields. The reference's field ORDER is its declaration order and the
+        // registry's is alphabetical, so only the set is comparable across the two planes.
+        let (field, _) = selected_operation(
+            "query T { __type(name: \"McpServerTool\") { kind name fields { name } } }",
+        );
+
+        assert_eq!(
+            introspection_type_answer(field.argument("name"), &field.selection),
+            json!({
+                "kind": "OBJECT",
+                "name": "McpServerTool",
+                "fields": [
+                    {"name": "annotations"},
+                    {"name": "description"},
+                    {"name": "inputSchema"},
+                    {"name": "name"},
+                ]
+            }),
+            "the census measured this type absent on the port: mcp-ai/McpServerTool.port.json"
+        );
+
+        // the only path that reaches the type is McpServer.tools, and the reference declares it
+        // [McpServerTool!]! (ref-mcp-types.json), which is what a bare `tools` must name.
+        let (_, children) = registry("McpServer").expect("McpServer is tabled");
+        assert_eq!(child_type(children, "tools"), Some("McpServerTool"));
+        assert_eq!(
+            object_field_type("McpServer", "tools"),
+            Some("[McpServerTool!]!")
+        );
+        for (field_name, type_text) in [
+            ("name", "String!"),
+            ("description", "String"),
+            ("inputSchema", "JSON!"),
+            ("annotations", "JSON"),
+        ] {
+            assert_eq!(
+                scalar_field_type("McpServerTool", field_name),
+                Some(type_text),
+                "the reference's declared type text for McpServerTool.{field_name}"
+            );
+        }
+
+        // the other direction: an undeclared name still answers null, so the answer above comes
+        // from the registry rather than from a permissive fallback.
+        let (absent, _) =
+            selected_operation("query T { __type(name: \"McpServerToolX\") { name } }");
+        assert_eq!(
+            introspection_type_answer(absent.argument("name"), &absent.selection),
+            Value::Null
+        );
+    }
+
+    // One __type frame per type, captured read-only from the reference's /metadata by
+    // rust/tools/capture-missing-type-shapes.py into
+    // rust/parity/metadata-missing-types/ref-type-shapes.json. The reference lists fields in
+    // declaration order and this registry is alphabetical, so only the set is comparable.
+    const REF_ABSENT_TYPES: &[(&str, &[&str])] = &[
+        ("EnqueuedJob", &["jobId", "sizeBytes"]),
+        ("EventLogPageInfo", &["endCursor", "hasNextPage"]),
+        (
+            "MarketplaceAppRoleFieldPermission",
+            &[
+                "canReadFieldValue",
+                "canUpdateFieldValue",
+                "fieldUniversalIdentifier",
+                "objectUniversalIdentifier",
+                "universalIdentifier",
+            ],
+        ),
+        (
+            "MarketplaceAppRoleObjectPermission",
+            &[
+                "canDestroyObjectRecords",
+                "canReadObjectRecords",
+                "canSoftDeleteObjectRecords",
+                "canUpdateObjectRecords",
+                "objectUniversalIdentifier",
+                "universalIdentifier",
+            ],
+        ),
+        (
+            "MetadataEvent",
+            &[
+                "metadataName",
+                "properties",
+                "recordId",
+                "type",
+                "updatedCollectionHash",
+            ],
+        ),
+        (
+            "ObjectRecordEvent",
+            &[
+                "action",
+                "objectNameSingular",
+                "properties",
+                "recordId",
+                "userId",
+                "workspaceMemberId",
+            ],
+        ),
+        (
+            "ObjectRecordEventProperties",
+            &["after", "before", "diff", "updatedFields"],
+        ),
+        (
+            "ObjectRecordEventWithQueryIds",
+            &["objectRecordEvent", "queryIds"],
+        ),
+        (
+            "PermissionFlag",
+            &[
+                "applicationId",
+                "createdAt",
+                "description",
+                "icon",
+                "id",
+                "key",
+                "label",
+                "permissionType",
+                "universalIdentifier",
+                "updatedAt",
+            ],
+        ),
+        (
+            "UpsertRowLevelPermissionRulesResult",
+            &["predicateGroups", "predicates", "rules"],
+        ),
+        (
+            "Webhook",
+            &[
+                "applicationId",
+                "createdAt",
+                "deletedAt",
+                "description",
+                "id",
+                "operations",
+                "role",
+                "secret",
+                "targetUrl",
+                "updatedAt",
+            ],
+        ),
+    ];
+
+    const REF_ABSENT_TYPE_SHAPES: &[(&str, &str, &str)] = &[
+        ("EnqueuedJob", "jobId", "NON_NULL/SCALAR:String"),
+        ("EnqueuedJob", "sizeBytes", "NON_NULL/SCALAR:Int"),
+        ("EventLogPageInfo", "endCursor", "SCALAR:String"),
+        ("EventLogPageInfo", "hasNextPage", "NON_NULL/SCALAR:Boolean"),
+        (
+            "MarketplaceAppRoleFieldPermission",
+            "universalIdentifier",
+            "NON_NULL/SCALAR:String",
+        ),
+        (
+            "MarketplaceAppRoleFieldPermission",
+            "objectUniversalIdentifier",
+            "NON_NULL/SCALAR:String",
+        ),
+        (
+            "MarketplaceAppRoleFieldPermission",
+            "fieldUniversalIdentifier",
+            "NON_NULL/SCALAR:String",
+        ),
+        (
+            "MarketplaceAppRoleFieldPermission",
+            "canReadFieldValue",
+            "SCALAR:Boolean",
+        ),
+        (
+            "MarketplaceAppRoleFieldPermission",
+            "canUpdateFieldValue",
+            "SCALAR:Boolean",
+        ),
+        (
+            "MarketplaceAppRoleObjectPermission",
+            "universalIdentifier",
+            "NON_NULL/SCALAR:String",
+        ),
+        (
+            "MarketplaceAppRoleObjectPermission",
+            "objectUniversalIdentifier",
+            "NON_NULL/SCALAR:String",
+        ),
+        (
+            "MarketplaceAppRoleObjectPermission",
+            "canReadObjectRecords",
+            "SCALAR:Boolean",
+        ),
+        (
+            "MarketplaceAppRoleObjectPermission",
+            "canUpdateObjectRecords",
+            "SCALAR:Boolean",
+        ),
+        (
+            "MarketplaceAppRoleObjectPermission",
+            "canSoftDeleteObjectRecords",
+            "SCALAR:Boolean",
+        ),
+        (
+            "MarketplaceAppRoleObjectPermission",
+            "canDestroyObjectRecords",
+            "SCALAR:Boolean",
+        ),
+        ("MetadataEvent", "type", "NON_NULL/ENUM:MetadataEventAction"),
+        ("MetadataEvent", "metadataName", "NON_NULL/SCALAR:String"),
+        ("MetadataEvent", "recordId", "NON_NULL/SCALAR:String"),
+        (
+            "MetadataEvent",
+            "properties",
+            "NON_NULL/OBJECT:ObjectRecordEventProperties",
+        ),
+        ("MetadataEvent", "updatedCollectionHash", "SCALAR:String"),
+        (
+            "ObjectRecordEvent",
+            "action",
+            "NON_NULL/ENUM:DatabaseEventAction",
+        ),
+        (
+            "ObjectRecordEvent",
+            "objectNameSingular",
+            "NON_NULL/SCALAR:String",
+        ),
+        ("ObjectRecordEvent", "recordId", "NON_NULL/SCALAR:String"),
+        ("ObjectRecordEvent", "userId", "SCALAR:String"),
+        ("ObjectRecordEvent", "workspaceMemberId", "SCALAR:String"),
+        (
+            "ObjectRecordEvent",
+            "properties",
+            "NON_NULL/OBJECT:ObjectRecordEventProperties",
+        ),
+        (
+            "ObjectRecordEventProperties",
+            "updatedFields",
+            "LIST/NON_NULL/SCALAR:String",
+        ),
+        ("ObjectRecordEventProperties", "before", "SCALAR:JSON"),
+        ("ObjectRecordEventProperties", "after", "SCALAR:JSON"),
+        ("ObjectRecordEventProperties", "diff", "SCALAR:JSON"),
+        (
+            "ObjectRecordEventWithQueryIds",
+            "queryIds",
+            "NON_NULL/LIST/NON_NULL/SCALAR:String",
+        ),
+        (
+            "ObjectRecordEventWithQueryIds",
+            "objectRecordEvent",
+            "NON_NULL/OBJECT:ObjectRecordEvent",
+        ),
+        ("PermissionFlag", "id", "NON_NULL/SCALAR:UUID"),
+        (
+            "PermissionFlag",
+            "universalIdentifier",
+            "NON_NULL/SCALAR:UUID",
+        ),
+        ("PermissionFlag", "key", "NON_NULL/SCALAR:String"),
+        ("PermissionFlag", "label", "NON_NULL/SCALAR:String"),
+        ("PermissionFlag", "description", "SCALAR:String"),
+        ("PermissionFlag", "icon", "SCALAR:String"),
+        ("PermissionFlag", "permissionType", "NON_NULL/SCALAR:String"),
+        ("PermissionFlag", "applicationId", "NON_NULL/SCALAR:UUID"),
+        ("PermissionFlag", "createdAt", "NON_NULL/SCALAR:DateTime"),
+        ("PermissionFlag", "updatedAt", "NON_NULL/SCALAR:DateTime"),
+        (
+            "UpsertRowLevelPermissionRulesResult",
+            "rules",
+            "NON_NULL/LIST/NON_NULL/OBJECT:RowLevelPermissionRule",
+        ),
+        (
+            "UpsertRowLevelPermissionRulesResult",
+            "predicates",
+            "NON_NULL/LIST/NON_NULL/OBJECT:RowLevelPermissionPredicate",
+        ),
+        (
+            "UpsertRowLevelPermissionRulesResult",
+            "predicateGroups",
+            "NON_NULL/LIST/NON_NULL/OBJECT:RowLevelPermissionPredicateGroup",
+        ),
+        ("Webhook", "id", "NON_NULL/SCALAR:UUID"),
+        ("Webhook", "targetUrl", "NON_NULL/SCALAR:String"),
+        (
+            "Webhook",
+            "operations",
+            "NON_NULL/LIST/NON_NULL/SCALAR:String",
+        ),
+        ("Webhook", "description", "SCALAR:String"),
+        ("Webhook", "secret", "NON_NULL/SCALAR:String"),
+        ("Webhook", "applicationId", "NON_NULL/SCALAR:UUID"),
+        ("Webhook", "createdAt", "NON_NULL/SCALAR:DateTime"),
+        ("Webhook", "updatedAt", "NON_NULL/SCALAR:DateTime"),
+        ("Webhook", "deletedAt", "SCALAR:DateTime"),
+        ("Webhook", "role", "OBJECT:Role"),
+    ];
+
+    fn answered_field_chains(type_name: &str) -> Vec<(String, String)> {
+        let query = format!(
+            "query T {{ __type(name: \"{type_name}\") {{ kind fields {{ name type {{ kind name \
+             ofType {{ kind name ofType {{ kind name ofType {{ kind name }} }} }} }} }} }} }}"
+        );
+        let (field, _) = selected_operation(&query);
+        let answer = introspection_type_answer(field.argument("name"), &field.selection);
+        let Some(fields) = answer.get("fields").and_then(Value::as_array) else {
+            return Vec::new();
+        };
+        fields
+            .iter()
+            .map(|entry| {
+                (
+                    entry["name"].as_str().unwrap_or_default().to_string(),
+                    type_ref_chain(&entry["type"]),
+                )
+            })
+            .collect()
+    }
+
+    fn type_ref_chain(mut node: &Value) -> String {
+        let mut parts: Vec<String> = Vec::new();
+        loop {
+            let Some(kind) = node.get("kind").and_then(Value::as_str) else {
+                parts.push("MISSING".to_string());
+                break;
+            };
+            if kind == "NON_NULL" || kind == "LIST" {
+                parts.push(kind.to_string());
+            } else {
+                let name = node.get("name").and_then(Value::as_str).unwrap_or("?");
+                parts.push(format!("{kind}:{name}"));
+                break;
+            }
+            match node.get("ofType") {
+                Some(child) if !child.is_null() => node = child,
+                _ => break,
+            }
+        }
+        parts.join("/")
+    }
+
+    #[test]
+    fn the_metadata_plane_declares_the_eleven_object_types_the_census_found_absent() {
+        for (type_name, expected) in REF_ABSENT_TYPES {
+            let (field, _) = selected_operation(&format!(
+                "query T {{ __type(name: \"{type_name}\") {{ kind name fields {{ name }} }} }}"
+            ));
+            let answer = introspection_type_answer(field.argument("name"), &field.selection);
+            assert_eq!(
+                answer.get("kind"),
+                Some(&json!("OBJECT")),
+                "{type_name} must resolve as an OBJECT the way ref-type-shapes.json says"
+            );
+            let answered: Vec<&str> = answer
+                .get("fields")
+                .and_then(Value::as_array)
+                .expect("an answered fields list")
+                .iter()
+                .map(|entry| entry["name"].as_str().unwrap_or_default())
+                .collect();
+            assert_eq!(
+                answered,
+                expected.to_vec(),
+                "{type_name} must answer exactly the reference field set, so a dropped \
+                 declaration turns this RED"
+            );
+        }
+    }
+
+    #[test]
+    fn the_declared_object_types_answer_the_reference_wrapper_chain_per_field() {
+        for type_name in REF_ABSENT_TYPES {
+            let answered = answered_field_chains(type_name.0);
+            for (parent, field_name, expected) in REF_ABSENT_TYPE_SHAPES {
+                if *parent != type_name.0 {
+                    continue;
+                }
+                let actual = answered
+                    .iter()
+                    .find(|(name, _)| name == field_name)
+                    .map(|(_, chain)| chain.as_str());
+                assert_eq!(
+                    actual,
+                    Some(*expected),
+                    "{parent}.{field_name} must resolve the reference's nullability, list and \
+                     leaf-type chain"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_new_object_types_reach_the_registry_through_their_carrier_fields() {
+        for (parent, child, base, text) in [
+            (
+                "MetadataEvent",
+                "properties",
+                "ObjectRecordEventProperties",
+                "ObjectRecordEventProperties!",
+            ),
+            (
+                "ObjectRecordEvent",
+                "properties",
+                "ObjectRecordEventProperties",
+                "ObjectRecordEventProperties!",
+            ),
+            (
+                "ObjectRecordEventWithQueryIds",
+                "objectRecordEvent",
+                "ObjectRecordEvent",
+                "ObjectRecordEvent!",
+            ),
+            (
+                "UpsertRowLevelPermissionRulesResult",
+                "rules",
+                "RowLevelPermissionRule",
+                "[RowLevelPermissionRule!]!",
+            ),
+            (
+                "UpsertRowLevelPermissionRulesResult",
+                "predicates",
+                "RowLevelPermissionPredicate",
+                "[RowLevelPermissionPredicate!]!",
+            ),
+            (
+                "UpsertRowLevelPermissionRulesResult",
+                "predicateGroups",
+                "RowLevelPermissionPredicateGroup",
+                "[RowLevelPermissionPredicateGroup!]!",
+            ),
+            ("Webhook", "role", "Role", "Role"),
+        ] {
+            assert_eq!(
+                object_field_type(parent, child),
+                Some(text),
+                "the reference declares {parent}.{child} as \"{text}\""
+            );
+            let (fields, children) = registry(parent).expect("the carrier type is tabled");
+            assert!(
+                fields.contains(&child),
+                "validate_selection gates on the field list, so {parent} must name {child} there \
+                 too"
+            );
+            assert_eq!(child_type(children, child), Some(base));
+        }
+    }
+
+    fn introspected_type_text(typed: &Value) -> String {
+        match typed["kind"].as_str() {
+            Some("NON_NULL") => introspected_type_text(&typed["ofType"]) + "!",
+            Some("LIST") => format!("[{}]", introspected_type_text(&typed["ofType"])),
+            _ => typed["name"].as_str().unwrap_or("<none>").to_string(),
+        }
+    }
+
+    #[test]
+    fn the_paths_the_reference_walks_to_the_new_types_answer_the_reference_chain_when_introspected()
+    {
+        const TYPE_SEL: &str = "kind name ofType { kind name ofType { kind name ofType \
+             { kind name ofType { kind name } } } }";
+        for (owner, field, text) in [
+            ("EnqueueJobsResult", "jobs", "[EnqueuedJob!]!"),
+            ("EventLogQueryResult", "pageInfo", "EventLogPageInfo!"),
+            ("EventSubscription", "metadataEvents", "[MetadataEvent!]!"),
+            (
+                "EventSubscription",
+                "objectRecordEventsWithQueryIds",
+                "[ObjectRecordEventWithQueryIds!]!",
+            ),
+            ("Query", "webhooks", "[Webhook!]!"),
+            ("Query", "getPermissionFlags", "[PermissionFlag!]!"),
+            (
+                "Mutation",
+                "upsertRowLevelPermissionRules",
+                "UpsertRowLevelPermissionRulesResult!",
+            ),
+        ] {
+            let query = format!(
+                "query T {{ __type(name: \"{owner}\") {{ fields {{ name type {{ {TYPE_SEL} }} \
+                 }} }} }}"
+            );
+            let (typed, _) = selected_operation(&query);
+            let answer = introspection_type_answer(typed.argument("name"), &typed.selection);
+            let entry = member_entry(&answer, "fields", field);
+            assert_ne!(
+                entry,
+                Value::Null,
+                "{owner} must name {field} in its introspected field list, otherwise the type it \
+                 returns is unreachable from the served schema"
+            );
+            assert_eq!(
+                introspected_type_text(&entry["type"]),
+                text,
+                "the reference introspects {owner}.{field} as \"{text}\" and the plane renders the \
+                 same wrapper chain"
+            );
+        }
+    }
+
+    #[test]
+    fn the_event_action_enums_answer_the_reference_labels_in_the_reference_order() {
+        for (type_name, expected) in [
+            (
+                "DatabaseEventAction",
+                &[
+                    "CREATED",
+                    "UPDATED",
+                    "DELETED",
+                    "DESTROYED",
+                    "RESTORED",
+                    "UPSERTED",
+                ][..],
+            ),
+            (
+                "MetadataEventAction",
+                &["CREATED", "UPDATED", "DELETED"][..],
+            ),
+        ] {
+            let (field, _) = selected_operation(&format!(
+                "query T {{ __type(name: \"{type_name}\") {{ kind enumValues {{ name }} }} }}"
+            ));
+            let answer = introspection_type_answer(field.argument("name"), &field.selection);
+            assert_eq!(answer.get("kind"), Some(&json!("ENUM")));
+            let values: Vec<&str> = answer
+                .get("enumValues")
+                .and_then(Value::as_array)
+                .expect("an answered enum")
+                .iter()
+                .map(|entry| entry["name"].as_str().unwrap_or_default())
+                .collect();
+            assert_eq!(
+                values,
+                expected.to_vec(),
+                "enumscan.ref.metadata.json lists {type_name} with these labels in this order"
+            );
+        }
+    }
+
+    #[test]
+    fn a_root_missing_from_the_validation_table_escapes_the_selection_gate() {
+        for name in ["WebhookX", "ObjectRecordEventX", "EnqueuedJobX"] {
+            let (field, _) = selected_operation(&format!(
+                "query T {{ __type(name: \"{name}\") {{ kind name fields {{ name }} }} }}"
+            ));
+            assert_eq!(
+                introspection_type_answer(field.argument("name"), &field.selection),
+                Value::Null,
+                "an undeclared name has no answer, so the eleven above come from the registry"
+            );
+        }
+
+        assert!(
+            ROOT_FIELDS
+                .iter()
+                .all(|(_, text)| !text.contains('!') && !text.contains('[')),
+            "every validated root tables a bare type name, so the gap below is table membership \
+             rather than a wrapper the validator fails to strip"
+        );
+        assert_eq!(root_return_text("deleteWebhook"), None);
+        assert_eq!(root_return_text("createWebhook"), None);
+        let outside = "mutation { deleteWebhook(id: \"00000000-0000-0000-0000-000000000000\") \
+             { zzzq } }";
+        assert_eq!(
+            messages(outside, json!({})),
+            Vec::<String>::new(),
+            "Webhook is declared now, but its carriers are not validated roots, so the field list \
+             cannot gate them yet: port-only over-permission, recorded in CENSUS.md"
+        );
+
+        assert_eq!(root_return_text("mcpServers"), Some("McpServer"));
+        assert_eq!(
+            messages("query { mcpServers { tools { id } } }", json!({})),
+            vec![msg("Cannot query field \"id\" on type \"McpServerTool\".")],
+            "the same validator does gate a subtree reached through a tabled root"
+        );
+    }
+
+    fn root_return_text(root: &str) -> Option<&'static str> {
+        ROOT_FIELDS
+            .iter()
+            .find(|(name, _)| *name == root)
+            .map(|(_, text)| *text)
+    }
+
+    #[test]
+    fn the_mcp_tool_selection_errors_match_the_measured_reference_frames() {
+        // every expectation is the reference's own message from
+        // rust/parity/meta-converge-2/mcp-type-gate/ref-mcp-validation-frames.json. The flag is
+        // off on the reference, so these prove validation runs before the feature guard there and
+        // must on this plane too.
+        for (query, expected) in [
+            (
+                "query { mcpServers { tools { id } } }",
+                vec![msg("Cannot query field \"id\" on type \"McpServerTool\".")],
+            ),
+            (
+                "query { mcpServers { tools { nam } } }",
+                vec![msg(
+                    "Cannot query field \"nam\" on type \"McpServerTool\". Did you mean \"name\"?",
+                )],
+            ),
+            (
+                "query { mcpServers { tools { zzzq } } }",
+                vec![msg("Cannot query field \"zzzq\" on type \"McpServerTool\".")],
+            ),
+            (
+                "query { mcpServers { tools } }",
+                vec![msg(
+                    "Field \"tools\" of type \"[McpServerTool!]!\" must have a selection of \
+                     subfields. Did you mean \"tools { ... }\"?",
+                )],
+            ),
+            (
+                "query { mcpServers { tools { name { x } } } }",
+                vec![msg(
+                    "Field \"name\" must not have a selection since type \"String!\" has no subfields.",
+                )],
+            ),
+            (
+                "query { mcpServers { tools { inputSchema { x } } } }",
+                vec![msg(
+                    "Field \"inputSchema\" must not have a selection since type \"JSON!\" has no subfields.",
+                )],
+            ),
+            (
+                "query { mcpServers { labl } }",
+                vec![msg(
+                    "Cannot query field \"labl\" on type \"McpServer\". Did you mean \"label\"?",
+                )],
+            ),
+        ] {
+            assert_eq!(
+                messages(query, json!({})),
+                expected,
+                "the reference answers this document with exactly one frame"
+            );
+        }
+    }
+
+    #[test]
+    fn the_mcp_roots_declare_the_probed_reference_argument_shapes() {
+        // rust/parity/meta-converge-2/mcp-type-gate/ref-mcp-arg-shapes.json: the two Query roots
+        // differ (mcpServers is argumentless, mcpServer takes a required UUID), and the Mutation
+        // side splits the same way between the id-only sync/delete pair and the input-object pair.
+        let expected: &[(&str, &[(&str, &str)])] = &[
+            ("mcpServers", &[]),
+            ("mcpServer", &[("id", "UUID!")]),
+            ("deleteMcpServer", &[("id", "UUID!")]),
+            ("syncMcpServerTools", &[("id", "UUID!")]),
+            ("createMcpServer", &[("input", "CreateMcpServerInput!")]),
+            ("updateMcpServer", &[("input", "UpdateMcpServerInput!")]),
+        ];
+
+        for (root, args) in expected {
+            let (_, specs) = ARG_SPECS
+                .iter()
+                .find(|(name, _)| name == root)
+                .unwrap_or_else(|| panic!("{root} has no argument specs"));
+            let declared: Vec<(&str, &str)> =
+                specs.iter().map(|(name, ty, ..)| (*name, *ty)).collect();
+
+            assert_eq!(
+                declared,
+                args.to_vec(),
+                "{root} drifted from the argument list the reference introspects for it"
+            );
+        }
     }
 
     #[test]

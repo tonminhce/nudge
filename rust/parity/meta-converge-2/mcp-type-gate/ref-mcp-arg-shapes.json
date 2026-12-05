@@ -1,0 +1,78 @@
+{
+ "Query.mcpServers": [],
+ "Query.mcpServer": [
+  {
+   "name": "id",
+   "type": {
+    "kind": "NON_NULL",
+    "name": null,
+    "ofType": {
+     "kind": "SCALAR",
+     "name": "UUID",
+     "ofType": null
+    }
+   },
+   "defaultValue": null
+  }
+ ],
+ "Mutation.createMcpServer": [
+  {
+   "name": "input",
+   "type": {
+    "kind": "NON_NULL",
+    "name": null,
+    "ofType": {
+     "kind": "INPUT_OBJECT",
+     "name": "CreateMcpServerInput",
+     "ofType": null
+    }
+   },
+   "defaultValue": null
+  }
+ ],
+ "Mutation.updateMcpServer": [
+  {
+   "name": "input",
+   "type": {
+    "kind": "NON_NULL",
+    "name": null,
+    "ofType": {
+     "kind": "INPUT_OBJECT",
+     "name": "UpdateMcpServerInput",
+     "ofType": null
+    }
+   },
+   "defaultValue": null
+  }
+ ],
+ "Mutation.syncMcpServerTools": [
+  {
+   "name": "id",
+   "type": {
+    "kind": "NON_NULL",
+    "name": null,
+    "ofType": {
+     "kind": "SCALAR",
+     "name": "UUID",
+     "ofType": null
+    }
+   },
+   "defaultValue": null
+  }
+ ],
+ "Mutation.deleteMcpServer": [
+  {
+   "name": "id",
+   "type": {
+    "kind": "NON_NULL",
+    "name": null,
+    "ofType": {
+     "kind": "SCALAR",
+     "name": "UUID",
+     "ofType": null
+    }
+   },
+   "defaultValue": null
+  }
+ ]
+}

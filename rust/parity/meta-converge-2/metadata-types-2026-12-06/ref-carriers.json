@@ -1,0 +1,82 @@
+{
+  "parents": {
+    "EnqueuedJob": [
+      "EnqueueJobsResult.jobs"
+    ],
+    "EventLogPageInfo": [
+      "EventLogQueryResult.pageInfo"
+    ],
+    "MarketplaceAppRoleFieldPermission": [
+      "MarketplaceAppRole.fieldPermissions"
+    ],
+    "MarketplaceAppRoleObjectPermission": [
+      "MarketplaceAppRole.objectPermissions"
+    ],
+    "MetadataEvent": [
+      "EventSubscription.metadataEvents"
+    ],
+    "ObjectRecordEvent": [
+      "ObjectRecordEventWithQueryIds.objectRecordEvent"
+    ],
+    "ObjectRecordEventProperties": [
+      "MetadataEvent.properties",
+      "ObjectRecordEvent.properties"
+    ],
+    "ObjectRecordEventWithQueryIds": [
+      "EventSubscription.objectRecordEventsWithQueryIds"
+    ],
+    "PermissionFlag": [
+      "Query.getPermissionFlags"
+    ],
+    "UpsertRowLevelPermissionRulesResult": [
+      "Mutation.upsertRowLevelPermissionRules"
+    ],
+    "Webhook": [
+      "Mutation.createWebhook",
+      "Mutation.deleteWebhook",
+      "Mutation.updateWebhook",
+      "Query.webhook",
+      "Query.webhooks"
+    ]
+  },
+  "query_roots": 162,
+  "reachable_from_a_root": 419,
+  "reference": "http://127.0.0.1:3001/metadata",
+  "root_carried": {
+    "EnqueuedJob": [],
+    "EventLogPageInfo": [],
+    "MarketplaceAppRoleFieldPermission": [],
+    "MarketplaceAppRoleObjectPermission": [],
+    "MetadataEvent": [],
+    "ObjectRecordEvent": [],
+    "ObjectRecordEventProperties": [],
+    "ObjectRecordEventWithQueryIds": [],
+    "PermissionFlag": [
+      "getPermissionFlags -> [PermissionFlag!]!"
+    ],
+    "UpsertRowLevelPermissionRulesResult": [
+      "upsertRowLevelPermissionRules -> UpsertRowLevelPermissionRulesResult!"
+    ],
+    "Webhook": [
+      "createWebhook -> Webhook!",
+      "deleteWebhook -> Webhook!",
+      "updateWebhook -> Webhook!",
+      "webhook -> Webhook",
+      "webhooks -> [Webhook!]!"
+    ]
+  },
+  "target_reachable_from_a_root": {
+    "EnqueuedJob": true,
+    "EventLogPageInfo": true,
+    "MarketplaceAppRoleFieldPermission": true,
+    "MarketplaceAppRoleObjectPermission": true,
+    "MetadataEvent": true,
+    "ObjectRecordEvent": true,
+    "ObjectRecordEventProperties": true,
+    "ObjectRecordEventWithQueryIds": true,
+    "PermissionFlag": true,
+    "UpsertRowLevelPermissionRulesResult": true,
+    "Webhook": true
+  },
+  "types_introspected": 730
+}

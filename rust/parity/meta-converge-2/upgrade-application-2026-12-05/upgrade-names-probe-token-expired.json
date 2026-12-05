@@ -1,0 +1,331 @@
+{
+  "creds": {
+    "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "host": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "token_len": 668
+  },
+  "metadata_control": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Token has expired.",
+          "extensions": {
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            },
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ]
+    }
+  },
+  "metadata_root_updateWorkspaceSchemaUpgradeRun": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Token has expired.",
+          "extensions": {
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            },
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ]
+    }
+  },
+  "metadata_root_workspaceSchemaUpgradeRun": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Token has expired.",
+          "extensions": {
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            },
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ]
+    }
+  },
+  "metadata_root_triggerUpgradeApplication": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Token has expired.",
+          "extensions": {
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            },
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ]
+    }
+  },
+  "metadata_root_findUpgradeApplicationJobStatus": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Token has expired.",
+          "extensions": {
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            },
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ]
+    }
+  },
+  "metadata_type_WorkspaceSchemaUpgradeResult": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Token has expired.",
+          "extensions": {
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            },
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ]
+    }
+  },
+  "metadata_type_WorkspaceSchemaUpgradeRun": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Token has expired.",
+          "extensions": {
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            },
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ]
+    }
+  },
+  "metadata_type_TriggerUpgradeApplicationResult": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Token has expired.",
+          "extensions": {
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            },
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ]
+    }
+  },
+  "metadata_type_TriggerUpgradeApplicationInput": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Token has expired.",
+          "extensions": {
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            },
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ]
+    }
+  },
+  "core_control": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Token has expired.",
+          "extensions": {
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            },
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ]
+    }
+  },
+  "core_root_updateWorkspaceSchemaUpgradeRun": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Token has expired.",
+          "extensions": {
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            },
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ]
+    }
+  },
+  "core_root_workspaceSchemaUpgradeRun": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Token has expired.",
+          "extensions": {
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            },
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ]
+    }
+  },
+  "core_root_triggerUpgradeApplication": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Token has expired.",
+          "extensions": {
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            },
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ]
+    }
+  },
+  "core_root_findUpgradeApplicationJobStatus": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Token has expired.",
+          "extensions": {
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            },
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ]
+    }
+  },
+  "core_type_WorkspaceSchemaUpgradeResult": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Token has expired.",
+          "extensions": {
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            },
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ]
+    }
+  },
+  "core_type_WorkspaceSchemaUpgradeRun": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Token has expired.",
+          "extensions": {
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            },
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ]
+    }
+  },
+  "core_type_TriggerUpgradeApplicationResult": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Token has expired.",
+          "extensions": {
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            },
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ]
+    }
+  },
+  "core_type_TriggerUpgradeApplicationInput": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Token has expired.",
+          "extensions": {
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            },
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ]
+    }
+  }
+}

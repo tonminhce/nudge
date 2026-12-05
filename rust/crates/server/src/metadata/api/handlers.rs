@@ -61,6 +61,7 @@ use super::views::view_group_dto;
 use crate::auth::error::AuthError;
 use crate::auth::error::AuthResult;
 use crate::auth::error::AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE;
+use crate::auth::error::MISSING_AUTHENTICATION_TOKEN;
 use crate::auth::middleware::AuthContext;
 use crate::events::gate::{MetadataBroadcastEvent, MetadataEventType};
 use crate::events::record::RecordEventMask;
@@ -279,6 +280,19 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         "deleteWorkspaceInvitation" if !ctx.is_query => delete_workspace_invitation_root(ctx).await,
         "createApiKey" if !ctx.is_query => create_api_key_root(ctx).await,
         "sendInvitations" if !ctx.is_query => send_invitations_root(ctx).await,
+        "verifyTwoFactorAuthenticationMethodForAuthenticatedUser" if !ctx.is_query => {
+            verify_two_factor_method_root(ctx).await
+        }
+        "generateTwoFactorAuthenticationBackupCodes" if !ctx.is_query => {
+            generate_two_factor_backup_codes_root(ctx).await
+        }
+        "generateTwoFactorAuthenticationRecoveryCode" if !ctx.is_query => {
+            generate_two_factor_recovery_code_root(ctx).await
+        }
+        "findWorkspaceInvitations" if ctx.is_query => find_workspace_invitations_root(ctx).await,
+        "activateWorkspace" if !ctx.is_query => activate_workspace_root(ctx).await,
+        "impersonate" if !ctx.is_query => impersonate_root(ctx).await,
+        "stopImpersonation" if !ctx.is_query => stop_impersonation_root(ctx).await,
         name if super::service::upload_permission_gate_root(name) && !ctx.is_query => {
             super::service::upload_root(ctx).await
         }
@@ -326,6 +340,19 @@ async fn stub_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
             "Cannot query field \"{operation_name}\" on type."
         )));
     };
+
+    if super::service::feature_flag_gated_stub_root(operation_name)
+        && !crate::ai::flags::is_feature_enabled(
+            &ctx.state.core_pool,
+            ctx.workspace_id,
+            super::service::IS_MCP_SERVERS_ENABLED,
+        )
+        .await?
+    {
+        return Err(super::service::feature_flag_denial(
+            super::service::IS_MCP_SERVERS_ENABLED,
+        ));
+    }
 
     super::service::stub_root_outcome(root, ctx.is_query, &ctx.selection.arguments)
 }
@@ -2542,6 +2569,229 @@ async fn initiate_otp_provisioning_root(
         "__typename": "InitiateTwoFactorAuthenticationProvisioning",
         "uri": uri,
     }))
+}
+
+/// The principal a bearer-guarded auth carrier needs: the same `authenticated_user_id` +
+/// `workspace_id_from` pair the REST route resolves from its `AuthContext`. A missing header is the
+/// reference's `Missing authentication token` frame, and a token with no `sub` is its `Token invalid.`
+/// frame - the two refusals `auth/two_factor.rs:1582` produces on the REST plane.
+fn carrier_principal(
+    ctx: &OperationContext<'_>,
+) -> Result<(crate::auth::middleware::AuthContext, Uuid, Uuid), GraphQlError> {
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated(MISSING_AUTHENTICATION_TOKEN))?
+        .clone();
+    let user_id = auth
+        .user_id
+        .ok_or_else(|| GraphQlError::unauthenticated("Token invalid."))?;
+    let workspace_id = crate::auth::api_keys::workspace_id_from(&auth)
+        .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok((auth, user_id, workspace_id))
+}
+
+/// `verifyTwoFactorAuthenticationMethodForAuthenticatedUser(otp: String!)`. Same `validate_strategy`
+/// the REST `/auth/otp/verify` route runs, and the same conditional `issue_backup_codes` on a completed
+/// enrollment (`auth/two_factor.rs:1640`). The reference's field set for this carrier is
+/// `success` + `backupCodes`; the REST body's `twoFactorAuthenticationMethodId` has no metadata field,
+/// so the carrier does not answer it.
+async fn verify_two_factor_method_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let (_, user_id, workspace_id) = carrier_principal(ctx)?;
+    let otp = public_argument_text(ctx.selection, ctx.variables, "otp").ok_or_else(|| {
+        GraphQlError::validation(
+            "Field \"verifyTwoFactorAuthenticationMethodForAuthenticatedUser\" argument \"otp\" \
+             of type \"String!\" is required, but it was not provided.",
+        )
+    })?;
+
+    let validated =
+        crate::auth::two_factor::validate_strategy(ctx.state, user_id, &otp, workspace_id)
+            .await
+            .map_err(|error| auth_graphql_error(&error))?;
+
+    let backup_codes = if validated.has_completed_enrollment {
+        Some(
+            crate::auth::two_factor::issue_backup_codes(
+                ctx.state,
+                user_id,
+                workspace_id,
+                validated.method_id,
+            )
+            .await
+            .map_err(|error| auth_graphql_error(&error))?,
+        )
+    } else {
+        None
+    };
+
+    Ok(json!({ "success": true, "backupCodes": backup_codes }))
+}
+
+/// `generateTwoFactorAuthenticationBackupCodes(otp: String)`. Same `assert_fresh_step_up` +
+/// `issue_backup_codes` pair as REST `/auth/otp/backup-codes`, so the reference's
+/// `STEP_UP_AUTHENTICATION_REQUIRED` refusal is the service's own, not a copy.
+async fn generate_two_factor_backup_codes_root(
+    ctx: &OperationContext<'_>,
+) -> Result<Value, GraphQlError> {
+    let (_, user_id, workspace_id) = carrier_principal(ctx)?;
+    let otp = public_argument_text(ctx.selection, ctx.variables, "otp").unwrap_or_default();
+
+    let validated =
+        crate::auth::two_factor::assert_fresh_step_up(ctx.state, user_id, workspace_id, Some(&otp))
+            .await
+            .map_err(|error| auth_graphql_error(&error))?;
+
+    let backup_codes = crate::auth::two_factor::issue_backup_codes(
+        ctx.state,
+        user_id,
+        workspace_id,
+        validated.method_id,
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(json!({ "backupCodes": backup_codes }))
+}
+
+/// `generateTwoFactorAuthenticationRecoveryCode(userId: UUID!, otp: String)`. Same
+/// `generate_recovery_code_for_target` as REST `/auth/otp/recovery/generate`, including the actor/target
+/// split: the recovery code is minted for `userId` by the authenticated actor.
+async fn generate_two_factor_recovery_code_root(
+    ctx: &OperationContext<'_>,
+) -> Result<Value, GraphQlError> {
+    let (_, actor_user_id, workspace_id) = carrier_principal(ctx)?;
+    let target_user_id = Uuid::parse_str(
+        public_argument_text(ctx.selection, ctx.variables, "userId")
+            .ok_or_else(|| {
+                GraphQlError::validation(
+                    "Field \"generateTwoFactorAuthenticationRecoveryCode\" argument \"userId\" \
+                     of type \"UUID!\" is required, but it was not provided.",
+                )
+            })?
+            .as_str(),
+    )
+    .map_err(|_| GraphQlError::user_input("userId must be a UUID"))?;
+    let otp = public_argument_text(ctx.selection, ctx.variables, "otp");
+
+    let (recovery_code, expires_at) = crate::auth::two_factor::generate_recovery_code_for_target(
+        ctx.state,
+        actor_user_id,
+        workspace_id,
+        target_user_id,
+        otp.as_deref(),
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(json!({
+        "recoveryCode": recovery_code,
+        "expiresAt": expires_at.to_rfc3339(),
+    }))
+}
+
+/// `findWorkspaceInvitations`. Calls the REST `/auth/workspace-invitations` GET handler itself, so the
+/// invitation projection is one implementation on both planes.
+async fn find_workspace_invitations_root(
+    ctx: &OperationContext<'_>,
+) -> Result<Value, GraphQlError> {
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated(MISSING_AUTHENTICATION_TOKEN))?
+        .clone();
+
+    let body = crate::auth::account_tokens::find_workspace_invitations(
+        axum::extract::State(ctx.state.clone()),
+        auth,
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(body.0)
+}
+
+/// `activateWorkspace(data: ActivateWorkspaceInput!)`. The `data` argument is the reference's shape
+/// (`ActivateWorkspaceInput { displayName: String }`) and the measured refusal for a document without it
+/// is the validation frame below; the workspace to activate comes from the principal, exactly as the
+/// REST `/auth/workspace/activate` route reads it.
+async fn activate_workspace_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    if ctx.selection.argument("data").is_none() && ctx.variables.get("data").is_none() {
+        return Err(GraphQlError::validation(
+            "Field \"activateWorkspace\" argument \"data\" of type \"ActivateWorkspaceInput!\" is \
+             required, but it was not provided.",
+        ));
+    }
+
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated(MISSING_AUTHENTICATION_TOKEN))?
+        .clone();
+
+    let body = crate::auth::workspace_lifecycle::activate_workspace(
+        axum::extract::State(ctx.state.clone()),
+        auth,
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(body.0)
+}
+
+/// `impersonate(userId: UUID!, workspaceId: UUID!)`. Flat arguments, not an `input` object - the
+/// reference's own validation message names that (`Unknown argument "input" on field
+/// "Mutation.impersonate"`). Delegates to the REST `/auth/impersonate` handler, so the target lookup,
+/// the permission guard and the `USER_WORKSPACE_NOT_FOUND` refusal are one implementation.
+async fn impersonate_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated(MISSING_AUTHENTICATION_TOKEN))?
+        .clone();
+    let argument = |name: &str, type_ref: &str| -> Result<Uuid, GraphQlError> {
+        let raw = public_argument_text(ctx.selection, ctx.variables, name).ok_or_else(|| {
+            GraphQlError::validation(format!(
+                "Field \"impersonate\" argument \"{name}\" of type \"{type_ref}\" is required, \
+                 but it was not provided."
+            ))
+        })?;
+
+        Uuid::parse_str(&raw)
+            .map_err(|_| GraphQlError::user_input(format!("{name} must be a UUID")))
+    };
+    let input = crate::auth::workspace_lifecycle::ImpersonateInput {
+        user_id: argument("userId", "UUID!")?,
+        workspace_id: argument("workspaceId", "UUID!")?,
+    };
+
+    let body = crate::auth::workspace_lifecycle::impersonate(
+        axum::extract::State(ctx.state.clone()),
+        auth,
+        axum::extract::Json(input),
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(body.0)
+}
+
+/// `stopImpersonation`. The reference's measured frame for an authenticated caller that is not
+/// impersonating is `FORBIDDEN` / `FORBIDDEN_EXCEPTION` / "Not currently impersonating", and the
+/// impersonating case answers `canRestoreImpersonatorSession: false` here because restoring the parked
+/// session requires the impersonator's session cookie - which this plane never carries (the metadata
+/// response sets no `Set-Cookie`). That leg is a labelled CEILING in
+/// `rust/parity/meta-converge-2/carrier-arm-2026-12-05/README.md`.
+async fn stop_impersonation_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated(MISSING_AUTHENTICATION_TOKEN))?
+        .clone();
+
+    if !auth.is_impersonating {
+        return Err(auth_graphql_error(
+            &crate::auth::error::AuthError::forbidden("Not currently impersonating"),
+        ));
+    }
+
+    Ok(json!({ "canRestoreImpersonatorSession": false }))
 }
 
 async fn renew_token(
@@ -7803,6 +8053,14 @@ mod tests {
             "the class-validator rejection carries no subCode on the reference: {:?}",
             error.extensions
         );
+        assert_eq!(
+            measured_extension_keys(error),
+            vec!["code", "userFriendlyMessage"],
+            "the whole slot set, not just the missing key: the reference answers the same two \
+             literals with exactly these two extensions keys, measured 2026-12-06 with a live token \
+             (rust/parity/meta-converge-2/co1-envelope-2026-12-06/mc-ref-ext-frames.py): {:?}",
+            error.extensions
+        );
 
         let empty =
             selected_root(r#"query empty { findWorkspaceFromInviteHash(inviteHash: "") { id } }"#);
@@ -8290,11 +8548,44 @@ mod tests {
             json!("There is an issue with your invitation. Please try again."),
             "the invitation refusal carries its own descriptor, not the catalogue's fallback"
         );
+        let frame = mapped.to_json();
+        assert!(
+            mapped.extensions.get("subCode").is_none(),
+            "the reference's INTERNAL_SERVER_ERROR envelope for this refusal carries no subCode \
+             key at all, on any of the four uuid literals tried (rust/parity/auth-transport-2/\
+             resend-error-contract-2026-12-05/ref-extensions-2026-12-05.txt): {:?}",
+            frame["extensions"]
+        );
         assert_eq!(
-            mapped.extensions["subCode"],
-            json!("INVALID_INVITATION"),
-            "the refusal keeps the auth code as its subCode, which is the plane's own convention \
-             and the one extra key the measured reference envelope does not carry"
+            frame["extensions"]["code"],
+            json!("INTERNAL_SERVER_ERROR"),
+            "the category code survives the removal of the subCode slot"
+        );
+        let mut keys: Vec<&str> = frame["extensions"]
+            .as_object()
+            .expect("the refusal frame carries object extensions")
+            .keys()
+            .map(String::as_str)
+            .collect();
+        keys.sort_unstable();
+        assert_eq!(
+            keys,
+            vec!["code", "userFriendlyMessage"],
+            "the refusal envelope is exactly the two keys the reference stamps, in either order: {:?}",
+            frame["extensions"]
+        );
+
+        let guard = super::auth_graphql_error(&crate::auth::error::AuthError::new(
+            403,
+            "FORBIDDEN_EXCEPTION",
+            "You are not allowed to perform this action.",
+        ));
+        assert_eq!(
+            guard.extensions["subCode"],
+            json!("FORBIDDEN_EXCEPTION"),
+            "a guard code keeps its subCode, which is what the reference stamps for the same \
+             class (rust/parity/auth-transport-2/resend-error-contract-2026-12-05/port-subcode-\
+             2026-12-05.txt anonymous leg) - the rule is per code, not a blanket removal"
         );
     }
 
@@ -8362,6 +8653,26 @@ mod tests {
             "the dispatched answer reaches the auth handler, which is the only writer of the \
              invitation descriptor on this plane"
         );
+        assert!(
+            error.extensions.get("subCode").is_none(),
+            "the dead-appToken refusal is an INTERNAL_SERVER_ERROR, and the reference stamps no \
+             subCode for that category on any of the literals tried: {:?}",
+            error.extensions
+        );
+        let wire = error.to_json();
+        let mut dead_keys: Vec<&str> = wire["extensions"]
+            .as_object()
+            .expect("the refusal carries object extensions")
+            .keys()
+            .map(String::as_str)
+            .collect();
+        dead_keys.sort_unstable();
+        assert_eq!(
+            dead_keys,
+            vec!["code", "userFriendlyMessage"],
+            "the dispatched envelope holds exactly the reference's two extension keys: {:?}",
+            wire["extensions"]
+        );
 
         let malformed = selected_root(
             r#"mutation { resendWorkspaceInvitation(appTokenId: "") { result { id } errors } }"#,
@@ -8392,6 +8703,12 @@ mod tests {
             error.extensions["userFriendlyMessage"],
             json!("An error occurred."),
             "the cast refusal has no descriptor of its own"
+        );
+        assert!(
+            error.extensions.get("subCode").is_none(),
+            "the cast refusal is byte-equal to the reference on all four slots, including the \
+             absence of subCode: {:?}",
+            error.extensions
         );
 
         let absent =
@@ -9212,6 +9529,359 @@ mod tests {
     /// enrollment both have to be *written* on `twenty_ref`, which is read-only. So this pin is
     /// two-plane (the REST route's frame ⇄ the metadata carrier's frame) and is labelled
     /// source-derived, the same way the five bearer-guarded ceilings are.
+    fn measured_extension_keys(error: &super::GraphQlError) -> Vec<String> {
+        let frame = error.to_json();
+        let mut keys: Vec<String> = frame["extensions"]
+            .as_object()
+            .expect("the envelope always serializes an extensions object")
+            .keys()
+            .cloned()
+            .collect();
+        keys.sort();
+        keys
+    }
+
+    #[test]
+    fn the_auth_envelope_carries_the_extension_key_set_the_reference_stamps_per_class() {
+        let expired = super::auth_graphql_error(&crate::auth::error::AuthError::unauthenticated(
+            "Token has expired.",
+        ));
+        let frame = expired.to_json();
+        assert_eq!(
+            measured_extension_keys(&expired),
+            vec!["code", "subCode", "userFriendlyMessage"],
+            "the expired-token class keeps all three slots on both planes \
+             (rust/parity/meta-converge-2/co1-envelope-2026-12-06/ref-keysets-2026-12-06.md): {frame}"
+        );
+        assert_eq!(
+            (
+                frame["extensions"]["code"].as_str(),
+                frame["extensions"]["subCode"].as_str(),
+            ),
+            (Some("UNAUTHENTICATED"), Some("UNAUTHENTICATED")),
+            "this is the class where the reference does stamp a subCode equal to its code: {frame}"
+        );
+        assert_eq!(
+            frame["extensions"]["userFriendlyMessage"],
+            json!("You must be authenticated to perform this action."),
+            "DIVERGENCE, pinned to the measured state rather than the reference's: the reference \
+             answers the same class with an OBJECT carrying id `z+7x/s` and this exact message text \
+             (same capture, the expired-token legs), because `auth_graphql_error` renders the \
+             friendly message through the string catalogue after `metadata/api.rs:100-106` built an \
+             object - the slot is present on both planes with a different type: {frame}"
+        );
+
+        let unknown_token = super::auth_graphql_error(&crate::auth::error::AuthError::new(
+            400,
+            "INVALID_INPUT",
+            "Unknown token error.",
+        ));
+        let frame = unknown_token.to_json();
+        assert_eq!(
+            (
+                frame["extensions"]["code"].as_str(),
+                frame["extensions"]["subCode"].as_str(),
+            ),
+            (Some("BAD_USER_INPUT"), Some("INVALID_INPUT")),
+            "the reference's subCode carries the auth layer's own name, which differs from the \
+             GraphQL code here, so a blanket stamp of the graphql code would be wrong: {frame}"
+        );
+        assert_eq!(
+            measured_extension_keys(&unknown_token),
+            vec!["code", "subCode", "userFriendlyMessage"],
+            "the same three slots as the UNAUTHENTICATED class, which is the shape both auth classes \
+             have on the reference too: {frame}"
+        );
+        assert!(
+            frame["extensions"]["userFriendlyMessage"].is_string(),
+            "DIVERGENCE, pinned to the measured state rather than the reference's: the reference \
+             answers this class with an OBJECT carrying id `t7SpQO` and message `Invalid input \
+             provided.` (same capture, PROBE drop_last_char), while `handlers.rs:2198-2200` fills \
+             the slot from `auth_friendly_message(error.code)` as a string: {frame}"
+        );
+
+        let refusal = super::auth_graphql_error(&crate::auth::error::AuthError::new(
+            403,
+            "INVALID_INVITATION",
+            "Invalid appToken",
+        ));
+        let frame = refusal.to_json();
+        assert_eq!(
+            measured_extension_keys(&refusal),
+            vec!["code", "userFriendlyMessage"],
+            "the unmapped fallthrough keeps the code and the descriptor but no subCode slot, which \
+             is what the reference's `Invalid appToken` and uuid-syntax frames both show: {frame}"
+        );
+        assert!(
+            frame["extensions"]["userFriendlyMessage"].is_string(),
+            "this class carries the friendly message as a plain string where the auth classes carry \
+             an object: {frame}"
+        );
+
+        let guard = super::auth_graphql_error(&crate::auth::error::AuthError::new(
+            403,
+            "FORBIDDEN_EXCEPTION",
+            "You do not have permission to perform this action.",
+        ));
+        assert_eq!(
+            measured_extension_keys(&guard),
+            vec!["code", "subCode", "userFriendlyMessage"],
+            "a mapped guard keeps its subCode and gains the catalogue string, so within \
+             `from_auth_error` the only arm that loses the subCode slot is the unmapped fallthrough \
+             legged above: {:?}",
+            guard.to_json()
+        );
+    }
+
+    /// Every carrier the ledger scored NO-ARM must now reach the REST service behind it instead of
+    /// answering the declared default. Each leg compares against the reference frame captured in
+    /// `rust/parity/meta-converge-2/carrier-arm-2026-12-05/`; the write-path success frames stay
+    /// ceilings, so this pins the refusals the reference answers read-only.
+    #[tokio::test]
+    async fn the_seven_auth_carriers_reach_the_rest_services_instead_of_the_stub_defaults() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the carrier-arming test state");
+
+        let (_email, _password, workspace_id, _subdomain, user_id) =
+            seed_sign_in_workspace(&state.core_pool).await;
+
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: Some(workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+
+        let bogus_user = "00000000-0000-4000-8000-000000000000";
+
+        // `impersonate` refuses on the caller's own privilege before it resolves a target
+        // (`auth/workspace_lifecycle.rs:1256-1259`), so arming the seed user is what lets leg 2 reach
+        // `load_target_party` and answer the reference's target-lookup refusal.
+        sqlx::query("UPDATE core.\"user\" SET \"canImpersonate\" = true WHERE id = $1")
+            .bind(user_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("arming the impersonator privilege");
+
+        // `payload.data` distinguishes the three framings the dispatcher can produce: `None` (no
+        // `data` key at all, which is a validation failure), `Some(Value::Null)` (a resolver refusal on
+        // a non-null carrier root) and `Some(object)` (an answer naming the root).
+        async fn frame(
+            state: &crate::state::AppState,
+            workspace_id: Uuid,
+            auth: Option<&crate::auth::middleware::AuthContext>,
+            query: &str,
+        ) -> (Option<Value>, Option<Value>) {
+            let payload = dispatch_auth_root(state, workspace_id, auth, query).await;
+            let error = payload.errors.first().map(|entry| entry.to_json());
+
+            (error, payload.data)
+        }
+
+        // 1. `stopImpersonation` - the reference answers the not-impersonating refusal read-only, and
+        //    the stub default was `canRestoreImpersonatorSession: false` inside `data`.
+        let (error, data) = frame(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { stopImpersonation { canRestoreImpersonatorSession } }",
+        )
+        .await;
+        assert_eq!(
+            error.expect("stopImpersonation refuses a caller that is not impersonating"),
+            json!({
+                "message": "Not currently impersonating",
+                "extensions": {
+                    "code": "FORBIDDEN",
+                    "subCode": "FORBIDDEN_EXCEPTION",
+                    "userFriendlyMessage": "You do not have permission to perform this action."
+                }
+            }),
+            "the stopImpersonation carrier must answer the reference's measured refusal frame"
+        );
+        assert_eq!(
+            data,
+            Some(Value::Null),
+            "a non-null carrier root carries `data: null` on a resolver refusal"
+        );
+
+        // 2. `impersonate` - the target lookup refuses before anything is written.
+        let (error, data) = frame(
+            &state,
+            workspace_id,
+            Some(&auth),
+            &format!(
+                "mutation {{ impersonate(userId: \"{bogus_user}\", workspaceId: \
+                 \"{workspace_id}\") {{ __typename }} }}"
+            ),
+        )
+        .await;
+        let error = error.expect("impersonate refuses a target that is not in the workspace");
+        assert_eq!(
+            error["message"], "User not found in workspace or impersonation not enabled",
+            "the impersonate carrier must reach the REST target lookup: {error}"
+        );
+        assert_eq!(
+            error["extensions"]["subCode"], "USER_WORKSPACE_NOT_FOUND",
+            "the reference names the refusal by its subCode: {error}"
+        );
+        assert_eq!(
+            data,
+            Some(Value::Null),
+            "impersonate refuses with `data: null`"
+        );
+
+        // 3. `findWorkspaceInvitations` is a query, so its success shape is observable on both planes -
+        //    the reference answers a list, and the stub answered `[]` without ever reading a row.
+        let (error, data) = frame(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "query { findWorkspaceInvitations { id email roleId expiresAt } }",
+        )
+        .await;
+        assert!(
+            error.is_none(),
+            "a member invitation list is a readable answer, not a refusal: {error:?}"
+        );
+        assert_eq!(
+            data,
+            Some(json!({ "findWorkspaceInvitations": [] })),
+            "the seeded workspace has no invitations, and the carrier answers the list shape"
+        );
+
+        // 4. `verifyTwoFactorAuthenticationMethodForAuthenticatedUser` - an unverified OTP is refused by
+        //    the service, and the stub default was `success: false`.
+        let (error, data) = frame(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { verifyTwoFactorAuthenticationMethodForAuthenticatedUser(otp: \"000000\") \
+             { success backupCodes } }",
+        )
+        .await;
+        let error = error.expect("an unverifiable OTP reaches the strategy service");
+        assert_eq!(
+            error["extensions"]["code"], "BAD_USER_INPUT",
+            "the refusal is the service's own input refusal: {error}"
+        );
+        assert_eq!(
+            data,
+            Some(Value::Null),
+            "a refused non-null carrier root is `data: null`"
+        );
+
+        // 5. `generateTwoFactorAuthenticationBackupCodes`.
+        let (error, data) = frame(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { generateTwoFactorAuthenticationBackupCodes(otp: \"000000\") { backupCodes } }",
+        )
+        .await;
+        let error = error.expect("backup codes reach the step-up guard");
+        assert_eq!(
+            error["extensions"]["code"], "BAD_USER_INPUT",
+            "the step-up guard answers, not the stub: {error}"
+        );
+        assert_eq!(data, Some(Value::Null));
+
+        // 6. `generateTwoFactorAuthenticationRecoveryCode`.
+        let (error, data) = frame(
+            &state,
+            workspace_id,
+            Some(&auth),
+            &format!(
+                "mutation {{ generateTwoFactorAuthenticationRecoveryCode(userId: \
+                 \"{bogus_user}\", otp: \"000000\") {{ recoveryCode expiresAt }} }}"
+            ),
+        )
+        .await;
+        let error = error.expect("a recovery code reaches the target guard");
+        assert_eq!(
+            error["extensions"]["code"], "BAD_USER_INPUT",
+            "the recovery guard answers, not the stub: {error}"
+        );
+        assert_eq!(data, Some(Value::Null));
+
+        // 7. `activateWorkspace` answers the workspace it activated; the reference returned the
+        //    principal's own workspace id for the same document.
+        let (error, data) = frame(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { activateWorkspace(data: { displayName: \"Carrier Test\" }) { id } }",
+        )
+        .await;
+        assert!(
+            error.is_none(),
+            "activating the principal's workspace is not a refusal: {error:?}"
+        );
+        assert_eq!(
+            data.expect("activateWorkspace answers data")["activateWorkspace"]["id"],
+            workspace_id.to_string(),
+            "the carrier activates the principal's workspace, the way REST /auth/workspace/activate does"
+        );
+
+        // 8. a carrier without a principal answers the reference's unauthenticated frame, and a
+        //    validation failure still outranks the guard - the same order measured on the reference.
+        let (error, data) = frame(
+            &state,
+            workspace_id,
+            None,
+            "mutation { stopImpersonation { canRestoreImpersonatorSession } }",
+        )
+        .await;
+        let error = error.expect("a bearer carrier refuses an unauthenticated document");
+        assert_eq!(
+            error,
+            json!({
+                "message": "Missing authentication token",
+                "extensions": {
+                    "code": "UNAUTHENTICATED",
+                    "subCode": "UNAUTHENTICATED",
+                    "userFriendlyMessage": "You must be authenticated to perform this action."
+                }
+            }),
+            "the unauthenticated frame is the reference's measured one"
+        );
+        assert!(data.is_some(), "an auth refusal names the null `data` node");
+        assert_eq!(data, Some(Value::Null));
+
+        let (error, data) = frame(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { impersonate(input: { userId: \"x\" }) { __typename } }",
+        )
+        .await;
+        let error = error.expect("a flat-argument carrier refuses an object argument");
+        assert_eq!(
+            error["message"], "Unknown argument \"input\" on field \"Mutation.impersonate\".",
+            "the argument shape is validated before the guard, as the reference measured: {error}"
+        );
+        assert_eq!(error["extensions"]["code"], "GRAPHQL_VALIDATION_FAILED");
+        assert!(data.is_none(), "a validation failure carries no `data` key");
+        assert_eq!(data, None);
+    }
+
     #[tokio::test]
     async fn the_initiate_otp_provisioning_carrier_refuses_an_impersonation_token_and_a_recovery_hold(
     ) {
@@ -9305,7 +9975,7 @@ mod tests {
                 "This operation cannot be performed with an impersonation login token"
             ),
             "the REST route answers exactly this pair for the same token kind \
-             (`auth/two_factor.rs:1602`, `auth/error.rs:75` -> `metadata/api.rs:106`): {:?}",
+             (`auth/two_factor.rs:1602`, `auth/error.rs:75` -> `metadata/api.rs:108`): {:?}",
             error
         );
         assert_eq!(
@@ -9375,14 +10045,17 @@ mod tests {
             ),
             "the reservation refusal is the REST route's (`auth/two_factor.rs:1631`), and \
              `AuthError::new(403, \"RECOVERY_ENROLLMENT_RESTRICTED\", ..)` reaches the plane through \
-             the fallthrough arm at `metadata/api.rs:111`: {:?}",
+             the fallthrough arm at `metadata/api.rs:119`: {:?}",
             error
         );
-        assert_eq!(
-            error.extensions["subCode"],
-            json!("RECOVERY_ENROLLMENT_RESTRICTED"),
-            "the refusal names the reservation it is enforcing: {:?}",
-            error.extensions
+        assert!(
+            error.extensions.get("subCode").is_none(),
+            "the reference never answers this refusal \
+             (`rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors-root4.txt` item 3 \
+             makes it a ceiling: reaching it requires redeeming a recovery code there), so the arm \
+             may not invent a subCode it has no capture for - the refusal is carried by `code` and \
+             the message above: {:?}",
+            error.to_json()["extensions"]
         );
         assert_eq!(
             method_rows(&state.core_pool, workspace_id).await,
@@ -9499,7 +10172,7 @@ mod tests {
             ),
             "the reference refuses the mutation plane for this root \
              (rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors-root6.txt, LEG \
-             mutation-plane); metadata/api.rs:574 is the gate that refuses it, and the arm's \
+             mutation-plane); metadata/api.rs:580 is the gate that refuses it, and the arm's \
              `if ctx.is_query` guard keeps the answer on the query side"
         );
 

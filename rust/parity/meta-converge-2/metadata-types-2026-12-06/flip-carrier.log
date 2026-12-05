@@ -1,0 +1,64 @@
+BACKUP_IDENTICAL=1
+APPLIED ROOT_TYPE_TEXTS ("webhooks","[Webhook!]!") removed_chars=29
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.71s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::the_paths_the_reference_walks_to_the_new_types_answer_the_reference_chain_when_introspected ... FAILED
+
+failures:
+
+---- metadata::api::selection::tests::the_paths_the_reference_walks_to_the_new_types_answer_the_reference_chain_when_introspected stdout ----
+
+thread 'metadata::api::selection::tests::the_paths_the_reference_walks_to_the_new_types_answer_the_reference_chain_when_introspected' (54312396) panicked at crates/server/src/metadata/api/selection.rs:17425:13:
+assertion `left == right` failed: the reference introspects Query.webhooks as "[Webhook!]!" and the plane renders the same wrapper chain
+  left: "<none>"
+ right: "[Webhook!]!"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::selection::tests::the_paths_the_reference_walks_to_the_new_types_answer_the_reference_chain_when_introspected
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2728 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RC[webhooks-row]=101
+test metadata::api::selection::tests::the_paths_the_reference_walks_to_the_new_types_answer_the_reference_chain_when_introspected ... FAILED
+thread 'metadata::api::selection::tests::the_paths_the_reference_walks_to_the_new_types_answer_the_reference_chain_when_introspected' (54312396) panicked at crates/server/src/metadata/api/selection.rs:17425:13:
+assertion `left == right` failed: the reference introspects Query.webhooks as "[Webhook!]!" and the plane renders the same wrapper chain
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2728 filtered out; finished in 0.01s
+APPLIED OBJECT_FIELD_TYPES ("EnqueueJobsResult","jobs",...) removed_chars=50
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.58s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::the_paths_the_reference_walks_to_the_new_types_answer_the_reference_chain_when_introspected ... FAILED
+
+failures:
+
+---- metadata::api::selection::tests::the_paths_the_reference_walks_to_the_new_types_answer_the_reference_chain_when_introspected stdout ----
+
+thread 'metadata::api::selection::tests::the_paths_the_reference_walks_to_the_new_types_answer_the_reference_chain_when_introspected' (54313216) panicked at crates/server/src/metadata/api/selection.rs:17425:13:
+assertion `left == right` failed: the reference introspects EnqueueJobsResult.jobs as "[EnqueuedJob!]!" and the plane renders the same wrapper chain
+  left: "<none>"
+ right: "[EnqueuedJob!]!"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::selection::tests::the_paths_the_reference_walks_to_the_new_types_answer_the_reference_chain_when_introspected
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2728 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RC[jobs-row]=101
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2728 filtered out; finished in 0.01s
+test metadata::api::selection::tests::the_paths_the_reference_walks_to_the_new_types_answer_the_reference_chain_when_introspected ... FAILED
+thread 'metadata::api::selection::tests::the_paths_the_reference_walks_to_the_new_types_answer_the_reference_chain_when_introspected' (54313216) panicked at crates/server/src/metadata/api/selection.rs:17425:13:
+assertion `left == right` failed: the reference introspects EnqueueJobsResult.jobs as "[EnqueuedJob!]!" and the plane renders the same wrapper chain
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2728 filtered out; finished in 0.00s
+RESTORED_BYTE_IDENTICAL=1
+FLIPSET_DONE=1

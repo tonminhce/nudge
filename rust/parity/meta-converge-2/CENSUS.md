@@ -804,4 +804,394 @@ that tip: `initiateOTPProvisioning` 1 hit, `signUpInWorkspace` 1, `getAuthTokens
 the block**. So relay item 3's and §(e)'s expected closure of **0 rows** is confirmed against 18, not the
 superseded 36.
 
+## `McpServerTool` + the `mcpServers` feature gate (2026-12-05)
 
+Two metadata-plane divergences the tier-2 AI/agents/MCP census measured, implemented on the port and
+pinned. Capture, frames and the not-claimed list live in
+`rust/parity/meta-converge-2/mcp-type-gate/README.md`.
+
+### (a) env fingerprint for every number below
+
+Measured on the lane worktree `.worktrees/meta-converge`, base `HEAD = 24b71ff4`, dirty paths 5,
+`arm64` / macOS `15.7.4`, `CARGO_TARGET_DIR=/tmp/nudge-target-meta-converge`, `-j 1` throughout.
+`nudge_pg_state` = **reachable** (`infra-db-1`, 127.0.0.1:5432), shared Redis `infra-redis-1` untouched,
+no Redis opened by this lane. Gate BL harness was **live** for the whole of this block
+(`pgrep -f 'test-workspac[e].sh' = 1`), so no leg touched `nudge_workspace_test`: the two database pins
+ran against **`nudge_ui_parity`**, the ledger instrument's database, with `--test-threads=1`.
+
+The carrier pin needs the secret that wrapped `nudge_ui_parity`'s single `core."signingKey"` row, and
+`/tmp/nudge-server-ui-parity.env` is not it: `tools/pg-shared.sh`'s `nudge_app_secret_env` answers
+`/tmp/acs-lane.env`. Without that, `issue_login_token` fails with
+`no encryption key matches the envelope key id` — an environment event, not a code verdict, and the same
+failure mode `measure-batch-ledger.sh:112` stamps as `ENV_APP_SECRET_MISMATCH`.
+
+### (b) port change
+
+| leg | file:line |
+| --- | --- |
+| `McpServerTool` in `TYPE_REGISTRY` | `rust/crates/server/src/metadata/api/selection.rs:2165` |
+| `McpServer.tools` child type | `selection.rs:2162` |
+| `OBJECT_FIELD_TYPES` text `[McpServerTool!]!` | `selection.rs:2995` |
+| four `SCALAR_FIELD_TYPES` rows | `selection.rs:3486`–`:3489` |
+| gate predicate (four roots) | `metadata/api/service.rs:2416` |
+| refusal frame | `service.rs:2425` |
+| null-data rule extended to the gated roots | `service.rs:2395` |
+| guard raised at the stub choke point | `metadata/api/handlers.rs:330` (in `stub_root`, `:322`) |
+
+The flag read reuses `crate::ai::flags::is_feature_enabled` (`crates/server/src/ai/flags.rs:10`), whose
+absent-row fallthrough is `false` — the same condition the reference is in (zero `core."featureFlag"`
+rows, counted read-only). No new constant was added to another subsystem's file.
+
+### (c) pins and the counts actually measured
+
+`cargo test -j 1 -p nudge-server --lib` against the fresh test binary
+(`/tmp/nudge-target-meta-converge`, build `CHECK_RC=0`, `/tmp/mc-mcp-check-3.log`):
+
+| pin | file:line | legs | result |
+| --- | --- | --- | --- |
+| `the_metadata_plane_declares_mcp_server_tool_the_way_the_reference_does` | `selection.rs:16701` | 8 facts over 5 asserts | `3 passed` (`/tmp/mc-pin-base-nodb.log`, `2717 filtered out`) |
+| `the_mcp_tool_selection_errors_match_the_measured_reference_frames` | `selection.rs:16756` | 7 documents | included in the same run |
+| `the_mcp_roots_declare_the_probed_reference_argument_shapes` | `selection.rs:16811` | 6 roots x args+type | included in the same run |
+| `the_mcp_feature_flag_gate_covers_the_measured_roots_and_claims_no_more` | `service.rs:9617` | 8 asserts | `2 passed` (`/tmp/mc-pin-base-static.log`) |
+| `the_upload_gate_accepts_the_reference_flag_sets` (extended) | `service.rs` db_tests | +3 | same run |
+| `the_mcp_stub_roots_answer_the_flag_gate_then_their_declared_defaults` | `service.rs:9380` | 9 dispatch answers (4 refused, 4 default, 1 restored) | `1 passed … 8.58s` (`/tmp/mc-pin-db-mcp-2.log`) against `nudge_ui_parity` |
+| `the_initiate_otp_provisioning_carrier_refuses_an_impersonation_token_and_a_recovery_hold` | `handlers.rs:9229` | 2 refusals + row census + recovery restore | `1 passed … 1.28s` (`/tmp/mc-pin-db-carrier-3.log`) |
+
+The first run of the database pin failed for a fixture reason, not a code one: `create_workspace` does not
+build the workspace schema, so `add_user_to_workspace` reported
+`relation "workspace_8qnn….workspaceMember" does not exist` (`/tmp/mc-pin-db-mcp.log`). The pin now calls
+`standard_objects::seed_standard_objects` the way the sibling agent-root pin does
+(`service.rs:9334`), and the 8.58s is real dispatch work rather than the `0.00s` of an early return.
+
+The two pins in `metadata::api::service::db_tests` are `#[test]` logic legs and genuinely ran; the
+`#[tokio::test]` dispatch pin returns early without a live database, so it is recorded as **unmeasured**
+rather than green — a DB-gated pin reporting `1 passed … 0.00s` is a false green.
+
+### (d) flip set — literals uniqueness-verified, rcs pending
+
+Each literal below occurs **exactly once** in its file (verified by an occurrence count, not by eye), so
+`rust/parity/meta-converge-2/flip-once.py` applies it or refuses. The driver is `/tmp/mc-flip-suite.sh`;
+it backs the three files up byte-for-byte and restores them after every leg (no `git checkout` touches the
+lane's uncommitted work), and its baseline leg is `BASELINE_RC=0` with all six pins green
+(`/tmp/mc-flip-mcp.log`).
+
+| id | file | flip |
+| --- | --- | --- |
+| T1 | `selection.rs` | delete the `McpServerTool` `TYPE_REGISTRY` block (`:2164`–`:2168`) |
+| T2 | `selection.rs` | rename that entry to `McpServerToolX` |
+| T3 | `selection.rs` | `[("tools", "McpServerTool")]` → `[]` |
+| T4 | `selection.rs` | the `tools` type text → `[McpServer!]!` |
+| T5 | `selection.rs` | the `annotations` scalar row → `UUID!` |
+| T6 | `service.rs` | drop `"syncMcpServerTools"` from the gate list |
+| T7 | `service.rs` | reword `"Feature flag \"{key}\" is not enabled for this workspace"` |
+| T8 | `service.rs` | the null-data rule ignores the root's own type text |
+| T9 | `handlers.rs` | the guard asked about `"neverAGateRoot"` instead of the operation |
+| T10 | `handlers.rs` | the impersonation comparison pointed at a provider no token carries |
+| T11 | `handlers.rs` | the **pre-write** recovery reservation removed |
+| T12 | `handlers.rs` | the **post-write** recovery reservation removed |
+
+T10–T12 cover the carrier refusals committed in `24b71ff4`, which have never had a flip rc either.
+**All twelve rcs are PENDING** (`/tmp/mc-flip-mcp.log` carries them when the suite ends), as is the wide
+run and the type-tier re-measure. The arm census was re-measured on this tree and did **not** move:
+`479 served / 164 armed / 21 public-listed / 316 unarmed` (`/tmp/mc-census-arms.txt`), because this block
+adds a type and a guard without adding or removing a root.
+
+### (e) finding: `24b71ff4` does not compile its test target
+
+`cargo test --lib` on the committed tip fails with five errors inside
+`the_initiate_otp_provisioning_carrier_refuses_an_impersonation_token_and_a_recovery_hold`
+(`/tmp/mc-mcp-check.log`, `CHECK_RC=101`): `error.code.as_str()` at `handlers.rs:9302`/`:9371` of that
+revision (`GraphQlError::code` is `&'static str`, and `str::as_str` is unstable — E0658), a
+move-out-of-index for the `(extensions["subCode"], extensions["userFriendlyMessage"])` tuple (E0507), and
+a temporary dropped while borrowed at `:9268` (E0716). The commit was pushed while the build window was
+closed, so its pins never ran. This tip fixes all five, re-measures the anchors in
+`initiateOTPProvisioning/README.md` (+13 lines from the guard edit), and only then runs the carrier legs.
+
+### (f) expected ledger effect
+
+**0 rows** of the published 18 (`rest-route-extra`, all `/auth/*`). The two rows closed here are census
+rows in `rust/parity/coverage-census-2026-12-05/report.md:40-41`, not ledger rows — the same gap relay
+item 3 records: the differ does not score a type's presence or a feature-flag refusal today.
+
+### (g) ceilings this block adds
+
+- `createMcpServer` / `updateMcpServer` gate state: **unobservable**. Validation outranks the guard on
+  the reference, so an invalid-by-construction probe never reaches it, and a well-formed probe would
+  insert a row only the gated `deleteMcpServer` could remove from a read-only database.
+- `McpServerTool` field **order**: not pinnable across planes (reference declaration order vs the
+  registry's alphabetical order); only the set and each type text are asserted.
+- The port over-refuses a foreign labelled origin on the login-token carrier
+  (`assert_origin_serves_workspace`, `handlers.rs:3125`) where the reference answers normally for all
+  four host shapes (`initiateOTPProvisioning/carrier-gap-origin-frames.json`, 11 legs). Left in place:
+  relaxing a live auth guard is a security call, not a parity call, and it is recorded as a divergence.
+
+## CO-1 re-measured per class, the eleven types pinned, and the instrument blind spot (2026-12-06)
+
+### (a) the reference rule is per-code, not blanket
+
+The coordinator's challenge was correct as a method: the CO-1 sentence "the reference carries no
+`extensions.subCode`" was generalised from ONE frame. Re-measured 2026-12-06 against the live reference
+with a token whose aliveness was proven by payload (`__type(name:"Webhook")` returned `data.__type`, not
+an HTTP status), key sets in
+`rust/parity/meta-converge-2/co1-envelope-2026-12-06/ref-keysets-2026-12-06.md` (probes: the two scripts
+beside it). READ-ONLY: every leg is introspection or an invalid-by-construction id, and
+`findWorkspaceInvitations` counted **1 row before and 1 row after** the two mutation legs.
+
+| class | reference keys | port keys | verdict |
+| --- | --- | --- | --- |
+| expired / garbage token (`UNAUTHENTICATED`) | code, subCode, userFriendlyMessage (OBJECT `z+7x/s`) | code, subCode, userFriendlyMessage (STRING) | slot set agrees, **type diverges** |
+| `BAD_USER_INPUT` ("Unknown token error.") | code, subCode `INVALID_INPUT`, userFriendlyMessage (OBJECT `t7SpQO`) | code, subCode `INVALID_INPUT`, userFriendlyMessage (STRING) | subCode ≠ code on both planes; **type diverges** |
+| `INTERNAL_SERVER_ERROR` refusal ("Invalid appToken", uuid-syntax) | code, userFriendlyMessage (STRING) | code, userFriendlyMessage (STRING) | agrees, **no subCode either side** |
+| `GRAPHQL_VALIDATION_FAILED` (unknown field, missing arg, introspection-disabled) | code only | code only | agrees (pinned at `metadata/api.rs:1115`) |
+
+So `metadata/api.rs:99-107` keeps its own stamp (and the object the string catalogue later flattens),
+`:108-118` keep theirs, and only the fallthrough `_ => Self::internal(message),` at `metadata/api.rs:119`
+stamps nothing. CO-1 removed the trailing unconditional `mapped.with_sub_code(error.code)` that sat after
+the `match` — it did not remove any arm's stamp.
+
+Anchor corrections for the relay: the coordinator's `metadata/api.rs:112` is the **UNAUTHENTICATED arm**
+(`Self::unauthenticated(message).with_sub_code(error.code)`), which must keep its stamp; the blanket line
+was after the match. Their `auth/account_tokens.rs:1553/:1556` anchor names no subCode site on this tip —
+`grep -c 'sub_code\|subCode'` in that file is 0 and the file is not in this diff.
+
+The flattening that produces the type divergence is `handlers.rs:2187-2202`: it reads the object's
+`message` and re-renders it with `with_user_friendly_message(&message)`, and when no object exists it
+fills the slot from `auth_friendly_message(error.code)`. Closing the class needs the reference's
+catalogue ids (`z+7x/s`, `t7SpQO`), which are captures, not literals — recorded as a ceiling below.
+
+### (b) pins
+
+* `the_auth_envelope_carries_the_extension_key_set_the_reference_stamps_per_class`
+  (`metadata/api/handlers.rs:9545`) — four legs: the `UNAUTHENTICATED` key set + `subCode == code` + the
+  measured STRING (labelled DIVERGENCE with the reference's OBJECT verbatim), the `INVALID_INPUT` code
+  vs subCode split + its own type divergence, the `INTERNAL_SERVER_ERROR` two-slot set with no subCode,
+  and a mapped guard (`FORBIDDEN_EXCEPTION`) keeping its slot. Baseline `RC=0`, `1 passed`.
+* `handlers.rs:8051` (the class-validator leg the coordinator pointed at as `:8055`) now asserts the
+  whole key set `["code", "userFriendlyMessage"]`, measured live for both literals
+  (`inviteHash: "short"` and `""`), not only the missing key.
+* `handlers.rs:9931` (recovery-hold refusal) was re-pinned to **absence**: the reference frame for that
+  refusal is a documented ceiling
+  (`rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors-root4.txt` item 3 — reaching it
+  requires redeeming a recovery code in the reference), so the arm may not invent a subCode for a frame
+  nobody captured. The `code` and the message still name the reservation.
+
+### (c) flip proofs, all measured this batch
+
+| flip | site | rc | what went red |
+| --- | --- | --- | --- |
+| F1 | `"Webhook"` registry entry → `"WebhookX"` | 101 | all four type pins |
+| F2 | `("ObjectRecordEvent", "action", "DatabaseEventAction!")` stripped of `!` | 101 | the wrapper-chain pin |
+| F3 | `&[("role", "Role")]` → `&[]` | 101 | the carrier-reachability pin |
+| F4 | `CREATED`/`UPDATED` swapped in `DatabaseEventAction` | 101 | the enum-order pin + `the_enum_value_registries_keep_the_reference_value_declaration_order` |
+| F5 | `("deleteWebhook", "Webhook")` added to `ROOT_FIELDS` | 101 | the gap-canary pin (see (e)) |
+| blanket | `metadata/api.rs:119` → `Self::internal(message).with_sub_code(error.code)` | 101 | the new key-set pin, refusal leg: `left: ["code","subCode","userFriendlyMessage"]` |
+| instrument | `"userFriendlyMessageKind"` removed from `ERROR_ENVELOPE_FIELDS` | 1 `SELFTEST_RC` | the exact kind leg message fired |
+
+`FINAL_TREE=identical` / `RESTORED=ok` on every restore, `BASELINE_RC=0` before the blanket flip, and
+`python3 tools/api-surface-diff.py --differ-fidelity-selftest` → `SELFTEST_RC=0` with the slot in place.
+`cargo fmt --all --check` = 0 and `cargo clippy -j 1 -p nudge-server --all-targets -- -D warnings` = 0 on
+this tree.
+
+### (d) instrument change that the measurement justified
+
+`envelope()` (`tools/api-surface-diff.py:5300`) normalised `userFriendlyMessage` to its inner text, so an
+object on one plane and the same string on the other compared EQUAL — the exact class the 2026-12-06
+capture shows. A `userFriendlyMessageKind` slot (`object` / `string` / `absent`) is now captured, added to
+`ERROR_ENVELOPE_FIELDS`, and scored by three synthetic legs (object-vs-string fires, object-vs-object with
+different text does not, and the three shape names are asserted).
+
+### (e) the new gap this block found and did not silently close
+
+`validate_selection` gates on `ROOT_FIELDS` membership: 358 rows, **0 of them wrapped** in `!`/`[...]`
+(measured on `selection.rs:4258`-`:4829`). `createWebhook` / `deleteWebhook` are not in that table, so
+declaring the `Webhook` type does NOT put its subtree under the validator — the port over-accepts
+`mutation { deleteWebhook(id: "...") { zzzq } }` where the reference refuses unknown fields. Pinned as a
+canary (`selection.rs:17409`) with a control on a tabled root (`mcpServers` → `McpServerTool` refusal),
+and F5 above proves the canary goes RED the moment someone tables the carriers, so the row cannot rot.
+
+### (f) a fixture bug in my own carrier pin, measured to the raise site
+
+`the_seven_auth_carriers…` leg 2 was red twice, both times because my fixture could not exist:
+`user_workspace_id: None` hits `auth/workspace_lifecycle.rs:833-836`, which reuses
+`IMPERSONATE_VIA_API_KEY_MESSAGE` for a missing user-workspace row, and after that
+`workspace_lifecycle.rs:1256-1259` refuses an unprivileged caller before `load_target_party`
+(`workspace_lifecycle.rs:705-726`) can answer the reference's target-lookup refusal. Fixed by the
+scenario's missing state (`user_workspace_id: Some(workspace_id)` plus
+`UPDATE core."user" SET "canImpersonate" = true`), not by moving the assertion.
+
+### (g) environment class separated, and what is parked
+
+Exporting `TEST_REDIS_URL` / `TEST_METADATA_REDIS_URL` from `nudge_redis_url_live` (no literal port) moved
+the module from `411 passed / 8 failed` to `418 passed / 1 failed`; the remaining failure is (f), whose
+fix is unproven until the leg re-runs. Parked at the coordinator's instruction until the canonical gate is
+finished: that re-run, T12, and any other `nudge-server` db_test. Evidence already recorded against the
+attribution: `grep -c '^HARNESS_LOCK_WAIT'` = 0 in `gate-BM`, `gate-BM3`, `gate-BM4`; `3D000` = 0 in all
+three; the three blamed db legs appear 0 times in `gate-BM4-harness.log`, which carries only 2
+`test result:` lines because it failed fast on
+`record_index::tests::the_frozen_column_rules_are_live_and_carry_the_measured_ladder`
+(`crates/front-app/src/record_index.rs:6850`) against `style.css:337` `width: fit-content`, changed by
+`3d45db52` without updating that pin.
+
+### (h) ceilings this block adds
+
+* `userFriendlyMessage` **catalogue ids** for `INVALID_INPUT` (`t7SpQO`) and any other arm: the ids are
+  only observable through the reference's translation catalogue, so the port's flattening stays a
+  divergence with both frames captured, not a fix invented from prose.
+* The recovery-hold refusal frame on the reference (see (b)).
+* `Role`'s field set: the reference token expired mid-campaign earlier, so `Webhook.role` is declared and
+  resolved through the existing `Role` entry (`selection.rs:598`) but its field-by-field set against the
+  reference stays open.
+
+## 2026-12-06 (i) the eleven declarations, measured against the capture rather than against prose
+
+The coordinator's `rust/parity/metadata-missing-types/ref-type-shapes.json` is not on `origin/main`
+(`7994ad3b`): it exists only in the gate worktree at `f579f0e1`. A byte copy now rides with this lane at
+`metadata-types-2026-12-06/ref-type-shapes.json` so the pin's evidence survives the fold.
+
+`metadata-types-2026-12-06/diff-shapes.py` parses the tables the port ships out of
+`crates/server/src/metadata/api/selection.rs` and diffs each of the eleven against that capture. It reads
+`TYPE_REGISTRY` (`:35`), `UNION_REGISTRY` (`:2731`), `OBJECT_FIELD_TYPES` (`:2936`),
+`SCALAR_FIELD_TYPES` (`:3317`), `ROOT_FIELDS` (`:4258`), `ROOT_TYPE_TEXTS` (`:4831`) and
+`ENUM_VALUES` (`:8161`), so the comparison is against the same literals the validator uses. Control run:
+
+    PARSED registry_types=260 enum_types=110 object_type_owners=47 scalar_type_owners=88
+    SCOPED=11 SHAPE_DIVERGENT=0 REACHABLE=3 CARRIERLESS=8
+    ROOT_REACHABLE=1/11 Webhook
+
+Every reference field is present, no port-only field was added, each field's stored wrapper chain equals
+the reference's (`NON_NULL<LIST<NON_NULL<String>>>` -> `[String!]!`), each relation target is tabled, and
+every non-scalar type a reference field names resolves somewhere: `DatabaseEventAction` and
+`MetadataEventAction` in `ENUM_VALUES`, `Role`, `RowLevelPermissionRule`, `RowLevelPermissionPredicate`
+and `RowLevelPermissionPredicateGroup` in `TYPE_REGISTRY`. `McpServerTool`'s four fields match too, the
+twelfth name in the block.
+
+Shape and reachability are counted apart on purpose. The eight in `CARRIERLESS_TYPES` are declared with
+the reference's exact shape and nothing returns them: `Webhook` is the only one a client can arrive at
+through a root (`createWebhook`/`updateWebhook`/`deleteWebhook` in `ROOT_TYPE_TEXTS`, `:4842`).
+`ObjectRecordEvent` and `ObjectRecordEventProperties` have tabled parents, but those parents are
+themselves carrierless, which is why the reachability number is computed transitively from the root set
+instead of by counting relations. Adding the missing carrier rows is the eleven-carrier-arm item already
+deferred in this file, not a shape problem.
+
+`sabotage.py` breaks one property per leg against copies of the source and requires the instrument to
+name it: `S1-field-dropped`, `S2-nonnull-lost`, `S3-type-untabled`, `S4-relation-target-untabled`,
+`S5-enum-deleted`, `S6-root-carrier-deleted`, `S7-all-webhook-roots-deleted` all BITE
+(`SABOTAGE_FAILED=0`, `shape-diff-sabotage.txt`). S6/S7 move `ROOT_REACHABLE` while
+`SHAPE_DIVERGENT` stays `0`, which is what keeps the two claims from being read as one.
+
+An earlier hand-written version of the same instrument reported `NOT DECLARED` for all eleven. Two bugs,
+both silent: it searched `&[` after the const's name and landed on the type annotation
+(`const TYPE_REGISTRY: &[RegistryEntry] = &[`), and its tuple regex demanded the compact one-line form so
+rustfmt's multi-line entries with a trailing comma never matched. Both mutations were caught and fixed
+before the run above; the lesson is that a parse failure and an absent contract look identical, which is
+the same trap as a failed query returning an empty list.
+
+Pure-unit leg on the tip, no database touched: `the_metadata_plane_declares_the_eleven_object_types_the_census_found_absent`,
+`the_declared_object_types_answer_the_reference_wrapper_chain_per_field`,
+`the_new_object_types_reach_the_registry_through_their_carrier_fields`,
+`the_event_action_enums_answer_the_reference_labels_in_the_reference_order`,
+`the_metadata_plane_declares_mcp_server_tool_the_way_the_reference_does`,
+`the_auth_envelope_carries_the_extension_key_set_the_reference_stamps_per_class` ->
+`test result: ok. 6 passed; 0 failed; 2722 filtered out`, `PURE_RC=0`, `ERROR_LINES=0`.
+
+## 2026-12-06 (j) the carrier chains, measured on the reference, then folded
+
+`diff-shapes.py` proves shape; it cannot prove a type is served. The instrument reported
+`SHAPE_DIVERGENT=0` but `ROOT_REACHABLE=1/11` (only `Webhook`) and `CARRIERLESS=8`, so the question
+became: does the reference itself reach those eight from a root, or are they declared-but-unreachable
+there too? `mc-ref-carriers.py` answers it read-only against `http://127.0.0.1:3001/metadata` with the
+token's liveness proved by payload (`__type(name:"Webhook")` returns `{name: Webhook, kind: OBJECT}`;
+an expired token would return an errors frame, not data).
+
+Measured, not assumed:
+
+- reference metadata schema: **730 types introspected, 377 with fields, 419 reachable from a root**;
+  query roots **162**, mutation roots **299**, subscription roots **5** — the same three root counts the
+  published backend census holds, which is the cross-check that the capture came from a live schema.
+- **all eleven targets are reachable in the reference** (`REF_REACHES[*]=yes`), each through one named
+  parent slot. So the port's eight carrierless rows are a real gap, not a reference-side artefact.
+- the parents: `EnqueueJobsResult.jobs -> [EnqueuedJob!]!`, `EventLogQueryResult.pageInfo ->
+  EventLogPageInfo!`, `EventSubscription.metadataEvents -> [MetadataEvent!]!`,
+  `EventSubscription.objectRecordEventsWithQueryIds -> [ObjectRecordEventWithQueryIds!]!`,
+  `MarketplaceAppRole.{objectPermissions,fieldPermissions}`, and roots `Query.webhooks`,
+  `Query.webhook`, `Query.getPermissionFlags`, `Mutation.upsertRowLevelPermissionRules`.
+- `ROOT_TYPE_TEXTS` is the **only** table that gives a root its introspected type
+  (`selection.rs:13414`); `ROOT_FIELDS` is the validation table and `operation_kind::ROOT_KINDS` is only
+  the name list. That is why a root can be dispatched by the handler (`handlers.rs:140` `list_webhooks`,
+  `roles.rs:18` `get_permission_flags`) and still introspect with no type.
+
+Two instrument bugs died before the number was believed: an operation written without `query{ }` reads
+`Syntax Error: Unexpected Name "__schema".` and looks like an empty schema, and a hand-counted nested
+selection was brace-unbalanced (`Syntax Error: Unexpected "}".`) — the selection is now built by
+`type_sel(depth)` rather than counted.
+
+`mc-carrier-gap.py` diffs the captured slots against the port's tables. Control:
+`MISSING_REF_CARRIER_SLOTS=13`. After this commit's fold it is **3**:
+
+- added to `OBJECT_FIELD_TYPES`: the four parent field rows above (the parents already named those
+  fields in `TYPE_REGISTRY`, so no registry edit was needed);
+- added to `ROOT_TYPE_TEXTS`: `("webhooks","[Webhook!]!")`, `("getPermissionFlags","[PermissionFlag!]!")`,
+  `("upsertRowLevelPermissionRules","UpsertRowLevelPermissionRulesResult!")`;
+- re-measured: `ROOT_REACHABLE` **1/11 -> 9/11**, `CARRIERLESS` **8 -> 2**.
+
+The three that remain are deliberate, not overlooked:
+
+1. `MarketplaceAppRole.fieldPermissions` / `.objectPermissions` — the port does not table
+   `MarketplaceAppRole` at all, and the reference reaches it through `MarketplaceAppDetail.roles`, which
+   the port does not table either. Closing these two is **two more type declarations beyond the 11+1
+   spec**; their reference shapes are captured (`ref-parent-shapes.txt`) so the brief can be written
+   without another probe.
+2. `Query.webhook` (singular) — the reference types it **nullable** (`webhook -> Webhook`), and a
+   nullable `ROOT_TYPE_TEXTS` row flips `root_declares_nullable_data` (`selection.rs:13607`), which
+   `handlers.rs:325` and `service.rs:2435` read to choose the error envelope. The port dispatches it
+   (`handlers.rs:141 get_webhook`), so the row is truthful — but the behaviour change needs the DB legs,
+   so it waits for the harness window instead of riding in blind.
+
+No reference mutation was probed for this section: the frame for `mutation { deleteWebhook(id:"…"){ zzzq } }`
+would require a write-shaped operation on a read-only host, so the `ROOT_FIELDS` strengthening that
+would make those subtrees validated stays recorded as an open row rather than being asserted from prior
+knowledge.
+
+New pure pin: `the_paths_the_reference_walks_to_the_new_types_answer_the_reference_chain_when_introspected`
+walks `__type(name:"<owner>"){fields{name type{…}}}` through `introspection_type_answer` — the function
+the served introspection calls — for all seven slots and renders the wrapper chain back to the shorthand
+(`introspected_type_text`), so a dropped `!` or `[]` fails by name, not by count.
+
+Module-wide pure run on the working tree (`/tmp/mc-module-pure.log`, no `NUDGE_TEST_DATABASE_URL`,
+`GATE_AT_START=0`, `GATE_AT_END=0`): `419 passed; 1 failed`. The failure is
+`metadata::api::events::tests::redis_collection_tokens_are_opaque_scoped_and_rotate_on_mutation` panicking
+at `events.rs:825` on `TEST_METADATA_REDIS_URL: NotPresent` — a harness-env leg, the file is byte-identical
+to `origin/main`, and it is outside this lane's diff. It is green under the canonical harness, which
+exports that variable; it is recorded here so a future reader does not mistake it for a product red.
+
+Leg markers after the fold (`/tmp/mc-carrier-legs.log`): `FMT_WRITE_RC=0`, `FMT_CHECK_RC=0`,
+`PURE_RC=0` with `test result: ok. 7 passed; 0 failed; 2722 filtered out` (the filter list grew from six
+names to seven, so the new pin is in the count), `CLIPPY_RC=0`, `ERROR_LINES_TOTAL=0`.
+
+## 2026-12-06 (k) the fold proven non-vacuous, and the sabotage suite re-anchored
+
+Flip proof on the new pure pin (`/tmp/mc-flip-carrier.log`, tree restored from a copy — the working
+diff was uncommitted, so `git checkout --` was never used):
+
+- deleting `ROOT_TYPE_TEXTS ("webhooks","[Webhook!]!")` (29 chars) ->
+  `the_paths_the_reference_walks_to_the_new_types_answer_the_reference_chain_when_introspected`
+  panics at `selection.rs:17425`, `test result: FAILED. 0 passed; 1 failed; 2728 filtered out`,
+  `FLIP_RC[webhooks-row]=101`;
+- deleting `OBJECT_FIELD_TYPES ("EnqueueJobsResult","jobs","[EnqueuedJob!]!")` (50 chars) -> same pin,
+  same line, `FLIP_RC[jobs-row]=101`;
+- `RESTORED_BYTE_IDENTICAL=1`, and the post-restore diff is still exactly `+66` in `selection.rs`.
+
+`sabotage.py` had to be re-anchored after the carrier rows landed, and the reason is worth recording:
+legs S6/S7 asserted the literal `ROOT_REACHABLE=1/11`, which was true before the fold and false after
+it, so two real detections read as NO-BITE. The expectations are now **property** assertions read back
+from the control run — the mutation must strictly lower root-reachability and strictly raise the
+carrierless count while `SHAPE_DIVERGENT=0` holds — so they survive the next fold. One further correction
+in the same pass: the helper also demanded `rc == 1`, but the instrument exits on shape divergence only
+(the carrier claim is gated by the Rust pin, not by the script), which made all four carrier legs read
+NO-BITE. Final suite, `shape-diff-sabotage-after.txt`: `CONTROL rc=0 match_rows=11 root_reach=9/11
+carrierless=2`, S1–S9 all **BITES**, `SABOTAGE_FAILED=0`, `SAB_AFTER_RC=0`.
+
+Carrier gap re-measured against the reference capture (`carrier-gap-after.txt`):
+`MISSING_REF_CARRIER_SLOTS` **13 -> 3**, with the residue named in section (j) — the two
+`MarketplaceAppRole.*` slots that need two more type declarations, and `Query.webhook` whose reference
+type is nullable and therefore couples to `root_declares_nullable_data`.
