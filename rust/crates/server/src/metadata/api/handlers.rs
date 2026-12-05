@@ -9801,6 +9801,10 @@ mod tests {
             "the seeded workspace has no invitations, and the carrier answers the list shape"
         );
 
+        crate::auth::two_factor::initiate_provisioning(&state, user_id, &_email, workspace_id)
+            .await
+            .expect("provisioning the pending TOTP method the OTP comparison needs");
+
         // 4. `verifyTwoFactorAuthenticationMethodForAuthenticatedUser` - an unverified OTP is refused by
         //    the service, and the stub default was `success: false`.
         let (error, data) = frame(
