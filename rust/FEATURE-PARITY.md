@@ -7516,3 +7516,51 @@ query — `find_many` with `filter: {id: {in: record_ids}}` — or in the plan t
 `workflow/actions/exec.rs:1797-1799`). That belongs to the workflow lane's own refactor of
 `workflow/actions/live.rs` (+115/-13) and `workflow/filter.rs` (+583/-139); it is not a coordinator
 edit.
+
+## RESUME (2026-12-05 19:53Z, coordinator turn)
+
+Published state: `origin/main` is still `316c2363` (batch BM6). Nothing has been pushed since, because no
+batch has produced a `GATE_DONE` since BM6. Local `main` is `6a598726` and carries, in order: the
+BM9 fold of five lane tips (`meta-converge-2` `9f00efb5`, `workflow-tier` `f0ac3a51`, `front-ui`
+`7e20188d`, `coverage-census` `bcf26216`, `dto-field-parity` `40bffd89`), the auth lane's tip
+(`1b4f5e2e`), the five spliced ledger row blocks, the two-factor scenario fix, the re-anchored
+welcome-plane pin, the harness-database guard, the adopted-metadata-redis flush, the bounded aggregate
+drop, and the reference carrier-root map.
+
+Ledger movement already measured and in the tree: `coverage-census-rows` OPEN 23 -> 31 and CLOSED 9 ->
+20, `front-ui-rows` OPEN 0 -> 3, `dto-field-rows` OPEN 11 / CLOSED 6 (a new block), `workflow-rows`
+spliced, `TOTAL_STATE_MARKERS` 48 -> 88. The census lane's own measurement closes the CC-19..CC-22
+cluster (12/12 types present, 10 order-divergent -> CC-30) and moves CC-23 from 129 to 117 ref-only
+type names.
+
+What is still red and why (each measured, none hypothetical):
+- the two-factor carrier pin failed because the port's provisioning call needs redis and the harness's
+  redis refused connections mid-leg (`{"message":"Connection refused (os error 61)"}` inside the
+  refusal the pin compares) - an environment event, not a frame bug;
+- the same leg's other 47 failures are the same class: metadata events with collection tokens, webhook
+  delivery waits, record-export fixtures - all of them reach redis;
+- the run's own stamps carry the verdict: read `HARNESS_REDIS_REFUSALS` from
+  `/tmp/gate-BM9-chain.log`; a non-zero value means the harness's private redis died under memory
+  pressure (usable RAM was 867 MiB, swap 4648/6144 MiB). Kill the lane servers on 3076/3077/3093/3097
+  before a gate and the redis survives;
+- `workflow::actions::live::live_step_db_tests::a_live_round_robin_pick_walks_the_candidates_in_id_order`
+  is a genuine fold regression in the workflow lane's own refactor (`workflow/actions/live.rs` +115/-13,
+  `workflow/filter.rs` +583/-139, `PICK_FAILED_TO_COUNT_MESSAGE` moved to `workflow/actions/exec.rs:1797`).
+  It belongs to that lane; do not rewrite their executor from the coordinator.
+
+Queued and automatic: `/tmp/gate-bm9-third.sh` (background id `b6vdiogn2`) waits for the machine to be
+idle, runs the canonical gate over the current tree, and publishes only if `GATE_DONE` is present.
+
+Next blocks, in the order that unblocks the most:
+1. the workflow lane fixes the pick leg and pushes `feature/workflow-tier`; the fold takes it;
+2. the meta-converge lane adds the 44 `ROOT_TYPE_TEXTS` edges from
+   `rust/parity/coordinator/root-type-edges-missing-2026-12-06.md` - 703 of the 760 missing field
+   units, and the only lever that moves `dtoFields 83.3%`;
+3. the auth lane removes the remaining route registrations using the measured carrier map at
+   `rust/parity/auth-transport-2/carrier-root-map-2026-12-06.md` (every one of the fifteen port-only
+   paths has a named reference carrier root with its argument list) and moves the battery legs in
+   `rust/tools/**/*.sh` with it;
+4. the coverage-census lane converts the motion and hotkey tiers into scored rows (MO-1, KS-1) and
+   re-measures CC-19..CC-23 on the folded tree;
+5. UI-1: `ui-parity-diff` still holds 1607 lines with no `OPEN` marker - the frontend tier needs the
+   census row grammar before any parity claim can be made about items (2) and (3).
