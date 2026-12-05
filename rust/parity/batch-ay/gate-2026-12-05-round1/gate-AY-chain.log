@@ -1,0 +1,22 @@
+[2026-12-05T02:16:44Z] start batch=AY tip=7ee834ef origin_main=233d080c
+FMT_RC=0
+[2026-12-05T02:16:47Z] fmt leg rc=0 (0 output lines)
+CLIPPY_RC=0
+[2026-12-05T02:17:02Z] clippy leg rc=0 (0 error tags, 1 nudge-server checking lines)
+WASM_CLIPPY_RC[nudge-front-core --lib]=0
+[2026-12-05T02:17:03Z] wasm clippy leg nudge-front-core --lib rc=0 (0 error lines, 1 checking lines)
+WASM_CLIPPY_RC[nudge-front-ui --lib]=0
+[2026-12-05T02:17:05Z] wasm clippy leg nudge-front-ui --lib rc=0 (0 error lines, 1 checking lines)
+WASM_CLIPPY_RC[nudge-front-app --bins]=0
+[2026-12-05T02:17:11Z] wasm clippy leg nudge-front-app --bins rc=0 (0 error lines, 1 checking lines)
+[2026-12-05T02:17:11Z] harness precheck free_kib=81230680 db_state=reachable
+[2026-12-05T02:17:11Z] harness leg start (canonical test-workspace.sh)
+HARNESS_RC=0
+HARNESS_RESULT_LINES=11
+HARNESS_DB_STATE=reachable
+HARNESS_DB_LOSS_LINES=0
+HARNESS_REDIS_REFUSALS=0
+[2026-12-05T02:25:42Z] harness leg rc=0 passed=3545 failed=0 db_state=reachable db_loss_lines=0 redis_refusals=0 transitions=0
+[2026-12-05T02:25:42Z] batch AY legs GREEN, marker /tmp/gate-AY-legs-green written
+[2026-12-05T02:25:42Z] the caller writes /tmp/gate-AY-done only after the verdict commit and a PUSH_RC=0
+GATE_DONE

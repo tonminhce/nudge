@@ -80,6 +80,7 @@ jobs:
           cargo test -p nudge-server -- --test-threads=1 \
             permissions::kernel::db_tests \
             auth::middleware::tests \
+            query::entry::workspace_cache::db_tests \
             query::runner::create::db_tests \
             webhook::service::tests \
             | tee /tmp/nudge-db-suite.log
@@ -87,6 +88,7 @@ jobs:
             permissions::kernel::db_tests::an_application_token_collapses_the_main_roles_when_the_member_holds_the_application_role \
             permissions::kernel::db_tests::a_member_without_roles_is_denied_record_access \
             auth::middleware::tests::the_application_authorization_gates_the_access_token \
+            query::entry::workspace_cache::db_tests::cached_workspace_is_reused_until_metadata_moves \
             query::runner::create::db_tests::an_api_key_actor_persists_the_api_source_and_the_key_name \
             webhook::service::tests::a_record_webhook_burst_is_metered_and_dropped_at_enqueue \
             webhook::service::tests::an_exhausted_bucket_still_delivers_the_admitted_events_through_the_worker \

@@ -872,6 +872,23 @@ html.dark {
   z-index: 8;
 }
 
+.record-table-row[data-focused="true"] div.table-cell:not(:first-of-type),
+.record-table-row[data-active="true"] div.table-cell:not(:first-of-type) {
+  background-color: var(--t-accent-quaternary);
+  border-color: var(--t-border-color-medium);
+}
+
+.record-table-row[data-focused="true"] div.table-cell:nth-of-type(2),
+.record-table-row[data-active="true"] div.table-cell:nth-of-type(2) {
+  box-shadow: inset 1px 0 0 var(--t-border-color-medium);
+}
+
+.record-table-row[data-focused="true"] div.table-cell:last-of-type,
+.record-table-row[data-active="true"] div.table-cell:last-of-type {
+  border-radius: 0 var(--t-border-radius-sm) var(--t-border-radius-sm) 0;
+  border-right: 1px solid var(--t-border-color-medium);
+}
+
 .record-table-head > .cell-checkbox {
   display: block;
 }
