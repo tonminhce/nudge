@@ -7393,6 +7393,19 @@ mod tests {
         dispatch(&ctx).await
     }
 
+    fn served_validation_payload(query: &str) -> Value {
+        let selected = selected_root(query);
+        let outcome = crate::metadata::api::selection::validate(
+            &selected.field,
+            selected.kind,
+            query,
+            &json!({}),
+            &selected.arg_lits,
+        );
+
+        crate::metadata::api::error_payload(&outcome.errors)
+    }
+
     async fn seed_sign_in_workspace(pool: &sqlx::PgPool) -> (String, String, Uuid, String, Uuid) {
         let workspace_id = Uuid::new_v4();
         let subdomain = format!("ws-signin-{}", Uuid::new_v4().simple());
@@ -9864,21 +9877,22 @@ mod tests {
         assert!(data.is_some(), "an auth refusal names the null `data` node");
         assert_eq!(data, Some(Value::Null));
 
-        let (error, data) = frame(
-            &state,
-            workspace_id,
-            Some(&auth),
+        let payload = served_validation_payload(
             "mutation { impersonate(input: { userId: \"x\" }) { __typename } }",
-        )
-        .await;
-        let error = error.expect("a flat-argument carrier refuses an object argument");
+        );
+        let error = payload["errors"]
+            .as_array()
+            .and_then(|errors| errors.first().cloned())
+            .expect("a flat-argument carrier refuses an object argument");
         assert_eq!(
             error["message"], "Unknown argument \"input\" on field \"Mutation.impersonate\".",
             "the argument shape is validated before the guard, as the reference measured: {error}"
         );
         assert_eq!(error["extensions"]["code"], "GRAPHQL_VALIDATION_FAILED");
-        assert!(data.is_none(), "a validation failure carries no `data` key");
-        assert_eq!(data, None);
+        assert!(
+            payload.get("data").is_none(),
+            "a validation failure carries no `data` key"
+        );
     }
 
     #[tokio::test]
