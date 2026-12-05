@@ -1,0 +1,32 @@
+# core-plane spelling inventory (2026-12-05T07:22:15Z, tip d04e450e)
+# catalog = CORE_ROOT_FIELDS entry (block-scoped), arm = guarded match arm,
+# dispatch = field.name test, classify = schema.rs test, publish = field_entry in the
+# spec table, hide = name listed in a CORE_HIDDEN_INTROSPECTION_* const
+
+root               | catalog   | arm     | dispatch   | classify    | publish     | hide     | verdict
+recordPermissions  | catalog   | arm@3988| none       | none        | pub@5177    | none     | OK
+coreWorkflows      | catalog   | arm@3991| none       | none        | none        | none     | OK
+createFileUpload   | catalog   | arm@3994| none       | none        | pub@5359    | none     | OK
+completeFileUpload | catalog   | arm@4014| none       | none        | pub@5369    | none     | OK
+answerToolCall     | catalog   | arm@4018| none       | none        | none        | none     | OK
+search             | none      | none    | disp@1038  | cls@1844    | pub@5158    | hide@5717| OK
+
+# every guarded-string spelling of the unpublished root
+rust/crates/server/src/query/entry/graphql.rs:497:        RootClassification::Workspace => name != "search",
+rust/crates/server/src/query/entry/graphql.rs:1038:    if field.name == "search" {
+rust/crates/server/src/query/entry/graphql.rs:8834:            .find(|field| field["name"] == "search")
+rust/crates/server/src/query/entry/graphql.rs:13609:                .all(|field| field["name"] != "search"),
+rust/crates/server/src/query/entry/graphql.rs:13637:            .find(|field| spec_name(field) == "search")
+rust/crates/server/src/query/entry/schema.rs:1844:    if root_field == "search" || schema.resolver(root_field).is_some() {
+
+# the CORE_ROOT_FIELDS block and the hide consts
+graphql.rs:const CORE_ROOT_FIELDS: [&str; 6] = [
+graphql.rs:    "recordPermissions",
+graphql.rs:    "coreWorkflows",
+graphql.rs:    "createFileUpload",
+graphql.rs:    "completeFileUpload",
+graphql.rs:    "answerToolCall",
+graphql.rs:    "__typename",
+graphql.rs:];
+graphql.rs:5717:const CORE_HIDDEN_INTROSPECTION_FIELDS: [&str; 1] = ["search"];
+graphql.rs:5719:const CORE_HIDDEN_INTROSPECTION_TYPES: [&str; 5] = [

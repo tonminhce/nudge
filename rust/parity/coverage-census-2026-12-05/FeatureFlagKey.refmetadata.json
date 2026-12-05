@@ -1,0 +1,83 @@
+{
+ "data": {
+  "__type": {
+   "name": "FeatureFlagKey",
+   "kind": "ENUM",
+   "enumValues": [
+    {
+     "name": "IS_AI_CHAT_COMPONENT_BUILDER_ENABLED"
+    },
+    {
+     "name": "IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED"
+    },
+    {
+     "name": "IS_REST_METADATA_API_NEW_FORMAT_DIRECT"
+    },
+    {
+     "name": "IS_RECORD_LEVEL_SHARING_ENABLED"
+    },
+    {
+     "name": "IS_CALENDAR_EVENT_SHARED_ACROSS_CHANNELS_ENABLED"
+    },
+    {
+     "name": "IS_AI_CHAT_INBOX_ENABLED"
+    },
+    {
+     "name": "IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED"
+    },
+    {
+     "name": "IS_MCP_SERVERS_ENABLED"
+    },
+    {
+     "name": "IS_RELATED_RECORD_PATHS_ENABLED"
+    },
+    {
+     "name": "IS_ROW_LEVEL_PERMISSION_RELATION_HOP_ENABLED"
+    },
+    {
+     "name": "IS_CHANNEL_VISIBILITY_RLS_ENABLED"
+    },
+    {
+     "name": "IS_GETTING_STARTED_ENABLED"
+    },
+    {
+     "name": "IS_MESSAGE_ATTACHMENT_ENABLED"
+    },
+    {
+     "name": "IS_AI_DATA_POLICY_ENABLED"
+    },
+    {
+     "name": "IS_CREATE_RECORDS_PERMISSION_ENABLED"
+    },
+    {
+     "name": "IS_ACCESS_GROUPS_ENABLED"
+    },
+    {
+     "name": "IS_PRIVATE_RECORDS_ENABLED"
+    },
+    {
+     "name": "IS_RECORD_GROUP_TABS_ENABLED"
+    },
+    {
+     "name": "IS_CALENDAR_INTERNAL_EVENTS_FILTER_ENABLED"
+    },
+    {
+     "name": "IS_LOOKUP_COLUMNS_ENABLED"
+    },
+    {
+     "name": "IS_INTERNAL_IMPORT_COLUMN_ENABLED"
+    },
+    {
+     "name": "IS_CALENDAR_RECURRING_EVENT_HORIZON_ENABLED"
+    },
+    {
+     "name": "IS_CUSTOMIZABLE_SIDEBAR_ENABLED"
+    },
+    {
+     "name": "IS_APPLICATION_PRICE_BILLING_ENABLED"
+    }
+   ],
+   "fields": null
+  }
+ }
+}

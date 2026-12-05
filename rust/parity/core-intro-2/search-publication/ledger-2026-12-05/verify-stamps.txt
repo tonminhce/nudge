@@ -1,0 +1,72 @@
+07:42:52Z WINDOW_STABLE usable=3GiB swap_used=5GiB cargo=0 rustc=0 gate=0
+07:45:37Z BUILD_RC=0 errors=0
+07:45:38Z LEG[hide] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.05s
+07:45:38Z LEG[served] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.01s
+07:45:38Z LEG[tripwire] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s
+07:45:38Z LEG[types_answer] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.01s
+07:45:39Z LEG[filter_contract] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.01s
+07:45:39Z LEG[filter_validation] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s
+07:45:39Z LEG[variable_rule] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s
+07:45:39Z LEG[catalog] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s
+07:45:39Z LEG[cw] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.01s
+07:45:39Z LEG[abort] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.01s
+07:45:39Z LEG[uploads] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s
+07:45:43Z LEG[verbs] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 3.82s
+07:45:44Z LEG[directives] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.01s
+07:45:44Z LEG[metatypes] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.01s
+07:45:44Z LEG[metafields] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.04s
+07:45:44Z LEG[metarefs] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.09s
+07:45:44Z LEG[scalars] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.03s
+07:45:44Z LEG[wf_enum] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.02s
+07:45:45Z LEG[rich_text] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.02s
+07:45:45Z LEG[conn_args] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s
+07:45:45Z LEG[sdl_types] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s
+07:45:45Z LEG[sdl_cursor] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s
+07:45:45Z LEG[unknown_root] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s
+07:45:45Z FLIP[F1_empty_hidden_fields] applied anchor_before=1 after_replacement_hits=0 dirty=1
+07:45:49Z LEG[flip_F1_empty_hidden_fields] rc=101 running=0 failed=0 result_line=NONE
+07:45:49Z FLIP[flip_F1_empty_hidden_fields] RESTORED dirty=0
+07:45:56Z LEG[restore_flip_F1_empty_hidden_fields] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.05s
+07:45:56Z FLIP[F2_drop_the_root] applied anchor_before=1 after_replacement_hits=0 dirty=1
+07:46:05Z LEG[flip_F2_drop_the_root] rc=101 running=1 failed=2 result_line=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.01s
+07:46:05Z FLIP[flip_F2_drop_the_root] RESTORED dirty=0
+07:46:13Z LEG[restore_flip_F2_drop_the_root] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.01s
+07:46:13Z FLIP[F3_narrow_the_types] applied anchor_before=1 after_replacement_hits=0 dirty=1
+07:46:29Z LEG[flip_F3_narrow_the_types] rc=101 running=1 failed=2 result_line=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.03s
+07:46:30Z FLIP[flip_F3_narrow_the_types] RESTORED dirty=0
+07:46:47Z LEG[restore_flip_F3_narrow_the_types] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.05s
+07:46:47Z FLIP[F4_widen_the_types] applied anchor_before=1 after_replacement_hits=0 dirty=1
+07:47:04Z LEG[flip_F4_widen_the_types] rc=101 running=1 failed=2 result_line=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s
+07:47:04Z FLIP[flip_F4_widen_the_types] RESTORED dirty=0
+07:47:21Z LEG[restore_flip_F4_widen_the_types] rc=0 running=1 failed=0 result_line=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s
+07:48:54Z CLIPPY_RC=0 checking=1 errors=0 warnings=0
+07:48:56Z FMT_RC=0 bytes=0
+07:48:56Z LEDGER_START
+07:49:52Z BIN_BUILD_RC=0 bin_bytes=112988784
+07:49:52Z LEDGER_DIST path=/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-app/dist branch_front_files_vs_main=0 (the REST app-shell half is main's, this lane ships no front change)
+07:49:55Z LEDGER_RC=1
+07:49:55Z LEDGER_NO_ARTIFACT tail:
+07:49:55Z SEARCH_HIDE_DONE
+07:53:00Z LEDGER2_START
+07:53:16Z LEDGER2_RC=0
+LEDGER_TOTALS rows=22 groups=22 api=22 data=0 gaps=0
+LEDGER_BY_KIND={'op-extra': 3, 'route-extra': 19}
+LEDGER_CORE_ROOTS port={'Mutation': 420, 'Query': 117} ref={'Mutation': 418, 'Query': 116}
+LEDGER_TYPES port=None ref=None
+LEDGER_CORE_ROW_COUNT=0
+07:53:16Z CORE_ROWS=3 types_line=types=722
+07:53:16Z LEDGER2_PORT_AFTER.listeners=0
+08:08:19Z P3_WINDOW_STABLE usable=3GiB swap_used=5GiB cargo=0 rustc=0 gate=0
+08:08:19Z P3_LEG[flip_F1b] rc=0 running=1 failed=0 errors=0 result_line=test result: ok. 1 passed
+08:08:19Z P3_LEG[flip_F1b_tripwire] rc=0 running=1 failed=0 errors=0 result_line=test result: ok. 1 passed
+08:08:20Z P3_LEG[restore_F1b] rc=0 running=1 failed=0 errors=0 result_line=test result: ok. 1 passed
+08:08:20Z P3_LEG[restore_F1b_tripwire] rc=0 running=1 failed=0 errors=0 result_line=test result: ok. 1 passed
+08:08:20Z PHASE3_DONE
+08:11:05Z P4_WINDOW_STABLE usable=3GiB swap_used=5GiB cargo=0 rustc=0 gate=0
+08:11:05Z P4_FLIP_APPLY line=5717 now=const CORE_HIDDEN_INTROSPECTION_FIELDS: [&str; 1] = ["search-unpublished-root-name-drift"]; dirty=1
+08:11:05Z P4_FLIP_PROOF line5717=const CORE_HIDDEN_INTROSPECTION_FIELDS: [&str; 1] = ["search-unpublished-root-name-drift"]; drift_hits=1 dirty=1
+08:11:16Z P4_LEG[flip_F1b] rc=101 compiled=1 running=1 failed=1 errors=1 result_line=test result: FAILED. 0 passed
+08:11:16Z P4_LEG[flip_F1b_tripwire] rc=101 compiled=0 running=1 failed=1 errors=1 result_line=test result: FAILED. 0 passed
+08:11:16Z P4_REVERTED line5717=const CORE_HIDDEN_INTROSPECTION_FIELDS: [&str; 1] = ["search"]; drift_hits=0 dirty=0
+08:11:25Z P4_LEG[restore_F1b] rc=0 compiled=1 running=1 failed=0 errors=0 result_line=test result: ok. 1 passed
+08:11:25Z P4_LEG[restore_F1b_tripwire] rc=0 compiled=0 running=1 failed=0 errors=0 result_line=test result: ok. 1 passed

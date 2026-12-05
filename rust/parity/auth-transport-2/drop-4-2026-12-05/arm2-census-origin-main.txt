@@ -1,0 +1,20 @@
+rev=origin/main consts_declared=16 stub_roots_in_service=341
+  getAuthTokensFromOTP                                     direct=0 const_arm=0                                    STUB
+  getAuthTokensFromTwoFactorAuthenticationRecoveryCode     direct=0 const_arm=0                                    STUB
+  initiateOTPProvisioning                                  direct=0 const_arm=0                                    STUB
+  initiateOTPProvisioningForAuthenticatedUser              direct=1 const_arm=0                                    ARMED
+  getAuthTokensFromSSOExchangeToken                        direct=0 const_arm=0                                    STUB
+  signUpInWorkspace                                        direct=0 const_arm=0                                    STUB
+  signUp                                                   direct=0 const_arm=1 SIGN_UP_FIELD@line1465             ARMED
+  signOut                                                  direct=0 const_arm=1 SIGN_OUT_FIELD@line1463            ARMED
+  renewToken                                               direct=0 const_arm=1 RENEW_TOKEN_FIELD@line1464         ARMED
+  getAuthTokensFromLoginToken                              direct=0 const_arm=1 GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD@line1449 ARMED
+  generateTwoFactorAuthenticationRecoveryCode              direct=0 const_arm=0                                    STUB
+  generateTwoFactorAuthenticationBackupCodes               direct=0 const_arm=0                                    STUB
+  verifyTwoFactorAuthenticationMethodForAuthenticatedUser  direct=0 const_arm=0                                    STUB
+  impersonate                                              direct=0 const_arm=0                                    STUB
+  stopImpersonation                                        direct=0 const_arm=0                                    STUB
+  activateWorkspace                                        direct=0 const_arm=0                                    STUB
+  findWorkspaceInvitations                                 direct=0 const_arm=0                                    STUB
+  sendInvitations                                          direct=1 const_arm=0                                    ARMED
+  createWorkspace                                          direct=0 const_arm=0                                    NO_ARM

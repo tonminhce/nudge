@@ -1,0 +1,65 @@
+{
+ "connectionType": {
+  "data": {
+   "__type": null
+  }
+ },
+ "connectionTypeInSchemaTypes": false,
+ "execution": {
+  "body": {
+   "errors": [
+    {
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "locations": [
+      {
+       "column": 54,
+       "line": 1
+      }
+     ],
+     "message": "Cannot query field \"totalCount\" on type \"SearchResultConnection\"."
+    }
+   ]
+  },
+  "doc": "{ search(searchInput: \"zz-never-seeded\", limit: 1) { totalCount edges { cursor node { __typename } } pageInfo { hasNextPage } } }",
+  "selection": [],
+  "status": 200
+ },
+ "leanExecution": {
+  "body": {
+   "data": {
+    "search": {
+     "edges": [],
+     "pageInfo": {
+      "hasNextPage": false
+     }
+    }
+   }
+  },
+  "doc": "{ search(searchInput: \"zz-never-seeded\", limit: 1) { edges { node { __typename } } pageInfo { hasNextPage } } }",
+  "status": 200
+ },
+ "metadataExecution": {
+  "body": {
+   "errors": [
+    {
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "locations": [
+      {
+       "column": 3,
+       "line": 1
+      }
+     ],
+     "message": "Cannot query field \"search\" on type \"Query\"."
+    }
+   ]
+  },
+  "status": 200
+ },
+ "publishedQueryRootCount": 116,
+ "searchPublishedOnCore": false,
+ "typeQueryHasSearch": false
+}
