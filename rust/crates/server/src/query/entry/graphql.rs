@@ -3936,13 +3936,12 @@ fn single_entry(key: &str, value: Value) -> Map<String, Value> {
     Map::from_iter([(key.to_string(), value)])
 }
 
-const CORE_ROOT_FIELDS: [&str; 8] = [
+const CORE_ROOT_FIELDS: [&str; 7] = [
     "currentWorkspace",
     "recordPermissions",
     "coreWorkflows",
     "createFileUpload",
     "completeFileUpload",
-    "abortFileUpload",
     "answerToolCall",
     "__typename",
 ];
@@ -4017,17 +4016,6 @@ pub(crate) async fn core_operation(
         "completeFileUpload" => {
             require_file_upload_permission(state, workspace_id, auth, None, false).await?;
             crate::file::upload::graphql_complete_file_upload(state, workspace_id, field).await
-        }
-        "abortFileUpload" => {
-            require_file_upload_permission(state, workspace_id, auth, None, false).await?;
-            let principal = crate::file::upload::upload_principal(auth.user_id, auth.api_key_id);
-            crate::file::upload::graphql_abort_file_upload(
-                state,
-                workspace_id,
-                field,
-                principal.as_deref(),
-            )
-            .await
         }
         "answerToolCall" if !is_query => {
             crate::ai::dispatch(&OperationContext {
@@ -5425,12 +5413,6 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         non_null(scalar_type("String")),
     )]);
     mutation_fields.push(complete_file_upload);
-    let mut abort_file_upload = field_entry("abortFileUpload", non_null(scalar_type("Boolean")));
-    abort_file_upload["args"] = Value::Array(vec![input_value_entry(
-        "fileId",
-        non_null(scalar_type("String")),
-    )]);
-    mutation_fields.push(abort_file_upload);
 
     specs.push(json!({
         "kind": "OBJECT",
@@ -6598,22 +6580,8 @@ mod tests {
         )
         .await
         .expect_err("complete upload is forbidden without UPLOAD_FILE");
-        let abort = core_field(
-            "abortFileUpload",
-            &[("fileId", json!(Uuid::new_v4().to_string()))],
-        );
-        let abort_error = core_query(
-            &seeded.state,
-            seeded.workspace_id,
-            &schema,
-            &maps,
-            &auth,
-            &abort,
-        )
-        .await
-        .expect_err("aborting an upload is forbidden without UPLOAD_FILE");
 
-        for error in [create_error, complete_error, abort_error] {
+        for error in [create_error, complete_error] {
             assert_eq!(error.code, crate::metadata::api::errors::FORBIDDEN);
             assert_eq!(error.extensions["subCode"], "PERMISSION_DENIED");
         }
@@ -6984,392 +6952,6 @@ mod tests {
             .expect("clearing test applications");
         let _ = std::fs::remove_dir_all(&storage_root);
         test_support::drop_workspace(&seeded).await;
-    }
-
-    async fn files_field_row(
-        state: &crate::state::AppState,
-        workspace_id: Uuid,
-        application_id: Uuid,
-        status: &str,
-        is_temporary: bool,
-    ) -> Uuid {
-        let file_id = Uuid::new_v4();
-        let mime_type = match status {
-            "PENDING" => "application/octet-stream",
-            _ => "application/pdf",
-        };
-        sqlx::query(
-            "INSERT INTO core.file \
-             (id, size, \"workspaceId\", \"applicationId\", path, \"mimeType\", status, settings, \
-              \"contentSha256\") \
-             VALUES ($1, 12, $2, $3, $4, $5, $6::core.file_status_enum, \
-                     CASE WHEN $7 THEN '{\"isTemporaryFile\": true, \"toDelete\": false}'::jsonb \
-                          ELSE '{\"isTemporaryFile\": false, \"toDelete\": false}'::jsonb END, NULL)",
-        )
-        .bind(file_id)
-        .bind(workspace_id)
-        .bind(application_id)
-        .bind(format!("files-field/{file_id}.pdf"))
-        .bind(mime_type)
-        .bind(status)
-        .bind(is_temporary)
-        .execute(&state.core_pool)
-        .await
-        .expect("inserting a files-field row");
-        file_id
-    }
-
-    #[tokio::test]
-    async fn the_abort_file_upload_graphql_mutation_cancels_unattached_files_only() {
-        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
-            return;
-        };
-        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
-            .lock()
-            .await;
-        let seeded = crate::query::runner::test_support::seeded_workspace(&url)
-            .await
-            .expect("seeded cancellation workspace");
-        let (application_id, role_id): (Uuid, Uuid) = sqlx::query_as(
-            "SELECT \"workspaceCustomApplicationId\", \"defaultRoleId\" \
-             FROM core.workspace WHERE id = $1",
-        )
-        .bind(seeded.workspace_id)
-        .fetch_one(&seeded.state.core_pool)
-        .await
-        .expect("workspace application and role");
-        let user_id = Uuid::new_v4();
-        sqlx::query("INSERT INTO core.\"user\" (id, email) VALUES ($1, $2)")
-            .bind(user_id)
-            .bind(format!("file-cancel-{}@example.test", user_id.simple()))
-            .execute(&seeded.state.core_pool)
-            .await
-            .expect("cancellation user");
-        let user_workspace_id = sqlx::query_scalar::<_, Uuid>(
-            "INSERT INTO core.\"userWorkspace\" (\"userId\", \"workspaceId\") \
-             VALUES ($1, $2) RETURNING id",
-        )
-        .bind(user_id)
-        .bind(seeded.workspace_id)
-        .fetch_one(&seeded.state.core_pool)
-        .await
-        .expect("cancellation membership");
-        sqlx::query(
-            "INSERT INTO core.\"roleTarget\" \
-             (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \"universalIdentifier\", \"applicationId\") \
-             VALUES ($1, $2, $3, $4, $5)",
-        )
-        .bind(seeded.workspace_id)
-        .bind(role_id)
-        .bind(user_workspace_id)
-        .bind(Uuid::new_v4())
-        .bind(application_id)
-        .execute(&seeded.state.core_pool)
-        .await
-        .expect("cancellation role target");
-        let flag_id = Uuid::new_v4();
-        sqlx::query(
-            "INSERT INTO core.\"permissionFlag\" \
-             (id, \"workspaceId\", \"applicationId\", \"universalIdentifier\", key, label, \
-              \"permissionType\") \
-             VALUES ($1, $2, $3, $4, 'UPLOAD_FILE', 'Upload files', 'TOOL')",
-        )
-        .bind(flag_id)
-        .bind(seeded.workspace_id)
-        .bind(application_id)
-        .bind(Uuid::new_v4())
-        .execute(&seeded.state.core_pool)
-        .await
-        .expect("upload permission flag");
-        sqlx::query(
-            "INSERT INTO core.\"rolePermissionFlag\" \
-             (id, \"roleId\", \"workspaceId\", \"universalIdentifier\", \"applicationId\", \
-              \"permissionFlagId\") \
-             VALUES ($1, $2, $3, $4, $5, $6)",
-        )
-        .bind(Uuid::new_v4())
-        .bind(role_id)
-        .bind(seeded.workspace_id)
-        .bind(Uuid::new_v4())
-        .bind(application_id)
-        .bind(flag_id)
-        .execute(&seeded.state.core_pool)
-        .await
-        .expect("granting the upload flag to the role");
-
-        let auth = AuthContext {
-            token_type: crate::auth::jwt_service::TokenType::Access,
-            user_id: Some(user_id),
-            workspace_id: Some(seeded.workspace_id),
-            user_workspace_id: Some(user_workspace_id),
-            workspace_member_id: None,
-            api_key_id: None,
-            api_key_name: None,
-            agent_id: None,
-            auth_provider: None,
-            application: None,
-            is_impersonating: false,
-        };
-        let pending = files_field_row(
-            &seeded.state,
-            seeded.workspace_id,
-            application_id,
-            "PENDING",
-            true,
-        )
-        .await;
-        let temporary = files_field_row(
-            &seeded.state,
-            seeded.workspace_id,
-            application_id,
-            "UPLOADED",
-            true,
-        )
-        .await;
-        let attached = files_field_row(
-            &seeded.state,
-            seeded.workspace_id,
-            application_id,
-            "UPLOADED",
-            false,
-        )
-        .await;
-
-        let maps = load_flat_maps(&seeded.state, seeded.workspace_id)
-            .await
-            .expect("workspace maps");
-        let schema = WorkspaceSchema::build(&maps);
-
-        for file_id in [pending, temporary] {
-            let cancelled = core_query(
-                &seeded.state,
-                seeded.workspace_id,
-                &schema,
-                &maps,
-                &auth,
-                &core_field("abortFileUpload", &[("fileId", json!(file_id.to_string()))]),
-            )
-            .await
-            .expect("an authorized member cancels their own upload");
-            assert_eq!(cancelled, Value::Bool(true));
-            assert_eq!(
-                sqlx::query_scalar::<_, i64>("SELECT count(*) FROM core.file WHERE id = $1")
-                    .bind(file_id)
-                    .fetch_one(&seeded.state.core_pool)
-                    .await
-                    .expect("counting the cancelled row"),
-                0
-            );
-        }
-
-        let attached_error = core_query(
-            &seeded.state,
-            seeded.workspace_id,
-            &schema,
-            &maps,
-            &auth,
-            &core_field(
-                "abortFileUpload",
-                &[("fileId", json!(attached.to_string()))],
-            ),
-        )
-        .await
-        .expect_err("a file already attached to a record is not cancellable");
-        assert_eq!(attached_error.extensions["subCode"], "BAD_REQUEST");
-        assert_eq!(
-            sqlx::query_scalar::<_, i64>("SELECT count(*) FROM core.file WHERE id = $1")
-                .bind(attached)
-                .fetch_one(&seeded.state.core_pool)
-                .await
-                .expect("counting the attached row"),
-            1
-        );
-
-        let foreign = core_query(
-            &seeded.state,
-            Uuid::new_v4(),
-            &schema,
-            &maps,
-            &auth,
-            &core_field(
-                "abortFileUpload",
-                &[("fileId", json!(attached.to_string()))],
-            ),
-        )
-        .await
-        .expect_err("another workspace cannot cancel the upload");
-        assert_eq!(foreign.extensions["subCode"], "FILE_NOT_FOUND");
-        assert_eq!(
-            sqlx::query_scalar::<_, i64>("SELECT count(*) FROM core.file WHERE id = $1")
-                .bind(attached)
-                .fetch_one(&seeded.state.core_pool)
-                .await
-                .expect("counting the row after a foreign cancellation"),
-            1
-        );
-    }
-
-    #[tokio::test]
-    async fn the_abort_file_upload_graphql_mutation_denies_a_co_workers_upload() {
-        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
-            return;
-        };
-        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
-            .lock()
-            .await;
-        let mut seeded = crate::query::runner::test_support::seeded_workspace(&url)
-            .await
-            .expect("seeded principal workspace");
-        let storage_root =
-            std::env::temp_dir().join(format!("nudge-upload-owner-{}", Uuid::new_v4()));
-        let mut config = (*seeded.state.config).clone();
-        config.storage_local_path = storage_root.clone();
-        seeded.state.config = std::sync::Arc::new(config);
-        let (application_id, role_id): (Uuid, Uuid) = sqlx::query_as(
-            "SELECT \"workspaceCustomApplicationId\", \"defaultRoleId\" \
-             FROM core.workspace WHERE id = $1",
-        )
-        .bind(seeded.workspace_id)
-        .fetch_one(&seeded.state.core_pool)
-        .await
-        .expect("workspace application and role");
-        let flag_id = Uuid::new_v4();
-        sqlx::query(
-            "INSERT INTO core.\"permissionFlag\" \
-             (id, \"workspaceId\", \"applicationId\", \"universalIdentifier\", key, label, \
-              \"permissionType\") \
-             VALUES ($1, $2, $3, $4, 'UPLOAD_FILE', 'Upload files', 'TOOL')",
-        )
-        .bind(flag_id)
-        .bind(seeded.workspace_id)
-        .bind(application_id)
-        .bind(Uuid::new_v4())
-        .execute(&seeded.state.core_pool)
-        .await
-        .expect("upload permission flag");
-        sqlx::query(
-            "INSERT INTO core.\"rolePermissionFlag\" \
-             (id, \"roleId\", \"workspaceId\", \"universalIdentifier\", \"applicationId\", \
-              \"permissionFlagId\") \
-             VALUES ($1, $2, $3, $4, $5, $6)",
-        )
-        .bind(Uuid::new_v4())
-        .bind(role_id)
-        .bind(seeded.workspace_id)
-        .bind(Uuid::new_v4())
-        .bind(application_id)
-        .bind(flag_id)
-        .execute(&seeded.state.core_pool)
-        .await
-        .expect("granting the upload flag to the role");
-        let owner = upload_member(
-            &seeded.state,
-            seeded.workspace_id,
-            role_id,
-            application_id,
-            "upload-owner",
-        )
-        .await;
-        let co_worker = upload_member(
-            &seeded.state,
-            seeded.workspace_id,
-            role_id,
-            application_id,
-            "upload-co-worker",
-        )
-        .await;
-
-        let field_metadata_id: Uuid = sqlx::query_scalar(
-            "SELECT id FROM core.\"fieldMetadata\" WHERE \"workspaceId\" = $1 LIMIT 1",
-        )
-        .bind(seeded.workspace_id)
-        .fetch_one(&seeded.state.core_pool)
-        .await
-        .expect("a field the upload can be declared against");
-        let maps = load_flat_maps(&seeded.state, seeded.workspace_id)
-            .await
-            .expect("workspace maps");
-        let schema = WorkspaceSchema::build(&maps);
-
-        let created = core_query(
-            &seeded.state,
-            seeded.workspace_id,
-            &schema,
-            &maps,
-            &owner,
-            &core_field_with_selection(
-                "createFileUpload",
-                &[
-                    ("filename", json!("quote.txt")),
-                    ("size", json!(9.0)),
-                    ("fileFolder", json!("files-field")),
-                    ("fieldMetadataId", json!(field_metadata_id.to_string())),
-                ],
-                &["fileId"],
-            ),
-        )
-        .await
-        .expect("an authorized member declares an upload");
-        let file_id = created["fileId"]
-            .as_str()
-            .expect("the create response carries the file id")
-            .to_string();
-        let file_uuid = Uuid::parse_str(&file_id).expect("the file id is a uuid");
-        assert_eq!(
-            sqlx::query_scalar::<_, Option<String>>(
-                "SELECT settings->>'uploader' FROM core.file WHERE id = $1",
-            )
-            .bind(file_uuid)
-            .fetch_one(&seeded.state.core_pool)
-            .await
-            .expect("reading the persisted uploader"),
-            Some(format!("user:{}", owner.user_id.expect("owner identity"))),
-            "creation records the principal that declared the upload"
-        );
-
-        let refused = core_query(
-            &seeded.state,
-            seeded.workspace_id,
-            &schema,
-            &maps,
-            &co_worker,
-            &core_field("abortFileUpload", &[("fileId", json!(file_id.clone()))]),
-        )
-        .await
-        .expect_err("a co-worker with UPLOAD_FILE cannot cancel someone else's upload");
-        assert_eq!(refused.extensions["subCode"], "FILE_NOT_FOUND");
-        assert_eq!(
-            sqlx::query_scalar::<_, i64>(
-                "SELECT count(*) FROM core.file WHERE id = $1 AND \"deletedAt\" IS NULL",
-            )
-            .bind(file_uuid)
-            .fetch_one(&seeded.state.core_pool)
-            .await
-            .expect("counting the untouched upload"),
-            1
-        );
-
-        let cancelled = core_query(
-            &seeded.state,
-            seeded.workspace_id,
-            &schema,
-            &maps,
-            &owner,
-            &core_field("abortFileUpload", &[("fileId", json!(file_id.clone()))]),
-        )
-        .await
-        .expect("the uploader cancels their own upload");
-
-        assert_eq!(cancelled, Value::Bool(true));
-        assert_eq!(
-            sqlx::query_scalar::<_, i64>("SELECT count(*) FROM core.file WHERE id = $1")
-                .bind(file_uuid)
-                .fetch_one(&seeded.state.core_pool)
-                .await
-                .expect("counting the cancelled upload"),
-            0
-        );
-        let _ = std::fs::remove_dir_all(&storage_root);
     }
 
     async fn upload_member(
@@ -8020,10 +7602,6 @@ mod tests {
         let complete = field("completeFileUpload");
         assert_eq!(complete["type"]["ofType"]["name"], "FileWithSignedUrl");
         assert_eq!(complete["args"].as_array().expect("complete args").len(), 1);
-        assert_eq!(
-            field("abortFileUpload")["type"]["ofType"]["name"],
-            "Boolean"
-        );
 
         let target = specs
             .iter()
@@ -8040,36 +7618,33 @@ mod tests {
         assert_eq!(signed["fields"].as_array().expect("fields").len(), 5);
     }
 
-    /// `abortFileUpload` answers `Boolean!` for a single required `fileId` and exists only on
-    /// this plane: the reference serves no abort root on either plane, so the shape is pinned by
-    /// the shipped file-upload caller rather than by a reference contract.
+    /// Twenty v2.61.0 ships no abort root: `abortFileUpload` appears nowhere in the reference
+    /// image, is absent from core `__schema` (116/418 roots) and answers
+    /// `Cannot query field "abortFileUpload" on type "Mutation"` on core and on metadata.
     #[test]
-    fn the_abort_file_upload_core_root_keeps_the_shape_its_caller_sends() {
+    fn the_core_plane_publishes_no_abort_root_because_the_reference_ships_none() {
         let specs = schema_type_specs(&WorkspaceSchema::build(&FlatWorkspaceMaps::default()));
         let mutation = specs
             .iter()
             .find(|spec| spec["name"] == "Mutation")
             .expect("Mutation type");
-        let abort = mutation["fields"]
-            .as_array()
-            .expect("mutation fields")
-            .iter()
-            .find(|entry| entry["name"] == "abortFileUpload")
-            .cloned()
-            .expect("abortFileUpload field");
-        let args = abort["args"].as_array().expect("abort args");
 
-        assert_eq!(
-            args.iter()
-                .map(|arg| arg["name"].as_str().expect("arg name"))
-                .collect::<Vec<_>>(),
-            ["fileId"],
-            "abortFileUpload gained or lost an argument the shipped caller never sends"
+        assert!(
+            !mutation["fields"]
+                .as_array()
+                .expect("mutation fields")
+                .iter()
+                .any(|entry| entry["name"] == "abortFileUpload"),
+            "the port still publishes a mutation root the reference image never ships"
         );
-        assert_eq!(args[0]["type"]["kind"], "NON_NULL");
-        assert_eq!(args[0]["type"]["ofType"]["name"], "String");
-        assert_eq!(abort["type"]["kind"], "NON_NULL");
-        assert_eq!(abort["type"]["ofType"]["name"], "Boolean");
+        assert!(!core_root_field("abortFileUpload"));
+        assert_eq!(
+            core_messages(
+                "mutation{ abortFileUpload(fileId: \"00000000-0000-0000-0000-000000000000\") }",
+                RootClassification::Core,
+            ),
+            ["Cannot query field \"abortFileUpload\" on type \"Mutation\"."]
+        );
     }
 
     #[test]
@@ -9900,8 +9475,8 @@ mod tests {
                  fieldMetadataId: \"00000000-0000-0000-0000-000000000000\"){ fileId uploadUrl contentType expiresAt } }",
             ),
             (
-                "abortFileUpload",
-                "mutation{ abortFileUpload(fileId: \"00000000-0000-0000-0000-000000000000\") }",
+                "completeFileUpload",
+                "mutation{ completeFileUpload(fileId: \"00000000-0000-0000-0000-000000000000\"){ id } }",
             ),
         ] {
             assert!(core_root_field(root), "{root} left the core root catalog");
@@ -12797,7 +12372,7 @@ mod tests {
                 r#"{"query":"mutation{ completeFileUpload(fileId: \"no-such-file\") { id } }"}"#,
             ),
             (
-                "core-extra-abort-file-upload",
+                "unpublished-abort-root",
                 json,
                 r#"{"query":"mutation{ abortFileUpload(fileId: \"no-such-file\") }"}"#,
             ),
@@ -13893,13 +13468,13 @@ mod tests {
                 "coreWorkflows",
                 "createFileUpload",
                 "completeFileUpload",
-                "abortFileUpload",
                 "answerToolCall",
                 "__typename",
             ]
         );
         assert!(core_root_field("currentWorkspace"));
         assert!(core_root_field("answerToolCall"));
+        assert!(!core_root_field("abortFileUpload"));
         assert!(!core_root_field("findManyPeople"));
         assert!(!core_root_field("destroyPerson"));
         assert!(!core_root_field("bogusRootZzz"));

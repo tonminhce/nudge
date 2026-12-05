@@ -1,0 +1,19 @@
+abortFileUpload            0
+createFileUpload           84
+completeFileUpload         79
+deleteFileUpload           0
+abortSignedS3Upload        0
+uploadAppTarball           11
+deleteApplicationFiles     6
+deleteFile                 166
+cancelUpload               0
+abortUpload                0
+unlinkFile                 0
+removeFiles                0
+--- shipped packages ---
+twenty-client-sdk
+twenty-emails
+twenty-server
+twenty-shared
+--- image ---
+twentycrm/twenty:v2.61.0 e657694ed25e4e82864b73c66d1779678aa620211929c1dda72bd2394a4d77ac

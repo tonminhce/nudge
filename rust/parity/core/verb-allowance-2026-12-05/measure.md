@@ -333,3 +333,72 @@ time, so the port column above is read from source on this branch (`CORE_ROOT_FI
 `query { X }` for each name the port registry publishes, and treat an accepted-but-unpublished
 reference root as parity rather than an extra). Until that leg exists, these six rows are
 instrument-limited, and no verb-allowance work moves a row count either.
+
+## `abortFileUpload` removed from the core plane (coordinator grant, 2026-12-05)
+
+Row identity confirmed against the published table: the `core/Mutation | op-extra | root-op-extra`
+line names `Boolean!`, and `Boolean!` is the return type of `abortFileUpload` — the array the ledger
+anchored (`CORE_ROOT_FIELDS`, `query/entry/graphql.rs:3939` before this change, eight entries) held
+`currentWorkspace, recordPermissions, coreWorkflows, createFileUpload, completeFileUpload,
+abortFileUpload, answerToolCall, __typename`.
+
+### Two-sided evidence that the reference has no abort root
+
+Live, authenticated, read-only (`ci-schema-roots.json`, `ci-hidden-roots.json`, `ci-ghost-roots.json`,
+`ci-cancel-roots.json`):
+
+| plane | `createFileUpload` | `completeFileUpload` | `abortFileUpload` |
+| --- | --- | --- | --- |
+| core `__schema` (116 Query / 418 Mutation) | not listed | not listed | not listed |
+| core, by document | `Cannot query field "createFileUpload" on type "Mutation"` | `Cannot query field "completeFileUpload" on type "Mutation"` | `Cannot query field "abortFileUpload" on type "Mutation"` |
+| metadata `__schema` (163 / 309) | listed on Mutation | listed on Mutation | not listed |
+| metadata, by document | accepted (`Unknown argument "input"` — its own arg shape) | accepted | `Cannot query field "abortFileUpload" on type "Mutation". Did you mean "createFileUpload" or "completeFileUpload"?` |
+
+Shipped code, which settles whether the absence is a configuration artifact of this instance
+(`ci-image-grep.sh` → `ci-image-grep.txt`, image `twentycrm/twenty:v2.61.0`,
+`e657694ed25e4e82864b73c66d1779678aa620211929c1dda72bd2394a4d77ac`, read with `docker exec … grep`
+only):
+
+```
+abortFileUpload            0     deleteFileUpload   0     abortSignedS3Upload  0
+createFileUpload          84     completeFileUpload 79    uploadAppTarball    11
+cancelUpload               0     abortUpload        0     unlinkFile           0
+```
+
+So the root is absent from every shipped package, not merely from the running schema — the port-only
+status is real and the earlier "maybe it is S3-gated" reading is ruled out.
+
+The capability the port's root served has no server-side counterpart either: `deleteApplicationFiles`,
+`deleteFile`, `deleteOneFile`, `deleteManyFiles`, `createOneFile`, `updateOneFile`, `cancelUpload` all
+answer `Cannot query field` on both planes (`ci-cancel-roots.json`). The reference cancels an upload by
+aborting the browser request; nothing is asked of the server. That is what the port now does.
+
+### Change
+
+| file | what moved |
+| --- | --- |
+| `rust/crates/server/src/query/entry/graphql.rs:3939` | `CORE_ROOT_FIELDS` is `[&str; 7]` without `abortFileUpload` |
+| `…/graphql.rs:4016` | the `"abortFileUpload"` dispatch arm is gone; `createFileUpload`/`completeFileUpload` arms unchanged |
+| `…/graphql.rs:5415` | the `abortFileUpload` `field_entry` is no longer pushed into the published `Mutation` fields, so the port stops declaring `Boolean!` there |
+| `…/graphql.rs:7625` | new pin `the_core_plane_publishes_no_abort_root_because_the_reference_ships_none`: absent from `schema_type_specs`, `!core_root_field("abortFileUpload")`, and a live core document answers `Cannot query field "abortFileUpload" on type "Mutation".` — the reference's measured string |
+| `…/graphql.rs:9470` | `the_file_upload_core_roots_stay_served_because_the_shipped_front_caller_reads_them` now tabulates `createFileUpload` + `completeFileUpload` (the two roots the shipped caller still reads) instead of `createFileUpload` + `abortFileUpload` |
+| `…/graphql.rs:12375` | the verb-allowance leg for this document is relabelled `unpublished-abort-root`; it still asserts `405 / GET, POST` because the root is now an unknown root, which is framework-answered either way |
+| `…/graphql.rs:13462` | `the_core_root_catalog_matches_the_roots_the_handler_serves` carries the seven-entry literal plus `assert!(!core_root_field("abortFileUpload"))` |
+| `…/graphql.rs` (old `7023`/`7213`/`6989`/`6602`/`8024`) | the two DB tests that drove the root through the entry (`the_abort_file_upload_graphql_mutation_cancels_unattached_files_only`, `…_denies_a_co_workers_upload`), their private `files_field_row` helper, the `abort` leg of the `UPLOAD_FILE` permission test, and the `field("abortFileUpload")` shape assertion are removed with the product path they covered. The cancel semantics themselves stay pinned at the storage layer in `file/upload.rs` (`:2229`, `:2281`, `:2320`, `:2363`, `:2407`, `:2412`, `:2422`, `:2429`, `:2483`, `:2521`), which is not this lane's file |
+| `rust/crates/server/src/query/entry/schema.rs:531` | the `abortFileUpload(fileId: String!): Boolean!` SDL line is gone; the pin at `:1969` now asserts the two-root Mutation header and `!sdl.contains("abortFileUpload")` |
+| `rust/crates/front-core/src/file_upload.rs` (granted) | `ABORT_FILE_UPLOAD_MUTATION`, `abort_upload_request_options`, `abort_file_upload`, and the three calls from the upload flow are removed; cancellation is now `signal.aborted() → Err(ClientError::Cancelled)`, which is the reference's behaviour. `cancellation_uses_a_dedicated_abort_mutation_payload`, `AbortRecorder`, `cancelling_an_upload_sends_the_abort_mutation_and_reports_the_server_answer` and `a_refused_abort_surfaces_the_graphql_error_instead_of_a_silent_success` went with the function; `create_upload_uses_the_existing_graphql_mutation_payload` and `completion_uses_the_existing_graphql_mutation_payload` still pin the two surviving operations |
+| `rust/crates/front-app/src/file_field.rs:718` | `abort_file_uploads` keeps its local bookkeeping and no longer issues a request, so it lost its `token` parameter; `abort_all_uploads` (`:726`) and `abort_uploads_missing_from_draft` (`:735`) keep their signatures with `_token` so the six call sites in `record_index.rs`/`pages.rs`/`file_field.rs` (files this lane does not own) still compile. Dropping `_token` from those signatures is a follow-up for the front-ui lane |
+
+`file/upload.rs::graphql_abort_file_upload` (`:1474`) is left in place — it is outside this lane's
+ownership, and as a `pub` item of the lib crate it produces no dead-code warning.
+
+### Row count
+
+Expected on the folded tip: **36 → 35 rows / 36 → 35 groups, `op-extra` 6 → 5**, and no new
+`op-missing` / `type-missing` row (the reference declares nothing named abort on either plane, and
+`Boolean` is a scalar so no type is orphaned). That number is a **prediction from the instrument's
+code path**, not a measurement: the differ builds the port's core inventory from the same
+`schema_type_specs` `Mutation` fields this change edits (`api-surface-diff.py:4519`-`:4527`), so
+exactly one row disappears. The measured figure comes from a port built off this branch with
+`OUT_DIR`/`UI_PARITY_MD` redirected and `SYNC_UI_PARITY=0`, so the published ledger is untouched; if it
+lands anywhere other than 35/35/5 the difference is the finding.

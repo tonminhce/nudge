@@ -715,46 +715,30 @@ fn draft_file_ids(draft: &Map<String, Value>) -> Vec<String> {
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn abort_file_uploads(
-    unattached: RwSignal<Vec<TrackedUpload>>,
-    ids: Vec<String>,
-    token: Option<String>,
-) {
+pub(crate) fn abort_file_uploads(unattached: RwSignal<Vec<TrackedUpload>>, ids: Vec<String>) {
     if ids.is_empty() {
         return;
     }
     unattached.update(|tracked| tracked.retain(|upload| !ids.contains(&upload.id)));
-    let Some(token) = token else {
-        return;
-    };
-    let client = front_core::client::BrowserGraphQLClient::new();
-    let base_url = crate::app::server_url();
-    crate::app::spawn_detached(async move {
-        for id in ids {
-            let _ =
-                front_core::file_upload::abort_file_upload(&client, &base_url, &id, &token).await;
-        }
-    });
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn abort_all_uploads(unattached: RwSignal<Vec<TrackedUpload>>, token: Option<String>) {
+pub(crate) fn abort_all_uploads(unattached: RwSignal<Vec<TrackedUpload>>, _token: Option<String>) {
     let ids = cleanup_upload_ids(&unattached.get_untracked());
-    abort_file_uploads(unattached, ids, token);
+    abort_file_uploads(unattached, ids);
 }
 
 #[cfg(target_arch = "wasm32")]
 pub(crate) fn abort_uploads_missing_from_draft(
     unattached: RwSignal<Vec<TrackedUpload>>,
     draft: &Map<String, Value>,
-    token: Option<String>,
+    _token: Option<String>,
 ) {
     let referenced = draft_file_ids(draft);
     let tracked = unattached.get_untracked();
     abort_file_uploads(
         unattached,
         unreferenced_file_ids(&detached_upload_ids(&tracked), &referenced),
-        token,
     );
 }
 
