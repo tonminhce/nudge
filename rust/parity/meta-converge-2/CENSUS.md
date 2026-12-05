@@ -437,3 +437,49 @@ The negative control is the non-vacuity proof: with the secret withheld the same
 
 None of this lane's pins closes them (measured 0/3): the rows say the **port** serves roots the reference has no counterpart for, so they clear only when the core plane stops registering them. Checked against the pushed refs rather than a session claim — `325ec7f1` is contained in `origin/feature/core-introspection-2` = `8e0f5963`, which merges onto main's `9f44e9f7` with `merge-tree` rc 0 and 0 conflicts, and on that tip main's registrations at `query/entry/graphql.rs:3940`/`:3942`/`:3943`, the dispatch arms at `:3988`/`:3994`/`:4014` and the SDL `field_entry` lines at `:5177`/`:5359`/`:5369` are gone, replaced by absence pins (`assert!(!core_root_field("recordPermissions"))` at `:8922`). So the ledger's expected movement after that fold is 21 rows -> 18, and the remaining 18 are the auth `route-extra` family.
 
+
+### The fifth leg closed on main's one-line (235718a8)
+
+The handover above was applied by the coordinator, not this lane: main's `40f29c76` put
+`fallback_encryption_key: std::env::var("APP_SECRET").ok(),` at
+`rust/crates/server/src/query/runner/test_support.rs:27`. After merging that tip, the same two leg
+sets were re-measured on the parity database with the SAME filters and the SAME assertions.
+
+```
+tree                            : 235718a8 (origin/main is an ancestor: YES)
+parity core."signingKey" kid   : c4bba86f
+secret adopted from            : /tmp/acs-lane.env (sha256 c4bba86f, value never printed)
+negative control (no APP_SECRET): rc=101  running 5 tests  test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 2706 filtered out; finished in 2.24s  rustc_err[E…]=0  envelope_lines=4
+adopted secret                 : rc=0  running 5 tests  test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 2706 filtered out; finished in 2.06s  rustc_err[E…]=0  envelope_lines=0
+metadata::api::tests           : rc=0  running 40 tests  test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 2671 filtered out; finished in 0.01s
+cargo fmt --all --check        : rc=0
+cargo clippy -D warnings (-j 1): rc=0
+```
+
+`5 FAILED` without the secret and `5 passed / 0 failed` with it: the leg set went fully green, so the fifth
+cause was the foreign `test_config` exactly as attributed, and the negative control still shows five
+named `FAILED` pins with `4` envelope refusals — the one-line did not soften anything either.
+`envelope_lines` is the count of the literal `no encryption key matches the envelope key id` in the
+leg set's stdout: `4` withheld, `0` adopted.
+
+### Re-derived served/armed census on this tip (the `eleven` section above is stale)
+
+```
+served roots (ROOT_KINDS + STUB_ROOTS): 479
+armed roots (dispatch | dispatch_public): 163
+public-listed roots: 21
+UNARMED served roots: 317
+```
+
+Four of the eleven auth carriers that `## The eleven` listed as served + unarmed on `9303c932` are now
+armed (`getAuthTokensFromOTP`, `getAuthTokensFromTwoFactorAuthenticationRecoveryCode`,
+`initiateOTPProvisioning`, plus this lane's `getAuthTokensFromSSOExchangeToken`). The seven still
+served + unarmed are `signUpInWorkspace`, `generateTwoFactorAuthenticationRecoveryCode`,
+`generateTwoFactorAuthenticationBackupCodes`, `impersonate`, `stopImpersonation`, `activateWorkspace`,
+`findWorkspaceInvitations`. Of those, only `signUpInWorkspace` is a live frame-class defect: it is in
+`PUBLIC_AUTH_ROOT_FIELDS` (`metadata/api/handlers.rs:1432`) so `api.rs` routes it to `dispatch_public`
+*before* the bearer gate, but `dispatch_public` has no arm for it, so it falls through to `_ =>` instead
+of answering the reference's validation-stage `BAD_USER_INPUT` / `email must be an email`. The five
+bearer-guarded roots stay evidence-limited under Decision 5 (their success path writes to the
+reference), and `findWorkspaceInvitations` is a shape question — the reference returns a plain
+`[WorkspaceInvitation]` list with no relay `edges`.
