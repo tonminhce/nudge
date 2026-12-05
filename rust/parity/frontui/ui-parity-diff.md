@@ -336,11 +336,20 @@ equality above was a vacuous pass for this family. The decisive leg is
 | reference | `'-'` | 1 |
 | port | `'-'` | 1 |
 
-The *before* half of that sentence is **not** a browser measurement: re-scoring the untrimmed renderer would
-mean two `trunk build`s, and a BUILD HOLD is out on the lanes, so the untrimmed behaviour is established by the
-unit flip below rather than claimed from a capture. `objects` held at 20 differences across the two runs — the
+The *before* half of that sentence is **not** a browser measurement: re-scoring the trimmed renderer would
+mean another `trunk build` for a state that is not the contract, so the trimmed behaviour is established by the
+unit flip below rather than claimed from a capture (the build hold that originally caused this choice was
+lifted by the user on 2026-12-05, and the bundle has since been rebuilt for the raw-text leg). `objects` held at 20 differences across the two runs — the
 actor cell was already equal in the empty-string case, and the only actor-family legs left are the two
 `headerActor` label-box legs inside the 6-leg `header-label-box-height` family above.
+
+Those two `1`-length readings are equal **because the instrument normalises them to be**.
+`rust/tools/ui-parity-harness.mjs:88` stores `node.textContent?.replace(/\s+/g, ' ').trim()` for every
+selector, and `:97` does the same to each child, so a cell holding `- ` and one holding `-` both arrive as
+`-`. The `objects` text legs therefore cannot carry an actor-whitespace verdict at all: the row was equal on
+that run in the trimmed projection only. The codepoint probe below is what actually measures the cell, and the
+harness now also carries an unnormalised `textRaw` field (off unless `UI_PARITY_RAW_TEXT=1`, so no existing leg
+count moves) so the next capture can be read at byte level instead of being re-derived by hand.
 
 ### The created-by cell, byte for byte (front-ui lane, 2026-12-05, after the merge)
 
@@ -570,10 +579,13 @@ Three things the block below cannot claim, stated before the rows rather than af
   rules described above), and the two artifacts under `rust/parity/frontui/motion-2026-12-05/`. The port
   capture was taken through `UI_PRE_RUN_CMD` in the same boot as `2026-12-05-87b286d0-actor`
   (`MOTION_PORT_RC=0`), so both artifacts describe one served bundle.
-- A second frontend lane exists on another session (`feature/front-ui-redo`, worktree
-  `.worktrees/front-ui-redo`, and its branch already carries an animation-tier commit at `85a68c56`). It is
-  not this ledger: nothing here was measured against that tree, and the motion block above is the
-  `feature/front-ui` measurement. Any fold has to decide which animation tier is canonical before merging.
+- Retracted: this bullet claimed a second frontend lane existed on another session
+  (`feature/front-ui-redo`, worktree `.worktrees/front-ui-redo`, animation-tier commit `85a68c56`). None of
+  those three names resolve on this machine — `git worktree list` shows eight worktrees and no
+  `front-ui-redo`, `git branch --list '*front-ui*'` answers only `feature/front-ui`,
+  `git ls-remote --heads origin 'feature/front-ui*'` answers only `refs/heads/feature/front-ui`, and
+  `git cat-file -t 85a68c56` fails with *Not a valid object name*. There is no second animation tier to
+  choose between: the motion block above is the only measured one, so no canonical decision is pending.
 
 
 ## Next block (ordered, contracts proven where stated)
@@ -612,15 +624,22 @@ Three things the block below cannot claim, stated before the rows rather than af
    (b) **done** — the eight `0.1s` vs `0.075s` column-header durations were one writer
    (`--t-animation-duration-instant` applied where the reference applies `background 0.1s ease`); the
    declaration is changed, the bundle rebuilt, the port leg re-captured and the family is at 0 rows
-   across the four people surfaces;
+   across the four people surfaces. One `motion-transitionDuration` row survives at `:side-panel`
+   (`Options [background]` reads `0.1s (x1)` against `0.1s (x2)`): the same duration, a different number of
+   animated nodes, so it belongs to the element-count family rather than to the duration fix;
    (c) capture the filter popover on both sides — it is absent from both artifacts today;
    (d) the `animated-element-set` row (reference 23 labels, port 48) needs a per-element audit before it
    is treated as 25 divergences: some of those labels are the same control at a different nesting depth.
-7. Not scheduled by this lane: `origin/main` is at `7cf81b36` (batch BE published by `433bf1ff`) and my tip
-   `87b286d0` is proven an ancestor of it (`git merge-base --is-ancestor`, 42 commits behind), so the branch is
-   fully folded and the next thing this lane owes is a merge of that tip plus a re-measure. The BUILD HOLD that
-   went out for the BE window is why the wasm clippy legs have not run over this evidence; nothing here has
-   been gated past `cargo fmt --all --check` and the native `--bins` suite.
+7. Fold state, measured on this tip: `git ls-remote origin refs/heads/main` answered `7f8e79fc` and
+   `git merge-base --is-ancestor origin/main HEAD` succeeds, so the lane carries the published ledger whole
+   instead of a copy of it. The lane copy of `rust/UI_PARITY.md` had a joined marker line
+   (`BEGIN GENERATED ui-parity-diff` on the same line as the `# UI parity divergence` heading), which is the
+   shape the differ's splice guard refuses, so the merge took `origin/main`'s file and the lane-side ledger
+   delta is preserved as `rust/parity/frontui/ui-parity-ledger-delta-fe0f1b8f.patch` for the coordinator to
+   splice.
+   The published ledger's *The created-by cell … the actor name is trimmed* section is contradicted by its own
+   table (reference `[45, 32]`, port "after this change" `[45]`) and is replaced from
+   `rust/parity/frontui/2026-12-05-ledger-rows.md`.
 
 ### The motion tier, classified per family (front-ui lane, 2026-12-05)
 

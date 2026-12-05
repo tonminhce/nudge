@@ -10,9 +10,12 @@ const args = Object.fromEntries(
   }, []),
 );
 
-const origin = args.origin;
+const credsPath = args.creds;
+const origin = args.origin ?? (credsPath
+  ? JSON.parse(readFileSync(credsPath, 'utf8')).origin
+  : null);
 const out = args.out;
-if (!origin || !out) throw new Error('--origin and --out are required');
+if (!origin || !out) throw new Error('--origin (or --creds with an origin) and --out are required');
 mkdirSync(dirname(out), { recursive: true });
 
 const session = await openSession({ port: Number(args.port ?? 9521) });
@@ -58,10 +61,19 @@ await wait('Boolean(document.querySelector(".record-table-row, tbody tr, [role=\
 await session.settle(2000);
 
 const nameCell = await session.evaluate(`(() => {
-  const row = document.querySelector('.record-table-row, tbody tr, [role="row"]');
-  const cell = row ? row.querySelector('.record-table-cell-inner') : null;
-  cell?.click();
-  return Boolean(cell);
+  const candidates = [
+    '.record-table-cell-inner',
+    '[data-testid="editable-cell-display-mode"] > div',
+    '[data-testid="editable-cell-display-mode"]',
+  ];
+  for (const selector of candidates) {
+    const node = document.querySelector(selector);
+    if (node) {
+      node.click();
+      return JSON.stringify({ clicked: true, selector });
+    }
+  }
+  return JSON.stringify({ clicked: false, selector: null });
 })()`);
 await session.settle(1500);
 const afterNameCell = await session.evaluate(`(() => JSON.stringify({
@@ -76,21 +88,35 @@ await wait('Boolean(document.querySelector(".record-table-row, tbody tr, [role=\
 await session.settle(1500);
 
 const opened = await session.evaluate(`(() => {
-  const trigger = [...document.querySelectorAll('button, a')]
-    .find((node) => /command menu/i.test(node.getAttribute('aria-label') ?? '') || /^command menu$/i.test((node.textContent ?? '').trim()));
+  const MENU_ROOT = '#command-menu-results, [data-testid="command-menu"]';
+  const trigger = [...document.querySelectorAll('button, a, [role="button"]')]
+    .find((node) => /command menu|search/i.test(node.getAttribute('aria-label') ?? '')
+      || /^(command menu|search)$/i.test((node.textContent ?? '').trim()));
   trigger?.click();
-  return Boolean(trigger);
+  if (document.querySelector(MENU_ROOT)) return JSON.stringify({ opened: true, by: 'trigger' });
+  for (const combo of [{ key: 'k', metaKey: true }, { key: 'k', ctrlKey: true }]) {
+    for (const type of ['keydown', 'keyup']) {
+      document.dispatchEvent(new KeyboardEvent(type, { ...combo, bubbles: true, cancelable: true }));
+    }
+    if (document.querySelector(MENU_ROOT)) return JSON.stringify({ opened: true, by: 'keyboard', combo: combo.key });
+  }
+  return JSON.stringify({ opened: false, by: null, hadTrigger: Boolean(trigger) });
 })()`);
-await wait('Boolean(document.querySelector("#command-menu-results"))', 15000).catch(() => {});
+await wait('Boolean(document.querySelector("#command-menu-results, [data-testid=\\"command-menu\\"]"))', 15000).catch(() => {});
 
 const report = await session.evaluate(`(() => {
-  const results = document.querySelector('#command-menu-results');
-  const items = results ? [...results.querySelectorAll('button.command-menu-item')].slice(0, 3) : [];
+  const results = document.querySelector('#command-menu-results')
+    ?? document.querySelector('[data-testid="command-menu"]');
+  const items = results
+    ? [...results.querySelectorAll('button, [data-testid="command-menu-item"], [role="option"]')].slice(0, 3)
+    : [];
   return JSON.stringify({
     url: location.pathname,
     opened: Boolean(results),
     results: results ? {
       tag: results.tagName,
+      id: results.id || null,
+      testid: results.getAttribute('data-testid'),
       className: String(results.className),
       role: results.getAttribute('role'),
       ariaLabel: results.getAttribute('aria-label'),
@@ -107,15 +133,17 @@ const report = await session.evaluate(`(() => {
     listboxCount: document.querySelectorAll('[role="listbox"]').length,
     optionCount: document.querySelectorAll('[role="option"]').length,
     ariaSelectedCount: document.querySelectorAll('[aria-selected]').length,
+    ariaLabelledCount: document.querySelectorAll('[aria-label][role]').length,
   });
 })()`);
 
 const parsed = JSON.parse(report);
-parsed.nameCell = { clicked: nameCell, after: JSON.parse(afterNameCell) };
+parsed.nameCell = { click: JSON.parse(nameCell), after: JSON.parse(afterNameCell) };
+parsed.menuOpen = JSON.parse(opened);
 writeFileSync(out, JSON.stringify({ origin, capturedAt: new Date().toISOString(), ...parsed }, null, 2));
 writeFileSync(out.replace(/\.json$/, '.png'), await session.tab.screenshot());
 console.log('wrote', out);
 console.log('nameCell', JSON.stringify(parsed.nameCell));
-console.log('trigger opened', opened, JSON.stringify(parsed));
+console.log('menu', JSON.stringify(parsed.menuOpen), 'opened', parsed.opened);
 await session.close?.();
 process.exit(0);

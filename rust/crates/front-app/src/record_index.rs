@@ -2453,7 +2453,6 @@ fn record_table_head(
 }
 
 #[expect(clippy::too_many_arguments)]
-#[expect(clippy::too_many_arguments)]
 fn record_table_row(
     index: usize,
     record: Value,

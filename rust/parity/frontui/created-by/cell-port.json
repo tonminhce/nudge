@@ -1,0 +1,246 @@
+{
+  "origin": "http://127.0.0.1:3093",
+  "capturedAt": "2026-12-05T13:07:20.326Z",
+  "menu": {
+    "steps": [
+      {
+        "by": "trusted-cmd-k",
+        "opened": false
+      },
+      {
+        "by": "trusted-mouse",
+        "opened": false
+      }
+    ],
+    "before": {
+      "url": "/objects/people",
+      "counts": {
+        "listbox": 0,
+        "option": 0,
+        "ariaSelected": 0,
+        "tree": 0,
+        "treeitem": 0,
+        "dialog": 0,
+        "menu": 2,
+        "menuitem": 25
+      },
+      "items": [],
+      "found": {
+        "#command-menu-results": null,
+        "[data-testid=\"command-menu\"]": null,
+        "[role=\"listbox\"]": null,
+        "[role=\"dialog\"]": null,
+        "[role=\"menu\"]": {
+          "tag": "DIV",
+          "role": "menu",
+          "ariaLabel": "View type",
+          "cls": "t-menu-root",
+          "childCount": 2,
+          "placeholder": null
+        },
+        "input[placeholder]": null
+      }
+    },
+    "trigger": {
+      "found": true,
+      "x": 174,
+      "y": 23.5,
+      "tag": "BUTTON",
+      "ariaLabel": "Search",
+      "cls": "drawer-header-button"
+    },
+    "after": {
+      "url": "/objects/people",
+      "counts": {
+        "listbox": 0,
+        "option": 0,
+        "ariaSelected": 0,
+        "tree": 0,
+        "treeitem": 0,
+        "dialog": 0,
+        "menu": 2,
+        "menuitem": 25
+      },
+      "items": [],
+      "found": {
+        "#command-menu-results": null,
+        "[data-testid=\"command-menu\"]": null,
+        "[role=\"listbox\"]": null,
+        "[role=\"dialog\"]": null,
+        "[role=\"menu\"]": {
+          "tag": "DIV",
+          "role": "menu",
+          "ariaLabel": "View type",
+          "cls": "t-menu-root",
+          "childCount": 2,
+          "placeholder": null
+        },
+        "input[placeholder]": null
+      }
+    }
+  },
+  "menuScreenshot": null,
+  "objects": {
+    "people": {
+      "url": "/objects/people",
+      "title": "People",
+      "rowCount": 1,
+      "heads": [
+        {
+          "cls": "cell-drag header-cell record-table-column-drag-and-drop",
+          "text": "",
+          "left": 221
+        },
+        {
+          "cls": "cell-checkbox header-cell record-table-column-checkbox",
+          "text": "",
+          "left": 233
+        },
+        {
+          "cls": "record-header-cell header-cell record-table-column-field-0",
+          "text": "NameContact's name",
+          "left": 261
+        },
+        {
+          "cls": "record-header-cell header-cell record-table-column-field-1",
+          "text": "EmailsContact's Emails",
+          "left": 471
+        },
+        {
+          "cls": "record-header-cell header-cell record-table-column-field-2",
+          "text": "Created byThe creator of the record",
+          "left": 621
+        },
+        {
+          "cls": "record-header-cell header-cell record-table-column-field-3",
+          "text": "CompanyContact's company",
+          "left": 771
+        },
+        {
+          "cls": "record-header-cell header-cell record-table-column-field-4",
+          "text": "PhonesContact's phone numbers",
+          "left": 921
+        },
+        {
+          "cls": "record-header-cell header-cell record-table-column-field-5",
+          "text": "Creation dateCreation date",
+          "left": 1071
+        },
+        {
+          "cls": "record-header-cell header-cell record-table-column-field-6",
+          "text": "Job TitleContact's job title",
+          "left": 1221
+        },
+        {
+          "cls": "record-header-cell header-cell record-table-column-field-7",
+          "text": "LinkedinContact's Linkedin account",
+          "left": 1371
+        },
+        {
+          "cls": "header-cell record-table-column-add-column-button",
+          "text": "",
+          "left": 1521
+        },
+        {
+          "cls": "header-cell record-table-column-last-empty-column",
+          "text": "",
+          "left": 1553
+        }
+      ],
+      "cells": [
+        {
+          "raw": "BBob Diaz",
+          "codes": [
+            66,
+            66,
+            111,
+            98,
+            32,
+            68,
+            105,
+            97,
+            122
+          ],
+          "cls": "record-table-cell-display",
+          "top": 121,
+          "left": 261
+        },
+        {
+          "raw": "",
+          "codes": [],
+          "cls": "record-table-cell-display",
+          "top": 121,
+          "left": 471
+        },
+        {
+          "raw": "- ",
+          "codes": [
+            45,
+            32
+          ],
+          "cls": "record-table-cell-display",
+          "top": 121,
+          "left": 621
+        },
+        {
+          "raw": "",
+          "codes": [],
+          "cls": "record-table-cell-display",
+          "top": 121,
+          "left": 771
+        },
+        {
+          "raw": "",
+          "codes": [],
+          "cls": "record-table-cell-display",
+          "top": 121,
+          "left": 921
+        },
+        {
+          "raw": "7 days ago",
+          "codes": [
+            55,
+            32,
+            100,
+            97,
+            121,
+            115,
+            32,
+            97,
+            103,
+            111
+          ],
+          "cls": "record-table-cell-display",
+          "top": 121,
+          "left": 1071
+        },
+        {
+          "raw": "",
+          "codes": [],
+          "cls": "record-table-cell-display",
+          "top": 121,
+          "left": 1221
+        },
+        {
+          "raw": "",
+          "codes": [],
+          "cls": "record-table-cell-display",
+          "top": 121,
+          "left": 1371
+        }
+      ]
+    },
+    "companies": {
+      "skipped": "no cells rendered"
+    },
+    "notes": {
+      "skipped": "no cells rendered"
+    },
+    "tasks": {
+      "skipped": "no cells rendered"
+    },
+    "opportunities": {
+      "skipped": "no cells rendered"
+    }
+  }
+}

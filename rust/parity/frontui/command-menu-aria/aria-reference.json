@@ -1,0 +1,29 @@
+{
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "capturedAt": "2026-12-05T13:03:10.673Z",
+  "url": "/objects/people",
+  "opened": false,
+  "results": null,
+  "items": [],
+  "listboxCount": 0,
+  "optionCount": 0,
+  "ariaSelectedCount": 0,
+  "ariaLabelledCount": 7,
+  "nameCell": {
+    "click": {
+      "clicked": true,
+      "selector": "[data-testid=\"editable-cell-display-mode\"] > div"
+    },
+    "after": {
+      "url": "/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "title": "All People - People",
+      "sidePanel": 0,
+      "recordShow": false
+    }
+  },
+  "menuOpen": {
+    "opened": false,
+    "by": null,
+    "hadTrigger": true
+  }
+}

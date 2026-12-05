@@ -1,4 +1,25 @@
 
+## How to splice this file into `rust/UI_PARITY.md`
+
+Four operations, all in the lane's own region of the ledger (nothing here touches a `GENERATED`
+marker pair except operation 1, which replaces prose inside the `ui-parity-diff` block):
+
+| # | operation | ledger location | source section below |
+|---|---|---|---|
+| 1 | **REPLACE** the four-line bullet claiming a second frontend lane (`feature/front-ui-redo`, `.worktrees/front-ui-redo`, `85a68c56`) | inside `BEGIN/END GENERATED ui-parity-diff`, the bullet at the end of the *Instrument state* list | the retraction text is in `rust/parity/frontui/ui-parity-diff.md`, same list |
+| 2 | **REPLACE** *The created-by cell … the actor name is trimmed* | the section heading reads `### The created-by cell (front-ui lane, 2026-12-05) — the actor name is trimmed; the two-sided bytes are measured` | *The created-by cell … rendered raw* |
+| 3 | **REPLACE** *The motion tier — `GENERATED motion-parity-diff`* (the version whose table reads 11/11/11/21 and whose last paragraph says the build window was closed) | the section ending before *The objects family* | *The motion tier* |
+| 4 | **ADD** two sections: *The Tier 3 / Tier 4 census divergences* + *The command menu's ARIA* + *The file-upload and record-permissions plane* + *The name cell opens the full record page* | after the motion section | those four headings |
+
+The *The caret colour* section below is **already published** in the ledger's `ui-parity-diff` block
+(heading *The caret colour (front-ui lane, 2026-12-05) — the Tier 3 census row, closed on a two-sided
+capture*), so operation 4 does not add it; it is kept here only so the flip evidence has one home.
+
+Operation 2 matters more than a wording fix: the published section's own table shows the reference at
+`[45, 32]` and the port "after this change" at `[45]`. Those are different bytes, so the row it
+describes is **not closed by trimming — it is opened by trimming**. Details and the instrument defect
+that hid it are in the next section.
+
 ### The created-by cell (front-ui lane, 2026-12-05) — the actor name is rendered raw; the two-sided bytes are equal
 
 Two-sided capture under `rust/parity/frontui/created-by/` (`capture-created-by.mjs`; the reference is
@@ -28,6 +49,59 @@ text (`rendered_text(html) == "- "`, the byte contract, not "no trailing space")
 `a_created_by_cell_keeps_a_whitespace_only_actor_name_raw` pins the raw name for a whitespace-only
 actor. Both bite on the trim; the flip proof is `rust/parity/frontui/created-by/flip-created-by.sh`
 (C1 = the trim → `rc 101`; restore → `rc 0`).
+
+**The tier instrument sees this byte too, and it moves the other way from the trim.** On the same
+`objects` scenario, the same selector map, both sides, `tolerance: 0`:
+
+| renderer | run | `objects` divergences | actor text legs |
+|---|---|---|---|
+| trimmed label (`name.trim()`) | `rust/parity/ui-tier/2026-12-05-87b286d0-actor` | **20** | `selectors.rowFirst.text` = `'BBob Diaz- 7 days ago'` (reference) vs `'BBob Diaz-7 days ago'` (port); `selectors.container.children[1].text` the same pair |
+| raw label (this tip) | `rust/parity/ui-tier/2026-12-05-fdfffdad-ui` | **18** | both paths **absent** from the difference list |
+
+The set arithmetic is exact: `actor-only = [selectors.container.children[1].text, selectors.rowFirst.text]`,
+`new-only = []`. So the trim did not close the created-by row — it **opened two legs on it**, and reverting
+to the raw renderer closed them. The dash-only leaf still reads `-` on both sides because the harness trims
+a selector's own `text`, which is why the row-level text is the leg that carries the evidence.
+
+**The instrument fix, kept opt-in.** `rust/tools/ui-parity-harness.mjs` now carries a raw-length leg
+(`textLen`, the unnormalised `textContent.length`, gated behind `UI_PARITY_TEXT_LEN=1` in
+`rust/tools/ui-parity-scenarios.mjs`) so a whitespace byte can no longer be hidden by the harness's own
+`trim()`; `rust/parity/frontui/text-len/selftest-text-len.mjs` proves the leg with `node` alone
+(`TEXT_LEN_SELFTEST_CHECKS=4 FAILED=0`, `SELFTEST_RC=0`). With the flag on, the same `objects` run on this
+tip scores **20**, and the two extra paths are `selectors.container.textLen` (reference 2219 against port
+530) and `selectors.container.children[0].textLen` (216 against 422). Those are **not** style verdicts: the
+two `container` selectors name different subtrees (the reference's `[id^="record-table-people"]` wraps the
+whole app, the port's `.record-table` wraps the grid), so the leg compares unequal nodes. The actor-level
+readings it was added for are equal, which is the point — `rowActor.textLen` 2 vs 2, `rowName.textLen` 9 vs
+9, `rowFirst.textLen` 21 vs 21 (`rust/parity/ui-tier/2026-12-05-fdfffdad-raw/objects-{reference,nudge}.json`).
+The flag therefore stays off by default: turning it on would add two false rows to every published
+`objects` count, and 18 (textLen off) is the number the ledger should carry.
+
+**On the non-blank case (the truth table `ref - - - System` / `port - - - SSystem`): the reference's own
+renderer puts the initial in front of the raw name, measured on the live reference.**
+`rust/parity/frontui/created-by/capture-createdby-cell.mjs` (run by
+`rust/parity/frontui/created-by/run-cell-probe.sh`, which starts no build) walks every rendered
+`.record-table-cell-display` on the reference and on the port and records the raw `textContent` with its
+codepoints. Reference, people grid row 1 and companies grid rows 1–2, against the port's people row 1:
+
+| side | object | name cell | created-by cell |
+|---|---|---|---|
+| reference | people | `'BBob Diaz'` `[66,66,111,98,32,68,105,97,122]` | `'- '` `[45,32]` |
+| reference | companies | `'IInitech'` `[73,73,…]`, `'AAcme Corp'` `[65,65,…]` | `'- '` `[45,32]` (both rows) |
+| port | people | `'BBob Diaz'` — identical codepoints | `'- '` `[45,32]` |
+
+So the reference's chip is **initial + raw name**, on every row it renders, and the dash and the initial
+occupy the same slot: the avatar falls back to `-` when the initials are empty
+(`rust/crates/front-ui/src/components/avatar.rs:199`) and prints the first letter otherwise. That makes
+`- ` for a whitespace actor and `SSystem` for a `System` actor the *same* rule, so a renderer that printed
+the name alone for a non-blank actor would contradict the reference's measured behaviour and would open a
+leg that is equal today (`rowName` `BBob Diaz` = 9 characters on both sides).
+
+The literal cell for a **non-blank created-by on the reference** is still not observable: every row the
+reference parity workspace serves carries `createdByName = ' '` (people and companies alike), and the
+fixture cannot be changed on a read-only host. What is measured is the component contract above; the
+`System` row is therefore recorded as *derived from the reference's own initial+raw-name behaviour*, not as
+a two-sided byte, and this lane does not claim a closure it cannot capture.
 
 ### The caret colour (front-ui lane, 2026-12-05) — the Tier 3 census row, closed two-sided
 
@@ -81,18 +155,21 @@ close a row.
 
 The `GENERATED coverage-census` block in `rust/UI_PARITY.md` (the coordinator's, merged from
 `origin/main`) lists nine concrete divergences. **Three are now closed by this lane** — the created-by
-cell, the caret colour and the command menu's ARIA — plus the name-cell navigation below, which is the
-same census row as the side panel. The rest, with why each stays open:
+cell's blank actor (the named case is derived, see above), the caret colour and the command menu's ARIA
+(the last closed on a live opened menu on both sides). The name-cell row is **half** closed: the port
+reaches the reference's record route, but the live click shows the two sides encode it differently
+(last table row below). The rest, with why each stays open:
 
 | divergence | port site | why it stays open |
 |---|---|---|
+| name cell: the reference overlays the record, the port replaces the page | `rust/crates/front-app/src/record_index.rs`, the `record_show_path` call in the name-cell click | measured on this tip: reference pathname `/objects/people` with `?panel=%2Fobject%2Fperson%2F<uuid>` and title `All People - People`; port pathname `/object/person/<uuid>` and title `Bob Diaz - Person`. The census read the inner path, so the port matches that and not the reference's URL shape. Choosing between `?panel=` and the port's route-addressed panel is the open decision |
 | create-record toolbar button | `rust/crates/front-app/src/record_index.rs:1812`, `:5236` | the reference has no `Add New` button (the census: `hasAddNewButton: false`, `openDialogs: 0`) and creates through the command menu and an inline empty row; the port's command menu already carries a `create:{object}` command (`command_menu.rs:346`), but the port's visible affordance is a labelled button that opens a dialog. Closing the row means shipping the reference's inline row form, not deleting a working path |
 | `/home` empty title | `rust/crates/front-app/src/pages/utility.rs:78` | the port's `/home` is a redirect gate (`data-route-gate="home"`), and the census never captured the reference's `/home` — its reference list holds `/workflows`, `/agents`, `/chat`, `/inbox` and two settings routes, so the reference's home surface is unmeasured. Matching it needs that measurement first |
 | `/settings/communications` falls through to Profile | `rust/crates/front-app/src/settings.rs:103`-`:116`, the rule at `rust/crates/front-core/src/access_context.rs:313` | the slug parses (`communications` is `SettingsSection::Communication`) and the section component exists (`settings.rs:492`), so the frontend rule is the reference's; the section is hidden by `PermissionFlag::ConnectedAccounts`, and the server grants that flag to **no role** — `CONNECTED_ACCOUNTS` appears only in the vocabulary list (`rust/crates/server/src/permissions/model.rs:38`), never in a role's flags. The gap is the server's role flags, not the route |
 | `/settings/communications` slug vs the reference's `/settings/emails` | `rust/crates/front-core/src/access_context.rs:214` | the slug table is in `front-core/`, outside this lane's ownership |
 | pixel comparison | — | the census's viewport did not attach; DOM + computed-style + rects were used instead |
 
-### The command menu's ARIA (front-ui lane, 2026-12-05) — the census row, closed
+### The command menu's ARIA (front-ui lane, 2026-12-05) — the census row, closed two-sided
 
 The census measured the reference's command-menu tree with `role: null` and `aria: null` on every node
 (`rust/parity/coverage-census-2026-12-05/app-behavior/command-menu/ref-tree.json`): the reference's
@@ -104,7 +181,31 @@ The port now emits none of them: the results container keeps only its id, and th
 button semantics (the selection is the `command-menu-item selected` class ✓). Pin
 `the_command_menu_carries_no_listbox_or_option_roles` (`rust/crates/front-app/src/main.rs`); flip
 `rust/parity/frontui/census-flip.sh` C2 (the `role="option"` put back → the pin goes red; restore →
-green). The two-sided capture is `rust/parity/frontui/command-menu-aria/`.
+green).
+
+**The reference side of the row is now a live browser measurement, not only a census tree read.**
+`rust/parity/frontui/command-menu-aria/capture-opened-and-structure.mjs` signs into each side, clicks the
+drawer's `aria-label="Search"` trigger with a **trusted** CDP mouse event (the synthetic `node.click()`
+and a `KeyboardEvent` did not open either surface) and counts the list-semantics attributes while the menu
+is open:
+
+| leg, menu open | reference (`opened-reference.json`) | port (`opened-port.json`) |
+|---|---|---|
+| `[role="listbox"]` | 0 | 0 |
+| `[role="option"]` | 0 | 0 |
+| `[aria-selected]` | 0 | 0 |
+| `[role="dialog"]` | 0 | 0 |
+| search field | `INPUT`, `aria-label="Search"`, `placeholder="Type anything..."` | `INPUT`, `aria-label="Search"`, `placeholder="Type anything..."` |
+| created-by cell / name cell | `'- '` `[45,32]` / `'BBob Diaz'` | `'- '` `[45,32]` / `'BBob Diaz'` |
+
+The "before" of this row is a source read, not a probe run: the attributes the port used to emit are the
+three lines removed in `git show fe0f1b8f -- rust/crates/front-app/src/command_menu.rs`
+(`role="listbox" aria-label="Commands and records"`, `role="option"`, and the per-item
+`aria-selected=move || …`), and C2 of the flip script puts one of them back and goes red. What the probe
+above measures is that the port's opened tree now carries none of them and matches the reference's opened
+tree. Screenshots of both opened states sit beside the JSON, and the earlier
+`aria-{port,reference}.json` pair (from `capture-command-menu-aria.mjs`) is kept as the attempt whose
+reference leg could not open the menu with synthetic events.
 
 ### The file-upload and record-permissions plane (front-ui lane, 2026-12-05)
 
@@ -136,3 +237,22 @@ full-page route) and stops the click there, while the rest of the row keeps open
 reference's own panel trigger is not the name cell. Pin `the_name_cell_opens_the_full_record_page_like_the_reference`
 (`record_show_path`, `rust/crates/front-app/src/record_index.rs`); the two-sided capture is the port's
 own page after the change.
+
+**A live two-sided click on this tip narrows that claim, and it has to be recorded as a still-open shape
+difference.** Clicking the first name cell on each side (`capture-command-menu-aria.mjs` → `nameCell.after`
+in `aria-{port,reference}.json`):
+
+| after the name-cell click | reference | port |
+|---|---|---|
+| `location.pathname` | `/objects/people` (the index stays mounted) | `/object/person/bc41a498-…` |
+| full URL | `/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-…` | `/object/person/bc41a498-…` |
+| `document.title` | `All People - People` | `Bob Diaz - Person` |
+
+The record route the census read (`/object/person/<uuid>`) is the same target the reference now encodes
+inside its `panel=` parameter, so the port matches the census's **inner path** but not the reference's URL
+**shape**: the reference overlays the record in a drawer whose route lives in the query string, the port
+replaces the pathname. The probe's `sidePanel` leg reads `0` on both sides and does **not** prove absence —
+its selector is `aside.record-side-panel, [role="dialog"][aria-label="Record details"]`, which the port's
+own panel does not currently match either, so that leg is a selector miss rather than a measurement. The
+fix for the remaining half of the row is a lane decision between the reference's `?panel=` contract and the
+port's route-addressed panel, and it is filed open below.

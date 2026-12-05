@@ -1,0 +1,102 @@
+{
+  "matched": false,
+  "tolerance": 0,
+  "visualOnly": false,
+  "ignored": [
+    "document.bodyBackground",
+    "document.bodyFont",
+    "document.title",
+    "document.url",
+    "selectors.badgeFallback.text",
+    "selectors.field.attributes.class",
+    "selectors.field.attributes.for",
+    "selectors.field.attributes.id",
+    "selectors.field.attributes.style",
+    "selectors.field.svg.markup.innerHTML",
+    "selectors.headingText.attributes.class",
+    "selectors.headingText.attributes.for",
+    "selectors.headingText.attributes.id",
+    "selectors.headingText.attributes.style",
+    "selectors.headingText.svg.markup.innerHTML",
+    "selectors.headingText.text",
+    "selectors.input.attributes.class",
+    "selectors.input.attributes.for",
+    "selectors.input.attributes.id",
+    "selectors.input.attributes.style",
+    "selectors.input.svg.markup.innerHTML",
+    "selectors.layout.attributes.class",
+    "selectors.layout.attributes.for",
+    "selectors.layout.attributes.id",
+    "selectors.layout.attributes.style",
+    "selectors.layout.svg.markup.innerHTML",
+    "selectors.submit.attributes.class",
+    "selectors.submit.attributes.for",
+    "selectors.submit.attributes.id",
+    "selectors.submit.attributes.style",
+    "selectors.submit.svg.markup.innerHTML"
+  ],
+  "capture": {
+    "reference": {
+      "selectors": {
+        "layout": ".swdi819",
+        "headingText": ".sfyinng > div > div",
+        "field": ".svbhmn0",
+        "input": "input[autocomplete=\"email\"]",
+        "submit": "button[type=\"submit\"]"
+      },
+      "settleMs": 900,
+      "svgChain": false,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false,
+      "origin": "http://127.0.0.1:3001",
+      "declaredRoute": "/welcome",
+      "requires": [
+        "input",
+        "submit"
+      ],
+      "fingerprint": {
+        "url": "http://127.0.0.1:3001/welcome",
+        "domHash": "4cee9a5e",
+        "htmlLength": 2597,
+        "nodeCount": 1237,
+        "pngSha256": "3c052141ee42a42a489ea8dd33b1233a75b49a4658eca2fb5fd543d8448ab27f"
+      }
+    },
+    "nudge": {
+      "selectors": {
+        "layout": ".auth-layout",
+        "headingText": ".auth-heading-text",
+        "field": ".auth-field",
+        "input": ".auth-input",
+        "submit": ".auth-submit"
+      },
+      "settleMs": 900,
+      "svgChain": false,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false,
+      "origin": "http://127.0.0.1:3093",
+      "declaredRoute": "/welcome",
+      "requires": [
+        "input",
+        "submit"
+      ],
+      "fingerprint": {
+        "url": "http://127.0.0.1:3093/welcome",
+        "domHash": "052ac4ed",
+        "htmlLength": 2417,
+        "nodeCount": 75,
+        "pngSha256": "4913c81bc7df8ee3a19dabff54f67f1706cd4cb6a9b339ed89f08a07c85889b6"
+      }
+    }
+  },
+  "differenceCount": 1,
+  "differences": [
+    {
+      "path": "selectors.input.attributes.value",
+      "reference": "parity-probe-55ec671a@refhq.test",
+      "nudge": ""
+    }
+  ]
+}
