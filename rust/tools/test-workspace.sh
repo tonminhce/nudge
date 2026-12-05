@@ -100,34 +100,16 @@ else
   redis_pid="$REDIS_PID"
 fi
 
-# The docker VM can keep a stale allocation for 6380 with no host listener answering, so the
-# metadata redis walks a candidate list instead of failing the whole gate on one pinned port.
-metadata_redis_port=""
-for candidate in 6380 $(seq 6401 6419); do
-  if port_is_open "$candidate"; then
-    redis-cli -p "$candidate" ping 2>/dev/null | grep -q PONG || continue
-    metadata_redis_port="$candidate"
-    redis-cli -p "$candidate" -n 15 FLUSHDB >/dev/null 2>&1 \
-      || printf 'could not clear the adopted metadata redis on %s\n' "$candidate" >&2
-    printf 'Reusing the metadata redis already answering on %s\n' "$candidate"
-    break
-  fi
-  if [ "$use_docker_redis" = "1" ]; then
-    docker run --detach --rm --name "$metadata_redis_container" \
-      --publish "127.0.0.1:${candidate}:6379" redis:7 >/dev/null 2>&1 || continue
-  else
-    redis-server --port "$candidate" --save '' --appendonly no >/dev/null 2>&1 &
-    metadata_redis_pid=$!
-  fi
-  if wait_for_redis "$candidate"; then
-    metadata_redis_port="$candidate"
-    break
-  fi
-done
-if [ -z "$metadata_redis_port" ]; then
-  printf 'No candidate port could serve the metadata redis (tried 6380 and 6401-6419)\n' >&2
-  exit 1
-fi
+# One private redis container serves all three roles by database index: 0 for the tests, 1 for the
+# server's own webhook delivery workers, 15 for the metadata cache. The index separation is what
+# matters - the server must not share the tests' database or its workers would claim the queue entries
+# the webhook fixtures drive themselves. One container instead of two also halves the memory the
+# harness asks of the Docker VM, and the container it starts is always fresh, so no run can adopt a
+# leftover instance and inherit its keys.
+metadata_redis_port="$redis_port"
+metadata_redis_url="redis://127.0.0.1:${redis_port}/15"
+redis-cli -p "$redis_port" -n 15 FLUSHDB >/dev/null 2>&1 \
+  || printf 'could not clear the metadata database on %s\n' "$redis_port" >&2
 metadata_redis_url="redis://127.0.0.1:${metadata_redis_port}/15"
 
 printf "Running workspace tests against the shared database %s on %s:%s (recreated by the next run), redis %s and metadata redis %s\n" \
