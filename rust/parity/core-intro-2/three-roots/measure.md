@@ -55,11 +55,31 @@ block `4d3b250e`.
 
 ## Fold order — the front still posts these roots to core
 
-`front-caller-census.py` → `front-caller-census.txt` (rc 1 at tip `4d3b250e`): five send sites still
-bound to `Endpoint::Core` — `front-core/src/file_upload.rs:244` (used by `:273`, `:312`),
-`front-core/src/file_upload.rs:256` (used by `:289`, `:334`), `front-app/src/record_merge.rs:250` — plus
-the two front pins asserting that binding at `file_upload.rs:605` and `:621`. Owned by the front-ui lane;
-this lane does not edit those files.
+`front-caller-census.py` → `front-caller-census.txt` (rc 1 at tip `4d3b250e`). Re-read on the merged tip
+`2046456e`, where `#[cfg(test)]` in `record_merge.rs` starts at `:1337`, so every site below is
+production code. There are **five distinct `Endpoint::Core` sites** across the two files, and only three
+of them carry a root this block drops:
+
+- `front-core/src/file_upload.rs:244` — `create_upload_request_options` (`createFileUpload`), reached
+  from the call sites `:274` and `:309`
+- `front-core/src/file_upload.rs:256` — `complete_upload_request_options` (`completeFileUpload`),
+  reached from `:290` and `:332`
+- `front-app/src/record_merge.rs:250` — `RECORD_PERMISSIONS_QUERY` (`recordPermissions`, the const at `:30`)
+- `front-app/src/record_merge.rs:775` and `:852` — these two post a `merge{Plural}` document
+  (`response_field = format!("merge{}", pascal_case(&object.name_plural))`), a root the reference *does*
+  serve on core, so the drop strands nothing here and they stay on `Endpoint::Core`
+- the two front pins asserting the binding: `front-core/src/file_upload.rs:605` and `:621`
+  (`assert_eq!(options.endpoint, Endpoint::Core)`)
+
+The census artifact itself is coarser than this list: its footer reads
+`{"sendSites": 5, "coreBound": 5, "coreBoundSites": […":250", …":244", …":244", …":256", …":256"]}`, so it
+tallied the two `file_upload` builders once per call site and never enumerated `record_merge.rs:775`/`:852`
+at all. The five above is the distinct-site count, verified by direct grep of the merged tip.
+
+`front-core/src/client.rs:19` maps `Self::Core => "/graphql"`, which is why the three sites above are a
+runtime dependency on this fold rather than a cosmetic one: once this branch lands they post a root the
+core transport now refuses with `Cannot query field … on type "Query"/"Mutation"`. All six paths belong
+to the front-ui lane; this lane does not edit them.
 
 ## Flip matrix
 
