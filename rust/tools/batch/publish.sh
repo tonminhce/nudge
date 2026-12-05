@@ -49,6 +49,26 @@ git status --porcelain | head -20
 git commit -m "Batch $LETTER: fold the lane tips, publish the measured ledger and the gate verdict"
 echo "commit_rc=$?"
 
+python3 - <<'PYEOF'
+import re, sys
+text = open("rust/UI_PARITY.md", encoding="utf-8").read()
+kinds = ["api-surface-diff", "ui-parity-diff", "motion-parity-diff", "coverage-census",
+         "coverage-census-rows", "front-ui-rows"]
+bad = []
+for kind in kinds:
+    begins = len(re.findall(r"^<!-- BEGIN GENERATED %s -->$" % re.escape(kind), text, re.M))
+    ends = len(re.findall(r"^<!-- END GENERATED %s -->$" % re.escape(kind), text, re.M))
+    if begins != 1 or ends != 1:
+        bad.append("%s has %d BEGIN and %d END markers" % (kind, begins, ends))
+if bad:
+    print("LEDGER MARKERS ARE NOT EXACT:")
+    for line in bad:
+        print("  " + line)
+    sys.exit(1)
+print("LEDGER_MARKERS_OK=1")
+PYEOF
+echo "marker_guard_rc=$?"
+
 echo "== push =="
 git push origin main
 echo "PUSH_RC=$?"
