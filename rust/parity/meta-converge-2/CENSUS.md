@@ -1324,3 +1324,60 @@ so the residual is the string rendering inside a carrier, not the served envelop
 test was reworded for the same reason: the port's *no bearer at all* frame
 (`message: "Missing authentication token"`, string friendly message) has no reference counterpart, because
 the reference's middleware refuses before any resolver runs — it is a port-internal frame, not a divergence.
+
+## 2026-12-06 (m) DT-1: the 43 edges, counted on three trees, and the measured coverage they bought
+
+Three inventories of `const ROOT_TYPE_TEXTS` were in circulation and they disagreed because two of them
+parse only single-line tuples. A trailing-comma/newline tolerant parser
+(`\(\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,?\s*\)` over whitespace-collapsed text) gives, for the 52 roots in
+`rust/parity/dto-field-parity/root-return-type-two-sided-2026-12-06.json`:
+
+| tree | naive single-line | tolerant entries | multi-line tuples | roots of the 52 with no edge |
+| --- | --- | --- | --- | --- |
+| `origin/main` `316c2363` | 362 | 423 | 61 | 46 |
+| `f02715a0` (BM8's fold, local) | 364 | 426 | 62 | 43 |
+| this branch `0d375482` | 469 | 469 | 62 | 0 |
+
+The `364` and `44` are therefore the same artifact: the folded table holds 426 entries and 43 of the 52
+roots lacked an edge. `upsertRowLevelPermissionRules` is one of the 62 multi-line tuples, so a one-line grep
+misses it; my first insert duplicated it and `0d375482` removed the duplicate.
+
+Dangling-name check against the port's own `TYPE_REGISTRY` (the caution was to resolve each target type, not
+trust the mutation name): `origin/main` already carried 7 names with no declaration — `Boolean`, `Int`,
+`String`, `UUID`, `JSON`, plus `ValidationRule` (used by `createValidationRule`, `deleteValidationRule`,
+`updateValidationRule`) and `Webhook`. The fold brought `Webhook` into the registry (7 → 6 dangling). My 43
+edges reach 20 distinct types, of which 17 are declared; `Role` (23 field rows) and `Object` (28) are among
+them. Two names I introduced have no declaration: `AccessGroupPropagationProgress` and `FieldConnection`.
+
+`rust/tools/dto-field-parity.py` run twice over the same reference half, with `selection.rs` the only
+variable (`eacf0afb` = before the edges, `0d375482` = after), measured not derived:
+
+```
+before  dtoFields 3815/4522 (84.4%)   dtoTypes 349/395 (88.4%)
+after   dtoFields 4472/4522 (98.9%)   dtoTypes 388/395 (98.2%)
+```
+
+The denominators are identical across the pair, so the edges only added matches; none of the gain came from
+shrinking what the columns count. The whole residue the instrument reports after the edges is 7 pairs /
+50 fields / 3 type names, all in one class, `4-port-names-a-type-absent-from-the-registry`:
+
+| reference type | pairs | fields | reached by roots |
+| --- | --- | --- | --- |
+| `ValidationRule` | 5 | 45 | create/delete/updateValidationRule, validationRules, validationRulesReadingField |
+| `AccessGroupPropagationProgress` | 1 | 3 | accessGroupPropagationProgress |
+| `FieldConnection` | 1 | 2 | fields |
+
+`FieldConnection` is `pageInfo: PageInfo!` + `edges: [FieldEdge!]!`; all three shapes are in the tracked
+`dto-reference-metadata-2026-12-06.json` (`AccessGroupPropagationProgress` 3 fields, `FieldConnection` 2,
+`ValidationRule` 9), so declaring them needs no token mint, and `FieldEdge`/`PageInfo` are already in the
+port's registry (`selection.rs:703`, `:542`) — the port even carries the same two-field shape under a
+different name, `ObjectFieldsConnection` (`:740`).
+
+DT-1b landed on this branch: the three `TYPE_REGISTRY` entries plus 14 `OBJECT_FIELD_TYPES` rows carrying
+the reference's own type texts (`// rows: 580` → `594`), and
+`served_roots_render_the_return_type_the_reference_names` pinning eleven of the
+new edges
+through `__type(name: "Query"|"Mutation")` at full wrapper depth. Re-measured with the same instrument over
+this file: `dtoFields 4522/4522 (100.0%)`, `dtoTypes 395/395 (100.0%)`, and the rule's added-pair census is
+empty (`0 pairs over 0 type names, 0 fields`), i.e. no root is now charged for naming a type the registry
+lacks. `cargo fmt --all --check` is 0 on the workspace.

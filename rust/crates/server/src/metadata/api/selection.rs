@@ -2723,6 +2723,45 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         &["actions", "applicationUniversalIdentifier"],
         &[],
     ),
+    (
+        "AccessGroupPropagationProgress",
+        &["isInProgress", "remainingRecordCount", "totalRecordCount"],
+        &[
+            ("isInProgress", "Boolean"),
+            ("remainingRecordCount", "Int"),
+            ("totalRecordCount", "Int"),
+        ],
+    ),
+    (
+        "FieldConnection",
+        &["edges", "pageInfo"],
+        &[("edges", "FieldEdge"), ("pageInfo", "PageInfo")],
+    ),
+    (
+        "ValidationRule",
+        &[
+            "description",
+            "errorFieldMetadataId",
+            "expression",
+            "icon",
+            "id",
+            "isActive",
+            "message",
+            "name",
+            "objectMetadataId",
+        ],
+        &[
+            ("description", "String"),
+            ("errorFieldMetadataId", "UUID"),
+            ("expression", "String"),
+            ("icon", "String"),
+            ("id", "UUID"),
+            ("isActive", "Boolean"),
+            ("message", "String"),
+            ("name", "String"),
+            ("objectMetadataId", "UUID"),
+        ],
+    ),
 ];
 
 type UnionMember = (&'static str, &'static [&'static str]);
@@ -4260,8 +4299,26 @@ const SCALAR_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("WorkspaceMember", "userEmail", "String!"),
     ("WorkspaceMember", "userId", "UUID!"),
     ("WorkspaceMember", "userWorkspaceId", "UUID"),
+    ("ValidationRule", "description", "String"),
+    ("ValidationRule", "errorFieldMetadataId", "UUID"),
+    ("ValidationRule", "expression", "String!"),
+    ("ValidationRule", "icon", "String"),
+    ("ValidationRule", "id", "UUID!"),
+    ("ValidationRule", "isActive", "Boolean!"),
+    ("ValidationRule", "message", "String!"),
+    ("ValidationRule", "name", "String!"),
+    ("ValidationRule", "objectMetadataId", "UUID!"),
+    ("AccessGroupPropagationProgress", "isInProgress", "Boolean!"),
+    (
+        "AccessGroupPropagationProgress",
+        "remainingRecordCount",
+        "Int!",
+    ),
+    ("AccessGroupPropagationProgress", "totalRecordCount", "Int!"),
+    ("FieldConnection", "edges", "[FieldEdge!]!"),
+    ("FieldConnection", "pageInfo", "PageInfo!"),
 ];
-// rows: 580
+// rows: 594
 
 const ROOT_FIELDS: &[(&str, &str)] = &[
     ("objects", "ObjectConnection"),
@@ -19320,5 +19377,67 @@ mod tests {
             }}),
             "an introspected argument carries the same wrapper chain as a field"
         );
+    }
+
+    #[test]
+    fn served_roots_render_the_return_type_the_reference_names() {
+        fn node(text: &str) -> Value {
+            if let Some(rest) = text.strip_suffix('!') {
+                json!({"kind": "NON_NULL", "name": null, "ofType": node(rest)})
+            } else if let Some(rest) = text
+                .strip_prefix('[')
+                .and_then(|value| value.strip_suffix(']'))
+            {
+                json!({"kind": "LIST", "name": null, "ofType": node(rest)})
+            } else {
+                json!({"kind": "OBJECT", "name": text, "ofType": null})
+            }
+        }
+
+        let (query, _) = selected_operation(
+            "query T { __type(name: \"Query\") { fields { name type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } } } }",
+        );
+        let query_answer = introspection_type_answer(query.argument("name"), &query.selection);
+        let (mutation, _) = selected_operation(
+            "query T { __type(name: \"Mutation\") { fields { name type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } } } }",
+        );
+        let mutation_answer =
+            introspection_type_answer(mutation.argument("name"), &mutation.selection);
+
+        // Each text is the reference's own rendering from
+        // rust/parity/dto-field-parity/root-return-type-two-sided-2026-12-06.json, and the leaf kind is
+        // OBJECT only if the name resolves in the port's own registry, so the three types this row needs
+        // cannot pass by leaving the type text out.
+        for (answer, root, text) in [
+            (&query_answer, "webhook", "Webhook"),
+            (&query_answer, "webhooks", "[Webhook!]!"),
+            (&query_answer, "getRole", "Role!"),
+            (&query_answer, "getPermissionFlags", "[PermissionFlag!]!"),
+            (&query_answer, "validationRules", "[ValidationRule!]!"),
+            (&query_answer, "fields", "FieldConnection!"),
+            (
+                &query_answer,
+                "accessGroupPropagationProgress",
+                "AccessGroupPropagationProgress!",
+            ),
+            (&mutation_answer, "trackAnalytics", "Analytics!"),
+            (
+                &mutation_answer,
+                "createManyNavigationMenuItems",
+                "[NavigationMenuItem!]!",
+            ),
+            (
+                &mutation_answer,
+                "upsertObjectPermissions",
+                "[ObjectPermission!]!",
+            ),
+            (&mutation_answer, "updateManyObjects", "[Object!]!"),
+        ] {
+            assert_eq!(
+                member_entry(answer, "fields", root)["type"],
+                node(text),
+                "`{root}` must render the reference's `{text}` through the served roots"
+            );
+        }
     }
 }
