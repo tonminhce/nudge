@@ -6918,12 +6918,12 @@ recorded in the batch AS verdict (`rust/parity/batch-as/gate-2026-12-04-round1/G
    component 3 survives at `handlers.rs:6324`, the `AGENTS.md` bullet survives, `rust/UI_PARITY.md` still has
    exactly one `<!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-05-bc7ba0cf-seeded, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-05-2757bf24-seeded, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **36** (36 API divergences, 0 data-derived), collapsed into **36 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-bc7ba0cf-seeded.json`.
+Rows: **36** (36 API divergences, 0 data-derived), collapsed into **36 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-2757bf24-seeded.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6952,13 +6952,13 @@ Error battery: 47 cases executed across both planes, 0 differ. Every mutation ca
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileWithSignedUrl! | `rust/crates/server/src/metadata/api/selection.rs:4284` | 1 |  |
-| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileUploadTarget! | `rust/crates/server/src/metadata/api/selection.rs:4313` | 1 |  |
-| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves Boolean! | `rust/crates/server/src/query/entry/graphql.rs:3870` | 1 |  |
+| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileWithSignedUrl! | `rust/crates/server/src/metadata/api/selection.rs:4300` | 1 |  |
+| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileUploadTarget! | `rust/crates/server/src/metadata/api/selection.rs:4329` | 1 |  |
+| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves Boolean! | `rust/crates/server/src/metadata/api/service.rs:9372` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves Workspace! | `rust/crates/server/src/metadata/api/handlers.rs:251` | 1 |  |
-| core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/metadata/api/selection.rs:4229` | 1 |  |
+| core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/metadata/api/selection.rs:4245` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves SearchResultConnection! | `rust/crates/server/src/metadata/builders.rs:96` | 1 |  |
-| port/metadata | introspection | introspection | __schema + __type available to an authenticated caller | __schema and __type rejected as unknown root fields | `rust/crates/server/src/metadata/api/selection.rs:12697` | 1 |  |
+| port/metadata | introspection | introspection | __schema + __type available to an authenticated caller | __schema and __type rejected as unknown root fields | `rust/crates/server/src/metadata/api/selection.rs:12716` | 1 |  |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations for any m | port registers /auth/workspace-invitations (get,post) | `rust/crates/server/src/auth/account_tokens.rs:58` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/resend fo | port registers /auth/workspace-invitations/resend (post) | `rust/crates/server/src/auth/account_tokens.rs:62` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/delete fo | port registers /auth/workspace-invitations/delete (post) | `rust/crates/server/src/auth/account_tokens.rs:66` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
@@ -7001,41 +7001,96 @@ Known rows carried from earlier lanes, now measured:
 <!-- END GENERATED api-surface-diff -->
 
 <!-- BEGIN GENERATED ui-parity-diff -->
-## UI tier divergence (measured 2026-12-04-8af3d431-ui on tip `8af3d431`, refreshed 2026-12-05-5acc3433-ui)
+# UI parity divergence (front-ui lane)
 
-Instrument: `sh rust/tools/measure-ui-parity.sh` — boots the gated binary on :3023 against `nudge_ui_parity`,
-proves `twenty-ref` answers `/healthz`, runs each scenario in its OWN node process against
-`http://127.0.0.1:3001` (READ-ONLY, never written to), and compares computed style + geometry + DOM attributes
-(`tolerance: 0`, branding-only text ignored) with a PNG pixel capture per side.
+Two-sided capture only. Every row below is a difference a browser reported between the running
+reference and the port, on the same scenario, at the same viewport (1440x900), with
+`tolerance: 0`. Nothing here is asserted from reading source alone.
 
-**A row only means the surface it names.** A scenario whose `UI_URL` stamp shows it never left `/welcome`
-describes the welcome page, and the instrument stamps `UI_NOT_SIGNED_IN <scenario>` for exactly that case. A
-scenario whose capture fingerprint equals another scenario's is UNMEASURED, never a pass — and a zero count is a
-parity claim only for a surface proven distinct.
+Instrument: `rust/tools/measure-ui-parity.sh` (builds the workspace binary, `trunk build`s the
+bundle, starts the port on its own origin, then drives `rust/tools/ui-parity-scenarios.mjs`).
+Reference origin `http://127.0.0.1:3001` (read-only), port origin `http://127.0.0.1:3023` for the three captures listed
+below; the lane has since moved the port to `http://127.0.0.1:3091` (CDP 9473) for the confirming re-capture, because the
+origin-keyed probe `getPublicWorkspaceDataByDomain(origin:)` resolves a DIFFERENT workspace per origin — the port
+had served "Ledger Workspace" where the reference serves "My Workspace". The capture's own `UI_IDENTITY` stamp
+records the served workspace id and name, and the lane reads `served_name` rather than trusting the `normalized` flag.
+Scenarios: `welcome signin password toast objects`. CDP legs captured per selector: tag, text,
+attributes, `getBoundingClientRect`, a computed-style map, first-level children, nested svg, and
+`document.getAnimations()`.
 
-| scenario | differences | what the row actually compares | measured on | status |
-| --- | --- | --- | --- | --- |
-| welcome | 55 | the same page on both sides | 2026-12-04-8af3d431-ui | open |
-| signin | 24 | NOT the signed-in surface — the flow never advanced (`UI_NOT_SIGNED_IN`) | 2026-12-04-8af3d431-ui | open, surface unproven |
-| password | 192 | NOT the password screen — same caveat | 2026-12-04-8af3d431-ui | open, surface unproven |
-| toast | 10 | the toast component ON `/welcome` | 2026-12-04-8af3d431-ui | open |
-| objects | 327 | `/objects/people` on both sides | 2026-12-04-8af3d431-ui | open |
-| welcome-common | 0 | visual-only leg | 2026-12-04-8af3d431-ui | measured equal |
-| welcome | 42 | the same page on both sides | 2026-12-05-5acc3433-ui | open |
-| signin | 41 | NOT the sign-in surface — the capture is byte-identical to `welcome` (PNG sha `62e34cfe8dbb2133` on the port side and `2fb5dbe8ba4c095f` on the reference side, one DOM hash per side) | 2026-12-05-5acc3433-ui | open, surface unproven |
-| password | 120 | NOT the password screen — the same duplicate DOM hash | 2026-12-05-5acc3433-ui | open, surface unproven |
-| toast | 0 | NOT the toast surface — the capture is the welcome page, so this zero is NOT a parity claim | 2026-12-05-5acc3433-ui | open, surface unproven |
-| objects | 116 | `/objects/people` on both sides (distinct DOM hash and distinct PNGs per side) | 2026-12-05-5acc3433-ui | open |
+## Capture lineage
 
-Captures: `rust/parity/ui-tier/2026-12-04-8af3d431-ui/` (FINDINGS.md + per-scenario JSON, PNG and diff) and
-`rust/parity/frontui/2026-12-05-5acc3433-ui/`.
+| tip | capture dir (under `rust/parity/frontui/`) | welcome | signin | password | toast | objects | total |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `5acc3433` | `2026-12-05-5acc3433-ui` | 42 | 41 | 120 | 0 | 116 | 319 |
+| `d1d630e4` | `2026-12-05-d1d630e4-ui` | 42 | 12 | 78 | 0 | 116 | 248 |
+| `865080b0` | `2026-12-05-865080b0-ui` | 107 | 33 | 55 | 0 | 112 | 307 |
+| `80d2219b` | `2026-12-05-80d2219b-r2-ui` | pending | pending | pending | pending | pending | pending |
 
-Still missing from this block: one row per divergence with the port's file:line. That work belongs to the
-front-ui lane; a divergence with no file:line is written as `unlocated` rather than dropped, because hiding it
-would make the tier look smaller than it is. The animation, icon and interaction tiers have no ledger of their
-own yet: their evidence is in `rust/parity/ui/` (312 files, including the 2026-12-01 animation inventories and
-`anim-residuals-port3-2026-12-01.json`) and `rust/parity/icons/` (25 files), and it is deliberately NOT
-published here because it was never re-measured on the current tree.
+The `865080b0` rise in `welcome`/`signin` is this lane's own regression: that commit added
+`body:has(.auth-layout) > #root { display: flex; flex-direction: column }` with no height, which let
+`.auth-layout`'s `flex: 1 1 0%` collapse the card (`selectors.layout.style.height`
+reference `900px` vs port `443.016px`). `80d2219b` sizes the root (`style.css:227`) and pin-legs the
+rule; the confirming capture is the last row above. A `trunk` leg of that capture was SIGTERM'd at
+33% free RAM, so the instrument refused to measure (`DIST_STILL_STALE=1`, rc 3, "Not a code verdict")
+rather than score a stale bundle.
+
+## Open divergences
+
+Counts are the `865080b0` capture; the `80d2219b` fixes land against the two `front-app/auth`
+families marked below.
+
+| surface | kind | family | reference | port | port file:line | rows | already known |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| front-app/auth | geometry | auth-card-vertical-centering | y 528.5 / 339.5 | y 300.015625 / 567.984375 | `rust/crates/front-app/assets/style.css:218` | 145 | closed by `80d2219b` (`body:has(.auth-layout) > #root` now owns `height: 100vh`); every node in the card inherits the same shift, which is why one root rule moves 145 legs [password=50 signin=31 welcome=64] |
+| front-app/record-index | structure | header-cell-handles-and-inline-menu | header cell = label + two 10x31 handle DIVs | header cell = label + one 0x0 Menu DIV | `rust/crates/front-app/src/record_index.rs:1623` | 65 | the reference portals the column menu out of the cell, so the cell's own text reads "Name / Contact's name"; the port renders `<Menu class="record-column-menu">` inline and its "FilterSortMove rightHide" leaks into every header text leg. The add-column cell additionally carries a 10x33 handle the port never renders |
+| front-app/auth | style+geometry+text | workspace-identity-seed | "Welcome, My Workspace." / badge "M" | "Welcome, Ledger Workspace." / badge "L" | `rust/crates/front-app/src/auth.rs:219` | 43 | fixture, not product code: `/metadata getPublicWorkspaceDataByDomain(origin)` resolves this origin to the newest CREATED workspace, and the ledger re-seed added "Ledger Workspace". `80d2219b` normalizes the served workspace displayName to the capture target and stamps `UI_IDENTITY ... served_name= My Workspace update_rc=` |
+| front-app/record-index | structure | row-drag-grip | `<svg width="8" height="32" fill="none" xmlns="...">` inside the 12px drag cell | no svg, `.cell-drag` is empty | `rust/crates/front-app/src/record_index.rs:2488` | 14 | the port has the 12px cell geometry and the drag handlers, only the grip glyph is missing |
+| front-app/record-index | structure | add-new-row-outside-body | body height 65 (data row + Add New), container ends with a 0-height band | body height 33, Add New is a sibling band | `rust/crates/front-app/src/record_index.rs:5134` | 11 | `record_table_add_new_row` is emitted after the `.record-table-body` close at `:5133`; the reference also keeps an empty 1340x0 band after the footer |
+| front-app/record-index | structure | row-overlay-band | row has a 13th child: DIV 1332x0 at y=row-1 | row has 12 children | `rust/crates/front-app/src/record_index.rs:2488` | 8 | semantics not yet proven — needs a read-only outerHTML probe of one reference row before the port copies it |
+| front-app/record-index | geometry | add-column-icon-size | svg 16x16 | svg width 0 | `rust/crates/front-app/src/record_index.rs:2345` | 5 | the port's add-column icon collapses instead of taking the reference's 16px box |
+| front-app/auth | attribute | input-value-reflection | `attributes.value` = the typed email | `attributes.value` absent/None | `rust/crates/front-app/src/auth.rs:219` | 2 | React writes the value ATTRIBUTE on its controlled input, Leptos binds the PROPERTY. Not a visual difference; changing it would mean fighting the framework, so it stays filed as a known mechanism gap |
+| front-app/record-index | attribute | row-test-hooks | no such attributes | `data-record-id`, `data-row-index`, `tabindex="0"` | `rust/crates/front-app/src/record_index.rs:2436` | 3 | deliberate port-side addition: the row focus/keyboard contract and this instrument both address rows through them |
+| front-app/record-index | style | row-positioning | `position: relative`, insets `0px` | `position: absolute`, `right: 8px` | `rust/crates/front-app/assets/style.css:343` | 3 | the port virtualises row placement; the reference lets rows flow. Geometry matches at the measured row, the mechanism does not |
+| front-app/record-index | data-fixture | created-by-cell-value | "-" | "SSystem" | `rust/tools/seed-parity-fixture.py` (person insert) | 2 | MEASURED on both databases: the reference's seeded person row has `createdBySource=MANUAL`, `createdByName=''` (empty) and `createdByWorkspaceMemberId` SET; the port's row had the column DEFAULT `createdByName='System'` and a NULL member. So it is a DATA difference, not a renderer difference; the fixture now seeds the reference's shape (`createdByName=''`, and `on conflict do update` so an existing row is corrected) |
+| front-app/record-index | style | container-min-width | `min-width: auto` | `min-width: 1340px` | `rust/crates/front-app/assets/style.css:336` | 1 | the port pins the table to `--record-min-width`; the reference reaches the same 1340px through its column widths |
+| front-app/auth | text | auth-flow-copy | page text carries the reference workspace name and its step | port text carries the port's name and step | `rust/crates/front-app/src/auth.rs:294` | 4 | concatenation of the identity family plus the sign-in/sign-up step; no independent layout claim |
+| front-app/auth | attribute | submit-disabled-attribute | `data-disabled=""` on the submit | attribute absent | `rust/crates/front-app/src/auth.rs:294` | 1 | the reference marks the incomplete-submit state on the element; the port only styles it |
+
+Rows open: **307** on `865080b0`, grouped into **14 families** across 3 surfaces. With the two
+`80d2219b` fixes confirmed the auth geometry and identity families are expected to fall to ~0, i.e.
+the publishable number is the record-index set (~112) plus the four mechanism/fixture legs.
+
+## Closed by this lane (measured before → after)
+
+| family | before | after | evidence |
+| --- | --- | --- | --- |
+| toast countdown/animation legs | 15 | 0 | `2026-12-05-5acc3433-ui/toast-diff.json` vs `2026-12-05-d1d630e4-ui/toast-diff.json` (`matched: true`): the port's toast now pins its clock the way the reference does, so the geometry legs compare at the same progress |
+| signin card wrapper + forgot-link placement | 41 | 12 | `2026-12-05-5acc3433-ui` vs `2026-12-05-d1d630e4-ui` |
+| password step (port took the SIGN-UP branch) | 120 | 55 | `ui-parity-scenarios.mjs` now reads a per-side email from each surface's credential file (`PREPARE_EMAIL ... source=creds`) instead of one hardcoded literal, so both sides walk the same step |
+| head-column sticky contract | 116 | 112 | `2026-12-05-865080b0-ui/objects-diff.json`: `headerName.style.inset`, `headerName.style.right`, `headerEmails.style.minHeight`, `headerCreated.style.minHeight` closed, none opened |
+
+## Not claimed as fixed
+
+- The password-step legs that depend on the reference's own hint copy are suppressed as
+  `textSelectors`/`ignoreSelectors` per scenario, and those lists are unchanged in shape from the
+  batch baseline — no comparison was deleted to get a number down.
+- `flex-minimum` (`minWidth`/`minHeight` reading `auto` on the reference vs `0px` on the port) was
+  closed earlier in the head-cell rules (`record-table.css:848`) but is re-listed here as a family to
+  watch: reference `auto` means the node is a flex item, so any new wrapper must keep that.
+
+## Next block (exact targets)
+
+1. Portal the column menu out of the header cell (`record_index.rs:1623`; `leptos::portal::Portal`
+   is already the idiom at `command_menu.rs:1075`) and render the two 10x31 resize handles per field
+   cell plus the 10x33 handle in the add-column cell → 65 + 13 legs.
+2. Move `record_table_add_new_row` (`record_index.rs:5134`) inside the `.record-table-body` that
+   closes at `:5133` and add the trailing 1340x0 band → 11 legs.
+3. Read one reference row's `outerHTML` (read-only) to identify the 13th child and the 8x32 grip svg,
+   then render the grip in `.cell-drag` (`:2488`) → 23 legs.
+4. Size the add-column icon svg to the measured 16x16 box → 5 legs.
+5. Decide the three standing deviations (`row-test-hooks`, `row-positioning`,
+   `input-value-reflection`) — keep with the note above, or align and delete the row.
 <!-- END GENERATED ui-parity-diff -->
 
 <!-- BEGIN GENERATED motion-parity-diff -->
@@ -12986,10 +13041,11 @@ http=400 bytes=111` against `port … http=400 bytes=111` with the same header s
 (`legs-differ-framing-{before,after}.txt`; before was `port http=200 bytes=103`).
 
 **Responder path now** (`crates/server/src/metadata/api.rs`): `POST_BODY_INVALID_JSON` `:78`,
-`query_less_refusal` `:127`, `request_media_type` `:164`, `payload_parser_refusal` `:190`,
-`unexpected_parameter_refusal` `:209`, `unsupported_media_refusal` `:217`, `parameter_type_refusal` `:227`,
-`unaccepted_type_word` `:242`, `form_payload` `:258`, `query_parameter_refusal` `:312`,
-`json_payload` `:323`, `request_payload` `:350`, `framing_gate` `:366`, `graphql_endpoint` `:382`.
+`query_less_refusal` `:127`, `request_media_type` `:160`, `payload_parser_refusal` `:186`,
+`unexpected_parameter_refusal` `:205`, `unsupported_media_refusal` `:213`, `body_too_large_refusal` `:221`,
+`read_metadata_body` `:233`, `parameter_type_refusal` `:242`, `unaccepted_type_word` `:255`,
+`form_payload` `:271`, `query_parameter_refusal` `:325`, `json_payload` `:336`, `request_payload` `:363`,
+`framing_gate` `:377`, `graphql_endpoint` `:393`.
 Media type selects the reader: `application/json` parses an object, `application/graphql` is the document,
 `application/x-www-form-urlencoded` and an undeclared type go through a qs-shaped pair reader (percent and
 `+` decoding, repeated names and a trailing `[]` becoming lists), anything else is the empty 415 streamed
@@ -12998,7 +13054,7 @@ accepted, `variables` checked before `extensions` regardless of key order. 29 of
 byte-identical on both sides.
 
 **Non-vacuity.** 27 mutants over the 28-leg pin
-`a_metadata_payload_is_refused_by_the_layer_that_reads_it` (`api.rs:2361`), log
+`a_metadata_payload_is_refused_by_the_layer_that_reads_it` (`api.rs:2364`), log
 `rust/parity/metadata-parse-framing-2026-12-04/flip-log.txt`: `BASE_RC=0`
 (`test result: ok. 1 passed; 0 failed; … 2671 filtered out`), `ANCHOR_CENSUS_RC=0` with every anchor
 `hits=1`, 26 mutants `RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1`, `RESTORE_MATCH=1` on 27/27,
@@ -13053,18 +13109,71 @@ port's own metadata roots are invisible to the instrument.
 contains `abort` or `search`. Every mutation leg in that directory omits its required arguments so nothing
 can persist, with a record census before and after.
 
-**The reference's request wall is 25,000,000 bytes; the port caps at 1 MiB and answers 200.**
+**The one `introspection` row has a measured blast radius of roughly 135 rows, so it is a decision, not a
+leg.** The reference's /metadata answers `__schema` for a signed caller: 730 types, `queryType`/`mutationType`
+present, `description` null, directives `include, skip, deprecated, specifiedBy, oneOf`
+(`capture-schema-introspection.py`, `legs-schema-introspection-probe.txt`). Counting what the port *could*
+serve from the same registries the handler reads (`count-port-metadata-types.py`,
+`legs-port-metadata-type-census.txt`: `SCALAR_TYPES`, `TYPE_REGISTRY`, `UNION_REGISTRY`, `ENUM_VALUES`,
+`INPUT_TYPES`, `META_TYPES`) gives 604 — 247 OBJECT, 225 INPUT_OBJECT, 110 ENUM, 10 SCALAR, 3 UNION. So the
+first `__schema` a caller sees is 131 missing object types plus 2 enums and 2 scalars, while input objects and
+unions pair exactly. Enabling the root converts one unmeasured row into ~135 measured ones and hands the
+coordinator a differ run over type shape; the count is reported here instead of the root being flipped in this
+batch.
+
+**The reference's request wall is 25,000,000 bytes and the port now refuses there too.**
 Bisection on the reference metadata plane with a valid document inside (`legs-size-{limit,exact,edge}.txt`):
 2 MB through **25,000,000** answer `200 {"data":{"__typename":"Query"}}`; **25,000,001** and above answer
 `413 {"errors":[{"message":"Request body too large","extensions":{"code":"REQUEST_ENTITY_TOO_LARGE"}}]}`
-(98 bytes, no `allow`), and the core plane moves identically at every size. The port compares against
-`MAX_BODY_BYTES` (`api.rs:74`, used at `:385`) and answers **200** with
-`Request body was too large or could not be read.` (`legs-body-limit.txt`). Two halves to a fix, both in
-this file: the constant with the reference's `> limit` equality semantics, and `DefaultBodyLimit::max(...)`
-on the metadata router built at `api.rs:117` — no `DefaultBodyLimit` exists anywhere in the crate, so
-axum's 2 MiB default silently gates the 1–2 MiB band before the handler ever runs. Not changed in this
-commit: it is a new divergence class, not the row under test, and the oversized-body answer is a
-DoS-shaped tradeoff the coordinator should see the numbers for first.
+(98 bytes, no `allow`), and the core plane moves identically at every size. The port compared against
+`MAX_BODY_BYTES = 1 MiB` and answered **200** with
+`Request body was too large or could not be read.` (`legs-body-limit.txt`). Landed: the constant is the
+reference's `25_000_000` (`api.rs:74`), the read happens in `read_metadata_body` (`:233`, called from
+`graphql_endpoint` at `:396`) as `axum::body::to_bytes(body, MAX_BODY_BYTES)`, and above the wall the answer
+is built by `body_too_large_refusal` (`:221`) — 413, the reference's message and code, no `allow`.
+No tower layer is needed and none was added: `to_bytes` is `Limited::new(body, limit).collect()`
+(`axum-0.8.9/src/body/mod.rs:48`), so the limit is applied by the read itself, and `DefaultBodyLimit` is
+consulted only by the `Bytes`/`String`/`Json` extractors (`axum-core-0.5.6/src/extract/default_body_limit.rs`)
+while `graphql_endpoint` takes a raw `Request`. An earlier note in this section claimed axum's 2 MiB default
+"gated the 1–2 MiB band before the handler ever runs" — that was read off the extractor docs and never
+measured, and it is wrong. Two pins, `the_metadata_body_limit_reads_up_to_the_reference_wall_and_no_further`
+(`:2706`, inclusive accept at the wall and refusal one byte past) and
+`the_metadata_body_limit_answers_the_entity_too_large_frame_above_it` (`:2734`, status, code, content type,
+absence of `allow`, and the 98-byte frame length), drive the same functions the endpoint calls. Flip group
+`size-wall` (`flip-log-size-wall.txt`): `BASE_RC=0` (2 passed, 2672 filtered), 6/6 mutants
+`RC=101 COMPILE_ERRORS=0` with the failing leg named in the stamp, 6/6 `RESTORE_MATCH=1`,
+`RESTORED_PATCH_LINES=163 == BASELINE_PATCH_LINES=163`, `FLIP_GREEN_RC=0`, `DRIVER_RC=0`. The live two-sided
+leg is not in this commit: `run-size-wall-legs.sh` probes a running port, and the census showed the ledger
+instrument live on `nudge_ui_parity`, so the lane server was left alone rather than rebooted through its
+migrations. Three other 1 MiB caps are unchanged and out of scope for this row:
+`metadata/rest_metadata/mod.rs:53`, `query/entry/graphql.rs:96`, `routes/rest_app/ai_front_components.rs:27`.
+
+**The framing row on the published tip needs no `routes/**` change; the decode legs still differ in wording.**
+Re-extracted from the generated block on `c8e55770` (origin/main, 112 lines) and on my `c3c90a53` (113 lines):
+one `framing` row, reference `400 / application/json; charset=utf-8 / 111` against port
+`200 / … / 103`, anchor `routes/mod.rs:45`. That anchor is the `pub fn router(state: AppState) -> Router {`
+line — `framing_anchor()` maps a cause to one file, so it never names a writer — and the cause label
+`empty-body-acceptance` is derived purely from `status ref=400 port=200` (`api-surface-diff.py:6165`) on the
+leg `framing_probe` sends with body `b"{}"` (`:153`, `:162`). The landed code already answers that leg
+`400 / charset / 111` byte-identically on both planes (`legs-differ-framing-after.txt`, 14:34:32Z), and the
+charset on the wire comes from `json_content_charset` (`routes/json_charset.rs:28-47`), which exempts only
+`/graphql*` and `/rest/*` 401/403 (`:19-26`) and whose pin `every_other_json_leg_carries_the_utf8_charset`
+(`:143`) already lists `/metadata` — so no `routes/**` edit and no re-scoped pin. What still diverges is the
+document family for a body that fails to **decode** (`legs-decode-envelope-two-sided.txt`, 15:49:30Z, nine
+shapes, headers stamped, record census `objects=38 records=11` unchanged on the reference): the reference
+answers its framework exception document at 101–133 bytes with a Nest-shaped etag, while
+`payload_parser_refusal` (`api.rs:186`) returns the same constant GraphQL envelope (`POST_BODY_INVALID_JSON`,
+`:78`) at 195 for every shape, including a text that describes an empty input. Status, content type and the
+absence of `allow` match; the bytes do not, because the message is V8's (`Unterminated string in JSON at
+position 35 (line 1 column 36)`) and not serde's. The etag needs no `routes/**` either:
+`UNTAGGED_PREFIXES` (`routes/json_etag.rs:18`) keeps `/metadata` untagged, the reference also leaves a
+successful `/metadata` answer untagged (48 bytes, no etag), and `entity_tag` (`:89`) reproduces the reference's
+tag exactly — hashing its 122-byte body gives the observed `W/"7a-/N2fvWWrahpz7QZkVEFOEuR+u4k"` — so a
+handler-stamped tag survives (`is_taggable` returns false once `ETAG` is present, `:58-60`). Adopting the
+framework document is therefore a scope decision, not a blocked leg: shape-only adoption leaves all eight legs
+red on body/length/tag, full parity needs V8's four wordings plus its snippet truncation. `#181` in
+`rust/FEATURE-PARITY.md` is the separate core-plane half of the same question and lives in
+`query/entry/graphql.rs`.
 
 **Open after this block.**
 1. Operation-name resolution, metadata plane (`metadata/api/graphql.rs`): four legs where the reference
@@ -13077,7 +13186,7 @@ DoS-shaped tradeoff the coordinator should see the numbers for first.
 4. Core-plane framing residuals for `query/entry/graphql.rs`: the port answers 200 / 89 and 200 / 117 where
    the reference answers 400 / 195, the reference's two-operations leg is a 500 / 1079 stack trace, and
    `format!("{name:?}")` escaping gives 152 bytes against the reference's 111/144.
-5. The metadata plane's `__schema` refusal (`api.rs:477` answers only the `__type` root when signed). It is
+5. The metadata plane's `__schema` refusal (`api.rs:480` answers only the `__type` root when signed). It is
    the single `introspection` row and it blocks the instrument from pairing metadata roots.
 ## Core-plane writers: bare versus charset, measured leg by leg (2026-12-04, lane `83964a70…`, code `1393f947` merged onto `20ec9439`)
 

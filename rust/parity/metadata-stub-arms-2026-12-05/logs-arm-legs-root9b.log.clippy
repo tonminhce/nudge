@@ -1,0 +1,28 @@
+    Checking nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+error: manual implementation of `Option::map`
+    --> crates/server/src/metadata/api/handlers.rs:1985:19
+     |
+1985 |       let role_id = match argument_value(ctx, "roleId").as_str() {
+     |  ___________________^
+1986 | |         Some(raw) => Some(Uuid::parse_str(raw).map_err(|_| {
+1987 | |             GraphQlError::user_input("roleId must be a UUID")
+1988 | |                 .with_user_friendly_message("An error occurred.")
+1989 | |         })),
+1990 | |         None => None,
+1991 | |     }
+     | |_____^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#manual_map
+     = note: `-D clippy::manual-map` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::manual_map)]`
+help: try
+     |
+1985 ~     let role_id = argument_value(ctx, "roleId").as_str().map(|raw| Uuid::parse_str(raw).map_err(|_| {
+1986 +             GraphQlError::user_input("roleId must be a UUID")
+1987 +                 .with_user_friendly_message("An error occurred.")
+1988 +         }))
+     |
+
+error: could not compile `nudge-server` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `nudge-server` (lib test) due to 1 previous error

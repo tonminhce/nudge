@@ -7,13 +7,14 @@ plane accepts, so this file measures it on both planes and both sides with a rea
 """
 
 import json
+import os
 import urllib.error
 import urllib.parse
 import urllib.request
 
 REF = "http://127.0.0.1:3001"
 PORT = "http://127.0.0.1:3095"
-REF_TOKEN = json.load(open("/tmp/mc-ae-ref-token.json"))
+REF_TOKEN = json.load(open(os.environ.get("MC_REF_TOKEN_FILE", "/tmp/mc-av-ref-token.json")))
 PORT_TOKEN = json.load(open("/tmp/mc-ae-port-token.json"))["token"]
 REF_HOST = urllib.parse.urlsplit(REF_TOKEN["origin"]).netloc
 

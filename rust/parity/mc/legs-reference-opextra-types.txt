@@ -1,0 +1,9 @@
+REF root -> return type (metadata plane), signed http 200
+  currentWorkspace                 ref=Workspace!                   port=Workspace!                   MATCH
+  recordPermissions                ref=[RecordPermissionsResult!]!  port=[RecordPermissionsResult!]!  MATCH
+  recordSharing                    ref=RecordSharingDTO!            port=RecordSharingDTO             DIFF
+  completeFileUpload               ref=FileWithSignedUrl!           port=FileWithSignedUrl!           MATCH
+  createFileUpload                 ref=FileUploadTarget!            port=FileUploadTarget!            MATCH
+  completeWorkspaceLogoUpload      ref=FileWithSignedUrl!           port=FileWithSignedUrl!           MATCH
+  completeNewWorkspaceLogoUpload   ref=FileWithSignedUrl!           port=FileWithSignedUrl!           MATCH
+  createNewWorkspaceLogoUpload     ref=FileUploadTarget!            port=FileUploadTarget!            MATCH

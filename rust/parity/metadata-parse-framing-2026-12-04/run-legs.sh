@@ -8,9 +8,12 @@ WT=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge
 export CARGO_TARGET_DIR="$WT/rust/target"
 export NUDGE_TEST_DATABASE_URL=""
 export NUDGE_REQUIRE_REDIS_TESTS=""
-LOG=/tmp/mc-ae-legs.log
+LOG=${LOG:-/tmp/mc-ae-legs.log}
 : > "$LOG"
 cd "$WT/rust" || exit 3
+echo "FMT_START=$(date -u +%FT%TZ)" >> "$LOG"
+cargo fmt --all --check >> "$LOG" 2>&1
+echo "FMT_RC=$?" >> "$LOG"
 echo "CLIPPY_START=$(date -u +%FT%TZ)" >> "$LOG"
 cargo clippy -j 2 -p nudge-server --all-targets -- -D warnings >> "$LOG" 2>&1
 echo "CLIPPY_RC=$?" >> "$LOG"

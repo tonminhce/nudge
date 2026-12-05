@@ -1,0 +1,7 @@
+    Checking nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.28s
+CLIPPY_RC=0
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 38.99s
+BUILD_RC=0
+COMPILE2_DONE=2026-12-04T17:13:03Z

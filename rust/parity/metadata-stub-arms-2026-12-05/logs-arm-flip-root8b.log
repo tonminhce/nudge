@@ -1,0 +1,16 @@
+FLIP_START=2026-12-04T22:37:59Z ROOT=createApiKey PIN=the_metadata_mutation_root_create_api_key_writes_the_key_it_names
+APPLIED=arm_removed chars=75
+DB_UP_RC=0 DB=nudge_ui_parity DB_STATE=reachable
+FLIP_RC=101
+COMPILE_ERRORS=0
+LEG_HIT_LINES=1
+FLIP_RESULT=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2696 filtered out; finished in 0.81s
+PANIC=thread 'metadata::api::handlers::tests::the_metadata_mutation_root_create_api_key_writes_the_key_it_names' (46633185) panicked at crates/server/src/metadata/api/handlers.rs:9503:14:
+PANIC=the absent CreateApiKeyInput is refused
+PANIC=note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RESTORE_MATCH=1 blob=f333eedd6f9e84e8975f6f37034ed19e7c190d92
+RESTORE_RC=0
+RESTORE_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2696 filtered out; finished in 0.37s
+RESTORE_RESULT=test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+RESTORE_RESULT=test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+FLIP_DONE=2026-12-04T22:39:22Z

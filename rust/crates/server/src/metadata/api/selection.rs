@@ -2309,9 +2309,14 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         &[],
     ),
     (
+        "RecordPermissionsDTO",
+        &["canDelete", "canRead", "canSoftDelete", "canUpdate"],
+        &[],
+    ),
+    (
         "RecordPermissionsResult",
         &["objectMetadataId", "permissions", "recordId"],
-        &[],
+        &[("permissions", "RecordPermissionsDTO")],
     ),
     (
         "RecordSharingDTO",
@@ -3054,6 +3059,11 @@ const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("Relation", "sourceObjectMetadata", "Object!"),
     ("Relation", "targetFieldMetadata", "Field!"),
     ("Relation", "targetObjectMetadata", "Object!"),
+    (
+        "RecordPermissionsResult",
+        "permissions",
+        "RecordPermissionsDTO!",
+    ),
     ("Role", "agents", "[Agent!]!"),
     ("Role", "apiKeys", "[ApiKeyForRole!]!"),
     ("Role", "fieldPermissions", "[FieldPermission!]"),
@@ -3607,6 +3617,12 @@ const SCALAR_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("RecordIdentifier", "id", "UUID!"),
     ("RecordIdentifier", "imageIdentifier", "String"),
     ("RecordIdentifier", "labelIdentifier", "String!"),
+    ("RecordPermissionsDTO", "canDelete", "Boolean!"),
+    ("RecordPermissionsDTO", "canRead", "Boolean!"),
+    ("RecordPermissionsDTO", "canSoftDelete", "Boolean!"),
+    ("RecordPermissionsDTO", "canUpdate", "Boolean!"),
+    ("RecordPermissionsResult", "objectMetadataId", "UUID!"),
+    ("RecordPermissionsResult", "recordId", "UUID!"),
     ("RichTextBody", "blocknote", "String"),
     ("RichTextBody", "markdown", "String"),
     ("RichTextBody", "tiptap", "String"),
@@ -9751,8 +9767,11 @@ const INPUT_TYPES: &[InputEntry] = &[
     (
         "CreateApiKeyInput",
         &[
-            ("expiresAt", "String!", true, ""),
+            // The order is the reference's own `__type(name: "CreateApiKeyInput").inputFields` order,
+            // which is what decides the sentence its validator answers for an empty input:
+            // `Field "CreateApiKeyInput.name" of required type "String!" was not provided.`
             ("name", "String!", true, ""),
+            ("expiresAt", "String!", true, ""),
             ("revokedAt", "String", false, ""),
             ("roleId", "UUID!", true, ""),
         ],
@@ -12875,7 +12894,7 @@ pub fn introspection_errors_signed(
     field: &FieldSelection,
     kind: OperationKind,
 ) -> Vec<GraphQlError> {
-    if kind == OperationKind::Query && field.name == TYPE_FIELD {
+    if kind == OperationKind::Query && matches!(field.name.as_str(), TYPE_FIELD | SCHEMA_FIELD) {
         introspection_errors_inner(field, kind, false)
     } else {
         introspection_errors(field, kind)
@@ -12967,6 +12986,92 @@ pub fn introspection_type_answer(name: Option<&Value>, selections: &[FieldSelect
             _ => Value::Null,
         };
 
+        output.insert(selection.response_key().to_string(), value);
+    }
+
+    Value::Object(output)
+}
+
+pub fn schema_introspection_root(field: &FieldSelection) -> bool {
+    field.name == SCHEMA_FIELD
+}
+
+fn schema_type_universe() -> Vec<(&'static str, &'static str)> {
+    let mut types: Vec<(&'static str, &'static str)> = Vec::new();
+
+    for name in SCALAR_TYPES {
+        types.push((*name, "SCALAR"));
+    }
+    for (name, _) in ENUM_VALUES {
+        types.push((*name, "ENUM"));
+    }
+    for (name, _) in INPUT_TYPES {
+        types.push((*name, "INPUT_OBJECT"));
+    }
+    for (name, _) in UNION_REGISTRY {
+        types.push((*name, "UNION"));
+    }
+    for (name, _, _) in TYPE_REGISTRY {
+        types.push((*name, "OBJECT"));
+    }
+    for (name, _) in super::operation_kind::ROOT_TYPE_NAMES {
+        types.push((*name, "OBJECT"));
+    }
+    for (name, _) in META_TYPES {
+        types.push((*name, "OBJECT"));
+    }
+
+    types
+}
+
+pub fn introspection_schema_answer(selections: &[FieldSelection]) -> Value {
+    let mut output = Map::new();
+
+    for selection in selections {
+        let value = match selection.name.as_str() {
+            "queryType" => introspection_type_answer(Some(&json!("Query")), &selection.selection),
+            "mutationType" => {
+                introspection_type_answer(Some(&json!("Mutation")), &selection.selection)
+            }
+            "subscriptionType" => {
+                introspection_type_answer(Some(&json!("Subscription")), &selection.selection)
+            }
+            "types" => Value::Array(
+                schema_type_universe()
+                    .into_iter()
+                    .map(|(name, kind)| {
+                        let mut node = Map::new();
+                        for sub in &selection.selection {
+                            let v = match sub.name.as_str() {
+                                "name" => json!(name),
+                                "kind" => json!(kind),
+                                _ => Value::Null,
+                            };
+                            node.insert(sub.response_key().to_string(), v);
+                        }
+                        Value::Object(node)
+                    })
+                    .collect(),
+            ),
+            "directives" => Value::Array(
+                ["include", "skip", "deprecated", "specifiedBy", "oneOf"]
+                    .into_iter()
+                    .map(|name| {
+                        let mut node = Map::new();
+                        for sub in &selection.selection {
+                            let v = match sub.name.as_str() {
+                                "name" => json!(name),
+                                _ => Value::Null,
+                            };
+                            node.insert(sub.response_key().to_string(), v);
+                        }
+                        Value::Object(node)
+                    })
+                    .collect(),
+            ),
+            "description" => Value::Null,
+            _ => Value::Null,
+        };
         output.insert(selection.response_key().to_string(), value);
     }
 
@@ -16505,7 +16610,40 @@ mod tests {
         );
         assert_eq!(
             signed_type_answer("query T { __schema { queryType { name } } }"),
-            vec![disabled("__schema"), disabled("queryType")]
+            Vec::<String>::new()
+        );
+    }
+
+    #[test]
+    fn a_signed_schema_answer_carries_the_reference_shape() {
+        let (field, _) = selected_operation(
+            "query T { __schema { queryType { name } types { name kind } directives { name } } }",
+        );
+
+        let answer = introspection_schema_answer(&field.selection);
+
+        assert_eq!(answer["queryType"], json!({ "name": "Query" }));
+
+        let types = answer["types"].as_array().expect("types is an array");
+        assert!(types
+            .iter()
+            .any(|t| t["name"] == json!("Query") && t["kind"] == json!("OBJECT")));
+        assert!(types
+            .iter()
+            .any(|t| t["name"] == json!("Mutation") && t["kind"] == json!("OBJECT")));
+        assert!(types
+            .iter()
+            .any(|t| t["name"] == json!("String") && t["kind"] == json!("SCALAR")));
+
+        let directives: Vec<&str> = answer["directives"]
+            .as_array()
+            .expect("directives is an array")
+            .iter()
+            .map(|d| d["name"].as_str().unwrap_or(""))
+            .collect();
+        assert_eq!(
+            directives,
+            vec!["include", "skip", "deprecated", "specifiedBy", "oneOf"]
         );
     }
 
@@ -17981,6 +18119,65 @@ mod tests {
                 { "line": 1, "column": 16 }
             ])),
             "the introspection refusal locates the top level field the way the reference does"
+        );
+    }
+
+    #[test]
+    fn record_permissions_targets_the_reference_permission_dto() {
+        assert_eq!(
+            object_field_type("RecordPermissionsResult", "permissions"),
+            Some("RecordPermissionsDTO!")
+        );
+        assert_eq!(
+            messages(
+                "query{ recordPermissions(targets: []) { objectMetadataId recordId permissions } }",
+                json!({})
+            ),
+            vec![
+                "Field \"permissions\" of type \"RecordPermissionsDTO!\" must have a selection of subfields. Did you mean \"permissions { ... }\"?"
+            ]
+        );
+        assert_eq!(
+            messages(
+                "query{ recordPermissions(targets: []) { objectMetadataId recordId permissions { notAFlag } } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"notAFlag\" on type \"RecordPermissionsDTO\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ recordPermissions(targets: []) { objectMetadataId recordId permissions { canRed } } }",
+                json!({})
+            ),
+            vec![
+                "Cannot query field \"canRed\" on type \"RecordPermissionsDTO\". Did you mean \"canRead\"?"
+            ]
+        );
+        assert_eq!(
+            messages(
+                "query{ recordPermissions(targets: []) { objectMetadataId { x } recordId permissions } }",
+                json!({})
+            ),
+            vec![
+                "Field \"objectMetadataId\" must not have a selection since type \"UUID!\" has no subfields.",
+                "Field \"permissions\" of type \"RecordPermissionsDTO!\" must have a selection of subfields. Did you mean \"permissions { ... }\"?",
+            ]
+        );
+        assert_eq!(
+            messages(
+                "query{ recordPermissions(targets: []) { objectMetadataId recordId permissions { canRead { y } } } }",
+                json!({})
+            ),
+            vec![
+                "Field \"canRead\" must not have a selection since type \"Boolean!\" has no subfields."
+            ]
+        );
+        assert_eq!(
+            messages(
+                "query RecordPermissions($targets: [RecordTargetInput!]!) { recordPermissions(targets: $targets) { objectMetadataId recordId permissions { canRead canUpdate canDelete canSoftDelete } } }",
+                json!({"targets": []})
+            ),
+            Vec::<String>::new()
         );
     }
 

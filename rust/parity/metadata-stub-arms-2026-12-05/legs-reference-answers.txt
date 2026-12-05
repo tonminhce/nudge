@@ -1,0 +1,59 @@
+# Captured 2026-12-05 against the live reference twenty-ref at 127.0.0.1:3001 with Host
+# ws-17jjf9u2w16ju9hkk0noxopgi.localhost, the parity workspace bearer, and a workspace-scoped
+# token cookie. The body carries only query and variables: the reference refuses a context key
+# with 400 BAD_REQUEST / Unexpected parameter "context" in the request body, which is a transport
+# difference from the port, not an answer.
+#
+# Read-only by construction: every mutation argument is a value no row can own (random or
+# all-zero UUID, a @example.invalid address). objectRecordCounts over core.user, core.apiKey,
+# core.twoFactorAuthenticationMethod, core.userWorkspace and core.userSession is captured before
+# and after and reads 2435 in all three runs.
+#
+# Re-run: python3 capture-reference-answers.py [root ...]
+
+REF_HOST=ws-17jjf9u2w16ju9hkk0noxopgi.localhost
+ROOT deleteTwoFactorAuthenticationMethod status=200 ctype=application/graphql-response+json hasErrors=True codes=Two-factor authentication method not found|BAD_USER_INPUT|INVALID_INPUT dataKeys=None bodySha=sha=87178808
+  RAW={"errors":[{"message":"Two-factor authentication method not found","extensions":{"subCode":"INVALID_INPUT","userFriendlyMessage":"Invalid input provided.","code":"BAD_USER_INPUT"}}],"data":null}
+ROOT revokeApiKey status=200 ctype=application/graphql-response+json hasErrors=False codes=- dataKeys=['revokeApiKey'] bodySha=sha=58653812
+  RAW={"data":{"revokeApiKey":null}}
+ROOT generateApiKeyToken status=200 ctype=application/graphql-response+json hasErrors=True codes=API Key with id bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6 not found|INTERNAL_SERVER_ERROR|None dataKeys=None bodySha=sha=75370843
+  RAW={"errors":[{"message":"API Key with id bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6 not found","extensions":{"code":"INTERNAL_SERVER_ERROR","userFriendlyMessage":"API key not found."}}],"data":null}
+ROOT generateTwoFactorAuthenticationRecoveryCode status=200 ctype=application/graphql-response+json hasErrors=True codes=A two-factor authentication code is required for this action|BAD_USER_INPUT|STEP_UP_AUTHENTICATION_REQUIRED dataKeys=None bodySha=sha=26697762
+  RAW={"errors":[{"message":"A two-factor authentication code is required for this action","extensions":{"subCode":"STEP_UP_AUTHENTICATION_REQUIRED","userFriendlyMessage":"Enter your two-factor authentication code to generate a recovery code.","code":"BAD_USER_INPUT"}}],"data":null}
+ROOT initiateOTPProvisioningForAuthenticatedUser status=200 ctype=application/graphql-response+json hasErrors=False codes=- dataKeys=['initiateOTPProvisioningForAuthenticatedUser'] bodySha=sha=85553226
+  RAW={"data":{"initiateOTPProvisioningForAuthenticatedUser":{"uri":"otpauth://totp/Twenty%20-%20My%20Workspace:parity-probe-55ec671a%40refhq.test?secret=E5EFOY22AI7U6Q3C&period=30&digits=6&algorithm=SHA1&issuer=Twenty%20-%20My%20Workspace","__typename":"InitiateTwoFactorAuthenticationProvisioning"}}}
+ROOT twoFactorAuthenticationBackupCodeStatus status=200 ctype=application/graphql-response+json hasErrors=False codes=- dataKeys=['twoFactorAuthenticationBackupCodeStatus'] bodySha=sha=66419191
+  RAW={"data":{"twoFactorAuthenticationBackupCodeStatus":{"remainingBackupCodeCount":0,"__typename":"TwoFactorAuthenticationBackupCodeStatus"}}}
+CENSUS before=2435 after=2435 changed=False
+
+REF_HOST=ws-17jjf9u2w16ju9hkk0noxopgi.localhost
+ROOT deleteWorkspaceInvitation status=200 ctype=application/graphql-response+json hasErrors=False codes=- dataKeys=['deleteWorkspaceInvitation'] bodySha=sha=97462559
+  RAW={"data":{"deleteWorkspaceInvitation":"error"}}
+ROOT generateTwoFactorAuthenticationBackupCodes status=200 ctype=application/graphql-response+json hasErrors=True codes=Two-factor authentication must be enabled in the current workspace for this action|BAD_USER_INPUT|STEP_UP_AUTHENTICATION_REQUIRED dataKeys=None bodySha=sha=91529153
+  RAW={"errors":[{"message":"Two-factor authentication must be enabled in the current workspace for this action","extensions":{"subCode":"STEP_UP_AUTHENTICATION_REQUIRED","userFriendlyMessage":"Set up two-factor authentication before generating backup codes.","code":"BAD_USER_INPUT"}}],"data":null}
+ROOT stopImpersonation status=200 ctype=application/graphql-response+json hasErrors=True codes=Not currently impersonating|FORBIDDEN|FORBIDDEN_EXCEPTION dataKeys=None bodySha=sha=75926536
+  RAW={"errors":[{"message":"Not currently impersonating","extensions":{"subCode":"FORBIDDEN_EXCEPTION","userFriendlyMessage":"You do not have permission to perform this action.","code":"FORBIDDEN"}}],"data":null}
+ROOT impersonate status=200 ctype=application/graphql-response+json hasErrors=True codes=User not found in workspace or impersonation not enabled|UNAUTHENTICATED|USER_WORKSPACE_NOT_FOUND dataKeys=None bodySha=sha=54951997
+  RAW={"errors":[{"message":"User not found in workspace or impersonation not enabled","extensions":{"subCode":"USER_WORKSPACE_NOT_FOUND","userFriendlyMessage":"User workspace not found.","code":"UNAUTHENTICATED"}}],"data":null}
+ROOT sendInvitations status=200 ctype=application/graphql-response+json hasErrors=False codes=- dataKeys=['sendInvitations'] bodySha=sha=15233280
+  RAW={"data":{"sendInvitations":{"success":true,"errors":[],"__typename":"SendInvitations"}}}
+ROOT activateWorkspace status=200 ctype=application/graphql-response+json hasErrors=False codes=- dataKeys=['activateWorkspace'] bodySha=sha=90837184
+  RAW={"data":{"activateWorkspace":{"id":"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2","activationStatus":"ACTIVE","__typename":"Workspace"}}}
+ROOT createApiKey status=200 ctype=application/graphql-response+json hasErrors=True codes=Could not find flat entity in maps|NOT_FOUND|ENTITY_NOT_FOUND dataKeys=None bodySha=sha=17037458
+  RAW={"errors":[{"message":"Could not find flat entity in maps","extensions":{"subCode":"ENTITY_NOT_FOUND","userFriendlyMessage":"An error occurred.","code":"NOT_FOUND"}}],"data":null}
+CENSUS before=2435 after=2435 changed=False
+
+REF_HOST=ws-17jjf9u2w16ju9hkk0noxopgi.localhost
+ROOT getAuthTokensFromOTP status=200 ctype=application/graphql-response+json hasErrors=True codes=Token invalid.|UNAUTHENTICATED|UNAUTHENTICATED dataKeys=None bodySha=sha=67580523
+  RAW={"errors":[{"message":"Token invalid.","extensions":{"userFriendlyMessage":"You must be authenticated to perform this action.","subCode":"UNAUTHENTICATED","code":"UNAUTHENTICATED"}}],"data":null}
+ROOT getAuthTokensFromTwoFactorAuthenticationRecoveryCode status=200 ctype=application/graphql-response+json hasErrors=True codes=Token invalid.|UNAUTHENTICATED|UNAUTHENTICATED dataKeys=None bodySha=sha=67580523
+  RAW={"errors":[{"message":"Token invalid.","extensions":{"userFriendlyMessage":"You must be authenticated to perform this action.","subCode":"UNAUTHENTICATED","code":"UNAUTHENTICATED"}}],"data":null}
+ROOT getAuthTokensFromSSOExchangeToken status=200 ctype=application/graphql-response+json hasErrors=True codes=Invalid SSO exchange token|BAD_USER_INPUT|INVALID_INPUT dataKeys=None bodySha=sha=81164039
+  RAW={"errors":[{"message":"Invalid SSO exchange token","extensions":{"subCode":"INVALID_INPUT","userFriendlyMessage":"Authentication failed, please sign in again.","code":"BAD_USER_INPUT"}}],"data":null}
+ROOT verifyTwoFactorAuthenticationMethodForAuthenticatedUser status=200 ctype=application/graphql-response+json hasErrors=True codes=Invalid OTP|BAD_USER_INPUT|INVALID_OTP dataKeys=None bodySha=sha=26712880
+  RAW={"errors":[{"message":"Invalid OTP","extensions":{"subCode":"INVALID_OTP","userFriendlyMessage":"Invalid verification code. Please try again.","code":"BAD_USER_INPUT"}}],"data":null}
+ROOT initiateOTPProvisioning status=200 ctype=application/graphql-response+json hasErrors=True codes=Token invalid.|UNAUTHENTICATED|UNAUTHENTICATED dataKeys=None bodySha=sha=67580523
+  RAW={"errors":[{"message":"Token invalid.","extensions":{"userFriendlyMessage":"You must be authenticated to perform this action.","subCode":"UNAUTHENTICATED","code":"UNAUTHENTICATED"}}],"data":null}
+ROOT signUpInWorkspace status=200 ctype=application/graphql-response+json hasErrors=True codes=New workspace setup is disabled|FORBIDDEN|SIGNUP_DISABLED dataKeys=None bodySha=sha=42524805
+  RAW={"errors":[{"message":"New workspace setup is disabled","extensions":{"subCode":"SIGNUP_DISABLED","userFriendlyMessage":"New workspace setup is disabled","code":"FORBIDDEN"}}],"data":null}
+CENSUS before=2435 after=2435 changed=False

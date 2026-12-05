@@ -6,12 +6,13 @@ of it. Metadata plane only after the first steps showed both planes moving toget
 """
 
 import json
+import os
 import urllib.error
 import urllib.parse
 import urllib.request
 
 REF = "http://127.0.0.1:3001"
-TOKEN = json.load(open("/tmp/mc-ae-ref-token.json"))
+TOKEN = json.load(open(os.environ.get("MC_REF_TOKEN_FILE", "/tmp/mc-av-ref-token.json")))
 HOST = urllib.parse.urlsplit(TOKEN["origin"]).netloc
 
 MB = 1024 * 1024

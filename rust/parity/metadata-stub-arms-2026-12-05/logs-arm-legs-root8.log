@@ -1,0 +1,12 @@
+START=2026-12-04T20:37:16Z ROOT=createApiKey PIN=the_metadata_mutation_root_create_api_key_writes_the_key_it_names
+FMT_RC=0
+CLIPPY_RC=0
+CLIPPY_ERRORS=0
+DB_UP_RC=0 DB=nudge_ui_parity DB_STATE=reachable
+REDIS_URL_RESOLVED=redis://127.0.0.1:6379
+DB_RC=0
+DB_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2695 filtered out; finished in 0.81s
+DB_RESULT=test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+DB_RESULT=test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+DB_FAILED=0
+DONE=2026-12-04T20:37:40Z

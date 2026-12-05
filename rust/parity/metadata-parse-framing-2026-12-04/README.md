@@ -64,19 +64,19 @@ JavaScript's `typeof` with an explicit `array` case — an array is **not** repo
 
 `crates/server/src/metadata/api.rs`, on `feature/meta-converge-2`:
 
-- `request_payload` (`:350`) dispatches on the request's media type, which the endpoint had ignored
+- `request_payload` (`:363`) dispatches on the request's media type, which the endpoint had ignored
   entirely: everything was `serde_json`-parsed, so an undeclared-content-type body of `{}` reached the
   document parser and answered **200 / 103** `Must provide query string.`
-- `json_payload` (`:323`) keeps the parser layer: `payload_parser_refusal` (`:190`) for a non-object or
-  a query-less object, `unexpected_parameter_refusal` (`:209`) for a key outside
-  `REQUEST_PARAMETERS`, and the handler-layer `query_parameter_refusal` (`:312`) for a non-string
+- `json_payload` (`:336`) keeps the parser layer: `payload_parser_refusal` (`:186`) for a non-object or
+  a query-less object, `unexpected_parameter_refusal` (`:205`) for a key outside
+  `REQUEST_PARAMETERS`, and the handler-layer `query_parameter_refusal` (`:325`) for a non-string
   document.
-- `form_payload` (`:258`) reads `+` as a space, percent-decodes, refuses an unknown field name, and
+- `form_payload` (`:271`) reads `+` as a space, percent-decodes, refuses an unknown field name, and
   models the reference's `qs` multiplicity: a repeated field name, or a `name[]` suffix, becomes an
   array value, which the same type checks then refuse with the word `array`.
-- `framing_gate` (`:366`) holds the handler's two refusals (`query` absent → 200, `variables`/
+- `framing_gate` (`:377`) holds the handler's two refusals (`query` absent → 200, `variables`/
   `extensions` not absent/null/object → 400) and is the only site that declares `allow`.
-- `unaccepted_type_word` (`:242`) is the word list, with `null` and a non-array object accepted.
+- `unaccepted_type_word` (`:255`) is the word list, with `null` and a non-array object accepted.
 
 The port's `/metadata` answers for the differ's shape are now byte-identical to the reference on both
 planes for that leg: `legs-differ-framing-before.txt` (port 200 / 103) against
@@ -163,7 +163,7 @@ on its core plane.
 `search` and `abortFileUpload` stay port-only: no reference root on either plane contains the fragment
 `search`, and `abortFileUpload` is absent from both.
 
-## 6. The request-size wall is 25,000,000 bytes and the port answers 200 (`legs-size-*.txt`)
+## 6. The request-size wall is 25,000,000 bytes, and the port now refuses at it (`legs-size-*.txt`)
 
 Measured on the reference metadata plane, signed, `application/json` with a valid document inside so an
 accepting side answers data:
@@ -177,18 +177,32 @@ accepting side answers data:
 The core plane (`/graphql`) moved identically at every size (`legs-size-limit.txt`), so one constant covers
 both. The boundary is decimal 25 MB with the equality case accepted (`> limit`, not `>= limit`).
 
-The port compares against `MAX_BODY_BYTES = 1024 * 1024` (`crates/server/src/metadata/api.rs:74`, used at
-`:385`) and answers **`200`** with
+The port compared against `MAX_BODY_BYTES = 1024 * 1024` and answered **`200`** with
 `{"errors":[{"message":"Request body was too large or could not be read.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}`
 (125 bytes) — legs `big-json-2m`, `big-form-2m`, `big-nomedia-2m` in `legs-body-limit.txt`. So a
-1–25 MB metadata request that the reference executes is refused by the port, and refused with a success
+1–25 MB metadata request that the reference executes was refused by the port, and refused with a success
 status and a validation code.
 
-Two consequences recorded, not yet acted on: the constant is 24× below the reference's, and the refusal
-is the wrong status. The oversized `application/x-www-form-urlencoded` leg shows the reference parses the
-body before the limit matters for its own reason (`Unexpected parameter "pad"`, 400 / 112), and the
-no-media-type oversized leg echoes the parsed key back at 400 / 1,048,749 — both are consistent with the
-layer model in §1 and neither is a size refusal.
+Carried now in `crates/server/src/metadata/api.rs`: `MAX_BODY_BYTES = 25_000_000` (`:74`),
+`body_too_large_refusal` (`:221`) answering the reference frame — 413, `{"errors":[{"message":
+"Request body too large","extensions":{"code":"REQUEST_ENTITY_TOO_LARGE"}}]}`, no `allow` — and
+`read_metadata_body` (`:233`), which is the endpoint's only body read (`:396`) and passes the constant to
+`axum::body::to_bytes` at `:237`.
+
+**The 2 MiB layer this section first suspected does not exist.** `graphql_endpoint` takes the raw
+`Request` and calls `axum::body::to_bytes(body, limit)`, which is
+`Limited::new(body, limit).collect()` (`axum-0.8.9/src/body/mod.rs:48`); `DefaultBodyLimit`
+(`axum-core-0.5.6/src/extract/default_body_limit.rs`) is read by the `Bytes` / `String` / `Json`
+extractors, and this handler uses none of them. So no tower layer was needed and the old 200 came from
+the 1 MiB constant alone. `Limited` refuses strictly above the limit, which is the reference's `> limit`
+equality case: the pin drives `read_metadata_body` with bodies of exactly 25,000,000 and 25,000,001 bytes
+and asserts inclusive-accept / 413-refuse, so the semantics are measured rather than inherited from the
+dependency's wording.
+
+Two legs recorded as divergences, not matched. The oversized `application/x-www-form-urlencoded` leg shows
+the reference parses the body before the limit matters for its own reason (`Unexpected parameter "pad"`,
+400 / 112), and the no-media-type oversized leg echoes the parsed key back at 400 / 1,048,749 — both are
+consistent with the layer model in §1 and neither is a size refusal.
 
 Separately, `legs-body-limit.txt` shows the malformed-JSON frame is **not** one shape on the reference: an
 empty body gives the GraphQL envelope (`POST body sent invalid JSON.` + `originalError`, 400 / 195) while a
@@ -211,7 +225,7 @@ Three rows in that log need reading, not smoothing:
 - 23 of the 26 fail on the leg the mutant names (`FLIP_<name>_EXPECT_HITS=1`).
 - `array-word-is-object` and `number-word-is-string` also fail, but the reported leg is an earlier one in
   the table — `leg form document with a bracketed variables value` and `leg document parameter that is
-  not a string`, both at `api.rs:2692`. The pin is a single `#[test]` looping over the leg table, so the
+  not a string`, both at `api.rs:2696`. The pin is a single `#[test]` looping over the leg table, so the
   first mismatched assertion aborts the loop and later legs never run. `EXPECT_HITS=0` on those two rows
   therefore means "caught, but reported on an earlier leg", not "caught by accident". Splitting the loop
   into one `#[test]` per leg is the only way to see all mismatches a mutant causes; recorded as a limit of
@@ -243,3 +257,105 @@ Three rows in that log need reading, not smoothing:
   sides, but `variables=notjson` gives the reference **500 / 78**
   `{"errors":[{"message":"Unexpected token 'o', \"notjson\" is not valid JSON"}]}` against the port's
   200 / 117 — open item 3, unchanged by this work.
+
+## 8. Size-wall flip group (`flip-log-size-wall.txt`, 15:26Z–15:32Z, 6 mutants)
+
+`GROUP=size-wall TEST=metadata::api::tests::the_metadata_body_limit`. Stamps: `BASE_RC=0`
+(`test result: ok. 2 passed; 0 failed; … 2672 filtered out; finished in 0.01s`), **6/6** mutants
+`RC=101 COMPILE_ERRORS=0`, `RESTORE_MATCH=1` on 6/6, `RESTORED_PATCH_LINES=163` equals
+`BASELINE_PATCH_LINES=163`, `FLIP_GREEN_RC=0`, `DRIVER_RC=0`.
+
+Each mutant removes one mechanism and is caught by the leg that names it:
+`wall-lower-than-the-reference` (the constant), `wall-read-stops-one-byte-early` (inclusive boundary),
+`oversize-read-answers-an-empty-success` (the refusal actually propagates), `oversize-frame-status-is-ok`
+(413), `oversize-code-is-validation` (the code string), `oversize-frame-declares-methods` (no `allow`).
+Two rows read with care:
+
+- `oversize-frame-status-is-ok` reports `FAILED_LEGS=2` — the boundary test and the frame test both assert
+  the status, so the mechanism has two independent witnesses.
+- `wall-read-stops-one-byte-early` is `EXPECT_HITS=0` and still caught: shrinking the limit makes the
+  exactly-wall body return the 413 response, so the test stops one assertion earlier, at
+  `api.rs:2720` — `a body of exactly the wall is read: Response { status: 413, … }`. Same class as the two
+  rows in §7: the mutant is detected, the reported assertion is not the one the mutant is named for.
+
+The `ANCHOR_CENSUS_RC=3` line near the top of that log was taken before two size anchors were re-wrapped to
+their post-`cargo fmt` line breaks; the corrected census is appended to the same file
+(`RECENSUS_RC=0`, 33 anchors across both groups, every one `hits=1` forward).
+
+**Deferred leg.** The over-the-wire 413 on the port (`capture-size-wall-two-sided.py`, which stamps the
+record census before and after and probes 1 MiB+1, 2 MiB, 2 MiB+1, 24,000,000, 25,000,000, 25,000,001,
+26,000,000 against both planes) has not been run: a `measure-batch-ledger` run was live on
+`nudge_ui_parity` when the binary finished building, and starting a server against that database runs its
+migrations while the instrument owns it. The pure pin drives the same function the endpoint calls, so the
+boundary and the frame are pinned; the socket-level leg is `MC_PORT_ORIGIN=http://127.0.0.1:3097
+MC_REF_TOKEN_FILE=/tmp/mc-aw-ref-token.json sh parity/metadata-parse-framing-2026-12-04/run-size-wall-legs.sh` once the
+measure finishes.
+
+## 9. The framing row on the published tip, and what the decode legs still cost
+
+Re-extracted from the generated block rather than quoted prose (`awk '/BEGIN GENERATED api-surface-diff/,/END
+GENERATED api-surface-diff/'` over `git show <tip>:rust/UI_PARITY.md`): `c8e55770` (origin/main) carries 112
+generated lines and **one** framing row, and my own tip `c3c90a53` carries the same row (113 lines):
+
+```
+| rest-framing | framing | framing | http 400 ct=application/json; charset=utf-8 len=111/111 te=- |
+  http 200 ct=application/json; charset=utf-8 len=103/103 te=- | routes/mod.rs:45 | 1 |
+  the leg sends an empty JSON body: … |
+```
+
+The note is a derived cause label: `framing_cause` maps `status ref=400 port=200` to
+`empty-body-acceptance` (`rust/tools/api-surface-diff.py:6165`), and the request that produces it is
+`framing_probe` (`api-surface-diff.py:153`), which sends `body=b"{}"` for every POST (`:162`). `/metadata` and `/graphql` reach the
+sample only through the hand capture (`FRAMING_HAND_CAPTURE` `:5974`, `framing_sample` otherwise skips paths
+with fewer than two slashes). The anchor `routes/mod.rs:45` is `pub fn router(state: AppState) -> Router {`,
+the mount line - `framing_anchor()` maps a cause to one file, so the anchor does not name a writer.
+
+**That leg is closed two-sided by the landed code.** `legs-differ-framing-after.txt` (14:34:32Z, port
+`:3095`): reference `POST /metadata` 400 / `application/json; charset=utf-8` / 111 bytes and port 400 / same
+content type / 111 bytes, bodies equal to the byte (`Unexpected parameter "{}" in the request body.`), and the
+same pair on `POST /graphql`. So the row needs nothing further from `routes/**`: the charset on a `/metadata`
+answer comes from `json_content_charset` (`routes/json_charset.rs:28-47`), whose exemption set
+`keeps_bare_content_type` (`:19-26`) covers `/graphql*` and `/rest/*` 401/403 only, and the in-repo proof is
+the pin `every_other_json_leg_carries_the_utf8_charset` (`routes/json_charset.rs:143`), which lists
+`/metadata` among the legs asserting `CHARSET_JSON`.
+
+**What the malformed-JSON legs still diverge on** (`capture-decode-envelope-two-sided.py` →
+`legs-decode-envelope-two-sided.txt`, 15:49:30Z, both sides, headers stamped, census
+`objects=38 records=11` before and after on the reference and `0/0` on the port):
+
+| leg | reference | port |
+| --- | --- | --- |
+| empty body | 400 / charset / **195** / no etag / GraphQL envelope | 400 / charset / 195 / no etag / same body |
+| `{` | 400 / charset / **122** / `etag W/"7a-/N2fvWWrahpz7QZkVEFOEuR+u4k"` | 400 / charset / 195 / no etag |
+| truncated key (35 B) | 400 / charset / 114 / `W/"72-dIyHrccn+dbLj/7OETYvPdYhVN0"` | 400 / charset / 195 |
+| binary (5 B) | 400 / charset / 126 / `W/"7e-ZEA5hyCI7J+W/oiMCr8pvI9qNxM"` | 400 / charset / 195 |
+| trailing garbage / double object | 400 / charset / 133 / `W/"85-tHeMB38PM6w56oSKc9wDP73OApI"` | 400 / charset / 195 |
+| bare string | 400 / charset / 112 / `W/"70-72f4Q3TRP+MBSoGhW6ZefjvuOII"` | 400 / charset / 195 |
+| `null` | 400 / charset / 101 / `W/"65-jYYnBP3jGB/qPxP7oqwHIMatF/8"` | 400 / charset / 195 |
+
+Two facts the table settles. First, the port answers **one constant** for all nine shapes:
+`payload_parser_refusal` (`metadata/api.rs:186`) hardcodes `originalError.message` to
+`Unexpected end of JSON input, "" is not valid JSON` alongside `POST_BODY_INVALID_JSON` (`:78`), so for
+`{"query":"…"}garbage` the port's refusal text describes an empty input. Status and framing are already
+parity; only the document family differs.
+
+Second, the etag leg does not need `routes/**` either way. `UNTAGGED_PREFIXES = ["/graphql", "/metadata"]`
+(`routes/json_etag.rs:18`) keeps the middleware off these paths, and the reference leaves a *successful*
+`/metadata` answer untagged too (measured: 48 bytes, no `etag`) - it tags only the framework exception
+documents. `entity_tag` (`routes/json_etag.rs:89`) is
+`W/"{:x}-{base64(sha1)}"` with `=` trimmed, and hashing the reference's own 122-byte body reproduces the
+observed tag exactly, so the port can stamp a matching tag from `metadata/api/**`; `is_taggable` returns false
+when a response already carries `ETAG` (`:58-60`), so a handler-stamped tag survives the layer.
+
+What byte parity on the eight non-empty legs costs is the message text, not the framing: four V8 wordings
+appear (`Expected property name or '}' in JSON at position N (line 1 column N)`, `Unterminated string in JSON
+at position N …`, `Unexpected non-whitespace character after JSON at position N …`, and `Unexpected token 'X',
+"<snippet>" is not valid JSON` with V8's own snippet truncation and escaping). A shape-only adoption - framework
+document, handler-stamped etag, serde's own wording - changes the family but leaves all eight legs red on body,
+length and tag, because the strings are V8's. I did not change the arm: the row under test is closed, this is a
+new divergence class, and the three ways out (shape-only, V8-wording emulation, or record as justified
+divergence as §3 leaves it) are the coordinator's call, not a silent edit.
+
+`#181` in `rust/FEATURE-PARITY.md` is the separate core-plane asymmetry (`POST /graphql` with `{` answers the
+122-byte framework document on the reference while the port answers 200 bare-JSON chunked with an auth
+refusal) and lives in `query/entry/graphql.rs`, which is not mine.

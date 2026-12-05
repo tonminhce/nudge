@@ -1,0 +1,34 @@
+# Reference argument/refusal legs for root 5, `activateWorkspace`.
+#
+# Captured 2026-12-05 against the live reference twenty-ref at 127.0.0.1:3001 with the parity workspace
+# bearer minted by ../metadata-op-extra-2026-12-04/mint-ref-token.py. Reproduce with:
+#   python3 probe-reference-errors.py activateWorkspace
+#
+# Every leg here is inert by construction: four frames the validator refuses before a resolver sees
+# them, plus one anonymous call that fails the credential guard. No leg can reach the activation
+# transaction, and the five-table core census reads the same value on either side. The empty-`data`
+# case is deliberately absent: it would run a real activation on the reference.
+#
+# The happy frame lives in legs-reference-answers.txt (data.activateWorkspace = {id, activationStatus:
+# "ACTIVE", __typename: "Workspace"}); the read-only follow-up below shows the displayName the probe
+# passed was NOT applied, which is what decides whether the arm may treat that field as an input.
+
+ROOT=activateWorkspace CENSUS_BEFORE=2441
+LEG no-arg auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "activateWorkspace" argument "data" of type "ActivateWorkspaceInput!" is required, but it was not provided.
+  RAW={"errors":[{"message":"Field \"activateWorkspace\" argument \"data\" of type \"ActivateWorkspaceInput!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG no-arg auth=anonymous http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "activateWorkspace" argument "data" of type "ActivateWorkspaceInput!" is required, but it was not provided.
+  RAW={"errors":[{"message":"Field \"activateWorkspace\" argument \"data\" of type \"ActivateWorkspaceInput!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG unknown-arg auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Unknown argument "input" on field "Mutation.activateWorkspace".
+  RAW={"errors":[{"message":"Unknown argument \"input\" on field \"Mutation.activateWorkspace\".","locations":[{"line":1,"column":30}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Field \"activateWorkspace\" argument \"data\" of type \"ActivateWorkspaceInput!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}
+LEG unknown-input-field auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "bogus" is not defined by type "ActivateWorkspaceInput".
+  RAW={"errors":[{"message":"Field \"bogus\" is not defined by type \"ActivateWorkspaceInput\".","locations":[{"line":1,"column":37}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG unknown-subfield auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Cannot query field "notAField" on type "Workspace".
+  RAW={"errors":[{"message":"Cannot query field \"notAField\" on type \"Workspace\".","locations":[{"line":1,"column":58}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG anonymous-guarded auth=anonymous http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=UNAUTHENTICATED|UNAUTHENTICATED|Missing authentication token
+  RAW={"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+ROOT=activateWorkspace CENSUS_AFTER=2441
+
+# Read-only follow-up, same token, after the probe:
+LEG currentWorkspace-read http=200 RAW={"data":{"currentWorkspace":{"id":"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2","displayName":"My Workspace","activationStatus":"ACTIVE"}}}
+# => the reference workspace keeps its name and was already ACTIVE, so the happy capture answered the
+#    idempotent branch: no row inserted (census 2441 across the run) and no rename.

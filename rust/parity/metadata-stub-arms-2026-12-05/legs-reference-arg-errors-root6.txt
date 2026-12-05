@@ -1,0 +1,21 @@
+# Reference legs for root 6, `twoFactorAuthenticationBackupCodeStatus`.
+#
+# Captured 2026-12-05 against the live reference twenty-ref at 127.0.0.1:3001 with the parity workspace
+# bearer minted by ../metadata-op-extra-2026-12-04/mint-ref-token.py. Reproduce with:
+#   python3 probe-reference-errors.py twoFactorAuthenticationBackupCodeStatus
+#
+# This root is a query with no argument, so every leg here is a read: the count cannot write, and the
+# core census reads the same total across all four legs. The bearer frame is the happy path, which is
+# why the arming pin is allowed to assert a nonzero count as the thing a stub cannot produce.
+# The mutation-plane frame is what the `if ctx.is_query` guard answers, enforced by metadata/api.rs:574.
+
+ROOT=twoFactorAuthenticationBackupCodeStatus CENSUS_BEFORE=2441
+LEG query-valid auth=bearer http=200 ctype=application/graphql-response+json; charset=utf-8 data={'twoFactorAuthenticationBackupCodeStatus': {'remainingBackupCodeCount': 0, '__typename': 'TwoFactorAuthenticationBackupCodeStatus'}} err=-
+  RAW={"data":{"twoFactorAuthenticationBackupCodeStatus":{"remainingBackupCodeCount":0,"__typename":"TwoFactorAuthenticationBackupCodeStatus"}}}
+LEG query-valid auth=anonymous http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=UNAUTHENTICATED|UNAUTHENTICATED|Missing authentication token
+  RAW={"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+LEG mutation-plane auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Cannot query field "twoFactorAuthenticationBackupCodeStatus" on type "Mutation". Did you mean "generateTwoFactorAuthenticationBackupCodes"?
+  RAW={"errors":[{"message":"Cannot query field \"twoFactorAuthenticationBackupCodeStatus\" on type \"Mutation\". Did you mean \"generateTwoFactorAuthenticationBackupCodes\"?","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+LEG unknown-subfield auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Cannot query field "backupCodes" on type "TwoFactorAuthenticationBackupCodeStatus".
+  RAW={"errors":[{"message":"Cannot query field \"backupCodes\" on type \"TwoFactorAuthenticationBackupCodeStatus\".","locations":[{"line":1,"column":51}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+ROOT=twoFactorAuthenticationBackupCodeStatus CENSUS_AFTER=2441
