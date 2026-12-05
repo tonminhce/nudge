@@ -449,3 +449,27 @@ census UI/AI/MCP divergences, the workflow tier's TWO divergences (MCP_TOOL disp
 resolution - a lane now owns `workflow/**`), and five CEILINGS whose success frames need a product
 decision about a port-side dry-run endpoint. The census is also being extended to the five backend
 surfaces no tier covered: webhooks, events, the job queue, migrations and permission rules.
+
+## Requirement -> evidence -> owner -> state (15:38:53Z)
+
+| objective requirement | the evidence that answers it | owner | state |
+| --- | --- | --- | --- |
+| every API endpoint / GraphQL operation / REST route | the api-surface ledger block (21 rows) + the census's root captures | auth lane (18 rows), MC + core lane (3 rows) | 21 open rows, each owned and measured |
+| error contract | the census's refusal-frame captures + MC's carrier arms | MC | measured per root; the auth roots' frames are the open part |
+| permission rule | census tier 5 (briefed) | census lane | census in progress |
+| migration | census tier 5 + `rust/baseline/workspace-schema-2.61.0.sql` | census lane | census in progress |
+| webhook / event / job queue | census tier 5 (briefed) | census lane | census in progress |
+| workflow engine: 23 action types | `WorkflowActionType.ref.json` vs `.port.json` | census | MEASURED EQUAL (23/23, same order) |
+| workflow engine: 4 trigger kinds | `triggers/WorkflowTriggerType.ref.json` vs `.port.json` | census | MEASURED EQUAL (4/4) |
+| workflow engine: Handlebars / variable resolution | the reference's shared `resolveInput(toolInput, context)` vs the port's `parse_template_variable_with_fallback` (`workflow/variable/template.rs:96`) | workflow lane | OPEN |
+| AI agents / skills / MCP | `mcp-ai/` capture pairs; the agent family 21/21 and skill roots 7/7 equal | MC (2 rows) + census | 2 OPEN rows (`McpServerTool` absent, the `mcpServers` FORBIDDEN gate), 1 CEILING (MCP_TOOL execution) |
+| every page / panel / settings screen | the census's `frontend-pages/` route lists + the UI ledger's per-row table | front-ui + census | the six UI divergences + the route differences |
+| empty state / cell renderer / filter-sort / keyboard / focus flow | the ui-parity ledger's per-family table with the port's `file:line` | front-ui | 3 password families, 7 objects families, 1 toast family |
+| animation: transitions, duration, easing | the `GENERATED motion-parity-diff` block + `rust/tools/capture-motion-tokens.mjs` | front-ui | ONE family open (column-header 0.075s vs 0.1s) |
+| icon colour + behavioural state | the same motion block | front-ui | measured |
+| app behaviour: modal, toast, side panel, command menu, drag, cursor/focus | the census's `app-behavior/` capture pairs (both sides) | front-ui + census | measured; the port side is the open part |
+| created-by cell | the ledger's byte-for-byte section (both cells `- `, flip rc 101) | front-ui | CLOSED two-sided |
+| the four not-measured items | the reference's captured root list (no dry-run/preview/simulate/test/execute root) | census | CEILING - needs a product decision on a port-side dry-run endpoint |
+
+The objective is NOT achieved: 21 measured API rows are open, the UI tier has open families, the motion
+tier has one family, nine census divergences are measured but not closed, and five items are ceilings.
