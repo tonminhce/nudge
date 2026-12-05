@@ -7346,3 +7346,52 @@ product one). If it reports fewer than 13, extra surface was cleared without a l
 written for it — find which rows vanished and confirm each cleared on a live reference 404 frame, not
 on a missing registration. Earlier in this session I stated "3 of 15 closed" by reading the commit
 subject; the registration count says 2 rows. Counts come from counting.
+
+## RESUME (2026-12-05 19:22Z, coordinator turn budget nearly exhausted)
+
+Git state — nothing unpushed-by-accident, nothing published today
+: `origin/main = 316c2363` (batch BM6). Local `main` = the commits below, **not pushed, and it must
+not be pushed without a `GATE_DONE` + `HARNESS_RC=0` run over it**:
+`79cc86ea` docs · `c8402077` `git revert -m 1` of the BM7 workflow-tier fold (removes the
+`live.rs:1293` red) · `6f0cafd3` ledger left by that revert · `f02715a0` ROOT_TYPE_TEXTS fix list ·
+`766244e0` KS-1 · `8ff7a39a` introspection gate is parity · `afc4717a` route-missing zero is earned ·
+`8d0823b6` row ownership map · `4375f1f8` reference auth mutation contracts · `1e59abf6` MO-1 ·
+`28edd11f` UI-1 · `a95eb589`+`c1a8ba75` `rust/tools/ledger-state-audit.sh` · `7c9ff99a` differ also
+changed in this fold · `0074cc4f` the pre-registered prediction · `5a5dfdec` PR-1.
+No `.rs` was committed by the coordinator in this stretch, deliberately: a canonical leg was live.
+
+Batch verdicts
+: **BM7 `HARNESS_RC=101`** — 31 of 32 failures were `connecting the workflow queue: Connection
+refused (os error 61)` at `workflow/test_support.rs:321` (`HARNESS_REDIS_REFUSALS=31`) = environment;
+1 was real: `workflow/actions/live.rs:1293` "the pick step should return the record it chose".
+**BM8 `HARNESS_RC=101`** — `HARNESS_REDIS_REFUSALS=0`, `db_state=reachable` = pure code verdict at
+`metadata/api/handlers.rs:9741` (`assertion left == right failed: the reference names the refusal by
+its subCode`, `left: Null`) = CO-1 incomplete. Both batches published nothing.
+
+In flight — do not duplicate
+: background `b8hxd5ema` = `SYNC_UI_PARITY=0 sh rust/tools/measure-batch-ledger.sh` →
+`/tmp/ledger-remeasure2.log`. An earlier attempt (`baxjwlt3g`) **never ran**: `MEASURE_RC=127`, macOS
+has no `timeout` binary. Waiter `b8d00b4jx` = `/tmp/bm9-queue.sh` → `/tmp/bm9-queue.log`: folds
+`origin/feature/meta-converge-2` and gates as soon as that tip moves past `24b71ff4` and no leg is
+live; it skips if already an ancestor and aborts on a dirty tracked tree.
+
+Remaining, in the order that unblocks the most
+1. meta-converge: land the CO-1 `subCode` frames so BM9 goes green; push `feature/meta-converge-2`.
+2. meta-converge: the 44 `ROOT_TYPE_TEXTS` edges (`rust/parity/coordinator/root-type-edges-missing-2026-12-06.md`)
+   — 703 of the 760 missing field units; re-derive the count after BM9, and answer what the
+   `api-surface-diff.py +275/−16` change altered, especially any DENOMINATOR.
+3. workflow-tier: fix `live.rs:1293` in product code, push `feature/workflow-tier` (was `cc8d9e32`
+   local vs `38ce72a0` remote, worktree now `5eb30b0b`), and answer where the trigger kinds really
+   live — the reference DB exposes no trigger enum, so "4 trigger kinds" is currently unmeasured.
+4. auth-transport: 13 of the 15 `rest-route-extra` rows are still registered on HEAD; migrate the one
+   frontend caller `front-app/src/auth.rs:396` to `signUp(email,password,captchaToken,locale,
+   verifyEmailRedirectPath,affiliatePartnerName)`, then delete the registrations and re-anchor
+   `auth/routes.rs:749-764` into `assert_cannot_route_frame` (`:649-729`).
+5. coverage-census: re-measure CC-19..CC-22 per type and CC-23 on the post-fold tree; plus KS-1,
+   PR-1, MO-1, UI-1 row conversions in the lanes' own `ledger-rows.md`.
+
+Checks that must be honoured when reading any number above
+: the next seeded measurement is predicted to print `Rows: **13**` (`0074cc4f`) — 15 means the changed
+differ regressed, fewer than 13 means rows vanished without being closed. `bash
+rust/tools/ledger-state-audit.sh` prints which tiers still carry no state, and today it says the
+frontend, motion and app-behavior tiers (items 2-4 of the objective) are narrative, not measured.
