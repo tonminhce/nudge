@@ -1,11 +1,13 @@
 # Carrier pin inventory — for flip-proofing (2026-12-06)
 
 Request A item 3 asked for the pin names this lane added so the coordinator can flip-prove them. They are
-listed here with what each one actually asserts, the product literal that feeds it, and the measurement
-status. **Nothing below has met a compiler or a test runner yet** — see
-`STATUS-2026-12-05.md` § "The foldable lane tip carries never-compiled `.rs`". A flip verdict is only
-meaningful after the base legs are green, so the base legs and the flips both run in the same window
-(`/tmp/wft-window.sh`).
+listed here with what each one actually asserts, the product literal that feeds it, and the measurement status.
+
+**Status update (measured 2026-12-06 20:2xZ, was: unproven).** The carrier now has a compiler behind it:
+`FMT_RC=0`, `CLIPPY_RC=0` with `-D warnings`, base legs `workflow::actions::live` 27 passed / 0 failed,
+`workflow::runner::tests` 21, `workflow::trigger` 6, and **all five flips produce a real bite**. The full
+verdicts, including the one flip that needed new pins, are in `STATUS-2026-12-05.md` § "The carrier is proven".
+Fold `origin/feature/workflow-tier` = `b93f2c0b`; nothing here is held any more.
 
 ## Pins added by `f0ac3a51` (4 new, 6 files, +253/−13)
 
@@ -44,11 +46,31 @@ writes the step's RUNNING row; the port writes RUNNING then refuses at step leve
 ceiling — the reference has no dry-run/test/execute path that renders a step, so execution behaviour cannot be
 witnessed from the read-only host (`no-dryrun-proof.json`).
 
+## Pins added after the first flip round, because fc5 did not bite
+
+`fc5-refusal-drops-code` swaps `ActionOutput::refused(msg, InvalidStepType)` for
+`ActionOutput::user_failure(msg)`. The two builders differ only in `code` (`runner/machine.rs:84-99`), so any pin
+that asserts the refusal text and `is_user_error` but not `output.code` cannot see the flip. Three assertions
+close that gap in the idiom `a_live_step_of_an_unknown_type_reports_the_reference_frame` already used:
+
+| pin | file:line | new assertion |
+| --- | --- | --- |
+| `a_live_mcp_tool_step_refuses_when_the_workspace_flag_is_off` | `actions/live.rs:1763` | `output.code == Some(InvalidStepType)` |
+| `a_live_send_chat_step_refuses_when_the_workspace_flag_is_off` | `actions/live.rs:1807` | same, for the chat gate |
+| `a_live_mcp_tool_step_refuses_before_the_step_body_runs` | `actions/live.rs:1861` | same, so the gate-before-lookup claim carries the code too |
+
+`live_step_db_tests::a_live_send_chat_step_refuses` was added to the `fc5` leg list in
+`flip-carrier-legs.py`, and the driver now takes `anchors | full | <flip-name>` and removes its own
+`*.carrier-pre` backup on every exit path.
+
 ## What a fold should do with this branch today
 
-Hold it. `origin/feature/workflow-tier` = `c79e3ac5` contains four `rust/parity/workflow/` docs files plus the
-uncompiled carrier; only the docs are proven by inspection. If a fold must happen for the harness-stamp fix
-(`5eb30b0b`, which needs its canonical-leg proof anyway), take the docs and the tools change and leave the
-`.rs` for a batch where the base legs and the five flips are green. Backup refs: `...-carrier-wip-2` = the
-exact current state, `...-carrier-wip` = the same carrier over the pre-docs base (`1cfbfb86`, a sibling, not an
-ancestor).
+Fold it. `origin/feature/workflow-tier` = `b93f2c0b` carries the carrier (6 files, +253/−13), the three code
+pins, the `run_pick` self-attribution, four `rust/parity/workflow/` evidence files and the harness-stamp fix
+(`5eb30b0b`, `:229-233` export block preserved, tail prints `HARNESS_LOCK_WAIT_PAIRS` / `_POLLS`). Every leg
+listed above ran on this tree. The one item that still needs a **canonical** leg is the harness-instrument
+change: only the coordinator's `gate-batch.sh` proves that, so if a batch folds it, the batch's own harness
+result is the proof — it should not be folded as evidence-only.
+
+Backup refs: `...-carrier-wip-2` = `27c6168f` (carrier before these pins), `...-carrier-wip` = `1cfbfb86`
+(same carrier over the pre-docs base, a sibling and not an ancestor, so a push to it is correctly refused).
