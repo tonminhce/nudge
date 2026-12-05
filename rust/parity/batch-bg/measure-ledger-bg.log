@@ -1,0 +1,88 @@
+START=2026-12-05T12:11:16Z
+TIP=d4539425
+RUN_LABEL=2026-12-05-d4539425-seeded SEED_PORT=3027 MEAS_PORT=3021
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.39s
+BUILD_RC=0
+GUARD=depinfo sources=317 newer_than_bin=0
+BIN_FRESH=1
+ENV_PG_REWRITTEN=postgres://***@127.0.0.1:5444/nudge_ui_parity -> postgres://***@127.0.0.1:5432/nudge_ui_parity
+ENV_REDIS_REWRITTEN=redis://127.0.0.1:6380 -> redis://127.0.0.1:6379
+ENV_APP_SECRET=matches the key id core.signingKey expects
+SEED_DB_CORE_TABLES=85
+SEED_WS=2fa2200d-b39d-4e7e-886a-c38295317691 ws_schema=ABSENT
+SEED_WS_UNSEEDED=2fa2200d-b39d-4e7e-886a-c38295317691 -> provisioning through the fixture sign-up path instead of pinning
+SEED_CREDS=/tmp/nudge-ledger-creds.json
+SEED_CREDS_EMAIL=ledger@local.test own_ws=553a6694-c1ef-4597-a351-e8b365ee9963
+SEED_BIND=node_port=3027 env_node_port=NODE_PORT=3000
+SEED_READY=1 SEED_PID=32898 SEED_PORT=3027
+workspace already present: 553a6694-c1ef-4597-a351-e8b365ee9963
+probe object already present (1 row)
+targetProbe on attachment already present (1 row)
+targetProbe on noteTarget already present (1 row)
+targetProbe on taskTarget already present (1 row)
+targetProbe on timelineActivity already present (1 row)
+targetProbe on agentChatThreadTarget already present (1 row)
+seeded nudge_ui_parity workspace 553a6694-c1ef-4597-a351-e8b365ee9963 token -> /tmp/nudge-token-mine.json
+SEED_RC=0 PIN_WS=UNPINNED
+SEED_WS_ADOPTED=553a6694-c1ef-4597-a351-e8b365ee9963 (was 2fa2200d-b39d-4e7e-886a-c38295317691)
+TARGET_PROBE_TYPES=MORPH_RELATION|10;
+PROBE_IDENTITY_ADMIN_TOOL_FLAG_RESET=UPDATE 1
+PROBE_IDENTITY_ROLES=Admin:false;Member:false;
+SEED_STOPPED=1 (wait rc=0)
+instance database=nudge_ui_parity redis=redis://127.0.0.1:6379
+server pid 33033 on 3021
+instance creds=/tmp/nudge-ledger-creds.json
+workspace 553a6694-c1ef-4597-a351-e8b365ee9963 token len 590 -> /tmp/nudge-token-differ.json
+wrote /tmp/ref-token-creds.json token_len 668 workspaces 1
+differ-fidelity-selftest: dispatcher family resolves 30 /rest/metadata routes from rust/crates/server/src/rest_metadata/mod.rs:55 while a literal scan sees 0 of them (the format! fixture yields only its catch-all); POST-probing resolves /webhooks/cloudflare (reference 500 handler) and keeps /auth/sign-up as a real POST cannot-route; live-union metadata membership surfaces a root the source table omits and drops a root it over-declares; the UNION leg reads UNION_REGISTRY before TYPE_REGISTRY and keeps its reachability classes separate; the reference scan recovers 7 alias path(s) and 17 wildcard mount(s) it used to drop; the framing leg sees etag, 405-vs-404, CORS-policy, length and refusal-text divergences and stays silent when both sides only reflect their own origin; the core leg reads 5 hand-dispatched core root(s) from the const and flags 2 of them as served without schema; the union leg sees 3 union(s) against 473 ROOT_FIELDS/ARG_SPECS root names and 138 OBJECT_FIELD_TYPES triples, with the battery guard refusing a run that loses any of the 9 pinned union cases
+dispatch-clear-selftest: 7 unmatched pairs stay rows (the measured #287 swallow, a same-status envelope delta, an error-code delta, an html-vs-json pair, a top-level key delta and a truncated error head), 5 pairs clear (a 200 payload difference, a nested payload difference, two same-shaped 400 refusals and the published /rest/companies control heads), the control pair whose reference rows overrun 240 bytes clears only on the 8192-byte read while two closed envelopes one key apart stay a proven divergence, the truth table releases nothing without the control, and the anchor resolves to rust/crates/server/src/routes/mod.rs:45
+introspection-selftest: an unknown-root error, a missing data map, an empty body and a null answer each read as a refusal; only a populated data answer reads as served, so the leg fires when the reference answers and the port refuses and stays silent when the port answers alike
+fetching reference /metadata introspection ...
+  types=722 roots={'Query': 163, 'Mutation': 309, 'Subscription': 5}
+fetching reference core /graphql introspection ...
+  types=656 roots={'Query': 116, 'Mutation': 418}
+fetching port core /graphql introspection ...
+  types=667 roots={'Query': 117, 'Mutation': 420}
+parsing port core hand-dispatched roots ...
+  handDispatched=5 unpublished=['coreWorkflows', 'answerToolCall']
+parsing port /metadata registries ...
+  ops=477 registryTypes=248
+  accepted by the running port: 477/477
+  reference objects=38 words=76 user words=14
+  port objects=38 words=76 user words=14
+diffing metadata operation surface ...
+  rows so far 0; diffing metadata DTO field sets ...
+  rows so far 0; diffing union declarations on the metadata plane ...
+  rows so far 0; diffing enum value declarations ...
+  metadata enums: 110/110 same order, 0 rows (+0 deprecation rows on 1 deprecated value(s))
+  core enums: 21/21 same order, 0 rows (+0 deprecation rows on 0 deprecated value(s))
+  rows so far 0; diffing core operation surface ...
+  rows so far 3; diffing core type names ...
+  rows so far 3; diffing core DTO field sets ...
+  rows so far 3; scoring the @deprecated contract ...
+  metadata deprecation: field 0/30 (30 row(s)), rootField 0/11 (11 row(s)), argument 0/1 (1 row(s)), inputField 0/8 (8 row(s)) (+0 unmeasurable marker row(s), 0 naming a type no other leg filed)
+  core deprecation: field 0/1 (1 row(s)), rootField 0/0 (0 row(s)), argument 0/0 (0 row(s)), inputField 0/3 (3 row(s)) (+0 unmeasurable marker row(s), 0 naming a type no other leg filed)
+  rows so far 3; running error battery ...
+error battery cases executed: 47
+rest framing comparisons: 51 (0 divergent)
+rest batch-route comparisons: 2 (0 divergent) usable=True rows=0
+graphql coercion comparisons: 5 (0 divergent) source=live usable=True rows=0 mismatch=1
+one-sided user objects: reference=[] port=[] rows reclassified=0
+artifact: /Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/backend/api-surface-diff-2026-12-05-d4539425-seeded.json
+ledger: /Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/backend/api-surface-diff-2026-12-05-d4539425-seeded-ledger.md (21 groups)
+rows=21 apiDivergences=21 dataDerived=0 gaps=0
+  route-extra        18
+  op-extra           3
+coverage metadata: ops 477/477=100.0% | args 569/569=100.0% | argOrder 92/92=100.0% | dtoFields 3802/4562=83.3% | dtoTypes 357/409=87.3%
+  union leg: CommandMenuItemPayload via UNION_REGISTRY (2/2 members, 0 unvalidated root(s), 0 field(s) without a leaf pin), PageLayoutWidgetPosition via UNION_REGISTRY (3/3 members, 0 unvalidated root(s), 0 field(s) without a leaf pin), WidgetConfiguration via UNION_REGISTRY (29/29 members, 0 unvalidated root(s), 0 field(s) without a leaf pin)
+  enum values metadata: 110/110 compared enums declare the reference's values in the reference's order (0 row(s), 0 deprecation row(s) over 1 deprecated value(s))
+  deprecation metadata: field 0 row(s) of 30 scored/30 reference, rootField 0 row(s) of 11 scored/11 reference, argument 0 row(s) of 1 scored/1 reference, inputField 0 row(s) of 8 scored/8 reference | 0 row(s) over 50 reference-deprecated member(s), 0 unmeasurable marker row(s), port half introspected
+coverage core: ops 534/534=100.0% | args 1296/1296=100.0% | argOrder 268/268=100.0% | dtoFields 15226/15226=100.0% | dtoTypes 534/534=100.0%
+  enum values core: 21/21 compared enums declare the reference's values in the reference's order (0 row(s), 0 deprecation row(s) over 0 deprecated value(s))
+  deprecation core: field 0 row(s) of 1 scored/1 reference, rootField 0 row(s) of 0 scored/0 reference, argument 0 row(s) of 0 scored/0 reference, inputField 0 row(s) of 3 scored/3 reference | 0 row(s) over 4 reference-deprecated member(s), 0 unmeasurable marker row(s), port half introspected
+error battery: 0 cases differ
+UI_PARITY ledger synced: rust/UI_PARITY.md
+stopped 33033
+MEASURE_RC=0
+SEEDED_MEASURE_DONE=1
+END=2026-12-05T12:11:41Z

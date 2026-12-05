@@ -6920,12 +6920,12 @@ recorded in the batch AS verdict (`rust/parity/batch-as/gate-2026-12-04-round1/G
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-05-50f971c0-seeded, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-05-d4539425-seeded, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **21** (21 API divergences, 0 data-derived), collapsed into **21 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-50f971c0-seeded.json`.
+Rows: **21** (21 API divergences, 0 data-derived), collapsed into **21 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-d4539425-seeded.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6985,8 +6985,8 @@ Known rows carried from earlier lanes, now measured:
 - **dispatch answers that did not clear** (0 rows): none on this run. These paths are back in the `route-missing` count: the port's handler ran, but its status or envelope is not the reference's, which is the signature of the record dispatcher swallowing a path the reference declares as its own route (#251 for the last-segment identifier rule). A diverging control also lands here, since the fixture cannot prove agreement either way.
 - **reference paths the reference refuses** (0 rows): none on this run. A harvested decorator whose live answer is the framework's cannot-route or the SPA shell cannot support a `route-missing` claim about the port, so the row is filed against the collector at `rust/tools/api-surface-diff.py:7179` as a measurement gap instead. This is the shape the #253 phantom took: the scan filed `/file` while the reference answered `Cannot GET /file`.
 - **union fidelity classes** (0 rows): none — every reference UNION has its members declared in UNION_REGISTRY, its root reachable by `is_validated_root`, and its union-typed fields pinned in OBJECT_FIELD_TYPES. The leg reads `UNION_REGISTRY` before `TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's `TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone reported unions whose selections ARE validated as unvalidated. Four classes are kept separate: `union-unvalidated` (declared members differ from the reference's `possibleTypes`, so the row names the members actually declared and the ones left unvalidated), `union-absent` (neither table names the type), `union-root-unreachable` (members are declared but no `ROOT_FIELDS`/`ARG_SPECS` row makes the root eligible for `is_validated_root`, so the declaration validates nothing), and `union-field-without-leaf-pin` (the union is declared and reachable but no `OBJECT_FIELD_TYPES` triple covers its field, so a bare selection answers `errors: null` instead of the reference's "must have a selection of subfields"). By class: no rows in any class. The union probes raised 0 further row(s) of their own under the `error-*` kinds (the error-envelope family, not counted above). On the live `__typename`-under-union probe, which ran for 3 reference UNION(s), the port reports the union-name unknown-type condition on none and the reference on none. A `commandMenuItems` list-vs-connection difference stays an envelope row of its own, not a union row.
-<!-- END GENERATED api-surface-diff --><!-- BEGIN GENERATED ui-parity-diff -->
-# UI parity divergence (front-ui lane)
+<!-- END GENERATED api-surface-diff -->
+<!-- BEGIN GENERATED ui-parity-diff --># UI parity divergence (front-ui lane)
 
 Two-sided capture only. Every row below is a difference a browser reported between the running
 reference and the port, on the same scenario, at the same viewport (1440x900), with
@@ -7782,59 +7782,37 @@ and the reference's the other one.
 
 
 <!-- BEGIN GENERATED motion-parity-diff -->
-Reference capture: `frontui-motion-ref-2026-12-05.json` mode=reference origin=http://127.0.0.1:3001 at=2026-12-05T11:59:43.793Z
-Port capture: `frontui-motion-port-2026-12-05.json` mode=nudge origin=http://127.0.0.1:3093 at=2026-12-05T12:02:09.629Z
-Surface fingerprints: 13 captures, intra-side repeats=['port:/objects/people,/objects/people:row-hover,/objects/people:command-menu,/objects/people:tooltip'] (a zero-difference surface only PASSes when its fingerprint is unique among its own side's captures)
+## Icon colour + behavioural-state divergence (measured 2026-12-01, evidence `rust/parity/icons/`)
 
-| surface | scenario | kind | family | reference | port | port file:line |
-| --- | --- | --- | --- | --- | --- | --- |
-| /objects/people | animated-element set (label-paired) | measured | motion-animated-element-set | 23 labels, 7 unmatched | 48 labels, 32 unmatched | port-only: All People, All PeoplePerson Record Page, Attachments, Avatar, ... |
-| /objects/people | 8 animated nodes change tag | measured | motion-animated-node-tag | Company: div; Created by: div; Creation date: div | Company: button; Created by: button; Creation date: button | crates/front-app/assets/primitives.css:394 (.t-menu-item) |
-| /objects/people | Probes | collision | motion-transitionProperty | height, opacity | absent | unlocated |
-| /objects/people | Probes [background, color, gap] | collision | motion-transitionProperty | absent | background, color, gap (x1) | unlocated |
-| /objects/people | 45 token reads | cosmetic | motion-token-format | tokenFast: .15 vs 0.15, tokenInstant: .075 vs 0.075, tokenNormal: .3 vs 0.3 | same seconds, different literal | crates/front-app/assets/drawer-tabs.css:213 (.drawer-header-button) |
-| /objects/people:command-menu | animated-element set (label-paired) | measured | motion-animated-element-set | 31 labels, 15 unmatched | 48 labels, 32 unmatched | port-only: All People, All PeoplePerson Record Page, Attachments, Avatar, ... |
-| /objects/people:command-menu | 8 animated nodes change tag | measured | motion-animated-node-tag | Company: div; Created by: div; Creation date: div | Company: button; Created by: button; Creation date: button | crates/front-app/assets/primitives.css:394 (.t-menu-item) |
-| /objects/people:command-menu | Probes | collision | motion-transitionProperty | height, opacity | absent | unlocated |
-| /objects/people:command-menu | Probes [background, color, gap] | collision | motion-transitionProperty | absent | background, color, gap (x1) | unlocated |
-| /objects/people:command-menu | 45 token reads | cosmetic | motion-token-format | tokenFast: .15 vs 0.15, tokenInstant: .075 vs 0.075, tokenNormal: .3 vs 0.3 | same seconds, different literal | crates/front-app/assets/drawer-tabs.css:213 (.drawer-header-button) |
-| /objects/people:row-hover | animated-element set (label-paired) | measured | motion-animated-element-set | 25 labels, 9 unmatched | 48 labels, 32 unmatched | port-only: All People, All PeoplePerson Record Page, Attachments, Avatar, ... |
-| /objects/people:row-hover | 8 animated nodes change tag | measured | motion-animated-node-tag | Company: div; Created by: div; Creation date: div | Company: button; Created by: button; Creation date: button | crates/front-app/assets/primitives.css:394 (.t-menu-item) |
-| /objects/people:row-hover | Probes | collision | motion-transitionProperty | height, opacity | absent | unlocated |
-| /objects/people:row-hover | Probes [background, color, gap] | collision | motion-transitionProperty | absent | background, color, gap (x1) | unlocated |
-| /objects/people:row-hover | 45 token reads | cosmetic | motion-token-format | tokenFast: .15 vs 0.15, tokenInstant: .075 vs 0.075, tokenNormal: .3 vs 0.3 | same seconds, different literal | crates/front-app/assets/drawer-tabs.css:213 (.drawer-header-button) |
-| /objects/people:side-panel | animated-element set (label-paired) | measured | motion-animated-element-set | 29 labels, 13 unmatched | 51 labels, 35 unmatched | port-only: All People, All PeoplePerson Record Page, Attachments, Avatar, ... |
-| /objects/people:side-panel | 8 animated nodes change tag | measured | motion-animated-node-tag | Company: div; Created by: div; Creation date: div | Company: button; Created by: button; Creation date: button | crates/front-app/assets/primitives.css:394 (.t-menu-item) |
-| /objects/people:side-panel | Options [background] | measured | motion-transitionDuration | 0.1s (x1) | 0.1s (x2) | unlocated |
-| /objects/people:side-panel | Options [background] | measured | motion-transitionTimingFunction | ease (x1) | ease (x2) | unlocated |
-| /objects/people:side-panel | Options [background] | measured | motion-transitionDelay | 0s (x1) | 0s (x2) | unlocated |
-| /objects/people:side-panel | Options [background] | measured | motion-animationName | none (x1) | none (x2) | unlocated |
-| /objects/people:side-panel | Options [background] | measured | motion-animationDuration | 0s (x1) | 0s (x2) | unlocated |
-| /objects/people:side-panel | Options [background] | measured | motion-animationTimingFunction | ease (x1) | ease (x2) | unlocated |
-| /objects/people:side-panel | Options [background] | measured | motion-animationIterationCount | 1 (x1) | 1 (x2) | unlocated |
-| /objects/people:side-panel | Options [background] | measured | motion-tokenFast | .15 | 0.15, 0.15 | unlocated |
-| /objects/people:side-panel | Options [background] | measured | motion-tokenNormal | .3 | 0.3, 0.3 | unlocated |
-| /objects/people:side-panel | Options [background] | measured | motion-tokenInstant | .075 | 0.075, 0.075 | unlocated |
-| /objects/people:side-panel | Probes | collision | motion-transitionProperty | height, opacity | absent | unlocated |
-| /objects/people:side-panel | Probes [background, color, gap] | collision | motion-transitionProperty | absent | background, color, gap (x1) | unlocated |
-| /objects/people:side-panel | 42 token reads | cosmetic | motion-token-format | tokenFast: .15 vs 0.15, tokenInstant: .075 vs 0.075, tokenNormal: .3 vs 0.3 | same seconds, different literal | crates/front-app/assets/drawer-tabs.css:213 (.drawer-header-button) |
-| /objects/people:tooltip | motion-scan | NOT_MEASURED | motion-surface-missing | — | present | unmeasured: only the port capture produced this surface |
-| /settings | animated-element set (label-paired) | measured | motion-animated-element-set | 12 labels, 8 unmatched | 19 labels, 15 unmatched | port-only: Change Password, Companies, Dashboards, Delete account, ... |
-| /settings | 12 token reads | cosmetic | motion-token-format | tokenFast: .15 vs 0.15, tokenInstant: .075 vs 0.075, tokenNormal: .3 vs 0.3 | same seconds, different literal | crates/front-app/assets/drawer-tabs.css:213 (.drawer-header-button) |
-| welcome | 9 token reads | cosmetic | motion-token-format | tokenFast: .15 vs 0.15, tokenInstant: .075 vs 0.075, tokenNormal: .3 vs 0.3 | same seconds, different literal | crates/front-app/assets/create-form.css:212 (.record-create-actions .t-button) |
-| welcome | motion-scan | PASS_DISTINCT | motion-all-props | 3 shared elements x 11 props equal | same | ref fingerprint faccdf25b841, port fingerprint faccdf25b841, unique within each side |
+Method: live CDP sweep of the AUTHENTICATED reference (`ws-….localhost:3001`, `capture-icon-states.mjs`, mouse and
+keyboard dispatched so Chrome applies `:hover` / `:focus-visible`) cross-checked against the upstream styled source
+(`Button.module.scss`, `IconButton.module.scss`, `NavigationDrawerItem.tsx`, `_mixins.scss#focus-ring`), with the
+port swept live on `:3000` before and after injecting `crates/front-app/assets/icon-states.css`. Evidence:
+`reference-states-2026-12-01.json`, `reference-nav-hover-2026-12-01.json`, `port-states-before-2026-12-01.json`,
+`port-states-after-2026-12-01.json` (+ PNGs). Reference and upstream facts only; the port column is the measured one.
 
-| surface | verdict | divergences |
-| --- | --- | --- |
-| /objects/people | DIFF | 4 |
-| /objects/people:command-menu | DIFF | 4 |
-| /objects/people:row-hover | DIFF | 4 |
-| /objects/people:side-panel | DIFF | 14 |
-| /objects/people:tooltip | NOT_MEASURED | 0 |
-| /settings | DIFF | 1 |
-| welcome | PASS | 0 |
+**Focus-ring residual (element count rendering the reference's 2px `--t-color-blue` focus ring):** reference **19**,
+port before the fix **8**, port after **16** — three elements still do not render the reference's ring.
 
-CAPTURE_TOTALS reference_surfaces=6 port_surfaces=7 shared=6
+| surface | reference / upstream | port | port file:line | status |
+| --- | --- | --- | --- | --- |
+| drawer UTILITY nav icon | `currentColor`, inheriting the `StyledItem` secondary -> primary hover cascade (`NavigationDrawerItem.tsx` `StyledItem:hover`) | bakes the object-hue token, so non-object items do not inherit the cascade | `rust/crates/front-app/src/layout.rs:39` (`navigation_icon` -> `object_icon_color`) | open |
+| drawer `.drawer-item` colour cascade | secondary -> primary on hover | matched | `rust/crates/front-app/assets/style.css:316-318` | measured equal |
+| coloured solid IconButton glyph | forced `color(display-p3 1 1 1)` | `--t-font-color-inverted` (white in light, `p3 0.09` in dark); no coloured-solid button renders on the audited routes, so the value was recorded rather than faked | `rust/crates/front-ui/src/icons/color.rs` (`FONT_INVERTED`) | open |
+| IconButton `:hover` media gate | `@media (hover: hover)` (`_mixins.scss#hover-capable`) | `:hover` applied unconditionally — no difference with a pointer (verified live), touch devices only | `rust/crates/front-app/assets/icon-states.css` | open |
+| record chip / object hue | `person -> blue -> --t-color-blue10`, matching the reference's People nav icon | consistent, re-checked and left unchanged | `rust/crates/front-ui/src/icons/color.rs` | measured equal |
+
+Closed by that sweep (port after the change matches the reference): IconButton `:focus-visible` 2px solid
+`--t-color-blue`, danger non-solid `:hover`/`:active`, success non-solid `:hover`/`:active`, solid
+accent/danger/success background ramp, round solid accent `:disabled`, ghost/soft `:hover`/`:active` backgrounds —
+pinned by `icon_button_foreground_matches_the_state_matrix` and `icon_button_states_never_shift_the_glyph_foreground`.
+
+**Not published here yet:** the transition/duration/easing rows. The inventory exists
+(`rust/parity/ui/animation-browser-checklist-2.61.0.md`, `animation-inventory-2.61.0.md`,
+`animations-token-inventory-2026-12-01.md`, `animations-{reference,port-before-control,port-after-fixes}-2026-12-01.json`,
+`anim-residuals-port3-2026-12-01.json`) but it was measured on the 2026-12-01 tree, so it is NOT a row about the
+current tree until it is re-measured. The next owner re-measures the animation, icon and interaction tiers against the
+live reference on the current tree and replaces this block.
 <!-- END GENERATED motion-parity-diff -->
 
 <!-- BEGIN GENERATED coverage-census -->
