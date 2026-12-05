@@ -1,0 +1,19 @@
+worktree tip = 4d3b250e
+
+== recordPermissions ==
+  document  rust/crates/front-app/src/record_merge.rs:30  (RECORD_PERMISSIONS_QUERY)
+  send      rust/crates/front-app/src/record_merge.rs:249 in fn fetch_record_permissions -> Endpoint::Core at rust/crates/front-app/src/record_merge.rs:250   <-- still core-bound
+
+== createFileUpload ==
+  document  rust/crates/front-core/src/file_upload.rs:13  (CREATE_FILE_UPLOAD_MUTATION)
+  send      rust/crates/front-core/src/file_upload.rs:273 in fn create_file_upload -> Endpoint::Core at rust/crates/front-core/src/file_upload.rs:244   <-- still core-bound
+  send      rust/crates/front-core/src/file_upload.rs:312 in fn create_file_upload_with_signal -> Endpoint::Core at rust/crates/front-core/src/file_upload.rs:244   <-- still core-bound
+
+== completeFileUpload ==
+  document  rust/crates/front-core/src/file_upload.rs:14  (COMPLETE_FILE_UPLOAD_MUTATION)
+  send      rust/crates/front-core/src/file_upload.rs:289 in fn complete_file_upload -> Endpoint::Core at rust/crates/front-core/src/file_upload.rs:256   <-- still core-bound
+  send      rust/crates/front-core/src/file_upload.rs:334 in fn complete_file_upload_with_signal -> Endpoint::Core at rust/crates/front-core/src/file_upload.rs:256   <-- still core-bound
+
+{"tip": "4d3b250e", "sendSites": 5, "coreBound": 5, "coreBoundSites": ["rust/crates/front-app/src/record_merge.rs:250", "rust/crates/front-core/src/file_upload.rs:244", "rust/crates/front-core/src/file_upload.rs:244", "rust/crates/front-core/src/file_upload.rs:256", "rust/crates/front-core/src/file_upload.rs:256"]}
+
+FOLD ORDER REQUIRED: repoint the sites above to the /metadata carrier before or with the core drop, otherwise the upload and record-merge flows answer a validation refusal.
