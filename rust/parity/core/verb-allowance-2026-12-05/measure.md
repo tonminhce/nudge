@@ -494,3 +494,38 @@ risk that must be measured rather than assumed is query validation — if the en
 half cannot be vacuous. That needs a compile window, so it is queued behind the verification job, and it
 also depends on the coordinator's side of the instrument (a behaviour leg in `api-surface-diff.py` would make
 every ghost root measurable instead of scoring it as a divergence).
+
+## All six core `op-extra` rows mapped to a plane, an owner and a caller
+
+Every cell below comes from `ci-schema-roots.json` (reference `__schema`: core 116 Query + 418
+Mutation, metadata 163 + 309), `ci-hidden-roots.json` (what each root answers on each plane),
+`ci-ghost-roots.json` (published vs executable), `ci-image-grep.txt` (the shipped image), and greps of
+this tree. Nothing here is inferred from names.
+
+| root | reference core | reference metadata | port duplicates it at | port metadata state | port caller | what closing the row needs |
+| --- | --- | --- | --- | --- | --- | --- |
+| `abortFileUpload` (Boolean!) | refuses, absent from `__schema`, 0 hits in the image | refuses | removed in `f25f92b2` (was `graphql.rs:3870`/`:5415`) | never declared | was `front-core/src/file_upload.rs` | **done by this lane** — no caller had to move because the reference has no cancel root at all |
+| `currentWorkspace` (Workspace!) | refuses: `Cannot query field "currentWorkspace" on type "Query".` | **serves** it, returns data | `graphql.rs:5223` (published) + `:3989` (dispatch arm) + `schema.rs:1820` | **real arm** at `metadata/api/handlers.rs:251` (`current_workspace_dto`) | none: `grep -rn currentWorkspace rust/crates/front-*/src/` = 0 hits | **closable by this lane alone**: drop the core duplicate, pin the refusal. Caller-free, so no cross-lane grant |
+| `search` (SearchResultConnection!) | **executable but unpublished** (ghost) | refuses | `graphql.rs:5193` + `schema.rs:215`; execution is independent: `schema.rs:1845`, `graphql.rs:497`, `graphql.rs:1038` | n/a | record search flows | instrument side: the differ scores the port against introspection only, so a root the reference executes without publishing reads as a divergence. Port side: the published declaration could go (the engine does not read it), but only with an executing leg proving it |
+| `recordPermissions` ([RecordPermissionsResult!]!) | refuses | declared, **stubbed** | `graphql.rs:5212` + `:3990` | in `STUB_ROOTS` (`metadata/api/service.rs:12361`, 341 entries) | `front-app/src/record_merge.rs:249` with `RequestOptions::new(Endpoint::Core)` | chain: meta-converge arms the real root, then the caller moves to `Endpoint::Metadata`. Both files are outside this lane |
+| `createFileUpload` (FileUploadTarget!) | absent from core `__schema` Mutation | field exists (probe failed on argument shape, not on the field) | `graphql.rs:5398` + `:3996` | in `STUB_ROOTS` | `front-core/src/file_upload.rs:244` (`Endpoint::Core`) | same chain; the caller file is front-core, which was granted for the abort call site only |
+| `completeFileUpload` (FileWithSignedUrl!) | absent from core `__schema` Mutation | field exists | `graphql.rs:5409` | in `STUB_ROOTS` | `front-core/src/file_upload.rs:256` (`Endpoint::Core`) | same chain |
+
+Two consequences worth stating plainly, because they change the queue:
+
+1. `currentWorkspace` is the only remaining core row this lane can close **by itself, right now** — the
+   reference refuses it on core, the port already serves it for real on metadata, and no shipped caller
+   reads it off core. Expected effect if taken: **35 → 34 rows / 34 groups, `op-extra` 5 → 4**, with no
+   `op-missing` row (the reference declares the root on metadata, where the port keeps it) and no
+   `type-missing` row (the `Workspace` type stays published for the metadata plane). That is a prediction;
+   it needs the same redirected measurement to be a number.
+2. Three rows (`recordPermissions`, `createFileUpload`, `completeFileUpload`) are **blocked on
+   meta-converge, not on this lane**: the port declares them on metadata but they sit in `STUB_ROOTS`, so
+   moving a caller off `Endpoint::Core` today would send it to a stub. This lane deliberately kept the
+   core duplicates for those three because removing them without a live metadata answer would break
+   uploads and the record-permission check. Arming is `metadata/api/**` (meta-converge's file), then the
+   two caller edits are front-core/front-app.
+
+Not verified and deliberately not claimed: whether arming a stub reproduces the reference's argument
+shape (`createFileUpload` on reference metadata rejected the probe's `input:` argument, so its real
+signature still needs capturing before any caller moves).
