@@ -1,0 +1,154 @@
+=== carrier equivalence census on HEAD (196883bd)
+=== metadata dispatch plane header access: handlers.rs HeaderMap count = 0
+=== a cookie-bound contract can only live on a REST handler; the carrier signature is (state, selection, variables) or (ctx), never (headers)
+
+--- auth/routes.rs
+  /auth/sign-up                      :18    verbs=post(sign_up)
+      suite_legs=24 instrument_legs=5 rest_cookie_surface=issue_session_for_token_pair
+      carrier=signUp arm=const SIGN_UP_FIELD => line=1481 public_auth_root=True declared_return=-
+      carrier_fn=sign_up shared_service=sign_up rest_only_service=issue_session_for_token_pair
+      rest_dto_fields=email,locale,password,subdomain,workspace_display_name carrier_args=email,locale,password
+      verdict=CARRY-COOKIE  armed carrier for the token contract, but the rest handler is the sole vehicle for issue_session_for_token_pair
+  /auth/tokens                       :19    verbs=post(auth_tokens)
+      suite_legs=11 instrument_legs=1 rest_cookie_surface=issue_session_for_token_pair
+      carrier=getAuthTokensFromLoginToken arm=const GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD => line=1452 public_auth_root=True declared_return=AuthTokens!
+      carrier_fn=get_auth_tokens_from_login_token shared_service=get_auth_tokens_from_login_token rest_only_service=issue_session_for_token_pair
+      rest_dto_fields=login_token,workspace_id carrier_args=loginToken,origin
+      verdict=CARRY-COOKIE  armed carrier for the token contract, but the rest handler is the sole vehicle for issue_session_for_token_pair
+  /auth/token                        :20    verbs=post(renew_token)
+      suite_legs=15 instrument_legs=2 rest_cookie_surface=issue_session_for_token_pair
+      carrier=renewToken arm=const RENEW_TOKEN_FIELD => line=1480 public_auth_root=True declared_return=-
+      carrier_fn=renew_token shared_service=renew_token rest_only_service=issue_session_for_token_pair
+      rest_dto_fields=- carrier_args=appToken
+      verdict=CARRY-COOKIE  armed carrier for the token contract, but the rest handler is the sole vehicle for issue_session_for_token_pair
+  /auth/sign-out                     :21    verbs=post(sign_out)
+      suite_legs=1 instrument_legs=1 rest_cookie_surface=session_cookie_clear_values,extract_session_token
+      carrier=signOut arm=const SIGN_OUT_FIELD => line=1479 public_auth_root=True declared_return=Boolean!
+      carrier_fn=sign_out shared_service=sign_out rest_only_service=extract_session_token,has_session_cookie,session_cookie_clear_values
+      rest_dto_fields=- carrier_args=refreshToken
+      verdict=CARRY-COOKIE  armed carrier for the token contract, but the rest handler is the sole vehicle for session_cookie_clear_values,extract_session_token
+  /auth/apps/client-metadata.json    :22    verbs=get(apps_client_metadata)
+      suite_legs=1 instrument_legs=0 rest_cookie_surface=none
+      verdict=CARRY  no root in the instrument's OPS map, so no carrier exists
+
+--- auth/account_tokens.rs
+  /auth/workspace-invitations        :58    verbs=post(send_invitations),get(find_workspace_invitations)
+      suite_legs=22 instrument_legs=4 rest_cookie_surface=none
+      carrier=sendInvitations arm=string form line=281 public_auth_root=False declared_return=SendInvitations!
+      carrier_fn=send_invitations_root shared_service=NONE rest_only_service=NONE
+      rest_dto_fields=- carrier_args=-
+      verdict=CARRY  1 of 2 mounted verbs have no armed root: get find_workspace_invitations->findWorkspaceInvitations
+  /auth/workspace-invitations/accept :62    verbs=post(accept_workspace_invitation)
+      suite_legs=6 instrument_legs=1 rest_cookie_surface=none
+      carrier=signUpInWorkspace arm=NONE line=- public_auth_root=True declared_return=SignUp!
+      carrier_fn=- shared_service=NONE rest_only_service=normalize_email
+      rest_dto_fields=- carrier_args=-
+      verdict=CARRY  root has no dispatch arm (public), only the declared shape SignUp!; carrier function not resolvable; rest-only behaviour normalize_email
+
+--- auth/two_factor.rs
+  /auth/otp/provision                :1782  verbs=post(provision)
+      suite_legs=3 instrument_legs=2 rest_cookie_surface=none
+      carrier=initiateOTPProvisioning arm=string form line=1465 public_auth_root=True declared_return=InitiateTwoFactorAuthenticationProvisioning!
+      carrier_fn=initiate_otp_provisioning_root shared_service=NONE rest_only_service=NONE
+      rest_dto_fields=login_token,workspace_id carrier_args=loginToken,origin
+      carrier_calls=and_then(,assert_origin_serves_workspace(,auth_graphql_error(,bind(,decode_payload(,fetch_optional(,filter(,initiate_otp_provisioning_root(,initiate_provisioning(,internal(,is_empty(,map_err(
+      verdict=DROP  every mounted verb has an armed carrier reaching the behaviour
+  /auth/otp/verify                   :1783  verbs=post(verify_method)
+      suite_legs=2 instrument_legs=1 rest_cookie_surface=none
+      carrier=verifyTwoFactorAuthenticationMethodForAuthenticatedUser arm=NONE line=- public_auth_root=False declared_return=VerifyTwoFactorAuthenticationMethod!
+      carrier_fn=- shared_service=NONE rest_only_service=NONE
+      rest_dto_fields=otp carrier_args=-
+      verdict=CARRY  root has no dispatch arm (private), only the declared shape VerifyTwoFactorAuthenticationMethod!; carrier function not resolvable; carrier reads no otp argument
+  /auth/otp/tokens                   :1784  verbs=post(otp_tokens)
+      suite_legs=4 instrument_legs=1 rest_cookie_surface=issue_session_for_token_pair
+      carrier=getAuthTokensFromOTP arm=string form line=1458 public_auth_root=True declared_return=AuthTokens!
+      carrier_fn=get_auth_tokens_from_otp_root shared_service=NONE rest_only_service=issue_session_for_token_pair
+      rest_dto_fields=login_token,otp,workspace_id carrier_args=loginToken,origin,otp
+      verdict=CARRY-COOKIE  armed carrier for the token contract, but the rest handler is the sole vehicle for issue_session_for_token_pair
+  /auth/otp/recovery/tokens          :1785  verbs=post(recovery_tokens)
+      suite_legs=4 instrument_legs=1 rest_cookie_surface=issue_session_for_token_pair
+      carrier=getAuthTokensFromTwoFactorAuthenticationRecoveryCode arm=string form line=1459 public_auth_root=True declared_return=TwoFactorAuthenticationRecoveryCodeRedemption!
+      carrier_fn=get_auth_tokens_from_two_factor_authentication_recovery_code_root shared_service=NONE rest_only_service=issue_session_for_token_pair
+      rest_dto_fields=login_token,recovery_code,workspace_id carrier_args=loginToken,origin,recoveryCode
+      verdict=CARRY-COOKIE  armed carrier for the token contract, but the rest handler is the sole vehicle for issue_session_for_token_pair
+  /auth/otp/backup-codes             :1786  verbs=post(backup_codes_generate)
+      suite_legs=3 instrument_legs=2 rest_cookie_surface=none
+      carrier=generateTwoFactorAuthenticationBackupCodes arm=NONE line=- public_auth_root=False declared_return=TwoFactorAuthenticationBackupCodes!
+      carrier_fn=- shared_service=NONE rest_only_service=NONE
+      rest_dto_fields=otp carrier_args=-
+      verdict=CARRY  root has no dispatch arm (private), only the declared shape TwoFactorAuthenticationBackupCodes!; carrier function not resolvable; carrier reads no otp argument
+  /auth/otp/recovery/generate        :1787  verbs=post(recovery_generate)
+      suite_legs=1 instrument_legs=1 rest_cookie_surface=none
+      carrier=generateTwoFactorAuthenticationRecoveryCode arm=NONE line=- public_auth_root=False declared_return=TwoFactorAuthenticationRecoveryCode!
+      carrier_fn=- shared_service=NONE rest_only_service=NONE
+      rest_dto_fields=otp,user_id carrier_args=-
+      verdict=CARRY  root has no dispatch arm (private), only the declared shape TwoFactorAuthenticationRecoveryCode!; carrier function not resolvable; carrier reads no otp,user_id argument
+
+--- auth/sso.rs
+  /auth/google                       :120   verbs=get(google::auth_start)
+      suite_legs=6 instrument_legs=0 rest_cookie_surface=none
+      verdict=CARRY  no root in the instrument's OPS map, so no carrier exists
+  /auth/google/redirect              :121   verbs=get(google::auth_redirect)
+      suite_legs=2 instrument_legs=0 rest_cookie_surface=none
+      verdict=CARRY  no root in the instrument's OPS map, so no carrier exists
+  /auth/microsoft                    :122   verbs=get(microsoft::auth_start)
+      suite_legs=4 instrument_legs=0 rest_cookie_surface=none
+      verdict=CARRY  no root in the instrument's OPS map, so no carrier exists
+  /auth/microsoft/redirect           :123   verbs=get(microsoft::auth_redirect)
+      suite_legs=0 instrument_legs=0 rest_cookie_surface=none
+      verdict=CARRY  no root in the instrument's OPS map, so no carrier exists
+  /auth/oidc/login/{identityProviderId} :124   verbs=get(oidc::login)
+      suite_legs=0 instrument_legs=0 rest_cookie_surface=none
+      verdict=CARRY  no root in the instrument's OPS map, so no carrier exists
+  /auth/oidc/callback                :125   verbs=get(oidc::callback)
+      suite_legs=2 instrument_legs=0 rest_cookie_surface=none
+      verdict=CARRY  no root in the instrument's OPS map, so no carrier exists
+  /auth/saml/metadata/{identityProviderId} :126   verbs=get(saml::metadata)
+      suite_legs=0 instrument_legs=0 rest_cookie_surface=none
+      verdict=CARRY  no root in the instrument's OPS map, so no carrier exists
+  /auth/saml/login/{identityProviderId} :130   verbs=get(saml::login)
+      suite_legs=0 instrument_legs=0 rest_cookie_surface=none
+      verdict=CARRY  no root in the instrument's OPS map, so no carrier exists
+  /auth/saml/callback/{identityProviderId} :131   verbs=post(saml::callback)
+      suite_legs=0 instrument_legs=0 rest_cookie_surface=none
+      verdict=CARRY  no root in the instrument's OPS map, so no carrier exists
+  /auth/sso/exchange-token           :135   verbs=post(exchange_token)
+      suite_legs=3 instrument_legs=1 rest_cookie_surface=issue_session_for_token_pair
+      carrier=getAuthTokensFromSSOExchangeToken arm=string form line=1455 public_auth_root=True declared_return=AuthTokens!
+      carrier_fn=get_auth_tokens_from_sso_exchange_token_root shared_service=issue_refresh_token,issue_workspace_agnostic_token rest_only_service=issue_session_for_token_pair
+      rest_dto_fields=- carrier_args=ssoExchangeToken
+      verdict=CARRY-COOKIE  armed carrier for the token contract, but the rest handler is the sole vehicle for issue_session_for_token_pair
+
+--- auth/workspace_lifecycle.rs
+  /auth/workspace                    :1577  verbs=post(create_workspace)
+      suite_legs=30 instrument_legs=10 rest_cookie_surface=none
+      verdict=CARRY  no root in the instrument's OPS map, so no carrier exists
+  /auth/workspace/activate           :1578  verbs=post(activate_workspace)
+      suite_legs=2 instrument_legs=1 rest_cookie_surface=none
+      carrier=activateWorkspace arm=NONE line=- public_auth_root=False declared_return=Workspace!
+      carrier_fn=- shared_service=NONE rest_only_service=NONE
+      rest_dto_fields=- carrier_args=-
+      verdict=CARRY  root has no dispatch arm (private), only the declared shape Workspace!; carrier function not resolvable
+  /auth/impersonate                  :1579  verbs=post(impersonate)
+      suite_legs=8 instrument_legs=3 rest_cookie_surface=none
+      carrier=impersonate arm=NONE line=- public_auth_root=False declared_return=Impersonate!
+      carrier_fn=- shared_service=NONE rest_only_service=NONE
+      rest_dto_fields=user_id,workspace_id carrier_args=-
+      verdict=CARRY  root has no dispatch arm (private), only the declared shape Impersonate!; carrier function not resolvable; carrier reads no user_id,workspace_id argument
+  /auth/impersonation/tokens         :1580  verbs=post(impersonation_tokens)
+      suite_legs=2 instrument_legs=2 rest_cookie_surface=issue_session_for_token_pair
+      carrier=getAuthTokensFromLoginToken arm=const GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD => line=1452 public_auth_root=True declared_return=AuthTokens!
+      carrier_fn=get_auth_tokens_from_login_token shared_service=NONE rest_only_service=issue_session_for_token_pair
+      rest_dto_fields=login_token,workspace_id carrier_args=loginToken,origin
+      verdict=CARRY-COOKIE  armed carrier for the token contract, but the rest handler is the sole vehicle for issue_session_for_token_pair
+  /auth/stop-impersonation           :1581  verbs=post(stop_impersonation)
+      suite_legs=4 instrument_legs=2 rest_cookie_surface=session_cookie_clear_values,extract_session_token,impersonator_cookie_clear_values
+      carrier=stopImpersonation arm=NONE line=- public_auth_root=False declared_return=StopImpersonation!
+      carrier_fn=- shared_service=NONE rest_only_service=extract_impersonator_session_token,extract_session_token,impersonator_cookie_clear_values,resolve_session,revoke_session_by_token,session_cookie_clear_values,session_cookie_value
+      rest_dto_fields=- carrier_args=-
+      verdict=CARRY  root has no dispatch arm (private), only the declared shape StopImpersonation!; carrier function not resolvable; rest-only behaviour extract_impersonator_session_token,extract_session_token,impersonator_cookie_clear_values,resolve_session,revoke_session_by_token,session_cookie_clear_values,session_cookie_value
+
+=== scored paths: 28
+    DROP          1
+    CARRY-COOKIE  8
+    CARRY         19

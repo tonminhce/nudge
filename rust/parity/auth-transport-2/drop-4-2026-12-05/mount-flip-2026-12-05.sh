@@ -14,9 +14,9 @@ ORIG=/tmp/routes-mod.rs.drop4-orig
 LOG=$WT/rust/parity/auth-transport-2/drop-4-2026-12-05/mount-flip-2026-12-05.log
 FILTER=a_dropped_auth_path_answers_the_reference_cannot_route_frame
 
-if [ "$(pgrep -x cargo | wc -l | tr -d ' ')" -ne 0 ] || [ "$(pgrep -x rustc | wc -l | tr -d ' ')" -ne 0 ]; then
-  echo "CARGO_BUSY - another build is alive, not starting the flip"; exit 1
-fi
+# The build hold is rescinded (coordinator, 2026-12-05): a lane may build alongside the fleet and the
+# gate, so fleet size is recorded and the run continues. The target dir is lane-private either way.
+echo "NOTE_FLEET cargo=$(pgrep -x cargo | wc -l | tr -d ' ') rustc=$(pgrep -x rustc | wc -l | tr -d ' ')"
 want=$(git -C "$WT" rev-parse "HEAD:rust/crates/server/src/routes/mod.rs")
 got=$(git -C "$WT" hash-object "$MOUNT")
 [ "$want" = "$got" ] || { echo "DIRTY_MOUNT want=$want got=$got - restore before flipping"; exit 1; }

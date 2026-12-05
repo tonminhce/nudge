@@ -1,0 +1,30 @@
+== BASELINE rc=0 result=test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 2697 filtered out; finished in 0.00s failed=0
+FLIP createApiKey applied
+== FLIP_createApiKey rc=0 result=test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 2697 filtered out; finished in 0.00s failed=0
+RESTORE_FLIP_createApiKey cmp=byte_identical
+== RESTORED_AFTER_FLIP_createApiKey rc=0 result=test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 2697 filtered out; finished in 0.00s failed=0
+FLIP generateApiKeyToken applied
+== FLIP_generateApiKeyToken rc=0 result=test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 2697 filtered out; finished in 0.00s failed=0
+RESTORE_FLIP_generateApiKeyToken cmp=byte_identical
+== RESTORED_AFTER_FLIP_generateApiKeyToken rc=0 result=test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 2697 filtered out; finished in 0.00s failed=0
+FLIP revokeApiKey applied
+== FLIP_revokeApiKey rc=0 result=test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 2697 filtered out; finished in 0.00s failed=0
+RESTORE_FLIP_revokeApiKey cmp=byte_identical
+== RESTORED_AFTER_FLIP_revokeApiKey rc=101 result= failed=0
+FLIP deleteWorkspaceInvitation applied
+== FLIP_deleteWorkspaceInvitation rc=101 result= failed=0
+RESTORE_FLIP_deleteWorkspaceInvitation cmp=byte_identical
+== RESTORED_AFTER_FLIP_deleteWorkspaceInvitation rc=101 result= failed=0
+FLIP backupCodeStatus applied
+== FLIP_backupCodeStatus rc=101 result= failed=0
+RESTORE_FLIP_backupCodeStatus cmp=byte_identical
+== RESTORED_AFTER_FLIP_backupCodeStatus rc=101 result= failed=0
+FLIP deleteTfaMethod applied
+== FLIP_deleteTfaMethod rc=101 result= failed=0
+RESTORE_FLIP_deleteTfaMethod cmp=byte_identical
+== RESTORED_AFTER_FLIP_deleteTfaMethod rc=101 result= failed=0
+FLIP provisionUser applied
+== FLIP_provisionUser rc=101 result= failed=0
+RESTORE_FLIP_provisionUser cmp=byte_identical
+== RESTORED_AFTER_FLIP_provisionUser rc=101 result= failed=0
+FLIP_DONE handlers_dirty=0
