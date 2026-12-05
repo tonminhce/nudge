@@ -7,7 +7,9 @@ listed here with what each one actually asserts, the product literal that feeds 
 `FMT_RC=0`, `CLIPPY_RC=0` with `-D warnings`, base legs `workflow::actions::live` 27 passed / 0 failed,
 `workflow::runner::tests` 21, `workflow::trigger` 6, and **all five flips produce a real bite**. The full
 verdicts, including the one flip that needed new pins, are in `STATUS-2026-12-05.md` § "The carrier is proven".
-Fold `origin/feature/workflow-tier` = `b93f2c0b`; nothing here is held any more.
+Fold `origin/feature/workflow-tier` = `57db0865`; nothing here is held any more. The legs ran on `b9509f7e`
+(code plus driver), and `git diff --name-only b9509f7e 57db0865 -- '*.rs'` is empty — only these two docs files
+sit between the proven tree and the tip.
 
 ## Pins added by `f0ac3a51` (4 new, 6 files, +253/−13)
 
@@ -65,7 +67,7 @@ close that gap in the idiom `a_live_step_of_an_unknown_type_reports_the_referenc
 
 ## What a fold should do with this branch today
 
-Fold it. `origin/feature/workflow-tier` = `b93f2c0b` carries the carrier (6 files, +253/−13), the three code
+Fold it. `origin/feature/workflow-tier` = `57db0865` carries the carrier (6 files, +253/−13), the three code
 pins, the `run_pick` self-attribution, four `rust/parity/workflow/` evidence files and the harness-stamp fix
 (`5eb30b0b`, `:229-233` export block preserved, tail prints `HARNESS_LOCK_WAIT_PAIRS` / `_POLLS`). Every leg
 listed above ran on this tree. The one item that still needs a **canonical** leg is the harness-instrument
