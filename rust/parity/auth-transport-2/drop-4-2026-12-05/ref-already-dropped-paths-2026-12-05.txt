@@ -1,0 +1,9 @@
+=== REFERENCE http://127.0.0.1:3001: the paths an earlier batch already dropped from the port
+=== captured 2026-12-05, read-only, six legs, bodies truncated at 180 bytes
+=== anonymous legs; no credential, so nothing can be persisted
+GET   /auth/login-token          http=404 ct=application/json; charset=utf-8  body={"message":"Cannot GET /auth/login-token","error":"Not Found","statusCode":404}
+POST  /auth/login-token          http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/login-token","error":"Not Found","statusCode":404}
+POST  /auth/check-user           http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/check-user","error":"Not Found","statusCode":404}
+POST  /auth/tokens               http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/tokens","error":"Not Found","statusCode":404}
+POST  /auth/api-keys             http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/api-keys","error":"Not Found","statusCode":404}
+POST  /auth/roles                http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/roles","error":"Not Found","statusCode":404}

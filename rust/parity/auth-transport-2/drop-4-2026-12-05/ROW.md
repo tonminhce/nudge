@@ -234,6 +234,32 @@ that needs a credential), and no POST was sent to a credential-free path, so no 
 written; `/auth/me` and `/auth/roles` are included as controls and reconfirm the 404 that Block B rests
 on.
 
+### Driver legs left on `/auth/login-token` by an earlier drop
+
+`leg-scan.sh` (comment lines filtered) finds six legs in five tools that still mint credentials over the
+REST route this repo dropped in a previous wave — the port no longer registers it, only the absence pin
+matches the literal (`routes.rs:307`), and the reference 404s it too
+(`ref-already-dropped-paths-2026-12-05.txt`: GET and POST `/auth/login-token`, plus `/auth/check-user`,
+`/auth/tokens`, `/auth/api-keys`, `/auth/roles`).
+
+| tool | leg | what it does there |
+| --- | --- | --- |
+| `access-group-parity.py:122` | `nudge_login` | POSTs email+password, retries twice |
+| `email-flow-e2e.py:130` | unverified-email refusal | asserts `status == 403 and "EMAIL_NOT_VERIFIED" in body` |
+| `perf-mint-token.py:46,:48` | mint then exchange | feeds `wire-deprecation-capture.py`, the only tool with a real dependent |
+| `record-validation-live.py:129,:140` | `login()` | then POSTs `/auth/tokens` (still registered, so this half still works) |
+| `user-shape-probe.py:56` | `port_token()` | already tolerates a `{"data":{…}}` shape at `:65` |
+
+Each of them now receives `{"message":"Cannot POST /auth/login-token","error":"Not Found","statusCode":404}`
+from a booted port. Nothing runs them: `.github/workflows/ci.yml` names none of the five,
+`rust/tools/test-workspace.sh` never invokes them, and the only textual references are generated repowiki
+docs — which is why the suites stayed green through the drop. The carrier pair is
+`getLoginTokenFromCredentials` → `getAuthTokensFromLoginToken` (REAL, `handlers.rs:1449`), and the
+`email-flow-e2e.py:130` assertion moves to the `code`/`extensions.subCode` pair rather than losing its
+strength, the way `auth-e2e.sh:495-496` already reads a refusal. Rewriting them needs a booted port to
+validate against, so they are recorded as this lane's next block rather than changed unverified in a
+window that is closed.
+
 
 ## Error-contract row (resend invitation, dead appToken)
 
