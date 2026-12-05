@@ -6916,8 +6916,9 @@ recorded in the batch AS verdict (`rust/parity/batch-as/gate-2026-12-04-round1/G
 5. Fold evidence for `1b3b4a1d`: `git merge-tree --write-tree` against `fa5df581` returned rc 0 with 0
    CONFLICT, and the written tree `d2ccec4f` was censused rather than trusted - the fixture line from
    component 3 survives at `handlers.rs:6324`, the `AGENTS.md` bullet survives, `rust/UI_PARITY.md` still has
-   exactly one `<!-- BEGIN GENERATED api-surface-diff -->
+   exactly one api-surface-diff marker pair, and the block below is spliced whole.
 
+<!-- BEGIN GENERATED api-surface-diff -->
 ## API surface divergence (measured 2026-12-05-31cf5e7f-seeded, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
@@ -7007,7 +7008,7 @@ Scenarios: `welcome signin password toast objects welcome-common`. CDP legs capt
 tag, text, attributes, `getBoundingClientRect`, a computed-style map, first-level children, nested
 svg, and `document.getAnimations()`.
 
-<!-- BEGIN GENERATED ui-parity-diff -->
+
 
 > Splice **this file's** marked region into `rust/UI_PARITY.md`. Each capture dir also carries a raw
 > instrument-written `ui-parity-block.md` with the same marker pair: the per-scenario table with the
@@ -7367,7 +7368,7 @@ two child-text legs. That is why the family is worth fixing before anything else
    `record-detail` scenarios to `rust/tools/ui-parity-scenarios.mjs`, using the existing
    `prepare(tab, context)` hook. Reference contracts get probed from the live reference first, never
    guessed from the port's markup.
-<!-- END GENERATED ui-parity-diff -->
+
 
 <!-- BEGIN GENERATED motion-parity-diff -->
 ## Icon colour + behavioural-state divergence (measured 2026-12-01, evidence `rust/parity/icons/`)

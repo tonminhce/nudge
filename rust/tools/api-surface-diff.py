@@ -4963,9 +4963,18 @@ def sync_ui_parity(ledger_path):
         log("UI_PARITY.md not found; skipping ledger sync")
         return
     text = open(UI_PARITY, encoding="utf-8").read()
-    if LEDGER_BEGIN in text and LEDGER_END in text:
-        head = text[: text.index(LEDGER_BEGIN)]
-        tail = text[text.index(LEDGER_END) + len(LEDGER_END):]
+    lines = text.splitlines(keepends=True)
+    begin_at = next((i for i, line in enumerate(lines) if line.strip() == LEDGER_BEGIN), None)
+    if begin_at is None:
+        begin_at = next((i for i, line in enumerate(lines) if LEDGER_BEGIN in line), None)
+    end_at = None
+    if begin_at is not None:
+        end_at = next((i for i, line in enumerate(lines) if i > begin_at and line.strip() == LEDGER_END), None)
+        if end_at is None:
+            end_at = next((i for i, line in enumerate(lines) if i > begin_at and LEDGER_END in line), None)
+    if begin_at is not None and end_at is not None:
+        head = "".join(lines[:begin_at])
+        tail = "".join(lines[end_at + 1:])
         text = head + block.strip("\n") + tail
     else:
         text = text.rstrip("\n") + "\n\n" + block
