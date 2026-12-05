@@ -1,0 +1,31 @@
+=== carrier readiness for the 18 published `rest-route-extra` rows (main-UI_PARITY.md) ===
+path                               carrier root                                         arm?                   cookie?  rest handler
+/auth/impersonate                  impersonate                                          unarmed    -        workspace_lifecycle.rs:post(impersonate)
+/auth/impersonation/tokens         getAuthTokensFromLoginToken                          ARMED@handlers.rs:1452 COOKIE   workspace_lifecycle.rs:post(impersonation_tokens)
+/auth/otp/backup-codes             generateTwoFactorAuthenticationBackupCodes           unarmed    -        two_factor.rs:post(backup_codes_generate)
+/auth/otp/provision                initiateOTPProvisioning                              ARMED@handlers.rs:1465 -        two_factor.rs:post(provision)
+/auth/otp/recovery/generate        generateTwoFactorAuthenticationRecoveryCode          unarmed    -        two_factor.rs:post(recovery_generate)
+/auth/otp/recovery/tokens          getAuthTokensFromTwoFactorAuthenticationRecoveryCode ARMED@handlers.rs:1459 COOKIE   two_factor.rs:post(recovery_tokens)
+/auth/otp/tokens                   getAuthTokensFromOTP                                 ARMED@handlers.rs:1458 COOKIE   two_factor.rs:post(otp_tokens)
+/auth/otp/verify                   verifyTwoFactorAuthenticationMethodForAuthenticatedUser unarmed    -        two_factor.rs:post(verify_method)
+/auth/sign-out                     signOut                                              ARMED@handlers.rs:1479 COOKIE   routes.rs:post(sign_out)
+/auth/sign-up                      signUp                                               ARMED@handlers.rs:1481 COOKIE   routes.rs:post(sign_up)
+/auth/sso/exchange-token           getAuthTokensFromSSOExchangeToken                    ARMED@handlers.rs:1455 COOKIE   sso.rs:post(exchange_token)
+/auth/stop-impersonation           stopImpersonation                                    unarmed    COOKIE   workspace_lifecycle.rs:post(stop_impersonation)
+/auth/token                        renewToken                                           ARMED@handlers.rs:1480 COOKIE   routes.rs:post(renew_token)
+/auth/tokens                       getAuthTokensFromLoginToken                          ARMED@handlers.rs:1452 COOKIE   routes.rs:post(auth_tokens)
+/auth/workspace                    (no root in OPS)                                     NO ROOT    -        workspace_lifecycle.rs:post(create_workspace)
+/auth/workspace-invitations        sendInvitations                                      ARMED@handlers.rs:281 -        account_tokens.rs:post,get(send_invitations)
+/auth/workspace-invitations/accept signUpInWorkspace                                    unarmed    -        account_tokens.rs:post(accept_workspace_invitation)
+/auth/workspace/activate           activateWorkspace                                    unarmed    -        workspace_lifecycle.rs:post(activate_workspace)
+
+cookie-emitting paths (9): /auth/impersonation/tokens, /auth/otp/recovery/tokens, /auth/otp/tokens, /auth/sign-out, /auth/sign-up, /auth/sso/exchange-token, /auth/stop-impersonation, /auth/token, /auth/tokens
+unarmed carrier root (8): /auth/impersonate, /auth/otp/backup-codes, /auth/otp/recovery/generate, /auth/otp/verify, /auth/stop-impersonation, /auth/workspace, /auth/workspace-invitations/accept, /auth/workspace/activate
+armed carrier root (10): /auth/impersonation/tokens, /auth/otp/provision, /auth/otp/recovery/tokens, /auth/otp/tokens, /auth/sign-out, /auth/sign-up, /auth/sso/exchange-token, /auth/token, /auth/tokens, /auth/workspace-invitations
+
+DROPPABLE TODAY (carrier armed, no Set-Cookie surface) 2: /auth/otp/provision, /auth/workspace-invitations
+BLOCKED ON THE PLANE'S Set-Cookie 8: /auth/impersonation/tokens, /auth/otp/recovery/tokens, /auth/otp/tokens, /auth/sign-out, /auth/sign-up, /auth/sso/exchange-token, /auth/token, /auth/tokens
+BLOCKED ON AN UNARMED ROOT 8: /auth/impersonate, /auth/otp/backup-codes, /auth/otp/recovery/generate, /auth/otp/verify, /auth/stop-impersonation, /auth/workspace, /auth/workspace-invitations/accept, /auth/workspace/activate
+
+=== the reference's REST /auth surface (upstream controllers) ===
+only the SSO callbacks: google / microsoft / google-apis / microsoft-apis / oidc / saml / oauth-propagator / apps connection-providers (twenty-2610 packages/twenty-server/src/engine/core-modules/auth/controllers/*.controller.ts) — no POST sign-up, tokens, token, sign-out, workspace, impersonate, otp or api-keys route.

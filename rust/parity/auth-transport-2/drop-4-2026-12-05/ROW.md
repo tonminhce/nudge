@@ -874,3 +874,214 @@ the row falls 18 → 17 with the 3 e2e legs and 2 instrument legs of `two-factor
 rows 2-9 need the metadata plane to carry headers, which `grep -c HeaderMap metadata/api/handlers.rs` = 0
 says is not true today. No row here is closed by evidence alone — unlike batch AD, where two rows closed
 because the port had already dropped the routes; every path in this table is still mounted.
+
+## Shared-infra rule: the two frame pins no longer name a redis port
+
+`AGENTS.md` (published `6d3138ef`) forbids a lane starting its own redis and forbids a port literal in a
+test. Both frame pins in `auth/routes.rs` built their state with `"redis://127.0.0.1:6399"`, which is a
+literal of exactly that class - the fleet's 6377/6389/6400/6411 census is how that was measured. On this
+tip they read the exported name instead:
+
+```rust
+let redis_url = crate::app_billing::test_support::test_redis_url()
+    .unwrap_or_else(|| "redis://auth-frame-pins.invalid".to_string());
+let app = crate::routes::router(crate::app_billing::test_support::redis_only_state(&redis_url));
+```
+
+`test_redis_url()` (`app_billing/test_support.rs:36`) reads `TEST_REDIS_URL` then `TEST_METADATA_REDIS_URL`,
+so a harness-run pins itself to the port the harness actually started. The fallback is not a port at all:
+`redis://auth-frame-pins.invalid` is an RFC 2606 reserved host, so it cannot be adopted by an ambient
+`redis-server` the way a literal port was, and `redis_only_state` only builds a lazy
+`Client::open` (`app_billing/test_support.rs:61`) - every leg of both pins is answered by the router before
+any redis or pool access, which is what the 22 green dropped-path legs and the 19 mounted legs demonstrate.
+The driver stamps which of the two the run used (`ENV redis_leg_used_by_the_pins=`).
+
+Nothing delivered in this directory depended on the stopped strays: `gate-hold-2026-12-05.log` and
+`mounted-frame-*.log` are in-process router legs, `merged-tree-legs-2026-12-05.log` stamps
+`NUDGE_TEST_DATABASE_URL=UNSET TEST_REDIS_URL=UNSET`, and `ref-18-paths-2026-12-05.txt` is HTTP against the
+reference only. `6411` is not assumed by any of them.
+
+## Carrier readiness per row, measured — what actually blocks each of the 18 drops
+
+`carrier-readiness.py` (this directory) scores each published row against the three conditions a drop
+has to satisfy in the shape the fleet already uses (`auth/routes.rs:268-388`: the registration is gone,
+the handler is gone, **and the metadata dispatch arm exists**). It reads only tracked files; the arm test
+is scoped to the product region of `metadata/api/handlers.rs`, so a root named inside a test's assertion
+string does not count as armed. Output: `carrier-readiness-HEAD-0f630e3a.txt`.
+
+```
+armed carrier root (10): impersonation/tokens, otp/provision, otp/recovery/tokens, otp/tokens,
+                         sign-out, sign-up, sso/exchange-token, token, tokens, workspace-invitations
+unarmed carrier root (8): impersonate, otp/backup-codes, otp/recovery/generate, otp/verify,
+                          stop-impersonation, workspace, workspace-invitations/accept, workspace/activate
+cookie-emitting (9): impersonation/tokens, otp/recovery/tokens, otp/tokens, sign-out, sign-up,
+                     sso/exchange-token, stop-impersonation, token, tokens
+```
+
+| path | carrier root | arm | primary blocker | owner |
+| --- | --- | --- | --- | --- |
+| `/auth/sign-up` | `signUp` | `handlers.rs:1481` | Set-Cookie, and the carrier passes `workspace_display_name: None`/`subdomain: None` (`handlers.rs:2711-2712`) so a caller that names its workspace has no carrier home | meta-converge |
+| `/auth/tokens` | `getAuthTokensFromLoginToken` | `:1452` | Set-Cookie (`routes.rs:90` `CreationOrigin::SignIn`) | meta-converge |
+| `/auth/token` | `renewToken` | `:1480` | Set-Cookie (`routes.rs:113` `CreationOrigin::RenewalBridge` — that origin has no other caller) | meta-converge |
+| `/auth/sign-out` | `signOut` | `:1479` | Set-Cookie clear (`routes.rs:145`, gated on `has_session_cookie` at `:144`) | meta-converge |
+| `/auth/impersonation/tokens` | `getAuthTokensFromLoginToken` | `:1452` | Set-Cookie (parks the founder session as `twenty-impersonator-session`), and its precondition `impersonate` is unarmed | meta-converge |
+| `/auth/otp/tokens` | `getAuthTokensFromOTP` | `:1458` | Set-Cookie (`two_factor.rs:1674`) | meta-converge |
+| `/auth/otp/recovery/tokens` | `getAuthTokensFromTwoFactorAuthenticationRecoveryCode` | `:1459` | Set-Cookie (`two_factor.rs:1712`) | meta-converge |
+| `/auth/sso/exchange-token` | `getAuthTokensFromSSOExchangeToken` | `:1455` | Set-Cookie (`sso.rs:88`) | meta-converge |
+| `/auth/stop-impersonation` | `stopImpersonation` | none | unarmed root **and** Set-Cookie (`workspace_lifecycle.rs:1553/1563/1566`) | meta-converge |
+| `/auth/impersonate` | `impersonate` | none | unarmed root (the REST handler is the only issuer of the parked impersonator cookie, `workspace_lifecycle.rs:1455`) | meta-converge |
+| `/auth/otp/provision` | `initiateOTPProvisioning` | `:1465` | guard gap, not an arm gap: the REST handler enforces three refusals the carrier arm does not — impersonation login token (`two_factor.rs:1602`), token-workspace vs argument (`:1611`), recovery-held enrollment before **and** after provisioning (`:1631`, `:1635`) | meta-converge |
+| `/auth/otp/verify` | `verifyTwoFactorAuthenticationMethodForAuthenticatedUser` | none | unarmed root | meta-converge |
+| `/auth/otp/backup-codes` | `generateTwoFactorAuthenticationBackupCodes` | none | unarmed root | meta-converge |
+| `/auth/otp/recovery/generate` | `generateTwoFactorAuthenticationRecoveryCode` | none | unarmed root | meta-converge |
+| `/auth/workspace` | see the correction below | none | unarmed root | meta-converge |
+| `/auth/workspace/activate` | `activateWorkspace` | none | unarmed root | meta-converge |
+| `/auth/workspace-invitations` | `sendInvitations` | `:281` | only the POST half is carried: the route mounts `post(send_invitations).get(find_workspace_invitations)` (`account_tokens.rs:58-61`) and the GET's `appToken` read (`:1503-1520`) has no root on either plane | needs a root decision |
+| `/auth/workspace-invitations/accept` | `signUpInWorkspace` | none | public-listed (`handlers.rs:1432`) but absent from `dispatch_public` (`:1449-1505`), so an anonymous call falls to the `_` arm at `:1497` and answers `Missing authentication token` instead of reaching a resolver | meta-converge |
+
+**Zero of the 18 can drop in this lane today.** Nine lose their only session-cookie surface, eight have
+no carrier arm to point the drop pin at (`/auth/stop-impersonation` is in both sets, which is why the two
+lists sum to 17 rows), one (`/auth/otp/provision`) is armed but carries strictly fewer guards than the
+route, and one (`/auth/workspace-invitations`) is half-carried. The nine cookie rows
+close as a single package the moment the plane can answer with headers; the eight unarmed rows close as a
+single package when their arms land.
+
+## Two premises in the brief that the measurement contradicts
+
+**(1) "the legs should read the session token from the response body, the way the reference's clients
+do."** The access/refresh pair does come in the body on both planes, and the suite already reads it from
+there (`extract accessToken`, `md_token_field accessOrWorkspaceAgnosticToken`) — no leg of mine carries a
+token in a cookie for authentication. The **session token** is a different object and it is never in a
+body, on either side:
+
+- port: `generate_session_token()` (`auth/session.rs:164`, prefix `sess_` at `:15`) → `create_session`
+  returns `(session_token, expires_at)` (`:1143`, `:1180`) and the only delivery is
+  `session_cookie_value` (`:329`) appended as `SET_COOKIE` (`routes.rs:36-38`). No response body of the
+  four REST handlers (`routes.rs:69-75`, `:95-99`, `:123-126`, `:149-151`) carries it.
+- reference: `auth.resolver.ts:1202-1218` (`renewToken`) returns `{ tokens }` and issues the session only
+  through `issueSessionForTokenPair({tokenPair, request: context.req, origin: 'renewal_bridge'})`;
+  `auth.resolver.ts:1221-1243` (`signOut`) reads the session back **from the request cookie**
+  (`extractSessionTokenFromRequest`) and clears it. A `sessionToken` field appears in upstream bodies
+  only in unrelated subsystems (AWS/SES/lambda/geo-map credentials, `web-push.resolver.ts:61` as an
+  argument).
+
+So rewriting those legs to a body read would not move them to the reference's transport — it would delete
+the only pins of `auth/session.rs`'s issue/opt-in/supersede/clear contract
+(`auth-e2e.sh:358-442`, `impersonation-success.inc.sh:52-105`). The census `session-cookie/reference-cookie-behaviour.json`
+showing `setCookieCount: 0` is a property of the probe, not of the reference: `probe-reference-cookie.py`
+sends no opt-in header and no `sec-fetch-mode: navigate`, and
+`resolve-session-cookie-access.util.ts:9-21` denies the cookie in exactly that case
+(`user-session-cookie.service.ts:94-108` early-returns). With the opt-in header sent the reference does
+set `twenty-session` — which the coordinator has since confirmed.
+
+**(2) "`/auth/workspace` has no root on either side."** `build-rest-route-artifact.py:83` records that, and
+the ledger row repeats it, but the reference does have the root:
+`auth.resolver.ts:749-790` `signUpInNewWorkspace(@AuthUser, @AuthProvider, @Args('input') {displayName,
+subdomain, affiliatePartnerName})` returns `{loginToken, workspace {id, workspaceUrls}}` — the same shape
+the port's `/auth/workspace` 201 body carries. The port also already declares the root
+(`metadata/api/service.rs:14525`, `selection.rs:4487`/`:5093`/`:6922`) and simply never dispatches it. So
+`/auth/workspace` is an **unarmed-root row like the other seven**, not a rootless one, and its drop still
+owes the five pins that `workspace-lifecycle.inc.sh:13-33` hold today
+(`SUBDOMAIN_ALREADY_TAKEN`, `SUBDOMAIN_NOT_VALID`, name-required, 401-without-credential, 201 + loginToken
++ distinct workspace id).
+
+## Instrument fix: the leg counts on this family were inflated by a substring match
+
+`carrier-equivalence.py`'s `legs()` ran a bare `git grep -n <path>`, so the shortest name in a family
+inherited its siblings: `/auth/workspace` reported **30** suite legs, all of them `/auth/workspace-*` and
+`/auth/workspace/activate` lines. It now requires the path to appear as a complete token
+(`whole_token()` in the same file) and that also catches the shell legs that write
+`post /auth/otp/provision "…"` without quoting the path. Re-measured on `0f630e3a`
+(`carrier-equivalence-HEAD-0f630e3a.txt`, `leg-census-HEAD-0f630e3a.txt`):
+
+```
+/auth/workspace              30 → 6      (/auth/sign-up 24, /auth/tokens 11, /auth/impersonate 8,
+/auth/workspace/activate     → 2         /auth/workspace-invitations 13, /auth/otp/tokens 4,
+/auth/otp/provision          → 2         /auth/impersonation/tokens 2, /auth/sign-out 1)
+```
+
+## Live re-probe of the three paths the brief quoted numbers for
+
+The quoted frames (`/auth/sign-up` 400, `/auth/impersonation/tokens` 403, `/auth/workspace` 400) do not
+reproduce here. The reference is healthy — `twenty-ref` up 33 h, `GET /` 200, `POST /metadata` 200 with
+`{"data":{"__typename":"Query"}}`, `GET /rest/v2/` 403 `FORBIDDEN_EXCEPTION` (`ref-health-2026-12-05.txt`)
+— so the refusals below are the app's behaviour, not a dead container. Anonymous `POST {}` with the parity
+origin, on three hosts and two prefix families:
+
+```
+POST /auth/sign-up         http=404 ct=application/json; charset=utf-8  {"message":"Cannot POST /auth/sign-up","error":"Not Found","statusCode":404}
+POST /auth/workspace       http=404  same frame   (on 127.0.0.1:3001, localhost:3001 and the creds .localhost subdomain alike)
+POST /auth/otp/provision   http=404  same frame
+POST /api/auth/*           http=404  same frame        POST /rest/v2/auth/sign-up -> http=403 "Missing authentication token"
+```
+
+Captures: `ref-reprobe-3paths-2026-12-05.txt`, `ref-reprobe-two-hosts-2026-12-05.txt`,
+`ref-reprobe-api-and-rest-prefixes-2026-12-05.txt`. So the ledger's `reference cannot route` wording is the
+live behaviour for all three, the drop condition is satisfiable on the reference side today, and everything
+that blocks a row is port-side — which is what the readiness table scores.
+
+## Reference carrier roots, existence measured
+
+Introspection is disabled on the reference (`GraphQL introspection has been disabled`), so each root was
+probed by name and classified with the differ's own rule — a root is absent only when the body says
+`Cannot query field "<op>" on type "Mutation"`; a guard or argument refusal means the root resolved.
+`ref-carrier-root-existence.py` → `ref-carrier-root-existence-2026-12-05.txt`:
+
+| verdict | roots |
+| --- | --- |
+| present | `signUp`, `signUpInNewWorkspace`, `getAuthTokensFromLoginToken`, `initiateOTPProvisioning`, `sendInvitations` |
+| absent | `renewAuthenticationTokensFromLoginToken`, `renewAuthenticationToken`, `revokeAuthenticationToken`, `revokeSession`, `verifyOTP`, `disableOTPGenerateBackupCodes`, `generateRecoveryCodes`, `disableOTPMethod`, `createApiToken`, `revokeApiToken` |
+
+`signUpInNewWorkspace` is therefore a real reference root (it answers `Missing authentication token`), so
+`/auth/workspace` does have a carrier home in principle. It has none in this port: `build-rest-route-artifact.py`'s
+`OPS` map has no entry for the path at all, and grepping the name across `rust/crates/**/*.rs` gives four
+declaration sites and no dispatch:
+
+```
+metadata/api/selection.rs:4487  ("signUpInNewWorkspace", "SignUp")     root -> type table
+metadata/api/selection.rs:5093  ("signUpInNewWorkspace", "SignUp!")    mutation return table
+metadata/api/selection.rs:6922  "signUpInNewWorkspace",                argument table
+metadata/api/service.rs:14529   name: "signUpInNewWorkspace",           SDL field
+```
+
+No `=>` arm in `dispatch_public`, no handler, no test — versus `initiateOTPProvisioning`, which is armed at
+`handlers.rs:1465` (and `:273`). Declaring a field in the SDL tables is not dispatching it, which is why
+`carrier-readiness.py` matches only arms inside the product region.
+
+## Flip proofs carried by the pushed tip
+
+`mounted-frame-2026-12-05.log` (HEAD `79c4a468`, `CARGO_TARGET_DIR=/tmp/nudge-target-auth-transport`, `-j 1`,
+`NUDGE_TEST_DATABASE_URL=UNSET`, `TEST_REDIS_URL=UNSET` — the legs are anonymous refusals answered before any
+pool is touched):
+
+```
+BASELINE      rc=0   matched=3 failed=0   LEGS_CAPTURED=19
+FLIP_UNMOUNT  rc=101 0 passed; 1 failed — auth::routes::tests::every_still_mounted_auth_path_answers_a_handler_frame_not_the_cannot_route_one
+FLIP_VERDICT  BITES_EXPECTED_PIN
+RESTORE       two_factor=byte_identical   RESTORED rc=0 (3 passed)   0 .rs dirty after the run
+```
+
+Together with the captures already on this tree: `paths-flip-2026-12-05.log` (six per-path flips, each rc=101
+naming `a_dropped_auth_path_answers_the_reference_cannot_route_frame`, every restore byte-identical,
+`RESTORED_AFTER_ALL rc=0`), `wire-flip-2026-12-05.log` and `gate-hold-2026-12-05.log` (`FLIP_MOUNT`,
+`FLIP_FRAME`, `FLIP_PATHS` rc=101 with two failed pins — the text pin and
+`every_dropped_auth_path_answers_the_cannot_route_frame_over_the_wire`), `mount-flip-2026-12-05.log` (rc=101),
+`carrier-flip-2-2026-12-05.log` (five carrier flips rc=101, `RESTORED_AFTER_ALL rc=0`).
+
+## The six-path drop, answered as a decision rather than a blocker list
+
+For `/auth/sign-up`, `/auth/tokens`, `/auth/token`, `/auth/impersonation/tokens` and `/auth/sign-out` the
+carrier root is armed (`handlers.rs:1481`, `:1452`, `:1480`, `:1452`, `:1479`), so each row closes the moment
+its `.route()` literal leaves the product region. They are not dropped in this tip because all five are
+`COOKIE` rows: those REST handlers are the only place in the port that issues, opts into, supersedes and
+clears the session cookie (`auth/session.rs`), and `metadata/api/handlers.rs` has no `HeaderMap` anywhere in
+its dispatch surface, so the carrier cannot take the assertions over. Dropping the five registrations today
+removes the exercise path for pinned contracts instead of moving them, which the no-weakening rule forbids.
+`/auth/workspace` has no port-side root at all (grep above), and the five validation legs at
+`workspace-lifecycle.inc.sh:13-33` have no destination either.
+
+Ledger prediction once the carrier-side work lands (cookie header surface + a `signUpInNewWorkspace` arm, both
+in `metadata/api/**`): 18 → 12 rows in one batch, with the nine `COOKIE`-classified legs re-homed on the
+carrier. Until then the instrument's `DROPPABLE TODAY` set stays at `/auth/otp/provision` and
+`/auth/workspace-invitations`, and neither is droppable in this lane without breaking its own suite
+(`two_factor.rs:1602`/`:1611` guards, and the `/auth/workspace-invitations` GET leg).

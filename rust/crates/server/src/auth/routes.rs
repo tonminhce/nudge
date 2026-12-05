@@ -459,8 +459,13 @@ mod tests {
         use axum::http::StatusCode;
         use tower::ServiceExt;
 
+        // These legs are answered before any redis or pool access, so the state's client is never
+        // used; an exported TEST_REDIS_URL is honoured when the harness provides one, and the
+        // fallback host is RFC 2606 reserved so no ambient instance can be adopted by a port literal.
+        let redis_url = crate::app_billing::test_support::test_redis_url()
+            .unwrap_or_else(|| "redis://auth-frame-pins.invalid".to_string());
         let app = crate::routes::router(crate::app_billing::test_support::redis_only_state(
-            "redis://127.0.0.1:6399",
+            &redis_url,
         ));
 
         for path in [
@@ -514,6 +519,87 @@ mod tests {
                     "{method} {path} answered a frame other than the reference's cannot-route body"
                 );
             }
+        }
+    }
+
+    #[tokio::test]
+    async fn every_still_mounted_auth_path_answers_a_handler_frame_not_the_cannot_route_one() {
+        use axum::body::Body;
+        use axum::extract::Request;
+        use axum::http::header::CONTENT_TYPE;
+        use axum::http::Method;
+        use axum::http::StatusCode;
+        use tower::ServiceExt;
+
+        let redis_url = crate::app_billing::test_support::test_redis_url()
+            .unwrap_or_else(|| "redis://auth-frame-pins.invalid".to_string());
+        let app = crate::routes::router(crate::app_billing::test_support::redis_only_state(
+            &redis_url,
+        ));
+
+        for (method, path) in [
+            (Method::POST, "/auth/otp/provision"),
+            (Method::POST, "/auth/workspace-invitations"),
+            (Method::GET, "/auth/workspace-invitations"),
+            (Method::POST, "/auth/workspace-invitations/accept"),
+            (Method::POST, "/auth/sign-up"),
+            (Method::POST, "/auth/tokens"),
+            (Method::POST, "/auth/token"),
+            (Method::POST, "/auth/sign-out"),
+            (Method::POST, "/auth/sso/exchange-token"),
+            (Method::POST, "/auth/otp/verify"),
+            (Method::POST, "/auth/otp/tokens"),
+            (Method::POST, "/auth/otp/recovery/tokens"),
+            (Method::POST, "/auth/otp/backup-codes"),
+            (Method::POST, "/auth/otp/recovery/generate"),
+            (Method::POST, "/auth/workspace"),
+            (Method::POST, "/auth/workspace/activate"),
+            (Method::POST, "/auth/impersonate"),
+            (Method::POST, "/auth/impersonation/tokens"),
+            (Method::POST, "/auth/stop-impersonation"),
+        ] {
+            let body = if method == Method::POST {
+                Body::from("{}")
+            } else {
+                Body::empty()
+            };
+            let response = app
+                .clone()
+                .oneshot(
+                    Request::builder()
+                        .method(method.clone())
+                        .uri(path)
+                        .header(CONTENT_TYPE, "application/json")
+                        .body(body)
+                        .expect("request builds"),
+                )
+                .await
+                .expect("serving the request");
+
+            let status = response.status();
+            let served_type = response
+                .headers()
+                .get(CONTENT_TYPE)
+                .and_then(|value| value.to_str().ok())
+                .unwrap_or("non-ascii")
+                .to_string();
+            let bytes = axum::body::to_bytes(response.into_body(), 4_096)
+                .await
+                .unwrap_or_default();
+            let text = String::from_utf8_lossy(&bytes).replace(' ', "");
+
+            assert!(
+                !(status == StatusCode::NOT_FOUND && text.contains("\"Cannot")),
+                "{method} {path} answers the reference's cannot-route frame, so the .route() literal \
+                 is out of the product region and its rest-route-extra row closed - drop this leg \
+                 (the carrier census in ROW.md names what unblocked it)"
+            );
+            println!(
+                "MOUNTED_LEG {method} {path} http={} ct={} body={}",
+                status.as_u16(),
+                served_type,
+                text.chars().take(120).collect::<String>()
+            );
         }
     }
 }

@@ -1,0 +1,8 @@
+ref_origin_scheme_host=ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001
+using=ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001
+/auth/workspace -> http=404 ct=application/json; charset=utf-8
+   frame: {"message":"Cannot POST /auth/workspace","error":"Not Found","statusCode":404}
+/auth/otp/provision -> http=404 ct=application/json; charset=utf-8
+   frame: {"message":"Cannot POST /auth/otp/provision","error":"Not Found","statusCode":404}
+/auth/sign-up -> http=404 ct=application/json; charset=utf-8
+   frame: {"message":"Cannot POST /auth/sign-up","error":"Not Found","statusCode":404}

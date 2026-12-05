@@ -1,0 +1,107 @@
+RUN_STARTED=2026-12-05T15:45:57Z HEAD=79c4a468
+ENV CARGO_TARGET_DIR=/tmp/nudge-target-auth-transport jobs=1
+ENV NUDGE_TEST_DATABASE_URL=UNSET TEST_REDIS_URL=UNSET
+ENV redis_leg_used_by_the_pins=reserved-fallback-host
+ENV fleet ws=1 gate=2
+--- baseline, all three frame pins, --nocapture for the mounted census
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/auth-transport/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 16s
+     Running unittests src/lib.rs (/tmp/nudge-target-auth-transport/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 3 tests
+test auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame ... ok
+MOUNTED_LEG POST /auth/otp/provision http=422 ct=text/plain; charset=utf-8 body=FailedtodeserializetheJSONbodyintothetargettype:missingfield`loginToken`atline1column2
+MOUNTED_LEG POST /auth/workspace-invitations http=401 ct=application/json; charset=utf-8 body={"statusCode":401,"messages":["Missingauthenticationtoken"],"error":"UNAUTHENTICATED"}
+MOUNTED_LEG GET /auth/workspace-invitations http=401 ct=application/json; charset=utf-8 body={"statusCode":401,"messages":["Missingauthenticationtoken"],"error":"UNAUTHENTICATED"}
+MOUNTED_LEG POST /auth/workspace-invitations/accept http=422 ct=text/plain; charset=utf-8 body=FailedtodeserializetheJSONbodyintothetargettype:missingfield`invitationToken`atline1column2
+MOUNTED_LEG POST /auth/sign-up http=500 ct=text/plain; charset=utf-8 body=Missingrequestextension:Extensionoftype`axum::extract::connect_info::ConnectInfo<core::net::socket_addr::SocketAddr>`was
+MOUNTED_LEG POST /auth/tokens http=500 ct=text/plain; charset=utf-8 body=Missingrequestextension:Extensionoftype`axum::extract::connect_info::ConnectInfo<core::net::socket_addr::SocketAddr>`was
+MOUNTED_LEG POST /auth/token http=500 ct=text/plain; charset=utf-8 body=Missingrequestextension:Extensionoftype`axum::extract::connect_info::ConnectInfo<core::net::socket_addr::SocketAddr>`was
+MOUNTED_LEG POST /auth/sign-out http=200 ct=application/json; charset=utf-8 body={"success":true}
+MOUNTED_LEG POST /auth/sso/exchange-token http=500 ct=text/plain; charset=utf-8 body=Missingrequestextension:Extensionoftype`axum::extract::connect_info::ConnectInfo<core::net::socket_addr::SocketAddr>`was
+MOUNTED_LEG POST /auth/otp/verify http=401 ct=application/json; charset=utf-8 body={"statusCode":401,"messages":["Missingauthenticationtoken"],"error":"UNAUTHENTICATED"}
+MOUNTED_LEG POST /auth/otp/tokens http=500 ct=text/plain; charset=utf-8 body=Missingrequestextension:Extensionoftype`axum::extract::connect_info::ConnectInfo<core::net::socket_addr::SocketAddr>`was
+MOUNTED_LEG POST /auth/otp/recovery/tokens http=500 ct=text/plain; charset=utf-8 body=Missingrequestextension:Extensionoftype`axum::extract::connect_info::ConnectInfo<core::net::socket_addr::SocketAddr>`was
+MOUNTED_LEG POST /auth/otp/backup-codes http=401 ct=application/json; charset=utf-8 body={"statusCode":401,"messages":["Missingauthenticationtoken"],"error":"UNAUTHENTICATED"}
+MOUNTED_LEG POST /auth/otp/recovery/generate http=401 ct=application/json; charset=utf-8 body={"statusCode":401,"messages":["Missingauthenticationtoken"],"error":"UNAUTHENTICATED"}
+MOUNTED_LEG POST /auth/workspace http=401 ct=application/json; charset=utf-8 body={"statusCode":401,"messages":["Missingauthenticationtoken"],"error":"UNAUTHENTICATED"}
+test auth::routes::tests::every_dropped_auth_path_answers_the_cannot_route_frame_over_the_wire ... ok
+MOUNTED_LEG POST /auth/workspace/activate http=401 ct=application/json; charset=utf-8 body={"statusCode":401,"messages":["Missingauthenticationtoken"],"error":"UNAUTHENTICATED"}
+MOUNTED_LEG POST /auth/impersonate http=401 ct=application/json; charset=utf-8 body={"statusCode":401,"messages":["Missingauthenticationtoken"],"error":"UNAUTHENTICATED"}
+MOUNTED_LEG POST /auth/impersonation/tokens http=500 ct=text/plain; charset=utf-8 body=Missingrequestextension:Extensionoftype`axum::extract::connect_info::ConnectInfo<core::net::socket_addr::SocketAddr>`was
+MOUNTED_LEG POST /auth/stop-impersonation http=401 ct=application/json; charset=utf-8 body={"statusCode":401,"messages":["Missingauthenticationtoken"],"error":"UNAUTHENTICATED"}
+test auth::routes::tests::every_still_mounted_auth_path_answers_a_handler_frame_not_the_cannot_route_one ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2709 filtered out; finished in 0.01s
+
+== BASELINE rc=0 matched=3 failed=0
+   test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2709 filtered out; finished in 0.01s
+LEGS_CAPTURED=19
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/auth-transport/rust/crates/server)
+warning: field `has_completed_enrollment` is never read
+  --> crates/server/src/auth/two_factor.rs:90:9
+   |
+88 | pub struct ValidatedMethod {
+   |            --------------- field in this struct
+89 |     pub method_id: Uuid,
+90 |     pub has_completed_enrollment: bool,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `ValidatedMethod` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `verify_method` is never used
+    --> crates/server/src/auth/two_factor.rs:1640:10
+     |
+1640 | async fn verify_method(
+     |          ^^^^^^^^^^^^^
+
+warning: `nudge-server` (lib test) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.38s
+     Running unittests src/lib.rs (/tmp/nudge-target-auth-transport/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test auth::routes::tests::every_still_mounted_auth_path_answers_a_handler_frame_not_the_cannot_route_one ... FAILED
+
+failures:
+
+---- auth::routes::tests::every_still_mounted_auth_path_answers_a_handler_frame_not_the_cannot_route_one stdout ----
+MOUNTED_LEG POST /auth/otp/provision http=422 ct=text/plain; charset=utf-8 body=FailedtodeserializetheJSONbodyintothetargettype:missingfield`loginToken`atline1column2
+MOUNTED_LEG POST /auth/workspace-invitations http=401 ct=application/json; charset=utf-8 body={"statusCode":401,"messages":["Missingauthenticationtoken"],"error":"UNAUTHENTICATED"}
+MOUNTED_LEG GET /auth/workspace-invitations http=401 ct=application/json; charset=utf-8 body={"statusCode":401,"messages":["Missingauthenticationtoken"],"error":"UNAUTHENTICATED"}
+MOUNTED_LEG POST /auth/workspace-invitations/accept http=422 ct=text/plain; charset=utf-8 body=FailedtodeserializetheJSONbodyintothetargettype:missingfield`invitationToken`atline1column2
+MOUNTED_LEG POST /auth/sign-up http=500 ct=text/plain; charset=utf-8 body=Missingrequestextension:Extensionoftype`axum::extract::connect_info::ConnectInfo<core::net::socket_addr::SocketAddr>`was
+MOUNTED_LEG POST /auth/tokens http=500 ct=text/plain; charset=utf-8 body=Missingrequestextension:Extensionoftype`axum::extract::connect_info::ConnectInfo<core::net::socket_addr::SocketAddr>`was
+MOUNTED_LEG POST /auth/token http=500 ct=text/plain; charset=utf-8 body=Missingrequestextension:Extensionoftype`axum::extract::connect_info::ConnectInfo<core::net::socket_addr::SocketAddr>`was
+MOUNTED_LEG POST /auth/sign-out http=200 ct=application/json; charset=utf-8 body={"success":true}
+MOUNTED_LEG POST /auth/sso/exchange-token http=500 ct=text/plain; charset=utf-8 body=Missingrequestextension:Extensionoftype`axum::extract::connect_info::ConnectInfo<core::net::socket_addr::SocketAddr>`was
+
+thread 'auth::routes::tests::every_still_mounted_auth_path_answers_a_handler_frame_not_the_cannot_route_one' (53465130) panicked at crates/server/src/auth/routes.rs:591:13:
+POST /auth/otp/verify answers the reference's cannot-route frame, so the .route() literal is out of the product region and its rest-route-extra row closed - drop this leg (the carrier census in ROW.md names what unblocked it)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    auth::routes::tests::every_still_mounted_auth_path_answers_a_handler_frame_not_the_cannot_route_one
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2711 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+== FLIP_UNMOUNT rc=101 result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2711 filtered out; finished in 0.01s failed=1
+   FAILED_PIN test auth::routes::tests::every_still_mounted_auth_path_answers_a_handler_frame_not_the_cannot_route_one ... FAILED
+FLIP_VERDICT BITES_EXPECTED_PIN
+RESTORE two_factor=byte_identical
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/auth-transport/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 39.22s
+     Running unittests src/lib.rs (/tmp/nudge-target-auth-transport/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 3 tests
+test auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame ... ok
+test auth::routes::tests::every_dropped_auth_path_answers_the_cannot_route_frame_over_the_wire ... ok
+test auth::routes::tests::every_still_mounted_auth_path_answers_a_handler_frame_not_the_cannot_route_one ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2709 filtered out; finished in 0.01s
+
+== RESTORED rc=0 result=test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2709 filtered out; finished in 0.01s
+DIRTY=2
+RUN_DONE=2026-12-05T15:48:35Z

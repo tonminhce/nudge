@@ -1,0 +1,18 @@
+=== docker ps (read-only) ===
+nudge_test_redis_89658	Up About a minute	redis:7
+nudge_test_redis_meta_49177	Up 3 hours	redis:7
+nudge_test_redis_49177	Up 3 hours	redis:7
+nudge-test-redis	Up 33 hours	redis:7
+twenty-ref	Up 33 hours	twentycrm/twenty:v2.61.0
+infra-db-1	Up 27 hours (healthy)	postgres:16
+infra-redis-1	Up 27 hours	redis:7
+
+=== graphql carrier, anonymous ===
+http=200 ct=application/json; charset=utf-8
+{"data":{"__typename":"Query"}}
+=== rest v2 surface ===
+http=403 ct=application/json
+GET /rest/v2/ -> http=403
+{"statusCode":403,"messages":["Missing authentication token"],"error":"FORBIDDEN_EXCEPTION"}
+=== front ===
+GET / -> http=200 ct=text/html; charset=utf-8
