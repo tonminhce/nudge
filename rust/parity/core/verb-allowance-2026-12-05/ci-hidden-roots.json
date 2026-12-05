@@ -1,0 +1,112 @@
+[
+ {
+  "plane": "core",
+  "root": "search",
+  "status": 200,
+  "errors": [
+   "Field \"ilike\" is not defined by type \"ObjectRecordFilterInput\".",
+   "Unknown argument \"first\" on field \"Query.search\". Did you mean \"limit\"?"
+  ],
+  "dataKeys": []
+ },
+ {
+  "plane": "core",
+  "root": "search-type",
+  "status": 200,
+  "errors": [],
+  "dataKeys": [
+   "__type"
+  ]
+ },
+ {
+  "plane": "core",
+  "root": "search-type-plain",
+  "status": 200,
+  "errors": [],
+  "dataKeys": [
+   "__type"
+  ]
+ },
+ {
+  "plane": "core",
+  "root": "currentWorkspace",
+  "status": 200,
+  "errors": [
+   "Cannot query field \"currentWorkspace\" on type \"Query\"."
+  ],
+  "dataKeys": []
+ },
+ {
+  "plane": "core",
+  "root": "recordPermissions",
+  "status": 200,
+  "errors": [
+   "Cannot query field \"recordPermissions\" on type \"Query\"."
+  ],
+  "dataKeys": []
+ },
+ {
+  "plane": "core",
+  "root": "createFileUpload",
+  "status": 200,
+  "errors": [
+   "Cannot query field \"createFileUpload\" on type \"Mutation\"."
+  ],
+  "dataKeys": []
+ },
+ {
+  "plane": "core",
+  "root": "abortFileUpload",
+  "status": 200,
+  "errors": [
+   "Cannot query field \"abortFileUpload\" on type \"Mutation\"."
+  ],
+  "dataKeys": []
+ },
+ {
+  "plane": "core",
+  "root": "completeFileUpload",
+  "status": 200,
+  "errors": [
+   "Cannot query field \"completeFileUpload\" on type \"Mutation\"."
+  ],
+  "dataKeys": []
+ },
+ {
+  "plane": "metadata",
+  "root": "search",
+  "status": 200,
+  "errors": [
+   "Cannot query field \"search\" on type \"Query\"."
+  ],
+  "dataKeys": []
+ },
+ {
+  "plane": "metadata",
+  "root": "currentWorkspace",
+  "status": 200,
+  "errors": [],
+  "dataKeys": [
+   "currentWorkspace"
+  ]
+ },
+ {
+  "plane": "metadata",
+  "root": "createFileUpload",
+  "status": 200,
+  "errors": [
+   "Unknown argument \"input\" on field \"Mutation.createFileUpload\".",
+   "Cannot query field \"id\" on type \"FileUploadTarget\"."
+  ],
+  "dataKeys": []
+ },
+ {
+  "plane": "metadata",
+  "root": "abortFileUpload",
+  "status": 200,
+  "errors": [
+   "Cannot query field \"abortFileUpload\" on type \"Mutation\". Did you mean \"createFileUpload\" or \"completeFileUpload\"?"
+  ],
+  "dataKeys": []
+ }
+]

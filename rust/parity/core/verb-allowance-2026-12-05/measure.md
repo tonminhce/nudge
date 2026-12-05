@@ -230,13 +230,10 @@ Not closable inside `query/entry/**`; needs either the front caller removed or t
 port-only-by-decision.
 
 Caveat for anyone reusing `ci-ref-census.json`: its `queryRootNames`/`mutationRootNames` lists
-(core 116/418, metadata 162/299) under-count the reference's real roots. On core, `search` answers
-`Cannot query field "id" on type "SearchResultConnection"`, `coreWorkflows` answers
-`Cannot query field "id" on type "CoreWorkflowConnection"` and `answerToolCall` answers
-`Field "answerToolCall" of type "AnswerToolCallResult!" must have a selection of subfields` — all three
-are absent from the census lists, and `person`/`destroyPerson` execute on the engine route. Every
-absence claim in this document therefore rests on the live refusal legs of `ci-abort-probe.py` and
-`ci-claim-probe.py`, not on the census.
+(core 116/418, metadata 163/309) under-count the reference's real roots, and the under-count is now
+measured to the request rather than inferred from error text — see *The core plane publishes less than
+it answers* below. Every absence claim in this document therefore rests on the live refusal legs of
+`ci-abort-probe.py`, `ci-claim-probe.py` and `ci-ghost-roots.py`, not on the census.
 
 **#288 — an Int argument position.** Two families, both already pinned on this tip, and both
 re-measured against the live reference today:
@@ -291,3 +288,48 @@ literal strings above. The fix the row describes is present; a lane that wants i
 `introspection` row anchored at `metadata/api/selection.rs:12697`, i.e. the metadata plane
 (meta-converge lane). Core coverage legs read 100%, and `feature/meta-converge-2` is at `74614cfd`
 actively measuring `__schema`, so this lane stays out of those files.
+
+## The core plane publishes less than it answers
+
+Captured 2026-12-05 with `ci-mint-ref.py` (the reference access token lives thirty minutes, so every
+capture here runs off a fresh mint; the script prints no token material). Artifacts:
+`ci-schema-roots.json`, `ci-ghost-roots.json`, `ci-ghost-exec.json`, `ci-ghost-shape.json`,
+`ci-ghost-roots-live.json`, `ci-hidden-roots.json`.
+
+`__schema` on reference core enumerates **116 Query + 418 Mutation = 534** roots, which is exactly the
+`core /graphql 534/534` operations denominator of the published ledger block
+(`rust/UI_PARITY.md:6921`, `measured 2026-12-05-7ee834ef-seeded`); metadata enumerates 163/309. Asking
+the same URL for the roots by document instead of by introspection shows the two are not the same
+schema object:
+
+| root | in core `__schema` | what reference core actually answers |
+| --- | --- | --- |
+| `search` | no | `{ search(searchInput: "zz-never-xyz", limit: 1) { edges { node { __typename } } } }` → 200 `{"search":{"edges":[]}}`; `pageInfo { hasNextPage }` → 200 `false`; missing arg → `Field "search" argument "searchInput" of type "String!" is required`; `__type(name: "SearchResultConnection")` → `data.__type = null` |
+| `coreWorkflows` | no | `{ coreWorkflows(first: 1) { totalCount } }` → 200 `{"coreWorkflows":{"totalCount":0}}`, and `{ ... edges { node { __typename } } }` → 200 `{"edges":[]}`; `__type(name: "CoreWorkflowConnection")` → null |
+| `answerToolCall` (mutation) | no | `mutation { answerToolCall { __typename } }` → `Field "answerToolCall" argument "input" of type "AnswerToolCallInput!" is required`; with `{toolCallId, answer}` → `Field "AnswerToolCallInput.threadId" of required type "UUID!" was not provided` (not executed — a real answer would write) |
+| `createWorkspaceMember`, `restoreWorkspaceMember` under a **query** operation | not listed on Query | accepted as query fields: `Missing required argument: "data" (object)` and `: "id" (UUID)` — so an operation-class probe is not an existence test either |
+| `currentUser`, `currentWorkspace`, `recordPermissions`, `createFileUpload`, `completeFileUpload`, `abortFileUpload`, `objects`, `workflows`, `getToolIndex`, `uploadAppTarball`, `gettingStartedWorkflowPreviews` | no | `Cannot query field "X" on type "Query"` — absent both ways, so these absences stand |
+
+Read-only proof for the run: the same script re-read `people.totalCount = 1` and
+`companies.totalCount = 2`, the constants carried by every other artifact in this directory.
+
+Mechanism in the instrument: `fetch_live_surface` (`rust/tools/api-surface-diff.py:4103`) builds its
+root inventory from `BULK_TYPES` (`:254`) into `roots` (`:439`), and `op-extra` is emitted whenever a
+port root is missing from that set (`:4519`-`:4527`). A reference root that answers but is never
+published can therefore only ever score as a port extra.
+
+What that does to the six `core/*` `op-extra` rows on the published tip:
+
+| row | measured status |
+| --- | --- |
+| `core/Query` … `port serves SearchResultConnection!` (`metadata/builders.rs:96`) | **false positive at root level.** Reference core answers `search` with required `searchInput: String!`, the same argument the port publishes (`query/entry/schema.rs:499`), on the same type name the port declares (`:497`). |
+| `core/Query` … `Workspace!` (`metadata/api/handlers.rs:251`), `core/Query` … `[RecordPermissionsResult!]!` (`metadata/api/selection.rs:4229`), `core/Mutation` … `FileWithSignedUrl!` (`:4284`), `core/Mutation` … `FileUploadTarget!` (`:4313`) | not "no reference counterpart". Metadata `__schema` lists `currentWorkspace` and `recordPermissions` on Query and `createFileUpload`/`completeFileUpload` on Mutation, and core refuses all four. The divergence is plane placement — the port answers on core what the reference answers on metadata — so closing it means moving the caller in `front-core/**` (`front-core/src/file_upload.rs:13`/`:14`/`:16`), which is the front-ui lane, plus a metadata-plane change in meta-converge's files. |
+| `core/Mutation` … `Boolean!` (`query/entry/graphql.rs:3870`, `abortFileUpload`) | the only one of the six that is genuinely absent from both reference planes, confirmed twice (`ci-abort-probe.py`, `ci-ghost-roots.py`). |
+
+The port side could not be re-probed live: `http://127.0.0.1:3000` refused the connection at capture
+time, so the port column above is read from source on this branch (`CORE_ROOT_FIELDS`,
+`query/entry/graphql.rs:3939`, eight entries). Nothing in `rust/tools/api-surface-diff.py` or
+`metadata/api/**` was edited by this lane — the requested instrument change is a behaviour leg (ask
+`query { X }` for each name the port registry publishes, and treat an accepted-but-unpublished
+reference root as parity rather than an extra). Until that leg exists, these six rows are
+instrument-limited, and no verb-allowance work moves a row count either.
