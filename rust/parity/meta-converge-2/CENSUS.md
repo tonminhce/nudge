@@ -518,9 +518,21 @@ refusal recorded above), so these are recorded verbatim for the coordinator to d
 1. **To the `feature/front-ui` lane's deliverable:** delete the paragraph claiming a second lane
    `feature/front-ui-redo` / `85a68c56`. That object does not exist on this machine, and the next
    ui-parity splice would copy the claim back into the ledger.
-2. **For the next batch's fold:** it carries all five lane tips — auth `8673c7ac`, core `8e0f5963`,
-   MC `b92d8c58` (this lane), front-ui `5c7789ad`, census `a6d4f9b8`. The expectation stated before
-   the measurement is that the API ledger goes **21 → 3 or fewer** rows.
+2. **For the next batch's fold:** ~~it carries all five lane tips~~ — **corrected by measurement on
+   2026-12-05: all five are already in `origin/main` `a0724978`.** `git merge-base --is-ancestor <tip>
+   origin/main` answers YES for auth `8673c7ac`, core `8e0f5963`, MC `b92d8c58`, front-ui `5c7789ad` and
+   census `a6d4f9b8`, so batch BJ/BK already folded them (`337ddfe5` "Fold front into main", `6879b681`
+   "Fold core into main"). The only unlanded material is this lane's three local commits on top of the
+   merge `229cd388`. The fold target for the next batch is therefore this branch's own fast-forward tip,
+   not those five.
+3. **The `21 → 3` expectation is already partly spent, and the published table no longer reads 21.** On
+   `origin/main` the `GENERATED api-surface-diff` block is labelled `measured 2026-12-05-24e970d0-seeded`
+   and its divergence table is **18 rows** (`grep -c "^| rest "` = 18, all `rest-route-extra` on `/auth/*`)
+   plus the 2-row coverage table — the 3 `root-op-extra` rows that made the brief's count 21 are gone.
+   `grep -c` inside that block for `signUpInWorkspace`, `findWorkspaceInvitations`,
+   `upsertWorkspaceCustomDomain`, `revokeUploadToken`, `abortFileUpload`: **0 for each**. So no remaining
+   row belongs to this lane's files; the 18 close only when the auth lane drops its REST registrations.
+
 
 ## signUpInWorkspace armed + findWorkspaceInvitations flip-proven (2026-12-05)
 
@@ -555,6 +567,66 @@ Each control is a single paren-balanced literal, applied and reverted on a saved
 assertion was weakened and no leg was deleted (the round-1 control attempt died on a compile error from
 an unbalanced replacement of my own — `^error: unexpected closing delimiter` at `handlers.rs:2789`, no
 `test result:` line — so it is recorded as a broken instrument, not a verdict).
+
+#### (b.2) the row invariant rewritten after the merge, and three void rounds on the way
+
+The table above was measured on `40f29c76` with the pin ending in a **process-global** workspace census
+(`count_workspaces` `:10661`). On the merged tip `229cd388` that census went red by itself: the wide
+block read `FAILED. 405 passed; 1 failed` with the panic at `handlers.rs:10654` saying
+`left: 841 / right: 840` while **all thirteen frame legs passed** — a sibling's write, or an instrument
+outside this module re-seeding the shared `nudge_ui_parity`, moved a count this root never owns. The
+invariant is now per-address (`user_rows_for` `:10671`, `session_rows_for` `:10685`, assert at
+`:10653`), reads with `.expect(...)` instead of `.unwrap_or_default()` so a failed query cannot masquerade
+as zero, and the global count was deleted along with `count_workspaces`.
+
+Three rounds produced **no verdicts** and are recorded so nobody reads them as one:
+
+- **round 4** (`229cd388`): the red described above — an over-broad assertion, not a product bug.
+- **round 5**: `error[E0283]: type annotations needed` at `handlers.rs:10673` (`sqlx::query_scalar` needs
+  `<_, i64>` when its result feeds `rows +=`). All six legs read `rc=101` with **no `test result:` line**,
+  so nothing ran. Compile-only evidence from that fix: `BUILD_RC=0`, `FMT_RC=0`.
+- **round 6**: legs reported `1 passed; … finished in 0.00s` and the seed control stayed **green** — the
+  classic false green for a DB-gated pin. My script had replaced round 4's env block with
+  `. /tmp/acs-lane.env`, so `NUDGE_TEST_DATABASE_URL` was unset (body never executed) and
+  `TEST_METADATA_REDIS_URL` was missing (the wide block's red was `metadata/api/events.rs:825`
+  `.expect("test-workspace.sh configures metadata token Redis")`). That same file points
+  `PG_DATABASE_URL` at `127.0.0.1:5444`, the host `AGENTS.md` forbids, which has no listener. I also ran
+  these legs **while a canonical harness was live** (`GATE_LIVE_PIDS=33446 33705 33710`, printed by my own
+  prologue) against a database the gate had just re-seeded (`WS_CENSUS` 840 → 903), which `AGENTS.md`
+  prohibits. Killing it left flip C5 applied in the tree; `grep -c 'if false'` read 0 and **missed it** —
+  the diff is what caught `"Password too weak X"`.
+
+**Round 7, on `b368121c` + the rewrite, is the decisive run** (`/tmp/mc-r7.log`). It waits for
+`test-workspace.sh`/`gate-batch.sh` to clear (waited 360 s, `cargo_builds=0 rustc=0`, `FREE_KIB=4371376`),
+rebuilds the env through `pg-shared.sh` (`DB_STATE=reachable`, `REDIS_FP=redis://127.0.0.1:6379:1` from
+`nudge_redis_url_live`, 4 exported names, `ADOPT_SOURCE=/tmp/acs-lane.env SECRET_FP=c4bba86f`,
+`WS_CENSUS=903`, `JOIN_PROBE=22` sessions), then runs **the seed control first** and aborts unless it
+turns red:
+
+| leg set | rc | marker |
+| --- | --- | --- |
+| **SEED_CONTROL** — insert `core."user"(email)='a@b.co'`, one of the pin's own addresses | **101** | FAILED names the pin; panic at `handlers.rs:10653`, `assertion left == right … left: 1 right: 0` → **`DB_LEG_DECISIVE=1`**: the census leg executes and catches a row |
+| `CTRL_PRECOUNT` / `CTRL_SEEDCOUNT` / `CTRL_POSTCLEAN` | 0 / 1 / 0 | the control's own row census, so the red is attributable to that one insert |
+| pin alone, clean database | 0 | `1 passed … finished in 0.11s` |
+| `metadata::api::` wide, pass 1 | **0** | `406 passed; 0 failed; … finished in 33.55s` |
+| `metadata::api::` wide, pass 2 | **0** | `406 passed; 0 failed; … finished in 31.59s` — the `--test-threads 4` race is gone twice, on a database holding 903 workspaces |
+| **C1** empties branch → `if false {` | **101** | panic at `:10712` (the code+message assert inside `refusal_leg`) |
+| **C2** email rule → `is_valid_password` | **101** | panic at `:10712` |
+| **C3** password rule → `password.is_empty()` | **101** | panic at `:10712` |
+| **C4** `.with_sub_code("SIGNUP_DISABLED")` → `…_X` | **101** | panic at `:10717` (the `subCode` assert family) |
+| **C5** `.with_user_friendly_message("Password too weak")` → `…_X` | **101** | panic at `:10724` (the `userFriendlyMessage` assert family) |
+| pin after the flip suite | 0 | `1 passed … 0.16s`; `LEFTOVER_FLIP=0` for all three flip sentinels, `grep -c FLIPPED` = 0 |
+| `cargo fmt --all --check` | 0 | |
+| `cargo clippy -j 1 -p nudge-server --all-targets -- -D warnings` | 0 | `ERROR_LINES=0 WARN_LINES=0` |
+| census recount | 0 | `479 served / 164 armed / 21 public-listed / 316 unarmed`; watch: `signUpInWorkspace Mutation served armed public`, `findWorkspaceInvitations Query served unarmed auth-plane` |
+
+Every flip target was checked unique (`matched=1` for all five) before it was applied. Two script-side
+caveats: the log's `UNITSRC=0` line is a **malformed probe of mine** (it quoted the column name inside the
+`information_schema` comparison, so it could only ever read 0 — `JOIN_PROBE=22` is the real evidence the
+session join is live), and the first census attempt read `CENSUS_RC=1` because my script ran it from
+`rust/` while the instrument resolves repo-root-relative paths; the numbers above are from re-running it at
+the repo root. `RESTORE_MATCHES_HEAD=NO` is expected and is not a leftover: the tree intentionally carries
+the uncommitted rewrite.
 
 ### (c) findWorkspaceInvitations shape, flip-proven
 
@@ -594,13 +666,22 @@ whose authenticated answer the read-only reference cannot give.
 
 ### (e) expected ledger effect — stated before any measurement
 
-`git grep -c "signUpInWorkspace" origin/main -- rust/UI_PARITY.md` returns **1** hit, at `:13374`, and
-that line is prose (a list of reference roots), not a generated table row. So **no published differ row
-names either root, and this tip is expected to close 0 of the 21 rows.** What it changes is the port's
-live behaviour for an anonymous `/metadata` caller — from `UNAUTHENTICATED "Missing authentication
-token"` to the reference's validation-ladder frames — plus the pins above. If the coordinator wants the
-fix visible in the ledger, the ask belongs to the differ's owner (the rest-dispatch lane owns its batch
-legs): a per-root error-frame leg for the auth roots would turn this from an unpinned behaviour
-difference into a scored row. Do not read the absence of a row as the absence of a defect, and do not
-read this block as a row closure.
+`git grep -c "signUpInWorkspace" origin/main -- rust/UI_PARITY.md` returns **1** hit and it is prose (a
+list of reference roots), not a generated table row. Re-measured against the tip this branch actually
+merged, `origin/main` = `a0724978`: the hit is at **`:13433`** (the `:13374` anchor was measured on
+`cac6b5e3` and moved when batch BJ/BK landed), and `findWorkspaceInvitations` returns **3** hits —
+`:13349`, `:13394`, `:14430` — all of them after the `END GENERATED api-surface-diff` marker at `:6985`
+and after `END GENERATED ui-parity-diff` at `:7817`, so none is a differ row either.
+
+The published table on that tip is **18 rows**, not the 21 the brief assumed: `grep -c "^| rest "` inside
+the block = 18, all `rest-route-extra`, and their `port file:line` column points at `auth/routes.rs:18`
+and its siblings plus `auth/account_tokens.rs:58`/`:62` — the auth lane's registrations, not this lane's
+files. So **no published differ row names either root, and this tip is expected to close 0 rows.**
+What it changes is the port's live behaviour for an anonymous `/metadata` caller — from
+`UNAUTHENTICATED "Missing authentication token"` to the reference's validation-ladder frames — plus the
+pins above. If the coordinator wants the fix visible in the ledger, the ask belongs to the differ's owner
+(the rest-dispatch lane owns its batch legs): a per-root error-frame leg for the auth roots would turn
+this from an unpinned behaviour difference into a scored row. Do not read the absence of a row as the
+absence of a defect, and do not read this block as a row closure.
+
 

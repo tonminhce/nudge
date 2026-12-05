@@ -10450,7 +10450,6 @@ mod tests {
             .await
             .expect("connecting the invited-sign-up test state");
 
-        let workspaces_before = count_workspaces(&state).await;
         let probe_email = format!("parity-invite-{}@example.com", uuid::Uuid::new_v4());
 
         refusal_leg(
@@ -10652,17 +10651,46 @@ mod tests {
         .await;
 
         assert_eq!(
-            count_workspaces(&state).await,
-            workspaces_before,
-            "the armed root refuses every leg it is measured on, so no workspace may be created"
+            user_rows_for(&state, &[&probe_email, "a@b.co"]).await,
+            0,
+            "no account may exist for either address this pin sent: every leg is refused before \
+             the auth service can write (reference-ladder.json, LEG wellformed-args)"
+        );
+        assert_eq!(
+            session_rows_for(&state, &probe_email).await,
+            0,
+            "a refused sign-up may not leave a session behind for the probe address"
         );
     }
 
-    async fn count_workspaces(state: &crate::state::AppState) -> i64 {
-        sqlx::query_scalar("SELECT count(*) FROM core.\"workspace\"")
+    /// The accounts existing for the addresses this pin sent. A process-global `core."workspace"`
+    /// census is not an invariant this pin owns: on `229cd388` the block read `841 != 840` with all
+    /// thirteen frame legs passing, and the shared database is written by sibling tests running at
+    /// `--test-threads 4` and re-seeded by instruments outside this module. These rows are this pin's
+    /// own addresses, so only this root can move them.
+    async fn user_rows_for(state: &crate::state::AppState, emails: &[&str]) -> i64 {
+        let mut rows = 0;
+        for email in emails {
+            rows += sqlx::query_scalar::<_, i64>(
+                "SELECT count(*) FROM core.\"user\" WHERE lower(email) = lower($1)",
+            )
+            .bind(*email)
             .fetch_one(&state.core_pool)
             .await
-            .unwrap_or_default()
+            .expect("counting the accounts this pin addressed");
+        }
+        rows
+    }
+
+    async fn session_rows_for(state: &crate::state::AppState, email: &str) -> i64 {
+        sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM core.\"userSession\" s JOIN core.\"user\" u ON u.id = s.\"userId\" \
+             WHERE lower(u.email) = lower($1)",
+        )
+        .bind(email)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("counting the sessions this pin addressed")
     }
 
     async fn refusal_leg(
