@@ -9699,18 +9699,12 @@ mod tests {
 
         let bogus_user = "00000000-0000-4000-8000-000000000000";
 
-        // `impersonate` refuses on the caller's own privilege before it resolves a target
-        // (`auth/workspace_lifecycle.rs:1256-1259`), so arming the seed user is what lets leg 2 reach
-        // `load_target_party` and answer the reference's target-lookup refusal.
         sqlx::query("UPDATE core.\"user\" SET \"canImpersonate\" = true WHERE id = $1")
             .bind(user_id)
             .execute(&state.core_pool)
             .await
             .expect("arming the impersonator privilege");
 
-        // `payload.data` distinguishes the three framings the dispatcher can produce: `None` (no
-        // `data` key at all, which is a validation failure), `Some(Value::Null)` (a resolver refusal on
-        // a non-null carrier root) and `Some(object)` (an answer naming the root).
         async fn frame(
             state: &crate::state::AppState,
             workspace_id: Uuid,
@@ -9723,8 +9717,6 @@ mod tests {
             (error, payload.data)
         }
 
-        // 1. `stopImpersonation` - the reference answers the not-impersonating refusal read-only, and
-        //    the stub default was `canRestoreImpersonatorSession: false` inside `data`.
         let (error, data) = frame(
             &state,
             workspace_id,
@@ -9750,7 +9742,6 @@ mod tests {
             "a non-null carrier root carries `data: null` on a resolver refusal"
         );
 
-        // 2. `impersonate` - the target lookup refuses before anything is written.
         let (error, data) = frame(
             &state,
             workspace_id,
@@ -9780,10 +9771,6 @@ mod tests {
             "impersonate refuses with `data: null`"
         );
 
-        // 3. `findWorkspaceInvitations` is a query, so its success shape is observable on both planes -
-        //    the reference answers a LIST of rows (measured: its parity workspace holds one invitation),
-        //    and this workspace has none, so the parity claim is the empty list rather than the object
-        //    of nulls the REST envelope used to project into.
         let (error, data) = frame(
             &state,
             workspace_id,
@@ -9801,17 +9788,10 @@ mod tests {
             "the seeded workspace has no invitations, and the carrier answers the list shape"
         );
 
-        // The reference's `verify` refusal is `INVALID_OTP`, and the service only reaches the TOTP
-        // comparison once a method whose secret decrypts exists (`two_factor.rs:754-766`); with no row
-        // at all it refuses `INVALID_CONFIGURATION` first. Provisioning is what the REST enrollment
-        // route does before it verifies, so the fixture runs it. PENDING keeps `has_any_verified_method`
-        // false, which is the state legs 5 and 6 pin, so it does not move them.
         crate::auth::two_factor::initiate_provisioning(&state, user_id, &_email, workspace_id)
             .await
             .expect("provisioning the pending TOTP method the OTP comparison needs");
 
-        // 4. `verifyTwoFactorAuthenticationMethodForAuthenticatedUser` - an unverified OTP is refused by
-        //    the service, and the stub default was `success: false`.
         let (error, data) = frame(
             &state,
             workspace_id,
@@ -9836,7 +9816,6 @@ mod tests {
             "a refused non-null carrier root is `data: null`"
         );
 
-        // 5. `generateTwoFactorAuthenticationBackupCodes`.
         let (error, data) = frame(
             &state,
             workspace_id,
@@ -9856,11 +9835,6 @@ mod tests {
         );
         assert_eq!(data, Some(Value::Null));
 
-        // 6. `generateTwoFactorAuthenticationRecoveryCode`. The reference frame this leg pins was
-        //    captured through an ADMIN caller, and `assert_actor_has_security_flag` reads
-        //    `roleTarget -> role.canUpdateAllSettings` (`two_factor.rs:1336-1357`), so the fixture has
-        //    to grant it: the sign-in workspace is seeded with no role rows at all, and without one the
-        //    carrier refuses `FORBIDDEN` before it ever reaches the step-up guard.
         let application_id: Uuid = sqlx::query_scalar(
             "SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $1",
         )
@@ -9919,8 +9893,6 @@ mod tests {
         );
         assert_eq!(data, Some(Value::Null));
 
-        // 7. `activateWorkspace` answers the workspace it activated; the reference returned the
-        //    principal's own workspace id for the same document.
         let (error, data) = frame(
             &state,
             workspace_id,
@@ -9938,11 +9910,6 @@ mod tests {
             "the carrier activates the principal's workspace, the way REST /auth/workspace/activate does"
         );
 
-        // 8. a carrier without a principal answers the port's own no-bearer frame, and a validation
-        //    failure still outranks the guard. The reference cannot produce this frame through a
-        //    resolver: its middleware rejects the request first, with `message: "Token invalid."` and
-        //    the object-shaped friendly message, which `a_rejected_bearer_token_keeps_the_descriptor_
-        //    shaped_friendly_message` pins on this plane.
         let (error, data) = frame(
             &state,
             workspace_id,

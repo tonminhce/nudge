@@ -1375,9 +1375,50 @@ different name, `ObjectFieldsConnection` (`:740`).
 
 DT-1b landed on this branch: the three `TYPE_REGISTRY` entries plus 14 `OBJECT_FIELD_TYPES` rows carrying
 the reference's own type texts (`// rows: 580` → `594`), and
-`served_roots_render_the_return_type_the_reference_names` pinning eleven of the
-new edges
-through `__type(name: "Query"|"Mutation")` at full wrapper depth. Re-measured with the same instrument over
+`served_roots_render_the_return_type_the_reference_names` pinning eleven of the new edges through
+`__type(name: "Query"|"Mutation")` at full wrapper depth. Re-measured with the same instrument over
 this file: `dtoFields 4522/4522 (100.0%)`, `dtoTypes 395/395 (100.0%)`, and the rule's added-pair census is
 empty (`0 pairs over 0 type names, 0 fields`), i.e. no root is now charged for naming a type the registry
 lacks. `cargo fmt --all --check` is 0 on the workspace.
+
+## 2026-12-06 (n) the seven-carrier test's evidence trail, relocated out of the Rust body
+
+`metadata::api::handlers::tests::the_seven_auth_carriers_reach_the_rest_services_instead_of_the_stub_defaults`
+carries no inline comments; this is what those comments held, keyed by root rather than by line.
+
+- `impersonate` privilege: the service refuses on the caller's own privilege before it resolves a target
+  (`auth/workspace_lifecycle.rs:1256-1259`), so the `UPDATE core."user" SET "canImpersonate" = true` in the
+  fixture is what lets that leg reach `load_target_party` and answer the reference's target-lookup refusal.
+- The `frame` helper returns `(error, data)` because `payload.data` distinguishes three dispatcher framings:
+  no `data` key at all = a validation failure, `data: null` = a resolver refusal on a non-null carrier root,
+  `data: {…}` = an answer naming the root.
+- `stopImpersonation`: the reference answers the not-impersonating refusal read-only; the stub default was
+  `canRestoreImpersonatorSession: false` delivered inside `data`.
+- `impersonate` refusal frame measured on the reference: `code UNAUTHENTICATED`, `subCode
+  USER_WORKSPACE_NOT_FOUND`, `userFriendlyMessage "User workspace not found."`, `data: null`. The port
+  already reached the REST target lookup before `9f00efb5` — the refusal string is the service's own — what
+  it lacked was the envelope: `metadata/api.rs:111` is the arm mapping `USER_WORKSPACE_NOT_FOUND` to
+  `unauthenticated(…).with_sub_code(…)`, and without it the class falls through to `INTERNAL_SERVER_ERROR`
+  with no `subCode`. Measured: 0 occurrences of that name in `38f3f06b:…/metadata/api.rs`, 1 on HEAD.
+- `findWorkspaceInvitations`: a query, so its success shape is observable on both planes. The reference
+  answers a LIST (measured: its parity workspace holds one invitation); this workspace has none, so the
+  parity claim is the empty list rather than the object-of-nulls the REST `{"invitations": […]}` envelope
+  projected into.
+- `verifyTwoFactorAuthenticationMethodForAuthenticatedUser`: the reference's refusal is `INVALID_OTP`, and
+  the service only reaches the TOTP comparison once a method whose secret decrypts exists
+  (`auth/two_factor.rs:754-766`); with no row it refuses `INVALID_CONFIGURATION` first. The fixture runs
+  `initiate_provisioning`, which is what the REST enrollment route does before it verifies. The method stays
+  `PENDING`, so `has_any_verified_method` remains false and the recovery-code legs do not move. The stub
+  default was `success: false`.
+- `generateTwoFactorAuthenticationRecoveryCode`: the reference frame was captured through an ADMIN caller,
+  and `assert_actor_has_security_flag` reads `roleTarget → role.canUpdateAllSettings`
+  (`auth/two_factor.rs:1336-1357`). The sign-in workspace is seeded with no `core.role` rows at all, so the
+  fixture inserts a `canUpdateAllSettings = true` role plus a `roleTarget` row in the shape
+  `metadata/api/test_support.rs:52` and the product's own INSERT at `roles.rs:566` use; without it the
+  carrier refuses `FORBIDDEN` before the step-up guard runs.
+- `activateWorkspace`: answers the workspace it activated; the reference returned the principal's own
+  workspace id for the same document.
+- The no-principal leg: a carrier without a principal answers the port's own no-bearer frame, and a
+  validation failure still outranks the guard. The reference cannot produce that frame through a resolver —
+  its middleware rejects first with `message: "Token invalid."` and the object-shaped friendly message, which
+  `a_rejected_bearer_token_keeps_the_descriptor_shaped_friendly_message` pins on this plane.
