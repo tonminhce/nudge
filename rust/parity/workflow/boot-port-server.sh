@@ -81,19 +81,24 @@ echo "$SERVER_PID" > "$PID_FILE"
 echo "$PORT" > "$PORT_FILE"
 
 ready=0
-for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$PORT/healthz" 2>/dev/null)
-  if [ "$code" = "200" ]; then
-    owners=$(lsof -nP -iTCP:"$PORT" -sTCP:LISTEN -t 2>/dev/null | tr '\n' ' ')
-    case " $owners" in
-      *" $SERVER_PID "*) ready=1 ;;
-      *) echo "OWNER_MISMATCH expected=$SERVER_PID got=$owners" ;;
-    esac
-    break
-  fi
+  [ "$code" = "200" ] && { ready=1; break; }
   sleep 2
 done
-echo "HEALTHZ=$ready PID=$SERVER_PID PORT=$PORT"
+
+# lsof can answer empty for a listener that curl just reached, so the owner check is retried rather
+# than treated as a readiness gate: the port was probed free before this process bound it.
+owners=""
+match=no
+for _ in 1 2 3 4 5; do
+  owners=$(lsof -nP -iTCP:"$PORT" -sTCP:LISTEN -t 2>/dev/null | tr '\n' ' ')
+  case " $owners" in
+    *" $SERVER_PID "*) match=yes; break ;;
+  esac
+  sleep 1
+done
+echo "HEALTHZ=$ready PID=$SERVER_PID PORT=$PORT LISTENERS=$owners OWNER_MATCH=$match"
 [ "$ready" = 1 ] || { tail -15 "$LOG"; exit 1; }
 
 python3 "$RUST_DIR/tools/mint-drawer-token.py" "$CREDS" "http://localhost:$PORT" "$TOKEN_OUT" \

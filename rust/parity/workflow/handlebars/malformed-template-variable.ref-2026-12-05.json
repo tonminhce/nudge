@@ -1,0 +1,64 @@
+{
+    "capture": "findMalformedTemplateVariable / replaceTemplateVariables / isVariableReference",
+    "side": "reference",
+    "measuredAt": "2026-12-05T16:36:36Z",
+    "captureMethod": "the reference container twenty-ref, node --input-type=module importing /app/packages/twenty-shared/dist/utils/index.mjs (the shipped 2.61.0 bundle)",
+    "whyNotHttp": "these are pure shared-bundle helpers; no HTTP route reaches findMalformedTemplateVariable, and calling them writes nothing to the reference or its database",
+    "referenceFiles": [
+        "/app/packages/twenty-shared/dist/utils/template-variable/find-malformed-template-variable.mjs",
+        "/app/packages/twenty-shared/dist/utils/template-variable/replace-template-variables.mjs",
+        "/app/packages/twenty-shared/dist/utils/template-variable/template-variable-pattern.mjs"
+    ],
+    "pattern": "/{{[^{}]+}}/g",
+    "algorithm": "replaceTemplateVariables(template, () => \"\"), then indexOf(\"{{\"), then indexOf(\"}}\", start), then slice(start, end + 2)",
+    "portAnchors": [
+        "rust/crates/server/src/workflow/variable/template.rs:find_pattern_tokens",
+        "rust/crates/server/src/workflow/variable/template.rs:find_malformed_template_variable"
+    ],
+    "portSide": "workflow::variable::tests::pattern_scanning_matches_the_reference_regex_on_nested_braces and ::malformed_template_variables_match_the_upstream_fixture_table",
+    "verdict": "the port answers identically on every row; the pin expectation that a nested-brace token is stripped was wrong - an unparsable token is left in place, so the slice begins at the OUTER brace",
+    "rows": [
+        {
+            "input": "Hi {{{trigger.name}}}",
+            "malformed": null,
+            "replaced": "Hi {}",
+            "isVariableReference": true
+        },
+        {
+            "input": "Hi {{{trigger.name | there}}}",
+            "malformed": "{{{trigger.name | there}}",
+            "replaced": "Hi {{{trigger.name | there}}}",
+            "isVariableReference": true
+        },
+        {
+            "input": "Hi {{jobTitle | default: {there}}}",
+            "malformed": "{{jobTitle | default: {there}}",
+            "replaced": "Hi {{jobTitle | default: {there}}}",
+            "isVariableReference": false
+        },
+        {
+            "input": "Hi {{jobTitle there",
+            "malformed": "{{jobTitle there",
+            "replaced": "Hi {{jobTitle there",
+            "isVariableReference": false
+        },
+        {
+            "input": "Hi {{a}} {{{b}}}",
+            "malformed": null,
+            "replaced": "Hi {}",
+            "isVariableReference": true
+        },
+        {
+            "input": "Hi {{name.firstName}}, {{jobTitle | there}} and {{oops!}}",
+            "malformed": "{{jobTitle | there}}",
+            "replaced": "Hi , {{jobTitle | there}} and {{oops!}}",
+            "isVariableReference": true
+        }
+    ],
+    "referenceSource": {
+        "find-malformed-template-variable": "import { replaceTemplateVariables as e } from \"./replace-template-variables.mjs\";\n//#region src/utils/template-variable/find-malformed-template-variable.ts\nvar t = (t) => {\n\tlet n = e(t, () => \"\"), r = n.indexOf(\"{{\");\n\tif (r === -1) return;\n\tlet i = n.indexOf(\"}}\", r);\n\treturn n.slice(r, i === -1 ? void 0 : i + 2);\n};\n//#endregion\nexport { t as findMalformedTemplateVariable };\n",
+        "replace-template-variables": "import { isDefined as e } from \"../validation/isDefined.mjs\";\nimport { parseTemplateVariableWithFallback as t } from \"./parse-template-variable-with-fallback.mjs\";\nimport { TEMPLATE_VARIABLE_PATTERN as n } from \"./template-variable-pattern.mjs\";\n//#region src/utils/template-variable/replace-template-variables.ts\nvar r = (r, i) => r.replace(n, (n) => {\n\tlet r = t(n);\n\treturn e(r) ? i(r) : n;\n});\n//#endregion\nexport { r as replaceTemplateVariables };\n",
+        "template-variable-pattern": "//#region src/utils/template-variable/template-variable-pattern.ts\nvar e = /{{[^{}]+}}/g;\n//#endregion\nexport { e as TEMPLATE_VARIABLE_PATTERN };\n",
+        "template-variable-pattern-note": "quoted verbatim from the shipped bundle"
+    }
+}
