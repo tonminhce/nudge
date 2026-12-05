@@ -1,12 +1,12 @@
 Reusing the metadata redis already answering on 6401
 Running workspace tests against the shared database nudge_workspace_test on 127.0.0.1:5432 (recreated by the next run), redis 6386 and metadata redis redis://127.0.0.1:6401/15
    Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/server)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.51s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.26s
    Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/server)
    Compiling nudge-front-core v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-core)
    Compiling nudge-front-ui v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-ui)
    Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-app)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.53s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 43.87s
      Running unittests src/lib.rs (target/debug/deps/nudge_core-00f8b03e3db2d58f)
 
 running 5 tests
@@ -20,7 +20,7 @@ test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
      Running unittests src/main.rs (target/debug/deps/nudge_front_app-704562352536ca54)
 
-running 538 tests
+running 539 tests
 test app::tests::a_stored_choice_overrides_the_system_scheme ... ok
 test app::tests::gallery_route_renders_title_link_and_both_themes ... ok
 test app::tests::the_server_url_prefers_the_stored_override_then_the_page_origin ... ok
@@ -548,6 +548,7 @@ test side_panel::tests::the_routed_panel_leaves_the_focus_to_the_browser ... ok
 test tests::animation_rules_use_twenty_duration_tokens_and_component_values ... ok
 test tests::drawer_tab_strip_carries_the_reference_switcher_tokens ... ok
 test tests::reduced_motion_rules_remove_the_matching_component_transitions ... ok
+test tests::the_add_column_icon_keeps_the_reference_size ... ok
 test tests::the_add_new_band_flows_inside_the_body_and_the_tail_band_follows_the_footer ... ok
 test tests::the_boot_shell_paints_the_body_with_the_tertiary_token_of_each_scheme ... ok
 test tests::the_caret_draws_in_the_reference_primary_font_colour ... ok
@@ -560,7 +561,7 @@ test view_query::tests::named_view_filters_map_composites_relations_and_negative
 test view_query::tests::named_view_filters_skip_grouped_relative_unknown_and_duplicate_rules ... ok
 test view_query::tests::named_view_sorts_use_metadata_types_direction_and_position_tiebreaker ... ok
 
-test result: ok. 537 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 538 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.14s
 
      Running unittests src/lib.rs (target/debug/deps/front_core-2ce5899c88462800)
 
@@ -727,7 +728,7 @@ test sse::tests::decoder_preserves_batched_object_record_events ... ok
 test sse::tests::malformed_event_json_is_an_error ... ok
 test sse::tests::operation_signature_serializes_as_a_typed_camel_case_object ... ok
 
-test result: ok. 160 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 160 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
 
      Running tests/live_reference.rs (target/debug/deps/live_reference-3cf8480d7136c18a)
 
@@ -913,7 +914,7 @@ test tokens::tests::squircle_blocks_are_byte_equal_to_fixture ... ok
 test tokens::tests::squircle_radii_double ... ok
 test tokens::tests::token_counts_match_upstream ... ok
 
-test result: ok. 173 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 173 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
 
      Running unittests src/bin/gen-tokens.rs (target/debug/deps/gen_tokens-d97eb8007f69004f)
 
@@ -923,7 +924,7 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
      Running unittests src/lib.rs (target/debug/deps/nudge_server-69198dc0f6a80ab9)
 
-running 2713 tests
+running 2714 tests
 test ai::access::db_tests::a_record_share_reaches_a_thread_the_role_cannot_see ... ok
 test ai::access::db_tests::an_owner_of_a_private_thread_needs_the_owner_share ... ok
 test ai::access::db_tests::the_role_leg_needs_the_ai_flag_and_skips_private_threads ... ok
@@ -1799,6 +1800,7 @@ test metadata::api::handlers::tests::the_object_create_drops_foreign_key_aggrega
 test metadata::api::handlers::tests::the_public_workspace_and_sign_in_roots_are_the_unauthenticated_ones ... ok
 test metadata::api::handlers::tests::the_public_workspace_data_root_answers_the_reference_discriminator ... ok
 test metadata::api::handlers::tests::the_renew_token_root_rotates_the_pair_and_refuses_a_bogus_app_token ... ok
+test metadata::api::handlers::tests::the_sign_up_in_workspace_root_carries_the_reference_refusal_ladder ... ok
 test metadata::api::handlers::tests::view_names_only_replace_the_labels_the_object_provides ... ok
 test metadata::api::handlers::tests::view_paging_honors_frontend_limits_and_enforces_collection_caps ... ok
 test metadata::api::handlers::tests::view_paging_rejects_invalid_combinations_consistently ... ok
@@ -3638,7 +3640,7 @@ test workspace_migrations::tsvector::tests::uuid_columns_cast_to_text ... ok
 test workspace_migrations::worker::tests::backoff_gate_blocks_only_until_the_delay_elapses ... ok
 test workspace_migrations::worker::tests::poll_constants_match_the_upstream_cadence_scale ... ok
 
-test result: ok. 2713 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 404.98s
+test result: ok. 2714 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 785.96s
 
      Running unittests src/main.rs (target/debug/deps/nudge_server-68d2afb443daf286)
 

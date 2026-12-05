@@ -1,7 +1,7 @@
-START=2026-12-05T14:23:51Z
-TIP=bed192b6
-RUN_LABEL=2026-12-05-bed192b6-seeded SEED_PORT=3027 MEAS_PORT=3021
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.41s
+START=2026-12-05T15:59:46Z
+TIP=cec5f26e
+RUN_LABEL=2026-12-05-cec5f26e-seeded SEED_PORT=3027 MEAS_PORT=3021
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.84s
 BUILD_RC=0
 GUARD=depinfo sources=317 newer_than_bin=0
 BIN_FRESH=1
@@ -14,7 +14,7 @@ SEED_WS_UNSEEDED=2fa2200d-b39d-4e7e-886a-c38295317691 -> provisioning through th
 SEED_CREDS=/tmp/nudge-ledger-creds.json
 SEED_CREDS_EMAIL=ledger@local.test own_ws=553a6694-c1ef-4597-a351-e8b365ee9963
 SEED_BIND=node_port=3027 env_node_port=NODE_PORT=3000
-SEED_READY=1 SEED_PID=40635 SEED_PORT=3027
+SEED_READY=1 SEED_PID=6265 SEED_PORT=3027
 workspace already present: 553a6694-c1ef-4597-a351-e8b365ee9963
 probe object already present (1 row)
 targetProbe on attachment already present (1 row)
@@ -30,7 +30,7 @@ PROBE_IDENTITY_ADMIN_TOOL_FLAG_RESET=UPDATE 1
 PROBE_IDENTITY_ROLES=Admin:false;Member:false;
 SEED_STOPPED=1 (wait rc=0)
 instance database=nudge_ui_parity redis=redis://127.0.0.1:6379
-server pid 40788 on 3021
+server pid 6428 on 3021
 instance creds=/tmp/nudge-ledger-creds.json
 workspace 553a6694-c1ef-4597-a351-e8b365ee9963 token len 590 -> /tmp/nudge-token-differ.json
 wrote /tmp/ref-token-creds.json token_len 668 workspaces 1
@@ -68,8 +68,8 @@ rest framing comparisons: 51 (0 divergent)
 rest batch-route comparisons: 2 (0 divergent) usable=True rows=0
 graphql coercion comparisons: 5 (0 divergent) source=live usable=True rows=0 mismatch=1
 one-sided user objects: reference=[] port=[] rows reclassified=0
-artifact: /Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/backend/api-surface-diff-2026-12-05-bed192b6-seeded.json
-ledger: /Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/backend/api-surface-diff-2026-12-05-bed192b6-seeded-ledger.md (18 groups)
+artifact: /Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/backend/api-surface-diff-2026-12-05-cec5f26e-seeded.json
+ledger: /Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/backend/api-surface-diff-2026-12-05-cec5f26e-seeded-ledger.md (18 groups)
 rows=18 apiDivergences=18 dataDerived=0 gaps=0
   route-extra        18
 coverage metadata: ops 477/477=100.0% | args 569/569=100.0% | argOrder 92/92=100.0% | dtoFields 3802/4562=83.3% | dtoTypes 357/409=87.3%
@@ -81,7 +81,7 @@ coverage core: ops 534/534=100.0% | args 1296/1296=100.0% | argOrder 268/268=100
   deprecation core: field 0 row(s) of 1 scored/1 reference, rootField 0 row(s) of 0 scored/0 reference, argument 0 row(s) of 0 scored/0 reference, inputField 0 row(s) of 3 scored/3 reference | 0 row(s) over 4 reference-deprecated member(s), 0 unmeasurable marker row(s), port half introspected
 error battery: 0 cases differ
 UI_PARITY ledger synced: rust/UI_PARITY.md
-stopped 40788
+stopped 6428
 MEASURE_RC=0
 SEEDED_MEASURE_DONE=1
-END=2026-12-05T14:24:17Z
+END=2026-12-05T16:01:00Z
