@@ -1,0 +1,167 @@
+{
+  "_plane": "metadata",
+  "_host": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "result": {
+    "data": {
+      "jobState": {
+        "name": "JobState",
+        "kind": "ENUM",
+        "enumValues": [
+          {
+            "name": "COMPLETED"
+          },
+          {
+            "name": "FAILED"
+          },
+          {
+            "name": "ACTIVE"
+          },
+          {
+            "name": "WAITING"
+          },
+          {
+            "name": "DELAYED"
+          },
+          {
+            "name": "PRIORITIZED"
+          },
+          {
+            "name": "WAITING_CHILDREN"
+          }
+        ]
+      },
+      "enqueueRes": {
+        "name": "EnqueueJobsResult",
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "enqueued"
+          },
+          {
+            "name": "logicFunctionUniversalIdentifier"
+          },
+          {
+            "name": "enqueuedJobsCount"
+          },
+          {
+            "name": "jobIds"
+          },
+          {
+            "name": "jobs"
+          },
+          {
+            "name": "availableBytes"
+          }
+        ]
+      },
+      "jobStatus": {
+        "name": "JobStatus",
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "jobId"
+          },
+          {
+            "name": "state"
+          },
+          {
+            "name": "attemptsMade"
+          },
+          {
+            "name": "failedReason"
+          },
+          {
+            "name": "progress"
+          },
+          {
+            "name": "enqueuedAt"
+          },
+          {
+            "name": "startedAt"
+          },
+          {
+            "name": "finishedAt"
+          }
+        ]
+      },
+      "evtLive": {
+        "name": "EventLogQueryResult",
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "records"
+          },
+          {
+            "name": "totalCount"
+          },
+          {
+            "name": "pageInfo"
+          }
+        ]
+      },
+      "recPermRes": {
+        "name": "RecordPermissionsResult",
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "objectMetadataId"
+          },
+          {
+            "name": "recordId"
+          },
+          {
+            "name": "permissions"
+          }
+        ]
+      },
+      "rlPred": {
+        "name": "RowLevelPermissionPredicate",
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "id"
+          },
+          {
+            "name": "fieldMetadataId"
+          },
+          {
+            "name": "relationFieldMetadataId"
+          },
+          {
+            "name": "objectMetadataId"
+          },
+          {
+            "name": "operand"
+          },
+          {
+            "name": "subFieldName"
+          },
+          {
+            "name": "workspaceMemberFieldMetadataId"
+          },
+          {
+            "name": "workspaceMemberSubFieldName"
+          },
+          {
+            "name": "workspaceMemberRelationFieldMetadataId"
+          },
+          {
+            "name": "rowLevelPermissionPredicateGroupId"
+          },
+          {
+            "name": "positionInRowLevelPermissionPredicateGroup"
+          },
+          {
+            "name": "roleId"
+          },
+          {
+            "name": "value"
+          },
+          {
+            "name": "rowLevelPermissionRuleId"
+          }
+        ]
+      }
+    }
+  }
+}

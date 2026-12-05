@@ -1,0 +1,880 @@
+_probe._accessGroupIds | ARRAY | YES | -
+_probe._isPrivate | boolean | NO | -
+_probe.createdAt | timestamp with time zone | NO | -
+_probe.createdByContext | jsonb | YES | -
+_probe.createdByName | text | YES | -
+_probe.createdBySource | USER-DEFINED | YES | -
+_probe.createdByWorkspaceMemberId | uuid | YES | -
+_probe.deletedAt | timestamp with time zone | YES | -
+_probe.id | uuid | NO | -
+_probe.name | text | YES | -
+_probe.position | double precision | NO | -
+_probe.searchVector | tsvector | YES | -
+_probe.updatedAt | timestamp with time zone | NO | -
+_probe.updatedByContext | jsonb | YES | -
+_probe.updatedByName | text | YES | -
+_probe.updatedBySource | USER-DEFINED | YES | -
+_probe.updatedByWorkspaceMemberId | uuid | YES | -
+accessGroup.compactId | integer | NO | -
+accessGroup.createdAt | timestamp with time zone | NO | -
+accessGroup.deletedAt | timestamp with time zone | YES | -
+accessGroup.groupHash | text | NO | -
+accessGroup.id | uuid | NO | -
+accessGroup.memberFieldValues | jsonb | YES | -
+accessGroup.objectMetadataId | uuid | YES | -
+accessGroup.ruleShapeHash | character varying | NO | -
+accessGroup.type | USER-DEFINED | NO | -
+accessGroup.unreadableFieldIds | ARRAY | NO | -
+accessGroup.updatedAt | timestamp with time zone | NO | -
+accessGroup.value | character varying | YES | -
+accessGroupState.generation | bigint | NO | -
+accessGroupState.id | smallint | NO | -
+accessGroupState.materializedGeneration | integer | NO | -
+agentChatThread._accessGroupIds | ARRAY | YES | -
+agentChatThread._isPrivate | boolean | NO | -
+agentChatThread.activeStreamId | text | YES | -
+agentChatThread.archivedAt | timestamp with time zone | YES | -
+agentChatThread.assigneeId | uuid | YES | -
+agentChatThread.channelArchivedAt | timestamp with time zone | YES | -
+agentChatThread.channelId | uuid | YES | -
+agentChatThread.channelSnoozedUntil | timestamp with time zone | YES | -
+agentChatThread.contextWindowTokens | double precision | YES | -
+agentChatThread.conversationSize | double precision | NO | -
+agentChatThread.conversationType | USER-DEFINED | NO | -
+agentChatThread.createdAt | timestamp with time zone | NO | -
+agentChatThread.deletedAt | timestamp with time zone | YES | -
+agentChatThread.directMessageFirstWorkspaceMemberId | uuid | YES | -
+agentChatThread.directMessageSecondWorkspaceMemberId | uuid | YES | -
+agentChatThread.id | uuid | NO | -
+agentChatThread.isAssistantParticipant | boolean | NO | -
+agentChatThread.lastActivityAt | timestamp with time zone | YES | -
+agentChatThread.lastMessageSenderWorkspaceMemberId | uuid | YES | -
+agentChatThread.lastMessageText | text | YES | -
+agentChatThread.pendingQuestionMessageId | uuid | YES | -
+agentChatThread.title | text | YES | -
+agentChatThread.totalCacheCreationTokens | numeric | NO | -
+agentChatThread.totalCacheReadTokens | numeric | NO | -
+agentChatThread.totalInputCredits | numeric | NO | -
+agentChatThread.totalInputTokens | double precision | NO | -
+agentChatThread.totalOutputCredits | numeric | NO | -
+agentChatThread.totalOutputTokens | double precision | NO | -
+agentChatThread.updatedAt | timestamp with time zone | NO | -
+agentChatThread.workspaceMemberId | uuid | YES | -
+agentChatThread.writerWorkspaceMemberIds | ARRAY | YES | -
+agentChatThreadParticipant._accessGroupIds | ARRAY | YES | -
+agentChatThreadParticipant._isPrivate | boolean | NO | -
+agentChatThreadParticipant.archivedAt | timestamp with time zone | YES | -
+agentChatThreadParticipant.createdAt | timestamp with time zone | NO | -
+agentChatThreadParticipant.deletedAt | timestamp with time zone | YES | -
+agentChatThreadParticipant.id | uuid | NO | -
+agentChatThreadParticipant.isSubscribed | boolean | NO | -
+agentChatThreadParticipant.lastMentionedAt | timestamp with time zone | YES | -
+agentChatThreadParticipant.lastReadAt | timestamp with time zone | YES | -
+agentChatThreadParticipant.mentionsResolvedAt | timestamp with time zone | YES | -
+agentChatThreadParticipant.snoozedUntil | timestamp with time zone | YES | -
+agentChatThreadParticipant.threadId | uuid | YES | -
+agentChatThreadParticipant.updatedAt | timestamp with time zone | NO | -
+agentChatThreadParticipant.workspaceMemberId | uuid | YES | -
+agentChatThreadTarget._accessGroupIds | ARRAY | YES | -
+agentChatThreadTarget._isPrivate | boolean | NO | -
+agentChatThreadTarget.createdAt | timestamp with time zone | NO | -
+agentChatThreadTarget.deletedAt | timestamp with time zone | YES | -
+agentChatThreadTarget.id | uuid | NO | -
+agentChatThreadTarget.targetCompanyId | uuid | YES | -
+agentChatThreadTarget.targetOpportunityId | uuid | YES | -
+agentChatThreadTarget.targetPersonId | uuid | YES | -
+agentChatThreadTarget.targetProbeId | uuid | YES | -
+agentChatThreadTarget.threadId | uuid | YES | -
+agentChatThreadTarget.updatedAt | timestamp with time zone | NO | -
+agentMessage._accessGroupIds | ARRAY | YES | -
+agentMessage._isPrivate | boolean | NO | -
+agentMessage.agentId | uuid | YES | -
+agentMessage.createdAt | timestamp with time zone | NO | -
+agentMessage.deletedAt | timestamp with time zone | YES | -
+agentMessage.id | uuid | NO | -
+agentMessage.processedAt | timestamp with time zone | YES | -
+agentMessage.role | text | NO | -
+agentMessage.senderApplicationId | uuid | YES | -
+agentMessage.senderWorkspaceMemberId | uuid | YES | -
+agentMessage.status | text | NO | -
+agentMessage.threadId | uuid | YES | -
+agentMessage.turnId | uuid | YES | -
+agentMessage.updatedAt | timestamp with time zone | NO | -
+agentMessagePart._accessGroupIds | ARRAY | YES | -
+agentMessagePart._isPrivate | boolean | NO | -
+agentMessagePart.createdAt | timestamp with time zone | NO | -
+agentMessagePart.deletedAt | timestamp with time zone | YES | -
+agentMessagePart.errorDetails | jsonb | YES | -
+agentMessagePart.errorMessage | text | YES | -
+agentMessagePart.fileFilename | text | YES | -
+agentMessagePart.fileId | uuid | YES | -
+agentMessagePart.id | uuid | NO | -
+agentMessagePart.messageId | uuid | YES | -
+agentMessagePart.orderIndex | double precision | NO | -
+agentMessagePart.providerExecuted | boolean | YES | -
+agentMessagePart.providerMetadata | jsonb | YES | -
+agentMessagePart.reasoningContent | text | YES | -
+agentMessagePart.sourceDocumentFilename | text | YES | -
+agentMessagePart.sourceDocumentMediaType | text | YES | -
+agentMessagePart.sourceDocumentSourceId | text | YES | -
+agentMessagePart.sourceDocumentTitle | text | YES | -
+agentMessagePart.sourceUrlSourceId | text | YES | -
+agentMessagePart.sourceUrlTitle | text | YES | -
+agentMessagePart.sourceUrlUrl | text | YES | -
+agentMessagePart.state | text | YES | -
+agentMessagePart.textContent | text | YES | -
+agentMessagePart.toolCallId | text | YES | -
+agentMessagePart.toolInput | jsonb | YES | -
+agentMessagePart.toolName | text | YES | -
+agentMessagePart.toolOutput | jsonb | YES | -
+agentMessagePart.type | text | NO | -
+agentMessagePart.updatedAt | timestamp with time zone | NO | -
+agentMessageReaction._accessGroupIds | ARRAY | YES | -
+agentMessageReaction._isPrivate | boolean | NO | -
+agentMessageReaction.agentId | uuid | YES | -
+agentMessageReaction.createdAt | timestamp with time zone | NO | -
+agentMessageReaction.deletedAt | timestamp with time zone | YES | -
+agentMessageReaction.emoji | text | NO | -
+agentMessageReaction.id | uuid | NO | -
+agentMessageReaction.messageId | uuid | YES | -
+agentMessageReaction.updatedAt | timestamp with time zone | NO | -
+agentMessageReaction.workspaceMemberId | uuid | YES | -
+agentTurn._accessGroupIds | ARRAY | YES | -
+agentTurn._isPrivate | boolean | NO | -
+agentTurn.agentId | uuid | YES | -
+agentTurn.cacheCreationTokens | numeric | YES | -
+agentTurn.cacheReadTokens | numeric | YES | -
+agentTurn.createdAt | timestamp with time zone | NO | -
+agentTurn.createdByContext | jsonb | YES | -
+agentTurn.createdByName | text | YES | -
+agentTurn.createdBySource | USER-DEFINED | YES | -
+agentTurn.createdByWorkspaceMemberId | uuid | YES | -
+agentTurn.deletedAt | timestamp with time zone | YES | -
+agentTurn.endedAt | timestamp with time zone | YES | -
+agentTurn.error | jsonb | YES | -
+agentTurn.id | uuid | NO | -
+agentTurn.inputCredits | numeric | YES | -
+agentTurn.inputTokens | double precision | YES | -
+agentTurn.modelId | text | YES | -
+agentTurn.outputCredits | numeric | YES | -
+agentTurn.outputTokens | double precision | YES | -
+agentTurn.startedAt | timestamp with time zone | YES | -
+agentTurn.status | text | NO | -
+agentTurn.threadId | uuid | YES | -
+agentTurn.updatedAt | timestamp with time zone | NO | -
+attachment._accessGroupIds | ARRAY | YES | -
+attachment._isPrivate | boolean | NO | -
+attachment.createdAt | timestamp with time zone | NO | -
+attachment.createdByContext | jsonb | YES | -
+attachment.createdByName | text | YES | -
+attachment.createdBySource | USER-DEFINED | YES | -
+attachment.createdByWorkspaceMemberId | uuid | YES | -
+attachment.deletedAt | timestamp with time zone | YES | -
+attachment.file | jsonb | YES | -
+attachment.fileCategory | USER-DEFINED | NO | -
+attachment.fullPath | text | YES | -
+attachment.id | uuid | NO | -
+attachment.name | text | YES | -
+attachment.position | double precision | NO | -
+attachment.searchVector | tsvector | YES | -
+attachment.targetAgentChatThreadId | uuid | YES | -
+attachment.targetCompanyId | uuid | YES | -
+attachment.targetDashboardId | uuid | YES | -
+attachment.targetMessageId | uuid | YES | -
+attachment.targetNoteId | uuid | YES | -
+attachment.targetOpportunityId | uuid | YES | -
+attachment.targetPersonId | uuid | YES | -
+attachment.targetProbeId | uuid | YES | -
+attachment.targetTaskId | uuid | YES | -
+attachment.updatedAt | timestamp with time zone | NO | -
+attachment.updatedByContext | jsonb | YES | -
+attachment.updatedByName | text | YES | -
+attachment.updatedBySource | USER-DEFINED | YES | -
+attachment.updatedByWorkspaceMemberId | uuid | YES | -
+blocklist._accessGroupIds | ARRAY | YES | -
+blocklist._isPrivate | boolean | NO | -
+blocklist.createdAt | timestamp with time zone | NO | -
+blocklist.createdByContext | jsonb | YES | -
+blocklist.createdByName | text | YES | -
+blocklist.createdBySource | USER-DEFINED | YES | -
+blocklist.createdByWorkspaceMemberId | uuid | YES | -
+blocklist.deletedAt | timestamp with time zone | YES | -
+blocklist.handle | text | YES | -
+blocklist.id | uuid | NO | -
+blocklist.position | double precision | NO | -
+blocklist.scope | USER-DEFINED | NO | -
+blocklist.searchVector | tsvector | YES | -
+blocklist.updatedAt | timestamp with time zone | NO | -
+blocklist.updatedByContext | jsonb | YES | -
+blocklist.updatedByName | text | YES | -
+blocklist.updatedBySource | USER-DEFINED | YES | -
+blocklist.updatedByWorkspaceMemberId | uuid | YES | -
+blocklist.workspaceMemberId | uuid | YES | -
+calendarChannelEventAssociation._accessGroupIds | ARRAY | YES | -
+calendarChannelEventAssociation._isPrivate | boolean | NO | -
+calendarChannelEventAssociation.calendarChannelId | uuid | NO | -
+calendarChannelEventAssociation.calendarEventId | uuid | YES | -
+calendarChannelEventAssociation.createdAt | timestamp with time zone | NO | -
+calendarChannelEventAssociation.createdByContext | jsonb | YES | -
+calendarChannelEventAssociation.createdByName | text | YES | -
+calendarChannelEventAssociation.createdBySource | USER-DEFINED | YES | -
+calendarChannelEventAssociation.createdByWorkspaceMemberId | uuid | YES | -
+calendarChannelEventAssociation.deletedAt | timestamp with time zone | YES | -
+calendarChannelEventAssociation.eventExternalId | text | YES | -
+calendarChannelEventAssociation.id | uuid | NO | -
+calendarChannelEventAssociation.position | double precision | NO | -
+calendarChannelEventAssociation.recurringEventExternalId | text | YES | -
+calendarChannelEventAssociation.searchVector | tsvector | YES | -
+calendarChannelEventAssociation.updatedAt | timestamp with time zone | NO | -
+calendarChannelEventAssociation.updatedByContext | jsonb | YES | -
+calendarChannelEventAssociation.updatedByName | text | YES | -
+calendarChannelEventAssociation.updatedBySource | USER-DEFINED | YES | -
+calendarChannelEventAssociation.updatedByWorkspaceMemberId | uuid | YES | -
+calendarEvent._accessGroupIds | ARRAY | YES | -
+calendarEvent._isPrivate | boolean | NO | -
+calendarEvent.conferenceLinkPrimaryLinkLabel | text | YES | -
+calendarEvent.conferenceLinkPrimaryLinkUrl | text | YES | -
+calendarEvent.conferenceLinkSecondaryLinks | jsonb | YES | -
+calendarEvent.conferenceSolution | text | YES | -
+calendarEvent.createdAt | timestamp with time zone | NO | -
+calendarEvent.createdByContext | jsonb | YES | -
+calendarEvent.createdByName | text | YES | -
+calendarEvent.createdBySource | USER-DEFINED | YES | -
+calendarEvent.createdByWorkspaceMemberId | uuid | YES | -
+calendarEvent.deletedAt | timestamp with time zone | YES | -
+calendarEvent.description | text | YES | -
+calendarEvent.endsAt | timestamp with time zone | YES | -
+calendarEvent.externalCreatedAt | timestamp with time zone | YES | -
+calendarEvent.externalUpdatedAt | timestamp with time zone | YES | -
+calendarEvent.iCalUid | text | YES | -
+calendarEvent.id | uuid | NO | -
+calendarEvent.isCanceled | boolean | NO | -
+calendarEvent.isFullDay | boolean | NO | -
+calendarEvent.location | text | YES | -
+calendarEvent.position | double precision | NO | -
+calendarEvent.searchVector | tsvector | YES | -
+calendarEvent.startsAt | timestamp with time zone | YES | -
+calendarEvent.title | text | YES | -
+calendarEvent.updatedAt | timestamp with time zone | NO | -
+calendarEvent.updatedByContext | jsonb | YES | -
+calendarEvent.updatedByName | text | YES | -
+calendarEvent.updatedBySource | USER-DEFINED | YES | -
+calendarEvent.updatedByWorkspaceMemberId | uuid | YES | -
+calendarEventParticipant._accessGroupIds | ARRAY | YES | -
+calendarEventParticipant._isPrivate | boolean | NO | -
+calendarEventParticipant.calendarEventId | uuid | YES | -
+calendarEventParticipant.createdAt | timestamp with time zone | NO | -
+calendarEventParticipant.createdByContext | jsonb | YES | -
+calendarEventParticipant.createdByName | text | YES | -
+calendarEventParticipant.createdBySource | USER-DEFINED | YES | -
+calendarEventParticipant.createdByWorkspaceMemberId | uuid | YES | -
+calendarEventParticipant.deletedAt | timestamp with time zone | YES | -
+calendarEventParticipant.displayName | text | YES | -
+calendarEventParticipant.handle | text | YES | -
+calendarEventParticipant.id | uuid | NO | -
+calendarEventParticipant.isOrganizer | boolean | NO | -
+calendarEventParticipant.personId | uuid | YES | -
+calendarEventParticipant.position | double precision | NO | -
+calendarEventParticipant.responseStatus | USER-DEFINED | NO | -
+calendarEventParticipant.searchVector | tsvector | YES | -
+calendarEventParticipant.updatedAt | timestamp with time zone | NO | -
+calendarEventParticipant.updatedByContext | jsonb | YES | -
+calendarEventParticipant.updatedByName | text | YES | -
+calendarEventParticipant.updatedBySource | USER-DEFINED | YES | -
+calendarEventParticipant.updatedByWorkspaceMemberId | uuid | YES | -
+calendarEventParticipant.workspaceMemberId | uuid | YES | -
+calendarEventTarget._accessGroupIds | ARRAY | YES | -
+calendarEventTarget._isPrivate | boolean | NO | -
+calendarEventTarget.calendarEventId | uuid | YES | -
+calendarEventTarget.createdAt | timestamp with time zone | NO | -
+calendarEventTarget.createdByContext | jsonb | YES | -
+calendarEventTarget.createdByName | text | YES | -
+calendarEventTarget.createdBySource | USER-DEFINED | YES | -
+calendarEventTarget.createdByWorkspaceMemberId | uuid | YES | -
+calendarEventTarget.deletedAt | timestamp with time zone | YES | -
+calendarEventTarget.id | uuid | NO | -
+calendarEventTarget.isAutomaticallyAssigned | boolean | NO | -
+calendarEventTarget.isManuallyAssigned | boolean | NO | -
+calendarEventTarget.position | double precision | NO | -
+calendarEventTarget.searchVector | tsvector | YES | -
+calendarEventTarget.targetCompanyId | uuid | YES | -
+calendarEventTarget.targetOpportunityId | uuid | YES | -
+calendarEventTarget.targetPersonId | uuid | YES | -
+calendarEventTarget.updatedAt | timestamp with time zone | NO | -
+calendarEventTarget.updatedByContext | jsonb | YES | -
+calendarEventTarget.updatedByName | text | YES | -
+calendarEventTarget.updatedBySource | USER-DEFINED | YES | -
+calendarEventTarget.updatedByWorkspaceMemberId | uuid | YES | -
+callRecording._accessGroupIds | ARRAY | YES | -
+callRecording._isPrivate | boolean | NO | -
+callRecording.applicationId | uuid | YES | -
+callRecording.audio | jsonb | YES | -
+callRecording.calendarEventId | uuid | YES | -
+callRecording.createdAt | timestamp with time zone | NO | -
+callRecording.createdByContext | jsonb | YES | -
+callRecording.createdByName | text | YES | -
+callRecording.createdBySource | USER-DEFINED | YES | -
+callRecording.createdByWorkspaceMemberId | uuid | YES | -
+callRecording.deletedAt | timestamp with time zone | YES | -
+callRecording.endedAt | timestamp with time zone | YES | -
+callRecording.externalBotId | text | YES | -
+callRecording.externalRecordingId | text | YES | -
+callRecording.id | uuid | NO | -
+callRecording.position | double precision | NO | -
+callRecording.recordingRequestStatus | USER-DEFINED | NO | -
+callRecording.searchVector | tsvector | YES | -
+callRecording.startedAt | timestamp with time zone | YES | -
+callRecording.status | USER-DEFINED | NO | -
+callRecording.summaryBlocknote | text | YES | -
+callRecording.summaryMarkdown | text | YES | -
+callRecording.summaryTiptap | text | YES | -
+callRecording.title | text | YES | -
+callRecording.transcript | jsonb | YES | -
+callRecording.updatedAt | timestamp with time zone | NO | -
+callRecording.updatedByContext | jsonb | YES | -
+callRecording.updatedByName | text | YES | -
+callRecording.updatedBySource | USER-DEFINED | YES | -
+callRecording.updatedByWorkspaceMemberId | uuid | YES | -
+callRecording.video | jsonb | YES | -
+campaignDelivery._accessGroupIds | ARRAY | YES | -
+campaignDelivery._isPrivate | boolean | NO | -
+campaignDelivery.bouncedAt | timestamp with time zone | YES | -
+campaignDelivery.campaignId | uuid | NO | -
+campaignDelivery.claimExpiresAt | timestamp with time zone | YES | -
+campaignDelivery.claimToken | uuid | YES | -
+campaignDelivery.complainedAt | timestamp with time zone | YES | -
+campaignDelivery.createdAt | timestamp with time zone | NO | -
+campaignDelivery.deletedAt | timestamp with time zone | YES | -
+campaignDelivery.deliveredAt | timestamp with time zone | YES | -
+campaignDelivery.failureReason | text | YES | -
+campaignDelivery.id | uuid | NO | -
+campaignDelivery.personId | uuid | NO | -
+campaignDelivery.providerMessageId | text | YES | -
+campaignDelivery.recipientEmail | text | NO | -
+campaignDelivery.rejectedAt | timestamp with time zone | YES | -
+campaignDelivery.renderingFailedAt | timestamp with time zone | YES | -
+campaignDelivery.sentAt | timestamp with time zone | YES | -
+campaignDelivery.skipReason | text | YES | -
+campaignDelivery.state | text | NO | -
+campaignDelivery.updatedAt | timestamp with time zone | NO | -
+company._accessGroupGeneration | bigint | YES | -
+company._accessGroupIds | ARRAY | YES | -
+company._isPrivate | boolean | NO | -
+company.accountOwnerId | uuid | YES | -
+company.addressAddressCity | text | YES | -
+company.addressAddressCountry | text | YES | -
+company.addressAddressLat | numeric | YES | -
+company.addressAddressLng | numeric | YES | -
+company.addressAddressPostcode | text | YES | -
+company.addressAddressState | text | YES | -
+company.addressAddressStreet1 | text | YES | -
+company.addressAddressStreet2 | text | YES | -
+company.annualRevenueAmountMicros | numeric | YES | -
+company.annualRevenueCurrencyCode | text | YES | -
+company.createdAt | timestamp with time zone | NO | -
+company.createdByContext | jsonb | YES | -
+company.createdByName | text | YES | -
+company.createdBySource | USER-DEFINED | YES | -
+company.createdByWorkspaceMemberId | uuid | YES | -
+company.deletedAt | timestamp with time zone | YES | -
+company.domainNamePrimaryLinkLabel | text | YES | -
+company.domainNamePrimaryLinkUrl | text | YES | -
+company.domainNameSecondaryLinks | jsonb | YES | -
+company.id | uuid | NO | -
+company.linkedinLinkPrimaryLinkLabel | text | YES | -
+company.linkedinLinkPrimaryLinkUrl | text | YES | -
+company.linkedinLinkSecondaryLinks | jsonb | YES | -
+company.name | text | YES | -
+company.position | double precision | NO | -
+company.searchVector | tsvector | YES | -
+company.updatedAt | timestamp with time zone | NO | -
+company.updatedByContext | jsonb | YES | -
+company.updatedByName | text | YES | -
+company.updatedBySource | USER-DEFINED | YES | -
+company.updatedByWorkspaceMemberId | uuid | YES | -
+dashboard._accessGroupIds | ARRAY | YES | -
+dashboard._isPrivate | boolean | NO | -
+dashboard.createdAt | timestamp with time zone | NO | -
+dashboard.createdByContext | jsonb | YES | -
+dashboard.createdByName | text | YES | -
+dashboard.createdBySource | USER-DEFINED | YES | -
+dashboard.createdByWorkspaceMemberId | uuid | YES | -
+dashboard.deletedAt | timestamp with time zone | YES | -
+dashboard.id | uuid | NO | -
+dashboard.pageLayoutId | uuid | YES | -
+dashboard.position | double precision | NO | -
+dashboard.searchVector | tsvector | YES | -
+dashboard.title | text | YES | -
+dashboard.updatedAt | timestamp with time zone | NO | -
+dashboard.updatedByContext | jsonb | YES | -
+dashboard.updatedByName | text | YES | -
+dashboard.updatedBySource | USER-DEFINED | YES | -
+dashboard.updatedByWorkspaceMemberId | uuid | YES | -
+message._accessGroupIds | ARRAY | YES | -
+message._isPrivate | boolean | NO | -
+message.createdAt | timestamp with time zone | NO | -
+message.createdByContext | jsonb | YES | -
+message.createdByName | text | YES | -
+message.createdBySource | USER-DEFINED | YES | -
+message.createdByWorkspaceMemberId | uuid | YES | -
+message.deletedAt | timestamp with time zone | YES | -
+message.headerMessageId | text | YES | -
+message.id | uuid | NO | -
+message.isDraft | boolean | NO | -
+message.messageCampaignId | uuid | YES | -
+message.messageThreadId | uuid | YES | -
+message.position | double precision | NO | -
+message.receivedAt | timestamp with time zone | YES | -
+message.searchVector | tsvector | YES | -
+message.subject | text | YES | -
+message.text | text | YES | -
+message.updatedAt | timestamp with time zone | NO | -
+message.updatedByContext | jsonb | YES | -
+message.updatedByName | text | YES | -
+message.updatedBySource | USER-DEFINED | YES | -
+message.updatedByWorkspaceMemberId | uuid | YES | -
+messageCampaign._accessGroupIds | ARRAY | YES | -
+messageCampaign._isPrivate | boolean | NO | -
+messageCampaign.bodyTemplate | text | YES | -
+messageCampaign.bouncedCount | double precision | NO | -
+messageCampaign.clickRate | double precision | NO | -
+messageCampaign.complainedCount | double precision | NO | -
+messageCampaign.createdAt | timestamp with time zone | NO | -
+messageCampaign.createdByContext | jsonb | YES | -
+messageCampaign.createdByName | text | YES | -
+messageCampaign.createdBySource | USER-DEFINED | YES | -
+messageCampaign.createdByWorkspaceMemberId | uuid | YES | -
+messageCampaign.deletedAt | timestamp with time zone | YES | -
+messageCampaign.deliveredCount | double precision | NO | -
+messageCampaign.failedCount | double precision | NO | -
+messageCampaign.fromAddressAdditionalEmails | jsonb | YES | -
+messageCampaign.fromAddressPrimaryEmail | text | YES | -
+messageCampaign.id | uuid | NO | -
+messageCampaign.listId | uuid | YES | -
+messageCampaign.name | text | NO | -
+messageCampaign.openRate | double precision | NO | -
+messageCampaign.position | double precision | NO | -
+messageCampaign.scheduledAt | timestamp with time zone | YES | -
+messageCampaign.searchVector | tsvector | YES | -
+messageCampaign.sentAt | timestamp with time zone | YES | -
+messageCampaign.sentCount | double precision | NO | -
+messageCampaign.skippedCount | double precision | NO | -
+messageCampaign.status | USER-DEFINED | NO | -
+messageCampaign.subject | text | YES | -
+messageCampaign.uniqueClickCount | double precision | NO | -
+messageCampaign.uniqueOpenCount | double precision | NO | -
+messageCampaign.unsubscribeTopicId | uuid | YES | -
+messageCampaign.updatedAt | timestamp with time zone | NO | -
+messageCampaign.updatedByContext | jsonb | YES | -
+messageCampaign.updatedByName | text | YES | -
+messageCampaign.updatedBySource | USER-DEFINED | YES | -
+messageCampaign.updatedByWorkspaceMemberId | uuid | YES | -
+messageChannelMessageAssociation._accessGroupIds | ARRAY | YES | -
+messageChannelMessageAssociation._isPrivate | boolean | NO | -
+messageChannelMessageAssociation.createdAt | timestamp with time zone | NO | -
+messageChannelMessageAssociation.createdByContext | jsonb | YES | -
+messageChannelMessageAssociation.createdByName | text | YES | -
+messageChannelMessageAssociation.createdBySource | USER-DEFINED | YES | -
+messageChannelMessageAssociation.createdByWorkspaceMemberId | uuid | YES | -
+messageChannelMessageAssociation.deletedAt | timestamp with time zone | YES | -
+messageChannelMessageAssociation.direction | USER-DEFINED | NO | -
+messageChannelMessageAssociation.id | uuid | NO | -
+messageChannelMessageAssociation.messageChannelId | uuid | YES | -
+messageChannelMessageAssociation.messageExternalId | text | YES | -
+messageChannelMessageAssociation.messageId | uuid | YES | -
+messageChannelMessageAssociation.messageThreadExternalId | text | YES | -
+messageChannelMessageAssociation.messageThreadId | uuid | YES | -
+messageChannelMessageAssociation.position | double precision | NO | -
+messageChannelMessageAssociation.searchVector | tsvector | YES | -
+messageChannelMessageAssociation.updatedAt | timestamp with time zone | NO | -
+messageChannelMessageAssociation.updatedByContext | jsonb | YES | -
+messageChannelMessageAssociation.updatedByName | text | YES | -
+messageChannelMessageAssociation.updatedBySource | USER-DEFINED | YES | -
+messageChannelMessageAssociation.updatedByWorkspaceMemberId | uuid | YES | -
+messageChannelMessageAssociationMessageFolder._accessGroupIds | ARRAY | YES | -
+messageChannelMessageAssociationMessageFolder._isPrivate | boolean | NO | -
+messageChannelMessageAssociationMessageFolder.createdAt | timestamp with time zone | NO | -
+messageChannelMessageAssociationMessageFolder.createdByContext | jsonb | YES | -
+messageChannelMessageAssociationMessageFolder.createdByName | text | YES | -
+messageChannelMessageAssociationMessageFolder.createdBySource | USER-DEFINED | YES | -
+messageChannelMessageAssociationMessageFolder.createdByWorkspaceMemberId | uuid | YES | -
+messageChannelMessageAssociationMessageFolder.deletedAt | timestamp with time zone | YES | -
+messageChannelMessageAssociationMessageFolder.id | uuid | NO | -
+messageChannelMessageAssociationMessageFolder.messageChannelMessageAssociationId | uuid | YES | -
+messageChannelMessageAssociationMessageFolder.messageFolderId | uuid | NO | -
+messageChannelMessageAssociationMessageFolder.position | double precision | NO | -
+messageChannelMessageAssociationMessageFolder.searchVector | tsvector | YES | -
+messageChannelMessageAssociationMessageFolder.updatedAt | timestamp with time zone | NO | -
+messageChannelMessageAssociationMessageFolder.updatedByContext | jsonb | YES | -
+messageChannelMessageAssociationMessageFolder.updatedByName | text | YES | -
+messageChannelMessageAssociationMessageFolder.updatedBySource | USER-DEFINED | YES | -
+messageChannelMessageAssociationMessageFolder.updatedByWorkspaceMemberId | uuid | YES | -
+messageList._accessGroupIds | ARRAY | YES | -
+messageList._isPrivate | boolean | NO | -
+messageList.createdAt | timestamp with time zone | NO | -
+messageList.createdByContext | jsonb | YES | -
+messageList.createdByName | text | YES | -
+messageList.createdBySource | USER-DEFINED | YES | -
+messageList.createdByWorkspaceMemberId | uuid | YES | -
+messageList.deletedAt | timestamp with time zone | YES | -
+messageList.description | text | YES | -
+messageList.id | uuid | NO | -
+messageList.name | text | YES | -
+messageList.position | double precision | NO | -
+messageList.searchVector | tsvector | YES | -
+messageList.updatedAt | timestamp with time zone | NO | -
+messageList.updatedByContext | jsonb | YES | -
+messageList.updatedByName | text | YES | -
+messageList.updatedBySource | USER-DEFINED | YES | -
+messageList.updatedByWorkspaceMemberId | uuid | YES | -
+messageListMember._accessGroupIds | ARRAY | YES | -
+messageListMember._isPrivate | boolean | NO | -
+messageListMember.createdAt | timestamp with time zone | NO | -
+messageListMember.createdByContext | jsonb | YES | -
+messageListMember.createdByName | text | YES | -
+messageListMember.createdBySource | USER-DEFINED | YES | -
+messageListMember.createdByWorkspaceMemberId | uuid | YES | -
+messageListMember.deletedAt | timestamp with time zone | YES | -
+messageListMember.id | uuid | NO | -
+messageListMember.listId | uuid | YES | -
+messageListMember.personId | uuid | YES | -
+messageListMember.position | double precision | NO | -
+messageListMember.searchVector | tsvector | YES | -
+messageListMember.updatedAt | timestamp with time zone | NO | -
+messageListMember.updatedByContext | jsonb | YES | -
+messageListMember.updatedByName | text | YES | -
+messageListMember.updatedBySource | USER-DEFINED | YES | -
+messageListMember.updatedByWorkspaceMemberId | uuid | YES | -
+messageParticipant._accessGroupIds | ARRAY | YES | -
+messageParticipant._isPrivate | boolean | NO | -
+messageParticipant.createdAt | timestamp with time zone | NO | -
+messageParticipant.createdByContext | jsonb | YES | -
+messageParticipant.createdByName | text | YES | -
+messageParticipant.createdBySource | USER-DEFINED | YES | -
+messageParticipant.createdByWorkspaceMemberId | uuid | YES | -
+messageParticipant.deletedAt | timestamp with time zone | YES | -
+messageParticipant.displayName | text | YES | -
+messageParticipant.handle | text | YES | -
+messageParticipant.id | uuid | NO | -
+messageParticipant.messageCampaignId | uuid | YES | -
+messageParticipant.messageId | uuid | YES | -
+messageParticipant.personId | uuid | YES | -
+messageParticipant.position | double precision | NO | -
+messageParticipant.role | USER-DEFINED | NO | -
+messageParticipant.searchVector | tsvector | YES | -
+messageParticipant.updatedAt | timestamp with time zone | NO | -
+messageParticipant.updatedByContext | jsonb | YES | -
+messageParticipant.updatedByName | text | YES | -
+messageParticipant.updatedBySource | USER-DEFINED | YES | -
+messageParticipant.updatedByWorkspaceMemberId | uuid | YES | -
+messageParticipant.workspaceMemberId | uuid | YES | -
+messageSuppression._accessGroupIds | ARRAY | YES | -
+messageSuppression._isPrivate | boolean | NO | -
+messageSuppression.createdAt | timestamp with time zone | NO | -
+messageSuppression.deletedAt | timestamp with time zone | YES | -
+messageSuppression.emailAddress | text | NO | -
+messageSuppression.id | uuid | NO | -
+messageSuppression.providerEventId | text | YES | -
+messageSuppression.reason | text | NO | -
+messageSuppression.source | text | NO | -
+messageSuppression.unsubscribeTopicId | uuid | YES | -
+messageSuppression.updatedAt | timestamp with time zone | NO | -
+messageThread._accessGroupIds | ARRAY | YES | -
+messageThread._isPrivate | boolean | NO | -
+messageThread.createdAt | timestamp with time zone | NO | -
+messageThread.createdByContext | jsonb | YES | -
+messageThread.createdByName | text | YES | -
+messageThread.createdBySource | USER-DEFINED | YES | -
+messageThread.createdByWorkspaceMemberId | uuid | YES | -
+messageThread.deletedAt | timestamp with time zone | YES | -
+messageThread.id | uuid | NO | -
+messageThread.position | double precision | NO | -
+messageThread.searchVector | tsvector | YES | -
+messageThread.subject | text | YES | -
+messageThread.updatedAt | timestamp with time zone | NO | -
+messageThread.updatedByContext | jsonb | YES | -
+messageThread.updatedByName | text | YES | -
+messageThread.updatedBySource | USER-DEFINED | YES | -
+messageThread.updatedByWorkspaceMemberId | uuid | YES | -
+messageThreadTarget._accessGroupIds | ARRAY | YES | -
+messageThreadTarget._isPrivate | boolean | NO | -
+messageThreadTarget.createdAt | timestamp with time zone | NO | -
+messageThreadTarget.createdByContext | jsonb | YES | -
+messageThreadTarget.createdByName | text | YES | -
+messageThreadTarget.createdBySource | USER-DEFINED | YES | -
+messageThreadTarget.createdByWorkspaceMemberId | uuid | YES | -
+messageThreadTarget.deletedAt | timestamp with time zone | YES | -
+messageThreadTarget.id | uuid | NO | -
+messageThreadTarget.isAutomaticallyAssigned | boolean | NO | -
+messageThreadTarget.isManuallyAssigned | boolean | NO | -
+messageThreadTarget.messageThreadId | uuid | YES | -
+messageThreadTarget.position | double precision | NO | -
+messageThreadTarget.searchVector | tsvector | YES | -
+messageThreadTarget.targetCompanyId | uuid | YES | -
+messageThreadTarget.targetOpportunityId | uuid | YES | -
+messageThreadTarget.targetPersonId | uuid | YES | -
+messageThreadTarget.updatedAt | timestamp with time zone | NO | -
+messageThreadTarget.updatedByContext | jsonb | YES | -
+messageThreadTarget.updatedByName | text | YES | -
+messageThreadTarget.updatedBySource | USER-DEFINED | YES | -
+messageThreadTarget.updatedByWorkspaceMemberId | uuid | YES | -
+note._accessGroupIds | ARRAY | YES | -
+note._isPrivate | boolean | NO | -
+note.bodyV2Blocknote | text | YES | -
+note.bodyV2Markdown | text | YES | -
+note.bodyV2Tiptap | text | YES | -
+note.createdAt | timestamp with time zone | NO | -
+note.createdByContext | jsonb | YES | -
+note.createdByName | text | YES | -
+note.createdBySource | USER-DEFINED | YES | -
+note.createdByWorkspaceMemberId | uuid | YES | -
+note.deletedAt | timestamp with time zone | YES | -
+note.id | uuid | NO | -
+note.position | double precision | NO | -
+note.searchVector | tsvector | YES | -
+note.title | text | YES | -
+note.updatedAt | timestamp with time zone | NO | -
+note.updatedByContext | jsonb | YES | -
+note.updatedByName | text | YES | -
+note.updatedBySource | USER-DEFINED | YES | -
+note.updatedByWorkspaceMemberId | uuid | YES | -
+noteTarget._accessGroupIds | ARRAY | YES | -
+noteTarget._isPrivate | boolean | NO | -
+noteTarget.createdAt | timestamp with time zone | NO | -
+noteTarget.createdByContext | jsonb | YES | -
+noteTarget.createdByName | text | YES | -
+noteTarget.createdBySource | USER-DEFINED | YES | -
+noteTarget.createdByWorkspaceMemberId | uuid | YES | -
+noteTarget.deletedAt | timestamp with time zone | YES | -
+noteTarget.id | uuid | NO | -
+noteTarget.noteId | uuid | YES | -
+noteTarget.position | double precision | NO | -
+noteTarget.searchVector | tsvector | YES | -
+noteTarget.targetCompanyId | uuid | YES | -
+noteTarget.targetOpportunityId | uuid | YES | -
+noteTarget.targetPersonId | uuid | YES | -
+noteTarget.targetProbeId | uuid | YES | -
+noteTarget.updatedAt | timestamp with time zone | NO | -
+noteTarget.updatedByContext | jsonb | YES | -
+noteTarget.updatedByName | text | YES | -
+noteTarget.updatedBySource | USER-DEFINED | YES | -
+noteTarget.updatedByWorkspaceMemberId | uuid | YES | -
+opportunity._accessGroupIds | ARRAY | YES | -
+opportunity._isPrivate | boolean | NO | -
+opportunity.amountAmountMicros | numeric | YES | -
+opportunity.amountCurrencyCode | text | YES | -
+opportunity.closeDate | timestamp with time zone | YES | -
+opportunity.companyId | uuid | YES | -
+opportunity.createdAt | timestamp with time zone | NO | -
+opportunity.createdByContext | jsonb | YES | -
+opportunity.createdByName | text | YES | -
+opportunity.createdBySource | USER-DEFINED | YES | -
+opportunity.createdByWorkspaceMemberId | uuid | YES | -
+opportunity.deletedAt | timestamp with time zone | YES | -
+opportunity.id | uuid | NO | -
+opportunity.name | text | YES | -
+opportunity.ownerId | uuid | YES | -
+opportunity.pointOfContactId | uuid | YES | -
+opportunity.position | double precision | NO | -
+opportunity.searchVector | tsvector | YES | -
+opportunity.stage | USER-DEFINED | NO | -
+opportunity.updatedAt | timestamp with time zone | NO | -
+opportunity.updatedByContext | jsonb | YES | -
+opportunity.updatedByName | text | YES | -
+opportunity.updatedBySource | USER-DEFINED | YES | -
+opportunity.updatedByWorkspaceMemberId | uuid | YES | -
+person._accessGroupIds | ARRAY | YES | -
+person._isPrivate | boolean | NO | -
+person.avatarFile | jsonb | YES | -
+person.avatarUrl | text | YES | -
+person.companyId | uuid | YES | -
+person.createdAt | timestamp with time zone | NO | -
+person.createdByContext | jsonb | YES | -
+person.createdByName | text | YES | -
+person.createdBySource | USER-DEFINED | YES | -
+person.createdByWorkspaceMemberId | uuid | YES | -
+person.deletedAt | timestamp with time zone | YES | -
+person.emailsAdditionalEmails | jsonb | YES | -
+person.emailsPrimaryEmail | text | YES | -
+person.id | uuid | NO | -
+person.jobTitle | text | YES | -
+person.linkedinLinkPrimaryLinkLabel | text | YES | -
+person.linkedinLinkPrimaryLinkUrl | text | YES | -
+person.linkedinLinkSecondaryLinks | jsonb | YES | -
+person.nameFirstName | text | YES | -
+person.nameLastName | text | YES | -
+person.phonesAdditionalPhones | jsonb | YES | -
+person.phonesPrimaryPhoneCallingCode | text | YES | -
+person.phonesPrimaryPhoneCountryCode | text | YES | -
+person.phonesPrimaryPhoneNumber | text | YES | -
+person.position | double precision | NO | -
+person.searchVector | tsvector | YES | -
+person.updatedAt | timestamp with time zone | NO | -
+person.updatedByContext | jsonb | YES | -
+person.updatedByName | text | YES | -
+person.updatedBySource | USER-DEFINED | YES | -
+person.updatedByWorkspaceMemberId | uuid | YES | -
+recordShare.accessLevel | USER-DEFINED | NO | -
+recordShare.createdAt | timestamp with time zone | NO | -
+recordShare.deletedAt | timestamp with time zone | YES | -
+recordShare.id | uuid | NO | -
+recordShare.objectMetadataId | uuid | NO | -
+recordShare.principalId | uuid | NO | -
+recordShare.principalType | USER-DEFINED | NO | -
+recordShare.recordId | uuid | NO | -
+recordShare.rowCause | USER-DEFINED | NO | -
+recordShare.sourceId | uuid | NO | -
+recordShare.updatedAt | timestamp with time zone | NO | -
+shortLink._accessGroupIds | ARRAY | YES | -
+shortLink._isPrivate | boolean | NO | -
+shortLink.authoredTemplateUrl | text | NO | -
+shortLink.createdAt | timestamp with time zone | NO | -
+shortLink.createdByContext | jsonb | YES | -
+shortLink.createdByName | text | YES | -
+shortLink.createdBySource | USER-DEFINED | YES | -
+shortLink.createdByWorkspaceMemberId | uuid | YES | -
+shortLink.deletedAt | timestamp with time zone | YES | -
+shortLink.id | uuid | NO | -
+shortLink.position | double precision | NO | -
+shortLink.resolvedDestinationUrl | text | NO | -
+shortLink.searchVector | tsvector | YES | -
+shortLink.templateAndResolvedUrlHash | text | NO | -
+shortLink.updatedAt | timestamp with time zone | NO | -
+shortLink.updatedByContext | jsonb | YES | -
+shortLink.updatedByName | text | YES | -
+shortLink.updatedBySource | USER-DEFINED | YES | -
+shortLink.updatedByWorkspaceMemberId | uuid | YES | -
+task._accessGroupIds | ARRAY | YES | -
+task._isPrivate | boolean | NO | -
+task.assigneeId | uuid | YES | -
+task.bodyV2Blocknote | text | YES | -
+task.bodyV2Markdown | text | YES | -
+task.bodyV2Tiptap | text | YES | -
+task.createdAt | timestamp with time zone | NO | -
+task.createdByContext | jsonb | YES | -
+task.createdByName | text | YES | -
+task.createdBySource | USER-DEFINED | YES | -
+task.createdByWorkspaceMemberId | uuid | YES | -
+task.deletedAt | timestamp with time zone | YES | -
+task.dueAt | timestamp with time zone | YES | -
+task.id | uuid | NO | -
+task.position | double precision | NO | -
+task.searchVector | tsvector | YES | -
+task.status | USER-DEFINED | YES | -
+task.title | text | YES | -
+task.updatedAt | timestamp with time zone | NO | -
+task.updatedByContext | jsonb | YES | -
+task.updatedByName | text | YES | -
+task.updatedBySource | USER-DEFINED | YES | -
+task.updatedByWorkspaceMemberId | uuid | YES | -
+taskTarget._accessGroupIds | ARRAY | YES | -
+taskTarget._isPrivate | boolean | NO | -
+taskTarget.createdAt | timestamp with time zone | NO | -
+taskTarget.createdByContext | jsonb | YES | -
+taskTarget.createdByName | text | YES | -
+taskTarget.createdBySource | USER-DEFINED | YES | -
+taskTarget.createdByWorkspaceMemberId | uuid | YES | -
+taskTarget.deletedAt | timestamp with time zone | YES | -
+taskTarget.id | uuid | NO | -
+taskTarget.position | double precision | NO | -
+taskTarget.searchVector | tsvector | YES | -
+taskTarget.targetCompanyId | uuid | YES | -
+taskTarget.targetOpportunityId | uuid | YES | -
+taskTarget.targetPersonId | uuid | YES | -
+taskTarget.targetProbeId | uuid | YES | -
+taskTarget.taskId | uuid | YES | -
+taskTarget.updatedAt | timestamp with time zone | NO | -
+taskTarget.updatedByContext | jsonb | YES | -
+taskTarget.updatedByName | text | YES | -
+taskTarget.updatedBySource | USER-DEFINED | YES | -
+taskTarget.updatedByWorkspaceMemberId | uuid | YES | -
+timelineActivity._accessGroupIds | ARRAY | YES | -
+timelineActivity._isPrivate | boolean | NO | -
+timelineActivity.createdAt | timestamp with time zone | NO | -
+timelineActivity.createdByContext | jsonb | YES | -
+timelineActivity.createdByName | text | YES | -
+timelineActivity.createdBySource | USER-DEFINED | YES | -
+timelineActivity.createdByWorkspaceMemberId | uuid | YES | -
+timelineActivity.deletedAt | timestamp with time zone | YES | -
+timelineActivity.happensAt | timestamp with time zone | NO | -
+timelineActivity.id | uuid | NO | -
+timelineActivity.linkedObjectMetadataId | uuid | YES | -
+timelineActivity.linkedRecordCachedName | text | YES | -
+timelineActivity.linkedRecordId | uuid | YES | -
+timelineActivity.position | double precision | NO | -
+timelineActivity.properties | jsonb | YES | -
+timelineActivity.searchVector | tsvector | YES | -
+timelineActivity.targetCompanyId | uuid | YES | -
+timelineActivity.targetDashboardId | uuid | YES | -
+timelineActivity.targetMessageCampaignId | uuid | YES | -
+timelineActivity.targetMessageListId | uuid | YES | -
+timelineActivity.targetNoteId | uuid | YES | -
+timelineActivity.targetOpportunityId | uuid | YES | -
+timelineActivity.targetPersonId | uuid | YES | -
+timelineActivity.targetProbeId | uuid | YES | -
+timelineActivity.targetTaskId | uuid | YES | -
+timelineActivity.targetWorkflowRunId | uuid | YES | -
+timelineActivity.timelineActivityTypeId | uuid | YES | -
+timelineActivity.timelineActivityTypeSnapshot | jsonb | YES | -
+timelineActivity.updatedAt | timestamp with time zone | NO | -
+timelineActivity.updatedByContext | jsonb | YES | -
+timelineActivity.updatedByName | text | YES | -
+timelineActivity.updatedBySource | USER-DEFINED | YES | -
+timelineActivity.updatedByWorkspaceMemberId | uuid | YES | -
+timelineActivity.workspaceMemberId | uuid | YES | -
+workflowRun._accessGroupIds | ARRAY | YES | -
+workflowRun._isPrivate | boolean | NO | -
+workflowRun.coreWorkflowId | uuid | YES | -
+workflowRun.coreWorkflowVersionId | uuid | YES | -
+workflowRun.createdAt | timestamp with time zone | NO | -
+workflowRun.createdByContext | jsonb | YES | -
+workflowRun.createdByName | text | YES | -
+workflowRun.createdBySource | USER-DEFINED | YES | -
+workflowRun.createdByWorkspaceMemberId | uuid | YES | -
+workflowRun.deletedAt | timestamp with time zone | YES | -
+workflowRun.endedAt | timestamp with time zone | YES | -
+workflowRun.enqueuedAt | timestamp with time zone | YES | -
+workflowRun.id | uuid | NO | -
+workflowRun.name | text | YES | -
+workflowRun.position | double precision | NO | -
+workflowRun.searchVector | tsvector | YES | -
+workflowRun.startedAt | timestamp with time zone | YES | -
+workflowRun.state | jsonb | NO | -
+workflowRun.status | USER-DEFINED | NO | -
+workflowRun.stepLogs | jsonb | YES | -
+workflowRun.updatedAt | timestamp with time zone | NO | -
+workflowRun.updatedByContext | jsonb | YES | -
+workflowRun.updatedByName | text | YES | -
+workflowRun.updatedBySource | USER-DEFINED | YES | -
+workflowRun.updatedByWorkspaceMemberId | uuid | YES | -
+workspaceMember._accessGroupIds | ARRAY | YES | -
+workspaceMember._isPrivate | boolean | NO | -
+workspaceMember.avatarUrl | text | YES | -
+workspaceMember.calendarStartDay | double precision | NO | -
+workspaceMember.colorScheme | text | NO | -
+workspaceMember.createdAt | timestamp with time zone | NO | -
+workspaceMember.createdByContext | jsonb | YES | -
+workspaceMember.createdByName | text | YES | -
+workspaceMember.createdBySource | USER-DEFINED | YES | -
+workspaceMember.createdByWorkspaceMemberId | uuid | YES | -
+workspaceMember.dateFormat | USER-DEFINED | NO | -
+workspaceMember.deletedAt | timestamp with time zone | YES | -
+workspaceMember.id | uuid | NO | -
+workspaceMember.jobTitle | text | YES | -
+workspaceMember.locale | text | NO | -
+workspaceMember.nameFirstName | text | YES | -
+workspaceMember.nameLastName | text | YES | -
+workspaceMember.numberFormat | USER-DEFINED | NO | -
+workspaceMember.openRecordIn | text | NO | -
+workspaceMember.position | double precision | NO | -
+workspaceMember.searchVector | tsvector | YES | -
+workspaceMember.timeFormat | USER-DEFINED | NO | -
+workspaceMember.timeZone | text | NO | -
+workspaceMember.uiScale | text | NO | -
+workspaceMember.updatedAt | timestamp with time zone | NO | -
+workspaceMember.updatedByContext | jsonb | YES | -
+workspaceMember.updatedByName | text | YES | -
+workspaceMember.updatedBySource | USER-DEFINED | YES | -
+workspaceMember.updatedByWorkspaceMemberId | uuid | YES | -
+workspaceMember.userEmail | text | YES | -
+workspaceMember.userId | uuid | NO | -
