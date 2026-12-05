@@ -19,7 +19,27 @@ decision rather than a wire change.
 | CC-6 | OPEN | Create-record affordance — port renders a `.record-table-add-new` toolbar button that opens a `record-create-panel[role=dialog]`; the reference has no toolbar Add-New button (creates inline/via command menu) | `rust/crates/front-app/src/record_index.rs:1812` (button), `:5236` (dialog), form `:5290` | frontend/UI (records) lane — decide whether the explicit Add-New button is a required feature or should match the reference |
 | CC-7 | OPEN | Text caret color — port caret resolves `rgb(0,0,0)`; the reference caret resolves `color(display-p3 0.2 0.2 0.2)` | `rust/crates/front-app/src/command_menu.rs` input caret color (computed style) | frontend/design-token lane — align the caret color token to the reference |
 | CC-8 | OPEN-EVIDENCE | `/home` shell — port renders the home page with an **empty document title**; the reference sets a title on the same route | `rust/crates/front-app/src/app.rs` (`/home` route), `views/mod.rs:682` | frontend/UI (shell) lane — set a home page title to match the reference |
-| CC-9 | OPEN | Settings route resolution — `/settings/communications` is in the port `SettingsSection` enum but its content falls through to the first allowed section (Profile); the reference serves this surface at `/settings/emails` | `rust/crates/front-app/src/settings.rs:110-115` (`resolve_settings_section` fallback), slug list `rust/crates/front-core/src/access_context.rs` | frontend/UI (settings) lane — fix the `communications` section resolver (or rename the slug to `emails`) so the route renders its own content |
+| CC-9 | OPEN | Settings route resolution — `/settings/communications` is in the port `SettingsSection` enum but its content falls through to the first allowed section (Profile); the reference serves this surface at `/settings/emails` | `rust/crates/front-app/src/settings.rs:110-115` (`resolve_settings_section` fallback), slug list `rust/crates/front-core/src/access_context.rs:214` | frontend/UI (settings) lane — fix the `communications` section resolver (or rename the slug to `emails`) so the route renders its own content |
+
+## Additional rows from the app-behavior + frontend-pages captures (this block)
+
+These are concrete, two-sided divergences read directly off the saved captures, beyond the nine
+headline rows. The `/settings/data-model` and `/settings/apps` entries in `port-routes.json` were the
+census's **wrong test slugs** (the real port slugs are `objects`/`applications`,
+`access_context.rs:208/212`), so they are NOT divergences and are deliberately not rows.
+
+| # | state | measured divergence | anchor | who can close it |
+| --- | --- | --- | --- | --- |
+| CC-11 | OPEN | Column-drag handle shape — the port tags its 4 column handles with a `cell-drag` class (`record_index.rs:1808`), which the reference does not; the reference has a `record-index-container-gater-for-drag-scroll` node the port lacks; drag-handle-classed nodes 5 (ref) vs 14 (port) | `rust/crates/front-app/src/record_index.rs:1808` (`cell-drag record-table-column-drag-and-drop`), also `:2356/:2524/:2610` | frontend/UI (records) lane — align the column-drag class set (add the gater / drop the extra `cell-drag`) |
+| CC-12 | OPEN | Toast stacking order — same region contract (`role=region`, `aria=Notifications`, `pos=fixed`) but the port stacks at z-index `2147483647` vs the reference `10002` | `rust/crates/front-ui/theme/generated/tokens-light.css:74` (`--t-last-layer-z-index: 2147483647`), viewport class `front-ui/src/components/toast.rs:68` | frontend/design-token lane — match the toast viewport z-index to the reference's stacking tier |
+| CC-13 | OPEN | Focus/tabindex order — port `focusableCount` 121 and `negativeTabindex` 61 vs reference 35 / 5; port's command-menu button carries `tabindex=null` while the reference button is `tabindex=0` (a row node takes the port's `tabindex=0` instead) | `rust/crates/front-app/src/command_menu.rs` (button/tabindex emission), `front-app/src/record_index.rs` (row tabindex) | frontend/UI (a11y/focus) lane — reconcile the focusable set and the button `tabindex=0` |
+| CC-14 | OPEN | Settings screen not served — the reference `/settings/workflows` renders (n2277); the port `SettingsSection` enum has **no** Workflows variant and no route, so the surface is unreachable on the port | `rust/crates/front-core/src/access_context.rs:172-185` (enum has no Workflows), generic route `front-app/src/app.rs:320` (`/settings/*rest`) | frontend/UI (settings) lane — add the workflows settings section if the reference contract is the target |
+| CC-15 | OPEN | Settings screen not served — the reference `/settings/ai-templates` renders (n2277); the port has no AiTemplates `SettingsSection` variant / route | `rust/crates/front-core/src/access_context.rs:172-185` (enum has no AI-templates) | frontend/UI (settings) lane — add the ai-templates settings section |
+
+Captures: `app-behavior/drag/{port,ref}.json` (CC-11), `app-behavior/toast/{port,ref}.json` (CC-12),
+`app-behavior/focus-cursor/{port,ref}.json` (CC-13), `frontend-pages/{port-routes,ref-workspace}.json`
+(CC-14/15). `/inbox` was checked and is **measured-equal** — both sides redirect `/inbox → /chat`
+(`ref-workspace.json` `/inbox` has `url=/chat`).
 
 ## Reference core-plane surfaces (confirmed this block, read-only probe)
 
@@ -52,6 +72,30 @@ on metadata). A **live** boot of the census-built port on a private port (never 
 This is **not a divergence** — do not add it as an open ledger row. The metadata-plane agent ops the
 coordinator listed (`agentRuns`/`agentChatChannels`/`findManyAgents`/`runAgent`) exist on **both**
 sides AND do not preclude the core-plane ORM entity roots, which also match.
+
+## Workflow READ surface — CLOSED measured-equal (live, both sides) — a closure, not a row
+
+The coordinator's ask: state the workflow tier's READ surface as closed. Measured against a **live**
+boot of the census-built port (`nudge_ui_parity`, :3058) and the **live** reference (`127.0.0.1:3001`,
+`host: app.localhost:3001`), with the **same** substring filter on both legs:
+
+- `workflowRun` core roots — reference **14**, port **14** (`findMany`/`findOne`/`GroupBy` +
+  create/update/upsert/delete/destroy/restore), `sorted(ref)==sorted(port)`, empty diff both ways.
+  Captures: `mcp-ai/port-core-roots.json`, `mcp-ai/ref-core-roots.json`.
+  - **Filter-asymmetry trap caught here**: an earlier read used a **prefix** `startswith("workflow")`
+    on the reference (3 roots) against a **substring** `workflowrun` on the port (14) and looked like a
+    divergence. Re-probing the reference with the same substring yields **14** — the surfaces match.
+  - `workflow/reach-final.json`'s `core_workflow_roots = [workflowRun, workflowRuns, workflowRunsGroupBy]`
+    is the **prefix**-filtered subset; the 14-root substring set supersedes it for this closure.
+- `WorkflowRunStatusEnum` — **7 == 7** values, same order, live both sides. `mcp-ai/port-core-roots.json`.
+- Core `skill`/`mcp` roots — **0 == 0** both planes (the skill/MCP surface is metadata-only).
+- Metadata `skill` roots — **7 == 7** (`activateSkill, createSkill, deactivateSkill, deleteSkill,
+  skill, skills, updateSkill`).
+
+This is the workflow tier's READ side fully closed with a two-sided live capture on every leg. The
+run-status **enum shape** closes here; the run-status **value of an actual run** does NOT — that is a
+ceiling (see the ceiling list), because neither side can produce a real run outcome without mutating
+the reference.
 
 **Related core-plane confirmations (live, both sides):**
 - Port core skill roots = **0**, mcp roots = **0**; reference core skill = **0**, mcp = **0** — the
@@ -104,7 +148,39 @@ sides AND do not preclude the core-plane ORM entity roots, which also match.
 | Toast item DOM / reference live snackbar | **Yes — non-mutating trigger exists.** | Fire a clipboard-only action (e.g. copy-record-link) that shows a toast without writing a row, then capture the item node on both sides; region contract is already measured-equal. |
 | Port dashboard id (Tier 4) | **Yes — fixture seed, not product.** | Read an existing dashboard record id via a non-mutating query and navigate to it; the dashboard route renders once a valid id is supplied. |
 
-Net: of the original 5 not-measured, **run-status now settles (measured-equal)**; **2 remain
-blocked on the dry-run-endpoint product decision** (Handlebars per-step, MCP_TOOL execution);
-**2 are non-mutating measurement gaps** (pixel capture via an attached viewport, dashboard id via an
-existing-record read) that need no product change.
+Net: of the original 5 not-measured, **run-status ENUM shape now settles (measured-equal, see the
+workflow READ closure)**; **2 remain blocked on the dry-run-endpoint product decision** (Handlebars
+per-step, MCP_TOOL execution); **2 are non-mutating measurement gaps** (pixel capture via an attached
+viewport, dashboard id via an existing-record read) that need no product change.
+
+## Ceilings — items that cannot be measured without mutating the reference (with proof)
+
+Proof artifact: `workflow/no-dryrun-proof.json`. The reference's **full live root census** (995 roots:
+core 534 + metadata 461, token minted through the tracked `mint-reference-token.py`) was grepped for
+`dry` / `preview` / `simulate` / `test` / `execute`. The only hits are:
+
+- `executeOneLogicFunction` — runs a **code** step, not a template/MCP step, and needs a real function.
+- `getAiSystemPromptPreview`, `gettingStartedWorkflowPreviews` — **preview cards**, not a workflow run.
+- `previewMessageCampaignAudience`, `previewMessageCampaignSend` — **campaign** previews, not workflow.
+- `sendMessageCampaignTest` — a campaign **send** (mutating), not a read.
+
+There is **no** root that renders a workflow step or reports a `WorkflowRun`'s outcome from inputs
+alone, so these are genuine ceilings — no read-only path exists on either side:
+
+1. **Handlebars / per-step variable resolution** — the rendered value of a step exists only inside a
+   real run; the reference is read-only, so it cannot be observed. Source shows both sides are
+   dotted-path brace resolvers (`workflow/variable/template.rs:96` vs twenty-shared `resolveInput`),
+   which is a **source-derived** contract, not a wire parity.
+2. **MCP_TOOL step execution semantics** — dispatching opens an outbound client to a live MCP server;
+   triggering it mutates external state. Cannot be observed without a mutation or a dry-run endpoint.
+3. **A workflow run's status VALUE** (the runtime transition of `WorkflowRunStatusEnum`, distinct from
+   the enum **shape** which closed 7==7) — needs a real run to advance, which the read-only reference
+   cannot produce.
+
+**Discrepancy reconciled honestly:** the coordinator's own grep reported the hits as
+`agentRuns / agentRunInsights / agentRunSummaries / workflowRun(s) / workflowRunsGroupBy / enum` (all
+**read** roots — none is a dry-run). My grep (`no-dryrun-proof.json`) additionally names the
+`execute*`/`preview*`/`*Test` roots above. The two agree on the conclusion: **none of them renders a
+workflow step or reports a run's outcome from inputs alone**, so the three items stay ceilings. The
+open question that would convert them into measurements is a **port-side dry-run endpoint** — a product
+decision, recorded in CC-1 and the classification table above.

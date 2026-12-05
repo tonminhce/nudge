@@ -24,5 +24,21 @@
     "agentTurn",
     "agentTurns",
     "agentTurnsGroupBy"
+  ],
+  "core_workflowRun_roots_substring": [
+    "createWorkflowRun",
+    "createWorkflowRuns",
+    "deleteWorkflowRun",
+    "deleteWorkflowRuns",
+    "destroyWorkflowRun",
+    "destroyWorkflowRuns",
+    "mergeWorkflowRuns",
+    "restoreWorkflowRun",
+    "restoreWorkflowRuns",
+    "updateWorkflowRun",
+    "updateWorkflowRuns",
+    "workflowRun",
+    "workflowRuns",
+    "workflowRunsGroupBy"
   ]
 }
