@@ -1,0 +1,21 @@
+STUB_ROOTS lines: -1434
+signOut                                              decl=14520  stub=no     arm_str=no     arm_const=no
+createApiKey                                         decl=13885  stub=no     arm_str=280    arm_const=no
+generateApiKeyToken                                  decl=14205  stub=no     arm_str=272    arm_const=no
+revokeApiKey                                         decl=14405  stub=no     arm_str=271    arm_const=no
+sendInvitations                                      decl=14475  stub=no     arm_str=281    arm_const=no
+findWorkspaceInvitations                             decl=13470  stub=no     arm_str=no     arm_const=no
+deleteWorkspaceInvitation                            decl=14145  stub=no     arm_str=279    arm_const=no
+resendWorkspaceInvitation                            decl=no     stub=no     arm_str=267    arm_const=no
+twoFactorAuthenticationBackupCodeStatus              decl=13705  stub=no     arm_str=276    arm_const=no
+generateTwoFactorAuthenticationBackupCodes           decl=14225  stub=no     arm_str=no     arm_const=no
+deleteTwoFactorAuthenticationMethod                  decl=14120  stub=no     arm_str=268    arm_const=no
+getAuthTokensFromTwoFactorAuthenticationRecoveryCode decl=14250  stub=no     arm_str=no     arm_const=no
+getAuthTokensFromOTP                                 decl=14240  stub=no     arm_str=no     arm_const=no
+verifyTwoFactorAuthenticationMethodForAuthenticatedUser decl=14855  stub=no     arm_str=no     arm_const=no
+initiateOTPProvisioningForAuthenticatedUser          decl=14290  stub=no     arm_str=273    arm_const=no
+revokeTfaMethod                                      decl=no     stub=no     arm_str=no     arm_const=no
+regenerateBackupCodes                                decl=no     stub=no     arm_str=no     arm_const=no
+recoveryTokens                                       decl=no     stub=no     arm_str=no     arm_const=no
+twoFactorAuthToken                                   decl=no     stub=no     arm_str=no     arm_const=no
+verifyTfaMethod                                      decl=no     stub=no     arm_str=no     arm_const=no
