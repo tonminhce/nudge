@@ -1,0 +1,24 @@
+   Compiling nudge-front-core v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/crates/front-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.61s
+     Running unittests src/lib.rs (/tmp/nudge-target-front-ui/debug/deps/front_core-a8e9e67401c96ced)
+
+running 10 tests
+test file_upload::tests::an_in_flight_upload_is_cleaned_up_without_the_draft_cancelling_it ... ok
+test file_upload::tests::cancellation_only_touches_rows_that_are_still_in_flight ... ok
+test file_upload::tests::completion_uses_the_existing_graphql_mutation_payload ... ok
+test file_upload::tests::create_upload_uses_the_existing_graphql_mutation_payload ... ok
+test file_upload::tests::file_count_uses_metadata_settings_and_the_upstream_default ... ok
+test file_upload::tests::file_extension_matches_the_upstream_split_behavior ... ok
+test file_upload::tests::file_field_accepts_any_mime_and_enforces_nonempty_one_gib_uploads ... ok
+test file_upload::tests::file_field_payload_matches_the_record_value_shape ... ok
+test file_upload::tests::files_field_input_keeps_only_file_ids_and_labels ... ok
+test file_upload::tests::upload_state_tracks_progress_and_rejects_terminal_transitions ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 151 filtered out; finished in 0.00s
+
+     Running tests/live_reference.rs (/tmp/nudge-target-front-ui/debug/deps/live_reference-3009f86ee4502f85)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+

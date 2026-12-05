@@ -1,8 +1,8 @@
 {
   "origin": "http://127.0.0.1:3093",
-  "capturedAt": "2026-12-05T05:49:27.579Z",
+  "capturedAt": "2026-12-05T11:57:04.788Z",
   "url": "/objects/people",
-  "bodyText": "You need to enable JavaScript to run this app. Nudge Search⌘ KMMy WorkspaceHomeSettingsOpenedPeopleWorkspaceCompaniesDashboardsNotesOpportunitiesPeopleProbesTasksPeopleAll People· 1All PeoplePerson Record Page FieldsList Members TableTableKanbanCalendarListFilterSortOptionsCreate PersonCreation dateEmailsListsEventsCompanyLinkedinTasksAvatarUpdated byMessage ParticipantsOpportunitiesDeleted atAtta",
+  "bodyText": "You need to enable JavaScript to run this app. Nudge Search⌘ KMMy WorkspaceHomeSettingsOpenedPeopleWorkspaceCompaniesDashboardsNotesOpportunitiesPeopleProbesTasksPeopleAll People· 1All PeoplePerson Record Page FieldsList Members TableTableKanbanCalendarListFilterSortOptionsCreate PersonEventsListsEmailsTasksLast updateMessage ParticipantsOpportunitiesAvatarNameAvatar FileCompanyDeleted atChatsCrea",
   "headerLabels": [
     "",
     "",
@@ -22,11 +22,12 @@
   "createdCell": {
     "tag": "DIV",
     "className": "record-table-cell table-cell",
-    "text": "-",
+    "text": "- ",
     "codepoints": [
-      45
+      45,
+      32
     ],
-    "length": 1,
+    "length": 2,
     "trimmedLength": 1,
     "rect": {
       "x": 621,
@@ -44,7 +45,10 @@
       "textAlign": "left",
       "padding": "0px"
     },
-    "html": "<div style=\"min-width: var(--record-field-width-createdBy); max-width: var(--record-field-width-createdBy); width: var(--record-field-width-createdBy)\" class=\"record-table-cell table-cell\"><div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><div class=\"t-chip\" data-variant=\"plain\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-weight=\"regular\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; block-size: 14px; inline-siz"
+    "html": "<div style=\"min-width: var(--record-field-width-createdBy); max-width: var(--record-field-width-createdBy); width: var(--record-field-width-createdBy)\" class=\"record-table-cell table-cell\"><div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><div class=\"t-chip\" data-variant=\"plain\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-weight=\"regular\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; block-size: 14px; inline-size: 14px; font-size: 10px; --tw-avatar-color: var(--t-font-color-tertiary); --tw-avatar-background: var(--t-background-transparent-light); --tw-avatar-border: none;\" class=\"t-avatar-root\" data-size=\"sm\" data-shape=\"circle\"><!----><span style=\"display: flex; font-weight: var(--t-font-weight-medium)\" class=\"t-avatar-fallback\" aria-hidden=\"true\">-</span></span><span class=\"t-chip-label\"> </span><!----><!----></div></div></div></div></div>",
+    "labelText": " ",
+    "labelCount": 1,
+    "avatarFallback": "-"
   },
   "rowCells": [
     {
@@ -69,7 +73,7 @@
     },
     {
       "index": 4,
-      "text": "-",
+      "text": "- ",
       "className": "record-table-cell table-cell"
     },
     {
@@ -146,6 +150,29 @@
       "textAlign": "left",
       "padding": "0px"
     },
-    "html": "<div style=\"min-width: var(--record-field-width-name); max-width: var(--record-field-width-name); width: var(--record-field-width-name)\" class=\"record-table-cell table-cell table-cell-0-0 record-table-column-field-0\"><div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><div class=\"t-chip\" data-variant=\"soft\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-weight=\"regular\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; b"
-  }
+    "html": "<div style=\"min-width: var(--record-field-width-name); max-width: var(--record-field-width-name); width: var(--record-field-width-name)\" class=\"record-table-cell table-cell table-cell-0-0 record-table-column-field-0\"><div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><div class=\"t-chip\" data-variant=\"soft\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-weight=\"regular\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; block-size: 14px; inline-size: 14px; font-size: 10px; --tw-avatar-color: var(--t-color-cyan12); --tw-avatar-background: var(--t-color-cyan4); --tw-avatar-border: none;\" class=\"t-avatar-root\" data-size=\"sm\" data-shape=\"circle\"><!----><span style=\"display: flex; font-weight: var(--t-font-weight-medium)\" class=\"t-avatar-fallback\" aria-hidden=\"true\">B</span></span><span class=\"t-chip-label\">Bob Diaz</span><!----><!----></div></div></div></div></div>",
+    "labelText": "Bob Diaz",
+    "labelCount": 1,
+    "avatarFallback": "B"
+  },
+  "inputs": [
+    {
+      "tag": "INPUT",
+      "type": "checkbox",
+      "className": "",
+      "placeholder": null,
+      "color": "rgb(0, 0, 0)",
+      "caretColor": "color(display-p3 0.2 0.2 0.2)",
+      "visible": true
+    },
+    {
+      "tag": "INPUT",
+      "type": "checkbox",
+      "className": "",
+      "placeholder": null,
+      "color": "rgb(0, 0, 0)",
+      "caretColor": "color(display-p3 0.2 0.2 0.2)",
+      "visible": true
+    }
+  ]
 }

@@ -1,0 +1,128 @@
+{
+  "census": {
+    "after": "5099",
+    "before": "5099",
+    "changed": false
+  },
+  "email": "parity-invite-738eac52@example.invalid",
+  "legs": {
+    "both-invite-args": {
+      "body": {
+        "data": null,
+        "errors": [
+          {
+            "extensions": {
+              "code": "FORBIDDEN",
+              "subCode": "SIGNUP_DISABLED",
+              "userFriendlyMessage": "New workspace setup is disabled"
+            },
+            "message": "New workspace setup is disabled"
+          }
+        ]
+      },
+      "document": "mutation { signUpInWorkspace(email: \"parity-invite-738eac52@example.invalid\", password: \"abcdefgh\", workspaceInviteHash: \"bogushash\", workspacePersonalInviteToken: \"bogus-token\") { loginToken { token } } }",
+      "status": 200
+    },
+    "captcha-token": {
+      "body": {
+        "data": null,
+        "errors": [
+          {
+            "extensions": {
+              "code": "FORBIDDEN",
+              "subCode": "SIGNUP_DISABLED",
+              "userFriendlyMessage": "New workspace setup is disabled"
+            },
+            "message": "New workspace setup is disabled"
+          }
+        ]
+      },
+      "document": "mutation { signUpInWorkspace(email: \"parity-invite-738eac52@example.invalid\", password: \"abcdefgh\", captchaToken: \"bogus-captcha\") { loginToken { token } } }",
+      "status": 200
+    },
+    "email-empty": {
+      "body": {
+        "data": null,
+        "errors": [
+          {
+            "extensions": {
+              "code": "BAD_USER_INPUT",
+              "userFriendlyMessage": "An error occurred."
+            },
+            "message": "email must be an email, email should not be empty"
+          }
+        ]
+      },
+      "document": "mutation { signUpInWorkspace(email: \"\", password: \"abcdefgh\") { loginToken { token } } }",
+      "status": 200
+    },
+    "invite-hash-bogus": {
+      "body": {
+        "data": null,
+        "errors": [
+          {
+            "extensions": {
+              "code": "FORBIDDEN",
+              "subCode": "SIGNUP_DISABLED",
+              "userFriendlyMessage": "New workspace setup is disabled"
+            },
+            "message": "New workspace setup is disabled"
+          }
+        ]
+      },
+      "document": "mutation { signUpInWorkspace(email: \"parity-invite-738eac52@example.invalid\", password: \"abcdefgh\", workspaceInviteHash: \"bogushash\") { loginToken { token } } }",
+      "status": 200
+    },
+    "invite-hash-empty": {
+      "body": {
+        "data": null,
+        "errors": [
+          {
+            "extensions": {
+              "code": "FORBIDDEN",
+              "subCode": "SIGNUP_DISABLED",
+              "userFriendlyMessage": "New workspace setup is disabled"
+            },
+            "message": "New workspace setup is disabled"
+          }
+        ]
+      },
+      "document": "mutation { signUpInWorkspace(email: \"parity-invite-738eac52@example.invalid\", password: \"abcdefgh\", workspaceInviteHash: \"\") { loginToken { token } } }",
+      "status": 200
+    },
+    "personal-token-bogus": {
+      "body": {
+        "data": null,
+        "errors": [
+          {
+            "extensions": {
+              "code": "FORBIDDEN",
+              "subCode": "SIGNUP_DISABLED",
+              "userFriendlyMessage": "New workspace setup is disabled"
+            },
+            "message": "New workspace setup is disabled"
+          }
+        ]
+      },
+      "document": "mutation { signUpInWorkspace(email: \"parity-invite-738eac52@example.invalid\", password: \"abcdefgh\", workspacePersonalInviteToken: \"bogus-token\") { loginToken { token } } }",
+      "status": 200
+    },
+    "workspace-id-nil": {
+      "body": {
+        "data": null,
+        "errors": [
+          {
+            "extensions": {
+              "code": "FORBIDDEN",
+              "subCode": "SIGNUP_DISABLED",
+              "userFriendlyMessage": "New workspace setup is disabled"
+            },
+            "message": "New workspace setup is disabled"
+          }
+        ]
+      },
+      "document": "mutation { signUpInWorkspace(email: \"parity-invite-738eac52@example.invalid\", password: \"abcdefgh\", workspaceId: \"00000000-0000-4000-8000-000000000000\") { loginToken { token } } }",
+      "status": 200
+    }
+  }
+}

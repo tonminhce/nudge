@@ -1,0 +1,165 @@
+{
+  "origin": "http://127.0.0.1:3093",
+  "capturedAt": "2026-12-05T13:09:53.669Z",
+  "trigger": {
+    "found": true,
+    "x": 174,
+    "y": 23.5,
+    "ariaLabel": "Search",
+    "cls": "drawer-header-button"
+  },
+  "closedState": {
+    "url": "/objects/people",
+    "root": null,
+    "panel": null,
+    "search": null,
+    "items": [],
+    "counts": {
+      "listbox": 0,
+      "option": 0,
+      "ariaSelected": 0,
+      "dialog": 0,
+      "menu": 2,
+      "menuitem": 25,
+      "inputs": 2
+    }
+  },
+  "structure": {
+    "nameCell": {
+      "tag": "DIV",
+      "role": null,
+      "cls": "record-table-cell-display",
+      "raw": "BBob Diaz",
+      "codes": [
+        66,
+        66,
+        111,
+        98,
+        32,
+        68,
+        105,
+        97,
+        122
+      ],
+      "children": [
+        {
+          "tag": "DIV",
+          "cls": "record-table-cell-inner",
+          "raw": "BBob Diaz",
+          "codes": [
+            66,
+            66,
+            111,
+            98,
+            32,
+            68,
+            105,
+            97,
+            122
+          ],
+          "grand": [
+            {
+              "tag": "DIV",
+              "cls": "t-chip",
+              "raw": "BBob Diaz"
+            }
+          ]
+        }
+      ]
+    },
+    "createdCell": {
+      "tag": "DIV",
+      "role": null,
+      "cls": "record-table-cell-display",
+      "raw": "- ",
+      "codes": [
+        45,
+        32
+      ],
+      "children": [
+        {
+          "tag": "DIV",
+          "cls": "record-table-cell-inner",
+          "raw": "- ",
+          "codes": [
+            45,
+            32
+          ],
+          "grand": [
+            {
+              "tag": "DIV",
+              "cls": "t-chip",
+              "raw": "- "
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "opened": {
+    "url": "/objects/people",
+    "root": {
+      "tag": "DIV",
+      "id": "command-menu-results",
+      "testid": null,
+      "role": null,
+      "ariaLabel": null,
+      "ariaLabelledBy": null,
+      "cls": "",
+      "childCount": 5
+    },
+    "panel": {
+      "tag": "DIV",
+      "role": null,
+      "cls": "command-menu-content"
+    },
+    "search": {
+      "tag": "INPUT",
+      "role": null,
+      "ariaLabel": "Search",
+      "placeholder": "Type anything...",
+      "cls": "command-menu-input"
+    },
+    "items": [
+      {
+        "tag": "BUTTON",
+        "role": null,
+        "ariaSelected": null,
+        "cls": "command-menu-item selected",
+        "text": "BBob DiazPerson"
+      },
+      {
+        "tag": "BUTTON",
+        "role": null,
+        "ariaSelected": null,
+        "cls": "command-menu-item selected",
+        "text": "New CompanyCreate a company"
+      },
+      {
+        "tag": "BUTTON",
+        "role": null,
+        "ariaSelected": null,
+        "cls": "command-menu-item",
+        "text": "New DashboardCreate a dashboard"
+      },
+      {
+        "tag": "BUTTON",
+        "role": null,
+        "ariaSelected": null,
+        "cls": "command-menu-item",
+        "text": "New NoteCreate a note"
+      }
+    ],
+    "counts": {
+      "listbox": 0,
+      "option": 0,
+      "ariaSelected": 0,
+      "dialog": 0,
+      "menu": 2,
+      "menuitem": 25,
+      "inputs": 3
+    },
+    "openedBy": "trusted-mouse",
+    "opened": true
+  }
+}

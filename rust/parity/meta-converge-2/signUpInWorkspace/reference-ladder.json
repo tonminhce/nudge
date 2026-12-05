@@ -1,0 +1,156 @@
+{
+  "census": {
+    "after": "5095",
+    "before": "5095",
+    "changed": false
+  },
+  "host": "ws-17jjf9u2w16ju9hkk0noxopgi",
+  "legs": {
+    "empty-password": {
+      "body": {
+        "data": null,
+        "errors": [
+          {
+            "extensions": {
+              "code": "BAD_USER_INPUT",
+              "userFriendlyMessage": "An error occurred."
+            },
+            "message": "password should not be empty"
+          }
+        ]
+      },
+      "contentType": "application/graphql-response+json",
+      "document": "mutation { signUpInWorkspace(email: \"parity-ladder-b82f0e1d@example.invalid\", password: \"\") { loginToken { token expiresAt } workspace { id workspaceUrls { subdomainUrl } } } }",
+      "status": 200
+    },
+    "malformed-email": {
+      "body": {
+        "data": null,
+        "errors": [
+          {
+            "extensions": {
+              "code": "BAD_USER_INPUT",
+              "userFriendlyMessage": "An error occurred."
+            },
+            "message": "email must be an email"
+          }
+        ]
+      },
+      "contentType": "application/graphql-response+json",
+      "document": "mutation { signUpInWorkspace(email: \"not-an-email\", password: \"x\") { loginToken { token expiresAt } workspace { id workspaceUrls { subdomainUrl } } } }",
+      "status": 200
+    },
+    "omitted-args": {
+      "body": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 12,
+                "line": 1
+              }
+            ],
+            "message": "Field \"signUpInWorkspace\" argument \"email\" of type \"String!\" is required, but it was not provided."
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 12,
+                "line": 1
+              }
+            ],
+            "message": "Field \"signUpInWorkspace\" argument \"password\" of type \"String!\" is required, but it was not provided."
+          }
+        ]
+      },
+      "contentType": "application/graphql-response+json",
+      "document": "mutation { signUpInWorkspace { loginToken { token expiresAt } workspace { id workspaceUrls { subdomainUrl } } } }",
+      "status": 400
+    },
+    "short-password": {
+      "body": {
+        "data": null,
+        "errors": [
+          {
+            "extensions": {
+              "code": "BAD_USER_INPUT",
+              "subCode": "INVALID_INPUT",
+              "userFriendlyMessage": "Password too weak"
+            },
+            "message": "Password too weak"
+          }
+        ]
+      },
+      "contentType": "application/graphql-response+json",
+      "document": "mutation { signUpInWorkspace(email: \"parity-ladder-b82f0e1d@example.invalid\", password: \"x\") { loginToken { token expiresAt } workspace { id workspaceUrls { subdomainUrl } } } }",
+      "status": 200
+    },
+    "unknown-arg": {
+      "body": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 94,
+                "line": 1
+              }
+            ],
+            "message": "Unknown argument \"workspaceDisplayName\" on field \"Mutation.signUpInWorkspace\"."
+          }
+        ]
+      },
+      "contentType": "application/graphql-response+json",
+      "document": "mutation { signUpInWorkspace(email: \"parity-ladder-b82f0e1d@example.invalid\", password: \"x\", workspaceDisplayName: \"y\") { loginToken { token expiresAt } workspace { id workspaceUrls { subdomainUrl } } } }",
+      "status": 400
+    },
+    "unknown-selection-field": {
+      "body": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 96,
+                "line": 1
+              }
+            ],
+            "message": "Cannot query field \"bogusField\" on type \"SignUp\"."
+          }
+        ]
+      },
+      "contentType": "application/graphql-response+json",
+      "document": "mutation { signUpInWorkspace(email: \"parity-ladder-b82f0e1d@example.invalid\", password: \"x\") { bogusField } }",
+      "status": 400
+    },
+    "wellformed-args": {
+      "body": {
+        "data": null,
+        "errors": [
+          {
+            "extensions": {
+              "code": "FORBIDDEN",
+              "subCode": "SIGNUP_DISABLED",
+              "userFriendlyMessage": "New workspace setup is disabled"
+            },
+            "message": "New workspace setup is disabled"
+          }
+        ]
+      },
+      "contentType": "application/graphql-response+json",
+      "document": "mutation { signUpInWorkspace(email: \"parity-ladder-b82f0e1d@example.invalid\", password: \"ParityProbe!1\") { loginToken { token expiresAt } workspace { id workspaceUrls { subdomainUrl } } } }",
+      "status": 200
+    }
+  },
+  "probeEmail": "parity-ladder-b82f0e1d@example.invalid"
+}

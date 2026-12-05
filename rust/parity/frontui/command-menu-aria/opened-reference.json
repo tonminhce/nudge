@@ -1,0 +1,123 @@
+{
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "capturedAt": "2026-12-05T13:10:02.527Z",
+  "trigger": {
+    "found": true,
+    "x": 174,
+    "y": 23.5,
+    "ariaLabel": "Search",
+    "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+  },
+  "closedState": {
+    "url": "/objects/people",
+    "root": null,
+    "panel": null,
+    "search": null,
+    "items": [],
+    "counts": {
+      "listbox": 0,
+      "option": 0,
+      "ariaSelected": 0,
+      "dialog": 0,
+      "menu": 0,
+      "menuitem": 0,
+      "inputs": 3
+    }
+  },
+  "structure": {
+    "nameCell": {
+      "tag": "DIV",
+      "role": null,
+      "cls": "record-table-cell-display s1efidhj",
+      "raw": "BBob Diaz",
+      "codes": [
+        66,
+        66,
+        111,
+        98,
+        32,
+        68,
+        105,
+        97,
+        122
+      ],
+      "children": [
+        {
+          "tag": "DIV",
+          "cls": "sx4wx53",
+          "raw": "BBob Diaz",
+          "codes": [
+            66,
+            66,
+            111,
+            98,
+            32,
+            68,
+            105,
+            97,
+            122
+          ],
+          "grand": [
+            {
+              "tag": "SPAN",
+              "cls": "l1ms3w10",
+              "raw": "BBob Diaz"
+            }
+          ]
+        }
+      ]
+    },
+    "createdCell": {
+      "tag": "DIV",
+      "role": null,
+      "cls": "record-table-cell-display s1efidhj",
+      "raw": "- ",
+      "codes": [
+        45,
+        32
+      ],
+      "children": [
+        {
+          "tag": "DIV",
+          "cls": "sx4wx53",
+          "raw": "- ",
+          "codes": [
+            45,
+            32
+          ],
+          "grand": [
+            {
+              "tag": "DIV",
+              "cls": "_chip_i928o_1",
+              "raw": "- "
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "opened": {
+    "url": "/objects/people",
+    "root": null,
+    "panel": null,
+    "search": {
+      "tag": "INPUT",
+      "role": null,
+      "ariaLabel": "Search",
+      "placeholder": "Type anything...",
+      "cls": "_input_9s89k_1 _sm_9s89k_64"
+    },
+    "items": [],
+    "counts": {
+      "listbox": 0,
+      "option": 0,
+      "ariaSelected": 0,
+      "dialog": 0,
+      "menu": 0,
+      "menuitem": 0,
+      "inputs": 4
+    },
+    "openedBy": "trusted-mouse",
+    "opened": true
+  }
+}

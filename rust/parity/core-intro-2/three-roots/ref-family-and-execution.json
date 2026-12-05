@@ -1,0 +1,218 @@
+{
+ "planes": {
+  "core": {
+   "execution": {
+    "recordPermissions-empty-targets": {
+     "body": {
+      "errors": [
+       {
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "locations": [
+         {
+          "column": 8,
+          "line": 1
+         }
+        ],
+        "message": "Cannot query field \"recordPermissions\" on type \"Query\"."
+       }
+      ]
+     },
+     "doc": "query{ recordPermissions(targets: []) { objectMetadataId } }",
+     "status": 200
+    },
+    "recordPermissions-valid-absent-target": {
+     "body": {
+      "errors": [
+       {
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "locations": [
+         {
+          "column": 8,
+          "line": 1
+         }
+        ],
+        "message": "Cannot query field \"recordPermissions\" on type \"Query\"."
+       }
+      ]
+     },
+     "doc": "query{ recordPermissions(targets: [{objectMetadataId: \"00000000-0000-0000-0000-000000000000\", recordId: \"00000000-0000-0000-0000-000000000000\"}]) { objectMetadataId recordId permissions { canRead canUpdate canDelete canSoftDelete } } }",
+     "status": 200
+    }
+   },
+   "roots": {
+    "Mutation": {
+     "count": 418,
+     "status": 200,
+     "trio": []
+    },
+    "Query": {
+     "count": 116,
+     "status": 200,
+     "trio": []
+    }
+   },
+   "types": {
+    "FileFolder": {
+     "errors": [],
+     "status": 200,
+     "type": null
+    },
+    "FileUploadTarget": {
+     "errors": [],
+     "status": 200,
+     "type": null
+    },
+    "FileWithSignedUrl": {
+     "errors": [],
+     "status": 200,
+     "type": null
+    },
+    "ObjectRecordsPermissions": {
+     "errors": [],
+     "status": 200,
+     "type": null
+    },
+    "RecordPermissionsDTO": {
+     "errors": [],
+     "status": 200,
+     "type": null
+    },
+    "RecordPermissionsResult": {
+     "errors": [],
+     "status": 200,
+     "type": null
+    },
+    "RecordTargetInput": {
+     "errors": [],
+     "status": 200,
+     "type": null
+    },
+    "Upload": {
+     "errors": [],
+     "status": 200,
+     "type": null
+    }
+   }
+  },
+  "metadata": {
+   "execution": {
+    "recordPermissions-empty-targets": {
+     "body": {
+      "data": {
+       "recordPermissions": []
+      }
+     },
+     "doc": "query{ recordPermissions(targets: []) { objectMetadataId } }",
+     "status": 200
+    },
+    "recordPermissions-valid-absent-target": {
+     "body": {
+      "data": {
+       "recordPermissions": [
+        {
+         "objectMetadataId": "00000000-0000-0000-0000-000000000000",
+         "permissions": {
+          "canDelete": false,
+          "canRead": false,
+          "canSoftDelete": false,
+          "canUpdate": false
+         },
+         "recordId": "00000000-0000-0000-0000-000000000000"
+        }
+       ]
+      }
+     },
+     "doc": "query{ recordPermissions(targets: [{objectMetadataId: \"00000000-0000-0000-0000-000000000000\", recordId: \"00000000-0000-0000-0000-000000000000\"}]) { objectMetadataId recordId permissions { canRead canUpdate canDelete canSoftDelete } } }",
+     "status": 200
+    }
+   },
+   "roots": {
+    "Mutation": {
+     "count": 299,
+     "status": 200,
+     "trio": [
+      "createFileUpload",
+      "completeFileUpload"
+     ]
+    },
+    "Query": {
+     "count": 162,
+     "status": 200,
+     "trio": [
+      "recordPermissions"
+     ]
+    }
+   },
+   "types": {
+    "FileFolder": {
+     "errors": [],
+     "status": 200,
+     "type": {
+      "kind": "ENUM",
+      "name": "FileFolder"
+     }
+    },
+    "FileUploadTarget": {
+     "errors": [],
+     "status": 200,
+     "type": {
+      "kind": "OBJECT",
+      "name": "FileUploadTarget"
+     }
+    },
+    "FileWithSignedUrl": {
+     "errors": [],
+     "status": 200,
+     "type": {
+      "kind": "OBJECT",
+      "name": "FileWithSignedUrl"
+     }
+    },
+    "ObjectRecordsPermissions": {
+     "errors": [],
+     "status": 200,
+     "type": {
+      "kind": "OBJECT",
+      "name": "ObjectRecordsPermissions"
+     }
+    },
+    "RecordPermissionsDTO": {
+     "errors": [],
+     "status": 200,
+     "type": {
+      "kind": "OBJECT",
+      "name": "RecordPermissionsDTO"
+     }
+    },
+    "RecordPermissionsResult": {
+     "errors": [],
+     "status": 200,
+     "type": {
+      "kind": "OBJECT",
+      "name": "RecordPermissionsResult"
+     }
+    },
+    "RecordTargetInput": {
+     "errors": [],
+     "status": 200,
+     "type": {
+      "kind": "INPUT_OBJECT",
+      "name": "RecordTargetInput"
+     }
+    },
+    "Upload": {
+     "errors": [],
+     "status": 200,
+     "type": {
+      "kind": "SCALAR",
+      "name": "Upload"
+     }
+    }
+   }
+  }
+ }
+}

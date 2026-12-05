@@ -1,8 +1,9 @@
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.42s
      Running unittests src/main.rs (/tmp/nudge-target-front-ui/debug/deps/nudge_front_app-1784108bb922ffa0)
 
-running 1 test
-test record_index::tests::a_created_by_cell_renders_the_dash_without_a_blank_actor_name ... ok
+running 2 tests
+test record_index::tests::a_created_by_cell_keeps_a_whitespace_only_actor_name_raw ... ok
+test record_index::tests::a_created_by_cell_renders_the_dash_and_the_raw_actor_name ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 533 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 536 filtered out; finished in 0.03s
 

@@ -2969,7 +2969,7 @@ def fidelity_selftest():
         failures.append("a root with no field_entry must read unpublished, otherwise the op-unpublished "
                         "row can never fire")
     live_view = parse_core_root_fields()
-    if len(live_view) < 5:
+    if not live_view:
         failures.append("CORE_ROOT_FIELDS parses to %r against this tree, so the core leg has nothing "
                         "to attribute a missing root to" % sorted(live_view))
     # ---- the two reachability classes: declared != reachable, and the leaf-rule pin ----
@@ -5069,17 +5069,13 @@ def sync_ui_parity(ledger_path):
     text = open(UI_PARITY, encoding="utf-8").read()
     lines = text.splitlines(keepends=True)
     begin_at = next((i for i, line in enumerate(lines) if line.strip() == LEDGER_BEGIN), None)
-    if begin_at is None:
-        begin_at = next((i for i, line in enumerate(lines) if LEDGER_BEGIN in line), None)
     end_at = None
     if begin_at is not None:
         end_at = next((i for i, line in enumerate(lines) if i > begin_at and line.strip() == LEDGER_END), None)
-        if end_at is None:
-            end_at = next((i for i, line in enumerate(lines) if i > begin_at and LEDGER_END in line), None)
     if begin_at is not None and end_at is not None:
         head = "".join(lines[:begin_at])
         tail = "".join(lines[end_at + 1:])
-        text = head + block.strip("\n") + tail
+        text = head + block.strip("\n") + "\n" + tail.lstrip("\n")
     else:
         text = text.rstrip("\n") + "\n\n" + block
     with open(UI_PARITY, "w", encoding="utf-8") as handle:

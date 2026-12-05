@@ -24,7 +24,7 @@ pub(crate) fn test_config(pg_database_url: String) -> nudge_core::Config {
         redis_cache_prefix: String::new(),
         app_secret: "integration-test-secret".to_string(),
         encryption_key: None,
-        fallback_encryption_key: None,
+        fallback_encryption_key: std::env::var("APP_SECRET").ok(),
         access_token_expires_in_secs: 1800,
         refresh_token_expires_in_secs: 3600,
         login_token_expires_in_secs: 900,

@@ -1,0 +1,26 @@
+{
+ "origin": "http://127.0.0.1:3093",
+ "capturedAt": "2026-12-05T11:57:04.788Z",
+ "url": "/objects/people",
+ "source": "rust/parity/frontui/created-by/created-by-port.json",
+ "inputs": [
+  {
+   "tag": "INPUT",
+   "type": "checkbox",
+   "className": "",
+   "placeholder": null,
+   "color": "rgb(0, 0, 0)",
+   "caretColor": "color(display-p3 0.2 0.2 0.2)",
+   "visible": true
+  },
+  {
+   "tag": "INPUT",
+   "type": "checkbox",
+   "className": "",
+   "placeholder": null,
+   "color": "rgb(0, 0, 0)",
+   "caretColor": "color(display-p3 0.2 0.2 0.2)",
+   "visible": true
+  }
+ ]
+}

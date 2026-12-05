@@ -1,0 +1,37 @@
+BASE_LEG
+BASE_RC=0
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/base-core.log:test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 151 filtered out; finished in 0.00s
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/base-core.log:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/base-menu.log:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 537 filtered out; finished in 0.00s
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/base-merge.log:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 537 filtered out; finished in 0.00s
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/base-show.log:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 537 filtered out; finished in 0.00s
+C1 put the callers back on the core plane
+C1_RC=101
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/C1-core.log:test file_upload::tests::completion_uses_the_existing_graphql_mutation_payload ... FAILED
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/C1-core.log:test file_upload::tests::create_upload_uses_the_existing_graphql_mutation_payload ... FAILED
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/C1-core.log:test result: FAILED. 8 passed; 2 failed; 0 ignored; 0 measured; 151 filtered out; finished in 0.00s
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/C1-menu.log:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 537 filtered out; finished in 0.00s
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/C1-merge.log:test record_merge::tests::the_record_permissions_query_rides_the_metadata_plane ... FAILED
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/C1-merge.log:test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 537 filtered out; finished in 0.00s
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/C1-show.log:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 537 filtered out; finished in 0.00s
+C1_RESTORE_RC=0
+C2 put the option role back on the command menu items
+C2_RC=101
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/C2-core.log:test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 151 filtered out; finished in 0.01s
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/C2-core.log:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/C2-menu.log:test tests::the_command_menu_carries_no_listbox_or_option_roles ... FAILED
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/C2-menu.log:test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 537 filtered out; finished in 0.00s
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/C2-merge.log:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 537 filtered out; finished in 0.01s
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/C2-show.log:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 537 filtered out; finished in 0.01s
+C2_RESTORE_RC=0
+C3 point the name cell at the wrong record route
+C3_RC=101
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/C3-core.log:test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 151 filtered out; finished in 0.00s
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/C3-core.log:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/C3-menu.log:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 537 filtered out; finished in 0.02s
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/C3-merge.log:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 537 filtered out; finished in 0.00s
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/C3-show.log:test record_index::tests::the_name_cell_opens_the_full_record_page_like_the_reference ... FAILED
+/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/C3-show.log:test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 537 filtered out; finished in 0.00s
+C3_RESTORE_RC=0
+FLIP_DONE every census leg went red and restored green
+CENSUS_FLIP_EXIT=0

@@ -1,0 +1,90 @@
+{
+  "census": {
+    "after": "5099",
+    "before": "5099",
+    "changed": false
+  },
+  "email": "parity-ws-1bdcd90d@example.invalid",
+  "legs": {
+    "email-two-at-signs": {
+      "code": "BAD_USER_INPUT",
+      "email": "a@@b.co",
+      "errorCount": 1,
+      "message": "email must be an email",
+      "passwordLength": 8,
+      "status": 200,
+      "subCode": null,
+      "userFriendlyMessage": "An error occurred."
+    },
+    "email-uppercase-domain": {
+      "code": "FORBIDDEN",
+      "email": "A@B.CO",
+      "errorCount": 1,
+      "message": "New workspace setup is disabled",
+      "passwordLength": 8,
+      "status": 200,
+      "subCode": "SIGNUP_DISABLED",
+      "userFriendlyMessage": "New workspace setup is disabled"
+    },
+    "email-whitespace": {
+      "code": "BAD_USER_INPUT",
+      "email": "   ",
+      "errorCount": 1,
+      "message": "email must be an email",
+      "passwordLength": 8,
+      "status": 200,
+      "subCode": null,
+      "userFriendlyMessage": "An error occurred."
+    },
+    "password-51": {
+      "code": "BAD_USER_INPUT",
+      "email": "parity-ws-1bdcd90d@example.invalid",
+      "errorCount": 1,
+      "message": "Password too weak",
+      "passwordLength": 51,
+      "status": 200,
+      "subCode": "INVALID_INPUT",
+      "userFriendlyMessage": "Password too weak"
+    },
+    "password-eight-spaces": {
+      "code": "FORBIDDEN",
+      "email": "parity-ws-1bdcd90d@example.invalid",
+      "errorCount": 1,
+      "message": "New workspace setup is disabled",
+      "passwordLength": 8,
+      "status": 200,
+      "subCode": "SIGNUP_DISABLED",
+      "userFriendlyMessage": "New workspace setup is disabled"
+    },
+    "password-equals-50": {
+      "code": "FORBIDDEN",
+      "email": "parity-ws-1bdcd90d@example.invalid",
+      "errorCount": 1,
+      "message": "New workspace setup is disabled",
+      "passwordLength": 50,
+      "status": 200,
+      "subCode": "SIGNUP_DISABLED",
+      "userFriendlyMessage": "New workspace setup is disabled"
+    },
+    "password-tabs-newline": {
+      "code": "BAD_USER_INPUT",
+      "email": "parity-ws-1bdcd90d@example.invalid",
+      "errorCount": 1,
+      "message": "Password too weak",
+      "passwordLength": 10,
+      "status": 200,
+      "subCode": "INVALID_INPUT",
+      "userFriendlyMessage": "Password too weak"
+    },
+    "password-whitespace": {
+      "code": "BAD_USER_INPUT",
+      "email": "parity-ws-1bdcd90d@example.invalid",
+      "errorCount": 1,
+      "message": "Password too weak",
+      "passwordLength": 3,
+      "status": 200,
+      "subCode": "INVALID_INPUT",
+      "userFriendlyMessage": "Password too weak"
+    }
+  }
+}
