@@ -1853,7 +1853,10 @@ mod tests {
         })];
         let options = record_permissions_request_options(targets.clone(), "token");
         assert_eq!(options.endpoint, Endpoint::Metadata);
-        assert_eq!(options.variables.unwrap(), serde_json::json!({"targets": targets}));
+        assert_eq!(
+            options.variables.unwrap(),
+            serde_json::json!({"targets": targets})
+        );
         assert_eq!(options.bearer_token.as_deref(), Some("token"));
     }
 }
