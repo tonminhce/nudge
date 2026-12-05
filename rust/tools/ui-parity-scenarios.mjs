@@ -12,6 +12,19 @@ const BRAND_PATTERN = /nudge|twenty|my workspace/i;
 
 const ATTR_IGNORES = ['attributes.class', 'attributes.id', 'attributes.style', 'attributes.for'];
 
+const CREDS = {
+  reference: process.env.REFERENCE_PARITY_CREDS ?? '/tmp/nudge-ref-creds.json',
+  nudge: process.env.NUDGE_PARITY_CREDS ?? '/tmp/nudge-parity-creds.json',
+};
+
+function credsEmail(surface) {
+  try {
+    return JSON.parse(readFileSync(CREDS[surface], 'utf8')).email ?? null;
+  } catch {
+    return null;
+  }
+}
+
 const EMAIL_INPUT = 'input[autocomplete="email"], input[type="email"], input';
 
 const clickSubmit = (session) => session.evaluate(`(() => {
@@ -214,8 +227,8 @@ const scenarios = {
     signedIn: true,
     ready: 'Boolean(document.querySelector(".record-table-row, .table-cell"))',
     signIn: {
-      reference: process.env.REFERENCE_PARITY_CREDS ?? '/tmp/nudge-ref-creds.json',
-      nudge: process.env.NUDGE_PARITY_CREDS ?? '/tmp/nudge-parity-creds.json',
+      reference: CREDS.reference,
+      nudge: CREDS.nudge,
     },
     ignoreSelectors: [...ATTR_IGNORES, 'selectors.*.svg.markup.innerHTML'],
     textSelectors: [],
@@ -305,7 +318,11 @@ async function runScenario(name, scenario, options) {
         console.log(`READY ${name} ${surface}=${ready}`);
       }
       if (scenario.prepare) {
-        await scenario.prepare(session, scenario);
+        const side = credsEmail(surface);
+        console.log(
+          `PREPARE_EMAIL ${name} ${surface} source=${side ? 'creds' : 'literal'} exists=${Boolean(side)}`,
+        );
+        await scenario.prepare(session, { ...scenario, email: side ?? scenario.email });
       }
       if (options.outline) {
         console.log(`\n===== ${name} / ${surface} outline =====`);
