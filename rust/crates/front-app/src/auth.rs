@@ -392,13 +392,16 @@ async fn sign_up(email: &str, password: &str) -> Result<Session, String> {
     let response = BrowserGraphQLClient::new()
         .execute_data(
             &server_url(),
-            "mutation SignUp($email: String!, $password: String!, $locale: String) { signUp(email: $email, password: $password, locale: $locale) { tokens { accessOrWorkspaceAgnosticToken { token } } availableWorkspaces { availableWorkspacesForSignUp { id } } } }",
+            "mutation SignUp($email: String!, $password: String!, $captchaToken: String!, $locale: String!, $verifyEmailRedirectPath: String!, $affiliatePartnerName: String!) { signUp(email: $email, password: $password, captchaToken: $captchaToken, locale: $locale, verifyEmailRedirectPath: $verifyEmailRedirectPath, affiliatePartnerName: $affiliatePartnerName) { tokens { accessOrWorkspaceAgnosticToken { token } } availableWorkspaces { availableWorkspacesForSignUp { id } } } }",
             RequestOptions::new(Endpoint::Metadata)
                 .operation_name("SignUp")
                 .variables(json!({
                     "email": email,
                     "password": password,
-                    "locale": "en"
+                    "captchaToken": "",
+                    "locale": "en",
+                    "verifyEmailRedirectPath": "/verify",
+                    "affiliatePartnerName": ""
                 })),
         )
         .await
@@ -708,13 +711,42 @@ mod tests {
             1,
             "the label sent matches the operation the document declares"
         );
+        for argument in [
+            "email: $email",
+            "password: $password",
+            "captchaToken: $captchaToken",
+            "locale: $locale",
+            "verifyEmailRedirectPath: $verifyEmailRedirectPath",
+            "affiliatePartnerName: $affiliatePartnerName",
+        ] {
+            assert!(
+                product.contains(argument),
+                "the root is not called with {argument}, one of the six arguments the reference \
+                 declares non-null on Mutation.signUp \
+                 (rust/parity/auth-transport-2/reference-auth-mutation-contracts.md)"
+            );
+        }
         assert_eq!(
             product
-                .matches("signUp(email: $email, password: $password, locale: $locale)")
+                .matches(
+                    "mutation SignUp($email: String!, $password: String!, $captchaToken: String!, $locale: String!, $verifyEmailRedirectPath: String!, $affiliatePartnerName: String!)"
+                )
                 .count(),
             1,
-            "the root is called with the three arguments the reference's signature accepts"
+            "the operation declares all six variables as non-null, which is what lets the same \
+             document run against the reference"
         );
+        for supplied in [
+            "\"captchaToken\": \"\"",
+            "\"verifyEmailRedirectPath\": \"/verify\"",
+            "\"affiliatePartnerName\": \"\"",
+        ] {
+            assert!(
+                product.contains(supplied),
+                "the variables omit {supplied}, so the request would answer the required-argument \
+                 refusal instead of signing the account up"
+            );
+        }
         assert_eq!(
             product
                 .matches("signed_up[\"tokens\"][\"accessOrWorkspaceAgnosticToken\"][\"token\"]")

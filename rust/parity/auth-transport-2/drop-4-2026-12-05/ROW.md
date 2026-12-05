@@ -1631,3 +1631,40 @@ a battery change, not only a route change.
 * `1b4f5e2e` - the caller census: one frontend caller in the fleet, fifteen paths all live in the battery.
 
 `rust/UI_PARITY.md` untouched; no ledger file written from this lane; the reference was only read.
+
+## 2026-12-06 (e) - step (b) corrected to the reference's six-argument signUp
+
+The coordinator's live introspection gives `Mutation.signUp(email!, password!, captchaToken!,
+locale!, verifyEmailRedirectPath!, affiliatePartnerName!)`, recorded in
+`rust/parity/auth-transport-2/reference-auth-mutation-contracts.md` at `4375f1f8` (on the coordinator's
+local `main`; `origin/main` is still `316c2363`, so this lane tip does not yet carry that file - the
+pin message cites the path, which resolves once that commit lands). `d58c2e99` had shipped a
+three-argument document (`email`, `password`, `locale`), which the port accepts because it declares the
+other three optional - so the leg stayed green while the shape was not the reference's. Corrected in
+`crates/front-app/src/auth.rs:395-405`: the document now declares all six variables as `String!` and
+supplies `captchaToken: ""`, `verifyEmailRedirectPath: "/verify"`, `affiliatePartnerName: ""`.
+
+Pin `the_sign_up_call_requests_the_metadata_root_with_its_own_label` (`auth.rs:692`) now asserts
+each of the six arguments individually, the non-null declaration, and that each of the three new
+variables is present in the `variables` object. Proven: `cargo test -j 1 -p nudge-front-app auth` ->
+`50 passed; 0 failed`; FLIP_1 (drop `affiliatePartnerName: $affiliatePartnerName` from the root call)
+-> `rc=101`, that pin FAILED; FLIP_2 (drop `"verifyEmailRedirectPath": "/verify"` from the variables)
+-> `rc=101`, same pin; RESTORE -> `rc=0`.
+
+### Two answers to the coordinator's findings
+
+* **`authenticate` is not a metadata root anywhere in the port.** `grep -rn '"authenticate"'
+  rust/crates/server/src --include='*.rs'` returns no line, and the metadata dispatcher has no arm or
+  const for it, so there is nothing to reconcile against the core plane.
+* **One real shape divergence in the reference contract, in the file meta-converge owns.** The port
+  declares the four non-credential `signUp` arguments as nullable optional
+  (`metadata/api/selection.rs:6911-6919`: `("captchaToken", "String", false, "")` and the same for
+  `locale`, `verifyEmailRedirectPath`, `affiliatePartnerName`), where the reference types them
+  `String!`. The argument NAMES match, so a six-argument document validates on both planes; the
+  nullability differs, which is visible to introspection and therefore to the parity instrument.
+  Noted here rather than edited.
+
+The carrier's `sign_up` root still reads only `email`, `password`, `locale`
+(`metadata/api/handlers.rs:2718-2726`) and hardcodes `workspace_display_name: None, subdomain: None`,
+so a signed-up account gets the generated workspace name on both planes only if that root is extended -
+also a `metadata/api/*` item.
