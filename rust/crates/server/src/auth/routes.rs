@@ -319,6 +319,86 @@ mod tests {
     }
 
     #[test]
+    fn the_sso_exchange_token_flow_is_routed_on_the_metadata_plane_only() {
+        let source = include_str!("sso.rs");
+        let product = source.split("#[cfg(test)]").next().expect("product region");
+        let start = product.find("pub fn router()").expect("router");
+        let router = &product[start..start + product[start..].find("\n}").expect("router end")];
+        let dispatcher = include_str!("../metadata/api/handlers.rs");
+
+        assert!(
+            !router.contains("/auth/sso/exchange-token"),
+            "the REST SSO exchange route must stay dropped: metadata \
+             getAuthTokensFromSSOExchangeToken carries the redemption"
+        );
+        assert!(
+            !product.contains("async fn exchange_token("),
+            "the REST SSO exchange handler survives with no route to serve it"
+        );
+        assert!(
+            dispatcher.contains("\"getAuthTokensFromSSOExchangeToken\" =>"),
+            "the SSO exchange flow has no metadata dispatch arm while the REST route is gone"
+        );
+        assert!(
+            dispatcher.contains("crate::auth::sso::flow::consume_sso_exchange_token"),
+            "the metadata arm stopped consuming the exchange token, so redemption is unreachable"
+        );
+    }
+
+    #[test]
+    fn the_otp_token_flow_is_routed_on_the_metadata_plane_only() {
+        let source = include_str!("two_factor.rs");
+        let product = source.split("#[cfg(test)]").next().expect("product region");
+        let start = product.find("pub fn router()").expect("router");
+        let router = &product[start..start + product[start..].find("\n}").expect("router end")];
+        let dispatcher = include_str!("../metadata/api/handlers.rs");
+
+        assert!(
+            !router.contains("/auth/otp/tokens"),
+            "the REST otp-token route must stay dropped: metadata getAuthTokensFromOTP carries it"
+        );
+        assert!(
+            !product.contains("async fn otp_tokens("),
+            "the REST otp-token handler survives with no route to serve it"
+        );
+        assert!(
+            dispatcher.contains("\"getAuthTokensFromOTP\" =>"),
+            "getAuthTokensFromOTP loses its dispatch arm while the REST route is gone"
+        );
+        assert!(
+            dispatcher.contains("crate::auth::two_factor::get_auth_tokens_from_otp"),
+            "the metadata root stopped calling the otp service, so the verification contract moved"
+        );
+    }
+
+    #[test]
+    fn the_recovery_code_token_flow_is_routed_on_the_metadata_plane_only() {
+        let source = include_str!("two_factor.rs");
+        let product = source.split("#[cfg(test)]").next().expect("product region");
+        let start = product.find("pub fn router()").expect("router");
+        let router = &product[start..start + product[start..].find("\n}").expect("router end")];
+        let dispatcher = include_str!("../metadata/api/handlers.rs");
+
+        assert!(
+            !router.contains("/auth/otp/recovery/tokens"),
+            "the REST recovery-token route must stay dropped: metadata \
+             getAuthTokensFromTwoFactorAuthenticationRecoveryCode carries it"
+        );
+        assert!(
+            !product.contains("async fn recovery_tokens("),
+            "the REST recovery-token handler survives with no route to serve it"
+        );
+        assert!(
+            dispatcher.contains("\"getAuthTokensFromTwoFactorAuthenticationRecoveryCode\" =>"),
+            "the recovery-code root loses its dispatch arm while the REST route is gone"
+        );
+        assert!(
+            dispatcher.contains("crate::auth::two_factor::redeem_recovery_code"),
+            "the metadata root stopped calling the recovery service, so single-use redemption moved"
+        );
+    }
+
+    #[test]
     fn the_roles_flow_is_routed_on_the_metadata_plane_only() {
         let source = include_str!("routes.rs");
         let product = source.split("#[cfg(test)]").next().expect("product region");
@@ -406,10 +486,13 @@ mod tests {
             "/auth/otp/backup-codes/status",
             "/auth/otp/method/delete",
             "/auth/otp/provision-user",
+            "/auth/otp/tokens",
+            "/auth/otp/recovery/tokens",
             "/auth/check-user",
             "/auth/login-token",
             "/auth/me",
             "/auth/roles",
+            "/auth/sso/exchange-token",
         ] {
             let registration = format!(".route(\"{dropped}\"");
             for router in &auth_routers {
@@ -450,75 +533,200 @@ mod tests {
         );
     }
 
-    #[tokio::test]
-    async fn every_dropped_auth_path_answers_the_cannot_route_frame_over_the_wire() {
-        use axum::body::Body;
-        use axum::extract::Request;
-        use axum::http::header::CONTENT_TYPE;
-        use axum::http::Method;
-        use axum::http::StatusCode;
-        use tower::ServiceExt;
-
+    fn frame_probe_app() -> axum::Router {
         // These legs are answered before any redis or pool access, so the state's client is never
         // used; an exported TEST_REDIS_URL is honoured when the harness provides one, and the
         // fallback host is RFC 2606 reserved so no ambient instance can be adopted by a port literal.
         let redis_url = crate::app_billing::test_support::test_redis_url()
             .unwrap_or_else(|| "redis://auth-frame-pins.invalid".to_string());
-        let app = crate::routes::router(crate::app_billing::test_support::redis_only_state(
+        crate::routes::router(crate::app_billing::test_support::redis_only_state(
             &redis_url,
-        ));
+        ))
+    }
 
-        for path in [
-            "/auth/api-keys",
-            "/auth/api-keys/token",
-            "/auth/api-keys/revoke",
-            "/auth/workspace-invitations/delete",
-            "/auth/otp/backup-codes/status",
-            "/auth/otp/method/delete",
-            "/auth/otp/provision-user",
-            "/auth/check-user",
-            "/auth/login-token",
-            "/auth/me",
-            "/auth/roles",
-        ] {
-            for method in [Method::GET, Method::POST] {
-                let response = app
-                    .clone()
-                    .oneshot(
-                        Request::builder()
-                            .method(method.clone())
-                            .uri(path)
-                            .body(Body::empty())
-                            .expect("request builds"),
-                    )
-                    .await
-                    .expect("serving the request");
+    async fn assert_cannot_route_frame(app: &axum::Router, method: axum::http::Method, path: &str) {
+        use axum::body::Body;
+        use axum::extract::Request;
+        use axum::http::header::CONTENT_TYPE;
+        use axum::http::StatusCode;
+        use tower::ServiceExt;
 
-                assert_eq!(
-                    response.status(),
-                    StatusCode::NOT_FOUND,
-                    "{method} {path} with no credential leaves the reference's 404, which is what it \
-                     answers because no controller serves the path \
-                     (ref-missing-token-rebaseline-2026-12-05.txt)"
-                );
-                assert_eq!(
-                    response.headers()[CONTENT_TYPE],
-                    "application/json; charset=utf-8",
-                    "{method} {path} lost the content type the reference sends for this refusal"
-                );
+        let response = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method(method.clone())
+                    .uri(path)
+                    .body(Body::empty())
+                    .expect("request builds"),
+            )
+            .await
+            .expect("serving the request");
 
-                let bytes = axum::body::to_bytes(response.into_body(), 512)
-                    .await
-                    .expect("readable body");
-                assert_eq!(
-                    String::from_utf8_lossy(&bytes),
-                    format!(
-                        "{{\"message\":\"Cannot {method} {path}\",\"error\":\"Not Found\",\
-                         \"statusCode\":404}}"
-                    ),
-                    "{method} {path} answered a frame other than the reference's cannot-route body"
-                );
-            }
+        assert_eq!(
+            response.status(),
+            StatusCode::NOT_FOUND,
+            "{method} {path} with no credential leaves the reference's 404, which is what it \
+             answers because no controller serves the path \
+             (ref-missing-token-rebaseline-2026-12-05.txt)"
+        );
+        assert_eq!(
+            response.headers()[CONTENT_TYPE],
+            "application/json; charset=utf-8",
+            "{method} {path} lost the content type the reference sends for this refusal"
+        );
+
+        let bytes = axum::body::to_bytes(response.into_body(), 512)
+            .await
+            .expect("readable body");
+        let document: serde_json::Value = serde_json::from_slice(&bytes)
+            .unwrap_or_else(|error| panic!("{method} {path} answered a non-JSON body: {error}"));
+        let object = document
+            .as_object()
+            .expect("the refusal body is a JSON object");
+
+        assert_eq!(
+            document["message"],
+            json!(format!("Cannot {method} {path}")),
+            "{method} {path} answered a message other than the reference's cannot-route one"
+        );
+        assert_eq!(
+            document["error"],
+            json!("Not Found"),
+            "{method} {path} lost the reference's error key"
+        );
+        assert_eq!(
+            document["statusCode"],
+            json!(404),
+            "{method} {path} lost the reference's statusCode key"
+        );
+
+        let mut keys: Vec<&str> = object.keys().map(String::as_str).collect();
+        keys.sort_unstable();
+        assert_eq!(
+            keys,
+            vec!["error", "message", "statusCode"],
+            "{method} {path} answered a body whose key set is not the reference's three keys"
+        );
+        assert!(
+            object.get("extensions").is_none(),
+            "{method} {path} leaked a GraphQL extensions envelope into a REST 404"
+        );
+        assert!(
+            object.get("subCode").is_none(),
+            "{method} {path} leaked a subCode into a REST 404"
+        );
+    }
+
+    #[tokio::test]
+    async fn auth_api_keys_answers_the_reference_frame() {
+        let app = frame_probe_app();
+        for method in [axum::http::Method::GET, axum::http::Method::POST] {
+            assert_cannot_route_frame(&app, method, "/auth/api-keys").await;
+        }
+    }
+
+    #[tokio::test]
+    async fn auth_api_keys_token_answers_the_reference_frame() {
+        let app = frame_probe_app();
+        for method in [axum::http::Method::GET, axum::http::Method::POST] {
+            assert_cannot_route_frame(&app, method, "/auth/api-keys/token").await;
+        }
+    }
+
+    #[tokio::test]
+    async fn auth_api_keys_revoke_answers_the_reference_frame() {
+        let app = frame_probe_app();
+        for method in [axum::http::Method::GET, axum::http::Method::POST] {
+            assert_cannot_route_frame(&app, method, "/auth/api-keys/revoke").await;
+        }
+    }
+
+    #[tokio::test]
+    async fn auth_workspace_invitations_delete_answers_the_reference_frame() {
+        let app = frame_probe_app();
+        for method in [axum::http::Method::GET, axum::http::Method::POST] {
+            assert_cannot_route_frame(&app, method, "/auth/workspace-invitations/delete").await;
+        }
+    }
+
+    #[tokio::test]
+    async fn auth_otp_backup_codes_status_answers_the_reference_frame() {
+        let app = frame_probe_app();
+        for method in [axum::http::Method::GET, axum::http::Method::POST] {
+            assert_cannot_route_frame(&app, method, "/auth/otp/backup-codes/status").await;
+        }
+    }
+
+    #[tokio::test]
+    async fn auth_otp_method_delete_answers_the_reference_frame() {
+        let app = frame_probe_app();
+        for method in [axum::http::Method::GET, axum::http::Method::POST] {
+            assert_cannot_route_frame(&app, method, "/auth/otp/method/delete").await;
+        }
+    }
+
+    #[tokio::test]
+    async fn auth_otp_provision_user_answers_the_reference_frame() {
+        let app = frame_probe_app();
+        for method in [axum::http::Method::GET, axum::http::Method::POST] {
+            assert_cannot_route_frame(&app, method, "/auth/otp/provision-user").await;
+        }
+    }
+
+    #[tokio::test]
+    async fn auth_check_user_answers_the_reference_frame() {
+        let app = frame_probe_app();
+        for method in [axum::http::Method::GET, axum::http::Method::POST] {
+            assert_cannot_route_frame(&app, method, "/auth/check-user").await;
+        }
+    }
+
+    #[tokio::test]
+    async fn auth_login_token_answers_the_reference_frame() {
+        let app = frame_probe_app();
+        for method in [axum::http::Method::GET, axum::http::Method::POST] {
+            assert_cannot_route_frame(&app, method, "/auth/login-token").await;
+        }
+    }
+
+    #[tokio::test]
+    async fn auth_me_answers_the_reference_frame() {
+        let app = frame_probe_app();
+        for method in [axum::http::Method::GET, axum::http::Method::POST] {
+            assert_cannot_route_frame(&app, method, "/auth/me").await;
+        }
+    }
+
+    #[tokio::test]
+    async fn auth_roles_answers_the_reference_frame() {
+        let app = frame_probe_app();
+        for method in [axum::http::Method::GET, axum::http::Method::POST] {
+            assert_cannot_route_frame(&app, method, "/auth/roles").await;
+        }
+    }
+
+    #[tokio::test]
+    async fn auth_sso_exchange_token_answers_the_reference_frame() {
+        let app = frame_probe_app();
+        for method in [axum::http::Method::GET, axum::http::Method::POST] {
+            assert_cannot_route_frame(&app, method, "/auth/sso/exchange-token").await;
+        }
+    }
+
+    #[tokio::test]
+    async fn auth_otp_tokens_answers_the_reference_frame() {
+        let app = frame_probe_app();
+        for method in [axum::http::Method::GET, axum::http::Method::POST] {
+            assert_cannot_route_frame(&app, method, "/auth/otp/tokens").await;
+        }
+    }
+
+    #[tokio::test]
+    async fn auth_otp_recovery_tokens_answers_the_reference_frame() {
+        let app = frame_probe_app();
+        for method in [axum::http::Method::GET, axum::http::Method::POST] {
+            assert_cannot_route_frame(&app, method, "/auth/otp/recovery/tokens").await;
         }
     }
 
@@ -546,10 +754,7 @@ mod tests {
             (Method::POST, "/auth/tokens"),
             (Method::POST, "/auth/token"),
             (Method::POST, "/auth/sign-out"),
-            (Method::POST, "/auth/sso/exchange-token"),
             (Method::POST, "/auth/otp/verify"),
-            (Method::POST, "/auth/otp/tokens"),
-            (Method::POST, "/auth/otp/recovery/tokens"),
             (Method::POST, "/auth/otp/backup-codes"),
             (Method::POST, "/auth/otp/recovery/generate"),
             (Method::POST, "/auth/workspace"),

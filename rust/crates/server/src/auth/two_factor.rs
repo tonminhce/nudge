@@ -1,10 +1,6 @@
 use aes_gcm::aead::{Aead, Payload};
 use aes_gcm::{Aes256Gcm, KeyInit, Nonce};
-use axum::extract::ConnectInfo;
 use axum::extract::State;
-use axum::http::header::SET_COOKIE;
-use axum::http::{HeaderMap, HeaderValue, StatusCode};
-use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use axum::{Json, Router};
 use base32::Alphabet;
@@ -17,14 +13,12 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use sha1::Sha1;
 use sha2::{Digest, Sha256};
-use std::net::SocketAddr;
 use uuid::Uuid;
 
 use super::crypto;
 use super::error::{AuthError, AuthResult};
 use super::jwt_service::TokenType;
 use super::middleware::AuthContext;
-use super::session::{self, CreationOrigin, SessionRequestContext};
 use super::tokens::{self, AuthProvider, IssuedTokenPair};
 use crate::state::AppState;
 
@@ -98,8 +92,6 @@ pub struct RedemptionResult {
 
 pub struct OtpExchangeResult {
     pub tokens: IssuedTokenPair,
-    pub email: String,
-    pub user_id: Uuid,
 }
 
 #[derive(Deserialize)]
@@ -113,22 +105,6 @@ pub struct ProvisionInput {
 #[serde(rename_all = "camelCase")]
 pub struct VerifyMethodInput {
     pub otp: String,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct OtpTokenInput {
-    pub login_token: String,
-    pub otp: String,
-    pub workspace_id: Uuid,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct RecoveryTokenInput {
-    pub login_token: String,
-    pub recovery_code: String,
-    pub workspace_id: Uuid,
 }
 
 #[derive(Deserialize)]
@@ -1245,7 +1221,7 @@ pub async fn get_auth_tokens_from_otp(
     otp: &str,
     workspace_id: Uuid,
 ) -> AuthResult<OtpExchangeResult> {
-    let (user_id, email) = resolve_login_token_subject(state, login_token, workspace_id).await?;
+    let (user_id, _) = resolve_login_token_subject(state, login_token, workspace_id).await?;
 
     validate_strategy(state, user_id, otp, workspace_id).await?;
 
@@ -1263,11 +1239,7 @@ pub async fn get_auth_tokens_from_otp(
     let tokens =
         tokens::issue_token_pair(state, user_id, workspace_id, AuthProvider::Password).await?;
 
-    Ok(OtpExchangeResult {
-        tokens,
-        email,
-        user_id,
-    })
+    Ok(OtpExchangeResult { tokens })
 }
 
 pub async fn redeem_recovery_code(
@@ -1558,27 +1530,6 @@ pub async fn generate_recovery_code_for_target(
     Ok((code, expires_at))
 }
 
-fn response_with_cookies(
-    status: StatusCode,
-    body: serde_json::Value,
-    cookies: Vec<HeaderValue>,
-) -> Response {
-    let mut response = (status, Json(body)).into_response();
-
-    for cookie in cookies {
-        response.headers_mut().append(SET_COOKIE, cookie);
-    }
-
-    response
-}
-
-fn session_context(headers: &HeaderMap, addr: Option<SocketAddr>) -> SessionRequestContext<'_> {
-    SessionRequestContext {
-        headers,
-        ip_address: addr.map(|addr| addr.ip().to_string()),
-    }
-}
-
 fn authenticated_user_id(context: &AuthContext) -> AuthResult<Uuid> {
     context
         .user_id
@@ -1660,84 +1611,6 @@ async fn verify_method(
     })))
 }
 
-async fn otp_tokens(
-    State(state): State<AppState>,
-    ConnectInfo(addr): ConnectInfo<SocketAddr>,
-    headers: HeaderMap,
-    Json(input): Json<OtpTokenInput>,
-) -> AuthResult<Response> {
-    let result =
-        get_auth_tokens_from_otp(&state, &input.login_token, &input.otp, input.workspace_id)
-            .await?;
-
-    let context = session_context(&headers, Some(addr));
-    let cookies = session::issue_session_for_token_pair(
-        &state,
-        &context,
-        &result.tokens,
-        CreationOrigin::SignIn,
-    )
-    .await?;
-
-    Ok(response_with_cookies(
-        StatusCode::OK,
-        json!({
-            "accessToken": result.tokens.access_token,
-            "refreshToken": result.tokens.refresh_token,
-            "user": { "id": result.user_id, "email": result.email },
-        }),
-        cookies,
-    ))
-}
-
-async fn recovery_tokens(
-    State(state): State<AppState>,
-    ConnectInfo(addr): ConnectInfo<SocketAddr>,
-    headers: HeaderMap,
-    Json(input): Json<RecoveryTokenInput>,
-) -> AuthResult<Response> {
-    let result = redeem_recovery_code(
-        &state,
-        &input.login_token,
-        &input.recovery_code,
-        input.workspace_id,
-    )
-    .await?;
-
-    let mut cookies = Vec::new();
-
-    let body = match &result.tokens {
-        Some(tokens) => {
-            let context = session_context(&headers, Some(addr));
-            cookies = session::issue_session_for_token_pair(
-                &state,
-                &context,
-                tokens,
-                CreationOrigin::SignIn,
-            )
-            .await?;
-
-            let user_id = super::jwt_service::JwtService::decode_payload(&tokens.access_token)
-                .and_then(|payload| payload.get("sub").and_then(Value::as_str).map(String::from));
-
-            json!({
-                "accessToken": tokens.access_token,
-                "refreshToken": tokens.refresh_token,
-                "user": user_id.map(|id| json!({ "id": id })),
-                "provisioningUri": result.provisioning_uri,
-                "isTwoFactorAuthenticationReset": result.is_two_factor_authentication_reset,
-            })
-        }
-        None => json!({
-            "tokens": Value::Null,
-            "provisioningUri": result.provisioning_uri,
-            "isTwoFactorAuthenticationReset": result.is_two_factor_authentication_reset,
-        }),
-    };
-
-    Ok(response_with_cookies(StatusCode::OK, body, cookies))
-}
-
 async fn backup_codes_generate(
     State(state): State<AppState>,
     context: AuthContext,
@@ -1781,8 +1654,6 @@ pub fn router() -> Router<AppState> {
     Router::new()
         .route("/auth/otp/provision", post(provision))
         .route("/auth/otp/verify", post(verify_method))
-        .route("/auth/otp/tokens", post(otp_tokens))
-        .route("/auth/otp/recovery/tokens", post(recovery_tokens))
         .route("/auth/otp/backup-codes", post(backup_codes_generate))
         .route("/auth/otp/recovery/generate", post(recovery_generate))
 }

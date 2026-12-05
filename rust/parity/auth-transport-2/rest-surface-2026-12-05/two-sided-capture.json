@@ -1,0 +1,648 @@
+[
+ {
+  "method": "POST",
+  "opt_in": false,
+  "path": "/auth/impersonate",
+  "port": {
+   "body": "{\"statusCode\":401,\"messages\":[\"Missing authentication token\"],\"error\":\"UNAUTHENTICATED\"}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "401"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/impersonate\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": true,
+  "path": "/auth/impersonate",
+  "port": {
+   "body": "{\"statusCode\":401,\"messages\":[\"Missing authentication token\"],\"error\":\"UNAUTHENTICATED\"}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "401"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/impersonate\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": false,
+  "path": "/auth/impersonation/tokens",
+  "port": {
+   "body": "Failed to deserialize the JSON body into the target type: missing field `loginToken` at line 1 column 2",
+   "content_type": "text/plain; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "422"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/impersonation/tokens\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": true,
+  "path": "/auth/impersonation/tokens",
+  "port": {
+   "body": "Failed to deserialize the JSON body into the target type: missing field `loginToken` at line 1 column 2",
+   "content_type": "text/plain; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "422"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/impersonation/tokens\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": false,
+  "path": "/auth/otp/backup-codes",
+  "port": {
+   "body": "{\"statusCode\":401,\"messages\":[\"Missing authentication token\"],\"error\":\"UNAUTHENTICATED\"}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "401"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/otp/backup-codes\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": true,
+  "path": "/auth/otp/backup-codes",
+  "port": {
+   "body": "{\"statusCode\":401,\"messages\":[\"Missing authentication token\"],\"error\":\"UNAUTHENTICATED\"}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "401"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/otp/backup-codes\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": false,
+  "path": "/auth/otp/provision",
+  "port": {
+   "body": "Failed to deserialize the JSON body into the target type: missing field `loginToken` at line 1 column 2",
+   "content_type": "text/plain; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "422"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/otp/provision\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": true,
+  "path": "/auth/otp/provision",
+  "port": {
+   "body": "Failed to deserialize the JSON body into the target type: missing field `loginToken` at line 1 column 2",
+   "content_type": "text/plain; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "422"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/otp/provision\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": false,
+  "path": "/auth/otp/recovery/generate",
+  "port": {
+   "body": "{\"statusCode\":401,\"messages\":[\"Missing authentication token\"],\"error\":\"UNAUTHENTICATED\"}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "401"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/otp/recovery/generate\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": true,
+  "path": "/auth/otp/recovery/generate",
+  "port": {
+   "body": "{\"statusCode\":401,\"messages\":[\"Missing authentication token\"],\"error\":\"UNAUTHENTICATED\"}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "401"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/otp/recovery/generate\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": false,
+  "path": "/auth/otp/recovery/tokens",
+  "port": {
+   "body": "Failed to deserialize the JSON body into the target type: missing field `loginToken` at line 1 column 2",
+   "content_type": "text/plain; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "422"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/otp/recovery/tokens\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": true,
+  "path": "/auth/otp/recovery/tokens",
+  "port": {
+   "body": "Failed to deserialize the JSON body into the target type: missing field `loginToken` at line 1 column 2",
+   "content_type": "text/plain; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "422"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/otp/recovery/tokens\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": false,
+  "path": "/auth/otp/tokens",
+  "port": {
+   "body": "Failed to deserialize the JSON body into the target type: missing field `loginToken` at line 1 column 2",
+   "content_type": "text/plain; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "422"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/otp/tokens\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": true,
+  "path": "/auth/otp/tokens",
+  "port": {
+   "body": "Failed to deserialize the JSON body into the target type: missing field `loginToken` at line 1 column 2",
+   "content_type": "text/plain; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "422"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/otp/tokens\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": false,
+  "path": "/auth/otp/verify",
+  "port": {
+   "body": "{\"statusCode\":401,\"messages\":[\"Missing authentication token\"],\"error\":\"UNAUTHENTICATED\"}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "401"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/otp/verify\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": true,
+  "path": "/auth/otp/verify",
+  "port": {
+   "body": "{\"statusCode\":401,\"messages\":[\"Missing authentication token\"],\"error\":\"UNAUTHENTICATED\"}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "401"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/otp/verify\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": false,
+  "path": "/auth/sign-out",
+  "port": {
+   "body": "{\"success\":true}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "200"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/sign-out\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": true,
+  "path": "/auth/sign-out",
+  "port": {
+   "body": "{\"success\":true}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "200"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/sign-out\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": false,
+  "path": "/auth/sign-up",
+  "port": {
+   "body": "Failed to deserialize the JSON body into the target type: missing field `email` at line 1 column 2",
+   "content_type": "text/plain; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "422"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/sign-up\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": true,
+  "path": "/auth/sign-up",
+  "port": {
+   "body": "Failed to deserialize the JSON body into the target type: missing field `email` at line 1 column 2",
+   "content_type": "text/plain; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "422"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/sign-up\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": false,
+  "path": "/auth/sso/exchange-token",
+  "port": {
+   "body": "{\"statusCode\":400,\"messages\":[\"ssoExchangeToken is required\"],\"error\":\"INVALID_INPUT\"}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "400"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/sso/exchange-token\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": true,
+  "path": "/auth/sso/exchange-token",
+  "port": {
+   "body": "{\"statusCode\":400,\"messages\":[\"ssoExchangeToken is required\"],\"error\":\"INVALID_INPUT\"}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "400"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/sso/exchange-token\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": false,
+  "path": "/auth/stop-impersonation",
+  "port": {
+   "body": "{\"statusCode\":401,\"messages\":[\"Missing authentication token\"],\"error\":\"UNAUTHENTICATED\"}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "401"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/stop-impersonation\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": true,
+  "path": "/auth/stop-impersonation",
+  "port": {
+   "body": "{\"statusCode\":401,\"messages\":[\"Missing authentication token\"],\"error\":\"UNAUTHENTICATED\"}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "401"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/stop-impersonation\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": false,
+  "path": "/auth/token",
+  "port": {
+   "body": "Failed to deserialize the JSON body into the target type: missing field `refreshToken` at line 1 column 2",
+   "content_type": "text/plain; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "422"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/token\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": true,
+  "path": "/auth/token",
+  "port": {
+   "body": "Failed to deserialize the JSON body into the target type: missing field `refreshToken` at line 1 column 2",
+   "content_type": "text/plain; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "422"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/token\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": false,
+  "path": "/auth/tokens",
+  "port": {
+   "body": "Failed to deserialize the JSON body into the target type: missing field `loginToken` at line 1 column 2",
+   "content_type": "text/plain; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "422"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/tokens\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": true,
+  "path": "/auth/tokens",
+  "port": {
+   "body": "Failed to deserialize the JSON body into the target type: missing field `loginToken` at line 1 column 2",
+   "content_type": "text/plain; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "422"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/tokens\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": false,
+  "path": "/auth/workspace",
+  "port": {
+   "body": "{\"statusCode\":401,\"messages\":[\"Missing authentication token\"],\"error\":\"UNAUTHENTICATED\"}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "401"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/workspace\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": true,
+  "path": "/auth/workspace",
+  "port": {
+   "body": "{\"statusCode\":401,\"messages\":[\"Missing authentication token\"],\"error\":\"UNAUTHENTICATED\"}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "401"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/workspace\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": false,
+  "path": "/auth/workspace-invitations",
+  "port": {
+   "body": "{\"statusCode\":401,\"messages\":[\"Missing authentication token\"],\"error\":\"UNAUTHENTICATED\"}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "401"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/workspace-invitations\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": true,
+  "path": "/auth/workspace-invitations",
+  "port": {
+   "body": "{\"statusCode\":401,\"messages\":[\"Missing authentication token\"],\"error\":\"UNAUTHENTICATED\"}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "401"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/workspace-invitations\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "GET",
+  "opt_in": false,
+  "path": "/auth/workspace-invitations",
+  "port": {
+   "body": "{\"statusCode\":401,\"messages\":[\"Missing authentication token\"],\"error\":\"UNAUTHENTICATED\"}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "401"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot GET /auth/workspace-invitations\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "GET",
+  "opt_in": true,
+  "path": "/auth/workspace-invitations",
+  "port": {
+   "body": "{\"statusCode\":401,\"messages\":[\"Missing authentication token\"],\"error\":\"UNAUTHENTICATED\"}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "401"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot GET /auth/workspace-invitations\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": false,
+  "path": "/auth/workspace-invitations/accept",
+  "port": {
+   "body": "Failed to deserialize the JSON body into the target type: missing field `invitationToken` at line 1 column 2",
+   "content_type": "text/plain; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "422"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/workspace-invitations/accept\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": true,
+  "path": "/auth/workspace-invitations/accept",
+  "port": {
+   "body": "Failed to deserialize the JSON body into the target type: missing field `invitationToken` at line 1 column 2",
+   "content_type": "text/plain; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "422"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/workspace-invitations/accept\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": false,
+  "path": "/auth/workspace/activate",
+  "port": {
+   "body": "{\"statusCode\":401,\"messages\":[\"Missing authentication token\"],\"error\":\"UNAUTHENTICATED\"}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "401"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/workspace/activate\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ },
+ {
+  "method": "POST",
+  "opt_in": true,
+  "path": "/auth/workspace/activate",
+  "port": {
+   "body": "{\"statusCode\":401,\"messages\":[\"Missing authentication token\"],\"error\":\"UNAUTHENTICATED\"}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "401"
+  },
+  "ref": {
+   "body": "{\"message\":\"Cannot POST /auth/workspace/activate\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "content_type": "application/json; charset=utf-8",
+   "set_cookie_names": [],
+   "status": "404"
+  }
+ }
+]

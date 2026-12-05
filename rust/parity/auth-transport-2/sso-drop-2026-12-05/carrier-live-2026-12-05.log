@@ -1,0 +1,50 @@
+PSQL=/opt/homebrew/bin/psql CARGO=/Users/tonminh-mac/.cargo/bin/cargo
+RUN_STARTED=2026-12-05T16:54:06Z HEAD=66c93b19 port=3043 db=nudge_ui_parity
+APP_SECRET_ENV_ADOPTED=acs-lane.env adopted_len=44
+BIN_MTIME=2026-12-05T23:46:59
+BOOT_PID=73709
+HEALTHZ=1 after 1 probes
+INSERT 0 1
+INSERT 0 1
+SEEDED user=AA2F3D84-0356-461E-A340-1619108C2818 token_hash_prefix=864299d8
+--- leg 1: redeem a minted exchange token
+{"data":{"getAuthTokensFromSSOExchangeToken":{"tokens":{"accessOrWorkspaceAgnosticToken":{"token":"<REDACTED>"},"refreshToken":{"token":"<REDACTED>"}}}}}
+  access_token_present=1
+  refresh_token_present=1
+  carried_no_error=0
+  agnostic_len=424 refresh_len=556
+--- leg 2: the same token a second time (single use)
+  code=BAD_USER_INPUT subCode=INVALID_INPUT
+  message=Invalid SSO exchange token
+--- leg 3: an unknown 64-char token
+  code=BAD_USER_INPUT subCode=INVALID_INPUT
+--- leg 4: the missing argument (the REST handler's 400 INVALID_INPUT counterpart)
+  code=BAD_USER_INPUT subCode=
+  message=ssoExchangeToken is required
+--- leg 5: does the credential from leg 1 still work? renewToken on the metadata plane
+  renewed_refresh_present=1
+  currentUser code=FORBIDDEN subCode=WORKSPACE_NOT_DEFINED
+--- the two-sided wire frame capture (reference + this server)
+QUERY: mutation { getAuthTokensFromSSOExchangeToken(ssoExchangeToken: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+--- the REST path the reference never served, now dropped on the port
+reference POST /auth/sso/exchange-token http=404= code=- subCode=- setCookie=- ctype=application/json; charset=utf-8
+     body: {"message":"Cannot POST /auth/sso/exchange-token","error":"Not Found","statusCode":404}
+port POST /auth/sso/exchange-token http=404= code=- subCode=- setCookie=- ctype=application/json; charset=utf-8
+     body: {"message":"Cannot POST /auth/sso/exchange-token","error":"Not Found","statusCode":404}
+
+--- the carrier root that carries the flow now
+reference /metadata getAuthTokensFromSSOExchangeToken http=200= code=BAD_USER_INPUT subCode=INVALID_INPUT setCookie=- ctype=application/json; charset=utf-8
+     body: {"errors":[{"message":"Invalid SSO exchange token","extensions":{"subCode":"INVALID_INPUT","userFriendlyMessage":"Authentication failed, please sign in again.","code":"BAD_USER_INPUT"}}],"data":null}
+port /metadata getAuthTokensFromSSOExchangeToken http=200= code=BAD_USER_INPUT subCode=INVALID_INPUT setCookie=- ctype=application/json; charset=utf-8
+     body: {"data":null,"errors":[{"message":"Invalid SSO exchange token","extensions":{"subCode":"INVALID_INPUT","userFriendlyMessage":"Authentication failed, please sign in again.","code":"BAD_USER_INPUT"}}]}
+
+NOTE the redeem-success leg cannot be captured on the reference: minting an SSO exchange
+     token means writing a row to core."appToken" there, and twenty-ref is read-only. The
+     port-side success leg is therefore one-sided and is proved by the e2e battery instead.
+CAPTURE_RC=0
+DELETE 2
+DELETE 1
+CLEANUP remaining_probe_rows=0
+KILLED_BOOT_PID=73709
+RUN_DONE=2026-12-05T16:54:08Z

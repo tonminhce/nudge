@@ -75,6 +75,9 @@ CHECK_USER_QUERY='{"query":"query($email: String!) { checkUserExists(email: $ema
 CURRENT_USER_QUERY='{"query":"query { currentUser { id email currentWorkspace { id subdomain } workspaces { id } } }"}'
 SIGN_IN_QUERY='{"query":"mutation($email: String!, $password: String!) { signIn(email: $email, password: $password) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } availableWorkspaces { availableWorkspacesForSignIn { id displayName loginToken } } } }","variables":{"email":"%s","password":"%s"}}'
 EXCHANGE_QUERY='{"query":"mutation($loginToken: String!, $origin: String!) { getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } } }","variables":{"loginToken":"%s","origin":"%s"}}'
+SSO_EXCHANGE_QUERY='{"query":"mutation($ssoExchangeToken: String!) { getAuthTokensFromSSOExchangeToken(ssoExchangeToken: $ssoExchangeToken) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } } }","variables":{"ssoExchangeToken":"%s"}}'
+OTP_TOKENS_QUERY='{"query":"mutation($loginToken: String!, $otp: String!, $origin: String!) { getAuthTokensFromOTP(loginToken: $loginToken, otp: $otp, origin: $origin) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } } }","variables":{"loginToken":"%s","otp":"%s","origin":"%s"}}'
+RECOVERY_TOKENS_QUERY='{"query":"mutation($loginToken: String!, $recoveryCode: String!, $origin: String!) { getAuthTokensFromTwoFactorAuthenticationRecoveryCode(loginToken: $loginToken, recoveryCode: $recoveryCode, origin: $origin) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } provisioningUri isTwoFactorAuthenticationReset } }","variables":{"loginToken":"%s","recoveryCode":"%s","origin":"%s"}}'
 LOGIN_TOKEN_QUERY='{"query":"mutation($email: String!, $password: String!, $origin: String!) { getLoginTokenFromCredentials(email: $email, password: $password, origin: $origin) { loginToken { token expiresAt } } }","variables":{"email":"%s","password":"%s","origin":"%s"}}'
 RENEW_QUERY='{"query":"mutation($appToken: String!) { renewToken(appToken: $appToken) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } } }","variables":{"appToken":"%s"}}'
 SIGN_OUT_QUERY='{"query":"mutation($refreshToken: String) { signOut(refreshToken: $refreshToken) }","variables":{"refreshToken":"%s"}}'
@@ -165,6 +168,18 @@ md_resend_invitation() {
 
 md_renew() {
   meta_post "$(printf "$RENEW_QUERY" "$1")"
+}
+
+md_sso_exchange() {
+  meta_post "$(printf "$SSO_EXCHANGE_QUERY" "$1")"
+}
+
+md_otp_tokens() {
+  meta_post "$(printf "$OTP_TOKENS_QUERY" "$1" "$2" "${3:-$BASE}")"
+}
+
+md_recovery_tokens() {
+  meta_post "$(printf "$RECOVERY_TOKENS_QUERY" "$1" "$2" "${3:-$BASE}")"
 }
 
 md_sign_out() {
@@ -504,7 +519,12 @@ check_value "  short lived key answered without error" "$([ -z "$(graphql_error_
 SHORT_KEY_ID="$(printf '%s' "$BODY" | grep -o '"createApiKey":{[^}]*}' | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)"
 check_value "  short lived key id present" "$([ -n "$SHORT_KEY_ID" ] && echo 1 || echo 0)"
 
-md_api_key_token "$SHORT_KEY_ID" "$in_two_seconds" -H "authorization: Bearer $ACCESS_TOKEN"
+# The token has to outlive the sleep so the constraint that actually fires below is the key row's
+# expiry (api_keys.rs:111, forbidden "This API Key is expired"). Minted with the key's own two-second
+# expiry instead, the JWT's own exp elapses at the same instant and the rejection is the signature
+# layer's unauthenticated one, which is not what this leg claims to observe. Minting while the key is
+# still live is what validate_api_key_for_minting requires, and it is: creation is milliseconds earlier.
+md_api_key_token "$SHORT_KEY_ID" "$plus_one_year" -H "authorization: Bearer $ACCESS_TOKEN"
 check "short lived token minted" 200 "$STATUS"
 SHORT_TOKEN="$(md_token_field generateApiKeyToken)"
 check_value "  short lived token present" "$([ -n "$SHORT_TOKEN" ] && echo 1 || echo 0)"
