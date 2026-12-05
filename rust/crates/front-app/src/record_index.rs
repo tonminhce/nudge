@@ -1588,6 +1588,10 @@ fn record_table_header_cell(
     let click_field_id = field.id.clone();
     let items_field = field.clone();
     let select_field = field.clone();
+    let menu_items = Signal::derive(move || {
+        let columns = menu_columns.get();
+        vec![column_menu_items(&items_field, index, &columns, sortable)]
+    });
     view! {
         <div
             class=format!("record-header-cell header-cell record-table-column-field-{index}")
@@ -1640,20 +1644,22 @@ fn record_table_header_cell(
                 {field_icon(&field).map(|icon| view! { <span class="record-column-icon" inner_html=icon /> })}
                 {field_description_tooltip(label, description)}
             </div>
-            <For
-                each=move || [column_menu_items(&items_field, index, &menu_columns.get(), sortable)]
-                key=|items| format!("{items:?}")
-                let(items)
-            >
-                <Menu
-                    open=is_open
-                    class="record-column-menu"
-                    aria_label=COLUMN_MENU_ARIA_LABEL
-                    items=items
-                    on_close=move |_| menu.open.set(None)
-                    on_select=column_menu_select(menu, select_field.clone())
-                />
-            </For>
+            <Show when=move || is_open.get()>
+                <For
+                    each=move || menu_items.get()
+                    key=|items| format!("{items:?}")
+                    let(items)
+                >
+                    <Menu
+                        open=is_open
+                        class="record-column-menu"
+                        aria_label=COLUMN_MENU_ARIA_LABEL
+                        items=items
+                        on_close=move |_| menu.open.set(None)
+                        on_select=column_menu_select(menu, select_field.clone())
+                    />
+                </For>
+            </Show>
             {column_resize_handle(false)}
         </div>
     }
@@ -7401,7 +7407,7 @@ mod tests {
     }
 
     #[test]
-    fn the_column_header_exposes_a_closed_options_menu() {
+    fn the_closed_column_menu_unmounts_and_the_open_one_mounts_in_its_cell() {
         let html = rendered_record_table();
         let nodes = rendered_nodes(&html);
         let titles = nodes
@@ -7420,10 +7426,70 @@ mod tests {
             Some("true")
         );
         assert!(
-            nodes.iter().any(|node| node.has_class("record-column-menu")
-                && node.attribute("aria-label") == Some(COLUMN_MENU_ARIA_LABEL)),
-            "{html}"
+            !nodes
+                .iter()
+                .any(|node| node.has_class("record-column-menu")),
+            "the reference renders no menu node while the column menu is closed: {html}"
         );
+        let open = rendered_record_head_with_menu("name");
+        let open_nodes = rendered_nodes(&open);
+        let menus = open_nodes
+            .iter()
+            .filter(|node| {
+                node.has_class("record-column-menu")
+                    && node.attribute("aria-label") == Some(COLUMN_MENU_ARIA_LABEL)
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(menus.len(), 1, "{open}");
+        assert!(
+            menus[0].has_ancestor_class("record-table-column-field-0"),
+            "the open menu must stay anchored inside its own header cell"
+        );
+        let cell = open_nodes
+            .iter()
+            .find(|node| {
+                node.has_class("record-header-title")
+                    && node.has_ancestor_class("record-table-column-field-0")
+            })
+            .expect("open column header title");
+        assert_eq!(cell.attribute("aria-expanded"), Some("true"));
+    }
+
+    fn rendered_record_head_with_menu(open_field: &str) -> String {
+        let owner = Owner::default();
+        let open_field = open_field.to_string();
+        owner.with(|| {
+            let columns = RwSignal::new(vec![
+                metadata_field("name", "FULL_NAME"),
+                metadata_field("company", "RELATION"),
+            ]);
+            let can_merge = Memo::new(|_| true);
+            let all_visible_selected = Memo::new(|_| false);
+            let on_select_all = UnsyncCallback::new(|_: bool| {});
+            let state = RecordTableState {
+                columns,
+                can_merge,
+                selected_records: RwSignal::new(Vec::<Value>::new()),
+                label_field_id: RwSignal::new(Some(String::from("name"))),
+                focused_row: RwSignal::new(None),
+            };
+            Memo::new(move |_| {
+                let drag = column_drag_fixture(columns);
+                let (column_menu, add_column) = column_controls_fixture(columns);
+                column_menu.open.set(Some(open_field.clone()));
+                record_table_head(
+                    state,
+                    all_visible_selected,
+                    on_select_all,
+                    drag,
+                    column_menu,
+                    add_column,
+                )
+                .into_view()
+                .to_html()
+            })
+            .get_untracked()
+        })
     }
 
     #[test]
