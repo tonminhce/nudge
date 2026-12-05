@@ -1,0 +1,13 @@
+REF_TOKEN len=668
+REF  GET   /auth/roles                            http=404 ct=application/json; charset=utf-8 bytes='{"message":"Cannot GET /auth/roles","error":"Not Found","statusCode":404}'
+REF  POST  /auth/roles                            http=404 ct=application/json; charset=utf-8 bytes='{"message":"Cannot POST /auth/roles","error":"Not Found","statusCode":404}'
+REF  GET   /auth/me                               http=404 ct=application/json; charset=utf-8 bytes='{"message":"Cannot GET /auth/me","error":"Not Found","statusCode":404}'
+REF  POST  /auth/login-token                      http=404 ct=application/json; charset=utf-8 bytes='{"message":"Cannot POST /auth/login-token","error":"Not Found","statusCode":404}'
+REF  POST  /auth/workspace-invitations/resend     http=404 ct=application/json; charset=utf-8 bytes='{"message":"Cannot POST /auth/workspace-invitations/resend","error":"Not Found","statusCode":404}'
+BOOT=ok pg=nudge_ui_parity mint rc=0 token_len=590
+PORT GET   /auth/roles                            http=404 ct=application/json; charset=utf-8 bytes='{"message":"Cannot GET /auth/roles","error":"Not Found","statusCode":404}'
+PORT POST  /auth/roles                            http=404 ct=application/json; charset=utf-8 bytes='{"message":"Cannot POST /auth/roles","error":"Not Found","statusCode":404}'
+PORT GET   /auth/me                               http=404 ct=application/json; charset=utf-8 bytes='{"message":"Cannot GET /auth/me","error":"Not Found","statusCode":404}'
+PORT POST  /auth/login-token                      http=404 ct=application/json; charset=utf-8 bytes='{"message":"Cannot POST /auth/login-token","error":"Not Found","statusCode":404}'
+PORT POST  /auth/workspace-invitations/resend     http=404 ct=application/json; charset=utf-8 bytes='{"message":"Cannot POST /auth/workspace-invitations/resend","error":"Not Found","statusCode":404}'
+BOOT_STOPPED=1

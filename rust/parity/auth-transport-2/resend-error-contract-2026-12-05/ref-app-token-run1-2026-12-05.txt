@@ -1,0 +1,9 @@
+TOKEN len=668
+COUNT before  http=200 rows=1
+resendWorkspaceInvitation    dead-uuid   http=200 code=INTERNAL_SERVER_ERROR sub=None msg=invalid input syntax for type uuid: "00000000-dead-4000-8000-0000-000000000000"
+deleteWorkspaceInvitation    dead-uuid   http=200 code=GRAPHQL_VALIDATION_FAILED sub=None msg=Field "deleteWorkspaceInvitation" must not have a selection since type "String!" has no su
+resendWorkspaceInvitation    non-uuid    http=200 code=INTERNAL_SERVER_ERROR sub=None msg=invalid input syntax for type uuid: "not-a-uuid"
+deleteWorkspaceInvitation    non-uuid    http=200 code=GRAPHQL_VALIDATION_FAILED sub=None msg=Field "deleteWorkspaceInvitation" must not have a selection since type "String!" has no su
+resendWorkspaceInvitation    int-arg     http=200 code=GRAPHQL_VALIDATION_FAILED sub=None msg=String cannot represent a non string value: 12345
+resendWorkspaceInvitation    null-arg    http=200 code=GRAPHQL_VALIDATION_FAILED sub=None msg=Expected value of type "String!", found null.
+COUNT after   http=200 rows=1

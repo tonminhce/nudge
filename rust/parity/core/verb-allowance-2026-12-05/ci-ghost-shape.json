@@ -1,0 +1,469 @@
+{
+ "search-type-raw": {
+  "data": {
+   "__type": null
+  }
+ },
+ "search-edges": {
+  "errors": [
+   {
+    "message": "Field \"search\" argument \"searchInput\" of type \"String!\" is required, but it was not provided.",
+    "locations": [
+     {
+      "line": 1,
+      "column": 3
+     }
+    ],
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "Field \"search\" argument \"limit\" of type \"Int!\" is required, but it was not provided.",
+    "locations": [
+     {
+      "line": 1,
+      "column": 3
+     }
+    ],
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   }
+  ]
+ },
+ "search-typename": {
+  "errors": [
+   {
+    "message": "Field \"search\" argument \"searchInput\" of type \"String!\" is required, but it was not provided.",
+    "locations": [
+     {
+      "line": 1,
+      "column": 3
+     }
+    ],
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "Field \"search\" argument \"limit\" of type \"Int!\" is required, but it was not provided.",
+    "locations": [
+     {
+      "line": 1,
+      "column": 3
+     }
+    ],
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   }
+  ]
+ },
+ "search-fieldargs": {
+  "data": {
+   "__type": {
+    "fields": [
+     {
+      "name": "probes"
+     },
+     {
+      "name": "probe"
+     },
+     {
+      "name": "probesGroupBy"
+     },
+     {
+      "name": "agentChatThreads"
+     },
+     {
+      "name": "agentChatThread"
+     },
+     {
+      "name": "agentChatThreadsGroupBy"
+     },
+     {
+      "name": "agentChatThreadParticipants"
+     },
+     {
+      "name": "agentChatThreadParticipant"
+     },
+     {
+      "name": "agentChatThreadParticipantsGroupBy"
+     },
+     {
+      "name": "agentChatThreadTargets"
+     },
+     {
+      "name": "agentChatThreadTarget"
+     },
+     {
+      "name": "agentChatThreadTargetsGroupBy"
+     },
+     {
+      "name": "agentMessages"
+     },
+     {
+      "name": "agentMessage"
+     },
+     {
+      "name": "agentMessagesGroupBy"
+     },
+     {
+      "name": "agentMessageParts"
+     },
+     {
+      "name": "agentMessagePart"
+     },
+     {
+      "name": "agentMessagePartsGroupBy"
+     },
+     {
+      "name": "agentMessageReactions"
+     },
+     {
+      "name": "agentMessageReaction"
+     },
+     {
+      "name": "agentMessageReactionsGroupBy"
+     },
+     {
+      "name": "agentTurns"
+     },
+     {
+      "name": "agentTurn"
+     },
+     {
+      "name": "agentTurnsGroupBy"
+     },
+     {
+      "name": "attachments"
+     },
+     {
+      "name": "attachment"
+     },
+     {
+      "name": "attachmentsGroupBy"
+     },
+     {
+      "name": "blocklists"
+     },
+     {
+      "name": "blocklist"
+     },
+     {
+      "name": "blocklistsGroupBy"
+     },
+     {
+      "name": "calendarChannelEventAssociations"
+     },
+     {
+      "name": "calendarChannelEventAssociation"
+     },
+     {
+      "name": "calendarChannelEventAssociationsGroupBy"
+     },
+     {
+      "name": "calendarEvents"
+     },
+     {
+      "name": "calendarEvent"
+     },
+     {
+      "name": "calendarEventsGroupBy"
+     },
+     {
+      "name": "calendarEventParticipants"
+     },
+     {
+      "name": "calendarEventParticipant"
+     },
+     {
+      "name": "calendarEventParticipantsGroupBy"
+     },
+     {
+      "name": "calendarEventTargets"
+     },
+     {
+      "name": "calendarEventTarget"
+     },
+     {
+      "name": "calendarEventTargetsGroupBy"
+     },
+     {
+      "name": "callRecordings"
+     },
+     {
+      "name": "callRecording"
+     },
+     {
+      "name": "callRecordingsGroupBy"
+     },
+     {
+      "name": "campaignDeliveries"
+     },
+     {
+      "name": "campaignDelivery"
+     },
+     {
+      "name": "campaignDeliveriesGroupBy"
+     },
+     {
+      "name": "companies"
+     },
+     {
+      "name": "company"
+     },
+     {
+      "name": "companyDuplicates"
+     },
+     {
+      "name": "companiesGroupBy"
+     },
+     {
+      "name": "dashboards"
+     },
+     {
+      "name": "dashboard"
+     },
+     {
+      "name": "dashboardsGroupBy"
+     },
+     {
+      "name": "messages"
+     },
+     {
+      "name": "message"
+     },
+     {
+      "name": "messagesGroupBy"
+     },
+     {
+      "name": "messageCampaigns"
+     },
+     {
+      "name": "messageCampaign"
+     },
+     {
+      "name": "messageCampaignsGroupBy"
+     },
+     {
+      "name": "messageChannelMessageAssociations"
+     },
+     {
+      "name": "messageChannelMessageAssociation"
+     },
+     {
+      "name": "messageChannelMessageAssociationsGroupBy"
+     },
+     {
+      "name": "messageChannelMessageAssociationMessageFolders"
+     },
+     {
+      "name": "messageChannelMessageAssociationMessageFolder"
+     },
+     {
+      "name": "messageChannelMessageAssociationMessageFoldersGroupBy"
+     },
+     {
+      "name": "messageLists"
+     },
+     {
+      "name": "messageList"
+     },
+     {
+      "name": "messageListsGroupBy"
+     },
+     {
+      "name": "messageListMembers"
+     },
+     {
+      "name": "messageListMember"
+     },
+     {
+      "name": "messageListMembersGroupBy"
+     },
+     {
+      "name": "messageParticipants"
+     },
+     {
+      "name": "messageParticipant"
+     },
+     {
+      "name": "messageParticipantsGroupBy"
+     },
+     {
+      "name": "messageSuppressions"
+     },
+     {
+      "name": "messageSuppression"
+     },
+     {
+      "name": "messageSuppressionsGroupBy"
+     },
+     {
+      "name": "messageThreads"
+     },
+     {
+      "name": "messageThread"
+     },
+     {
+      "name": "messageThreadsGroupBy"
+     },
+     {
+      "name": "messageThreadTargets"
+     },
+     {
+      "name": "messageThreadTarget"
+     },
+     {
+      "name": "messageThreadTargetsGroupBy"
+     },
+     {
+      "name": "notes"
+     },
+     {
+      "name": "note"
+     },
+     {
+      "name": "notesGroupBy"
+     },
+     {
+      "name": "noteTargets"
+     },
+     {
+      "name": "noteTarget"
+     },
+     {
+      "name": "noteTargetsGroupBy"
+     },
+     {
+      "name": "opportunities"
+     },
+     {
+      "name": "opportunity"
+     },
+     {
+      "name": "opportunitiesGroupBy"
+     },
+     {
+      "name": "people"
+     },
+     {
+      "name": "person"
+     },
+     {
+      "name": "personDuplicates"
+     },
+     {
+      "name": "peopleGroupBy"
+     },
+     {
+      "name": "shortLinks"
+     },
+     {
+      "name": "shortLink"
+     },
+     {
+      "name": "shortLinksGroupBy"
+     },
+     {
+      "name": "tasks"
+     },
+     {
+      "name": "task"
+     },
+     {
+      "name": "tasksGroupBy"
+     },
+     {
+      "name": "taskTargets"
+     },
+     {
+      "name": "taskTarget"
+     },
+     {
+      "name": "taskTargetsGroupBy"
+     },
+     {
+      "name": "timelineActivities"
+     },
+     {
+      "name": "timelineActivity"
+     },
+     {
+      "name": "timelineActivitiesGroupBy"
+     },
+     {
+      "name": "workflowRuns"
+     },
+     {
+      "name": "workflowRun"
+     },
+     {
+      "name": "workflowRunsGroupBy"
+     },
+     {
+      "name": "workspaceMembers"
+     },
+     {
+      "name": "workspaceMember"
+     },
+     {
+      "name": "workspaceMembersGroupBy"
+     }
+    ]
+   }
+  }
+ },
+ "cw-type": {
+  "data": {
+   "__type": null
+  }
+ },
+ "atc-type": {
+  "data": {
+   "__type": null
+  }
+ },
+ "atc-run": {
+  "errors": [
+   {
+    "message": "Field \"AnswerToolCallInput.threadId\" of required type \"UUID!\" was not provided.",
+    "locations": [
+     {
+      "line": 1,
+      "column": 34
+     }
+    ],
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "Field \"AnswerToolCallInput.response\" of required type \"JSON!\" was not provided.",
+    "locations": [
+     {
+      "line": 1,
+      "column": 34
+     }
+    ],
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "Field \"answer\" is not defined by type \"AnswerToolCallInput\".",
+    "locations": [
+     {
+      "line": 1,
+      "column": 87
+     }
+    ],
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   }
+  ]
+ }
+}

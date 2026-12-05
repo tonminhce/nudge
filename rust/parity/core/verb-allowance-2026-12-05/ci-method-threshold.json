@@ -1,0 +1,236 @@
+{
+ "capturedAt": 1796437472,
+ "target": "http://127.0.0.1:3001",
+ "legs": {
+  "typename-plain": {
+   "sentLen": 32,
+   "responses": {
+    "PUT": {
+     "status": 405,
+     "bytes": 107,
+     "len": 32,
+     "ct": "application/json; charset=utf-8",
+     "allow": "GET, POST",
+     "te": null,
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":"
+    },
+    "POST": {
+     "status": 200,
+     "bytes": 31,
+     "len": 32,
+     "ct": "application/json; charset=utf-8",
+     "allow": null,
+     "te": null,
+     "body": "{\"data\":{\"__typename\":\"Query\"}}"
+    }
+   }
+  },
+  "typename-pad40": {
+   "sentLen": 47,
+   "responses": {
+    "PUT": {
+     "status": 405,
+     "bytes": 107,
+     "len": 47,
+     "ct": "application/json; charset=utf-8",
+     "allow": "GET, POST",
+     "te": null,
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":"
+    },
+    "POST": {
+     "status": 200,
+     "bytes": 31,
+     "len": 47,
+     "ct": "application/json; charset=utf-8",
+     "allow": null,
+     "te": null,
+     "body": "{\"data\":{\"__typename\":\"Query\"}}"
+    }
+   }
+  },
+  "typename-pad60": {
+   "sentLen": 75,
+   "responses": {
+    "PUT": {
+     "status": 405,
+     "bytes": 107,
+     "len": 75,
+     "ct": "application/json; charset=utf-8",
+     "allow": "GET, POST",
+     "te": null,
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":"
+    },
+    "POST": {
+     "status": 200,
+     "bytes": 31,
+     "len": 75,
+     "ct": "application/json; charset=utf-8",
+     "allow": null,
+     "te": null,
+     "body": "{\"data\":{\"__typename\":\"Query\"}}"
+    }
+   }
+  },
+  "typename-pad120": {
+   "sentLen": 135,
+   "responses": {
+    "PUT": {
+     "status": 405,
+     "bytes": 107,
+     "len": 135,
+     "ct": "application/json; charset=utf-8",
+     "allow": "GET, POST",
+     "te": null,
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":"
+    },
+    "POST": {
+     "status": 200,
+     "bytes": 31,
+     "len": 135,
+     "ct": "application/json; charset=utf-8",
+     "allow": null,
+     "te": null,
+     "body": "{\"data\":{\"__typename\":\"Query\"}}"
+    }
+   }
+  },
+  "people-tight": {
+   "sentLen": 38,
+   "responses": {
+    "PUT": {
+     "status": 200,
+     "bytes": 36,
+     "len": 38,
+     "ct": "application/json",
+     "allow": null,
+     "te": "chunked",
+     "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+    },
+    "POST": {
+     "status": 200,
+     "bytes": 36,
+     "len": 38,
+     "ct": "application/json",
+     "allow": null,
+     "te": "chunked",
+     "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+    }
+   }
+  },
+  "people-plain": {
+   "sentLen": 43,
+   "responses": {
+    "PUT": {
+     "status": 200,
+     "bytes": 36,
+     "len": 43,
+     "ct": "application/json",
+     "allow": null,
+     "te": "chunked",
+     "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+    },
+    "POST": {
+     "status": 200,
+     "bytes": 36,
+     "len": 43,
+     "ct": "application/json",
+     "allow": null,
+     "te": "chunked",
+     "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+    }
+   }
+  },
+  "roles-plain": {
+   "sentLen": 42,
+   "responses": {
+    "PUT": {
+     "status": 405,
+     "bytes": 107,
+     "len": 42,
+     "ct": "application/json; charset=utf-8",
+     "allow": "GET, POST",
+     "te": null,
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":"
+    },
+    "POST": {
+     "status": 200,
+     "bytes": 160,
+     "len": 42,
+     "ct": "application/json; charset=utf-8",
+     "allow": null,
+     "te": null,
+     "body": "{\"errors\":[{\"message\":\"Cannot query field \\\"roles\\\" on type \\\"Query\\\".\",\"locations\":[{\"lin"
+    }
+   }
+  },
+  "form-people": {
+   "sentLen": 54,
+   "responses": {
+    "PUT": {
+     "status": 400,
+     "bytes": 110,
+     "len": 54,
+     "ct": "application/json; charset=utf-8",
+     "allow": null,
+     "te": null,
+     "body": "{\"message\":\"Unexpected token 'q', \\\"query=quer\\\"... is not valid JSON\",\"error\":\"Bad Reques"
+    },
+    "POST": {
+     "status": 400,
+     "bytes": 110,
+     "len": 54,
+     "ct": "application/json; charset=utf-8",
+     "allow": null,
+     "te": null,
+     "body": "{\"message\":\"Unexpected token 'q', \\\"query=quer\\\"... is not valid JSON\",\"error\":\"Bad Reques"
+    }
+   }
+  },
+  "form-typename": {
+   "sentLen": 33,
+   "responses": {
+    "PUT": {
+     "status": 400,
+     "bytes": 110,
+     "len": 33,
+     "ct": "application/json; charset=utf-8",
+     "allow": null,
+     "te": null,
+     "body": "{\"message\":\"Unexpected token 'q', \\\"query=quer\\\"... is not valid JSON\",\"error\":\"Bad Reques"
+    },
+    "POST": {
+     "status": 400,
+     "bytes": 110,
+     "len": 33,
+     "ct": "application/json; charset=utf-8",
+     "allow": null,
+     "te": null,
+     "body": "{\"message\":\"Unexpected token 'q', \\\"query=quer\\\"... is not valid JSON\",\"error\":\"Bad Reques"
+    }
+   }
+  },
+  "form-typename-padded": {
+   "sentLen": 216,
+   "responses": {
+    "PUT": {
+     "status": 400,
+     "bytes": 110,
+     "len": 216,
+     "ct": "application/json; charset=utf-8",
+     "allow": null,
+     "te": null,
+     "body": "{\"message\":\"Unexpected token 'q', \\\"query=quer\\\"... is not valid JSON\",\"error\":\"Bad Reques"
+    },
+    "POST": {
+     "status": 400,
+     "bytes": 110,
+     "len": 216,
+     "ct": "application/json; charset=utf-8",
+     "allow": null,
+     "te": null,
+     "body": "{\"message\":\"Unexpected token 'q', \\\"query=quer\\\"... is not valid JSON\",\"error\":\"Bad Reques"
+    }
+   }
+  }
+ }
+}

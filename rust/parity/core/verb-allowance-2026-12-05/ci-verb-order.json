@@ -1,0 +1,113 @@
+{
+  "capturedAt": "2026-12-05T02:32:45Z",
+  "legs": {
+    "core-PUT-syntax-error": {
+      "method": "PUT",
+      "body": "{\"query\":\"{\"}",
+      "signed": true,
+      "result": {
+        "status": 405,
+        "bytes": 107,
+        "contentType": "application/json; charset=utf-8",
+        "allow": "GET, POST",
+        "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+      }
+    },
+    "core-PUT-variables-shape": {
+      "method": "PUT",
+      "body": "{\"query\":\"query{ people { totalCount } }\",\"variables\":5}",
+      "signed": true,
+      "result": {
+        "status": 200,
+        "bytes": 36,
+        "contentType": "application/json",
+        "allow": null,
+        "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+      }
+    },
+    "core-PUT-subscription": {
+      "method": "PUT",
+      "body": "{\"query\":\"subscription{ __typename }\"}",
+      "signed": true,
+      "result": {
+        "status": 405,
+        "bytes": 107,
+        "contentType": "application/json; charset=utf-8",
+        "allow": "GET, POST",
+        "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+      }
+    },
+    "core-PUT-typename-anon": {
+      "method": "PUT",
+      "body": "{\"query\":\"query{ __typename }\"}",
+      "signed": false,
+      "result": {
+        "status": 200,
+        "bytes": 218,
+        "contentType": "application/json",
+        "allow": null,
+        "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}"
+      }
+    },
+    "core-PUT-unknown-root-anon": {
+      "method": "PUT",
+      "body": "{\"query\":\"query{ bogusZz { id } }\"}",
+      "signed": false,
+      "result": {
+        "status": 200,
+        "bytes": 218,
+        "contentType": "application/json",
+        "allow": null,
+        "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}"
+      }
+    },
+    "core-PUT-empty-json-anon": {
+      "method": "PUT",
+      "body": "{}",
+      "signed": false,
+      "result": {
+        "status": 200,
+        "bytes": 218,
+        "contentType": "application/json",
+        "allow": null,
+        "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}"
+      }
+    },
+    "core-PUT-media-type": {
+      "method": "PUT",
+      "body": "{\"query\":\"query{ people { totalCount } }\"}",
+      "signed": true,
+      "result": {
+        "status": 405,
+        "bytes": 107,
+        "contentType": "application/json; charset=utf-8",
+        "allow": "GET, POST",
+        "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+      }
+    },
+    "core-PATCH-record": {
+      "method": "PATCH",
+      "body": "{\"query\":\"query{ people { totalCount } }\"}",
+      "signed": true,
+      "result": {
+        "status": 200,
+        "bytes": 36,
+        "contentType": "application/json",
+        "allow": null,
+        "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+      }
+    },
+    "core-PUT-mutation-shape": {
+      "method": "PUT",
+      "body": "{\"query\":\"mutation{ updateOnePerson(data:{}){ id } }\"}",
+      "signed": true,
+      "result": {
+        "status": 405,
+        "bytes": 107,
+        "contentType": "application/json; charset=utf-8",
+        "allow": "GET, POST",
+        "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+      }
+    }
+  }
+}

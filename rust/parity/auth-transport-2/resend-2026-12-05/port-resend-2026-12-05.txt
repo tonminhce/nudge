@@ -1,0 +1,10 @@
+BOOT=ok pg=nudge_ui_parity
+MINT ACCESS http=200 len=590
+REST dead-uuid -> http=403 ct=application/json; charset=utf-8 body={'statusCode': 403, 'messages': ['Invalid appToken'], 'error': 'INVALID_INVITATION'}
+GRAPHQL dead-uuid -> http=200 code=INTERNAL_SERVER_ERROR sub=INVALID_INVITATION msg=Invalid appToken
+REST non-uuid -> http=422 ct=text/plain; charset=utf-8 body=Failed to deserialize the JSON body into the target type: appTokenId: UUID parsing failed: invalid character: found `n` at 0 at line 1 column 27
+GRAPHQL non-uuid -> http=200 code=INTERNAL_SERVER_ERROR sub=None msg=invalid input syntax for type uuid: "not-a-uuid"
+GRAPHQL anonymous -> http=200 code=UNAUTHENTICATED sub=UNAUTHENTICATED msg=Missing authentication token
+REST anonymous -> http=401 body={'statusCode': 401, 'messages': ['Missing authentication token'], 'error': 'UNAUTHENTICATED'}
+CONTROL GET /auth/roles -> http=200
+BOOT_STOPPED=1

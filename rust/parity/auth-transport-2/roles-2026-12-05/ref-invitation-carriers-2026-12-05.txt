@@ -1,0 +1,9 @@
+REF mutation createApiKey args=[('input', 'CreateApiKeyInput')] -> ApiKey
+REF mutation revokeApiKey args=[('input', 'RevokeApiKeyInput')] -> ApiKey
+REF mutation deleteWorkspaceInvitation args=[('appTokenId', 'String')] -> String
+REF mutation resendWorkspaceInvitation args=[('appTokenId', 'String')] -> SendInvitations
+REF mutation sendInvitations args=[('emails', 'NON_NULL'), ('roleId', 'UUID')] -> SendInvitations
+REF mutation generateApiKeyToken args=[('apiKeyId', 'UUID'), ('expiresAt', 'String')] -> ApiKeyToken
+REF SendInvitations -> [('success', 'Boolean'), ('errors', 'NON_NULL'), ('result', 'NON_NULL')]
+REF dead-appTokenId http=200 -> {'errors': [{'message': 'Cannot query field "count" on type "SendInvitations".', 'locations': [{'line': 1, 'column': 78}], 'extensions': {'code': 'GRAPHQL_VALIDATION_FAILED'}}, {'message': 'Cannot query field "count" on type "WorkspaceInvitation".', 'locations': [{'line': 1, 'column': 92}], 'extensi
+REF UUID-arg form http=200 -> {'errors': [{'message': 'Cannot query field "count" on type "SendInvitations".', 'locations': [{'line': 1, 'column': 65}], 'extensions': {'code': 'GRAPHQL_VALIDATION_FAILED'}}, {'message': 'Variable "

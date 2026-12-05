@@ -7,27 +7,18 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde_json::json;
 use std::net::SocketAddr;
-use uuid::Uuid;
 
 use super::error::AuthResult;
-use super::middleware::AuthContext;
-use super::service::{self, CredentialsInput, LoginTokenInput, SignUpInput};
+use super::service::{self, LoginTokenInput, SignUpInput};
 use super::session::{self, CreationOrigin, SessionRequestContext};
-use crate::permissions::user_workspace_permissions_for_auth;
 use crate::state::AppState;
 
 pub fn router() -> Router<AppState> {
     Router::new()
         .route("/auth/sign-up", post(sign_up))
-        .route("/auth/login-token", post(login_token))
         .route("/auth/tokens", post(auth_tokens))
         .route("/auth/token", post(renew_token))
         .route("/auth/sign-out", post(sign_out))
-        .route("/auth/me", get(me))
-        .route("/auth/roles", get(roles))
-        .route("/auth/api-keys", post(create_api_key))
-        .route("/auth/api-keys/token", post(api_key_token))
-        .route("/auth/api-keys/revoke", post(revoke_api_key))
         .route("/auth/apps/client-metadata.json", get(apps_client_metadata))
         .merge(super::two_factor::router())
         .merge(super::account_tokens::router())
@@ -84,15 +75,6 @@ async fn sign_up(
         }),
         cookies,
     ))
-}
-
-async fn login_token(
-    State(state): State<AppState>,
-    Json(input): Json<CredentialsInput>,
-) -> AuthResult<Json<serde_json::Value>> {
-    let login_token = service::get_login_token_from_credentials(&state, input).await?;
-
-    Ok(Json(json!({ "loginToken": login_token })))
 }
 
 async fn auth_tokens(
@@ -170,79 +152,6 @@ async fn sign_out(
     ))
 }
 
-async fn roles(
-    State(state): State<AppState>,
-    context: AuthContext,
-) -> AuthResult<Json<serde_json::Value>> {
-    let workspace_id = super::api_keys::workspace_id_from(&context)?;
-
-    let roles = super::api_keys::roles_json(&state, workspace_id).await?;
-
-    Ok(Json(roles))
-}
-
-async fn create_api_key(
-    State(state): State<AppState>,
-    context: AuthContext,
-    Json(input): Json<super::api_keys::CreateApiKeyInput>,
-) -> AuthResult<(StatusCode, Json<serde_json::Value>)> {
-    let workspace_id = super::api_keys::workspace_id_from(&context)?;
-
-    let created = super::api_keys::create_api_key(&state, workspace_id, input).await?;
-
-    Ok((
-        StatusCode::CREATED,
-        Json(json!({
-            "apiKey": {
-                "id": created.id,
-                "name": created.name,
-                "expiresAt": created.expires_at.to_rfc3339(),
-            },
-        })),
-    ))
-}
-
-async fn api_key_token(
-    State(state): State<AppState>,
-    context: AuthContext,
-    Json(input): Json<super::api_keys::ApiKeyTokenInput>,
-) -> AuthResult<Json<serde_json::Value>> {
-    let workspace_id = super::api_keys::workspace_id_from(&context)?;
-
-    let token = super::api_keys::generate_api_key_token(
-        &state,
-        workspace_id,
-        input.api_key_id,
-        match &input.expires_at {
-            Some(raw) => Some(
-                chrono::DateTime::parse_from_rfc3339(raw)
-                    .map_err(|_| {
-                        super::error::AuthError::invalid_input("expiresAt must be an ISO 8601 date")
-                    })?
-                    .with_timezone(&chrono::Utc),
-            ),
-            None => None,
-        },
-    )
-    .await?;
-
-    Ok(Json(json!({ "token": token })))
-}
-
-async fn revoke_api_key(
-    State(state): State<AppState>,
-    context: AuthContext,
-    Json(input): Json<super::api_keys::RevokeApiKeyInput>,
-) -> AuthResult<Json<serde_json::Value>> {
-    let workspace_id = super::api_keys::workspace_id_from(&context)?;
-
-    let revoked = super::api_keys::revoke_api_key(&state, workspace_id, input.id).await?;
-
-    Ok(Json(json!({
-        "apiKey": super::api_keys::api_key_json(&revoked),
-    })))
-}
-
 const CLIENT_SOFTWARE_VERSION: &str = "2.61.0";
 const CLIENT_METADATA_CONTENT_TYPE: &str = "application/json; charset=utf-8";
 const CLIENT_METADATA_CACHE_CONTROL: &str = "public, max-age=3600";
@@ -280,70 +189,6 @@ async fn apps_client_metadata(State(state): State<AppState>) -> Response {
     );
 
     response
-}
-
-async fn me(
-    State(state): State<AppState>,
-    context: AuthContext,
-) -> AuthResult<Json<serde_json::Value>> {
-    let user_id = context
-        .user_id
-        .ok_or_else(|| super::error::AuthError::unauthenticated("Token invalid."))?;
-
-    let user: Option<(Uuid, String, Option<String>, Option<String>)> = sqlx::query_as(
-        "SELECT id, email::text, \"firstName\", \"lastName\" \
-         FROM core.\"user\" WHERE id = $1 AND \"deletedAt\" IS NULL",
-    )
-    .bind(user_id)
-    .fetch_optional(&state.core_pool)
-    .await?;
-
-    let (id, email, first_name, last_name) =
-        user.ok_or_else(|| super::error::AuthError::user_not_found("User not found"))?;
-
-    let workspace = match context.workspace_id {
-        Some(workspace_id) => {
-            let row: Option<(Uuid, Option<String>, String)> = sqlx::query_as(
-                "SELECT id, \"displayName\", subdomain \
-                 FROM core.\"workspace\" WHERE id = $1 AND \"deletedAt\" IS NULL",
-            )
-            .bind(workspace_id)
-            .fetch_optional(&state.core_pool)
-            .await?;
-
-            row.map(|(id, display_name, subdomain)| {
-                json!({
-                    "id": id,
-                    "displayName": display_name,
-                    "subdomain": subdomain,
-                })
-            })
-        }
-        None => None,
-    };
-
-    let permissions = user_workspace_permissions_for_auth(&state, &context)
-        .await
-        .map_err(|error| super::error::AuthError::internal(error.message))?;
-
-    Ok(Json(json!({
-        "user": {
-            "id": id,
-            "email": email,
-            "firstName": first_name.unwrap_or_default(),
-            "lastName": last_name.unwrap_or_default(),
-        },
-        "workspace": workspace,
-        "permissions": permissions,
-        "authContext": {
-            "tokenType": format!("{:?}", context.token_type),
-            "userWorkspaceId": context.user_workspace_id,
-            "workspaceMemberId": context.workspace_member_id,
-            "apiKeyId": context.api_key_id,
-            "authProvider": context.auth_provider,
-            "isImpersonating": context.is_impersonating,
-        },
-    })))
 }
 
 #[cfg(test)]
@@ -429,5 +274,116 @@ mod tests {
 
         assert!(!router.contains("/auth/check-user"));
         assert!(!product.contains("async fn check_user"));
+    }
+
+    #[test]
+    fn the_current_user_flow_is_routed_on_the_metadata_plane_only() {
+        let source = include_str!("routes.rs");
+        let product = source.split("#[cfg(test)]").next().expect("product region");
+        let start = product.find("pub fn router()").expect("router");
+        let router = &product[start..start + product[start..].find("\n}").expect("router end")];
+        let dispatcher = include_str!("../metadata/api/handlers.rs");
+
+        assert!(
+            !router.contains("/auth/me"),
+            "the REST identity route must stay dropped: metadata currentUser carries it"
+        );
+        assert!(!product.contains("async fn me("));
+        assert!(
+            dispatcher.contains("\"currentUser\" if ctx.is_query => current_user(ctx).await"),
+            "the identity root has no metadata dispatch arm while the REST route is gone"
+        );
+    }
+
+    #[test]
+    fn the_credentials_to_login_token_flow_is_routed_on_the_metadata_plane_only() {
+        let source = include_str!("routes.rs");
+        let product = source.split("#[cfg(test)]").next().expect("product region");
+        let start = product.find("pub fn router()").expect("router");
+        let router = &product[start..start + product[start..].find("\n}").expect("router end")];
+        let dispatcher = include_str!("../metadata/api/handlers.rs");
+
+        assert!(
+            !router.contains("/auth/login-token"),
+            "the REST credential route must stay dropped: metadata getLoginTokenFromCredentials carries it"
+        );
+        assert!(!product.contains("async fn login_token("));
+        assert!(
+            dispatcher.contains("async fn get_login_token_from_credentials("),
+            "the credentials root has no metadata implementation"
+        );
+        assert!(
+            dispatcher.contains("GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD =>"),
+            "the metadata carrier loses its dispatch arm while the REST route is gone"
+        );
+    }
+
+    #[test]
+    fn the_roles_flow_is_routed_on_the_metadata_plane_only() {
+        let source = include_str!("routes.rs");
+        let product = source.split("#[cfg(test)]").next().expect("product region");
+        let start = product.find("pub fn router()").expect("router");
+        let router = &product[start..start + product[start..].find("\n}").expect("router end")];
+        let dispatcher = include_str!("../metadata/api/handlers.rs");
+        let api_keys = include_str!("api_keys.rs");
+
+        assert!(
+            !router.contains("/auth/roles"),
+            "the REST roles route must stay dropped: metadata getRoles carries it"
+        );
+        assert!(!product.contains("async fn roles("));
+        assert!(
+            !api_keys.contains("fn roles_json("),
+            "the REST-only roles payload survives with no route to serve it"
+        );
+        assert!(
+            dispatcher.contains("\"getRoles\""),
+            "the metadata carrier root has no dispatch reference"
+        );
+        assert!(
+            dispatcher.contains("super::roles::dispatch"),
+            "the metadata carrier loses its dispatch target while the REST route is gone"
+        );
+    }
+
+    #[test]
+    fn the_api_key_flows_are_routed_on_the_metadata_plane_only() {
+        let source = include_str!("routes.rs");
+        let product = source.split("#[cfg(test)]").next().expect("product region");
+        let start = product.find("pub fn router()").expect("router");
+        let router = &product[start..start + product[start..].find("\n}").expect("router end")];
+        let dispatcher = include_str!("../metadata/api/handlers.rs");
+        let api_keys = include_str!("api_keys.rs");
+
+        assert!(
+            !router.contains("/auth/api-keys"),
+            "the REST api-key routes must stay dropped: metadata createApiKey, generateApiKeyToken and revokeApiKey carry them"
+        );
+        assert!(!product.contains("async fn create_api_key("));
+        assert!(!product.contains("async fn api_key_token("));
+        assert!(!product.contains("async fn revoke_api_key("));
+        assert!(
+            dispatcher
+                .contains("\"createApiKey\" if !ctx.is_query => create_api_key_root(ctx).await"),
+            "createApiKey loses its dispatch arm while the REST route is gone"
+        );
+        assert!(
+            dispatcher
+                .contains("\"generateApiKeyToken\" if !ctx.is_query => generate_api_key_token_root(ctx).await"),
+            "generateApiKeyToken loses its dispatch arm while the REST route is gone"
+        );
+        assert!(
+            dispatcher
+                .contains("\"revokeApiKey\" if !ctx.is_query => revoke_api_key_root(ctx).await"),
+            "revokeApiKey loses its dispatch arm while the REST route is gone"
+        );
+        assert!(
+            !api_keys.contains("pub struct ApiKeyTokenInput"),
+            "the api-key body DTOs existed only to deserialize the dropped routes"
+        );
+        assert!(
+            !api_keys.contains("pub struct RevokeApiKeyInput"),
+            "the api-key body DTOs existed only to deserialize the dropped routes"
+        );
     }
 }

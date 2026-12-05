@@ -1,0 +1,180 @@
+{
+ "coreQueryCount": 116,
+ "legs": [
+  {
+   "root": "search",
+   "in_schema": false,
+   "executable": true,
+   "ghost": true,
+   "firstError": "Field \"search\" of type \"SearchResultConnection!\" must have a selection of subfields. Did you mean \"search { ... }\"?"
+  },
+  {
+   "root": "currentUser",
+   "in_schema": false,
+   "executable": false,
+   "ghost": false,
+   "firstError": "Cannot query field \"currentUser\" on type \"Query\"."
+  },
+  {
+   "root": "currentWorkspace",
+   "in_schema": false,
+   "executable": false,
+   "ghost": false,
+   "firstError": "Cannot query field \"currentWorkspace\" on type \"Query\"."
+  },
+  {
+   "root": "recordPermissions",
+   "in_schema": false,
+   "executable": false,
+   "ghost": false,
+   "firstError": "Cannot query field \"recordPermissions\" on type \"Query\"."
+  },
+  {
+   "root": "createFileUpload",
+   "in_schema": false,
+   "executable": false,
+   "ghost": false,
+   "firstError": "Cannot query field \"createFileUpload\" on type \"Query\"."
+  },
+  {
+   "root": "completeFileUpload",
+   "in_schema": false,
+   "executable": false,
+   "ghost": false,
+   "firstError": "Cannot query field \"completeFileUpload\" on type \"Query\"."
+  },
+  {
+   "root": "abortFileUpload",
+   "in_schema": false,
+   "executable": false,
+   "ghost": false,
+   "firstError": "Cannot query field \"abortFileUpload\" on type \"Query\"."
+  },
+  {
+   "root": "coreWorkflows",
+   "in_schema": false,
+   "executable": true,
+   "ghost": true,
+   "firstError": "Field \"coreWorkflows\" of type \"CoreWorkflowConnection!\" must have a selection of subfields. Did you mean \"coreWorkflows { ... }\"?"
+  },
+  {
+   "root": "answerToolCall",
+   "in_schema": false,
+   "executable": false,
+   "ghost": false,
+   "firstError": "Cannot query field \"answerToolCall\" on type \"Query\"."
+  },
+  {
+   "root": "objects",
+   "in_schema": false,
+   "executable": false,
+   "ghost": false,
+   "firstError": "Cannot query field \"objects\" on type \"Query\"."
+  },
+  {
+   "root": "workflows",
+   "in_schema": false,
+   "executable": false,
+   "ghost": false,
+   "firstError": "Cannot query field \"workflows\" on type \"Query\". Did you mean \"coreWorkflows\"?"
+  },
+  {
+   "root": "dashboards",
+   "in_schema": true,
+   "executable": true,
+   "ghost": false,
+   "firstError": ""
+  },
+  {
+   "root": "people",
+   "in_schema": true,
+   "executable": true,
+   "ghost": false,
+   "firstError": ""
+  },
+  {
+   "root": "person",
+   "in_schema": true,
+   "executable": true,
+   "ghost": false,
+   "firstError": "Missing filter argument"
+  },
+  {
+   "root": "workflowRuns",
+   "in_schema": true,
+   "executable": true,
+   "ghost": false,
+   "firstError": ""
+  },
+  {
+   "root": "getToolIndex",
+   "in_schema": false,
+   "executable": false,
+   "ghost": false,
+   "firstError": "Cannot query field \"getToolIndex\" on type \"Query\"."
+  },
+  {
+   "root": "gettingStartedWorkflowPreviews",
+   "in_schema": false,
+   "executable": false,
+   "ghost": false,
+   "firstError": "Cannot query field \"gettingStartedWorkflowPreviews\" on type \"Query\"."
+  },
+  {
+   "root": "uploadAppTarball",
+   "in_schema": false,
+   "executable": false,
+   "ghost": false,
+   "firstError": "Cannot query field \"uploadAppTarball\" on type \"Query\"."
+  },
+  {
+   "root": "restoreWorkspaceMember",
+   "in_schema": false,
+   "executable": true,
+   "ghost": true,
+   "firstError": "Missing required argument: \"id\" (UUID)"
+  },
+  {
+   "root": "createWorkspaceMember",
+   "in_schema": false,
+   "executable": true,
+   "ghost": true,
+   "firstError": "Missing required argument: \"data\" (object)"
+  },
+  {
+   "root": "mutation:createFileUpload",
+   "in_schema": false,
+   "executable": false,
+   "ghost": false,
+   "firstError": "Cannot query field \"createFileUpload\" on type \"Mutation\"."
+  },
+  {
+   "root": "mutation:completeFileUpload",
+   "in_schema": false,
+   "executable": false,
+   "ghost": false,
+   "firstError": "Cannot query field \"completeFileUpload\" on type \"Mutation\"."
+  },
+  {
+   "root": "mutation:abortFileUpload",
+   "in_schema": false,
+   "executable": false,
+   "ghost": false,
+   "firstError": "Cannot query field \"abortFileUpload\" on type \"Mutation\"."
+  },
+  {
+   "root": "mutation:answerToolCall",
+   "in_schema": false,
+   "executable": true,
+   "ghost": true,
+   "firstError": "Field \"answerToolCall\" of type \"AnswerToolCallResult!\" must have a selection of subfields. Did you mean \"answerToolCall { ... }\"?"
+  },
+  {
+   "root": "mutation:coreWorkflows",
+   "in_schema": false,
+   "executable": false,
+   "ghost": false,
+   "firstError": "Cannot query field \"coreWorkflows\" on type \"Mutation\". Did you mean \"deleteCoreWorkflows\"?"
+  }
+ ]
+}

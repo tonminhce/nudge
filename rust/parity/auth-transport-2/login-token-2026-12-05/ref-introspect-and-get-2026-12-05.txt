@@ -1,0 +1,29 @@
+REF  Mutation  getLoginTokenFromCredentials                         args=6 (email:String!, password:String!, captchaToken:String, locale:String, verifyEmailRedirectPath:String, origin:String!) -> LoginToken!
+REF  Mutation  getAuthTokensFromLoginToken                          args=2 (loginToken:String!, origin:String!) -> AuthTokens!
+REF  Mutation  signIn                                               args=5 (email:String!, password:String!, captchaToken:String, locale:String, verifyEmailRedirectPath:String) -> AvailableWorkspacesAndAccessTokens!
+REF  Mutation  signUp                                               args=6 (email:String!, password:String!, captchaToken:String, locale:String, verifyEmailRedirectPath:String, affiliatePartnerName:String) -> AvailableWorkspacesAndAccessTokens!
+REF  Mutation  renewToken                                           args=1 (appToken:String!) -> AuthTokens!
+REF  Mutation  signOut                                              args=1 (refreshToken:String) -> Boolean!
+REF  Mutation  verifyEmailAndGetLoginToken                          args=4 (emailVerificationToken:String!, email:String!, captchaToken:String, origin:String!) -> VerifyEmailAndGetLoginToken!
+REF  Mutation  resendWorkspaceInvitation                            args=1 (appTokenId:String!) -> SendInvitations!
+REF  Mutation  createApiKey                                         args=1 (input:CreateApiKeyInput!) -> ApiKey!
+REF  Mutation  generateApiKeyToken                                  args=2 (apiKeyId:UUID!, expiresAt:String!) -> ApiKeyToken!
+REF  Mutation  revokeApiKey                                         args=1 (input:RevokeApiKeyInput!) -> ApiKey
+REF  Mutation  deleteWorkspaceInvitation                            args=1 (appTokenId:String!) -> String!
+REF  Mutation  sendInvitations                                      args=2 (emails:[String!]!, roleId:UUID) -> SendInvitations!
+REF  Mutation  getAuthTokensFromSSOExchangeToken                    args=1 (ssoExchangeToken:String!) -> AuthTokens!
+REF  Query     currentUser                                          args=0 () -> User!
+REF  Query     currentWorkspace                                     args=0 () -> Workspace!
+REF  Query     getRoles                                             args=0 () -> [Role!]!
+REF  Query     twoFactorAuthenticationBackupCodeStatus              args=0 () -> TwoFactorAuthenticationBackupCodeStatus!
+
+REF  GET /auth/login-token                http=404 ct=application/json; charset=utf-8 {"message":"Cannot GET /auth/login-token","error":"Not Found","statusCode":404}
+REF  GET /auth/tokens                     http=404 ct=application/json; charset=utf-8 {"message":"Cannot GET /auth/tokens","error":"Not Found","statusCode":404}
+REF  GET /auth/token                      http=404 ct=application/json; charset=utf-8 {"message":"Cannot GET /auth/token","error":"Not Found","statusCode":404}
+REF  GET /auth/sign-out                   http=404 ct=application/json; charset=utf-8 {"message":"Cannot GET /auth/sign-out","error":"Not Found","statusCode":404}
+REF  GET /auth/sign-up                    http=404 ct=application/json; charset=utf-8 {"message":"Cannot GET /auth/sign-up","error":"Not Found","statusCode":404}
+REF  GET /auth/me                         http=404 ct=application/json; charset=utf-8 {"message":"Cannot GET /auth/me","error":"Not Found","statusCode":404}
+REF  GET /auth/roles                      http=404 ct=application/json; charset=utf-8 {"message":"Cannot GET /auth/roles","error":"Not Found","statusCode":404}
+REF  GET /auth/api-keys                   http=404 ct=application/json; charset=utf-8 {"message":"Cannot GET /auth/api-keys","error":"Not Found","statusCode":404}
+REF  GET /auth/sso/exchange-token         http=404 ct=application/json; charset=utf-8 {"message":"Cannot GET /auth/sso/exchange-token","error":"Not Found","statusCode":404}
+REF  GET /auth/otp/provision              http=404 ct=application/json; charset=utf-8 {"message":"Cannot GET /auth/otp/provision","error":"Not Found","statusCode":404}

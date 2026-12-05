@@ -1,0 +1,40 @@
+{
+ "/metadata:deleteApplicationFiles": {
+  "status": 200,
+  "message": "Cannot query field \"deleteApplicationFiles\" on type \"Mutation\". Did you mean \"uploadApplicationFile\", \"deleteValidationR"
+ },
+ "/metadata:deleteFile": {
+  "status": 200,
+  "message": "Cannot query field \"deleteFile\" on type \"Mutation\". Did you mean \"deleteSkill\", \"deleteView\", \"deleteUser\", \"deleteOneFi"
+ },
+ "/metadata:abortFileUpload": {
+  "status": 200,
+  "message": "Cannot query field \"abortFileUpload\" on type \"Mutation\". Did you mean \"createFileUpload\" or \"completeFileUpload\"?"
+ },
+ "/metadata:cancelUpload": {
+  "status": 200,
+  "message": "Cannot query field \"cancelUpload\" on type \"Mutation\"."
+ },
+ "/graphql:deleteApplicationFiles": {
+  "status": 200,
+  "message": "Cannot query field \"deleteApplicationFiles\" on type \"Mutation\"."
+ },
+ "/graphql:deleteFile": {
+  "status": 200,
+  "message": "Cannot query field \"deleteFile\" on type \"Mutation\"."
+ },
+ "/graphql:abortFileUpload": {
+  "status": 200,
+  "message": "Cannot query field \"abortFileUpload\" on type \"Mutation\"."
+ },
+ "/graphql:cancelUpload": {
+  "status": 200,
+  "message": "Cannot query field \"cancelUpload\" on type \"Mutation\"."
+ },
+ "metadata_deleteOne_probe": {
+  "deleteOneFile": "Cannot query field \"deleteOneFile\" on type \"Mutation\". Did you mean \"deleteOneField\", \"deleteOneRole\", \"deleteOneIndex\", \"deleteOn",
+  "deleteManyFiles": "Cannot query field \"deleteManyFiles\" on type \"Mutation\". Did you mean \"deleteOneField\", \"deleteOneRole\", \"deleteViewField\", \"delet",
+  "updateOneFile": "Cannot query field \"updateOneFile\" on type \"Mutation\". Did you mean \"updateOneField\", \"updateOneRole\", \"createOneField\", \"createOn",
+  "createOneFile": "Cannot query field \"createOneFile\" on type \"Mutation\". Did you mean \"createOneField\", \"createOneRole\", \"createOneIndex\", \"createOn"
+ }
+}

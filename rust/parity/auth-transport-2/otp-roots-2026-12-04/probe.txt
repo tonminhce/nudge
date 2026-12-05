@@ -1,0 +1,24 @@
+BOOT_READY=1 PORT=3075
+--- the nine OTP roots, metadata plane, anonymous ---
+metadata  mutation { initiateOTPProvisioning { __typename } }              http=200  error=GRAPHQL_VALIDATION_FAILED subCode=None msg=Field "initiateOTPProvisioning" argument "loginToken" of type "String!" is required, but it was not provided.
+metadata  mutation { initiateOTPProvisioningForAuthenticatedUser { __typen http=200  error=UNAUTHENTICATED subCode=UNAUTHENTICATED msg=Missing authentication token
+metadata  mutation { verifyTwoFactorAuthenticationMethodForAuthenticatedUs http=200  error=GRAPHQL_VALIDATION_FAILED subCode=None msg=Field "verifyTwoFactorAuthenticationMethodForAuthenticatedUser" argument "otp" of type "String!" is required, but it was not provided.
+metadata  mutation { getAuthTokensFromOTP { __typename } }                 http=200  error=GRAPHQL_VALIDATION_FAILED subCode=None msg=Field "getAuthTokensFromOTP" argument "otp" of type "String!" is required, but it was not provided.
+metadata  mutation { getAuthTokensFromTwoFactorAuthenticationRecoveryCode  http=200  error=GRAPHQL_VALIDATION_FAILED subCode=None msg=Field "getAuthTokensFromTwoFactorAuthenticationRecoveryCode" argument "recoveryCode" of type "String!" is required, but it was not provided.
+metadata  mutation { generateTwoFactorAuthenticationBackupCodes { __typena http=200  error=UNAUTHENTICATED subCode=UNAUTHENTICATED msg=Missing authentication token
+metadata  mutation { twoFactorAuthenticationBackupCodeStatus { __typename  http=200  error=GRAPHQL_VALIDATION_FAILED subCode=None msg=Cannot query field "twoFactorAuthenticationBackupCodeStatus" on type "Mutation".
+metadata  mutation { deleteTwoFactorAuthenticationMethod { __typename } }  http=200  error=GRAPHQL_VALIDATION_FAILED subCode=None msg=Field "deleteTwoFactorAuthenticationMethod" argument "twoFactorAuthenticationMethodId" of type "UUID!" is required, but it was not provided.
+metadata  mutation { generateTwoFactorAuthenticationRecoveryCode { __typen http=200  error=GRAPHQL_VALIDATION_FAILED subCode=None msg=Field "generateTwoFactorAuthenticationRecoveryCode" argument "userId" of type "UUID!" is required, but it was not provided.
+--- same names as queries (the reference declares mutations; a query answer is also a refusal) ---
+metadata  query { initiateOTPProvisioning { __typename } }                 http=200  error=GRAPHQL_VALIDATION_FAILED subCode=None msg=Cannot query field "initiateOTPProvisioning" on type "Query".
+metadata  query { twoFactorAuthenticationBackupCodeStatus { __typename } } http=200  error=UNAUTHENTICATED subCode=UNAUTHENTICATED msg=Missing authentication token
+--- controls ---
+metadata  mutation { renewToken(refreshToken: "x") { accessToken } }       http=200  error=GRAPHQL_VALIDATION_FAILED subCode=None msg=Unknown argument "refreshToken" on field "Mutation.renewToken".
+metadata  mutation { getAuthTokensFromLoginToken(loginToken: "x", origin:  http=200  error=GRAPHQL_VALIDATION_FAILED subCode=None msg=Cannot query field "accessToken" on type "AuthTokens".
+metadata  mutation { definitelyNotARoot261 { __typename } }                http=200  error=GRAPHQL_VALIDATION_FAILED subCode=None msg=Cannot query field "definitelyNotARoot261" on type "Mutation".
+metadata  query { currentUser { id } }                                     http=200  error=UNAUTHENTICATED subCode=UNAUTHENTICATED msg=Missing authentication token
+graphql   mutation { initiateOTPProvisioning { __typename } }              http=200  error=UNAUTHENTICATED subCode=UNAUTHENTICATED msg=Authentication required
+graphql   mutation { signIn(email: "a@b.c", password: "x") { tokens { acce http=200  error=UNAUTHENTICATED subCode=UNAUTHENTICATED msg=Authentication required
+--- row census on the parity db (must be unchanged by an anonymous probe) ---
+two_factor_method_rows=25
+PROBE_DONE

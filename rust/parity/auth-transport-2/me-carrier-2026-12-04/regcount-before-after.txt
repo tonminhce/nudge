@@ -1,0 +1,92 @@
+=== before (6becd47c) ===
+account_tokens.rs: 4
+   :58 /auth/workspace-invitations
+   :62 /auth/workspace-invitations/resend
+   :66 /auth/workspace-invitations/delete
+   :70 /auth/workspace-invitations/accept
+routes.rs: 11
+   :21 /auth/sign-up
+   :22 /auth/login-token
+   :23 /auth/tokens
+   :24 /auth/token
+   :25 /auth/sign-out
+   :26 /auth/me
+   :27 /auth/roles
+   :28 /auth/api-keys
+   :29 /auth/api-keys/token
+   :30 /auth/api-keys/revoke
+   :31 /auth/apps/client-metadata.json
+sso.rs: 10
+   :120 /auth/google
+   :121 /auth/google/redirect
+   :122 /auth/microsoft
+   :123 /auth/microsoft/redirect
+   :124 /auth/oidc/login/{identityProviderId}
+   :125 /auth/oidc/callback
+   :126 /auth/saml/metadata/{identityProviderId}
+   :130 /auth/saml/login/{identityProviderId}
+   :131 /auth/saml/callback/{identityProviderId}
+   :135 /auth/sso/exchange-token
+two_factor.rs: 9
+   :1845 /auth/otp/provision
+   :1846 /auth/otp/provision-user
+   :1847 /auth/otp/verify
+   :1848 /auth/otp/tokens
+   :1849 /auth/otp/recovery/tokens
+   :1850 /auth/otp/backup-codes
+   :1851 /auth/otp/backup-codes/status
+   :1852 /auth/otp/method/delete
+   :1853 /auth/otp/recovery/generate
+workspace_lifecycle.rs: 5
+   :1577 /auth/workspace
+   :1578 /auth/workspace/activate
+   :1579 /auth/impersonate
+   :1580 /auth/impersonation/tokens
+   :1581 /auth/stop-impersonation
+TOTAL before = 39
+=== after (worktree) ===
+account_tokens.rs: 4
+   :58 /auth/workspace-invitations
+   :62 /auth/workspace-invitations/resend
+   :66 /auth/workspace-invitations/delete
+   :70 /auth/workspace-invitations/accept
+routes.rs: 10
+   :19 /auth/sign-up
+   :20 /auth/login-token
+   :21 /auth/tokens
+   :22 /auth/token
+   :23 /auth/sign-out
+   :24 /auth/roles
+   :25 /auth/api-keys
+   :26 /auth/api-keys/token
+   :27 /auth/api-keys/revoke
+   :28 /auth/apps/client-metadata.json
+sso.rs: 10
+   :120 /auth/google
+   :121 /auth/google/redirect
+   :122 /auth/microsoft
+   :123 /auth/microsoft/redirect
+   :124 /auth/oidc/login/{identityProviderId}
+   :125 /auth/oidc/callback
+   :126 /auth/saml/metadata/{identityProviderId}
+   :130 /auth/saml/login/{identityProviderId}
+   :131 /auth/saml/callback/{identityProviderId}
+   :135 /auth/sso/exchange-token
+two_factor.rs: 9
+   :1845 /auth/otp/provision
+   :1846 /auth/otp/provision-user
+   :1847 /auth/otp/verify
+   :1848 /auth/otp/tokens
+   :1849 /auth/otp/recovery/tokens
+   :1850 /auth/otp/backup-codes
+   :1851 /auth/otp/backup-codes/status
+   :1852 /auth/otp/method/delete
+   :1853 /auth/otp/recovery/generate
+workspace_lifecycle.rs: 5
+   :1577 /auth/workspace
+   :1578 /auth/workspace/activate
+   :1579 /auth/impersonate
+   :1580 /auth/impersonation/tokens
+   :1581 /auth/stop-impersonation
+TOTAL after = 38
+DELTA 39 -> 38

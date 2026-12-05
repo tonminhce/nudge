@@ -1,0 +1,26 @@
+== BASELINE (route dropped) ==
+
+== BASELINE rc=0 ==
+test auth::routes::tests::the_current_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_check_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2670 filtered out; finished in 0.00s
+BASELINE rc=0 failed_lines=0 result_lines=1
+== FLIP A: re-register /auth/me with the surviving roles handler ==
+25:        .route("/auth/me", get(roles))
+376:            !router.contains("/auth/me"),
+
+== FLIP_A rc=101 ==
+test auth::routes::tests::the_check_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_current_user_flow_is_routed_on_the_metadata_plane_only ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 2670 filtered out; finished in 0.00s
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_A rc=101 failed_lines=1 result_lines=1
+== RESTORE ==
+RESTORE_A cmp=byte_identical
+
+== RESTORED rc=0 ==
+test auth::routes::tests::the_current_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_check_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2670 filtered out; finished in 0.00s
+RESTORED rc=0 failed_lines=0 result_lines=1
+me_literals_left_in_routes_rs= 1

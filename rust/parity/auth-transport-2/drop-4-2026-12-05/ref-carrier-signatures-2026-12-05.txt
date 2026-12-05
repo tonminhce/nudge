@@ -1,0 +1,15 @@
+createApiKey                               http=200 GRAPHQL_VALIDATION_FAILED/None :: Field "CreateApiKeyInput.expiresAt" of required type "String!" was not provided.
+createApiKey                               http=200 GRAPHQL_VALIDATION_FAILED/None :: Field "CreateApiKeyInput.roleId" of required type "UUID!" was not provided.
+createApiKey-typed                         http=400 outcome={"errors":[{"message":"Variable \"$i\" of required type \"CreateApiKeyInput!\" was not provided.","extensions":{"http":{"status":400},"code"
+generateApiKeyToken                        http=200 GRAPHQL_VALIDATION_FAILED/None :: Field "generateApiKeyToken" argument "apiKeyId" of type "UUID!" is required, but it was not provided.
+generateApiKeyToken                        http=200 GRAPHQL_VALIDATION_FAILED/None :: Field "generateApiKeyToken" argument "expiresAt" of type "String!" is required, but it was not provided.
+deleteWorkspaceInvitation                  http=200 GRAPHQL_VALIDATION_FAILED/None :: Field "deleteWorkspaceInvitation" argument "appTokenId" of type "String!" is required, but it was not provided.
+twoFactorAuthenticationBackupCodeStatus    http=200 UNAUTHENTICATED/UNAUTHENTICATED :: Missing authentication token
+deleteTwoFactorAuthenticationMethod        http=200 GRAPHQL_VALIDATION_FAILED/None :: Field "deleteTwoFactorAuthenticationMethod" argument "twoFactorAuthenticationMethodId" of type "UUID!" is required, but it was not provided.
+
+=== well-formed shapes, anonymous (expect the guard, not validation) ===
+createApiKey                 http=200 UNAUTHENTICATED/UNAUTHENTICATED :: Missing authentication token
+generateApiKeyToken          http=200 UNAUTHENTICATED/UNAUTHENTICATED :: Missing authentication token
+deleteWorkspaceInvitation    http=200 UNAUTHENTICATED/UNAUTHENTICATED :: Missing authentication token
+backupCodeStatus             http=200 UNAUTHENTICATED/UNAUTHENTICATED :: Missing authentication token
+deleteTfaMethod              http=200 UNAUTHENTICATED/UNAUTHENTICATED :: Missing authentication token

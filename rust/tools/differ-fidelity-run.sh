@@ -106,6 +106,7 @@ python3 "$WORKTREE/rust/tools/mint-reference-token.py" /tmp/nudge-ref-creds.json
 python3 "$WORKTREE/rust/tools/api-surface-diff.py" --differ-fidelity-selftest
 python3 "$WORKTREE/rust/tools/api-surface-diff.py" --route-selftest
 python3 "$WORKTREE/rust/tools/api-surface-diff.py" --dispatch-clear-selftest
+python3 "$WORKTREE/rust/tools/api-surface-diff.py" --introspection-selftest
 
 # The generated ledger block goes to its own artifact file, not to rust/UI_PARITY.md: the shared
 # copy is rewritten by other lanes while this run is in flight, and a block rendered from a stale

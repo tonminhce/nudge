@@ -1,0 +1,23 @@
+=== REST: anonymous probe (404 = the reference does not serve it) ===
+POST /auth/sign-out                             http=404 body={"message":"Cannot POST /auth/sign-out","error":"Not Found","statusCode":404}
+GET  /auth/sign-out                             http=404 body={"message":"Cannot GET /auth/sign-out","error":"Not Found","statusCode":404}
+POST /auth/api-keys                             http=404 body={"message":"Cannot POST /auth/api-keys","error":"Not Found","statusCode":404}
+GET  /auth/api-keys                             http=404 body={"message":"Cannot GET /auth/api-keys","error":"Not Found","statusCode":404}
+POST /auth/api-keys/token                       http=404 body={"message":"Cannot POST /auth/api-keys/token","error":"Not Found","statusCode":404}
+POST /auth/api-keys/revoke                      http=404 body={"message":"Cannot POST /auth/api-keys/revoke","error":"Not Found","statusCode":404}
+POST /auth/workspace-invitations                http=404 body={"message":"Cannot POST /auth/workspace-invitations","error":"Not Found","statusCode":404}
+GET  /auth/workspace-invitations                http=404 body={"message":"Cannot GET /auth/workspace-invitations","error":"Not Found","statusCode":404}
+POST /auth/workspace-invitations/delete         http=404 body={"message":"Cannot POST /auth/workspace-invitations/delete","error":"Not Found","statusCod
+POST /auth/otp/recovery/tokens                  http=404 body={"message":"Cannot POST /auth/otp/recovery/tokens","error":"Not Found","statusCode":404}
+POST /auth/otp/backup-codes                     http=404 body={"message":"Cannot POST /auth/otp/backup-codes","error":"Not Found","statusCode":404}
+GET  /auth/otp/backup-codes/status              http=404 body={"message":"Cannot GET /auth/otp/backup-codes/status","error":"Not Found","statusCode":404
+POST /auth/otp/method/delete                    http=404 body={"message":"Cannot POST /auth/otp/method/delete","error":"Not Found","statusCode":404}
+POST /auth/otp/tokens                           http=404 body={"message":"Cannot POST /auth/otp/tokens","error":"Not Found","statusCode":404}
+POST /auth/otp/verify                           http=404 body={"message":"Cannot POST /auth/otp/verify","error":"Not Found","statusCode":404}
+POST /auth/workspace-invitations/accept         http=404 body={"message":"Cannot POST /auth/workspace-invitations/accept","error":"Not Found","statusCod
+
+=== Mutation roots declared by the reference (introspection, anonymous) ===
+INTROSPECT http=200 err='__type' body={"errors":[{"message":"GraphQL introspection has been disabled, but the requested query contained the field \"__type\".","locations":[{"line":1,"column":3}],"extensions":{"code":"GRAPHQL_VALIDATION_FA
+
+=== Query roots ===
+INTROSPECT http=200 err='__type'

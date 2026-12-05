@@ -1,11 +1,11 @@
 Running workspace tests against the shared database nudge_workspace_test on 127.0.0.1:5432 (recreated by the next run), redis 6385 and metadata redis redis://127.0.0.1:6401/15
    Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/server)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 42.86s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.84s
    Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/server)
    Compiling nudge-front-core v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-core)
    Compiling nudge-front-ui v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-ui)
    Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-app)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 23s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.29s
      Running unittests src/lib.rs (target/debug/deps/nudge_core-00f8b03e3db2d58f)
 
 running 5 tests
@@ -19,7 +19,7 @@ test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
      Running unittests src/main.rs (target/debug/deps/nudge_front_app-704562352536ca54)
 
-running 529 tests
+running 532 tests
 test app::tests::a_stored_choice_overrides_the_system_scheme ... ok
 test app::tests::gallery_route_renders_title_link_and_both_themes ... ok
 test app::tests::the_server_url_prefers_the_stored_override_then_the_page_origin ... ok
@@ -32,6 +32,7 @@ test auth::tests::current_user_is_unwrapped_from_the_graphql_data_envelope ... o
 test auth::tests::email_validation_matches_the_auth_service ... ok
 test auth::tests::footer_legal_links_are_absolute_targets_not_app_routes ... ok
 test auth::tests::the_account_status_probe_reads_the_metadata_plane_and_labels_its_own_operation ... ok
+test auth::tests::the_blocked_submit_marks_its_state_on_the_element ... ok
 test auth::tests::the_current_user_fetch_applies_the_member_zone ... ok
 test auth::tests::the_current_user_member_zone_reaches_the_formatter ... ok
 test auth::tests::the_password_reset_link_requests_the_metadata_root_with_its_own_label ... ok
@@ -355,9 +356,9 @@ test record_index::tests::stale_registration_generations_and_stream_sessions_are
 test record_index::tests::the_add_column_picker_adds_a_field_and_leaves_on_customize ... ok
 test record_index::tests::the_add_column_picker_lists_fields_that_are_not_visible_yet ... ok
 test record_index::tests::the_add_column_popup_moves_the_focus_into_its_option_list ... ok
+test record_index::tests::the_closed_column_menu_unmounts_and_the_open_one_mounts_in_its_cell ... ok
 test record_index::tests::the_column_drag_stylesheet_carries_the_measured_reference_geometry ... ok
 test record_index::tests::the_column_header_carries_the_field_icon_before_the_label ... ok
-test record_index::tests::the_column_header_exposes_a_closed_options_menu ... ok
 test record_index::tests::the_column_menu_gates_filter_and_sort_on_their_own_field_rules ... ok
 test record_index::tests::the_column_menu_lists_only_the_actions_a_field_and_slot_allow ... ok
 test record_index::tests::the_column_menu_routes_actions_and_keeps_the_menu_open_while_reordering ... ok
@@ -376,6 +377,7 @@ test record_index::tests::the_name_sort_expands_from_the_person_full_name_metada
 test record_index::tests::the_name_sort_stays_scalar_when_the_label_field_is_text ... ok
 test record_index::tests::the_page_title_shows_no_record_count ... ok
 test record_index::tests::the_record_row_handle_carries_the_sortable_marker ... ok
+test record_index::tests::the_record_table_emits_the_measured_handles_row_grip_and_seam ... ok
 test record_index::tests::the_row_and_its_cells_carry_the_reference_identity_attributes ... ok
 test record_index::tests::the_row_drop_seam_is_the_nearest_rows_vertical_half ... ok
 test record_index::tests::the_sort_popup_autofocuses_its_search_field ... ok
@@ -541,6 +543,7 @@ test side_panel::tests::the_routed_panel_leaves_the_focus_to_the_browser ... ok
 test tests::animation_rules_use_twenty_duration_tokens_and_component_values ... ok
 test tests::drawer_tab_strip_carries_the_reference_switcher_tokens ... ok
 test tests::reduced_motion_rules_remove_the_matching_component_transitions ... ok
+test tests::the_add_new_band_flows_inside_the_body_and_the_tail_band_follows_the_footer ... ok
 test tests::the_boot_shell_paints_the_body_with_the_tertiary_token_of_each_scheme ... ok
 test tests::the_keyboard_row_step_drives_the_row_focus_hook ... ok
 test tests::the_toast_layer_carries_the_reference_stack_and_icon_layout ... ok
@@ -550,11 +553,11 @@ test view_query::tests::named_view_filters_map_composites_relations_and_negative
 test view_query::tests::named_view_filters_skip_grouped_relative_unknown_and_duplicate_rules ... ok
 test view_query::tests::named_view_sorts_use_metadata_types_direction_and_position_tiebreaker ... ok
 
-test result: ok. 528 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test result: ok. 531 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.15s
 
      Running unittests src/lib.rs (target/debug/deps/front_core-2ce5899c88462800)
 
-running 164 tests
+running 161 tests
 test access_context::tests::command_menu_availability_uses_object_and_selection_context ... ok
 test access_context::tests::command_menu_filters_match_object_core_name_page_type_and_layout ... ok
 test access_context::tests::current_user_object_permissions_include_all_record_and_row_level_grants ... ok
@@ -622,11 +625,8 @@ test favicon::tests::an_unusable_base_url_yields_no_absolute_uri ... ok
 test favicon::tests::relative_logos_are_served_from_the_files_route ... ok
 test favicon::tests::the_base_origin_drops_any_inherited_path ... ok
 test favicon::tests::the_favicon_falls_back_to_the_default_logo ... ok
-test file_upload::tests::a_refused_abort_surfaces_the_graphql_error_instead_of_a_silent_success ... ok
 test file_upload::tests::an_in_flight_upload_is_cleaned_up_without_the_draft_cancelling_it ... ok
 test file_upload::tests::cancellation_only_touches_rows_that_are_still_in_flight ... ok
-test file_upload::tests::cancellation_uses_a_dedicated_abort_mutation_payload ... ok
-test file_upload::tests::cancelling_an_upload_sends_the_abort_mutation_and_reports_the_server_answer ... ok
 test file_upload::tests::completion_uses_the_existing_graphql_mutation_payload ... ok
 test file_upload::tests::create_upload_uses_the_existing_graphql_mutation_payload ... ok
 test file_upload::tests::file_count_uses_metadata_settings_and_the_upstream_default ... ok
@@ -720,7 +720,7 @@ test sse::tests::decoder_preserves_batched_object_record_events ... ok
 test sse::tests::malformed_event_json_is_an_error ... ok
 test sse::tests::operation_signature_serializes_as_a_typed_camel_case_object ... ok
 
-test result: ok. 163 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 160 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
      Running tests/live_reference.rs (target/debug/deps/live_reference-3cf8480d7136c18a)
 
@@ -906,7 +906,7 @@ test tokens::tests::squircle_blocks_are_byte_equal_to_fixture ... ok
 test tokens::tests::squircle_radii_double ... ok
 test tokens::tests::token_counts_match_upstream ... ok
 
-test result: ok. 173 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 173 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
 
      Running unittests src/bin/gen-tokens.rs (target/debug/deps/gen_tokens-d97eb8007f69004f)
 
@@ -916,7 +916,7 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
      Running unittests src/lib.rs (target/debug/deps/nudge_server-69198dc0f6a80ab9)
 
-running 2698 tests
+running 2696 tests
 test ai::access::db_tests::a_record_share_reaches_a_thread_the_role_cannot_see ... ok
 test ai::access::db_tests::an_owner_of_a_private_thread_needs_the_owner_share ... ok
 test ai::access::db_tests::the_role_leg_needs_the_ai_flag_and_skips_private_threads ... ok
@@ -1247,6 +1247,7 @@ test auth::account_tokens::tests::reset_subjects_switch_between_reset_and_set ..
 test auth::account_tokens::tests::same_work_domain_matches_only_equal_domains ... ok
 test auth::account_tokens::tests::subdomain_urls_keep_the_server_scheme_and_host ... ok
 test auth::account_tokens::tests::the_invite_hash_flows_are_routed_on_the_metadata_plane_only ... ok
+test auth::account_tokens::tests::the_resend_invitation_flow_is_routed_on_the_metadata_plane_only ... ok
 test auth::account_tokens::tests::the_reset_and_verification_flows_keep_only_their_metadata_carrier ... ok
 test auth::account_tokens::tests::throttle_keys_use_the_upstream_prefixes ... ok
 test auth::account_tokens::tests::token_hashes_match_the_node_sha256_hex_contract ... ok
@@ -1308,6 +1309,9 @@ test auth::onboarding::tests::workspace_user_variables_override_user_global_and_
 test auth::routes::tests::client_metadata_document_keeps_a_configured_base_without_a_trailing_slash ... ok
 test auth::routes::tests::client_metadata_document_matches_the_reference_contract ... ok
 test auth::routes::tests::the_check_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_credentials_to_login_token_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_current_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_roles_flow_is_routed_on_the_metadata_plane_only ... ok
 test auth::session::tests::allowed_origins_derive_from_server_and_frontend_urls ... ok
 test auth::session::tests::comparable_origins_normalize_scheme_and_default_ports ... ok
 test auth::session::tests::cookie_access_follows_the_opt_in_and_navigation_rules ... ok
@@ -1613,12 +1617,6 @@ test file::tests::relative_paths_reject_traversal_and_platform_prefixes ... ok
 test file::tests::the_export_credential_is_required_before_the_link_token ... ok
 test file::tests::the_export_link_refusal_is_the_reference_raw_writer_body ... ok
 test file::upload::db_tests::a_completed_upload_that_is_never_attached_expires_and_is_reaped ... ok
-test file::upload::db_tests::a_storage_failure_keeps_the_cancellation_tombstone_for_a_retry ... ok
-test file::upload::db_tests::aborting_a_completed_but_unattached_upload_removes_the_row_and_both_objects ... ok
-test file::upload::db_tests::aborting_a_file_already_attached_to_a_record_is_refused ... ok
-test file::upload::db_tests::aborting_a_file_owned_by_another_workspace_is_refused ... ok
-test file::upload::db_tests::aborting_a_pending_upload_removes_the_row_and_the_staged_object ... ok
-test file::upload::db_tests::aborting_an_upload_recorded_for_another_principal_is_refused ... ok
 test file::upload::db_tests::cleanup_leaves_a_soft_deleted_row_outside_the_files_field_folder ... ok
 test file::upload::db_tests::cleanup_removes_a_soft_deleted_file_row_with_both_stored_objects ... ok
 test file::upload::db_tests::cleanup_removes_a_staged_copy_left_by_a_replayed_upload ... ok
@@ -2254,17 +2252,17 @@ test query::entry::graphql::tests::required_object_reports_the_reference_missing
 test query::entry::graphql::tests::search_filter_validation_matches_the_upstream_input_type ... ok
 test query::entry::graphql::tests::search_introspection_exposes_the_upstream_filter_contract ... ok
 test query::entry::graphql::tests::search_locale_header_normalization_matches_upstream ... ok
-test query::entry::graphql::tests::the_abort_file_upload_core_root_keeps_the_shape_its_caller_sends ... ok
-test query::entry::graphql::tests::the_abort_file_upload_graphql_mutation_cancels_unattached_files_only ... ok
-test query::entry::graphql::tests::the_abort_file_upload_graphql_mutation_denies_a_co_workers_upload ... ok
 test query::entry::graphql::tests::the_app_tarball_upload_denies_a_scoped_calling_application ... ok
 test query::entry::graphql::tests::the_bulk_plural_roots_answer_with_the_reference_record_list_shape ... ok
 test query::entry::graphql::tests::the_composite_core_filter_inputs_declare_the_literal_reference_member_types ... ok
 test query::entry::graphql::tests::the_core_builders_stamp_the_writer_their_answer_belongs_to ... ok
 test query::entry::graphql::tests::the_core_credential_errors_carry_the_measured_reference_shape ... ok
+test query::entry::graphql::tests::the_core_plane_applies_the_verb_allowance_only_where_the_reference_framework_answers ... ok
 test query::entry::graphql::tests::the_core_plane_declares_every_reference_filter_type_with_the_reference_kind ... ok
 test query::entry::graphql::tests::the_core_plane_declares_the_rich_text_filter_family ... ok
 test query::entry::graphql::tests::the_core_plane_keeps_the_answer_root_out_of_the_introspection_specs ... ok
+test query::entry::graphql::tests::the_core_plane_publishes_no_abort_root_because_the_reference_ships_none ... ok
+test query::entry::graphql::tests::the_core_plane_refuses_current_workspace_because_the_reference_declares_it_on_metadata ... ok
 test query::entry::graphql::tests::the_core_plane_splits_its_writers_between_the_framework_and_the_engine ... ok
 test query::entry::graphql::tests::the_core_root_catalog_matches_the_roots_the_handler_serves ... ok
 test query::entry::graphql::tests::the_core_writer_follows_the_answer_the_client_receives ... ok
@@ -3616,7 +3614,7 @@ test workspace_migrations::tsvector::tests::uuid_columns_cast_to_text ... ok
 test workspace_migrations::worker::tests::backoff_gate_blocks_only_until_the_delay_elapses ... ok
 test workspace_migrations::worker::tests::poll_constants_match_the_upstream_cadence_scale ... ok
 
-test result: ok. 2698 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1282.21s
+test result: ok. 2696 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 460.77s
 
      Running unittests src/main.rs (target/debug/deps/nudge_server-68d2afb443daf286)
 

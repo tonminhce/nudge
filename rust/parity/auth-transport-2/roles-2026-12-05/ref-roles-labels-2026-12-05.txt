@@ -1,0 +1,13 @@
+REF { getRoles { id label } } rows=2 labels=['Admin', 'Member']
+
+Captured 2026-12-05 against http://127.0.0.1:3001/metadata with a freshly minted reference token
+(/tmp/skill-plane-ref-token.json, token length only, never the value). This closes the label gap that
+ref-roles-2026-12-05.txt:5 left open: that capture printed the first row and truncated the second, so
+the reference's role set was never compared to the port's by name.
+
+Port side, same selection, same workspace fixture:
+  roles-2026-12-05/port-roles-2026-12-05.txt:5  rows=[{"label": "Admin"}, {"label": "Member"}]
+  after-capture-2026-12-05/port-after-2026-12-05.txt:19  rows=2 (taken AFTER the /auth/roles drop)
+
+Row ids differ because the two databases were seeded separately; the compared contract is the label
+set and the cardinality.

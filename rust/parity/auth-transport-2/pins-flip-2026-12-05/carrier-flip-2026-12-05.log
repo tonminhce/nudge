@@ -1,0 +1,15 @@
+== BASELINE rc=0 result=test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 2697 filtered out; finished in 0.00s failed=0
+== FLIP_D rc=101 result=test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 2697 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::routes::tests::the_current_user_flow_is_routed_on_the_metadata_plane_only ... FAILED
+RESTORE_D cmp=byte_identical
+== FLIP_E rc=101 result=test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 2697 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::routes::tests::the_credentials_to_login_token_flow_is_routed_on_the_metadata_plane_only ... FAILED
+RESTORE_E cmp=byte_identical
+== FLIP_F rc=101 result=test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 2697 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::account_tokens::tests::the_resend_invitation_flow_is_routed_on_the_metadata_plane_only ... FAILED
+RESTORE_F cmp=byte_identical
+== FLIP_G rc=101 result=test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 2697 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::routes::tests::the_roles_flow_is_routed_on_the_metadata_plane_only ... FAILED
+RESTORE_G cmp=byte_identical
+== RESTORED rc=0 result=test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 2697 filtered out; finished in 0.00s failed=0
+FLIP_DONE handlers_dirty=0

@@ -292,3 +292,68 @@ Still open, with the owner:
 - **Animation / transition / duration / easing tier**: evidence exists in `rust/parity/ui/` but was measured on the
   2026-12-01 tree, so it is NOT a row about the current tree until it is re-measured; the `GENERATED
   motion-parity-diff` block says so and lists the icon-tier rows that ARE measured.
+
+## Refresh 2026-12-05 05:36 — batch BA/BB published; the API ledger is 29 rows; five lanes are running
+
+Published state: `origin/main` = `bc01c13e` (the gated publish `882ee302` plus the ledger-splice repair).
+Gate evidence on fold tip `31cf5e7f`: `FMT_RC=0`, `CLIPPY_RC=0`, three wasm clippy legs 0,
+`HARNESS_RC=0`, `HARNESS_RESULT_LINES=11`, 3565 passed / 0 FAILED, `GATE_DONE`; instrument
+`BUILD_RC=0`, `BIN_FRESH=1`, `SEED_RC=0`, `MEASURE_RC=0`; verdict logs tracked under
+`rust/parity/batch-ba/gate-2026-12-05-round1/`.
+
+Measured API-surface ledger: **36 -> 29 rows / 29 groups** (label `2026-12-05-31cf5e7f-seeded`).
+
+| family | rows | what it says | owner |
+| --- | --- | --- | --- |
+| `root-op-extra` | 4 | the PORT serves a root/result type the REFERENCE has no counterpart for — `metadata/api/selection.rs:4245` (`[RecordPermissionsResult!]!`), `:4300` (`FileUploadTarget!`), `:4329` (`FileWithSignedUrl!`), `metadata/builders.rs:96` (`SearchResultConnection!`) | meta-converge lane |
+| `rest-route-extra` | 25 | the reference cannot route the path for ANY method the port registers, and the port answers anyway — `account_tokens.rs:58/:62/:66`, `routes.rs:19..:25`, `sso.rs:135`, `two_factor.rs:1845..:1853`, `workspace_lifecycle.rs:1577..:1581` | auth-transport lane |
+
+Two splice defects in the ledger itself were found and repaired in `bc01c13e`: the api-surface
+block had LOST its BEGIN marker to a substring match (a prose sentence embedding the literal marker
+matched first), and the ui-parity block carried a NESTED duplicate marker pair. `sync_ui_parity`
+now matches whole marker lines; the published ledger carries exactly one pair per generated block.
+
+Lanes running for the next batch (model `efficient`, exclusive file ownership): meta-converge
+`9162a9af`, core-introspection `83964a70`, front-ui `fa9e2d22`, auth-transport `5298ab07` (takeover
+of the `runtimeState: error` session `c63f9ed8`), coverage-census `aa0c35f8`.
+
+Tiers that have NO measurement yet (the census lane is producing that inventory now, from the live
+reference, two-sided): the workflow engine (23 action types, 4 trigger kinds, Handlebars variable
+resolution), AI agents / skills / MCP surfaces, app behaviour (modal, toast, side panel, command
+menu, drag, cursor/focus) and every remaining page / panel / settings screen.
+
+**The objective is NOT achieved**: 29 measured API rows are open, the UI tier has 4 open families
+(toast 5, password 4, objects 68) plus 2 honest NOT_MEASURED rows (signin, welcome-common), and four
+objective tiers have no measurement at all.
+
+## Refresh 05:51:48Z — batch BE published: the API ledger is 23 rows
+
+`origin/main` = **`433bf1ff`** (fold `d43dc97c` + the publish verdict). Gate on `d43dc97c`:
+`FMT_RC=0`, `CLIPPY_RC=0`, three wasm clippy legs 0, `HARNESS_RC=0`, `HARNESS_RESULT_LINES=11`,
+`HARNESS_DB_STATE=reachable`, `HARNESS_DB_LOSS_LINES=0`, `HARNESS_REDIS_REFUSALS=0`, `GATE_DONE`
+present, `GATE_RED` absent. Harness: **3568 passed / 0 failed** (11 result lines). Instrument:
+`BUILD_RC=0`, `BIN_FRESH=1`, `SEED_RC=0`, `MEASURE_RC=0`, `ENV_APP_SECRET` matches `core.signingKey`.
+Ledger label `2026-12-05-d43dc97c-seeded`.
+
+**API-surface ledger: 29 -> 23 rows / 23 groups.** `rest-route-extra` **25 -> 19** (the auth lane moved
+six REST flows onto their metadata carriers, and those six rows closed); `root-op-extra` **4**
+(unchanged — MC owns them).
+
+The 23 rows, by owner file:
+
+- `rust/crates/server/src/auth/account_tokens.rs:58`, `:62`
+- `rust/crates/server/src/auth/routes.rs:18`, `:19`, `:20`, `:21`
+- `rust/crates/server/src/auth/sso.rs:135`
+- `rust/crates/server/src/auth/two_factor.rs:1808` .. `:1814` (7 rows)
+- `rust/crates/server/src/auth/workspace_lifecycle.rs:1577` .. `:1581` (5 rows)
+- `rust/crates/server/src/metadata/api/selection.rs:4245`, `:4300`, `:4329`
+- `rust/crates/server/src/metadata/builders.rs:96`
+
+Prediction discipline: the band written before the measurement said 28-29 rows while the auth lane's
+own commit named SIX moved flows — 29 - 6 = 23. The band, not the measurement, was the defect. When a
+lane names a closure count, subtract it before writing the band.
+
+**The objective is still NOT achieved**: 23 measured API rows open (19 auth, 4 MC), the UI tier has
+toast 5 / password 4 / objects 68 plus 2 honest `NOT_MEASURED` rows, and four objective tiers still
+have no measurement at all (workflow engine, AI agents/skills/MCP, app behaviour, the remaining
+pages and settings screens).

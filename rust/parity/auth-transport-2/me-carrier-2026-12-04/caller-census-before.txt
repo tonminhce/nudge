@@ -1,0 +1,36 @@
+rust/crates/server/src/auth/error.rs:169:        let (status, body) = wire(AuthError::missing_credential("/auth/me")).await;
+rust/crates/server/src/auth/error.rs:200:            AuthError::missing_credential("/auth/me").code,
+rust/crates/server/src/auth/routes.rs:26:        .route("/auth/me", get(me))
+rust/parity/auth-transport-2/build-census.py:72:    "/auth/sign-out": ["signOut"], "/auth/me": ["currentUser"], "/auth/roles": [],
+rust/parity/auth-transport-2/probe-guarded-shapes.py:7:GETS = ["/rest/objects", "/rest/people", "/api/objects", "/auth/metadata", "/graphql?ws=1"]
+rust/parity/auth-transport-2/probe-missing-token.py:7:    ("GET", "/auth/me", None),
+rust/parity/auth-transport-2/probe-missing-token.py:8:    ("GET", "/auth/me", "garbage-token-abc"),
+rust/parity/auth-transport-2/probe-missing-token.py:11:    ("GET", "/api/auth/me", None),
+rust/parity/auth-transport-2/probe-missing-token.py:12:    ("POST", "/auth/me", None),
+rust/parity/auth-transport-2/probe-plane-shapes-after.py:8:    ("auth surface", "GET", "/auth/me", None),
+rust/parity/auth-transport-2/probe-port-graphql.py:20:    ("/auth/me", "currentUser", 'query{ currentUser { id } }'),
+rust/parity/auth-transport-2/probe-port-parity.py:25:    ("get", "/auth/me", None, "currentUser",
+rust/parity/auth-transport-2/probe-port-roots.py:10: "/auth/me": ["currentUser"],
+rust/parity/auth-transport-2/probe-reference.py:20:    ("/auth/me", ["get"]),
+rust/parity/auth-transport-2/probe-unauth-contract.py:10:    ("me without token", "GET", "/auth/me", None, {}),
+rust/parity/auth-transport-2/probe-unauth-contract.py:11:    ("me with cookie without opt-in", "GET", "/auth/me", None,
+rust/parity/auth-transport-2/probe-unauth-contract.py:13:    ("session token as bearer rejected", "GET", "/auth/me", None,
+rust/parity/auth-transport-2/probe-unauth-contract.py:15:    ("signed out session rejected", "GET", "/auth/me", None,
+rust/tools/auth-e2e.sh:285:get_cookie_flow /auth/me -H "cookie: twenty-session=$SESSION_COOKIE" -H "$SESSION_OPT_IN"
+rust/tools/auth-e2e.sh:289:get_cookie_flow /auth/me -H "cookie: twenty-session=$SESSION_COOKIE"
+rust/tools/auth-e2e.sh:292:get_cookie_flow /auth/me -H "authorization: Bearer $SESSION_COOKIE" -H "$SESSION_OPT_IN"
+rust/tools/auth-e2e.sh:305:get_cookie_flow /auth/me -H "cookie: twenty-session=$SESSION_COOKIE" -H "$SESSION_OPT_IN"
+rust/tools/auth-e2e.sh:320:get_cookie_flow /auth/me -H "cookie: twenty-session=$SESSION_COOKIE" -H "$SESSION_OPT_IN"
+rust/tools/auth-e2e.sh:323:get_cookie_flow /auth/me -H "cookie: twenty-session=$NEW_SESSION_COOKIE" -H "$SESSION_OPT_IN"
+rust/tools/auth-e2e.sh:345:get_cookie_flow /auth/me -H "cookie: twenty-session=$NEW_SESSION_COOKIE" -H "$SESSION_OPT_IN"
+rust/tools/auth-e2e.sh:353:get_cookie_flow /auth/me -H "cookie: twenty-session=$NEW_SESSION_COOKIE" -H "$SESSION_OPT_IN"
+rust/tools/build-rest-route-artifact.py:47:    "/auth/me": "currentUser",
+rust/tools/e2e/account-tokens.inc.sh:30:get /auth/me -H "cookie: twenty-session=$AT_COOKIE" -H "x-twenty-session-cookie: 1"
+rust/tools/e2e/account-tokens.inc.sh:79:  get /auth/me -H "cookie: twenty-session=$AT_COOKIE" -H "x-twenty-session-cookie: 1"
+rust/tools/e2e/impersonation-success.inc.sh:71:imp_get /auth/me -H "cookie: twenty-session=$IMP_SESSION_COOKIE" -H "$SESSION_OPT_IN"
+rust/tools/e2e/impersonation-success.inc.sh:89:imp_get /auth/me -H "cookie: twenty-session=$IMP_RESTORED_COOKIE" -H "$SESSION_OPT_IN"
+rust/tools/e2e/impersonation-success.inc.sh:94:imp_get /auth/me -H "cookie: twenty-session=$IMP_SESSION_COOKIE" -H "$SESSION_OPT_IN"
+rust/tools/e2e/sso.inc.sh:110:# app token, where REST /auth/me resolves the user (measured 2026-12-04, see UI_PARITY auth-transport-2).
+rust/tools/e2e/sso.inc.sh:111:get /auth/me -H "authorization: Bearer $SSO_AGNOSTIC_TOKEN"
+rust/tools/e2e/workspace-lifecycle.inc.sh:42:get /auth/me -H "authorization: Bearer $WL_SECOND_TOKEN"
+rust/tools/e2e/workspace-lifecycle.inc.sh:141:get_cookie_flow /auth/me -H "cookie: twenty-session=$WL_COOKIE_NEW_SESSION" -H "$SESSION_OPT_IN"

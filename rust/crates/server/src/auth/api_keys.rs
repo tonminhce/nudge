@@ -20,20 +20,6 @@ pub struct CreateApiKeyInput {
     pub role_id: Uuid,
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ApiKeyTokenInput {
-    pub api_key_id: Uuid,
-    #[serde(default)]
-    pub expires_at: Option<String>,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct RevokeApiKeyInput {
-    pub id: Uuid,
-}
-
 #[derive(Clone)]
 pub struct ApiKeyRow {
     pub id: Uuid,
@@ -295,23 +281,6 @@ pub fn api_key_json(api_key: &ApiKeyRow) -> serde_json::Value {
         "expiresAt": api_key.expires_at.to_rfc3339(),
         "revokedAt": api_key.revoked_at.map(|at| at.to_rfc3339()),
     })
-}
-
-pub async fn roles_json(state: &AppState, workspace_id: Uuid) -> AuthResult<serde_json::Value> {
-    let rows: Vec<(Uuid, String)> = sqlx::query_as(
-        "SELECT id, label FROM core.role WHERE \"workspaceId\" = $1 \
-         ORDER BY \"createdAt\" ASC, id ASC",
-    )
-    .bind(workspace_id)
-    .fetch_all(&state.core_pool)
-    .await?;
-
-    let roles: Vec<serde_json::Value> = rows
-        .into_iter()
-        .map(|(id, label)| json!({ "id": id, "label": label }))
-        .collect();
-
-    Ok(json!({ "roles": roles }))
 }
 
 pub fn workspace_id_from(context: &AuthContext) -> AuthResult<Uuid> {

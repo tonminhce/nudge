@@ -60,14 +60,6 @@ pub fn router() -> Router<AppState> {
             post(send_invitations).get(find_workspace_invitations),
         )
         .route(
-            "/auth/workspace-invitations/resend",
-            post(resend_workspace_invitation),
-        )
-        .route(
-            "/auth/workspace-invitations/delete",
-            post(delete_workspace_invitation),
-        )
-        .route(
             "/auth/workspace-invitations/accept",
             post(accept_workspace_invitation),
         )
@@ -2024,7 +2016,51 @@ mod tests {
 
         assert!(!router.contains("/auth/workspace-invite-hash-valid"));
         assert!(!router.contains("/auth/workspace-from-invite-hash"));
-        assert_eq!(router.matches(".route(").count(), 4);
+        assert_eq!(router.matches(".route(").count(), 2);
+    }
+
+    #[test]
+    fn the_resend_invitation_flow_is_routed_on_the_metadata_plane_only() {
+        let source = include_str!("account_tokens.rs");
+        let product = source.split("#[cfg(test)]").next().expect("product region");
+        let start = source.find("pub fn router()").expect("router");
+        let router = &source[start..start + source[start..].find("\n}").expect("router end")];
+        let dispatcher = include_str!("../metadata/api/handlers.rs");
+
+        assert!(
+            !router.contains("/auth/workspace-invitations/resend"),
+            "the REST resend route must stay dropped: metadata resendWorkspaceInvitation carries it"
+        );
+        assert!(
+            dispatcher.contains("\"resendWorkspaceInvitation\" if !ctx.is_query => resend_workspace_invitation_root"),
+            "the metadata carrier loses its dispatch arm while the REST route is gone"
+        );
+        assert!(
+            product.contains("async fn resend_workspace_invitation("),
+            "the shared implementation the metadata carrier calls must survive the REST drop"
+        );
+    }
+
+    #[test]
+    fn the_delete_invitation_flow_is_routed_on_the_metadata_plane_only() {
+        let source = include_str!("account_tokens.rs");
+        let product = source.split("#[cfg(test)]").next().expect("product region");
+        let start = source.find("pub fn router()").expect("router");
+        let router = &source[start..start + source[start..].find("\n}").expect("router end")];
+        let dispatcher = include_str!("../metadata/api/handlers.rs");
+
+        assert!(
+            !router.contains("/auth/workspace-invitations/delete"),
+            "the REST delete route must stay dropped: metadata deleteWorkspaceInvitation carries it"
+        );
+        assert!(
+            dispatcher.contains("\"deleteWorkspaceInvitation\" if !ctx.is_query => delete_workspace_invitation_root(ctx).await"),
+            "deleteWorkspaceInvitation loses its dispatch arm while the REST route is gone"
+        );
+        assert!(
+            product.contains("async fn delete_workspace_invitation("),
+            "the shared implementation the metadata carrier calls must survive the REST drop"
+        );
     }
 
     #[test]

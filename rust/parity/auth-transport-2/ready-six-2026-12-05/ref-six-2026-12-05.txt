@@ -1,0 +1,43 @@
+REF 2026-12-05T02:56Z token_len=668
+
+=== carrier type shapes (introspection, read-only) ===
+ApiKey                                         kind=OBJECT fields=[('id', 'UUID'), ('name', 'String'), ('expiresAt', 'DateTime'), ('revokedAt', 'DateTime'), ('createdAt', 'DateTime'), ('updatedAt', 'DateTime'), ('role', 'Role')]
+ApiKeyToken                                    kind=OBJECT fields=[('token', 'String')]
+SendInvitations                                kind=OBJECT fields=[('success', 'Boolean'), ('errors', '?'), ('result', '?')]
+WorkspaceInvitation                            kind=OBJECT fields=[('id', 'UUID'), ('email', 'String'), ('roleId', 'UUID'), ('expiresAt', 'DateTime')]
+TwoFactorAuthenticationRecoveryStatus          kind=OBJECT fields=[('hasVerifiedTwoFactorAuthenticationMethod', 'Boolean'), ('isAwaitingRecoveryEnrollment', 'Boolean'), ('pendingRecoveryCodeExpiresAt', 'DateTime')]
+TwoFactorAuthenticationBackupCodeStatus        kind=OBJECT fields=[('remainingBackupCodeCount', 'Int')]
+DeleteTwoFactorAuthenticationMethod            kind=OBJECT fields=[('success', 'Boolean')]
+
+=== input object shapes (so the mutation payloads are the reference's own) ===
+CreateApiKeyInput      [('name', 'String'), ('expiresAt', 'String'), ('revokedAt', 'String'), ('roleId', 'UUID')]
+RevokeApiKeyInput      [('id', 'UUID')]
+GetApiKeyInput         [('id', 'UUID')]
+
+=== api-key family ===
+before apiKeys       data={"apiKeys": []}
+createApiKey deadRole errors[0].message='Could not find flat entity in maps' code=NOT_FOUND path=None
+revokeApiKey deadId  data={"revokeApiKey": null}
+revokeApiKey noInput errors[0].message='Field "RevokeApiKeyInput.id" of required type "UUID!" was not provided.' code=GRAPHQL_VALIDATION_FAILED path=None
+genApiKeyToken dead  errors[0].message='API Key with id 00000000-0000-4000-8000-000000000000 not found' code=INTERNAL_SERVER_ERROR path=None
+after apiKeys        data={"apiKeys": []}
+
+=== invitation family ===
+before findWorkspaceInvitations data={"findWorkspaceInvitations": [{"id": "b9968e56-004c-4e75-9237-e9f8e9e5c34d", "email": "nudge-parity-probe@example.invalid", "roleId": null, "expiresAt": "2027-01-03T18:11:36.493Z"}]}
+deleteWorkspaceInvitation dead  errors[0].message='invalid input syntax for type uuid: "dead-token-value"' code=INTERNAL_SERVER_ERROR path=None
+sendInvitations empty           data={"sendInvitations": {"success": true, "errors": [], "result": []}}
+resendWorkspaceInvitation dead  errors[0].message='invalid input syntax for type uuid: "dead-token-value"' code=INTERNAL_SERVER_ERROR path=None
+after findWorkspaceInvitations  data={"findWorkspaceInvitations": [{"id": "b9968e56-004c-4e75-9237-e9f8e9e5c34d", "email": "nudge-parity-probe@example.invalid", "roleId": null, "expiresAt": "2027-01-03T18:11:36.493Z"}]}
+
+=== otp family ===
+backupCodeStatus         data={"twoFactorAuthenticationBackupCodeStatus": {"remainingBackupCodeCount": 0}}
+deleteMethod deadId      errors[0].message='Two-factor authentication method not found' code=BAD_USER_INPUT path=None
+recoveryStatus           errors[0].message='Field "twoFactorAuthenticationRecoveryStatus" argument "userId" of type "UUID!" is required, but it was not provided.' code=GRAPHQL_VALIDATION_FAILED path=None
+
+=== REST premise for the same capabilities (POST) ===
+REF POST /auth/api-keys                           http=404
+REF POST /auth/api-keys/token                     http=404
+REF POST /auth/api-keys/revoke                    http=404
+REF POST /auth/workspace-invitations/delete       http=404
+REF POST /auth/otp/backup-codes/status            http=404
+REF POST /auth/otp/method/delete                  http=404

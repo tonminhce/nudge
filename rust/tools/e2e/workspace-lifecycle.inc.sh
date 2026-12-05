@@ -37,15 +37,15 @@ check "exchange tokens for second workspace" 200 "$STATUS"
 WL_SECOND_TOKEN="$(md_token_field accessOrWorkspaceAgnosticToken)"
 check_value "  second workspace token" "$([ -n "$WL_SECOND_TOKEN" ] && echo 1 || echo 0)"
 
-# Blocked: metadata currentUser reads the workspace schema, which does not exist until the
-# workspace is activated, so the leg keeps its REST bearer (measured 2026-12-04).
-get /auth/me -H "authorization: Bearer $WL_SECOND_TOKEN"
+# currentWorkspace is the carrier for this claim: it reads only core.workspace, so it resolves the
+# token's workspace before activation, where currentUser cannot (its body needs the workspace schema).
+md_current_workspace -H "authorization: Bearer $WL_SECOND_TOKEN"
 check "me shows the second workspace" 200 "$STATUS"
-check_value "  second workspace in me" "$(printf '%s' "$BODY" | grep -c "\"id\":\"$WL_SECOND_WORKSPACE\"")"
+check_value "  second workspace in me" "$(printf '%s' "$BODY" | grep -c "\"currentWorkspace\":{\"id\":\"$WL_SECOND_WORKSPACE\"}")"
 
-get /auth/roles -H "authorization: Bearer $WL_SECOND_TOKEN"
+md_get_roles -H "authorization: Bearer $WL_SECOND_TOKEN"
 check "roles empty before activation" 200 "$STATUS"
-check_value "  no roles yet" "$(printf '%s' "$BODY" | grep -c '"roles":\[\]')"
+check_value "  no roles yet" "$(printf '%s' "$BODY" | grep -c '"getRoles":\[\]')"
 
 post /auth/workspace/activate "{}" -H "authorization: Bearer $WL_SECOND_TOKEN"
 check "activate second workspace" 200 "$STATUS"
@@ -54,7 +54,7 @@ check_value "  activation status" "$(printf '%s' "$BODY" | grep -c '"activationS
 post /auth/workspace/activate "{}" -H "authorization: Bearer $WL_SECOND_TOKEN"
 check "activation is idempotent" 200 "$STATUS"
 
-get /auth/roles -H "authorization: Bearer $WL_SECOND_TOKEN"
+md_get_roles -H "authorization: Bearer $WL_SECOND_TOKEN"
 check "roles after activation" 200 "$STATUS"
 check_value "  admin role seeded" "$(printf '%s' "$BODY" | grep -c '"label":"Admin"')"
 check_value "  member role seeded" "$(printf '%s' "$BODY" | grep -c '"label":"Member"')"
@@ -103,17 +103,17 @@ check_value "  not impersonating message" "$(printf '%s' "$BODY" | grep -c 'Not 
 post /auth/impersonation/tokens "{\"loginToken\":\"garbage\",\"workspaceId\":\"$WL_SECOND_WORKSPACE\"}"
 check "impersonation exchange rejects garbage" 401 "$STATUS"
 
-get /auth/roles -H "authorization: Bearer $WL_SECOND_TOKEN"
+md_get_roles -H "authorization: Bearer $WL_SECOND_TOKEN"
 WL_ADMIN_ROLE_ID="$(printf '%s' "$BODY" | grep -o '{"id":"[^"]*","label":"Admin"' | cut -d'"' -f4)"
 plus_one_year="$(date -u -v+1y "+%Y-%m-%dT%H:%M:%SZ" 2>/dev/null || date -u -d "+1 year" "+%Y-%m-%dT%H:%M:%SZ")"
 
-post /auth/api-keys "{\"name\":\"wl key\",\"expiresAt\":\"$plus_one_year\",\"roleId\":\"$WL_ADMIN_ROLE_ID\"}" -H "authorization: Bearer $WL_SECOND_TOKEN"
-check "wl api key created" 201 "$STATUS"
-WL_API_KEY_ID="$(printf '%s' "$BODY" | grep -o '"apiKey":{"id":"[^"]*"' | cut -d'"' -f6)"
+md_create_api_key "wl key" "$plus_one_year" "$WL_ADMIN_ROLE_ID" -H "authorization: Bearer $WL_SECOND_TOKEN"
+check "wl api key created" 200 "$STATUS"
+WL_API_KEY_ID="$(printf '%s' "$BODY" | grep -o '"createApiKey":{[^}]*}' | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)"
 
-post /auth/api-keys/token "{\"apiKeyId\":\"$WL_API_KEY_ID\"}" -H "authorization: Bearer $WL_SECOND_TOKEN"
+md_api_key_token "$WL_API_KEY_ID" "$plus_one_year" -H "authorization: Bearer $WL_SECOND_TOKEN"
 check "wl api key token minted" 200 "$STATUS"
-WL_API_KEY_TOKEN="$(extract token)"
+WL_API_KEY_TOKEN="$(md_token_field generateApiKeyToken)"
 
 post /auth/impersonate "{\"workspaceId\":\"$WL_SECOND_WORKSPACE\",\"userId\":\"$WL_USER_ID\"}" -H "authorization: Bearer $WL_API_KEY_TOKEN"
 check "api keys cannot impersonate" 403 "$STATUS"
@@ -138,9 +138,9 @@ check "cookie flow exchange into second workspace" 200 "$STATUS"
 WL_COOKIE_NEW_SESSION="$(grep -o 'twenty-session=sess_[A-Za-z0-9_-]*' "$HDRS" | head -1 | cut -d= -f2)"
 check_value "  replacement cookie issued" "$([ -n "$WL_COOKIE_NEW_SESSION" ] && echo 1 || echo 0)"
 
-get_cookie_flow /auth/me -H "cookie: twenty-session=$WL_COOKIE_NEW_SESSION" -H "$SESSION_OPT_IN"
+md_current_workspace -H "cookie: twenty-session=$WL_COOKIE_NEW_SESSION" -H "$SESSION_OPT_IN" -H "origin: $WL_ORIGIN"
 check "cookie me shows the second workspace" 200 "$STATUS"
-check_value "  cookie second workspace in me" "$(printf '%s' "$BODY" | grep -c "\"id\":\"$WL_COOKIE_WORKSPACE\"")"
+check_value "  cookie second workspace in me" "$(printf '%s' "$BODY" | grep -c "\"currentWorkspace\":{\"id\":\"$WL_COOKIE_WORKSPACE\"}")"
 
 post_cookie_flow /auth/stop-impersonation "{}" -H "cookie: twenty-session=$WL_COOKIE_NEW_SESSION" -H "origin: $WL_ORIGIN"
 check "cookie stop without impersonation denied" 403 "$STATUS"
