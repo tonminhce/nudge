@@ -348,12 +348,17 @@ mod tests {
         let product = source.split("#[cfg(test)]").next().expect("product region");
         let start = product.find("pub fn router()").expect("router");
         let router = &product[start..start + product[start..].find("\n}").expect("router end")];
+        let dispatcher = include_str!("../metadata/api/handlers.rs");
 
         assert!(
             !router.contains("/auth/me"),
             "the REST identity route must stay dropped: metadata currentUser carries it"
         );
         assert!(!product.contains("async fn me("));
+        assert!(
+            dispatcher.contains("\"currentUser\" if ctx.is_query => current_user(ctx).await"),
+            "the identity root has no metadata dispatch arm while the REST route is gone"
+        );
     }
 
     #[test]
