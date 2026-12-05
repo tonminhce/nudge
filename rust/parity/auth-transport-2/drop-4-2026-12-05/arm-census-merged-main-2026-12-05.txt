@@ -1,0 +1,30 @@
+signUp                                                  rust/crates/server/src/metadata/api/handlers.rs:1465:        SIGN_UP_FIELD => sign_up(state, selection, variables).await,
+signUpInWorkspace                                       NO-ARM                                        
+getLoginTokenFromCredentials                            rust/crates/server/src/metadata/api/handlers.rs:1453:        GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD => {
+getAuthTokensFromLoginToken                             rust/crates/server/src/metadata/api/handlers.rs:1449:        GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD => {
+getAuthTokensFromOTP                                    NO-ARM                                        
+getAuthTokensFromSSOExchangeToken                       NO-ARM                                        
+getAuthTokensFromTwoFactorAuthenticationRecoveryCode    NO-ARM                                        
+renewToken                                              rust/crates/server/src/metadata/api/handlers.rs:1464:        RENEW_TOKEN_FIELD => renew_token(state, selection, variables).await,
+verifyEmailAndGetLoginToken                             rust/crates/server/src/metadata/api/handlers.rs:1478:        VERIFY_EMAIL_AND_GET_LOGIN_TOKEN_FIELD => {
+initiateOTPProvisioning                                 NO-ARM                                        
+initiateOTPProvisioningForAuthenticatedUser             rust/crates/server/src/metadata/api/handlers.rs:273:        "initiateOTPProvisioningForAuthenticatedUser" if !ctx.is_query => {
+verifyTwoFactorAuthenticationMethodForAuthenticatedUser NO-ARM                                        
+deleteTwoFactorAuthenticationMethod                     rust/crates/server/src/metadata/api/handlers.rs:268:        "deleteTwoFactorAuthenticationMethod" if !ctx.is_query => {
+generateTwoFactorAuthenticationBackupCodes              NO-ARM                                        
+twoFactorAuthenticationBackupCodeStatus                 rust/crates/server/src/metadata/api/handlers.rs:276:        "twoFactorAuthenticationBackupCodeStatus" if ctx.is_query => {
+generateTwoFactorAuthenticationRecoveryCode             NO-ARM                                        
+revokeTwoFactorAuthenticationRecoveryCode               NO-ARM                                        
+sendInvitations                                         rust/crates/server/src/metadata/api/handlers.rs:281:        "sendInvitations" if !ctx.is_query => send_invitations_root(ctx).await,
+resendWorkspaceInvitation                               rust/crates/server/src/metadata/api/handlers.rs:267:        "resendWorkspaceInvitation" if !ctx.is_query => resend_workspace_invitation_root(ctx).await,
+deleteWorkspaceInvitation                               rust/crates/server/src/metadata/api/handlers.rs:279:        "deleteWorkspaceInvitation" if !ctx.is_query => delete_workspace_invitation_root(ctx).await,
+createApiKey                                            rust/crates/server/src/metadata/api/handlers.rs:280:        "createApiKey" if !ctx.is_query => create_api_key_root(ctx).await,
+generateApiKeyToken                                     rust/crates/server/src/metadata/api/handlers.rs:272:        "generateApiKeyToken" if !ctx.is_query => generate_api_key_token_root(ctx).await,
+revokeApiKey                                            rust/crates/server/src/metadata/api/handlers.rs:271:        "revokeApiKey" if !ctx.is_query => revoke_api_key_root(ctx).await,
+findWorkspaceInvitations                                NO-ARM                                        
+impersonate                                             NO-ARM                                        
+stopImpersonation                                       NO-ARM                                        
+activateWorkspace                                       NO-ARM                                        
+getRoles                                                rust/crates/server/src/metadata/api/roles.rs:16:        "getRoles" if ctx.is_query => get_roles(ctx).await,
+currentUser                                             rust/crates/server/src/metadata/api/handlers.rs:250:        "currentUser" if ctx.is_query => current_user(ctx).await,
+signOut                                                 rust/crates/server/src/metadata/api/handlers.rs:1463:        SIGN_OUT_FIELD => sign_out(state, selection, variables).await,

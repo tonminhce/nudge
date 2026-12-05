@@ -1,0 +1,16 @@
+signOut                                    answered op=mutation  http=200 -> answered | -
+createApiKey                               declared op=mutation  http=200 -> declared | GRAPHQL_VALIDATION_FAILED/None Field "createApiKey" of type "ApiKey!" must have a selection of subfie
+generateApiKeyToken                        declared op=mutation  http=200 -> declared | GRAPHQL_VALIDATION_FAILED/None Field "generateApiKeyToken" of type "ApiKeyToken!" must have a selecti
+revokeApiKey                               declared op=mutation  http=200 -> declared | GRAPHQL_VALIDATION_FAILED/None Field "revokeApiKey" of type "ApiKey" must have a selection of subfiel
+sendInvitations                            declared op=mutation  http=200 -> declared | GRAPHQL_VALIDATION_FAILED/None Field "sendInvitations" of type "SendInvitations!" must have a selecti
+findWorkspaceInvitations                   declared op=query     http=200 -> declared | GRAPHQL_VALIDATION_FAILED/None Field "findWorkspaceInvitations" of type "[WorkspaceInvitation!]!" mus
+deleteWorkspaceInvitation                  declared op=mutation  http=200 -> declared | GRAPHQL_VALIDATION_FAILED/None Field "deleteWorkspaceInvitation" argument "appTokenId" of type "Strin
+twoFactorAuthenticationBackupCodeStatus    declared op=query     http=200 -> declared | GRAPHQL_VALIDATION_FAILED/None Field "twoFactorAuthenticationBackupCodeStatus" of type "TwoFactorAuth
+regenerateBackupCodes                      undeclared op=mutation  http=200 -> undeclared | GRAPHQL_VALIDATION_FAILED/None Cannot query field "regenerateBackupCodes" on type "Mutation".
+revokeTfaMethod                            undeclared op=mutation  http=200 -> undeclared | GRAPHQL_VALIDATION_FAILED/None Cannot query field "revokeTfaMethod" on type "Mutation".
+twoFactorAuthToken                         undeclared op=mutation  http=200 -> undeclared | GRAPHQL_VALIDATION_FAILED/None Cannot query field "twoFactorAuthToken" on type "Mutation".
+recoveryTokens                             undeclared op=mutation  http=200 -> undeclared | GRAPHQL_VALIDATION_FAILED/None Cannot query field "recoveryTokens" on type "Mutation".
+verifyTfaMethod                            undeclared op=mutation  http=200 -> undeclared | GRAPHQL_VALIDATION_FAILED/None Cannot query field "verifyTfaMethod" on type "Mutation".
+enableTfaMethod                            undeclared op=mutation  http=200 -> undeclared | GRAPHQL_VALIDATION_FAILED/None Cannot query field "enableTfaMethod" on type "Mutation".
+disableTfaMethod                           undeclared op=mutation  http=200 -> undeclared | GRAPHQL_VALIDATION_FAILED/None Cannot query field "disableTfaMethod" on type "Mutation".
+resendWorkspaceInvitation                  declared op=mutation  http=200 -> declared | GRAPHQL_VALIDATION_FAILED/None Field "resendWorkspaceInvitation" of type "SendInvitations!" must have

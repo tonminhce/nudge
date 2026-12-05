@@ -20,20 +20,6 @@ pub struct CreateApiKeyInput {
     pub role_id: Uuid,
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ApiKeyTokenInput {
-    pub api_key_id: Uuid,
-    #[serde(default)]
-    pub expires_at: Option<String>,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct RevokeApiKeyInput {
-    pub id: Uuid,
-}
-
 #[derive(Clone)]
 pub struct ApiKeyRow {
     pub id: Uuid,

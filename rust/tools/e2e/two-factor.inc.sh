@@ -75,7 +75,7 @@ SECOND_BACKUP_CODE="$(printf '%s' "$BACKUP_CODES" | grep -o "\"$CODE_PATTERN\"" 
 check_value "  method id present" "$([ -n "$TFA_METHOD_ID" ] && echo 1 || echo 0)"
 check_value "  ten backup codes" "$(printf '%s' "$BACKUP_CODES" | grep -o "\"$CODE_PATTERN\"" | wc -l | awk '{print ($1 == 10) ? 1 : 0}')"
 
-get /auth/otp/backup-codes/status -H "authorization: Bearer $TFA_ACCESS"
+md_backup_code_status -H "authorization: Bearer $TFA_ACCESS"
 check "backup code status" 200 "$STATUS"
 check_value "  ten remaining" "$(printf '%s' "$BODY" | grep -c '"remainingBackupCodeCount":10')"
 
@@ -135,7 +135,7 @@ check "backup codes regenerated" 200 "$STATUS"
 NEW_FIRST_CODE="$(printf '%s' "$BODY" | grep -o "\"$CODE_PATTERN\"" | head -1 | tr -d '"')"
 check_value "  fresh code differs" "$([ -n "$NEW_FIRST_CODE" ] && [ "$NEW_FIRST_CODE" != "$FIRST_BACKUP_CODE" ] && echo 1 || echo 0)"
 
-get /auth/otp/backup-codes/status -H "authorization: Bearer $RECOVERY_ACCESS"
+md_backup_code_status -H "authorization: Bearer $RECOVERY_ACCESS"
 check_value "  fresh set counts ten" "$(printf '%s' "$BODY" | grep -c '"remainingBackupCodeCount":10')"
 
 md_sign_in "$EMAIL" "$TFA_PASSWORD"
@@ -148,11 +148,11 @@ post /auth/otp/recovery/tokens "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"recoveryC
 check "garbage recovery code rejected" 400 "$STATUS"
 check_value "  invalid recovery code" "$([ "$(error_code)" = "INVALID_RECOVERY_CODE" ] && echo 1 || echo 0)"
 
-post /auth/otp/method/delete "{\"twoFactorAuthenticationMethodId\":\"$TFA_METHOD_ID\"}" -H "authorization: Bearer $RECOVERY_ACCESS"
+md_delete_tfa_method "$TFA_METHOD_ID" -H "authorization: Bearer $RECOVERY_ACCESS"
 check "2fa method disabled" 200 "$STATUS"
 check_value "  success true" "$(printf '%s' "$BODY" | grep -c '"success":true')"
 
-get /auth/otp/backup-codes/status -H "authorization: Bearer $RECOVERY_ACCESS"
+md_backup_code_status -H "authorization: Bearer $RECOVERY_ACCESS"
 check_value "  backup codes gone" "$(printf '%s' "$BODY" | grep -c '"remainingBackupCodeCount":0')"
 
 md_sign_in "$EMAIL" "$TFA_PASSWORD"

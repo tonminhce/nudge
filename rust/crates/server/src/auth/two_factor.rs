@@ -5,7 +5,7 @@ use axum::extract::State;
 use axum::http::header::SET_COOKIE;
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{get, post};
+use axum::routing::post;
 use axum::{Json, Router};
 use base32::Alphabet;
 use base64::engine::general_purpose::STANDARD as BASE64;
@@ -129,12 +129,6 @@ pub struct RecoveryTokenInput {
     pub login_token: String,
     pub recovery_code: String,
     pub workspace_id: Uuid,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct DeleteMethodInput {
-    pub two_factor_authentication_method_id: Uuid,
 }
 
 #[derive(Deserialize)]
@@ -1786,37 +1780,6 @@ async fn backup_codes_generate(
     Ok(Json(json!({ "backupCodes": backup_codes })))
 }
 
-async fn backup_codes_status(
-    State(state): State<AppState>,
-    context: AuthContext,
-) -> AuthResult<Json<serde_json::Value>> {
-    let user_id = authenticated_user_id(&context)?;
-    let workspace_id = super::api_keys::workspace_id_from(&context)?;
-
-    let remaining = remaining_backup_code_count(&state, user_id, workspace_id).await?;
-
-    Ok(Json(json!({ "remainingBackupCodeCount": remaining })))
-}
-
-async fn method_delete(
-    State(state): State<AppState>,
-    context: AuthContext,
-    Json(input): Json<DeleteMethodInput>,
-) -> AuthResult<Json<serde_json::Value>> {
-    let user_id = authenticated_user_id(&context)?;
-    let workspace_id = super::api_keys::workspace_id_from(&context)?;
-
-    delete_method(
-        &state,
-        user_id,
-        workspace_id,
-        input.two_factor_authentication_method_id,
-    )
-    .await?;
-
-    Ok(Json(json!({ "success": true })))
-}
-
 async fn recovery_generate(
     State(state): State<AppState>,
     context: AuthContext,
@@ -1848,8 +1811,6 @@ pub fn router() -> Router<AppState> {
         .route("/auth/otp/tokens", post(otp_tokens))
         .route("/auth/otp/recovery/tokens", post(recovery_tokens))
         .route("/auth/otp/backup-codes", post(backup_codes_generate))
-        .route("/auth/otp/backup-codes/status", get(backup_codes_status))
-        .route("/auth/otp/method/delete", post(method_delete))
         .route("/auth/otp/recovery/generate", post(recovery_generate))
 }
 
@@ -2177,5 +2138,45 @@ mod tests {
         assert_eq!(invalid_otp().code, "INVALID_OTP");
         assert_eq!(invalid_recovery_code().status, 400);
         assert_eq!(invalid_recovery_code().code, "INVALID_RECOVERY_CODE");
+    }
+
+    #[test]
+    fn the_backup_code_status_and_method_delete_flows_are_routed_on_the_metadata_plane_only() {
+        let source = include_str!("two_factor.rs");
+        let product = source.split("#[cfg(test)]").next().expect("product region");
+        let start = product.find("pub fn router()").expect("router");
+        let router = &product[start..start + product[start..].find("\n}").expect("router end")];
+        let dispatcher = include_str!("../metadata/api/handlers.rs");
+
+        assert!(
+            !router.contains("/auth/otp/backup-codes/status"),
+            "the REST backup-code status route must stay dropped: metadata twoFactorAuthenticationBackupCodeStatus carries it"
+        );
+        assert!(
+            !router.contains("/auth/otp/method/delete"),
+            "the REST method-delete route must stay dropped: metadata deleteTwoFactorAuthenticationMethod carries it"
+        );
+        assert!(!product.contains("async fn backup_codes_status("));
+        assert!(!product.contains("async fn method_delete("));
+        assert!(
+            !product.contains("pub struct DeleteMethodInput"),
+            "the delete body DTO existed only to deserialize the dropped route"
+        );
+        assert!(
+            dispatcher.contains("\"twoFactorAuthenticationBackupCodeStatus\" if ctx.is_query =>"),
+            "the backup-code status root loses its dispatch arm while the REST route is gone"
+        );
+        assert!(
+            dispatcher.contains("\"deleteTwoFactorAuthenticationMethod\" if !ctx.is_query =>"),
+            "the method-delete root loses its dispatch arm while the REST route is gone"
+        );
+        assert!(
+            product.contains("fn remaining_backup_code_count("),
+            "the shared implementation the metadata carrier calls must survive the REST drop"
+        );
+        assert!(
+            product.contains("fn delete_method("),
+            "the shared implementation the metadata carrier calls must survive the REST drop"
+        );
     }
 }
