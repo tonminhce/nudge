@@ -108,10 +108,12 @@ impl GraphQlError {
             "FORBIDDEN_EXCEPTION" | "USER_ALREADY_EXISTS" => {
                 Self::forbidden(message).with_sub_code(error.code)
             }
-            "USER_NOT_FOUND" | "WORKSPACE_NOT_FOUND" => {
+            "USER_NOT_FOUND" | "WORKSPACE_NOT_FOUND" | "USER_WORKSPACE_NOT_FOUND" => {
                 Self::unauthenticated(message).with_sub_code(error.code)
             }
-            "INVALID_INPUT" => Self::user_input(message).with_sub_code(error.code),
+            "INVALID_INPUT" | "INVALID_OTP" | "STEP_UP_AUTHENTICATION_REQUIRED" => {
+                Self::user_input(message).with_sub_code(error.code)
+            }
             "TWO_FACTOR_AUTHENTICATION_VERIFICATION_REQUIRED"
             | "TWO_FACTOR_AUTHENTICATION_PROVISION_REQUIRED" => {
                 Self::unauthenticated(message).with_sub_code(error.code)

@@ -1,0 +1,44 @@
+PORT_FRAME impersonate_nil_user keys=["code", "subCode", "userFriendlyMessage"] code=UNAUTHENTICATED subCode=USER_WORKSPACE_NOT_FOUND ufm_kind=str
+   extensions={"code": "UNAUTHENTICATED", "subCode": "USER_WORKSPACE_NOT_FOUND", "userFriendlyMessage": "User workspace not found."}
+   message="User not found in workspace or impersonation not enabled"
+   data=null
+PORT_FRAME stopImpersonation_not_impersonating keys=["code", "subCode", "userFriendlyMessage"] code=FORBIDDEN subCode=FORBIDDEN_EXCEPTION ufm_kind=str
+   extensions={"code": "FORBIDDEN", "subCode": "FORBIDDEN_EXCEPTION", "userFriendlyMessage": "You do not have permission to perform this action."}
+   message="Not currently impersonating"
+   data=null
+PORT_FRAME findWorkspaceInvitations keys=[] code=None subCode=None ufm_kind=absent
+   extensions={}
+   message=null
+   data={"findWorkspaceInvitations": []}
+PORT_FRAME verify2fa_bad_otp keys=["code", "subCode", "userFriendlyMessage"] code=BAD_USER_INPUT subCode=INVALID_OTP ufm_kind=str
+   extensions={"code": "BAD_USER_INPUT", "subCode": "INVALID_OTP", "userFriendlyMessage": "Invalid verification code. Please try again."}
+   message="Invalid OTP"
+   data=null
+PORT_FRAME generate2fa_backup_codes_bad_otp keys=["code", "subCode", "userFriendlyMessage"] code=BAD_USER_INPUT subCode=STEP_UP_AUTHENTICATION_REQUIRED ufm_kind=str
+   extensions={"code": "BAD_USER_INPUT", "subCode": "STEP_UP_AUTHENTICATION_REQUIRED", "userFriendlyMessage": "Set up two-factor authentication before generating backup codes."}
+   message="Two-factor authentication must be enabled in the current workspace for this action"
+   data=null
+PORT_FRAME generate2fa_recovery_code_nil_user keys=["code", "subCode", "userFriendlyMessage"] code=BAD_USER_INPUT subCode=STEP_UP_AUTHENTICATION_REQUIRED ufm_kind=str
+   extensions={"code": "BAD_USER_INPUT", "subCode": "STEP_UP_AUTHENTICATION_REQUIRED", "userFriendlyMessage": "Set up two-factor authentication on your own account before generating a recovery code."}
+   message="Two-factor authentication must be enabled in the current workspace for this action"
+   data=null
+PORT_FRAME resendWorkspaceInvitation_nil_appToken keys=["code", "userFriendlyMessage"] code=INTERNAL_SERVER_ERROR subCode=None ufm_kind=str
+   extensions={"code": "INTERNAL_SERVER_ERROR", "userFriendlyMessage": "There is an issue with your invitation. Please try again."}
+   message="Invalid appToken"
+   data=null
+
+TYPE EnqueuedJob introspectable=yes fields=2 ['jobId', 'sizeBytes']
+TYPE EventLogPageInfo introspectable=yes fields=2 ['endCursor', 'hasNextPage']
+TYPE MarketplaceAppRoleFieldPermission introspectable=yes fields=5 ['canReadFieldValue', 'canUpdateFieldValue', 'fieldUniversalIdentifier', 'objectUniversalIdentifier', 'universalIdentifier']
+TYPE MarketplaceAppRoleObjectPermission introspectable=yes fields=6 ['canDestroyObjectRecords', 'canReadObjectRecords', 'canSoftDeleteObjectRecords', 'canUpdateObjectRecords', 'objectUniversalIdentifier', 'universalIdentifier']
+TYPE MetadataEvent introspectable=yes fields=5 ['metadataName', 'properties', 'recordId', 'type', 'updatedCollectionHash']
+TYPE ObjectRecordEvent introspectable=yes fields=6 ['action', 'objectNameSingular', 'properties', 'recordId', 'userId', 'workspaceMemberId']
+TYPE ObjectRecordEventProperties introspectable=yes fields=4 ['after', 'before', 'diff', 'updatedFields']
+TYPE ObjectRecordEventWithQueryIds introspectable=yes fields=2 ['objectRecordEvent', 'queryIds']
+TYPE PermissionFlag introspectable=yes fields=10 ['applicationId', 'createdAt', 'description', 'icon', 'id', 'key']
+TYPE UpsertRowLevelPermissionRulesResult introspectable=yes fields=3 ['predicateGroups', 'predicates', 'rules']
+TYPE Webhook introspectable=yes fields=10 ['applicationId', 'createdAt', 'deletedAt', 'description', 'id', 'operations']
+TYPE McpServerTool introspectable=yes fields=4 ['annotations', 'description', 'inputSchema', 'name']
+PORT_TYPE_CENSUS introspectable=12/12
+PORT_FIELD McpServer.tools -> [('tools', '[McpServerTool!]!')]
+PORT_FRAMES_DONE errors=0

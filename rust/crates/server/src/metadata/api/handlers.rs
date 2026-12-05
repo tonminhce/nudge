@@ -2148,6 +2148,7 @@ fn auth_friendly_message(code: &str) -> &'static str {
         "SSO_AUTH_FAILED" => "Single sign-on authentication failed.",
         "USE_SSO_AUTH" => "Please use single sign-on to authenticate.",
         "INVALID_TOKEN" => "There is an issue with your token. Please try again.",
+        "INVALID_OTP" => "Invalid verification code. Please try again.",
         "EMAIL_VERIFICATION_NOT_REQUIRED" => "Email verification not required.",
         "SIGNUP_DISABLED" => "Sign up is disabled.",
         "GOOGLE_API_AUTH_DISABLED" => "Google API authentication is disabled.",
@@ -2208,6 +2209,23 @@ fn sso_exchange_refusal(error: &AuthError) -> GraphQlError {
     let mapped = auth_graphql_error(error);
     if mapped.extensions.get("subCode").and_then(Value::as_str) == Some("INVALID_INPUT") {
         return mapped.with_user_friendly_message(SSO_EXCHANGE_REFUSAL_FRIENDLY_MESSAGE);
+    }
+    mapped
+}
+
+const STEP_UP_BACKUP_CODES_FRIENDLY_MESSAGE: &str =
+    "Set up two-factor authentication before generating backup codes.";
+const STEP_UP_RECOVERY_CODE_FRIENDLY_MESSAGE: &str =
+    "Set up two-factor authentication on your own account before generating a recovery code.";
+
+/// The reference stamps one `STEP_UP_AUTHENTICATION_REQUIRED` class with two different friendly texts, one
+/// per calling root, so the code-keyed `auth_friendly_message` table cannot carry it.
+fn step_up_refusal(error: &AuthError, friendly: &'static str) -> GraphQlError {
+    let mapped = auth_graphql_error(error);
+    if mapped.extensions.get("subCode").and_then(Value::as_str)
+        == Some("STEP_UP_AUTHENTICATION_REQUIRED")
+    {
+        return mapped.with_user_friendly_message(friendly);
     }
     mapped
 }
@@ -2640,7 +2658,7 @@ async fn generate_two_factor_backup_codes_root(
     let validated =
         crate::auth::two_factor::assert_fresh_step_up(ctx.state, user_id, workspace_id, Some(&otp))
             .await
-            .map_err(|error| auth_graphql_error(&error))?;
+            .map_err(|error| step_up_refusal(&error, STEP_UP_BACKUP_CODES_FRIENDLY_MESSAGE))?;
 
     let backup_codes = crate::auth::two_factor::issue_backup_codes(
         ctx.state,
@@ -2649,7 +2667,7 @@ async fn generate_two_factor_backup_codes_root(
         validated.method_id,
     )
     .await
-    .map_err(|error| auth_graphql_error(&error))?;
+    .map_err(|error| step_up_refusal(&error, STEP_UP_BACKUP_CODES_FRIENDLY_MESSAGE))?;
 
     Ok(json!({ "backupCodes": backup_codes }))
 }
@@ -2682,7 +2700,7 @@ async fn generate_two_factor_recovery_code_root(
         otp.as_deref(),
     )
     .await
-    .map_err(|error| auth_graphql_error(&error))?;
+    .map_err(|error| step_up_refusal(&error, STEP_UP_RECOVERY_CODE_FRIENDLY_MESSAGE))?;
 
     Ok(json!({
         "recoveryCode": recovery_code,
@@ -2707,7 +2725,13 @@ async fn find_workspace_invitations_root(
     .await
     .map_err(|error| auth_graphql_error(&error))?;
 
-    Ok(body.0)
+    // The REST route wraps the list in `{"invitations": [...]}`; the GraphQL field IS the list, so the
+    // envelope has to come off or every selected field projects to null.
+    Ok(body
+        .0
+        .get("invitations")
+        .cloned()
+        .unwrap_or_else(|| Value::Array(Vec::new())))
 }
 
 /// `activateWorkspace(data: ActivateWorkspaceInput!)`. The `data` argument is the reference's shape
@@ -2734,7 +2758,11 @@ async fn activate_workspace_root(ctx: &OperationContext<'_>) -> Result<Value, Gr
     .await
     .map_err(|error| auth_graphql_error(&error))?;
 
-    Ok(body.0)
+    Ok(body
+        .0
+        .get("workspace")
+        .cloned()
+        .unwrap_or_else(|| Value::Object(serde_json::Map::new())))
 }
 
 /// `impersonate(userId: UUID!, workspaceId: UUID!)`. Flat arguments, not an `input` object - the
@@ -9735,12 +9763,16 @@ mod tests {
         .await;
         let error = error.expect("impersonate refuses a target that is not in the workspace");
         assert_eq!(
-            error["message"], "User not found in workspace or impersonation not enabled",
-            "the impersonate carrier must reach the REST target lookup: {error}"
-        );
-        assert_eq!(
-            error["extensions"]["subCode"], "USER_WORKSPACE_NOT_FOUND",
-            "the reference names the refusal by its subCode: {error}"
+            error,
+            json!({
+                "message": "User not found in workspace or impersonation not enabled",
+                "extensions": {
+                    "code": "UNAUTHENTICATED",
+                    "subCode": "USER_WORKSPACE_NOT_FOUND",
+                    "userFriendlyMessage": "User workspace not found."
+                }
+            }),
+            "the impersonate carrier must answer the reference's measured refusal frame"
         );
         assert_eq!(
             data,
@@ -9749,7 +9781,9 @@ mod tests {
         );
 
         // 3. `findWorkspaceInvitations` is a query, so its success shape is observable on both planes -
-        //    the reference answers a list, and the stub answered `[]` without ever reading a row.
+        //    the reference answers a LIST of rows (measured: its parity workspace holds one invitation),
+        //    and this workspace has none, so the parity claim is the empty list rather than the object
+        //    of nulls the REST envelope used to project into.
         let (error, data) = frame(
             &state,
             workspace_id,
@@ -9779,8 +9813,13 @@ mod tests {
         .await;
         let error = error.expect("an unverifiable OTP reaches the strategy service");
         assert_eq!(
-            error["extensions"]["code"], "BAD_USER_INPUT",
-            "the refusal is the service's own input refusal: {error}"
+            error["extensions"],
+            json!({
+                "code": "BAD_USER_INPUT",
+                "subCode": "INVALID_OTP",
+                "userFriendlyMessage": "Invalid verification code. Please try again."
+            }),
+            "the refusal is the service's own input refusal named by the reference's subCode: {error}"
         );
         assert_eq!(
             data,
@@ -9798,8 +9837,13 @@ mod tests {
         .await;
         let error = error.expect("backup codes reach the step-up guard");
         assert_eq!(
-            error["extensions"]["code"], "BAD_USER_INPUT",
-            "the step-up guard answers, not the stub: {error}"
+            error["extensions"],
+            json!({
+                "code": "BAD_USER_INPUT",
+                "subCode": "STEP_UP_AUTHENTICATION_REQUIRED",
+                "userFriendlyMessage": "Set up two-factor authentication before generating backup codes."
+            }),
+            "the step-up guard answers with the reference's per-frame text: {error}"
         );
         assert_eq!(data, Some(Value::Null));
 
@@ -9816,8 +9860,14 @@ mod tests {
         .await;
         let error = error.expect("a recovery code reaches the target guard");
         assert_eq!(
-            error["extensions"]["code"], "BAD_USER_INPUT",
-            "the recovery guard answers, not the stub: {error}"
+            error["extensions"],
+            json!({
+                "code": "BAD_USER_INPUT",
+                "subCode": "STEP_UP_AUTHENTICATION_REQUIRED",
+                "userFriendlyMessage": "Set up two-factor authentication on your own account before \
+                                        generating a recovery code."
+            }),
+            "the recovery guard answers with the reference's per-frame text: {error}"
         );
         assert_eq!(data, Some(Value::Null));
 
@@ -9840,8 +9890,11 @@ mod tests {
             "the carrier activates the principal's workspace, the way REST /auth/workspace/activate does"
         );
 
-        // 8. a carrier without a principal answers the reference's unauthenticated frame, and a
-        //    validation failure still outranks the guard - the same order measured on the reference.
+        // 8. a carrier without a principal answers the port's own no-bearer frame, and a validation
+        //    failure still outranks the guard. The reference cannot produce this frame through a
+        //    resolver: its middleware rejects the request first, with `message: "Token invalid."` and
+        //    the object-shaped friendly message, which `a_rejected_bearer_token_keeps_the_descriptor_
+        //    shaped_friendly_message` pins on this plane.
         let (error, data) = frame(
             &state,
             workspace_id,

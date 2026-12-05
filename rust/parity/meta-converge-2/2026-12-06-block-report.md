@@ -112,3 +112,59 @@ harness, which exports the variable.
 3. I did not probe the reference for the `mutation { deleteWebhook(id:"…"){ zzzq } }` frame, so the
    `ROOT_FIELDS` validation strengthening stays recorded as an open row rather than asserted — a
    mutation-shaped probe on a read-only host is the line you drew, and I kept to it.
+
+## 9. The carrier leg ran for the first time, went red, and the red was mine
+
+`/tmp/mc-bm7-legs.log`: `RECREATE_RC=0`, `DBLEG_RC=101`, `FMT_CHECK_RC=0`, `CLIPPY_RC=0`, `PURE_RC=0`,
+`GATE_AT_START_harness=0` / `GATE_AT_END_harness=2`. `handlers.rs:9741` — my own assert, whose expected value
+came from the port's error constructor instead of a reference frame. So the pin was right about the class name
+and wrong about the port: `from_auth_error` had no arm for `USER_WORKSPACE_NOT_FOUND` and the frame came out
+`INTERNAL_SERVER_ERROR` with no `subCode`. Fixed in the product, not in the assertion.
+
+## 10. CO-1: your count was right, your reading of it was not
+
+`grep -c with_sub_code rust/crates/server/src/metadata/api.rs` is 7 on this tip and every one of those sites is
+inside a **per-class match arm**, not an unconditional stamp: the arms are `UNAUTHENTICATED`,
+`FORBIDDEN_EXCEPTION|USER_ALREADY_EXISTS`, `USER_NOT_FOUND|WORKSPACE_NOT_FOUND`, `INVALID_INPUT`, and the two
+`TWO_FACTOR_*` codes, with `_ => Self::internal(message)` last. Lines 107/109/112 are the bodies of three
+different arms. The gap was the missing arms, so the fix adds classes and the count goes up, not down.
+
+Eight frames measured read-only on the reference (`ref-carrier-frames.json`, with the row census before and
+after identical: `users 76`, `userWorkspace 69`, `workspace 67`, `appToken 2634`, `max(updatedAt)` unchanged):
+
+| frame | keys | code | subCode | friendly message |
+| --- | --- | --- | --- | --- |
+| expired-token guard | code, subCode, ufm | UNAUTHENTICATED | = code | **object** `{id: "z+7x/s", …}` |
+| `impersonate` nil user | code, subCode, ufm | UNAUTHENTICATED | USER_WORKSPACE_NOT_FOUND | string |
+| `stopImpersonation` | code, subCode, ufm | FORBIDDEN | FORBIDDEN_EXCEPTION | string |
+| the three 2FA frames | code, subCode, ufm | BAD_USER_INPUT | INVALID_OTP / STEP_UP×2 | string, **two different texts for one class** |
+| `resendWorkspaceInvitation` nil appToken | code, ufm | INTERNAL_SERVER_ERROR | **absent** | string |
+
+Presence of `subCode` is therefore per class, and the friendly-message *type* is per class too. Two frames carry
+no `subCode`; deleting the stamping would have broken six.
+
+Port side, measured on this lane's own server at `:3097` against `nudge_ui_parity` (no db_test while BM7 held
+the harness): all six comparable frames now MATCH the reference byte for byte — `frames-two-sided.txt`,
+`TWO_SIDED_FRAME_FAILS=0`. The 2FA class also needed a per-root friendly text, done with `step_up_refusal`
+(modelled on the `sso_exchange_refusal` already in the file) because a code-keyed table cannot express two
+texts for one class.
+
+## 11. Two carrier bugs the same probe caught, and the live type census
+
+`findWorkspaceInvitations` answered `{"id":null,"email":null,"roleId":null,"expiresAt":null}` while the
+reference answers a list. Cause: the carrier returned the REST body verbatim, and that route wraps its answer
+in `{"invitations": [...]}`; `activateWorkspace` had the same defect with `{"workspace": {...}}`. Both now
+unwrap, and the same probe shows the port answering `{"findWorkspaceInvitations": []}` for a workspace with no
+invitations. `impersonate` was already correct — its REST body is `{loginToken, workspace}`, matching the
+reference's `Impersonate` type.
+
+Type census read from the served schema, not the source tables: **12/12 introspectable** (`EnqueuedJob` 2,
+`EventLogPageInfo` 2, `MarketplaceAppRoleFieldPermission` 5, `MarketplaceAppRoleObjectPermission` 6,
+`MetadataEvent` 5, `ObjectRecordEvent` 6, `ObjectRecordEventProperties` 4, `ObjectRecordEventWithQueryIds` 2,
+`PermissionFlag` 10, `UpsertRowLevelPermissionRulesResult` 3, `Webhook` 10, `McpServerTool` 4), and
+`McpServer.tools -> [McpServerTool!]!`.
+
+Still open, honestly labelled: leg 7 of the carrier test (`activateWorkspace`'s success body) has not been
+executed against a database since the unwrap landed, and the `TWO_SIDED` evidence above comes from a live
+server rather than from that test. The two db legs run the first moment the harness releases
+`nudge_workspace_test`, and the tip is pushed only after they report.

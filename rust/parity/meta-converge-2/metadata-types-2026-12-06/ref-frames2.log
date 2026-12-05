@@ -1,0 +1,16 @@
+REF_FRAME findWorkspaceInvitations keys=[] code=None subCode=None
+   extensions={}
+   message=null
+   data={"findWorkspaceInvitations": [{"id": "b9968e56-004c-4e75-9237-e9f8e9e5c34d", "email": "nudge-parity-probe@example.invalid", "roleId": null, "expiresAt": "2027-0
+REF_FRAME verify2fa_bad_otp keys=["code", "subCode", "userFriendlyMessage"] code=BAD_USER_INPUT subCode=INVALID_OTP
+   extensions={"code": "BAD_USER_INPUT", "subCode": "INVALID_OTP", "userFriendlyMessage": "Invalid verification code. Please try again."}
+   message="Invalid OTP"
+   data=null
+REF_FRAME generate2fa_backup_codes_bad_otp keys=["code", "subCode", "userFriendlyMessage"] code=BAD_USER_INPUT subCode=STEP_UP_AUTHENTICATION_REQUIRED
+   extensions={"code": "BAD_USER_INPUT", "subCode": "STEP_UP_AUTHENTICATION_REQUIRED", "userFriendlyMessage": "Set up two-factor authentication before generating backup codes."}
+   message="Two-factor authentication must be enabled in the current workspace for this action"
+   data=null
+REF_FRAME generate2fa_recovery_code_nil_user keys=["code", "subCode", "userFriendlyMessage"] code=BAD_USER_INPUT subCode=STEP_UP_AUTHENTICATION_REQUIRED
+   extensions={"code": "BAD_USER_INPUT", "subCode": "STEP_UP_AUTHENTICATION_REQUIRED", "userFriendlyMessage": "Set up two-factor authentication on your own account before generating a recovery code."}
+   message="Two-factor authentication must be enabled in the current workspace for this action"
+   data=null
