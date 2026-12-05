@@ -1550,3 +1550,84 @@ workspace 29, workspace-invitations 21, token 7, impersonate 8, tokens 4, stop-i
 accept 6, otp/provision 3, otp/backup-codes 3, workspace/activate 2, otp/verify 2,
 impersonation/tokens 2, sign-out 1, otp/recovery/generate 1. Every one of the fifteen has at
 least one battery leg, so no row closes by deleting a dead route.
+
+## 2026-12-06 (d) - carrier-parity map for the fifteen, measured on the lane tip
+
+The brief assumed a removed REST route is replaced by its metadata twin. Measured, that holds for the
+routes whose twin has a real dispatch arm and fails for six of them. Three discriminators were checked
+per route, all from source:
+
+* **armed** - the twin has an explicit dispatch arm before the stub fallback
+  (`metadata/api/handlers.rs:285`, `name if service::stub_root(name).is_some() => stub_root(ctx)`).
+  Arms by `*_FIELD` const live at `handlers.rs:1398-1407` and `:1466-1483`; arms by literal name in
+  the match at `handlers.rs:267-281` (104 literal arms total, `/tmp/arms-literal.txt`).
+* **stub-declared** - the name appears in `service::STUB_ROOTS`
+  (`metadata/api/service.rs:13182-14888`, 341 entries). A stub that is *also* armed is served for real
+  (arm wins, it precedes the fallback); a stub with no arm answers `stub_root_value`
+  (`service.rs:14894-14914`) - `{"__typename": T}` / `""` / `false` / `0` - which is a shape, not a
+  capability.
+* **cookie plane** - whether the handler is the only place the flow grants a `twenty-session` cookie.
+
+| route | twin | armed | stub-declared | cookie | verdict if the route is deleted today |
+|---|---|---|---|---|---|
+| POST /auth/sign-up | signUp | yes | no | issues (`routes.rs:59`) | works, but `signUp` ignores `workspaceDisplayName`/`subdomain` (`ref-input-fields-2026-12-06.txt`) and `updateWorkspace`/`activateWorkspace` have no arm |
+| POST /auth/login/password | signIn | yes | no | - | closes |
+| POST /auth/tokens | getAuthTokensFromLoginToken | yes | yes | **issues** (`:90`) | closes on the carrier; the cookie grant disappears because the carrier body issues no `set-cookie` |
+| POST /auth/token | renewToken | yes | no | **issues** (`:113`) | same split: pair returns, cookie does not |
+| POST /auth/sign-out | signOut | yes | yes | clears (`:140`) | **regression** - the carrier body is `session::sign_out(state, None, refresh_token)` (`handlers.rs:2911`) and `session.rs:975-989` revokes a session only `if let Some(session_token)`, so a cookie session survives carrier logout |
+| POST /auth/workspace-invitations | sendInvitations | yes (`:281`) | yes | - | closes |
+| GET /auth/workspace-invitations | findWorkspaceInvitations | **no arm** | yes | - | listing lost - the twin answers a synthetic node |
+| POST /auth/workspace-invitations/accept | acceptWorkspaceInvitation | **no arm** | no | - | **no carrier root at all** (`Cannot query field`) |
+| POST /auth/otp/provision | initiateOTPProvisioning | yes (`handlers.rs` arm) | yes | - | closes |
+| POST /auth/otp/verify | verifyTwoFactorAuthenticationMethodForAuthenticatedUser | **no arm** | yes | - | verification lost |
+| POST /auth/otp/backup-codes | generateTwoFactorAuthenticationBackupCodes | **no arm** | yes | - | backup codes lost |
+| POST /auth/otp/recovery/generate | generateTwoFactorAuthenticationRecoveryCode | **no arm** | yes | - | recovery codes lost |
+| POST /auth/workspace | createWorkspace | **no arm** | no | - | **no carrier root at all** |
+| POST /auth/impersonation/tokens | getAuthTokensFromLoginToken | yes | yes | **issues** (`workspace_lifecycle.rs:1455`) | pair returns, cookie does not |
+| POST /auth/impersonate / stop-impersonation / workspace/activate | impersonate / stopImpersonation / activateWorkspace | **no arm** | yes | issues/clears | all three lost |
+
+Six routes have no working carrier twin: `/auth/workspace-invitations` (GET),
+`/auth/workspace-invitations/accept`, `/auth/otp/verify`, `/auth/otp/backup-codes`,
+`/auth/otp/recovery/generate`, plus `/auth/workspace`. For those, deleting the REST registration makes
+the flow unservable while the ledger row reads closed. `/auth/sign-out` is worse than unservable: it
+silently stops revoking.
+
+### Battery surface (why a drop is not a one-line retarget)
+
+`rust/tools/auth-e2e.sh` plus `rust/tools/e2e/*.inc.sh` make 103 auth calls, of which 38 capture
+`set-cookie`, spread over 22 routes; the routes in this table carry these legs:
+`/auth/otp/verify` 2 (`e2e/two-factor.inc.sh:69,:169`), `/auth/otp/recovery/generate` 1 (`:130`),
+`/auth/otp/backup-codes` 1 (`:136`), `/auth/otp/provision` 3, `/auth/workspace-invitations` 21
+(POST+GET, the invitation suite is the setup primitive for the acceptance flows),
+`/auth/sign-up` 7, `/auth/tokens` 8, `/auth/token` 2, `/auth/sign-out` 2, `/auth/impersonation/tokens` 4.
+There is no cookie-minting helper on the metadata plane in the harness, so every cookie row also needs
+a battery change, not only a route change.
+
+### What would actually close the rows, in order of cost
+
+1. Arm `acceptWorkspaceInvitation` and `createWorkspace` in `metadata/api/handlers.rs` (two roots, no
+   stub involved) - owned by meta-converge right now, so this is a coordination item, not a lane edit.
+2. One-line carrier fix for revocation: pass the presented session token instead of the literal `None`
+   at `handlers.rs:2911`; `session.rs:975-989` already handles it.
+3. Real roots for the four OTP/invitation stubs (`findWorkspaceInvitations`,
+   `verifyTwoFactorAuthenticationMethodForAuthenticatedUser`,
+   `generateTwoFactorAuthenticationBackupCodes`, `generateTwoFactorAuthenticationRecoveryCode`).
+4. Only then delete the registrations and move the paths from the still-mounted list at
+   `auth/routes.rs:749-764` into `a_dropped_auth_path_answers_the_reference_cannot_route_frame`
+   (`auth/routes.rs:471-508`).
+
+### Delivered this cycle (nothing was deleted)
+
+* `d58c2e99` - step (b): the one real frontend caller, `front-app/src/auth.rs:396`, now posts
+  `mutation SignUp` to `/metadata`; `cargo test -p nudge-front-app auth` -> 50 passed / 0 failed.
+* `65ac9cc4` - step (c) run for real on `/auth/tokens` + `/auth/token` + `/auth/sign-out`: with the
+  three registrations removed, `cannot_route_response` (`routes/mod.rs:103-140`) reproduces the exact
+  reference frame - 32 passed / 0 failed, and both pin families bite (FLIP_A `rc=101` with four named
+  failures, FLIP_B `rc=101` on the sign-out survival pin). The change was reverted on measurement, not
+  on doubt: `routes.rs:90` and `:113` are the port's only password-login cookie issuers and the carrier
+  cannot revoke a session (`handlers.rs:2911`). The patch is preserved at
+  `../fifteen-2026-12-06/drop-3-patch-2026-12-06.diff` for the batch that also moves the cookie suites.
+* `91bc1450` - the read-only reference input-field oracle and its output (`ref-input-fields-2026-12-06.txt`).
+* `1b4f5e2e` - the caller census: one frontend caller in the fleet, fifteen paths all live in the battery.
+
+`rust/UI_PARITY.md` untouched; no ledger file written from this lane; the reference was only read.
