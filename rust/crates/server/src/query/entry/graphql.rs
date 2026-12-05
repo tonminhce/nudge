@@ -52,7 +52,6 @@ use crate::metadata::names::pascal_case;
 use crate::metadata::names::TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER;
 use crate::permissions::current_user_workspace_permissions_for_auth;
 use crate::permissions::records_permissions_for_auth;
-use crate::permissions::user_workspace_permissions_for_auth;
 use crate::permissions::ObjectRecordsOperationType;
 use crate::query::cursor::encode_cursor_data;
 use crate::query::entry::workspace_cache;
@@ -3936,14 +3935,7 @@ fn single_entry(key: &str, value: Value) -> Map<String, Value> {
     Map::from_iter([(key.to_string(), value)])
 }
 
-const CORE_ROOT_FIELDS: [&str; 6] = [
-    "recordPermissions",
-    "coreWorkflows",
-    "createFileUpload",
-    "completeFileUpload",
-    "answerToolCall",
-    "__typename",
-];
+const CORE_ROOT_FIELDS: [&str; 3] = ["coreWorkflows", "answerToolCall", "__typename"];
 
 pub(crate) fn core_root_field(name: &str) -> bool {
     CORE_ROOT_FIELDS.contains(&name)
@@ -3970,8 +3962,8 @@ fn cannot_query_core_field(field: &FieldSelection, kind: OperationKind) -> Graph
 pub(crate) async fn core_operation(
     state: &AppState,
     workspace_id: Uuid,
-    schema: &WorkspaceSchema,
-    maps: &crate::metadata::flat::FlatWorkspaceMaps,
+    _schema: &WorkspaceSchema,
+    _maps: &crate::metadata::flat::FlatWorkspaceMaps,
     auth: &AuthContext,
     selected: &SelectedOperation,
     variables: &Value,
@@ -3985,35 +3977,8 @@ pub(crate) async fn core_operation(
     };
 
     match field.name.as_str() {
-        "recordPermissions" => {
-            record_permissions(state, workspace_id, schema, maps, auth, field).await
-        }
         "coreWorkflows" => {
             crate::workflow::core_list::core_workflows(state, workspace_id, auth, field).await
-        }
-        "createFileUpload" => {
-            let raw_folder = field
-                .argument("fileFolder")
-                .and_then(Value::as_str)
-                .ok_or_else(|| GraphQlError::user_input("Argument \"fileFolder\" is required"))?;
-            let folder = FileFolder::parse(raw_folder).ok_or_else(|| {
-                GraphQlError::user_input(format!(
-                    "Argument \"fileFolder\" got invalid value \"{raw_folder}\""
-                ))
-            })?;
-            require_file_upload_permission(state, workspace_id, auth, Some(folder), true).await?;
-            let principal = crate::file::upload::upload_principal(auth.user_id, auth.api_key_id);
-            crate::file::upload::graphql_create_file_upload(
-                state,
-                workspace_id,
-                field,
-                principal.as_deref(),
-            )
-            .await
-        }
-        "completeFileUpload" => {
-            require_file_upload_permission(state, workspace_id, auth, None, false).await?;
-            crate::file::upload::graphql_complete_file_upload(state, workspace_id, field).await
         }
         "answerToolCall" if !is_query => {
             crate::ai::dispatch(&OperationContext {
@@ -4031,88 +3996,7 @@ pub(crate) async fn core_operation(
     }
 }
 
-const OAUTH_ONLY_APPLICATION_SOURCE_TYPE: &str = "oauth-only";
-
-async fn calling_application_is_scoped(state: &AppState, application_id: Uuid) -> bool {
-    let source_type = sqlx::query_scalar::<_, String>(
-        r#"SELECT "sourceType" FROM core.application WHERE id = $1"#,
-    )
-    .bind(application_id)
-    .fetch_optional(&state.core_pool)
-    .await
-    .unwrap_or_default();
-
-    source_type.as_deref() != Some(OAUTH_ONLY_APPLICATION_SOURCE_TYPE)
-}
-
-fn permission_flag_denied() -> GraphQlError {
-    GraphQlError::forbidden("Entity performing the request does not have permission")
-        .with_extensions(json!({
-            "subCode": "PERMISSION_DENIED",
-            "userFriendlyMessage": "You do not have permission to access this feature. Please contact your workspace administrator for access."
-        }))
-}
-
-async fn require_file_upload_permission(
-    state: &AppState,
-    workspace_id: Uuid,
-    auth: &AuthContext,
-    folder: Option<FileFolder>,
-    allow_workspace_activation: bool,
-) -> Result<(), GraphQlError> {
-    if folder == Some(FileFolder::AppTarball) {
-        if let Some(application) = &auth.application {
-            if calling_application_is_scoped(state, application.application_id).await {
-                return Err(permission_flag_denied());
-            }
-        }
-    }
-    if allow_workspace_activation {
-        let activation_status = sqlx::query_scalar::<_, String>(
-            "SELECT \"activationStatus\"::text FROM core.workspace WHERE id = $1",
-        )
-        .bind(workspace_id)
-        .fetch_optional(&state.core_pool)
-        .await
-        .map_err(|error| GraphQlError::internal(error.to_string()))?
-        .ok_or_else(|| GraphQlError::not_found("Workspace not found"))?;
-        if matches!(
-            activation_status.as_str(),
-            "PENDING_CREATION" | "ONGOING_CREATION"
-        ) {
-            return Ok(());
-        }
-    }
-
-    let accepted_flags: &[&str] = match folder {
-        Some(FileFolder::CorePicture) => &[
-            "UPLOAD_FILE",
-            "WORKSPACE",
-            "WORKSPACE_MEMBERS",
-            "PROFILE_INFORMATION",
-        ],
-        _ => &["UPLOAD_FILE"],
-    };
-    let permission_set = user_workspace_permissions_for_auth(state, auth)
-        .await
-        .map_err(GraphQlError::from)?
-        .ok_or_else(permission_flag_denied)?;
-    let flags = permission_set
-        .get("permissionFlags")
-        .and_then(Value::as_object);
-    if accepted_flags.iter().any(|flag| {
-        flags
-            .and_then(|flags| flags.get(*flag))
-            .and_then(Value::as_bool)
-            .unwrap_or(false)
-    }) {
-        Ok(())
-    } else {
-        Err(permission_flag_denied())
-    }
-}
-
-async fn record_permissions(
+pub async fn record_permissions(
     state: &AppState,
     workspace_id: Uuid,
     schema: &WorkspaceSchema,
@@ -4712,28 +4596,6 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         ],
     }));
 
-    specs.push(json!({
-        "kind": "OBJECT",
-        "name": "FileUploadTarget",
-        "fields": [
-            field_entry("fileId", non_null(scalar_type("UUID"))),
-            field_entry("uploadUrl", non_null(scalar_type("String"))),
-            field_entry("contentType", non_null(scalar_type("String"))),
-            field_entry("expiresAt", non_null(scalar_type("DateTime"))),
-        ],
-    }));
-    specs.push(json!({
-        "kind": "OBJECT",
-        "name": "FileWithSignedUrl",
-        "fields": [
-            field_entry("id", non_null(scalar_type("UUID"))),
-            field_entry("path", non_null(scalar_type("String"))),
-            field_entry("size", non_null(scalar_type("Float"))),
-            field_entry("createdAt", non_null(scalar_type("DateTime"))),
-            field_entry("url", non_null(scalar_type("String"))),
-        ],
-    }));
-
     for name in ["Date", "DateTime", "JSON", "RawJson", "UUID"] {
         specs.push(json!({
             "kind": "SCALAR",
@@ -5090,34 +4952,6 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         vec![(String::from("provider"), String::from("String"))],
     ));
     specs.push(json!({
-        "kind": "INPUT_OBJECT",
-        "name": "RecordTargetInput",
-        "inputFields": [
-            input_value_entry("objectMetadataId", non_null(scalar_type("UUID"))),
-            input_value_entry("recordId", non_null(scalar_type("UUID"))),
-        ],
-    }));
-    specs.push(json!({
-        "kind": "OBJECT",
-        "name": "RecordPermissionsDTO",
-        "fields": [
-            field_entry("canRead", non_null(scalar_type("Boolean"))),
-            field_entry("canUpdate", non_null(scalar_type("Boolean"))),
-            field_entry("canDelete", non_null(scalar_type("Boolean"))),
-            field_entry("canSoftDelete", non_null(scalar_type("Boolean"))),
-        ],
-    }));
-    specs.push(json!({
-        "kind": "OBJECT",
-        "name": "RecordPermissionsResult",
-        "fields": [
-            field_entry("objectMetadataId", non_null(scalar_type("UUID"))),
-            field_entry("recordId", non_null(scalar_type("UUID"))),
-            field_entry("permissions", non_null(named_type("RecordPermissionsDTO"))),
-        ],
-    }));
-
-    specs.push(json!({
         "kind": "OBJECT",
         "name": "SearchRecord",
         "fields": [
@@ -5173,18 +5007,7 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
             list(non_null(scalar_type("String"))),
         ),
     ]);
-    let mut record_permissions_field = field_entry(
-        "recordPermissions",
-        non_null(list(non_null(named_type("RecordPermissionsResult")))),
-    );
-    record_permissions_field["args"] = Value::Array(vec![input_value_entry(
-        "targets",
-        non_null(list(non_null(schema_type(
-            "INPUT_OBJECT",
-            "RecordTargetInput",
-        )))),
-    )]);
-    let mut query_fields = vec![search_field, record_permissions_field];
+    let mut query_fields = vec![search_field];
     let mut mutation_fields = Vec::new();
 
     for object in schema.objects() {
@@ -5354,26 +5177,6 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         merge["args"][2]["defaultValue"] = Value::String(String::from("false"));
         mutation_fields.push(merge);
     }
-
-    let mut create_file_upload =
-        field_entry("createFileUpload", non_null(named_type("FileUploadTarget")));
-    create_file_upload["args"] = Value::Array(vec![
-        input_value_entry("filename", non_null(scalar_type("String"))),
-        input_value_entry("size", non_null(scalar_type("Float"))),
-        input_value_entry("fileFolder", non_null(scalar_type("String"))),
-        input_value_entry("fieldMetadataId", scalar_type("String")),
-        input_value_entry("fieldMetadataUniversalIdentifier", scalar_type("String")),
-    ]);
-    mutation_fields.push(create_file_upload);
-    let mut complete_file_upload = field_entry(
-        "completeFileUpload",
-        non_null(named_type("FileWithSignedUrl")),
-    );
-    complete_file_upload["args"] = Value::Array(vec![input_value_entry(
-        "fileId",
-        non_null(scalar_type("String")),
-    )]);
-    mutation_fields.push(complete_file_upload);
 
     specs.push(json!({
         "kind": "OBJECT",
@@ -6451,6 +6254,24 @@ mod tests {
         core_field_with_selection(name, arguments, &[])
     }
 
+    async fn upload_carrier(
+        state: &AppState,
+        workspace_id: Uuid,
+        auth: &AuthContext,
+        selection: &FieldSelection,
+        variables: &Value,
+    ) -> Result<Value, GraphQlError> {
+        crate::metadata::api::service::upload_root(&OperationContext {
+            state,
+            workspace_id,
+            auth: Some(auth),
+            selection,
+            variables,
+            is_query: false,
+        })
+        .await
+    }
+
     fn core_field_with_selection(
         name: &str,
         arguments: &[(&str, Value)],
@@ -6556,23 +6377,23 @@ mod tests {
             .await
             .expect("workspace maps");
         let schema = WorkspaceSchema::build(&maps);
+        let variables = Value::Null;
 
         let create = core_field(
             "createFileUpload",
             &[
                 ("filename", json!("contract.pdf")),
                 ("size", json!(12.0)),
-                ("fileFolder", json!("files-field")),
+                ("fileFolder", json!("FilesField")),
                 ("fieldMetadataId", json!(Uuid::new_v4().to_string())),
             ],
         );
-        let create_error = core_query(
+        let create_error = upload_carrier(
             &seeded.state,
             seeded.workspace_id,
-            &schema,
-            &maps,
             &auth,
             &create,
+            &variables,
         )
         .await
         .expect_err("create upload is forbidden without UPLOAD_FILE");
@@ -6580,16 +6401,36 @@ mod tests {
             "completeFileUpload",
             &[("fileId", json!(Uuid::new_v4().to_string()))],
         );
-        let complete_error = core_query(
+        let complete_error = upload_carrier(
+            &seeded.state,
+            seeded.workspace_id,
+            &auth,
+            &complete,
+            &variables,
+        )
+        .await
+        .expect_err("complete upload is forbidden without UPLOAD_FILE");
+        let core_refusal = core_operation(
             &seeded.state,
             seeded.workspace_id,
             &schema,
             &maps,
             &auth,
-            &complete,
+            &core_selected(&create, OperationKind::Mutation),
+            &variables,
         )
         .await
-        .expect_err("complete upload is forbidden without UPLOAD_FILE");
+        .expect_err("the reference core plane publishes no createFileUpload root");
+        assert_eq!(
+            core_refusal.message,
+            "Cannot query field \"createFileUpload\" on type \"Mutation\".",
+            "the core plane must refuse the root the way the reference does, not fall through to the \
+             permission guard"
+        );
+        assert_eq!(
+            core_refusal.code,
+            crate::metadata::api::errors::GRAPHQL_VALIDATION_FAILED
+        );
 
         for error in [create_error, complete_error] {
             assert_eq!(error.code, crate::metadata::api::errors::FORBIDDEN);
@@ -6882,20 +6723,16 @@ mod tests {
         .execute(&seeded.state.core_pool)
         .await
         .expect("granting the upload flag to the role");
-        let maps = load_flat_maps(&seeded.state, seeded.workspace_id)
-            .await
-            .expect("workspace maps");
-        let schema = WorkspaceSchema::build(&maps);
+        let variables = Value::Null;
         let scoped = tarball_caller(&seeded.state, seeded.workspace_id, role_id, "local").await;
         let oauth_only =
             tarball_caller(&seeded.state, seeded.workspace_id, role_id, "oauth-only").await;
-        let denied = core_query(
+        let denied = upload_carrier(
             &seeded.state,
             seeded.workspace_id,
-            &schema,
-            &maps,
             &scoped,
-            &upload_field("app-tarball", "bundle.tar.gz"),
+            &upload_field("AppTarball", "bundle.tar.gz"),
+            &variables,
         )
         .await
         .expect_err("a scoped calling application may not upload an application tarball");
@@ -6905,24 +6742,22 @@ mod tests {
             denied.message, "Entity performing the request does not have permission",
             "expected the tarball upload rule to deny, not the application role lookup"
         );
-        let picture = core_query(
+        let picture = upload_carrier(
             &seeded.state,
             seeded.workspace_id,
-            &schema,
-            &maps,
             &scoped,
-            &upload_field("core-picture", "avatar.png"),
+            &upload_field("CorePicture", "avatar.png"),
+            &variables,
         )
         .await
         .expect("the same scoped application keeps every other file folder");
         assert!(picture["fileId"].is_string());
-        let allowed = core_query(
+        let allowed = upload_carrier(
             &seeded.state,
             seeded.workspace_id,
-            &schema,
-            &maps,
             &oauth_only,
-            &upload_field("app-tarball", "bundle.tar.gz"),
+            &upload_field("AppTarball", "bundle.tar.gz"),
+            &variables,
         )
         .await
         .expect("an oauth-only calling application uploads like the member it acts for");
@@ -7573,59 +7408,46 @@ mod tests {
     }
 
     #[test]
-    fn introspection_declares_the_upload_mutation_contract() {
-        let specs = schema_type_specs(&WorkspaceSchema::build(&FlatWorkspaceMaps::default()));
+    fn the_core_schema_publishes_no_upload_contract_because_the_reference_declares_it_on_metadata()
+    {
+        let specs = schema_type_specs(&files_field_schema());
         let mutation = specs
             .iter()
             .find(|spec| spec["name"] == "Mutation")
             .expect("Mutation type");
         let fields = mutation["fields"].as_array().expect("mutation fields");
-        let field = |name: &str| {
-            fields
-                .iter()
-                .find(|entry| entry["name"] == name)
-                .cloned()
-                .expect("mutation field")
-        };
-        let create = field("createFileUpload");
-        let args = create["args"].as_array().expect("create args");
+        let names = fields
+            .iter()
+            .map(|entry| entry["name"].as_str().expect("field name"))
+            .collect::<Vec<_>>();
 
-        assert_eq!(create["type"]["kind"], "NON_NULL");
-        assert_eq!(create["type"]["ofType"]["name"], "FileUploadTarget");
-        assert_eq!(
-            args.iter()
-                .map(|arg| arg["name"].as_str().expect("arg name"))
-                .collect::<Vec<_>>(),
-            [
-                "filename",
-                "size",
-                "fileFolder",
-                "fieldMetadataId",
-                "fieldMetadataUniversalIdentifier"
-            ]
+        assert!(
+            names.contains(&"updateNote"),
+            "the fixture has to keep publishing its object mutation, otherwise the absence below is \
+             vacuous: {names:?}"
         );
-        assert_eq!(args[0]["type"]["kind"], "NON_NULL");
-        assert_eq!(args[2]["type"]["kind"], "NON_NULL");
-        assert_eq!(args[2]["type"]["ofType"]["name"], "String");
-        assert_eq!(args[3]["type"]["kind"], "SCALAR");
-
-        let complete = field("completeFileUpload");
-        assert_eq!(complete["type"]["ofType"]["name"], "FileWithSignedUrl");
-        assert_eq!(complete["args"].as_array().expect("complete args").len(), 1);
-
-        let target = specs
-            .iter()
-            .find(|spec| spec["name"] == "FileUploadTarget")
-            .expect("FileUploadTarget type");
-        let signed = specs
-            .iter()
-            .find(|spec| spec["name"] == "FileWithSignedUrl")
-            .expect("FileWithSignedUrl type");
-
-        assert_eq!(target["kind"], "OBJECT");
-        assert_eq!(target["fields"].as_array().expect("fields").len(), 4);
-        assert_eq!(signed["kind"], "OBJECT");
-        assert_eq!(signed["fields"].as_array().expect("fields").len(), 5);
+        for root in ["createFileUpload", "completeFileUpload"] {
+            assert!(
+                !names.contains(&root),
+                "the live reference core __schema publishes 418 Mutation roots and none of them is \
+                 {root}: {names:?}"
+            );
+        }
+        for type_name in [
+            "FileUploadTarget",
+            "FileWithSignedUrl",
+            "RecordTargetInput",
+            "RecordPermissionsResult",
+            "RecordPermissionsDTO",
+        ] {
+            assert!(
+                specs.iter().all(|spec| spec["name"] != type_name),
+                "the reference answers __type(name: \"{type_name}\") as null on its core plane, so the \
+                 port may not declare the type there"
+            );
+        }
+        assert!(!core_root_field("createFileUpload"));
+        assert!(!core_root_field("completeFileUpload"));
     }
 
     /// Twenty v2.61.0 ships no abort root: `abortFileUpload` appears nowhere in the reference
@@ -9062,51 +8884,83 @@ mod tests {
     }
 
     #[test]
-    fn record_permissions_introspection_matches_the_frontend_target_contract() {
-        let schema = WorkspaceSchema::build(&FlatWorkspaceMaps::default());
-        let specs = schema_type_specs(&schema);
+    fn the_core_query_table_publishes_no_record_permissions_because_the_carrier_is_metadata() {
+        let specs = schema_type_specs(&files_field_schema());
         let query = specs
             .iter()
             .find(|spec| spec["name"] == "Query")
             .expect("Query");
-        let field = query["fields"]
+        let names = query["fields"]
             .as_array()
             .expect("query fields")
             .iter()
-            .find(|field| field["name"] == "recordPermissions")
-            .expect("recordPermissions");
-        assert_eq!(field["type"]["kind"], "NON_NULL");
-        assert_eq!(field["type"]["ofType"]["kind"], "LIST");
-        assert_eq!(field["args"][0]["name"], "targets");
-        assert_eq!(field["args"][0]["type"]["kind"], "NON_NULL");
-
-        let target = specs
-            .iter()
-            .find(|spec| spec["name"] == "RecordTargetInput")
-            .expect("RecordTargetInput");
-        let target_fields = target["inputFields"].as_array().expect("target fields");
-        assert_eq!(target["kind"], "INPUT_OBJECT");
-        assert_eq!(target_fields[0]["name"], "objectMetadataId");
-        assert_eq!(target_fields[1]["name"], "recordId");
-        assert_eq!(
-            field["args"][0]["type"]["ofType"]["ofType"]["kind"],
-            "NON_NULL"
-        );
-
-        let permissions = specs
-            .iter()
-            .find(|spec| spec["name"] == "RecordPermissionsDTO")
-            .expect("RecordPermissionsDTO");
-        let permission_names = permissions["fields"]
-            .as_array()
-            .expect("permission fields")
-            .iter()
             .filter_map(|field| field["name"].as_str())
             .collect::<Vec<_>>();
-        assert_eq!(
-            permission_names,
-            ["canRead", "canUpdate", "canDelete", "canSoftDelete"]
+
+        assert!(
+            names.contains(&"notes"),
+            "the fixture has to keep publishing its object query root, otherwise the absence below is \
+             vacuous: {names:?}"
         );
+        assert!(
+            !names.contains(&"recordPermissions"),
+            "the live reference core __schema publishes 116 Query roots and none of them is \
+             recordPermissions: {names:?}"
+        );
+        for type_name in [
+            "RecordPermissionsDTO",
+            "RecordPermissionsResult",
+            "RecordTargetInput",
+        ] {
+            assert!(
+                specs.iter().all(|spec| spec["name"] != type_name),
+                "the reference answers __type(name: \"{type_name}\") as null on its core plane, so the \
+                 port may not declare the type there"
+            );
+        }
+        assert!(
+            !core_root_field("recordPermissions"),
+            "a catalog entry left behind would validate the root on core even with no published field"
+        );
+
+        let object_id = Uuid::new_v4();
+        let record_id = Uuid::new_v4();
+        let payload = serialize_record_permission_results(
+            &[(object_id, record_id)],
+            &BTreeMap::from([(
+                (object_id, record_id),
+                effective_record_permissions(true, false, false, true),
+            )]),
+        );
+        let entry = payload
+            .as_array()
+            .expect("record permission results")
+            .first()
+            .cloned()
+            .expect("one result per target");
+
+        assert_eq!(
+            entry
+                .as_object()
+                .expect("result entry")
+                .keys()
+                .cloned()
+                .collect::<Vec<_>>(),
+            ["objectMetadataId", "recordId", "permissions"],
+            "the metadata carrier the reference answers has to keep this exact shape"
+        );
+        assert_eq!(
+            entry["permissions"]
+                .as_object()
+                .expect("permissions")
+                .keys()
+                .cloned()
+                .collect::<Vec<_>>(),
+            ["canRead", "canUpdate", "canDelete", "canSoftDelete"],
+            "the reference's RecordPermissionsDTO lists these four flags in this order"
+        );
+        assert_eq!(entry["permissions"]["canRead"], true);
+        assert_eq!(entry["permissions"]["canSoftDelete"], true);
     }
 
     #[test]
@@ -9498,7 +9352,8 @@ mod tests {
     }
 
     #[test]
-    fn the_file_upload_core_roots_stay_served_because_the_shipped_front_caller_reads_them() {
+    fn the_file_upload_roots_leave_the_core_surface_because_the_reference_declares_them_on_metadata(
+    ) {
         for (root, document) in [
             (
                 "createFileUpload",
@@ -9510,13 +9365,16 @@ mod tests {
                 "mutation{ completeFileUpload(fileId: \"00000000-0000-0000-0000-000000000000\"){ id } }",
             ),
         ] {
-            assert!(core_root_field(root), "{root} left the core root catalog");
-            let messages = core_messages(document, RootClassification::Core);
             assert!(
-                messages
-                    .iter()
-                    .all(|message| !message.starts_with("Cannot query field")),
-                "{root} is catalogued but the entry refuses the field the caller selects: {messages:?}"
+                !core_root_field(root),
+                "{root} is measured published away from the reference core plane, so the port may not \
+                 catalogue it"
+            );
+            assert_eq!(
+                core_messages(document, RootClassification::Core),
+                [format!("Cannot query field \"{root}\" on type \"Mutation\".")],
+                "the core entry has to answer the refusal the reference answers on /graphql for the \
+                 same document"
             );
         }
     }
@@ -12378,7 +12236,7 @@ mod tests {
                 r#"{"query":"query{ currentWorkspace { id } }"}"#,
             ),
             (
-                "core-extra-record-permissions",
+                "refused-record-permissions-on-core",
                 json,
                 r#"{"query":"query{ recordPermissions { id } }"}"#,
             ),
@@ -12393,12 +12251,12 @@ mod tests {
                 r#"{"query":"mutation{ answerToolCall(toolCallId: \"x\", answer: \"y\") }"}"#,
             ),
             (
-                "core-extra-create-file-upload",
+                "refused-create-file-upload-on-core",
                 json,
                 r#"{"query":"mutation{ createFileUpload(filename: \"x\", size: 1, fileFolder: ATTACHMENTS) { mimeType } }"}"#,
             ),
             (
-                "core-extra-complete-file-upload",
+                "refused-complete-file-upload-on-core",
                 json,
                 r#"{"query":"mutation{ completeFileUpload(fileId: \"no-such-file\") { id } }"}"#,
             ),
@@ -13509,21 +13367,37 @@ mod tests {
     fn the_core_root_catalog_matches_the_roots_the_handler_serves() {
         assert_eq!(
             CORE_ROOT_FIELDS,
-            [
-                "recordPermissions",
-                "coreWorkflows",
-                "createFileUpload",
-                "completeFileUpload",
-                "answerToolCall",
-                "__typename",
-            ]
+            ["coreWorkflows", "answerToolCall", "__typename"]
         );
         assert!(!core_root_field("currentWorkspace"));
         assert!(core_root_field("answerToolCall"));
+        assert!(core_root_field("coreWorkflows"));
         assert!(!core_root_field("abortFileUpload"));
         assert!(!core_root_field("findManyPeople"));
         assert!(!core_root_field("destroyPerson"));
         assert!(!core_root_field("bogusRootZzz"));
+        for dropped in [
+            "recordPermissions",
+            "createFileUpload",
+            "completeFileUpload",
+        ] {
+            assert!(
+                !core_root_field(dropped),
+                "{dropped} is measured declared on the reference /metadata and published away from its \
+                 core plane, so a core catalog entry is an extra root"
+            );
+            assert_eq!(
+                core_messages(
+                    &format!("mutation {{ {dropped} {{ id }} }}"),
+                    RootClassification::Core
+                )
+                .first()
+                .cloned()
+                .unwrap_or_default(),
+                format!("Cannot query field \"{dropped}\" on type \"Mutation\"."),
+                "the catalog entry and the refusal have to move together"
+            );
+        }
         for sibling in [
             "createChatThread",
             "openDirectMessage",
@@ -13537,6 +13411,69 @@ mod tests {
             assert!(
                 !core_root_field(sibling),
                 "{sibling} is a metadata-plane root and the reference rejects it on core"
+            );
+        }
+    }
+
+    #[test]
+    fn the_dropped_roots_stay_declared_on_the_metadata_carrier() {
+        for (root, kind, return_type) in [
+            ("recordPermissions", "Query", "[RecordPermissionsResult!]!"),
+            ("createFileUpload", "Mutation", "FileUploadTarget!"),
+            ("completeFileUpload", "Mutation", "FileWithSignedUrl!"),
+        ] {
+            let declared = crate::metadata::api::service::stub_root(root).unwrap_or_else(|| {
+                panic!(
+                    "{root} left the core plane without a /metadata declaration, so the port no \
+                       longer serves it anywhere"
+                )
+            });
+            let declared_kind = match declared.kind {
+                crate::metadata::api::service::StubRootKind::Query => "Query",
+                crate::metadata::api::service::StubRootKind::Mutation => "Mutation",
+                crate::metadata::api::service::StubRootKind::Subscription => "Subscription",
+            };
+
+            assert_eq!(
+                declared_kind, kind,
+                "{root} is declared under the wrong operation kind"
+            );
+            assert_eq!(
+                declared.return_type, return_type,
+                "the live reference /metadata __type(name: \"{kind}\") names {return_type} for {root}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_core_schema_answers_no_metadata_plane_upload_or_permission_type() {
+        let schema = files_field_schema();
+        let published = core_introspect(
+            &schema,
+            "query { __type(name: \"FileObject\") { kind name } }",
+        );
+
+        assert!(
+            !published.is_null(),
+            "the probe needs a type the reference does publish on core, otherwise the nulls below are \
+             vacuous: {published}"
+        );
+        for name in [
+            "RecordPermissionsResult",
+            "RecordTargetInput",
+            "RecordPermissionsDTO",
+            "FileUploadTarget",
+            "FileWithSignedUrl",
+        ] {
+            let answer = core_introspect(
+                &schema,
+                &format!("query {{ __type(name: \"{name}\") {{ kind name }} }}"),
+            );
+
+            assert!(
+                answer.is_null(),
+                "the live reference answers __type(name: \"{name}\") as null on /graphql while the port \
+                 still resolves it: {answer}"
             );
         }
     }
@@ -13560,10 +13497,9 @@ mod tests {
             "the reference publishes 116 core Query roots and none of them is `search`: {names:?}"
         );
         assert!(
-            names.contains(&"recordPermissions"),
-            "the reference hides recordPermissions from core publication and from validation, but the \
-             shipped front still reads it from /graphql, so the hide list may not widen past search: \
-             {names:?}"
+            !names.contains(&"recordPermissions"),
+            "the live reference publishes 116 core Query roots and none of them is recordPermissions, \
+             which is served on /metadata: {names:?}"
         );
 
         let declared = answer_type_names(&schema);
