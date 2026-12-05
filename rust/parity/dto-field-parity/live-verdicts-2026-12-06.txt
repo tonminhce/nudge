@@ -1,0 +1,89 @@
+=== live port half ===
+  types 597, roots {'Query': 163, 'Mutation': 309, 'Subscription': 5}, captured 2026-12-06T01:08:33+0700, binary sha=69f8c4e54427cc46 mtime='Dec  6 01:04:44 2026' main_tip=f579f0e1 (c
+  differ over the SOURCE half: fields 3762/4522, types 343/395
+  differ over the LIVE half:   fields 3802/4562 (83.3%), types 357/409 (87.3%)
+  source registry + live root membership: fields 3802/4562, types 357/409
+=== verdicts over the 52 pairs the published rule files as misses ===
+  {"2-type-absent-from-the-port-schema": 14, "4-fields-identical-root-link-unresolved": 38}
+  missing field names over pairs=113, live-only extra=0, nullability=1, type=40
+  reference type               live return type          refF portF root  link  type  miss  extra verdict
+  Webhook                      None                        10     0 yes   no    NO    10    0     2-type-absent-from-the-port-schema
+  Webhook                      None                        10     0 yes   no    NO    10    0     2-type-absent-from-the-port-schema
+  PermissionFlag               None                        10     0 yes   no    NO    10    0     2-type-absent-from-the-port-schema
+  Webhook                      None                        10     0 yes   no    NO    10    0     2-type-absent-from-the-port-schema
+  Webhook                      None                        10     0 yes   no    NO    10    0     2-type-absent-from-the-port-schema
+  Webhook                      None                        10     0 yes   no    NO    10    0     2-type-absent-from-the-port-schema
+  ValidationRule               None                         9     0 yes   no    NO    9     0     2-type-absent-from-the-port-schema
+  ValidationRule               None                         9     0 yes   no    NO    9     0     2-type-absent-from-the-port-schema
+  ValidationRule               None                         9     0 yes   no    NO    9     0     2-type-absent-from-the-port-schema
+  ValidationRule               None                         9     0 yes   no    NO    9     0     2-type-absent-from-the-port-schema
+  ValidationRule               None                         9     0 yes   no    NO    9     0     2-type-absent-from-the-port-schema
+  AccessGroupPropagationProgress None                         3     0 yes   no    NO    3     0     2-type-absent-from-the-port-schema
+  UpsertRowLevelPermissionRulesResult None                         3     0 yes   no    NO    3     0     2-type-absent-from-the-port-schema
+  FieldConnection              None                         2     0 yes   no    NO    2     0     2-type-absent-from-the-port-schema
+  Object                       None                        32    32 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  Role                         None                        27    27 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  Role                         None                        27    27 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  Role                         None                        27    27 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  Role                         None                        27    27 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  CommandMenuItem              None                        25    25 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  CommandMenuItem              None                        25    25 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  CommandMenuItem              None                        25    25 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  CommandMenuItem              None                        25    25 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  CommandMenuItem              None                        25    25 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  NavigationMenuItem           None                        24    24 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  NavigationMenuItem           None                        24    24 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  NavigationMenuItem           None                        24    24 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  NavigationMenuItem           None                        24    24 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  NavigationMenuItem           None                        24    24 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  NavigationMenuItem           None                        24    24 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  NavigationMenuItem           None                        24    24 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  ViewField                    None                        19    19 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  WorkspaceMember              None                        16    16 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  ViewFilter                   None                        13    13 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  ViewFilter                   None                        13    13 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  ViewFieldGroup               None                        12    12 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  ViewFieldGroup               None                        12    12 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  ViewFieldGroup               None                        12    12 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  ViewFieldGroup               None                        12    12 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  ViewFieldGroup               None                        12    12 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  ObjectPermission             None                        10    10 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  ViewGroup                    None                         9     9 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  ViewFilterGroup              None                         9     9 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  ViewGroup                    None                         9     9 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  ViewGroup                    None                         9     9 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  ViewGroup                    None                         9     9 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  ViewGroup                    None                         9     9 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  ViewFilterGroup              None                         9     9 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  ViewGroup                    None                         9     9 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  FieldPermission              None                         7     7 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  RolePermissionFlag           None                         3     3 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+  Analytics                    None                         1     1 yes   no    yes   0     0     4-fields-identical-root-link-unresolved
+=== per reference type, against the port's own live schema ===
+  reference type               kind     declared?     refF liveF  miss extra rootLink pairs
+  AccessGroupPropagationProgress None     NO               3     0     3     0     no     1
+      missing: isInProgress, remainingRecordCount, totalRecordCount
+  Analytics                    OBJECT   yes              1     1     0     0     no     1
+  CommandMenuItem              OBJECT   yes             25    25     0     0     no     5
+  FieldConnection              None     NO               2     0     2     0     no     1
+      missing: edges, pageInfo
+  FieldPermission              OBJECT   yes              7     7     0     0     no     1
+  NavigationMenuItem           OBJECT   yes             24    24     0     0     no     7
+  Object                       OBJECT   yes             32    32     0     0     no     1
+  ObjectPermission             OBJECT   yes             10    10     0     0     no     1
+  PermissionFlag               None     NO              10     0    10     0     no     1
+      missing: applicationId, createdAt, description, icon, id, key, label, permissionType, universalIdentifier, updatedAt
+  Role                         OBJECT   yes             27    27     0     0     no     4
+  RolePermissionFlag           OBJECT   yes              3     3     0     0     no     1
+  UpsertRowLevelPermissionRulesResult None     NO               3     0     3     0     no     1
+      missing: predicateGroups, predicates, rules
+  ValidationRule               None     NO               9     0     9     0     no     5
+      missing: description, errorFieldMetadataId, expression, icon, id, isActive, message, name, objectMetadataId
+  ViewField                    OBJECT   yes             19    19     0     0     no     1
+  ViewFieldGroup               OBJECT   yes             12    12     0     0     no     5
+  ViewFilter                   OBJECT   yes             13    13     0     0     no     2
+  ViewFilterGroup              OBJECT   yes              9     9     0     0     no     2
+  ViewGroup                    OBJECT   yes              9     9     0     0     no     6
+  Webhook                      None     NO              10     0    10     0     no     5
+      missing: applicationId, createdAt, deletedAt, description, id, operations, role, secret, targetUrl, updatedAt
+  WorkspaceMember              OBJECT   yes             16    16     0     0     no     1

@@ -1,0 +1,20 @@
+{
+ "Query": {
+  "bulkSchema": 162,
+  "typeQuery": 162,
+  "onlyInTypeQuery": [],
+  "onlyInBulk": []
+ },
+ "Mutation": {
+  "bulkSchema": 299,
+  "typeQuery": 299,
+  "onlyInTypeQuery": [],
+  "onlyInBulk": []
+ },
+ "Subscription": {
+  "bulkSchema": 5,
+  "typeQuery": 5,
+  "onlyInTypeQuery": [],
+  "onlyInBulk": []
+ }
+}

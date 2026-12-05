@@ -1,0 +1,9 @@
+now=1796494529 refExp=1796495022 portExp=1796495691
+query p { getRoles { id name } }                                 port       http=200 rows=2 keys=["id", "name"] err=[]
+query p { getRoles { id name } }                                 reference  http=200 rows=NoneType keys=null err=["Cannot query field \"name\" on type \"Role\"."]
+query p { getRoles { id name definitelyNotAFieldXyz } }          port       http=200 rows=2 keys=["definitelyNotAFieldXyz", "id", "name"] err=[]
+query p { getRoles { id name definitelyNotAFieldXyz } }          reference  http=200 rows=NoneType keys=null err=["Cannot query field \"name\" on type \"Role\".", "Cannot query field \"definitelyNotAFieldXyz\" on type \"Role\"."]
+query p { objects(limit: 2) { id labelPlural notAFieldXyz } }    port       http=200 rows=NoneType keys=null err=["Unknown argument \"limit\" on field \"Query.objects\".", "Cannot query field \"id\" on type \"ObjectConnection\".", "Cannot query field \"labelPlura
+query p { objects(limit: 2) { id labelPlural notAFieldXyz } }    reference  http=200 rows=NoneType keys=null err=["Unknown argument \"limit\" on field \"Query.objects\".", "Cannot query field \"id\" on type \"ObjectConnection\".", "Cannot query field \"labelPlura
+query p { webhooks { id targetUrl nopeXyz } }                    port       http=200 rows=0 keys=[] err=[]
+query p { webhooks { id targetUrl nopeXyz } }                    reference  http=200 rows=NoneType keys=null err=["Cannot query field \"nopeXyz\" on type \"Webhook\"."]

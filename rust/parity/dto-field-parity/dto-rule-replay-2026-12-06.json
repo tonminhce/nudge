@@ -1,0 +1,3507 @@
+{
+ "summary": {
+  "measuredAt": "2026-12-06T01:00:02+0700",
+  "runDate": "2026-12-06",
+  "referenceCapturedAt": "2026-12-06T00:56:01+0700",
+  "portCapturedAt": "2026-12-06T00:56:33+0700",
+  "ruleChangeCommit": "1dab0dcbd",
+  "differModule": "rust/tools/api-surface-diff.py",
+  "publishedLedgerRow": {
+   "fields": [
+    3802,
+    4562
+   ],
+   "types": [
+    357,
+    409
+   ]
+  },
+  "differOwnFunction": {
+   "dtoFields": {
+    "referenceDeclared": 4522,
+    "portMatches": 3762,
+    "pct": 83.2
+   },
+   "dtoTypes": {
+    "referenceDeclared": 395,
+    "portMatches": 343,
+    "pct": 86.8
+   }
+  },
+  "replayPreRule": {
+   "types": {
+    "types": 343,
+    "fields": 3762,
+    "hits": 343
+   },
+   "fields": {
+    "types": 343,
+    "fields": 3762,
+    "hits": 3762
+   }
+  },
+  "replayCurrentRule": {
+   "types": {
+    "types": 395,
+    "fields": 4522,
+    "hits": 343
+   },
+   "fields": {
+    "types": 395,
+    "fields": 4522,
+    "hits": 3762
+   }
+  },
+  "pairCount": 52,
+  "fieldCountOverPairs": 760,
+  "distinctTypes": 20,
+  "distinctTypeFields": 760,
+  "classCensus": {
+   "1-root-declares-no-return-type": 46,
+   "4-port-names-a-type-absent-from-the-registry": 6
+  },
+  "unmeasuredSurface": {
+   "portFieldEntriesTotal": 1663,
+   "portFieldEntriesWithADeclaredType": 135,
+   "portTypeTextsCarryingNullabilityOrList": 0,
+   "richTypesInScopeFromRoots": 199,
+   "richTypesReferenceDeclares": 372,
+   "richTypesReachedByNoRoot": 173,
+   "matchedFieldNamesWithoutPortType": 1528,
+   "matchedFieldNamesWithWrappingOnly": 115,
+   "portOnlyFieldNames": [],
+   "referenceOnlyTypesNeverInAnyDenominator": 126,
+   "fieldTypeDivergenceCount": 115
+  },
+  "publishedArtifacts": {
+   "rust/parity/backend/api-surface-diff-1302e018-worktreebin.json": {
+    "measuredAt": "1302e018-worktreebin",
+    "dtoFields": "3802/4562",
+    "dtoTypes": "357/409",
+    "rows": 48,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-02-acs-final.json": {
+    "measuredAt": "2026-12-02-acs-final",
+    "dtoFields": "1073/1073",
+    "dtoTypes": "60/60",
+    "rows": 1119,
+    "dtoRows": 540,
+    "dtoRowKinds": {
+     "dto-field-type": 330,
+     "dto-field-missing": 133,
+     "dto-field-extra": 77
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-02-acs.json": {
+    "measuredAt": "2026-12-02-acs",
+    "dtoFields": "1073/1073",
+    "dtoTypes": "60/60",
+    "rows": 1119,
+    "dtoRows": 540,
+    "dtoRowKinds": {
+     "dto-field-type": 330,
+     "dto-field-missing": 133,
+     "dto-field-extra": 77
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-02-agent-roots.json": {
+    "measuredAt": "2026-12-02-agent-roots",
+    "dtoFields": "3756/3756",
+    "dtoTypes": "351/351",
+    "rows": 472,
+    "dtoRows": 225,
+    "dtoRowKinds": {
+     "dto-field-missing": 133,
+     "dto-field-type": 15,
+     "dto-field-extra": 77
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-02-opkind.json": {
+    "measuredAt": "2026-12-02-opkind",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 393,
+    "dtoRows": 225,
+    "dtoRowKinds": {
+     "dto-field-missing": 133,
+     "dto-field-type": 15,
+     "dto-field-extra": 77
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-02-rich-type-shape.json": {
+    "measuredAt": "2026-12-02-rich-type-shape",
+    "dtoFields": "1136/1136",
+    "dtoTypes": "61/61",
+    "rows": 803,
+    "dtoRows": 225,
+    "dtoRowKinds": {
+     "dto-field-missing": 133,
+     "dto-field-extra": 77,
+     "dto-field-type": 15
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-02.json": {
+    "measuredAt": "2026-12-02",
+    "dtoFields": "3756/3756",
+    "dtoTypes": "351/351",
+    "rows": 388,
+    "dtoRows": 152,
+    "dtoRowKinds": {
+     "dto-field-missing": 60,
+     "dto-field-extra": 77,
+     "dto-field-type": 15
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-1b2daa0c-seeded.json": {
+    "measuredAt": "2026-12-03-1b2daa0c-seeded",
+    "dtoFields": "3802/3802",
+    "dtoTypes": "357/357",
+    "rows": 138,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-argorder-final.json": {
+    "measuredAt": "2026-12-03-argorder-final",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 205,
+    "dtoRows": 75,
+    "dtoRowKinds": {
+     "dto-field-type": 15,
+     "dto-field-missing": 60
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-args.json": {
+    "measuredAt": "2026-12-03-args",
+    "dtoFields": "3756/3756",
+    "dtoTypes": "351/351",
+    "rows": 452,
+    "dtoRows": 225,
+    "dtoRowKinds": {
+     "dto-field-missing": 133,
+     "dto-field-type": 15,
+     "dto-field-extra": 77
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-batchH-seeded.json": {
+    "measuredAt": "2026-12-03-batchH-seeded",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 99,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-batchH.json": {
+    "measuredAt": "2026-12-03-batchH",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 149,
+    "dtoRows": 50,
+    "dtoRowKinds": {
+     "dto-field-missing": 50
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-batchJ-routes.json": {
+    "measuredAt": "2026-12-03-batchJ-routes",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 76,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-batchK-confirm.json": {
+    "measuredAt": "2026-12-03-batchK-confirm",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 88,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-batchK-round3.json": {
+    "measuredAt": "2026-12-03-batchK-round3",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 73,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-batchK.json": {
+    "measuredAt": "2026-12-03-batchK",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 88,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-batchL-round4.json": {
+    "measuredAt": "2026-12-03-batchL-round4",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 92,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-batchM.json": {
+    "measuredAt": "2026-12-03-batchM",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 78,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-batchU-pre.json": {
+    "measuredAt": "2026-12-03-batchU-pre",
+    "dtoFields": "3802/3802",
+    "dtoTypes": "357/357",
+    "rows": 224,
+    "dtoRows": 65,
+    "dtoRowKinds": {
+     "dto-field-type": 15,
+     "dto-field-missing": 50
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-batchU-seeded.json": {
+    "measuredAt": "2026-12-03-batchU-seeded",
+    "dtoFields": "3802/3802",
+    "dtoTypes": "357/357",
+    "rows": 141,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-canvas.json": {
+    "measuredAt": "2026-12-03-canvas",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 155,
+    "dtoRows": 65,
+    "dtoRowKinds": {
+     "dto-field-type": 15,
+     "dto-field-missing": 50
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-control.json": {
+    "measuredAt": "2026-12-03-control",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 154,
+    "dtoRows": 65,
+    "dtoRowKinds": {
+     "dto-field-type": 15,
+     "dto-field-missing": 50
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-core-workflows.json": {
+    "measuredAt": "2026-12-03-core-workflows",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 76,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-dcaf4d79-seeded.json": {
+    "measuredAt": "2026-12-03-dcaf4d79-seeded",
+    "dtoFields": "3802/3802",
+    "dtoTypes": "357/357",
+    "rows": 138,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-df-attr-r8.json": {
+    "measuredAt": "2026-12-03-df-attr-r8",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 92,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-df-union-mutA.json": {
+    "measuredAt": "2026-12-03-df-union-mutA",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 92,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-df-union-mutB.json": {
+    "measuredAt": "2026-12-03-df-union-mutB",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 94,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-df-union-mutC.json": {
+    "measuredAt": "2026-12-03-df-union-mutC",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 93,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-df-union-r4.json": {
+    "measuredAt": "2026-12-03-df-union-r4",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 91,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-df-union-r5.json": {
+    "measuredAt": "2026-12-03-df-union-r5",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 92,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-df-union-r6.json": {
+    "measuredAt": "2026-12-03-df-union-r6",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 92,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-df-union-r7.json": {
+    "measuredAt": "2026-12-03-df-union-r7",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 92,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-differ-fidelity.json": {
+    "measuredAt": "2026-12-03-differ-fidelity",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 359,
+    "dtoRows": 75,
+    "dtoRowKinds": {
+     "dto-field-type": 15,
+     "dto-field-missing": 60
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-enum-leg.json": {
+    "measuredAt": "2026-12-03-enum-leg",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 524,
+    "dtoRows": 179,
+    "dtoRowKinds": {
+     "dto-field-type": 15,
+     "dto-field-missing": 164
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-enum-pin.json": {
+    "measuredAt": "2026-12-03-enum-pin",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 156,
+    "dtoRows": 65,
+    "dtoRowKinds": {
+     "dto-field-type": 15,
+     "dto-field-missing": 50
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-enumorder.json": {
+    "measuredAt": "2026-12-03-enumorder",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 412,
+    "dtoRows": 172,
+    "dtoRowKinds": {
+     "dto-field-type": 15,
+     "dto-field-missing": 153,
+     "dto-field-extra": 4
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-envelope-tip.json": {
+    "measuredAt": "2026-12-03-envelope-tip",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 161,
+    "dtoRows": 65,
+    "dtoRowKinds": {
+     "dto-field-type": 15,
+     "dto-field-missing": 50
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-final.json": {
+    "measuredAt": "2026-12-03-final",
+    "dtoFields": "3756/3756",
+    "dtoTypes": "351/351",
+    "rows": 421,
+    "dtoRows": 152,
+    "dtoRowKinds": {
+     "dto-field-type": 15,
+     "dto-field-missing": 60,
+     "dto-field-extra": 77
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-instr-anchors.json": {
+    "measuredAt": "2026-12-03-instr-anchors",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 103,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-lane.json": {
+    "measuredAt": "2026-12-03-lane",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 89,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-main-worktree-binary.json": {
+    "measuredAt": "2026-12-03-re-measure",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 163,
+    "dtoRows": 65,
+    "dtoRowKinds": {
+     "dto-field-type": 15,
+     "dto-field-missing": 50
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-merged.json": {
+    "measuredAt": "2026-12-03-merged",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 231,
+    "dtoRows": 75,
+    "dtoRowKinds": {
+     "dto-field-type": 15,
+     "dto-field-missing": 60
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-obj-field-id.json": {
+    "measuredAt": "2026-12-03-obj-field-id",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 163,
+    "dtoRows": 65,
+    "dtoRowKinds": {
+     "dto-field-type": 15,
+     "dto-field-missing": 50
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-obj-field.json": {
+    "measuredAt": "2026-12-03-obj-field",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 420,
+    "dtoRows": 75,
+    "dtoRowKinds": {
+     "dto-field-type": 15,
+     "dto-field-missing": 60
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-opkind.json": {
+    "measuredAt": "2026-12-03-opkind",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 310,
+    "dtoRows": 225,
+    "dtoRowKinds": {
+     "dto-field-missing": 133,
+     "dto-field-type": 15,
+     "dto-field-extra": 77
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-postbatch.json": {
+    "measuredAt": "2026-12-03-postbatch",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 308,
+    "dtoRows": 152,
+    "dtoRowKinds": {
+     "dto-field-missing": 60,
+     "dto-field-extra": 77,
+     "dto-field-type": 15
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-postbatchC.json": {
+    "measuredAt": "2026-12-03-postbatchC",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 484,
+    "dtoRows": 172,
+    "dtoRowKinds": {
+     "dto-field-type": 15,
+     "dto-field-missing": 153,
+     "dto-field-extra": 4
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-probe-fields.json": {
+    "measuredAt": "2026-12-03-probe-fields",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 517,
+    "dtoRows": 172,
+    "dtoRowKinds": {
+     "dto-field-type": 15,
+     "dto-field-missing": 153,
+     "dto-field-extra": 4
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-re-measure-2.json": {
+    "measuredAt": "2026-12-03-re-measure-2",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 163,
+    "dtoRows": 65,
+    "dtoRowKinds": {
+     "dto-field-type": 15,
+     "dto-field-missing": 50
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-re-measure.json": {
+    "measuredAt": "2026-12-03-re-measure",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 163,
+    "dtoRows": 65,
+    "dtoRowKinds": {
+     "dto-field-type": 15,
+     "dto-field-missing": 50
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-relation-aggs-after.json": {
+    "measuredAt": "2026-12-03-relation-aggs-after",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 110,
+    "dtoRows": 15,
+    "dtoRowKinds": {
+     "dto-field-type": 15
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03-relation-aggs-before.json": {
+    "measuredAt": "2026-12-03-relation-aggs-before",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 160,
+    "dtoRows": 65,
+    "dtoRowKinds": {
+     "dto-field-type": 15,
+     "dto-field-missing": 50
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-03.json": {
+    "measuredAt": "2026-12-03",
+    "dtoFields": "3777/3777",
+    "dtoTypes": "356/356",
+    "rows": 377,
+    "dtoRows": 75,
+    "dtoRowKinds": {
+     "dto-field-type": 15,
+     "dto-field-missing": 60
+    }
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-04-0105f0ef-seeded.json": {
+    "measuredAt": "2026-12-04-0105f0ef-seeded",
+    "dtoFields": "3802/4562",
+    "dtoTypes": "357/409",
+    "rows": 43,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-04-06c7ec40-seeded.json": {
+    "measuredAt": "2026-12-04-06c7ec40-seeded",
+    "dtoFields": "3802/4562",
+    "dtoTypes": "357/409",
+    "rows": 36,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-04-1c41b3c8-seeded.json": {
+    "measuredAt": "2026-12-04-1c41b3c8-seeded",
+    "dtoFields": "3802/3802",
+    "dtoTypes": "357/357",
+    "rows": 67,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-04-2b9afed7-seeded.json": {
+    "measuredAt": "2026-12-04-2b9afed7-seeded",
+    "dtoFields": "3802/4562",
+    "dtoTypes": "357/409",
+    "rows": 43,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-04-43fd18dc-seeded.json": {
+    "measuredAt": "2026-12-04-43fd18dc-seeded",
+    "dtoFields": "3802/3802",
+    "dtoTypes": "357/357",
+    "rows": 69,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-04-485309d3-seeded.json": {
+    "measuredAt": "2026-12-04-485309d3-seeded",
+    "dtoFields": "3802/3802",
+    "dtoTypes": "357/357",
+    "rows": 67,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-04-5ba9a8d7-seeded.json": {
+    "measuredAt": "2026-12-04-5ba9a8d7-seeded",
+    "dtoFields": "3802/3802",
+    "dtoTypes": "357/357",
+    "rows": 65,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-04-5ba9a8d7-window240-seeded.json": {
+    "measuredAt": "2026-12-04-5ba9a8d7-window240-seeded",
+    "dtoFields": "3802/3802",
+    "dtoTypes": "357/357",
+    "rows": 63,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-04-5d6c2acc-lanebin.json": {
+    "measuredAt": "2026-12-04-5d6c2acc-lanebin",
+    "dtoFields": "3802/3802",
+    "dtoTypes": "357/357",
+    "rows": 57,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-04-8319222b-seeded.json": {
+    "measuredAt": "2026-12-04-8319222b-seeded",
+    "dtoFields": "3802/3802",
+    "dtoTypes": "357/357",
+    "rows": 62,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-04-9b93b1e9-seeded.json": {
+    "measuredAt": "2026-12-04-9b93b1e9-seeded",
+    "dtoFields": "3802/3802",
+    "dtoTypes": "357/357",
+    "rows": 65,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-04-a81413e8-seeded.json": {
+    "measuredAt": "2026-12-04-a81413e8-seeded",
+    "dtoFields": "3802/4562",
+    "dtoTypes": "357/409",
+    "rows": 42,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-04-cbdbb064-seeded.json": {
+    "measuredAt": "2026-12-04-cbdbb064-seeded",
+    "dtoFields": "3802/4562",
+    "dtoTypes": "357/409",
+    "rows": 45,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-04-d3116358-lanebin.json": {
+    "measuredAt": "2026-12-04-d3116358-lanebin",
+    "dtoFields": "3802/3802",
+    "dtoTypes": "357/357",
+    "rows": 57,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-04-dec54aa3-ledger.json": {
+    "measuredAt": "2026-12-04-dec54aa3-ledger",
+    "dtoFields": "3802/4562",
+    "dtoTypes": "357/409",
+    "rows": 82,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-04-dec54aa3-seeded.json": {
+    "measuredAt": "2026-12-04-dec54aa3-seeded",
+    "dtoFields": "3802/4562",
+    "dtoTypes": "357/409",
+    "rows": 50,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-04-e6fe9923-auth-transport.json": {
+    "measuredAt": "2026-12-04-e6fe9923-auth-transport",
+    "dtoFields": "3802/3802",
+    "dtoTypes": "357/357",
+    "rows": 63,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-2026-12-04-e7ec2eb7-seeded.json": {
+    "measuredAt": "2026-12-04-e7ec2eb7-seeded",
+    "dtoFields": "3802/3802",
+    "dtoTypes": "357/357",
+    "rows": 69,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-26a7124a-lanebin.json": {
+    "measuredAt": "26a7124a-lanebin",
+    "dtoFields": "3802/3802",
+    "dtoTypes": "357/357",
+    "rows": 57,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/backend/api-surface-diff-335ebc47-framingbase-seeded.json": {
+    "measuredAt": "335ebc47-framingbase-seeded",
+    "dtoFields": "3802/3802",
+    "dtoTypes": "357/357",
+    "rows": 61,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/core-intro-2/search-publication/ledger-2026-12-05/api-surface-diff-core-search-hide-2026-12-05.json": {
+    "measuredAt": "core-search-hide-2026-12-05",
+    "dtoFields": "3802/4562",
+    "dtoTypes": "357/409",
+    "rows": 22,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/metadata-errors-aa-2026-12-04/planerule/api-surface-diff-ddb66989-planerule.json": {
+    "measuredAt": "ddb66989-worktreebin",
+    "dtoFields": "3802/4562",
+    "dtoTypes": "357/409",
+    "rows": 55,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   },
+   "rust/parity/metadata-errors-aa-2026-12-04/post-revert/api-surface-diff-1302e018-worktreebin.json": {
+    "measuredAt": "1302e018-worktreebin",
+    "dtoFields": "3802/4562",
+    "dtoTypes": "357/409",
+    "rows": 48,
+    "dtoRows": 0,
+    "dtoRowKinds": {}
+   }
+  },
+  "artifactsWithLedgerDenominator": [
+   "rust/parity/backend/api-surface-diff-1302e018-worktreebin.json",
+   "rust/parity/backend/api-surface-diff-2026-12-04-0105f0ef-seeded.json",
+   "rust/parity/backend/api-surface-diff-2026-12-04-06c7ec40-seeded.json",
+   "rust/parity/backend/api-surface-diff-2026-12-04-2b9afed7-seeded.json",
+   "rust/parity/backend/api-surface-diff-2026-12-04-a81413e8-seeded.json",
+   "rust/parity/backend/api-surface-diff-2026-12-04-cbdbb064-seeded.json",
+   "rust/parity/backend/api-surface-diff-2026-12-04-dec54aa3-ledger.json",
+   "rust/parity/backend/api-surface-diff-2026-12-04-dec54aa3-seeded.json",
+   "rust/parity/core-intro-2/search-publication/ledger-2026-12-05/api-surface-diff-core-search-hide-2026-12-05.json",
+   "rust/parity/metadata-errors-aa-2026-12-04/planerule/api-surface-diff-ddb66989-planerule.json",
+   "rust/parity/metadata-errors-aa-2026-12-04/post-revert/api-surface-diff-1302e018-worktreebin.json"
+  ]
+ },
+ "pairs": [
+  {
+   "kind": "Mutation",
+   "root": "createCommandMenuItem",
+   "refType": "CommandMenuItem",
+   "refKind": "OBJECT",
+   "refFieldCount": 25,
+   "refFields": [
+    "applicationId",
+    "availabilityCoreObjectName",
+    "availabilityObjectMetadataId",
+    "availabilityType",
+    "conditionalAvailabilityExpression",
+    "conditionalPinnedExpression",
+    "coreWorkflowVersionId",
+    "createdAt",
+    "engineComponentKey",
+    "frontComponent",
+    "frontComponentId",
+    "hotKeys",
+    "icon",
+    "id",
+    "isActive",
+    "isPinned",
+    "label",
+    "navigationTargetObjectMetadataId",
+    "pageLayoutId",
+    "payload",
+    "position",
+    "shortLabel",
+    "universalIdentifier",
+    "updatedAt",
+    "workflowVersionId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 200,
+   "rootDeclaredLine": 7492,
+   "declaredIn": [
+    "TYPE_REGISTRY:CommandMenuItem"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "createManyNavigationMenuItems",
+   "refType": "NavigationMenuItem",
+   "refKind": "OBJECT",
+   "refFieldCount": 24,
+   "refFields": [
+    "agentChatChannelId",
+    "agentId",
+    "applicationId",
+    "builtInSectionKey",
+    "color",
+    "createdAt",
+    "folderId",
+    "icon",
+    "id",
+    "isActive",
+    "link",
+    "name",
+    "nativePageKey",
+    "pageLayoutId",
+    "parentId",
+    "position",
+    "targetObjectMetadataId",
+    "targetRecordId",
+    "targetRecordIdentifier",
+    "type",
+    "updatedAt",
+    "userWorkspaceId",
+    "viewId",
+    "workflowId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 378,
+   "rootDeclaredLine": 7521,
+   "declaredIn": [
+    "TYPE_REGISTRY:NavigationMenuItem"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "createManyViewFieldGroups",
+   "refType": "ViewFieldGroup",
+   "refKind": "OBJECT",
+   "refFieldCount": 12,
+   "refFields": [
+    "createdAt",
+    "deletedAt",
+    "id",
+    "isActive",
+    "isOverridden",
+    "isVisible",
+    "name",
+    "position",
+    "updatedAt",
+    "viewFields",
+    "viewId",
+    "workspaceId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 804,
+   "rootDeclaredLine": 7748,
+   "declaredIn": [
+    "TYPE_REGISTRY:ViewFieldGroup"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "createManyViewGroups",
+   "refType": "ViewGroup",
+   "refKind": "OBJECT",
+   "refFieldCount": 9,
+   "refFields": [
+    "createdAt",
+    "deletedAt",
+    "fieldValue",
+    "id",
+    "isVisible",
+    "position",
+    "updatedAt",
+    "viewId",
+    "workspaceId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 856,
+   "rootDeclaredLine": 7694,
+   "declaredIn": [
+    "TYPE_REGISTRY:ViewGroup"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "createNavigationMenuItem",
+   "refType": "NavigationMenuItem",
+   "refKind": "OBJECT",
+   "refFieldCount": 24,
+   "refFields": [
+    "agentChatChannelId",
+    "agentId",
+    "applicationId",
+    "builtInSectionKey",
+    "color",
+    "createdAt",
+    "folderId",
+    "icon",
+    "id",
+    "isActive",
+    "link",
+    "name",
+    "nativePageKey",
+    "pageLayoutId",
+    "parentId",
+    "position",
+    "targetObjectMetadataId",
+    "targetRecordId",
+    "targetRecordIdentifier",
+    "type",
+    "updatedAt",
+    "userWorkspaceId",
+    "viewId",
+    "workflowId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 378,
+   "rootDeclaredLine": 7512,
+   "declaredIn": [
+    "TYPE_REGISTRY:NavigationMenuItem"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "createOneRole",
+   "refType": "Role",
+   "refKind": "OBJECT",
+   "refFieldCount": 27,
+   "refFields": [
+    "agents",
+    "apiKeys",
+    "applicationId",
+    "canAccessAllAgentChatChannels",
+    "canAccessAllTools",
+    "canBeAssignedToAgents",
+    "canBeAssignedToApiKeys",
+    "canBeAssignedToUsers",
+    "canDestroyAllObjectRecords",
+    "canReadAllObjectRecords",
+    "canSoftDeleteAllObjectRecords",
+    "canUpdateAllObjectRecords",
+    "canUpdateAllSettings",
+    "description",
+    "fieldPermissions",
+    "icon",
+    "id",
+    "isEditable",
+    "label",
+    "objectPermissions",
+    "permissionFlags",
+    "rowLevelPermissionFieldPermissions",
+    "rowLevelPermissionPredicateGroups",
+    "rowLevelPermissionPredicates",
+    "rowLevelPermissionRules",
+    "universalIdentifier",
+    "workspaceMembers"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 514,
+   "rootDeclaredLine": 7553,
+   "declaredIn": [
+    "TYPE_REGISTRY:Role"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "createValidationRule",
+   "refType": "ValidationRule",
+   "refKind": "OBJECT",
+   "refFieldCount": 9,
+   "refFields": [
+    "description",
+    "errorFieldMetadataId",
+    "expression",
+    "icon",
+    "id",
+    "isActive",
+    "message",
+    "name",
+    "objectMetadataId"
+   ],
+   "portType": "ValidationRule",
+   "portTypeNameMatches": true,
+   "portRegistryState": "absent",
+   "registryLine": null,
+   "rootDeclaredLine": 5409,
+   "declaredIn": [],
+   "refTypeRegisteredInPort": false,
+   "class": "4-port-names-a-type-absent-from-the-registry"
+  },
+  {
+   "kind": "Mutation",
+   "root": "createViewFieldGroup",
+   "refType": "ViewFieldGroup",
+   "refKind": "OBJECT",
+   "refFieldCount": 12,
+   "refFields": [
+    "createdAt",
+    "deletedAt",
+    "id",
+    "isActive",
+    "isOverridden",
+    "isVisible",
+    "name",
+    "position",
+    "updatedAt",
+    "viewFields",
+    "viewId",
+    "workspaceId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 804,
+   "rootDeclaredLine": 7739,
+   "declaredIn": [
+    "TYPE_REGISTRY:ViewFieldGroup"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "createViewFilterGroup",
+   "refType": "ViewFilterGroup",
+   "refKind": "OBJECT",
+   "refFieldCount": 9,
+   "refFields": [
+    "createdAt",
+    "deletedAt",
+    "id",
+    "logicalOperator",
+    "parentViewFilterGroupId",
+    "positionInViewFilterGroup",
+    "updatedAt",
+    "viewId",
+    "workspaceId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 841,
+   "rootDeclaredLine": 7635,
+   "declaredIn": [
+    "TYPE_REGISTRY:ViewFilterGroup"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "createViewGroup",
+   "refType": "ViewGroup",
+   "refKind": "OBJECT",
+   "refFieldCount": 9,
+   "refFields": [
+    "createdAt",
+    "deletedAt",
+    "fieldValue",
+    "id",
+    "isVisible",
+    "position",
+    "updatedAt",
+    "viewId",
+    "workspaceId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 856,
+   "rootDeclaredLine": 7685,
+   "declaredIn": [
+    "TYPE_REGISTRY:ViewGroup"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "createWebhook",
+   "refType": "Webhook",
+   "refKind": "OBJECT",
+   "refFieldCount": 10,
+   "refFields": [
+    "applicationId",
+    "createdAt",
+    "deletedAt",
+    "description",
+    "id",
+    "operations",
+    "role",
+    "secret",
+    "targetUrl",
+    "updatedAt"
+   ],
+   "portType": "Webhook",
+   "portTypeNameMatches": true,
+   "portRegistryState": "absent",
+   "registryLine": null,
+   "rootDeclaredLine": 5449,
+   "declaredIn": [],
+   "refTypeRegisteredInPort": false,
+   "class": "4-port-names-a-type-absent-from-the-registry"
+  },
+  {
+   "kind": "Mutation",
+   "root": "deleteCommandMenuItem",
+   "refType": "CommandMenuItem",
+   "refKind": "OBJECT",
+   "refFieldCount": 25,
+   "refFields": [
+    "applicationId",
+    "availabilityCoreObjectName",
+    "availabilityObjectMetadataId",
+    "availabilityType",
+    "conditionalAvailabilityExpression",
+    "conditionalPinnedExpression",
+    "coreWorkflowVersionId",
+    "createdAt",
+    "engineComponentKey",
+    "frontComponent",
+    "frontComponentId",
+    "hotKeys",
+    "icon",
+    "id",
+    "isActive",
+    "isPinned",
+    "label",
+    "navigationTargetObjectMetadataId",
+    "pageLayoutId",
+    "payload",
+    "position",
+    "shortLabel",
+    "universalIdentifier",
+    "updatedAt",
+    "workflowVersionId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 200,
+   "rootDeclaredLine": 7510,
+   "declaredIn": [
+    "TYPE_REGISTRY:CommandMenuItem"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "deleteManyNavigationMenuItems",
+   "refType": "NavigationMenuItem",
+   "refKind": "OBJECT",
+   "refFieldCount": 24,
+   "refFields": [
+    "agentChatChannelId",
+    "agentId",
+    "applicationId",
+    "builtInSectionKey",
+    "color",
+    "createdAt",
+    "folderId",
+    "icon",
+    "id",
+    "isActive",
+    "link",
+    "name",
+    "nativePageKey",
+    "pageLayoutId",
+    "parentId",
+    "position",
+    "targetObjectMetadataId",
+    "targetRecordId",
+    "targetRecordIdentifier",
+    "type",
+    "updatedAt",
+    "userWorkspaceId",
+    "viewId",
+    "workflowId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 378,
+   "rootDeclaredLine": 7549,
+   "declaredIn": [
+    "TYPE_REGISTRY:NavigationMenuItem"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "deleteNavigationMenuItem",
+   "refType": "NavigationMenuItem",
+   "refKind": "OBJECT",
+   "refFieldCount": 24,
+   "refFields": [
+    "agentChatChannelId",
+    "agentId",
+    "applicationId",
+    "builtInSectionKey",
+    "color",
+    "createdAt",
+    "folderId",
+    "icon",
+    "id",
+    "isActive",
+    "link",
+    "name",
+    "nativePageKey",
+    "pageLayoutId",
+    "parentId",
+    "position",
+    "targetObjectMetadataId",
+    "targetRecordId",
+    "targetRecordIdentifier",
+    "type",
+    "updatedAt",
+    "userWorkspaceId",
+    "viewId",
+    "workflowId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 378,
+   "rootDeclaredLine": 7548,
+   "declaredIn": [
+    "TYPE_REGISTRY:NavigationMenuItem"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "deleteValidationRule",
+   "refType": "ValidationRule",
+   "refKind": "OBJECT",
+   "refFieldCount": 9,
+   "refFields": [
+    "description",
+    "errorFieldMetadataId",
+    "expression",
+    "icon",
+    "id",
+    "isActive",
+    "message",
+    "name",
+    "objectMetadataId"
+   ],
+   "portType": "ValidationRule",
+   "portTypeNameMatches": true,
+   "portRegistryState": "absent",
+   "registryLine": null,
+   "rootDeclaredLine": 5480,
+   "declaredIn": [],
+   "refTypeRegisteredInPort": false,
+   "class": "4-port-names-a-type-absent-from-the-registry"
+  },
+  {
+   "kind": "Mutation",
+   "root": "deleteViewFieldGroup",
+   "refType": "ViewFieldGroup",
+   "refKind": "OBJECT",
+   "refFieldCount": 12,
+   "refFields": [
+    "createdAt",
+    "deletedAt",
+    "id",
+    "isActive",
+    "isOverridden",
+    "isVisible",
+    "name",
+    "position",
+    "updatedAt",
+    "viewFields",
+    "viewId",
+    "workspaceId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 804,
+   "rootDeclaredLine": 7766,
+   "declaredIn": [
+    "TYPE_REGISTRY:ViewFieldGroup"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "deleteViewFilter",
+   "refType": "ViewFilter",
+   "refKind": "OBJECT",
+   "refFieldCount": 13,
+   "refFields": [
+    "createdAt",
+    "deletedAt",
+    "fieldMetadataId",
+    "id",
+    "operand",
+    "positionInViewFilterGroup",
+    "relationTargetFieldMetadataId",
+    "subFieldName",
+    "updatedAt",
+    "value",
+    "viewFilterGroupId",
+    "viewId",
+    "workspaceId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 822,
+   "rootDeclaredLine": 7658,
+   "declaredIn": [
+    "TYPE_REGISTRY:ViewFilter"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "deleteViewGroup",
+   "refType": "ViewGroup",
+   "refKind": "OBJECT",
+   "refFieldCount": 9,
+   "refFields": [
+    "createdAt",
+    "deletedAt",
+    "fieldValue",
+    "id",
+    "isVisible",
+    "position",
+    "updatedAt",
+    "viewId",
+    "workspaceId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 856,
+   "rootDeclaredLine": 7721,
+   "declaredIn": [
+    "TYPE_REGISTRY:ViewGroup"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "deleteWebhook",
+   "refType": "Webhook",
+   "refKind": "OBJECT",
+   "refFieldCount": 10,
+   "refFields": [
+    "applicationId",
+    "createdAt",
+    "deletedAt",
+    "description",
+    "id",
+    "operations",
+    "role",
+    "secret",
+    "targetUrl",
+    "updatedAt"
+   ],
+   "portType": "Webhook",
+   "portTypeNameMatches": true,
+   "portRegistryState": "absent",
+   "registryLine": null,
+   "rootDeclaredLine": 5490,
+   "declaredIn": [],
+   "refTypeRegisteredInPort": false,
+   "class": "4-port-names-a-type-absent-from-the-registry"
+  },
+  {
+   "kind": "Mutation",
+   "root": "destroyViewField",
+   "refType": "ViewField",
+   "refKind": "OBJECT",
+   "refFieldCount": 19,
+   "refFields": [
+    "aggregateOperation",
+    "applicationId",
+    "createdAt",
+    "deletedAt",
+    "fieldMetadataId",
+    "id",
+    "isActive",
+    "isCanonical",
+    "isOverridden",
+    "isSystemSideEffect",
+    "isVisible",
+    "position",
+    "relationTargetFieldMetadataId",
+    "size",
+    "universalIdentifier",
+    "updatedAt",
+    "viewFieldGroupId",
+    "viewId",
+    "workspaceId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 779,
+   "rootDeclaredLine": 7676,
+   "declaredIn": [
+    "TYPE_REGISTRY:ViewField"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "destroyViewFieldGroup",
+   "refType": "ViewFieldGroup",
+   "refKind": "OBJECT",
+   "refFieldCount": 12,
+   "refFields": [
+    "createdAt",
+    "deletedAt",
+    "id",
+    "isActive",
+    "isOverridden",
+    "isVisible",
+    "name",
+    "position",
+    "updatedAt",
+    "viewFields",
+    "viewId",
+    "workspaceId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 804,
+   "rootDeclaredLine": 7775,
+   "declaredIn": [
+    "TYPE_REGISTRY:ViewFieldGroup"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "destroyViewFilter",
+   "refType": "ViewFilter",
+   "refKind": "OBJECT",
+   "refFieldCount": 13,
+   "refFields": [
+    "createdAt",
+    "deletedAt",
+    "fieldMetadataId",
+    "id",
+    "operand",
+    "positionInViewFilterGroup",
+    "relationTargetFieldMetadataId",
+    "subFieldName",
+    "updatedAt",
+    "value",
+    "viewFilterGroupId",
+    "viewId",
+    "workspaceId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 822,
+   "rootDeclaredLine": 7667,
+   "declaredIn": [
+    "TYPE_REGISTRY:ViewFilter"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "destroyViewGroup",
+   "refType": "ViewGroup",
+   "refKind": "OBJECT",
+   "refFieldCount": 9,
+   "refFields": [
+    "createdAt",
+    "deletedAt",
+    "fieldValue",
+    "id",
+    "isVisible",
+    "position",
+    "updatedAt",
+    "viewId",
+    "workspaceId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 856,
+   "rootDeclaredLine": 7730,
+   "declaredIn": [
+    "TYPE_REGISTRY:ViewGroup"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "resetCommandMenuItem",
+   "refType": "CommandMenuItem",
+   "refKind": "OBJECT",
+   "refFieldCount": 25,
+   "refFields": [
+    "applicationId",
+    "availabilityCoreObjectName",
+    "availabilityObjectMetadataId",
+    "availabilityType",
+    "conditionalAvailabilityExpression",
+    "conditionalPinnedExpression",
+    "coreWorkflowVersionId",
+    "createdAt",
+    "engineComponentKey",
+    "frontComponent",
+    "frontComponentId",
+    "hotKeys",
+    "icon",
+    "id",
+    "isActive",
+    "isPinned",
+    "label",
+    "navigationTargetObjectMetadataId",
+    "pageLayoutId",
+    "payload",
+    "position",
+    "shortLabel",
+    "universalIdentifier",
+    "updatedAt",
+    "workflowVersionId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 200,
+   "rootDeclaredLine": 7511,
+   "declaredIn": [
+    "TYPE_REGISTRY:CommandMenuItem"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "trackAnalytics",
+   "refType": "Analytics",
+   "refKind": "OBJECT",
+   "refFieldCount": 1,
+   "refFields": [
+    "success"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 62,
+   "rootDeclaredLine": 5235,
+   "declaredIn": [
+    "TYPE_REGISTRY:Analytics"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateCommandMenuItem",
+   "refType": "CommandMenuItem",
+   "refKind": "OBJECT",
+   "refFieldCount": 25,
+   "refFields": [
+    "applicationId",
+    "availabilityCoreObjectName",
+    "availabilityObjectMetadataId",
+    "availabilityType",
+    "conditionalAvailabilityExpression",
+    "conditionalPinnedExpression",
+    "coreWorkflowVersionId",
+    "createdAt",
+    "engineComponentKey",
+    "frontComponent",
+    "frontComponentId",
+    "hotKeys",
+    "icon",
+    "id",
+    "isActive",
+    "isPinned",
+    "label",
+    "navigationTargetObjectMetadataId",
+    "pageLayoutId",
+    "payload",
+    "position",
+    "shortLabel",
+    "universalIdentifier",
+    "updatedAt",
+    "workflowVersionId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 200,
+   "rootDeclaredLine": 7501,
+   "declaredIn": [
+    "TYPE_REGISTRY:CommandMenuItem"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateManyNavigationMenuItems",
+   "refType": "NavigationMenuItem",
+   "refKind": "OBJECT",
+   "refFieldCount": 24,
+   "refFields": [
+    "agentChatChannelId",
+    "agentId",
+    "applicationId",
+    "builtInSectionKey",
+    "color",
+    "createdAt",
+    "folderId",
+    "icon",
+    "id",
+    "isActive",
+    "link",
+    "name",
+    "nativePageKey",
+    "pageLayoutId",
+    "parentId",
+    "position",
+    "targetObjectMetadataId",
+    "targetRecordId",
+    "targetRecordIdentifier",
+    "type",
+    "updatedAt",
+    "userWorkspaceId",
+    "viewId",
+    "workflowId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 378,
+   "rootDeclaredLine": 7539,
+   "declaredIn": [
+    "TYPE_REGISTRY:NavigationMenuItem"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateManyObjects",
+   "refType": "Object",
+   "refKind": "OBJECT",
+   "refFieldCount": 32,
+   "refFields": [
+    "applicationId",
+    "color",
+    "createdAt",
+    "description",
+    "disabledObjectPermissionActions",
+    "duplicateCriteria",
+    "fields",
+    "fieldsList",
+    "icon",
+    "id",
+    "imageIdentifierFieldMetadataId",
+    "indexMetadataList",
+    "indexMetadatas",
+    "isActive",
+    "isAuditLogged",
+    "isLabelSyncedWithName",
+    "isRemote",
+    "isSearchable",
+    "isSystem",
+    "isUICreatable",
+    "isUIEditable",
+    "isUIReadOnly",
+    "labelIdentifierFieldMetadataId",
+    "labelPlural",
+    "labelSingular",
+    "namePlural",
+    "nameSingular",
+    "openRecordIn",
+    "searchFieldMetadataList",
+    "shortcut",
+    "universalIdentifier",
+    "updatedAt"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 408,
+   "rootDeclaredLine": 7624,
+   "declaredIn": [
+    "TYPE_REGISTRY:Object"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateManyViewGroups",
+   "refType": "ViewGroup",
+   "refKind": "OBJECT",
+   "refFieldCount": 9,
+   "refFields": [
+    "createdAt",
+    "deletedAt",
+    "fieldValue",
+    "id",
+    "isVisible",
+    "position",
+    "updatedAt",
+    "viewId",
+    "workspaceId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 856,
+   "rootDeclaredLine": 7712,
+   "declaredIn": [
+    "TYPE_REGISTRY:ViewGroup"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateNavigationMenuItem",
+   "refType": "NavigationMenuItem",
+   "refKind": "OBJECT",
+   "refFieldCount": 24,
+   "refFields": [
+    "agentChatChannelId",
+    "agentId",
+    "applicationId",
+    "builtInSectionKey",
+    "color",
+    "createdAt",
+    "folderId",
+    "icon",
+    "id",
+    "isActive",
+    "link",
+    "name",
+    "nativePageKey",
+    "pageLayoutId",
+    "parentId",
+    "position",
+    "targetObjectMetadataId",
+    "targetRecordId",
+    "targetRecordIdentifier",
+    "type",
+    "updatedAt",
+    "userWorkspaceId",
+    "viewId",
+    "workflowId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 378,
+   "rootDeclaredLine": 7530,
+   "declaredIn": [
+    "TYPE_REGISTRY:NavigationMenuItem"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateOneRole",
+   "refType": "Role",
+   "refKind": "OBJECT",
+   "refFieldCount": 27,
+   "refFields": [
+    "agents",
+    "apiKeys",
+    "applicationId",
+    "canAccessAllAgentChatChannels",
+    "canAccessAllTools",
+    "canBeAssignedToAgents",
+    "canBeAssignedToApiKeys",
+    "canBeAssignedToUsers",
+    "canDestroyAllObjectRecords",
+    "canReadAllObjectRecords",
+    "canSoftDeleteAllObjectRecords",
+    "canUpdateAllObjectRecords",
+    "canUpdateAllSettings",
+    "description",
+    "fieldPermissions",
+    "icon",
+    "id",
+    "isEditable",
+    "label",
+    "objectPermissions",
+    "permissionFlags",
+    "rowLevelPermissionFieldPermissions",
+    "rowLevelPermissionPredicateGroups",
+    "rowLevelPermissionPredicates",
+    "rowLevelPermissionRules",
+    "universalIdentifier",
+    "workspaceMembers"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 514,
+   "rootDeclaredLine": 7562,
+   "declaredIn": [
+    "TYPE_REGISTRY:Role"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateValidationRule",
+   "refType": "ValidationRule",
+   "refKind": "OBJECT",
+   "refFieldCount": 9,
+   "refFields": [
+    "description",
+    "errorFieldMetadataId",
+    "expression",
+    "icon",
+    "id",
+    "isActive",
+    "message",
+    "name",
+    "objectMetadataId"
+   ],
+   "portType": "ValidationRule",
+   "portTypeNameMatches": true,
+   "portRegistryState": "absent",
+   "registryLine": null,
+   "rootDeclaredLine": 5528,
+   "declaredIn": [],
+   "refTypeRegisteredInPort": false,
+   "class": "4-port-names-a-type-absent-from-the-registry"
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateViewFieldGroup",
+   "refType": "ViewFieldGroup",
+   "refKind": "OBJECT",
+   "refFieldCount": 12,
+   "refFields": [
+    "createdAt",
+    "deletedAt",
+    "id",
+    "isActive",
+    "isOverridden",
+    "isVisible",
+    "name",
+    "position",
+    "updatedAt",
+    "viewFields",
+    "viewId",
+    "workspaceId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 804,
+   "rootDeclaredLine": 7757,
+   "declaredIn": [
+    "TYPE_REGISTRY:ViewFieldGroup"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateViewFilterGroup",
+   "refType": "ViewFilterGroup",
+   "refKind": "OBJECT",
+   "refFieldCount": 9,
+   "refFields": [
+    "createdAt",
+    "deletedAt",
+    "id",
+    "logicalOperator",
+    "parentViewFilterGroupId",
+    "positionInViewFilterGroup",
+    "updatedAt",
+    "viewId",
+    "workspaceId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 841,
+   "rootDeclaredLine": 7644,
+   "declaredIn": [
+    "TYPE_REGISTRY:ViewFilterGroup"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateViewGroup",
+   "refType": "ViewGroup",
+   "refKind": "OBJECT",
+   "refFieldCount": 9,
+   "refFields": [
+    "createdAt",
+    "deletedAt",
+    "fieldValue",
+    "id",
+    "isVisible",
+    "position",
+    "updatedAt",
+    "viewId",
+    "workspaceId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 856,
+   "rootDeclaredLine": 7703,
+   "declaredIn": [
+    "TYPE_REGISTRY:ViewGroup"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateWebhook",
+   "refType": "Webhook",
+   "refKind": "OBJECT",
+   "refFieldCount": 10,
+   "refFields": [
+    "applicationId",
+    "createdAt",
+    "deletedAt",
+    "description",
+    "id",
+    "operations",
+    "role",
+    "secret",
+    "targetUrl",
+    "updatedAt"
+   ],
+   "portType": "Webhook",
+   "portTypeNameMatches": true,
+   "portRegistryState": "absent",
+   "registryLine": null,
+   "rootDeclaredLine": 5571,
+   "declaredIn": [],
+   "refTypeRegisteredInPort": false,
+   "class": "4-port-names-a-type-absent-from-the-registry"
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateWorkspaceMemberRole",
+   "refType": "WorkspaceMember",
+   "refKind": "OBJECT",
+   "refFieldCount": 16,
+   "refFields": [
+    "avatarUrl",
+    "calendarStartDay",
+    "colorScheme",
+    "dateFormat",
+    "id",
+    "locale",
+    "name",
+    "numberFormat",
+    "openRecordIn",
+    "roles",
+    "timeFormat",
+    "timeZone",
+    "uiScale",
+    "userEmail",
+    "userId",
+    "userWorkspaceId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 888,
+   "rootDeclaredLine": 7572,
+   "declaredIn": [
+    "TYPE_REGISTRY:WorkspaceMember"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "upsertFieldPermissions",
+   "refType": "FieldPermission",
+   "refKind": "OBJECT",
+   "refFieldCount": 7,
+   "refFields": [
+    "canReadFieldValue",
+    "canUpdateFieldValue",
+    "fieldMetadataId",
+    "id",
+    "objectMetadataId",
+    "roleId",
+    "rowLevelPermissionPredicateGroupId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 992,
+   "rootDeclaredLine": 7597,
+   "declaredIn": [
+    "TYPE_REGISTRY:FieldPermission"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "upsertObjectPermissions",
+   "refType": "ObjectPermission",
+   "refKind": "OBJECT",
+   "refFieldCount": 10,
+   "refFields": [
+    "canDestroyObjectRecords",
+    "canReadObjectRecords",
+    "canSoftDeleteObjectRecords",
+    "canUpdateObjectRecords",
+    "objectMetadataId",
+    "restrictedFields",
+    "rowLevelPermissionPredicateGroups",
+    "rowLevelPermissionPredicates",
+    "uneditableFields",
+    "unreadableFields"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 966,
+   "rootDeclaredLine": 7588,
+   "declaredIn": [
+    "TYPE_REGISTRY:ObjectPermission"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "upsertPermissionFlags",
+   "refType": "RolePermissionFlag",
+   "refKind": "OBJECT",
+   "refFieldCount": 3,
+   "refFields": [
+    "flag",
+    "id",
+    "roleId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 960,
+   "rootDeclaredLine": 7606,
+   "declaredIn": [
+    "TYPE_REGISTRY:RolePermissionFlag"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Mutation",
+   "root": "upsertRowLevelPermissionRules",
+   "refType": "UpsertRowLevelPermissionRulesResult",
+   "refKind": "OBJECT",
+   "refFieldCount": 3,
+   "refFields": [
+    "predicateGroups",
+    "predicates",
+    "rules"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": null,
+   "rootDeclaredLine": 7615,
+   "declaredIn": [],
+   "refTypeRegisteredInPort": false,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Query",
+   "root": "accessGroupPropagationProgress",
+   "refType": "AccessGroupPropagationProgress",
+   "refKind": "OBJECT",
+   "refFieldCount": 3,
+   "refFields": [
+    "isInProgress",
+    "remainingRecordCount",
+    "totalRecordCount"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": null,
+   "rootDeclaredLine": 238,
+   "declaredIn": [],
+   "refTypeRegisteredInPort": false,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Query",
+   "root": "commandMenuItem",
+   "refType": "CommandMenuItem",
+   "refKind": "OBJECT",
+   "refFieldCount": 25,
+   "refFields": [
+    "applicationId",
+    "availabilityCoreObjectName",
+    "availabilityObjectMetadataId",
+    "availabilityType",
+    "conditionalAvailabilityExpression",
+    "conditionalPinnedExpression",
+    "coreWorkflowVersionId",
+    "createdAt",
+    "engineComponentKey",
+    "frontComponent",
+    "frontComponentId",
+    "hotKeys",
+    "icon",
+    "id",
+    "isActive",
+    "isPinned",
+    "label",
+    "navigationTargetObjectMetadataId",
+    "pageLayoutId",
+    "payload",
+    "position",
+    "shortLabel",
+    "universalIdentifier",
+    "updatedAt",
+    "workflowVersionId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 200,
+   "rootDeclaredLine": 7473,
+   "declaredIn": [
+    "TYPE_REGISTRY:CommandMenuItem"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Query",
+   "root": "fields",
+   "refType": "FieldConnection",
+   "refKind": "OBJECT",
+   "refFieldCount": 2,
+   "refFields": [
+    "edges",
+    "pageInfo"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": null,
+   "rootDeclaredLine": 7477,
+   "declaredIn": [],
+   "refTypeRegisteredInPort": false,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Query",
+   "root": "getPermissionFlags",
+   "refType": "PermissionFlag",
+   "refKind": "OBJECT",
+   "refFieldCount": 10,
+   "refFields": [
+    "applicationId",
+    "createdAt",
+    "description",
+    "icon",
+    "id",
+    "key",
+    "label",
+    "permissionType",
+    "universalIdentifier",
+    "updatedAt"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": null,
+   "rootDeclaredLine": 238,
+   "declaredIn": [],
+   "refTypeRegisteredInPort": false,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Query",
+   "root": "getRole",
+   "refType": "Role",
+   "refKind": "OBJECT",
+   "refFieldCount": 27,
+   "refFields": [
+    "agents",
+    "apiKeys",
+    "applicationId",
+    "canAccessAllAgentChatChannels",
+    "canAccessAllTools",
+    "canBeAssignedToAgents",
+    "canBeAssignedToApiKeys",
+    "canBeAssignedToUsers",
+    "canDestroyAllObjectRecords",
+    "canReadAllObjectRecords",
+    "canSoftDeleteAllObjectRecords",
+    "canUpdateAllObjectRecords",
+    "canUpdateAllSettings",
+    "description",
+    "fieldPermissions",
+    "icon",
+    "id",
+    "isEditable",
+    "label",
+    "objectPermissions",
+    "permissionFlags",
+    "rowLevelPermissionFieldPermissions",
+    "rowLevelPermissionPredicateGroups",
+    "rowLevelPermissionPredicates",
+    "rowLevelPermissionRules",
+    "universalIdentifier",
+    "workspaceMembers"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 514,
+   "rootDeclaredLine": 7475,
+   "declaredIn": [
+    "TYPE_REGISTRY:Role"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Query",
+   "root": "getRoles",
+   "refType": "Role",
+   "refKind": "OBJECT",
+   "refFieldCount": 27,
+   "refFields": [
+    "agents",
+    "apiKeys",
+    "applicationId",
+    "canAccessAllAgentChatChannels",
+    "canAccessAllTools",
+    "canBeAssignedToAgents",
+    "canBeAssignedToApiKeys",
+    "canBeAssignedToUsers",
+    "canDestroyAllObjectRecords",
+    "canReadAllObjectRecords",
+    "canSoftDeleteAllObjectRecords",
+    "canUpdateAllObjectRecords",
+    "canUpdateAllSettings",
+    "description",
+    "fieldPermissions",
+    "icon",
+    "id",
+    "isEditable",
+    "label",
+    "objectPermissions",
+    "permissionFlags",
+    "rowLevelPermissionFieldPermissions",
+    "rowLevelPermissionPredicateGroups",
+    "rowLevelPermissionPredicates",
+    "rowLevelPermissionRules",
+    "universalIdentifier",
+    "workspaceMembers"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 514,
+   "rootDeclaredLine": 238,
+   "declaredIn": [
+    "TYPE_REGISTRY:Role"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Query",
+   "root": "navigationMenuItem",
+   "refType": "NavigationMenuItem",
+   "refKind": "OBJECT",
+   "refFieldCount": 24,
+   "refFields": [
+    "agentChatChannelId",
+    "agentId",
+    "applicationId",
+    "builtInSectionKey",
+    "color",
+    "createdAt",
+    "folderId",
+    "icon",
+    "id",
+    "isActive",
+    "link",
+    "name",
+    "nativePageKey",
+    "pageLayoutId",
+    "parentId",
+    "position",
+    "targetObjectMetadataId",
+    "targetRecordId",
+    "targetRecordIdentifier",
+    "type",
+    "updatedAt",
+    "userWorkspaceId",
+    "viewId",
+    "workflowId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": 378,
+   "rootDeclaredLine": 7474,
+   "declaredIn": [
+    "TYPE_REGISTRY:NavigationMenuItem"
+   ],
+   "refTypeRegisteredInPort": true,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Query",
+   "root": "validationRules",
+   "refType": "ValidationRule",
+   "refKind": "OBJECT",
+   "refFieldCount": 9,
+   "refFields": [
+    "description",
+    "errorFieldMetadataId",
+    "expression",
+    "icon",
+    "id",
+    "isActive",
+    "message",
+    "name",
+    "objectMetadataId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": null,
+   "rootDeclaredLine": 7484,
+   "declaredIn": [],
+   "refTypeRegisteredInPort": false,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Query",
+   "root": "validationRulesReadingField",
+   "refType": "ValidationRule",
+   "refKind": "OBJECT",
+   "refFieldCount": 9,
+   "refFields": [
+    "description",
+    "errorFieldMetadataId",
+    "expression",
+    "icon",
+    "id",
+    "isActive",
+    "message",
+    "name",
+    "objectMetadataId"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": null,
+   "rootDeclaredLine": 7488,
+   "declaredIn": [],
+   "refTypeRegisteredInPort": false,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Query",
+   "root": "webhook",
+   "refType": "Webhook",
+   "refKind": "OBJECT",
+   "refFieldCount": 10,
+   "refFields": [
+    "applicationId",
+    "createdAt",
+    "deletedAt",
+    "description",
+    "id",
+    "operations",
+    "role",
+    "secret",
+    "targetUrl",
+    "updatedAt"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": null,
+   "rootDeclaredLine": 7476,
+   "declaredIn": [],
+   "refTypeRegisteredInPort": false,
+   "class": "1-root-declares-no-return-type"
+  },
+  {
+   "kind": "Query",
+   "root": "webhooks",
+   "refType": "Webhook",
+   "refKind": "OBJECT",
+   "refFieldCount": 10,
+   "refFields": [
+    "applicationId",
+    "createdAt",
+    "deletedAt",
+    "description",
+    "id",
+    "operations",
+    "role",
+    "secret",
+    "targetUrl",
+    "updatedAt"
+   ],
+   "portType": "",
+   "portTypeNameMatches": false,
+   "portRegistryState": "absent",
+   "registryLine": null,
+   "rootDeclaredLine": 139,
+   "declaredIn": [],
+   "refTypeRegisteredInPort": false,
+   "class": "1-root-declares-no-return-type"
+  }
+ ],
+ "distinct": {
+  "CommandMenuItem": {
+   "pairs": 5,
+   "fields": 125,
+   "roots": [
+    "Mutation/createCommandMenuItem",
+    "Mutation/deleteCommandMenuItem",
+    "Mutation/resetCommandMenuItem",
+    "Mutation/updateCommandMenuItem",
+    "Query/commandMenuItem"
+   ]
+  },
+  "NavigationMenuItem": {
+   "pairs": 7,
+   "fields": 168,
+   "roots": [
+    "Mutation/createManyNavigationMenuItems",
+    "Mutation/createNavigationMenuItem",
+    "Mutation/deleteManyNavigationMenuItems",
+    "Mutation/deleteNavigationMenuItem",
+    "Mutation/updateManyNavigationMenuItems",
+    "Mutation/updateNavigationMenuItem",
+    "Query/navigationMenuItem"
+   ]
+  },
+  "ViewFieldGroup": {
+   "pairs": 5,
+   "fields": 60,
+   "roots": [
+    "Mutation/createManyViewFieldGroups",
+    "Mutation/createViewFieldGroup",
+    "Mutation/deleteViewFieldGroup",
+    "Mutation/destroyViewFieldGroup",
+    "Mutation/updateViewFieldGroup"
+   ]
+  },
+  "ViewGroup": {
+   "pairs": 6,
+   "fields": 54,
+   "roots": [
+    "Mutation/createManyViewGroups",
+    "Mutation/createViewGroup",
+    "Mutation/deleteViewGroup",
+    "Mutation/destroyViewGroup",
+    "Mutation/updateManyViewGroups",
+    "Mutation/updateViewGroup"
+   ]
+  },
+  "Role": {
+   "pairs": 4,
+   "fields": 108,
+   "roots": [
+    "Mutation/createOneRole",
+    "Mutation/updateOneRole",
+    "Query/getRole",
+    "Query/getRoles"
+   ]
+  },
+  "ValidationRule": {
+   "pairs": 5,
+   "fields": 45,
+   "roots": [
+    "Mutation/createValidationRule",
+    "Mutation/deleteValidationRule",
+    "Mutation/updateValidationRule",
+    "Query/validationRules",
+    "Query/validationRulesReadingField"
+   ]
+  },
+  "ViewFilterGroup": {
+   "pairs": 2,
+   "fields": 18,
+   "roots": [
+    "Mutation/createViewFilterGroup",
+    "Mutation/updateViewFilterGroup"
+   ]
+  },
+  "Webhook": {
+   "pairs": 5,
+   "fields": 50,
+   "roots": [
+    "Mutation/createWebhook",
+    "Mutation/deleteWebhook",
+    "Mutation/updateWebhook",
+    "Query/webhook",
+    "Query/webhooks"
+   ]
+  },
+  "ViewFilter": {
+   "pairs": 2,
+   "fields": 26,
+   "roots": [
+    "Mutation/deleteViewFilter",
+    "Mutation/destroyViewFilter"
+   ]
+  },
+  "ViewField": {
+   "pairs": 1,
+   "fields": 19,
+   "roots": [
+    "Mutation/destroyViewField"
+   ]
+  },
+  "Analytics": {
+   "pairs": 1,
+   "fields": 1,
+   "roots": [
+    "Mutation/trackAnalytics"
+   ]
+  },
+  "Object": {
+   "pairs": 1,
+   "fields": 32,
+   "roots": [
+    "Mutation/updateManyObjects"
+   ]
+  },
+  "WorkspaceMember": {
+   "pairs": 1,
+   "fields": 16,
+   "roots": [
+    "Mutation/updateWorkspaceMemberRole"
+   ]
+  },
+  "FieldPermission": {
+   "pairs": 1,
+   "fields": 7,
+   "roots": [
+    "Mutation/upsertFieldPermissions"
+   ]
+  },
+  "ObjectPermission": {
+   "pairs": 1,
+   "fields": 10,
+   "roots": [
+    "Mutation/upsertObjectPermissions"
+   ]
+  },
+  "RolePermissionFlag": {
+   "pairs": 1,
+   "fields": 3,
+   "roots": [
+    "Mutation/upsertPermissionFlags"
+   ]
+  },
+  "UpsertRowLevelPermissionRulesResult": {
+   "pairs": 1,
+   "fields": 3,
+   "roots": [
+    "Mutation/upsertRowLevelPermissionRules"
+   ]
+  },
+  "AccessGroupPropagationProgress": {
+   "pairs": 1,
+   "fields": 3,
+   "roots": [
+    "Query/accessGroupPropagationProgress"
+   ]
+  },
+  "FieldConnection": {
+   "pairs": 1,
+   "fields": 2,
+   "roots": [
+    "Query/fields"
+   ]
+  },
+  "PermissionFlag": {
+   "pairs": 1,
+   "fields": 10,
+   "roots": [
+    "Query/getPermissionFlags"
+   ]
+  }
+ },
+ "fieldTypeDivergences": [
+  [
+   "Application",
+   "agents",
+   "[Agent!]!",
+   "Agent",
+   "wrapping"
+  ],
+  [
+   "Application",
+   "applicationVariables",
+   "[ApplicationVariable!]!",
+   "ApplicationVariable",
+   "wrapping"
+  ],
+  [
+   "Application",
+   "commandMenuItems",
+   "[CommandMenuItem!]!",
+   "CommandMenuItem",
+   "wrapping"
+  ],
+  [
+   "Application",
+   "frontComponents",
+   "[FrontComponent!]!",
+   "FrontComponent",
+   "wrapping"
+  ],
+  [
+   "Application",
+   "grantedIframeMediaPermissions",
+   "[IframeMediaPermission!]!",
+   "IframeMediaPermission",
+   "wrapping"
+  ],
+  [
+   "Application",
+   "logicFunctions",
+   "[LogicFunction!]!",
+   "LogicFunction",
+   "wrapping"
+  ],
+  [
+   "Application",
+   "objects",
+   "[Object!]!",
+   "Object",
+   "wrapping"
+  ],
+  [
+   "Application",
+   "requestedIframeMediaPermissions",
+   "[IframeMediaPermission!]!",
+   "IframeMediaPermission",
+   "wrapping"
+  ],
+  [
+   "Application",
+   "settingsMenuItems",
+   "[SettingsMenuItem!]",
+   "SettingsMenuItem",
+   "wrapping"
+  ],
+  [
+   "ApplicationContent",
+   "agents",
+   "[ApplicationContentItem!]!",
+   "ApplicationContentItem",
+   "wrapping"
+  ],
+  [
+   "ApplicationContent",
+   "commandMenuItems",
+   "[ApplicationContentItem!]!",
+   "ApplicationContentItem",
+   "wrapping"
+  ],
+  [
+   "ApplicationContent",
+   "connectionProviders",
+   "[ApplicationContentItem!]!",
+   "ApplicationContentItem",
+   "wrapping"
+  ],
+  [
+   "ApplicationContent",
+   "fields",
+   "[ApplicationContentItem!]!",
+   "ApplicationContentItem",
+   "wrapping"
+  ],
+  [
+   "ApplicationContent",
+   "frontComponents",
+   "[ApplicationContentItem!]!",
+   "ApplicationContentItem",
+   "wrapping"
+  ],
+  [
+   "ApplicationContent",
+   "indexes",
+   "[ApplicationContentItem!]!",
+   "ApplicationContentItem",
+   "wrapping"
+  ],
+  [
+   "ApplicationContent",
+   "logicFunctions",
+   "[ApplicationContentItem!]!",
+   "ApplicationContentItem",
+   "wrapping"
+  ],
+  [
+   "ApplicationContent",
+   "mcpServers",
+   "[ApplicationContentItem!]!",
+   "ApplicationContentItem",
+   "wrapping"
+  ],
+  [
+   "ApplicationContent",
+   "navigationMenuItems",
+   "[ApplicationContentItem!]!",
+   "ApplicationContentItem",
+   "wrapping"
+  ],
+  [
+   "ApplicationContent",
+   "objects",
+   "[ApplicationContentItem!]!",
+   "ApplicationContentItem",
+   "wrapping"
+  ],
+  [
+   "ApplicationContent",
+   "pageLayoutTabs",
+   "[ApplicationContentItem!]!",
+   "ApplicationContentItem",
+   "wrapping"
+  ],
+  [
+   "ApplicationContent",
+   "pageLayouts",
+   "[ApplicationContentItem!]!",
+   "ApplicationContentItem",
+   "wrapping"
+  ],
+  [
+   "ApplicationContent",
+   "permissionFlags",
+   "[ApplicationContentItem!]!",
+   "ApplicationContentItem",
+   "wrapping"
+  ],
+  [
+   "ApplicationContent",
+   "publicAssets",
+   "[ApplicationContentItem!]!",
+   "ApplicationContentItem",
+   "wrapping"
+  ],
+  [
+   "ApplicationContent",
+   "roles",
+   "[ApplicationContentItem!]!",
+   "ApplicationContentItem",
+   "wrapping"
+  ],
+  [
+   "ApplicationContent",
+   "skills",
+   "[ApplicationContentItem!]!",
+   "ApplicationContentItem",
+   "wrapping"
+  ],
+  [
+   "ApplicationContent",
+   "translations",
+   "[ApplicationContentItem!]!",
+   "ApplicationContentItem",
+   "wrapping"
+  ],
+  [
+   "ApplicationContent",
+   "viewFields",
+   "[ApplicationContentItem!]!",
+   "ApplicationContentItem",
+   "wrapping"
+  ],
+  [
+   "ApplicationContent",
+   "views",
+   "[ApplicationContentItem!]!",
+   "ApplicationContentItem",
+   "wrapping"
+  ],
+  [
+   "ApplicationContent",
+   "workflows",
+   "[ApplicationContentItem!]!",
+   "ApplicationContentItem",
+   "wrapping"
+  ],
+  [
+   "ApplicationTokenPair",
+   "applicationAccessToken",
+   "AuthToken!",
+   "AuthToken",
+   "wrapping"
+  ],
+  [
+   "ApplicationTokenPair",
+   "applicationRefreshToken",
+   "AuthToken!",
+   "AuthToken",
+   "wrapping"
+  ],
+  [
+   "AvailableWorkspaces",
+   "availableWorkspacesForSignIn",
+   "[AvailableWorkspace!]!",
+   "AvailableWorkspace",
+   "wrapping"
+  ],
+  [
+   "AvailableWorkspaces",
+   "availableWorkspacesForSignUp",
+   "[AvailableWorkspace!]!",
+   "AvailableWorkspace",
+   "wrapping"
+  ],
+  [
+   "BarChartData",
+   "series",
+   "[BarChartSeries!]!",
+   "BarChartSeries",
+   "wrapping"
+  ],
+  [
+   "BillingSubscription",
+   "billingSubscriptionItems",
+   "[BillingSubscriptionItem!]",
+   "BillingSubscriptionItem",
+   "wrapping"
+  ],
+  [
+   "BillingSubscription",
+   "phases",
+   "[BillingSubscriptionSchedulePhase!]!",
+   "BillingSubscriptionSchedulePhase",
+   "wrapping"
+  ],
+  [
+   "DeletedWorkspaceMember",
+   "name",
+   "FullName!",
+   "FullName",
+   "wrapping"
+  ],
+  [
+   "Field",
+   "morphRelations",
+   "[Relation!]",
+   "Relation",
+   "wrapping"
+  ],
+  [
+   "FieldEdge",
+   "node",
+   "Field!",
+   "Field",
+   "wrapping"
+  ],
+  [
+   "FrontComponent",
+   "applicationGrantedIframeMediaPermissions",
+   "[IframeMediaPermission!]",
+   "IframeMediaPermission",
+   "wrapping"
+  ],
+  [
+   "FrontComponent",
+   "widgetAvailability",
+   "[FrontComponentWidgetAvailability!]!",
+   "FrontComponentWidgetAvailability",
+   "wrapping"
+  ],
+  [
+   "Index",
+   "indexFieldMetadataList",
+   "[IndexField!]!",
+   "IndexField",
+   "wrapping"
+  ],
+  [
+   "IndexEdge",
+   "node",
+   "Index!",
+   "Index",
+   "wrapping"
+  ],
+  [
+   "LineChartData",
+   "series",
+   "[LineChartSeries!]!",
+   "LineChartSeries",
+   "wrapping"
+  ],
+  [
+   "LineChartSeries",
+   "data",
+   "[LineChartDataPoint!]!",
+   "LineChartDataPoint",
+   "wrapping"
+  ],
+  [
+   "MinimalMetadata",
+   "collectionHashes",
+   "[CollectionHash!]!",
+   "CollectionHash",
+   "wrapping"
+  ],
+  [
+   "MinimalMetadata",
+   "objectMetadataItems",
+   "[MinimalObjectMetadata!]!",
+   "MinimalObjectMetadata",
+   "wrapping"
+  ],
+  [
+   "MinimalMetadata",
+   "views",
+   "[MinimalView!]!",
+   "MinimalView",
+   "wrapping"
+  ],
+  [
+   "Object",
+   "fields",
+   "ObjectFieldsConnection!",
+   "ObjectFieldsConnection",
+   "wrapping"
+  ],
+  [
+   "Object",
+   "fieldsList",
+   "[Field!]!",
+   "Field",
+   "wrapping"
+  ],
+  [
+   "Object",
+   "indexMetadataList",
+   "[Index!]!",
+   "Index",
+   "wrapping"
+  ],
+  [
+   "Object",
+   "indexMetadatas",
+   "ObjectIndexMetadatasConnection!",
+   "ObjectIndexMetadatasConnection",
+   "wrapping"
+  ],
+  [
+   "Object",
+   "searchFieldMetadataList",
+   "[SearchField!]!",
+   "SearchField",
+   "wrapping"
+  ],
+  [
+   "ObjectConnection",
+   "edges",
+   "[ObjectEdge!]!",
+   "ObjectEdge",
+   "wrapping"
+  ],
+  [
+   "ObjectConnection",
+   "pageInfo",
+   "PageInfo!",
+   "PageInfo",
+   "wrapping"
+  ],
+  [
+   "ObjectEdge",
+   "node",
+   "Object!",
+   "Object",
+   "wrapping"
+  ],
+  [
+   "ObjectFieldsConnection",
+   "edges",
+   "[FieldEdge!]!",
+   "FieldEdge",
+   "wrapping"
+  ],
+  [
+   "ObjectFieldsConnection",
+   "pageInfo",
+   "PageInfo!",
+   "PageInfo",
+   "wrapping"
+  ],
+  [
+   "ObjectIndexMetadatasConnection",
+   "edges",
+   "[IndexEdge!]!",
+   "IndexEdge",
+   "wrapping"
+  ],
+  [
+   "ObjectIndexMetadatasConnection",
+   "pageInfo",
+   "PageInfo!",
+   "PageInfo",
+   "wrapping"
+  ],
+  [
+   "ObjectPermission",
+   "rowLevelPermissionPredicateGroups",
+   "[RowLevelPermissionPredicateGroup!]",
+   "RowLevelPermissionPredicateGroup",
+   "wrapping"
+  ],
+  [
+   "ObjectPermission",
+   "rowLevelPermissionPredicates",
+   "[RowLevelPermissionPredicate!]",
+   "RowLevelPermissionPredicate",
+   "wrapping"
+  ],
+  [
+   "ObjectRecordsPermissions",
+   "rowLevelRecordsPermissions",
+   "[RowLevelRecordsPermissions!]",
+   "RowLevelRecordsPermissions",
+   "wrapping"
+  ],
+  [
+   "PageLayout",
+   "tabs",
+   "[PageLayoutTab!]",
+   "PageLayoutTab",
+   "wrapping"
+  ],
+  [
+   "PageLayoutTab",
+   "widgets",
+   "[PageLayoutWidget!]",
+   "PageLayoutWidget",
+   "wrapping"
+  ],
+  [
+   "PageLayoutWidget",
+   "applicationGrantedIframeMediaPermissions",
+   "[IframeMediaPermission!]",
+   "IframeMediaPermission",
+   "wrapping"
+  ],
+  [
+   "PageLayoutWidget",
+   "configuration",
+   "WidgetConfiguration!",
+   "WidgetConfiguration",
+   "wrapping"
+  ],
+  [
+   "PieChartData",
+   "data",
+   "[PieChartDataItem!]!",
+   "PieChartDataItem",
+   "wrapping"
+  ],
+  [
+   "RecordPermissionsResult",
+   "permissions",
+   "RecordPermissionsDTO!",
+   "RecordPermissionsDTO",
+   "wrapping"
+  ],
+  [
+   "Relation",
+   "sourceFieldMetadata",
+   "Field!",
+   "Field",
+   "wrapping"
+  ],
+  [
+   "Relation",
+   "sourceObjectMetadata",
+   "Object!",
+   "Object",
+   "wrapping"
+  ],
+  [
+   "Relation",
+   "targetFieldMetadata",
+   "Field!",
+   "Field",
+   "wrapping"
+  ],
+  [
+   "Relation",
+   "targetObjectMetadata",
+   "Object!",
+   "Object",
+   "wrapping"
+  ],
+  [
+   "Role",
+   "agents",
+   "[Agent!]!",
+   "Agent",
+   "wrapping"
+  ],
+  [
+   "Role",
+   "apiKeys",
+   "[ApiKeyForRole!]!",
+   "ApiKeyForRole",
+   "wrapping"
+  ],
+  [
+   "Role",
+   "fieldPermissions",
+   "[FieldPermission!]",
+   "FieldPermission",
+   "wrapping"
+  ],
+  [
+   "Role",
+   "objectPermissions",
+   "[ObjectPermission!]",
+   "ObjectPermission",
+   "wrapping"
+  ],
+  [
+   "Role",
+   "permissionFlags",
+   "[RolePermissionFlag!]",
+   "RolePermissionFlag",
+   "wrapping"
+  ],
+  [
+   "Role",
+   "rowLevelPermissionFieldPermissions",
+   "[FieldPermission!]",
+   "FieldPermission",
+   "wrapping"
+  ],
+  [
+   "Role",
+   "rowLevelPermissionPredicateGroups",
+   "[RowLevelPermissionPredicateGroup!]",
+   "RowLevelPermissionPredicateGroup",
+   "wrapping"
+  ],
+  [
+   "Role",
+   "rowLevelPermissionPredicates",
+   "[RowLevelPermissionPredicate!]",
+   "RowLevelPermissionPredicate",
+   "wrapping"
+  ],
+  [
+   "Role",
+   "rowLevelPermissionRules",
+   "[RowLevelPermissionRule!]",
+   "RowLevelPermissionRule",
+   "wrapping"
+  ],
+  [
+   "Role",
+   "workspaceMembers",
+   "[WorkspaceMember!]!",
+   "WorkspaceMember",
+   "wrapping"
+  ],
+  [
+   "RowLevelRecordsPermissions",
+   "predicateGroups",
+   "[RowLevelPermissionPredicateGroup!]!",
+   "RowLevelPermissionPredicateGroup",
+   "wrapping"
+  ],
+  [
+   "RowLevelRecordsPermissions",
+   "predicates",
+   "[RowLevelPermissionPredicate!]!",
+   "RowLevelPermissionPredicate",
+   "wrapping"
+  ],
+  [
+   "User",
+   "availableWorkspaces",
+   "AvailableWorkspaces!",
+   "AvailableWorkspaces",
+   "wrapping"
+  ],
+  [
+   "User",
+   "deletedWorkspaceMembers",
+   "[DeletedWorkspaceMember!]",
+   "DeletedWorkspaceMember",
+   "wrapping"
+  ],
+  [
+   "User",
+   "userWorkspaces",
+   "[UserWorkspace!]!",
+   "UserWorkspace",
+   "wrapping"
+  ],
+  [
+   "User",
+   "workspaceMembers",
+   "[WorkspaceMember!]",
+   "WorkspaceMember",
+   "wrapping"
+  ],
+  [
+   "User",
+   "workspaces",
+   "[UserWorkspace!]!",
+   "UserWorkspace",
+   "wrapping"
+  ],
+  [
+   "UserWorkspace",
+   "objectRecordsPermissions",
+   "[ObjectRecordsPermissions!]",
+   "ObjectRecordsPermissions",
+   "wrapping"
+  ],
+  [
+   "UserWorkspace",
+   "twoFactorAuthenticationMethodSummary",
+   "[TwoFactorAuthenticationMethodSummary!]",
+   "TwoFactorAuthenticationMethodSummary",
+   "wrapping"
+  ],
+  [
+   "UserWorkspace",
+   "user",
+   "User!",
+   "User",
+   "wrapping"
+  ],
+  [
+   "View",
+   "viewFieldGroups",
+   "[ViewFieldGroup!]!",
+   "ViewFieldGroup",
+   "wrapping"
+  ],
+  [
+   "View",
+   "viewFields",
+   "[ViewField!]!",
+   "ViewField",
+   "wrapping"
+  ],
+  [
+   "View",
+   "viewFilterGroups",
+   "[ViewFilterGroup!]!",
+   "ViewFilterGroup",
+   "wrapping"
+  ],
+  [
+   "View",
+   "viewFilters",
+   "[ViewFilter!]!",
+   "ViewFilter",
+   "wrapping"
+  ],
+  [
+   "View",
+   "viewGroups",
+   "[ViewGroup!]!",
+   "ViewGroup",
+   "wrapping"
+  ],
+  [
+   "View",
+   "viewSorts",
+   "[ViewSort!]!",
+   "ViewSort",
+   "wrapping"
+  ],
+  [
+   "ViewFieldGroup",
+   "viewFields",
+   "[ViewField!]!",
+   "ViewField",
+   "wrapping"
+  ],
+  [
+   "Workspace",
+   "aiChatAssistantProfile",
+   "AiChatAssistantProfile!",
+   "AiChatAssistantProfile",
+   "wrapping"
+  ],
+  [
+   "Workspace",
+   "billingEntitlements",
+   "[BillingEntitlement!]!",
+   "BillingEntitlement",
+   "wrapping"
+  ],
+  [
+   "Workspace",
+   "billingSubscriptions",
+   "[BillingSubscription!]!",
+   "BillingSubscription",
+   "wrapping"
+  ],
+  [
+   "Workspace",
+   "featureFlags",
+   "[FeatureFlag!]",
+   "FeatureFlag",
+   "wrapping"
+  ],
+  [
+   "Workspace",
+   "iframeMediaPermissions",
+   "[IframeMediaPermission!]",
+   "IframeMediaPermission",
+   "wrapping"
+  ],
+  [
+   "Workspace",
+   "installedApplications",
+   "[Application!]!",
+   "Application",
+   "wrapping"
+  ],
+  [
+   "Workspace",
+   "viewFields",
+   "[ViewField!]",
+   "ViewField",
+   "wrapping"
+  ],
+  [
+   "Workspace",
+   "viewFilterGroups",
+   "[ViewFilterGroup!]",
+   "ViewFilterGroup",
+   "wrapping"
+  ],
+  [
+   "Workspace",
+   "viewFilters",
+   "[ViewFilter!]",
+   "ViewFilter",
+   "wrapping"
+  ],
+  [
+   "Workspace",
+   "viewGroups",
+   "[ViewGroup!]",
+   "ViewGroup",
+   "wrapping"
+  ],
+  [
+   "Workspace",
+   "viewSorts",
+   "[ViewSort!]",
+   "ViewSort",
+   "wrapping"
+  ],
+  [
+   "Workspace",
+   "views",
+   "[View!]",
+   "View",
+   "wrapping"
+  ],
+  [
+   "Workspace",
+   "workspaceUrls",
+   "WorkspaceUrls!",
+   "WorkspaceUrls",
+   "wrapping"
+  ],
+  [
+   "WorkspaceMember",
+   "name",
+   "FullName!",
+   "FullName",
+   "wrapping"
+  ],
+  [
+   "WorkspaceMember",
+   "roles",
+   "[Role!]",
+   "Role",
+   "wrapping"
+  ]
+ ]
+}
