@@ -112,6 +112,21 @@ columns, identical names, both sides), and the only real surface gap is the Grap
 (**meta-converge owns it**, LW-4). Closing a skill/agent row needs a *seeded, comparable* fixture on both
 sides (same workspace, same count) or it will keep flipping every batch as the harness writes more rows.
 
+## TR-1 — trigger kinds: 4 == 4, equal sets, not introspection-scoreable
+
+| field | value |
+| --- | --- |
+| reference anchor | `/app/packages/twenty-server/dist/modules/workflow/workflow-trigger/types/workflow-trigger.type.js` (TS string enum, 4 members) + the switch arms at `.../workflow-builder/workflow-schema/workflow-schema.workspace-service.js:45,52,63,128` |
+| port anchor | `rust/crates/server/src/workflow/trigger.rs:117-122` (variants) and `:125-133` (the wire spellings `parse` accepts); read at `workflow/repository.rs:113-116` |
+| measured set, both sides | `DATABASE_EVENT`, `MANUAL`, `CRON`, `WEBHOOK` — byte-equal strings, no side-only member |
+| storage class | jsonb `"type"` inside `core.workflowVersion."triggers"` array elements — **no `workflowTrigger` table, no pg_enum** (0 rows from `information_schema.tables where table_name ilike '%trigger%'` outside `pg_catalog`) |
+| evidence class | two-sided by artifact (reference bundle file + port source file); **not** two-sided by API surface |
+| instrument note | `WorkflowTriggerType` is not a GraphQL enum on either side (`registerEnumType` absent in the ref file; the port references the type only inside `workflow/`), so an api-surface diff cannot open or close this row. Do not score it from `__schema`. |
+| data caveat | the reference holds 2 `workflowVersion` rows exercising only `MANUAL` and `DATABASE_EVENT`; a SELECT-based count reads 2, the bundle reads 4. The 4 is the contract; the 2 is fixture sparsity. |
+
+Artifact: `rust/parity/workflow/definitions/trigger-kinds-2026-12-06.md` (verbatim enum text, the SQL
+probes and their readings, the jsonb sample).
+
 ## Evidence pointers
 
 - `rust/parity/workflow/STATUS-2026-12-05.md` — full narrative, the retracted paragraph, the leg rcs.
