@@ -1,0 +1,66 @@
+{
+  "origin": "http://127.0.0.1:3001",
+  "capturedAt": "2026-12-05T16:16:21.113Z",
+  "url": "/objects/people",
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "container": {
+    "cls": "s16b0281",
+    "minWidth": "auto",
+    "width": "1340px",
+    "x": 221,
+    "y": 88,
+    "w": 1340,
+    "h": 130,
+    "bottom": 218,
+    "right": 1561
+  },
+  "header": {
+    "cls": "header-cell record-table-column-field-0 s1jglerr",
+    "x": 261,
+    "y": 88,
+    "w": 210,
+    "h": 32,
+    "bottom": 120,
+    "right": 471,
+    "children": [
+      {
+        "tag": "DIV",
+        "cls": "",
+        "x": 261,
+        "y": 88,
+        "w": 209,
+        "h": 32,
+        "bottom": 120,
+        "right": 470
+      },
+      {
+        "tag": "DIV",
+        "cls": "cursor-col-resize s16amq26",
+        "x": 461,
+        "y": 88,
+        "w": 10,
+        "h": 31,
+        "bottom": 119,
+        "right": 471
+      }
+    ]
+  },
+  "row": {
+    "cls": "slojy2m",
+    "text": "BBob Diaz- 7 days ago",
+    "position": "relative",
+    "inset": "0px",
+    "dataRecordId": null,
+    "dataRowIndex": null,
+    "tabindex": null,
+    "x": 221,
+    "y": 121,
+    "w": 1332,
+    "h": 33,
+    "bottom": 154,
+    "right": 1553
+  }
+}
