@@ -1,0 +1,158 @@
+{
+ "AuthTokens": {
+  "enumValues": [],
+  "fields": {
+   "tokens": {
+    "argOrder": [],
+    "args": {},
+    "type": "AuthTokenPair!"
+   }
+  },
+  "kind": null
+ },
+ "DeleteTwoFactorAuthenticationMethod": {
+  "enumValues": [],
+  "fields": {
+   "success": {
+    "argOrder": [],
+    "args": {},
+    "type": "Boolean!"
+   }
+  },
+  "kind": null
+ },
+ "GetAuthorizationUrlForSSO": {
+  "enumValues": [],
+  "fields": {
+   "authorizationURL": {
+    "argOrder": [],
+    "args": {},
+    "type": "String!"
+   },
+   "id": {
+    "argOrder": [],
+    "args": {},
+    "type": "UUID!"
+   },
+   "type": {
+    "argOrder": [],
+    "args": {},
+    "type": "String!"
+   }
+  },
+  "kind": null
+ },
+ "Impersonate": {
+  "enumValues": [],
+  "fields": {
+   "loginToken": {
+    "argOrder": [],
+    "args": {},
+    "type": "AuthToken!"
+   },
+   "workspace": {
+    "argOrder": [],
+    "args": {},
+    "type": "WorkspaceUrlsAndId!"
+   }
+  },
+  "kind": null
+ },
+ "InitiateTwoFactorAuthenticationProvisioning": {
+  "enumValues": [],
+  "fields": {
+   "uri": {
+    "argOrder": [],
+    "args": {},
+    "type": "String!"
+   }
+  },
+  "kind": null
+ },
+ "StopImpersonation": {
+  "enumValues": [],
+  "fields": {
+   "canRestoreImpersonatorSession": {
+    "argOrder": [],
+    "args": {},
+    "type": "Boolean!"
+   }
+  },
+  "kind": null
+ },
+ "TwoFactorAuthenticationBackupCodeStatus": {
+  "enumValues": [],
+  "fields": {
+   "remainingBackupCodeCount": {
+    "argOrder": [],
+    "args": {},
+    "type": "Int!"
+   }
+  },
+  "kind": null
+ },
+ "TwoFactorAuthenticationBackupCodes": {
+  "enumValues": [],
+  "fields": {
+   "backupCodes": {
+    "argOrder": [],
+    "args": {},
+    "type": "[String!]!"
+   }
+  },
+  "kind": null
+ },
+ "TwoFactorAuthenticationRecoveryCode": {
+  "enumValues": [],
+  "fields": {
+   "expiresAt": {
+    "argOrder": [],
+    "args": {},
+    "type": "DateTime!"
+   },
+   "recoveryCode": {
+    "argOrder": [],
+    "args": {},
+    "type": "String!"
+   }
+  },
+  "kind": null
+ },
+ "TwoFactorAuthenticationRecoveryCodeRedemption": {
+  "enumValues": [],
+  "fields": {
+   "isTwoFactorAuthenticationReset": {
+    "argOrder": [],
+    "args": {},
+    "type": "Boolean!"
+   },
+   "provisioningUri": {
+    "argOrder": [],
+    "args": {},
+    "type": "String"
+   },
+   "tokens": {
+    "argOrder": [],
+    "args": {},
+    "type": "AuthTokenPair"
+   }
+  },
+  "kind": null
+ },
+ "VerifyTwoFactorAuthenticationMethod": {
+  "enumValues": [],
+  "fields": {
+   "backupCodes": {
+    "argOrder": [],
+    "args": {},
+    "type": "[String!]"
+   },
+   "success": {
+    "argOrder": [],
+    "args": {},
+    "type": "Boolean!"
+   }
+  },
+  "kind": null
+ }
+}

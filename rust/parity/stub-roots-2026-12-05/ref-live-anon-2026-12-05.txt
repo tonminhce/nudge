@@ -1,0 +1,33 @@
+initiateOTPProvisioning                              anon: error=UNAUTHENTICATED subCode=UNAUTHENTICATED msg=Token invalid.
+                                                     auth: skipped
+initiateOTPProvisioningForAuthenticatedUser          anon: error=UNAUTHENTICATED subCode=UNAUTHENTICATED msg=Missing authentication token
+                                                     auth: skipped
+verifyTwoFactorAuthenticationMethodForAuthenticatedUser anon: error=UNAUTHENTICATED subCode=UNAUTHENTICATED msg=Missing authentication token
+                                                     auth: skipped
+getAuthTokensFromOTP                                 anon: error=UNAUTHENTICATED subCode=UNAUTHENTICATED msg=Token invalid.
+                                                     auth: skipped
+getAuthTokensFromTwoFactorAuthenticationRecoveryCode anon: error=UNAUTHENTICATED subCode=UNAUTHENTICATED msg=Token invalid.
+                                                     auth: skipped
+generateTwoFactorAuthenticationBackupCodes           anon: error=UNAUTHENTICATED subCode=UNAUTHENTICATED msg=Missing authentication token
+                                                     auth: skipped
+twoFactorAuthenticationBackupCodeStatus              anon: error=UNAUTHENTICATED subCode=UNAUTHENTICATED msg=Missing authentication token
+                                                     auth: skipped
+deleteTwoFactorAuthenticationMethod                  anon: error=UNAUTHENTICATED subCode=UNAUTHENTICATED msg=Missing authentication token
+                                                     auth: skipped
+generateTwoFactorAuthenticationRecoveryCode          anon: error=UNAUTHENTICATED subCode=UNAUTHENTICATED msg=Missing authentication token
+                                                     auth: skipped
+revokeApiKey                                         anon: error=UNAUTHENTICATED subCode=UNAUTHENTICATED msg=Missing authentication token
+                                                     auth: skipped
+getApiKeyRoles                                       anon: error=UNAUTHENTICATED subCode=UNAUTHENTICATED msg=Missing authentication token
+                                                     auth: skipped
+impersonate                                          anon: error=UNAUTHENTICATED subCode=UNAUTHENTICATED msg=Missing authentication token
+                                                     auth: skipped
+stopImpersonation                                    anon: error=UNAUTHENTICATED subCode=UNAUTHENTICATED msg=Missing authentication token
+                                                     auth: skipped
+getAuthorizationUrlForSSO                            anon: error=NOT_FOUND subCode=IDENTITY_PROVIDER_NOT_FOUND msg=Identity Provider not found
+                                                     auth: skipped
+getAuthTokensFromSSOExchangeToken                    anon: error=BAD_USER_INPUT subCode=INVALID_INPUT msg=Invalid SSO exchange token
+                                                     auth: skipped
+deleteWorkspaceInvitation                            anon: error=UNAUTHENTICATED subCode=UNAUTHENTICATED msg=Missing authentication token
+                                                     auth: skipped
+PROBE_DONE

@@ -1,0 +1,290 @@
+{
+ "activateWorkspace": {
+  "argOrder": [
+   "data"
+  ],
+  "args": {
+   "data": {
+    "default": null,
+    "type": "ActivateWorkspaceInput!"
+   }
+  },
+  "deprecationReason": null,
+  "kind": "Mutation",
+  "return": "Workspace!"
+ },
+ "createApiKey": {
+  "argOrder": [
+   "input"
+  ],
+  "args": {
+   "input": {
+    "default": null,
+    "type": "CreateApiKeyInput!"
+   }
+  },
+  "deprecationReason": null,
+  "kind": "Mutation",
+  "return": "ApiKey!"
+ },
+ "deleteTwoFactorAuthenticationMethod": {
+  "argOrder": [
+   "twoFactorAuthenticationMethodId"
+  ],
+  "args": {
+   "twoFactorAuthenticationMethodId": {
+    "default": null,
+    "type": "UUID!"
+   }
+  },
+  "deprecationReason": null,
+  "kind": "Mutation",
+  "return": "DeleteTwoFactorAuthenticationMethod!"
+ },
+ "deleteWorkspaceInvitation": {
+  "argOrder": [
+   "appTokenId"
+  ],
+  "args": {
+   "appTokenId": {
+    "default": null,
+    "type": "String!"
+   }
+  },
+  "deprecationReason": null,
+  "kind": "Mutation",
+  "return": "String!"
+ },
+ "generateApiKeyToken": {
+  "argOrder": [
+   "apiKeyId",
+   "expiresAt"
+  ],
+  "args": {
+   "apiKeyId": {
+    "default": null,
+    "type": "UUID!"
+   },
+   "expiresAt": {
+    "default": null,
+    "type": "String!"
+   }
+  },
+  "deprecationReason": null,
+  "kind": "Mutation",
+  "return": "ApiKeyToken!"
+ },
+ "generateTwoFactorAuthenticationBackupCodes": {
+  "argOrder": [
+   "otp"
+  ],
+  "args": {
+   "otp": {
+    "default": null,
+    "type": "String"
+   }
+  },
+  "deprecationReason": null,
+  "kind": "Mutation",
+  "return": "TwoFactorAuthenticationBackupCodes!"
+ },
+ "generateTwoFactorAuthenticationRecoveryCode": {
+  "argOrder": [
+   "userId",
+   "otp"
+  ],
+  "args": {
+   "otp": {
+    "default": null,
+    "type": "String"
+   },
+   "userId": {
+    "default": null,
+    "type": "UUID!"
+   }
+  },
+  "deprecationReason": null,
+  "kind": "Mutation",
+  "return": "TwoFactorAuthenticationRecoveryCode!"
+ },
+ "getApiKeyRoles": {
+  "argOrder": [],
+  "args": {},
+  "deprecationReason": null,
+  "kind": "Query",
+  "return": "[Role!]!"
+ },
+ "getAuthTokensFromOTP": {
+  "argOrder": [
+   "otp",
+   "loginToken",
+   "captchaToken",
+   "origin"
+  ],
+  "args": {
+   "captchaToken": {
+    "default": null,
+    "type": "String"
+   },
+   "loginToken": {
+    "default": null,
+    "type": "String!"
+   },
+   "origin": {
+    "default": null,
+    "type": "String!"
+   },
+   "otp": {
+    "default": null,
+    "type": "String!"
+   }
+  },
+  "deprecationReason": null,
+  "kind": "Mutation",
+  "return": "AuthTokens!"
+ },
+ "getAuthTokensFromSSOExchangeToken": {
+  "argOrder": [
+   "ssoExchangeToken"
+  ],
+  "args": {
+   "ssoExchangeToken": {
+    "default": null,
+    "type": "String!"
+   }
+  },
+  "deprecationReason": null,
+  "kind": "Mutation",
+  "return": "AuthTokens!"
+ },
+ "getAuthTokensFromTwoFactorAuthenticationRecoveryCode": {
+  "argOrder": [
+   "recoveryCode",
+   "loginToken",
+   "captchaToken",
+   "origin"
+  ],
+  "args": {
+   "captchaToken": {
+    "default": null,
+    "type": "String"
+   },
+   "loginToken": {
+    "default": null,
+    "type": "String!"
+   },
+   "origin": {
+    "default": null,
+    "type": "String!"
+   },
+   "recoveryCode": {
+    "default": null,
+    "type": "String!"
+   }
+  },
+  "deprecationReason": null,
+  "kind": "Mutation",
+  "return": "TwoFactorAuthenticationRecoveryCodeRedemption!"
+ },
+ "getAuthorizationUrlForSSO": {
+  "argOrder": [
+   "input"
+  ],
+  "args": {
+   "input": {
+    "default": null,
+    "type": "GetAuthorizationUrlForSSOInput!"
+   }
+  },
+  "deprecationReason": null,
+  "kind": "Mutation",
+  "return": "GetAuthorizationUrlForSSO!"
+ },
+ "impersonate": {
+  "argOrder": [
+   "userId",
+   "workspaceId"
+  ],
+  "args": {
+   "userId": {
+    "default": null,
+    "type": "UUID!"
+   },
+   "workspaceId": {
+    "default": null,
+    "type": "UUID!"
+   }
+  },
+  "deprecationReason": null,
+  "kind": "Mutation",
+  "return": "Impersonate!"
+ },
+ "initiateOTPProvisioning": {
+  "argOrder": [
+   "loginToken",
+   "origin"
+  ],
+  "args": {
+   "loginToken": {
+    "default": null,
+    "type": "String!"
+   },
+   "origin": {
+    "default": null,
+    "type": "String!"
+   }
+  },
+  "deprecationReason": null,
+  "kind": "Mutation",
+  "return": "InitiateTwoFactorAuthenticationProvisioning!"
+ },
+ "initiateOTPProvisioningForAuthenticatedUser": {
+  "argOrder": [],
+  "args": {},
+  "deprecationReason": null,
+  "kind": "Mutation",
+  "return": "InitiateTwoFactorAuthenticationProvisioning!"
+ },
+ "revokeApiKey": {
+  "argOrder": [
+   "input"
+  ],
+  "args": {
+   "input": {
+    "default": null,
+    "type": "RevokeApiKeyInput!"
+   }
+  },
+  "deprecationReason": null,
+  "kind": "Mutation",
+  "return": "ApiKey"
+ },
+ "stopImpersonation": {
+  "argOrder": [],
+  "args": {},
+  "deprecationReason": null,
+  "kind": "Mutation",
+  "return": "StopImpersonation!"
+ },
+ "twoFactorAuthenticationBackupCodeStatus": {
+  "argOrder": [],
+  "args": {},
+  "deprecationReason": null,
+  "kind": "Query",
+  "return": "TwoFactorAuthenticationBackupCodeStatus!"
+ },
+ "verifyTwoFactorAuthenticationMethodForAuthenticatedUser": {
+  "argOrder": [
+   "otp"
+  ],
+  "args": {
+   "otp": {
+    "default": null,
+    "type": "String!"
+   }
+  },
+  "deprecationReason": null,
+  "kind": "Mutation",
+  "return": "VerifyTwoFactorAuthenticationMethod!"
+ }
+}

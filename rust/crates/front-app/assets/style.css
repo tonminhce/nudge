@@ -154,7 +154,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .t-list-item-disabled { opacity: .5; }
 .t-list-item-title { max-width: 100%; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 .t-list-item-description { max-width: 100%; overflow: hidden; color: var(--t-font-color-tertiary); font-size: var(--t-font-size-sm); text-overflow: ellipsis; white-space: nowrap; }
-.t-toast-viewport { --toaster-offset: 40px; position: fixed; z-index: var(--t-last-layer-z-index); inset-inline-end: var(--t-spacing-3); inset-block-end: var(--t-spacing-3); display: flex; flex-direction: column; pointer-events: none; }
+.t-toast-viewport { --toaster-offset: 40px; position: fixed; z-index: 10002; inset-inline-end: var(--t-spacing-3); inset-block-end: var(--t-spacing-3); display: flex; flex-direction: column; pointer-events: none; }
 .t-toast-item { display: grid; grid-template-columns: 296px; grid-template-rows: 1fr; align-items: normal; opacity: 1; pointer-events: auto; transform: translateY(0); transition: grid-template-rows 500ms ease-in-out, opacity 500ms ease-in-out, transform 500ms ease-in-out; }
 .t-toast-item[data-exiting] { grid-template-rows: 0fr; opacity: 0; pointer-events: none; transform: translateY(var(--toaster-offset)); }
 .t-toast-item-content { display: flex; width: 296px; min-height: 0; flex-direction: column; }
@@ -163,7 +163,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .t-toast-countdown { block-size: 100%; width: var(--toast-countdown-width); background: var(--toast-countdown-color); animation: _toastCountdown_1vuo8_1 var(--toast-countdown-duration) linear forwards; }
 .t-toast-countdown[data-paused] { animation-play-state: paused; }
 .t-toast-header { position: relative; inset: 0; display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-weight: 500; }
-.t-toast-icon { display: flex; width: 16px; height: 16px; flex: 0 0 16px; align-items: center; justify-content: center; }
+.t-toast-icon { display: flex; width: 16px; height: 16px; flex: 0 0 16px; align-items: center; }
 .t-toast-message { flex: 1; height: 30px; color: var(--t-font-color-secondary); font-size: var(--t-font-size-sm); font-weight: 500; line-height: normal; }
 .t-toast-title, .t-toast-description, .t-toast-body { color: inherit; font: inherit; }
 .t-toast-actions { display: flex; flex: 0 0 24px; align-items: center; justify-content: normal; font-weight: 500; }

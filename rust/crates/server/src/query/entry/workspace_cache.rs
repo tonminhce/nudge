@@ -207,7 +207,7 @@ pub(crate) fn entry_for_tests(
 }
 
 #[cfg(test)]
-mod tests {
+mod db_tests {
     use super::*;
     use crate::query::entry::workspace_cache::cached_workspace;
     use crate::query::entry::workspace_cache::invalidate;
