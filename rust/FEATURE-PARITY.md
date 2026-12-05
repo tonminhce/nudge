@@ -7404,3 +7404,21 @@ and the removed path string `/auth/workspace-invitations` still appears inside t
 registrations. So the extra rows came from a STALE BINARY, not from a differ regression: the
 instrument is fine, the artifact is invalid for the current tree. Rule for the next run: read
 BUILD_RC and BIN_FRESH from the measure log before trusting any Rows count.
+
+### Prediction `Rows: 13` is FALSIFIED — the differ was right and my count was wrong
+
+The re-measure on the rebuilt binary printed **`Rows: 15`**, not the 13 I pre-registered in `0074cc4f`.
+Cause, measured: the registrations are **multi-line** — `auth/routes.rs:18` reads
+`.route(\n        "/auth/sign-up",\n ...` — so my earlier single-line pattern
+`grep -rhF '.route("/auth/sign-up"'` matched nothing and I reported "reg=0" for two paths that are in
+fact registered. A multi-line-tolerant scan (`re.finditer(r'\.route\(\s*"(/auth[^"]*)"', src)` over
+`rust/crates/server/src/**/*.rs`) counts every `/auth` registration, and all 15 penalised paths are
+present: `sign-up`, `tokens`, `token`, `sign-out`, `otp/provision`, `otp/verify`, `otp/backup-codes`,
+`otp/recovery/generate`, `workspace`, `workspace/activate`, `impersonate`, `impersonation/tokens`,
+`stop-impersonation`, `workspace-invitations`, `workspace-invitations/accept`.
+
+So: **no differ regression, no stale binary** — the 15 rows are the truth, and the ledger needs no
+correction. The lesson is about my own method, not the tool: a grep pattern that assumes the callee
+and its argument share a line silently under-counts, and I turned that into a "13" prediction without
+printing the registrations the pattern had matched. Any future route count must be produced by a
+multi-line-tolerant scan or by the differ itself.
