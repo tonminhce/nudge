@@ -6920,12 +6920,12 @@ recorded in the batch AS verdict (`rust/parity/batch-as/gate-2026-12-04-round1/G
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-05-d43dc97c-seeded, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-05-50f971c0-seeded, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **23** (23 API divergences, 0 data-derived), collapsed into **23 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-d43dc97c-seeded.json`.
+Rows: **21** (21 API divergences, 0 data-derived), collapsed into **21 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-50f971c0-seeded.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6936,13 +6936,13 @@ Measured coverage, replacing the hand-made estimate:
 
 `arguments` is the per-argument shape match (name, type, required) and `argument order` is the per-root declaration-order match over root fields declaring two or more arguments — the two are counted separately on purpose, since a port can declare the reference's argument set in a different order and score 100% on the first while a client rendering `__Type.fields.args` sees a different list. Order rows are emitted as `arg-order` with the root, the plane and the index where the two lists first diverge: `metadata` 92/92 roots match, 0 rows emitted, `core` 268/268 roots match, 0 rows emitted. The reference leg is introspected with `includeDeprecated: true` on fields and arguments, so a deprecated reference root stays in scope here; `rust/tools/measure-metadata-arg-order.py` asks for the default non-deprecated view and reports a smaller denominator for the same comparison.
 
-Introspection meta fields (`__`-prefixed names) are excluded from every numerator and denominator on both sides, so no side gains a phantom root or DTO field. This run dropped 8 name(s) on the reference `/metadata` leg, 8 on reference core, 8 on port core and 0 from the port's `/metadata` source registries. Root fields counted before the exclusion: reference `/metadata` 477 (after: 477), reference core 534 (after: 534), port core 538 (after: 538); the port's `/metadata` ops are membership-tested live, not read from a fixed list — every name the reference introspects on any root plus every op the source registries declare is probed by name against the running port and kept only if it accepts the field (the plane serves no introspection), so a root the port serves but the parser missed surfaces and a table entry the port does not actually serve does not. 477 source ops, 477 served live after the union probe.
+Introspection meta fields (`__`-prefixed names) are excluded from every numerator and denominator on both sides, so no side gains a phantom root or DTO field. This run dropped 8 name(s) on the reference `/metadata` leg, 8 on reference core, 8 on port core and 0 from the port's `/metadata` source registries. Root fields counted before the exclusion: reference `/metadata` 477 (after: 477), reference core 534 (after: 534), port core 537 (after: 537); the port's `/metadata` ops are membership-tested live, not read from a fixed list — every name the reference introspects on any root plus every op the source registries declare is probed by name against the running port and kept only if it accepts the field (the plane serves no introspection), so a root the port serves but the parser missed surfaces and a table entry the port does not actually serve does not. 477 source ops, 477 served live after the union probe.
 
 Enum declarations: `metadata` 110/110 compared enums identical (0 row(s)), `core` 21/21 compared enums identical (0 row(s)). Each reference `ENUM` type's value list is compared with the port's, so a value the port omits, adds, or merely re-orders now becomes a row (`enum-value-missing`, `enum-value-extra`, `enum-value-order`) instead of staying invisible, and a reference enum the port does not declare at all is `enum-absent`. On the `/metadata` leg the port's list is its `ENUM_VALUES` registry, which is the only evidence that plane offers because it serves no introspection.
 Enum deprecation: each reference `ENUM` value is also introspected for `isDeprecated`/`deprecationReason`, and a deprecated value is its own row pair (`enum-value-deprecated`, `enum-value-deprecation-reason`) rather than being folded into the name-set diff - so an `enum-value-missing` on a value the reference hides from the default (non-deprecated) view no longer reads as a live-value gap on its own. `metadata` plane: 1 deprecated reference value(s), 0 row(s), `core` plane: 0 deprecated reference value(s), 0 row(s). Both planes now supply a port half: the `/metadata` leg reads `ENUM_VALUE_DEPRECATIONS` (`&[(&str, &str, &str)]`, rust/crates/server/src/metadata/api/selection.rs:7796) as a source declaration because the plane serves no introspection, and the core leg introspects the running port; a value both sides mark deprecated with the same reason is parity and emits nothing, so the rows that survive name a divergence (port omits it / declares it live / different reason). Residual: that registry has no production caller - `enum_values_view`/`enum_value_projection` are reached only from the `selection.rs` tests, and the `/metadata` responder still projects `enum_values_of`, so nothing about deprecation is served on the wire yet.
 Deprecation contract beyond ENUM values: the same `isDeprecated`/`deprecationReason` pair is now scored on the four other member classes, one row per divergent (type, member) pair - `field-deprecated`, `root-field-deprecated`, `argument-deprecated`, `input-field-deprecated`. Divergent means the flags differ, or both sides mark it deprecated with different reasons. A member present on only one side gets no deprecation row here, because a name-set leg files that gap already; the measured exception is a deprecated member whose enclosing type appears in no row of the run at all, which would otherwise pass silently, so it gets a `deprecation-unmeasurable` marker naming the type. 0 deprecation row(s) plus 0 `deprecation-unmeasurable` marker row(s) survive this run. `metadata` plane: field 30/30 scored (0 row(s)), rootField 11/11 scored (0 row(s)), argument 1/1 scored (0 row(s)), inputField 8/8 scored (0 row(s)), 50 reference-deprecated member(s) over the four classes, 0 row(s), 0 unmeasurable marker row(s) of which 0 name a type no other leg filed; both halves introspected, `core` plane: field 1/1 scored (0 row(s)), rootField 0/0 scored (0 row(s)), argument 0/0 scored (0 row(s)), inputField 3/3 scored (0 row(s)), 4 reference-deprecated member(s) over the four classes, 0 row(s), 0 unmeasurable marker row(s) of which 0 name a type no other leg filed; both halves introspected. The reference publishes 51 deprecations on `/metadata` and 4 on core `/graphql` (the live capture is rust/parity/deprecation/reference-live-2026-12-03.json); the single `/metadata` enum value among them belongs to the enum leg, so these four classes cover the other 50 there. On core all 4 are in scope: `RichText.blocknote` and `RichTextFilterInput.blocknote` exist only on the reference and the two port input fields carry the reference's reason verbatim, so core emits 0 deprecation rows and only its 2 type-absent markers.
 
-REST surface: 101 routes parsed from the pinned upstream controllers (36 of them take a path parameter), 90 routes the port registers (20 templated), 52 paths probed. Both legs are behaviour-based, not declaration diffs: a port-only path is re-probed on the reference with every HTTP method the port registers (a Nest `@Post` controller answers 404 to GET, so GET alone is not evidence of absence) and drops out as soon as a method reaches a handler; a reference-declared path is probed live on the port and resolved when a specific handler answers it. 30 `/rest/metadata/*` paths the server builds with `format!` over entities::SPECS (`rust/crates/server/src/rest_metadata/mod.rs:55`) — invisible to a literal `.route("...")` scan — are matched statically and confirmed by the live probe. Axum `{param}` and Nest `:param` spellings compare as the same segment, so 19 templated pairs count as parity without a probe; a GET probe on a templated path would have to invent identifiers, so those rows stay declaration-only. Upstream `*` wildcard mounts are not named paths, so they stay out of the paired diff but are recorded (17 mounts under `/files/application-registrations`, `/public-assets`, `/rest`, `/rest/batch`, `/s`) because the reference serves any path below them. A verb decorator listing several paths is now read in full: 7 alias path(s) the first-literal reader dropped are back in the reference denominator, including `/webhooks/cloudflare`, which was previously mis-paired as a port extra. After resolution 19 `route-extra` and 0 `route-missing` rows survive as genuine divergence; 0 extras cleared because a reference handler answered the port's own method, and 32 paths cleared as dispatcher/live-served, i.e. instrument artifacts rather than gaps.
+REST surface: 101 routes parsed from the pinned upstream controllers (36 of them take a path parameter), 89 routes the port registers (20 templated), 51 paths probed. Both legs are behaviour-based, not declaration diffs: a port-only path is re-probed on the reference with every HTTP method the port registers (a Nest `@Post` controller answers 404 to GET, so GET alone is not evidence of absence) and drops out as soon as a method reaches a handler; a reference-declared path is probed live on the port and resolved when a specific handler answers it. 30 `/rest/metadata/*` paths the server builds with `format!` over entities::SPECS (`rust/crates/server/src/rest_metadata/mod.rs:55`) — invisible to a literal `.route("...")` scan — are matched statically and confirmed by the live probe. Axum `{param}` and Nest `:param` spellings compare as the same segment, so 19 templated pairs count as parity without a probe; a GET probe on a templated path would have to invent identifiers, so those rows stay declaration-only. Upstream `*` wildcard mounts are not named paths, so they stay out of the paired diff but are recorded (17 mounts under `/files/application-registrations`, `/public-assets`, `/rest`, `/rest/batch`, `/s`) because the reference serves any path below them. A verb decorator listing several paths is now read in full: 7 alias path(s) the first-literal reader dropped are back in the reference denominator, including `/webhooks/cloudflare`, which was previously mis-paired as a port extra. After resolution 18 `route-extra` and 0 `route-missing` rows survive as genuine divergence; 0 extras cleared because a reference handler answered the port's own method, and 32 paths cleared as dispatcher/live-served, i.e. instrument artifacts rather than gaps.
 
 How far the route counts can be trusted: the reference denominator is a scan of controller decorators, and this run recovered 7 paths that scan missed by reading only the first decorator literal plus 0 paths (-) that no decorator declares at all but the reference demonstrably serves, so a `route-extra` row means "no upstream controller declares this AND the running reference cannot route it with any method the port registers", which is a claim about behaviour. A `route-missing` row is weaker: 19 reference paths already live under the reference's own wildcard mounts, and both sides' record dispatchers answer unregistered paths, so those rows say the port's handler refused the probe, not that the route is unreachable. 0 path(s) answered with no body on every method and are counted as inconclusive instead of divergence, because a 204 preflight and an unroutable HEAD both carry zero bytes and prove nothing either way.
 
@@ -6957,7 +6957,6 @@ Error battery: 47 cases executed across both planes, 0 differ. Every mutation ca
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileWithSignedUrl! | `rust/crates/server/src/metadata/api/selection.rs:4300` | 1 |  |
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileUploadTarget! | `rust/crates/server/src/metadata/api/selection.rs:4329` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/metadata/api/selection.rs:4245` | 1 |  |
-| core/Query | op-extra | root-op-extra | no reference counterpart | port serves SearchResultConnection! | `rust/crates/server/src/metadata/builders.rs:96` | 1 |  |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations for any m | port registers /auth/workspace-invitations (get,post) | `rust/crates/server/src/auth/account_tokens.rs:58` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/accept fo | port registers /auth/workspace-invitations/accept (post) | `rust/crates/server/src/auth/account_tokens.rs:62` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/sign-up for any method the port | port registers /auth/sign-up (post) | `rust/crates/server/src/auth/routes.rs:18` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
@@ -6965,13 +6964,12 @@ Error battery: 47 cases executed across both planes, 0 differ. Every mutation ca
 | rest | route-extra | rest-route-extra | reference cannot route /auth/token for any method the port r | port registers /auth/token (post) | `rust/crates/server/src/auth/routes.rs:20` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/sign-out for any method the por | port registers /auth/sign-out (post) | `rust/crates/server/src/auth/routes.rs:21` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/sso/exchange-token for any meth | port registers /auth/sso/exchange-token (post) | `rust/crates/server/src/auth/sso.rs:135` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/provision for any method th | port registers /auth/otp/provision (post) | `rust/crates/server/src/auth/two_factor.rs:1808` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/provision-user for any meth | port registers /auth/otp/provision-user (post) | `rust/crates/server/src/auth/two_factor.rs:1809` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/verify for any method the p | port registers /auth/otp/verify (post) | `rust/crates/server/src/auth/two_factor.rs:1810` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/tokens for any method the p | port registers /auth/otp/tokens (post) | `rust/crates/server/src/auth/two_factor.rs:1811` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/recovery/tokens for any met | port registers /auth/otp/recovery/tokens (post) | `rust/crates/server/src/auth/two_factor.rs:1812` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/backup-codes for any method | port registers /auth/otp/backup-codes (post) | `rust/crates/server/src/auth/two_factor.rs:1813` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/recovery/generate for any m | port registers /auth/otp/recovery/generate (post) | `rust/crates/server/src/auth/two_factor.rs:1814` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/provision for any method th | port registers /auth/otp/provision (post) | `rust/crates/server/src/auth/two_factor.rs:1782` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/verify for any method the p | port registers /auth/otp/verify (post) | `rust/crates/server/src/auth/two_factor.rs:1783` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/tokens for any method the p | port registers /auth/otp/tokens (post) | `rust/crates/server/src/auth/two_factor.rs:1784` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/recovery/tokens for any met | port registers /auth/otp/recovery/tokens (post) | `rust/crates/server/src/auth/two_factor.rs:1785` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/backup-codes for any method | port registers /auth/otp/backup-codes (post) | `rust/crates/server/src/auth/two_factor.rs:1786` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/recovery/generate for any m | port registers /auth/otp/recovery/generate (post) | `rust/crates/server/src/auth/two_factor.rs:1787` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/workspace for any method the po | port registers /auth/workspace (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1577` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/workspace/activate for any meth | port registers /auth/workspace/activate (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1578` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/impersonate for any method the  | port registers /auth/impersonate (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1579` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
@@ -6982,13 +6980,12 @@ Known rows carried from earlier lanes, now measured:
 
 - **flat preference aliases** (0 rows):  are served on the port's `User` where the reference serves them on `workspaceMember`; emitted at `-`. The front-end still reads the flat shape, so they are admitted rather than deleted.
 - **chart-data error envelope** (0 rows): the HTTP status matches on both planes, so the earlier "400 vs 200" row is measured differently now — the port answers - where the reference answers -, and returns a payload where the reference returns none.
-- **port-only REST routes** (19 rows): `/auth/impersonate`, `/auth/impersonation/tokens`, `/auth/otp/backup-codes`, `/auth/otp/provision`, `/auth/otp/provision-user`, `/auth/otp/recovery/generate` (+13 more) have no upstream controller and stay un-routed by the reference for every method the port registers (`cannot route` on each), anchored per row at its own registration. The extra-route leg now probes with the port's own methods, so the 0 path(s) previously claimed as extras did resolve to a live reference handler (e.g. a POST-only webhook controller that 404s to GET) and are no longer emitted.
+- **port-only REST routes** (18 rows): `/auth/impersonate`, `/auth/impersonation/tokens`, `/auth/otp/backup-codes`, `/auth/otp/provision`, `/auth/otp/recovery/generate`, `/auth/otp/recovery/tokens` (+12 more) have no upstream controller and stay un-routed by the reference for every method the port registers (`cannot route` on each), anchored per row at its own registration. The extra-route leg now probes with the port's own methods, so the 0 path(s) previously claimed as extras did resolve to a live reference handler (e.g. a POST-only webhook controller that 404s to GET) and are no longer emitted.
 - **route-missing resolved by the port's own behaviour** (32 rows): the reference declares these paths and the port serves them, but a literal `.route("...")` scan missed them because they are built at run time — 30 via the `/rest/metadata` dispatcher (`rust/crates/server/src/rest_metadata/mod.rs:55`, format!-registered over entities::SPECS) and the rest by a live handler answering the probe. A path clears only when its answer matches the reference's on status (exact for an error pair, 2xx-class for a success pair) and on the top-level envelope keys visible in the probed head, and only while the neutral sibling control agrees: control `/rest/companies` agrees (json[data,pageInfo,totalCount]). Presence of a port answer alone proves nothing, because the `/rest/{*path}` record dispatcher answers any path.
 - **dispatch answers that did not clear** (0 rows): none on this run. These paths are back in the `route-missing` count: the port's handler ran, but its status or envelope is not the reference's, which is the signature of the record dispatcher swallowing a path the reference declares as its own route (#251 for the last-segment identifier rule). A diverging control also lands here, since the fixture cannot prove agreement either way.
 - **reference paths the reference refuses** (0 rows): none on this run. A harvested decorator whose live answer is the framework's cannot-route or the SPA shell cannot support a `route-missing` claim about the port, so the row is filed against the collector at `rust/tools/api-surface-diff.py:7179` as a measurement gap instead. This is the shape the #253 phantom took: the scan filed `/file` while the reference answered `Cannot GET /file`.
 - **union fidelity classes** (0 rows): none — every reference UNION has its members declared in UNION_REGISTRY, its root reachable by `is_validated_root`, and its union-typed fields pinned in OBJECT_FIELD_TYPES. The leg reads `UNION_REGISTRY` before `TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's `TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone reported unions whose selections ARE validated as unvalidated. Four classes are kept separate: `union-unvalidated` (declared members differ from the reference's `possibleTypes`, so the row names the members actually declared and the ones left unvalidated), `union-absent` (neither table names the type), `union-root-unreachable` (members are declared but no `ROOT_FIELDS`/`ARG_SPECS` row makes the root eligible for `is_validated_root`, so the declaration validates nothing), and `union-field-without-leaf-pin` (the union is declared and reachable but no `OBJECT_FIELD_TYPES` triple covers its field, so a bare selection answers `errors: null` instead of the reference's "must have a selection of subfields"). By class: no rows in any class. The union probes raised 0 further row(s) of their own under the `error-*` kinds (the error-envelope family, not counted above). On the live `__typename`-under-union probe, which ran for 3 reference UNION(s), the port reports the union-name unknown-type condition on none and the reference on none. A `commandMenuItems` list-vs-connection difference stays an envelope row of its own, not a union row.
-<!-- END GENERATED api-surface-diff -->
-<!-- BEGIN GENERATED ui-parity-diff -->
+<!-- END GENERATED api-surface-diff --><!-- BEGIN GENERATED ui-parity-diff -->
 # UI parity divergence (front-ui lane)
 
 Two-sided capture only. Every row below is a difference a browser reported between the running
@@ -7011,8 +7008,10 @@ svg, and `document.getAnimations()`.
 
 ## Per-scenario summary
 
-Counted from each `<scenario>-diff.json` `differenceCount`. `baseline` is `2026-12-05-5acc3433-ui`,
-`current` is `2026-12-05-80d2219b-r2-ui` (the last capture before the merge of `origin/main` `d4dcf37d`).
+Counted from each `<scenario>-diff.json` `differenceCount`. `baseline` is
+`rust/parity/frontui/2026-12-05-5acc3433-ui`, `current` is `rust/parity/frontui/2026-12-05-80d2219b-r2-ui`
+(the last capture before the merge of `origin/main` `d4dcf37d`; both dirs are committed at this branch's tip,
+so every count below resolves in-repo).
 `png` is the first 8 hex of the screenshot's sha256 on the current capture, which is what exposes the
 duplication: `signin` and `welcome-common` produced the *same bytes* as `welcome` on both sides, so those
 two rows are the welcome page counted again and are not surfaces. These runs predate the fingerprint
@@ -7052,10 +7051,10 @@ the runs nobody can re-measure cheaply.
 | --- | --- | --- | --- |
 | `rust/parity/ui-tier/2026-12-04-8af3d431-ui` | 4 / 6 | `signin` = `welcome-common` = `welcome` | reference `password.forgot`, reference `objects.container`, reference `objects.rowFirst` |
 | `rust/parity/ui-tier/2026-12-04-d129a46c-ui-r4` | 4 / 5 | `signin` = `welcome` | none |
-| `2026-12-05-5acc3433-ui` | 4 / 5 | `signin` = `welcome` | none |
-| `2026-12-05-d1d630e4-ui` | 4 / 5 | `signin` = `welcome` | none |
-| `2026-12-05-865080b0-ui` | 4 / 5 | `signin` = `welcome` | none |
-| `2026-12-05-80d2219b-r2-ui` | 4 / 6 | `signin` = `welcome-common` = `welcome` | none |
+| `rust/parity/frontui/2026-12-05-5acc3433-ui` | 4 / 5 | `signin` = `welcome` | none |
+| `rust/parity/frontui/2026-12-05-d1d630e4-ui` | 4 / 5 | `signin` = `welcome` | none |
+| `rust/parity/frontui/2026-12-05-865080b0-ui` | 4 / 5 | `signin` = `welcome` | none |
+| `rust/parity/frontui/2026-12-05-80d2219b-r2-ui` | 4 / 6 | `signin` = `welcome-common` = `welcome` | none |
 
 Three things follow, and they are not about my run only:
 
@@ -7082,8 +7081,8 @@ Three things follow, and they are not about my run only:
 One row per family. Columns match the ledger shape with `scenario` added, so each row names the surface,
 the run that measured it, and where in the port's source the difference is produced. The `reference` and
 `port` cells state what each side actually renders; the per-family evidence (which artifact legs produced
-it, and what was probed) is under **Family notes** so a splicer can take just the table. No row is
-`unlocated`: all 11 resolve to a port file:line.
+it, and what was probed) is under **Family notes** so a splicer can take just the table. 17 of the 18 rows
+resolve to a port file:line; the one exception is named `unlocated` and says what was ruled out.
 
 Totals, so a checker does not have to guess which number this file owns: the table above carries the
 **77 legs** of the current capture (`2026-12-05-80d2219b-r2-ui`), broken out by family below and summing
@@ -7103,7 +7102,19 @@ expect this file to state 307.
 | front-app/record-index | objects | style | row-positioning | `position: relative`, insets `0px` | `position: absolute`, insets `0px 8px 32px 0px` | `rust/crates/front-app/assets/style.css:343` |
 | front-app/record-index | objects | style | container-min-width | `min-width: auto` (reaches 1340px through column widths) | `min-width: 1340px` from `--record-min-width` | `rust/crates/front-app/assets/style.css:336` |
 | front-app/record-index | objects | text | container-runtime-style-text | `container.text` includes the CSS text of a `<style>` element the reference injects inside the table container (`[id="record-table-people-..."] div.record-table-column-field-0 { width: ... }`) | no style element inside the container, so the text legs cannot line up | `rust/crates/front-app/src/record_index.rs:5165` |
-| front-app/record-index | objects | data-fixture | created-by-cell-value | created-by cell reads "-" — that row stores `createdByName` as a **single space** with a member-backed actor (`6e5b7f0a-8832-4b66-8452-e7f3309ba7d1`) | created-by cell reads "SSystem" (avatar initial `S` plus the creator label) because the port's row still carries the column DEFAULT `'System'` with a NULL member — a SEED difference, not a cell difference; `seed-parity-fixture.py:369`-`:372` now writes `''` with `on conflict do update`, and the empty name reaches the dash through `record_fields.rs:448` then `avatar.rs:199`. If the cell still reads "SSystem" after the seeded re-run, the renderer is the divergence and it is this lane's file | `rust/crates/front-app/src/record_index.rs:1696` |
+| front-app/record-index | objects | data-fixture | created-by-cell-value **(retracted: misattributed)** | the two legs filed here in the r2 capture were `rowCreated` / `headerCreated` — the **Creation-date** column (`7 days ago`), not the actor column. The `objects` scenario had no actor selector on either side, so the created-by cell was never measured before `87b286d0-actor` | the "SSystem" reading quoted in the r2 row was written from the seeded-`System` census, not from an actor leg: `objects-diff.json` of that run pairs only `container`, `headerAddColumn`, `headerCreated`, `headerEmails`, `headerName` and `rowFirst` (0 actor legs), and its one `createdBy` occurrence in `objects-nudge.json` is the inline custom property `--record-field-width-createdBy: 150px` on the container, not a cell reading | `rust/tools/ui-parity-scenarios.mjs` (the `objects` map gained `headerActor`/`rowActor` on both sides in the actor re-measurement) |
+| front-app/record-index | objects@87b286d0 | geometry | header-label-box-height | 3 field headers x 2 legs: the label box (`children[1]`) is `height 31`, `bottom 781`; the two 10px resize handles read `31`/`781` on **both** sides, so the handles are not what differs | label box `height 32`, `bottom 780` — `.record-header-title` pins `height: var(--t-spacing-8)` inside a header cell that is a 32px **border-box** carrying a 1px bottom border, so its content area is 31px | `rust/crates/front-app/assets/parity-cells.css:86` (rule at `:81`; the border is `rust/crates/front-app/assets/style.css:341`) |
+| front-app/record-index | objects@87b286d0 | text | row-text-cell-separator | `rowFirst.text` `BBob Diaz- 7 days ago`, `container.children[1].text` `BBob Diaz- 7 days agoAdd New` — a space between the actor and date cells | both read without the space. Per-cell readings are identical on the two sides (`-` and `7 days ago`, same rects to the pixel), so the extra space is a whitespace text node between sibling cells, not a layout difference | unlocated (no per-cell attribute differs; the space lives between the cell elements) |
+| front-app/record-index | objects@87b286d0 | geometry | add-column-icon-size | add-column svg 16x16 at `x 1529`, `right -105` | svg `width 0` at `x 1537`, `right -97`, while the element still carries `width="16" height="16"` | `rust/crates/front-app/src/record_index.rs:2043` |
+| front-app/record-index | objects@87b286d0 | attribute | row-test-hooks | row carries no such attributes | row carries `data-record-id`, `data-row-index`, `tabindex="0"` | `rust/crates/front-app/src/record_index.rs:2460` |
+| front-app/record-index | objects@87b286d0 | style | row-positioning | `position: relative`, insets `0px` (legs: `position`, `inset`, `bottom`, `right`) | `position: absolute`, insets `0px 8px 32px 0px` | `rust/crates/front-app/assets/style.css:343` |
+| front-app/record-index | objects@87b286d0 | style | container-min-width | `min-width: auto` | `min-width: 1340px` from `--record-min-width` | `rust/crates/front-app/assets/style.css:336` |
+| front-app/record-index | objects@87b286d0 | text | container-runtime-style-text | `container.text` starts with the CSS text of a `<style>` element the reference injects inside the table container | no style element inside the container | `rust/crates/front-app/src/record_index.rs:5165` |
+
+Rows whose `scenario` ends in `@87b286d0` are the live capture
+(`rust/parity/ui-tier/2026-12-05-87b286d0-space`, `objects`, 20 legs, `tolerance: 0`); the untagged `objects`
+rows above them are the r2 capture kept as history, and `header-cell-menu-mount` is one of those — it scores
+**0** legs on the live tree.
 
 ## What the 77 legs are made of
 
@@ -7131,6 +7142,22 @@ below. The 54 are spread across the three field headers (18 + 18 + 16: each head
 `children[1].rect.*` legs against the zero-box menu node, six `children[2].*` legs the reference does not
 have, one `children[].tag`, two `children[].text` label leaks and one cell `text`) plus the container's
 two child-text legs. That is why the family is worth fixing before anything else in this tier.
+
+The live capture's 20 `objects` legs, same rule applied to `2026-12-05-87b286d0-space/objects-diff.json`:
+
+| scenario | family | legs |
+| --- | --- | --- |
+| objects@87b286d0 | header-label-box-height | 6 |
+| objects@87b286d0 | row-positioning | 4 |
+| objects@87b286d0 | add-column-icon-size | 3 |
+| objects@87b286d0 | row-test-hooks | 3 |
+| objects@87b286d0 | row-text-cell-separator | 2 |
+| objects@87b286d0 | container-min-width | 1 |
+| objects@87b286d0 | container-runtime-style-text | 1 |
+
+That sums to 20, which is the artifact's `differenceCount`, and the `password` (4) / `toast` (5) / `welcome`
+(0) families carry no live re-measurement — the `87b286d0` runs executed one scenario
+(`SCENARIOS_RAN=1/1`), so those three counts above are still r2's.
 
 ## Family notes
 
@@ -7244,7 +7271,129 @@ two child-text legs. That is why the family is worth fixing before anything else
 
 
 
+## Actor re-measurement on `87b286d0` (`parity/ui-tier/2026-12-05-87b286d0-actor`)
+
+Same instrument, one scenario (`objects`), plus the two actor legs the r2 capture never had. Stamps from
+`rust/parity/ui-tier/2026-12-05-87b286d0-actor/runner.log`: `BUILD_RC=0`, `BIN_FRESH=1`,
+`DIST_STALE=1 crates/front-app/src/record_index.rs`, `FRONTEND_BUILD_RC=0`,
+`DIST_FRESH=1 anchor=index.html`, `UI_IDENTITY target=My Workspace served_id=f3fae904-72e1-44b2-bc38-755f698b0eb0
+served_name=My Workspace normalized=0 update_rc=0`, `SCENARIOS_RAN=1/1`. `normalized=0` means the workspace
+row already read `My Workspace` and the runner wrote nothing, so the identity-normalisation caveat under
+*Provenance* does not apply to this run.
+
+**`objects` measured 20 differences, not the 68 of r2.** The 48-leg `header-cell-menu-mount` family is gone
+(the `Show` gate reached the served bundle), and the 20 that remain are:
+
+| family | legs | what the two sides actually read |
+| --- | --- | --- |
+| header-label-box-height | 6 | each field header's **label box** (`children[1]`): reference `rect.height 31` / `bottom 781`, port `32` / `780` — on `headerActor`, `headerCreated`, `headerEmails`. The two 10px resize handles (`children[0]`/`[2]`) read `31`/`781` on *both* sides, so this is not the handle: `.record-header-title` pins `height: var(--t-spacing-8)` (32px) at `parity-cells.css:86` while its header cell is a 32px **border-box** carrying the 1px bottom border of `style.css:341`, leaving a 31px content area |
+| row-positioning | 4 | `position: relative` + insets `0px` (reference) vs `absolute` + `0px 8px 32px 0px` (port) |
+| add-column-icon-size | 3 | add-column svg `width 16` at `x 1529` (reference) vs `width 0` at `x 1537`, svg `right -105` vs `-97` |
+| row-test-hooks | 3 | port carries `data-record-id`, `data-row-index`, `tabindex="0"`; the reference carries none |
+| row-text-cell-separator | 2 | row innerText `BBob Diaz- 7 days ago` (reference) vs `BBob Diaz-7 days ago` (port): the reference has a space between the actor cell and the date cell |
+| container-min-width | 1 | `min-width: auto` vs `1340px` |
+| container-runtime-style-text | 1 | the reference injects a `<style>` element inside the table container, the port does not |
+
+### The created-by cell, both sides live
+
+| side | leg selector | cell text | cell class |
+| --- | --- | --- | --- |
+| reference | `.record-table-column-field-2 .record-table-cell-display` | `-` | `record-table-cell-display s1efidhj` |
+| port | `.record-table-row > .record-table-cell:nth-child(5) .record-table-cell-display` | `-` | `record-table-cell-display` |
+
+The two cells read the same string at `tolerance: 0`, so the created-by contract is closed by a **renderer**
+change in this lane's file, not by a seed: `record_index.rs:1698` computes `let label = name.trim().to_owned();`
+and `:1722` renders `{label}` as the chip's text child. Before the wiring the chip child was `{name}`, so the
+seeded `createdByName = ' '` (one space) survived into the DOM as a whitespace text node next to the avatar's
+own dash. `non_empty_string` (`front-core/src/record_fields.rs:673`) filters `!text.is_empty()`, so `' '` is
+*not* filtered and reaches `CellChip.name` intact — that is why the fix had to be in the renderer and not in
+the pass-through.
+
+That first `objects` run did **not** prove the fix, and the reason is worth recording: the parity database
+read `createdByName = ''` (0-length) at that moment, which renders the dash with or without the trim, so the
+equality above was a vacuous pass for this family. The decisive leg is
+`parity/ui-tier/2026-12-05-87b286d0-space`, where the row was written to the reference's own value first
+(`update "workspace_efzp8282ocg11sdzk8b05r06o".person set "createdByName" = ' '`, `UPDATE 1`, census
+`PORT_STATE=1[ ]` before the run and `PORT_STATE_AFTER=1[ ]` after it). Stamps: `BUILD_SKIPPED=1`,
+`BIN_FRESH=1`, `DIST_FRESH=1 anchor=index.html`, `UI_IDENTITY … normalized=0 update_rc=0`, `SCENARIOS_RAN=1/1`
+— no compiler ran, so the bundle scored is the one the actor leg rebuilt. Result:
+
+| side | `selectors.rowActor.text` | `len(text)` |
+| --- | --- | --- |
+| reference | `'-'` | 1 |
+| port | `'-'` | 1 |
+
+The *before* half of that sentence is **not** a browser measurement: re-scoring the untrimmed renderer would
+mean two `trunk build`s, and a BUILD HOLD is out on the lanes, so the untrimmed behaviour is established by the
+unit flip below rather than claimed from a capture. `objects` held at 20 differences across the two runs — the
+actor cell was already equal in the empty-string case, and the only actor-family legs left are the two
+`headerActor` label-box legs inside the 6-leg `header-label-box-height` family above.
+
+The 68 → 20 headline is **not** a like-for-like leg count, and the set arithmetic is exact: every one of the
+16 paths the current tree scores with the pre-actor map (`parity/ui-tier/2026-12-05-87b286d0-{before,after}`)
+is also a path of the r2 artifact — **0 after-only, 52 r2-only** — and `headerName` is now at 0 paths where r2
+had 16. The 52 that left are the `header-cell-menu-mount` legs (the always-mounted menu element, `Show`-gated
+since), which the same tree no longer reproduces. The actor map then adds exactly four paths
+(`headerActor.children[1].rect.{bottom,height}`, `container.children[1].text`, `rowFirst.text`), so
+`16 + 4 = 20` is measured on both sides rather than derived.
+
+
+
+Pin: `record_index::tests::a_whitespace_only_actor_name_falls_to_the_dash_like_an_absent_one`
+(`record_index.rs:6921`). Green leg — `cargo test -j 2 -p nudge-front-app --bins actor` printed
+`running 5 tests` and `test result: ok. 5 passed; 0 failed; … 528 filtered out`. Flip leg — the same command
+after replacing the view's `{label}` with `{name}` (`FLIP_label_in_view=1`, the anchor count proves the flip
+landed) printed `FLIP_RC=101` with
+`record_index::tests::a_whitespace_only_actor_name_falls_to_the_dash_like_an_absent_one ... FAILED` at
+`record_index.rs:6941`, and the panic dump contains the `>  <` text node, i.e. the whitespace assertion is what
+bites, not an ordering pin. Restored leg — `RESTORE_label_in_view=2` and the whole bin suite
+`test result: ok. 532 passed; 0 failed; 1 ignored`. The test renders a named actor (`>Ada Byron<`) alongside
+the blank one so the blank-cell assertion cannot pass by the renderer emitting no text at all.
+
+What this run did **not** close, and what it newly measures:
+
+- `body-cell-column-class` — the reference's actor body cell carries `record-table-column-field-2`; the port
+  emits that class only on the label-identifier cell (`record_index.rs:1730`-`:1734`), so the actor cell has no
+  column index and this scenario has to address it positionally (`:nth-child(5)`). The port-side selector is a
+  workaround, not a parity claim.
+- `row-text-cell-separator` is new: the dash matches, the space after it does not.
+- Instrument fix landed with this run: `measure-ui-parity.sh` assigned `identity_rc` only in the rewrite
+  branch while the stamp line always reads it, so under `set -u` every capture died after the identity check
+  (`identity_rc: unbound variable`, all legs `NO_ARTIFACT`). Initialising it to 0 is why `SCENARIOS_RAN=1/1`
+  is now reachable on an already-normalised database.
+
+## Motion tier (animation / transition / duration / easing)
+
+Instrument: `rust/tools/capture-motion-tokens.mjs` (CDP, `getComputedStyle` over every element, plus the three
+`--t-animation-duration-*` custom properties) and `rust/parity/frontui/motion-diff.py`. The port capture ran
+inside the same boot as the actor re-measurement through `UI_PRE_RUN_CMD` (`MOTION_PORT_RC=0`), against
+`http://127.0.0.1:3091`; the reference capture is `http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`, page
+reads and UI sign-in only, no mutation.
+
+Integrity rule, the same one the UI tier uses: a surface with zero measured differences is a pass **only** when
+its fingerprint is unique among its own side's captures, and a surface one side never produced is written as
+`NOT_MEASURED`, never as equal. The self-test for that rule: running the differ with the reference artifact on
+both inputs returns `NOT_DISTINCT` for all six surfaces (every fingerprint collides with its own twin), so the
+verdict column is produced by the fingerprint check, not by the absence of rows.
+
+Three things the block below cannot claim, stated before the rows rather than after them:
+
+- The **port's four people surfaces share one fingerprint** (`/objects/people`, `:row-hover`,
+  `:command-menu`, `:tooltip`, 51 rows each), so the hover and the palette legs are not independently measured
+  on the port: ⌘K and the row hover changed nothing in the animated set. The reference's same four surfaces are
+  distinct (23 / 25 / 31 / and no tooltip). Whether the port's command palette genuinely has no animated nodes
+  or the capture never opened it is not decided by this artifact — the `:side-panel` leg (55 rows, distinct)
+  shows the click path itself works.
+- The **filter popover was captured on neither side** (no `:popover` surface in either artifact), so the
+  popover/drawer motion family is unmeasured, and `:tooltip` exists only on the port.
+- `Probes` is a documented **label collision**, excluded from the divergence count by
+  `COLLISION_LABELS` in the differ: on the reference that text is the record-detail panel
+  (`div._panel_*`, `transition: height, opacity 0.3s`), on the port it is the drawer nav item
+  (`a.drawer-item`, `background, color, gap`). Its two prop rows are emitted with kind `collision`.
+
+
 ## Provenance and what is NOT claimed
+
 
 - Capture lineage in `rust/parity/frontui/`: `2026-12-05-5acc3433-ui`, `2026-12-05-d1d630e4-ui`,
   `2026-12-05-865080b0-ui`, and the current `2026-12-05-80d2219b-r2-ui` (port 3091, six scenarios,
@@ -7310,18 +7459,20 @@ two child-text legs. That is why the family is worth fixing before anything else
   by hand from screenshot checksums, the `submit-disabled-attribute` leg was scored against a bundle that
   never carried the attribute, and the `created-by-cell-value` legs were scored against the un-patched
   row. None of those three families may be closed from this capture.
-- Created-by census, read-only, both databases on `infra-db-1`, at the time of writing. Port
-  `workspace_arolhryth7zrh8shtzk5jhv0w`: 1 person, `"createdByName" = 'System'`, member NULL. Reference
-  `workspace_17jjf9u2w16ju9hkk0noxopgi`: 1 person, `"createdByName" IS NULL` (not the empty string the
-  batch note describes), member SET. `nudge_ui_parity` therefore has not been re-seeded since `d4dcf37d`
-  aligned the fixture. The patched fixture writes `''` on insert and `on conflict (id) do update set
-  "createdByName" = ''` (`seed-parity-fixture.py:369`-`:372`) and never touches
-  `createdByWorkspaceMemberId` (0 hits for `WorkspaceMember` in that file), so the port keeps a NULL member
-  after the re-seed while the reference has one. That is only visible if a leg reads the member; every
-  created-by leg in the current artifact reads the name, which `record_fields.rs:448` passes through
-  `non_empty_string` (`:673`), making `''` and NULL the same input and the dash at `record_index.rs:6915`
-  the same output. Prediction stated before measuring: after the seeded re-run the family closes as a
-  fixture change; if the cell still renders the creator label, the renderer is the divergence.
+- Created-by census, read-only (`select char_length(...) || '[' || value || ']'`, never `.strip()` — a Python
+  strip erases the single space and makes `' '` read as `''`), both databases on `infra-db-1`. Reference
+  `twenty_ref` / `workspace_17jjf9u2w16ju9hkk0noxopgi`: 1 person, `"createdByName" = ' '` (`1[ ]`), member SET.
+  Port `nudge_ui_parity`: the workspace schema is **not stable across runs** (`workspace_arolhryth7zrh8shtzk5jhv0w`
+  in the r2 note, `workspace_efzp8282ocg11sdzk8b05r06o` today, matching `served_id=f3fae904-…`), so any census
+  has to discover it from `information_schema.tables where table_name='person'` rather than reuse a literal.
+  Values seen today: `0[]` with member 0 before the space write, `1[ ]` after it; the reference has never been
+  written to. The old bullet in this file claimed the port carried `'System'` and the reference `IS NULL` —
+  both wrong for the current fixture, and the `"SSystem"` cell text quoted in the r2 splice table was written
+  from that census rather than from an actor leg (see the retraction above).
+  `createdByWorkspaceMemberId` is still not seeded by `seed-parity-fixture.py` (0 hits for `WorkspaceMember`),
+  so the port keeps no member where the reference has one; no leg in either capture reads the member, which is
+  why that asymmetry has never shown up as a row.
+
 - Instrument state relative to `origin/main` `d4dcf37d`: mine is a strict superset — `UI_ROUTE_DRIFT`,
   `UI_NOT_SIGNED_IN`, `DIST_STALE`/`DIST_FRESH` are on both, while `UI_DUPLICATE_SURFACE`,
   `UI_TARGET_MISSING` and `UI_PRE_RUN_CMD` exist only on `feature/front-ui` (+155/−9 on
@@ -7330,23 +7481,27 @@ two child-text legs. That is why the family is worth fixing before anything else
   A lane that
   captures from main without folding my instrument loses the vacuity rules and the seeding hook.
 - `twenty-ref` was only ever read: page loads and sign-in, no mutation, no write to `twenty_ref`.
+- Motion-tier files, all in this lane's scope: `rust/tools/capture-motion-tokens.mjs` (the scanner),
+  `rust/parity/frontui/motion-diff.py` (the differ, with the `COLLISION_LABELS` and per-side fingerprint
+  rules described above), and the two artifacts under `rust/parity/frontui/motion-2026-12-05/`. The port
+  capture was taken through `UI_PRE_RUN_CMD` in the same boot as `2026-12-05-87b286d0-actor`
+  (`MOTION_PORT_RC=0`), so both artifacts describe one served bundle.
+- A second frontend lane exists on another session (`feature/front-ui-redo`, worktree
+  `.worktrees/front-ui-redo`, and its branch already carries an animation-tier commit at `85a68c56`). It is
+  not this ledger: nothing here was measured against that tree, and the motion block above is the
+  `feature/front-ui` measurement. Any fold has to decide which animation tier is canonical before merging.
+
 
 ## Next block (ordered, contracts proven where stated)
 
-1. Re-measure on the merged tree (`d4dcf37d`), into a new dated dir, leaving `2026-12-05-5acc3433-ui` as
-   the baseline. The run now also settles the vacuity question: each capture records the landed url, an
-   in-page DOM hash, node count and the screenshot sha256, and the generator refuses to score a scenario
-   whose fingerprint repeats another's, so the table either shows six distinct surfaces or the repeated
-   rows are stamped `NOT_MEASURED`. `signin` was re-driven for that reason — its prepare now types the
-   address into the email field (a value, not a submit) so the form reaches its filled state on both sides
-   without creating account state on the read-only reference; if that still fingerprints as `welcome`, the
-   reference genuinely renders one page for both and `signin` is dropped as a scenario rather than counted.
-   Expectation stated before running: `header-cell-menu-mount` (54 legs) should go to 0 and
-   `created-by-cell-value` (2 legs) should change meaning or close against BA's seed, so `objects` should
-   fall 68 → about 12 and the tier total 77 → about 21 (4 password + 5 toast + 12 objects) with the same
-   eleven-family minus-two shape. If `objects` lands near 68 instead, the `Show` gate did not reach the
-   served bundle and the fix is not in the tier yet; if it lands below 12, the merge removed more than the
-   menu and the difference needs attributing before any row is closed.
+1. Done by `2026-12-05-87b286d0-actor` / `-space` — see the *Actor re-measurement* section for the stamps and
+   the 68 → 20 breakdown. The stated expectation (`objects` 68 → about 12) was not the measurement: the live
+   tree scores **16** with the pre-actor selector map and **20** with the actor map, and the actor map's four
+   added paths are 2 `headerActor` label-box legs plus the two row/container text legs. All 16 are a subset of
+   r2's 68 paths (0 after-only, 52 r2-only), and `headerName` goes 16 → 0.
+   `header-cell-menu-mount` (54 legs) did go to 0, and `created-by-cell-value` changed meaning rather than
+   closing — the r2 row is retracted as misattributed.
+   `signin` still fingerprints as `welcome`, so it stays `NOT_MEASURED` rather than becoming a row.
 2. Read the `focused` leg the next capture now produces (the `:focus` selector is added to the
    `password` scenario on both sides) to learn where the reference actually moves focus when the step
    advances, then apply the `auth.rs:184` idiom to that target — a password-input ref focus, or focus
@@ -7354,14 +7509,78 @@ two child-text legs. That is why the family is worth fixing before anything else
    border colour.
 3. Live-probe the add-column icon chain on the port (`popover` -> `trigger` -> `span` -> `svg`) to
    find what shrinks the svg to 0, then either a `flex: none`-class rule on the icon or a re-filed row.
-4. Re-measure `created-by-cell-value` on the merged tree instead of handing it over: batch BA already
-   aligned the seed. Keep `container-runtime-style-text`, `row-test-hooks`, `row-positioning`,
-   `container-min-width`, `input-value-reflection` and `submit-disabled-attribute` as standing
-   mechanism deviations with the notes above.
+   Still open: the r2 legs (`width 0` at `x 1537`, svg `right -105` vs `-97`) reproduce on the current tree.
+4. Done for the created-by cell, and the answer was the renderer, not the seed: the port's cell now reads
+   `-` exactly as the reference's does, pinned and flip-proven. The remaining standing deviations are
+   `container-runtime-style-text`, `row-test-hooks`, `row-positioning`, `container-min-width`,
+   `header-label-box-height`, `row-text-cell-separator`, `body-cell-column-class`,
+   `input-value-reflection` and `submit-disabled-attribute`.
 5. Breadth (the tier has no coverage past auth and the people index): add `settings` and
    `record-detail` scenarios to `rust/tools/ui-parity-scenarios.mjs`, using the existing
    `prepare(tab, context)` hook. Reference contracts get probed from the live reference first, never
    guessed from the port's markup.
+6. Motion tier, in the order the first block makes them decidable:
+   (a) make the port's four people surfaces actually distinct — drive the palette with the port's own
+   control instead of ⌘K, and re-hover a row whose `background` transition the port does carry, or
+   downgrade those surfaces to `NOT_MEASURED` permanently;
+   (b) the eight `0.1s` vs `0.075s` column-header durations are one writer (`--t-animation-duration-instant`
+   applied where the reference applies `fast`), so one token choice moves 8 rows across 4 surfaces;
+   (c) capture the filter popover on both sides — it is absent from both artifacts today;
+   (d) the `animated-element-set` row (reference 23 labels, port 48) needs a per-element audit before it
+   is treated as 25 divergences: some of those labels are the same control at a different nesting depth.
+7. Not scheduled by this lane: `origin/main` is at `7cf81b36` (batch BE published by `433bf1ff`) and my tip
+   `87b286d0` is proven an ancestor of it (`git merge-base --is-ancestor`, 42 commits behind), so the branch is
+   fully folded and the next thing this lane owes is a merge of that tip plus a re-measure. The BUILD HOLD that
+   went out for the BE window is why the wasm clippy legs have not run over this evidence; nothing here has
+   been gated past `cargo fmt --all --check` and the native `--bins` suite.
+
+### The motion tier, classified per family (front-ui lane, 2026-12-05)
+
+The two-sided capture (`rust/parity/frontui/motion-2026-12-05/frontui-motion-{ref,port}-2026-12-05.json`)
+and the differ's `GENERATED motion-parity-diff` block give 45 divergence rows across 13 captures.
+Each family, with what it actually is:
+
+| family | rows | what it is | port site |
+|---|---|---|---|
+| `motion-transitionDuration` | 28 | the menu item's **background** transition: the reference `0.1s`, the port `0.075s` (`--t-animation-duration-instant`) — **one declaration**; the port's own `--t-clickable-element-background-transition` is `background 0.1s ease`, i.e. the reference's value was already in the token set | `crates/front-app/assets/primitives.css:394` (`.t-menu-item`) — changed to `transition: var(--t-clickable-element-background-transition)` |
+| `motion-animated-node-tag` | 4 | the reference renders the column menu item as a `div`, the port as a `button` (the grip-focusability change) — a DOM-shape difference, not a style one | `crates/crates/front-app/assets/primitives.css:394` (the same `.t-menu-item` button) |
+| `motion-animated-element-set` | 4 + 1 | the port renders animated nodes the reference does not (`All People`, `All PeoplePerson Record Page`, `Attachments`, `Avatar`, …; `Change Password`, `Companies`, `Dashboards`, `Delete account`, …) — the port's shell carries more animated surfaces than the reference's | the port's own node set |
+| `motion-transitionProperty` | 8 | the documented `Probes` **label collision** (the reference's record-detail panel `transition: height, opacity 0.3s` vs the port's drawer nav item `background, color, gap`) — excluded from the count by the differ's `COLLISION_LABELS` | unlocated by design |
+| `motion-token-format` | 5 | **cosmetic**: `.15` against `0.15`, the same seconds — the reference's stylesheet is minified without leading zeros | `crates/front-app/assets/drawer-tabs.css:213` (`.drawer-header-button`) |
+| transitionProperty/timingFunction/delay, animationName/duration/timingFunction/iterationCount, tokenFast/Normal/Instant | 1 each | the **same** `Options` element appears once on the reference and twice on the port, so every one of its props is compared twice — a DOM-shape difference (a duplicated control), not a style delta | unlocated |
+| `motion-surface-missing` | 1 | **NOT_MEASURED**: only the port capture produced the surface (the tooltip) — the reference never showed one, so no parity may be claimed for it | unmeasured |
+
+The `:side-panel` surface's 21 rows decompose as: 7 transition rows (one declaration), 8 duplicate-`Options`
+rows, 2 collision rows, 1 node-tag row, 1 element-set row and 1 cosmetic row.
+
+### The objects family, split (front-ui lane, 2026-12-05)
+
+`rust/parity/ui-tier/2026-12-05-87b286d0-before/objects-diff.json` — `differenceCount` = 16,
+`matched` = false, `tolerance` = 0, 49 ignored properties. Every difference is a computed-style
+delta on a named selector, so the family is scoreable as style rows; no node-shape delta is
+scored by this instrument.
+
+- `selectors.container.style.minWidth: reference='auto' port='1340px'`
+- `selectors.container.text: reference='[id="record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e"] div.record-table-column-field-0 { width: var(--record-table-column-field-0); min-width: var(--record-table-column-field-0); max-width: var(--record-table-column-field-0); } [id="record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e"] div.record-table-column-field-1 { width: var(--record-table-column-field-1); min-width: var(--record-table-column-field-1); max-width: var(--record-table-column-field-1); } [id="record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e"] div.record-table-column-field-2 { width: var(--record-table-column-field-2); min-width: var(--record-table-column-field-2); max-width: var(--record-table-column-field-2); } [id="record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e"] div.record-table-column-field-3 { width: var(--record-table-column-field-3); min-width: var(--record-table-column-field-3); max-width: var(--record-table-column-field-3); } [id="record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e"] div.record-table-column-field-4 { width: var(--record-table-column-field-4); min-width: var(--record-table-column-field-4); max-width: var(--record-table-column-field-4); } [id="record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e"] div.record-table-column-field-5 { width: var(--record-table-column-field-5); min-width: var(--record-table-column-field-5); max-width: var(--record-table-column-field-5); } [id="record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e"] div.record-table-column-field-6 { width: var(--record-table-column-field-6); min-width: var(--record-table-column-field-6); max-width: var(--record-table-column-field-6); } [id="record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e"] div.record-table-column-field-7 { width: var(--record-table-column-field-7); min-width: var(--record-table-column-field-7); max-width: var(--record-table-column-field-7); }NameContact\'s nameEmailsContact\'s EmailsCreated byThe creator of the recordCompanyContact\'s companyPhonesContact\'s phone numbersCreation dateCreation dateJob TitleContact\'s job titleLinkedinContact\'s Linkedin accountBBob Diaz- 7 days agoAdd NewCalculateUnique of Emails0Empty of Phones100%Earliest of Creation date7 days ago' port="NameContact's nameEmailsContact's EmailsCreated byThe creator of the recordCompanyContact's companyPhonesContact's phone numbersCreation dateCreation dateJob TitleContact's job titleLinkedinContact's Linkedin accountTo pick up a draggable item, press the space bar. While dragging, use the arrow keys to move the item in a given direction. Press space again to drop the item in its new position, or press escape to cancel.BBob Diaz- 7 days agoAdd NewCalculateUnique of Emails0Empty of Phones100%Earliest of Creation date7 days ago"`
+- `selectors.headerAddColumn.svg.rect.right: reference=-105 port=-97`
+- `selectors.headerAddColumn.svg.rect.width: reference=16 port=0`
+- `selectors.headerAddColumn.svg.rect.x: reference=1529 port=1537`
+- `selectors.headerCreated.children[1].rect.bottom: reference=781 port=780`
+- `selectors.headerCreated.children[1].rect.height: reference=31 port=32`
+- `selectors.headerEmails.children[1].rect.bottom: reference=781 port=780`
+- `selectors.headerEmails.children[1].rect.height: reference=31 port=32`
+- `selectors.rowFirst.attributes.data-record-id: reference=None port='bc41a498-9c3b-44b7-a7b4-29d3b31af2ed'`
+- `selectors.rowFirst.attributes.data-row-index: reference=None port='0'`
+- `selectors.rowFirst.attributes.tabindex: reference=None port='0'`
+- `selectors.rowFirst.style.bottom: reference='0px' port='32px'`
+- `selectors.rowFirst.style.inset: reference='0px' port='0px 8px 32px 0px'`
+- `selectors.rowFirst.style.position: reference='relative' port='absolute'`
+- `selectors.rowFirst.style.right: reference='0px' port='8px'`
+
+Each difference needs its own two-sided capture before it can close a row: the instrument's grid
+map still points at different nodes on the two sides (the port renders `th.record-table-cell` with
+no `role=columnheader` / `role=cell`), so a difference on the port's side can be the port's node
+and the reference's the other one.
 <!-- END GENERATED ui-parity-diff -->
 
 ## Provenance and what is NOT claimed
