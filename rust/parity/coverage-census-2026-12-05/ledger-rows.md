@@ -31,15 +31,69 @@ census's **wrong test slugs** (the real port slugs are `objects`/`applications`,
 | # | state | measured divergence | anchor | who can close it |
 | --- | --- | --- | --- | --- |
 | CC-11 | OPEN | Column-drag handle shape — the port tags its 4 column handles with a `cell-drag` class (`record_index.rs:1808`), which the reference does not; the reference has a `record-index-container-gater-for-drag-scroll` node the port lacks; drag-handle-classed nodes 5 (ref) vs 14 (port) | `rust/crates/front-app/src/record_index.rs:1808` (`cell-drag record-table-column-drag-and-drop`), also `:2356/:2524/:2610` | frontend/UI (records) lane — align the column-drag class set (add the gater / drop the extra `cell-drag`) |
-| CC-12 | OPEN | Toast stacking order — same region contract (`role=region`, `aria=Notifications`, `pos=fixed`) but the port stacks at z-index `2147483647` vs the reference `10002` | `rust/crates/front-ui/theme/generated/tokens-light.css:74` (`--t-last-layer-z-index: 2147483647`), viewport class `front-ui/src/components/toast.rs:68` | frontend/design-token lane — match the toast viewport z-index to the reference's stacking tier |
-| CC-13 | OPEN | Focus/tabindex order — port `focusableCount` 121 and `negativeTabindex` 61 vs reference 35 / 5; port's command-menu button carries `tabindex=null` while the reference button is `tabindex=0` (a row node takes the port's `tabindex=0` instead) | `rust/crates/front-app/src/command_menu.rs` (button/tabindex emission), `front-app/src/record_index.rs` (row tabindex) | frontend/UI (a11y/focus) lane — reconcile the focusable set and the button `tabindex=0` |
-| CC-14 | OPEN | Settings screen not served — the reference `/settings/workflows` renders (n2277); the port `SettingsSection` enum has **no** Workflows variant and no route, so the surface is unreachable on the port | `rust/crates/front-core/src/access_context.rs:172-185` (enum has no Workflows), generic route `front-app/src/app.rs:320` (`/settings/*rest`) | frontend/UI (settings) lane — add the workflows settings section if the reference contract is the target |
-| CC-15 | OPEN | Settings screen not served — the reference `/settings/ai-templates` renders (n2277); the port has no AiTemplates `SettingsSection` variant / route | `rust/crates/front-core/src/access_context.rs:172-185` (enum has no AI-templates) | frontend/UI (settings) lane — add the ai-templates settings section |
+| CC-12 | CLOSED — premise correction (stale bundle + token/component conflation) | My original row read `z=2147483647` for the port's `.t-toast-viewport` and told a lane to "match the toast viewport z-index to the reference's stacking tier". Both halves were wrong. **`2147483647` is the token `--t-last-layer-z-index`** (`tokens-light.css:74`, also `tokens-dark.css:74`), consumed by 8 modal rules (`grep -n 'var(--t-last-layer-z-index)' rust/crates/front-ui` on main). **The port's toast viewport rule already carries `z-index: 10002`** at `rust/crates/front-app/assets/style.css:158` and mirrored at `rust/crates/front-app/src/main.rs:435`, landed at `5acc3433` (`Sat Dec 5 00:50:49 +07`, `Port Twenty 2.61 animation transitions` → `Match Twenty auth flow and toast behavior`). My capture `app-behavior/toast/port.json` ran on a bundle baked BEFORE that source landed; the reference half of the same capture (`ref.json z="10002"`) matches what the port source now says. Front-ui's live re-measure in the same round as CC-13 (`dragfocus2`, `style-bd62a87801a1bff9.css`, `SERVED_BUNDLE_STALE=0`, 2026-12-05T17:03:01Z) also reports `.t-toast-viewport { z-index: 10002 }` on the served port page. **Do not tell any lane to change the toast viewport's z — it already matches.** | `rust/crates/front-app/assets/style.css:158` (`.t-toast-viewport { --toaster-offset: 40px; position: fixed; z-index: 10002; …}`), `rust/crates/front-app/src/main.rs:435` (same literal), `rust/crates/front-ui/theme/generated/tokens-light.css:74` (the token, NOT the toast rule). Captures: `app-behavior/toast/{port,ref}.json` (my original, port stale-bundle), `rust/parity/frontui/settings-sections/` + `rust/parity/frontui/drag-handle/dragfocus2-port.json` (front-ui's fresh round) | closed on the port source — no product work; the row itself was a mis-scoped token/component read |
+| CC-13 | SPLIT: tabindex leg **CLOSED**, focusable-count leg **OPEN with corrected direction** | **What closed.** Command-menu / Search button `tabindex="0"` is now present on the port at `front-app/src/layout.rs:1050` (global-search), `:1065` (drawer-header-button aria-label=Search), `:1185` (mobile nav), plus `record_index.rs:1857` (record-title-kebab). Front-ui's `dragfocus2` round (`style-bd62a87801a1bff9.css`, `SERVED_BUNDLE_STALE=0`, 2026-12-05T17:03:01Z, TIP `4c3fda93`) measures `button[tabindex=0]` **7 == 7** on both sides; two pins prove the fix bites — `layout::tests::every_search_trigger_is_an_explicit_tab_stop` (flip `search_tabindex_now=0` → rc 101) and `record_index::tests::the_command_menu_kebab_is_an_explicit_tab_stop` (value flip → rc 101). Census's original "port command-menu button carries `tabindex=null`" is refuted by those bytes. **What remains open.** Focusable counts diverge: port `focusableCount` 71 vs reference 52, `tabindex=-1` 30 vs 3. My original row said `121 / 61 vs 35 / 5`; the un-truncated `dragfocus2` re-measure in the same round reads `71 / 30 vs 52 / 3`. The direction is inverted too — the port has MORE tabbables than the reference (not fewer) and the port's 30 negatives are its eagerly-mounted menu DOM (`24 button[tabindex=-1][role=menuitem]` + `6 [role=menuitemradio]`), while the reference's menu DOM is not in the document at all on this route. Divergence is mount-eagerly vs mount-on-open, not a tabindex property. **Motion column-header duration is NOT a divergence**: both sides compute `transition-duration: 0s`, `property: all` on every header cell in both rounds, and `grep -c 0.075s rust/crates/front-app/dist/*.css` is 0 across the served bundle. My original `0.075s vs 0.1s` was a stale-bundle read (same class as CC-12 and the caret row). | `front-app/src/layout.rs:1050 / :1065 / :1185`, `front-app/src/record_index.rs:1857`; pins `layout.rs:1421` + `record_index.rs:6123`. Captures: `rust/parity/frontui/drag-handle/dragfocus2-{port,reference}.json` + `.log` (2026-12-05T17:03:01Z, TIP `4c3fda93`), flip suite at `rust/parity/frontui/drag-handle/flip-tabindex.sh`. My original `app-behavior/focus-cursor/{port,ref}.json` numbers are superseded by that round. | closed on the port source for the `tabindex` attribute; the focusable-mount-count divergence remains for the frontend/UI (a11y/focus) lane |
+| CC-14 | CLOSED — premise correction (reference does NOT serve this screen) | My original row said "reference `/settings/workflows` renders (n2277)" and told a frontend/UI lane to **"add the workflows settings section"** — both halves are wrong. **The reference has no Workflows screen**: re-running an un-truncated selector over front-ui's tracked `settings-sections/` captures (`ref-settings-workflows.json` and `ref2-settings-workflows.json` from the round stamped `2026-12-05T17:47Z`, `SERVED_BUNDLE_STALE=0`) returns the **same** bytes for every unlisted slug: 1142 `<` nodes, 589 `<[a-z]` tags, 2256 chars of innerText, 0 h1/h2/h3 headings, URL unchanged. Control `/settings/profile` returns 1197 / 613 / 4000 / 6 headings (a real page). The `n2277` in my original row is a truncated/derived count that does not reproduce. The port's real divergence was the **redirect** (URL rewritten to the first permitted section, `/settings/workflows → /settings/profile`), which front-ui closed at `dce62690` by adding the `unresolvable_leaf` branch at `front-app/src/settings.rs:504-505` rendering `NotFoundPage()` and returning `Option<SettingsSection>` from `resolve_settings_section` at `:104`. Two pins flip-tested: `a_denied_or_unknown_leaf_resolves_to_no_section_and_bare_settings_to_the_first_allowed` (rc 101 on flip 1) and `an_unresolved_settings_leaf_renders_the_not_found_card` (rc 101 on flip 2), both restored byte-identical (rc 0). After the fix the port renders 539 / 245 / 335 / 0 on `/settings/workflows` — not-found card, URL unchanged. Card node-count differs from the reference's 1142 because the reference's card mounts over a **Companies** index (`All Companies · 599`, `[role=row]`=0 on every route on both sides), not the people table my earlier note claimed. **Do NOT add a Workflows `SettingsSection` variant or route — the reference has none, adding one creates a divergence.** | `front-app/src/settings.rs:104` (`resolve_settings_section` returns `Option<SettingsSection>`), `:326-331` (redirect effect), `:504-505` (`} else if unresolvable_leaf() { NotFoundPage().into_any() }`); pins at `:3777+` (contract) + `:3813+` (source-shape). Captures: `rust/parity/frontui/settings-sections/{port,ref,ref2}-settings-workflows.json` (three rounds agree byte-for-byte on the ref side). | closed on the port side by `dce62690`; no product work; the row itself was mis-premised on the reference |
+| CC-15 | CLOSED — premise correction (same class as CC-14) | Reference `/settings/ai-templates` is measured-equal to `/settings/workflows`: un-truncated selector on `ref2-settings-ai-templates.json` (2026-12-05T17:47Z, same round) returns **1142 `<` / 589 `<[a-z]` / 2256 chars / 0 h1-h3 / URL unchanged** — the same not-found card, not a real screen. The census's `n2277` figure also fails to reproduce here. After `dce62690`, the port's `ref2-settings-ai-templates` measurement is 539 / 245 / 335 / 0 with URL unchanged — matching the reference's fallback contract. **Do NOT add an AiTemplates `SettingsSection` variant.** Same two pins from CC-14 cover this row (both legs flip-tested to rc 101, restored rc 0 byte-identical). | `front-app/src/settings.rs:504-505` (branch), `:104` (resolver). Captures: `rust/parity/frontui/settings-sections/{port,ref2}-settings-ai-templates.json`. `/settings/emails` is the same card (unlisted slug), measured in the same round. | closed on the port side by `dce62690`; no product work |
 
-Captures: `app-behavior/drag/{port,ref}.json` (CC-11), `app-behavior/toast/{port,ref}.json` (CC-12),
-`app-behavior/focus-cursor/{port,ref}.json` (CC-13), `frontend-pages/{port-routes,ref-workspace}.json`
-(CC-14/15). `/inbox` was checked and is **measured-equal** — both sides redirect `/inbox → /chat`
-(`ref-workspace.json` `/inbox` has `url=/chat`).
+Captures: `app-behavior/drag/{port,ref}.json` (CC-11), `app-behavior/toast/{port,ref}.json` (CC-12,
+superseded by `rust/parity/frontui/settings-sections/` + `rust/parity/frontui/drag-handle/dragfocus2-*.json`
+in front-ui's `dce62690` round — see the row for what the stale-bundle read cost),
+`app-behavior/focus-cursor/{port,ref}.json` (CC-13, superseded by the same `dragfocus2` round),
+`frontend-pages/{port-routes,ref-workspace}.json` (CC-14/15, superseded by
+`rust/parity/frontui/settings-sections/{port,ref,ref2}-settings-*.json`). `/inbox` was checked and is
+**measured-equal** — both sides redirect `/inbox → /chat` (`ref-workspace.json` `/inbox` has
+`url=/chat`).
+
+### CC-12/13/14/15 verification pass (2026-12-06, this session)
+
+The four rows above were originally filed from truncated or stale-bundle reads. Per the coordinator's
+rule ("một hàng census lấy cảm hứng từ số cắt chuỗi có thể không reproduce"), I re-scored every
+number on the un-truncated bytes in front-ui's tracked captures before flipping state. The selector
+is Python over `rust/parity/frontui/settings-sections/*.json` fields `html` (raw bytes) and `text`
+(capped innerText) — no truncation, no proxy count.
+
+| file | href after settle | `<` | `<[a-z]` | innerText | not-found copy | h1/h2/h3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `port-settings-workflows.json` (post `dce62690`) | `/settings/workflows` | 539 | 245 | 335 | yes | 0 |
+| `port-settings-ai-templates.json` | `/settings/ai-templates` | 539 | 245 | 335 | yes | 0 |
+| `port-settings-emails.json` | `/settings/emails` | 539 | 245 | 335 | yes | 0 |
+| `port-settings-zz-not-a-section.json` | `/settings/zz-not-a-section` | 539 | 245 | 344 | yes | 0 |
+| `port-settings-profile.json` (control) | `/settings/profile` | 738 | 337 | 839 | no | 8 |
+| `ref-settings-workflows.json` (round 1) | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `ref-settings-profile.json` (round 1, control) | unchanged | 1197 | 613 | 4000 (cap) | no | 6 |
+| `ref2-settings-workflows.json` (round 2, same round as port) | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `ref2-settings-ai-templates.json` | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `ref2-settings-emails.json` | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `ref2-settings-profile.json` (control) | unchanged | 1197 | 613 | 4000 (cap) | no | 6 |
+
+Two-sided equality is confirmed at the fallback CONTRACT level (URL unchanged + not-found copy + 0
+headings for the four unlisted slugs on both sides, real content for `/settings/profile` on both).
+Node-count differs (539 vs 1142) because the reference's card mounts over a Companies index — see the
+CC-14 row. My original `n2277` does not appear in any of these files (round 1 or round 2), so it
+stands refuted.
+
+**CC-12 token/component check** (from the same grep pass): `grep -rn 'z-index' rust/crates/front-ui`
+on main returns the token `--t-last-layer-z-index: 2147483647` at `tokens-light.css:74` /
+`tokens-dark.css:74` and nothing else — no `.t-toast-viewport` rule reads that token. `grep -rn 10002
+rust/crates` returns the toast rule at `front-app/assets/style.css:158` and `front-app/src/main.rs:435`
+(plus a color token `#91110002` unrelated to z-index). Reference `ref.json z="10002"` in my own capture
+matches the port's source-baked `z-index: 10002` — no divergence to close.
+
+**CC-13 flip suite evidence** (tracked at `rust/parity/frontui/drag-handle/flip-tabindex.sh`, output
+`rust/parity/frontui/ui-parity-diff.md:1443+`): baseline rc 0, `FLIP1_LANDED search_tabindex_now=0`
+rc 101 (`layout::tests::every_search_trigger_is_an_explicit_tab_stop`), `RESTORE1_BYTE_IDENTICAL=1`,
+`FLIP2_LANDED value_flip_only` rc 101 (`record_index::tests::the_command_menu_kebab_is_an_explicit_tab_stop`),
+`RESTORE2_BYTE_IDENTICAL=1`, restored rc 0. 541 filtered out on both flipped legs proves each red came
+from the named pin, not a compile error.
+
+**CC-14/15 flip suite evidence** (tracked at `rust/parity/frontui/settings-sections/flip-settings-leaf.sh`,
+output `rust/parity/frontui/ui-parity-diff.md:1321+`): baseline rc 0 running=1 passed=35, `FLIP1_LANDED
+or_else_now=1` rc 101 on `a_denied_or_unknown_leaf_…`, `RESTORE1_BYTE_IDENTICAL=1`, `FLIP2_LANDED
+branch_now=1` rc 101 on `an_unresolved_settings_leaf_renders_the_not_found_card`, `RESTORE2_BYTE_IDENTICAL=1`,
+restored rc 0 passed=35. First flip run reported `flip2 rc=0` on a non-landing edit — the driver now
+partitions at `#[cfg(test)]` and asserts on the product half only, so an un-landed edit is visible as an
+instrument event rather than a green leg.
 
 ## Reference core-plane surfaces (confirmed this block, read-only probe)
 
