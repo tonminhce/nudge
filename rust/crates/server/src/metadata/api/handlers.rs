@@ -9801,6 +9801,15 @@ mod tests {
             "the seeded workspace has no invitations, and the carrier answers the list shape"
         );
 
+        // The reference's `verify` refusal is `INVALID_OTP`, and the service only reaches the TOTP
+        // comparison once a method whose secret decrypts exists (`two_factor.rs:754-766`); with no row
+        // at all it refuses `INVALID_CONFIGURATION` first. Provisioning is what the REST enrollment
+        // route does before it verifies, so the fixture runs it. PENDING keeps `has_any_verified_method`
+        // false, which is the state legs 5 and 6 pin, so it does not move them.
+        crate::auth::two_factor::initiate_provisioning(&state, user_id, &_email, workspace_id)
+            .await
+            .expect("provisioning the pending TOTP method the OTP comparison needs");
+
         // 4. `verifyTwoFactorAuthenticationMethodForAuthenticatedUser` - an unverified OTP is refused by
         //    the service, and the stub default was `success: false`.
         let (error, data) = frame(
@@ -9847,7 +9856,46 @@ mod tests {
         );
         assert_eq!(data, Some(Value::Null));
 
-        // 6. `generateTwoFactorAuthenticationRecoveryCode`.
+        // 6. `generateTwoFactorAuthenticationRecoveryCode`. The reference frame this leg pins was
+        //    captured through an ADMIN caller, and `assert_actor_has_security_flag` reads
+        //    `roleTarget -> role.canUpdateAllSettings` (`two_factor.rs:1336-1357`), so the fixture has
+        //    to grant it: the sign-in workspace is seeded with no role rows at all, and without one the
+        //    carrier refuses `FORBIDDEN` before it ever reaches the step-up guard.
+        let application_id: Uuid = sqlx::query_scalar(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $1",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("the sign-in fixture application");
+        let caller_user_workspace_id =
+            crate::auth::tokens::user_workspace_id(&state, &user_id, &workspace_id)
+                .await
+                .expect("the seeded membership");
+        let admin_role_id: Uuid = sqlx::query_scalar(
+            "INSERT INTO core.\"role\" (label, \"workspaceId\", \"universalIdentifier\", \
+             \"applicationId\", \"canUpdateAllSettings\") VALUES ('ADMIN', $1, $2, $3, true) \
+             RETURNING id",
+        )
+        .bind(workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("granting the settings role");
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \
+             \"universalIdentifier\", \"applicationId\") VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(workspace_id)
+        .bind(admin_role_id)
+        .bind(caller_user_workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("targeting the settings role at the caller");
+
         let (error, data) = frame(
             &state,
             workspace_id,
