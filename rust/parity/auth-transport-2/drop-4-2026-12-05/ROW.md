@@ -1436,3 +1436,87 @@ the sign-in pair it is the cookie the REST plane provides, and for `signUpInWork
 
 
 
+
+
+## 2026-12-06 second pass: the three cheapest paths were registered, dropped, and proven to reach the frame
+
+Attempted (c)+(d) for `/auth/tokens`, `/auth/token`, `/auth/sign-out` (the three whose carrier twins the census
+reported as real arms: `handlers.rs:2352`, `:2556`, `:1480`). Registrations removed from `auth/routes.rs:18-21`,
+handlers `auth_tokens`/`renew_token`/`sign_out` deleted, and `service.rs:46-57` (`RenewTokenInput`, `SignOutInput`)
+deleted because nothing constructs them once the REST bodies go - clippy runs `-D warnings`, so a never-constructed
+DTO fails the gate. `grep -rn "RenewTokenInput|SignOutInput" --include=*.rs rust/crates rust/tests` = the two
+declarations only, so the delete is total. The whole change (+97/-97 across the two files) is kept as
+`drop-3-patch-2026-12-06.diff` next to this file, ready to re-apply.
+
+Measured verdict while the BM harness held the port-3040 mutex (`cargo test -j 1 -p nudge-server --lib
+auth::routes::tests`, own target dir): `TEST_RC=0`, `test result: ok. 32 passed; 0 failed; 2716 filtered out`.
+New pins that ran green: `auth_tokens_answers_the_reference_frame`, `auth_token_answers_the_reference_frame`,
+`auth_sign_out_answers_the_reference_frame` (each GET+POST through `assert_cannot_route_frame`), plus
+`the_login_token_exchange_flow_is_routed_on_the_metadata_plane_only`,
+`the_token_renewal_flow_is_routed_on_the_metadata_plane_only`,
+`the_sign_out_flow_is_routed_on_the_metadata_plane_only`. The dropped-path loop and the still-mounted list were
+both updated, and `every_still_mounted_auth_path_answers_a_handler_frame_not_the_cannot_route_one` stayed green,
+so the other thirteen paths still answer a handler frame.
+
+Flip proofs from the same tree (`/tmp/at-flips.log`, three legs, each restoring the file afterwards):
+
+- **FLIP_A** re-registered `.route("/auth/tokens", get(...))`: `rc=101`, `28 passed; 4 failed`, failing
+  `a_dropped_auth_path_answers_the_reference_cannot_route_frame`,
+  `the_login_token_exchange_flow_is_routed_on_the_metadata_plane_only`,
+  `the_token_renewal_flow_is_routed_on_the_metadata_plane_only`, `auth_tokens_answers_the_reference_frame`.
+- **FLIP_B** deleted the `SIGN_OUT_FIELD => sign_out(state, selection, variables).await,` dispatch arm:
+  `rc=101`, `31 passed; 1 failed` - `the_sign_out_flow_is_routed_on_the_metadata_plane_only`.
+- `auth_token_answers_the_reference_frame` stayed green under FLIP_A, which is the correct reading: Axum matches
+  the exact path, so `/auth/token` and `/auth/tokens` are separately pinned despite the shared prefix.
+
+So the routing machinery is NOT the blocker: once a registration leaves the product region, `routes/mod.rs`'s
+`cannot_route_response` reproduces the reference's three-key 404 for these paths with no other change, and both
+pin families bite when the contract moves.
+
+## Why the three drops were reverted anyway: the consumers carry the capability, not the ledger
+
+Two measured facts, both new today:
+
+1. `/auth/tokens` is the only password-credential route that issues a `twenty-session` cookie. The carrier
+   cannot replace it: every reference auth root answers `set-cookie=None` - `signUp`, `signOut`, `renewToken`,
+   `getAuthTokensFromLoginToken`, `getAuthTokensFromOTP`, `initiateOTPProvisioning` and the query form are all
+   recorded that way in `rust/parity/auth-transport-2/drop-4-2026-12-05/ref-carrier-cookies-2026-12-05.txt`.
+   Three suites take their session cookie from that route: `auth-e2e.sh:410,432` (and the supersession, bridge
+   and renewal legs `:417-448` that consume `NEW_SESSION_COOKIE`), `e2e/workspace-lifecycle.inc.sh:139`
+   (`WL_COOKIE_NEW_SESSION` feeding `:141-148`), and `e2e/impersonation-success.inc.sh:52`
+   (`IMP_FOUNDER_SESSION`/`IMP_ADMIN_TOKEN` feeding the whole impersonation tier). Re-homing those to the carrier
+   deletes the opt-in session-cookie plane's coverage rather than moving it.
+2. The carrier `sign_out` root at `metadata/api/handlers.rs:2903` calls
+   `crate::auth::session::sign_out(state, None, refresh_token.as_deref())` - the session-token argument is a
+   literal `None`, so a carrier sign-out cannot revoke a session established by cookie. Dropping `/auth/sign-out`
+   therefore removes the port's only cookie-revocation path, and `auth-e2e.sh:450-457` is the leg that proves it.
+
+Six local capture tools also mint through `/auth/tokens` (not in CI, not in the gate):
+`rust/tools/user-shape-probe.py:68`, `record-validation-live.py:140`, `email-flow-e2e.py:156,201`,
+`access-group-parity.py:146`, `perf-mint-token.py:48`, and `reference-command-menu-items-probe.py:81` uses
+`/auth/token`. `rust/tools/build-rest-route-artifact.py:47-49` maps all three paths to their carrier ops, so the
+instrument already names the twins.
+
+`auth-e2e.sh` is not a harness leg: `grep -c e2e rust/tools/test-workspace.sh` = 0. It runs in GitHub Actions
+(`.github/workflows/ci.yml:168,181`), so a broken re-home is invisible to the batch gate and lands as a CI red.
+
+## What (c) needs before any of the fifteen can close
+
+- A carrier-side session-cookie story, or an explicit product decision to delete the `x-twenty-session-cookie`
+  plane (the reference has none). Until then `/auth/tokens`, `/auth/sign-out`, `/auth/impersonation/tokens` and
+  the otp exchange paths are the plane's only entry points.
+- Real (non-stub) carrier arms for the seven `STUB_ROOTS` twins named in the census table above:
+  `verifyTwoFactorAuthenticationMethodForAuthenticatedUser`, `generateTwoFactorAuthenticationBackupCodes`,
+  `generateTwoFactorAuthenticationRecoveryCode`, `impersonate`, `stopImpersonation`, `signUpInNewWorkspace`,
+  `activateWorkspace`.
+- The front-app caller is already off `/auth/sign-up` (commit `d58c2e99`, carrier `signUp` root), so that row is
+  one registration away once the display-name/subdomain question is answered: the reference's `signUp` takes no
+  workspace name (arg-contract capture `ref-arg-contract-2026-12-06.txt`), and the port's battery passes
+  `workspaceDisplayName`+`subdomain` in eleven legs, so `/auth/sign-up` cannot drop until the battery's fixture
+  naming moves to `signUpInNewWorkspace`/`updateWorkspace`, both of which are stubs today.
+
+Because the three blockers above are product decisions rather than this lane's edits, the working tree was
+restored after the measurement (`git checkout -- rust/crates/server/src/auth/routes.rs
+rust/crates/server/src/auth/service.rs`; verified: five `/auth` registrations, fourteen frame pins and both DTOs
+back, `git status --porcelain` clean apart from this patch file). Nothing shipped from this pass changes routing;
+the patch and the verdicts above are the deliverable.
