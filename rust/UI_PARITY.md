@@ -6982,7 +6982,8 @@ Known rows carried from earlier lanes, now measured:
 - **dispatch answers that did not clear** (0 rows): none on this run. These paths are back in the `route-missing` count: the port's handler ran, but its status or envelope is not the reference's, which is the signature of the record dispatcher swallowing a path the reference declares as its own route (#251 for the last-segment identifier rule). A diverging control also lands here, since the fixture cannot prove agreement either way.
 - **reference paths the reference refuses** (0 rows): none on this run. A harvested decorator whose live answer is the framework's cannot-route or the SPA shell cannot support a `route-missing` claim about the port, so the row is filed against the collector at `rust/tools/api-surface-diff.py:7279` as a measurement gap instead. This is the shape the #253 phantom took: the scan filed `/file` while the reference answered `Cannot GET /file`.
 - **union fidelity classes** (0 rows): none — every reference UNION has its members declared in UNION_REGISTRY, its root reachable by `is_validated_root`, and its union-typed fields pinned in OBJECT_FIELD_TYPES. The leg reads `UNION_REGISTRY` before `TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's `TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone reported unions whose selections ARE validated as unvalidated. Four classes are kept separate: `union-unvalidated` (declared members differ from the reference's `possibleTypes`, so the row names the members actually declared and the ones left unvalidated), `union-absent` (neither table names the type), `union-root-unreachable` (members are declared but no `ROOT_FIELDS`/`ARG_SPECS` row makes the root eligible for `is_validated_root`, so the declaration validates nothing), and `union-field-without-leaf-pin` (the union is declared and reachable but no `OBJECT_FIELD_TYPES` triple covers its field, so a bare selection answers `errors: null` instead of the reference's "must have a selection of subfields"). By class: no rows in any class. The union probes raised 0 further row(s) of their own under the `error-*` kinds (the error-envelope family, not counted above). On the live `__typename`-under-union probe, which ran for 3 reference UNION(s), the port reports the union-name unknown-type condition on none and the reference on none. A `commandMenuItems` list-vs-connection difference stays an envelope row of its own, not a union row.
-<!-- END GENERATED api-surface-diff --><!-- BEGIN GENERATED ui-parity-diff -->
+<!-- END GENERATED api-surface-diff -->
+<!-- BEGIN GENERATED ui-parity-diff -->
 # UI parity divergence (front-ui lane)
 
 Two-sided capture only. Every row below is a difference a browser reported between the running
@@ -8444,14 +8445,20 @@ BOTH — not a real Twenty table, excluded from the "real" count). Baseline arti
 | Core shared tables (81 tables both sides) | 81 core tables | 81 shared, **0** per-table column differences | **measured-equal** on the shared set | DB dump |
 | Core tables absent on port | `_typeorm_migrations`, `_typeorm_generated_columns_and_materialized_views` | port is Rust, no TypeORM — uses its own migration mechanism | **diverges (architectural)** — ORM bookkeeping tables, NOT object-model divergence | `queue MIG-1` |
 | Core tables extra on port | (absent) | `queueJob` (30 cols), `databaseEvent` (18 cols), `messageView`, `shortLinkClick` | **diverges** — port SQL-backed queue/event persistence the reference keeps elsewhere (Redis/BullMQ, no core table) | `queue MIG-2` |
-| Baseline-vs-live fidelity | reference has `accessGroupState` | tracked `workspace-schema-2.61.0.sql` declares **39** tables; live port workspace has **40 real** (`+accessGroupState`) | **diverges** — the tracked baseline dump is one table short of what the port actually migrates AND of the reference | `queue MIG-3` |
+| Baseline-vs-live fidelity | reference live parity workspace `workspace_17jjf9u2` = **41** tables (40 real + `_probe`), carries `accessGroupState` | tracked `workspace-schema-2.61.0.sql` (Debian pg_dump of `twenty_ref.workspace_6n57znb4w89f8r7xudebmf0`, still 39 tables on the live ref, no `accessGroupState`) | **diverges** — the tracked baseline is 1 product table behind BOTH live sides (port live = 41, ref live parity = 41, both `+accessGroupState`). Live-vs-live workspace set is measured-equal; only the tracked artifact drifted | `backend/cc-{port,ref}-ws-tables.txt`, `backend/cc-ref-ws-pgclass-live.txt`, `backend/cc-baseline-tables.txt`, `backend/cc-agstate-cols.txt`, `backend/cc-agstate-constraints.txt` → **CC-16** |
 
 The workspace object schema (the part that matters for record parity) is a clean **measured-equal**:
-byte-for-byte identical tables and column signatures on both sides. The core-plane differences are real
-but explainable: the port drops two TypeORM bookkeeping tables and adds four of its own persistence
-tables (a SQL job queue, a SQL database-event audit, message view, short-link click). The one actionable
-finding is **MIG-3**: the repo's own `workspace-schema-2.61.0.sql` baseline is stale by `accessGroupState`
-relative to both the live port and the reference.
+byte-for-byte identical tables and column signatures on both live sides (41 rows each including our
+`_probe` fixture, 40 real each after excluding it; 880 columns each, diff 0). The core-plane
+differences are real but explainable: the port drops two TypeORM bookkeeping tables and adds four of
+its own persistence tables (a SQL job queue, a SQL database-event audit, message view, short-link
+click) → CC-17. The one actionable finding is **CC-16**: the repo's own
+`workspace-schema-2.61.0.sql` baseline is a Debian-postgres pg_dump of `twenty_ref.workspace_6n57znb4…`
+(one of 52 reference workspaces, still 39 tables), taken **before** the reference's `accessGroupState`
+migration ran. Both live sides (port `51n8pnn…` and current ref parity `17jjf9u2…`) carry
+`accessGroupState` with identical column types + pkey + id check constraint, and no materialized views
+sit behind it — so it is a real product table present on both sides, NOT a port-only divergence.
+Live-vs-live workspace table set: 0 port-only, 0 ref-only.
 
 ## TIER 6 — WEBHOOKS (metadata plane, live two-sided)
 
@@ -8497,8 +8504,8 @@ Port side live.
 
 | # | state | measured divergence | anchor | who can close it |
 | --- | --- | --- | --- | --- |
-| CC-16 | OPEN | Tracked workspace baseline is one table short of what the port actually migrates and of the reference — `workspace-schema-2.61.0.sql` declares **39** tables but the live parity workspace has **40** real tables (`+accessGroupState`, present in both ref `workspace_17jjf9u2` and port `workspace_51n8`) | `rust/baseline/workspace-schema-2.61.0.sql` (39 CREATE TABLE); live `nudge_ui_parity.workspace_51n8pnntqxxbuzejsyqz4ltnn.accessGroupState` | migrations/baseline owner — re-dump the baseline to include `accessGroupState` so the tracked artifact matches the provisioned schema |
-| CC-17 | OPEN-EVIDENCE | Core-plane extra tables on the port vs the reference — the port persists a SQL job queue and a SQL event audit the reference keeps outside core: port-only `queueJob` (30 cols), `databaseEvent` (18 cols), `messageView`, `shortLinkClick`; reference-only `_typeorm_migrations`, `_typeorm_generated_columns_and_materialized_views` | port core tables (`information_schema` on `nudge_ui_parity.core`); no single `.rs` (schema built in `query/...` migration + `queue/`, `webhook/queue.rs`) | architecture owner — decide whether these are intentional port storage choices (then document them as a known, non-parity divergence) or must move to Redis like the reference |
+| CC-16 | OPEN | **Live-vs-live workspace table SET is measured-equal (0 port-only, 0 ref-only, 41==41 rows incl. `_probe` = 40 real each)**. The DIVERGENCE is between the tracked baseline artifact and BOTH live sides: `workspace-schema-2.61.0.sql` (Debian-postgres 16.16 pg_dump of the ref's workspace `6n57znb4w89f8r7xudebmf0`, 39 CREATE TABLE) is **1 product table behind** the CURRENT live reference parity workspace (`17jjf9u2…`, 41 with `_probe`) and the live port parity workspace (`51n8pnn…`, 41 with `_probe`) — the missing table is `accessGroupState` (`id smallint NOT NULL`, `generation bigint NOT NULL`, `materializedGeneration integer NOT NULL`, `accessGroupState_pkey`, `accessGroupState_id_check`, 0 materialized views on either side). This is NOT a port-only divergence and NOT the same class as CC-17 | `rust/baseline/workspace-schema-2.61.0.sql` (39 CREATE TABLE; header `Dumped from database version 16.16 (Debian 16.16-1.pgdg13+1)` → dumped from a workspace on the `twenty-ref` container's shared `infra-db-1` Postgres, database `twenty_ref`). Port live schema: `nudge_ui_parity.workspace_51n8pnntqxxbuzejsyqz4ltnn`. Ref live schema: `twenty_ref.workspace_17jjf9u2w16ju9hkk0noxopgi`. Ref source-of-baseline schema (still exists, still 39 tables, still no `accessGroupState`): `twenty_ref.workspace_6n57znb4w89f8r7xudebmf0`. Captures: `backend/cc-{port,ref}-ws-tables.txt` (41 rows each), `backend/cc-ref-ws-pgclass-live.txt` (41, fresh), `backend/cc-{port,ref}-baseline-tables.txt` (39), `backend/cc-agstate-cols.txt` (port + ref, identical), `backend/cc-agstate-constraints.txt` (port + ref, identical pkey+check), `backend/cc-{port,ref}-sig.txt` (880 cols each, diff 0). Reference measured: 40 real workspace tables (excluding our `_probe`); the port matches at 40 real | migrations/baseline owner — re-dump the tracked baseline from a reference workspace that has run 2.61.0's `accessGroupState` migration (e.g. `workspace_17jjf9u2…`) so the artifact matches what BOTH live sides currently carry. Do NOT add the table to the port (it already has it) and do NOT drop it (the reference has it too) |
+| CC-17 | OPEN-EVIDENCE | **Core-plane set divergence, both directions measured.** Port-only core tables: `queueJob` (30 cols), `databaseEvent` (18 cols), `messageView`, `shortLinkClick` — SQL-backed queue/event persistence the reference keeps in Redis/BullMQ + no core table. Reference-only core tables: `_typeorm_migrations`, `_typeorm_generated_columns_and_materialized_views` — TypeORM bookkeeping (port is Rust, uses its own migration mechanism). Shared core set (81 tables) has 0 column-shape differences | No single `.rs` — schema built across `rust/crates/server/src/query/**` migration + `queue/**` + `webhook/queue.rs` + `events/**`. Port captures: `backend/cc-port-core-tables.txt`, `backend/cc-port-core-cols.txt`. Reference captures: `backend/cc-ref-core-tables.txt`, `backend/cc-ref-core-cols.txt`. Reference measured: **0** port-only tables in core (queue/event/messageView/shortLinkClick absent from `twenty_ref.core`); **2** ref-only tables (`_typeorm_migrations`, `_typeorm_generated_columns_and_materialized_views`) | architecture owner — decide whether the port's SQL-backed queue/event tables are intentional storage choices (then document as a known non-parity divergence, not a bug) or must move to Redis like the reference |
 
 ### Backend CEILING — webhook delivery wire contract
 
@@ -8511,6 +8518,69 @@ the same header name is **NOT measured** — it is only observable from the refe
 which cannot be read without firing a delivery. So this is recorded as a **CEILING**, explicitly **not** a
 `diverges`: claiming a header mismatch here would require a two-sided capture this census cannot take
 read-only.
+
+### Backend closures (live two-sided, `/metadata` introspection)
+
+**Env fingerprint:** reference `127.0.0.1:3001` (parity-workspace Host), token minted via tracked
+`mint-reference-token.py` (len 668); port = the census-built binary (`/tmp/nudge-target-coverage-census`,
+cold `-j 1` build), booted on private **:3061** against `nudge_ui_parity`, token via
+`mint-port-token.py` (len 590). Never `:3040`, never `test-workspace.sh`, never the canonical
+`rust/target`. Captured 2026-12-05 while gate BL was running (low-footprint build, own target dir).
+
+| leg | reference | port | verdict |
+| --- | --- | --- | --- |
+| Metadata **query roots** | 162 | 162 | **measured-equal** (exact set match, `set(ref)==set(port)`) |
+| Metadata **mutation roots** | 299 | 299 | **measured-equal** (exact set match) |
+| Metadata **subscription roots** | 5 (`onEventSubscription`, `logicFunctionLogs`, `onAgentChatEvent`, `eventLogsLive`, `exportRecords`) | 5 (same names) | **measured-equal** (exact set match) |
+| **Webhook CRUD roots** | `webhook`, `webhooks`, `createWebhook`, `deleteWebhook`, `updateWebhook` | same | **measured-equal** on the ROOT set |
+| **Webhook input types** | `CreateWebhookInput` = `id, targetUrl, operations, description, secret, roleId`; `UpdateWebhookInput` = `id, update`; `UpdateWebhookInputUpdates` = `targetUrl, operations, description, secret, roleId` | identical field sets | **measured-equal** |
+| **EventSubscription shape** | 4 fields `eventStreamId, objectRecordEventsWithQueryIds, metadataEvents, queueJobEvents` | identical field set | **measured-equal** on the EventSubscription field list |
+| **Job queue root set** | `getJobs(jobIds: [String!]!)` → `[JobStatus!]!`, `enqueueJobs` → `EnqueueJobsResult` | same root names, same list/non-null wrappers | **measured-equal** |
+| **JobStatus type** | 8 fields `jobId, state, attemptsMade, failedReason, progress, enqueuedAt, startedAt, finishedAt` | 8 identical fields | **measured-equal** |
+| **JobState ENUM** | 7 values `COMPLETED, FAILED, ACTIVE, WAITING, DELAYED, PRIORITIZED, WAITING_CHILDREN` | 7 identical values (order-independent set match) | **measured-equal** |
+| **EnqueueJobsResult / EnqueueJobInput / EnqueueJobItemInput** | 6 / 5 / 2 fields respectively | same field sets | **measured-equal** |
+| **Permission mutation root set** | `upsertObjectPermissions`, `upsertFieldPermissions`, `upsertRowLevelPermissionRules`, `upsertPermissionFlags`, `approveApplicationIframeMediaPermissions`, `updateWorkspaceIframeMediaPermissions` | same | **measured-equal** on the root set |
+| **Object/Field/RowLevelPermissionRule + Input types + Predicate/Group** | 9 / 7 / 7 fields + inputs | same field sets | **measured-equal** |
+| **RecordPermissionsResult / RecordPermissionsDTO / PermissionFlagType** | 3 / 4 / ENUM 27 | same | **measured-equal** |
+
+So the metadata-plane **root** parity is exact on both counts and sets for all four tiers, and every
+present type carries the reference's field names. The **object return types** are where the port
+diverges — see CC-19..CC-22 below.
+
+### Backend divergence rows (open-task convention)
+
+| # | state | measured divergence | anchor | who can close it |
+| --- | --- | --- | --- | --- |
+| CC-19 | OPEN | The port's `/metadata` plane **has no `Webhook` OBJECT type** — `__type(name:"Webhook")` returns null and the port's type list does not carry the name — even though `createWebhook` / `deleteWebhook` / `updateWebhook` / `webhook` / `webhooks` roots resolve. **Reference measured**: `Webhook` object with 10 fields `id targetUrl operations description secret applicationId createdAt updatedAt deletedAt role` | `rust/crates/server/src/metadata/api/selection.rs` (`schema_type_specs` has no `"Webhook"` entry; the mutations at `:4610`/`:4616`/`:4626` declare `Webhook!` as a return type name; the query roots at `:7476` `webhook(id:UUID!)` return the same missing name). **Captures**: reference `backend/cc-ref-schema-metadata.json` (the type appears in `__schema.types`) + `backend/cc-ref-types.json` (`__type(name:"Webhook")` non-null, 10 fields listed); port `backend/cc-port-schema-metadata.json` (name absent) + `backend/cc-port-types.json` (`__type(name:"Webhook")` = null) + `backend/cc-port-typenames.txt` (full name list) | meta-converge lane — declare the `Webhook` object type in `schema_type_specs()` with the 10 reference fields so a client introspecting the mutation return shape sees it |
+| CC-20 | OPEN | Five event payload OBJECT types the reference declares are **absent** on the port's `/metadata` type list: `ObjectRecordEvent` (ref 6 fields `action objectNameSingular recordId userId workspaceMemberId properties`), `ObjectRecordEventProperties` (ref field set present), `ObjectRecordEventWithQueryIds` (ref present), `MetadataEvent` (ref 5 fields `type metadataName recordId properties updatedCollectionHash`), `EventLogPageInfo` (ref present). The `EventSubscription` field names (4) match, but the return types are not introspectable | `rust/crates/server/src/metadata/api/selection.rs` (only `MetadataEventAction` and the `EventSubscription` field names exist; the payload object types are not registered). **Captures**: reference `backend/cc-ref-schema-metadata.json` + `backend/cc-ref-types2.json` (5 `__type(name:…)` all non-null); port `backend/cc-port-schema-metadata.json` + `backend/cc-port-types2.json` (5 `__type(name:…)` all null) | meta-converge lane (event-stream sub-scope) — declare the 5 payload types so a subscription consumer can introspect the record/metadata event shape |
+| CC-21 | OPEN | `EnqueuedJob` OBJECT type **absent** on the port's `/metadata` type list. **Reference measured**: `EnqueuedJob` with 2 fields `jobId, sizeBytes` (returned inside `EnqueueJobsResult.jobs`) | `rust/crates/server/src/metadata/api/selection.rs` (no `EnqueuedJob` in the specs; `EnqueueJobsResult.jobs` field refers to a name that isn't in the type list — see `:4382`). **Captures**: reference `backend/cc-ref-schema-metadata.json` + `backend/cc-ref-job.json` (the `EnqueuedJob` `__type` non-null, 2 fields); port `backend/cc-port-schema-metadata.json` + `backend/cc-port-job.json` (`__type(name:"EnqueuedJob")` = null) | meta-converge lane (job-queue sub-scope) — declare `EnqueuedJob` in the metadata schema so `enqueueJobs{jobs{...}}` is introspectable |
+| CC-22 | OPEN | Four permission-related OBJECT types the reference declares are **absent** on the port's `/metadata` type list. **Reference measured**: `PermissionFlag` (10 fields `id universalIdentifier key label description icon permissionType applicationId createdAt updatedAt`), `MarketplaceAppRoleObjectPermission` (present in ref type list), `MarketplaceAppRoleFieldPermission` (present in ref type list), `UpsertRowLevelPermissionRulesResult` (return type of `upsertRowLevelPermissionRules`). The core CRUD permission shapes (`ObjectPermission`, `FieldPermission`, `RowLevelPermissionRule` + inputs + `RowLevelPermissionPredicate`/`Group` + `RecordPermissionsResult`/`RecordPermissionsDTO` + `PermissionFlagType` enum) all match field-for-field on the port | `rust/crates/server/src/metadata/api/selection.rs` (spec table has `PermissionFlagType`/`RolePermissionFlag` but not `PermissionFlag`; `upsertRowLevelPermissionRules` return shape at `:7616` not declared as an object). **Captures**: reference `backend/cc-ref-schema-metadata.json` + `backend/cc-ref-types2.json`; port `backend/cc-port-schema-metadata.json` + `backend/cc-port-mut-rt.json` (mutation `__type` result showing the referenced names are not in the type list) + `backend/cc-port-types2.json` | meta-converge lane (permissions sub-scope) — declare the 4 missing object types |
+| CC-23 | OPEN-EVIDENCE | Port `/metadata` plane has **603 introspectable types vs the reference's 730** (aggregate: 129 ref-only types, 2 port-only `Timestamp`/`Void`). CC-19..CC-22 name the 11 objective-required families; the wider 129 are out of scope here | **Captures**: reference `backend/cc-ref-schema-metadata.json` (`__schema.types` non-null list = 730 names), port `backend/cc-port-schema-metadata.json` (603 names), port `backend/cc-port-typenames.txt` (sorted list). The set-diff and per-family `__type(name:)` null/non-null checks that produce CC-19..CC-22 live in the same files. Port anchor: `metadata/api/selection.rs::schema_type_specs()` (aggregate) | meta-converge lane — this is the aggregate behind CC-19..CC-22; the 11 named families are the concrete objective rows, the wider 129 need their own follow-up census |
+
+### Backend ceilings (with reason)
+
+| # | state | measured item | why CEILING |
+| --- | --- | --- | --- |
+| CC-18 | CEILING | Webhook DELIVERY wire contract (headers, method, signature scheme, payload body) | The reference capability required is: fire a real webhook delivery on `twenty-ref` and read its outbound HTTP request from a listener. Firing requires either (a) a `createWebhook`/`updateWebhook` **mutation** on the reference (writes to `twenty_ref.public.webhook` + schedules delivery) or (b) reaching the reference's outbound HTTP layer directly, which lives inside the `twenty-ref` container. Both mutate reference state or bypass the objective's read-only GraphQL/REST surface. The reference's `Webhook` CONFIG object fields (10, listed in the tier-6 table) are already measured two-sided. Port source-derived (`sender.rs:127` POST + `:140-150` `X-Twenty-Webhook-{Signature,Timestamp,Nonce,Delivery-Id}`, `signature.rs:5-14` HMAC-SHA256). **Not asserting `X-Magic-Secret-Key` as the ref's header — prior knowledge, not measured** |
+| CC-24 | CEILING | Live EVENTS emission shapes (`ObjectRecordEvent` / `MetadataEvent` **runtime values**) | The reference capability required is: publish a real event on `twenty-ref` and read it off `onEventSubscription`. Publishing requires either (a) a record mutation (`updateOnePerson`/`createOnePerson`/`deleteOnePerson` write to `twenty_ref.workspace_17jjf9u2.person`, which is forbidden — the reference DB is read-only) or (b) a metadata mutation (`createOneField`/`updateOneObject`) that writes to `twenty_ref.workspace_17jjf9u2` metadata tables (also forbidden). No read-only subscription-only path exists — `onEventSubscription` yields only when a real event is on the wire. The event TYPE shapes and field lists (EventSubscription 4 fields, ObjectRecordEvent 6 fields, MetadataEvent 5 fields) ARE measured two-sided via introspection (see CC-20) |
+| CC-25 | CEILING | Live JOB-QUEUE runtime message shapes (BullMQ payload bytes on the reference's queues) | The reference capability required is: enqueue a real job on `twenty-ref` and read the queue contents. Enqueuing needs an `enqueueJobs`/`TriggerAddPeopleToMessageListJob` **mutation** on the reference (writes into `infra-redis-1`'s BullMQ keyspace — mutates reference state), or a real record mutation that triggers an automatic job. Reading `infra-redis-1` directly is the shared Redis (per agents.md it's the fleet's, not the reference's private store); the reference's own queue keyspace mixes with the port's under that shared instance. Neither path is a read-only GraphQL/REST surface on the reference. The queue TYPE shapes (JobStatus 8 fields, JobState 7 enum values, EnqueueJobsResult 6 fields) ARE measured two-sided via `/metadata` introspection |
+
+### Final per-tier counts
+
+| tier | items | measured-equal | diverges | not-measured / ceiling |
+| --- | --- | --- | --- | --- |
+| 5 Migrations | 6 | 3 | 3 (MIG-1..MIG-3) | 0 |
+| 6 Webhooks | 3 | 2 (roots, inputs) | 1 (CC-19 `Webhook` object absent) | 1 (CC-18 delivery wire contract, CEILING) |
+| 7 Events | 3 | 2 (subscription roots, EventSubscription shape) | 1 (CC-20 five payload types absent) | 1 (CC-24 live emission, CEILING) |
+| 8 Job queue | 4 | 3 (roots, JobStatus/JobState, Enqueue inputs/result) | 1 (CC-21 EnqueuedJob absent) | 1 (CC-25 live queue content, CEILING) |
+| 9 Permissions | 3 | 2 (roots, core CRUD shapes) | 1 (CC-22 four permission types absent) | 0 |
+
+**Net:** the metadata-plane ROOT surface is exactly equal on both sides (162/299/5, same names). The
+divergence pattern is precise: **the port declares the CRUD mutations, the subscription roots, the
+input types and the response wrappers — but not several of the OBJECT return types** (`Webhook`, the
+five event payload types, `EnqueuedJob`, `PermissionFlag` and three siblings). That is why
+`__type(name:"Webhook")` returns null while `createWebhook` is listed as a root: the root references a
+type name that is not in the port's type registry.
 <!-- END GENERATED coverage-census-rows -->
 <!-- BEGIN GENERATED front-ui-rows -->
 ## How to splice this file into `rust/UI_PARITY.md`
@@ -8869,6 +8939,15 @@ ends `FLIP_DONE every census leg went red and restored green` with `CENSUS_FLIP_
 `git status` after the run shows no `.rs` difference — the tree the pins pass on is the tree that gets
 pushed.
 <!-- END GENERATED front-ui-rows -->
+
+<!-- BEGIN GENERATED coordinator-rows -->
+## Open tasks the coordinator owns (measured two-sided, filed by the lane that measured them)
+
+| # | state | measured divergence | anchor | who can close it |
+| --- | --- | --- | --- | --- |
+| CO-1 | OPEN | `resendWorkspaceInvitation` on the /metadata plane: the port's error envelope carries `extensions.subCode = "INVALID_INVITATION"` where the reference carries NO `subCode` key (same code, same message, same userFriendlyMessage) | the port writer `rust/crates/server/src/metadata/api.rs:112` (`from_auth_error` ends with an unconditional `mapped.with_sub_code(error.code)`); the subCode's origin `rust/crates/server/src/auth/account_tokens.rs:1553` and `:1556`; forwarded at `rust/crates/server/src/metadata/api/handlers.rs:2073`; the existing pin at `handlers.rs:8055` asserts only `(code, message)` and never the ABSENCE of `extensions.subCode`, so the divergence is unpinned | meta-converge lane (the envelope writer and the pin) plus a new `error-subCode` leg in `rust/tools/api-surface-diff.py` so the class is SCORED, not just pinned. Evidence: `rust/parity/auth-transport-2/resend-error-contract-2026-12-05/ROW.md` |
+<!-- END GENERATED coordinator-rows -->
+
 The managed block is the batch U pre-merge snapshot (2026-12-03, artifact
 `rust/parity/backend/api-surface-diff-2026-12-03-batchU-seeded.json`), measured the way
 `differ-fidelity-run.sh` prescribes: `rust/target/debug/nudge-server` built 17:54 (the tree is main
