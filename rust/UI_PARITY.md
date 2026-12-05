@@ -7510,7 +7510,7 @@ scored by this instrument.
 Each difference needs its own two-sided capture before it can close a row: the instrument's grid
 map still points at different nodes on the two sides (the port renders `th.record-table-cell` with
 no `role=columnheader` / `role=cell`), so a difference on the port's side can be the port's node
-and the reference's the other one.<!-- END GENERATED ui-parity-diff -->
+<!-- END GENERATED ui-parity-diff -->
 
 ## Provenance and what is NOT claimed
 
