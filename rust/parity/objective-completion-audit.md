@@ -292,3 +292,36 @@ Still open, with the owner:
 - **Animation / transition / duration / easing tier**: evidence exists in `rust/parity/ui/` but was measured on the
   2026-12-01 tree, so it is NOT a row about the current tree until it is re-measured; the `GENERATED
   motion-parity-diff` block says so and lists the icon-tier rows that ARE measured.
+
+## Refresh 2026-12-05 05:36 — batch BA/BB published; the API ledger is 29 rows; five lanes are running
+
+Published state: `origin/main` = `bc01c13e` (the gated publish `882ee302` plus the ledger-splice repair).
+Gate evidence on fold tip `31cf5e7f`: `FMT_RC=0`, `CLIPPY_RC=0`, three wasm clippy legs 0,
+`HARNESS_RC=0`, `HARNESS_RESULT_LINES=11`, 3565 passed / 0 FAILED, `GATE_DONE`; instrument
+`BUILD_RC=0`, `BIN_FRESH=1`, `SEED_RC=0`, `MEASURE_RC=0`; verdict logs tracked under
+`rust/parity/batch-ba/gate-2026-12-05-round1/`.
+
+Measured API-surface ledger: **36 -> 29 rows / 29 groups** (label `2026-12-05-31cf5e7f-seeded`).
+
+| family | rows | what it says | owner |
+| --- | --- | --- | --- |
+| `root-op-extra` | 4 | the PORT serves a root/result type the REFERENCE has no counterpart for — `metadata/api/selection.rs:4245` (`[RecordPermissionsResult!]!`), `:4300` (`FileUploadTarget!`), `:4329` (`FileWithSignedUrl!`), `metadata/builders.rs:96` (`SearchResultConnection!`) | meta-converge lane |
+| `rest-route-extra` | 25 | the reference cannot route the path for ANY method the port registers, and the port answers anyway — `account_tokens.rs:58/:62/:66`, `routes.rs:19..:25`, `sso.rs:135`, `two_factor.rs:1845..:1853`, `workspace_lifecycle.rs:1577..:1581` | auth-transport lane |
+
+Two splice defects in the ledger itself were found and repaired in `bc01c13e`: the api-surface
+block had LOST its BEGIN marker to a substring match (a prose sentence embedding the literal marker
+matched first), and the ui-parity block carried a NESTED duplicate marker pair. `sync_ui_parity`
+now matches whole marker lines; the published ledger carries exactly one pair per generated block.
+
+Lanes running for the next batch (model `efficient`, exclusive file ownership): meta-converge
+`9162a9af`, core-introspection `83964a70`, front-ui `fa9e2d22`, auth-transport `5298ab07` (takeover
+of the `runtimeState: error` session `c63f9ed8`), coverage-census `aa0c35f8`.
+
+Tiers that have NO measurement yet (the census lane is producing that inventory now, from the live
+reference, two-sided): the workflow engine (23 action types, 4 trigger kinds, Handlebars variable
+resolution), AI agents / skills / MCP surfaces, app behaviour (modal, toast, side panel, command
+menu, drag, cursor/focus) and every remaining page / panel / settings screen.
+
+**The objective is NOT achieved**: 29 measured API rows are open, the UI tier has 4 open families
+(toast 5, password 4, objects 68) plus 2 honest NOT_MEASURED rows (signin, welcome-common), and four
+objective tiers have no measurement at all.
