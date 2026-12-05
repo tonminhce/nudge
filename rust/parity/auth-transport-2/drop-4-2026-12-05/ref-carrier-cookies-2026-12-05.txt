@@ -1,0 +1,22 @@
+=== REFERENCE /metadata auth carriers, rejection path only (nothing here can write a row)
+  signUp                           http=200 set-cookie=None
+      code=GRAPHQL_VALIDATION_FAILED subCode=None message=Field "signUp" of type "AvailableWorkspacesAndAccessTokens!" must have a selection of subf
+      why-safe=empty input cannot create anything
+  signOut                          http=200 set-cookie=None
+      data={"signOut": true}
+      why-safe=no credential presented
+  renewToken                       http=200 set-cookie=None
+      code=GRAPHQL_VALIDATION_FAILED subCode=None message=Field "renewToken" of type "AuthTokens!" must have a selection of subfields.
+      why-safe=token cannot resolve
+  getAuthTokensFromLoginToken      http=200 set-cookie=None
+      code=GRAPHQL_VALIDATION_FAILED subCode=None message=Field "getAuthTokensFromLoginToken" of type "AuthTokens!" must have a selection of subfiel
+      why-safe=a literal this long can never be a minted login token
+  getAuthTokensFromOTP             http=200 set-cookie=None
+      code=GRAPHQL_VALIDATION_FAILED subCode=None message=Field "getAuthTokensFromOTP" of type "AuthTokens!" must have a selection of subfields.
+      why-safe=no such user, so no token can be issued
+  initiateOTPProvisioning          http=200 set-cookie=None
+      code=GRAPHQL_VALIDATION_FAILED subCode=None message=Field "initiateOTPProvisioning" of type "InitiateTwoFactorAuthenticationProvisioning!" mus
+      why-safe=provisioning needs a session
+  initiateOTPProvisioning(query form) http=200 set-cookie=None
+      code=GRAPHQL_VALIDATION_FAILED subCode=None message=Cannot query field "initiateOTPProvisioning" on type "Query".
+      why-safe=which operation the reference declares
