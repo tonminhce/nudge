@@ -95,23 +95,29 @@ impl GraphQlError {
             }));
         }
 
-        let mapped = match error.code {
-            "UNAUTHENTICATED" => Self::unauthenticated(message).with_extensions(json!({
-                "subCode": "UNAUTHENTICATED",
-                "userFriendlyMessage": {
-                    "id": AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE_ID,
-                    "message": AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE,
-                },
-            })),
-            "FORBIDDEN_EXCEPTION" | "USER_ALREADY_EXISTS" => Self::forbidden(message),
-            "USER_NOT_FOUND" | "WORKSPACE_NOT_FOUND" => Self::unauthenticated(message),
-            "INVALID_INPUT" => Self::user_input(message),
+        match error.code {
+            "UNAUTHENTICATED" => Self::unauthenticated(message)
+                .with_extensions(json!({
+                    "subCode": "UNAUTHENTICATED",
+                    "userFriendlyMessage": {
+                        "id": AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE_ID,
+                        "message": AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE,
+                    },
+                }))
+                .with_sub_code(error.code),
+            "FORBIDDEN_EXCEPTION" | "USER_ALREADY_EXISTS" => {
+                Self::forbidden(message).with_sub_code(error.code)
+            }
+            "USER_NOT_FOUND" | "WORKSPACE_NOT_FOUND" => {
+                Self::unauthenticated(message).with_sub_code(error.code)
+            }
+            "INVALID_INPUT" => Self::user_input(message).with_sub_code(error.code),
             "TWO_FACTOR_AUTHENTICATION_VERIFICATION_REQUIRED"
-            | "TWO_FACTOR_AUTHENTICATION_PROVISION_REQUIRED" => Self::unauthenticated(message),
+            | "TWO_FACTOR_AUTHENTICATION_PROVISION_REQUIRED" => {
+                Self::unauthenticated(message).with_sub_code(error.code)
+            }
             _ => Self::internal(message),
-        };
-
-        mapped.with_sub_code(error.code)
+        }
     }
 }
 

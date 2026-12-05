@@ -1,0 +1,15 @@
+{
+ "origin_host_label": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "workspaceId": "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2",
+ "token_length": 668,
+ "control_bogus_mutation": {
+  "errors": [
+   {
+    "message": "Cannot query field \"getAuthTokensFromLoginToken\" on type \"Query\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   }
+  ]
+ }
+}
