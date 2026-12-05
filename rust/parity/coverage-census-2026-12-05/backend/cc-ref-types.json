@@ -1,0 +1,384 @@
+{
+  "_plane": "metadata",
+  "_host": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "result": {
+    "data": {
+      "webhook": {
+        "name": "Webhook",
+        "kind": "OBJECT",
+        "inputFields": null,
+        "fields": [
+          {
+            "name": "id",
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "UUID"
+              }
+            }
+          },
+          {
+            "name": "targetUrl",
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "String"
+              }
+            }
+          },
+          {
+            "name": "operations",
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "LIST",
+                "name": null
+              }
+            }
+          },
+          {
+            "name": "description",
+            "type": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            }
+          },
+          {
+            "name": "secret",
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "String"
+              }
+            }
+          },
+          {
+            "name": "applicationId",
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "UUID"
+              }
+            }
+          },
+          {
+            "name": "createdAt",
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "DateTime"
+              }
+            }
+          },
+          {
+            "name": "updatedAt",
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "DateTime"
+              }
+            }
+          },
+          {
+            "name": "deletedAt",
+            "type": {
+              "kind": "SCALAR",
+              "name": "DateTime",
+              "ofType": null
+            }
+          },
+          {
+            "name": "role",
+            "type": {
+              "kind": "OBJECT",
+              "name": "Role",
+              "ofType": null
+            }
+          }
+        ]
+      },
+      "whInput": {
+        "name": "CreateWebhookInput",
+        "kind": "INPUT_OBJECT",
+        "inputFields": [
+          {
+            "name": "id",
+            "type": {
+              "kind": "SCALAR",
+              "name": "UUID",
+              "ofType": null
+            }
+          },
+          {
+            "name": "targetUrl",
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "name": "String"
+              }
+            }
+          },
+          {
+            "name": "operations",
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "name": null
+              }
+            }
+          },
+          {
+            "name": "description",
+            "type": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            }
+          },
+          {
+            "name": "secret",
+            "type": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            }
+          },
+          {
+            "name": "roleId",
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "name": "UUID"
+              }
+            }
+          }
+        ]
+      },
+      "evtSub": {
+        "name": "EventSubscription",
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "eventStreamId"
+          },
+          {
+            "name": "objectRecordEventsWithQueryIds"
+          },
+          {
+            "name": "metadataEvents"
+          },
+          {
+            "name": "queueJobEvents"
+          }
+        ]
+      },
+      "objRecEvt": {
+        "name": "ObjectRecordEvent",
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "action"
+          },
+          {
+            "name": "objectNameSingular"
+          },
+          {
+            "name": "recordId"
+          },
+          {
+            "name": "userId"
+          },
+          {
+            "name": "workspaceMemberId"
+          },
+          {
+            "name": "properties"
+          }
+        ]
+      },
+      "metaEvt": {
+        "name": "MetadataEvent",
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "type"
+          },
+          {
+            "name": "metadataName"
+          },
+          {
+            "name": "recordId"
+          },
+          {
+            "name": "properties"
+          },
+          {
+            "name": "updatedCollectionHash"
+          }
+        ]
+      },
+      "job": {
+        "name": "EnqueuedJob",
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "jobId"
+          },
+          {
+            "name": "sizeBytes"
+          }
+        ]
+      },
+      "jobState": {
+        "name": "JobState",
+        "kind": "ENUM",
+        "fields": null
+      },
+      "jobStatus": {
+        "name": "JobStatus",
+        "kind": "OBJECT",
+        "enumValues": null
+      },
+      "objPerm": {
+        "name": "ObjectPermission",
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "objectMetadataId"
+          },
+          {
+            "name": "canReadObjectRecords"
+          },
+          {
+            "name": "canUpdateObjectRecords"
+          },
+          {
+            "name": "canSoftDeleteObjectRecords"
+          },
+          {
+            "name": "canDestroyObjectRecords"
+          },
+          {
+            "name": "unreadableFields"
+          },
+          {
+            "name": "uneditableFields"
+          },
+          {
+            "name": "rowLevelPermissionPredicates"
+          },
+          {
+            "name": "rowLevelPermissionPredicateGroups"
+          }
+        ]
+      },
+      "fldPerm": {
+        "name": "FieldPermission",
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "id"
+          },
+          {
+            "name": "objectMetadataId"
+          },
+          {
+            "name": "fieldMetadataId"
+          },
+          {
+            "name": "roleId"
+          },
+          {
+            "name": "rowLevelPermissionPredicateGroupId"
+          },
+          {
+            "name": "canReadFieldValue"
+          },
+          {
+            "name": "canUpdateFieldValue"
+          }
+        ]
+      },
+      "rlPerm": {
+        "name": "RowLevelPermissionRule",
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "id"
+          },
+          {
+            "name": "objectMetadataId"
+          },
+          {
+            "name": "canCreateRecords"
+          },
+          {
+            "name": "canReadRecords"
+          },
+          {
+            "name": "canUpdateRecords"
+          },
+          {
+            "name": "canSoftDeleteRecords"
+          },
+          {
+            "name": "canDestroyRecords"
+          }
+        ]
+      },
+      "permFlag": {
+        "name": "PermissionFlag",
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "id"
+          },
+          {
+            "name": "universalIdentifier"
+          },
+          {
+            "name": "key"
+          },
+          {
+            "name": "label"
+          },
+          {
+            "name": "description"
+          },
+          {
+            "name": "icon"
+          },
+          {
+            "name": "permissionType"
+          },
+          {
+            "name": "applicationId"
+          },
+          {
+            "name": "createdAt"
+          },
+          {
+            "name": "updatedAt"
+          }
+        ]
+      }
+    }
+  }
+}
