@@ -1,0 +1,318 @@
+{
+  "ts": "2026-12-05T19:25:34Z",
+  "per_type": {
+    "Webhook": {
+      "ref_n_fields": 10,
+      "ref_fields": [
+        "id",
+        "targetUrl",
+        "operations",
+        "description",
+        "secret",
+        "applicationId",
+        "createdAt",
+        "updatedAt",
+        "deletedAt",
+        "role"
+      ],
+      "port": {
+        "_present": true,
+        "kind": "OBJECT",
+        "fields": [
+          "applicationId",
+          "createdAt",
+          "deletedAt",
+          "description",
+          "id",
+          "operations",
+          "role",
+          "secret",
+          "targetUrl",
+          "updatedAt"
+        ],
+        "n_fields": 10
+      },
+      "port_n_fields": 10,
+      "verdict": "PORT_ORDER_DIFF"
+    },
+    "ObjectRecordEvent": {
+      "ref_n_fields": 6,
+      "ref_fields": [
+        "action",
+        "objectNameSingular",
+        "recordId",
+        "userId",
+        "workspaceMemberId",
+        "properties"
+      ],
+      "port": {
+        "_present": true,
+        "kind": "OBJECT",
+        "fields": [
+          "action",
+          "objectNameSingular",
+          "properties",
+          "recordId",
+          "userId",
+          "workspaceMemberId"
+        ],
+        "n_fields": 6
+      },
+      "port_n_fields": 6,
+      "verdict": "PORT_ORDER_DIFF"
+    },
+    "ObjectRecordEventProperties": {
+      "ref_n_fields": 4,
+      "ref_fields": [
+        "updatedFields",
+        "before",
+        "after",
+        "diff"
+      ],
+      "port": {
+        "_present": true,
+        "kind": "OBJECT",
+        "fields": [
+          "after",
+          "before",
+          "diff",
+          "updatedFields"
+        ],
+        "n_fields": 4
+      },
+      "port_n_fields": 4,
+      "verdict": "PORT_ORDER_DIFF"
+    },
+    "ObjectRecordEventWithQueryIds": {
+      "ref_n_fields": 2,
+      "ref_fields": [
+        "queryIds",
+        "objectRecordEvent"
+      ],
+      "port": {
+        "_present": true,
+        "kind": "OBJECT",
+        "fields": [
+          "objectRecordEvent",
+          "queryIds"
+        ],
+        "n_fields": 2
+      },
+      "port_n_fields": 2,
+      "verdict": "PORT_ORDER_DIFF"
+    },
+    "MetadataEvent": {
+      "ref_n_fields": 5,
+      "ref_fields": [
+        "type",
+        "metadataName",
+        "recordId",
+        "properties",
+        "updatedCollectionHash"
+      ],
+      "port": {
+        "_present": true,
+        "kind": "OBJECT",
+        "fields": [
+          "metadataName",
+          "properties",
+          "recordId",
+          "type",
+          "updatedCollectionHash"
+        ],
+        "n_fields": 5
+      },
+      "port_n_fields": 5,
+      "verdict": "PORT_ORDER_DIFF"
+    },
+    "EventLogPageInfo": {
+      "ref_n_fields": 2,
+      "ref_fields": [
+        "endCursor",
+        "hasNextPage"
+      ],
+      "port": {
+        "_present": true,
+        "kind": "OBJECT",
+        "fields": [
+          "endCursor",
+          "hasNextPage"
+        ],
+        "n_fields": 2
+      },
+      "port_n_fields": 2,
+      "verdict": "PORT_MATCHES"
+    },
+    "EnqueuedJob": {
+      "ref_n_fields": 2,
+      "ref_fields": [
+        "jobId",
+        "sizeBytes"
+      ],
+      "port": {
+        "_present": true,
+        "kind": "OBJECT",
+        "fields": [
+          "jobId",
+          "sizeBytes"
+        ],
+        "n_fields": 2
+      },
+      "port_n_fields": 2,
+      "verdict": "PORT_MATCHES"
+    },
+    "PermissionFlag": {
+      "ref_n_fields": 10,
+      "ref_fields": [
+        "id",
+        "universalIdentifier",
+        "key",
+        "label",
+        "description",
+        "icon",
+        "permissionType",
+        "applicationId",
+        "createdAt",
+        "updatedAt"
+      ],
+      "port": {
+        "_present": true,
+        "kind": "OBJECT",
+        "fields": [
+          "applicationId",
+          "createdAt",
+          "description",
+          "icon",
+          "id",
+          "key",
+          "label",
+          "permissionType",
+          "universalIdentifier",
+          "updatedAt"
+        ],
+        "n_fields": 10
+      },
+      "port_n_fields": 10,
+      "verdict": "PORT_ORDER_DIFF"
+    },
+    "MarketplaceAppRoleObjectPermission": {
+      "ref_n_fields": 6,
+      "ref_fields": [
+        "universalIdentifier",
+        "objectUniversalIdentifier",
+        "canReadObjectRecords",
+        "canUpdateObjectRecords",
+        "canSoftDeleteObjectRecords",
+        "canDestroyObjectRecords"
+      ],
+      "port": {
+        "_present": true,
+        "kind": "OBJECT",
+        "fields": [
+          "canDestroyObjectRecords",
+          "canReadObjectRecords",
+          "canSoftDeleteObjectRecords",
+          "canUpdateObjectRecords",
+          "objectUniversalIdentifier",
+          "universalIdentifier"
+        ],
+        "n_fields": 6
+      },
+      "port_n_fields": 6,
+      "verdict": "PORT_ORDER_DIFF"
+    },
+    "MarketplaceAppRoleFieldPermission": {
+      "ref_n_fields": 5,
+      "ref_fields": [
+        "universalIdentifier",
+        "objectUniversalIdentifier",
+        "fieldUniversalIdentifier",
+        "canReadFieldValue",
+        "canUpdateFieldValue"
+      ],
+      "port": {
+        "_present": true,
+        "kind": "OBJECT",
+        "fields": [
+          "canReadFieldValue",
+          "canUpdateFieldValue",
+          "fieldUniversalIdentifier",
+          "objectUniversalIdentifier",
+          "universalIdentifier"
+        ],
+        "n_fields": 5
+      },
+      "port_n_fields": 5,
+      "verdict": "PORT_ORDER_DIFF"
+    },
+    "UpsertRowLevelPermissionRulesResult": {
+      "ref_n_fields": 3,
+      "ref_fields": [
+        "rules",
+        "predicates",
+        "predicateGroups"
+      ],
+      "port": {
+        "_present": true,
+        "kind": "OBJECT",
+        "fields": [
+          "predicateGroups",
+          "predicates",
+          "rules"
+        ],
+        "n_fields": 3
+      },
+      "port_n_fields": 3,
+      "verdict": "PORT_ORDER_DIFF"
+    },
+    "McpServerTool": {
+      "ref_n_fields": 4,
+      "ref_fields": [
+        "name",
+        "description",
+        "inputSchema",
+        "annotations"
+      ],
+      "port": {
+        "_present": true,
+        "kind": "OBJECT",
+        "fields": [
+          "annotations",
+          "description",
+          "inputSchema",
+          "name"
+        ],
+        "n_fields": 4
+      },
+      "port_n_fields": 4,
+      "verdict": "PORT_ORDER_DIFF"
+    }
+  },
+  "summary": {
+    "port_name_count_fresh": 615,
+    "ref_name_count_fresh": 730,
+    "ref_only_fresh": 117,
+    "port_only_fresh": 2,
+    "port_only_names_sample": [
+      "Timestamp",
+      "Void"
+    ],
+    "closed_of_twelve": [
+      "Webhook",
+      "ObjectRecordEvent",
+      "ObjectRecordEventProperties",
+      "ObjectRecordEventWithQueryIds",
+      "MetadataEvent",
+      "EventLogPageInfo",
+      "EnqueuedJob",
+      "PermissionFlag",
+      "MarketplaceAppRoleObjectPermission",
+      "MarketplaceAppRoleFieldPermission",
+      "UpsertRowLevelPermissionRulesResult",
+      "McpServerTool"
+    ],
+    "still_absent_of_twelve": [],
+    "pre_fold_port_count": 603,
+    "pre_fold_ref_only": 129
+  }
+}

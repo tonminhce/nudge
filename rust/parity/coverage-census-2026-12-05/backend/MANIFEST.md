@@ -93,3 +93,16 @@ lengths, DB ids, timestamps) recorded in `../ledger-rows.md` and `../report.md`.
 ## Reference-half validity (this pass)
 The reference half is valid: it ran with `/tmp/ref-token-creds.json` (freshly minted by the coordinator at ~17:52Z via `python3 rust/tools/mint-reference-token.py /tmp/nudge-ref-creds.json /tmp/ref-token-new.json && cp /tmp/ref-token-new.json /tmp/ref-token-creds.json`, TTL 29.9 min). My two `/tmp/cc-*.py` instruments detect token expiry by inspecting `payload["errors"][0]["message"]` (never HTTP status — GraphQL returns 200 with an `errors` array on expiry) and abort mid-census; both halves completed with 0 aborts. The prior cf7b18b7 enum-label half is intact (I re-verified the payload before re-capturing).
 
+
+## BM8 post-fold measurement pass (2026-12-06, this session — after coordinator's 19:15Z directive)
+- `post-fold-bm8/re-measure-2026-12-06.json` — per-type live two-sided `__type(name:X)` + aggregate `__schema{types{name}}` on the folded tree (12 entries under `per_type`, plus `summary` with `port_name_count_fresh=615`, `ref_name_count_fresh=730`, `ref_only_fresh=117`, `port_only_fresh=2`).
+- `post-fold-bm8/re-measure.py` — the instrument. Boots 12 single-root `__type` per side (port's `/metadata` rejects multi-root) + 2 aggregate `__schema` calls.
+- `post-fold-bm8/ref-typenames-fresh.txt` — the 730 reference type names from this pass (matches the pre-fold `cc-23-ref-types-kinds.json` byte-for-byte; used to prove the reference bearer was still alive at 19:25Z).
+- `post-fold-bm8/ref-mcp-shape.json` — live reference `__type(name:"McpServerTool")` capture; `McpServerTool` was NOT in the saved `rust/parity/metadata-missing-types/ref-type-shapes.json` seed set, so this is the reference side probed live under the 19:11Z bearer.
+- `post-fold-bm8/boot-and-login.sh` — the sign-in → workspace-login-token → `getAuthTokensFromLoginToken` flow against the port's `/metadata` (with the `APP_SECRET` sourcing note: this DB's active envelope key is `c4bba86f`, so `APP_SECRET` comes from `/tmp/acs-lane.env`, NOT `/tmp/nudge-server-ui-parity.env`).
+
+**Live verdicts**: all 12 BM8-registered types PRESENT on the port. 2 fully match (name+set+order): `EnqueuedJob`, `EventLogPageInfo`. 10 have identical field SETS but different ORDER (port = alphabetical, reference = declaration): `Webhook`, `ObjectRecordEvent`, `ObjectRecordEventProperties`, `ObjectRecordEventWithQueryIds`, `MetadataEvent`, `PermissionFlag`, `MarketplaceAppRoleObjectPermission`, `MarketplaceAppRoleFieldPermission`, `UpsertRowLevelPermissionRulesResult`, `McpServerTool`. Filed as one systematic row **CC-30** covering the 10 (single mechanism in `metadata/api/selection.rs::schema_type_specs()`).
+
+**CC-23 recount (fresh, two independent runs)**: pre-fold tracked artifact (`backend/cc-23-port-types-kinds.json`, ~17:xxZ on 2026-12-05) recomputes to **port=605** (the ledger's "603" was stale prose — corrected in the CC-23 row), ref=730, ref_only=129, port_only=2. Post-fold (this pass, 19:25Z on 2026-12-06): **port=615**, ref=730, **ref_only=117** (delta −12), port_only=2 unchanged. The 12 delta entries are the CC-19..CC-22 + CC-2 cluster; all 12 moved from ref-only → shared.
+
+No `.rs` code changed by this pass (pure measurement on the folded tree). Server killed after data capture (port 3079 released).
