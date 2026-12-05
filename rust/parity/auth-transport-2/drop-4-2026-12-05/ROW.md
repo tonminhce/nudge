@@ -197,6 +197,27 @@ Counts: 11 rows blocked on an unarmed metadata root, 5 of the 19 also blocked on
 `Set-Cookie` writer, 1 (`/auth/workspace`) with no carrier on either plane. Every one of those arms is
 in `metadata/api/handlers.rs`, which meta-converge owns; this lane touches none of it.
 
+### What the reference actually answers for each of the eighteen
+
+`probe-ref-all-auth-paths.py` → `ref-all-auth-paths-2026-12-05.txt`: 26 anonymous legs (GET and POST,
+one per method the port registers) across every path in the rebrief's 25-row inventory, including
+`/auth/otp/provision-user`, which the earlier `ref-drop-paths-2026-12-05.txt` did not cover. Result:
+**25 of 26 answer `404` with `{"message":"Cannot {METHOD} {path}","error":"Not Found","statusCode":404}`
+over `application/json; charset=utf-8`; the only 200 is `GET /auth/apps/client-metadata.json`.**
+
+Two consequences for the remaining work. First, the target behaviour is the same for all eighteen: the
+reference does not serve any of these paths, so each row closes the same way the seven did — and the
+frame they must answer is already the one `routes/mod.rs:103` writes, so no per-path handler is needed.
+Second, nothing here is droppable by this lane alone: every one of the eighteen has at least one
+`rust/tools/**` leg riding on it, and the carrier that would take the leg is either unarmed or has no
+cookie writer, which is the arming/transport column above. The 404 evidence is staged so the removal is
+a one-line change per route once a carrier exists, not a fresh measurement.
+
+The legs are anonymous and every body is either absent or invalid by construction (`{}` against a root
+that needs a credential), and no POST was sent to a credential-free path, so no reference row can be
+written; `/auth/me` and `/auth/roles` are included as controls and reconfirm the 404 that Block B rests
+on.
+
 
 ## Error-contract row (resend invitation, dead appToken)
 
