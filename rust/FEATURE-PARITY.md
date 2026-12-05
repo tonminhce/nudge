@@ -7584,3 +7584,24 @@ Consequence: do NOT hand the pick leg to the workflow lane as a refactor defect.
 executor change may still be sound; the leg has to be re-run on a machine where the harness's private
 redis survives, and the harness stamps (`HARNESS_REDIS_REFUSALS`) are the evidence. If the pick leg
 is still red on a leg whose refusal stamp is 0, THEN the lane's refactor is implicated.
+
+### The differ's +259 lines add subCode scoring and move no denominator
+
+I audited `rust/tools/api-surface-diff.py` between `origin/main` (7358 lines) and the folded tree
+(7617 lines), because a ledger percentage is only interpretable if the compared sets did not move:
+
+- constants: 88 -> 91, and the three additions are exactly the subCode contract -
+  `ERROR_ENVELOPE_FIELDS` (`http`, `code`, `subCode`, `extensions`, ...), `REFUSED_BEFORE_PERSISTENCE`,
+  and `SUB_CODE_RULE` (`legs`, `byReferenceCode`, `legsCompared`).
+- functions: four added - `envelope_field_diffs`, `refusal_proof_missing`, `sub_code_rule_record` and
+  `assert_excused_roots_are_exercised` (the last one makes the instrument check its own excuse list);
+  none removed.
+- row kinds: the set of emitted kinds is identical on both sides - nothing added, nothing dropped.
+- compared sets: `CORE_ROOT_FIELDS` 3 -> 3, `UNION_REGISTRY` 0 -> 0, and the other literal lists are
+  absent on both sides.
+
+So the change scores what CO-1 needed (the per-frame `subCode` and the error envelope) WITHOUT moving
+any denominator: a percentage published after this batch stays comparable with the one before it. That
+answers the question I put to the meta-converge lane, and it means the next measurement can be read
+directly - no old-instrument replay is needed for the DTO columns. It also means the instrument now
+refuses to let a root sit "excused" without exercising it, which is the self-check the ledger needed.
