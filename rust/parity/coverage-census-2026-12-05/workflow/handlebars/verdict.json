@@ -1,0 +1,7 @@
+{
+  "item": "workflow variable resolution (Handlebars subset)",
+  "both_use_brace_templates": true,
+  "note": "Both resolve {{...}} variable templates from a step input against the run context. Neither is literal Handlebars: port is a bespoke parser (template.rs), reference is twenty-shared resolveInput (dotted-path). Syntax equivalence (default clauses, nested-brace rejection) is source-level; no shared wire/DOM surface exposes it for a two-sided live capture.",
+  "verdict": "NOT_MEASURED",
+  "reason": "no dry-run endpoint on either side + reference read-only; action-type registry itself is MEASURED-EQUAL (23/23) via introspection, but per-step template resolution is not independently observable."
+}
