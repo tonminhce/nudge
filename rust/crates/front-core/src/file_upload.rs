@@ -241,7 +241,7 @@ pub fn create_upload_request_options(
     field_metadata_id: &str,
     bearer_token: &str,
 ) -> RequestOptions {
-    RequestOptions::new(Endpoint::Core)
+    RequestOptions::new(Endpoint::Metadata)
         .operation_name("CreateFileUpload")
         .variables(json!({
             "filename": filename,
@@ -253,7 +253,7 @@ pub fn create_upload_request_options(
 }
 
 pub fn complete_upload_request_options(file_id: &str, bearer_token: &str) -> RequestOptions {
-    RequestOptions::new(Endpoint::Core)
+    RequestOptions::new(Endpoint::Metadata)
         .operation_name("CompleteFileUpload")
         .variables(json!({"fileId": file_id}))
         .bearer_token(bearer_token.to_string())
@@ -602,7 +602,7 @@ mod tests {
     #[test]
     fn create_upload_uses_the_existing_graphql_mutation_payload() {
         let options = create_upload_request_options("contract.pdf", 17, "field-id", "token");
-        assert_eq!(options.endpoint, Endpoint::Core);
+        assert_eq!(options.endpoint, Endpoint::Metadata);
         assert_eq!(options.operation_name.as_deref(), Some("CreateFileUpload"));
         assert_eq!(
             options.variables.unwrap(),
@@ -618,7 +618,7 @@ mod tests {
     #[test]
     fn completion_uses_the_existing_graphql_mutation_payload() {
         let options = complete_upload_request_options("file-id", "token");
-        assert_eq!(options.endpoint, Endpoint::Core);
+        assert_eq!(options.endpoint, Endpoint::Metadata);
         assert_eq!(
             options.operation_name.as_deref(),
             Some("CompleteFileUpload")

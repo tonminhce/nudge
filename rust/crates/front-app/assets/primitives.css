@@ -391,7 +391,7 @@
   font-size: var(--t-font-size-md);
   font-weight: var(--t-font-weight-regular);
   text-align: left;
-  transition: background calc(var(--t-animation-duration-instant) * 1s) ease;
+  transition: var(--t-clickable-element-background-transition);
 }
 
 .t-menu-item:hover,

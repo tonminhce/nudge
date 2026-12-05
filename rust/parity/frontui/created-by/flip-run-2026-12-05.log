@@ -1,0 +1,11 @@
+BASE_LEG
+BASE_RC=0
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 536 filtered out; finished in 0.03s
+C1 trim the actor name
+C1_RC=101
+test record_index::tests::a_created_by_cell_keeps_a_whitespace_only_actor_name_raw ... FAILED
+test record_index::tests::a_created_by_cell_renders_the_dash_and_the_raw_actor_name ... FAILED
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 536 filtered out; finished in 0.00s
+C1_RESTORE_RC=0
+FLIP_DONE the created-by leg went red and restored green
+CREATEDBY_FLIP_EXIT=0

@@ -1,0 +1,23 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/main.rs (/tmp/nudge-target-front-ui/debug/deps/nudge_front_app-1784108bb922ffa0)
+
+running 1 test
+test record_merge::tests::the_record_permissions_query_rides_the_metadata_plane ... FAILED
+
+failures:
+
+---- record_merge::tests::the_record_permissions_query_rides_the_metadata_plane stdout ----
+
+thread 'record_merge::tests::the_record_permissions_query_rides_the_metadata_plane' (52372213) panicked at crates/front-app/src/record_merge.rs:1855:9:
+assertion `left == right` failed
+  left: Core
+ right: Metadata
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    record_merge::tests::the_record_permissions_query_rides_the_metadata_plane
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 537 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-front-app --bin nudge-front-app`
