@@ -112,6 +112,19 @@ core root catalog.
   permissions. The core registration is gone, so a record-merge flow that needs real decisions needs an
   arm calling `crate::query::entry::graphql::record_permissions` (`graphql.rs:3999`). Owned by
   meta-converge.
-- The `search` anchor `metadata/builders.rs:96` sits inside `RESERVED_METADATA_NAME_KEYWORDS`; that row is
-  no longer in the baseline, but the anchor text in the ledger prose still points there and only the
-  instrument owner may splice it.
+- The `search` anchor `metadata/builders.rs:96` sits inside `RESERVED_METADATA_NAME_KEYWORDS` (naming
+  keywords, not a type), so the anchor text in the ledger prose is wrong even though the row itself no
+  longer scores. Re-derived from where the port really declares it: the root is
+  `query/entry/graphql.rs:4992` (`field_entry("search", non_null(named_type("SearchResultConnection")))`),
+  it is unpublished from introspection by the field hide list at `query/entry/graphql.rs:5520`
+  (`CORE_HIDDEN_INTROSPECTION_FIELDS: [&str; 1] = ["search"]`) and its result type by the type hide list at
+  `query/entry/graphql.rs:5522-5528` (`CORE_HIDDEN_INTROSPECTION_TYPES`, carrying `SearchResultConnection`
+  at `:5525`).
+- That row was an instrument false positive, and the behaviour probe is the proof
+  (`../search-publication/ref-core-search.json`): the live reference **executes** `search` on its core
+  plane (`{"data":{"search":{"edges":[],"pageInfo":{"hasNextPage":false}}}}`), while
+  `__type(name: "SearchResultConnection")` answers null and the type is absent from `__schema.types` — and
+  its validator still knows the type, since selecting `totalCount` is refused with
+  `Cannot query field "totalCount" on type "SearchResultConnection".` A row derived from a schema dump
+  cannot read that as "no reference counterpart". Editing `rust/tools/api-surface-diff.py` to probe
+  behaviour stays with meta-converge under its carve-out.
