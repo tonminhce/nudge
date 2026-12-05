@@ -58,6 +58,7 @@ async function signIn(session, credsPath, base) {
 const scenarios = {
   welcome: {
     route: '/welcome',
+    requires: ['form', 'input'],
     ignoreSelectors: [...ATTR_IGNORES, 'selectors.*.svg.markup.innerHTML'],
     textSelectors: ['badgeFallback', 'headingText'],
     reference: {
@@ -99,7 +100,12 @@ const scenarios = {
   },
   signin: {
     route: '/welcome',
-    prepare: (tab) => tab.focus('input[autocomplete="email"]'),
+    requires: ['input', 'submit'],
+    // A focus does not change the page, so the old prepare captured the welcome screen twice. Typing a
+    // valid address moves this form into its filled state (submit enabled, value shown) on both sides
+    // without submitting, so no account state is created on the read-only reference.
+    prepare: (tab, context) => tab.fill('input[autocomplete="email"]', context.email),
+    email: 'parity-1795757388@nudge.test',
     ignoreSelectors: [...ATTR_IGNORES, 'selectors.*.svg.markup.innerHTML'],
     textSelectors: ['badgeFallback', 'headingText'],
     reference: {
@@ -119,6 +125,7 @@ const scenarios = {
   },
   password: {
     route: '/welcome',
+    requires: ['password', 'forgot'],
     email: 'parity-1795757388@nudge.test',
     prepare: async (tab, context) => {
       await tab.fill('input[autocomplete="email"]', context.email);
@@ -153,6 +160,7 @@ const scenarios = {
   },
   toast: {
     route: '/welcome',
+    requires: ['toast', 'countdown'],
     email: 'parity-1795757388@nudge.test',
     prepare: async (tab, context) => {
       await tab.fill('input[autocomplete="email"]', context.email);
@@ -204,6 +212,7 @@ const scenarios = {
   },
   'welcome-common': {
     route: '/welcome',
+    requires: ['form', 'input'],
     visualOnly: true,
     ignoreSelectors: [...ATTR_IGNORES],
     textSelectors: [],
@@ -226,6 +235,7 @@ const scenarios = {
   },
   objects: {
     route: '/objects/people',
+    requires: ['container', 'rowFirst'],
     signedIn: true,
     ready: 'Boolean(document.querySelector(".record-table-row, .table-cell"))',
     signIn: {
@@ -334,6 +344,9 @@ async function runScenario(name, scenario, options) {
       const capture = await captureSurface(session.tab, selectors, {
         settleMs: options.settleMs ?? 900,
         svgChain: process.env.UI_PARITY_SVG_CHAIN === '1',
+        origin: base,
+        declaredRoute: scenario.route ?? null,
+        requires: scenario.requires ?? [],
       });
       capture.ready = ready;
       capture.declaredRoute = scenario.route ?? null;

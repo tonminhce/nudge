@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 
 const STYLE_KEYS = [
@@ -44,6 +45,18 @@ function browserExtractor(selectors) {
     }
     return chain;
   };
+  const domFingerprint = () => {
+    const html = document.body?.innerHTML ?? '';
+    let hash = 0x811c9dc5 >>> 0;
+    for (let index = 0; index < html.length; index += 1) {
+      hash = Math.imul(hash ^ html.charCodeAt(index), 0x01000193) >>> 0;
+    }
+    return {
+      hash: hash.toString(16).padStart(8, '0'),
+      htmlLength: html.length,
+      nodeCount: document.querySelectorAll('*').length,
+    };
+  };
   const animationOf = (node) => node.getAnimations({ subtree: true }).map((animation) => ({
     state: animation.playState,
     duration: animation.effect?.getTiming().duration ?? null,
@@ -54,6 +67,7 @@ function browserExtractor(selectors) {
   }));
   return {
     viewport: { width: innerWidth, height: innerHeight, dpr: devicePixelRatio },
+    dom: domFingerprint(),
     document: {
       title: document.title,
       url: location.href,
@@ -144,7 +158,7 @@ export async function captureSurface(tab, selectors, options = {}) {
     'function browserExtractor(selectors) {',
     `function extractSurface() { const selectors = ${JSON.stringify(selectors)}; const STYLE_KEYS = ${JSON.stringify(STYLE_KEYS)}; const CHAIN_KEYS = ${JSON.stringify(CHAIN_KEYS)}; const SVG_CHAIN = ${JSON.stringify(options.svgChain === true)};`,
   );
-  const metrics = await tab.automation.evaluateScript(extractor);
+  const { dom, ...surface } = await tab.automation.evaluateScript(extractor);
   const screenshot = options.screenshot === false
     ? null
     : await tab.screenshot({ format: options.format ?? 'png', fullPage: options.fullPage ?? false });
@@ -156,8 +170,18 @@ export async function captureSurface(tab, selectors, options = {}) {
       screenshot: options.screenshot !== false,
       format: options.format ?? 'png',
       fullPage: options.fullPage ?? false,
+      origin: options.origin ?? null,
+      declaredRoute: options.declaredRoute ?? null,
+      requires: options.requires ?? [],
+      fingerprint: {
+        url: surface.document?.url ?? null,
+        domHash: dom?.hash ?? null,
+        htmlLength: dom?.htmlLength ?? null,
+        nodeCount: dom?.nodeCount ?? null,
+        pngSha256: screenshot ? createHash('sha256').update(screenshot).digest('hex') : null,
+      },
     },
-    ...metrics,
+    ...surface,
     screenshot,
   };
 }
