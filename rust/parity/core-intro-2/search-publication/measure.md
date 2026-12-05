@@ -165,14 +165,33 @@ Corrections this enumeration forced:
   (`user-ish core: []`), it is metadata-only. `ObjectRecordFilterInput` was the second such name and
   this change removes it.
 
+## Restated on the published batch BE tip (`db4cd007`, merged as `525a7646`)
+
+`rust/parity/batch-be/measure-ledger-be.log` (`MEASURE_RC=0`) moved the denominators, so the
+expectation below is keyed to these numbers rather than the batch BA ones:
+
+| leg | value on the BE tip |
+| --- | --- |
+| reference core | `types=656 roots={'Query': 116, 'Mutation': 418}` |
+| port core | `types=672 roots={'Query': 118, 'Mutation': 420}` |
+| core coverage | 534/534 operations, `/metadata` 477/477 |
+| `handDispatched` | 5, `unpublished=['coreWorkflows', 'answerToolCall']` (no `op-unpublished` row) |
+| ledger | **23 rows / 23 groups / 0 gaps** = 19 `rest route-extra` + 4 `core op-extra` |
+
+The 664 in this file reconciles exactly: the differ excludes the 8 `__*` meta types, and
+664 − 8 = 656, while both sides agree on the roots (116 / 418). The capture holds 664 unique names
+and 730 metadata names with no duplicates, so the gap is methodology, not measurement.
+
 ## Expectation stated before measuring
 
 For the folded tip, with `SYNC_UI_PARITY=0` and a redirected `OUT_DIR` on this lane's own port:
 
-- `op-extra` 4 -> **3** (the `SearchResultConnection!` row disappears; the other three stay).
-- ledger **29 -> 28 rows / 28 groups**, `measurementGaps` stays **0**, `dataDerived` stays **0**.
-- reference denominators unchanged: ops 534/534, args 1296/1296, dtoTypes 534/534.
-- port published roots `{'Query': 118, 'Mutation': 420}` -> `{'Query': 117, 'Mutation': 420}`.
+- `op-extra` 4 -> **3** (the `SearchResultConnection!` row disappears; the three upload/permission
+  rows stay, because their roots are still published for the shipped front).
+- ledger **23 -> 22 rows / 22 groups**, `measurementGaps` stays **0**, `dataDerived` stays **0**.
+- reference denominators unchanged: ops 534/534, args 1296/1296, dtoTypes 534/534, types 656.
+- port published roots `{'Query': 118, 'Mutation': 420}` -> `{'Query': 117, 'Mutation': 420}`, and
+  the differ's port core `types=672` -> **667** (the five hidden names leave the published answer).
 - **no** new `op-missing`, `op-unpublished`, `type-missing`, `arg-*` or `rest-*` row. The reference
   publishes neither the root nor the types, so hiding them cannot open a `missing` leg, and
   `op-unpublished` requires the reference to declare the root.
