@@ -7605,3 +7605,25 @@ any denominator: a percentage published after this batch stays comparable with t
 answers the question I put to the meta-converge lane, and it means the next measurement can be read
 directly - no old-instrument replay is needed for the DTO columns. It also means the instrument now
 refuses to let a root sit "excused" without exercising it, which is the self-check the ledger needed.
+
+### The last three reds are one redis accept-backlog overflow, not three defects
+
+After the harness moved to ONE private redis container (indexes 0 / 1 / 15), the leg went from 48
+failures to 3, and all three carry the same signature: `Connection refused (os error 61)` from inside
+a test that opens a redis connection - `webhook::queue::tests::redis_metadata_jobs_are_enqueued_claimed_and_delivered`
+at `webhook/queue.rs:1187` and the two-factor carrier pin, whose refusal literally reads
+`{"message":"Connection refused (os error 61)"}`. The container itself stayed up and answered PONG
+before and after, and the URL was correct (`redis://127.0.0.1:6385/15`), so the connection was
+refused in a BURST: the queue and service fixtures open many connections at once, redis' default
+accept backlog (511) overflows, and the client sees a refused connection instead of a slow answer.
+
+The harness now starts its redis with `--tcp-backlog 1024 --maxclients 20000` (both the container and
+the local fallback), and the leftover metadata-url line from the one-container edit is gone. That edit
+was mine and it is worth recording as the sharpest lesson of this stretch: a mechanical string
+replacement inside a shell script left a fragment that overrode the new value, and I only found it by
+reading the URL the harness actually printed, not by reading the diff.
+
+For the record, the numbers this stretch moved: 48 -> 3 failures on the same tree, the redis
+container count 2 -> 1, `TOTAL_STATE_MARKERS` 48 -> 88, and the ledger's counted rows
+`coverage-census-rows` OPEN 23 -> 31 / CLOSED 9 -> 20, `front-ui-rows` OPEN 0 -> 3, and the new
+`dto-field-rows` OPEN 11 / CLOSED 6.
