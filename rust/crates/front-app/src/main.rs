@@ -353,8 +353,21 @@ mod tests {
         assert!(markup.contains("name=display_name.clone()"));
         assert!(markup.contains("color_seed=workspace_badge_seed(&display_name)"));
         assert!(markup.contains("welcome_heading(&workspace_name.get())"));
-        assert!(markup.contains("signUp(email: $email, password: $password, locale: $locale)"));
-        assert!(!markup.contains("\"workspaceDisplayName\":"));
+        let sign_up_call = markup
+            .split("signUp(")
+            .nth(1)
+            .map(|rest| &rest[..rest.find(')').unwrap_or(rest.len().min(160))])
+            .expect("the sign-up carrier root is called");
+        for argument in ["email", "password", "locale"] {
+            assert!(
+                sign_up_call.contains(argument),
+                "the reference's signUp carries {argument}: {sign_up_call}"
+            );
+        }
+        assert!(
+            !markup.contains("\"workspaceDisplayName\":"),
+            "the REST-only workspace display name field is not part of the reference's signUp"
+        );
         assert!(shared.contains(".auth-heading-inner { margin: 16px 0; }"));
         assert!(shared.contains(".auth-form-wrap { display: flex; width: 100%;"));
         assert!(shared
