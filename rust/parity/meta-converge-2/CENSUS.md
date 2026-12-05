@@ -119,7 +119,7 @@ its rc) runs in the window before the batch folds.
 | getAuthTokensFromOTP | ARMED (public + dispatch arm, this session) | delegates `two_factor::get_auth_tokens_from_otp`; flip-prove in window |
 | getAuthTokensFromTwoFactorAuthenticationRecoveryCode | ARMED (public + dispatch arm, this session) | delegates `two_factor::redeem_recovery_code`; flip-prove in window |
 | initiateOTPProvisioning | ARMED (public + dispatch arm, this session) | login-token verify → decode `sub` → `two_factor::initiate_provisioning`; flip-prove in window |
-| signUpInWorkspace | NOT armed — reported blocker | wrapper insufficient: `auth/service::sign_up` always CREATES a new workspace (service.rs:115/145), there is no path that signs a new user into an EXISTING invited workspace, so a `pub(crate)` wrapper on `join_workspace_if_invited` cannot complete it. Stopped per decision 3 rather than widening into the auth lane's sign-up ownership. Still public-listed. |
+| signUpInWorkspace | ARMED (refusal ladder, 2026-12-05) | See `## signUpInWorkspace armed`. The blocker below stayed true — completing the join needs the auth lane's sign-up ownership — but the FRAME defect is closed: the arm now answers the reference's measured validation ladder instead of the `_ =>` fallthrough. Original blocker: `auth/service::sign_up` always CREATES a new workspace (service.rs:115/145), and `join_workspace_if_invited` is module-private (account_tokens.rs:474), so a `pub(crate)` wrapper cannot complete it. |
 | generateTwoFactorAuthenticationRecoveryCode | Family B | bearer arm; success writes reference; port-only pin |
 | generateTwoFactorAuthenticationBackupCodes | Family B | same |
 | impersonate | Family B | adapter over workspace_lifecycle::impersonate (pub(crate), returns Json<Value>) |
@@ -483,3 +483,123 @@ of answering the reference's validation-stage `BAD_USER_INPUT` / `email must be 
 bearer-guarded roots stay evidence-limited under Decision 5 (their success path writes to the
 reference), and `findWorkspaceInvitations` is a shape question — the reference returns a plain
 `[WorkspaceInvitation]` list with no relay `edges`.
+
+## Decision 5 recorded as a CEILING, not a probe (coordinator, 2026-12-05)
+
+Five roots stay armed-but-unmeasurable on the success path, and the reason is structural rather than
+a missing capture: their success branch **writes to the reference**, which this project treats as
+read-only (`AGENTS.md` — `twenty_ref` is never seeded, altered, or dropped). No read-only probe can
+ever observe their happy frame, so the honest state is a labelled ceiling:
+
+| root | why the ceiling exists | what the port's contract rests on |
+| --- | --- | --- |
+| generateTwoFactorAuthenticationRecoveryCode | enrolling a recovery code mutates the reference's `twoFactorAuthenticationMethod` rows | source-derived: the reference's DTO + the refusal frame in `reference-frames.json` |
+| generateTwoFactorAuthenticationBackupCodes | generating codes rotates the reference's backup-code set | source-derived, same |
+| impersonate | impersonation writes a session/audit trail on the reference | source-derived: adapter over `workspace_lifecycle::impersonate` |
+| stopImpersonation | the happy frame needs a live impersonation session and a cookie-bearing response | source-derived; overlaps BLOCK B (cookie threading) |
+| activateWorkspace | activation flips `workspace."activationStatus"` on the reference | source-derived; the happy frame needs a workspace-seed fixture |
+
+Each row's contract is therefore **LABELLED source-derived**, the ledger row stays OPEN, and the row
+states why it is unmeasurable. If a port-side dry-run endpoint is ever approved — a product decision
+above both lanes — its answer becomes comparable to the captured reference behaviour and the ceiling
+turns into a measurement. Until then none of these five may be reported as measured, and none may be
+dropped. None of them is in `PUBLIC_AUTH_ROOT_FIELDS`, so an anonymous caller does not reach
+`dispatch_public` at all: the public-listing branch at `metadata/api.rs:664` skips authentication only
+for listed roots, and these five fall to the bearer path and already answer
+`UNAUTHENTICATED "Missing authentication token"` — which is the reference's own anonymous frame
+(`reference-frames.json`, Family B table above). The adapter anchor for `impersonate` is
+`auth/workspace_lifecycle.rs:1238` (`pub(crate) async fn impersonate`).
+
+## COORDINATOR RELAY — items the coordinator must carry from main (2026-12-05)
+
+A delegated session cannot message other sessions (platform refusal — same class as the earlier
+refusal recorded above), so these are recorded verbatim for the coordinator to deliver:
+
+1. **To the `feature/front-ui` lane's deliverable:** delete the paragraph claiming a second lane
+   `feature/front-ui-redo` / `85a68c56`. That object does not exist on this machine, and the next
+   ui-parity splice would copy the claim back into the ledger.
+2. **For the next batch's fold:** it carries all five lane tips — auth `8673c7ac`, core `8e0f5963`,
+   MC `b92d8c58` (this lane), front-ui `5c7789ad`, census `a6d4f9b8`. The expectation stated before
+   the measurement is that the API ledger goes **21 → 3 or fewer** rows.
+
+## signUpInWorkspace armed + findWorkspaceInvitations flip-proven (2026-12-05)
+
+### (a) the arm
+
+`sign_up_in_workspace` lives at `metadata/api/handlers.rs:2755`, dispatched from `dispatch_public` at
+`:1483`, with `pub const SIGN_UP_IN_WORKSPACE_FIELD` at `:1408` replacing the bare literal in
+`PUBLIC_AUTH_ROOT_FIELDS` (`:1433`). The measured ladder it reproduces, the captures behind each frame,
+and the two rules (`is_valid_email_address` over `normalize_email`, literal-empty over trimmed-empty)
+are in `signUpInWorkspace/README.md`.
+
+### (b) the pin and its flip-proves
+
+`the_sign_up_in_workspace_root_carries_the_reference_refusal_ladder` (`handlers.rs:10439`, helpers
+`count_workspaces` `:10661`, `refusal_leg` `:10668`) — eleven legs plus a workspace-row invariant.
+DB-gated on `NUDGE_TEST_DATABASE_URL`; env fingerprint for the run: `DB_STATE=reachable` on the shared
+`infra-db-1` container against `nudge_ui_parity`, redis from `nudge_redis_url_live` (no hardcoded
+port), `APP_SECRET` adopted from `/tmp/acs-lane.env` (`ADOPT_SOURCE=/tmp/acs-lane.env`).
+
+| leg set | rc | marker |
+| --- | --- | --- |
+| `metadata::api::` (both modules, the whole plane incl. this pin) | **0** | `test result: ok. 406 passed; 0 failed; 0 ignored; 2306 filtered out; finished in 34.99s` |
+| pin alone, before any flip | 0 | `1 passed` |
+| **C1** gate message → `"FLIPPED GATE MESSAGE"` | **101** | FAILED names the pin; assert at `handlers.rs:10684` fired on the `LEG password-equals-50` leg (`left: ("FORBIDDEN", "FLIPPED GATE MESSAGE")`) |
+| **C2** strength rule disabled (`if false`) | **101** | FAILED names the pin; fired on the seven-character leg (`left: ("FORBIDDEN", …) right: ("BAD_USER_INPUT", "Password too weak")`) — so the strength legs are not reading the gate fallthrough |
+| **C3** literal-empty → `trim().is_empty()` | **101** | FAILED names the pin; fired on the whitespace-email leg (`right: "email must be an email"`) — the trim-vs-literal distinction is pinned, not decorative |
+| pin alone after restore | 0 | `1 passed`; `grep -c FLIPPED` = 0 on the file |
+| `cargo fmt --all --check` | 0 | after one `cargo fmt --all` pass |
+
+Each control is a single paren-balanced literal, applied and reverted on a saved copy of the file; no
+assertion was weakened and no leg was deleted (the round-1 control attempt died on a compile error from
+an unbalanced replacement of my own — `^error: unexpected closing delimiter` at `handlers.rs:2789`, no
+`test result:` line — so it is recorded as a broken instrument, not a verdict).
+
+### (c) findWorkspaceInvitations shape, flip-proven
+
+The shape pin `find_workspace_invitations_publishes_the_measured_list_shape_not_a_relay_connection`
+(`metadata/api/selection.rs:18254`) is a pure introspection test (no DB, no bearer).
+
+| leg | rc | marker |
+| --- | --- | --- |
+| baseline | 0 | `1 passed` |
+| **F1** `[WorkspaceInvitation!]!` → `[WorkspaceInvitation!]` (outer NON_NULL dropped) | **101** | FAILED names the pin |
+| **F2** → `WorkspaceInvitation!` (LIST dropped, i.e. a scalar-shaped root) | **101** | FAILED names the pin |
+| after restore (`RESTORE_DECL=1`) | 0 | `1 passed` |
+
+So the port publishes the reference's flat list, and the pin catches both a nullable list and a
+non-list return. No product edit was needed here: `selection.rs:4774` already declared it.
+
+### (d) census recount on this tip (measured, `python3 rust/parity/meta-converge-2/census-arms.py`)
+
+```
+served roots (ROOT_KINDS + STUB_ROOTS): 479
+armed roots (dispatch | dispatch_public): 164
+public-listed roots: 21
+UNARMED served roots: 316
+```
+
+`--watch` on the two roots of this block:
+
+```
+signUpInWorkspace          Mutation  served  armed    public
+findWorkspaceInvitations   Query     served  unarmed  auth-plane
+```
+
+Armed moved 163 → 164 and unarmed 317 → 316 by the instrument's own count; public-listed stayed 21
+(the const change does not add a root). Six of the eleven auth carriers in `## The eleven` remain
+served + unarmed: the five CEILINGS above plus `findWorkspaceInvitations`, whose shape is settled but
+whose authenticated answer the read-only reference cannot give.
+
+### (e) expected ledger effect — stated before any measurement
+
+`git grep -c "signUpInWorkspace" origin/main -- rust/UI_PARITY.md` returns **1** hit, at `:13374`, and
+that line is prose (a list of reference roots), not a generated table row. So **no published differ row
+names either root, and this tip is expected to close 0 of the 21 rows.** What it changes is the port's
+live behaviour for an anonymous `/metadata` caller — from `UNAUTHENTICATED "Missing authentication
+token"` to the reference's validation-ladder frames — plus the pins above. If the coordinator wants the
+fix visible in the ledger, the ask belongs to the differ's owner (the rest-dispatch lane owns its batch
+legs): a per-root error-frame leg for the auth roots would turn this from an unpinned behaviour
+difference into a scored row. Do not read the absence of a row as the absence of a defect, and do not
+read this block as a row closure.
+
