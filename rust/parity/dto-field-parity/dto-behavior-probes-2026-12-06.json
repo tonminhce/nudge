@@ -1,0 +1,1532 @@
+{
+ "measuredAt": "2026-12-06T01:17:38+0700",
+ "portOrigin": "http://127.0.0.1:3077",
+ "runDate": "2026-12-06",
+ "census": {
+  "port/bare/bogus-accepted": 5,
+  "port/bare/errored": 6,
+  "port/bogus-arg/bogus-accepted": 4,
+  "port/bogus-arg/errored": 48
+ },
+ "legs": [
+  {
+   "kind": "Mutation",
+   "root": "createCommandMenuItem",
+   "refType": "CommandMenuItem",
+   "subfields": [
+    "id",
+    "workflowVersionId",
+    "coreWorkflowVersionId"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.createCommandMenuItem\".",
+       "Field \"createCommandMenuItem\" argument \"input\" of type \"CreateCommandMenuItemInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { createCommandMenuItem(thisArgumentDoesNotExist: 1) { id workflowVersionId coreWorkflowVersionId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "createManyNavigationMenuItems",
+   "refType": "NavigationMenuItem",
+   "subfields": [
+    "id",
+    "userWorkspaceId",
+    "targetRecordId"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.createManyNavigationMenuItems\".",
+       "Field \"createManyNavigationMenuItems\" argument \"inputs\" of type \"[CreateNavigationMenuItemInput!]!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { createManyNavigationMenuItems(thisArgumentDoesNotExist: 1) { id userWorkspaceId targetRecordId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "createManyViewFieldGroups",
+   "refType": "ViewFieldGroup",
+   "subfields": [
+    "id",
+    "name",
+    "position"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.createManyViewFieldGroups\".",
+       "Field \"createManyViewFieldGroups\" argument \"inputs\" of type \"[CreateViewFieldGroupInput!]!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { createManyViewFieldGroups(thisArgumentDoesNotExist: 1) { id name position definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "createManyViewGroups",
+   "refType": "ViewGroup",
+   "subfields": [
+    "id",
+    "isVisible",
+    "fieldValue"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.createManyViewGroups\".",
+       "Field \"createManyViewGroups\" argument \"inputs\" of type \"[CreateViewGroupInput!]!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { createManyViewGroups(thisArgumentDoesNotExist: 1) { id isVisible fieldValue definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "createNavigationMenuItem",
+   "refType": "NavigationMenuItem",
+   "subfields": [
+    "id",
+    "userWorkspaceId",
+    "targetRecordId"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.createNavigationMenuItem\".",
+       "Field \"createNavigationMenuItem\" argument \"input\" of type \"CreateNavigationMenuItemInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { createNavigationMenuItem(thisArgumentDoesNotExist: 1) { id userWorkspaceId targetRecordId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "createOneRole",
+   "refType": "Role",
+   "subfields": [
+    "id",
+    "universalIdentifier",
+    "applicationId"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.createOneRole\".",
+       "Field \"createOneRole\" argument \"createRoleInput\" of type \"CreateRoleInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { createOneRole(thisArgumentDoesNotExist: 1) { id universalIdentifier applicationId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "createValidationRule",
+   "refType": "ValidationRule",
+   "subfields": [
+    "id",
+    "objectMetadataId",
+    "errorFieldMetadataId"
+   ],
+   "verdict": "2-type-absent-from-the-port-schema",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.createValidationRule\".",
+       "Field \"createValidationRule\" argument \"input\" of type \"CreateValidationRuleInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { createValidationRule(thisArgumentDoesNotExist: 1) { id objectMetadataId errorFieldMetadataId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "createViewFieldGroup",
+   "refType": "ViewFieldGroup",
+   "subfields": [
+    "id",
+    "name",
+    "position"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.createViewFieldGroup\".",
+       "Field \"createViewFieldGroup\" argument \"input\" of type \"CreateViewFieldGroupInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { createViewFieldGroup(thisArgumentDoesNotExist: 1) { id name position definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "createViewFilterGroup",
+   "refType": "ViewFilterGroup",
+   "subfields": [
+    "id",
+    "parentViewFilterGroupId",
+    "logicalOperator"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.createViewFilterGroup\".",
+       "Field \"createViewFilterGroup\" argument \"input\" of type \"CreateViewFilterGroupInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { createViewFilterGroup(thisArgumentDoesNotExist: 1) { id parentViewFilterGroupId logicalOperator definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "createViewGroup",
+   "refType": "ViewGroup",
+   "subfields": [
+    "id",
+    "isVisible",
+    "fieldValue"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.createViewGroup\".",
+       "Field \"createViewGroup\" argument \"input\" of type \"CreateViewGroupInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { createViewGroup(thisArgumentDoesNotExist: 1) { id isVisible fieldValue definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "createWebhook",
+   "refType": "Webhook",
+   "subfields": [
+    "id",
+    "targetUrl",
+    "operations"
+   ],
+   "verdict": "2-type-absent-from-the-port-schema",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.createWebhook\".",
+       "Field \"createWebhook\" argument \"input\" of type \"CreateWebhookInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { createWebhook(thisArgumentDoesNotExist: 1) { id targetUrl operations definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "deleteCommandMenuItem",
+   "refType": "CommandMenuItem",
+   "subfields": [
+    "id",
+    "workflowVersionId",
+    "coreWorkflowVersionId"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.deleteCommandMenuItem\".",
+       "Field \"deleteCommandMenuItem\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { deleteCommandMenuItem(thisArgumentDoesNotExist: 1) { id workflowVersionId coreWorkflowVersionId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "deleteManyNavigationMenuItems",
+   "refType": "NavigationMenuItem",
+   "subfields": [
+    "id",
+    "userWorkspaceId",
+    "targetRecordId"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.deleteManyNavigationMenuItems\".",
+       "Field \"deleteManyNavigationMenuItems\" argument \"ids\" of type \"[UUID!]!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { deleteManyNavigationMenuItems(thisArgumentDoesNotExist: 1) { id userWorkspaceId targetRecordId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "deleteNavigationMenuItem",
+   "refType": "NavigationMenuItem",
+   "subfields": [
+    "id",
+    "userWorkspaceId",
+    "targetRecordId"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.deleteNavigationMenuItem\".",
+       "Field \"deleteNavigationMenuItem\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { deleteNavigationMenuItem(thisArgumentDoesNotExist: 1) { id userWorkspaceId targetRecordId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "deleteValidationRule",
+   "refType": "ValidationRule",
+   "subfields": [
+    "id",
+    "objectMetadataId",
+    "errorFieldMetadataId"
+   ],
+   "verdict": "2-type-absent-from-the-port-schema",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.deleteValidationRule\".",
+       "Field \"deleteValidationRule\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { deleteValidationRule(thisArgumentDoesNotExist: 1) { id objectMetadataId errorFieldMetadataId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "deleteViewFieldGroup",
+   "refType": "ViewFieldGroup",
+   "subfields": [
+    "id",
+    "name",
+    "position"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.deleteViewFieldGroup\".",
+       "Field \"deleteViewFieldGroup\" argument \"input\" of type \"DeleteViewFieldGroupInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { deleteViewFieldGroup(thisArgumentDoesNotExist: 1) { id name position definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "deleteViewFilter",
+   "refType": "ViewFilter",
+   "subfields": [
+    "id",
+    "fieldMetadataId",
+    "operand"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.deleteViewFilter\".",
+       "Field \"deleteViewFilter\" argument \"input\" of type \"DeleteViewFilterInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { deleteViewFilter(thisArgumentDoesNotExist: 1) { id fieldMetadataId operand definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "deleteViewGroup",
+   "refType": "ViewGroup",
+   "subfields": [
+    "id",
+    "isVisible",
+    "fieldValue"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.deleteViewGroup\".",
+       "Field \"deleteViewGroup\" argument \"input\" of type \"DeleteViewGroupInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { deleteViewGroup(thisArgumentDoesNotExist: 1) { id isVisible fieldValue definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "deleteWebhook",
+   "refType": "Webhook",
+   "subfields": [
+    "id",
+    "targetUrl",
+    "operations"
+   ],
+   "verdict": "2-type-absent-from-the-port-schema",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.deleteWebhook\".",
+       "Field \"deleteWebhook\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { deleteWebhook(thisArgumentDoesNotExist: 1) { id targetUrl operations definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "destroyViewField",
+   "refType": "ViewField",
+   "subfields": [
+    "id",
+    "universalIdentifier",
+    "applicationId"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.destroyViewField\".",
+       "Field \"destroyViewField\" argument \"input\" of type \"DestroyViewFieldInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { destroyViewField(thisArgumentDoesNotExist: 1) { id universalIdentifier applicationId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "destroyViewFieldGroup",
+   "refType": "ViewFieldGroup",
+   "subfields": [
+    "id",
+    "name",
+    "position"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.destroyViewFieldGroup\".",
+       "Field \"destroyViewFieldGroup\" argument \"input\" of type \"DestroyViewFieldGroupInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { destroyViewFieldGroup(thisArgumentDoesNotExist: 1) { id name position definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "destroyViewFilter",
+   "refType": "ViewFilter",
+   "subfields": [
+    "id",
+    "fieldMetadataId",
+    "operand"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.destroyViewFilter\".",
+       "Field \"destroyViewFilter\" argument \"input\" of type \"DestroyViewFilterInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { destroyViewFilter(thisArgumentDoesNotExist: 1) { id fieldMetadataId operand definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "destroyViewGroup",
+   "refType": "ViewGroup",
+   "subfields": [
+    "id",
+    "isVisible",
+    "fieldValue"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.destroyViewGroup\".",
+       "Field \"destroyViewGroup\" argument \"input\" of type \"DestroyViewGroupInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { destroyViewGroup(thisArgumentDoesNotExist: 1) { id isVisible fieldValue definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "resetCommandMenuItem",
+   "refType": "CommandMenuItem",
+   "subfields": [
+    "id",
+    "workflowVersionId",
+    "coreWorkflowVersionId"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.resetCommandMenuItem\".",
+       "Field \"resetCommandMenuItem\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { resetCommandMenuItem(thisArgumentDoesNotExist: 1) { id workflowVersionId coreWorkflowVersionId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "trackAnalytics",
+   "refType": "Analytics",
+   "subfields": [
+    "success"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.trackAnalytics\".",
+       "Field \"trackAnalytics\" argument \"type\" of type \"AnalyticsType!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { trackAnalytics(thisArgumentDoesNotExist: 1) { success definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateCommandMenuItem",
+   "refType": "CommandMenuItem",
+   "subfields": [
+    "id",
+    "workflowVersionId",
+    "coreWorkflowVersionId"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.updateCommandMenuItem\".",
+       "Field \"updateCommandMenuItem\" argument \"input\" of type \"UpdateCommandMenuItemInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { updateCommandMenuItem(thisArgumentDoesNotExist: 1) { id workflowVersionId coreWorkflowVersionId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateManyNavigationMenuItems",
+   "refType": "NavigationMenuItem",
+   "subfields": [
+    "id",
+    "userWorkspaceId",
+    "targetRecordId"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.updateManyNavigationMenuItems\".",
+       "Field \"updateManyNavigationMenuItems\" argument \"inputs\" of type \"[UpdateOneNavigationMenuItemInput!]!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { updateManyNavigationMenuItems(thisArgumentDoesNotExist: 1) { id userWorkspaceId targetRecordId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateManyObjects",
+   "refType": "Object",
+   "subfields": [
+    "id",
+    "universalIdentifier",
+    "nameSingular"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.updateManyObjects\".",
+       "Field \"updateManyObjects\" argument \"inputs\" of type \"[UpdateOneObjectInput!]!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { updateManyObjects(thisArgumentDoesNotExist: 1) { id universalIdentifier nameSingular definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateManyViewGroups",
+   "refType": "ViewGroup",
+   "subfields": [
+    "id",
+    "isVisible",
+    "fieldValue"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.updateManyViewGroups\".",
+       "Field \"updateManyViewGroups\" argument \"inputs\" of type \"[UpdateViewGroupInput!]!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { updateManyViewGroups(thisArgumentDoesNotExist: 1) { id isVisible fieldValue definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateNavigationMenuItem",
+   "refType": "NavigationMenuItem",
+   "subfields": [
+    "id",
+    "userWorkspaceId",
+    "targetRecordId"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.updateNavigationMenuItem\".",
+       "Field \"updateNavigationMenuItem\" argument \"input\" of type \"UpdateOneNavigationMenuItemInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { updateNavigationMenuItem(thisArgumentDoesNotExist: 1) { id userWorkspaceId targetRecordId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateOneRole",
+   "refType": "Role",
+   "subfields": [
+    "id",
+    "universalIdentifier",
+    "applicationId"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.updateOneRole\".",
+       "Field \"updateOneRole\" argument \"updateRoleInput\" of type \"UpdateRoleInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { updateOneRole(thisArgumentDoesNotExist: 1) { id universalIdentifier applicationId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateValidationRule",
+   "refType": "ValidationRule",
+   "subfields": [
+    "id",
+    "objectMetadataId",
+    "errorFieldMetadataId"
+   ],
+   "verdict": "2-type-absent-from-the-port-schema",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.updateValidationRule\".",
+       "Field \"updateValidationRule\" argument \"input\" of type \"UpdateValidationRuleInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { updateValidationRule(thisArgumentDoesNotExist: 1) { id objectMetadataId errorFieldMetadataId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateViewFieldGroup",
+   "refType": "ViewFieldGroup",
+   "subfields": [
+    "id",
+    "name",
+    "position"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.updateViewFieldGroup\".",
+       "Field \"updateViewFieldGroup\" argument \"input\" of type \"UpdateViewFieldGroupInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { updateViewFieldGroup(thisArgumentDoesNotExist: 1) { id name position definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateViewFilterGroup",
+   "refType": "ViewFilterGroup",
+   "subfields": [
+    "id",
+    "parentViewFilterGroupId",
+    "logicalOperator"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.updateViewFilterGroup\".",
+       "Field \"updateViewFilterGroup\" argument \"id\" of type \"String!\" is required, but it was not provided.",
+       "Field \"updateViewFilterGroup\" argument \"input\" of type \"UpdateViewFilterGroupInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { updateViewFilterGroup(thisArgumentDoesNotExist: 1) { id parentViewFilterGroupId logicalOperator definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateViewGroup",
+   "refType": "ViewGroup",
+   "subfields": [
+    "id",
+    "isVisible",
+    "fieldValue"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.updateViewGroup\".",
+       "Field \"updateViewGroup\" argument \"input\" of type \"UpdateViewGroupInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { updateViewGroup(thisArgumentDoesNotExist: 1) { id isVisible fieldValue definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateWebhook",
+   "refType": "Webhook",
+   "subfields": [
+    "id",
+    "targetUrl",
+    "operations"
+   ],
+   "verdict": "2-type-absent-from-the-port-schema",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.updateWebhook\".",
+       "Field \"updateWebhook\" argument \"input\" of type \"UpdateWebhookInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { updateWebhook(thisArgumentDoesNotExist: 1) { id targetUrl operations definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "updateWorkspaceMemberRole",
+   "refType": "WorkspaceMember",
+   "subfields": [
+    "id",
+    "name",
+    "userEmail"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.updateWorkspaceMemberRole\".",
+       "Field \"updateWorkspaceMemberRole\" argument \"workspaceMemberId\" of type \"UUID!\" is required, but it was not provided.",
+       "Field \"updateWorkspaceMemberRole\" argument \"roleId\" of type \"UUID!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { updateWorkspaceMemberRole(thisArgumentDoesNotExist: 1) { id name userEmail definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "upsertFieldPermissions",
+   "refType": "FieldPermission",
+   "subfields": [
+    "id",
+    "objectMetadataId",
+    "fieldMetadataId"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.upsertFieldPermissions\".",
+       "Field \"upsertFieldPermissions\" argument \"upsertFieldPermissionsInput\" of type \"UpsertFieldPermissionsInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { upsertFieldPermissions(thisArgumentDoesNotExist: 1) { id objectMetadataId fieldMetadataId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "upsertObjectPermissions",
+   "refType": "ObjectPermission",
+   "subfields": [
+    "objectMetadataId",
+    "canReadObjectRecords",
+    "canUpdateObjectRecords"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.upsertObjectPermissions\".",
+       "Field \"upsertObjectPermissions\" argument \"upsertObjectPermissionsInput\" of type \"UpsertObjectPermissionsInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { upsertObjectPermissions(thisArgumentDoesNotExist: 1) { objectMetadataId canReadObjectRecords canUpdateObjectRecords definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "upsertPermissionFlags",
+   "refType": "RolePermissionFlag",
+   "subfields": [
+    "id",
+    "roleId",
+    "flag"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.upsertPermissionFlags\".",
+       "Field \"upsertPermissionFlags\" argument \"upsertPermissionFlagsInput\" of type \"UpsertPermissionFlagsInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { upsertPermissionFlags(thisArgumentDoesNotExist: 1) { id roleId flag definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Mutation",
+   "root": "upsertRowLevelPermissionRules",
+   "refType": "UpsertRowLevelPermissionRulesResult",
+   "subfields": [
+    "rules",
+    "predicates",
+    "predicateGroups"
+   ],
+   "verdict": "2-type-absent-from-the-port-schema",
+   "legs": {
+    "port": {
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Mutation.upsertRowLevelPermissionRules\".",
+       "Field \"upsertRowLevelPermissionRules\" argument \"input\" of type \"UpsertRowLevelPermissionRulesInput!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "mutation q { upsertRowLevelPermissionRules(thisArgumentDoesNotExist: 1) { rules predicates predicateGroups definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Query",
+   "root": "accessGroupPropagationProgress",
+   "refType": "AccessGroupPropagationProgress",
+   "subfields": [
+    "totalRecordCount",
+    "remainingRecordCount",
+    "isInProgress"
+   ],
+   "verdict": "2-type-absent-from-the-port-schema",
+   "legs": {
+    "port": {
+     "bare": {
+      "http": 200,
+      "errors": [],
+      "dataKeys": [
+       "accessGroupPropagationProgress"
+      ],
+      "payload": "{\"accessGroupPropagationProgress\": {\"totalRecordCount\": 0, \"remainingRecordCount\": 0, \"isInProgress\": false, \"definitelyNotAFieldXyz\": null}}",
+      "document": "query q { accessGroupPropagationProgress { totalRecordCount remainingRecordCount isInProgress definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     },
+     "bogus-arg": {
+      "http": 200,
+      "errors": [],
+      "dataKeys": [
+       "accessGroupPropagationProgress"
+      ],
+      "payload": "{\"accessGroupPropagationProgress\": {\"totalRecordCount\": 0, \"remainingRecordCount\": 0, \"isInProgress\": false, \"definitelyNotAFieldXyz\": null}}",
+      "document": "query q { accessGroupPropagationProgress(thisArgumentDoesNotExist: 1) { totalRecordCount remainingRecordCount isInProgress definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Query",
+   "root": "commandMenuItem",
+   "refType": "CommandMenuItem",
+   "subfields": [
+    "id",
+    "workflowVersionId",
+    "coreWorkflowVersionId"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bare": {
+      "http": 200,
+      "errors": [
+       "Field \"commandMenuItem\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "query q { commandMenuItem { id workflowVersionId coreWorkflowVersionId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     },
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Query.commandMenuItem\".",
+       "Field \"commandMenuItem\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "query q { commandMenuItem(thisArgumentDoesNotExist: 1) { id workflowVersionId coreWorkflowVersionId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Query",
+   "root": "fields",
+   "refType": "FieldConnection",
+   "subfields": [
+    "pageInfo",
+    "edges"
+   ],
+   "verdict": "2-type-absent-from-the-port-schema",
+   "legs": {
+    "port": {
+     "bare": {
+      "http": 200,
+      "errors": [],
+      "dataKeys": [
+       "fields"
+      ],
+      "payload": "{\"fields\": {\"pageInfo\": {\"__typename\": \"PageInfo\", \"hasNextPage\": true, \"hasPreviousPage\": false, \"startCursor\": \"eyJpZCI6ImZmYjgyYmNkLWFhNjgtNDQ2OC04NWQxLWZmNjI3YjViNmU3ZSJ9\", \"endCursor\": \"eyJpZCI6ImZjM2M0ODU1LThiNWUtNDhiOS04OWJkLThlMDMwZjIwYzgxMyJ9\"}, \"edges\": [{\"__typename\": \"FieldEdge\", \"node\": {\"__typename\": \"Field\", \"id\": \"ffb82bcd-aa68-4468-85d1-ff627b5b6e7e\", \"universalIdentifier\": \"51f8d",
+      "document": "query q { fields { pageInfo edges definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     },
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Query.fields\"."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "query q { fields(thisArgumentDoesNotExist: 1) { pageInfo edges definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Query",
+   "root": "getPermissionFlags",
+   "refType": "PermissionFlag",
+   "subfields": [
+    "id",
+    "universalIdentifier",
+    "key"
+   ],
+   "verdict": "2-type-absent-from-the-port-schema",
+   "legs": {
+    "port": {
+     "bare": {
+      "http": 200,
+      "errors": [],
+      "dataKeys": [
+       "getPermissionFlags"
+      ],
+      "payload": "{\"getPermissionFlags\": []}",
+      "document": "query q { getPermissionFlags { id universalIdentifier key definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     },
+     "bogus-arg": {
+      "http": 200,
+      "errors": [],
+      "dataKeys": [
+       "getPermissionFlags"
+      ],
+      "payload": "{\"getPermissionFlags\": []}",
+      "document": "query q { getPermissionFlags(thisArgumentDoesNotExist: 1) { id universalIdentifier key definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Query",
+   "root": "getRole",
+   "refType": "Role",
+   "subfields": [
+    "id",
+    "universalIdentifier",
+    "applicationId"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bare": {
+      "http": 200,
+      "errors": [
+       "Field \"getRole\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "query q { getRole { id universalIdentifier applicationId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     },
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Query.getRole\".",
+       "Field \"getRole\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "query q { getRole(thisArgumentDoesNotExist: 1) { id universalIdentifier applicationId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Query",
+   "root": "getRoles",
+   "refType": "Role",
+   "subfields": [
+    "id",
+    "universalIdentifier",
+    "applicationId"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bare": {
+      "http": 200,
+      "errors": [],
+      "dataKeys": [
+       "getRoles"
+      ],
+      "payload": "{\"getRoles\": [{\"id\": \"cf21bc84-4683-4e24-8cf0-afc98abed6b2\", \"universalIdentifier\": \"20202020-02c2-43f2-b94d-cab1f2b532eb\", \"applicationId\": \"8507162b-c8da-43b2-88e7-47e949ea7dd9\", \"definitelyNotAFieldXyz\": null}, {\"id\": \"e332d123-6809-4e1f-94a1-07bb2411b00e\", \"universalIdentifier\": \"20202020-a8a6-47ae-be79-e3601fa46a8e\", \"applicationId\": \"8507162b-c8da-43b2-88e7-47e949ea7dd9\", \"definitelyNotAFiel",
+      "document": "query q { getRoles { id universalIdentifier applicationId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     },
+     "bogus-arg": {
+      "http": 200,
+      "errors": [],
+      "dataKeys": [
+       "getRoles"
+      ],
+      "payload": "{\"getRoles\": [{\"id\": \"cf21bc84-4683-4e24-8cf0-afc98abed6b2\", \"universalIdentifier\": \"20202020-02c2-43f2-b94d-cab1f2b532eb\", \"applicationId\": \"8507162b-c8da-43b2-88e7-47e949ea7dd9\", \"definitelyNotAFieldXyz\": null}, {\"id\": \"e332d123-6809-4e1f-94a1-07bb2411b00e\", \"universalIdentifier\": \"20202020-a8a6-47ae-be79-e3601fa46a8e\", \"applicationId\": \"8507162b-c8da-43b2-88e7-47e949ea7dd9\", \"definitelyNotAFiel",
+      "document": "query q { getRoles(thisArgumentDoesNotExist: 1) { id universalIdentifier applicationId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Query",
+   "root": "navigationMenuItem",
+   "refType": "NavigationMenuItem",
+   "subfields": [
+    "id",
+    "userWorkspaceId",
+    "targetRecordId"
+   ],
+   "verdict": "4-fields-identical-root-link-unresolved",
+   "legs": {
+    "port": {
+     "bare": {
+      "http": 200,
+      "errors": [
+       "Field \"navigationMenuItem\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "query q { navigationMenuItem { id userWorkspaceId targetRecordId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     },
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Query.navigationMenuItem\".",
+       "Field \"navigationMenuItem\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "query q { navigationMenuItem(thisArgumentDoesNotExist: 1) { id userWorkspaceId targetRecordId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Query",
+   "root": "validationRules",
+   "refType": "ValidationRule",
+   "subfields": [
+    "id",
+    "objectMetadataId",
+    "errorFieldMetadataId"
+   ],
+   "verdict": "2-type-absent-from-the-port-schema",
+   "legs": {
+    "port": {
+     "bare": {
+      "http": 200,
+      "errors": [
+       "Field \"validationRules\" argument \"objectMetadataId\" of type \"UUID!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "query q { validationRules { id objectMetadataId errorFieldMetadataId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     },
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Query.validationRules\".",
+       "Field \"validationRules\" argument \"objectMetadataId\" of type \"UUID!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "query q { validationRules(thisArgumentDoesNotExist: 1) { id objectMetadataId errorFieldMetadataId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Query",
+   "root": "validationRulesReadingField",
+   "refType": "ValidationRule",
+   "subfields": [
+    "id",
+    "objectMetadataId",
+    "errorFieldMetadataId"
+   ],
+   "verdict": "2-type-absent-from-the-port-schema",
+   "legs": {
+    "port": {
+     "bare": {
+      "http": 200,
+      "errors": [
+       "Field \"validationRulesReadingField\" argument \"fieldMetadataId\" of type \"UUID!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "query q { validationRulesReadingField { id objectMetadataId errorFieldMetadataId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     },
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Query.validationRulesReadingField\".",
+       "Field \"validationRulesReadingField\" argument \"fieldMetadataId\" of type \"UUID!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "query q { validationRulesReadingField(thisArgumentDoesNotExist: 1) { id objectMetadataId errorFieldMetadataId definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Query",
+   "root": "webhook",
+   "refType": "Webhook",
+   "subfields": [
+    "id",
+    "targetUrl",
+    "operations"
+   ],
+   "verdict": "2-type-absent-from-the-port-schema",
+   "legs": {
+    "port": {
+     "bare": {
+      "http": 200,
+      "errors": [
+       "Field \"webhook\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "query q { webhook { id targetUrl operations definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     },
+     "bogus-arg": {
+      "http": 200,
+      "errors": [
+       "Unknown argument \"thisArgumentDoesNotExist\" on field \"Query.webhook\".",
+       "Field \"webhook\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+      ],
+      "dataKeys": [],
+      "payload": "null",
+      "document": "query q { webhook(thisArgumentDoesNotExist: 1) { id targetUrl operations definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  },
+  {
+   "kind": "Query",
+   "root": "webhooks",
+   "refType": "Webhook",
+   "subfields": [
+    "id",
+    "targetUrl",
+    "operations"
+   ],
+   "verdict": "2-type-absent-from-the-port-schema",
+   "legs": {
+    "port": {
+     "bare": {
+      "http": 200,
+      "errors": [],
+      "dataKeys": [
+       "webhooks"
+      ],
+      "payload": "{\"webhooks\": []}",
+      "document": "query q { webhooks { id targetUrl operations definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     },
+     "bogus-arg": {
+      "http": 200,
+      "errors": [],
+      "dataKeys": [
+       "webhooks"
+      ],
+      "payload": "{\"webhooks\": []}",
+      "document": "query q { webhooks(thisArgumentDoesNotExist: 1) { id targetUrl operations definitelyNotAFieldXyz } }",
+      "bogusRejected": false,
+      "subfieldRejected": []
+     }
+    }
+   }
+  }
+ ]
+}

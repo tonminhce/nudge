@@ -1452,6 +1452,78 @@ mod db_tests {
     }
 
     #[tokio::test]
+    async fn a_schema_held_by_another_session_answers_instead_of_blocking_the_leg() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let run_id = Uuid::new_v4();
+
+        insert_run(
+            &workspace,
+            run_id,
+            RUN_STATUS_RUNNING,
+            &running_state(),
+            None,
+        )
+        .await;
+
+        let mut holder = workspace
+            .pool()
+            .begin()
+            .await
+            .expect("opening a second session over the workflow schema");
+
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT id FROM {} LIMIT 1",
+            run_table(&workspace)
+        )))
+        .fetch_all(&mut *holder)
+        .await
+        .expect("reading the run table from the second session");
+
+        let started = std::time::Instant::now();
+        let dropped = tokio::time::timeout(
+            std::time::Duration::from_secs(30),
+            drop_workflow_workspace(&workspace),
+        )
+        .await
+        .expect("the drop must answer inside its deadline instead of waiting for the holder");
+        let waited = started.elapsed();
+
+        assert!(
+            !dropped,
+            "the drop cannot remove a schema a second session still holds: {waited:?}"
+        );
+        assert!(
+            waited <= std::time::Duration::from_secs(25),
+            "the bounded drop must not spend the leg waiting: {waited:?}"
+        );
+
+        holder.commit().await.expect("releasing the second session");
+
+        assert!(
+            drop_workflow_workspace(&workspace).await,
+            "the same schema drops once the second session releases it"
+        );
+
+        let survived: bool =
+            sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = $1)")
+                .bind(workspace.schema_name())
+                .fetch_one(workspace.pool())
+                .await
+                .expect("asking whether the released workflow schema survived");
+
+        assert!(
+            !survived,
+            "the released workflow schema is gone from pg_namespace: {waited:?}"
+        );
+    }
+
+    #[tokio::test]
     async fn a_not_started_run_is_matched_through_the_text_status_comparison() {
         let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
             return;

@@ -1,0 +1,7 @@
+/objects/people    ready=true path=/objects/people dragHits=11 grips=8 rows(testid/class/role)=1/1/0 focusables=71 tabindex=49 neg=30
+  dragTokens={"cell-drag":3,"record-table-column-drag-and-drop":3,"aria-roledescription=draggable":8,"record-row-grip":1}
+  tabindexTally={"button[tabindex=0]":7,"div[tabindex=0][role=button]":9,"button[tabindex=-1][role=menuitemradio]":6,"button[tabindex=0][role=menuitemradio]":1,"button[tabindex=0][role=menuitem]":1,"button[tabindex=-1][role=menuitem]":24,"div[tabindex=0]":1}
+/settings/profile  ready=true path=/settings/profile dragHits=0 grips=0 rows(testid/class/role)=0/0/0 focusables=43 tabindex=4 neg=0
+  dragTokens={}
+  tabindexTally={"button[tabindex=0]":3,"div[tabindex=0][role=button]":1}
+wrote /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/drag-handle/dragfocus2-port.json

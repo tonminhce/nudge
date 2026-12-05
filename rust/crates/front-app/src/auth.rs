@@ -109,6 +109,13 @@ pub fn AuthPage() -> impl IntoView {
         });
     });
 
+    Effect::new(move |_| {
+        let value = email.get();
+        if let Some(node) = email_input_ref.get() {
+            let _ = node.set_attribute("value", &value);
+        }
+    });
+
     let submit = move || match step.get() {
         AuthStep::Email => {
             let email_value = email.get();
@@ -222,7 +229,7 @@ pub fn AuthPage() -> impl IntoView {
                     }>
                         <div class="auth-field">
                             <div class="auth-input-wrap">
-                                <input node_ref=email_input_ref class="t-input auth-input" autocomplete="email" tabindex="0" value=""
+                                <input node_ref=email_input_ref class="t-input auth-input" autocomplete="email" tabindex="0"
                                     placeholder="Email" bind:value=email
                                     on:input=move |_| {
                                         if step.get() == AuthStep::Password {
@@ -589,6 +596,28 @@ mod tests {
                 .count(),
             1,
             "the attribute is written empty while blocked and removed once the form is complete"
+        );
+    }
+
+    #[test]
+    fn the_email_input_reflects_the_typed_value_onto_its_attribute() {
+        let product = {
+            let source = include_str!("auth.rs");
+            &source[..source.find("#[cfg(test)]").expect("test module boundary")]
+        };
+        assert_eq!(
+            product.matches("node.set_attribute(\"value\", &value)").count(),
+            1,
+            "the attribute is rewritten on every change, the way the reference's controlled input does"
+        );
+        assert_eq!(
+            product.matches("let value = email.get();").count(),
+            1,
+            "the writer tracks the email signal rather than reading it once"
+        );
+        assert!(
+            !product.contains("value=\"\""),
+            "no mount-time empty value attribute is left on the email input"
         );
     }
 

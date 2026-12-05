@@ -1,0 +1,81 @@
+{
+  "divergence": "D1 - which frame a disabled flag-gated workflow step answers with",
+  "capturedAt": "2026-12-05T22:50:00+00:00",
+  "referenceIsReadOnly": true,
+  "referenceFrameSourceOfTruth": "the shipped workflow-executor bundle inside the twenty-ref container (the container carries dist output only, no TypeScript sources), copied verbatim into ref-source/",
+  "reference": {
+    "executorService": "ref-source/wf-workflow-executor.workspace-service.js",
+    "containerPath": "/app/packages/twenty-server/dist/modules/workflow/workflow-executor/workspace-services/workflow-executor.workspace-service.js",
+    "ordering": [
+      "executeStep resolves the action first: `const workflowAction = this.workflowActionFactory.get(step.type)` at executeStep line 414, OUTSIDE the try - an unregistered type throws there",
+      "inside the try, assertActionTypeEnabled runs FIRST at line 425, before assertRunApplicationMayUseStepOrThrow (line 429), before getNodeRunRefusal (line 434) and before workflowAction.execute (line 441)"
+    ],
+    "assertActionTypeEnabled": {
+      "line": "287-292",
+      "code": "const featureFlag = WORKFLOW_ACTION_FEATURE_FLAGS[type]; if (isDefined(featureFlag) && !await this.featureFlagService.isFeatureEnabled(featureFlag, workspaceId)) { throw new WorkflowStepExecutorException(`WorkflowActionType '${type}' is not enabled`, WorkflowStepExecutorExceptionCode.INVALID_STEP_TYPE); }",
+      "appliesTo": "every entry of WORKFLOW_ACTION_FEATURE_FLAGS, not only MCP_TOOL"
+    },
+    "featureFlagMap": {
+      "file": "ref-source/wf-WorkflowActionFeatureFlags.cjs",
+      "containerPath": "/app/packages/twenty-shared/dist/workflow/constants/WorkflowActionFeatureFlags.cjs",
+      "entries": {
+        "SEND_CHAT_MESSAGE": "IS_AI_CHAT_INBOX_ENABLED",
+        "MCP_TOOL": "IS_MCP_SERVERS_ENABLED"
+      }
+    },
+    "userFacingClassification": {
+      "file": "ref-source/wf-is-user-facing-workflow-executor-error.util.js",
+      "codes": [
+        "INVALID_STEP_TYPE",
+        "INVALID_STEP_INPUT",
+        "STEP_NOT_FOUND",
+        "FORBIDDEN"
+      ],
+      "consequence": "the throw lands as { error, isUserError: true } in the step output, so the run records a user error and does not retry"
+    },
+    "liveSide": {
+      "FeatureFlagKeyOnBothPlanes": [
+        "rust/parity/coverage-census-2026-12-05/FeatureFlagKey.refmetadata.json",
+        "rust/parity/coverage-census-2026-12-05/FeatureFlagKey.portmetadata.json"
+      ],
+      "flagsCarriedByTheLiveEnum": [
+        "IS_MCP_SERVERS_ENABLED",
+        "IS_AI_CHAT_INBOX_ENABLED"
+      ],
+      "captureMethod": "read-only __type introspection over the reference's own metadata and core GraphQL planes",
+      "whyTheFrameIsSourceDerived": "no root on either plane renders or executes a single step (see rust/parity/coverage-census-2026-12-05/mcp-ai/ref-roots-full.json: no dryRun / testWorkflow / executeWorkflow root among the 995 reference roots), so the per-step refusal frame cannot be produced by a read-only query; the shipped bundle is the strongest available evidence and it is quoted verbatim rather than paraphrased"
+    },
+    "ceiling": "MCP_TOOL step EXECUTION semantics stay a ceiling: calling a real MCP tool from the reference would require running a step against it (a write), which the read-only contract forbids. The refusal gate is pinned; the successful tool-call path is not claimed."
+  },
+  "port": {
+    "before": {
+      "dispatch": "workflow/actions/live.rs run_step early-returned for MCP_TOOL only and the flag check lived inside run_mcp_tool",
+      "message": "MCP_TOOL_DISABLED_MESSAGE, a literal hardcoded to the MCP_TOOL name",
+      "gap": "SEND_CHAT_MESSAGE had no gate at all: with IS_AI_CHAT_INBOX_ENABLED off, the port delivered the chat message the reference refuses"
+    },
+    "after": {
+      "gate": "workflow/actions/live.rs:365 refuse_disabled_action, called from run_step at :1112 before the action match",
+      "message": "workflow/actions/exec.rs:3067 ACTION_TYPE_NOT_ENABLED_MESSAGE with exec.rs:3076 action_type_not_enabled_message(kind) built from kind.as_str()",
+      "flags": "workflow/actions/action_type.rs:118 feature_flag_key already matches the reference map exactly"
+    },
+    "pins": [
+      {
+        "name": "a_live_mcp_tool_step_refuses_when_the_workspace_flag_is_off",
+        "asserts": "error == WorkflowActionType 'MCP_TOOL' is not enabled, is_user_error, no result, no wait"
+      },
+      {
+        "name": "a_live_send_chat_step_refuses_when_the_workspace_flag_is_off",
+        "asserts": "error == WorkflowActionType 'SEND_CHAT_MESSAGE' is not enabled, is_user_error, and zero messageThread rows written"
+      },
+      {
+        "name": "a_live_mcp_tool_step_refuses_before_the_step_body_runs",
+        "asserts": "with a real active mcpServer row offering the tool and the flag off, the answer is the refusal and not the server/tool error - the gate precedes the body"
+      },
+      {
+        "name": "a_live_mcp_tool_step_refuses_an_unknown_mcp_server",
+        "asserts": "with the flag on the step passes the gate and reaches the body (the gate is not a blanket refusal)"
+      }
+    ],
+    "fixtureChange": "a_live_send_chat_step_writes_the_thread_once_and_returns_its_id now seeds IS_AI_CHAT_INBOX_ENABLED, because the reference only ever reaches that path with the flag on"
+  }
+}

@@ -5,6 +5,7 @@ use uuid::Uuid;
 
 use crate::query::runner::test_support::SeededWorkspace;
 use crate::state::AppState;
+use crate::workflow::dispatcher::WORKFLOW_DISPATCH_EVENT;
 use crate::workflow::repository::workflow_run_table;
 
 pub(crate) struct WorkflowWorkspace {
@@ -623,6 +624,86 @@ pub(crate) async fn set_application_roles(
         .unwrap_or_else(|error| panic!("setting the application roles: {error}"));
 }
 
-pub(crate) async fn drop_workflow_workspace(workspace: &WorkflowWorkspace) {
-    crate::query::runner::test_support::drop_workspace(&workspace.seeded).await;
+pub(crate) const WORKFLOW_DROP_LOCK_TIMEOUT: &str = "3s";
+pub(crate) const WORKFLOW_DROP_ATTEMPTS: u8 = 3;
+pub(crate) const WORKFLOW_DROP_ATTEMPT_DEADLINE_SECONDS: u64 = 8;
+
+async fn blocking_sessions(pool: &PgPool) -> Vec<String> {
+    sqlx::query_scalar::<_, String>(
+        "SELECT pid || ' ' || coalesce(state, 'unknown') || ' ' || \
+                coalesce((now() - xact_start)::interval(0)::text, 'no-transaction') || ' ' || \
+                coalesce(left(query, 160), '') \
+         FROM pg_stat_activity \
+         WHERE datname = current_database() AND pid <> pg_backend_pid() \
+         AND (state = 'idle in transaction' OR wait_event_type = 'Lock') \
+         ORDER BY xact_start NULLS LAST LIMIT 5",
+    )
+    .fetch_all(pool)
+    .await
+    .unwrap_or_default()
+}
+
+pub(crate) async fn drop_workflow_workspace(workspace: &WorkflowWorkspace) -> bool {
+    let schema = workspace.schema_name().to_string();
+    let statement = format!("DROP SCHEMA IF EXISTS \"{schema}\" CASCADE");
+    let deadline = std::time::Duration::from_secs(WORKFLOW_DROP_ATTEMPT_DEADLINE_SECONDS);
+
+    for attempt in 1..=WORKFLOW_DROP_ATTEMPTS {
+        if attempt > 1 {
+            tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+        }
+
+        let dropped = tokio::time::timeout(deadline, async {
+            let mut transaction = match workspace.pool().begin().await {
+                Ok(transaction) => transaction,
+                Err(_) => return None,
+            };
+
+            sqlx::query(sqlx::AssertSqlSafe(format!(
+                "SET LOCAL lock_timeout = '{WORKFLOW_DROP_LOCK_TIMEOUT}'"
+            )))
+            .execute(&mut *transaction)
+            .await
+            .ok()?;
+
+            sqlx::query(sqlx::AssertSqlSafe(statement.as_str()))
+                .execute(&mut *transaction)
+                .await
+                .ok()?;
+
+            let exists = sqlx::query_scalar::<_, bool>(
+                "SELECT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = $1)",
+            )
+            .bind(schema.as_str())
+            .fetch_one(&mut *transaction)
+            .await
+            .ok()?;
+
+            if exists {
+                return None;
+            }
+
+            transaction.commit().await.ok()?;
+
+            Some(true)
+        })
+        .await
+        .unwrap_or(None);
+
+        if dropped.unwrap_or_default() {
+            return true;
+        }
+    }
+
+    let blockers = blocking_sessions(workspace.pool()).await;
+
+    tracing::warn!(
+        schema = schema.as_str(),
+        attempts = WORKFLOW_DROP_ATTEMPTS,
+        blockers = ?blockers,
+        WORKFLOW_DISPATCH_EVENT,
+        "the workflow workspace schema could not be dropped inside the bounded lock wait"
+    );
+
+    false
 }

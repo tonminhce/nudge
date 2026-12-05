@@ -1,0 +1,24 @@
+RUN_STARTED=2026-12-05T17:10:00Z HEAD=66c93b19 port=3000
+BIN_MTIME=2026-12-05T23:46:59
+FILTERED_SECTIONS=sso.inc.sh two-factor.inc.sh 
+APP_SECRET_ENV_ADOPTED=acs-lane.env adopted_len=44
+PORT_FREE=3000
+BOOT_PID=91726
+HEALTHZ=1 after 1 probes
+E2E_RC=0
+   SECTION [sso]
+   SECTION 204 checks, 0 failures
+FAIL_LINES=0
+--- the two-sided wire frame capture for the three dropped routes plus the controls ---
+FRAME_CAPTURE_RC=0
+   CAP POST   /auth/impersonate                      port: 401 ct=application/json; charset=utf-8 keys=error,messages,statusCode message=None error='UNAUTHENTICATED' statusCode=401 ext=False subCode=False
+   CAP POST   /auth/impersonation/tokens             port: non-json(103 bytes)
+   CAP POST   /auth/stop-impersonation               port: 401 ct=application/json; charset=utf-8 keys=error,messages,statusCode message=None error='UNAUTHENTICATED' statusCode=401 ext=False subCode=False
+   CAP GET    /auth/workspace-invitations            port: 401 ct=application/json; charset=utf-8 keys=error,messages,statusCode message=None error='UNAUTHENTICATED' statusCode=401 ext=False subCode=False
+   CAP POST   /auth/workspace-invitations            port: 401 ct=application/json; charset=utf-8 keys=error,messages,statusCode message=None error='UNAUTHENTICATED' statusCode=401 ext=False subCode=False
+   CAP POST   /auth/workspace-invitations/accept     port: non-json(108 bytes)
+   == the three routes dropped in this tip ==
+   DROPPED_ROUTE_LEGS=3 EQUAL=3
+   == the fifteen still-mounted routes (open rows) ==
+KILLED_BOOT_PID=91726
+RUN_DONE=2026-12-05T17:11:05Z

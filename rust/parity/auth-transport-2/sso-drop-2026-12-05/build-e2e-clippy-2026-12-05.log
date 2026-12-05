@@ -1,0 +1,75 @@
+RUN_STARTED=2026-12-05T16:46:01Z HEAD=66c93b19
+ENV fleet harness=0 gate=0 cargo=1
+--- build the lane binary ---
+BUILD_RC=0 warnings=0
+--- boot :3043 and run the moved e2e sections ---
+RUN_STARTED=2026-12-05T16:46:59Z HEAD=66c93b19 port=3043
+BIN_MTIME=2026-12-05T23:46:59
+FILTERED_SECTIONS=sso.inc.sh two-factor.inc.sh 
+BOOT_PID=64462
+HEALTHZ=1 after 1 probes
+E2E_RC=1
+   SECTION [sso]
+   SECTION 100 checks, 104 failures
+FAIL_LINES=104
+   FAILED_LEG FAIL  sign up                            HTTP 500 (expected 201)
+   FAILED_LEG FAIL    workspace id present            
+   FAILED_LEG FAIL    access token present            
+   FAILED_LEG FAIL    user workspace row created      
+   FAILED_LEG FAIL    admin role target created       
+   FAILED_LEG FAIL    workspace member row created    
+   FAILED_LEG FAIL    returns the user                
+   FAILED_LEG FAIL    login token present             
+   FAILED_LEG FAIL    refresh token present           
+   FAILED_LEG FAIL    replay rejected as unauthenticated
+   FAILED_LEG FAIL    new refresh token present       
+   FAILED_LEG FAIL    rotated reuse still answers     
+   FAILED_LEG FAIL    signed out token still answers  
+   FAILED_LEG FAIL  cookie sign up                     HTTP 500 (expected 201)
+   FAILED_LEG FAIL    session cookie issued           
+   FAILED_LEG FAIL    returns the cookie user         
+   FAILED_LEG FAIL    cookie-only message             
+   FAILED_LEG FAIL  csrf foreign origin blocked        HTTP 401 (expected 403)
+   FAILED_LEG FAIL    csrf error code                 
+   FAILED_LEG FAIL  csrf missing origin fails closed   HTTP 401 (expected 403)
+--- the two-sided wire frame capture for the three dropped routes plus the controls ---
+FRAME_CAPTURE_RC=0
+   CAP POST   /auth/impersonate                      port: 401 ct=application/json; charset=utf-8 keys=error,messages,statusCode message=None error='UNAUTHENTICATED' statusCode=401 ext=False subCode=False
+   CAP POST   /auth/impersonation/tokens             port: non-json(103 bytes)
+   CAP POST   /auth/stop-impersonation               port: 401 ct=application/json; charset=utf-8 keys=error,messages,statusCode message=None error='UNAUTHENTICATED' statusCode=401 ext=False subCode=False
+   CAP GET    /auth/workspace-invitations            port: 401 ct=application/json; charset=utf-8 keys=error,messages,statusCode message=None error='UNAUTHENTICATED' statusCode=401 ext=False subCode=False
+   CAP POST   /auth/workspace-invitations            port: 401 ct=application/json; charset=utf-8 keys=error,messages,statusCode message=None error='UNAUTHENTICATED' statusCode=401 ext=False subCode=False
+   CAP POST   /auth/workspace-invitations/accept     port: non-json(108 bytes)
+   == the three routes dropped in this tip ==
+   DROPPED_ROUTE_LEGS=3 EQUAL=3
+   == the fifteen still-mounted routes (open rows) ==
+KILLED_BOOT_PID=64462
+RUN_DONE=2026-12-05T16:48:05Z
+E2E_SCRIPT_RC=0
+   HEALTHZ=1 after 1 probes
+   E2E_RC=1
+   FAIL_LINES=104
+      FAILED_LEG FAIL  sign up                            HTTP 500 (expected 201)
+      FAILED_LEG FAIL    workspace id present            
+      FAILED_LEG FAIL    access token present            
+      FAILED_LEG FAIL    user workspace row created      
+      FAILED_LEG FAIL    admin role target created       
+      FAILED_LEG FAIL    workspace member row created    
+      FAILED_LEG FAIL    returns the user                
+      FAILED_LEG FAIL    login token present             
+      FAILED_LEG FAIL    refresh token present           
+      FAILED_LEG FAIL    replay rejected as unauthenticated
+      FAILED_LEG FAIL    new refresh token present       
+      FAILED_LEG FAIL    rotated reuse still answers     
+      FAILED_LEG FAIL    signed out token still answers  
+      FAILED_LEG FAIL  cookie sign up                     HTTP 500 (expected 201)
+      FAILED_LEG FAIL    session cookie issued           
+      FAILED_LEG FAIL    returns the cookie user         
+      FAILED_LEG FAIL    cookie-only message             
+      FAILED_LEG FAIL  csrf foreign origin blocked        HTTP 401 (expected 403)
+      FAILED_LEG FAIL    csrf error code                 
+      FAILED_LEG FAIL  csrf missing origin fails closed   HTTP 401 (expected 403)
+   RUN_DONE=2026-12-05T16:48:05Z
+--- clippy leg, warnings denied ---
+CLIPPY_RC=0 warnings=0 errors=0
+RUN_DONE=2026-12-05T16:48:31Z

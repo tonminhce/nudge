@@ -1,0 +1,22 @@
+   Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/crates/front-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.11s
+     Running unittests src/main.rs (/tmp/nudge-target-front-ui/debug/deps/nudge_front_app-1784108bb922ffa0)
+
+running 1 test
+test tests::the_toast_layer_carries_the_reference_stack_and_icon_layout ... FAILED
+
+failures:
+
+---- tests::the_toast_layer_carries_the_reference_stack_and_icon_layout stdout ----
+
+thread 'tests::the_toast_layer_carries_the_reference_stack_and_icon_layout' (53480146) panicked at crates/front-app/src/main.rs:393:9:
+assertion failed: shared.contains(".t-toast-viewport { --toaster-offset: 40px; position: fixed; z-index: 10002;")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::the_toast_layer_carries_the_reference_stack_and_icon_layout
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 537 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-front-app --bin nudge-front-app`

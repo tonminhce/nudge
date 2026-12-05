@@ -94,19 +94,23 @@ e2e_psql_run -q \
   -c "INSERT INTO core.\"user\" (id, email, \"isEmailVerified\") VALUES ('$SSO_USER_ID', '$SSO_EXCHANGE_EMAIL', true)" \
   -c "INSERT INTO core.\"appToken\" (\"userId\", type, value, \"expiresAt\", context) VALUES ('$SSO_USER_ID', 'SSO_EXCHANGE_TOKEN', '$SSO_EXCHANGE_HASH', now() + interval '5 minutes', '{\"authProvider\":\"google\"}')"
 
-post /auth/sso/exchange-token "{\"ssoExchangeToken\":\"$SSO_EXCHANGE_TOKEN\"}"
-check "sso exchange token redeems" 200 "$STATUS"
-SSO_AGNOSTIC_TOKEN="$(extract accessToken)"
-SSO_REFRESH_TOKEN="$(extract refreshToken)"
+md_sso_exchange "$SSO_EXCHANGE_TOKEN"
+check "sso exchange token redeems on the metadata plane" 200 "$STATUS"
+check_value "  redemption carried no error" "$([ -z "$(graphql_error_code)" ] && echo 1 || echo 0)"
+SSO_AGNOSTIC_TOKEN="$(md_token_field accessOrWorkspaceAgnosticToken)"
+SSO_REFRESH_TOKEN="$(md_token_field refreshToken)"
 check_value "  workspace agnostic token present" "$([ -n "$SSO_AGNOSTIC_TOKEN" ] && echo 1 || echo 0)"
 check_value "  refresh token present" "$([ -n "$SSO_REFRESH_TOKEN" ] && echo 1 || echo 0)"
 
-post /auth/sso/exchange-token "{\"ssoExchangeToken\":\"$SSO_EXCHANGE_TOKEN\"}"
-check "sso exchange token is single use" 400 "$STATUS"
-check_value "  opaque invalid token error" "$([ "$(error_code)" = "INVALID_INPUT" ] && echo 1 || echo 0)"
+md_sso_exchange "$SSO_EXCHANGE_TOKEN"
+check "sso exchange token is single use" 200 "$STATUS"
+check_value "  single-use refusal code" "$([ "$(graphql_error_code)" = "BAD_USER_INPUT" ] && echo 1 || echo 0)"
+check_value "  opaque invalid token error" "$([ "$(error_sub_code)" = "INVALID_INPUT" ] && echo 1 || echo 0)"
 
-post /auth/sso/exchange-token "{\"ssoExchangeToken\":\"$(printf 'a%.0s' $(seq 1 64))\"}"
-check "unknown sso exchange token rejected" 400 "$STATUS"
+md_sso_exchange "$(printf 'a%.0s' $(seq 1 64))"
+check "unknown sso exchange token rejected" 200 "$STATUS"
+check_value "  unknown token refusal code" "$([ "$(graphql_error_code)" = "BAD_USER_INPUT" ] && echo 1 || echo 0)"
+check_value "  unknown token refusal subCode" "$([ "$(error_sub_code)" = "INVALID_INPUT" ] && echo 1 || echo 0)"
 
 # The metadata plane authenticates a workspace-agnostic app token but cannot address a workspace
 # with it (currentUser/currentWorkspace both need the workspaceId claim), so the credential's own

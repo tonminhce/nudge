@@ -28,34 +28,33 @@ use super::action_type::{step_id_of, step_type_of, WorkflowActionType};
 use super::email_document::email_document_to_plain_text;
 use super::email_document::get_full_html_email_if_whole_body;
 use super::exec::{
-    ai_agent_input, ai_agent_plan, build_create_calendar_event_step_log, build_email_step_log,
-    build_http_request_step_log, calendar_account_not_found_message, calendar_action_output,
-    calendar_event_input, calendar_event_plan, calendar_missing_channel_message,
-    calendar_provider_error, calendar_scopes_error, chat_message_output, chat_message_records,
-    chat_thread_id, classify_input, classify_plan, code_step_plan, delay_action_output,
-    disabled_driver_message, email_action_output, email_plan, empty_action_output,
-    find_records_output, form_action_output, http_action_output, http_failure_error,
-    http_request_plan, if_else_action_output, iterator_action_output, least_loaded_index,
-    logic_function_step_plan, order_records_by_id, parse_comma_separated_emails,
-    pick_default_calendar_account, pick_record_plan, recipients_error, record_id_text,
-    record_mutation_output, record_request, round_robin_index, run_context, send_chat_message_plan,
-    unsupported_action, wait_for_event_action_output, AiAgentPlan, CalendarChannelAccount,
-    CalendarEventPlan, CalendarToolOutput, ClassifyPlan, EmailPlan, EmailToolOutput,
-    HttpToolOutput, PickRecordLoadBalance, PickRecordPlan, RecordRequest, AI_AGENT_RUN_UNAVAILABLE,
-    CALENDAR_ACCOUNT_ID_NOT_UUID_MESSAGE, CALENDAR_ACCOUNT_WRITE_UNAVAILABLE,
-    CALENDAR_NO_SYNCED_ACCOUNT_MESSAGE, CHAT_AWAITED_TOOL_CALL_MESSAGE, CHAT_METADATA_MESSAGE,
-    CLASSIFY_MODEL_UNAVAILABLE_MESSAGE, LOAD_BALANCED_STRATEGY, MCP_TOOL_DISABLED_MESSAGE,
-    NO_RECIPIENTS_SPECIFIED, NO_VALID_RECIPIENTS_SPECIFIED, PICK_FAILED_TO_COUNT_MESSAGE,
-    PICK_MISSING_LOAD_BALANCE_MESSAGE, PICK_RECORDS_NOT_FOUND_MESSAGE,
-    ROUND_ROBIN_CURSOR_KEY_PREFIX, ROUND_ROBIN_CURSOR_TTL_SECONDS, ROUND_ROBIN_STRATEGY,
+    action_type_not_enabled_message, ai_agent_input, ai_agent_plan,
+    build_create_calendar_event_step_log, build_email_step_log, build_http_request_step_log,
+    calendar_account_not_found_message, calendar_action_output, calendar_event_input,
+    calendar_event_plan, calendar_missing_channel_message, calendar_provider_error,
+    calendar_scopes_error, chat_message_output, chat_message_records, chat_thread_id,
+    classify_input, classify_plan, code_step_plan, delay_action_output, disabled_driver_message,
+    email_action_output, email_plan, empty_action_output, find_records_output, form_action_output,
+    http_action_output, http_failure_error, http_request_plan, if_else_action_output,
+    iterator_action_output, least_loaded_index, logic_function_step_plan, order_records_by_id,
+    parse_comma_separated_emails, pick_default_calendar_account, pick_record_plan,
+    recipients_error, record_id_text, record_mutation_output, record_request, round_robin_index,
+    run_context, send_chat_message_plan, wait_for_event_action_output, AiAgentPlan,
+    CalendarChannelAccount, CalendarEventPlan, CalendarToolOutput, ClassifyPlan, EmailPlan,
+    EmailToolOutput, HttpToolOutput, PickRecordLoadBalance, PickRecordPlan, RecordRequest,
+    AI_AGENT_RUN_UNAVAILABLE, CALENDAR_ACCOUNT_ID_NOT_UUID_MESSAGE,
+    CALENDAR_ACCOUNT_WRITE_UNAVAILABLE, CALENDAR_NO_SYNCED_ACCOUNT_MESSAGE,
+    CHAT_AWAITED_TOOL_CALL_MESSAGE, CHAT_METADATA_MESSAGE, CLASSIFY_MODEL_UNAVAILABLE_MESSAGE,
+    LOAD_BALANCED_STRATEGY, NO_RECIPIENTS_SPECIFIED, NO_VALID_RECIPIENTS_SPECIFIED,
+    PICK_FAILED_TO_COUNT_MESSAGE, PICK_MISSING_LOAD_BALANCE_MESSAGE,
+    PICK_RECORDS_NOT_FOUND_MESSAGE, ROUND_ROBIN_CURSOR_KEY_PREFIX, ROUND_ROBIN_CURSOR_TTL_SECONDS,
+    ROUND_ROBIN_STRATEGY,
 };
 use super::mcp_client::{
     call_tool, find_server_tool, invalid_arguments_message, mcp_tool_plan,
     remove_null_tool_arguments, server_inactive_message, server_not_found_message,
     tool_not_found_message, McpServerToolLookup, McpToolCallOutcome,
 };
-
-pub const WORKFLOW_ACTION_UNAVAILABLE: &str = "action execution is not available in this build";
 
 pub struct LiveStepRunner {
     state: AppState,
@@ -361,24 +360,21 @@ impl LiveStepRunner {
         action_output
     }
 
-    async fn run_mcp_tool(&self, step: &Value, context: &Value) -> ActionOutput {
-        let enabled = match crate::ai::flags::is_feature_enabled(
-            &self.state.core_pool,
-            self.workspace_id,
-            WorkflowActionType::McpTool
-                .feature_flag_key()
-                .unwrap_or_default(),
-        )
-        .await
+    async fn refuse_disabled_action(&self, kind: WorkflowActionType) -> Option<ActionOutput> {
+        let flag = kind.feature_flag_key()?;
+
+        match crate::ai::flags::is_feature_enabled(&self.state.core_pool, self.workspace_id, flag)
+            .await
         {
-            Ok(enabled) => enabled,
-            Err(error) => return ActionOutput::system_failure(error.message),
-        };
-
-        if !enabled {
-            return ActionOutput::user_failure(MCP_TOOL_DISABLED_MESSAGE);
+            Ok(true) => None,
+            Ok(false) => Some(ActionOutput::user_failure(action_type_not_enabled_message(
+                kind,
+            ))),
+            Err(error) => Some(ActionOutput::system_failure(error.message)),
         }
+    }
 
+    async fn run_mcp_tool(&self, step: &Value, context: &Value) -> ActionOutput {
         let plan = match mcp_tool_plan(step, context) {
             Ok(plan) => plan,
             Err(error) => return ActionOutput::user_failure(error.message),
@@ -1111,13 +1107,14 @@ impl StepActionRunner for LiveStepRunner {
                 return ActionOutput::user_failure("Step has no action type");
             };
 
-            let context = run_context(machine);
-
-            if kind == WorkflowActionType::McpTool {
-                return self.run_mcp_tool(step, &context).await;
+            if let Some(refused) = self.refuse_disabled_action(kind).await {
+                return refused;
             }
 
+            let context = run_context(machine);
+
             match kind {
+                WorkflowActionType::McpTool => self.run_mcp_tool(step, &context).await,
                 WorkflowActionType::CreateRecord
                 | WorkflowActionType::UpdateRecord
                 | WorkflowActionType::UpsertRecord
@@ -1145,10 +1142,6 @@ impl StepActionRunner for LiveStepRunner {
                 WorkflowActionType::AiAgent => Self::run_ai_agent(step, &context),
                 WorkflowActionType::Code => Self::run_code(step, &context),
                 WorkflowActionType::LogicFunction => Self::run_logic_function(step, &context),
-                other => ActionOutput::system_failure(format!(
-                    "{} {WORKFLOW_ACTION_UNAVAILABLE}",
-                    unsupported_action(other)
-                )),
             }
         })
     }
@@ -1172,9 +1165,8 @@ mod live_step_db_tests {
         CALENDAR_TITLE_REQUIRED_MESSAGE, CLASSIFY_MODEL_UNAVAILABLE_MESSAGE,
         CLASSIFY_NO_QUESTION_MESSAGE, CODE_WITHOUT_SOURCE_MESSAGE, GOOGLE_CALENDAR_EVENTS_SCOPE,
         LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE, LOGIC_FUNCTION_TRANSPILE_DISABLED_MESSAGE,
-        MCP_TOOL_DISABLED_MESSAGE, MICROSOFT_CALENDARS_READ_WRITE_SCOPE,
-        PICK_INVALID_INPUT_MESSAGE, PICK_MISSING_LOAD_BALANCE_MESSAGE,
-        PICK_RECORDS_NOT_FOUND_MESSAGE,
+        MICROSOFT_CALENDARS_READ_WRITE_SCOPE, PICK_INVALID_INPUT_MESSAGE,
+        PICK_MISSING_LOAD_BALANCE_MESSAGE, PICK_RECORDS_NOT_FOUND_MESSAGE,
     };
     use crate::workflow::runner::execute::StepActionRunner;
     use crate::workflow::runner::machine::RunMachine;
@@ -1245,15 +1237,23 @@ mod live_step_db_tests {
         })
     }
 
-    async fn enable_mcp_servers(workspace: &WorkflowWorkspace) {
+    async fn enable_feature_flag(workspace: &WorkflowWorkspace, key: &str) {
         sqlx::query(
-            "INSERT INTO core.\"featureFlag\" (key, \"workspaceId\", value) \
-             VALUES ('IS_MCP_SERVERS_ENABLED', $1, true)",
+            "INSERT INTO core.\"featureFlag\" (key, \"workspaceId\", value) VALUES ($1, $2, true)",
         )
+        .bind(key)
         .bind(workspace.workspace_id())
         .execute(workspace.pool())
         .await
-        .expect("enabling the mcp servers flag");
+        .expect("enabling a workspace feature flag");
+    }
+
+    async fn enable_mcp_servers(workspace: &WorkflowWorkspace) {
+        enable_feature_flag(workspace, "IS_MCP_SERVERS_ENABLED").await;
+    }
+
+    async fn enable_ai_chat_inbox(workspace: &WorkflowWorkspace) {
+        enable_feature_flag(workspace, "IS_AI_CHAT_INBOX_ENABLED").await;
     }
 
     async fn insert_mcp_server(
@@ -1738,7 +1738,7 @@ mod live_step_db_tests {
 
         assert_eq!(
             output.error.as_deref(),
-            Some(MCP_TOOL_DISABLED_MESSAGE),
+            Some("WorkflowActionType 'MCP_TOOL' is not enabled"),
             "the reference raises WorkflowActionType 'MCP_TOOL' is not enabled as INVALID_STEP_TYPE"
         );
         assert_eq!(output.result, None);
@@ -1747,6 +1747,94 @@ mod live_step_db_tests {
             output.is_user_error,
             "the reference refuses a disabled action type as a user error, so the run stops instead of retrying"
         );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_send_chat_step_refuses_when_the_workspace_flag_is_off() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let runner = LiveStepRunner::new(
+            workspace.state.clone(),
+            workspace.workspace_id(),
+            uuid_of(RUN),
+            None,
+            None,
+        );
+        let machine = RunMachine::new(RUN, "RUNNING", json!({}));
+        let output = runner
+            .run_step(
+                &chat_step(json!({
+                    "workspaceMemberId": RECIPIENT,
+                    "title": "A run needs you",
+                    "text": "Person 42 is hot again."
+                })),
+                &machine,
+            )
+            .await;
+
+        assert_eq!(
+            output.error.as_deref(),
+            Some("WorkflowActionType 'SEND_CHAT_MESSAGE' is not enabled"),
+            "the reference gates every flagged action type, so the chat step is refused by its own name"
+        );
+        assert_eq!(output.result, None);
+        assert!(output.is_user_error);
+
+        let schema = workspace.schema_name();
+        let threads: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+            "SELECT count(*) FROM \"{schema}\".\"messageThread\""
+        )))
+        .fetch_one(workspace.pool())
+        .await
+        .expect("counting the thread rows");
+
+        assert_eq!(
+            threads, 0,
+            "the refusal lands before the step body, so no conversation is opened"
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_mcp_tool_step_refuses_before_the_step_body_runs() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let server_id = insert_mcp_server(
+            &workspace,
+            "Search Server",
+            "http://127.0.0.1:9/mcp",
+            true,
+            json!([{ "name": "search" }]),
+        )
+        .await;
+        let machine = RunMachine::new("run-1", "RUNNING", json!({}));
+        let output = runner_of(&workspace)
+            .run_step(
+                &mcp_tool_step(&server_id.to_string(), "search", json!({})),
+                &machine,
+            )
+            .await;
+
+        assert_eq!(
+            output.error.as_deref(),
+            Some("WorkflowActionType 'MCP_TOOL' is not enabled"),
+            "the reference checks the action type before it resolves the server, so a ready server is never contacted"
+        );
+        assert_eq!(output.result, None);
+        assert!(output.is_user_error);
 
         drop_workflow_workspace(&workspace).await;
     }
@@ -2087,6 +2175,7 @@ mod live_step_db_tests {
         let workspace = seeded_workflow_workspace(&url)
             .await
             .expect("workflow workspace");
+        enable_ai_chat_inbox(&workspace).await;
         let runner = LiveStepRunner::new(
             workspace.state.clone(),
             workspace.workspace_id(),

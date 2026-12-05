@@ -32,6 +32,9 @@ FALLBACK_PATHS = [
 REMOVED = [
     "/auth/otp/recovery/revoke",
     "/auth/otp/recovery/status",
+    "/auth/otp/recovery/tokens",
+    "/auth/otp/tokens",
+    "/auth/sso/exchange-token",
     "/auth/verify-email/workspace-agnostic-token",
     "/auth/workspace-from-invite-hash",
     "/auth/workspace-invite-hash-valid",

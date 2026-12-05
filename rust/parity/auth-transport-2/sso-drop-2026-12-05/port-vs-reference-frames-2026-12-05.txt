@@ -1,0 +1,32 @@
+port=http://127.0.0.1:3000   reference capture=437912f1 (19 routes + 2 controls)
+
+== the three routes dropped in this tip ==
+POST   /auth/sso/exchange-token           EQUAL
+   ref  404 ct=application/json; charset=utf-8 keys=error,message,statusCode message='Cannot POST /auth/sso/exchange-token' error='Not Found' statusCode=404 ext=False subCode=False
+   port 404 ct=application/json; charset=utf-8 keys=error,message,statusCode message='Cannot POST /auth/sso/exchange-token' error='Not Found' statusCode=404 ext=False subCode=False
+POST   /auth/otp/tokens                   EQUAL
+   ref  404 ct=application/json; charset=utf-8 keys=error,message,statusCode message='Cannot POST /auth/otp/tokens' error='Not Found' statusCode=404 ext=False subCode=False
+   port 404 ct=application/json; charset=utf-8 keys=error,message,statusCode message='Cannot POST /auth/otp/tokens' error='Not Found' statusCode=404 ext=False subCode=False
+POST   /auth/otp/recovery/tokens          EQUAL
+   ref  404 ct=application/json; charset=utf-8 keys=error,message,statusCode message='Cannot POST /auth/otp/recovery/tokens' error='Not Found' statusCode=404 ext=False subCode=False
+   port 404 ct=application/json; charset=utf-8 keys=error,message,statusCode message='Cannot POST /auth/otp/recovery/tokens' error='Not Found' statusCode=404 ext=False subCode=False
+
+DROPPED_ROUTE_LEGS=3 EQUAL=3
+
+== the fifteen still-mounted routes (open rows) ==
+POST   /auth/sign-up                          port: non-json(98 bytes)
+POST   /auth/tokens                           port: non-json(103 bytes)
+POST   /auth/token                            port: non-json(105 bytes)
+POST   /auth/sign-out                         port: 200 ct=application/json; charset=utf-8 keys=success message=None error=None statusCode=None ext=False subCode=False
+POST   /auth/otp/provision                    port: non-json(103 bytes)
+POST   /auth/otp/verify                       port: 401 ct=application/json; charset=utf-8 keys=error,messages,statusCode message=None error='UNAUTHENTICATED' statusCode=401 ext=False subCode=False
+POST   /auth/otp/backup-codes                 port: 401 ct=application/json; charset=utf-8 keys=error,messages,statusCode message=None error='UNAUTHENTICATED' statusCode=401 ext=False subCode=False
+POST   /auth/otp/recovery/generate            port: 401 ct=application/json; charset=utf-8 keys=error,messages,statusCode message=None error='UNAUTHENTICATED' statusCode=401 ext=False subCode=False
+POST   /auth/workspace                        port: 401 ct=application/json; charset=utf-8 keys=error,messages,statusCode message=None error='UNAUTHENTICATED' statusCode=401 ext=False subCode=False
+POST   /auth/workspace/activate               port: 401 ct=application/json; charset=utf-8 keys=error,messages,statusCode message=None error='UNAUTHENTICATED' statusCode=401 ext=False subCode=False
+POST   /auth/impersonate                      port: 401 ct=application/json; charset=utf-8 keys=error,messages,statusCode message=None error='UNAUTHENTICATED' statusCode=401 ext=False subCode=False
+POST   /auth/impersonation/tokens             port: non-json(103 bytes)
+POST   /auth/stop-impersonation               port: 401 ct=application/json; charset=utf-8 keys=error,messages,statusCode message=None error='UNAUTHENTICATED' statusCode=401 ext=False subCode=False
+GET    /auth/workspace-invitations            port: 401 ct=application/json; charset=utf-8 keys=error,messages,statusCode message=None error='UNAUTHENTICATED' statusCode=401 ext=False subCode=False
+POST   /auth/workspace-invitations            port: 401 ct=application/json; charset=utf-8 keys=error,messages,statusCode message=None error='UNAUTHENTICATED' statusCode=401 ext=False subCode=False
+POST   /auth/workspace-invitations/accept     port: non-json(108 bytes)

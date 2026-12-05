@@ -3,6 +3,7 @@ use serde_json::Value;
 
 use super::path::eval_from_context;
 use super::path::parse_path_segments;
+use super::resolve::find_variable_tokens;
 use super::resolve::is_variable_reference;
 use super::resolve::resolve_input;
 use super::resolve::resolve_string_template;
@@ -583,6 +584,70 @@ fn replace_template_variables_keeps_unparsable_tokens() {
     );
 
     assert_eq!(rendered, "Hi [name.firstName~there], {{jobTitle | there}}");
+}
+
+#[test]
+fn token_scanning_matches_the_reference_regex_on_nested_braces() {
+    let rows: Vec<(&str, Vec<&str>)> = vec![
+        ("{{{trigger.name}}}", vec!["{{trigger.name}}"]),
+        ("{{{{trigger.name}}}", vec!["{{trigger.name}}"]),
+        ("{{}}", vec![]),
+        ("{{}a}}", vec![]),
+        ("{{a}}}}", vec!["{{a}}"]),
+        ("{{a{b}}", vec![]),
+        ("{{a{{b}}", vec!["{{b}}"]),
+        ("Hi {{name}} and {{{other}}}", vec!["{{name}}", "{{other}}"]),
+    ];
+
+    for (input, expected) in rows {
+        let found = find_variable_tokens(input);
+        let actual = found
+            .iter()
+            .map(|(_, _, token)| token.as_str())
+            .collect::<Vec<&str>>();
+
+        assert_eq!(actual, expected, "tokens for {input}");
+    }
+}
+
+#[test]
+fn nested_braces_render_like_the_reference_template() {
+    let context = json!({ "trigger": { "name": "Acme" } });
+
+    assert_eq!(
+        resolve_string_template("{{{trigger.name}}}", &context),
+        "{Acme}"
+    );
+    assert_eq!(
+        resolve_string_template("{{{{trigger.name}}}", &context),
+        "{{Acme}"
+    );
+    assert_eq!(
+        resolve_input(&json!("{{{trigger.name}}}"), &context).as_json(),
+        Some(&json!("{Acme}"))
+    );
+    assert_eq!(
+        resolve_input(&json!("{{}}"), &context).as_json(),
+        Some(&json!("{{}}"))
+    );
+}
+
+#[test]
+fn pattern_scanning_matches_the_reference_regex_on_nested_braces() {
+    assert_eq!(
+        find_malformed_template_variable("Hi {{{trigger.name}}}"),
+        None
+    );
+    assert_eq!(
+        find_malformed_template_variable("Hi {{{trigger.name | there}}}"),
+        Some(String::from("{{{trigger.name | there}}")),
+        "the reference keeps an unparsable token and slices from the OUTER brace: handlebars/malformed-template-variable.ref-2026-12-05.json"
+    );
+    assert_eq!(
+        find_malformed_template_variable("Hi {{a}} {{{b}}}"),
+        None,
+        "the reference replaces both parsable tokens, so the leftover braces are not malformed"
+    );
 }
 
 #[test]

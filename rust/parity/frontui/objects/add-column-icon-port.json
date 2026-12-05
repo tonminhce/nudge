@@ -1,0 +1,54 @@
+{
+  "origin": "http://127.0.0.1:3000",
+  "capturedAt": "2026-12-05T15:48:30.327Z",
+  "url": "/objects/people",
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "headerFound": true,
+  "headerBox": {
+    "x": 1521,
+    "y": 88,
+    "w": 32,
+    "h": 32,
+    "right": 1553
+  },
+  "headerChildren": [
+    {
+      "tag": "DIV",
+      "cls": "record-column-resize record-column-resize-leading",
+      "x": 220,
+      "y": 88,
+      "w": 10,
+      "h": 33,
+      "right": 230
+    },
+    {
+      "tag": "DIV",
+      "cls": "t-popover record-column-add-popover",
+      "x": 1521,
+      "y": 88,
+      "w": 32,
+      "h": 32,
+      "right": 1553
+    }
+  ],
+  "svgBox": {
+    "x": 1529,
+    "y": 96,
+    "w": 16,
+    "h": 16,
+    "right": 1545
+  },
+  "svgAttrs": {
+    "width": "16",
+    "height": "16"
+  },
+  "svgStyle": {
+    "display": "block",
+    "flexShrink": "0",
+    "width": "16px",
+    "height": "16px"
+  }
+}

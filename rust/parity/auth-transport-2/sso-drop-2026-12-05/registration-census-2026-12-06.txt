@@ -1,0 +1,17 @@
+# Auth REST registrations counted the way the rest-surface differ counts them: `.route("/auth/…")`
+# literals in the product region, where a file is cut at its first `#[cfg(test)]` line.
+# Method: read each `git ls-files rust/crates/server/src/auth` blob at the named ref
+# (`git show <rev>:<path>`) so the pre-drop side is measured rather than recalled.
+
+    pre-drop 66c93b19:      auth registrations = 24
+    pushed origin/main 7994ad3b: auth registrations = 24
+    lane HEAD (post-drop):  auth registrations = 21
+
+    removed: /auth/otp/recovery/tokens, /auth/otp/tokens, /auth/sso/exchange-token
+    added:   (none)
+
+24 registrations - 21 = 3, exactly the three paths whose frames are measured EQUAL against
+`reference-404-frames.json` in `port-vs-reference-frames-2026-12-05.txt`. `origin/main` still
+reads 24, so the closure lands with the fold of this branch, not before it: of the 18
+`rest-route-extra` rows this block owns, 3 are closed here and 15 stay open (their port answers
+are listed in `port-vs-reference-frames-2026-12-05.txt` under "the fifteen still-mounted routes").

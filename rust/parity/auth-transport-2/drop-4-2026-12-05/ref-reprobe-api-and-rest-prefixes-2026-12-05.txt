@@ -1,0 +1,6 @@
+POST /api/auth/sign-up -> http=404  body: {"message":"Cannot POST /api/auth/sign-up","error":"Not Found","statusCode":404}
+POST /api/auth/workspace -> http=404  body: {"message":"Cannot POST /api/auth/workspace","error":"Not Found","statusCode":404}
+POST /api/auth/otp/provision -> http=404  body: {"message":"Cannot POST /api/auth/otp/provision","error":"Not Found","statusCode":404}
+POST /api/auth/tokens -> http=404  body: {"message":"Cannot POST /api/auth/tokens","error":"Not Found","statusCode":404}
+POST /api/auth/sign-out -> http=404  body: {"message":"Cannot POST /api/auth/sign-out","error":"Not Found","statusCode":404}
+POST /rest/v2/auth/sign-up -> http=403  body: {"statusCode":403,"messages":["Missing authentication token"],"error":"FORBIDDEN_EXCEPTION"}

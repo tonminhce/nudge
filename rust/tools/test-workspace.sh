@@ -13,10 +13,12 @@ base_url="$nudge_pg_base_url"
 redis_pid=""
 metadata_redis_pid=""
 app_pid=""
+lock_watch_pid=""
 
 cleanup() {
   docker rm --force "$redis_container" >/dev/null 2>&1 || true
   docker rm --force "${metadata_redis_container:-}" >/dev/null 2>&1 || true
+  [ -n "$lock_watch_pid" ] && kill "$lock_watch_pid" >/dev/null 2>&1 || true
   [ -n "$app_pid" ] && kill "$app_pid" >/dev/null 2>&1 || true
   [ -n "$redis_pid" ] && kill "$redis_pid" >/dev/null 2>&1 || true
   [ -n "$metadata_redis_pid" ] && kill "$metadata_redis_pid" >/dev/null 2>&1 || true
@@ -183,8 +185,42 @@ if ! port_is_open 3040; then
   exit 1
 fi
 
+# The leg prints one line per test, so a quiet leg is a blocked leg. This watcher prints the
+# waiter/holder pairs of the harness database while cargo test runs; a green run prints nothing
+# at all, and a stalled run leaves the blocked query, its holder, and the holder's last query in
+# the same log the verdict is read from.
+lock_wait_watch() {
+  local db_url="$1" cargo_pid="$2"
+
+  (
+    while kill -0 "$cargo_pid" 2>/dev/null; do
+      sleep "${NUDGE_HARNESS_LOCK_WATCH_INTERVAL:-20}"
+      psql "$db_url" -X -tA -F'|' <<'SQL' 2>/dev/null | grep -v '^[[:space:]]*$' | sed 's/^/HARNESS_LOCK_WAIT| /' || true
+SELECT w.pid,
+       coalesce((now() - w.query_start)::interval(0)::text, '?'),
+       left(regexp_replace(w.query, '\s+', ' ', 'g'), 140),
+       b.pid,
+       b.state,
+       coalesce((now() - b.query_start)::interval(0)::text, '?'),
+       left(regexp_replace(b.query, '\s+', ' ', 'g'), 140)
+FROM pg_stat_activity w
+CROSS JOIN LATERAL unnest(pg_blocking_pids(w.pid)) AS holder(pid)
+JOIN pg_stat_activity b ON b.pid = holder.pid
+WHERE w.datname = current_database()
+SQL
+    done
+  ) &
+  lock_watch_pid=$!
+}
+
 TEST_METADATA_REDIS_URL="$metadata_redis_url" \
   TEST_REDIS_URL="redis://127.0.0.1:${redis_port}" \
   NUDGE_REQUIRE_REDIS_TESTS=1 \
   NUDGE_TEST_DATABASE_URL="$database_url" \
-  cargo test --workspace -- --test-threads=1
+  cargo test --workspace -- --test-threads=1 &
+cargo_pid=$!
+lock_wait_watch "$database_url" "$cargo_pid"
+harness_rc=0
+wait "$cargo_pid" || harness_rc=$?
+kill "$lock_watch_pid" 2>/dev/null || true
+exit "$harness_rc"
