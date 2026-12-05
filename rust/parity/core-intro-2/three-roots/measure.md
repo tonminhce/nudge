@@ -257,26 +257,92 @@ test metadata::api::service::db_tests::the_app_tarball_upload_denies_a_scoped_ca
 
 That is the green the coordinator asked to see: the leg ran under the harness's own
 `NUDGE_TEST_DATABASE_URL` against a reachable `infra-db-1` with `redis_refusals=0`, so the `... ok` is not
-the early-return pass. It confirms the red in my sandbox was the missing `APP_SECRET`, not the code, and
-that the removal passes the full suite at 3,588 / 0.
+the early-return pass, and the removal passes the whole workspace suite at 3,588 / 0. My sandbox red is
+therefore an environment event — though not the one I first guessed: adopting the parity database's
+`APP_SECRET` (stage 7) and confirming it holds one signing-key row (stage 8) did **not** clear either
+app-tarball leg, so the cause is foreign application/storage rows left in the shared `nudge_ui_parity`, not
+a missing secret. Stated as measured, because the difference matters for anyone re-running this: the two
+legs fail at different assertions (`graphql.rs:6753` envelope key id, `service.rs:9972` the scoped-application
+precondition) and both are green inside the canonical harness's freshly created `nudge_workspace_test`.
 
-Stage 7 (`/tmp/ci-three-roots-verify/stage7.py`) re-establishes the same baseline in this lane by adopting
-the value the parity database is actually signed with — through `nudge_app_secret_env` / `nudge_env_value`
-from `rust/tools/pg-shared.sh`, the same adoption the ledger instrument performs, with the secret never
-printed or committed — then re-runs the two pins, the three db flips and a full `--lib`, and reads the core
-surface out of the `schema_type_specs` tables.
+Stage 7 (`/tmp/ci-three-roots-verify/stage7.py`, log `stage7.log`) then re-ran the db phase holding to the
+window: `S7 WINDOW_OPEN before 'db baselines' (14 probes)` — it waited out batch BJ's harness (`pgrep` for
+`test-workspace.sh` / `gate-batch.sh` plus `pgrep -x cargo` / `pgrep -x rustc` by pid, never by `pgrep -f`
+against a string) and then built with `-j 1` into `/tmp/nudge-target-core-introspection`.
 
-### The "13 failures" read as an environment class, not this block
+| leg | rc | `test result:` line | what it proves |
+| --- | --- | --- | --- |
+| baseline `direct_file_upload_graphql_mutations_deny…` | 0 | `ok. 1 passed; 0 failed; … 2711 filtered out` | the pin **executed** (the filter count is the proof it did not early-return) |
+| baseline `the_app_tarball_upload_denies_a_scoped_calling_application` | 101 | `FAILED. 0 passed; 1 failed; … 2711 filtered out` @ `graphql.rs:6753` | red pre-edit even with the adopted secret → flip G is not a clean bite here |
+| flip C (re-add the `createFileUpload` core arm) → the green pin above | 101 | `1 failed` @ `graphql.rs:6424`, *"the reference core plane publishes no createFileUpload root: Null"* | **biting, from a green baseline** |
+| flip G2 (`granted.is_some_and` → always allow) → the green pin above | 101 | `1 failed` @ `graphql.rs:6436` | **biting, from a green baseline** |
+| flip G (scoped-application branch forced off) → its own pin | 101 | `1 failed` @ `graphql.rs:6739` | the failure moved off `:6753` onto the guard's own assertion, but 101 → 101 is not a bite |
+| full `cargo test -p nudge-server --lib` under that env | 101 | `FAILED. 2698 passed; 14 failed; … 325.27s` | the storage/auth-token class, see below |
 
-All thirteen name storage, signing, export-fixture or auth-token behaviour
-(`signed_local_files_enforce_workspace_folder_expiry_and_ranges`, four `file::upload::db_tests::*`, three
-`query::record_export::tests::*`, `…_on_the_metadata_plane`, `sign_in_and_login_token_exchange_round_trip…`,
-`the_auth_root_generate_api_key_token_mints…`, `the_renew_token_root_rotates…`). **None of them reads a core
-root catalog, a core type table, the SDL surface or the root classifier** — the four surfaces this block
-edits. The canonical batch-BJ harness measured 3,588 pass / 0 fail on a tree that **does** contain this
-branch's two files, so the difference is the environment this lane assembled (an `APP_SECRET` that does not
-match `core.signingKey`, plus a shared `nudge_ui_parity` another lane is seeding), not the code. The
-authority for these legs is that gate, and it is green.
+Every flip leg ended `RESTORED byte_identical=True`, and the phase ended
+`S7_FINAL dirty=[M rust/parity/core-intro-2/three-roots/measure.md]` — only this document.
+
+**Flip G, and what it would take to prove it here.** Stage 8 (`stage8.py`, same adopted-secret recipe,
+`S8_SIGNING_KEY_ROWS=1` so the parity database does carry a signing key) tried the independent watcher —
+`metadata::api::service::db_tests::the_app_tarball_upload_denies_a_scoped_calling_application_on_the_
+metadata_plane` at `service.rs:9839`, the only non-core pin of that guard (grepping
+`fn upload_app_tarball` across `crates/server/src` returns nothing, so there is no third leg). It is also
+red before any edit, but at a different place: `service.rs:9972`, *"an oauth-only application is not
+scoped…"*. That is the shared `nudge_ui_parity` holding application rows another lane wrote, not a secret
+mismatch and not this block. So G's bite is **not** proven in this sandbox; stage 7 only showed the failure
+moving from `:6753` (storage envelope) onto the guard's own assertion at `:6739`, which is directional and
+recorded as such. Proving it needs a freshly recreated + re-seeded parity database, which this lane will
+not do while the ledger instrument owns that database; the ask is that the next canonical gate run
+`if false && calling_application_is_scoped(...)` at `metadata/api/service.rs:2418` and confirm the pin goes
+red, since that harness has a clean fixture.
+
+### Measured core surface, before and after the drop
+
+The stage 6 count leg was non-decisive (it fed `core_introspect` a multi-root `__schema` document the
+parser refuses, giving `query=0 mutation=0`). Stage 7 reads the publication tables instead, and the
+*before* half is obtained by reverse-applying `66db2ffa` with `rust/`-prefixed pathspecs
+(`S7_PATCH_BYTES=38740`, `S7_REVERSE_APPLY_RC=0`), measuring, then restoring:
+
+| tree | `CORE_ROOT_FIELDS` | `CORE_FIELDS` | Query roots in the core table | Mutation roots | **published core roots** | trio published |
+| --- | --- | --- | --- | --- | --- | --- |
+| before (`66db2ffa` reverted) | 6 | 11 | 2 | 2 | **3** | `["recordPermissions", "createFileUpload", "completeFileUpload"]` |
+| after (this branch) | 3 | 10 | 1 | 0 | **0** | `[]` |
+
+Both legs ran as real tests (`1 passed; 2712 / 2710 filtered out`). The published Query root before is
+`recordPermissions` (`search` is declared but hidden by `CORE_HIDDEN_INTROSPECTION_FIELDS`), and after the
+drop the core table publishes nothing beyond the object-derived roots, which is what the reference does.
+The seeded-workspace absolute the instrument reports for the port is 537 core root fields against the
+reference's 534, so the −3 measured here is the whole gap: 537 → 534. Both flips of the count leg restored
+the file byte-identically.
+
+### The failing legs read as a shared-database class, not this block
+
+Taken verbatim from `s6-lib-with-db.log` (stage 6), the thirteen storage / signing / export-fixture /
+auth-token legs are: `file::db_tests::signed_local_files_enforce_workspace_folder_expiry_and_ranges`;
+`file::upload::db_tests::{a_completed_upload_that_is_never_attached_expires_and_is_reaped,
+cleanup_leaves_a_soft_deleted_row_outside_the_files_field_folder,
+expiry_cleanup_skips_a_file_a_record_claimed_after_the_select}`;
+`query::record_export::tests::{fixture_cleanup_retains_the_file_row_when_storage_delete_fails,
+fixture_download_rechecks_changed_permissions_and_removes_the_export,
+fixture_http_sse_download_is_bound_to_auth_single_use_and_cleans_up}`;
+`metadata::api::handlers::tests::{sign_in_and_login_token_exchange_round_trip_through_the_public_dispatch,
+the_auth_root_generate_api_key_token_mints_a_token_that_verifies,
+the_renew_token_root_rotates_the_pair_and_refuses_a_bogus_app_token}`;
+`metadata::api::collections::collection_tests::public_auth_and_analytics_roots_answer_the_reference_shape`;
+and the two app-tarball legs
+(`metadata::api::service::db_tests::…_on_the_metadata_plane`,
+`query::entry::graphql::tests::the_app_tarball_upload_denies_a_scoped_calling_application`).
+
+Stage 7's rerun with the adopted `APP_SECRET` is the same population plus one — **2,698 passed / 14
+failed** in 325.27 s — the fourteenth being
+`workflow::repository::db_tests::only_a_stale_open_run_is_offered_for_recovery`, a stale-row assertion on a
+database several lanes share. **None of the fourteen reads a core root catalog, a core type table, the SDL
+surface or the root classifier** — the four surfaces this block edits. The canonical batch-BJ harness
+measured 3,588 pass / 0 fail on a tree that *does* carry this branch's two files, so the difference is the
+environment this lane assembled (a storage envelope inside the shared `nudge_ui_parity` that predates any
+secret I can adopt, plus rows other lanes left behind), not the code. The authority for these legs is that
+gate, and it is green. I did not recreate the parity database to make my own numbers look right: the ledger
+instrument owns its contents.
 
 ### The published baseline re-read on current main (`cac6b5e3`)
 
@@ -286,8 +352,11 @@ publishes the same number: the ledger block on `cac6b5e3` (artifact
 before the exclusion: reference `/metadata` 477 (after: 477), reference core 534 (after: 534), **port core
 537** (after: 537)"* — measured against `port.core = http://127.0.0.1:3021/graphql` from the artifact. So
 the port-side count is an instrument reading, not my sum, and the expected post-fold reading is
-**port core 534** with the reference denominator still 534 (116 Query + 418 Mutation, corroborated by the
-coverage-census artifact `core_query_count = 116`).
+**port core 534** with the reference denominator still 534 (116 Query + 418 Mutation, corroborated twice:
+the tracked `search-publication/ref-core-schema-full.json` lists `queryRoots` 116 and
+`mutationRoots` 418 with none of the trio present, and the coverage census records
+`core_query_count = 116`). Stage 7's compiled table measures the same −3 directly: three published core
+roots carrying the trio before the drop, zero after.
 
 The row detail in that artifact names my trio exactly, and all three hang off one differ anchor:
 
