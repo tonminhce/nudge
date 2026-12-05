@@ -1048,13 +1048,6 @@ pub fn CommandMenu() -> impl IntoView {
             })
             .collect::<Vec<_>>()
     });
-    let indexed_items = Memo::new(move |_| {
-        sections
-            .get()
-            .into_iter()
-            .flat_map(|section| section.items)
-            .collect::<Vec<_>>()
-    });
 
     Effect::new(move |_| {
         let count = items.get().len();
@@ -1088,9 +1081,6 @@ pub fn CommandMenu() -> impl IntoView {
                             data-testid="side-panel-focus"
                             placeholder="Type anything..."
                             aria-label="Search"
-                            aria-autocomplete="list"
-                            aria-controls="command-menu-results"
-                            aria-activedescendant=move || indexed_items.get().get(selected_index.get()).map(|(_, item)| item.id.clone())
                             bind:value=query
                             on:keydown=move |event| match keyboard_key(&event).as_str() {
                                 "ArrowDown" => {
@@ -1242,7 +1232,7 @@ pub fn CommandMenu() -> impl IntoView {
                         }}
                         <div id="command-menu-results">
                             <For each=move || sections.get() key=|section| section.label let(section)>
-                                <div class="command-menu-section" role="group" aria-label=section.label>
+                                <div class="command-menu-section">
                                     <div class="command-menu-section-label">{section.label}</div>
                                     <For each=move || section.items.clone() key=|(_, item)| item.id.clone() let((index, item))>
                                         {

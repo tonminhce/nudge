@@ -310,8 +310,11 @@ impl SettingsSection {
             Self::Developers => Some(PermissionFlag::ApiKeysAndWebhooks),
             Self::Apps => Some(PermissionFlag::Applications),
             Self::Ai => Some(PermissionFlag::AiSettings),
-            Self::Communication => Some(PermissionFlag::ConnectedAccounts),
-            Self::Community => None,
+            // The reference serves /settings/communications for an account whose
+            // `currentUserWorkspace.permissionFlags` has no CONNECTED_ACCOUNTS entry, with every messaging
+            // client-config boolean false on both surfaces (parity/frontui/cc4-9/perm-flags-compare.py), so
+            // the section carries no gate of this kind upstream.
+            Self::Communication | Self::Community => None,
             Self::Roles => Some(PermissionFlag::Roles),
         }?;
         Some(SettingsAccessRule {
@@ -637,10 +640,6 @@ mod tests {
             (SettingsSection::Layout, PermissionFlag::Layouts),
             (SettingsSection::Apps, PermissionFlag::Applications),
             (SettingsSection::Ai, PermissionFlag::AiSettings),
-            (
-                SettingsSection::Communication,
-                PermissionFlag::ConnectedAccounts,
-            ),
         ];
         let config = ClientConfig::default();
         for (section, permission) in cases {
@@ -656,6 +655,7 @@ mod tests {
         assert!(SettingsSection::Profile.access_rule().is_none());
         assert!(SettingsSection::Experience.access_rule().is_none());
         assert!(SettingsSection::Community.access_rule().is_none());
+        assert!(SettingsSection::Communication.access_rule().is_none());
     }
 
     #[test]

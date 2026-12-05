@@ -1,0 +1,1303 @@
+{
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "capturedAt": "2026-12-05T20:09:41.019Z",
+  "pages": {
+    "/home": {
+      "caret": {
+        "path": "/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+        "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+        "bodyCaret": "color(display-p3 0.922 0.922 0.922)",
+        "bodyColor": "color(display-p3 0.922 0.922 0.922)",
+        "tokens": {
+          "--t-font-color-primary": "color(display-p3 .922 .922 .922)",
+          "--t-font-color-secondary": "color(display-p3 .702 .702 .702)",
+          "--t-font-color-tertiary": "color(display-p3 .506 .506 .506)",
+          "--t-font-color-placeholder": "",
+          "--t-font-color-light": "color(display-p3 .4 .4 .4)"
+        },
+        "inputs": []
+      },
+      "buttons": {
+        "path": "/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+        "buttons": [
+          {
+            "tag": "div",
+            "text": "MMy Workspace",
+            "cls": "s1jucczu",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 10
+          },
+          {
+            "tag": "button",
+            "text": "Search",
+            "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 12
+          },
+          {
+            "tag": "button",
+            "text": "Collapse sidebar",
+            "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 12
+          },
+          {
+            "tag": "button",
+            "text": "Home",
+            "cls": "s1uu8zwp",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 54
+          },
+          {
+            "tag": "button",
+            "text": "Settings",
+            "cls": "s1uu8zwp",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 54
+          },
+          {
+            "tag": "button",
+            "text": "Edit navigation",
+            "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 98
+          },
+          {
+            "tag": "a",
+            "text": "Probes",
+            "cls": "navigation-drawer-item ssah544",
+            "href": "/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+            "role": null,
+            "testid": null,
+            "y": 126
+          },
+          {
+            "tag": "button",
+            "text": "Command Menu",
+            "cls": "_button_1tycy_1 _button_1qwl0_1",
+            "href": null,
+            "role": null,
+            "testid": "page-header-side-panel-button",
+            "y": 12
+          },
+          {
+            "tag": "div",
+            "text": "All Probes· 1",
+            "cls": "s1cjc50x",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 56
+          },
+          {
+            "tag": "div",
+            "text": "Filter",
+            "cls": "s1cjc50x",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 56
+          },
+          {
+            "tag": "button",
+            "text": "Filter",
+            "cls": "_button_1tycy_1 _button_k3e4y_1",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 56
+          },
+          {
+            "tag": "button",
+            "text": "Sort",
+            "cls": "_button_1tycy_1 _button_k3e4y_1",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 56
+          },
+          {
+            "tag": "div",
+            "text": "Options",
+            "cls": "s1cjc50x",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 56
+          },
+          {
+            "tag": "button",
+            "text": "Options",
+            "cls": "_button_1tycy_1 _button_k3e4y_1",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 56
+          },
+          {
+            "tag": "div",
+            "text": "NameName",
+            "cls": "",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "Creation dateCreation date",
+            "cls": "s15hjodz",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "Creation dateCreation date",
+            "cls": "",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "Created byThe creator of the record",
+            "cls": "s15hjodz",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "Created byThe creator of the record",
+            "cls": "",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "Last updateLast time the record was changed",
+            "cls": "s15hjodz",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "Last updateLast time the record was changed",
+            "cls": "",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "Updated byThe workspace member who last updated the record",
+            "cls": "s15hjodz",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "Updated byThe workspace member who last updated the record",
+            "cls": "",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "Add column",
+            "cls": "s153snif",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "",
+            "cls": "s1f5mhhy",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 121
+          },
+          {
+            "tag": "a",
+            "text": "Ffgasdfsd",
+            "cls": "_chip_i928o_1",
+            "href": "/object/probe/0ea25fc9-1957-4db4-ba9e-07ea246b1f6b?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+            "role": null,
+            "testid": null,
+            "y": 127
+          },
+          {
+            "tag": "div",
+            "text": "Calculate",
+            "cls": "",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 186
+          },
+          {
+            "tag": "div",
+            "text": "",
+            "cls": "",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 186
+          }
+        ]
+      },
+      "createText": {
+        "path": "/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+        "bodyHasCreateWord": true,
+        "hits": [
+          {
+            "tag": "div",
+            "cls": "s5e6ds0",
+            "text": "Created byThe creator of the record",
+            "visible": true,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "cls": "s15hjodz",
+            "text": "Created byThe creator of the record",
+            "visible": true,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "cls": "",
+            "text": "Created byThe creator of the record",
+            "visible": true,
+            "y": 88
+          },
+          {
+            "tag": "span",
+            "cls": "s1ahrbok",
+            "text": "Created by",
+            "visible": true,
+            "y": 96
+          },
+          {
+            "tag": "div",
+            "cls": "sr6iurn",
+            "text": "Add New",
+            "visible": true,
+            "y": 154
+          },
+          {
+            "tag": "div",
+            "cls": "s1q977n",
+            "text": "Add New",
+            "visible": true,
+            "y": 154
+          },
+          {
+            "tag": "span",
+            "cls": "s1heixcv",
+            "text": "Add New",
+            "visible": true,
+            "y": 162
+          }
+        ]
+      },
+      "shell": {
+        "path": "/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+        "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+        "documentTitle": "All Probes - Probes",
+        "titleTagText": "All Probes - Probes",
+        "headings": [],
+        "headerText": "You need to enable JavaScript to run this app. MMy WorkspaceHomeSettingsWorkspaceProbesPro",
+        "storage": [
+          {
+            "key": "isPendingServerSignOutState",
+            "value": "false",
+            "themeish": false
+          },
+          {
+            "key": "authSessionGeneration",
+            "value": "a7079ff3-c1ca-4a86-9130-ef9db3a229ee",
+            "themeish": false
+          },
+          {
+            "key": "lastAuthenticatedMethodState",
+            "value": "\"EMAIL\"",
+            "themeish": false
+          },
+          {
+            "key": "persistedColorSchemeState",
+            "value": "\"System\"",
+            "themeish": false
+          },
+          {
+            "key": "currentWorkspaceMemberState",
+            "value": "{\"__typename\":\"WorkspaceMember\",\"id\":\"b7",
+            "themeish": false
+          },
+          {
+            "key": "lastVisitedViewPerObjectMetadataItemState",
+            "value": "{\"bbf1f80d-8042-4328-a986-8454ac75f6ee\":",
+            "themeish": false
+          },
+          {
+            "key": "persistedUiScaleStepState",
+            "value": "\"Default\"",
+            "themeish": false
+          },
+          {
+            "key": "isCookieAuthActiveState",
+            "value": "true",
+            "themeish": false
+          },
+          {
+            "key": "currentUserState",
+            "value": "{\"__typename\":\"User\",\"id\":\"af0aa949-a253",
+            "themeish": false
+          },
+          {
+            "key": "currentUserWorkspaceState",
+            "value": "{\"permissionFlags\":[\"API_KEYS_AND_WEBHOO",
+            "themeish": false
+          },
+          {
+            "key": "currentWorkspaceState",
+            "value": "{\"__typename\":\"Workspace\",\"id\":\"146e25fe",
+            "themeish": false
+          }
+        ]
+      }
+    },
+    "/objects/people": {
+      "caret": {
+        "path": "/objects/people",
+        "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+        "bodyCaret": "color(display-p3 0.922 0.922 0.922)",
+        "bodyColor": "color(display-p3 0.922 0.922 0.922)",
+        "tokens": {
+          "--t-font-color-primary": "color(display-p3 .922 .922 .922)",
+          "--t-font-color-secondary": "color(display-p3 .702 .702 .702)",
+          "--t-font-color-tertiary": "color(display-p3 .506 .506 .506)",
+          "--t-font-color-placeholder": "",
+          "--t-font-color-light": "color(display-p3 .4 .4 .4)"
+        },
+        "inputs": []
+      },
+      "buttons": {
+        "path": "/objects/people",
+        "buttons": [
+          {
+            "tag": "div",
+            "text": "MMy Workspace",
+            "cls": "s1jucczu",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 10
+          },
+          {
+            "tag": "button",
+            "text": "Search",
+            "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 12
+          },
+          {
+            "tag": "button",
+            "text": "Collapse sidebar",
+            "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 12
+          },
+          {
+            "tag": "button",
+            "text": "Home",
+            "cls": "s1uu8zwp",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 54
+          },
+          {
+            "tag": "button",
+            "text": "Settings",
+            "cls": "s1uu8zwp",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 54
+          },
+          {
+            "tag": "a",
+            "text": "People",
+            "cls": "navigation-drawer-item ssah544",
+            "href": "/objects/people?viewId=538996b0-c9a9-5aa3-984b-d089e618e53e",
+            "role": null,
+            "testid": null,
+            "y": 126
+          },
+          {
+            "tag": "button",
+            "text": "Edit navigation",
+            "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 168
+          },
+          {
+            "tag": "a",
+            "text": "Probes",
+            "cls": "navigation-drawer-item ssah544",
+            "href": "/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+            "role": null,
+            "testid": null,
+            "y": 196
+          },
+          {
+            "tag": "button",
+            "text": "Command Menu",
+            "cls": "_button_1tycy_1 _button_1qwl0_1",
+            "href": null,
+            "role": null,
+            "testid": "page-header-side-panel-button",
+            "y": 12
+          },
+          {
+            "tag": "div",
+            "text": "All People· 1",
+            "cls": "s1cjc50x",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 56
+          },
+          {
+            "tag": "div",
+            "text": "Filter",
+            "cls": "s1cjc50x",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 56
+          },
+          {
+            "tag": "button",
+            "text": "Filter",
+            "cls": "_button_1tycy_1 _button_k3e4y_1",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 56
+          },
+          {
+            "tag": "button",
+            "text": "Sort",
+            "cls": "_button_1tycy_1 _button_k3e4y_1",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 56
+          },
+          {
+            "tag": "div",
+            "text": "Options",
+            "cls": "s1cjc50x",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 56
+          },
+          {
+            "tag": "button",
+            "text": "Options",
+            "cls": "_button_1tycy_1 _button_k3e4y_1",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 56
+          },
+          {
+            "tag": "div",
+            "text": "NameContact's name",
+            "cls": "",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "EmailsContact's Emails",
+            "cls": "s15hjodz",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "EmailsContact's Emails",
+            "cls": "",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "Created byThe creator of the record",
+            "cls": "s15hjodz",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "Created byThe creator of the record",
+            "cls": "",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "CompanyContact's company",
+            "cls": "s15hjodz",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "CompanyContact's company",
+            "cls": "",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "PhonesContact's phone numbers",
+            "cls": "s15hjodz",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "PhonesContact's phone numbers",
+            "cls": "",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "Creation dateCreation date",
+            "cls": "s15hjodz",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "Creation dateCreation date",
+            "cls": "",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "Job TitleContact's job title",
+            "cls": "s15hjodz",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "Job TitleContact's job title",
+            "cls": "",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "LinkedinContact's Linkedin account",
+            "cls": "s15hjodz",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "LinkedinContact's Linkedin account",
+            "cls": "",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "Add column",
+            "cls": "s153snif",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "",
+            "cls": "s1f5mhhy",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 121
+          },
+          {
+            "tag": "a",
+            "text": "BBob Diaz",
+            "cls": "_chip_i928o_1",
+            "href": "/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed?viewId=538996b0-c9a9-5aa3-984b-d089e618e53e",
+            "role": null,
+            "testid": null,
+            "y": 127
+          },
+          {
+            "tag": "div",
+            "text": "Calculate",
+            "cls": "",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 186
+          },
+          {
+            "tag": "div",
+            "text": "Unique of Emails0",
+            "cls": "",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 186
+          },
+          {
+            "tag": "div",
+            "text": "",
+            "cls": "",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 186
+          },
+          {
+            "tag": "div",
+            "text": "Empty of Phones100%",
+            "cls": "",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 186
+          },
+          {
+            "tag": "div",
+            "text": "Earliest of Creation date8 days ago",
+            "cls": "",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 186
+          }
+        ]
+      },
+      "createText": {
+        "path": "/objects/people",
+        "bodyHasCreateWord": true,
+        "hits": [
+          {
+            "tag": "div",
+            "cls": "s5e6ds0",
+            "text": "Created byThe creator of the record",
+            "visible": true,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "cls": "s15hjodz",
+            "text": "Created byThe creator of the record",
+            "visible": true,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "cls": "",
+            "text": "Created byThe creator of the record",
+            "visible": true,
+            "y": 88
+          },
+          {
+            "tag": "span",
+            "cls": "s1ahrbok",
+            "text": "Created by",
+            "visible": true,
+            "y": 96
+          },
+          {
+            "tag": "div",
+            "cls": "so46kut",
+            "text": "BBob Diaz- 8 days agoAdd New",
+            "visible": true,
+            "y": 121
+          },
+          {
+            "tag": "div",
+            "cls": "sr6iurn",
+            "text": "Add New",
+            "visible": true,
+            "y": 154
+          },
+          {
+            "tag": "div",
+            "cls": "s1q977n",
+            "text": "Add New",
+            "visible": true,
+            "y": 154
+          },
+          {
+            "tag": "span",
+            "cls": "s1heixcv",
+            "text": "Add New",
+            "visible": true,
+            "y": 162
+          }
+        ]
+      },
+      "shell": {
+        "path": "/objects/people",
+        "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+        "documentTitle": "All People - People",
+        "titleTagText": "All People - People",
+        "headings": [],
+        "headerText": "You need to enable JavaScript to run this app. MMy WorkspaceHomeSettingsOpenedPeopleWorksp",
+        "storage": [
+          {
+            "key": "isPendingServerSignOutState",
+            "value": "false",
+            "themeish": false
+          },
+          {
+            "key": "authSessionGeneration",
+            "value": "a7079ff3-c1ca-4a86-9130-ef9db3a229ee",
+            "themeish": false
+          },
+          {
+            "key": "lastAuthenticatedMethodState",
+            "value": "\"EMAIL\"",
+            "themeish": false
+          },
+          {
+            "key": "persistedColorSchemeState",
+            "value": "\"System\"",
+            "themeish": false
+          },
+          {
+            "key": "currentWorkspaceMemberState",
+            "value": "{\"__typename\":\"WorkspaceMember\",\"id\":\"b7",
+            "themeish": false
+          },
+          {
+            "key": "lastVisitedViewPerObjectMetadataItemState",
+            "value": "{\"bbf1f80d-8042-4328-a986-8454ac75f6ee\":",
+            "themeish": false
+          },
+          {
+            "key": "persistedUiScaleStepState",
+            "value": "\"Default\"",
+            "themeish": false
+          },
+          {
+            "key": "isCookieAuthActiveState",
+            "value": "true",
+            "themeish": false
+          },
+          {
+            "key": "currentUserState",
+            "value": "{\"__typename\":\"User\",\"id\":\"af0aa949-a253",
+            "themeish": false
+          },
+          {
+            "key": "currentUserWorkspaceState",
+            "value": "{\"permissionFlags\":[\"API_KEYS_AND_WEBHOO",
+            "themeish": false
+          },
+          {
+            "key": "currentWorkspaceState",
+            "value": "{\"__typename\":\"Workspace\",\"id\":\"146e25fe",
+            "themeish": false
+          }
+        ]
+      },
+      "clicks": {
+        ".record-table-cell-display": {
+          "panelClassesBefore": [
+            "s1kdkk32",
+            "_panel_i9x0u_1 _contained_i9x0u_28",
+            "navigation-drawer-item ssah544",
+            "navigation-drawer-item-label senc9ls",
+            "tabler-icon tabler-icon-layout-sidebar-left-collapse",
+            "_button_1tycy_1 _button_1qwl0_1"
+          ],
+          "target": {
+            "found": true,
+            "selector": ".record-table-cell-display",
+            "x": 365.5,
+            "y": 137,
+            "tag": "div",
+            "cls": "record-table-cell-display s1efidhj",
+            "testid": "editable-cell-display-mode"
+          },
+          "urlBefore": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+          "urlAfter": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "result": {
+            "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+            "dialogs": 0,
+            "freshPanels": []
+          },
+          "tableStillMounted": 1
+        },
+        "[data-testid^=\"row-id-\"]": {
+          "panelClassesBefore": [
+            "s1kdkk32",
+            "_panel_i9x0u_1 _contained_i9x0u_28",
+            "navigation-drawer-item ssah544",
+            "navigation-drawer-item-label senc9ls",
+            "tabler-icon tabler-icon-layout-sidebar-left-collapse",
+            "_button_1tycy_1 _button_1qwl0_1"
+          ],
+          "target": {
+            "found": true,
+            "selector": "[data-testid^=\"row-id-\"]",
+            "x": 887,
+            "y": 137.5,
+            "tag": "div",
+            "cls": "slojy2m",
+            "testid": "row-id-bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+          },
+          "urlBefore": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+          "urlAfter": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+          "result": {
+            "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+            "dialogs": 0,
+            "freshPanels": []
+          },
+          "tableStillMounted": 1
+        }
+      }
+    },
+    "/settings/communications": {
+      "caret": {
+        "path": "/settings/communications",
+        "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/communications",
+        "bodyCaret": "color(display-p3 0.922 0.922 0.922)",
+        "bodyColor": "color(display-p3 0.922 0.922 0.922)",
+        "tokens": {
+          "--t-font-color-primary": "color(display-p3 .922 .922 .922)",
+          "--t-font-color-secondary": "color(display-p3 .702 .702 .702)",
+          "--t-font-color-tertiary": "color(display-p3 .506 .506 .506)",
+          "--t-font-color-placeholder": "",
+          "--t-font-color-light": "color(display-p3 .4 .4 .4)"
+        },
+        "inputs": []
+      },
+      "buttons": {
+        "path": "/settings/communications",
+        "buttons": [
+          {
+            "tag": "div",
+            "text": "MMy Workspace",
+            "cls": "s1jucczu",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 10
+          },
+          {
+            "tag": "button",
+            "text": "Search",
+            "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 12
+          },
+          {
+            "tag": "button",
+            "text": "Collapse sidebar",
+            "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 12
+          },
+          {
+            "tag": "button",
+            "text": "Home",
+            "cls": "s1uu8zwp",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 54
+          },
+          {
+            "tag": "button",
+            "text": "Settings",
+            "cls": "s1uu8zwp",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 54
+          },
+          {
+            "tag": "a",
+            "text": "Profile",
+            "cls": "navigation-drawer-item ssah544",
+            "href": "/settings/profile",
+            "role": null,
+            "testid": null,
+            "y": 126
+          },
+          {
+            "tag": "a",
+            "text": "Experience",
+            "cls": "navigation-drawer-item ssah544",
+            "href": "/settings/experience",
+            "role": null,
+            "testid": null,
+            "y": 156
+          },
+          {
+            "tag": "a",
+            "text": "General",
+            "cls": "navigation-drawer-item ssah544",
+            "href": "/settings/general",
+            "role": null,
+            "testid": null,
+            "y": 226
+          },
+          {
+            "tag": "a",
+            "text": "Data model",
+            "cls": "navigation-drawer-item ssah544",
+            "href": "/settings/objects",
+            "role": null,
+            "testid": null,
+            "y": 256
+          },
+          {
+            "tag": "a",
+            "text": "Layout",
+            "cls": "navigation-drawer-item ssah544",
+            "href": "/settings/layout",
+            "role": null,
+            "testid": null,
+            "y": 286
+          },
+          {
+            "tag": "a",
+            "text": "Members",
+            "cls": "navigation-drawer-item ssah544",
+            "href": "/settings/members",
+            "role": null,
+            "testid": null,
+            "y": 316
+          },
+          {
+            "tag": "a",
+            "text": "Developers",
+            "cls": "navigation-drawer-item ssah544",
+            "href": "/settings/developers",
+            "role": null,
+            "testid": null,
+            "y": 346
+          },
+          {
+            "tag": "a",
+            "text": "Apps",
+            "cls": "navigation-drawer-item ssah544",
+            "href": "/settings/applications",
+            "role": null,
+            "testid": null,
+            "y": 376
+          },
+          {
+            "tag": "a",
+            "text": "AI",
+            "cls": "navigation-drawer-item ssah544",
+            "href": "/settings/ai",
+            "role": null,
+            "testid": null,
+            "y": 406
+          },
+          {
+            "tag": "a",
+            "text": "Communication",
+            "cls": "navigation-drawer-item ssah544",
+            "href": "/settings/communications",
+            "role": null,
+            "testid": null,
+            "y": 436
+          },
+          {
+            "tag": "a",
+            "text": "Community",
+            "cls": "navigation-drawer-item ssah544",
+            "href": "/settings/community",
+            "role": null,
+            "testid": null,
+            "y": 506
+          },
+          {
+            "tag": "button",
+            "text": "Documentation",
+            "cls": "navigation-drawer-item ssah544",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 536
+          },
+          {
+            "tag": "button",
+            "text": "Logout",
+            "cls": "navigation-drawer-item ssah544",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 566
+          },
+          {
+            "tag": "a",
+            "text": "Workspace",
+            "cls": "_content_1iwl8_36",
+            "href": "/settings/general",
+            "role": null,
+            "testid": null,
+            "y": 16
+          },
+          {
+            "tag": "button",
+            "text": "Emails",
+            "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": -9951
+          },
+          {
+            "tag": "button",
+            "text": "WhatsappSoon",
+            "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": -9951
+          },
+          {
+            "tag": "button",
+            "text": "CallsSoon",
+            "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": -9951
+          },
+          {
+            "tag": "button",
+            "text": "+3 More",
+            "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": -9951
+          },
+          {
+            "tag": "a",
+            "text": "Emails",
+            "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1",
+            "href": "/settings/communications#emails",
+            "role": "link",
+            "testid": "tab-emails",
+            "y": 48
+          },
+          {
+            "tag": "a",
+            "text": "WhatsappSoon",
+            "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1",
+            "href": "/settings/communications#whatsapp",
+            "role": "link",
+            "testid": "tab-whatsapp",
+            "y": 48
+          },
+          {
+            "tag": "a",
+            "text": "CallsSoon",
+            "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1",
+            "href": "/settings/communications#calls",
+            "role": "link",
+            "testid": "tab-calls",
+            "y": 48
+          },
+          {
+            "tag": "button",
+            "text": "Add email channel",
+            "cls": "_button_1tycy_1",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 365
+          },
+          {
+            "tag": "button",
+            "text": "Manage blocklist",
+            "cls": "_cardContent_8htri_1 s1igzxsc",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 644
+          },
+          {
+            "tag": "button",
+            "text": "Manage unsubscribe",
+            "cls": "_cardContent_8htri_1 s1igzxsc",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 1012
+          }
+        ]
+      },
+      "createText": {
+        "path": "/settings/communications",
+        "bodyHasCreateWord": false,
+        "hits": []
+      },
+      "shell": {
+        "path": "/settings/communications",
+        "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/communications",
+        "documentTitle": "Twenty",
+        "titleTagText": "Twenty",
+        "headings": [
+          "Channels",
+          "Sync",
+          "Blocklist",
+          "Tracking",
+          "Unsubscribe"
+        ],
+        "headerText": "You need to enable JavaScript to run this app. MMy WorkspaceHomeSettingsUserProfileExperie",
+        "storage": [
+          {
+            "key": "isPendingServerSignOutState",
+            "value": "false",
+            "themeish": false
+          },
+          {
+            "key": "authSessionGeneration",
+            "value": "a7079ff3-c1ca-4a86-9130-ef9db3a229ee",
+            "themeish": false
+          },
+          {
+            "key": "lastAuthenticatedMethodState",
+            "value": "\"EMAIL\"",
+            "themeish": false
+          },
+          {
+            "key": "persistedColorSchemeState",
+            "value": "\"System\"",
+            "themeish": false
+          },
+          {
+            "key": "currentWorkspaceMemberState",
+            "value": "{\"__typename\":\"WorkspaceMember\",\"id\":\"b7",
+            "themeish": false
+          },
+          {
+            "key": "lastVisitedViewPerObjectMetadataItemState",
+            "value": "{\"bbf1f80d-8042-4328-a986-8454ac75f6ee\":",
+            "themeish": false
+          },
+          {
+            "key": "persistedUiScaleStepState",
+            "value": "\"Default\"",
+            "themeish": false
+          },
+          {
+            "key": "isCookieAuthActiveState",
+            "value": "true",
+            "themeish": false
+          },
+          {
+            "key": "currentUserState",
+            "value": "{\"__typename\":\"User\",\"id\":\"af0aa949-a253",
+            "themeish": false
+          },
+          {
+            "key": "currentUserWorkspaceState",
+            "value": "{\"permissionFlags\":[\"API_KEYS_AND_WEBHOO",
+            "themeish": false
+          },
+          {
+            "key": "currentWorkspaceState",
+            "value": "{\"__typename\":\"Workspace\",\"id\":\"146e25fe",
+            "themeish": false
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,82 @@
+CARET_PARSE=ok
+BUTTONS_PARSE=ok
+PANELS_PARSE=ok
+ROW_POS_PARSE=ok
+/settings/profile caretInputs=3 bodyCaret=color(display-p3 0.2 0.2 0.2) primary=color(display-p3 0.2 0.2 0.2) buttons=32
+  caret label='First Name' type=text id=null caret=color(display-p3 0.2 0.2 0.2) color=color(display-p3 0.6 0.6 0.6) size=340x32
+  caret label='Last Name' type=text id=null caret=color(display-p3 0.2 0.2 0.2) color=color(display-p3 0.6 0.6 0.6) size=340x32
+  caret label='First Name' type=email id=null caret=color(display-p3 0.2 0.2 0.2) color=color(display-p3 0.6 0.6 0.6) size=656x32
+  btn[0] <div> text='AAggregate Parity' cls='t-popover-trigger' testid=null y=10
+  btn[1] <button> text='Search' cls='drawer-header-button' testid=null y=12
+  btn[2] <button> text='Collapse sidebar' cls='drawer-header-button' testid=null y=12
+  btn[3] <button> text='Home' cls='drawer-tab' testid=null y=54
+  btn[4] <button> text='Settings' cls='drawer-tab is-active' testid=null y=54
+  btn[5] <button> text='Edit navigation' cls='drawer-section-action' testid=null y=98
+  btn[6] <a> text='Companies' cls='drawer-item' testid=null y=126
+  btn[7] <a> text='Dashboards' cls='drawer-item' testid=null y=156
+  btn[8] <a> text='Notes' cls='drawer-item' testid=null y=186
+  btn[9] <a> text='Opportunities' cls='drawer-item' testid=null y=216
+  btn[10] <a> text='People' cls='drawer-item' testid=null y=246
+  btn[11] <a> text='Probes' cls='drawer-item' testid=null y=276
+  btn[12] <a> text='Tasks' cls='drawer-item' testid=null y=306
+  btn[13] <a> text='Profile' cls='settings-nav-item' testid=null y=36
+  btn[14] <a> text='Experience' cls='settings-nav-item' testid=null y=70
+  btn[15] <a> text='General' cls='settings-nav-item' testid=null y=142
+  btn[16] <a> text='Data model' cls='settings-nav-item' testid=null y=176
+  btn[17] <a> text='Layout' cls='settings-nav-item' testid=null y=210
+  btn[18] <a> text='Members' cls='settings-nav-item' testid=null y=244
+  btn[19] <a> text='Developers' cls='settings-nav-item' testid=null y=278
+  btn[20] <a> text='Apps' cls='settings-nav-item' testid=null y=312
+  btn[21] <a> text='AI' cls='settings-nav-item' testid=null y=346
+  btn[22] <a> text='Community' cls='settings-nav-item' testid=null y=418
+  btn[23] <button> text='Logout' cls='settings-nav-item settings-nav-logout' testid=null y=484
+  btn[24] <a> text='User' cls='' testid=null y=16
+  btn[25] <button> text='Upload' cls='profile-picture-preview' testid=null y=104
+  btn[26] <button> text='Upload' cls='t-button' testid=null y=104
+  btn[27] <button> text='Remove' cls='t-button' testid=null y=104
+  btn[28] <button> text='Edit' cls='t-button profile-icon-button' testid=null y=405
+  btn[29] <a> text='Authenticator AppDeactivated' cls='settings-card' testid=null y=530
+  btn[30] <button> text='Change Password' cls='t-button' testid=null y=662
+  btn[31] <button> text='Delete account' cls='t-button t-button-danger' testid=null y=919
+click .record-table-cell-display: target=div.record-table-cell-display urlChanged=true dialogs=0 freshPanels=0 rows=0
+  after=http://127.0.0.1:3093/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed
+click [data-testid^="row-id-"]: target=div.record-table-row record-row-link urlChanged=true dialogs=1 freshPanels=75 rows=1
+  after=http://127.0.0.1:3093/objects/people?panel=%2Fobjects%2Fpeople%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed
+  +panel <div class='side-panel-backdrop' role=null aria=null visible=true w=1440>
+  +panel <div class='record-side-panel-shell' role=null aria=null visible=true w=400>
+  +panel <aside class='record-side-panel' role=dialog aria=Record details visible=true w=400>
+  +panel <div class='side-panel-modal-container' role=null aria=null visible=true w=399>
+  +panel <div class='side-panel-column' role=null aria=null visible=true w=399>
+  +panel <div class='side-panel-header-shell' role=null aria=null visible=true w=399>
+  +panel <header class='record-side-panel-header' role=null aria=null visible=true w=399>
+  +panel <div class='side-panel-title' role=null aria=null visible=true w=311>
+/objects/people caretInputs=0 bodyCaret=color(display-p3 0.2 0.2 0.2) primary=color(display-p3 0.2 0.2 0.2) buttons=28
+  btn[0] <div> text='AAggregate Parity' cls='t-popover-trigger' testid=null y=10
+  btn[1] <button> text='Search' cls='drawer-header-button' testid=null y=12
+  btn[2] <button> text='Collapse sidebar' cls='drawer-header-button' testid=null y=12
+  btn[3] <button> text='Home' cls='drawer-tab is-active' testid=null y=54
+  btn[4] <button> text='Settings' cls='drawer-tab' testid=null y=54
+  btn[5] <a> text='People' cls='drawer-item is-active' testid=null y=126
+  btn[6] <button> text='Edit navigation' cls='drawer-section-action' testid=null y=168
+  btn[7] <a> text='Companies' cls='drawer-item' testid=null y=196
+  btn[8] <a> text='Dashboards' cls='drawer-item' testid=null y=226
+  btn[9] <a> text='Notes' cls='drawer-item' testid=null y=256
+  btn[10] <a> text='Opportunities' cls='drawer-item' testid=null y=286
+  btn[11] <a> text='Probes' cls='drawer-item' testid=null y=346
+  btn[12] <a> text='Tasks' cls='drawer-item' testid=null y=376
+  btn[13] <button> text='Command Menu' cls='record-title-kebab' testid=null y=12
+  btn[14] <button> text='All People· 1' cls='view-picker-trigger' testid=null y=56
+  btn[15] <button> text='Filter' cls='t-popover-trigger' testid=null y=56
+  btn[16] <button> text='Sort' cls='t-popover-trigger' testid=null y=56
+  btn[17] <button> text='Options' cls='record-index-toolbar-button' testid=null y=56
+  btn[18] <div> text='EmailsContact's Emails' cls='record-header-title' testid=null y=88
+  btn[19] <div> text='Created byThe creator of the record' cls='record-header-title' testid=null y=88
+  btn[20] <div> text='CompanyContact's company' cls='record-header-title' testid=null y=88
+  btn[21] <div> text='PhonesContact's phone numbers' cls='record-header-title' testid=null y=88
+  btn[22] <div> text='Creation dateCreation date' cls='record-header-title' testid=null y=88
+  btn[23] <div> text='Job TitleContact's job title' cls='record-header-title' testid=null y=88
+  btn[24] <div> text='LinkedinContact's Linkedin account' cls='record-header-title' testid=null y=88
+  btn[25] <button> text='' cls='t-popover-trigger' testid=null y=88
+  btn[26] <div> text='' cls='record-row-grip' testid=null y=121
+  btn[27] <button> text='Add New' cls='record-table-add-new' testid=null y=154
+wrote /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/cc4-9/pair-port.json
