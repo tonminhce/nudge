@@ -1,0 +1,113 @@
+{
+ "typeNames": {
+  "FileUploadTarget": {
+   "body": null,
+   "published": false,
+   "type_direct": null
+  },
+  "FileWithSignedUrl": {
+   "body": null,
+   "published": false,
+   "type_direct": null
+  },
+  "FilterIs": {
+   "body": null,
+   "published": true,
+   "type_direct": {
+    "kind": "ENUM",
+    "name": "FilterIs"
+   }
+  },
+  "ObjectRecordFilterInput": {
+   "body": null,
+   "published": false,
+   "type_direct": null
+  },
+  "RecordPermissionsInput": {
+   "body": null,
+   "published": false,
+   "type_direct": null
+  },
+  "RecordPermissionsResult": {
+   "body": null,
+   "published": false,
+   "type_direct": null
+  },
+  "RecordTargetInput": {
+   "body": null,
+   "published": false,
+   "type_direct": null
+  },
+  "SearchRecord": {
+   "body": null,
+   "published": false,
+   "type_direct": null
+  },
+  "SearchResultConnection": {
+   "body": null,
+   "published": false,
+   "type_direct": null
+  },
+  "SearchResultEdge": {
+   "body": null,
+   "published": false,
+   "type_direct": null
+  },
+  "SearchResultPageInfo": {
+   "body": null,
+   "published": false,
+   "type_direct": null
+  },
+  "SearchResultType": {
+   "body": null,
+   "published": false,
+   "type_direct": null
+  }
+ },
+ "validator": {
+  "createFileUpload": {
+   "data": null,
+   "doc": "mutation { createFileUpload(filename: \"x\", size: 1, fileFolder: \"IMAGES\") { id } }",
+   "errors": [
+    "Cannot query field \"createFileUpload\" on type \"Mutation\"."
+   ],
+   "status": 200
+  },
+  "recordPermissions": {
+   "data": null,
+   "doc": "{ recordPermissions(targets: []) { canUpdate } }",
+   "errors": [
+    "Cannot query field \"recordPermissions\" on type \"Query\"."
+   ],
+   "status": 200
+  },
+  "search-bad-arg": {
+   "data": null,
+   "doc": "{ search(term: \"zz-never-seeded\") { __typename } }",
+   "errors": [
+    "Unknown argument \"term\" on field \"Query.search\".",
+    "Field \"search\" argument \"searchInput\" of type \"String!\" is required, but it was not provided.",
+    "Field \"search\" argument \"limit\" of type \"Int!\" is required, but it was not provided."
+   ],
+   "status": 200
+  },
+  "search-bad-selection": {
+   "data": null,
+   "doc": "{ search(searchInput: \"zz-never-seeded\", limit: 1) { totalCount } }",
+   "errors": [
+    "Cannot query field \"totalCount\" on type \"SearchResultConnection\"."
+   ],
+   "status": 200
+  },
+  "search-valid": {
+   "data": {
+    "search": {
+     "edges": []
+    }
+   },
+   "doc": "{ search(searchInput: \"zz-never-seeded\", limit: 1) { edges { node { __typename } } } }",
+   "errors": [],
+   "status": 200
+  }
+ }
+}
