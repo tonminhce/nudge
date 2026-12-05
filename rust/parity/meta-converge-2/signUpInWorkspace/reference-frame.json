@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "setCookie": null,
+  "body": {
+    "errors": [
+      {
+        "message": "email must be an email",
+        "extensions": {
+          "code": "BAD_USER_INPUT",
+          "userFriendlyMessage": "An error occurred."
+        }
+      }
+    ],
+    "data": null
+  },
+  "kind": "mutation",
+  "document": "mutation { signUpInWorkspace(email: \"not-an-email\", password: \"x\") { loginToken { token } } }"
+}
