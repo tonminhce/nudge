@@ -6918,12 +6918,12 @@ recorded in the batch AS verdict (`rust/parity/batch-as/gate-2026-12-04-round1/G
    component 3 survives at `handlers.rs:6324`, the `AGENTS.md` bullet survives, `rust/UI_PARITY.md` still has
    exactly one `<!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-05-7ee834ef-seeded, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-05-bc7ba0cf-seeded, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **36** (36 API divergences, 0 data-derived), collapsed into **36 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-7ee834ef-seeded.json`.
+Rows: **36** (36 API divergences, 0 data-derived), collapsed into **36 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-bc7ba0cf-seeded.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6999,6 +6999,80 @@ Known rows carried from earlier lanes, now measured:
 - **reference paths the reference refuses** (0 rows): none on this run. A harvested decorator whose live answer is the framework's cannot-route or the SPA shell cannot support a `route-missing` claim about the port, so the row is filed against the collector at `rust/tools/api-surface-diff.py:7099` as a measurement gap instead. This is the shape the #253 phantom took: the scan filed `/file` while the reference answered `Cannot GET /file`.
 - **union fidelity classes** (0 rows): none — every reference UNION has its members declared in UNION_REGISTRY, its root reachable by `is_validated_root`, and its union-typed fields pinned in OBJECT_FIELD_TYPES. The leg reads `UNION_REGISTRY` before `TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's `TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone reported unions whose selections ARE validated as unvalidated. Four classes are kept separate: `union-unvalidated` (declared members differ from the reference's `possibleTypes`, so the row names the members actually declared and the ones left unvalidated), `union-absent` (neither table names the type), `union-root-unreachable` (members are declared but no `ROOT_FIELDS`/`ARG_SPECS` row makes the root eligible for `is_validated_root`, so the declaration validates nothing), and `union-field-without-leaf-pin` (the union is declared and reachable but no `OBJECT_FIELD_TYPES` triple covers its field, so a bare selection answers `errors: null` instead of the reference's "must have a selection of subfields"). By class: no rows in any class. The union probes raised 0 further row(s) of their own under the `error-*` kinds (the error-envelope family, not counted above). On the live `__typename`-under-union probe, which ran for 3 reference UNION(s), the port reports the union-name unknown-type condition on none and the reference on none. A `commandMenuItems` list-vs-connection difference stays an envelope row of its own, not a union row.
 <!-- END GENERATED api-surface-diff -->
+
+<!-- BEGIN GENERATED ui-parity-diff -->
+## UI tier divergence (measured 2026-12-04-8af3d431-ui on tip `8af3d431`, refreshed 2026-12-05-5acc3433-ui)
+
+Instrument: `sh rust/tools/measure-ui-parity.sh` — boots the gated binary on :3023 against `nudge_ui_parity`,
+proves `twenty-ref` answers `/healthz`, runs each scenario in its OWN node process against
+`http://127.0.0.1:3001` (READ-ONLY, never written to), and compares computed style + geometry + DOM attributes
+(`tolerance: 0`, branding-only text ignored) with a PNG pixel capture per side.
+
+**A row only means the surface it names.** A scenario whose `UI_URL` stamp shows it never left `/welcome`
+describes the welcome page, and the instrument stamps `UI_NOT_SIGNED_IN <scenario>` for exactly that case. A
+scenario whose capture fingerprint equals another scenario's is UNMEASURED, never a pass — and a zero count is a
+parity claim only for a surface proven distinct.
+
+| scenario | differences | what the row actually compares | measured on | status |
+| --- | --- | --- | --- | --- |
+| welcome | 55 | the same page on both sides | 2026-12-04-8af3d431-ui | open |
+| signin | 24 | NOT the signed-in surface — the flow never advanced (`UI_NOT_SIGNED_IN`) | 2026-12-04-8af3d431-ui | open, surface unproven |
+| password | 192 | NOT the password screen — same caveat | 2026-12-04-8af3d431-ui | open, surface unproven |
+| toast | 10 | the toast component ON `/welcome` | 2026-12-04-8af3d431-ui | open |
+| objects | 327 | `/objects/people` on both sides | 2026-12-04-8af3d431-ui | open |
+| welcome-common | 0 | visual-only leg | 2026-12-04-8af3d431-ui | measured equal |
+| welcome | 42 | the same page on both sides | 2026-12-05-5acc3433-ui | open |
+| signin | 41 | NOT the sign-in surface — the capture is byte-identical to `welcome` (PNG sha `62e34cfe8dbb2133` on the port side and `2fb5dbe8ba4c095f` on the reference side, one DOM hash per side) | 2026-12-05-5acc3433-ui | open, surface unproven |
+| password | 120 | NOT the password screen — the same duplicate DOM hash | 2026-12-05-5acc3433-ui | open, surface unproven |
+| toast | 0 | NOT the toast surface — the capture is the welcome page, so this zero is NOT a parity claim | 2026-12-05-5acc3433-ui | open, surface unproven |
+| objects | 116 | `/objects/people` on both sides (distinct DOM hash and distinct PNGs per side) | 2026-12-05-5acc3433-ui | open |
+
+Captures: `rust/parity/ui-tier/2026-12-04-8af3d431-ui/` (FINDINGS.md + per-scenario JSON, PNG and diff) and
+`rust/parity/frontui/2026-12-05-5acc3433-ui/`.
+
+Still missing from this block: one row per divergence with the port's file:line. That work belongs to the
+front-ui lane; a divergence with no file:line is written as `unlocated` rather than dropped, because hiding it
+would make the tier look smaller than it is. The animation, icon and interaction tiers have no ledger of their
+own yet: their evidence is in `rust/parity/ui/` (312 files, including the 2026-12-01 animation inventories and
+`anim-residuals-port3-2026-12-01.json`) and `rust/parity/icons/` (25 files), and it is deliberately NOT
+published here because it was never re-measured on the current tree.
+<!-- END GENERATED ui-parity-diff -->
+
+<!-- BEGIN GENERATED motion-parity-diff -->
+## Icon colour + behavioural-state divergence (measured 2026-12-01, evidence `rust/parity/icons/`)
+
+Method: live CDP sweep of the AUTHENTICATED reference (`ws-….localhost:3001`, `capture-icon-states.mjs`, mouse and
+keyboard dispatched so Chrome applies `:hover` / `:focus-visible`) cross-checked against the upstream styled source
+(`Button.module.scss`, `IconButton.module.scss`, `NavigationDrawerItem.tsx`, `_mixins.scss#focus-ring`), with the
+port swept live on `:3000` before and after injecting `crates/front-app/assets/icon-states.css`. Evidence:
+`reference-states-2026-12-01.json`, `reference-nav-hover-2026-12-01.json`, `port-states-before-2026-12-01.json`,
+`port-states-after-2026-12-01.json` (+ PNGs). Reference and upstream facts only; the port column is the measured one.
+
+**Focus-ring residual (element count rendering the reference's 2px `--t-color-blue` focus ring):** reference **19**,
+port before the fix **8**, port after **16** — three elements still do not render the reference's ring.
+
+| surface | reference / upstream | port | port file:line | status |
+| --- | --- | --- | --- | --- |
+| drawer UTILITY nav icon | `currentColor`, inheriting the `StyledItem` secondary -> primary hover cascade (`NavigationDrawerItem.tsx` `StyledItem:hover`) | bakes the object-hue token, so non-object items do not inherit the cascade | `rust/crates/front-app/src/layout.rs:39` (`navigation_icon` -> `object_icon_color`) | open |
+| drawer `.drawer-item` colour cascade | secondary -> primary on hover | matched | `rust/crates/front-app/assets/style.css:316-318` | measured equal |
+| coloured solid IconButton glyph | forced `color(display-p3 1 1 1)` | `--t-font-color-inverted` (white in light, `p3 0.09` in dark); no coloured-solid button renders on the audited routes, so the value was recorded rather than faked | `rust/crates/front-ui/src/icons/color.rs` (`FONT_INVERTED`) | open |
+| IconButton `:hover` media gate | `@media (hover: hover)` (`_mixins.scss#hover-capable`) | `:hover` applied unconditionally — no difference with a pointer (verified live), touch devices only | `rust/crates/front-app/assets/icon-states.css` | open |
+| record chip / object hue | `person -> blue -> --t-color-blue10`, matching the reference's People nav icon | consistent, re-checked and left unchanged | `rust/crates/front-ui/src/icons/color.rs` | measured equal |
+
+Closed by that sweep (port after the change matches the reference): IconButton `:focus-visible` 2px solid
+`--t-color-blue`, danger non-solid `:hover`/`:active`, success non-solid `:hover`/`:active`, solid
+accent/danger/success background ramp, round solid accent `:disabled`, ghost/soft `:hover`/`:active` backgrounds —
+pinned by `icon_button_foreground_matches_the_state_matrix` and `icon_button_states_never_shift_the_glyph_foreground`.
+
+**Not published here yet:** the transition/duration/easing rows. The inventory exists
+(`rust/parity/ui/animation-browser-checklist-2.61.0.md`, `animation-inventory-2.61.0.md`,
+`animations-token-inventory-2026-12-01.md`, `animations-{reference,port-before-control,port-after-fixes}-2026-12-01.json`,
+`anim-residuals-port3-2026-12-01.json`) but it was measured on the 2026-12-01 tree, so it is NOT a row about the
+current tree until it is re-measured. The next owner re-measures the animation, icon and interaction tiers against the
+live reference on the current tree and replaces this block.
+<!-- END GENERATED motion-parity-diff -->
+
+
 
 
 The managed block is the batch U pre-merge snapshot (2026-12-03, artifact

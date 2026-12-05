@@ -1,0 +1,22 @@
+[2026-12-05T02:40:43Z] start batch=AZ tip=bc7ba0cf origin_main=adf718e4
+FMT_RC=0
+[2026-12-05T02:40:46Z] fmt leg rc=0 (0 output lines)
+CLIPPY_RC=0
+[2026-12-05T02:41:08Z] clippy leg rc=0 (0 error tags, 1 nudge-server checking lines)
+WASM_CLIPPY_RC[nudge-front-core --lib]=0
+[2026-12-05T02:41:09Z] wasm clippy leg nudge-front-core --lib rc=0 (0 error lines, 1 checking lines)
+WASM_CLIPPY_RC[nudge-front-ui --lib]=0
+[2026-12-05T02:41:11Z] wasm clippy leg nudge-front-ui --lib rc=0 (0 error lines, 1 checking lines)
+WASM_CLIPPY_RC[nudge-front-app --bins]=0
+[2026-12-05T02:41:16Z] wasm clippy leg nudge-front-app --bins rc=0 (0 error lines, 1 checking lines)
+[2026-12-05T02:41:16Z] harness precheck free_kib=190920772 db_state=reachable
+[2026-12-05T02:41:16Z] harness leg start (canonical test-workspace.sh)
+HARNESS_RC=0
+HARNESS_RESULT_LINES=11
+HARNESS_DB_STATE=reachable
+HARNESS_DB_LOSS_LINES=0
+HARNESS_REDIS_REFUSALS=0
+[2026-12-05T03:00:32Z] harness leg rc=0 passed=3545 failed=0 db_state=reachable db_loss_lines=0 redis_refusals=0 transitions=0
+[2026-12-05T03:00:32Z] batch AZ legs GREEN, marker /tmp/gate-AZ-legs-green written
+[2026-12-05T03:00:32Z] the caller writes /tmp/gate-AZ-done only after the verdict commit and a PUSH_RC=0
+GATE_DONE
