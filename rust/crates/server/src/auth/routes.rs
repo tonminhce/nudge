@@ -406,6 +406,10 @@ mod tests {
             "/auth/otp/backup-codes/status",
             "/auth/otp/method/delete",
             "/auth/otp/provision-user",
+            "/auth/check-user",
+            "/auth/login-token",
+            "/auth/me",
+            "/auth/roles",
         ] {
             let registration = format!(".route(\"{dropped}\"");
             for router in &auth_routers {
@@ -414,7 +418,8 @@ mod tests {
                     !product.contains(&registration),
                     "{dropped} is registered again on the REST plane; the reference 404s it with \
                      {{\"message\":\"Cannot POST {dropped}\",\"error\":\"Not Found\",\"statusCode\":404}} \
-                     (rust/parity/auth-transport-2/drop-4-2026-12-05/ref-drop-paths-2026-12-05.txt)"
+                     (rust/parity/auth-transport-2/drop-4-2026-12-05/ref-drop-paths-2026-12-05.txt, \
+                     ref-already-dropped-paths-2026-12-05.txt)"
                 );
             }
         }

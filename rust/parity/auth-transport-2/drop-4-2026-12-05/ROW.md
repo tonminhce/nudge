@@ -147,6 +147,25 @@ The measured half needs a boot: the port side of the 404 pairs is still `Connect
 `ref-missing-token-rebaseline-2026-12-05.txt` because nothing listens on 3000 while the gate holds the
 window. That capture is owed, not skipped.
 
+### Extended to eleven paths, and the flip that proves the list bites
+
+The `dropped` array now also names `/auth/check-user`, `/auth/login-token`, `/auth/me` and `/auth/roles` —
+the paths an earlier wave removed — because `ref-already-dropped-paths-2026-12-05.txt` measures the
+reference's 404 for all of them (GET and POST), and a pin that only guards this batch's seven lets an
+older drop be quietly re-registered. Each of the four reads zero `.route("…")` in the product region of
+all five router files, and the single literal per path is the older absence pin's own string. A static
+re-read of every assertion in the pin against the tree (11 paths × 5 files, 6 mount literals, 6
+`include_str!` targets) returns 0 failures; `rustfmt --check` reads 0.
+
+`mount-flip-2026-12-05.sh` proves the mount half, and neither it nor `carrier-flip-2026-12-05.sh` would
+notice entries deleted from the array, so `paths-flip-2026-12-05.sh` covers that: it re-registers each of
+the eleven paths in turn inside `sso.rs`'s router and requires the frame pin to fail. `sso.rs` is the
+injection target because it is the only router file with no pin slicing its own `pub fn router()` —
+`account_tokens.rs:2019` asserts a `.route(` count of 2, so injecting there would go red for the wrong
+reason. The script distinguishes a compile failure from a bite: no `^test result:` line prints
+`COMPILE_ERROR_<path>` instead of a pass, because a broken injection would otherwise masquerade as
+evidence. Both `sso.rs` and `handlers.rs` are edited only inside their runs and restored from byte copies.
+
 ## Base and row-count expectation
 
 Merged `origin/main` `9303c932` (batch BB publish + splice repair + audit refresh; the two commits past
