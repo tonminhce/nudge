@@ -7564,3 +7564,23 @@ Next blocks, in the order that unblocks the most:
    re-measures CC-19..CC-23 on the folded tree;
 5. UI-1: `ui-parity-diff` still holds 1607 lines with no `OPEN` marker - the frontend tier needs the
    census row grammar before any parity claim can be made about items (2) and (3).
+
+### CORRECTION to the resume note above: the pick leg is very likely the same redis refusal, not a fold regression
+
+I wrote that the pick leg is "a genuine fold regression in the workflow lane's own refactor". That was
+an inference I did not verify, and the code says otherwise: the pick action's round-robin cursor is
+kept in REDIS (`rust/crates/server/src/workflow/actions/live.rs:674-684` - `redis::cmd("INCR")` then
+`EXPIRE`), so a refused redis makes the pick answer a failure where the pin expects the chosen
+record - exactly the `result = None` the pin reports at `live.rs:1293`. The candidate COUNT that
+precedes it is a database query (`group_by(...)` at `live.rs:600-641`, failing as
+`PICK_FAILED_TO_COUNT_MESSAGE` at `:642`), so the count is not the redis-dependent part.
+
+The same leg's carrier pin carries the proof in its own message: the refusal it compares is
+`{"message":"Connection refused (os error 61)"}`, i.e. the port's own 2FA provisioning could not reach
+redis while the pin ran. So the whole failure set of that leg is the redis outage, not nine
+independent code regressions.
+
+Consequence: do NOT hand the pick leg to the workflow lane as a refactor defect. The workflow lane's
+executor change may still be sound; the leg has to be re-run on a machine where the harness's private
+redis survives, and the harness stamps (`HARNESS_REDIS_REFUSALS`) are the evidence. If the pick leg
+is still red on a leg whose refusal stamp is 0, THEN the lane's refactor is implicated.
