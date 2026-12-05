@@ -1,0 +1,226 @@
+{
+ "ActivateWorkspaceInput": {
+  "enumValues": [],
+  "fields": {},
+  "inputFields": {
+   "displayName": {
+    "default": null,
+    "type": "String"
+   }
+  },
+  "inputOrder": [
+   "displayName"
+  ],
+  "kind": "INPUT_OBJECT"
+ },
+ "CreateApiKeyInput": {
+  "enumValues": [],
+  "fields": {},
+  "inputFields": {
+   "expiresAt": {
+    "default": null,
+    "type": "String!"
+   },
+   "name": {
+    "default": null,
+    "type": "String!"
+   },
+   "revokedAt": {
+    "default": null,
+    "type": "String"
+   },
+   "roleId": {
+    "default": null,
+    "type": "UUID!"
+   }
+  },
+  "inputOrder": [
+   "name",
+   "expiresAt",
+   "revokedAt",
+   "roleId"
+  ],
+  "kind": "INPUT_OBJECT"
+ },
+ "GetAuthorizationUrlForSSOInput": {
+  "enumValues": [],
+  "fields": {},
+  "inputFields": {
+   "identityProviderId": {
+    "default": null,
+    "type": "UUID!"
+   },
+   "workspaceInviteHash": {
+    "default": null,
+    "type": "String"
+   },
+   "workspacePersonalInviteToken": {
+    "default": null,
+    "type": "String"
+   }
+  },
+  "inputOrder": [
+   "identityProviderId",
+   "workspaceInviteHash",
+   "workspacePersonalInviteToken"
+  ],
+  "kind": "INPUT_OBJECT"
+ },
+ "RevokeApiKeyInput": {
+  "enumValues": [],
+  "fields": {},
+  "inputFields": {
+   "id": {
+    "default": null,
+    "type": "UUID!"
+   }
+  },
+  "inputOrder": [
+   "id"
+  ],
+  "kind": "INPUT_OBJECT"
+ },
+ "Role": {
+  "enumValues": [],
+  "fields": {
+   "agents": {
+    "argOrder": [],
+    "args": {},
+    "type": "[Agent!]!"
+   },
+   "apiKeys": {
+    "argOrder": [],
+    "args": {},
+    "type": "[ApiKeyForRole!]!"
+   },
+   "applicationId": {
+    "argOrder": [],
+    "args": {},
+    "type": "UUID!"
+   },
+   "canAccessAllAgentChatChannels": {
+    "argOrder": [],
+    "args": {},
+    "type": "Boolean!"
+   },
+   "canAccessAllTools": {
+    "argOrder": [],
+    "args": {},
+    "type": "Boolean!"
+   },
+   "canBeAssignedToAgents": {
+    "argOrder": [],
+    "args": {},
+    "type": "Boolean!"
+   },
+   "canBeAssignedToApiKeys": {
+    "argOrder": [],
+    "args": {},
+    "type": "Boolean!"
+   },
+   "canBeAssignedToUsers": {
+    "argOrder": [],
+    "args": {},
+    "type": "Boolean!"
+   },
+   "canDestroyAllObjectRecords": {
+    "argOrder": [],
+    "args": {},
+    "type": "Boolean!"
+   },
+   "canReadAllObjectRecords": {
+    "argOrder": [],
+    "args": {},
+    "type": "Boolean!"
+   },
+   "canSoftDeleteAllObjectRecords": {
+    "argOrder": [],
+    "args": {},
+    "type": "Boolean!"
+   },
+   "canUpdateAllObjectRecords": {
+    "argOrder": [],
+    "args": {},
+    "type": "Boolean!"
+   },
+   "canUpdateAllSettings": {
+    "argOrder": [],
+    "args": {},
+    "type": "Boolean!"
+   },
+   "description": {
+    "argOrder": [],
+    "args": {},
+    "type": "String"
+   },
+   "fieldPermissions": {
+    "argOrder": [],
+    "args": {},
+    "type": "[FieldPermission!]"
+   },
+   "icon": {
+    "argOrder": [],
+    "args": {},
+    "type": "String"
+   },
+   "id": {
+    "argOrder": [],
+    "args": {},
+    "type": "UUID!"
+   },
+   "isEditable": {
+    "argOrder": [],
+    "args": {},
+    "type": "Boolean!"
+   },
+   "label": {
+    "argOrder": [],
+    "args": {},
+    "type": "String!"
+   },
+   "objectPermissions": {
+    "argOrder": [],
+    "args": {},
+    "type": "[ObjectPermission!]"
+   },
+   "permissionFlags": {
+    "argOrder": [],
+    "args": {},
+    "type": "[RolePermissionFlag!]"
+   },
+   "rowLevelPermissionFieldPermissions": {
+    "argOrder": [],
+    "args": {},
+    "type": "[FieldPermission!]"
+   },
+   "rowLevelPermissionPredicateGroups": {
+    "argOrder": [],
+    "args": {},
+    "type": "[RowLevelPermissionPredicateGroup!]"
+   },
+   "rowLevelPermissionPredicates": {
+    "argOrder": [],
+    "args": {},
+    "type": "[RowLevelPermissionPredicate!]"
+   },
+   "rowLevelPermissionRules": {
+    "argOrder": [],
+    "args": {},
+    "type": "[RowLevelPermissionRule!]"
+   },
+   "universalIdentifier": {
+    "argOrder": [],
+    "args": {},
+    "type": "UUID"
+   },
+   "workspaceMembers": {
+    "argOrder": [],
+    "args": {},
+    "type": "[WorkspaceMember!]!"
+   }
+  },
+  "inputFields": {},
+  "inputOrder": [],
+  "kind": "OBJECT"
+ }
+}

@@ -196,6 +196,75 @@ mod tests {
     }
 
     #[test]
+    fn the_boot_shell_paints_the_body_with_the_tertiary_token_of_each_scheme() {
+        fn declaration(css: &str, name: &str) -> String {
+            css.split(name)
+                .nth(1)
+                .and_then(|rest| rest.split(';').next())
+                .and_then(|rest| rest.split(':').next_back())
+                .map(str::trim)
+                .unwrap_or_default()
+                .to_string()
+        }
+        let shell = include_str!("../index.html");
+        let pairs = [
+            (
+                "light",
+                include_str!("../assets/tokens-light.css"),
+                "#fcfcfc",
+                "#1b1b1b",
+            ),
+            (
+                "dark",
+                include_str!("../assets/tokens-dark.css"),
+                "#1b1b1b",
+                "#fcfcfc",
+            ),
+        ];
+        for (scheme, tokens, stale_secondary, other_scheme_hex) in pairs {
+            let shipped = declaration(tokens, "--t-background-tertiary:");
+            assert!(
+                !shipped.is_empty(),
+                "no tertiary token in the {scheme} table"
+            );
+            assert!(
+                shell.contains(&format!("--theme-{scheme}-background-tertiary: {shipped};")),
+                "the {scheme} boot shell does not declare the shipped tertiary token {shipped}"
+            );
+            assert!(
+                shell.contains(&format!(
+                    "background-color: var(--theme-{scheme}-background-tertiary);"
+                )),
+                "the {scheme} boot media query paints something other than the tertiary token"
+            );
+            assert!(
+                !shell.contains(&format!("--theme-{scheme}-background-secondary:")),
+                "the {scheme} boot shell still carries the secondary token the reference never paints"
+            );
+            assert!(
+                !shell.contains(stale_secondary),
+                "the stale {scheme} boot hex is back"
+            );
+            assert!(!shell.contains(other_scheme_hex));
+        }
+        let shared = include_str!("../assets/style.css");
+        assert!(
+            shared.contains("body:has(.auth-layout) { background: var(--t-background-tertiary); }")
+        );
+    }
+
+    #[test]
+    fn the_keyboard_row_step_drives_the_row_focus_hook() {
+        let markup = include_str!("record_index.rs");
+        assert!(markup.contains("focused_row: RwSignal<Option<usize>>"));
+        assert!(markup.contains("label_field_id,\n        focused_row,"));
+        assert!(markup.contains("focused_row.set(Some(next))"));
+        assert!(markup.contains("state.focused_row.get() == Some(index)"));
+        assert!(markup.contains("data-selectable-id=row_selectable_id"));
+        assert!(markup.contains("data-testid=row_test_id"));
+    }
+
+    #[test]
     fn welcome_plane_rules_match_the_reference_structure() {
         let shared = include_str!("../assets/style.css");
         let markup = include_str!("auth.rs");
@@ -235,6 +304,20 @@ mod tests {
         assert!(
             drawer_tabs.contains(".drawer-tab,\n  .drawer-tab-label {\n    transition: none;\n  }")
         );
+    }
+
+    #[test]
+    fn the_toast_layer_carries_the_reference_stack_and_icon_layout() {
+        let shared = include_str!("../assets/style.css");
+        assert!(shared.contains(
+            ".t-toast-viewport { --toaster-offset: 40px; position: fixed; z-index: 10002;"
+        ));
+        assert!(
+            !shared.contains(".t-toast-viewport { --toaster-offset: 40px; position: fixed; z-index: var(--t-last-layer-z-index);"),
+            "the toaster went back to the last-layer stack the reference never uses"
+        );
+        assert!(shared.contains(".t-toast-icon { display: flex; width: 16px; height: 16px; flex: 0 0 16px; align-items: center; }"));
+        assert!(shared.contains("--toaster-offset: -40px"));
     }
 
     #[test]

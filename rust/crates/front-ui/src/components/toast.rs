@@ -57,10 +57,10 @@ impl ToastTone {
 
     pub fn countdown_color(self) -> &'static str {
         match self {
-            Self::Info => "#465eff19",
-            Self::Success => "#00a43319",
-            Self::Warning => "#b7790019",
-            Self::Error => "#d0000019",
+            Self::Info => "var(--t-snack-bar-info-background-color)",
+            Self::Success => "var(--t-snack-bar-success-background-color)",
+            Self::Warning => "var(--t-snack-bar-warning-background-color)",
+            Self::Error => "var(--t-snack-bar-error-background-color)",
         }
     }
 }
@@ -142,7 +142,6 @@ pub fn ToastViewport(children: Children) -> impl IntoView {
             role="region"
             dir="ltr"
             aria-label="Notifications"
-            tabindex="-1"
             data-globally-prevent-click-outside="true"
         >
             {children()}
@@ -188,7 +187,6 @@ pub fn Toast(
     } else {
         view! { {title.clone()} }.into_any()
     };
-    let duration_value = duration;
     let countdown_duration = duration.unwrap_or(6000);
     let toast_id = next_dom_id("toast");
     #[cfg(target_arch = "wasm32")]
@@ -253,8 +251,6 @@ pub fn Toast(
                 aria-live="polite"
                 id=toast_id
                 title=title.clone()
-                data-tone=tone.as_str()
-                data-duration=duration_value.map(|duration| duration.to_string())
             >
                 <div class=TOAST_PROGRESS_CLASS aria-hidden="true">
                     <div
@@ -280,6 +276,9 @@ pub fn Toast(
                                 class=TOAST_DISMISS_CLASS
                                 title="Close"
                                 aria-label="Close"
+                                data-variant="ghost"
+                                data-color="neutral"
+                                data-size="sm"
                                 on:click=move |_| begin_toast_exit(exiting, on_dismiss, item_ref)
                             >
                                 <span class=TOAST_DISMISS_CONTENT_CLASS>
@@ -311,12 +310,16 @@ mod tests {
         assert!(out.contains("class=\"t-toast\""), "{out}");
         assert!(out.contains("role=\"status\""), "{out}");
         assert!(out.contains("aria-live=\"polite\""), "{out}");
-        assert!(out.contains("data-tone=\"info\""), "{out}");
         assert!(out.contains(TOAST_TITLE_CLASS), "{out}");
         assert!(out.contains(">Saved<"), "{out}");
         assert!(out.contains(TOAST_DESCRIPTION_CLASS), "{out}");
         assert!(!out.contains("data-duration"), "{out}");
+        assert!(!out.contains("data-tone"), "{out}");
         assert!(!out.contains(TOAST_DISMISS_CLASS), "{out}");
+        assert!(
+            out.contains("--toast-countdown-color: var(--t-snack-bar-info-background-color)"),
+            "{out}"
+        );
     }
 
     #[test]
@@ -347,12 +350,17 @@ mod tests {
         .into_view()
         .to_html();
         assert!(out.contains("role=\"status\""), "{out}");
-        assert!(out.contains("data-tone=\"success\""), "{out}");
-        assert!(out.contains("data-duration=\"5000\""), "{out}");
+        assert!(
+            out.contains("--toast-countdown-color: var(--t-snack-bar-success-background-color)"),
+            "{out}"
+        );
         assert!(out.contains(TOAST_COUNTDOWN_CLASS), "{out}");
         assert!(out.contains("--toast-countdown-duration: 5000ms"), "{out}");
         assert!(out.contains("aria-label=\"Close\""), "{out}");
         assert!(out.contains("tabler-icon-square-rounded-check"), "{out}");
+        assert!(out.contains("data-variant=\"ghost\""), "{out}");
+        assert!(out.contains("data-color=\"neutral\""), "{out}");
+        assert!(out.contains("data-size=\"sm\""), "{out}");
     }
 
     #[test]
@@ -363,8 +371,12 @@ mod tests {
             .on_dismiss(|| {})
             .build();
         let out = Toast(props).into_view().to_html();
-        assert!(out.contains("data-tone=\"warning\""), "{out}");
         assert!(out.contains("role=\"status\""), "{out}");
+        assert!(
+            out.contains("--toast-countdown-color: var(--t-snack-bar-warning-background-color)"),
+            "{out}"
+        );
+        assert!(out.contains("tabler-icon-alert-triangle"), "{out}");
         assert!(out.contains(TOAST_DISMISS_CLASS), "{out}");
     }
 
@@ -376,7 +388,10 @@ mod tests {
             .on_dismiss(|| {})
             .build();
         let out = Toast(props).into_view().to_html();
-        assert!(out.contains("data-tone=\"error\""), "{out}");
+        assert!(
+            out.contains("--toast-countdown-color: var(--t-snack-bar-error-background-color)"),
+            "{out}"
+        );
         assert!(out.contains("role=\"alert\""), "{out}");
         assert!(out.contains("tabler-icon-alert-triangle"), "{out}");
         assert!(
@@ -401,5 +416,36 @@ mod tests {
             out.contains("data-globally-prevent-click-outside=\"true\""),
             "{out}"
         );
+        assert!(
+            !out.contains("tabindex=\"-1\""),
+            "the viewport regained a tabindex the reference region never carries: {out}"
+        );
+    }
+
+    #[test]
+    fn every_tone_countdown_reads_the_snack_bar_token_of_its_own_tone() {
+        let pairs = [
+            (ToastTone::Info, "--t-snack-bar-info-background-color"),
+            (ToastTone::Success, "--t-snack-bar-success-background-color"),
+            (ToastTone::Warning, "--t-snack-bar-warning-background-color"),
+            (ToastTone::Error, "--t-snack-bar-error-background-color"),
+        ];
+        for (tone, token) in pairs {
+            assert_eq!(tone.countdown_color(), format!("var({token})"));
+        }
+        let light = include_str!("../../../front-app/assets/tokens-light.css");
+        let dark = include_str!("../../../front-app/assets/tokens-dark.css");
+        for (_, token) in pairs {
+            assert!(
+                light.contains(&format!("{token}:")),
+                "{token} absent from light"
+            );
+            assert!(
+                dark.contains(&format!("{token}:")),
+                "{token} absent from dark"
+            );
+        }
+        assert!(dark.contains("--t-snack-bar-success-background-color: #11ff992d;"));
+        assert!(light.contains("--t-snack-bar-success-background-color: #00a43319;"));
     }
 }

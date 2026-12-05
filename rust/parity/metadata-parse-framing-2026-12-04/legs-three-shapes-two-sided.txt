@@ -1,0 +1,29 @@
+SHAPE empty-body ref  /metadata http=400 {'content-length': '195'} body={"errors":[{"message":"POST body sent invalid JSON.","extensions":{"code":"BAD_REQUEST","originalError":{"name":"SyntaxError","message":"Unexpected end of JSON input, \"\" is not v
+SHAPE empty-body port /metadata http=400 {'content-length': '195'} body={"errors":[{"message":"POST body sent invalid JSON.","extensions":{"code":"BAD_REQUEST","originalError":{"name":"SyntaxError","message":"Unexpected end of JSON input, \"\" is not v
+SHAPE empty-string-body ref  /metadata http=400 {'content-length': '102'} body={"message":"Unexpected token '\"', \"\"\"\" is not valid JSON","error":"Bad Request","statusCode":400}
+SHAPE empty-string-body port /metadata http=400 {'content-length': '195'} body={"errors":[{"message":"POST body sent invalid JSON.","extensions":{"code":"BAD_REQUEST","originalError":{"name":"SyntaxError","message":"Unexpected end of JSON input, \"\" is not v
+SHAPE object-without-query ref  /metadata http=400 {'content-length': '195'} body={"errors":[{"message":"POST body sent invalid JSON.","extensions":{"code":"BAD_REQUEST","originalError":{"name":"SyntaxError","message":"Unexpected end of JSON input, \"\" is not v
+SHAPE object-without-query port /metadata http=400 {'content-length': '195'} body={"errors":[{"message":"POST body sent invalid JSON.","extensions":{"code":"BAD_REQUEST","originalError":{"name":"SyntaxError","message":"Unexpected end of JSON input, \"\" is not v
+SHAPE object-without-query-no-media ref  /metadata http=400 {'content-length': '111'} body={"errors":[{"message":"Unexpected parameter \"{}\" in the request body.","extensions":{"code":"BAD_REQUEST"}}]}
+SHAPE object-without-query-no-media port /metadata http=400 {'content-length': '111'} body={"errors":[{"message":"Unexpected parameter \"{}\" in the request body.","extensions":{"code":"BAD_REQUEST"}}]}
+SHAPE single-anonymous-operation ref  /metadata http=200 {'content-length': '31'} body={"data":{"__typename":"Query"}}
+SHAPE single-anonymous-operation port /metadata http=200 {'content-length': '31'} body={"data":{"__typename":"Query"}}
+SHAPE two-operations-no-name ref  /metadata http=400 {'content-length': '126'} body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+SHAPE two-operations-no-name port /metadata http=200 {'content-length': '143'} body={"errors":[{"message":"Must provide operation name if query contains multiple operations.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+SHAPE two-operations-named ref  /metadata http=200 {'content-length': '31'} body={"data":{"__typename":"Query"}}
+SHAPE two-operations-named port /metadata http=200 {'content-length': '31'} body={"data":{"__typename":"Query"}}
+SHAPE empty-body ref  /graphql http=400 {'content-length': '195'} body={"errors":[{"message":"POST body sent invalid JSON.","extensions":{"code":"BAD_REQUEST","originalError":{"name":"SyntaxError","message":"Unexpected end of JSON input, \"\" is not v
+SHAPE empty-body port /graphql http=200 {'content-length': '117'} body={"errors":[{"message":"POST body missing, invalid, or not JSON.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+SHAPE empty-string-body ref  /graphql http=400 {'content-length': '102'} body={"message":"Unexpected token '\"', \"\"\"\" is not valid JSON","error":"Bad Request","statusCode":400}
+SHAPE empty-string-body port /graphql http=200 {'content-length': '117'} body={"errors":[{"message":"POST body missing, invalid, or not JSON.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+SHAPE object-without-query ref  /graphql http=400 {'content-length': '195'} body={"errors":[{"message":"POST body sent invalid JSON.","extensions":{"code":"BAD_REQUEST","originalError":{"name":"SyntaxError","message":"Unexpected end of JSON input, \"\" is not v
+SHAPE object-without-query port /graphql http=200 {'allow': 'GET, POST', 'content-length': '89'} body={"errors":[{"message":"Must provide query string.","extensions":{"code":"BAD_REQUEST"}}]}
+SHAPE object-without-query-no-media ref  /graphql http=400 {'content-length': '111'} body={"errors":[{"message":"Unexpected parameter \"{}\" in the request body.","extensions":{"code":"BAD_REQUEST"}}]}
+SHAPE object-without-query-no-media port /graphql http=400 {'content-length': '111'} body={"errors":[{"message":"Unexpected parameter \"{}\" in the request body.","extensions":{"code":"BAD_REQUEST"}}]}
+SHAPE single-anonymous-operation ref  /graphql http=200 {'content-length': '31'} body={"data":{"__typename":"Query"}}
+SHAPE single-anonymous-operation port /graphql http=200 {'content-length': '31'} body={"data":{"__typename":"Query"}}
+SHAPE two-operations-no-name ref  /graphql http=500 {'content-length': '1079'} body=GraphQLError: Must provide operation name when document contains multiple operations.
+    at findOperationDefinition (/app/packages/twenty-server/dist/engine/api/graphql/direct-exe
+SHAPE two-operations-no-name port /graphql http=200 {'content-length': '143'} body={"errors":[{"message":"Must provide operation name if query contains multiple operations.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+SHAPE two-operations-named ref  /graphql http=200 {'content-length': '31'} body={"data":{"__typename":"Query"}}
+SHAPE two-operations-named port /graphql http=200 {'content-length': '31'} body={"data":{"__typename":"Query"}}

@@ -1,0 +1,754 @@
+{
+  "matched": false,
+  "tolerance": 0,
+  "visualOnly": false,
+  "ignored": [
+    "document.bodyBackground",
+    "document.bodyFont",
+    "document.title",
+    "document.url",
+    "selectors.container.attributes.class",
+    "selectors.container.attributes.for",
+    "selectors.container.attributes.id",
+    "selectors.container.attributes.style",
+    "selectors.container.svg.markup.innerHTML",
+    "selectors.headerAddColumn.attributes.class",
+    "selectors.headerAddColumn.attributes.for",
+    "selectors.headerAddColumn.attributes.id",
+    "selectors.headerAddColumn.attributes.style",
+    "selectors.headerAddColumn.svg.markup.innerHTML",
+    "selectors.headerCreated.attributes.class",
+    "selectors.headerCreated.attributes.for",
+    "selectors.headerCreated.attributes.id",
+    "selectors.headerCreated.attributes.style",
+    "selectors.headerCreated.svg.markup.innerHTML",
+    "selectors.headerEmails.attributes.class",
+    "selectors.headerEmails.attributes.for",
+    "selectors.headerEmails.attributes.id",
+    "selectors.headerEmails.attributes.style",
+    "selectors.headerEmails.svg.markup.innerHTML",
+    "selectors.headerName.attributes.class",
+    "selectors.headerName.attributes.for",
+    "selectors.headerName.attributes.id",
+    "selectors.headerName.attributes.style",
+    "selectors.headerName.svg.markup.innerHTML",
+    "selectors.rowCreated.attributes.class",
+    "selectors.rowCreated.attributes.for",
+    "selectors.rowCreated.attributes.id",
+    "selectors.rowCreated.attributes.style",
+    "selectors.rowCreated.svg.markup.innerHTML",
+    "selectors.rowEmails.attributes.class",
+    "selectors.rowEmails.attributes.for",
+    "selectors.rowEmails.attributes.id",
+    "selectors.rowEmails.attributes.style",
+    "selectors.rowEmails.svg.markup.innerHTML",
+    "selectors.rowFirst.attributes.class",
+    "selectors.rowFirst.attributes.for",
+    "selectors.rowFirst.attributes.id",
+    "selectors.rowFirst.attributes.style",
+    "selectors.rowFirst.svg.markup.innerHTML",
+    "selectors.rowName.attributes.class",
+    "selectors.rowName.attributes.for",
+    "selectors.rowName.attributes.id",
+    "selectors.rowName.attributes.style",
+    "selectors.rowName.svg.markup.innerHTML"
+  ],
+  "capture": {
+    "reference": {
+      "selectors": {
+        "container": "[id^=\"record-table-people\"]",
+        "headerName": ".header-cell.record-table-column-field-0",
+        "headerEmails": ".header-cell.record-table-column-field-1",
+        "headerCreated": ".header-cell.record-table-column-field-5",
+        "headerAddColumn": ".header-cell.record-table-column-add-column-button",
+        "rowFirst": "div:has(> .table-cell-0-0)",
+        "rowName": ".record-table-column-field-0 .record-table-cell-display",
+        "rowEmails": ".record-table-column-field-1 .record-table-cell-display",
+        "rowCreated": ".record-table-column-field-5 .record-table-cell-display"
+      },
+      "settleMs": 900,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false
+    },
+    "nudge": {
+      "selectors": {
+        "container": ".record-table",
+        "headerName": ".header-cell.record-table-column-field-0",
+        "headerEmails": ".header-cell.record-table-column-field-1",
+        "headerCreated": ".header-cell.record-table-column-field-5",
+        "headerAddColumn": ".header-cell.record-table-column-add-column-button",
+        "rowFirst": ".record-table-row",
+        "rowName": ".record-table-row > .record-table-cell:nth-child(3) .record-table-cell-display",
+        "rowEmails": ".record-table-row > .record-table-cell:nth-child(4) .record-table-cell-display",
+        "rowCreated": ".record-table-row > .record-table-cell:nth-child(8) .record-table-cell-display"
+      },
+      "settleMs": 900,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false
+    }
+  },
+  "differenceCount": 135,
+  "differences": [
+    {
+      "path": "selectors.container.children[0].rect.bottom",
+      "reference": 900,
+      "nudge": 779,
+      "delta": -121
+    },
+    {
+      "path": "selectors.container.children[0].rect.height",
+      "reference": 0,
+      "nudge": 33,
+      "delta": 33
+    },
+    {
+      "path": "selectors.container.children[0].rect.right",
+      "reference": 1440,
+      "nudge": -121,
+      "delta": -1561
+    },
+    {
+      "path": "selectors.container.children[0].rect.width",
+      "reference": 0,
+      "nudge": 1340,
+      "delta": 1340
+    },
+    {
+      "path": "selectors.container.children[0].rect.x",
+      "reference": 0,
+      "nudge": 221,
+      "delta": 221
+    },
+    {
+      "path": "selectors.container.children[0].rect.y",
+      "reference": 0,
+      "nudge": 88,
+      "delta": 88
+    },
+    {
+      "path": "selectors.container.children[0].tag",
+      "reference": "STYLE",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.container.children[0].text",
+      "reference": "[id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-0 { width: var(--record-table-column-field-0); min-width: var(--re",
+      "nudge": "NameContact's nameFilterSortEmailsContact's EmailsFilterSortMove rightHideCreated byThe creator of the recordFilterSortMove leftMove rightHideCompanyContact's c"
+    },
+    {
+      "path": "selectors.container.children[1].rect.bottom",
+      "reference": 779,
+      "nudge": 746,
+      "delta": -33
+    },
+    {
+      "path": "selectors.container.children[1].rect.y",
+      "reference": 88,
+      "nudge": 121,
+      "delta": 33
+    },
+    {
+      "path": "selectors.container.children[1].text",
+      "reference": "NameContact's nameEmailsContact's EmailsCreated byThe creator of the recordCompanyContact's companyPhonesContact's phone numbersCreation dateCreation dateJob Ti",
+      "nudge": "BBob DiazSSystem6 days ago"
+    },
+    {
+      "path": "selectors.container.children[2].rect.height",
+      "reference": 65,
+      "nudge": 32,
+      "delta": -33
+    },
+    {
+      "path": "selectors.container.children[2].rect.y",
+      "reference": 121,
+      "nudge": 154,
+      "delta": 33
+    },
+    {
+      "path": "selectors.container.children[2].text",
+      "reference": "BBob Diaz- 6 days agoAdd New",
+      "nudge": "Add New"
+    },
+    {
+      "path": "selectors.container.children[4].rect.bottom",
+      "reference": 682
+    },
+    {
+      "path": "selectors.container.children[4].rect.height",
+      "reference": 0
+    },
+    {
+      "path": "selectors.container.children[4].rect.right",
+      "reference": -121
+    },
+    {
+      "path": "selectors.container.children[4].rect.width",
+      "reference": 1340
+    },
+    {
+      "path": "selectors.container.children[4].rect.x",
+      "reference": 221
+    },
+    {
+      "path": "selectors.container.children[4].rect.y",
+      "reference": 218
+    },
+    {
+      "path": "selectors.container.children[4].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.container.children[4].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.container.style.minWidth",
+      "reference": "auto",
+      "nudge": "1340px"
+    },
+    {
+      "path": "selectors.container.text",
+      "reference": "[id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-0 { width: var(--record-table-column-field-0); min-width: var(--record-table-column-field-0); max-width: var(--record-table-column-field-0); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-1 { width: var(--record-table-column-field-1); min-width: var(--record-table-column-field-1); max-width: var(--record-table-column-field-1); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-2 { width: var(--record-table-column-field-2); min-width: var(--record-table-column-field-2); max-width: var(--record-table-column-field-2); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-3 { width: var(--record-table-column-field-3); min-width: var(--record-table-column-field-3); max-width: var(--record-table-column-field-3); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-4 { width: var(--record-table-column-field-4); min-width: var(--record-table-column-field-4); max-width: var(--record-table-column-field-4); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-5 { width: var(--record-table-column-field-5); min-width: var(--record-table-column-field-5); max-width: var(--record-table-column-field-5); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-6 { width: var(--record-table-column-field-6); min-width: var(--record-table-column-field-6); max-width: var(--record-table-column-field-6); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-7 { width: var(--record-table-column-field-7); min-width: var(--record-table-column-field-7); max-width: var(--record-table-column-field-7); }NameContact's nameEmailsContact's EmailsCreated byThe creator of the recordCompanyContact's companyPhonesContact's phone numbersCreation dateCreation dateJob TitleContact's job titleLinkedinContact's Linkedin accountBBob Diaz- 6 days agoAdd NewCalculateUnique of Emails0Empty of Phones100%Earliest of Creation date6 days ago",
+      "nudge": "NameContact's nameFilterSortEmailsContact's EmailsFilterSortMove rightHideCreated byThe creator of the recordFilterSortMove leftMove rightHideCompanyContact's companyFilterSortMove leftMove rightHidePhonesContact's phone numbersFilterSortMove leftMove rightHideCreation dateCreation dateFilterSortMove leftMove rightHideJob TitleContact's job titleFilterSortMove leftMove rightHideLinkedinContact's Linkedin accountFilterSortMove leftHideTo pick up a draggable item, press the space bar. While dragging, use the arrow keys to move the item in a given direction. Press space again to drop the item in its new position, or press escape to cancel.BBob DiazSSystem6 days agoAdd NewCalculateUnique of Emails0Empty of Phones100%Earliest of Creation date6 days ago"
+    },
+    {
+      "path": "selectors.headerAddColumn.children[0].rect.bottom",
+      "reference": 779,
+      "nudge": 781,
+      "delta": 2
+    },
+    {
+      "path": "selectors.headerAddColumn.children[0].rect.height",
+      "reference": 33,
+      "nudge": 31,
+      "delta": -2
+    },
+    {
+      "path": "selectors.headerAddColumn.children[0].rect.right",
+      "reference": 1210,
+      "nudge": -113,
+      "delta": -1323
+    },
+    {
+      "path": "selectors.headerAddColumn.children[0].rect.width",
+      "reference": 10,
+      "nudge": 32,
+      "delta": 22
+    },
+    {
+      "path": "selectors.headerAddColumn.children[0].rect.x",
+      "reference": 220,
+      "nudge": 1521,
+      "delta": 1301
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].rect.bottom",
+      "reference": 780
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].rect.height",
+      "reference": 32
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].rect.right",
+      "reference": -113
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].rect.width",
+      "reference": 32
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].rect.x",
+      "reference": 1521
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.rect.bottom",
+      "reference": 788,
+      "nudge": 788.5,
+      "delta": 0.5
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.rect.right",
+      "reference": -105,
+      "nudge": -97,
+      "delta": 8
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.rect.width",
+      "reference": 16,
+      "nudge": 0,
+      "delta": -16
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.rect.x",
+      "reference": 1529,
+      "nudge": 1537,
+      "delta": 8
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.rect.y",
+      "reference": 96,
+      "nudge": 95.5,
+      "delta": -0.5
+    },
+    {
+      "path": "selectors.headerCreated.children[0].rect.bottom",
+      "reference": 781,
+      "nudge": 780,
+      "delta": -1
+    },
+    {
+      "path": "selectors.headerCreated.children[0].rect.height",
+      "reference": 31,
+      "nudge": 32,
+      "delta": 1
+    },
+    {
+      "path": "selectors.headerCreated.children[0].rect.right",
+      "reference": 360,
+      "nudge": 220,
+      "delta": -140
+    },
+    {
+      "path": "selectors.headerCreated.children[0].rect.width",
+      "reference": 10,
+      "nudge": 149,
+      "delta": 139
+    },
+    {
+      "path": "selectors.headerCreated.children[0].rect.x",
+      "reference": 1070,
+      "nudge": 1071,
+      "delta": 1
+    },
+    {
+      "path": "selectors.headerCreated.children[0].text",
+      "reference": "",
+      "nudge": "Creation dateCreation date"
+    },
+    {
+      "path": "selectors.headerCreated.children[1].rect.bottom",
+      "reference": 781,
+      "nudge": 900,
+      "delta": 119
+    },
+    {
+      "path": "selectors.headerCreated.children[1].rect.height",
+      "reference": 31,
+      "nudge": 0,
+      "delta": -31
+    },
+    {
+      "path": "selectors.headerCreated.children[1].rect.right",
+      "reference": 220,
+      "nudge": 1440,
+      "delta": 1220
+    },
+    {
+      "path": "selectors.headerCreated.children[1].rect.width",
+      "reference": 149,
+      "nudge": 0,
+      "delta": -149
+    },
+    {
+      "path": "selectors.headerCreated.children[1].rect.x",
+      "reference": 1071,
+      "nudge": 0,
+      "delta": -1071
+    },
+    {
+      "path": "selectors.headerCreated.children[1].rect.y",
+      "reference": 88,
+      "nudge": 0,
+      "delta": -88
+    },
+    {
+      "path": "selectors.headerCreated.children[1].text",
+      "reference": "Creation dateCreation date",
+      "nudge": "FilterSortMove leftMove rightHide"
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.bottom",
+      "reference": 781
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.height",
+      "reference": 31
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.right",
+      "reference": 219
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.width",
+      "reference": 10
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.x",
+      "reference": 1211
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerCreated.children[2].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerCreated.children[2].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerCreated.style.minHeight",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerCreated.text",
+      "reference": "Creation dateCreation date",
+      "nudge": "Creation dateCreation dateFilterSortMove leftMove rightHide"
+    },
+    {
+      "path": "selectors.headerEmails.children[0].rect.bottom",
+      "reference": 781,
+      "nudge": 780,
+      "delta": -1
+    },
+    {
+      "path": "selectors.headerEmails.children[0].rect.height",
+      "reference": 31,
+      "nudge": 32,
+      "delta": 1
+    },
+    {
+      "path": "selectors.headerEmails.children[0].rect.right",
+      "reference": 960,
+      "nudge": 820,
+      "delta": -140
+    },
+    {
+      "path": "selectors.headerEmails.children[0].rect.width",
+      "reference": 10,
+      "nudge": 149,
+      "delta": 139
+    },
+    {
+      "path": "selectors.headerEmails.children[0].rect.x",
+      "reference": 470,
+      "nudge": 471,
+      "delta": 1
+    },
+    {
+      "path": "selectors.headerEmails.children[0].text",
+      "reference": "",
+      "nudge": "EmailsContact's Emails"
+    },
+    {
+      "path": "selectors.headerEmails.children[1].rect.bottom",
+      "reference": 781,
+      "nudge": 900,
+      "delta": 119
+    },
+    {
+      "path": "selectors.headerEmails.children[1].rect.height",
+      "reference": 31,
+      "nudge": 0,
+      "delta": -31
+    },
+    {
+      "path": "selectors.headerEmails.children[1].rect.right",
+      "reference": 820,
+      "nudge": 1440,
+      "delta": 620
+    },
+    {
+      "path": "selectors.headerEmails.children[1].rect.width",
+      "reference": 149,
+      "nudge": 0,
+      "delta": -149
+    },
+    {
+      "path": "selectors.headerEmails.children[1].rect.x",
+      "reference": 471,
+      "nudge": 0,
+      "delta": -471
+    },
+    {
+      "path": "selectors.headerEmails.children[1].rect.y",
+      "reference": 88,
+      "nudge": 0,
+      "delta": -88
+    },
+    {
+      "path": "selectors.headerEmails.children[1].text",
+      "reference": "EmailsContact's Emails",
+      "nudge": "FilterSortMove rightHide"
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.bottom",
+      "reference": 781
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.height",
+      "reference": 31
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.right",
+      "reference": 819
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.width",
+      "reference": 10
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.x",
+      "reference": 611
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerEmails.children[2].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerEmails.children[2].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerEmails.style.minHeight",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerEmails.text",
+      "reference": "EmailsContact's Emails",
+      "nudge": "EmailsContact's EmailsFilterSortMove rightHide"
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.bottom",
+      "reference": 781,
+      "nudge": 900,
+      "delta": 119
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.height",
+      "reference": 31,
+      "nudge": 0,
+      "delta": -31
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.right",
+      "reference": 969,
+      "nudge": 1440,
+      "delta": 471
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.width",
+      "reference": 10,
+      "nudge": 0,
+      "delta": -10
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.x",
+      "reference": 461,
+      "nudge": 0,
+      "delta": -461
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.y",
+      "reference": 88,
+      "nudge": 0,
+      "delta": -88
+    },
+    {
+      "path": "selectors.headerName.children[1].text",
+      "reference": "",
+      "nudge": "FilterSort"
+    },
+    {
+      "path": "selectors.headerName.style.inset",
+      "reference": "auto 0px auto 40px",
+      "nudge": "auto auto auto 40px"
+    },
+    {
+      "path": "selectors.headerName.style.right",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerName.text",
+      "reference": "NameContact's name",
+      "nudge": "NameContact's nameFilterSort"
+    },
+    {
+      "path": "selectors.rowCreated.attributes.data-testid",
+      "reference": "editable-cell-display-mode"
+    },
+    {
+      "path": "selectors.rowEmails.attributes.data-testid",
+      "reference": "editable-cell-display-mode"
+    },
+    {
+      "path": "selectors.rowFirst.attributes.data-active",
+      "reference": "false"
+    },
+    {
+      "path": "selectors.rowFirst.attributes.data-focused",
+      "reference": "false"
+    },
+    {
+      "path": "selectors.rowFirst.attributes.data-record-id",
+      "nudge": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+    },
+    {
+      "path": "selectors.rowFirst.attributes.data-row-index",
+      "nudge": "0"
+    },
+    {
+      "path": "selectors.rowFirst.attributes.data-selectable-id",
+      "reference": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+    },
+    {
+      "path": "selectors.rowFirst.attributes.data-testid",
+      "reference": "row-id-bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+    },
+    {
+      "path": "selectors.rowFirst.attributes.tabindex",
+      "nudge": "0"
+    },
+    {
+      "path": "selectors.rowFirst.children[12].rect.bottom",
+      "reference": 780
+    },
+    {
+      "path": "selectors.rowFirst.children[12].rect.height",
+      "reference": 0
+    },
+    {
+      "path": "selectors.rowFirst.children[12].rect.right",
+      "reference": -113
+    },
+    {
+      "path": "selectors.rowFirst.children[12].rect.width",
+      "reference": 1332
+    },
+    {
+      "path": "selectors.rowFirst.children[12].rect.x",
+      "reference": 221
+    },
+    {
+      "path": "selectors.rowFirst.children[12].rect.y",
+      "reference": 120
+    },
+    {
+      "path": "selectors.rowFirst.children[12].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[12].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[4].text",
+      "reference": "-",
+      "nudge": "SSystem"
+    },
+    {
+      "path": "selectors.rowFirst.style.inset",
+      "reference": "0px",
+      "nudge": "0px 8px 0px 0px"
+    },
+    {
+      "path": "selectors.rowFirst.style.position",
+      "reference": "relative",
+      "nudge": "absolute"
+    },
+    {
+      "path": "selectors.rowFirst.style.right",
+      "reference": "0px",
+      "nudge": "8px"
+    },
+    {
+      "path": "selectors.rowFirst.svg",
+      "nudge": null
+    },
+    {
+      "path": "selectors.rowFirst.svg.height",
+      "reference": "32"
+    },
+    {
+      "path": "selectors.rowFirst.svg.markup.attributes.fill",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.rowFirst.svg.markup.attributes.height",
+      "reference": "32"
+    },
+    {
+      "path": "selectors.rowFirst.svg.markup.attributes.width",
+      "reference": "8"
+    },
+    {
+      "path": "selectors.rowFirst.svg.markup.attributes.xmlns",
+      "reference": "http://www.w3.org/2000/svg"
+    },
+    {
+      "path": "selectors.rowFirst.svg.rect.bottom",
+      "reference": 747
+    },
+    {
+      "path": "selectors.rowFirst.svg.rect.height",
+      "reference": 32
+    },
+    {
+      "path": "selectors.rowFirst.svg.rect.right",
+      "reference": 1211
+    },
+    {
+      "path": "selectors.rowFirst.svg.rect.width",
+      "reference": 8
+    },
+    {
+      "path": "selectors.rowFirst.svg.rect.x",
+      "reference": 221
+    },
+    {
+      "path": "selectors.rowFirst.svg.rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowFirst.svg.stroke",
+      "reference": null
+    },
+    {
+      "path": "selectors.rowFirst.svg.width",
+      "reference": "8"
+    },
+    {
+      "path": "selectors.rowFirst.text",
+      "reference": "BBob Diaz- 6 days ago",
+      "nudge": "BBob DiazSSystem6 days ago"
+    },
+    {
+      "path": "selectors.rowName.attributes.data-testid",
+      "reference": "editable-cell-display-mode"
+    }
+  ]
+}

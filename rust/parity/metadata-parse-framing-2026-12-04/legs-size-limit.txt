@@ -1,0 +1,12 @@
+SIZE 2MB /metadata sent=2097206 http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+SIZE 2MB /graphql sent=2097206 http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+SIZE 4MB /metadata sent=4194358 http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+SIZE 4MB /graphql sent=4194358 http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+SIZE 5MB /metadata sent=5242934 http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+SIZE 5MB /graphql sent=5242934 http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+SIZE 8MB /metadata sent=8388662 http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+SIZE 8MB /graphql sent=8388662 http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+SIZE 10MB /metadata sent=10485814 http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+SIZE 10MB /graphql sent=10485814 http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+SIZE 16MB /metadata sent=16777270 http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}
+SIZE 16MB /graphql sent=16777270 http=200 {'content-type': 'application/json; charset=utf-8', 'content-length': '31'} body={"data":{"__typename":"Query"}}

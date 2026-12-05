@@ -52,21 +52,21 @@
       @layer rdg, twenty-ui;
 
       :root {
-        --theme-dark-background-secondary: #1b1b1b;
-        --theme-light-background-secondary: #fcfcfc;
+        --theme-dark-background-tertiary: color(display-p3 0.114 0.114 0.114);
+        --theme-light-background-tertiary: color(display-p3 0.945 0.945 0.945);
       }
 
       @media (prefers-color-scheme: dark) {
         html,
         body {
-          background-color: var(--theme-dark-background-secondary);
+          background-color: var(--theme-dark-background-tertiary);
         }
       }
 
       @media (prefers-color-scheme: light) {
         html,
         body {
-          background-color: var(--theme-light-background-secondary);
+          background-color: var(--theme-light-background-tertiary);
         }
       }
     </style>

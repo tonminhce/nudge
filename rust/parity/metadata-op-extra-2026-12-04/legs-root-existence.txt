@@ -1,0 +1,28 @@
+CENSUS before ref /graphql errors=1 code=GRAPHQL_VALIDATION_FAILED msg=Cannot query field "objectRecordCounts" on type "Query".
+ROOT currentWorkspace   ref /metadata  http=200 data:{"currentWorkspace": {"id": "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2"}}
+ROOT currentWorkspace   ref /graphql   http=200 errors=1 code=GRAPHQL_VALIDATION_FAILED msg=Cannot query field "currentWorkspace" on type "Query".
+ROOT currentWorkspace   port /metadata http=200 data:{"currentWorkspace": {"id": "56dd297d-d764-4463-a8cb-c32c7e61975a"}}
+ROOT currentWorkspace   port /graphql  http=200 data:{"currentWorkspace": {"id": "56dd297d-d764-4463-a8cb-c32c7e61975a"}}
+ROOT recordPermissions  ref /metadata  http=200 errors=2 code=GRAPHQL_VALIDATION_FAILED msg=Cannot query field "id" on type "RecordPermissionsResult".
+ROOT recordPermissions  ref /graphql   http=200 errors=1 code=GRAPHQL_VALIDATION_FAILED msg=Cannot query field "recordPermissions" on type "Query".
+ROOT recordPermissions  port /metadata http=200 errors=2 code=GRAPHQL_VALIDATION_FAILED msg=Field "recordPermissions" argument "targets" of type "[RecordTargetInput!]!" is required, but it was not provi
+ROOT recordPermissions  port /graphql  http=200 errors=1 code=BAD_USER_INPUT msg=targets must be a list
+ROOT search             ref /metadata  http=200 errors=1 code=GRAPHQL_VALIDATION_FAILED msg=Cannot query field "search" on type "Query".
+ROOT search             ref /graphql   http=200 errors=3 code=GRAPHQL_VALIDATION_FAILED msg=Cannot query field "id" on type "SearchRecord".
+ROOT search             port /metadata http=200 errors=1 code=GRAPHQL_VALIDATION_FAILED msg=Cannot query field "search" on type "Query".
+ROOT search             port /graphql  http=200 errors=1 code=BAD_USER_INPUT msg=searchInput is required
+ROOT completeFileUpload ref /metadata  http=200 errors=1 code=GRAPHQL_VALIDATION_FAILED msg=Field "completeFileUpload" argument "fileId" of type "String!" is required, but it was not provided.
+ROOT completeFileUpload ref /graphql   http=200 errors=1 code=GRAPHQL_VALIDATION_FAILED msg=Cannot query field "completeFileUpload" on type "Mutation".
+ROOT completeFileUpload port /metadata http=200 errors=1 code=GRAPHQL_VALIDATION_FAILED msg=Field "completeFileUpload" argument "fileId" of type "String!" is required, but it was not provided.
+ROOT completeFileUpload port /graphql  http=200 errors=1 code=FORBIDDEN msg=Entity performing the request does not have permission
+ROOT createFileUpload   ref /metadata  http=200 errors=3 code=GRAPHQL_VALIDATION_FAILED msg=Field "createFileUpload" argument "filename" of type "String!" is required, but it was not provided.
+ROOT createFileUpload   ref /graphql   http=200 errors=1 code=GRAPHQL_VALIDATION_FAILED msg=Cannot query field "createFileUpload" on type "Mutation".
+ROOT createFileUpload   port /metadata http=200 errors=3 code=GRAPHQL_VALIDATION_FAILED msg=Field "createFileUpload" argument "filename" of type "String!" is required, but it was not provided.
+ROOT createFileUpload   port /graphql  http=200 errors=1 code=BAD_USER_INPUT msg=Argument "fileFolder" is required
+ROOT abortFileUpload    ref /metadata  http=200 errors=1 code=GRAPHQL_VALIDATION_FAILED msg=Cannot query field "abortFileUpload" on type "Mutation". Did you mean "createFileUpload" or "completeFileUploa
+ROOT abortFileUpload    ref /graphql   http=200 errors=1 code=GRAPHQL_VALIDATION_FAILED msg=Cannot query field "abortFileUpload" on type "Mutation".
+ROOT abortFileUpload    port /metadata http=200 errors=1 code=GRAPHQL_VALIDATION_FAILED msg=Cannot query field "abortFileUpload" on type "Mutation".
+ROOT abortFileUpload    port /graphql  http=200 errors=1 code=FORBIDDEN msg=Entity performing the request does not have permission
+CENSUS after  ref /graphql errors=1 code=GRAPHQL_VALIDATION_FAILED msg=Cannot query field "objectRecordCounts" on type "Query".
+EQUIV ref  /metadata unparsable http=200 {"data":{"__schema":{"queryType":{"fields":[{"name":"applicationSdkClientChecksums","args":[{"name":"applicationId","typ
+EQUIV port /graphql unparsable http=200 {"data":{"__schema":{"queryType":{"fields":[{"name":"currentWorkspace","args":[],"type":{"kind":"NON_NULL","name":null,"

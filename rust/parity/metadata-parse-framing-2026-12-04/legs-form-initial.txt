@@ -1,0 +1,5 @@
+FORM form-query http=200 ct=None len=31 body={"data":{"__typename":"Query"}}
+FORM form-query-variables http=400 ct=None len=135 body={"errors":[{"message":"Expected \"variables\" param to be empty or an object, but given string.","extensions":{"code":"BAD_REQUEST"}}]}
+FORM form-operationname http=200 ct=None len=89 body={"errors":[{"message":"Must provide query string.","extensions":{"code":"BAD_REQUEST"}}]}
+FORM form-empty http=200 ct=None len=89 body={"errors":[{"message":"Must provide query string.","extensions":{"code":"BAD_REQUEST"}}]}
+FORM form-query-badvar http=400 ct=None len=135 body={"errors":[{"message":"Expected \"variables\" param to be empty or an object, but given string.","extensions":{"code":"BAD_REQUEST"}}]}
