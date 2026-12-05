@@ -7447,3 +7447,37 @@ is now impossible rather than merely forbidden: `rust/tools/pg-shared.sh` refuse
 harness database while a harness leg is alive (the harness passes `NUDGE_HARNESS_OWNS_DB=1`), and
 `/tmp/guard-test.sh` proves the three cases - refuse for a lane caller, allow the harness itself,
 allow when no harness is alive.
+
+### Batch BM9 scope, as folded (19:42Z, tree `fd1579d2`)
+
+Five lane tips merged into main, in this order, with the conflicts that actually happened:
+
+- `meta-converge-2` `9f00efb5` — the per-class subCode table (`USER_WORKSPACE_NOT_FOUND`, `INVALID_OTP`,
+  `STEP_UP_AUTHENTICATION_REQUIRED`) plus the two unwrapped carrier envelopes.
+- `workflow-tier` `f0ac3a51` — the BM7 pick leg closed on a clean-environment re-run, the trigger-kind row
+  measured on both sides, and the harness lock-wait stamp that now names its own cause
+  (`HARNESS_LOCK_WAIT_PAIRS` / `HARNESS_LOCK_WAIT_POLLS`).
+- `front-ui` `7e20188d` — the token regeneration and its pins.
+- `coverage-census` `bcf26216` — the hotkey registry capture and, in its commit message, the measurement
+  that closes the CC-19..CC-22 cluster: **12/12 types present, 10 order-divergent (new row CC-30), and
+  CC-23's ref-only count 129 -> 117**.
+- `dto-field-parity` `40bffd89` — the root-return-type leg and its 422-line row file.
+
+The workflow tip conflicted with main in exactly two parity paths, because the BM7 forward-revert had
+deleted them and the lane had since rewritten them. Both were resolved in the lane's favour: the lane's
+copy is the re-measured one, and the revert existed only because BM7's harness leg was red.
+
+Then `auth-transport` `1b4f5e2e` merged separately and cleanly (11 paths, one of them a `.rs`): the
+shipped sign-up caller moved off the REST `/auth/sign-up` onto the carrier root
+(`post_json("/auth/sign-up", …)` -> `execute_data(…)`, with `display_name` dropped because the
+reference's `signUp` takes no such argument), and the lane's census of all fifteen paths is at
+`rust/parity/auth-transport-2/fifteen-2026-12-06/` — one client caller (`front-app/src/auth.rs:396`),
+and every path carries live battery legs in `rust/tools/**/*.sh` that must move with it.
+
+And the two-factor carrier fix: the port refused `INTERNAL_SERVER_ERROR` where the reference refuses
+`BAD_USER_INPUT` + `subCode: INVALID_OTP` + "Invalid verification code. Please try again.". The
+mechanism was already in main (`metadata/api.rs:111` maps `INVALID_OTP` to `user_input` with a
+subCode; `metadata/api/handlers.rs:2151` holds the friendly text); what was missing was the SCENARIO —
+the service only reaches the TOTP comparison once a method row exists, so the fixture now provisions a
+PENDING method first (`two_factor.rs:608`), which is what the reference's own enrollment does. The
+assertion was not weakened: it still names the reference's frame.
