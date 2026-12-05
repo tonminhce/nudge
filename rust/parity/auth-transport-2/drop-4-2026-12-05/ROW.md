@@ -1542,3 +1542,11 @@ Consequence for the blocker plan: the carrier can express workspace naming throu
 {displayName})` or `updateWorkspace(data: {displayName})`, both of which the reference defines - but on the port
 both roots are `STUB_ROOTS` entries (`metadata/api/service.rs:14529` and `:14784`), so the battery's eleven
 `workspaceDisplayName` fixtures can only move after one of those two roots is implemented for real.
+
+Re-run of the census with the globs quoted and placed before the pattern; the first pass put
+them after --, so grep read them as file operands and inflated the shell/tools columns. The
+tracked table is dependent-leg-census-2026-12-06.txt. Battery legs per path: sign-up 15,
+workspace 29, workspace-invitations 21, token 7, impersonate 8, tokens 4, stop-impersonation 4,
+accept 6, otp/provision 3, otp/backup-codes 3, workspace/activate 2, otp/verify 2,
+impersonation/tokens 2, sign-out 1, otp/recovery/generate 1. Every one of the fifteen has at
+least one battery leg, so no row closes by deleting a dead route.
