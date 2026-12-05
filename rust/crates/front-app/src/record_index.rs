@@ -1587,11 +1587,11 @@ fn record_table_header_cell(
         Signal::derive(move || menu_open.get().as_deref() == Some(open_field_id.as_str()));
     let click_field_id = field.id.clone();
     let items_field = field.clone();
-    let select_field = field.clone();
     let menu_items = Signal::derive(move || {
         let columns = menu_columns.get();
         vec![column_menu_items(&items_field, index, &columns, sortable)]
     });
+    let on_select = column_menu_select(menu, field.clone());
     view! {
         <div
             class=format!("record-header-cell header-cell record-table-column-field-{index}")
@@ -1656,7 +1656,7 @@ fn record_table_header_cell(
                         aria_label=COLUMN_MENU_ARIA_LABEL
                         items=items
                         on_close=move |_| menu.open.set(None)
-                        on_select=column_menu_select(menu, select_field.clone())
+                        on_select=on_select
                     />
                 </For>
             </Show>

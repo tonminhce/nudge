@@ -572,7 +572,9 @@ mod tests {
             &source[..source.find("#[cfg(test)]").expect("test module boundary")]
         };
         assert_eq!(
-            product.matches("let submit_blocked = Signal::derive(").count(),
+            product
+                .matches("let submit_blocked = Signal::derive(")
+                .count(),
             1,
             "one derived condition owns the incomplete-form state"
         );
