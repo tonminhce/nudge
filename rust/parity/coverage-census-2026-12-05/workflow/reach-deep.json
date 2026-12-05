@@ -1,0 +1,65 @@
+{
+ "workflowrun_fields_graphql": {
+  "name": "status",
+  "type": {
+   "kind": "NON_NULL",
+   "name": null,
+   "ofType": {
+    "name": "WorkflowRunStatusEnum",
+    "ofType": null
+   }
+  }
+ },
+ "workflowrun_fields_metadata": null,
+ "meta_mcp": {
+  "q": [
+   "mcpServers",
+   "mcpServer"
+  ],
+  "m": [
+   "createMcpServer",
+   "updateMcpServer",
+   "syncMcpServerTools",
+   "deleteMcpServer"
+  ]
+ },
+ "meta_skill": {
+  "q": [
+   "skills",
+   "skill"
+  ],
+  "m": [
+   "createSkill",
+   "updateSkill",
+   "deleteSkill",
+   "activateSkill",
+   "deactivateSkill"
+  ]
+ },
+ "meta_agent": {
+  "q": [
+   "findManyAgents",
+   "findOneAgent",
+   "agentChatChannelThreadIds",
+   "agentChatChannelSummaries",
+   "agentChatChannels",
+   "agentChatChannelRoles"
+  ],
+  "m": [
+   "createOneAgent",
+   "updateOneAgent",
+   "deleteOneAgent",
+   "runAgent",
+   "assignRoleToAgent",
+   "removeRoleFromAgent"
+  ]
+ },
+ "meta_workflow": {
+  "q": [
+   "gettingStartedWorkflowPreviews"
+  ],
+  "m": [
+   "prepareGettingStartedWorkflow"
+  ]
+ }
+}

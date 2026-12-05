@@ -1,0 +1,524 @@
+{
+ "token_ok": true,
+ "roots_saved": [
+  "/tmp/cc-disc-core.json",
+  "/tmp/cc-disc-metadata.json"
+ ],
+ "surface_summary": {
+  "core": {
+   "counts": {
+    "query": 116,
+    "mutation": 418
+   },
+   "kw": {
+    "workflow": {
+     "query": [
+      "workflowRuns",
+      "workflowRun",
+      "workflowRunsGroupBy"
+     ],
+     "mutation": [
+      "createWorkflowRuns",
+      "createWorkflowRun",
+      "updateWorkflowRun",
+      "deleteWorkflowRun",
+      "updateWorkflowRuns",
+      "deleteWorkflowRuns",
+      "destroyWorkflowRun",
+      "destroyWorkflowRuns",
+      "restoreWorkflowRun",
+      "restoreWorkflowRuns",
+      "mergeWorkflowRuns"
+     ]
+    },
+    "run": {
+     "query": [
+      "workflowRuns",
+      "workflowRun",
+      "workflowRunsGroupBy"
+     ],
+     "mutation": [
+      "createWorkflowRuns",
+      "createWorkflowRun",
+      "updateWorkflowRun",
+      "deleteWorkflowRun",
+      "updateWorkflowRuns",
+      "deleteWorkflowRuns",
+      "destroyWorkflowRun",
+      "destroyWorkflowRuns",
+      "restoreWorkflowRun",
+      "restoreWorkflowRuns",
+      "mergeWorkflowRuns"
+     ]
+    },
+    "agent": {
+     "query": [
+      "agentChatThreads",
+      "agentChatThread",
+      "agentChatThreadsGroupBy",
+      "agentChatThreadParticipants",
+      "agentChatThreadParticipant",
+      "agentChatThreadParticipantsGroupBy",
+      "agentChatThreadTargets",
+      "agentChatThreadTarget",
+      "agentChatThreadTargetsGroupBy",
+      "agentMessages",
+      "agentMessage",
+      "agentMessagesGroupBy",
+      "agentMessageParts",
+      "agentMessagePart",
+      "agentMessagePartsGroupBy",
+      "agentMessageReactions",
+      "agentMessageReaction",
+      "agentMessageReactionsGroupBy",
+      "agentTurns",
+      "agentTurn",
+      "agentTurnsGroupBy"
+     ],
+     "mutation": [
+      "createAgentChatThreads",
+      "createAgentChatThread",
+      "updateAgentChatThread",
+      "deleteAgentChatThread",
+      "updateAgentChatThreads",
+      "deleteAgentChatThreads",
+      "destroyAgentChatThread",
+      "destroyAgentChatThreads",
+      "restoreAgentChatThread",
+      "restoreAgentChatThreads",
+      "mergeAgentChatThreads",
+      "createAgentChatThreadParticipants",
+      "createAgentChatThreadParticipant",
+      "updateAgentChatThreadParticipant",
+      "deleteAgentChatThreadParticipant",
+      "updateAgentChatThreadParticipants",
+      "deleteAgentChatThreadParticipants",
+      "destroyAgentChatThreadParticipant",
+      "destroyAgentChatThreadParticipants",
+      "restoreAgentChatThreadParticipant",
+      "restoreAgentChatThreadParticipants",
+      "mergeAgentChatThreadParticipants",
+      "createAgentChatThreadTargets",
+      "createAgentChatThreadTarget",
+      "updateAgentChatThreadTarget",
+      "deleteAgentChatThreadTarget",
+      "updateAgentChatThreadTargets",
+      "deleteAgentChatThreadTargets",
+      "destroyAgentChatThreadTarget",
+      "destroyAgentChatThreadTargets",
+      "restoreAgentChatThreadTarget",
+      "restoreAgentChatThreadTargets",
+      "mergeAgentChatThreadTargets",
+      "createAgentMessages",
+      "createAgentMessage",
+      "updateAgentMessage",
+      "deleteAgentMessage",
+      "updateAgentMessages",
+      "deleteAgentMessages",
+      "destroyAgentMessage",
+      "destroyAgentMessages",
+      "restoreAgentMessage",
+      "restoreAgentMessages",
+      "mergeAgentMessages",
+      "createAgentMessageParts",
+      "createAgentMessagePart",
+      "updateAgentMessagePart",
+      "deleteAgentMessagePart",
+      "updateAgentMessageParts",
+      "deleteAgentMessageParts",
+      "destroyAgentMessagePart",
+      "destroyAgentMessageParts",
+      "restoreAgentMessagePart",
+      "restoreAgentMessageParts",
+      "mergeAgentMessageParts",
+      "createAgentMessageReactions",
+      "createAgentMessageReaction",
+      "updateAgentMessageReaction",
+      "deleteAgentMessageReaction",
+      "updateAgentMessageReactions",
+      "deleteAgentMessageReactions",
+      "destroyAgentMessageReaction",
+      "destroyAgentMessageReactions",
+      "restoreAgentMessageReaction",
+      "restoreAgentMessageReactions",
+      "mergeAgentMessageReactions",
+      "createAgentTurns",
+      "createAgentTurn",
+      "updateAgentTurn",
+      "deleteAgentTurn",
+      "updateAgentTurns",
+      "deleteAgentTurns",
+      "destroyAgentTurn",
+      "destroyAgentTurns",
+      "restoreAgentTurn",
+      "restoreAgentTurns",
+      "mergeAgentTurns"
+     ]
+    },
+    "skill": {
+     "query": [],
+     "mutation": []
+    },
+    "mcp": {
+     "query": [],
+     "mutation": []
+    },
+    "ai": {
+     "query": [
+      "campaignDeliveries",
+      "campaignDelivery",
+      "campaignDeliveriesGroupBy",
+      "messageCampaigns",
+      "messageCampaign",
+      "messageCampaignsGroupBy"
+     ],
+     "mutation": [
+      "createCampaignDeliveries",
+      "createCampaignDelivery",
+      "updateCampaignDelivery",
+      "deleteCampaignDelivery",
+      "updateCampaignDeliveries",
+      "deleteCampaignDeliveries",
+      "destroyCampaignDelivery",
+      "destroyCampaignDeliveries",
+      "restoreCampaignDelivery",
+      "restoreCampaignDeliveries",
+      "mergeCampaignDeliveries",
+      "createMessageCampaigns",
+      "createMessageCampaign",
+      "updateMessageCampaign",
+      "deleteMessageCampaign",
+      "updateMessageCampaigns",
+      "deleteMessageCampaigns",
+      "destroyMessageCampaign",
+      "destroyMessageCampaigns",
+      "restoreMessageCampaign",
+      "restoreMessageCampaigns",
+      "mergeMessageCampaigns"
+     ]
+    },
+    "activator": {
+     "query": [],
+     "mutation": []
+    },
+    "step": {
+     "query": [],
+     "mutation": []
+    }
+   }
+  },
+  "metadata": {
+   "counts": {
+    "query": 162,
+    "mutation": 299
+   },
+   "kw": {
+    "workflow": {
+     "query": [
+      "gettingStartedWorkflowPreviews"
+     ],
+     "mutation": [
+      "prepareGettingStartedWorkflow"
+     ]
+    },
+    "run": {
+     "query": [
+      "agentRuns",
+      "agentRunSummaries",
+      "agentRunInsights"
+     ],
+     "mutation": [
+      "runAgent",
+      "runMyApplicationHealthCheck",
+      "runApplicationHealthCheck",
+      "triggerUninstallApplication"
+     ]
+    },
+    "agent": {
+     "query": [
+      "findManyAgents",
+      "findOneAgent",
+      "agentChatChannelThreadIds",
+      "agentChatChannelSummaries",
+      "agentChatChannels",
+      "agentChatChannelRoles",
+      "agentChatOpenThreadsSummary",
+      "agentRuns",
+      "agentRunSummaries",
+      "agentRunInsights"
+     ],
+     "mutation": [
+      "createOneAgent",
+      "updateOneAgent",
+      "deleteOneAgent",
+      "runAgent",
+      "assignRoleToAgent",
+      "removeRoleFromAgent",
+      "stopAgentChatStream",
+      "createAgentChatChannel",
+      "updateAgentChatChannel",
+      "deleteAgentChatChannel",
+      "moveAgentChatThreadToChannel",
+      "markAgentChatThreadAsDoneInChannel",
+      "snoozeAgentChatThreadInChannel",
+      "reopenAgentChatThreadInChannel",
+      "updateAgentChatThreadInboxState",
+      "assignAgentChatThread",
+      "addAgentChatMessageReaction",
+      "removeAgentChatMessageReaction"
+     ]
+    },
+    "skill": {
+     "query": [
+      "skills",
+      "skill"
+     ],
+     "mutation": [
+      "createSkill",
+      "updateSkill",
+      "deleteSkill",
+      "activateSkill",
+      "deactivateSkill"
+     ]
+    },
+    "mcp": {
+     "query": [
+      "mcpServers",
+      "mcpServer"
+     ],
+     "mutation": [
+      "createMcpServer",
+      "updateMcpServer",
+      "syncMcpServerTools",
+      "deleteMcpServer"
+     ]
+    },
+    "ai": {
+     "query": [
+      "findMarketplaceAppDetail",
+      "publicMarketplaceAppDetail",
+      "findClaimableApplicationRegistration",
+      "githubClaimAuthorizationUrl",
+      "getApprovedAccessDomains",
+      "previewMessageCampaignAudience",
+      "previewMessageCampaignSend",
+      "getEmailingDomains",
+      "mostlyEmptyFieldMetadataIds",
+      "getAvailablePackages",
+      "findWorkspaceAiStats",
+      "aiChatUsage",
+      "aiChatUserCreditsUsage",
+      "getAiSystemPromptPreview",
+      "checkWorkspaceSubdomainAvailability",
+      "getPublicWorkspaceDataByDomain",
+      "getAddressDetails",
+      "findManyPublicDomains"
+     ],
+     "mutation": [
+      "skipSyncEmailOnboardingStep",
+      "claimApplicationRegistrationOwnership",
+      "createApprovedAccessDomain",
+      "deleteApprovedAccessDomain",
+      "validateApprovedAccessDomain",
+      "generateFrontComponentApplicationTokenPair",
+      "sendMessageCampaign",
+      "cancelMessageCampaign",
+      "sendMessageCampaignTest",
+      "createEmailGroupChannel",
+      "updateEmailGroupChannel",
+      "deleteEmailGroupChannel",
+      "createEmailingDomain",
+      "deleteEmailingDomain",
+      "verifyEmailingDomain",
+      "reportAppConnectionAuthFailure",
+      "verifyEmailAndGetLoginToken",
+      "verifyEmailAndGetWorkspaceAgnosticToken",
+      "emailPasswordResetLink",
+      "updateUserEmail",
+      "resendEmailVerificationToken",
+      "checkCustomDomainValidRecords",
+      "resetAiChatAssistantProfile",
+      "createPublicDomain",
+      "deletePublicDomain",
+      "checkPublicDomainValidRecords",
+      "sendEmail"
+     ]
+    },
+    "activator": {
+     "query": [],
+     "mutation": []
+    },
+    "step": {
+     "query": [],
+     "mutation": [
+      "skipSyncEmailOnboardingStep",
+      "completeBookCallOnboardingStep",
+      "goBackToPreviousOnboardingStep"
+     ]
+    }
+   }
+  }
+ },
+ "enums": {
+  "core.WorkflowRunStatus": {
+   "errors": [
+    {
+     "message": "Syntax Error: Expected Name, found <EOF>.",
+     "locations": [
+      {
+       "line": 1,
+       "column": 62
+      }
+     ],
+     "extensions": {
+      "code": "GRAPHQL_PARSE_FAILED"
+     }
+    }
+   ]
+  },
+  "core.WorkflowVersionStatus": {
+   "errors": [
+    {
+     "message": "Syntax Error: Expected Name, found <EOF>.",
+     "locations": [
+      {
+       "line": 1,
+       "column": 66
+      }
+     ],
+     "extensions": {
+      "code": "GRAPHQL_PARSE_FAILED"
+     }
+    }
+   ]
+  },
+  "core.WorkflowStepOutputType": {
+   "errors": [
+    {
+     "message": "Syntax Error: Expected Name, found <EOF>.",
+     "locations": [
+      {
+       "line": 1,
+       "column": 67
+      }
+     ],
+     "extensions": {
+      "code": "GRAPHQL_PARSE_FAILED"
+     }
+    }
+   ]
+  },
+  "core.TriggerType": {
+   "errors": [
+    {
+     "message": "Syntax Error: Expected Name, found <EOF>.",
+     "locations": [
+      {
+       "line": 1,
+       "column": 56
+      }
+     ],
+     "extensions": {
+      "code": "GRAPHQL_PARSE_FAILED"
+     }
+    }
+   ]
+  },
+  "core.WorkflowActionType": {
+   "errors": [
+    {
+     "message": "Syntax Error: Expected Name, found <EOF>.",
+     "locations": [
+      {
+       "line": 1,
+       "column": 63
+      }
+     ],
+     "extensions": {
+      "code": "GRAPHQL_PARSE_FAILED"
+     }
+    }
+   ]
+  },
+  "metadata.WorkflowRunStatus": {
+   "errors": [
+    {
+     "message": "Syntax Error: Expected Name, found <EOF>.",
+     "locations": [
+      {
+       "line": 1,
+       "column": 62
+      }
+     ],
+     "extensions": {
+      "code": "GRAPHQL_PARSE_FAILED"
+     }
+    }
+   ]
+  },
+  "metadata.WorkflowVersionStatus": {
+   "errors": [
+    {
+     "message": "Syntax Error: Expected Name, found <EOF>.",
+     "locations": [
+      {
+       "line": 1,
+       "column": 66
+      }
+     ],
+     "extensions": {
+      "code": "GRAPHQL_PARSE_FAILED"
+     }
+    }
+   ]
+  },
+  "metadata.WorkflowStepOutputType": {
+   "errors": [
+    {
+     "message": "Syntax Error: Expected Name, found <EOF>.",
+     "locations": [
+      {
+       "line": 1,
+       "column": 67
+      }
+     ],
+     "extensions": {
+      "code": "GRAPHQL_PARSE_FAILED"
+     }
+    }
+   ]
+  },
+  "metadata.TriggerType": {
+   "errors": [
+    {
+     "message": "Syntax Error: Expected Name, found <EOF>.",
+     "locations": [
+      {
+       "line": 1,
+       "column": 56
+      }
+     ],
+     "extensions": {
+      "code": "GRAPHQL_PARSE_FAILED"
+     }
+    }
+   ]
+  },
+  "metadata.WorkflowActionType": {
+   "errors": [
+    {
+     "message": "Syntax Error: Expected Name, found <EOF>.",
+     "locations": [
+      {
+       "line": 1,
+       "column": 63
+      }
+     ],
+     "extensions": {
+      "code": "GRAPHQL_PARSE_FAILED"
+     }
+    }
+   ]
+  }
+ }
+}

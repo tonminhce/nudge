@@ -1,0 +1,256 @@
+{
+  "core_query_count": 116,
+  "core_mutation_count": 418,
+  "metadata_query_count": 162,
+  "metadata_mutation_count": 299,
+  "core_has_settings_query": false,
+  "metadata_has_settings_query": false,
+  "core_agent_roots": [
+    "agentChatThread",
+    "agentChatThreadParticipant",
+    "agentChatThreadParticipants",
+    "agentChatThreadParticipantsGroupBy",
+    "agentChatThreadTarget",
+    "agentChatThreadTargets",
+    "agentChatThreadTargetsGroupBy",
+    "agentChatThreads",
+    "agentChatThreadsGroupBy",
+    "agentMessage",
+    "agentMessagePart",
+    "agentMessageParts",
+    "agentMessagePartsGroupBy",
+    "agentMessageReaction",
+    "agentMessageReactions",
+    "agentMessageReactionsGroupBy",
+    "agentMessages",
+    "agentMessagesGroupBy",
+    "agentTurn",
+    "agentTurns",
+    "agentTurnsGroupBy"
+  ],
+  "metadata_agent_roots": [
+    "agentChatChannelRoles",
+    "agentChatChannelSummaries",
+    "agentChatChannelThreadIds",
+    "agentChatChannels",
+    "agentChatOpenThreadsSummary",
+    "agentRunInsights",
+    "agentRunSummaries",
+    "agentRuns"
+  ],
+  "metadata_skill_roots": [
+    "activateSkill",
+    "createSkill",
+    "deactivateSkill",
+    "deleteSkill",
+    "skill",
+    "skills",
+    "updateSkill"
+  ],
+  "core_workflow_roots": [
+    "workflowRun",
+    "workflowRuns",
+    "workflowRunsGroupBy"
+  ],
+  "enum_WorkflowActionType": null,
+  "enum_WorkflowRunStatusEnum": {
+    "kind": "ENUM",
+    "enumValues": [
+      {
+        "name": "NOT_STARTED"
+      },
+      {
+        "name": "RUNNING"
+      },
+      {
+        "name": "COMPLETED"
+      },
+      {
+        "name": "FAILED"
+      },
+      {
+        "name": "ENQUEUED"
+      },
+      {
+        "name": "STOPPING"
+      },
+      {
+        "name": "STOPPED"
+      }
+    ]
+  },
+  "type_WorkflowRun_status": {
+    "fields": [
+      {
+        "name": "updatedBy",
+        "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+            "kind": "OBJECT",
+            "name": "Actor"
+          }
+        }
+      },
+      {
+        "name": "state",
+        "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+            "kind": "SCALAR",
+            "name": "JSON"
+          }
+        }
+      },
+      {
+        "name": "status",
+        "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+            "kind": "ENUM",
+            "name": "WorkflowRunStatusEnum"
+          }
+        }
+      },
+      {
+        "name": "stepLogs",
+        "type": {
+          "kind": "SCALAR",
+          "name": "JSON",
+          "ofType": null
+        }
+      },
+      {
+        "name": "startedAt",
+        "type": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      {
+        "name": "name",
+        "type": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+        }
+      },
+      {
+        "name": "endedAt",
+        "type": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      {
+        "name": "enqueuedAt",
+        "type": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      {
+        "name": "updatedAt",
+        "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+            "kind": "SCALAR",
+            "name": "DateTime"
+          }
+        }
+      },
+      {
+        "name": "coreWorkflowVersionId",
+        "type": {
+          "kind": "SCALAR",
+          "name": "UUID",
+          "ofType": null
+        }
+      },
+      {
+        "name": "deletedAt",
+        "type": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      {
+        "name": "createdBy",
+        "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+            "kind": "OBJECT",
+            "name": "Actor"
+          }
+        }
+      },
+      {
+        "name": "position",
+        "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+            "kind": "SCALAR",
+            "name": "Position"
+          }
+        }
+      },
+      {
+        "name": "coreWorkflowId",
+        "type": {
+          "kind": "SCALAR",
+          "name": "UUID",
+          "ofType": null
+        }
+      },
+      {
+        "name": "id",
+        "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+            "kind": "SCALAR",
+            "name": "UUID"
+          }
+        }
+      },
+      {
+        "name": "createdAt",
+        "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+            "kind": "SCALAR",
+            "name": "DateTime"
+          }
+        }
+      },
+      {
+        "name": "searchVector",
+        "type": {
+          "kind": "SCALAR",
+          "name": "TSVector",
+          "ofType": null
+        }
+      },
+      {
+        "name": "timelineActivities",
+        "type": {
+          "kind": "OBJECT",
+          "name": "TimelineActivityConnection",
+          "ofType": null
+        }
+      }
+    ]
+  },
+  "settings_section_type": null,
+  "core_settings_like_roots": []
+}
