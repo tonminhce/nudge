@@ -6982,7 +6982,8 @@ Known rows carried from earlier lanes, now measured:
 - **dispatch answers that did not clear** (0 rows): none on this run. These paths are back in the `route-missing` count: the port's handler ran, but its status or envelope is not the reference's, which is the signature of the record dispatcher swallowing a path the reference declares as its own route (#251 for the last-segment identifier rule). A diverging control also lands here, since the fixture cannot prove agreement either way.
 - **reference paths the reference refuses** (0 rows): none on this run. A harvested decorator whose live answer is the framework's cannot-route or the SPA shell cannot support a `route-missing` claim about the port, so the row is filed against the collector at `rust/tools/api-surface-diff.py:7279` as a measurement gap instead. This is the shape the #253 phantom took: the scan filed `/file` while the reference answered `Cannot GET /file`.
 - **union fidelity classes** (0 rows): none — every reference UNION has its members declared in UNION_REGISTRY, its root reachable by `is_validated_root`, and its union-typed fields pinned in OBJECT_FIELD_TYPES. The leg reads `UNION_REGISTRY` before `TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's `TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone reported unions whose selections ARE validated as unvalidated. Four classes are kept separate: `union-unvalidated` (declared members differ from the reference's `possibleTypes`, so the row names the members actually declared and the ones left unvalidated), `union-absent` (neither table names the type), `union-root-unreachable` (members are declared but no `ROOT_FIELDS`/`ARG_SPECS` row makes the root eligible for `is_validated_root`, so the declaration validates nothing), and `union-field-without-leaf-pin` (the union is declared and reachable but no `OBJECT_FIELD_TYPES` triple covers its field, so a bare selection answers `errors: null` instead of the reference's "must have a selection of subfields"). By class: no rows in any class. The union probes raised 0 further row(s) of their own under the `error-*` kinds (the error-envelope family, not counted above). On the live `__typename`-under-union probe, which ran for 3 reference UNION(s), the port reports the union-name unknown-type condition on none and the reference on none. A `commandMenuItems` list-vs-connection difference stays an envelope row of its own, not a union row.
-<!-- END GENERATED api-surface-diff --><!-- BEGIN GENERATED ui-parity-diff -->
+<!-- END GENERATED api-surface-diff -->
+<!-- BEGIN GENERATED ui-parity-diff -->
 # UI parity divergence (front-ui lane)
 
 Two-sided capture only. Every row below is a difference a browser reported between the running
@@ -7265,7 +7266,6 @@ That sums to 20, which is the artifact's `differenceCount`, and the `password` (
   `nudge_ui_parity` (only `measure-batch-ledger.sh:199` did), so the run now carries a
   `UI_PRE_RUN_CMD` hook that executes between the port boot and the first scenario with
   `NUDGE_PORT_ORIGIN` pointed at this lane's port.
-
 
 
 ## Actor re-measurement on `87b286d0` (`parity/ui-tier/2026-12-05-87b286d0-actor`)
@@ -7633,15 +7633,36 @@ Three things the block below cannot claim, stated before the rows rather than af
    returns rc 0 with **0** `CONFLICT` lines, and `git diff origin/main HEAD -- rust/UI_PARITY.md` is empty
    — the lane carries the published ledger byte-for-byte. The upstream delta since `7f8e79fc` is 44 files
    with 3 `.rs`, all under `rust/crates/server/src/metadata/`, so no lane-owned source moved under the
-   pins. **The stale claim is still published**: `git grep -c 'front-ui-redo' origin/main -- rust/UI_PARITY.md`
-   answers 2 and `85a68c56` answers 1, so the splice described in item 7 has not been applied yet and
-   `rust/parity/frontui/2026-12-05-ledger-rows.md` remains its source.
+   pins.
+
+   **Re-measured on `cac6b5e3` (the publish that carried this lane's rows): the stale claim survived the
+   splice and the retraction landed beside it.** `git grep -c 'front-ui-redo' cac6b5e3 -- rust/UI_PARITY.md`
+   now answers **5** and `85a68c56` answers **5** (on `40f29c76` they were 2 and 1). The five-line false
+   bullet is still in place at `rust/UI_PARITY.md:7559`-`:7562`, inside the `ui-parity-diff` region
+   (`:6988`-`:7662`), while the retraction text went into a separate new `front-ui-rows` region
+   (`:8039`-`:8373`, my `2026-12-05-ledger-rows.md` wrapped in one pair). So the ledger currently asserts
+   both that a second animation tier exists and that it never did. `rust/parity/frontui/2026-12-05-ledger-rows.md`
+   stays the splice source; the replacement block for `:7559`-`:7562` is unchanged and the line numbers
+   I gave for `40f29c76` still point at the same bullet on `cac6b5e3`.
+9. Fold state re-measured on the current pushed tip `cca43e5e`. `git ls-remote origin refs/heads/main`
+   answers `cac6b5e3`, so `git merge-base --is-ancestor origin/main HEAD` is now **false** (the lane is
+   **1** commit behind) and `git diff origin/main HEAD -- rust/UI_PARITY.md` reads `0 337` — that is the
+   two-dot artifact of an ahead main, not a lane-side ledger deletion: the lane never writes
+   `rust/UI_PARITY.md`, and the fold's 3-way merge keeps main's newer lines. The fold proof is
+   `git merge-tree --write-tree origin/main HEAD` → rc **0** with **0** `CONFLICT` lines. Lane delta from
+   the merge base is 128 files with **5** `.rs`. Batch BJ's harness ended green (`HARNESS_RC=0`,
+   `passed=3588 failed=0`, `db_state=reachable`, `db_loss_lines=0`, `redis_refusals=0`, `transitions=0`,
+   `GATE_DONE` at 13:43:11Z), and the lane's own gate-facing legs on this tip are fmt 0 / 0 diffs, host
+   clippy 0, and the three wasm legs 0/0/0 (see the wasm-legs section). The `ui-parity-diff` marker pair
+   was widened to the whole file — before that the closing marker sat above *Actor re-measurement*,
+   *Motion tier*, *Provenance*, *Next block* and the created-by sections, which main's published block
+   already carries, so a re-splice from the narrow region would have deleted them.
 
 ### The motion tier, classified per family (front-ui lane, 2026-12-05)
 
 The two-sided capture (`rust/parity/frontui/motion-2026-12-05/frontui-motion-{ref,port}-2026-12-05.json`
 — reference `2026-12-05T11:59:43Z`, port `2026-12-05T12:02:09Z`, both after the bundle rebuild) and the
-differ's `GENERATED motion-parity-diff` block give **27 divergence rows across 13 captures**, down
+differ's motion-parity block in `rust/UI_PARITY.md` give **27 divergence rows across 13 captures**, down
 from 45: the `motion-transitionDuration` family (28 rows) is closed by one declaration and the
 re-captured port leg. Each family, with what it actually is:
 
@@ -7734,6 +7755,21 @@ it rode a 74-minute-old token, the port's index rendered `div#record-grid-empty`
 `PORT_INDEX_HEALTH`, and exits 3 on the error page; that guard is what turned a silent contamination into
 a named cause. `nudge_ui_parity` itself was ruled out as the cause by a direct census (`workspace_*`
 schemas present).
+
+**Caveat measured after the fact: that tooltip leg rode a stale bundle.** `dist/index.html` and
+`dist/nudge-front-app-b165e01f2eadc026_bg.wasm` are stamped `19:54:52`, while the last commit touching
+lane front sources is `6d7612e6` at `20:33:38` — the bundle is ~39 minutes older than the tree it was
+supposed to represent. `run-tooltip-leg.sh` deliberately starts no cargo and no trunk build (its header
+says so), so it serves whatever `dist` is on disk and, unlike `measure-ui-parity.sh`, that path emits no
+`DIST_STALE` stamp. The `shared=6 / zero animated nodes` finding is unaffected — the tooltip leg reads
+`document.getAnimations()` on hover, and nothing between `19:54` and `6d7612e6` changed a transition
+declaration — but any leg that reads the name cell's `href` on that bundle describes the **pre-route-fix**
+markup, so the `record_index.rs` changes in `a3beba77`/`78da9fe0`/`6d7612e6` are not represented there.
+Re-capturing after a trunk rebuild is the next thing this lane runs when the build window is safe, and the
+`motion-surface-missing` row at *The motion tier, classified per family* stays `NOT_MEASURED` until then.
+The window is not safe right now: `usable_GiB` reads **4.0** and a `cargo test -j 1 -p nudge-server --lib`
+belonging to another session was live when measured, so a full trunk rebuild would be the third heavy job
+on the box. The lane ships no measurement taken from a bundle it cannot date.
 ### Re-measured after the reference was re-seeded (same day)
 
 The cell probe was run again on both sides (`/tmp/fui-cell2/cell2-{reference,port}.json`,
@@ -7754,6 +7790,31 @@ fix on `6d7612e6`, with all five pin legs re-run green (`CORE_RC=0`, `CB_RC=0` 2
 `MERGE_RC=0`, `SHOW_RC=0`) and `cargo fmt --all --check` 0 with 0 `Diff in` lines. The lane's deliverable
 now carries exactly one generated marker pair in `ui-parity-diff.md` and **zero** marker literals in
 `2026-12-05-ledger-rows.md`, so the splice cannot read a nested or unbalanced pair from either file.
+
+### The three wasm clippy legs, measured with the gate's own command
+
+A first pass at the wasm legs used `cargo clippy -p <crate> --target wasm32-unknown-unknown
+--all-targets` and reported `nudge-front-core` **101** with 49 error lines ending
+`error: could not compile mio (lib) due to 48 previous errors`, the first of them being `error: This
+wasm target is unsupported by mio (only the WASI and Emscripten wasm targets are supported). If using
+Tokio, disable the net feature.` — a dependency-target complaint, not a lint on lane source. That
+verdict was an artifact of the invocation, not of
+lane code: `rust/tools/gate-batch.sh:53` runs the legs as `-p nudge-front-core … --lib`,
+`-p nudge-front-ui … --lib`, `-p nudge-front-app … --bins`, and `--all-targets` is what pulls the
+native-only dev-dependencies (tokio → mio) that have no `wasm32-unknown-unknown` build. Re-running
+the gate's command verbatim on the pushed tip (`/tmp/fui-gate-wasm-legs.sh`, target dir
+`/tmp/nudge-target-front-ui`, the same `touch` of `lib.rs`/`main.rs` so a warm cache cannot replay a
+pass) gives:
+
+| leg | rc | `^error` lines | `Checking` lines |
+| --- | --- | --- | --- |
+| `nudge-front-core --lib` | 0 | 0 | 1 |
+| `nudge-front-ui --lib` | 0 | 0 | 1 |
+| `nudge-front-app --bins` | 0 | 0 | 1 |
+
+Each leg reports one `Checking` line, which is the gate's own guard against a leg that "passed" by
+rebuilding nothing (`gate-batch.sh:65`-`:68` turns that into rc 99). So the lane's gate-facing picture
+on `14850b8a` is: fmt 0 with 0 diffs, host clippy 0, all three wasm legs 0, five pin legs green.
 <!-- END GENERATED ui-parity-diff -->
 
 ## Provenance and what is NOT claimed
