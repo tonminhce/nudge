@@ -6920,12 +6920,12 @@ recorded in the batch AS verdict (`rust/parity/batch-as/gate-2026-12-04-round1/G
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-05-bed192b6-seeded, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-05-6e7962a1-seeded, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **18** (18 API divergences, 0 data-derived), collapsed into **18 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-bed192b6-seeded.json`.
+Rows: **21** (21 API divergences, 0 data-derived), collapsed into **21 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-6e7962a1-seeded.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6936,7 +6936,7 @@ Measured coverage, replacing the hand-made estimate:
 
 `arguments` is the per-argument shape match (name, type, required) and `argument order` is the per-root declaration-order match over root fields declaring two or more arguments — the two are counted separately on purpose, since a port can declare the reference's argument set in a different order and score 100% on the first while a client rendering `__Type.fields.args` sees a different list. Order rows are emitted as `arg-order` with the root, the plane and the index where the two lists first diverge: `metadata` 92/92 roots match, 0 rows emitted, `core` 268/268 roots match, 0 rows emitted. The reference leg is introspected with `includeDeprecated: true` on fields and arguments, so a deprecated reference root stays in scope here; `rust/tools/measure-metadata-arg-order.py` asks for the default non-deprecated view and reports a smaller denominator for the same comparison.
 
-Introspection meta fields (`__`-prefixed names) are excluded from every numerator and denominator on both sides, so no side gains a phantom root or DTO field. This run dropped 8 name(s) on the reference `/metadata` leg, 8 on reference core, 8 on port core and 0 from the port's `/metadata` source registries. Root fields counted before the exclusion: reference `/metadata` 477 (after: 477), reference core 534 (after: 534), port core 534 (after: 534); the port's `/metadata` ops are membership-tested live, not read from a fixed list — every name the reference introspects on any root plus every op the source registries declare is probed by name against the running port and kept only if it accepts the field (the plane serves no introspection), so a root the port serves but the parser missed surfaces and a table entry the port does not actually serve does not. 477 source ops, 477 served live after the union probe.
+Introspection meta fields (`__`-prefixed names) are excluded from every numerator and denominator on both sides, so no side gains a phantom root or DTO field. This run dropped 8 name(s) on the reference `/metadata` leg, 8 on reference core, 8 on port core and 0 from the port's `/metadata` source registries. Root fields counted before the exclusion: reference `/metadata` 477 (after: 477), reference core 534 (after: 534), port core 537 (after: 537); the port's `/metadata` ops are membership-tested live, not read from a fixed list — every name the reference introspects on any root plus every op the source registries declare is probed by name against the running port and kept only if it accepts the field (the plane serves no introspection), so a root the port serves but the parser missed surfaces and a table entry the port does not actually serve does not. 477 source ops, 477 served live after the union probe.
 
 Enum declarations: `metadata` 110/110 compared enums identical (0 row(s)), `core` 21/21 compared enums identical (0 row(s)). Each reference `ENUM` type's value list is compared with the port's, so a value the port omits, adds, or merely re-orders now becomes a row (`enum-value-missing`, `enum-value-extra`, `enum-value-order`) instead of staying invisible, and a reference enum the port does not declare at all is `enum-absent`. On the `/metadata` leg the port's list is its `ENUM_VALUES` registry, which is the only evidence that plane offers because it serves no introspection.
 Enum deprecation: each reference `ENUM` value is also introspected for `isDeprecated`/`deprecationReason`, and a deprecated value is its own row pair (`enum-value-deprecated`, `enum-value-deprecation-reason`) rather than being folded into the name-set diff - so an `enum-value-missing` on a value the reference hides from the default (non-deprecated) view no longer reads as a live-value gap on its own. `metadata` plane: 1 deprecated reference value(s), 0 row(s), `core` plane: 0 deprecated reference value(s), 0 row(s). Both planes now supply a port half: the `/metadata` leg reads `ENUM_VALUE_DEPRECATIONS` (`&[(&str, &str, &str)]`, rust/crates/server/src/metadata/api/selection.rs:7796) as a source declaration because the plane serves no introspection, and the core leg introspects the running port; a value both sides mark deprecated with the same reason is parity and emits nothing, so the rows that survive name a divergence (port omits it / declares it live / different reason). Residual: that registry has no production caller - `enum_values_view`/`enum_value_projection` are reached only from the `selection.rs` tests, and the `/metadata` responder still projects `enum_values_of`, so nothing about deprecation is served on the wire yet.
@@ -6954,6 +6954,9 @@ Error battery: 47 cases executed across both planes, 0 differ. Every mutation ca
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileWithSignedUrl! | `rust/crates/server/src/metadata/api/selection.rs:4300` | 1 |  |
+| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileUploadTarget! | `rust/crates/server/src/metadata/api/selection.rs:4329` | 1 |  |
+| core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/metadata/api/selection.rs:4245` | 1 |  |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations for any m | port registers /auth/workspace-invitations (get,post) | `rust/crates/server/src/auth/account_tokens.rs:58` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/accept fo | port registers /auth/workspace-invitations/accept (post) | `rust/crates/server/src/auth/account_tokens.rs:62` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/sign-up for any method the port | port registers /auth/sign-up (post) | `rust/crates/server/src/auth/routes.rs:18` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
@@ -6980,7 +6983,7 @@ Known rows carried from earlier lanes, now measured:
 - **port-only REST routes** (18 rows): `/auth/impersonate`, `/auth/impersonation/tokens`, `/auth/otp/backup-codes`, `/auth/otp/provision`, `/auth/otp/recovery/generate`, `/auth/otp/recovery/tokens` (+12 more) have no upstream controller and stay un-routed by the reference for every method the port registers (`cannot route` on each), anchored per row at its own registration. The extra-route leg now probes with the port's own methods, so the 0 path(s) previously claimed as extras did resolve to a live reference handler (e.g. a POST-only webhook controller that 404s to GET) and are no longer emitted.
 - **route-missing resolved by the port's own behaviour** (32 rows): the reference declares these paths and the port serves them, but a literal `.route("...")` scan missed them because they are built at run time — 30 via the `/rest/metadata` dispatcher (`rust/crates/server/src/rest_metadata/mod.rs:55`, format!-registered over entities::SPECS) and the rest by a live handler answering the probe. A path clears only when its answer matches the reference's on status (exact for an error pair, 2xx-class for a success pair) and on the top-level envelope keys visible in the probed head, and only while the neutral sibling control agrees: control `/rest/companies` agrees (json[data,pageInfo,totalCount]). Presence of a port answer alone proves nothing, because the `/rest/{*path}` record dispatcher answers any path.
 - **dispatch answers that did not clear** (0 rows): none on this run. These paths are back in the `route-missing` count: the port's handler ran, but its status or envelope is not the reference's, which is the signature of the record dispatcher swallowing a path the reference declares as its own route (#251 for the last-segment identifier rule). A diverging control also lands here, since the fixture cannot prove agreement either way.
-- **reference paths the reference refuses** (0 rows): none on this run. A harvested decorator whose live answer is the framework's cannot-route or the SPA shell cannot support a `route-missing` claim about the port, so the row is filed against the collector at `rust/tools/api-surface-diff.py:7279` as a measurement gap instead. This is the shape the #253 phantom took: the scan filed `/file` while the reference answered `Cannot GET /file`.
+- **reference paths the reference refuses** (0 rows): none on this run. A harvested decorator whose live answer is the framework's cannot-route or the SPA shell cannot support a `route-missing` claim about the port, so the row is filed against the collector at `rust/tools/api-surface-diff.py:7179` as a measurement gap instead. This is the shape the #253 phantom took: the scan filed `/file` while the reference answered `Cannot GET /file`.
 - **union fidelity classes** (0 rows): none — every reference UNION has its members declared in UNION_REGISTRY, its root reachable by `is_validated_root`, and its union-typed fields pinned in OBJECT_FIELD_TYPES. The leg reads `UNION_REGISTRY` before `TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's `TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone reported unions whose selections ARE validated as unvalidated. Four classes are kept separate: `union-unvalidated` (declared members differ from the reference's `possibleTypes`, so the row names the members actually declared and the ones left unvalidated), `union-absent` (neither table names the type), `union-root-unreachable` (members are declared but no `ROOT_FIELDS`/`ARG_SPECS` row makes the root eligible for `is_validated_root`, so the declaration validates nothing), and `union-field-without-leaf-pin` (the union is declared and reachable but no `OBJECT_FIELD_TYPES` triple covers its field, so a bare selection answers `errors: null` instead of the reference's "must have a selection of subfields"). By class: no rows in any class. The union probes raised 0 further row(s) of their own under the `error-*` kinds (the error-envelope family, not counted above). On the live `__typename`-under-union probe, which ran for 3 reference UNION(s), the port reports the union-name unknown-type condition on none and the reference on none. A `commandMenuItems` list-vs-connection difference stays an envelope row of its own, not a union row.
 <!-- END GENERATED api-surface-diff -->
 <!-- BEGIN GENERATED ui-parity-diff -->
@@ -7598,10 +7601,14 @@ Three things the block below cannot claim, stated before the rows rather than af
    `row-test-hooks`, `row-positioning`, `container-min-width`, `header-label-box-height`,
    `row-text-cell-separator`, `body-cell-column-class`, `input-value-reflection` and
    `submit-disabled-attribute`.
-5. Breadth (the tier has no coverage past auth and the people index): add `settings` and
-   `record-detail` scenarios to `rust/tools/ui-parity-scenarios.mjs`, using the existing
-   `prepare(tab, context)` hook. Reference contracts get probed from the live reference first, never
-   guessed from the port's markup.
+5. Breadth, corrected against the artifacts: `settings` is **already measured on both sides** —
+   `rust/parity/frontui/motion-2026-12-05/{frontui-motion-ref,frontui-motion-port}-2026-12-05.json` both
+   carry a `/settings` surface, classified at `motion-parity-diff.md:40`-`:41` — so what remains is
+   `record-detail`, which no capture has navigated (the only record ids in any `href` are percent-encoded
+   inside the port's `panel=` query parameter; see the *`/settings` surface* section). Add it to
+   `rust/tools/ui-parity-scenarios.mjs`
+   through the existing `prepare(tab, context)` hook, with the reference contract probed from the live
+   reference first, never guessed from the port's markup.
 6. Motion tier, in the order the first block makes them decidable:
    (a) make the port's four people surfaces actually distinct — drive the palette with the port's own
    control instead of ⌘K, and re-hover a row whose `background` transition the port does carry, or
@@ -7815,6 +7822,83 @@ pass) gives:
 Each leg reports one `Checking` line, which is the gate's own guard against a leg that "passed" by
 rebuilding nothing (`gate-batch.sh:65`-`:68` turns that into rc 99). So the lane's gate-facing picture
 on `14850b8a` is: fmt 0 with 0 diffs, host clippy 0, all three wasm legs 0, five pin legs green.
+
+
+### The `/settings` surface was already captured — and the two scans are not the same page
+
+Item 5 used to say the tier "has no coverage past auth and the people index". That is wrong on the
+artifacts this lane already ships: `rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json`
+and `…-port-…json` both carry a `/settings` surface, and `motion-parity-diff.md:40`-`:41` already classify
+it (`motion-animated-element-set` 12 labels/8 unmatched vs 19/15, and a cosmetic `motion-token-format`
+row — `tokenFast .15` vs `0.15`, `tokenInstant .075` vs `0.075`, `tokenNormal .3` vs `0.3`, same seconds,
+different literal). The surface verdict is `DIFF` with 1 divergence.
+
+Reading the two row lists side by side explains why that element-set row must not be booked as a motion
+parity: **the port scanned a different URL than the reference.** Reference `href=http://127.0.0.1:3001/settings`
+(12 rows); port `href=http://127.0.0.1:3093/settings/profile` (19 rows). The rewrite is the port's own:
+the route table declares `/settings/*rest` (`app.rs:319`) and the settings page's effect resolves the
+section and navigates when the requested one differs from the resolved one
+(`settings.rs:321`-`:331`, `if requested != Some(resolved) { navigate_for_effect(resolved.route(), …) }`)
+— a bare `/settings` has `rest=""`, so it lands on the profile route. The reference answered `/settings`
+without touching the path.
+
+The label sets differ by more than the tab: the port's settings surface carries eight `a#drawer-item`
+rows (Companies, Dashboards, Notes, Opportunities, People, Probes, Tasks), plus `drawer-header-button`
+Search/Collapse, `app-icon-button` Notifications/theme-toggle and the profile `t-button`s (Upload, Remove,
+Change Password, Delete account). The reference's settings surface carries **no `drawer-item` at all** and
+instead shows its own panels: three `div#_panel…` rows on `height, opacity` at `0.3s`, a `span#_thumb…`
+on `inset-inline-start` at `0.3s` (a switch thumb), a `span…#sw…` on `background-color`, and two width
+transitions. So part of the 19-vs-12 gap is which drawer is expanded and which panel set is mounted, not
+a duration or easing difference. The cause stays open until a controlled re-capture — both sides, one
+bundle, same landing path — decides whether the reference simply renders its objects drawer collapsed on
+its settings route. Until then this row is **NOT a claimed parity divergence**; it is located and
+re-checkable at `app.rs:319` and `settings.rs:321`.
+
+What the tier genuinely still lacks is the **record-detail route**, not settings. A scan of all 83 JSON
+artifacts under `rust/parity/frontui/` finds a record id in exactly **2** surface `href`s, and both are
+the port's own `:side-panel`, where the id sits percent-encoded inside a query parameter
+(`/objects/people?panel=%2Fobjects%2Fpeople%2Fbc41a498-…`) rather than in the pathname; the reference's
+`:side-panel` `href` stays `/objects/people`. No capture has ever navigated a record route. `/objects/:plural/:id`
+and `/object/:singular/:id` both exist as routes (`app.rs:316`, `:318`), so the full-record page
+`RecordShowPage` renders is unmeasured on both sides.
+
+### The reference's record surface, probed from the live reference (no lane build)
+
+Item 5 said the reference contract has to be probed from the reference rather than guessed from the
+port's markup, so that half was banked while the build window was closed. Runners and artifacts live in
+`rust/parity/frontui/show-page/` (`run-ref-click.sh`, `ref-workspace-people.sh`, `ref-person.sh`).
+
+Which workspace the browser lands in was measured, not assumed: `ref-workspace-people.sh` censused every
+`workspace_*` schema read-only, and the record id the reference itself links is the one in
+`workspace_17jjf9u2w16ju9hkk0noxopgi` — the host named by `creds.origin` — not the 8-person
+`workspace_bs1q9gshl7viwnh7q29z7gi5q`. A first capture used the latter's id and is kept as
+`reference-record-foreign-id-404.json` precisely because it is a control: a foreign-workspace id answers
+the not-found shell.
+
+Measured, all reference-side:
+
+| leg | artifact | result |
+| --- | --- | --- |
+| click the row on `/objects/people` | `reference-panel-click.json` | the reference navigates to `/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed` — the panel parameter carries a **singular** `/object/<singular>/<id>` path |
+| deep-link `/objects/people/bc41a498-…` (plural, index-style) | `reference-record-plural-id-404.json` | the not-found shell: `The page you're seeking is either gone or never was`, body innerText 2130 chars. Not a code verdict on the port — this route is simply not the reference's |
+| deep-link `/object/person/bc41a498-…` (singular) | `reference-singular-route.json`, `reference-singular-body.json` | the route is served: no 404, breadcrumb `People / Bob Diaz`, pager `(1/1)`. But `[data-record-show-page-body]` is an empty container (`<div data-record-show-page-body><div class="s1n20cjt"></div></div>`, 85 chars) and body innerText is 83 chars — the field rows are not in the DOM at ~16 s of settle |
+| the opened panel's own root | `reference-panel-aside.json` | `aside.s1kdkk32` sized by `--side-panel-width`, carrying `data-record-show-page-body`, `data-side-panel-page-info`, `data-page-surface`, a 48px header row, and innerText `B \| Bob Diaz` (10 chars) — the record's field labels (`Email`, `Job title`, `Company`) are absent from its 4153-char markup |
+
+So the reference's record surface is the **panel over the index with a singular-path parameter**, and on a
+cold deep-link its field area renders empty inside the documented body marker. Two consequences, both
+stated as open rather than as parity: the port's full-record page (`app.rs:318`
+`/object/:singular/:id` → `RecordShowPage`, the route my name-cell pin targets) has no reference-side
+page counterpart to diff against at the same settle budget, and any record-detail row this lane files has
+to say which surface it compared — panel or page — because the reference answers those two URLs with
+different amounts of DOM. No divergence row is claimed from this half; the port legs run after the trunk
+rebuild, against the same record id (`bc41a498-…` is the id **both** sides carry, which the port's
+`?panel=%2Fobjects%2Fpeople%2Fbc41a498-…` in the motion artifact already showed).
+
+The wire capture `reference-panel-click-wire.json` was scanned before committing: 2 JWT-shaped strings
+were replaced with `<redacted-jwt>`, and the post-redaction scan reads 0 bearer, 0 `password`/`accessToken`
+/`refreshToken` values and 0 `Cookie:` strings. `rust/tools/redact-capture.py` does not cover this file's
+shape — it rewrites `requests[].postData` / `selectionSet` / `variables`, while this tool writes
+`url`/`method`/`query`/`summary` — so the redaction was done against the JWT pattern directly.
 <!-- END GENERATED ui-parity-diff -->
 ## Provenance and what is NOT claimed
 
