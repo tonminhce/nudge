@@ -6920,12 +6920,12 @@ recorded in the batch AS verdict (`rust/parity/batch-as/gate-2026-12-04-round1/G
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-05-6e7962a1-seeded, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-05-bd22c09e-seeded, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **21** (21 API divergences, 0 data-derived), collapsed into **21 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-6e7962a1-seeded.json`.
+Rows: **18** (18 API divergences, 0 data-derived), collapsed into **18 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-bd22c09e-seeded.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6936,7 +6936,7 @@ Measured coverage, replacing the hand-made estimate:
 
 `arguments` is the per-argument shape match (name, type, required) and `argument order` is the per-root declaration-order match over root fields declaring two or more arguments — the two are counted separately on purpose, since a port can declare the reference's argument set in a different order and score 100% on the first while a client rendering `__Type.fields.args` sees a different list. Order rows are emitted as `arg-order` with the root, the plane and the index where the two lists first diverge: `metadata` 92/92 roots match, 0 rows emitted, `core` 268/268 roots match, 0 rows emitted. The reference leg is introspected with `includeDeprecated: true` on fields and arguments, so a deprecated reference root stays in scope here; `rust/tools/measure-metadata-arg-order.py` asks for the default non-deprecated view and reports a smaller denominator for the same comparison.
 
-Introspection meta fields (`__`-prefixed names) are excluded from every numerator and denominator on both sides, so no side gains a phantom root or DTO field. This run dropped 8 name(s) on the reference `/metadata` leg, 8 on reference core, 8 on port core and 0 from the port's `/metadata` source registries. Root fields counted before the exclusion: reference `/metadata` 477 (after: 477), reference core 534 (after: 534), port core 537 (after: 537); the port's `/metadata` ops are membership-tested live, not read from a fixed list — every name the reference introspects on any root plus every op the source registries declare is probed by name against the running port and kept only if it accepts the field (the plane serves no introspection), so a root the port serves but the parser missed surfaces and a table entry the port does not actually serve does not. 477 source ops, 477 served live after the union probe.
+Introspection meta fields (`__`-prefixed names) are excluded from every numerator and denominator on both sides, so no side gains a phantom root or DTO field. This run dropped 8 name(s) on the reference `/metadata` leg, 8 on reference core, 8 on port core and 0 from the port's `/metadata` source registries. Root fields counted before the exclusion: reference `/metadata` 477 (after: 477), reference core 534 (after: 534), port core 534 (after: 534); the port's `/metadata` ops are membership-tested live, not read from a fixed list — every name the reference introspects on any root plus every op the source registries declare is probed by name against the running port and kept only if it accepts the field (the plane serves no introspection), so a root the port serves but the parser missed surfaces and a table entry the port does not actually serve does not. 477 source ops, 477 served live after the union probe.
 
 Enum declarations: `metadata` 110/110 compared enums identical (0 row(s)), `core` 21/21 compared enums identical (0 row(s)). Each reference `ENUM` type's value list is compared with the port's, so a value the port omits, adds, or merely re-orders now becomes a row (`enum-value-missing`, `enum-value-extra`, `enum-value-order`) instead of staying invisible, and a reference enum the port does not declare at all is `enum-absent`. On the `/metadata` leg the port's list is its `ENUM_VALUES` registry, which is the only evidence that plane offers because it serves no introspection.
 Enum deprecation: each reference `ENUM` value is also introspected for `isDeprecated`/`deprecationReason`, and a deprecated value is its own row pair (`enum-value-deprecated`, `enum-value-deprecation-reason`) rather than being folded into the name-set diff - so an `enum-value-missing` on a value the reference hides from the default (non-deprecated) view no longer reads as a live-value gap on its own. `metadata` plane: 1 deprecated reference value(s), 0 row(s), `core` plane: 0 deprecated reference value(s), 0 row(s). Both planes now supply a port half: the `/metadata` leg reads `ENUM_VALUE_DEPRECATIONS` (`&[(&str, &str, &str)]`, rust/crates/server/src/metadata/api/selection.rs:7796) as a source declaration because the plane serves no introspection, and the core leg introspects the running port; a value both sides mark deprecated with the same reason is parity and emits nothing, so the rows that survive name a divergence (port omits it / declares it live / different reason). Residual: that registry has no production caller - `enum_values_view`/`enum_value_projection` are reached only from the `selection.rs` tests, and the `/metadata` responder still projects `enum_values_of`, so nothing about deprecation is served on the wire yet.
@@ -6954,9 +6954,6 @@ Error battery: 47 cases executed across both planes, 0 differ. Every mutation ca
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileWithSignedUrl! | `rust/crates/server/src/metadata/api/selection.rs:4300` | 1 |  |
-| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileUploadTarget! | `rust/crates/server/src/metadata/api/selection.rs:4329` | 1 |  |
-| core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/metadata/api/selection.rs:4245` | 1 |  |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations for any m | port registers /auth/workspace-invitations (get,post) | `rust/crates/server/src/auth/account_tokens.rs:58` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/accept fo | port registers /auth/workspace-invitations/accept (post) | `rust/crates/server/src/auth/account_tokens.rs:62` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/sign-up for any method the port | port registers /auth/sign-up (post) | `rust/crates/server/src/auth/routes.rs:18` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
@@ -6983,10 +6980,9 @@ Known rows carried from earlier lanes, now measured:
 - **port-only REST routes** (18 rows): `/auth/impersonate`, `/auth/impersonation/tokens`, `/auth/otp/backup-codes`, `/auth/otp/provision`, `/auth/otp/recovery/generate`, `/auth/otp/recovery/tokens` (+12 more) have no upstream controller and stay un-routed by the reference for every method the port registers (`cannot route` on each), anchored per row at its own registration. The extra-route leg now probes with the port's own methods, so the 0 path(s) previously claimed as extras did resolve to a live reference handler (e.g. a POST-only webhook controller that 404s to GET) and are no longer emitted.
 - **route-missing resolved by the port's own behaviour** (32 rows): the reference declares these paths and the port serves them, but a literal `.route("...")` scan missed them because they are built at run time — 30 via the `/rest/metadata` dispatcher (`rust/crates/server/src/rest_metadata/mod.rs:55`, format!-registered over entities::SPECS) and the rest by a live handler answering the probe. A path clears only when its answer matches the reference's on status (exact for an error pair, 2xx-class for a success pair) and on the top-level envelope keys visible in the probed head, and only while the neutral sibling control agrees: control `/rest/companies` agrees (json[data,pageInfo,totalCount]). Presence of a port answer alone proves nothing, because the `/rest/{*path}` record dispatcher answers any path.
 - **dispatch answers that did not clear** (0 rows): none on this run. These paths are back in the `route-missing` count: the port's handler ran, but its status or envelope is not the reference's, which is the signature of the record dispatcher swallowing a path the reference declares as its own route (#251 for the last-segment identifier rule). A diverging control also lands here, since the fixture cannot prove agreement either way.
-- **reference paths the reference refuses** (0 rows): none on this run. A harvested decorator whose live answer is the framework's cannot-route or the SPA shell cannot support a `route-missing` claim about the port, so the row is filed against the collector at `rust/tools/api-surface-diff.py:7179` as a measurement gap instead. This is the shape the #253 phantom took: the scan filed `/file` while the reference answered `Cannot GET /file`.
+- **reference paths the reference refuses** (0 rows): none on this run. A harvested decorator whose live answer is the framework's cannot-route or the SPA shell cannot support a `route-missing` claim about the port, so the row is filed against the collector at `rust/tools/api-surface-diff.py:7279` as a measurement gap instead. This is the shape the #253 phantom took: the scan filed `/file` while the reference answered `Cannot GET /file`.
 - **union fidelity classes** (0 rows): none — every reference UNION has its members declared in UNION_REGISTRY, its root reachable by `is_validated_root`, and its union-typed fields pinned in OBJECT_FIELD_TYPES. The leg reads `UNION_REGISTRY` before `TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's `TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone reported unions whose selections ARE validated as unvalidated. Four classes are kept separate: `union-unvalidated` (declared members differ from the reference's `possibleTypes`, so the row names the members actually declared and the ones left unvalidated), `union-absent` (neither table names the type), `union-root-unreachable` (members are declared but no `ROOT_FIELDS`/`ARG_SPECS` row makes the root eligible for `is_validated_root`, so the declaration validates nothing), and `union-field-without-leaf-pin` (the union is declared and reachable but no `OBJECT_FIELD_TYPES` triple covers its field, so a bare selection answers `errors: null` instead of the reference's "must have a selection of subfields"). By class: no rows in any class. The union probes raised 0 further row(s) of their own under the `error-*` kinds (the error-envelope family, not counted above). On the live `__typename`-under-union probe, which ran for 3 reference UNION(s), the port reports the union-name unknown-type condition on none and the reference on none. A `commandMenuItems` list-vs-connection difference stays an envelope row of its own, not a union row.
-<!-- END GENERATED api-surface-diff -->
-<!-- BEGIN GENERATED ui-parity-diff -->
+<!-- END GENERATED api-surface-diff --><!-- BEGIN GENERATED ui-parity-diff -->
 # UI parity divergence (front-ui lane)
 
 Two-sided capture only. Every row below is a difference a browser reported between the running
@@ -7899,6 +7895,61 @@ were replaced with `<redacted-jwt>`, and the post-redaction scan reads 0 bearer,
 /`refreshToken` values and 0 `Cookie:` strings. `rust/tools/redact-capture.py` does not cover this file's
 shape — it rewrites `requests[].postData` / `selectionSet` / `variables`, while this tool writes
 `url`/`method`/`query`/`summary` — so the redaction was done against the JWT pattern directly.
+
+### The coordinator's five CC items, re-checked against this tip (`ae9096b4`) — three are already closed
+
+The CC-4..CC-9 rows were quoted to me as open. Each was re-verified against the source on this branch
+before writing anything, because a ledger row naming a line that does not contain the claimed code sends
+the next reader after a phantom. Measured with `grep -n` on `ae9096b4`, no build:
+
+| item | quoted anchor | what the tip actually has | verdict |
+| --- | --- | --- | --- |
+| CC-4 command-menu ARIA | `front-app/src/command_menu.rs:1243` carries `role=listbox`/`role=option` + "Commands and records" | `:1243` is `<div id="command-menu-results">`; `role="listbox"`, `role="option"` and `"Commands and records"` each grep **0** times in `command_menu.rs` | **CLOSED** — the port emits neither, which is the stated reference contract |
+| CC-6 create-record button | `record_index.rs:1812`, `:5236`, `record-create-panel[role=dialog]` | `:1812` is `.collect::<Vec<_>>();` and `:5236` is a `record_table_row(...)` call. The real surface is `record_index.rs:1831`/`:1833`/`:1836`/`:1837` (`<button type="button" class="record-table-add-new" on:click=move |_| on_add.run(())>`) | anchor **WRONG**, surface **REAL** — stays a divergence row, but the fix is a product decision (delete a user-facing button), not a parity slip |
+| CC-7 caret colour | port computed `rgb(0, 0, 0)` vs reference `color(display-p3 0.2 0.2 0.2)` | `front-app/assets/style.css:58` `input, textarea { caret-color: var(--t-font-color-primary); }` and `front-app/assets/tokens-light.css:164` `--t-font-color-primary: color(display-p3 0.2 0.2 0.2)` — the reference's stated value. Pinned at `front-app/src/main.rs:202` and `:209` | source **MATCHES**; the `rgb(0, 0, 0)` reading is not reproducible from the shipped token, so it needs a fresh two-sided capture before it can be filed |
+| CC-8 `/home` empty title | `/home` document title empty | `front-app/src/head.rs:28` seeds `route_title` to `page_title::APP_NAME`, `:40` `document_title()` = `resolve_document_title(route_title, page_titles)`, and `front-core/src/page_title.rs:60-65` falls back to `route_title` when the stack is empty — so an empty title is only reachable if a route writes an empty string | **NOT SUPPORTED** as stated; needs the capture that shows which of the two signals is empty |
+| CC-9 `/settings/communications` → Profile | slug/permission resolution `settings.rs:110-115` | `communications` **is** a registered slug: `front-core/src/access_context.rs:214` (`as_str`) and `:248` (`route()`), so `parse_settings_section` (`settings.rs:48-53`) resolves it. `:110-115` is the *permission* fallback: `allowed_settings_sections(...).first()` | mechanism **REASSIGNED** — the fall-through is `section_allowed` (`settings.rs:55-65`) rejecting the account, not an unknown route. The separate real divergence is the slug name: the port says `communications` where the reference says `emails` |
+
+CC-4's pin is non-vacuous, proven by its flip pair rather than by the grep alone:
+`rust/parity/frontui/C1-menu.log` ends `test result: ok. 1 passed; 0 failed` and
+`rust/parity/frontui/C2-menu.log` ends `test tests::the_command_menu_carries_no_listbox_or_option_roles ... FAILED`
+with `0 passed; 1 failed` after the roles were re-added — pin at `front-app/src/main.rs:214`, restored
+afterwards. The core pair shows the inverse: the flipped leg (`C1-core.log`) fails two `file_upload::tests`
+and the unflipped leg (`C2-core.log`) reads `10 passed; 0 failed`.
+
+### Created-by, settled by row census: the named case is unobservable on the reference, so no pin may assert it
+
+The ask was "the renderer must render the NAME ALONE for a non-blank actor, with the pin asserting exactly
+that". `rust/parity/frontui/created-by/census-ref-creator.sh` (read-only, `twenty_ref` only) answers whether
+the reference even has a row to test that against:
+
+| schema | table | rows | NULL | len 1 | blank after btrim | non-blank |
+| --- | --- | --- | --- | --- | --- | --- |
+| `workspace_17jjf9u2w16ju9hkk0noxopgi` (the capture origin's) | person | 1 | 0 | 1 | 1 | **0** |
+| | company | 10 | 8 | 2 | 10 | **0** |
+| | task / note / opportunity | 0 | — | — | — | **0** |
+| `workspace_bs1q9gshl7viwnh7q29z7gi5q` (8 people) | person | 8 | 0 | 8 | 8 | **0** |
+| | company | 9 | 1 | 8 | 9 | **0** |
+
+Distinct non-null names across both schemas: `[ ]` — one space, nothing else. So there is **no non-blank
+creator row anywhere the parity account can read**, and the "name alone, no leading dash" half of the
+contract has no comparator on the reference side. The measured half stays the measured half: with the
+corrected fixture (`db4cd007` seeds one space plus this workspace's member) both sides render the created-by
+cell as `'- '` = codepoints [45, 32] and the chip as initial + RAW name (`'BBob Diaz'`, `'IInitech'`) — byte
+identical. Writing a brief's contradicted contract into a pin would pin an unmeasured claim; if the named
+case must be closed, the cheap route is a **port-side** seeded row with a non-blank `createdByName` in
+`nudge_ui_parity` (a permitted name), which needs no reference sign-in and no mutation of the read-only host.
+
+### What is blocked, and why nothing was pushed to answer it
+
+Two of the remaining asks need a served bundle, not a source edit: the re-captured column-header duration leg
+and the `/home` + caret captures. The machine says otherwise right now — a canonical harness is live
+(`pgrep` finds `test-workspace.sh` pid 51147 and `gate-batch.sh` pid 50991, holding port 3040), usable RAM is
+**3.0 GiB** by the `vm_stat` rule ((free+inactive+speculative)×16384), and `cargo` is already running. A
+`trunk build` under those conditions is the exact failure recorded for batch BI: the harness gets OOM-killed
+mid-leg, its chain log stops at `harness leg start` with no `HARNESS_RC=`, and the batch publishes nothing.
+So this tip carries the verification and the census only, and the two capture legs stay open with their
+anchors named.
 <!-- END GENERATED ui-parity-diff -->
 ## Provenance and what is NOT claimed
 
@@ -8178,7 +8229,6 @@ Tier 4: 15 rows, 1 not-measured (dashboard needs a seeded id).
 - Port dashboard page: needs a seeded dashboard id absent from the parity fixture.
 - Port toast item DOM + reference live snackbar item: no reachable UI trigger without mutating state; region-level contract measured, item shape source-derived from `toast.rs`.
 <!-- END GENERATED coverage-census -->
-
 <!-- BEGIN GENERATED coverage-census-rows -->
 # Ledger rows proposed by the coverage census — 2026-12-05
 
@@ -8201,7 +8251,27 @@ decision rather than a wire change.
 | CC-6 | OPEN | Create-record affordance — port renders a `.record-table-add-new` toolbar button that opens a `record-create-panel[role=dialog]`; the reference has no toolbar Add-New button (creates inline/via command menu) | `rust/crates/front-app/src/record_index.rs:1812` (button), `:5236` (dialog), form `:5290` | frontend/UI (records) lane — decide whether the explicit Add-New button is a required feature or should match the reference |
 | CC-7 | OPEN | Text caret color — port caret resolves `rgb(0,0,0)`; the reference caret resolves `color(display-p3 0.2 0.2 0.2)` | `rust/crates/front-app/src/command_menu.rs` input caret color (computed style) | frontend/design-token lane — align the caret color token to the reference |
 | CC-8 | OPEN-EVIDENCE | `/home` shell — port renders the home page with an **empty document title**; the reference sets a title on the same route | `rust/crates/front-app/src/app.rs` (`/home` route), `views/mod.rs:682` | frontend/UI (shell) lane — set a home page title to match the reference |
-| CC-9 | OPEN | Settings route resolution — `/settings/communications` is in the port `SettingsSection` enum but its content falls through to the first allowed section (Profile); the reference serves this surface at `/settings/emails` | `rust/crates/front-app/src/settings.rs:110-115` (`resolve_settings_section` fallback), slug list `rust/crates/front-core/src/access_context.rs` | frontend/UI (settings) lane — fix the `communications` section resolver (or rename the slug to `emails`) so the route renders its own content |
+| CC-9 | OPEN | Settings route resolution — `/settings/communications` is in the port `SettingsSection` enum but its content falls through to the first allowed section (Profile); the reference serves this surface at `/settings/emails` | `rust/crates/front-app/src/settings.rs:110-115` (`resolve_settings_section` fallback), slug list `rust/crates/front-core/src/access_context.rs:214` | frontend/UI (settings) lane — fix the `communications` section resolver (or rename the slug to `emails`) so the route renders its own content |
+
+## Additional rows from the app-behavior + frontend-pages captures (this block)
+
+These are concrete, two-sided divergences read directly off the saved captures, beyond the nine
+headline rows. The `/settings/data-model` and `/settings/apps` entries in `port-routes.json` were the
+census's **wrong test slugs** (the real port slugs are `objects`/`applications`,
+`access_context.rs:208/212`), so they are NOT divergences and are deliberately not rows.
+
+| # | state | measured divergence | anchor | who can close it |
+| --- | --- | --- | --- | --- |
+| CC-11 | OPEN | Column-drag handle shape — the port tags its 4 column handles with a `cell-drag` class (`record_index.rs:1808`), which the reference does not; the reference has a `record-index-container-gater-for-drag-scroll` node the port lacks; drag-handle-classed nodes 5 (ref) vs 14 (port) | `rust/crates/front-app/src/record_index.rs:1808` (`cell-drag record-table-column-drag-and-drop`), also `:2356/:2524/:2610` | frontend/UI (records) lane — align the column-drag class set (add the gater / drop the extra `cell-drag`) |
+| CC-12 | OPEN | Toast stacking order — same region contract (`role=region`, `aria=Notifications`, `pos=fixed`) but the port stacks at z-index `2147483647` vs the reference `10002` | `rust/crates/front-ui/theme/generated/tokens-light.css:74` (`--t-last-layer-z-index: 2147483647`), viewport class `front-ui/src/components/toast.rs:68` | frontend/design-token lane — match the toast viewport z-index to the reference's stacking tier |
+| CC-13 | OPEN | Focus/tabindex order — port `focusableCount` 121 and `negativeTabindex` 61 vs reference 35 / 5; port's command-menu button carries `tabindex=null` while the reference button is `tabindex=0` (a row node takes the port's `tabindex=0` instead) | `rust/crates/front-app/src/command_menu.rs` (button/tabindex emission), `front-app/src/record_index.rs` (row tabindex) | frontend/UI (a11y/focus) lane — reconcile the focusable set and the button `tabindex=0` |
+| CC-14 | OPEN | Settings screen not served — the reference `/settings/workflows` renders (n2277); the port `SettingsSection` enum has **no** Workflows variant and no route, so the surface is unreachable on the port | `rust/crates/front-core/src/access_context.rs:172-185` (enum has no Workflows), generic route `front-app/src/app.rs:320` (`/settings/*rest`) | frontend/UI (settings) lane — add the workflows settings section if the reference contract is the target |
+| CC-15 | OPEN | Settings screen not served — the reference `/settings/ai-templates` renders (n2277); the port has no AiTemplates `SettingsSection` variant / route | `rust/crates/front-core/src/access_context.rs:172-185` (enum has no AI-templates) | frontend/UI (settings) lane — add the ai-templates settings section |
+
+Captures: `app-behavior/drag/{port,ref}.json` (CC-11), `app-behavior/toast/{port,ref}.json` (CC-12),
+`app-behavior/focus-cursor/{port,ref}.json` (CC-13), `frontend-pages/{port-routes,ref-workspace}.json`
+(CC-14/15). `/inbox` was checked and is **measured-equal** — both sides redirect `/inbox → /chat`
+(`ref-workspace.json` `/inbox` has `url=/chat`).
 
 ## Reference core-plane surfaces (confirmed this block, read-only probe)
 
@@ -8213,34 +8283,75 @@ decision rather than a wire change.
   `agentMessagePart`, `agentMessageReaction`, `agentTurn`) × `findOne`/`findMany` + 7 `GroupBy`.
   Capture: `mcp-ai/ref-core-roots.json`, `workflow/reach-final.json`.
 
-## CC-10 — agent core-plane ORM family (PENDING live port boot — verdict not yet fixed)
+## CC-10 — agent core-plane ORM family — CLOSED measured-equal (live, both sides)
 
-The coordinator's premise is that the port core plane has **zero** agent entity roots (agents only
-on metadata: `agentRuns`/`agentChatChannels`/`findManyAgents`/`runAgent`). My source + seed reading
-contradicts that, and I will not ship either claim unproven:
+The coordinator's premise was that the port core plane has **zero** agent entity roots (agents only
+on metadata). A **live** boot of the census-built port on a private port (never `:3040`, never
+`test-workspace.sh`) disproves it:
 
-- `query/entry/schema.rs:71-150` builds core roots for **every** workspace object
-  (`findMany`/`findOne` = camelCase(name_plural/singular), `…GroupBy`, CRUD) with **no `is_system`
-  filter** and no agent exclusion.
-- `standard_objects/definitions.rs` `STANDARD_OBJECTS` (line 15137) defines the same 7 agent
-  entities as real objects (`agentTurn` is `is_system: true`, but the generator does not filter that).
-- The seed loop `standard_objects.rs:948` iterates **all** `STANDARD_OBJECTS` with no system filter.
-- The live parity fixture DB `nudge_ui_parity.core.objectMetadata` (76 objects) already contains all
-  7 agent entities (singular+plural).
+- Reference core `/graphql` (live): **21** agent roots — 7 entities
+  (`agentChatThread`, `agentChatThreadParticipant`, `agentChatThreadTarget`, `agentMessage`,
+  `agentMessagePart`, `agentMessageReaction`, `agentTurn`) × findMany/findOne + 7 GroupBy.
+  Capture: `mcp-ai/ref-core-roots.json`, `workflow/reach-final.json`.
+- Port core `/graphql` (live `nudge_ui_parity`, :3058): the **identical 21** roots
+  (`sorted(ref)==sorted(port)`, empty diff both directions).
+  Capture: `mcp-ai/port-core-roots.json`.
+- Root generator `query/entry/schema.rs:71-150` builds findMany/findOne/GroupBy/CRUD for **every**
+  workspace object with **no `is_system` filter**; the 7 agent entities are in
+  `STANDARD_OBJECTS` (`standard_objects/definitions.rs:15137`) and are seeded
+  (`standard_objects.rs:948`; live `core.objectMetadata` carries all 7).
 
-If the booted port `/graphql` exposes the 21 agent roots → **measured-equal, NOT a divergence** (the
-coordinator's row-1 premise is wrong and the ledger must not add it). If it returns zero → this
-becomes a real `CC-10 OPEN` row with the anchor `query/entry/schema.rs:71` and both captures. Boot in
-progress (`CARGO_TARGET_DIR=/tmp/nudge-target-coverage-census`, private port, never `:3040`, never
-`test-workspace.sh`); the verdict is fixed only from the live introspection.
+This is **not a divergence** — do not add it as an open ledger row. The metadata-plane agent ops the
+coordinator listed (`agentRuns`/`agentChatChannels`/`findManyAgents`/`runAgent`) exist on **both**
+sides AND do not preclude the core-plane ORM entity roots, which also match.
+
+## Workflow READ surface — CLOSED measured-equal (live, both sides) — a closure, not a row
+
+The coordinator's ask: state the workflow tier's READ surface as closed. Measured against a **live**
+boot of the census-built port (`nudge_ui_parity`, :3058) and the **live** reference (`127.0.0.1:3001`,
+`host: app.localhost:3001`), with the **same** substring filter on both legs:
+
+- `workflowRun` core roots — reference **14**, port **14** (`findMany`/`findOne`/`GroupBy` +
+  create/update/upsert/delete/destroy/restore), `sorted(ref)==sorted(port)`, empty diff both ways.
+  Captures: `mcp-ai/port-core-roots.json`, `mcp-ai/ref-core-roots.json`.
+  - **Filter-asymmetry trap caught here**: an earlier read used a **prefix** `startswith("workflow")`
+    on the reference (3 roots) against a **substring** `workflowrun` on the port (14) and looked like a
+    divergence. Re-probing the reference with the same substring yields **14** — the surfaces match.
+  - `workflow/reach-final.json`'s `core_workflow_roots = [workflowRun, workflowRuns, workflowRunsGroupBy]`
+    is the **prefix**-filtered subset; the 14-root substring set supersedes it for this closure.
+- `WorkflowRunStatusEnum` — **7 == 7** values, same order, live both sides. `mcp-ai/port-core-roots.json`.
+- Core `skill`/`mcp` roots — **0 == 0** both planes (the skill/MCP surface is metadata-only).
+- Metadata `skill` roots — **7 == 7** (`activateSkill, createSkill, deactivateSkill, deleteSkill,
+  skill, skills, updateSkill`).
+
+This is the workflow tier's READ side fully closed with a two-sided live capture on every leg. The
+run-status **enum shape** closes here; the run-status **value of an actual run** does NOT — that is a
+ceiling (see the ceiling list), because neither side can produce a real run outcome without mutating
+the reference.
+
+**Related core-plane confirmations (live, both sides):**
+- Port core skill roots = **0**, mcp roots = **0**; reference core skill = **0**, mcp = **0** — the
+  skill/MCP surface is metadata-plane only on both. No divergence. `mcp-ai/port-core-roots.json`,
+  `mcp-ai/ref-core-roots.json`.
+- **`WorkflowRunStatusEnum`** re-verified against a **live port probe** (not the earlier `#[cfg(test)]`
+  fixture): port live = `NOT_STARTED, RUNNING, COMPLETED, FAILED, ENQUEUED, STOPPING, STOPPED` ==
+  reference live, same 7, same order. `mcp-ai/port-core-roots.json`.
+  - Evidence correction: my first pass cited `graphql.rs:8105-8112` + pin `:8756-8766` for the port
+    side; those are inside `#[cfg(test)] mod tests` (`graphql.rs:6139`). The **live** port capture
+    replaces that — the enum is emitted at runtime from the seeded `workflowRun.status` options, so
+    the measured-equal verdict stands, now wire-backed on both sides.
+  - A first `:3057` read of "no workflowRun roots / no enum" was a **query artifact** — a combined
+    `__schema`+`__type` multi-root operation the port parser rejects. A single-root query returns the
+    full set (`workflowRun`, `workflowRuns`, `workflowRunsGroupBy` + CRUD).
 
 ## Newly measured this block (reach-expansion) — NOT divergences, closures
 
-- **`WorkflowRunStatusEnum` now measured-equal**: reference core plane (live `/graphql`)
-  = ENUM with 7 values `NOT_STARTED, RUNNING, COMPLETED, FAILED, ENQUEUED, STOPPING, STOPPED`
-  (`workflow/reach-final.json`, `workflow/reach-deep.json`); port core = same 7
-  (`rust/crates/server/src/query/entry/graphql.rs:8105-8112` + pin `:8756-8766`; filter
-  `schema.rs:1425`). Settles the run-status NOT-MEASURED row without product work.
+- **`WorkflowRunStatusEnum` measured-equal (live both sides)**: reference core (live `/graphql`)
+  = ENUM with 7 values `NOT_STARTED, RUNNING, COMPLETED, FAILED, ENQUEUED, STOPPING, STOPPED`;
+  port core (live boot, `nudge_ui_parity`) = the same 7 in the same order
+  (`mcp-ai/port-core-roots.json`). The earlier `#[cfg(test)]` fixture/pin
+  (`graphql.rs:8105-8112`, `:8756-8766`) is superseded by the live capture. Settles run-status
+  without product work.
 - **Reference action types actually exposed = 23**, matching the port registry exactly
   (`workflow/reach-actiontypes-ref.json`). The `WorkflowActionType` enum is a **metadata-plane**
   type (core `/graphql` __type returns null; `/metadata` returns the 23).
@@ -8269,12 +8380,138 @@ progress (`CARGO_TARGET_DIR=/tmp/nudge-target-coverage-census`, private port, ne
 | Toast item DOM / reference live snackbar | **Yes — non-mutating trigger exists.** | Fire a clipboard-only action (e.g. copy-record-link) that shows a toast without writing a row, then capture the item node on both sides; region contract is already measured-equal. |
 | Port dashboard id (Tier 4) | **Yes — fixture seed, not product.** | Read an existing dashboard record id via a non-mutating query and navigate to it; the dashboard route renders once a valid id is supplied. |
 
-Net: of the original 5 not-measured, **run-status now settles (measured-equal)**; **2 remain
-blocked on the dry-run-endpoint product decision** (Handlebars per-step, MCP_TOOL execution);
-**2 are non-mutating measurement gaps** (pixel capture via an attached viewport, dashboard id via an
-existing-record read) that need no product change.
-<!-- END GENERATED coverage-census-rows -->
+Net: of the original 5 not-measured, **run-status ENUM shape now settles (measured-equal, see the
+workflow READ closure)**; **2 remain blocked on the dry-run-endpoint product decision** (Handlebars
+per-step, MCP_TOOL execution); **2 are non-mutating measurement gaps** (pixel capture via an attached
+viewport, dashboard id via an existing-record read) that need no product change.
 
+## Ceilings — items that cannot be measured without mutating the reference (with proof)
+
+Proof artifact: `workflow/no-dryrun-proof.json`. The reference's **full live root census** (995 roots:
+core 534 + metadata 461, token minted through the tracked `mint-reference-token.py`) was grepped for
+`dry` / `preview` / `simulate` / `test` / `execute`. The only hits are:
+
+- `executeOneLogicFunction` — runs a **code** step, not a template/MCP step, and needs a real function.
+- `getAiSystemPromptPreview`, `gettingStartedWorkflowPreviews` — **preview cards**, not a workflow run.
+- `previewMessageCampaignAudience`, `previewMessageCampaignSend` — **campaign** previews, not workflow.
+- `sendMessageCampaignTest` — a campaign **send** (mutating), not a read.
+
+There is **no** root that renders a workflow step or reports a `WorkflowRun`'s outcome from inputs
+alone, so these are genuine ceilings — no read-only path exists on either side:
+
+1. **Handlebars / per-step variable resolution** — the rendered value of a step exists only inside a
+   real run; the reference is read-only, so it cannot be observed. Source shows both sides are
+   dotted-path brace resolvers (`workflow/variable/template.rs:96` vs twenty-shared `resolveInput`),
+   which is a **source-derived** contract, not a wire parity.
+2. **MCP_TOOL step execution semantics** — dispatching opens an outbound client to a live MCP server;
+   triggering it mutates external state. Cannot be observed without a mutation or a dry-run endpoint.
+3. **A workflow run's status VALUE** (the runtime transition of `WorkflowRunStatusEnum`, distinct from
+   the enum **shape** which closed 7==7) — needs a real run to advance, which the read-only reference
+   cannot produce.
+
+**Discrepancy reconciled honestly:** the coordinator's own grep reported the hits as
+`agentRuns / agentRunInsights / agentRunSummaries / workflowRun(s) / workflowRunsGroupBy / enum` (all
+**read** roots — none is a dry-run). My grep (`no-dryrun-proof.json`) additionally names the
+`execute*`/`preview*`/`*Test` roots above. The two agree on the conclusion: **none of them renders a
+workflow step or reports a run's outcome from inputs alone**, so the three items stay ceilings. The
+open question that would convert them into measurements is a **port-side dry-run endpoint** — a product
+decision, recorded in CC-1 and the classification table above.
+
+---
+
+# Backend census (2026-12-05 next block) — webhooks, events, job queue, migrations, permissions
+
+The objective's backend scope names five surfaces the four frontend/GraphQL tiers never covered:
+**webhooks, events, job queue, migrations, permission rules**. Same method: reference = live read-only
+Twenty 2.61.0 at `127.0.0.1:3001` (Host = the parity workspace subdomain); port = the census-built binary
+booted on a private port against `nudge_ui_parity` (read-only schema introspection + read-only DB). No
+product code changed. Migrations are a pure two-sided DB read (no boot); the four GraphQL tiers are
+two-sided live `/metadata` introspection (booted port vs live reference).
+
+## TIER 5 — MIGRATIONS (schema parity) — measured two-sided, no build required
+
+**Env fingerprint:** single Postgres `infra-db-1` @ `127.0.0.1:5432`; reference DB `twenty_ref` (read-only,
+NEVER altered), port DB `nudge_ui_parity`; captured 2026-12-05. The reference parity workspace is
+`workspace_17jjf9u2w16ju9hkk0noxopgi` (41 tables); the port's fully-provisioned parity workspace is
+`workspace_51n8pnntqxxbuzejsyqz4ltnn` (41 tables). Both carry a shared fixture table `_probe` (present in
+BOTH — not a real Twenty table, excluded from the "real" count). Baseline artifact: the repo-tracked
+`rust/baseline/workspace-schema-2.61.0.sql`.
+
+| item | reference (capture) | port file:line / source | verdict | port capture |
+| --- | --- | --- | --- | --- |
+| Workspace object tables | `workspace_17jjf9u2` = **41** tables (40 real + `_probe`) | live port `workspace_51n8` = **41**, same table set | **measured-equal** | DB `information_schema` diff 0 |
+| Workspace columns (full signature: type + nullability + varchar length) | **880** columns | **880** columns, `diff` of `table.col | type | null | len` = **0 lines** | **measured-equal** | DB dump |
+| Core shared tables (81 tables both sides) | 81 core tables | 81 shared, **0** per-table column differences | **measured-equal** on the shared set | DB dump |
+| Core tables absent on port | `_typeorm_migrations`, `_typeorm_generated_columns_and_materialized_views` | port is Rust, no TypeORM — uses its own migration mechanism | **diverges (architectural)** — ORM bookkeeping tables, NOT object-model divergence | `queue MIG-1` |
+| Core tables extra on port | (absent) | `queueJob` (30 cols), `databaseEvent` (18 cols), `messageView`, `shortLinkClick` | **diverges** — port SQL-backed queue/event persistence the reference keeps elsewhere (Redis/BullMQ, no core table) | `queue MIG-2` |
+| Baseline-vs-live fidelity | reference has `accessGroupState` | tracked `workspace-schema-2.61.0.sql` declares **39** tables; live port workspace has **40 real** (`+accessGroupState`) | **diverges** — the tracked baseline dump is one table short of what the port actually migrates AND of the reference | `queue MIG-3` |
+
+The workspace object schema (the part that matters for record parity) is a clean **measured-equal**:
+byte-for-byte identical tables and column signatures on both sides. The core-plane differences are real
+but explainable: the port drops two TypeORM bookkeeping tables and adds four of its own persistence
+tables (a SQL job queue, a SQL database-event audit, message view, short-link click). The one actionable
+finding is **MIG-3**: the repo's own `workspace-schema-2.61.0.sql` baseline is stale by `accessGroupState`
+relative to both the live port and the reference.
+
+## TIER 6 — WEBHOOKS (metadata plane, live two-sided)
+
+Reference side (live, `/metadata` introspection): webhook roots `webhook`, `webhooks` (query) +
+`createWebhook`, `deleteWebhook`, `updateWebhook` (mutation); type **`Webhook`** fields
+`id, targetUrl, operations, description, secret, applicationId, createdAt, updatedAt, deletedAt, role`;
+**`CreateWebhookInput`** input fields `id, targetUrl, operations, description, secret, roleId`.
+Port side (live booted `/metadata`) + source anchors below.
+
+## TIER 7 — EVENTS (metadata plane, live two-sided)
+
+Reference subscriptions (live, the only subscription roots on either plane): `onEventSubscription`,
+`logicFunctionLogs`, `onAgentChatEvent`, `eventLogsLive`, `exportRecords` (5 total). Event message shape
+type **`EventSubscription`** fields `eventStreamId, objectRecordEventsWithQueryIds, metadataEvents,
+queueJobEvents`; **`ObjectRecordEvent`** fields `action, objectNameSingular, recordId, userId,
+workspaceMemberId, properties`; **`MetadataEvent`** fields `type, metadataName, recordId, properties,
+updatedCollectionHash`. Port side live + `queue/databaseEvent` persistence (`webhook/../query/entry/record_events.rs`).
+
+## TIER 8 — JOB QUEUE (metadata plane + port core table, live two-sided)
+
+Reference roots (live): `getJobs`, `enqueueJobs`, `TriggerAddPeopleToMessageListJob`,
+`findInstall/Uninstall/UpgradeApplicationJobStatus`. Types **`JobStatus`** fields `jobId, state,
+attemptsMade, failedReason, progress, enqueuedAt, startedAt, finishedAt`; **`JobState`** ENUM
+`COMPLETED, FAILED, ACTIVE, WAITING, DELAYED, PRIORITIZED, WAITING_CHILDREN`; **`EnqueueJobsResult`**
+fields `enqueued, logicFunctionUniversalIdentifier, enqueuedJobsCount, jobIds, jobs, availableBytes`.
+Port side live + `core.queueJob` table (30 cols, listed above).
+
+## TIER 9 — PERMISSION RULES (metadata plane, live two-sided)
+
+Reference roots (live): queries `getPermissionFlags`, `recordPermissions`; mutations
+`upsertObjectPermissions`, `upsertFieldPermissions`, `upsertRowLevelPermissionRules`,
+`upsertPermissionFlags`, `approveApplicationIframeMediaPermissions`, `updateWorkspaceIframeMediaPermissions`.
+Types: **`ObjectPermission`** `objectMetadataId, canReadObjectRecords, canUpdateObjectRecords,
+canSoftDeleteObjectRecords, canDestroyObjectRecords, unreadableFields, uneditableFields,
+rowLevelPermissionPredicates, rowLevelPermissionPredicateGroups`; **`FieldPermission`** `id,
+objectMetadataId, fieldMetadataId, roleId, rowLevelPermissionPredicateGroupId, canReadFieldValue,
+canUpdateFieldValue`; **`RowLevelPermissionRule`** `id, objectMetadataId, canCreateRecords,
+canReadRecords, canUpdateRecords, canSoftDeleteRecords, canDestroyRecords`; **`PermissionFlag`** `id,
+universalIdentifier, key, label, description, icon, permissionType, applicationId, createdAt, updatedAt`.
+Port side live.
+
+### Backend divergence rows (open-task convention)
+
+| # | state | measured divergence | anchor | who can close it |
+| --- | --- | --- | --- | --- |
+| CC-16 | OPEN | Tracked workspace baseline is one table short of what the port actually migrates and of the reference — `workspace-schema-2.61.0.sql` declares **39** tables but the live parity workspace has **40** real tables (`+accessGroupState`, present in both ref `workspace_17jjf9u2` and port `workspace_51n8`) | `rust/baseline/workspace-schema-2.61.0.sql` (39 CREATE TABLE); live `nudge_ui_parity.workspace_51n8pnntqxxbuzejsyqz4ltnn.accessGroupState` | migrations/baseline owner — re-dump the baseline to include `accessGroupState` so the tracked artifact matches the provisioned schema |
+| CC-17 | OPEN-EVIDENCE | Core-plane extra tables on the port vs the reference — the port persists a SQL job queue and a SQL event audit the reference keeps outside core: port-only `queueJob` (30 cols), `databaseEvent` (18 cols), `messageView`, `shortLinkClick`; reference-only `_typeorm_migrations`, `_typeorm_generated_columns_and_materialized_views` | port core tables (`information_schema` on `nudge_ui_parity.core`); no single `.rs` (schema built in `query/...` migration + `queue/`, `webhook/queue.rs`) | architecture owner — decide whether these are intentional port storage choices (then document them as a known, non-parity divergence) or must move to Redis like the reference |
+
+### Backend CEILING — webhook delivery wire contract
+
+| # | state | measured item | port source (derived) | why CEILING |
+| --- | --- | --- | --- | --- |
+| CC-18 | CEILING | Webhook DELIVERY contract — outbound HTTP method, headers, signature scheme, payload body. | `webhook/sender.rs:127` POST + `:128` `application/json`, `:140-150` `X-Twenty-Webhook-Timestamp/Signature/Nonce/Delivery-Id`; `webhook/signature.rs:5-14` HMAC-**SHA256** (`Hmac<Sha256>`); payload built in `webhook/payload.rs` with `event_id` | The reference's *delivered* request is observable only by firing a real delivery — that POSTs to an external URL and mutates external state, on a strictly read-only reference. No read-only capture of the reference's sent headers/body exists. The port's own contract is **source-derived** (not a two-sided wire parity); closing it needs a port-side capture endpoint or a controlled listener (a product decision). The reference webhook CONFIG surface (`Webhook` type fields) IS measured two-sided (Tier 6). |
+
+Note the header-name signal: the port signs with `X-Twenty-Webhook-Signature`. Whether the reference uses
+the same header name is **NOT measured** — it is only observable from the reference's outbound request,
+which cannot be read without firing a delivery. So this is recorded as a **CEILING**, explicitly **not** a
+`diverges`: claiming a header mismatch here would require a two-sided capture this census cannot take
+read-only.
+<!-- END GENERATED coverage-census-rows -->
 <!-- BEGIN GENERATED front-ui-rows -->
 ## How to splice this file into `rust/UI_PARITY.md`
 
@@ -8288,7 +8525,7 @@ marker pair except operation 1, which replaces prose inside the `ui-parity-diff`
 
 | # | operation | ledger location | source section below |
 |---|---|---|---|
-| 1 | **REPLACE** the five-line bullet claiming a second frontend lane (`feature/front-ui-redo`, `.worktrees/front-ui-redo`, `85a68c56`) — verbatim target and replacement text below | inside `BEGIN/END GENERATED ui-parity-diff`, the last bullet of the *Instrument state* list (`origin/main` `rust/UI_PARITY.md:7559`–`:7563`, immediately before the blank line and `## Next block`) | the retraction text is in `rust/parity/frontui/ui-parity-diff.md`, same list |
+| 1 | **REPLACE** the five-line bullet claiming a second frontend lane (`feature/front-ui-redo`, `.worktrees/front-ui-redo`, `85a68c56`) — verbatim target and replacement text below | inside the ledger's `ui-parity-diff` generated block, the last bullet of the *Instrument state* list (`origin/main` `rust/UI_PARITY.md:7559`–`:7563`, immediately before the blank line and `## Next block`) | the retraction text is in `rust/parity/frontui/ui-parity-diff.md`, same list |
 | 2 | **REPLACE** *The created-by cell … the actor name is trimmed* | the section heading reads `### The created-by cell (front-ui lane, 2026-12-05) — the actor name is trimmed; the two-sided bytes are measured` | *The created-by cell … rendered raw* |
 | 3 | **REPLACE** *The motion tier — `GENERATED motion-parity-diff`* (the version whose table reads 11/11/11/21 and whose last paragraph says the build window was closed) | the section ending before *The objects family* | *The motion tier* |
 | 4 | **ADD** five sections: *The Tier 3 / Tier 4 census divergences* + *The command menu's ARIA* + *The file-upload and record-permissions plane* + *The name cell opens the full record page* + *The flip proof for the census rows* | after the motion section | those five headings |
@@ -8393,6 +8630,28 @@ reference parity workspace serves carries `createdByName = ' '` (people and comp
 fixture cannot be changed on a read-only host. What is measured is the component contract above; the
 `System` row is therefore recorded as *derived from the reference's own initial+raw-name behaviour*, not as
 a two-sided byte, and this lane does not claim a closure it cannot capture.
+
+**Re-measured after the reference's parity data changed (same day, later run).** The reference host was
+re-seeded between captures, so the cell probe was run again against the live reference and the port
+(`/tmp/fui-cell2/cell2-{reference,port}.json`, `CELL_PROBE_PORT_RC=0`, `run-cell-probe.sh` with an
+explicit `PROBE_SCRIPT`): the reference's created-by cell reads `'- '` = `[45, 32]` on **both** people
+(`n=8`) and companies (`n=14`), and the port reads the identical `'- '` = `[45, 32]`, while each side's
+label chip is initial + raw name (`'BBob Diaz'` = `[66, 66, 111, 98, 32, 68, 105, 97, 122]`,
+`'IInitech'` = `[73, 73, 110, 105, 116, 101, 99, 104]`). The port's renderer is the reason
+(`record_index.rs:1706`-`:1733`: `<Avatar name>` **plus** `{label}` with `label = name.clone()`), so the
+cell is initial + raw name: a NULL/absent creator gives `-` (len 1), a whitespace-only one gives `- `
+(len 2), and a literal `System` would give `SSystem` on **both** planes.
+
+**Why the named half cannot be measured, with the census rather than an assertion.** The reference's
+parity workspace holds no non-blank creator at all (`person` = 1 row with `createdByName` of length 1;
+`company` = 10 rows, 8 NULL and 2 of length 1; `task`/`note`/`opportunity` = 0 rows), and four *other*
+reference workspaces do carry non-blank creators (5, 3, 11 and 3 rows) but my parity account has
+**0 member rows** in them — reaching them means signing in there, which can provision a membership, and
+the reference is read-only. So the `- - - System` table has no capturable witness on this machine: the
+`NULL` and blank legs are measured (and equal), the named leg is derived from the port's own code path,
+and it is labelled that way in the table above. If the named leg is to be closed, the cheapest route is a
+port-side row seeded with a literal creator name (`nudge_ui_parity` is writable) measured against the
+reference's chip geometry, not a re-assertion of the table.
 
 ### The caret colour (front-ui lane, 2026-12-05) — the Tier 3 census row, closed two-sided
 
@@ -8610,13 +8869,6 @@ ends `FLIP_DONE every census leg went red and restored green` with `CENSUS_FLIP_
 `git status` after the run shows no `.rs` difference — the tree the pins pass on is the tree that gets
 pushed.
 <!-- END GENERATED front-ui-rows -->
-
-
-
-
-
-
-
 The managed block is the batch U pre-merge snapshot (2026-12-03, artifact
 `rust/parity/backend/api-surface-diff-2026-12-03-batchU-seeded.json`), measured the way
 `differ-fidelity-run.sh` prescribes: `rust/target/debug/nudge-server` built 17:54 (the tree is main

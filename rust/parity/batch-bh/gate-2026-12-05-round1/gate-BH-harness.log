@@ -1,12 +1,12 @@
 Reusing the metadata redis already answering on 6401
 Running workspace tests against the shared database nudge_workspace_test on 127.0.0.1:5432 (recreated by the next run), redis 6386 and metadata redis redis://127.0.0.1:6401/15
    Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/server)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 23.34s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.71s
    Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/server)
    Compiling nudge-front-core v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-core)
    Compiling nudge-front-ui v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-ui)
    Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-app)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 49.88s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.19s
      Running unittests src/lib.rs (target/debug/deps/nudge_core-00f8b03e3db2d58f)
 
 running 5 tests
@@ -20,7 +20,7 @@ test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
      Running unittests src/main.rs (target/debug/deps/nudge_front_app-704562352536ca54)
 
-running 534 tests
+running 538 tests
 test app::tests::a_stored_choice_overrides_the_system_scheme ... ok
 test app::tests::gallery_route_renders_title_link_and_both_themes ... ok
 test app::tests::the_server_url_prefers_the_stored_override_then_the_page_origin ... ok
@@ -306,7 +306,8 @@ test record_filters::tests::many_to_one_relations_filter_the_join_column ... ok
 test record_filters::tests::operator_allowlists_follow_metadata_types ... ok
 test record_filters::tests::operators_round_trip_and_only_empty_operators_need_no_value ... ok
 test record_filters::tests::scalar_and_composite_text_filters_use_the_expected_shapes ... ok
-test record_index::tests::a_created_by_cell_renders_the_dash_without_a_blank_actor_name ... ok
+test record_index::tests::a_created_by_cell_keeps_a_whitespace_only_actor_name_raw ... ok
+test record_index::tests::a_created_by_cell_renders_the_dash_and_the_raw_actor_name ... ok
 test record_index::tests::a_dragged_row_leaves_a_dimmed_source_and_a_following_clone ... ok
 test record_index::tests::a_numeric_cell_renders_the_reference_empty_display ... ok
 test record_index::tests::a_position_cell_renders_the_reference_empty_display ... ok
@@ -325,7 +326,6 @@ test record_index::tests::a_row_dropped_on_its_own_seam_is_not_moved ... ok
 test record_index::tests::a_seam_below_a_neighbour_feeds_the_record_row_drop_decision ... ok
 test record_index::tests::a_sortless_view_orders_by_position_only ... ok
 test record_index::tests::a_ts_vector_cell_renders_the_reference_empty_display ... ok
-test record_index::tests::a_whitespace_only_actor_name_falls_to_the_dash_like_an_absent_one ... ok
 test record_index::tests::ad_hoc_kanban_keeps_kanban_type_when_index_is_only_the_metadata_fallback ... ok
 test record_index::tests::an_empty_search_sends_no_filter_at_all ... ok
 test record_index::tests::an_object_without_any_orderable_field_defaults_to_created_at_desc ... ok
@@ -376,6 +376,7 @@ test record_index::tests::the_frozen_column_rules_are_live_and_carry_the_measure
 test record_index::tests::the_keyboard_drag_highlights_the_seam_the_reference_measures ... ok
 test record_index::tests::the_label_identifier_cell_renders_the_avatar_chip_and_the_actor_cell_falls_back ... ok
 test record_index::tests::the_loading_state_renders_skeleton_rows_instead_of_a_text_label ... ok
+test record_index::tests::the_name_cell_opens_the_full_record_page_like_the_reference ... ok
 test record_index::tests::the_name_sort_expands_from_the_person_full_name_metadata_type ... ok
 test record_index::tests::the_name_sort_stays_scalar_when_the_label_field_is_text ... ok
 test record_index::tests::the_page_title_shows_no_record_count ... ok
@@ -407,6 +408,7 @@ test record_merge::tests::selection_order_is_stable_and_duplicate_ids_do_not_cha
 test record_merge::tests::survivor_route_renders_the_record_show_page_not_the_index ... ok
 test record_merge::tests::the_preview_lists_child_records_outside_the_field_grid ... ok
 test record_merge::tests::the_preview_selection_asks_for_child_records_and_the_commit_one_does_not ... ok
+test record_merge::tests::the_record_permissions_query_rides_the_metadata_plane ... ok
 test record_order::tests::a_missing_direction_falls_back_to_asc_nulls_last ... ok
 test record_order::tests::a_relation_without_a_related_label_identifier_falls_back_to_the_fk ... ok
 test record_order::tests::a_requested_full_name_sub_field_leads_the_pair ... ok
@@ -548,6 +550,8 @@ test tests::drawer_tab_strip_carries_the_reference_switcher_tokens ... ok
 test tests::reduced_motion_rules_remove_the_matching_component_transitions ... ok
 test tests::the_add_new_band_flows_inside_the_body_and_the_tail_band_follows_the_footer ... ok
 test tests::the_boot_shell_paints_the_body_with_the_tertiary_token_of_each_scheme ... ok
+test tests::the_caret_draws_in_the_reference_primary_font_colour ... ok
+test tests::the_command_menu_carries_no_listbox_or_option_roles ... ok
 test tests::the_keyboard_row_step_drives_the_row_focus_hook ... ok
 test tests::the_toast_layer_carries_the_reference_stack_and_icon_layout ... ok
 test tests::upstream_motion_layer_is_bundled_with_reduced_motion ... ok
@@ -556,7 +560,7 @@ test view_query::tests::named_view_filters_map_composites_relations_and_negative
 test view_query::tests::named_view_filters_skip_grouped_relative_unknown_and_duplicate_rules ... ok
 test view_query::tests::named_view_sorts_use_metadata_types_direction_and_position_tiebreaker ... ok
 
-test result: ok. 533 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 537 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.15s
 
      Running unittests src/lib.rs (target/debug/deps/front_core-2ce5899c88462800)
 
@@ -909,17 +913,17 @@ test tokens::tests::squircle_blocks_are_byte_equal_to_fixture ... ok
 test tokens::tests::squircle_radii_double ... ok
 test tokens::tests::token_counts_match_upstream ... ok
 
-test result: ok. 173 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 173 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
 
      Running unittests src/bin/gen-tokens.rs (target/debug/deps/gen_tokens-d97eb8007f69004f)
 
 running 0 tests
 
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running unittests src/lib.rs (target/debug/deps/nudge_server-69198dc0f6a80ab9)
 
-running 2710 tests
+running 2714 tests
 test ai::access::db_tests::a_record_share_reaches_a_thread_the_role_cannot_see ... ok
 test ai::access::db_tests::an_owner_of_a_private_thread_needs_the_owner_share ... ok
 test ai::access::db_tests::the_role_leg_needs_the_ai_flag_and_skips_private_threads ... ok
@@ -1313,6 +1317,7 @@ test auth::onboarding::tests::workspace_user_variables_override_user_global_and_
 test auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame ... ok
 test auth::routes::tests::client_metadata_document_keeps_a_configured_base_without_a_trailing_slash ... ok
 test auth::routes::tests::client_metadata_document_matches_the_reference_contract ... ok
+test auth::routes::tests::every_dropped_auth_path_answers_the_cannot_route_frame_over_the_wire ... ok
 test auth::routes::tests::the_api_key_flows_are_routed_on_the_metadata_plane_only ... ok
 test auth::routes::tests::the_check_user_flow_is_routed_on_the_metadata_plane_only ... ok
 test auth::routes::tests::the_credentials_to_login_token_flow_is_routed_on_the_metadata_plane_only ... ok
@@ -1794,6 +1799,7 @@ test metadata::api::handlers::tests::the_object_create_drops_foreign_key_aggrega
 test metadata::api::handlers::tests::the_public_workspace_and_sign_in_roots_are_the_unauthenticated_ones ... ok
 test metadata::api::handlers::tests::the_public_workspace_data_root_answers_the_reference_discriminator ... ok
 test metadata::api::handlers::tests::the_renew_token_root_rotates_the_pair_and_refuses_a_bogus_app_token ... ok
+test metadata::api::handlers::tests::the_sign_up_in_workspace_root_carries_the_reference_refusal_ladder ... ok
 test metadata::api::handlers::tests::view_names_only_replace_the_labels_the_object_provides ... ok
 test metadata::api::handlers::tests::view_paging_honors_frontend_limits_and_enforces_collection_caps ... ok
 test metadata::api::handlers::tests::view_paging_rejects_invalid_combinations_consistently ... ok
@@ -2249,7 +2255,6 @@ test query::entry::graphql::tests::group_by_introspection_exposes_the_plural_roo
 test query::entry::graphql::tests::group_by_order_resolves_dimensions_and_forces_aggregate_selection ... ok
 test query::entry::graphql::tests::group_by_rejects_field_types_upstream_cannot_group ... ok
 test query::entry::graphql::tests::introspection_declares_the_relation_scalar_siblings_of_an_object ... ok
-test query::entry::graphql::tests::introspection_declares_the_upload_mutation_contract ... ok
 test query::entry::graphql::tests::introspection_declares_the_upstream_file_object_output_shape ... ok
 test query::entry::graphql::tests::introspection_hides_the_morph_head_from_objects_and_connection_aggregates ... ok
 test query::entry::graphql::tests::introspection_marks_blocknote_input_fields_deprecated ... ok
@@ -2259,7 +2264,6 @@ test query::entry::graphql::tests::nested_record_typenames_follow_field_types_an
 test query::entry::graphql::tests::record_event_streams_drop_records_each_subscriber_cannot_read ... ok
 test query::entry::graphql::tests::record_event_streams_mask_the_fields_each_subscriber_cannot_read ... ok
 test query::entry::graphql::tests::record_permission_results_require_read_access_for_update_and_delete ... ok
-test query::entry::graphql::tests::record_permissions_introspection_matches_the_frontend_target_contract ... ok
 test query::entry::graphql::tests::record_roots_declare_the_measured_reference_arguments ... ok
 test query::entry::graphql::tests::required_id_reports_the_reference_missing_argument_envelope ... ok
 test query::entry::graphql::tests::required_object_reports_the_reference_missing_argument_envelope ... ok
@@ -2279,13 +2283,17 @@ test query::entry::graphql::tests::the_core_plane_keeps_the_answer_root_out_of_t
 test query::entry::graphql::tests::the_core_plane_publishes_no_abort_root_because_the_reference_ships_none ... ok
 test query::entry::graphql::tests::the_core_plane_refuses_current_workspace_because_the_reference_declares_it_on_metadata ... ok
 test query::entry::graphql::tests::the_core_plane_splits_its_writers_between_the_framework_and_the_engine ... ok
+test query::entry::graphql::tests::the_core_query_table_publishes_no_record_permissions_because_the_carrier_is_metadata ... ok
 test query::entry::graphql::tests::the_core_root_catalog_matches_the_roots_the_handler_serves ... ok
+test query::entry::graphql::tests::the_core_schema_answers_no_metadata_plane_upload_or_permission_type ... ok
 test query::entry::graphql::tests::the_core_schema_hides_the_search_family_because_the_reference_publishes_neither_the_root_nor_the_types ... ok
+test query::entry::graphql::tests::the_core_schema_publishes_no_upload_contract_because_the_reference_declares_it_on_metadata ... ok
 test query::entry::graphql::tests::the_core_writer_follows_the_answer_the_client_receives ... ok
 test query::entry::graphql::tests::the_create_roots_declare_the_reference_argument_order ... ok
 test query::entry::graphql::tests::the_cursor_types_are_declared_as_scalars_without_members ... ok
+test query::entry::graphql::tests::the_dropped_roots_stay_declared_on_the_metadata_carrier ... ok
 test query::entry::graphql::tests::the_enum_filter_family_publishes_the_reference_operator_set_over_its_own_enum ... ok
-test query::entry::graphql::tests::the_file_upload_core_roots_stay_served_because_the_shipped_front_caller_reads_them ... ok
+test query::entry::graphql::tests::the_file_upload_roots_leave_the_core_surface_because_the_reference_declares_them_on_metadata ... ok
 test query::entry::graphql::tests::the_files_limit_validation_error_reaches_the_client_with_the_upstream_extensions ... ok
 test query::entry::graphql::tests::the_live_core_entry_hides_the_morph_head_and_answers_the_reference_column_error ... ok
 test query::entry::graphql::tests::the_numeric_core_filters_keep_the_non_empty_list_operand_and_the_field_reference_operators ... ok
@@ -2354,7 +2362,7 @@ test query::entry::schema::tests::the_morph_head_stays_out_of_the_core_sdl_decla
 test query::entry::schema::tests::the_plain_connection_sdl_declares_the_reference_aggregate_fields ... ok
 test query::entry::schema::tests::the_relation_classifier_splits_heads_from_children_and_plain_relations ... ok
 test query::entry::schema::tests::the_sdl_declares_files_fields_as_the_upstream_file_object_list ... ok
-test query::entry::schema::tests::the_sdl_declares_the_upload_mutation_contract ... ok
+test query::entry::schema::tests::the_sdl_drops_the_metadata_plane_upload_roots_and_keeps_the_file_object ... ok
 test query::entry::schema::tests::the_sdl_surface_types_filter_input_members_as_the_reference_does ... ok
 test query::entry::workspace_cache::db_tests::cached_workspace_is_reused_until_metadata_moves ... ok
 test query::filter::arg_processor::tests::array_and_multi_select_groups_use_membership_operators ... ok
@@ -3631,7 +3639,7 @@ test workspace_migrations::tsvector::tests::uuid_columns_cast_to_text ... ok
 test workspace_migrations::worker::tests::backoff_gate_blocks_only_until_the_delay_elapses ... ok
 test workspace_migrations::worker::tests::poll_constants_match_the_upstream_cadence_scale ... ok
 
-test result: ok. 2710 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 424.27s
+test result: ok. 2714 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 480.78s
 
      Running unittests src/main.rs (target/debug/deps/nudge_server-68d2afb443daf286)
 
