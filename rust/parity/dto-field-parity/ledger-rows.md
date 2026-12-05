@@ -30,9 +30,14 @@ reading the port's schema cannot tell what these roots return.
 anchor: `rust/parity/dto-field-parity/root-type-texts-2026-12-06.txt` (ROOT_TYPE_TEXTS window
 `:4599-5207`, 362 entries, 46 of the 52 roots absent) and
 `rust/parity/dto-field-parity/root-return-type-two-sided-2026-12-06.json` (reference names the
-return type for 52/52; port live names it for 0/52; 46/52 have no type node at all). The 14 types
-behind those 38 field-count-identical pairs are `Object` 32, `Role` 27×4, `CommandMenuItem` 25×5,
-`NavigationMenuItem` 24×7, `ViewField` 19, `WorkspaceMember` 16, `ViewFilter` 13×2,
+return type for 52/52; port live names it for 0/52; 46/52 have no type node at all). **Re-derived after
+main moved** (tip `9ec328c4`, containing `origin/main` `316c2363`) by loading the differ's own
+`parse_port_metadata()` instead of my regex: `noEdge = 46 roots / 703 units / 20 distinct types`, and
+the whole replay still reproduces the published cells — `richRoots=409`, `paired=357`,
+`fieldUnits=nameHits=3802`, `chargedUnits=760`
+(`rust/parity/dto-field-parity/root-return-type-leg-2026-12-06.json`). BM6 changed neither count. The
+14 types behind those 38 field-count-identical pairs are `Object` 32, `Role` 27×4, `CommandMenuItem`
+25×5, `NavigationMenuItem` 24×7, `ViewField` 19, `WorkspaceMember` 16, `ViewFilter` 13×2,
 `ViewFieldGroup` 12×5, `ObjectPermission` 10, `ViewGroup` 9×6, `ViewFilterGroup` 9×2,
 `FieldPermission` 7, `RolePermissionFlag` 3, `Analytics` 1 = 647 units.
 
@@ -40,21 +45,33 @@ owner: meta-converge (MC) — `selection.rs` is theirs; the fix is the 46 edges,
 
 ### DT-2 | OPEN
 
-divergence: 6 roots DO declare the edge in `ROOT_TYPE_TEXTS`
-(`selection.rs:4605` `createValidationRule -> ValidationRule!`, `:4610` `createWebhook ->
-Webhook!`, `:4614` `deleteValidationRule`, `:4616` `deleteWebhook`, `:4621` `updateValidationRule`,
-`:4626` `updateWebhook`) yet the served plane answers the root's type text as the bare string
-`"!"` — the `NON_NULL` wrapper survives and the inner type name is dropped. The source half and the
-live half therefore disagree about the same root, and the differ's pairing (`api-surface-diff.py:5127`)
-resolves to nothing: 57 field units + 6 type units charged.
+divergence: **corrected mechanism (re-derived 2026-12-06 on tip `9ec328c4` with the differ's own
+`parse_port_metadata()`).** 6 roots DO declare the edge in `ROOT_TYPE_TEXTS`
+(`selection.rs:4605` `createValidationRule`, `:4610` `createWebhook`, `:4614` `deleteValidationRule`,
+`:4616` `deleteWebhook`, `:4621` `updateValidationRule`, `:4626` `updateWebhook`) and the differ DOES
+resolve a name from it — `:5127` reads `port_op["returnNamedType"]`, built at `:862-864` from the text
+`Webhook!` / `ValidationRule!` — so these are not DT-1's missing-edge case. They are charged because the
+resolved name has **no `typeRegistry` entry**: `registry_types.get(port_type_name or "")` at `:5130`
+returns `None` for both names (verified absent from the 248 registry keys on this tip), `port_fields`
+stays empty, and the block charge at `:5137-5141` bills the reference type's whole field list —
+3×10 (`Webhook`) + 3×9 (`ValidationRule`) = **57 field units + 6 type units**.
 
-anchor: `rust/parity/dto-field-parity/root-return-type-two-sided-2026-12-06.json` — for each of the
-6, `portSourceText="Webhook!"`/`"ValidationRule!"` against `portLiveText="!"`, while the reference
-answers `Webhook!` / `ValidationRule!` for the same root. Distinct from DT-1: the registration
-exists, the introspection rendering loses it.
+My earlier attribution of these units to the served plane answering the root's type as a bare `"!"` was
+**wrong as a cause**: that rendering loss is real (`root-return-type-two-sided-2026-12-06.json`,
+`portLiveText="!"` against `portSourceText="Webhook!"`) but the pairing never reads served type text, so
+removing it would not un-charge a single unit. Both classes meet in the same `if not port_fields:`
+branch, which is why the published ratio cannot distinguish them.
 
-owner: meta-converge to confirm which registry the served schema builder reads for a root's return
-type; the rendering loss is a server-side metadata schema-builder defect, not a ledger-rule problem.
+anchor: `rust/parity/dto-field-parity/root-return-type-leg-2026-12-06.json` →
+`byCause.edgeNamesUndeclaredType` `{roots:6, fieldUnits:57, types:["ValidationRule","Webhook"]}` and the
+per-root `sourceEdgeLine`; `rust/parity/dto-field-parity/root-link-cause-2026-12-06.json` for the same
+split computed against `paired-vs-unpaired-2026-12-06.json`. Reference-side field counts (10 / 9) come
+from `dto-reference-metadata-2026-12-06.json`.
+
+owner: meta-converge — this is the same work as DT-3 (`Webhook`, `ValidationRule` are 2 of the 6 types
+the port has never declared in `selection.rs`), so landing those two declarations closes DT-2 without
+any differ change. The `"!"` rendering loss stays with meta-converge as a separate, smaller server-side
+item; it no longer carries a coverage number.
 
 ### DT-3 | OPEN
 
@@ -337,3 +354,69 @@ anchor: `rust/parity/dto-field-parity/dto-port-live-metadata-2026-12-06.json` (5
 owner: coordinator — the three sentences in `rust/UI_PARITY.md` and the note at
 `api-surface-diff.py:4430-4432` are inside the generated block's explanatory prose, so they should be
 re-worded there rather than answered with product code.
+
+### DT-17 | OPEN
+
+divergence: **no ledger row names a root whose return type the port fails to resolve — the cost is
+only visible as 760 anonymous field units.** Both DT-1 and DT-2 classes reach the same branch in
+`compute_coverage`: `if not port_fields:` at `rust/tools/api-surface-diff.py:5137`, which does
+`total["dtoFields"] += len(ref_type["fields"])` and `mismatched["dtoFields"] += len(...)` then
+`continue` — no `add(...)` call, so no row is ever filed for the root itself. That is the asymmetry the
+coordinator asked me to close: `DTO fields 3802/4562` moves by 32 units when
+`Mutation/updateManyObjects` gains an edge, and nothing in the ledger says which root.
+
+Delivered as a runnable prototype rather than a request:
+`rust/tools/dto-field-parity-rootleg.py` loads the differ's **own** `parse_port_metadata()` by
+`importlib` (no copy of the rule, so it cannot drift when `:635`/`:863` change), replays the pairing at
+`:5121-5147`, and emits one row per penalised root carrying `root`, `kind`, `refType`, `refFieldUnits`,
+`portReturnNamedType`, `cause`, `typeInPortRegistry`, `sourceEdgeLine`. Measured output reproduces the
+published cells exactly — `REPLAY richRoots=409 paired=357 unpaired=52 fieldUnits=3802 nameHits=3802
+chargedUnits=760`, `CAUSE noEdge roots=46 fieldUnits=703 types=20`, `CAUSE edgeNamesUndeclaredType
+roots=6 fieldUnits=57 types=2`, `TIE_OUT_OK=true`. Suggested splice into the differ (additive, keeps the
+old cells comparable across batches): an `add(..., "dto-root-return-type")` inside the `:5137` branch
+before the `continue`, plus a `dtoRootLinks` counter beside `:5134`/`:5142` rendered as
+`DTO root links 357/409 (87.3%)`.
+
+The leg asserts a property, not a snapshot: `unpairedRoots == dtoTypesDenominator -
+dtoTypesNumerator`, `chargedUnits == dtoFieldsDenominator - dtoFieldsNumerator`,
+`sum(rows.refFieldUnits) == chargedUnits`, `fieldUnits == nameHits == dtoFieldsNumerator`; broken
+identities exit 3. Flip proof run today: `--expect-types 409/409 --expect-fields 4562/4562` →
+`FLIP_RC=3` with 4 `TIE_OUT_FAIL` lines (`unpaired=52 != 0`, `chargedUnits=760 != 0`,
+`fieldUnits=3802 nameHits=3802 != 4562`).
+
+anchor: `rust/parity/dto-field-parity/root-return-type-leg-2026-12-06.json` (`totals`, `byCause`,
+`rows[52]`, `tieOutFails=[]`), `rust/parity/dto-field-parity/root-link-cause-2026-12-06.json`
+(independent classification of the same 52 against the tip's parser: 46/703/20 + 6/57/2, both other
+buckets 0), `rust/parity/dto-field-parity/root-return-type-leg-2026-12-06.md` (the splice site and the
+three flip pins to land with it).
+
+owner: coordinator — `api-surface-diff.py` is yours; the 46 `selection.rs` edges stay MC's (ordered by
+you), and DT-2's 6 close on their own once `Webhook`/`ValidationRule` are declared.
+
+### DT-18 | OPEN
+
+divergence: **the coverage denominator depends on the live membership probe, so a source-only re-run
+silently drops 14 roots and 40 field units.** `port_meta_roots` keeps an op only `if kind in
+m["kindsLive"]` (`rust/tools/api-surface-diff.py:4870`, stamped at `:5182`). Replaying my leg with the
+source `kinds` arrays instead (`--no-live`) gives `richRoots=395 paired=343 fieldUnits=3762` while
+`unpaired=52` and `chargedUnits=760` stay **identical** — the penalty is membership-independent, the
+coverage is not. The 14 roots enter only through the probe: `checkCustomDomainValidRecords`,
+`checkPublicDomainValidRecords` (→`DomainValidRecords`), `checkoutSession` (→`BillingSession`),
+`getAuthTokensFromLoginToken`, `getAuthTokensFromOTP`, `getAuthTokensFromSSOExchangeToken`,
+`getAuthTokensFromTwoFactorAuthenticationRecoveryCode`, `getAuthorizationUrlForSSO`,
+`getLoginTokenFromCredentials`, plus all five Subscription roots. 0 roots go the other way. Direction
+matters for how this is read: `dtoFields 3802/4562` is **not** reachable by source parsing alone, so any
+future instrument that drops the probe loses those 40 units from both numerator and denominator and
+would report a *better-looking* number for less measurement.
+
+anchor: `rust/parity/dto-field-parity/root-return-type-leg-2026-12-06.json` (live-membership run) and
+`rust/parity/dto-field-parity/root-return-type-leg-source-membership-2026-12-06.json` (the `--no-live`
+run, `totals.richRoots=395`, `paired=343`, `fieldUnits=3762`, `unpaired=52`, `chargedUnits=760`,
+`tieOutFails` = 3 entries) — reproduce with `python3 rust/tools/dto-field-parity-rootleg.py --no-live`
+(rc 3 by design). Note which identity survives: **`chargedUnits` stays 760 while `fieldUnits` falls to
+3762**, which is the measured proof that the penalty is membership-independent and the coverage is not.
+Root lists re-derived from `dto-reference-metadata-2026-12-06.json` against
+`dto-port-live-metadata-2026-12-06.json` and against `parse_port_metadata()["ops"][*]["kinds"]`.
+
+owner: coordinator — keep the probe as a leg input and stamp its availability in the block; no product
+work implied.
