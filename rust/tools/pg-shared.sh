@@ -84,6 +84,22 @@ nudge_psql() {
 nudge_pg_recreate() {
   local db="$1"
   nudge_pg_assert_writable "$db"
+  # The harness database belongs to the canonical gate. A lane that recreates it while a harness leg
+  # is live takes the database away from that leg, and the leg dies with "database does not exist ...
+  # It seems to have just been dropped or renamed" - which reads as a red but is an environment
+  # event. Refuse instead of letting it happen, and say what to wait for.
+  if [ "$db" = "${nudge_harness_db:-nudge_workspace_test}" ] && [ "${NUDGE_HARNESS_OWNS_DB:-}" != "1" ]; then
+    local harness_callers
+    harness_callers=$(caller 2>/dev/null | head -4)
+    case "$harness_callers" in
+      *test-workspace.sh*) : ;;
+      *)
+        if pgrep -f 'test-workspac[e].sh' >/dev/null 2>&1; then
+          nudge_pg_die "a canonical harness leg is running and owns $db; recreating it now would drop the database under that leg - wait for the gate to finish"
+        fi
+        ;;
+    esac
+  fi
   nudge_pg_up || nudge_pg_die "no Postgres answers on $nudge_pg_host:$nudge_pg_port (state: $(nudge_pg_state)) - start the container, do not initdb a new cluster"
   docker exec "$nudge_pg_container" psql -U "$nudge_pg_user" -v ON_ERROR_STOP=1 -q \
     -c "drop database if exists $db with (force)" \

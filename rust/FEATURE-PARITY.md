@@ -7422,3 +7422,28 @@ correction. The lesson is about my own method, not the tool: a grep pattern that
 and its argument share a line silently under-counts, and I turned that into a "13" prediction without
 printing the registrations the pattern had matched. Any future route count must be produced by a
 multi-line-tolerant scan or by the differ itself.
+
+### BM9 verdict (19:3xZ): one code red, one environment red, and the guard that closes the second
+
+`FMT_RC=0`, `CLIPPY_RC=0`, the three wasm legs `0`, then `HARNESS_RC=101` with
+`HARNESS_RESULT_LINES=1`, `HARNESS_REDIS_REFUSALS=0`, `HARNESS_DB_STATE=reachable`. The leg compiled
+(`Finished dev profile in 39.64s`) and ran 2756 tests, so this is not a compile error.
+
+Failure 1 - code, `metadata/api/handlers.rs:9815`: the two-factor carrier
+`verifyTwoFactorAuthenticationMethodForAuthenticatedUser(otp: "000000")` answered
+`{"userFriendlyMessage": "An error occurred.", "code": "INTERNAL_SERVER_ERROR"}` where the reference
+answers `{"code": "BAD_USER_INPUT", "subCode": "INVALID_OTP", "userFriendlyMessage": "Invalid
+verification code. Please try again."}`. The lane's `9f00efb5` named three auth classes that carry a
+subCode; the OTP/2FA class is the one it missed (`rust/crates/server/src/auth/two_factor.rs:316` builds
+`AuthError::new(400, "INVALID_OTP", "Invalid OTP")`, and the friendly text is not the reference's).
+
+Failure 2 - environment, `workflow::wake::db_tests`: `test_support.rs:188` saw
+`EXECUTION_FAILED: error returned from database: terminating connection due to administrator command`
+and `test_support.rs:96` then saw `database "nudge_workspace_test" does not exist ... It seems to have
+just been dropped or renamed`. The process evidence names the cause: a command in
+`.worktrees/meta-converge/rust` ran `nudge_pg_recreate nudge_workspace_test` and then a `cargo test`
+against the harness database while BM9's harness leg was live. That is mechanism 1 of AGENTS.md, and it
+is now impossible rather than merely forbidden: `rust/tools/pg-shared.sh` refuses to recreate the
+harness database while a harness leg is alive (the harness passes `NUDGE_HARNESS_OWNS_DB=1`), and
+`/tmp/guard-test.sh` proves the three cases - refuse for a lane caller, allow the harness itself,
+allow when no harness is alive.

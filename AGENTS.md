@@ -103,6 +103,14 @@ only verdict, and an instrument asserts a property rather than a snapshot of the
      persisted across polls.
   Before blaming the product, check which of these two the log shows.
 
+- **`nudge_pg_recreate` refuses to drop the harness database while a canonical leg is live.** A lane that
+  recreates `nudge_workspace_test` during a gate takes the database away from that leg, and the leg dies
+  with `database "nudge_workspace_test" does not exist ... It seems to have just been dropped or renamed` -
+  an environment event that reads as a red. `rust/tools/pg-shared.sh` now refuses that call (the harness
+  itself passes `NUDGE_HARNESS_OWNS_DB=1`), so the lane gets the refusal message instead of killing the
+  gate. Measured: BM9 lost `workflow::wake::db_tests` to exactly this, and the check that proves the guard
+  is in `/tmp/guard-test.sh` (three cases: refuse, allow-the-harness, allow-when-idle).
+
 - Never hardcode a redis port in a test. The harness exports `TEST_REDIS_URL` for the port it
   actually started and `query/runner/test_support.rs::test_config` honours it. An ambient
   `redis-server` left on some other port is not part of the environment contract - that is how 16

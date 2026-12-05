@@ -29,7 +29,7 @@ trap cleanup EXIT
 # leaves exactly one database behind instead of another numbered copy. The call below waits for the
 # port 3040 mutex so an overlapping run cannot reset a database another harness is using.
 acquire_shared_database() {
-  nudge_pg_recreate "$database_name"
+  NUDGE_HARNESS_OWNS_DB=1 nudge_pg_recreate "$database_name"
   database_url="$(nudge_pg_url "$database_name")"
   if ! psql "$database_url" -tAc 'select 1' >/dev/null 2>&1; then
     printf 'The shared database %s is not reachable at %s\n' "$database_name" "$database_url" >&2
