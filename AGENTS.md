@@ -52,6 +52,17 @@
 
 ## Gates
 
+### Running a batch
+
+The batch orchestration lives in the repo at `rust/tools/batch/` - `fold.sh` (merge the lane tips,
+splice the generated ledger blocks, run the canonical gate, then publish) and `publish.sh` (measure
+with the tracked instrument, splice the api-surface block, commit the verdict plus the gate logs, push).
+Read `rust/tools/batch/README.md` before running one: it records the rules the scripts encode (one gate
+per batch judged by its MARKERS, a red harness leg is a code verdict only when the environment stamps
+hold, every generated ledger block carries exactly one whole-line marker pair, the measurement is the
+only verdict, and an instrument asserts a property rather than a snapshot of the tree).
+
+
 - One canonical gate per batch: `bash rust/tools/gate-batch.sh <LETTER>` — `cargo fmt --all --check`,
   `cargo clippy -j 2 --workspace --all-targets -- -D warnings`, three wasm32 clippy legs,
   `bash rust/tools/test-workspace.sh`.
