@@ -1041,3 +1041,55 @@ three; the three blamed db legs appear 0 times in `gate-BM4-harness.log`, which 
 * `Role`'s field set: the reference token expired mid-campaign earlier, so `Webhook.role` is declared and
   resolved through the existing `Role` entry (`selection.rs:598`) but its field-by-field set against the
   reference stays open.
+
+## 2026-12-06 (i) the eleven declarations, measured against the capture rather than against prose
+
+The coordinator's `rust/parity/metadata-missing-types/ref-type-shapes.json` is not on `origin/main`
+(`7994ad3b`): it exists only in the gate worktree at `f579f0e1`. A byte copy now rides with this lane at
+`metadata-types-2026-12-06/ref-type-shapes.json` so the pin's evidence survives the fold.
+
+`metadata-types-2026-12-06/diff-shapes.py` parses the tables the port ships out of
+`crates/server/src/metadata/api/selection.rs` and diffs each of the eleven against that capture. It reads
+`TYPE_REGISTRY` (`:35`), `UNION_REGISTRY` (`:2731`), `OBJECT_FIELD_TYPES` (`:2936`),
+`SCALAR_FIELD_TYPES` (`:3317`), `ROOT_FIELDS` (`:4258`), `ROOT_TYPE_TEXTS` (`:4831`) and
+`ENUM_VALUES` (`:8161`), so the comparison is against the same literals the validator uses. Control run:
+
+    PARSED registry_types=260 enum_types=110 object_type_owners=47 scalar_type_owners=88
+    SCOPED=11 SHAPE_DIVERGENT=0 REACHABLE=3 CARRIERLESS=8
+    ROOT_REACHABLE=1/11 Webhook
+
+Every reference field is present, no port-only field was added, each field's stored wrapper chain equals
+the reference's (`NON_NULL<LIST<NON_NULL<String>>>` -> `[String!]!`), each relation target is tabled, and
+every non-scalar type a reference field names resolves somewhere: `DatabaseEventAction` and
+`MetadataEventAction` in `ENUM_VALUES`, `Role`, `RowLevelPermissionRule`, `RowLevelPermissionPredicate`
+and `RowLevelPermissionPredicateGroup` in `TYPE_REGISTRY`. `McpServerTool`'s four fields match too, the
+twelfth name in the block.
+
+Shape and reachability are counted apart on purpose. The eight in `CARRIERLESS_TYPES` are declared with
+the reference's exact shape and nothing returns them: `Webhook` is the only one a client can arrive at
+through a root (`createWebhook`/`updateWebhook`/`deleteWebhook` in `ROOT_TYPE_TEXTS`, `:4842`).
+`ObjectRecordEvent` and `ObjectRecordEventProperties` have tabled parents, but those parents are
+themselves carrierless, which is why the reachability number is computed transitively from the root set
+instead of by counting relations. Adding the missing carrier rows is the eleven-carrier-arm item already
+deferred in this file, not a shape problem.
+
+`sabotage.py` breaks one property per leg against copies of the source and requires the instrument to
+name it: `S1-field-dropped`, `S2-nonnull-lost`, `S3-type-untabled`, `S4-relation-target-untabled`,
+`S5-enum-deleted`, `S6-root-carrier-deleted`, `S7-all-webhook-roots-deleted` all BITE
+(`SABOTAGE_FAILED=0`, `shape-diff-sabotage.txt`). S6/S7 move `ROOT_REACHABLE` while
+`SHAPE_DIVERGENT` stays `0`, which is what keeps the two claims from being read as one.
+
+An earlier hand-written version of the same instrument reported `NOT DECLARED` for all eleven. Two bugs,
+both silent: it searched `&[` after the const's name and landed on the type annotation
+(`const TYPE_REGISTRY: &[RegistryEntry] = &[`), and its tuple regex demanded the compact one-line form so
+rustfmt's multi-line entries with a trailing comma never matched. Both mutations were caught and fixed
+before the run above; the lesson is that a parse failure and an absent contract look identical, which is
+the same trap as a failed query returning an empty list.
+
+Pure-unit leg on the tip, no database touched: `the_metadata_plane_declares_the_eleven_object_types_the_census_found_absent`,
+`the_declared_object_types_answer_the_reference_wrapper_chain_per_field`,
+`the_new_object_types_reach_the_registry_through_their_carrier_fields`,
+`the_event_action_enums_answer_the_reference_labels_in_the_reference_order`,
+`the_metadata_plane_declares_mcp_server_tool_the_way_the_reference_does`,
+`the_auth_envelope_carries_the_extension_key_set_the_reference_stamps_per_class` ->
+`test result: ok. 6 passed; 0 failed; 2722 filtered out`, `PURE_RC=0`, `ERROR_LINES=0`.
