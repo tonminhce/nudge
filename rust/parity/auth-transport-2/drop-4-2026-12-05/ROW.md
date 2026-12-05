@@ -999,3 +999,89 @@ inherited its siblings: `/auth/workspace` reported **30** suite legs, all of the
 /auth/workspace/activate     → 2         /auth/workspace-invitations 13, /auth/otp/tokens 4,
 /auth/otp/provision          → 2         /auth/impersonation/tokens 2, /auth/sign-out 1)
 ```
+
+## Live re-probe of the three paths the brief quoted numbers for
+
+The quoted frames (`/auth/sign-up` 400, `/auth/impersonation/tokens` 403, `/auth/workspace` 400) do not
+reproduce here. The reference is healthy — `twenty-ref` up 33 h, `GET /` 200, `POST /metadata` 200 with
+`{"data":{"__typename":"Query"}}`, `GET /rest/v2/` 403 `FORBIDDEN_EXCEPTION` (`ref-health-2026-12-05.txt`)
+— so the refusals below are the app's behaviour, not a dead container. Anonymous `POST {}` with the parity
+origin, on three hosts and two prefix families:
+
+```
+POST /auth/sign-up         http=404 ct=application/json; charset=utf-8  {"message":"Cannot POST /auth/sign-up","error":"Not Found","statusCode":404}
+POST /auth/workspace       http=404  same frame   (on 127.0.0.1:3001, localhost:3001 and the creds .localhost subdomain alike)
+POST /auth/otp/provision   http=404  same frame
+POST /api/auth/*           http=404  same frame        POST /rest/v2/auth/sign-up -> http=403 "Missing authentication token"
+```
+
+Captures: `ref-reprobe-3paths-2026-12-05.txt`, `ref-reprobe-two-hosts-2026-12-05.txt`,
+`ref-reprobe-api-and-rest-prefixes-2026-12-05.txt`. So the ledger's `reference cannot route` wording is the
+live behaviour for all three, the drop condition is satisfiable on the reference side today, and everything
+that blocks a row is port-side — which is what the readiness table scores.
+
+## Reference carrier roots, existence measured
+
+Introspection is disabled on the reference (`GraphQL introspection has been disabled`), so each root was
+probed by name and classified with the differ's own rule — a root is absent only when the body says
+`Cannot query field "<op>" on type "Mutation"`; a guard or argument refusal means the root resolved.
+`ref-carrier-root-existence.py` → `ref-carrier-root-existence-2026-12-05.txt`:
+
+| verdict | roots |
+| --- | --- |
+| present | `signUp`, `signUpInNewWorkspace`, `getAuthTokensFromLoginToken`, `initiateOTPProvisioning`, `sendInvitations` |
+| absent | `renewAuthenticationTokensFromLoginToken`, `renewAuthenticationToken`, `revokeAuthenticationToken`, `revokeSession`, `verifyOTP`, `disableOTPGenerateBackupCodes`, `generateRecoveryCodes`, `disableOTPMethod`, `createApiToken`, `revokeApiToken` |
+
+`signUpInNewWorkspace` is therefore a real reference root (it answers `Missing authentication token`), so
+`/auth/workspace` does have a carrier home in principle. It has none in this port: `build-rest-route-artifact.py`'s
+`OPS` map has no entry for the path at all, and grepping the name across `rust/crates/**/*.rs` gives four
+declaration sites and no dispatch:
+
+```
+metadata/api/selection.rs:4487  ("signUpInNewWorkspace", "SignUp")     root -> type table
+metadata/api/selection.rs:5093  ("signUpInNewWorkspace", "SignUp!")    mutation return table
+metadata/api/selection.rs:6922  "signUpInNewWorkspace",                argument table
+metadata/api/service.rs:14529   name: "signUpInNewWorkspace",           SDL field
+```
+
+No `=>` arm in `dispatch_public`, no handler, no test — versus `initiateOTPProvisioning`, which is armed at
+`handlers.rs:1465` (and `:273`). Declaring a field in the SDL tables is not dispatching it, which is why
+`carrier-readiness.py` matches only arms inside the product region.
+
+## Flip proofs carried by the pushed tip
+
+`mounted-frame-2026-12-05.log` (HEAD `79c4a468`, `CARGO_TARGET_DIR=/tmp/nudge-target-auth-transport`, `-j 1`,
+`NUDGE_TEST_DATABASE_URL=UNSET`, `TEST_REDIS_URL=UNSET` — the legs are anonymous refusals answered before any
+pool is touched):
+
+```
+BASELINE      rc=0   matched=3 failed=0   LEGS_CAPTURED=19
+FLIP_UNMOUNT  rc=101 0 passed; 1 failed — auth::routes::tests::every_still_mounted_auth_path_answers_a_handler_frame_not_the_cannot_route_one
+FLIP_VERDICT  BITES_EXPECTED_PIN
+RESTORE       two_factor=byte_identical   RESTORED rc=0 (3 passed)   0 .rs dirty after the run
+```
+
+Together with the captures already on this tree: `paths-flip-2026-12-05.log` (six per-path flips, each rc=101
+naming `a_dropped_auth_path_answers_the_reference_cannot_route_frame`, every restore byte-identical,
+`RESTORED_AFTER_ALL rc=0`), `wire-flip-2026-12-05.log` and `gate-hold-2026-12-05.log` (`FLIP_MOUNT`,
+`FLIP_FRAME`, `FLIP_PATHS` rc=101 with two failed pins — the text pin and
+`every_dropped_auth_path_answers_the_cannot_route_frame_over_the_wire`), `mount-flip-2026-12-05.log` (rc=101),
+`carrier-flip-2-2026-12-05.log` (five carrier flips rc=101, `RESTORED_AFTER_ALL rc=0`).
+
+## The six-path drop, answered as a decision rather than a blocker list
+
+For `/auth/sign-up`, `/auth/tokens`, `/auth/token`, `/auth/impersonation/tokens` and `/auth/sign-out` the
+carrier root is armed (`handlers.rs:1481`, `:1452`, `:1480`, `:1452`, `:1479`), so each row closes the moment
+its `.route()` literal leaves the product region. They are not dropped in this tip because all five are
+`COOKIE` rows: those REST handlers are the only place in the port that issues, opts into, supersedes and
+clears the session cookie (`auth/session.rs`), and `metadata/api/handlers.rs` has no `HeaderMap` anywhere in
+its dispatch surface, so the carrier cannot take the assertions over. Dropping the five registrations today
+removes the exercise path for pinned contracts instead of moving them, which the no-weakening rule forbids.
+`/auth/workspace` has no port-side root at all (grep above), and the five validation legs at
+`workspace-lifecycle.inc.sh:13-33` have no destination either.
+
+Ledger prediction once the carrier-side work lands (cookie header surface + a `signUpInNewWorkspace` arm, both
+in `metadata/api/**`): 18 → 12 rows in one batch, with the nine `COOKIE`-classified legs re-homed on the
+carrier. Until then the instrument's `DROPPABLE TODAY` set stays at `/auth/otp/provision` and
+`/auth/workspace-invitations`, and neither is droppable in this lane without breaking its own suite
+(`two_factor.rs:1602`/`:1611` guards, and the `/auth/workspace-invitations` GET leg).

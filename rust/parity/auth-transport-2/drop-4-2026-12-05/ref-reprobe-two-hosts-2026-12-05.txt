@@ -1,0 +1,12 @@
+HOST=127.0.0.1:3001 /auth/sign-up -> http=404 ct=application/json; charset=utf-8
+   body: {"message":"Cannot POST /auth/sign-up","error":"Not Found","statusCode":404}
+HOST=127.0.0.1:3001 /auth/workspace -> http=404 ct=application/json; charset=utf-8
+   body: {"message":"Cannot POST /auth/workspace","error":"Not Found","statusCode":404}
+HOST=127.0.0.1:3001 /auth/otp/provision -> http=404 ct=application/json; charset=utf-8
+   body: {"message":"Cannot POST /auth/otp/provision","error":"Not Found","statusCode":404}
+HOST=localhost:3001 /auth/sign-up -> http=404 ct=application/json; charset=utf-8
+   body: {"message":"Cannot POST /auth/sign-up","error":"Not Found","statusCode":404}
+HOST=localhost:3001 /auth/workspace -> http=404 ct=application/json; charset=utf-8
+   body: {"message":"Cannot POST /auth/workspace","error":"Not Found","statusCode":404}
+HOST=localhost:3001 /auth/otp/provision -> http=404 ct=application/json; charset=utf-8
+   body: {"message":"Cannot POST /auth/otp/provision","error":"Not Found","statusCode":404}
