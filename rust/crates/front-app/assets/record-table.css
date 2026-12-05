@@ -927,3 +927,78 @@ html.dark {
   padding: 0;
   width: 0px;
 }
+
+.record-column-resize {
+  bottom: 0;
+  cursor: col-resize;
+  position: absolute;
+  top: 0;
+  width: 10px;
+  z-index: 1;
+}
+
+.record-column-resize-leading {
+  left: -1px;
+}
+
+.record-column-resize-trailing {
+  right: -1px;
+}
+
+/* The add-column cell is a static grid item, so its leading handle resolves against the table box
+   rather than the 32px cell: the measured reference handle is 10x33 at the container's left edge. */
+.record-table-column-add-column-button > .record-column-resize-leading {
+  bottom: auto;
+  height: 33px;
+}
+
+.record-table-column-add-column-button > .t-popover {
+  height: 32px;
+}
+
+.record-column-add-icon svg {
+  display: block;
+  height: 16px;
+  width: 16px;
+}
+
+.record-row-grip {
+  display: flex;
+  height: 100%;
+  width: 100%;
+}
+
+.record-row-grip-icon {
+  display: block;
+  height: 32px;
+  width: 8px;
+}
+
+/* The reference keeps an empty drag seam above every row; it is 0-height while idle. */
+.record-row-seam {
+  height: 0;
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: -1px;
+  z-index: 9;
+}
+
+.record-row-seam-track {
+  display: block;
+  height: 0;
+  position: relative;
+  width: 100%;
+}
+
+.record-table-body > .record-table-add-new-row {
+  bottom: 0;
+  left: 0;
+  position: absolute;
+  right: 0;
+}
+
+.record-table-tail-band {
+  height: 0;
+  width: 100%;
+}

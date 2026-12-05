@@ -391,4 +391,17 @@ mod tests {
             "transition:\n    background calc(var(--t-animation-duration-fast) * 1s) ease,\n    color calc(var(--t-animation-duration-fast) * 1s) ease,\n    gap calc(var(--t-animation-duration-normal) * 1s) ease;"
         ));
     }
+
+    #[test]
+    fn the_add_new_band_flows_inside_the_body_and_the_tail_band_follows_the_footer() {
+        let markup = include_str!("record_index.rs");
+        let table_css = include_str!("../assets/record-table.css");
+        assert!(markup.contains("{record_table_add_new_row(add_new)}\n                    </div>"));
+        assert!(markup
+            .contains("})}\n                    <div class=\"record-table-tail-band\"></div>"));
+        assert!(markup.contains("pub const ADD_NEW_ROW_HEIGHT: usize = 32;"));
+        assert!(markup.contains("+ ADD_NEW_ROW_HEIGHT"));
+        assert!(table_css.contains(".record-table-body > .record-table-add-new-row {\n  bottom: 0;\n  left: 0;\n  position: absolute;\n  right: 0;\n}"));
+        assert!(table_css.contains(".record-table-tail-band {\n  height: 0;\n  width: 100%;\n}"));
+    }
 }

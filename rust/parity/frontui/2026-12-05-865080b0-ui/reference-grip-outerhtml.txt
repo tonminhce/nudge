@@ -1,0 +1,26 @@
+{
+ "gripCell": "<div data-without-right-border=\"true\" data-without-bottom-border=\"true\" data-select-disable=\"true\" class=\"table-cell record-table-column-drag-and-drop s1e51d2w\"><div class=\"s1f5mhhy\" tabindex=\"0\" role=\"button\" aria-roledescription=\"draggable\" aria-describedby=\"dnd-kit-description-2\" aria-pressed=\"false\" aria-grabbed=\"false\" aria-disabled=\"false\"><div class=\"icon s19ruk3m\" style=\"--s19ruk3m-0: 0;\"><svg width=\"8\" height=\"32\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\"><path stroke=\"null\" id=\"svg_1\" fill=\"#D6D6D6\" d=\"m0,7.5l4.5,0c0.82843,0 1.5,0.67157 1.5,1.5c0,0.82843 -0.67157,1.5 -1.5,1.5l-4.5,0l0,-3z\"></path><path id=\"svg_2\" fill=\"#D6D6D6\" d=\"m0,14.5l4.5,0c0.82843,0 1.5,0.6716 1.5,1.5c0,0.8284 -0.67157,1.5 -1.5,1.5l-4.5,0l0,-3z\"></path><path id=\"svg_3\" fill=\"#D6D6D6\" d=\"m0,21.5l4.5,0c0.82843,0 1.5,0.6716 1.5,1.5c0,0.8284 -0.67157,1.5 -1.5,1.5l-4.5,0l0,-3z\"></path></svg></div></div></div>",
+ "rowSeam": "<div class=\"so5h021\"><div data-orientation=\"horizontal\" data-leading=\"true\" class=\"seaqonp\" style=\"--seaqonp-0: 0px; --seaqonp-1: 0; --seaqonp-2: relative;\"></div></div>",
+ "headFrozenChildren": [
+  "<div role=\"button\" tabindex=\"0\" data-base-ui-click-trigger=\"\" id=\"base-ui-_r_2u_\" aria-haspopup=\"menu\" aria-expanded=\"false\"><div class=\"record-table-cell-content spk8ud6\"><div class=\"s1huc87v\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"tabler-icon tabler",
+  "<div class=\"cursor-col-resize s16amq26\" role=\"separator\" aria-orientation=\"vertical\" data-dnd-drag-disable=\"true\" style=\"--s16amq26-0: -1px; --s16amq26-1: auto; --s16amq26-2: none;\"></div>"
+ ],
+ "headChildren": [
+  "<div class=\"cursor-col-resize s16amq26\" role=\"separator\" aria-orientation=\"vertical\" data-dnd-drag-disable=\"true\" style=\"--s16amq26-0: auto; --s16amq26-1: -1px; --s16amq26-2: none;\"></div>",
+  "<div data-dnd-sortable-handle=\"true\" class=\"s15hjodz\" style=\"--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;\" tabindex=\"0\" role=\"button\" aria-roledescription=\"draggable\" aria-describedby=\"dnd-kit-description-1\" aria-pressed=\"false\" aria-grabbed=\"false\" aria-disabled=\"false\"><div role=\"button\" tabindex=\"0\" data-base-ui-click-trigger=\"\" id=\"base-ui-_r_32_\" aria-haspopup=\"menu\" aria-expa",
+  "<div class=\"cursor-col-resize s16amq26\" role=\"separator\" aria-orientation=\"vertical\" data-dnd-drag-disable=\"true\" style=\"--s16amq26-0: -1px; --s16amq26-1: auto; --s16amq26-2: none;\"></div>"
+ ],
+ "addChilderen": [
+  "<div class=\"cursor-col-resize s16amq26\" role=\"separator\" aria-orientation=\"vertical\" data-dnd-drag-disable=\"true\" style=\"--s16amq26-0: auto; --s16amq26-1: -1px; --s16amq26-2: none;\"></div>",
+  "<div class=\"sd8bg2s\"><div role=\"button\" tabindex=\"0\" data-base-ui-click-trigger=\"\" id=\"base-ui-_r_3u_\" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-label=\"Add column\" class=\"s153snif\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"tabler-icon tabler-icon-plus \"><path d=\"M12 5l0 14\"></path><path d=\"M5 12l14 0\"></path></svg></div></div>"
+ ],
+ "bodyChildren": [
+  "<div class=\"slojy2m\" data-active=\"false\" data-focused=\"false\" data-testid=\"row-id-bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\" data-selectable-id=\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\" style=\"--slojy2m-0: none;\"><div data-without-right-border=\"true\" data-without-bott"
+ ],
+ "bodySelf": "<div data-replay-ignore-mutations=\"true\" class=\"si3e5pu\" style=\"top: 33px;\"><div class=\"slojy2m\" data-active=\"false\" data-focused=\"false\" data-testid=\"row-id-bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\" data-selectable-id=\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\" style=\"--slojy2m-0: none;\"><div data-without-r",
+ "containerTail": [
+  "<div height=\"33\" class=\"s1ul0q8m\" style=\"--s1ul0q8m-0: 33px;\"></div>",
+  "<div data-replay-ignore-mutations=\"true\" class=\"si3e5pu\" style=\"top: 33px;\"><div class=\"slojy2m\" data-active=\"false\" data-focused=\"false\" data-testid=\"row-id-bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\" data",
+  "<div class=\"sr6iurn\"><div data-orientation=\"horizontal\" class=\"seaqonp\" style=\"--seaqonp-0: 0px; --seaqonp-1: 0; --seaqonp-2: relative;\"></div><div class=\"s196h8oe\"><div class=\"record-table-column-dra"
+ ]
+}
