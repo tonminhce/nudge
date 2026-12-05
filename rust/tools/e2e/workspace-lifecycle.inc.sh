@@ -107,13 +107,13 @@ md_get_roles -H "authorization: Bearer $WL_SECOND_TOKEN"
 WL_ADMIN_ROLE_ID="$(printf '%s' "$BODY" | grep -o '{"id":"[^"]*","label":"Admin"' | cut -d'"' -f4)"
 plus_one_year="$(date -u -v+1y "+%Y-%m-%dT%H:%M:%SZ" 2>/dev/null || date -u -d "+1 year" "+%Y-%m-%dT%H:%M:%SZ")"
 
-post /auth/api-keys "{\"name\":\"wl key\",\"expiresAt\":\"$plus_one_year\",\"roleId\":\"$WL_ADMIN_ROLE_ID\"}" -H "authorization: Bearer $WL_SECOND_TOKEN"
-check "wl api key created" 201 "$STATUS"
-WL_API_KEY_ID="$(printf '%s' "$BODY" | grep -o '"apiKey":{"id":"[^"]*"' | cut -d'"' -f6)"
+md_create_api_key "wl key" "$plus_one_year" "$WL_ADMIN_ROLE_ID" -H "authorization: Bearer $WL_SECOND_TOKEN"
+check "wl api key created" 200 "$STATUS"
+WL_API_KEY_ID="$(printf '%s' "$BODY" | grep -o '"createApiKey":{[^}]*}' | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)"
 
-post /auth/api-keys/token "{\"apiKeyId\":\"$WL_API_KEY_ID\"}" -H "authorization: Bearer $WL_SECOND_TOKEN"
+md_api_key_token "$WL_API_KEY_ID" "$plus_one_year" -H "authorization: Bearer $WL_SECOND_TOKEN"
 check "wl api key token minted" 200 "$STATUS"
-WL_API_KEY_TOKEN="$(extract token)"
+WL_API_KEY_TOKEN="$(md_token_field generateApiKeyToken)"
 
 post /auth/impersonate "{\"workspaceId\":\"$WL_SECOND_WORKSPACE\",\"userId\":\"$WL_USER_ID\"}" -H "authorization: Bearer $WL_API_KEY_TOKEN"
 check "api keys cannot impersonate" 403 "$STATUS"

@@ -254,13 +254,13 @@ check "tokens: third invitation sent" 200 "$STATUS"
 
 AT_THIRD_ID="$(at_db "SELECT id FROM core.\"appToken\" WHERE type = 'INVITATION_TOKEN' AND \"workspaceId\" = '$AT_INV_WS_ID' AND context->>'email' = 'third-$SUFFIX@nudge.test'")"
 
-post /auth/workspace-invitations/delete "{\"appTokenId\":\"$AT_THIRD_ID\"}" -H "authorization: Bearer $AT_INVITER_TOKEN"
+md_delete_invitation "$AT_THIRD_ID" -H "authorization: Bearer $AT_INVITER_TOKEN"
 check "tokens: invitation revoked" 200 "$STATUS"
-check_value "  success string" "$(printf '%s' "$BODY" | grep -c '"success"')"
+check_value "  success string" "$(printf '%s' "$BODY" | grep -c '"deleteWorkspaceInvitation":"success"')"
 
-post /auth/workspace-invitations/delete "{\"appTokenId\":\"$AT_THIRD_ID\"}" -H "authorization: Bearer $AT_INVITER_TOKEN"
+md_delete_invitation "$AT_THIRD_ID" -H "authorization: Bearer $AT_INVITER_TOKEN"
 check "tokens: revoking twice errors" 200 "$STATUS"
-check_value "  error string" "$(printf '%s' "$BODY" | grep -c '"error"')"
+check_value "  error string" "$(printf '%s' "$BODY" | grep -c '"deleteWorkspaceInvitation":"error"')"
 
 get /auth/workspace-invitations -H "authorization: Bearer $AT_INVITER_TOKEN"
 check_value "  deleted invitation gone" "$(at_absent "third-$SUFFIX@nudge.test")"
