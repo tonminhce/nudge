@@ -33,11 +33,15 @@ so a splicer can take just the table.
 
 ## Family notes
 
-- **input-value-reflection** / **submit-disabled-attribute** — mechanism gaps, no visual difference.
-  React writes the value attribute on its controlled input where Leptos binds the property (`auth.rs:219`
-  ships `value=""` plus `bind:value`), and the reference marks the incomplete submit on the element
-  while the port drives it through the `disabled` property (`auth.rs:276`). Aligning either one means
-  fighting the framework, so both stay filed rather than fixed.
+- **input-value-reflection** — a mechanism gap with no visual difference: React writes the value
+  attribute on its controlled input where Leptos binds the property, and `auth.rs:219` ships `value=""`
+  plus `bind:value`, so the attribute keeps the mount-time empty string. Aligning it means fighting the
+  framework, so it stays filed rather than fixed.
+- **submit-disabled-attribute** — unlike the value leg this one is alignable at the call site: the
+  reference marks the incomplete submit on the element with `data-disabled`, the port drives the same
+  state through the `disabled` property (`auth.rs:276`) so nothing lands in `attributes`. A data
+  attribute costs nothing and changes no behaviour, so this is a fix candidate rather than a permanent
+  deviation; it stays as a row until a capture shows it gone.
 - **step-focus-transfer** — the only auth divergence left that is behavioural. `auth.rs:184` focuses
   the email input when the step mounts, and nothing moves focus when the form advances to the
   password step, so the port's completed-email field keeps the focus ring. The reference's border leg
@@ -58,8 +62,14 @@ so a splicer can take just the table.
 - **header-cell-menu-mount** — `77223a34` mounts the menu behind the open signal, which is what the
   read-only outerHTML probe of the reference shows (a closed field cell has no menu element). The row
   above describes the capture taken before that commit; the confirming capture decides whether it
-  drops out. The menu items are now derived in the cell body (`record_index.rs:1590`) because the
-  `Show` children closure cannot own a moved field.
+  drops out. The menu items are now derived in the cell body (`record_index.rs:1591`) because the
+  `Show` children closure cannot own a moved field. Mechanism note for whoever reads this next: the
+  design-system `Menu` root is never unmounted, it is `hidden` while its own `mounted` signal is false
+  (`rust/crates/front-ui/src/components/menu.rs:476`), because that is how the 150ms exit transition
+  gets played (`menu.rs:258`-`:265`). Gating at the call site therefore trades the close animation for
+  DOM shape, which is what the reference shows while closed. No scenario in this instrument opens and
+  then closes a column menu, so the trade is invisible to the capture; if a future scenario measures the
+  closing frames, the fix belongs in the component (unmount after the transition) rather than here.
 - **add-column-icon-size** — the shipped bundle carries `.record-column-add-icon svg { display: block;
   height: 16px; width: 16px }` (`record-table.css`) and no rule in any built stylesheet zeroes or
   shrinks an svg, yet the captured box is 0 wide and centred inside the 16x16 span. Height came
@@ -89,6 +99,14 @@ so a splicer can take just the table.
 - Capture lineage in `rust/parity/frontui/`: `2026-12-05-5acc3433-ui`, `2026-12-05-d1d630e4-ui`,
   `2026-12-05-865080b0-ui`, and the current `2026-12-05-80d2219b-r2-ui` (port 3091, six scenarios,
   stamps `SCENARIOS_RAN=6/6 UI_RC=0 UI_PARTIAL=0 SEEDED_UI_MEASURE_DONE=1`).
+- Scenario selector maps for that run: `welcome` (layout, brand, logo, badge wrap/glyph/fallback,
+  heading, form, field, input, submit row, footer, privacy, terms), `signin` (a five-selector subset
+  plus an email focus prepare), `password` (layout, heading, form, email, passwordWrap, password,
+  submit, forgot), `toast` (viewport, item, content, toast, progress, countdown, header, icon, message,
+  actions, close), `welcome-common` (visualOnly: body, form, input, button, privacy, terms) and
+  `objects` (container, three field headers, the add-column header, the first row and three of its
+  cells). No scenario opens a column menu, and no scenario visits settings or a record detail page, so
+  those surfaces are unmeasured, not equal.
 - The current capture's directory is labelled `80d2219b-r2` and its internal run label reads
   `2026-12-05-02a8133f-ui` because an armed waiter of mine fired before the objects batch was
   committed. The bundle it served was this worktree's `record_index.rs`/`record-table.css` working
