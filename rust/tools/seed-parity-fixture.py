@@ -358,18 +358,29 @@ def main():
         return 1
     schema = schema.strip()
 
+    member_id = ""
+    try:
+        member_id = psql(
+            database,
+            'select uw.id from core."userWorkspace" uw join core."user" u on u.id = uw."userId" '
+            "where u.email = '%s' and uw.\"workspaceId\" = '%s' and uw.\"deletedAt\" is null limit 1;"
+            % (creds["email"].replace("'", "''"), workspace_id),
+        ).strip()
+    except Exception:
+        member_id = ""
+    member_value = member_id if member_id else "null"
     psql(
         database,
-        # The reference's own seeded person row carries an EMPTY created-by name and a member-backed
-        # actor, so its created-by cell renders the reference's dash; this row's column default is
-        # 'System', which renders the port's own actor label. The created-by cell is therefore a
-        # DATA difference, not a renderer difference, and it is closed by seeding the same shape the
-        # reference has. `on conflict do update` is required because the row already exists from an
-        # earlier seed and `do nothing` would keep the old created-by forever.
-        f'''insert into "{schema}".person (id, "createdAt", "updatedAt", "nameFirstName", "nameLastName", position, "createdByName")
+        # The reference's own seeded person row carries a created-by name of a SINGLE SPACE and a
+        # member-backed actor; this schema's column default is 'System', which renders the port's own
+        # actor label. The created-by cell is therefore a DATA difference, not a renderer difference,
+        # and it closes only when this row carries the reference's shape. `on conflict do update` is
+        # required because the row already exists from an earlier seed and `do nothing` would keep the
+        # old created-by forever.
+        f'''insert into "{schema}".person (id, "createdAt", "updatedAt", "nameFirstName", "nameLastName", position, "createdByWorkspaceMemberId", "createdByName")
             values ('{FIXTURE["id"]}', '{FIXTURE["created_at"]}', '{FIXTURE["created_at"]}',
-                    '{FIXTURE["first_name"]}', '{FIXTURE["last_name"]}', 0, '')
-            on conflict (id) do update set "createdByName" = '';''',
+                    '{FIXTURE["first_name"]}', '{FIXTURE["last_name"]}', 0, '{member_value}'::uuid, ' ')
+            on conflict (id) do update set "createdByWorkspaceMemberId" = '{member_value}'::uuid, "createdByName" = ' ';''',
     )
 
     seed_token = access_token(origin, creds, token, workspace_id)
