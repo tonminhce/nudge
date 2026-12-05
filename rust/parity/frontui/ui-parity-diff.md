@@ -14,25 +14,37 @@ svg, and `document.getAnimations()`.
 <!-- BEGIN GENERATED ui-parity-diff -->
 
 > Splice **this file's** marked region into `rust/UI_PARITY.md`. Each capture dir also carries a raw
-> instrument-written `ui-parity-block.md` with the same marker pair and only the per-scenario count
-> table; that one is machine output for a single run, this region is the classified, ledger-shaped block.
+> instrument-written `ui-parity-block.md` with the same marker pair: the per-scenario table with the
+> landed route, the DOM/screenshot fingerprints and the verdict the detector reached for that single run.
+> That one is machine output; this region is the classified, ledger-shaped block.
 
 ## Per-scenario summary
 
-Counted from each `<scenario>-diff.json` `differenceCount` in the artifact dirs. The `baseline`
-column is `2026-12-05-5acc3433-ui`; `current` is `2026-12-05-80d2219b-r2-ui` (six scenarios, the last
-capture taken before the merge of `origin/main` `d4dcf37d`). A scenario with no number was not in that
-run — it is unmeasured, never equal.
+Counted from each `<scenario>-diff.json` `differenceCount`. `baseline` is `2026-12-05-5acc3433-ui`,
+`current` is `2026-12-05-80d2219b-r2-ui` (the last capture before the merge of `origin/main` `d4dcf37d`).
+`png` is the first 8 hex of the screenshot's sha256 on the current capture, which is what exposes the
+duplication: `signin` and `welcome-common` produced the *same bytes* as `welcome` on both sides, so those
+two rows are the welcome page counted again and are not surfaces. These runs predate the fingerprint
+field, so the proof here is the screenshot hash plus the `found` flag of each scenario's target selector.
 
-| scenario | baseline | current | verdict on the current capture |
-| --- | --- | --- | --- |
-| welcome | 42 | 0 | measured equal — closed by `80d2219b` |
-| signin | 41 | 0 | measured equal — the wrapper/forgot placement legs no longer fire |
-| welcome-common | not run | 0 | measured equal (visual-only pass over the same auth card) |
-| password | 120 | 4 | open, 3 families |
-| toast | 0 | 5 | open, 1 family, and the family is not stable across captures |
-| objects | 116 | 68 | open, 7 families |
-| total | 319 | 77 | |
+| scenario | route landed | png reference / port | target state found | baseline | current | verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| welcome | `/welcome` | `2fb5dbe8` / `9a5835bf` | form, input | 42 | 0 | measured equal — the one row for this page |
+| signin | `/welcome` | `2fb5dbe8` / `9a5835bf` | input | 41 | 0 | **NOT_MEASURED** — screenshot identical to `welcome` on both sides |
+| welcome-common | `/welcome` | `2fb5dbe8` / `9a5835bf` | form, input | not run | 0 | **NOT_MEASURED** — the same page a third time |
+| password | `/welcome` | `47024430` / `68478884` | `input[type=password]`, forgot | 120 | 4 | open, 3 families |
+| toast | `/welcome` | `7c27bee0` / `60b79225` | `#toast-1`, countdown | 0 | 5 | open, 1 family, and not stable across captures |
+| objects | `/objects/people` | `07c2fcd6` / `1130c379` | container, rowFirst | 116 | 68 | open, 7 families |
+
+**Four distinct surfaces out of six rows.** `/welcome` is a multi-step form, so password and toast sharing
+that route with welcome is correct — what makes them separate measurements is that their target nodes
+(`input[type=password]`, the forgot control, `#toast-1`, the countdown) resolved on both sides and their
+pixels differ, which the `signin` and `welcome-common` rows cannot claim. The two unmeasured rows both
+counted 0, so the tier total of 77 legs is unaffected by dropping them.
+
+Retracted claims: `signin | 41 → 0` was never the sign-in surface, so the auth-card work is *not* proven
+by that row, and `welcome-common | 0` is not an independent visual pass. What survives is `welcome`
+itself going 42 → 0, which is a real two-sided measurement of that page.
 
 `toast` is not a parity pass and never was a fixed surface: it measured 0 in `5acc3433`, `d1d630e4` and
 `865080b0` and 5 in the current capture. One scenario reading 0 proves that scenario equal on that run
@@ -134,8 +146,6 @@ two child-text legs. That is why the family is worth fixing before anything else
   DOM shape, which is what the reference shows while closed. No scenario in this instrument opens and
   then closes a column menu, so the trade is invisible to the capture; if a future scenario measures the
   closing frames, the fix belongs in the component (unmount after the transition) rather than here.
-
-<!-- END GENERATED ui-parity-diff -->
 - **add-column-icon-size** — the shipped bundle carries `.record-column-add-icon svg { display: block;
   height: 16px; width: 16px }` (`record-table.css`) and no rule in any built stylesheet zeroes or
   shrinks an svg, yet the captured box is 0 wide and centred inside the 16x16 span. Height came
@@ -160,6 +170,8 @@ two child-text legs. That is why the family is worth fixing before anything else
   what the port's cell actually reads (an empty creator may render as nothing rather than the
   reference's "-").
 
+<!-- END GENERATED ui-parity-diff -->
+
 ## Provenance and what is NOT claimed
 
 - Capture lineage in `rust/parity/frontui/`: `2026-12-05-5acc3433-ui`, `2026-12-05-d1d630e4-ui`,
@@ -178,10 +190,16 @@ two child-text legs. That is why the family is worth fixing before anything else
   committed. The bundle it served was this worktree's `record_index.rs`/`record-table.css` working
   tree on port 3091 against `nudge_ui_parity`, so the rows above describe committed code; the label
   is stale, not the measurement. Recorded here instead of rewritten, so the artifact stays as run.
-- `welcome`, `signin` and `welcome-common` measured equal on that capture, so the auth card centring,
-  the workspace identity seed and the auth flow copy rows that were open in earlier captures are
-  closed: `80d2219b` sizes `body:has(.auth-layout) > #root` (`style.css:227`) and normalizes the
-  served workspace displayName.
+- What the centring work is actually proven by: `welcome` measured 42 → 0 two-sided, because `80d2219b`
+  sizes `body:has(.auth-layout) > #root` (`style.css:227`) and normalizes the served workspace
+  displayName. Do not read that as the sign-in or the visual-common surface being closed — those rows
+  are duplicates of this one, which is why they are marked NOT_MEASURED above.
+- The duplicate rows were found by checksum, not by the instrument: `0430f9dc` added the fingerprint
+  fields (`capture.fingerprint` = landed url, in-page DOM hash, node count, screenshot sha256) and the
+  collision rule that turns a repeated page into `NOT_MEASURED — same page as x`. Applied offline to
+  the four existing dirs, `5acc3433` had 4 distinct surfaces of 5 (`signin` = `welcome`) and
+  `80d2219b-r2` has 4 of 6 (`signin` = `welcome-common` = `welcome`). `d1d630e4` and `865080b0` predate
+  the redesign and are not re-litigated here; their tables are superseded by this one.
 - One earlier capture leg died when the coordinator's gate needed RAM: `trunk build` was SIGTERM'd at
   33% free, and the instrument refused to score it (`DIST_STILL_STALE=1`, rc 3, "Not a code verdict")
   rather than measure a stale bundle. Environment event, not a verdict.
@@ -208,7 +226,14 @@ two child-text legs. That is why the family is worth fixing before anything else
 ## Next block (ordered, contracts proven where stated)
 
 1. Re-measure on the merged tree (`d4dcf37d`), into a new dated dir, leaving `2026-12-05-5acc3433-ui` as
-   the baseline. Expectation stated before running: `header-cell-menu-mount` (54 legs) should go to 0 and
+   the baseline. The run now also settles the vacuity question: each capture records the landed url, an
+   in-page DOM hash, node count and the screenshot sha256, and the generator refuses to score a scenario
+   whose fingerprint repeats another's, so the table either shows six distinct surfaces or the repeated
+   rows are stamped `NOT_MEASURED`. `signin` was re-driven for that reason — its prepare now types the
+   address into the email field (a value, not a submit) so the form reaches its filled state on both sides
+   without creating account state on the read-only reference; if that still fingerprints as `welcome`, the
+   reference genuinely renders one page for both and `signin` is dropped as a scenario rather than counted.
+   Expectation stated before running: `header-cell-menu-mount` (54 legs) should go to 0 and
    `created-by-cell-value` (2 legs) should change meaning or close against BA's seed, so `objects` should
    fall 68 → about 12 and the tier total 77 → about 21 (4 password + 5 toast + 12 objects) with the same
    eleven-family minus-two shape. If `objects` lands near 68 instead, the `Show` gate did not reach the
