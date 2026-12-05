@@ -258,3 +258,37 @@ six `op-extra` rows are premise corrections rather than drops (the reference DOE
 those rows close with the port keeping its root; only `SearchResultConnection!` has no reference counterpart. And
 the nine still-un-armed roots are the carriers the auth lane's 29 route-extra rows are blocked on, which makes the
 arming queue the auth lane's critical path.
+
+## Refresh 2026-12-05 03:30 — the UI tier has a published per-divergence ledger, and batch BA is gating
+
+`origin/main` = `3076acfd` (batch AZ published: the front-ui auth-layout slice `d1d630e4`, the UI-tier capture, and
+the re-measured API ledger = **36 rows / 36 groups / 0 gaps**, measured `2026-12-05-bc7ba0cf-seeded` with
+`BUILD_RC=0`, `BIN_FRESH=1`, `SEED_RC=0`, `MEASURE_RC=0`). Batch BA (the meta-converge target-4 fold `2757bf24`) is
+in its canonical gate.
+
+**The UI tier now has a published ledger** — the `GENERATED ui-parity-diff` block in `rust/UI_PARITY.md`:
+**307 rows, 14 families, 3 surfaces, 0 rows unattributed** (the front-ui lane's two-sided captures at
+1440x900, `tolerance: 0`), with a capture lineage (319 -> 248 -> 307 -> pending), a closed-families table
+(toast 15->0, signin 41->12, password 120->55, objects 116->112) and a "Not claimed as fixed" section for the legs
+suppressed with `textSelectors`/`ignoreSelectors`. The one row whose cause was measured on BOTH databases:
+`created-by-cell-value` is a DATA difference (the reference's seeded person row has `createdByName=''` and a
+member-backed actor; the port's row carried the column default `createdByName='System'`), so
+`rust/tools/seed-parity-fixture.py` now seeds the reference's shape and updates an existing row instead of skipping
+it.
+
+Still open, with the owner:
+- **API ledger, 36 rows**: 29 `route-extra` (auth-transport; the capability must be reachable on the reference's
+  GraphQL auth roots and the port's answer must match the reference's), 6 `op-extra` (five are premise corrections
+  that close once the arms land, one has no reference counterpart), 1 `introspection` (closes with meta-converge's
+  signed-`__schema` group).
+- **Seven arms still to WRITE** (meta-converge has the measured plan and the public auth-core fn for each, not the
+  `handlers.rs` code): getAuthTokensFromOTP, getAuthTokensFromTwoFactorAuthenticationRecoveryCode,
+  getAuthTokensFromSSOExchangeToken, signUpInWorkspace, initiateOTPProvisioning,
+  generateTwoFactorAuthenticationRecoveryCode, generateTwoFactorAuthenticationBackupCodes. The remaining two roots
+  (verifyTwoFactorAuthenticationMethodForAuthenticatedUser, stopImpersonation/impersonate) need either a public
+  auth-core fn or a coordinated edit in `auth/**`.
+- **UI tier rows**: the published 307 are the open tasks; the next measurable block is the `objects` set (65 + 11 +
+  23 + 5 rows in `front-app/src/record_index.rs`).
+- **Animation / transition / duration / easing tier**: evidence exists in `rust/parity/ui/` but was measured on the
+  2026-12-01 tree, so it is NOT a row about the current tree until it is re-measured; the `GENERATED
+  motion-parity-diff` block says so and lists the icon-tier rows that ARE measured.
