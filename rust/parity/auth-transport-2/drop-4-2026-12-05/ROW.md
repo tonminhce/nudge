@@ -15,12 +15,14 @@ was a query).
 | `POST /auth/workspace-invitations/delete` | `"deleteWorkspaceInvitation" if !ctx.is_query => delete_workspace_invitation_root(ctx).await` | `deleteWorkspaceInvitation` declared with the `appTokenId: String!` argument (validation refusal, not introspection) |
 | `GET /auth/otp/backup-codes/status` | `"twoFactorAuthenticationBackupCodeStatus" if ctx.is_query =>` | `twoFactorAuthenticationBackupCodeStatus` declared |
 | `POST /auth/otp/method/delete` | `"deleteTwoFactorAuthenticationMethod" if !ctx.is_query =>` | `deleteTwoFactorAuthenticationMethod` declared, argument `twoFactorAuthenticationMethodId: UUID!` |
+| `POST /auth/otp/provision-user` | `"initiateOTPProvisioningForAuthenticatedUser" if !ctx.is_query =>` (`handlers.rs:273`) | root declared with type `InitiateTwoFactorAuthenticationProvisioning!`, anonymous frame matched byte for byte — see the seventh-drop section below |
 
 Dead code removed with the registrations: the three `routes.rs` handlers plus their `AuthContext`
 import, `ApiKeyTokenInput` and `RevokeApiKeyInput` in `api_keys.rs`, `backup_codes_status` /
-`method_delete` and `DeleteMethodInput` in `two_factor.rs`, and the `delete_invitation` handler in
+`method_delete` and `DeleteMethodInput` in `two_factor.rs`, the `delete_invitation` handler in
 `account_tokens.rs` (the shared `delete_workspace_invitation` implementation stays — the metadata root
-calls it).
+calls it), and `provision_for_user` in `two_factor.rs` (`authenticated_user_id` keeps three other
+callers, `initiate_provisioning` is what the carrier arm calls).
 
 ## Suite legs carried with the registrations (same commit)
 
@@ -49,6 +51,94 @@ calls it).
   `/auth/otp/backup-codes` and `/auth/otp/recovery/tokens` (two-factor.inc.sh `:133`, `:144`, `:147`) stay.
 - `account-tokens.inc.sh:252`, `:265` — same stubbed roots.
 
+## The seventh drop: `/auth/otp/provision-user` (added 2026-12-05 after the first six)
+
+The carrier arm is real on this merged tree (`handlers.rs:273`
+`"initiateOTPProvisioningForAuthenticatedUser" if !ctx.is_query =>`) and its body is a faithful
+equivalent of the REST handler: same `crate::auth::two_factor::initiate_provisioning`, the same
+reservation check on both sides of the write, the same `Missing authentication token` /
+`Token invalid.` / `User not found` refusals.
+
+Reference side, read-only (`ref-provision-user-2026-12-05.txt`, `probe-ref-provision-user.py`):
+
+| leg | reference answer |
+| --- | --- |
+| `mutation { initiateOTPProvisioningForAuthenticatedUser { uri } }`, anonymous | `http 200`, `code=UNAUTHENTICATED`, `subCode=UNAUTHENTICATED`, `message="Missing authentication token"` |
+| same root, `{ zzzNotAField }` | `GRAPHQL_VALIDATION_FAILED` `Cannot query field "zzzNotAField" on type "InitiateTwoFactorAuthenticationProvisioning".` |
+| same root, no selection | `Field "initiateOTPProvisioningForAuthenticatedUser" of type "InitiateTwoFactorAuthenticationProvisioning!" must have a selection of subfields.` |
+| control: unknown root | `Cannot query field "zzzDefinitelyNotARootField" on type "Mutation".` |
+
+The two validation refusals name the type, so the root is declared on the reference; the anonymous
+leg passing validation while answering `UNAUTHENTICATED` proves `uri` is a selectable field of that
+type, and matches the port's arm byte for byte on code, subCode and message. Nothing executed: every
+leg is either anonymous (the arm's first statement refuses) or invalid by construction (unknown root,
+unknown argument, unknown selection field), so no reference row can be written by this probe.
+
+`rust/UI_PARITY.md:13080` still lists `rust/tools/e2e/two-factor.inc.sh:169` as a caller of the route;
+that line is now the carrier call, and `rust/FEATURE-PARITY.md:765` still calls the root `stub`
+(`metadata/api/service.rs:11000`) while the arm at `handlers.rs:273` supersedes it. Both are the
+coordinator's files and both are instrument-owned, so they are flagged here rather than edited.
+
+## Two assertions corrected against the writer, not guessed
+
+The metadata frame is `{"message","extensions":{"code","subCode",…}}`, and
+`graphql_error_code()` reads the first `"code":"`, which is `extensions.code`
+(`rust/tools/auth-e2e.sh:60`).
+
+- `mint refused the expired key` (`auth-e2e.sh:488`) asserted `code = API_KEY_EXPIRED`. Wrong:
+  `auth/api_keys.rs:134-139` raises `AuthError::new(403, "API_KEY_EXPIRED", …)`, and
+  `metadata/api.rs:82` `from_auth_error` matches only UNAUTHENTICATED / FORBIDDEN_EXCEPTION /
+  USER_ALREADY_EXISTS / USER_NOT_FOUND / WORKSPACE_NOT_FOUND / INVALID_INPUT / the two TFA codes, so
+  any other code falls to `_ => Self::internal(message)` → `extensions.code =
+  INTERNAL_SERVER_ERROR`, with the reason in `subCode` (`errors.rs:62` `with_sub_code`). This is the
+  same split already documented for the superseded-session leg at `auth-e2e.sh:397-400`. The leg now
+  asserts both: `mint refusal frame` = INTERNAL_SERVER_ERROR and `mint refused the expired key` =
+  `error_sub_code()` API_KEY_EXPIRED, plus the existing message grep.
+- `unknown role code` (`auth-e2e.sh:517`) asserts `code = NOT_FOUND`, which is right for a different
+  reason than the note claimed: `handlers.rs:1920-1952` intercepts `missing_role_failure` and returns
+  `role_lookup_error()` (`handlers.rs:1971`), i.e. `GraphQlError::not_found("Could not find flat entity
+  in maps").with_sub_code("ENTITY_NOT_FOUND")`, so the frame is NOT_FOUND + ENTITY_NOT_FOUND and the
+  reference's own message is reproduced by the port. Kept, and the subCode is now named in this file.
+
+The `revoked api key rejected` (`:476`) and `expired api key rejected` (`:511`) legs assert
+`code = FORBIDDEN`; that holds because `AuthError::forbidden` sets `code = "FORBIDDEN_EXCEPTION"`
+(`auth/error.rs:75-77`), which `from_auth_error` maps to `Self::forbidden` → FORBIDDEN.
+
+## Part C — the remaining `/auth/*` registrations and exactly what blocks each
+
+Seventeen registrations remain (the six dropped here plus `provision-user` make seven, and
+`/auth/apps/client-metadata.json` is a public document route, not a credential flow). No frontend
+caller exists for any of them: `grep -rn "/auth/<path>" front-app front-core front-design` returns 0
+for all fifteen probed paths, so the only consumers are `rust/tools/**` legs — which is why the routes
+are droppable at all once a carrier answers.
+
+| registration | carrier (state on this merged tree) | blocker class |
+| --- | --- | --- |
+| `routes.rs:18` `/auth/sign-up` | `signUp` REAL `handlers.rs:1465` | transport: metadata plane writes no `Set-Cookie` (0 files under `metadata/` mention `set_cookie`/`SET_COOKIE`); the leg asserts a session cookie |
+| `routes.rs:19` `/auth/tokens` | `getAuthTokensFromLoginToken` REAL `handlers.rs:1449` | transport: same, the cookie-bridge legs at `auth-e2e.sh:410` need the `twenty-session` writer |
+| `routes.rs:20` `/auth/token` | `renewToken` REAL `handlers.rs:1464` | transport: same |
+| `routes.rs:21` `/auth/sign-out` | `signOut` REAL `handlers.rs:1463` | transport + behaviour: the arm passes `None` as the session token (`handlers.rs:2657`) and `session.rs:980-982` only revokes for `Some`; the leg asserts the `Expires=Thu, 01 Jan 1970…` clear from `routes.rs:145` |
+| `account_tokens.rs:59` `/auth/workspace-invitations` (get,post) | POST `sendInvitations` REAL `handlers.rs:281`; GET `findWorkspaceInvitations` NO-ARM | arming (GET half) |
+| `account_tokens.rs:63` `/auth/workspace-invitations/accept` | `signUpInWorkspace` NO-ARM | arming |
+| `two_factor.rs:1808` `/auth/otp/provision` | `initiateOTPProvisioning` NO-ARM | arming; reference args measured: `loginToken: String!`, `origin: String!` |
+| `two_factor.rs:1809` `/auth/otp/provision-user` | — | DROPPED by this batch |
+| `two_factor.rs:1809` (post-drop) `/auth/otp/verify` | `verifyTwoFactorAuthenticationMethodForAuthenticatedUser` NO-ARM | arming |
+| `two_factor.rs:1810` `/auth/otp/tokens` | `getAuthTokensFromOTP` NO-ARM | arming + transport |
+| `two_factor.rs:1811` `/auth/otp/recovery/tokens` | `getAuthTokensFromTwoFactorAuthenticationRecoveryCode` NO-ARM | arming + transport |
+| `two_factor.rs:1812` `/auth/otp/backup-codes` | `generateTwoFactorAuthenticationBackupCodes` NO-ARM | arming |
+| `two_factor.rs:1813` `/auth/otp/recovery/generate` | `generateTwoFactorAuthenticationRecoveryCode` NO-ARM | arming |
+| `sso.rs:135` `/auth/sso/exchange-token` | `getAuthTokensFromSSOExchangeToken` NO-ARM | arming |
+| `workspace_lifecycle.rs:1577` `/auth/workspace` | no root on either side (absent from `build-rest-route-artifact.py` `OPS`) | no carrier exists — needs a design decision, not an arm |
+| `workspace_lifecycle.rs:1578` `/auth/workspace/activate` | `activateWorkspace` NO-ARM | arming |
+| `workspace_lifecycle.rs:1579` `/auth/impersonate` | `impersonate` NO-ARM | arming |
+| `workspace_lifecycle.rs:1580` `/auth/impersonation/tokens` | `getAuthTokensFromLoginToken` REAL | transport (cookie) |
+| `workspace_lifecycle.rs:1581` `/auth/stop-impersonation` | `stopImpersonation` NO-ARM | arming |
+
+Counts: 11 rows blocked on an unarmed metadata root, 5 of the 19 also blocked on the missing
+`Set-Cookie` writer, 1 (`/auth/workspace`) with no carrier on either plane. Every one of those arms is
+in `metadata/api/handlers.rs`, which meta-converge owns; this lane touches none of it.
+
+
 ## Error-contract row (resend invitation, dead appToken)
 
 Both sides measured, port from `rust/parity/auth-transport-2/resend-2026-12-05/port-resend-2026-12-05.txt`,
@@ -71,7 +161,7 @@ variable. The port's friendly-message text lives at
 
 ## Pin note
 
-Three new absence-plus-carrier pins (`routes.rs`, `two_factor.rs`, `account_tokens.rs`) follow the
+Four new absence-plus-carrier pins (`routes.rs`, `two_factor.rs` ×2, `account_tokens.rs`) follow the
 existing `include_str!` idiom. Two pre-existing positive assertions in
 `the_resend_invitation_flow_is_routed_on_the_metadata_plane_only` and
 `the_delete_invitation_flow_is_routed_on_the_metadata_plane_only` read the whole file (`source`), which
@@ -99,6 +189,12 @@ not evidence that the carriers are broken — and it is not evidence that they w
 needs a rebuild from this tree plus a run whose schema stamps agree before and after.
 
 Still pending after the rebuild: `cargo fmt --check`, `cargo clippy -j 2 -p nudge-server --all-targets
--- -D warnings`, `cargo test -p nudge-server --lib -- auth::`, the carrier-absence flips, the booted 404
-capture for the six dropped paths, and a clean `auth-e2e.sh` run.
+-- -D warnings`, `cargo test -p nudge-server --lib -- auth::`, the seven carrier-absence flips
+(`carrier-flip-2026-12-05.sh`, anchors verified unique on this tree), the booted 404 capture for the
+seven dropped paths and the port half of `ref-missing-token-rebaseline-2026-12-05.txt` (its
+`GET /auth/me` leg reads `Connection refused` because nothing is listening on 3000 right now), plus a
+clean `auth-e2e.sh` run with `DB_STATE`/`SCHEMA_*` stamps agreeing before and after.
+
+`rustfmt --edition 2021 --check` is already clean on all four edited `.rs` files and `sh -n` passes on
+all four edited shell files at this commit.
 

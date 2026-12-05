@@ -166,6 +166,7 @@ post /auth/otp/verify "{\"otp\":\"000000\"}" -H "authorization: Bearer $RECOVERY
 check "verify without method rejected" 403 "$STATUS"
 check_value "  method not found" "$([ "$(error_code)" = "INVALID_CONFIGURATION" ] && echo 1 || echo 0)"
 
-post /auth/otp/provision-user "" -H "authorization: Bearer $TFA_ACCESS"
+md_provision_user -H "authorization: Bearer $TFA_ACCESS"
 check "authenticated provisioning" 200 "$STATUS"
-check_value "  uri present" "$([ -n "$(extract uri)" ] && echo 1 || echo 0)"
+check_value "  provisioning answered without error" "$([ -z "$(graphql_error_code)" ] && echo 1 || echo 0)"
+check_value "  uri present" "$(printf '%s' "$BODY" | grep -c '"uri":"otpauth://totp/')"
