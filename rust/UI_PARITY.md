@@ -8144,6 +8144,109 @@ the reference stays and shows the not-found page". Closing it means editing the 
 two-sided capture of the port's own served route before the pin moves, so it is reported rather than
 implemented here. `grep -c not-found rust/crates/front-app/src/settings.rs` reads 0 on this branch — there is no
 settings-specific not-found view to fall back to, only the routed `NotFoundPage`.
+
+### CC-11 follow-up: the untruncated reference probe names one attribute, and CC-13 gets a like-for-like instrument
+
+The previous block ended with "**CC-11 needs one more reference probe with untruncated class lists and the
+row-drag handle named before any class is removed**". That probe now exists and ran against both live
+origins in one pass: `rust/parity/frontui/drag-handle/probe-drag-and-focus.mjs`, selector
+`[class*="drag"], [class*="handle"], [data-dnd-sortable-handle], [aria-roledescription]`, class strings
+kept to 160 characters instead of the census's 40. Captures
+`rust/parity/frontui/drag-handle/dragfocus-port.json` (origin `http://127.0.0.1:3093`, 16:09:36Z) and
+`dragfocus-reference.json` (origin `http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`, 16:09:54Z); the
+reference-only markup reads are `run-ref-drag-handle.sh` → `ref-row.json`, `ref-header.json`,
+`ref-rowparent.json` and `run-ref-gater.sh` → `ref-gater.json`.
+
+**The gater is not a handle.** Untruncated, the node the census calls
+`record-index-container-gater-for-drag-scroll` is `record-index-container-gater-for-drag-select` — and
+`grep -c gater-for-drag rust/crates/front-app/src` is 0 on this branch, so neither spelling exists in port
+source. `ref-gater.json` shows what it wraps:
+
+```
+<div class="record-index-container-gater-for-drag-select s6ifxqw">   ← depth 14, 1 child
+  <div class="s14zn93j"><div class="s7x11bk"></div><div class="ss0phka">
+    <div id="scroll-wrapper-record-table-scroll-people-…" class="s1e6bfi3 scroll-wrapper-x-enabled …">
+```
+
+It is the outermost record-index container, not a per-row or per-cell handle. The port has no wrapper at
+that level either: `grep -rn scroll-wrapper rust/crates/` outside `dist/` is three hits, all of them the
+dashboard's `page-layout-scroll-wrapper` (`dashboard.rs:3754`, `:4024`, styled at `dashboard.css:7`), and
+the record-index hierarchy stops at `<div class="record-table" style=table_style>` (`record_index.rs:5213`).
+Its styles come from the hashed class `s6ifxqw`, so what it changes is not readable from the markup — the
+armed follow-up is `gater-styles.mjs` driven by `run-gater-styles.sh`, which walks the row's ancestor chain on both
+sides and prints `userSelect`, `cursor`, `position`, `overflow` per level. **Not run yet**: both CDP
+sessions (9551/9552) refuse connections as of this write, so that leg is unmeasured, not settled.
+
+**Handles are equal; one attribute is not.** The two samples align node for node:
+
+| node | reference | port |
+| --- | --- | --- |
+| `record-table-column-drag-and-drop` cells | 3 | 3 |
+| header drag cell children | 0 (`ref-header.json`: `<div class="header-cell record-table-column-drag-and-drop s107y1s8" style=…></div>`) | 0 (`record_index.rs:2380`) |
+| `aria-roledescription="draggable"` grips | 8 | 8 |
+| grips carrying `data-dnd-sortable-handle` | 7, all header titles (`s15hjodz`) | 7 header titles (`record-header-title`) **+ 1 row cell** |
+| row drag cell `data-dnd-sortable-handle` | absent | `"true"` — `record_index.rs:2555` |
+| `react-dnd-handle` (the census's reference class) | 0 | 0 |
+| `cell-drag` | 0 | 3 (the same 3 cells, and the pointerdown gate at `:1226` needs it) |
+
+So the real, instrument-visible CC-11 delta is one attribute on the row's drag cell, not a missing handle:
+the reference marks only its header titles as sortable handles and leaves the row cell bare. Nothing in the
+port reads the row-level marker — the only CSS selectors for it are `record-table.css:323`, `:331`, `:337`,
+all scoped to `.record-header-title[data-dnd-sortable-handle]` — but one pin asserts it:
+`the_record_row_handle_carries_the_sortable_marker` (`record_index.rs:6100`, attribute test at `:6107-6112`).
+Dropping the attribute is therefore a two-part change in my files (`:2555` plus that pin rewritten to the
+reference's shape), it needs a `trunk build` before any browser leg can see it, and it is **not applied in
+this commit**: no build was started while `bash rust/tools/gate-batch.sh BM` held the canonical harness
+with 3.7 GiB usable RAM and a sibling lane's `trunk build --release` running.
+
+**CC-13, measured like-for-like for the first time.** Same capture, `/objects/people`, both sides:
+
+| metric | port | reference |
+| --- | --- | --- |
+| focusable nodes | 71 | 52 |
+| explicit `tabindex="0"` | 15 | 44 |
+| explicit `tabindex="-1"` | 30 | 3 |
+| no explicit tabindex (natively focusable) | 26 | 5 |
+| **tabbable total** (0-explicit + native) | **41** | **49** |
+
+Composition, from `tabindexTally` in the two files: the reference's tabbables are
+`div[tabindex=0][role=button]` ×26 (its editable cells), `span[tabindex=0]` ×8, `button[tabindex=0]` ×7,
+`span[tabindex=0][role=checkbox]` ×2, `div[tabindex=0][role=separator]` ×1; the port's are
+`div[tabindex=0][role=button]` ×9, `button[tabindex=0]` ×3, `button[tabindex=0][role=menuitemradio]` ×1,
+`button[tabindex=0][role=menuitem]` ×1, `div[tabindex=0]` ×1. The port's 30 negatives are 24
+`button[tabindex=-1][role=menuitem]` + 6 `button[tabindex=-1][role=menuitemradio]` — menu DOM that stays
+mounted while closed. **The direction the census reported is inverted**: the port is not the side with more
+tabbables (41 vs 49), and the census's "5 vs 19 tabbables in the open menu" is not reproducible — with
+trusted input, neither side opens a menu at all (`cell-port.json`/`cell-reference.json`, 13:07/13:08Z:
+⌘K and a trusted mouse click at the `[aria-label="Search"]` button centre give `listbox=0 option=0 dialog=0`
+on both, `steps=[trusted-cmd-k opened=false, trusted-mouse opened=false]`). What that pair does reproduce is
+the mounted-menu difference: the port carries `menu=2 menuitem=25` on a people table with no menu open, the
+reference carries `menu=0 menuitem=0`. Two caveats that keep this row open: the two sides did not hold the
+same number of data rows at capture time (11:57Z both `rowCount=1`; 13:08Z the reference read `rows=0`,
+16:09Z `tableCells` 39 vs 44), so every count that scales with rows is composition-only; and on the settings
+leg the port is at `/settings/profile` after the redirect while the reference is at `/settings`, so its 43 vs
+22 is two different pages, not a divergence.
+
+**The created-by cell class filter finds nothing on either side, which is consistent with the closed row.**
+The 13:07/13:08Z probe filtered on a `createdby` substring of `class` and returned `0` cells on both sides
+(`cell-port.json`, `cell-reference.json` — the reference's cells are hashed: `table-cell
+record-table-column-field-2 s1e51d2w`). The published byte evidence does not depend on a class name:
+`created-by-port.json`/`created-by-reference.json` (11:57Z, origins `127.0.0.1:3093` and `127.0.0.1:3001`,
+both `rowCount=1`, `createdIndex=4`) record `createdCell.text="- "` with `codepoints [45,32]` at
+`rect x=621 y=121 w=150 h=33` on each side, and `nameCell.text="BBob Diaz"` = `[66,66,111,98,32,68,105,97,
+122]` on each side. That row stays closed; nothing here reopens it.
+
+**Flip status on the pushed tip.** `rust/parity/frontui/run-css-flips.sh` (`-j 1`,
+`CARGO_TARGET_DIR=/tmp/nudge-target-front-ui`) recorded on `9b0c5ca1`: baseline
+`rc=0 running=1 results=1 passed=537`; caret flip `rc=101` with
+`tests::the_caret_draws_in_the_reference_primary_font_colour ... FAILED`; toast flip `rc=101` with
+`tests::the_toast_layer_carries_the_reference_stack_and_icon_layout ... FAILED`; both restores
+`BYTE_IDENTICAL=1`; restored `rc=0 passed=537`. Those logs are tracked at
+`rust/parity/frontui/tip-2026-12-05/fui-flip2.txt`. `HEAD` has since moved to `7b1867da`, and four of the
+five commits after `9b0c5ca1` are evidence-only (`7b1867da` adds captures, `b7129a47` the unknown-slug
+capture, `a3beba77` the created-by/command-menu capture, `6d7612e6` a two-line clippy fix that removes two
+`Copy` callback clones with no markup change); the suite has **not** been re-run on `7b1867da`, so the
+recorded rc belongs to `9b0c5ca1` and is labelled as such.
 <!-- END GENERATED ui-parity-diff -->
 ## Provenance and what is NOT claimed
 
