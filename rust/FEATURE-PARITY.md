@@ -7270,3 +7270,24 @@ by `schema_introspection_answers_with_the_reference_disabled_message_per_meta_fi
 Consequence for the ledger: `CC-23`'s ref 730 / port 603 type counts were captured with tokens on a
 pre-BM8 tree and are NOT re-measured after the `+915`-line `selection.rs` fold; the next
 `measure-batch-ledger.sh` run owns that update.
+
+### REST route coverage: the zero on the `route-missing` side is earned, not a blind spot
+
+Before claiming "no reference route is missing", I checked the instrument rather than the absence of
+rows. `rust/tools/api-surface-diff.py` emits both directions (`route-extra` at `:1749` and
+`route-missing` at `:1750`, plus `op-missing`, `op-extra`, `type-missing`, `arg-missing`, `arg-extra`,
+`arg-order`, `error-shape`), and it enumerates each side independently — `collect_port_routes()` at
+`:2238` and `collect_reference_routes()` at `:2308` — with a resolver section at `:2091` that retires
+`route-missing` claims by probing what the running port actually answers.
+
+Measured state in the published `GENERATED api-surface-diff` block: **101 reference routes** parsed
+from the pinned upstream controllers (36 taking a path parameter), **86 routes the port registers**
+(20 templated), 48 paths probed live, **32 `route-missing` rows resolved by the port's own behaviour**
+(the reference declares the path and the port serves it; a literal `.route("...")` source scan misses
+them because of router nesting), and **0 `route-missing` rows surviving**. The 15 surviving rows are
+all `rest-route-extra`: surface the port registers and the reference cannot route.
+
+Consequence for the objective: on the REST plane the port is a superset, not a subset — item (1)
+needs the 15 extras removed or justified (auth-transport lane), and nothing on that plane is missing.
+The route count difference (101 vs 86) is not a coverage gap by itself: the reference denominator is
+a decorator scan, and this run recovered 7 paths that scan missed by reading the controllers.
