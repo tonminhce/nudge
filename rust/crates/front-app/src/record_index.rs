@@ -1695,6 +1695,7 @@ pub fn record_table_cell(
             }
             CellContent::Chip(chip) => {
                 let name = chip.name.clone();
+                let label = name.trim().to_owned();
                 let image_url = chip.avatar_url.clone();
                 let color_seed = chip.color_seed.clone();
                 let shape = avatar_shape(chip.shape);
@@ -1718,7 +1719,7 @@ pub fn record_table_cell(
                         }
                         .into_any()
                     >
-                        {name}
+                        {label}
                     </Chip>
                 }
                 .into_any()
@@ -6913,6 +6914,77 @@ mod tests {
             html.1
         );
         assert!(html.1.contains(">-</span>"), "{}", html.1);
+    }
+
+    #[test]
+    fn a_whitespace_only_actor_name_falls_to_the_dash_like_an_absent_one() {
+        let owner = Owner::default();
+        let html = owner.with(|| {
+            let blank = serde_json::json!({
+                "id": "record-1",
+                "createdBy": {"source": "MANUAL", "workspaceMemberId": "member-1", "name": "  "}
+            });
+            let named = serde_json::json!({
+                "id": "record-2",
+                "createdBy": {"source": "MANUAL", "workspaceMemberId": "member-2", "name": "Ada Byron"}
+            });
+            (
+                record_table_cell(metadata_field("createdBy", "ACTOR"), blank, false)
+                    .into_view()
+                    .to_html(),
+                record_table_cell(metadata_field("createdBy", "ACTOR"), named, false)
+                    .into_view()
+                    .to_html(),
+            )
+        });
+        assert!(html.1.contains(">Ada Byron<"), "{}", html.1);
+        assert!(!html.0.contains(">  <"), "{}", html.0);
+        assert!(html.0.contains(">-</span>"), "{}", html.0);
+        assert!(
+            html.0.contains("var(--t-font-color-tertiary)")
+                && html.0.contains("data-variant=\"plain\""),
+            "{}",
+            html.0
+        );
+    }
+
+    #[test]
+    fn a_created_by_cell_renders_the_dash_without_a_blank_actor_name() {
+        let owner = Owner::default();
+        owner.with(|| {
+            let blank = record_table_cell(
+                metadata_field("createdBy", "ACTOR"),
+                serde_json::json!({
+                    "id": "record-1",
+                    "createdBy": {"name": " ", "workspaceMemberId": null, "avatarUrl": null}
+                }),
+                false,
+            )
+            .into_view()
+            .to_html();
+            assert!(
+                blank.contains(">-</span>"),
+                "a blank actor renders the dash: {blank}"
+            );
+            let named = record_table_cell(
+                metadata_field("createdBy", "ACTOR"),
+                serde_json::json!({
+                    "id": "record-1",
+                    "createdBy": {"name": " Parity Probe ", "workspaceMemberId": null, "avatarUrl": null}
+                }),
+                false,
+            )
+            .into_view()
+            .to_html();
+            assert!(
+                named.contains("Parity Probe"),
+                "a named actor renders its name: {named}"
+            );
+            assert!(
+                !named.contains("> Parity Probe <"),
+                "the actor name must be trimmed: {named}"
+            );
+        });
     }
 
     #[test]

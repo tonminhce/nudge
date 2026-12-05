@@ -1,0 +1,8 @@
+{
+  "resolver": "resolveInput(toolInput, context) imported from 'twenty-shared/utils'",
+  "call_site": "workflow-actions/mcp-tool/mcp-tool.workflow-action.ts:73 (resolveInput(toolInput, context))",
+  "definition_on_disk": false,
+  "definition_note": "twenty-shared exports resolveInput via package export map; source file not present in this checkout (only twenty-server + partial twenty-shared read). No 'handlebars' string anywhere in twenty-shared/src or twenty-server workflow modules.",
+  "engine": "dotted-path JSON template resolver (NOT literal Handlebars)",
+  "dynamic_execution": "NOT_MEASURED - reference is read-only; no dry-run endpoint; cannot trigger a real MCP_TOOL step without writing"
+}

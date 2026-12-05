@@ -1,0 +1,32 @@
+{
+  "objects": {
+    "route": "-",
+    "shares": [],
+    "sides": {},
+    "status": "not_run"
+  },
+  "password": {
+    "route": "-",
+    "shares": [],
+    "sides": {},
+    "status": "not_run"
+  },
+  "signin": {
+    "route": "-",
+    "shares": [],
+    "sides": {},
+    "status": "not_run"
+  },
+  "toast": {
+    "route": "-",
+    "shares": [],
+    "sides": {},
+    "status": "not_run"
+  },
+  "welcome": {
+    "route": "-",
+    "shares": [],
+    "sides": {},
+    "status": "not_run"
+  }
+}

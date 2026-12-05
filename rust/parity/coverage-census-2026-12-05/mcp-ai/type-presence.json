@@ -1,0 +1,54 @@
+{
+ "McpServer": {
+  "ref": true,
+  "port": true
+ },
+ "McpServerTool": {
+  "ref": true,
+  "port": false
+ },
+ "CreateMcpServerInput": {
+  "ref": true,
+  "port": true
+ },
+ "UpdateMcpServerInput": {
+  "ref": true,
+  "port": true
+ },
+ "Agent": {
+  "ref": true,
+  "port": true
+ },
+ "AgentRun": {
+  "ref": true,
+  "port": true
+ },
+ "RunAgentInput": {
+  "ref": true,
+  "port": true
+ },
+ "RunAgentResult": {
+  "ref": true,
+  "port": true
+ },
+ "CreateAgentInput": {
+  "ref": true,
+  "port": true
+ },
+ "AgentMessage": {
+  "ref": true,
+  "port": true
+ },
+ "AgentChatThread": {
+  "ref": true,
+  "port": true
+ },
+ "AgentTurnStatus": {
+  "ref": true,
+  "port": true
+ },
+ "RunAgentMessageRole": {
+  "ref": true,
+  "port": true
+ }
+}

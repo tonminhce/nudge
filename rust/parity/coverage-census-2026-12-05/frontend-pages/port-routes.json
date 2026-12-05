@@ -1,0 +1,163 @@
+[
+ {
+  "rt": "/",
+  "nodes": 919,
+  "h": "People",
+  "listish": 1,
+  "nf": false
+ },
+ {
+  "rt": "/objects/people",
+  "nodes": 919,
+  "h": "People",
+  "listish": 1,
+  "nf": false
+ },
+ {
+  "rt": "/objects/companies",
+  "nodes": 775,
+  "h": "Companies",
+  "listish": 0,
+  "nf": false
+ },
+ {
+  "rt": "/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+  "nodes": 262,
+  "h": "Bob Diaz",
+  "listish": 0,
+  "nf": false
+ },
+ {
+  "rt": "/object/dashboard/1",
+  "nodes": 216,
+  "h": "",
+  "listish": 0,
+  "nf": true
+ },
+ {
+  "rt": "/workflows",
+  "nodes": 248,
+  "h": "Workflows",
+  "listish": 0,
+  "nf": false
+ },
+ {
+  "rt": "/agents",
+  "nodes": 256,
+  "h": "Agents",
+  "listish": 0,
+  "nf": false
+ },
+ {
+  "rt": "/chat",
+  "nodes": 343,
+  "h": "New chat",
+  "listish": 0,
+  "nf": false
+ },
+ {
+  "rt": "/home",
+  "nodes": 210,
+  "h": "",
+  "listish": 0,
+  "nf": false
+ },
+ {
+  "rt": "/getting-started",
+  "nodes": 216,
+  "h": "Finish your setup",
+  "listish": 0,
+  "nf": false
+ },
+ {
+  "rt": "/settings",
+  "nodes": 386,
+  "h": "Profile",
+  "listish": 49,
+  "nf": false
+ },
+ {
+  "rt": "/settings/profile",
+  "nodes": 386,
+  "h": "Profile",
+  "listish": 49,
+  "nf": false
+ },
+ {
+  "rt": "/settings/experience",
+  "nodes": 432,
+  "h": "Experience",
+  "listish": 37,
+  "nf": false
+ },
+ {
+  "rt": "/settings/general",
+  "nodes": 292,
+  "h": "General",
+  "listish": 23,
+  "nf": false
+ },
+ {
+  "rt": "/settings/data-model",
+  "nodes": 386,
+  "h": "Profile",
+  "listish": 49,
+  "nf": false
+ },
+ {
+  "rt": "/settings/layout",
+  "nodes": 360,
+  "h": "Layout",
+  "listish": 26,
+  "nf": false
+ },
+ {
+  "rt": "/settings/members",
+  "nodes": 347,
+  "h": "Members",
+  "listish": 26,
+  "nf": false
+ },
+ {
+  "rt": "/settings/developers",
+  "nodes": 367,
+  "h": "Developers",
+  "listish": 30,
+  "nf": false
+ },
+ {
+  "rt": "/settings/apps",
+  "nodes": 386,
+  "h": "Profile",
+  "listish": 49,
+  "nf": false
+ },
+ {
+  "rt": "/settings/ai",
+  "nodes": 642,
+  "h": "AI",
+  "listish": 34,
+  "nf": false
+ },
+ {
+  "rt": "/settings/communication",
+  "nodes": 386,
+  "h": "Profile",
+  "listish": 49,
+  "nf": false
+ },
+ {
+  "rt": "/settings/community",
+  "nodes": 350,
+  "h": "Community",
+  "listish": 34,
+  "nf": false
+ },
+ {
+  "rt": "/settings/roles",
+  "nodes": 374,
+  "h": "Roles",
+  "listish": 26,
+  "nf": false
+ }
+]

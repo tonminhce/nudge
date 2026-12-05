@@ -1,0 +1,12 @@
+{
+  "resolver": "workflow/variable/template.rs (204 lines) + resolve.rs (129 lines)",
+  "entry_fn": "parse_template_variable_with_fallback @ template.rs:96",
+  "syntax": {
+    "plain": "{{name}} (strip_prefix \"{{\" @ template.rs:100; build @ :150)",
+    "default": "{{name | default: \"v\"}} @ template.rs:146",
+    "dotted": "identifier names may contain dots (path.rs/resolve.rs)",
+    "rejects": "nested/extra braces rejected @ template.rs:181 (find \"{{\")"
+  },
+  "engine": "hand-rolled Handlebars-LIKE SUBSET (no real Handlebars dependency)",
+  "dynamic_execution": "NOT_MEASURED - no workflow dry-run HTTP endpoint; per-step resolution only runs inside a live run"
+}

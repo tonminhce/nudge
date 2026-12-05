@@ -357,3 +357,40 @@ lane names a closure count, subtract it before writing the band.
 toast 5 / password 4 / objects 68 plus 2 honest `NOT_MEASURED` rows, and four objective tiers still
 have no measurement at all (workflow engine, AI agents/skills/MCP, app behaviour, the remaining
 pages and settings screens).
+
+## Refresh 11:44:57Z — batch BF published: the API ledger is 21 rows
+
+`origin/main` = **`7ef16b00`** (fold `50f971c0` + the publish verdict). Gate on the fold tip:
+`FMT_RC=0`, `CLIPPY_RC=0`, three wasm clippy legs 0, `HARNESS_RC=0`, `HARNESS_RESULT_LINES=11`,
+`GATE_DONE` present, `GATE_RED` absent. Instrument: `BUILD_RC=0`, `BIN_FRESH=1`, `SEED_RC=0`,
+`MEASURE_RC=0`.
+
+**API-surface ledger: 23 -> ? rows / ? groups** (label
+`2026-12-05-50f971c0-seeded`). Two rows closed, and both were predicted before the measurement:
+core-introspection hid the `search` root from the core `__schema` while still serving it
+(`op-extra` 4 -> 3; port `Query` 118 -> 117; port core types 672 -> 667 against the reference's 656
+unchanged), and the auth lane dropped its seventh REST registration
+(`/auth/otp/provision-user` -> the `initiateOTPProvisioningForAuthenticatedUser` carrier).
+
+Remaining: 18 `rest-route-extra` rows (all in `rust/crates/server/src/auth/**`), 3 `root-op-extra`
+rows (MC's plane-placement pins: `metadata/api/selection.rs` x2 + `metadata/builders.rs:96`).
+
+## Refresh 12:14:58Z — batch BG published: the API ledger holds at 21 rows
+
+`origin/main` = **`5a8e98e1`** (fold `d4539425` + the publish verdict). Gate: `FMT_RC=0`, `CLIPPY_RC=0`,
+three wasm clippy legs 0, `HARNESS_RC=0`, `HARNESS_RESULT_LINES=11`, `HARNESS_DB_STATE=reachable`,
+`HARNESS_DB_LOSS_LINES=0`, `HARNESS_REDIS_REFUSALS=0`. Instrument: `BUILD_RC=0`, `BIN_FRESH=1`,
+`SEED_RC=0`, `MEASURE_RC=0`. Fold set: auth `4e862f81` + front-ui `711e9e3a`.
+
+**API-surface ledger: 21 rows, unchanged** — inside the band stated before the measurement
+("21 rows or fewer"). The auth lane's new tip closed no further API row: its seventh dropped
+registration (`/auth/otp/provision-user`) was already folded in batch BF, and the three
+`root-op-extra` rows stay open because the core-introspection tip that would close them
+(`4d3b250e`) was folded in BF as well. So the three rows that close them are still ahead of the
+core lane's next push: drop the core registrations `query/entry/graphql.rs:3940/:3988/:5177`
+(recordPermissions), `:3942/:3994/:5359` (createFileUpload), `:3943/:4014/:5369`
+(completeFileUpload) — the reference serves all three on /metadata ONLY — and the frontend callers
+move with them (`front-core/src/file_upload.rs`, `front-app/src/record_merge.rs`, front-ui's files).
+
+The UI block was re-spliced at BG's tip (`2026-12-05-d4539425`); read its family rows for the
+created-by and motion families rather than the API count.

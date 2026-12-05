@@ -109,11 +109,14 @@ plus_one_year="$(date -u -v+1y "+%Y-%m-%dT%H:%M:%SZ" 2>/dev/null || date -u -d "
 
 md_create_api_key "wl key" "$plus_one_year" "$WL_ADMIN_ROLE_ID" -H "authorization: Bearer $WL_SECOND_TOKEN"
 check "wl api key created" 200 "$STATUS"
+check_value "  wl create answered without error" "$([ -z "$(graphql_error_code)" ] && echo 1 || echo 0)"
 WL_API_KEY_ID="$(printf '%s' "$BODY" | grep -o '"createApiKey":{[^}]*}' | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)"
+check_value "  wl key id present" "$([ -n "$WL_API_KEY_ID" ] && echo 1 || echo 0)"
 
 md_api_key_token "$WL_API_KEY_ID" "$plus_one_year" -H "authorization: Bearer $WL_SECOND_TOKEN"
 check "wl api key token minted" 200 "$STATUS"
 WL_API_KEY_TOKEN="$(md_token_field generateApiKeyToken)"
+check_value "  wl api key token present" "$([ -n "$WL_API_KEY_TOKEN" ] && echo 1 || echo 0)"
 
 post /auth/impersonate "{\"workspaceId\":\"$WL_SECOND_WORKSPACE\",\"userId\":\"$WL_USER_ID\"}" -H "authorization: Bearer $WL_API_KEY_TOKEN"
 check "api keys cannot impersonate" 403 "$STATUS"

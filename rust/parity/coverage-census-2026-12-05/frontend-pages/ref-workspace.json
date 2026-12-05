@@ -1,0 +1,56 @@
+[
+ {
+  "rt": "/workflows",
+  "d": {
+   "nodes": 1252,
+   "url": "/workflows",
+   "h": "",
+   "nf": false
+  }
+ },
+ {
+  "rt": "/agents",
+  "d": {
+   "nodes": 1250,
+   "url": "/agents",
+   "h": "",
+   "nf": false
+  }
+ },
+ {
+  "rt": "/chat",
+  "d": {
+   "nodes": 1290,
+   "url": "/chat",
+   "h": "",
+   "nf": false
+  }
+ },
+ {
+  "rt": "/inbox",
+  "d": {
+   "nodes": 1227,
+   "url": "/chat",
+   "h": "",
+   "nf": false
+  }
+ },
+ {
+  "rt": "/settings/workflows",
+  "d": {
+   "nodes": 2277,
+   "url": "/settings/workflows",
+   "h": "User",
+   "nf": false
+  }
+ },
+ {
+  "rt": "/settings/ai-templates",
+  "d": {
+   "nodes": 2277,
+   "url": "/settings/ai-templates",
+   "h": "User",
+   "nf": false
+  }
+ }
+]

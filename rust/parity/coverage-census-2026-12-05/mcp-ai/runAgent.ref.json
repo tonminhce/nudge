@@ -1,0 +1,64 @@
+{
+ "errors": [
+  {
+   "message": "Field \"RunAgentInput.agentUniversalIdentifier\" of required type \"String!\" was not provided.",
+   "locations": [
+    {
+     "line": 1,
+     "column": 26
+    }
+   ],
+   "extensions": {
+    "code": "GRAPHQL_VALIDATION_FAILED"
+   }
+  },
+  {
+   "message": "Field \"agentId\" is not defined by type \"RunAgentInput\".",
+   "locations": [
+    {
+     "line": 1,
+     "column": 28
+    }
+   ],
+   "extensions": {
+    "code": "GRAPHQL_VALIDATION_FAILED"
+   }
+  },
+  {
+   "message": "Field \"RunAgentMessageInput.role\" of required type \"RunAgentMessageRole!\" was not provided.",
+   "locations": [
+    {
+     "line": 1,
+     "column": 82
+    }
+   ],
+   "extensions": {
+    "code": "GRAPHQL_VALIDATION_FAILED"
+   }
+  },
+  {
+   "message": "Field \"RunAgentMessageInput.content\" of required type \"String!\" was not provided.",
+   "locations": [
+    {
+     "line": 1,
+     "column": 82
+    }
+   ],
+   "extensions": {
+    "code": "GRAPHQL_VALIDATION_FAILED"
+   }
+  },
+  {
+   "message": "Field \"text\" is not defined by type \"RunAgentMessageInput\".",
+   "locations": [
+    {
+     "line": 1,
+     "column": 84
+    }
+   ],
+   "extensions": {
+    "code": "GRAPHQL_VALIDATION_FAILED"
+   }
+  }
+ ]
+}

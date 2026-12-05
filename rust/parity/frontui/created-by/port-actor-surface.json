@@ -1,0 +1,22 @@
+{
+ "clicked": "NO_ROW",
+ "landedUrl": "/welcome",
+ "grid": {
+  "headerLabels": [],
+  "headerRects": [],
+  "rowCount": 0,
+  "cellTexts": [],
+  "cellClasses": [],
+  "cellHtml": []
+ },
+ "createdByCell": {
+  "found": false
+ },
+ "asideFound": false,
+ "asideTag": null,
+ "asideClass": null,
+ "asideTextHead": null,
+ "createdByExact": [],
+ "createdTimeExact": [],
+ "avatarChips": []
+}

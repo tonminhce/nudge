@@ -1,0 +1,143 @@
+{
+ "mode": "port",
+ "origin": "http://127.0.0.1:3093",
+ "capturedAt": "2026-12-05T05:53:19.809Z",
+ "surfaces": {
+  "welcome": {
+   "href": "http://127.0.0.1:3093/welcome",
+   "count": 3,
+   "rows": [
+    {
+     "kind": "animation",
+     "selectorClass": "auth-brand",
+     "desc": "div#auth-brand.auth-animated#M",
+     "visible": true,
+     "transitionProperty": "all",
+     "transitionDuration": "0s",
+     "transitionTimingFunction": "ease",
+     "transitionDelay": "0s",
+     "animationName": "animated-ease-in-animatedEaseInFadeIn-f5jqen4",
+     "animationDuration": "0.3s",
+     "animationTimingFunction": "linear",
+     "animationIterationCount": "1",
+     "tokenFast": "0.15",
+     "tokenNormal": "0.3",
+     "tokenInstant": "0.075",
+     "count": 1
+    },
+    {
+     "kind": "animation",
+     "selectorClass": "auth-heading-text",
+     "desc": "div#auth-heading-text.auth-animated#Welcome, My Workspace.",
+     "visible": true,
+     "transitionProperty": "all",
+     "transitionDuration": "0s",
+     "transitionTimingFunction": "ease",
+     "transitionDelay": "0s",
+     "animationName": "animated-ease-in-animatedEaseInFadeIn-f5jqen4",
+     "animationDuration": "0.3s",
+     "animationTimingFunction": "linear",
+     "animationIterationCount": "1",
+     "tokenFast": "0.15",
+     "tokenNormal": "0.3",
+     "tokenInstant": "0.075",
+     "count": 1
+    },
+    {
+     "kind": "transition",
+     "selectorClass": "t-button",
+     "desc": "button#t-button.auth-submit#Continue",
+     "visible": true,
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "transitionDelay": "0s",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "animationIterationCount": "1",
+     "tokenFast": "0.15",
+     "tokenNormal": "0.3",
+     "tokenInstant": "0.075",
+     "count": 1
+    }
+   ]
+  }
+ },
+ "probes": {
+  "welcome": {
+   "auth-email": {
+    "tag": "input",
+    "cls": "t-input auth-input",
+    "transitionProperty": "all",
+    "transitionDuration": "0s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   },
+   "auth-password": null,
+   "auth-submit": {
+    "tag": "button",
+    "cls": "t-button auth-submit",
+    "transitionProperty": "background",
+    "transitionDuration": "0.1s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   },
+   "nav-drawer": null,
+   "table-row": null,
+   "side-panel": null,
+   "header-button": {
+    "tag": "button",
+    "cls": "t-button auth-submit",
+    "transitionProperty": "background",
+    "transitionDuration": "0.1s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   }
+  },
+  "welcome-password": {
+   "auth-email": {
+    "tag": "input",
+    "cls": "t-input auth-input",
+    "transitionProperty": "all",
+    "transitionDuration": "0s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   },
+   "auth-password": {
+    "tag": "input",
+    "cls": "t-input auth-input",
+    "transitionProperty": "all",
+    "transitionDuration": "0s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   },
+   "auth-submit": {
+    "tag": "button",
+    "cls": "t-button auth-submit",
+    "transitionProperty": "background",
+    "transitionDuration": "0.1s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   },
+   "nav-drawer": null,
+   "table-row": null,
+   "side-panel": null,
+   "header-button": {
+    "tag": "button",
+    "cls": "t-button auth-submit",
+    "transitionProperty": "background",
+    "transitionDuration": "0.1s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   }
+  }
+ }
+}
