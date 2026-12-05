@@ -1,0 +1,55 @@
+{
+ "sharedRoots": 477,
+ "portNullRefNamed": 60,
+ "portNamedRefNull": 0,
+ "bothNamed": 417,
+ "charged": 52,
+ "uncHarged": [
+  [
+   "Mutation",
+   "deleteOneRole",
+   "String"
+  ],
+  [
+   "Mutation",
+   "deleteView",
+   "Boolean"
+  ],
+  [
+   "Mutation",
+   "deleteViewFilterGroup",
+   "Boolean"
+  ],
+  [
+   "Mutation",
+   "deleteViewSort",
+   "Boolean"
+  ],
+  [
+   "Mutation",
+   "destroyView",
+   "Boolean"
+  ],
+  [
+   "Mutation",
+   "destroyViewFilterGroup",
+   "Boolean"
+  ],
+  [
+   "Mutation",
+   "destroyViewSort",
+   "Boolean"
+  ],
+  [
+   "Mutation",
+   "updateWorkspaceMemberSettings",
+   "Boolean"
+  ]
+ ],
+ "liveObjectFields": 2140,
+ "liveFieldsNameMatchedToReference": 2140,
+ "fieldNoTypeNode": 921,
+ "fieldNodeWithoutName": 12,
+ "fieldTypeResolved": 1207,
+ "fieldTypesAffected": 6
+}
