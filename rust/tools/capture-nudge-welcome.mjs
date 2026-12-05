@@ -9,7 +9,7 @@ const DIRECTORY = process.env.PARITY_DIRECTORY ?? 'parity/ui';
 const ATTR_IGNORES = ['attributes.class', 'attributes.id', 'attributes.style', 'attributes.for'];
 
 const nudgeSelectors = {
-  layout: '.auth-card',
+  layout: '.auth-layout',
   brand: '.auth-brand',
   logo: '.auth-logo',
   badgeWrap: '.auth-workspace-badge-wrap',

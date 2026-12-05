@@ -67,7 +67,7 @@ const scenarios = {
     },
     nudge: {
       layout: '.auth-layout',
-      brand: '.auth-brand',
+      brand: '.auth-animated',
       logo: '.auth-logo',
       badgeWrap: '.auth-workspace-badge-wrap',
       badge: '.auth-workspace-badge',
