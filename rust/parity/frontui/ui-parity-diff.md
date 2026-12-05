@@ -630,13 +630,14 @@ Three things the block below cannot claim, stated before the rows rather than af
    (c) capture the filter popover on both sides — it is absent from both artifacts today;
    (d) the `animated-element-set` row (reference 23 labels, port 48) needs a per-element audit before it
    is treated as 25 divergences: some of those labels are the same control at a different nesting depth.
-7. Fold state, measured on this tip: `git ls-remote origin refs/heads/main` answered `7f8e79fc` and
-   `git merge-base --is-ancestor origin/main HEAD` succeeds, so the lane carries the published ledger whole
-   instead of a copy of it. The lane copy of `rust/UI_PARITY.md` had a joined marker line
-   (`BEGIN GENERATED ui-parity-diff` on the same line as the `# UI parity divergence` heading), which is the
-   shape the differ's splice guard refuses, so the merge took `origin/main`'s file and the lane-side ledger
-   delta is preserved as `rust/parity/frontui/ui-parity-ledger-delta-fe0f1b8f.patch` for the coordinator to
-   splice.
+7. Fold state, re-measured on the pushed tip `5c7789ad`: `git ls-remote origin refs/heads/main` answers
+   `40f29c76` (batch BJ; BH was `69a836f7`) and `git merge-base --is-ancestor origin/main HEAD` succeeds, so
+   the lane carries the published ledger whole rather than a copy of it — `git diff origin/main HEAD --
+   rust/UI_PARITY.md` is **empty** (0 lines), so the lane ships no ledger content for the splice to keep or
+   reject. Earlier on this branch the lane copy had a joined marker line (the opening marker comment sharing
+   a line with the `# UI parity divergence` heading), which is the shape the differ's splice guard refuses,
+   so the merge took `origin/main`'s file and the lane-side ledger delta is preserved as
+   `rust/parity/frontui/ui-parity-ledger-delta-fe0f1b8f.patch` for the coordinator to splice.
    The published ledger's *The created-by cell … the actor name is trimmed* section is contradicted by its own
    table (reference `[45, 32]`, port "after this change" `[45]`) and is replaced from
    `rust/parity/frontui/2026-12-05-ledger-rows.md`.
