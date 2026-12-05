@@ -83,6 +83,35 @@ run-level outcomes and every downstream retry classification. That needs a decis
 - `core.skill` ref 16 vs port 2, `core.agent` ref 0 vs port 10: metadata surface, not `workflow/**` →
   **coordinator files these**.
 
+## LW-5 — `core.skill` / `core.agent` / `core.mcpServer`: the DB shape is EQUAL, the rows are not product output
+
+Re-measured by me 2026-12-05T18:5xZ, SELECT-only on both databases, because the row as briefed
+("skill ref 16 vs port 2", "agent ref 0 vs port 10") reads like a schema divergence and is not one.
+
+| table | columns ref / port | column-name diff | ref rows | port rows | port distinct workspaces |
+| --- | --- | --- | --- | --- | --- |
+| `core.skill` | 14 / 14 | **none** | 16 | 2 | 2 |
+| `core.agent` | 23 / 23 | **none** | **0** | 10 | 8 |
+| `core.mcpServer` | 14 / 14 | **none** | **0** | 70 | **70** |
+
+The origin of each side's rows is measurable, and it disqualifies a naive row-count claim:
+
+- The reference's 16 `skill` rows all live in **one** workspace
+  (`00162a10-daa0-485a-953d-9b4fdc26883c`, the same one that owns the 2 authored `workflowVersion` rows)
+  and all carry `createdAt` on **2026-11-26** — one authored/demonstration batch, not product emission.
+- The port's 70 `mcpServer` rows sit in **70 distinct** `workspaceId` values — exactly one per workspace,
+  which is the signature of workspace provisioning in the test path, not of a user creating servers. It is
+  the same residue family as `core.workflowVersion`'s 220 rows / 201 workspaces
+  (`definitions/seed-payload-2026-12-06.md`).
+- The reference has **0** `agent` and **0** `mcpServer` rows, so there is nothing on that side to compare a
+  port row against. A "port has 10 agents the reference lacks" row asserts a fixture difference.
+
+**What the row should say instead:** parity for these three tables is at the **shape** level (14/23/14
+columns, identical names, both sides), and the only real surface gap is the GraphQL object type —
+`McpServerTool` and the skill/agent object registration — which lives in `metadata/api/selection.rs`
+(**meta-converge owns it**, LW-4). Closing a skill/agent row needs a *seeded, comparable* fixture on both
+sides (same workspace, same count) or it will keep flipping every batch as the harness writes more rows.
+
 ## Evidence pointers
 
 - `rust/parity/workflow/STATUS-2026-12-05.md` — full narrative, the retracted paragraph, the leg rcs.
