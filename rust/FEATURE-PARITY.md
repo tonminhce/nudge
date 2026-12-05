@@ -7253,3 +7253,20 @@ migration, not a delete:
 Required order: caller census → migrate the caller to the GraphQL mutation the reference itself uses
 → remove the registrations → re-anchor `:749-764` to the measured 404 frame → delete handlers that
 go dead (clippy runs `-D warnings`). Owner: auth-transport.
+
+### Introspection availability is auth-gated identically on both sides (measured 19:15Z)
+
+A port server on `127.0.0.1:3076` answers `{__schema{queryType{name}}}` with
+`GraphQL introspection has been disabled, but the requested query contained the field "__schema".`
+This is NOT a divergence and must not be filed as one: the reference behaves the same way for an
+anonymous caller (same message text, same `locations` shape), and answers
+`{"data":{"__schema":{"queryType":{"name":"Query"}}}}` once a valid bearer token is presented.
+The port reproduces the reference's frame from `metadata/api/selection.rs:13058-13060`
+(`introspection_disabled`), reached through `:13116` / `:13196`, and the behavior is already pinned
+by `schema_introspection_answers_with_the_reference_disabled_message_per_meta_field`
+(`selection.rs:16649`) and `type_introspection_answers_with_the_reference_disabled_message`
+(`selection.rs:16611`). Core-plane hiding is separate and explicit:
+`query/entry/graphql.rs:5520` hides `search`, `:5522` hides five types.
+Consequence for the ledger: `CC-23`'s ref 730 / port 603 type counts were captured with tokens on a
+pre-BM8 tree and are NOT re-measured after the `+915`-line `selection.rs` fold; the next
+`measure-batch-ledger.sh` run owns that update.
