@@ -7096,3 +7096,65 @@ Reference write audit for this leg: none. The four probes are `__type` introspec
 `POST /metadata` and `POST /graphql` with an already-minted token, no mutation was issued, and no
 credential value is in the tracked files (the captures record token *lengths* only,
 `ref tok len 668`).
+
+### Measured checkpoints (15:18:26Z, session close - the live measured state, appended)
+
+This file had not been touched since 2026-12-04 14:26 while `rust/UI_PARITY.md` absorbed every
+batch of that window, so the objective's second ledger is behind. Appended here rather than rewritten:
+the history above stays as it is.
+
+**API surface (`rust/UI_PARITY.md`, `GENERATED api-surface-diff` block): 18 rows / 18 groups, and
+EVERY row is `rest-route-extra` in `rust/crates/server/src/auth/**`:**
+
+| port anchor | reference behaviour |
+| --- | --- |
+| `auth/account_tokens.rs:58`, `:62` | the reference cannot route the path for ANY method the port registers |
+| `auth/routes.rs:18`, `:19`, `:20`, `:21` | same |
+| `auth/sso.rs:135` | same |
+| `auth/two_factor.rs:1782`-`:1787` (7 rows) | same |
+| `auth/workspace_lifecycle.rs:1577`-`:1581` (5 rows) | same |
+
+The reference's frame for such a path, measured over 36/36 legs (GET and POST on all 18 paths):
+`http=404`, `content-type=application/json; charset=utf-8`,
+`{{"message":"Cannot <METHOD> <path>","error":"Not Found","statusCode":404}}`. A row closes when the
+PORT answers that frame over the wire - not when the port 404s with its own body.
+
+**Closed in the last three batches** (all with a green canonical gate and the four instrument stamps):
+the `root-op-extra` family (3 rows) and the `op-extra` family (2 rows) - the port registered
+`recordPermissions`, `createFileUpload` and `completeFileUpload` on the CORE transport
+(`query/entry/graphql.rs:3940/:3942/:3943`, arms `:3988/:3994/:4014`, SDL `:5177/:5359/:5369`) while
+the reference serves all three on `/metadata` only; the reference's core is 534 roots (116 Query +
+418 Mutation) against the port's 537, and the removal is exactly -3 with an absence pin at
+`graphql.rs:8922`. The `search` row closed too: the reference SERVES `search` on core but HIDES it
+from its own `__schema`, so the differ now probes behaviour instead of reading a schema dump.
+
+**The four objective tiers that had no measurement now do** (`GENERATED coverage-census` +
+`coverage-census-rows` blocks): 37 items - 23 measured-equal, 9 divergences with the port's
+`file:line` and both capture paths, 5 not-measured with the reason. Closures from the census's own
+live probes: the agent family (21 == 21 core roots, empty diff both directions), the skill roots
+(7 == 7 on the metadata plane), the workflow READ surface (`workflowRun`, `workflowRuns`,
+`workflowRunsGroupBy` on both sides) and `WorkflowRunStatusEnum` (7 == 7 values).
+
+**The five not-measured items are CEILINGS, with the proof**: the reference's captured root list holds
+NO dry-run / preview / simulate / test / execute root, so a workflow RUN's outcome (Handlebars
+per-step resolution, MCP_TOOL execution, run-status) can only be observed by MUTATING the read-only
+reference. The other two keep their own reasons (Tier-3 pixel captures: the in-app browser viewport
+would not attach; the toast item DOM: no reachable trigger without mutating state). Turning a ceiling
+into a measurement needs a port-side dry-run endpoint - a PRODUCT decision, not a measurement one.
+
+**UI tier and motion**: open families `objects` (68 rows on the old map, 16/20 on the current tree),
+`toast` 5, `password` 4, plus two honest NOT_MEASURED scenarios (`signin` and `welcome-common`
+resolve to the SAME screenshot as `welcome`, so they need their own scenario). The motion tier's
+biggest family is the column-header background transition - 0.075s on the port vs 0.1s on the
+reference (the port's header cells are `.t-menu-item`s inheriting
+`--t-animation-duration-instant`, `primitives.css:394`); the fix is one declaration in
+`record-table.css` plus a re-capture.
+
+**Instrument discipline earned the hard way** (five defects this window, every one a snapshot of the
+tree instead of a contract): the core-root probe cleared rows silently when the reference token
+expired (every core root answers UNAUTHENTICATED without a token, and the old probe read a body with
+no "Cannot query field" as SERVED); the ledger sync matched a marker as a SUBSTRING and destroyed a
+block's BEGIN; the fidelity check hardcoded a root COUNT that the port legitimately shrank; a test
+filter that matched no test still exited 0; and a window rule whose thresholds the machine could not
+satisfy starved the whole fleet. The batch orchestration now lives in the repo at
+`rust/tools/batch/` with those rules written down, so a restarted machine does not lose the chain.
