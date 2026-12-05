@@ -42,12 +42,12 @@ python3 - "$CSS" <<'PY'
 import sys
 path = sys.argv[1]
 src = open(path).read()
-for old in (
-    "  display: inline-flex;\n  flex: none;\n",
-    "  display: block;\n  flex: none;\n",
+for block in (
+    ".record-column-add-icon {\n  display: inline-flex;\n  flex: none;\n",
+    ".record-column-add-icon svg {\n  display: block;\n  flex: none;\n",
 ):
-    assert src.count(old) == 1, (old, src.count(old))
-    src = src.replace(old, old.split("\n")[0] + "\n")
+    assert src.count(block) == 1, (block, src.count(block))
+    src = src.replace(block, block.replace("  flex: none;\n", ""))
 open(path, 'w').write(src)
 PY
 C1_RC=0
