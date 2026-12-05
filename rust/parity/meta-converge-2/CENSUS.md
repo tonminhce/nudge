@@ -1516,3 +1516,54 @@ Deviation I want on record: the fixture's ordering (grant a settings role, then 
 combination that exposed this, and it is a state a real deployment reaches — an admin pre-assigning a
 role to a member of a workspace that has not finished activation. Before this commit the port 500s on
 that sequence; the reference's data shows it cannot.
+
+### (q) The third CO-1 class: the carriers built their own frame
+
+Measured on `0816c58a`, the carrier leg advanced past the `roleTarget` fixture red and died at the
+next assertion (`handlers.rs:9921` pre-strip numbering):
+
+    left:  {"message":"Missing authentication token","extensions":{"code":"UNAUTHENTICATED"}}
+    right: {"message":"Missing authentication token","extensions":{"code":"UNAUTHENTICATED",
+            "subCode":"UNAUTHENTICATED",
+            "userFriendlyMessage":"You must be authenticated to perform this action."}}
+
+The right-hand side is the reference's own captured answer for `/metadata` with no credential
+(`impersonate/reference-frame.json`, and `../error-transport/ref.json` result[71],
+`token_state: none`). The plane already had a mapper that produces exactly that frame, pinned at
+`metadata/api.rs:1655`, but fourteen carrier sites constructed `GraphQlError::unauthenticated(...)`
+directly instead of routing through it, so they carried the message and dropped both extensions.
+`0ce7b7ae` replaces those fourteen sites with one helper that calls the mapper:
+five `GraphQlError::unauthenticated(MISSING_AUTHENTICATION_TOKEN)` (mine) and nine
+`GraphQlError::unauthenticated("Missing authentication token")` (the earlier carriers). No assertion
+was touched, and the HTTP label is unchanged because `from_auth_error` answers the same
+`Self::unauthenticated` variant — the early return at `metadata/api.rs:91` only adds extensions.
+
+A/B on the same test, same tree, one variable (the frame construction):
+
+| state | result |
+| --- | --- |
+| before `0ce7b7ae` | `LEG_RC=101`, panicked at `handlers.rs:9921` on the frame above |
+| after `0ce7b7ae` + `8d76f87b` | `CARRIER_RC=0`, `test result: ok. 1 passed; 0 failed; 2756 filtered out; finished in 1.10s` |
+
+Fixing the frame moved the leg forward and exposed an assertion the run had never reached: the
+`impersonate(input: { userId: "x" })` document, which the reference refuses at validation with
+`Unknown argument "input" on field "Mutation.impersonate".` (captured twice in
+`carrier-arm-2026-12-05/ref-carrier-arm-frames.json`, `argShapeProbe` and `fieldShapeProbe`, ahead of
+the required-argument errors). The port's wire path produces the same frame — `metadata/api.rs:631`
+validates any `is_validated_root` field and returns `error_payload` before dispatch — but the test
+helper `dispatch_auth_root` hands the parsed field straight to `dispatch`, so that leg was asserting
+a route behaviour through a path the route never takes. `8d76f87b` runs the leg through the served
+validator and the served payload builder; the expected message, the expected `code`, and the
+no-`data` requirement are unchanged.
+
+Comment strip for the same fold: 39 added comment lines removed from `handlers.rs`, their content
+moved to `carrier-anchors-2026-12-06.md`. The `///` count went 96 to 59, which is exactly the
+`316c2363` baseline, so no comment that predates this branch was touched and none of my own survived.
+
+Still open at the time of writing, because a canonical harness took the window at 20:57:55Z
+(`WINDOW harness=2 batch=1`, so the db driver refused to run):
+
+- the whole `metadata::api` module pass over these fourteen carrier sites (pins leg and clippy are
+  measured green: 288 passed / 0 failed, `CLIPPY_RC=0`);
+- flip legs for the new helper, so the frame pin is proven non-vacuous the way the other CO-1 pins are;
+- the `stopImpersonation` restore-session ceiling and the `INVALID_CONFIGURATION` reference frame.
