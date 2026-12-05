@@ -690,3 +690,56 @@ Two consequences recorded here so the ledger rows stay honest:
    `currentWorkspace` from the core plane removes a duplicate declaration without removing the capability,
    which is the condition the row needs. That also matches the auth lane's counter-evidence that the seven
    roots earlier listed as armed are not: the file itself says so for exactly those three.
+
+## The harness caught the pin that this batch's own change broke
+
+Batch BB's canonical gate reached the harness on the folded tree (`1b7bcd6c`, containing my `f63f3be5`) and
+failed one test out of 3565, with the environment stamps clean (`HARNESS_DB_STATE=reachable`,
+`HARNESS_DB_LOSS_LINES=0`, `HARNESS_REDIS_REFUSALS=0`, 7 `test result:` lines). The failure is mine and it is
+a real behaviour verdict, not an ordering artifact:
+
+```
+query::entry::graphql::tests::a_served_core_root_reports_only_the_variable_rule
+graphql.rs:13411  left:  ["Cannot query field \"currentWorkspace\" on type \"Query\".",
+                           "Variable \"$n\" is never used."]
+                  right: ["Variable \"$n\" is never used."]
+```
+
+Cause, stated plainly: this batch dropped `currentWorkspace` from the core plane, and that pin's query still
+named it. The pin is supposed to prove the unused-variable rule is what a served core root reports; after the
+removal the same document also draws the unknown-root rule, so the assertion stopped describing the rule it
+targets. My earlier note in this file claimed the pin had been retargeted to `coreWorkflows` — it had not;
+the edit never landed, and nothing had run it until this harness leg. That is exactly the gap flagged above
+("compilation is proven; behaviour is not"), and the harness, not a cold lane build, is what closed it.
+
+Fix, taking option (a) of the two the gate report offered. Reading the rule layer first so the new target is
+proven rather than hoped for: `core_validation_errors` (`graphql.rs:459`-`475`) emits exactly two families —
+the core-root gate when `!core_root_field(name)`, and `variable_validation_errors`. It never validates a
+sub-selection. So any root listed in `CORE_ROOT_FIELDS` can only produce variable rules, and
+`coreWorkflows` satisfies both conditions: it is in the gate list (`graphql.rs:3941`) and has a dispatch arm
+(`graphql.rs:3991`). The pin now asserts each requirement on its own line instead of matching one exact list:
+
+| assert | requirement |
+| --- | --- |
+| `core_root_field("coreWorkflows")` | the pin really is exercising a served core root |
+| no message contains `Cannot query field` | the served root does not draw the unknown-root rule |
+| a message equals `Variable "$n" is never used.` | the unused-variable rule still fires |
+| `messages.len() == 1` | nothing else is reported |
+
+The second pin the gate report asked for — that `currentWorkspace` is **not** a served core root — was already
+in this batch and needs no duplicate: `graphql.rs:7616` asserts absence from the published `Query` fields
+(`:7623`-`7630`), `!core_root_field("currentWorkspace")` (`:7631`), and the verbatim refusal
+`Cannot query field "currentWorkspace" on type "Query".` (`:7632`-`7635`), while `graphql.rs:13476` repeats the
+negative inside the root-catalog pin.
+
+Two stale labels in the verb-allowance pin were renamed to match the change, because the documents they name
+are no longer extra roots the core plane serves: `core-extra-current-workspace` → `refused-current-workspace-on-core`
+(`graphql.rs:12333`) and `record-plus-core-extra` → `record-plus-refused-core-field` (`graphql.rs:12246`). These
+strings only appear in assertion messages, so the rename moves no behaviour. Nothing was deleted, ignored, or
+loosened: the pin still requires the variable rule to be the single report, and it now also requires the served
+root to actually be served.
+
+Status of the leg: `rustfmt --edition 2021 --check` on the edited file is clean, and the diff is 24 insertions /
+8 deletions in `graphql.rs` only. The test itself has not been re-run by this lane — the lane's own target
+directory is cold and the memory window has not held — so the rc for the rewritten pin comes from the next
+canonical harness leg, which is warm.
