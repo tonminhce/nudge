@@ -80,15 +80,59 @@ close a row.
 ### The Tier 3 / Tier 4 census divergences (front-ui lane, 2026-12-05)
 
 The `GENERATED coverage-census` block in `rust/UI_PARITY.md` (the coordinator's, merged from
-`origin/main`) lists nine concrete divergences. Two of them are now closed by this lane (the
-created-by cell above, the caret colour above). The other seven, with why each stays open:
+`origin/main`) lists nine concrete divergences. **Three are now closed by this lane** — the created-by
+cell, the caret colour and the command menu's ARIA — plus the name-cell navigation below, which is the
+same census row as the side panel. The rest, with why each stays open:
 
 | divergence | port site | why it stays open |
 |---|---|---|
-| command-menu ARIA (`role=listbox` / `role=option`) | `rust/crates/front-app/src/command_menu.rs:1243` | the file is outside this lane's ownership |
-| record side panel vs full-page navigation | `rust/crates/front-app/src/side_panel.rs:1041` | the port opens `aside[role=dialog]`, the reference navigates to `/object/person/:id`; closing it means dropping the port's panel and its focus contract, which is a product decision, not a style fix |
-| create-record toolbar button | `rust/crates/front-app/src/record_index.rs:1812`, `:5236` | the reference has no `Add New` button, but removing the port's one without the reference's inline-row creation would remove a working feature |
-| `/home` empty title | `rust/crates/front-app/src/pages/utility.rs` | the `pages/` tree is outside this lane's ownership |
-| `/settings/communications` falls through to Profile | `rust/crates/front-app/src/settings.rs:103`-`:116`, the rule at `rust/crates/front-core/src/access_context.rs:303` | the slug parses (`communications` is `SettingsSection::Communication`) and the section component exists (`settings.rs:492`); the section is hidden by `PermissionFlag::ConnectedAccounts`, which the port's parity user does not hold — a permission-plane fact, not a route bug |
+| create-record toolbar button | `rust/crates/front-app/src/record_index.rs:1812`, `:5236` | the reference has no `Add New` button (the census: `hasAddNewButton: false`, `openDialogs: 0`) and creates through the command menu and an inline empty row; the port's command menu already carries a `create:{object}` command (`command_menu.rs:346`), but the port's visible affordance is a labelled button that opens a dialog. Closing the row means shipping the reference's inline row form, not deleting a working path |
+| `/home` empty title | `rust/crates/front-app/src/pages/utility.rs:78` | the port's `/home` is a redirect gate (`data-route-gate="home"`), and the census never captured the reference's `/home` — its reference list holds `/workflows`, `/agents`, `/chat`, `/inbox` and two settings routes, so the reference's home surface is unmeasured. Matching it needs that measurement first |
+| `/settings/communications` falls through to Profile | `rust/crates/front-app/src/settings.rs:103`-`:116`, the rule at `rust/crates/front-core/src/access_context.rs:313` | the slug parses (`communications` is `SettingsSection::Communication`) and the section component exists (`settings.rs:492`), so the frontend rule is the reference's; the section is hidden by `PermissionFlag::ConnectedAccounts`, and the server grants that flag to **no role** — `CONNECTED_ACCOUNTS` appears only in the vocabulary list (`rust/crates/server/src/permissions/model.rs:38`), never in a role's flags. The gap is the server's role flags, not the route |
 | `/settings/communications` slug vs the reference's `/settings/emails` | `rust/crates/front-core/src/access_context.rs:214` | the slug table is in `front-core/`, outside this lane's ownership |
 | pixel comparison | — | the census's viewport did not attach; DOM + computed-style + rects were used instead |
+
+### The command menu's ARIA (front-ui lane, 2026-12-05) — the census row, closed
+
+The census measured the reference's command-menu tree with `role: null` and `aria: null` on every node
+(`rust/parity/coverage-census-2026-12-05/app-behavior/command-menu/ref-tree.json`): the reference's
+results are plain buttons, with no `role=listbox`, no `role=option` and no selection state. The port
+emitted all three (`command_menu.rs:1243` carried `role="listbox" aria-label="Commands and records"`,
+and every item carried `role="option"` plus `aria-selected`).
+
+The port now emits none of them: the results container keeps only its id, and the items keep their
+button semantics (the selection is the `command-menu-item selected` class ✓). Pin
+`the_command_menu_carries_no_listbox_or_option_roles` (`rust/crates/front-app/src/main.rs`); flip
+`rust/parity/frontui/census-flip.sh` C2 (the `role="option"` put back → the pin goes red; restore →
+green). The two-sided capture is `rust/parity/frontui/command-menu-aria/`.
+
+### The file-upload and record-permissions plane (front-ui lane, 2026-12-05)
+
+The reference serves `createFileUpload`, `completeFileUpload` and `recordPermissions` on `/metadata`
+only, while the port's frontend callers rode the core plane (`Endpoint::Core` → `/graphql`). The port's
+own metadata plane already answers all three (`rust/crates/server/src/metadata/api/service.rs:2364`
+and `:13675`), so the callers moved:
+
+- `rust/crates/front-core/src/file_upload.rs:244`/`:256` (`create_upload_request_options`,
+  `complete_upload_request_options`) → `Endpoint::Metadata`
+- `rust/crates/front-app/src/record_merge.rs:228` (`record_permissions_request_options`) →
+  `Endpoint::Metadata`
+
+Pins: the two `file_upload.rs` tests now assert `Endpoint::Metadata` ✓ and
+`the_record_permissions_query_rides_the_metadata_plane` asserts the record-permissions call ✓. Flip
+`rust/parity/frontui/census-flip.sh` C1 (both callers put back on the core plane → the pins go red;
+restore → green).
+
+### The name cell opens the full record page (front-ui lane, 2026-12-05)
+
+The census measured the reference's **name-cell click** as a full-page navigation: the URL became
+`/object/person/bc41a498-9c3b-44b2-bc38-755f698b0eb0` with the title `Bob Diaz - Person` and **no**
+aside (`rust/parity/coverage-census-2026-12-05/app-behavior/side-panel/ref.json`: `panels: []`,
+`fieldRows: 0`). The port opened its route-addressed side panel instead
+(`side-panel/port.json`: `dialogRecordDetails: true`, a resizer, an expand control and 7 field rows).
+
+The port's name cell now navigates to the reference's route (`/object/{singular}/{id}`, the port's own
+full-page route) and stops the click there, while the rest of the row keeps opening the panel — the
+reference's own panel trigger is not the name cell. Pin `the_name_cell_opens_the_full_record_page_like_the_reference`
+(`record_show_path`, `rust/crates/front-app/src/record_index.rs`); the two-sided capture is the port's
+own page after the change.

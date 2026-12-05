@@ -1671,7 +1671,17 @@ pub fn record_table_cell(
     record: Value,
     is_label_identifier: bool,
 ) -> AnyView {
+    record_table_cell_with_show(field, record, is_label_identifier, None)
+}
+
+fn record_table_cell_with_show(
+    field: FieldMetadata,
+    record: Value,
+    is_label_identifier: bool,
+    on_show: Option<UnsyncCallback<()>>,
+) -> AnyView {
     let value = record[field.name.as_str()].clone();
+    let show = if is_label_identifier { on_show } else { None };
     let inner = match field.field_type.as_str() {
         "RATING" => match record_cell_content(&field, &value, &record, is_label_identifier) {
             CellContent::Rating(rating) => record_table_rating(rating),
@@ -1736,12 +1746,26 @@ pub fn record_table_cell(
         <div class=cell_class style=column_field_style(&field)>
             <div class="record-table-cell-content">
                 <div class="record-table-cell-display" data-testid="editable-cell-display-mode">
-                    <div class="record-table-cell-inner">{inner}</div>
+                    <div
+                        class="record-table-cell-inner"
+                        on:click=move |event| {
+                            if let Some(show) = show.clone() {
+                                event.stop_propagation();
+                                show.run(());
+                            }
+                        }
+                    >
+                        {inner}
+                    </div>
                 </div>
             </div>
         </div>
     }
     .into_any()
+}
+
+pub fn record_show_path(singular: &str, record_id: &str) -> String {
+    format!("/object/{singular}/{record_id}")
 }
 
 fn record_table_empty_cell() -> AnyView {
@@ -2429,17 +2453,24 @@ fn record_table_head(
 }
 
 #[expect(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments)]
 fn record_table_row(
     index: usize,
     record: Value,
     plural: String,
+    singular: String,
     state: RecordTableState,
     row_drag: RowDragState,
     on_activate: UnsyncCallback<String>,
+    on_show: UnsyncCallback<String>,
     on_toggle: UnsyncCallback<(Value, bool)>,
     clone: bool,
 ) -> AnyView {
     let record_id = record["id"].as_str().unwrap_or_default().to_string();
+    let show_path = record_show_path(&singular, &record_id);
+    let on_show_cell = UnsyncCallback::new(move |_: ()| {
+        on_show.run(show_path.clone());
+    });
     let click_plural = plural.clone();
     let row_route_id = record_id.clone();
     let keyboard_plural = plural;
@@ -2579,10 +2610,11 @@ fn record_table_row(
                 key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() }
                 let(field)
             >
-                {record_table_cell(
+                {record_table_cell_with_show(
                     field.clone(),
                     record.clone(),
                     state.label_field_id.get().as_deref() == Some(field.id.as_str()),
+                    Some(on_show_cell.clone()),
                 )}
             </For>
             <div class="table-cell record-table-column-add-column-button"></div>
@@ -3584,6 +3616,22 @@ pub fn RecordIndexPage() -> impl IntoView {
     let shortcuts_open = RwSignal::new(false);
     #[cfg(target_arch = "wasm32")]
     crate::hotkeys::install_shortcut_trigger(shortcuts_open, HotkeySpec::parse("shift+?, shift+/"));
+    let row_singular = move || {
+        let plural = plural();
+        metadata
+            .get_untracked()
+            .and_then(|metadata| {
+                metadata
+                    .objects
+                    .into_iter()
+                    .find(|object| object.name_plural == plural)
+            })
+            .map(|object| object.name_singular)
+            .unwrap_or_default()
+    };
+    let on_row_show = UnsyncCallback::new(move |path: String| {
+        navigate.with_value(|navigate| navigate(&path, Default::default()));
+    });
     let on_row_activate = UnsyncCallback::new(move |path: String| {
         let list_route = path
             .rsplit_once('/')
@@ -5186,7 +5234,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                         <For each=rows key=|(index, _)| *index let((index, record))>
                             {
                                 let row_plural = plural();
-                                record_table_row(index, record, row_plural, table_state, row_drag_state, on_row_activate, on_row_toggle, false)
+                                record_table_row(index, record, row_plural, row_singular(), table_state, row_drag_state, on_row_activate, on_row_show, on_row_toggle, false)
                             }
                         </For>
                         {move || {
@@ -5197,7 +5245,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                                 return view! { <span /> }.into_any();
                             };
                             let row_plural = plural();
-                            record_table_row(drag.source, record, row_plural, table_state, row_drag_state, on_row_activate, on_row_toggle, true)
+                            record_table_row(drag.source, record, row_plural, row_singular(), table_state, row_drag_state, on_row_activate, on_row_show, on_row_toggle, true)
                         }}
                         {record_table_add_new_row(add_new)}
                     </div>
@@ -6124,6 +6172,7 @@ mod tests {
                 focused_row: RwSignal::new(None),
             };
             let on_activate = UnsyncCallback::new(|_: String| {});
+            let on_show = UnsyncCallback::new(|_: String| {});
             let on_toggle = UnsyncCallback::new(|_: (Value, bool)| {});
             let drag = row_drag_fixture();
             drag.drag.set(Some(RowDrag {
@@ -6136,9 +6185,11 @@ mod tests {
                 0,
                 record.clone(),
                 String::from("people"),
+                String::from("person"),
                 state,
                 drag,
                 on_activate,
+                on_show,
                 on_toggle,
                 false,
             )
@@ -6148,9 +6199,11 @@ mod tests {
                 0,
                 record.clone(),
                 String::from("people"),
+                String::from("person"),
                 state,
                 drag,
                 on_activate,
+                on_show,
                 on_toggle,
                 true,
             )
@@ -6160,9 +6213,11 @@ mod tests {
                 1,
                 record,
                 String::from("people"),
+                String::from("person"),
                 state,
                 drag,
                 on_activate,
+                on_show,
                 on_toggle,
                 false,
             )
@@ -6211,15 +6266,18 @@ mod tests {
                 focused_row: RwSignal::new(None),
             };
             let on_activate = UnsyncCallback::new(|_: String| {});
+            let on_show = UnsyncCallback::new(|_: String| {});
             let on_toggle = UnsyncCallback::new(|_: (Value, bool)| {});
             let record = serde_json::json!({"id": "record-1", "name": "Ada", "company": "Nudge"});
             let row = record_table_row(
                 0,
                 record.clone(),
                 String::from("people"),
+                String::from("person"),
                 state,
                 row_drag_fixture(),
                 on_activate,
+                on_show,
                 on_toggle,
                 false,
             )
@@ -6229,9 +6287,11 @@ mod tests {
                 0,
                 record,
                 String::from("people"),
+                String::from("person"),
                 state,
                 row_drag_fixture(),
                 on_activate,
+                on_show,
                 on_toggle,
                 true,
             )
@@ -6246,9 +6306,11 @@ mod tests {
                 0,
                 serde_json::json!({"id": "record-1", "name": "Ada"}),
                 String::from("people"),
+                String::from("person"),
                 state,
                 row_drag_fixture(),
                 on_activate,
+                on_show,
                 on_toggle,
                 false,
             )
@@ -6258,9 +6320,11 @@ mod tests {
                 1,
                 serde_json::json!({"id": "record-2", "name": "Ada"}),
                 String::from("people"),
+                String::from("person"),
                 state,
                 row_drag_fixture(),
                 on_activate,
+                on_show,
                 on_toggle,
                 false,
             )
@@ -6305,6 +6369,7 @@ mod tests {
             let all_visible_selected = Memo::new(|_| false);
             let on_select_all = UnsyncCallback::new(|_: bool| {});
             let on_activate = UnsyncCallback::new(|_: String| {});
+            let on_show = UnsyncCallback::new(|_: String| {});
             let on_toggle = UnsyncCallback::new(|_: (Value, bool)| {});
             let selected_records = RwSignal::new(Vec::<Value>::new());
             let state = RecordTableState {
@@ -6332,9 +6397,11 @@ mod tests {
                         "name": {"firstName": "Ada", "lastName": "Lovelace"}
                     }),
                     String::from("people"),
+                    String::from("person"),
                     state,
                     row_drag_fixture(),
                     on_activate,
+                    on_show,
                     on_toggle,
                     false,
                 );
@@ -6942,6 +7009,20 @@ mod tests {
             html.1
         );
         assert!(html.1.contains(">-</span>"), "{}", html.1);
+    }
+
+    #[test]
+    fn the_name_cell_opens_the_full_record_page_like_the_reference() {
+        assert_eq!(
+            record_show_path("person", "record-1"),
+            "/object/person/record-1",
+            "the reference's name cell navigates to the full record page"
+        );
+        assert_eq!(
+            record_show_path("", "record-1"),
+            "/object//record-1",
+            "a missing singular still produces the reference's route shape"
+        );
     }
 
     #[test]

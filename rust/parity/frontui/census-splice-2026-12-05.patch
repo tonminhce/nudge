@@ -1,0 +1,35 @@
+diff --git a/rust/UI_PARITY.md b/rust/UI_PARITY.md
+index 265ec2e7..986c13d0 100644
+--- a/rust/UI_PARITY.md
++++ b/rust/UI_PARITY.md
+@@ -14258,6 +14258,30 @@ What the remaining rows are, unchanged by that fix:
+ - `motion-token-format` — **cosmetic**: `.15` against `0.15`, the same seconds; the reference's
+   stylesheet is minified without leading zeros.
+ 
++### The census UI divergences (front-ui lane, 2026-12-05) — three closed, two blocked on other files
++
++The `GENERATED coverage-census` block's nine divergences, and what this lane did with them:
++
++| divergence | port site | status |
++|---|---|---|
++| command-menu ARIA (`role=listbox` / `role=option`) | `rust/crates/front-app/src/command_menu.rs:1243` | **closed** — the reference's tree carries `role: null` and `aria: null` on every node, so the results container keeps only its id and the items keep plain-button semantics; pin `the_command_menu_carries_no_listbox_or_option_roles`, flip `rust/parity/frontui/census-flip.sh` C2 |
++| record side panel vs navigation | `rust/crates/front-app/src/side_panel.rs:1041` | **closed** — the reference's name-cell click navigates to `/object/person/:id` (title `Bob Diaz - Person`, no aside) while the port opened its route-addressed panel; the port's name cell now navigates and the rest of the row keeps opening the panel; pin `the_name_cell_opens_the_full_record_page_like_the_reference`, flip `census-flip.sh` C3 |
++| the caret colour | `rust/crates/front-app/assets/style.css:58` | **closed** — one declaration, the reference's token, flip `rust/parity/frontui/caret/flip-caret.sh` |
++| create-record toolbar button | `rust/crates/front-app/src/record_index.rs:1812`, `:5236` | open — the reference creates through the command menu and an inline empty row (`hasAddNewButton: false`, `openDialogs: 0`); the port's command menu already carries a `create:{object}` command, so the row needs the reference's inline row form, not the deletion of a working path |
++| `/home` empty title | `rust/crates/front-app/src/pages/utility.rs:78` | open — the port's `/home` is a redirect gate and the census never captured the reference's `/home` surface, so the reference's heading is still unmeasured |
++| `/settings/communications` falls through to Profile | `rust/crates/front-app/src/settings.rs:103`-`:116` | open — the frontend rule is already the reference's (`SettingsSection::Communication` → `PermissionFlag::ConnectedAccounts`); the server grants `CONNECTED_ACCOUNTS` to **no role** (`rust/crates/server/src/permissions/model.rs:38`), so the gap is the role's flags |
++
++### The file-upload and record-permissions plane (front-ui lane, 2026-12-05)
++
++The reference serves `createFileUpload`, `completeFileUpload` and `recordPermissions` on `/metadata`
++only; the port's frontend callers rode the core plane (`Endpoint::Core` → `/graphql`). They now use
++`Endpoint::Metadata` — `rust/crates/front-core/src/file_upload.rs:244`/`:256` and
++`rust/crates/front-app/src/record_merge.rs:228` — and the port's own metadata plane already answers
++all three roots (`rust/crates/server/src/metadata/api/service.rs:2364`, `:13675`). Pins: the two
++`file_upload.rs` tests assert `Endpoint::Metadata` ✓ and
++`the_record_permissions_query_rides_the_metadata_plane` ✓; flip `rust/parity/frontui/census-flip.sh`
++C1 (the callers put back on the core plane → red; restore → green).
++
+ ### The objects family (front-ui lane, 2026-12-05) — still open
+ 
+ `rust/parity/ui-tier/2026-12-05-87b286d0-before/objects-diff.json` and

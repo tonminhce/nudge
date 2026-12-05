@@ -211,6 +211,27 @@ mod tests {
     }
 
     #[test]
+    fn the_command_menu_carries_no_listbox_or_option_roles() {
+        let source = include_str!("command_menu.rs");
+        assert!(
+            !source.contains("role=\"listbox\""),
+            "the reference's command menu exposes no listbox role"
+        );
+        assert!(
+            !source.contains("role=\"option\""),
+            "the reference's command menu items are plain buttons"
+        );
+        assert!(
+            !source.contains("aria-selected"),
+            "the reference's command menu items carry no selection state"
+        );
+        assert!(
+            !source.contains("aria-label=\"Commands and records\""),
+            "the reference's result set carries no commands label"
+        );
+    }
+
+    #[test]
     fn the_boot_shell_paints_the_body_with_the_tertiary_token_of_each_scheme() {
         fn declaration(css: &str, name: &str) -> String {
             css.split(name)

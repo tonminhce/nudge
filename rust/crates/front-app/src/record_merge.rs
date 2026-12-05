@@ -225,6 +225,12 @@ pub fn selection_allows_merge(
         )
 }
 
+fn record_permissions_request_options(targets: Vec<Value>, token: &str) -> RequestOptions {
+    RequestOptions::new(Endpoint::Metadata)
+        .variables(serde_json::json!({"targets": targets}))
+        .bearer_token(token.to_string())
+}
+
 pub async fn fetch_record_permissions(
     token: &str,
     object: &ObjectMetadata,
@@ -247,9 +253,7 @@ pub async fn fetch_record_permissions(
         .execute_data(
             &server_url(),
             RECORD_PERMISSIONS_QUERY,
-            RequestOptions::new(Endpoint::Core)
-                .variables(serde_json::json!({"targets": targets}))
-                .bearer_token(token),
+            record_permissions_request_options(targets, token),
         )
         .await
         .map_err(|error| error.to_string())?;
@@ -1839,5 +1843,17 @@ mod tests {
             MergeEvent::MergeSucceeded("person-a".to_string())
         )
         .is_none());
+    }
+
+    #[test]
+    fn the_record_permissions_query_rides_the_metadata_plane() {
+        let targets = vec![serde_json::json!({
+            "objectMetadataId": "person-id",
+            "recordId": "record-id"
+        })];
+        let options = record_permissions_request_options(targets.clone(), "token");
+        assert_eq!(options.endpoint, Endpoint::Metadata);
+        assert_eq!(options.variables.unwrap(), serde_json::json!({"targets": targets}));
+        assert_eq!(options.bearer_token.as_deref(), Some("token"));
     }
 }
