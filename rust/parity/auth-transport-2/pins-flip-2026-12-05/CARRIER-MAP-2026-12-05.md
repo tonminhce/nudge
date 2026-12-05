@@ -9,18 +9,30 @@ has pushed again, and against current published main (`origin/main` = `3076acfd`
 
 ## The nine roots are still unarmed on MC's tip — that part holds
 
-`initiateOTPProvisioning`, `signUpInWorkspace`, `impersonate`, `getAuthTokensFromOTP`,
-`getAuthTokensFromSSOExchangeToken`, `generateTwoFactorAuthenticationBackupCodes`,
-`generateTwoFactorAuthenticationRecoveryCode`,
-`verifyTwoFactorAuthenticationMethodForAuthenticatedUser`, `stopImpersonation` — all **STUB**
-(declared in `metadata/api/service.rs`, no dispatch arm) on **both** `e463d65c` and `adf718e4`.
-`getAuthTokensFromTwoFactorAuthenticationRecoveryCode` and `findWorkspaceInvitations` are STUB too, so
-the true blocked-by-arming count is **11 names**, not 9.
+Final instrument (the only one whose verdicts I could audit line by line): `git grep -n '"<root>"'
+<ref> -- rust/crates/server/src/metadata | grep '=>'`. On **both** `HEAD` (my tip) and `e463d65c` this
+answers **NO-ARM** for eleven names: `initiateOTPProvisioning`, `signUpInWorkspace`, `impersonate`,
+`stopImpersonation`, `getAuthTokensFromOTP`, `getAuthTokensFromSSOExchangeToken`,
+`generateTwoFactorAuthenticationBackupCodes`, `generateTwoFactorAuthenticationRecoveryCode`,
+`verifyTwoFactorAuthenticationMethodForAuthenticatedUser`,
+`getAuthTokensFromTwoFactorAuthenticationRecoveryCode`, `findWorkspaceInvitations`. So the true
+blocked-by-arming count is **11 names**, not the 9 in the brief.
 
-MC has armed, relative to published main: `deleteTwoFactorAuthenticationMethod` (`:268`),
-`createApiKey` (`:280`), `generateApiKeyToken` (`:272`), `revokeApiKey` (`:271`),
-`deleteWorkspaceInvitation` (`:279`), `twoFactorAuthenticationBackupCodeStatus` (`:276`),
-`sendInvitations` (`:281`). None of those arms is in `adf718e4` yet.
+MC has armed **8** roots that main does not have, all in `metadata/api/handlers.rs`:
+`revokeApiKey` (`:271`), `generateApiKeyToken` (`:272`),
+`initiateOTPProvisioningForAuthenticatedUser` (`:273`), `twoFactorAuthenticationBackupCodeStatus`
+(`:276`), `deleteWorkspaceInvitation` (`:279`), `createApiKey` (`:280`), `sendInvitations` (`:281`),
+`deleteTwoFactorAuthenticationMethod` (`:268`).
+
+Two instrument lessons, both of which produced a wrong number here before they were fixed:
+
+- An arm is **not** only in `handlers.rs`. `getRoles` is armed at `metadata/api/roles.rs:16`, so a
+  census scoped to one file reports a live root as missing.
+- A `STUB_ROOTS` list entry looks exactly like an arm to a cross-line regex
+  (`    "getAuthTokensFromSSOExchangeToken",` followed somewhere later by an unrelated `=>`). Two
+  earlier passes claimed `getAuthTokensFromSSOExchangeToken`, `revokeTwoFactorAuthenticationRecoveryCode`,
+  `findWorkspaceInvitations` and `impersonate` were armed, and claimed `getRoles` was not. None of that
+  is true. Line-anchored matching only.
 
 ## Six mappings in the coordinator's list are wrong
 
@@ -49,4 +61,8 @@ MC has armed, relative to published main: `deleteTwoFactorAuthenticationMethod` 
   `createApiKey`, `generateApiKeyToken`, `revokeApiKey`, `deleteWorkspaceInvitation` — see
   `../ready-six-2026-12-05/NOTE.md`. `twoFactorAuthenticationBackupCodeStatus` and
   `deleteTwoFactorAuthenticationMethod` … the former matches today, the latter needs `BAD_USER_INPUT`.
-- **No carrier exists**: `/auth/otp/provision-user`, `/auth/workspace`.
+- **No carrier declared by the reference**: `/auth/workspace` only. `/auth/otp/provision-user` is **not**
+  in this class — the reference declares `initiateOTPProvisioningForAuthenticatedUser`
+  (`carrier-scan-2026-12-05/ref-roots-2026-12-05.txt:68` and again on the other plane at `:126`) and MC
+  already arms it at `handlers.rs:273`, so that row drops into the error-contract class instead. My
+  first pass put it here, which was wrong.
