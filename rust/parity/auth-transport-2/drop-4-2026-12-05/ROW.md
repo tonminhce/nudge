@@ -689,6 +689,55 @@ then flip the arm key at `handlers.rs:1465` and record the FAILED line naming th
 `grep -c 'rest-route-extra' rust/UI_PARITY.md` reads **19** at `7f8e79fc`, `4a5271da` and `4712b394`; one
 of those is the legend line, so the `GENERATED api-surface-diff` table carries **18** scored rows on the
 merged tree and **all 18 name a `/auth` path** (block lines 40-57). `/auth/otp/provision` is block line 47.
-The family therefore stands at 18, not the 21 named in the brief: three rows closed in earlier folds, and
-none of the four rows MC's `4712b394` un-armed for the 2FA trio is a scored row of its own. Dropping
-`/auth/otp/provision` moves the measured table 18 -> 17.
+The family therefore stands at 18, not the 21 named in the brief: three rows closed in earlier folds. The
+three rows that moved `CARRY` -> `CARRY-COOKIE` under MC's fold (`/auth/otp/tokens`,
+`/auth/otp/recovery/tokens`, `/auth/sso/exchange-token`) stay open for the cookie reason, not the
+missing-arm reason. Dropping `/auth/otp/provision` moves the measured table 18 -> 17.
+
+
+## The reference side of all 18 rows, captured in one run
+
+`probe-ref-18-paths.py` -> `ref-18-paths-2026-12-05.txt` (2026-12-05, anonymous, `GET` + `POST {}` against
+the read-only reference on `:3001`, bodies truncated at 200 bytes so nothing token-shaped is stored).
+Result: **36 legs, 36 cannot-route, 0 served-by-a-handler, 0 transport errors.** Every one of the 18 paths
+answers, on both verbs:
+
+```
+http=404  ct=application/json; charset=utf-8
+{"message":"Cannot <METHOD> <path>","error":"Not Found","statusCode":404}
+```
+
+That is the closure rule in one line: the reference serves none of these paths, so the port must answer
+the reference's frame, and a row closes only when the path is unmounted **and** the behaviour is still
+reachable the way the reference reaches it (the metadata carrier). Dropping a registration without the
+carrier moves the row from `rest-route-extra` to `route-missing`, which is why no row here closes on a
+mount change alone.
+
+Per-path state on the merged tree (`ddb95c2d`), port side from the ledger row's own evidence cell, reference
+side from `ref-18-paths-2026-12-05.txt`, blocker from `carrier-equivalence-HEAD-196883bd.txt`:
+
+| path | port answers now | reference answers | measured blocker | suite/instr |
+| --- | --- | --- | --- | --- |
+| /auth/otp/provision | its own `post(provision)` handler (`two_factor.rs:1782`) | 404 cannot-route, both verbs | **none** - `initiateOTPProvisioning` armed at `handlers.rs:1465`, no cookie binding | 3 / 2 |
+| /auth/workspace-invitations | `post(send_invitations).get(find_workspace_invitations)` (`account_tokens.rs:58`) | 404 both verbs | GET half unarmed: `sendInvitations` arm at `handlers.rs:281`, `findWorkspaceInvitations` has no arm | 22 / 4 |
+| /auth/workspace-invitations/accept | `post(accept_workspace_invitation)` (`account_tokens.rs:62`) | 404 both verbs | `signUpInWorkspace` has no dispatch arm | 6 / 1 |
+| /auth/sign-up | `post(sign_up)` (`routes.rs:18`) | 404 both verbs | cookie issue + carrier ignores `workspaceDisplayName`/`subdomain` (`handlers.rs:1481`) | 24 / 5 |
+| /auth/tokens | `post(auth_tokens)` (`routes.rs:19`) | 404 both verbs | `issue_session_for_token_pair` is the contract (`handlers.rs:1452`) | 11 / 1 |
+| /auth/token | `post(renew_token)` (`routes.rs:20`) | 404 both verbs | cookie issue + the `RenewalBridge` origin (`handlers.rs:1480`) | 15 / 2 |
+| /auth/sign-out | `post(sign_out)` (`routes.rs:21`) | 404 both verbs | cookie clear; carrier passes `None` for the session token (`handlers.rs:1479`) | 1 / 1 |
+| /auth/sso/exchange-token | `post(exchange_token)` (`sso.rs:135`) | 404 both verbs | armed for the token contract only, cookie-bound (`handlers.rs:1455`) | 3 / 1 |
+| /auth/otp/verify | `post(verify)` (`two_factor.rs:1783`) | 404 both verbs | `verifyTwoFactorAuthenticationMethodForAuthenticatedUser` has no arm | 2 / 1 |
+| /auth/otp/tokens | `post(otp_tokens)` (`two_factor.rs:1784`) | 404 both verbs | armed (`handlers.rs:1458`) but cookie-bound | 4 / 1 |
+| /auth/otp/recovery/tokens | `post(recovery_tokens)` (`two_factor.rs:1785`) | 404 both verbs | armed (`handlers.rs:1459`) but cookie-bound | 4 / 1 |
+| /auth/otp/backup-codes | `post(generate_backup_codes)` (`two_factor.rs:1786`) | 404 both verbs | `generateTwoFactorAuthenticationBackupCodes` has no arm | 3 / 2 |
+| /auth/otp/recovery/generate | `post(recovery_generate)` (`two_factor.rs:1787`) | 404 both verbs | `generateTwoFactorAuthenticationRecoveryCode` has no arm | 1 / 1 |
+| /auth/workspace | `post(create_workspace)` (`workspace_lifecycle.rs:1577`) | 404 both verbs | no root and no `STUB_ROOTS` shape at all | 30 / 10 |
+| /auth/workspace/activate | `post(activate)` (`workspace_lifecycle.rs:1578`) | 404 both verbs | `activateWorkspace` has no arm | 2 / 1 |
+| /auth/impersonate | `post(impersonate)` (`workspace_lifecycle.rs:1579`) | 404 both verbs | `impersonate` has no arm | 8 / 3 |
+| /auth/impersonation/tokens | `post(impersonation_tokens)` (`workspace_lifecycle.rs:1580`) | 404 both verbs | armed (`handlers.rs:1452`) but parks the founder session via cookies | 2 / 2 |
+| /auth/stop-impersonation | `post(stop_impersonation)` (`workspace_lifecycle.rs:1581`) | 404 both verbs | `stopImpersonation` has no arm | 4 / 2 |
+
+Totals: **1 droppable / 8 cookie-bound / 9 with no dispatch arm**, 145 suite legs and 41 instrument legs.
+`grep -c HeaderMap metadata/api/handlers.rs` = 0 on `ddb95c2d` is the single measurement behind all 8
+cookie-bound rows: the metadata plane cannot read a request header, so it cannot see the session cookie or
+emit `Set-Cookie`.
