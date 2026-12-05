@@ -382,3 +382,25 @@ FAILED name is exactly this pin, panic `handlers.rs:7788:9` with
 `right: "Authentication failed, please sign in again."`; restore → green **rc 0** again. An earlier
 attempt at this flip dropped the statement's `;` and returned rc 101 with **no `test result:` line** —
 a compile event, not a bite; it is not counted.
+
+### Env fingerprints for the DB-gated rows (coordinator's auditability rule)
+
+Every case in the table above ran under the exported test env, so a reader can tell an executed body
+from an early return:
+
+- `NUDGE_TEST_DATABASE_URL=postgres://postgres:…@127.0.0.1:5432/nudge_ui_parity`
+- `TEST_REDIS_URL=TEST_METADATA_REDIS_URL=redis://127.0.0.1:6379/1`
+- `CARGO_TARGET_DIR=/tmp/nudge-target-meta-converge` (never the canonical `rust/target`)
+
+The rows whose pins are gated on that env, with the `---- <pin>` line that proves the BODY ran
+(a vacuous early-return prints no FAILED line and finishes in `0.00s`):
+
+| row | pin | gate | FAILED line recorded | run time |
+| --- | --- | --- | --- | --- |
+| f7/f8/f9 | `the_anonymous_otp_and_recovery_and_provisioning_roots_answer_the_reference_token_invalid_frame` (`handlers.rs:7311`) | `NUDGE_TEST_DATABASE_URL` + redis | yes, one per case (`/tmp/mc-flip-suite2.log` lines 13/15/17) | 0.12–0.15s |
+| f10 | `sso_exchange_root_reaches_its_arm_and_carries_the_reference_refusal_frame` (`handlers.rs:7758`) | `NUDGE_TEST_DATABASE_URL` + redis | yes (line 19) | 0.08s |
+| final-leg SSO flip | same pin, product friendly const | same env, `/tmp/mc-ssoenv.log` | yes, `handlers.rs:7788:9` with left/right quoted | 0.18s |
+
+The same pin run **without** the env prints `1 passed … finished in 0.00s` — a FALSE GREEN, and it is
+the reason the merged-tree leg was re-measured with the exports above rather than reported from the
+first pass.
