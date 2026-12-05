@@ -89,6 +89,27 @@ def registrations(text):
     return [(p, merged[p][0], merged[p][1]) for p in order]
 
 
+GUARD = re.compile(r"\b(assert_[a-z0-9_]+)\(")
+
+
+def guards(text, module):
+    """The refusals a body enforces: an assert_* call or an impersonation-login-token branch.
+
+    One hop through the router module counts, so a guard the carrier reaches via the shared service
+    function is carried rather than reported as rest-only.
+    """
+    found = set(GUARD.findall(text))
+    if "AuthProvider::Impersonation" in text:
+        found.add("impersonation-login-token")
+    for fname in set(re.findall(r"\b([a-z_][a-z0-9_]*)\(", text)):
+        _, body = fn_body(module, fname)
+        if body:
+            found |= set(GUARD.findall(body))
+            if "AuthProvider::Impersonation" in body:
+                found.add("impersonation-login-token")
+    return found
+
+
 def tool_map():
     text = show(TOOL_MAP)
     body = text[text.find("OPS"):] if "OPS" in text else text
@@ -245,6 +266,12 @@ for rel in ROUTERS:
               % (cfn or "-", ",".join(shared) or "NONE", ",".join(gap) or "NONE"))
         print("      rest_dto_fields=%s carrier_args=%s"
               % (",".join(sorted(set(dto))) or "-", ",".join(args_read(cbody)) or "-"))
+        rest_guards = guards(rest_body, blob(text))
+        carrier_guards = guards(cbody, blob(text)) if cbody else set()
+        guard_gap = sorted(rest_guards - carrier_guards)
+        print("      rest_guards=%s carrier_guards=%s"
+              % (",".join(sorted(rest_guards)) or "none",
+                 ",".join(sorted(carrier_guards)) or "none"))
         reason = []
         if not arm_form:
             reason.append("root has no dispatch arm (%s), only the declared shape %s"
@@ -273,6 +300,11 @@ for rel in ROUTERS:
                   " handler is the sole vehicle for %s" % ",".join(cookie))
             rows.append((path, "CARRY-COOKIE", "no header access on the metadata plane"))
             continue
+        if guard_gap:
+            print("      verdict=CARRY-GUARD  the carrier never enforces %s, so the rest handler is"
+                  " still the only place the refusal happens" % ",".join(guard_gap))
+            rows.append((path, "CARRY-GUARD", "carrier enforces none of %s" % ",".join(guard_gap)))
+            continue
         uncarried = ["%s %s->%s" % (v, h, r or "no root") for v, h, r, a, l, f in verb_rows
                      if r is None or a is None]
         if uncarried:
@@ -286,6 +318,6 @@ for rel in ROUTERS:
     print()
 
 print("=== scored paths: %d" % len(rows))
-for state in ("DROP", "CARRY-COOKIE", "CARRY"):
+for state in ("DROP", "CARRY-COOKIE", "CARRY-GUARD", "CARRY"):
     n = sum(1 for r in rows if r[1] == state)
     print("    %-13s %d" % (state, n))

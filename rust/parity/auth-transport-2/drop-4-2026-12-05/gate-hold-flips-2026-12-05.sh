@@ -22,7 +22,7 @@ while [ "$waited" -lt "$MAX_MINUTES" ]; do
     echo "$(date -u +%FT%TZ) GATE_CLEAR waited_min=$waited" | tee -a "$LOG"
     break
   fi
-  [ "$waited" -eq 0 ] && echo "$(date -u +%FT%TZ) HOLDING ws=$ws gate=$gb pages_free=$(vm_stat | awk '/Pages free/ {print $3}' | tr -d '.')" | tee -a "$LOG"
+  [ $((waited % 5)) -eq 0 ] && echo "$(date -u +%FT%TZ) HOLDING ws=$ws gate=$gb cargo=$(pgrep -x cargo | wc -l | tr -d ' ') pages_free=$(vm_stat | awk '/Pages free/ {print $3}' | tr -d '.')" | tee -a "$LOG"
   sleep 60
   waited=$((waited + 1))
 done

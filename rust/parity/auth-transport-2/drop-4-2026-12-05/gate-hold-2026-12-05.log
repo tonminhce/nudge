@@ -1,4 +1,66 @@
-2026-12-05T13:01:15Z HOLDING ws=1 gate=2 pages_free=4077
-2026-12-05T13:10:15Z GATE_CLEAR waited_min=9
-NOTE_FLEET cargo=0 rustc=0
+2026-12-05T13:13:04Z HOLDING ws=1 gate=2 cargo=1 pages_free=5732
+2026-12-05T13:18:04Z HOLDING ws=1 gate=2 cargo=1 pages_free=4288
+2026-12-05T13:19:04Z GATE_CLEAR waited_min=6
+NOTE_FLEET cargo=2 rustc=1
 SAVED=ok mount=17850 routes=19237
+BASELINE rc=0 failed=0
+applied
+FLIP_MOUNT rc=101 failed=1
+RESTORED_AFTER_MOUNT rc=0 failed=0
+applied
+FLIP_FRAME rc=101 failed=2
+RESTORED_AFTER_FRAME rc=0 failed=0
+applied
+FLIP_PATHS rc=101 failed=2
+RESTORED_AFTER_PATHS rc=0 failed=0
+== BASELINE rc=0 result=test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2709 filtered out; finished in 0.01s failed=0
+FLIP MOUNT removed the /auth owned-prefix entry
+== FLIP_MOUNT rc=101 result=test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 2709 filtered out; finished in 0.01s failed=1
+   FAILED_PIN test auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame ... FAILED
+error: test failed, to rerun pass `-p nudge-server --lib`
+RESTORE_MOUNT mount=byte_identical routes=byte_identical
+== RESTORED_AFTER_MOUNT rc=0 result=test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2709 filtered out; finished in 0.01s failed=0
+FLIP FRAME lower-cased the fallback message verb
+== FLIP_FRAME rc=101 result=test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 2709 filtered out; finished in 0.01s failed=2
+   FAILED_PIN test auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::every_dropped_auth_path_answers_the_cannot_route_frame_over_the_wire ... FAILED
+error: test failed, to rerun pass `-p nudge-server --lib`
+RESTORE_FRAME mount=byte_identical routes=byte_identical
+== RESTORED_AFTER_FRAME rc=0 result=test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2709 filtered out; finished in 0.01s failed=0
+FLIP PATHS re-registered /auth/me on the REST plane
+== FLIP_PATHS rc=101 result=test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 2709 filtered out; finished in 0.01s failed=2
+   FAILED_PIN test auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::every_dropped_auth_path_answers_the_cannot_route_frame_over_the_wire ... FAILED
+error: test failed, to rerun pass `-p nudge-server --lib`
+RESTORE_PATHS mount=byte_identical routes=byte_identical
+== RESTORED_AFTER_PATHS rc=0 result=test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2709 filtered out; finished in 0.03s failed=0
+WIRE_FLIP_DONE dirty=0
+WIRE_DRIVER_RC=0
+NOTE_FLEET cargo=2 rustc=2
+BASELINE                   rc=0    failed=0 
+FLIP_api-keys              rc=101  failed=1 
+FLIP_api-key-token         rc=101  failed=1 
+FLIP_api-key-revoke        rc=101  failed=1 
+FLIP_delete-invitation     rc=101  failed=1 
+FLIP_backup-code-status    rc=101  failed=1 
+FLIP_delete-tfa-method     rc=101  failed=1 
+FLIP_provision-user        rc=101  failed=1 
+FLIP_current-user          rc=101  failed=1 
+FLIP_resend-invitation     rc=101  failed=1 
+FLIP_roles-root            rc=101  failed=1 
+FLIP_login-token-arm       rc=101  failed=1 
+RESTORED_AFTER_ALL         rc=0    failed=0 
+
+=== flip verdicts
+  api-keys             rc=101  BITES_EXPECTED_PIN
+  api-key-token        rc=101  BITES_EXPECTED_PIN
+  api-key-revoke       rc=101  BITES_EXPECTED_PIN
+  delete-invitation    rc=101  BITES_EXPECTED_PIN
+  backup-code-status   rc=101  BITES_EXPECTED_PIN
+  delete-tfa-method    rc=101  BITES_EXPECTED_PIN
+  provision-user       rc=101  BITES_EXPECTED_PIN
+  current-user         rc=101  BITES_EXPECTED_PIN
+  resend-invitation    rc=101  BITES_EXPECTED_PIN
+  roles-root           rc=101  BITES_EXPECTED_PIN
+  login-token-arm      rc=101  BITES_EXPECTED_PIN
+CARRIER2_DRIVER_RC=0

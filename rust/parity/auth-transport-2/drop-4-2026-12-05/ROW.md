@@ -671,7 +671,7 @@ paths. Four roots gained an armed dispatch arm; the per-path deltas are:
 cannot read a request header or emit `Set-Cookie`: the three CARRY-COOKIE rows and the five earlier ones
 stay REST-only for the same measured reason as before, not for lack of an arm.
 
-**The first droppable row is `/auth/otp/provision`** (`auth/two_factor.rs:1782`, one
+**The first candidate row was `/auth/otp/provision`** (`auth/two_factor.rs:1782`, one
 `post(provision)` verb, `suite_legs=3` — two call sites in `rust/tools/e2e/two-factor.inc.sh:51` and
 `:59` — `instrument_legs=2`, one of them the differ pairing at
 `rust/tools/build-rest-route-artifact.py:51`). It is held out of this push because the drop needs a
@@ -682,6 +682,8 @@ registration and the now-dead handler, move `two-factor.inc.sh:51/:59` onto
 with the SAME assertions (the metadata plane answers HTTP 200 for a refusal, so those legs read
 `graphql_error_code()` and payload greps instead of the status), add the carrier-arm assertion to the pin,
 then flip the arm key at `handlers.rs:1465` and record the FAILED line naming the pin.
+
+*(Superseded by the next section but one: the arm is there, the guards are not, so the route stays.)*
 
 
 ## Ledger rows scored for this family, measured per tip
@@ -741,3 +743,40 @@ Totals: **1 droppable / 8 cookie-bound / 9 with no dispatch arm**, 145 suite leg
 `grep -c HeaderMap metadata/api/handlers.rs` = 0 on `ddb95c2d` is the single measurement behind all 8
 cookie-bound rows: the metadata plane cannot read a request header, so it cannot see the session cookie or
 emit `Set-Cookie`.
+
+
+## Correction: `/auth/otp/provision` is NOT droppable — the armed carrier enforces neither refusal
+
+The section above reads the merged tree as one row opened, on the strength of `verdict=DROP`. That verdict
+was gated only on (a) an armed dispatch arm and (b) no session-cookie binding, and it has no axis for the
+refusals a handler enforces. Adding that axis to the instrument settles the row the other way.
+
+`carrier-equivalence.py` now computes `guards()` per side: every `assert_*(` call plus an
+`AuthProvider::Impersonation` branch, expanded one hop through the router module so a guard reached via a
+shared service counts. Re-run on the merged tree
+(`carrier-equivalence-guards-HEAD-8673c7ac.txt`): **DROP 0 / CARRY-COOKIE 8 / CARRY-GUARD 1 / CARRY 19**
+over the same 28 paths, and the new class is exactly the one row:
+
+```
+/auth/otp/provision  :1782  verbs=post(provision)
+  rest_guards=assert_enrollment_not_reserved_for_recovery,impersonation-login-token
+  carrier_guards=assert_origin_serves_workspace
+  verdict=CARRY-GUARD
+```
+
+The measurement behind each side, by call-site census rather than reading:
+
+| guard | REST handler | metadata carrier | proof |
+| --- | --- | --- | --- |
+| recovery-reserved enrollment refused | `two_factor.rs:1631` and `:1635`, around the shared service call | never called | `grep -rn assert_enrollment_not_reserved_for_recovery rust/crates/server/src` returns the definition at `:561` and only those two call sites |
+| impersonation login token refused | `two_factor.rs:1601` | never checked | `grep -rn 'AuthProvider::Impersonation' metadata/api/handlers.rs` = **0 hits**, so no root on the metadata plane refuses an impersonation login token |
+| caller-named workspace matched to the token | `two_factor.rs:1612` | replaced by `assert_origin_serves_workspace`, which is a no-op unless the origin carries a `ws-` first host label (`handlers.rs:3050`) | the reference requires `origin: String!` while the port's carrier defaults it (`handlers.rs:2491`) |
+
+Dropping the route today would delete the port's only enforcement of the first two refusals on the
+provisioning capability, and `metadata/api/handlers.rs` is meta-converge's file, not this lane's. So the
+route stays, the row stays open, and what unblocks it is a carrier-side change with an exact shape: add
+the impersonation branch and the two `assert_enrollment_not_reserved_for_recovery` calls to
+`initiate_otp_provisioning_root` (`handlers.rs:2480-2517`) so the guards live behind both planes, then the
+instrument re-scores the path `DROP` and the leg move in the section above applies unchanged. The
+guard axis changed no other verdict (`CARRY-COOKIE 8`, `CARRY 19` held), which is why it is trustworthy
+as a blocker rather than a blanket refusal.
