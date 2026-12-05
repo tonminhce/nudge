@@ -39,7 +39,10 @@ say "ENV NUDGE_TEST_DATABASE_URL=${NUDGE_TEST_DATABASE_URL:-UNSET} TEST_REDIS_UR
 say "ENV fleet harness=$(pgrep -f 'test-workspac[e].sh' | wc -l | tr -d ' ') gate=$(pgrep -f 'gate-batc[h].sh' | wc -l | tr -d ' ') cargo=$(pgrep -x cargo | wc -l | tr -d ' ')"
 
 cp "$SSO" /tmp/sso.rs.dropped
-git -C "$WT" show HEAD:rust/crates/server/src/auth/sso.rs > /tmp/sso.rs.head
+# The flip's "before" content has to come from a ref that still registers the route, so it reads the
+# pushed main tip rather than HEAD: after the drop lands, HEAD's own copy is the dropped file and the
+# flip would restore nothing.
+git -C "$WT" show refs/remotes/origin/main:rust/crates/server/src/auth/sso.rs > /tmp/sso.rs.head
 cp "$MOD" /tmp/routes-mod.bak
 
 run BASELINE_ROUTES "$ROUTES" || { say "ABORT baseline auth::routes::tests is not green"; cp /tmp/sso.rs.dropped "$SSO"; cp /tmp/routes-mod.bak "$MOD"; exit 1; }

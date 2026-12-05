@@ -1173,6 +1173,14 @@ path table before any guard runs, so a valid credential cannot turn that 404 int
 skipped valid-token leg was never the missing piece and no token was minted against the read-only reference.
 `auth_me_answers_the_reference_frame` therefore pins the measured 404 frame.
 
+The port's own side of that comparison is measured too, and it already agrees: with no session presented,
+`GET /auth/me` and `POST /auth/me` both answer
+`{"message":"Cannot <METHOD> /auth/me","error":"Not Found","statusCode":404}`
+(`../rest-surface-2026-12-05/header-frame-compare.txt:42-49`). The status and the body's three keys match; the
+only header-name delta the capture records is `connection` and `keep-alive` present on the reference side and
+absent from the header list the probe read on the port side (`only_in_port=-`). So a 401-on-`/auth/me`
+requirement would move *both* planes away from the reference, not align the port with it.
+
 ## The fifteen rows that stay open, with the measurement that would close each
 
 From the same arm census, split by what is actually missing on the carrier:
@@ -1294,6 +1302,45 @@ content, local main and this lane's `HEAD` are identical across `rust/crates/ser
 (`git diff --stat HEAD refs/heads/main -- rust/crates/server/src/auth` is empty), and against the pushed
 `origin/main` the difference is 87 lines of pins this lane already published. Both merges are conflict-free:
 `git merge-tree --write-tree HEAD refs/remotes/origin/main` → tree `7cb0974d`, and
-`git merge-tree --write-tree HEAD refs/heads/main` → tree `f66fa373`, zero CONFLICT lines each. This tip
-lands the **pushed** `origin/main` rather than local main, so no unpushed batch commit is published through
+`git merge-tree --write-tree HEAD refs/heads/main` → tree `f66fa373`, zero CONFLICT lines each. `origin/main` lands the **pushed** tip rather than local main, so no unpushed batch commit is published through
 the lane branch; when the coordinator pushes main, one more merge closes the gap.
+
+## The same proofs re-run on the merged tree (`post-merge-verify-2026-12-06.log`)
+
+`origin/main` `7994ad3b` was merged as `d769f946` (rc 0, zero conflicts, tree `7cb0974d`), and the merge changed
+nothing in this block: `git diff --stat 7c753778 HEAD -- rust/crates/server/src/auth` and the same compare on
+`rust/crates/server/src/routes/mod.rs` are both empty, so the fallback frame and the fourteen pins came through
+untouched. The whole verification leg was then re-run against the merged tree
+(`../sso-drop-2026-12-05/post-merge-verify.sh`), fleet stamped idle
+(`cargo=0 rustc=0 harness=0 gate=0`):
+
+    FMT_RC=0
+    BASELINE_ROUTES   rc=0 failed=0  26 passed  (auth::routes::tests)
+    BASELINE_TWO_FACTOR rc=0 failed=0 19 passed
+    BASELINE_SSO      rc=0 failed=0  65 passed
+    FLIP_A rc=101 failed=3   -> RESTORE sso=byte_identical
+    FLIP_B rc=101 failed=14  -> RESTORE routes_mod=byte_identical
+    FLIP_C rc=101 failed=14  -> RESTORE routes_mod_after_C=byte_identical
+    RESTORED_ROUTES rc=0 failed=0 26 passed
+    RESTORED_FRAME  rc=0 failed=0 14 passed
+    CLIPPY_RC=0 (0 error lines, -D warnings, -j 1, own target dir)
+
+The flip anchors are identical to the pre-merge run (`FLIP_A 3`, `FLIP_B 14`, `FLIP_C 14`), and the drop-side
+anchor in the driver was corrected before re-running: it read `git show HEAD:…sso.rs`, which after the drop
+lands is the *dropped* file, so FLIP A would have restored nothing and reported DID_NOT_BIT. It now reads the
+pushed `refs/remotes/origin/main` copy, which still carries the registration (verified: 1 hit at
+`origin/main`, 0 at this tip).
+
+One stamp in that log must not be over-read: `LEGS_CAPTURED=0`. The driver greps `^MOUNTED_LEG` in the baseline
+leg's own log, but `cargo test` runs without `--nocapture`, so a passing test's stdout is swallowed — the count
+is an artifact of capture, not evidence that the still-mounted legs did not run. `RESTORED_FRAME 14 passed` is
+the line that proves those fourteen pins executed.
+
+## Closure counted the way the differ counts it
+
+`registration-census-2026-12-06.txt` reads each auth file's blob at the named ref and counts
+`.route("/auth/…")` literals up to the first `#[cfg(test)]` line: `66c93b19` = 24, pushed `origin/main` = 24,
+this tip = 21, removed exactly the three paths, added none. Since `origin/main` still reads 24, the three rows
+close with the fold of this branch rather than before it; fifteen stay open with their port answers recorded in
+`port-vs-reference-frames-2026-12-05.txt`.
+
