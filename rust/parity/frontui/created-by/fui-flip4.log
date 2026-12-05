@@ -1,0 +1,19 @@
+SAVE_label_count=2
+FLIP_APPLIED
+FLIP_label_in_view=1
+FLIP_RC=101
+test record_index::tests::a_whitespace_only_actor_name_falls_to_the_dash_like_an_absent_one ... FAILED
+test record_index::tests::the_label_identifier_cell_renders_the_avatar_chip_and_the_actor_cell_falls_back ... ok
+failures:
+---- record_index::tests::a_whitespace_only_actor_name_falls_to_the_dash_like_an_absent_one stdout ----
+thread 'record_index::tests::a_whitespace_only_actor_name_falls_to_the_dash_like_an_absent_one' (49249855) panicked at crates/front-app/src/record_index.rs:6941:9:
+failures:
+FLIP_ws_marker_lines=1
+RESTORE_label_in_view=2
+523:        return view! { <span class="record-header-label">{label}</span> }.into_any();
+1722:                        {label}
+NATIVE_FULL_RC=0
+RESULT_LINES=1
+test result: ok. 532 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.04s
+FAILED_MARKERS=0
+FLIP4_END

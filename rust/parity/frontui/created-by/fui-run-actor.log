@@ -1,0 +1,22 @@
+TIP=87b286d0 LABEL=2026-12-05-87b286d0-actor START=05:37:24
+FREE_GiB=3.6
+REF_3001_LISTENING=com.docke 12305 tonminh-mac   54u  IPv6 0xdcdeb11f2b25dab3      0t0  TCP *:3001 (LISTEN)
+RUN_RC=0
+BUILD_RC=0
+BIN_FRESH=1
+DIST_STALE=1/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/crates/front-app/src/record_index.rs
+FRONTEND_BUILD_RC=0
+DIST_FRESH=1 anchor=index.html
+UI_IDENTITY target=My Workspace served_id=f3fae904-72e1-44b2-bc38-755f698b0eb0 served_name=My Workspace normalized=0 update_rc=0
+MOTION_PORT_RC=0
+SCENARIOS_RAN=1/1
+ARTIFACTS=objects-diff.json objects-nudge.json objects-nudge.png objects-reference.json objects-reference.png scenario-status.txt surface-status.json ui-parity-block.md 
+MOTION_ARTIFACTS=frontui-motion-port-2026-12-05.json frontui-motion-ref-2026-12-05.json 
+OBJECTS_total=20
+ACTOR_LEGS=2
+  selectors.headerActor.children[1].rect.bottom ref='781' port='780'
+  selectors.headerActor.children[1].rect.height ref='31' port='32'
+  reference rowActor found=True text='-' cls='record-table-cell-display s1efidhj' nudge_cls= headerActor='Created byThe creator of the record'
+  nudge rowActor found=True text='-' cls='record-table-cell-display' nudge_cls= headerActor='Created byThe creator of the record'
+MOTION_PORT /objects/people=51 /objects/people:row-hover=51 /objects/people:side-panel=55 /objects/people:command-menu=51 /objects/people:tooltip=51 /settings=19 welcome=3
+END=05:39:37

@@ -1,0 +1,16 @@
+SCHEMA=workspace_efzp8282ocg11sdzk8b05r06o
+UPDATE=UPDATE 1
+PORT_STATE=1[ ]
+RUN_RC=0
+BUILD_SKIPPED=1
+BIN_FRESH=1
+DIST_FRESH=1 anchor=index.html
+UI_IDENTITY target=My Workspace served_id=f3fae904-72e1-44b2-bc38-755f698b0eb0 served_name=My Workspace normalized=0 update_rc=0
+SCENARIOS_RAN=1/1
+OBJECTS_total=20
+  ACTOR_DIFF selectors.headerActor.children[1].rect.bottom ref=781 port=780
+  ACTOR_DIFF selectors.headerActor.children[1].rect.height ref=31 port=32
+  reference rowActor found=True text='-' len=1 cls='record-table-cell-display s1efidhj'
+  nudge rowActor found=True text='-' len=1 cls='record-table-cell-display'
+PORT_STATE_AFTER=1[ ]
+SPACE_LEG_END
