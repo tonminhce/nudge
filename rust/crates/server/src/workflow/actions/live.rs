@@ -1158,6 +1158,7 @@ mod live_step_db_tests {
     use uuid::Uuid;
 
     use crate::query::runner::test_support::DB_TEST_LOCK;
+    use crate::workflow::actions::error::WorkflowStepExecutorErrorCode;
     use crate::workflow::actions::exec::{
         ai_agent_no_prompt_message, calendar_account_not_found_message,
         calendar_missing_channel_message, calendar_missing_scopes_message,
@@ -1291,9 +1292,15 @@ mod live_step_db_tests {
     async fn run_pick(workspace: &WorkflowWorkspace, input: Value) -> Value {
         let machine = RunMachine::new("run-1", "RUNNING", json!({}));
 
-        runner_of(workspace)
+        let output = runner_of(workspace)
             .run_step(&pick_step(input), &machine)
-            .await
+            .await;
+        assert!(
+            output.error.is_none(),
+            "the pick step reported a failure: {:?}",
+            output.error
+        );
+        output
             .result
             .expect("the pick step should return the record it chose")
     }
@@ -1752,6 +1759,11 @@ mod live_step_db_tests {
             output.is_user_error,
             "the reference refuses a disabled action type as a user error, so the run stops instead of retrying"
         );
+        assert_eq!(
+            output.code,
+            Some(WorkflowStepExecutorErrorCode::InvalidStepType),
+            "the enabled guard throws INVALID_STEP_TYPE, so the refusal carries the code the reference names"
+        );
 
         drop_workflow_workspace(&workspace).await;
     }
@@ -1791,6 +1803,11 @@ mod live_step_db_tests {
         );
         assert_eq!(output.result, None);
         assert!(output.is_user_error);
+        assert_eq!(
+            output.code,
+            Some(WorkflowStepExecutorErrorCode::InvalidStepType),
+            "the chat refusal lands on the same INVALID_STEP_TYPE code the reference raises for a gated type"
+        );
 
         let schema = workspace.schema_name();
         let threads: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
@@ -1840,6 +1857,11 @@ mod live_step_db_tests {
         );
         assert_eq!(output.result, None);
         assert!(output.is_user_error);
+        assert_eq!(
+            output.code,
+            Some(WorkflowStepExecutorErrorCode::InvalidStepType),
+            "the gate lands on the code before the server lookup, which is why the refusal carries it"
+        );
 
         drop_workflow_workspace(&workspace).await;
     }
@@ -3117,8 +3139,6 @@ mod live_step_db_tests {
 
     #[tokio::test]
     async fn a_live_step_of_an_unknown_type_reports_the_reference_frame() {
-        use crate::workflow::actions::error::WorkflowStepExecutorErrorCode;
-
         let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
             return;
         };

@@ -81,7 +81,7 @@ FLIPS = [
         """            Ok(false) => Some(ActionOutput::user_failure(action_type_not_enabled_message(
                 kind,
             ))),""",
-        "live_step_db_tests::a_live_mcp_tool_step_refuses workflow::runner::tests::the_carried_code",
+        "live_step_db_tests::a_live_mcp_tool_step_refuses live_step_db_tests::a_live_send_chat_step_refuses workflow::runner::tests::the_carried_code",
     ),
 ]
 
@@ -97,17 +97,18 @@ def pgrep(pattern):
 
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "full"
-    if mode not in ("full", "anchors"):
-        print("BAD_FLAG=%s accepted=anchors|full" % mode)
+    names = {flip[0] for flip in FLIPS}
+    if mode not in ("full", "anchors") and mode not in names:
+        print("BAD_FLAG=%s accepted=anchors|full|%s" % (mode, "|".join(sorted(names))))
         return 2
     if mode == "anchors":
         for name, path, old, new, filters in FLIPS:
             hits = path.read_text().count(old) if path.exists() else -1
             print("FLIP=%s ANCHOR_HITS=%d LEGS=%d" % (name, hits, len(filters.split())))
         return 0
+    flips = FLIPS if mode == "full" else [flip for flip in FLIPS if flip[0] == mode]
 
-    sys.path.insert(0, str(REPO / "rust/tools"))
-    # Both helpers print without a trailing newline, so the probe labels each value: an unnamed
+    sys.path.insert(0, str(REPO / "rust/tools"))    # Both helpers print without a trailing newline, so the probe labels each value: an unnamed
     # two-line read here is unsatisfiable and would abort a healthy environment forever.
     probe = 'cd "%s" && . ./pg-shared.sh && echo "DB=$(nudge_pg_url nudge_ui_parity)" && echo "REDIS=$(nudge_redis_url_live)"' % (REPO / "rust/tools")
     env_probe = run("bash -c '%s'" % probe, 60)
@@ -134,7 +135,7 @@ def main():
 
     print("GATE_HARNESS=%s GATE_BATCH=%s FLIP_DRIVER=%s" % (pgrep("test-workspac[e].sh"), pgrep("gate-batc[h].sh"), pgrep("flip-pin-leg[s].sh")))
 
-    for name, path, old, new, filters in FLIPS:
+    for name, path, old, new, filters in flips:
         pre = path.with_suffix(path.suffix + ".carrier-pre")
         before = path.read_bytes()
         shutil.copyfile(path, pre)
@@ -142,12 +143,14 @@ def main():
         if text.count(old) != 1:
             print("FLIP=%s ANCHOR=%s HITS=%d" % (name, "MISSING" if old not in text else "AMBIGUOUS", text.count(old)))
             path.write_bytes(before)
+            pre.unlink(missing_ok=True)
             continue
         path.write_text(text.replace(old, new))
         landed = path.read_bytes() != before
         print("FLIP=%s LANDED=%s FILE=%s" % (name, landed, path.name))
         if not landed:
             path.write_bytes(before)
+            pre.unlink(missing_ok=True)
             print("  RESTORE_RISK=flip did not change bytes")
             continue
 
@@ -167,6 +170,7 @@ def main():
 
         path.write_bytes(before)
         restored = path.read_bytes() == before
+        pre.unlink(missing_ok=True)
         print("  RESTORED=%s CKSUM=%s" % (restored, sum(path.read_bytes())))
 
     dirty = run("git -C %s status --porcelain | wc -l | tr -d ' '" % REPO, 30).stdout.strip()
