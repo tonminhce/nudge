@@ -11,25 +11,82 @@ Scenarios: `welcome signin password toast objects welcome-common`. CDP legs capt
 tag, text, attributes, `getBoundingClientRect`, a computed-style map, first-level children, nested
 svg, and `document.getAnimations()`.
 
+<!-- BEGIN GENERATED ui-parity-diff -->
+
+> Splice **this file's** marked region into `rust/UI_PARITY.md`. Each capture dir also carries a raw
+> instrument-written `ui-parity-block.md` with the same marker pair and only the per-scenario count
+> table; that one is machine output for a single run, this region is the classified, ledger-shaped block.
+
+## Per-scenario summary
+
+Counted from each `<scenario>-diff.json` `differenceCount` in the artifact dirs. The `baseline`
+column is `2026-12-05-5acc3433-ui`; `current` is `2026-12-05-80d2219b-r2-ui` (six scenarios, the last
+capture taken before the merge of `origin/main` `d4dcf37d`). A scenario with no number was not in that
+run — it is unmeasured, never equal.
+
+| scenario | baseline | current | verdict on the current capture |
+| --- | --- | --- | --- |
+| welcome | 42 | 0 | measured equal — closed by `80d2219b` |
+| signin | 41 | 0 | measured equal — the wrapper/forgot placement legs no longer fire |
+| welcome-common | not run | 0 | measured equal (visual-only pass over the same auth card) |
+| password | 120 | 4 | open, 3 families |
+| toast | 0 | 5 | open, 1 family, and the family is not stable across captures |
+| objects | 116 | 68 | open, 7 families |
+| total | 319 | 77 | |
+
+`toast` is not a parity pass and never was a fixed surface: it measured 0 in `5acc3433`, `d1d630e4` and
+`865080b0` and 5 in the current capture. One scenario reading 0 proves that scenario equal on that run
+only; the toast family is filed below with the sampling analysis, because the honest statement is "this
+family alternates", not "the toast surface matches".
+
 ## Splice table
 
-One row per family. The `reference` and `port` cells state what each side actually renders; the
-per-family evidence (which artifact leg produced it, and what was probed) is under **Family notes**
-so a splicer can take just the table.
+One row per family. Columns match the ledger shape with `scenario` added, so each row names the surface,
+the run that measured it, and where in the port's source the difference is produced. The `reference` and
+`port` cells state what each side actually renders; the per-family evidence (which artifact legs produced
+it, and what was probed) is under **Family notes** so a splicer can take just the table. No row is
+`unlocated`: all 11 resolve to a port file:line.
 
-| surface | kind | family | reference | port | port file:line |
-| --- | --- | --- | --- | --- | --- |
-| front-app/auth | attribute | input-value-reflection | `attributes.value` carries the typed email on the controlled input | `attributes.value` is the empty string written at mount (property bound, attribute not updated) | `rust/crates/front-app/src/auth.rs:219` |
-| front-app/auth | attribute | submit-disabled-attribute | submit carries `data-disabled=""` while the form is incomplete | attribute absent; the disabled state is carried by the DOM property only | `rust/crates/front-app/src/auth.rs:276` |
-| front-app/auth | style | step-focus-transfer | the email input reads the neutral border `1px solid color(display-p3 0.922 0.922 0.922)` after the step advances | the same input still reads the brand focus border `1px solid color(display-p3 0.276 0.384 0.837)` | `rust/crates/front-app/src/auth.rs:184` |
-| front-app/toast | style+geometry | countdown-width-subpixel | countdown `style.width: 221.172px` (`rect.width` 221.171875, `right` 86.828125) | `style.width: 222px` (`rect.width` 222, `right` 86) on identical viewport/item/content/toast/progress boxes | `rust/crates/front-app/assets/style.css:163` |
-| front-app/record-index | structure+text | header-cell-menu-mount | a closed field header holds two children (label, trailing handle) and no menu element; the container text carries no menu labels | the menu element is always mounted, so each cell holds one more child than the reference and its item labels leak into the cell and container text legs | `rust/crates/front-app/src/record_index.rs:1647` |
-| front-app/record-index | geometry | add-column-icon-size | add-column icon svg 16x16 at x 1529 | svg box collapses to width 0 at x 1537 although the element carries the same `width="16" height="16"` attributes | `rust/crates/front-app/src/record_index.rs:2043` |
-| front-app/record-index | attribute | row-test-hooks | row carries no such attributes | row carries `data-record-id`, `data-row-index`, `tabindex="0"` | `rust/crates/front-app/src/record_index.rs:2460` |
-| front-app/record-index | style | row-positioning | `position: relative`, insets `0px` | `position: absolute`, insets `0px 8px 32px 0px` | `rust/crates/front-app/assets/style.css:343` |
-| front-app/record-index | style | container-min-width | `min-width: auto` (reaches 1340px through column widths) | `min-width: 1340px` from `--record-min-width` | `rust/crates/front-app/assets/style.css:336` |
-| front-app/record-index | text | container-runtime-style-text | `container.text` includes the CSS text of a `<style>` element the reference injects inside the table container (`[id="record-table-people-..."] div.record-table-column-field-0 { width: ... }`) | no style element inside the container, so the text legs cannot line up | `rust/crates/front-app/src/record_index.rs:5165` |
-| front-app/record-index | data-fixture | created-by-cell-value | created-by cell reads "-" | created-by cell reads "SSystem" (avatar fallback glyph plus the creator label) | `rust/crates/front-app/src/record_index.rs:1737` |
+| surface | scenario | kind | family | reference | port | port file:line |
+| --- | --- | --- | --- | --- | --- | --- |
+| front-app/auth | password | attribute | input-value-reflection | `attributes.value` carries the typed email on the controlled input | `attributes.value` is the empty string written at mount (property bound, attribute not updated) | `rust/crates/front-app/src/auth.rs:219` |
+| front-app/auth | password | attribute | submit-disabled-attribute | submit carries `data-disabled=""` while the form is incomplete | attribute absent; the disabled state is carried by the DOM property only | `rust/crates/front-app/src/auth.rs:276` |
+| front-app/auth | password | style | step-focus-transfer | the email input reads the neutral border `1px solid color(display-p3 0.922 0.922 0.922)` after the step advances | the same input still reads the brand focus border `1px solid color(display-p3 0.276 0.384 0.837)` | `rust/crates/front-app/src/auth.rs:184` |
+| front-app/toast | toast | style+geometry | countdown-width-subpixel | countdown `style.width: 221.172px` (`rect.width` 221.171875, `right` 86.828125) | `style.width: 222px` (`rect.width` 222, `right` 86) on identical viewport/item/content/toast/progress boxes | `rust/crates/front-app/assets/style.css:163` |
+| front-app/record-index | objects | structure+geometry+text | header-cell-menu-mount | a closed field header holds two children (label, trailing handle) and no menu element; the container text carries no menu labels | the menu element is always mounted, so index 1 is a zero-box node at the origin, the handle lands at index 2 where the reference has no child, and the item labels leak into the cell and container text legs | `rust/crates/front-app/src/record_index.rs:1647` |
+| front-app/record-index | objects | geometry | add-column-icon-size | add-column icon svg 16x16 at x 1529 | svg box collapses to width 0 at x 1537 although the element carries the same `width="16" height="16"` attributes | `rust/crates/front-app/src/record_index.rs:2043` |
+| front-app/record-index | objects | attribute | row-test-hooks | row carries no such attributes | row carries `data-record-id`, `data-row-index`, `tabindex="0"` | `rust/crates/front-app/src/record_index.rs:2460` |
+| front-app/record-index | objects | style | row-positioning | `position: relative`, insets `0px` | `position: absolute`, insets `0px 8px 32px 0px` | `rust/crates/front-app/assets/style.css:343` |
+| front-app/record-index | objects | style | container-min-width | `min-width: auto` (reaches 1340px through column widths) | `min-width: 1340px` from `--record-min-width` | `rust/crates/front-app/assets/style.css:336` |
+| front-app/record-index | objects | text | container-runtime-style-text | `container.text` includes the CSS text of a `<style>` element the reference injects inside the table container (`[id="record-table-people-..."] div.record-table-column-field-0 { width: ... }`) | no style element inside the container, so the text legs cannot line up | `rust/crates/front-app/src/record_index.rs:5165` |
+| front-app/record-index | objects | data-fixture | created-by-cell-value | created-by cell reads "-" | created-by cell reads "SSystem" (avatar fallback glyph plus the creator label) | `rust/crates/front-app/src/record_index.rs:1737` |
+
+## What the 77 legs are made of
+
+Every difference in the current capture is assigned to exactly one family — the rollup below is the
+classification applied to the same `<scenario>-diff.json` files the summary counts come from, so the
+counted headline and the per-divergence table are the same data, not two claims.
+
+| scenario | family | legs |
+| --- | --- | --- |
+| objects | header-cell-menu-mount | 54 |
+| objects | row-positioning | 4 |
+| objects | add-column-icon-size | 3 |
+| objects | row-test-hooks | 3 |
+| objects | created-by-cell-value | 2 |
+| objects | container-min-width | 1 |
+| objects | container-runtime-style-text | 1 |
+| password | input-value-reflection | 2 |
+| password | step-focus-transfer | 1 |
+| password | submit-disabled-attribute | 1 |
+| toast | countdown-width-subpixel | 5 |
+
+`header-cell-menu-mount` is 54 of the 77 legs and one cause, so one committed change is expected to move
+the `objects` count by roughly that amount; the remaining 14 legs are the mechanism/fixture families
+below. The 54 are spread across the three field headers (18 + 18 + 16: each header contributes six
+`children[1].rect.*` legs against the zero-box menu node, six `children[2].*` legs the reference does not
+have, one `children[].tag`, two `children[].text` label leaks and one cell `text`) plus the container's
+two child-text legs. That is why the family is worth fixing before anything else in this tier.
 
 ## Family notes
 
@@ -59,17 +116,26 @@ so a splicer can take just the table.
   an in-flight animation, not a box the port gets wrong. This family measured 0 legs in the three
   previous captures (`5acc3433`, `d1d630e4`, `865080b0`), so the next run decides whether it is stable
   sampling noise or a real difference in the percentage base.
-- **header-cell-menu-mount** — `77223a34` mounts the menu behind the open signal, which is what the
-  read-only outerHTML probe of the reference shows (a closed field cell has no menu element). The row
-  above describes the capture taken before that commit; the confirming capture decides whether it
-  drops out. The menu items are now derived in the cell body (`record_index.rs:1591`) because the
-  `Show` children closure cannot own a moved field. Mechanism note for whoever reads this next: the
-  design-system `Menu` root is never unmounted, it is `hidden` while its own `mounted` signal is false
+- **header-cell-menu-mount** — the biggest family in the tier: 54 of the 77 legs on the current capture,
+  from one mounted node. The mechanism is directly readable in `objects-diff.json`: for `headerName` the
+  reference's `children[1]` is the trailing handle (`x 461, y 88, width 10, height 31`) and there is no
+  `children[2]` at all, while the port's `children[1]` is a zero-box node at the origin
+  (`x 0, y 0, width 0, height 0`) and the same handle appears at `children[2]`. That is the hidden
+  `<Menu>` root occupying a child slot, and the labels leak alongside it: `headerName.text` reads
+  `NameContact's nameFilterSort` where the reference reads `NameContact's name`. `77223a34` mounts the
+  menu behind the open signal, which is what the read-only outerHTML probe of the reference shows (a
+  closed field cell has no menu element). The row above describes the capture taken before that commit
+  took effect in the bundle; the confirming capture decides whether the 54 legs drop out. The menu items
+  are now derived in the cell body (`record_index.rs:1591`) because the `Show` children closure cannot own
+  a moved field. Mechanism note for whoever reads this next: the design-system `Menu` root is never
+  unmounted, it is `hidden` while its own `mounted` signal is false
   (`rust/crates/front-ui/src/components/menu.rs:476`), because that is how the 150ms exit transition
   gets played (`menu.rs:258`-`:265`). Gating at the call site therefore trades the close animation for
   DOM shape, which is what the reference shows while closed. No scenario in this instrument opens and
   then closes a column menu, so the trade is invisible to the capture; if a future scenario measures the
   closing frames, the fix belongs in the component (unmount after the transition) rather than here.
+
+<!-- END GENERATED ui-parity-diff -->
 - **add-column-icon-size** — the shipped bundle carries `.record-column-add-icon svg { display: block;
   height: 16px; width: 16px }` (`record-table.css`) and no rule in any built stylesheet zeroes or
   shrinks an svg, yet the captured box is 0 wide and centred inside the 16x16 span. Height came
@@ -119,22 +185,31 @@ so a splicer can take just the table.
 - One earlier capture leg died when the coordinator's gate needed RAM: `trunk build` was SIGTERM'd at
   33% free, and the instrument refused to score it (`DIST_STILL_STALE=1`, rc 3, "Not a code verdict")
   rather than measure a stale bundle. Environment event, not a verdict.
-- No leg counts appear in this file. They were measured on a tree behind `origin/main`, and the
-  stale part is the backend the port serves. Per-coordinator quarantine: counts stay out until the
-  merge lands and the instrument re-runs on the merged tree.
-- What the pending merge does and does not change for these rows: `git diff <merge-base>..origin/main`
-  over `rust/crates/front-app`, `rust/crates/front-ui`, `rust/crates/front-core`,
-  `measure-ui-parity.sh`, `ui-parity-scenarios.mjs`, `ui-parity-harness.mjs` and `ui-parity-cdp.mjs`
-  is empty, so the bundle these legs were captured from is the frontend `origin/main` ships. The 49
-  commits behind are backend and fixture only: they change what the served metadata answers, not the
-  markup or CSS the differ measured.
+- Counts appear in this file at the coordinator's request (per-scenario headline plus the leg rollup).
+  Both come from `differenceCount` and the `differences` arrays of the artifact dirs named above, so they
+  are measured, not derived from what a diff adds. They were measured on a tree 49 commits behind
+  `origin/main`, which is why the post-merge re-run is listed as the first next-block item rather than
+  treated as a formality.
+- What the pending merge does and does not change for these rows: `git diff d1d630e4..origin/main` (the
+  merge-base, 355 files) is **empty** over `rust/crates/front-app`, `rust/crates/front-ui`,
+  `rust/crates/front-core`, `measure-ui-parity.sh`, `ui-parity-scenarios.mjs`, `ui-parity-harness.mjs`
+  and `ui-parity-cdp.mjs` — so the markup and CSS the differ measured are exactly what `origin/main`
+  ships. The merge is *not* inert for these legs though: `metadata/api/**` and `query/entry/graphql.rs`
+  changed, and the `objects` legs are metadata-derived (which columns exist, in what order, and who the
+  created-by actor is), as is `seed-parity-fixture.py` (batch BA `d4dcf37d` seeds `createdByName = ''` at
+  `:369`-`:372`). The confirmation therefore has to come from a re-run against the merged backend, not
+  from the empty frontend diff.
 - `twenty-ref` was only ever read: page loads and sign-in, no mutation, no write to `twenty_ref`.
 
 ## Next block (ordered, contracts proven where stated)
 
-1. Re-measure after merging `origin/main`: the menu-mount commit (`77223a34`) should remove the
-   header-cell child-index and menu-text legs from the `objects` scenario. State the expected delta
-   before running.
+1. Re-measure on the merged tree (`d4dcf37d`), into a new dated dir, leaving `2026-12-05-5acc3433-ui` as
+   the baseline. Expectation stated before running: `header-cell-menu-mount` (54 legs) should go to 0 and
+   `created-by-cell-value` (2 legs) should change meaning or close against BA's seed, so `objects` should
+   fall 68 → about 12 and the tier total 77 → about 21 (4 password + 5 toast + 12 objects) with the same
+   eleven-family minus-two shape. If `objects` lands near 68 instead, the `Show` gate did not reach the
+   served bundle and the fix is not in the tier yet; if it lands below 12, the merge removed more than the
+   menu and the difference needs attributing before any row is closed.
 2. Live-probe the reference's password step `document.activeElement`, then move focus with the
    `auth.rs:184` idiom so `step-focus-transfer` closes on evidence rather than on a border colour.
    Add a `:focus` selector leg to the `password` scenario so the instrument reports the focused node

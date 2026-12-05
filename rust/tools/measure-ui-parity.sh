@@ -422,12 +422,12 @@ lines = ["<!-- BEGIN GENERATED ui-parity-diff -->",
          "(computed style + geometry + DOM attributes, `tolerance: 0`, branding-only text ignored).",
          "Artifact dir: `%s`. Rows below are the per-scenario `differenceCount` from that" % out,
          "directory's `<scenario>-diff.json`; a `-` row is an unmeasured scenario, never a parity pass.",
-         "",
-         "| scenario | differences | verdict |",
-         "| --- | --- | --- |"]
+         ""]
 if names != ["welcome", "signin", "password", "toast", "objects"]:
-    lines.append("")
     lines.append("**Filtered run: this table covers `%s` only.**" % " ".join(names))
+    lines.append("")
+lines += ["| scenario | differences | verdict |",
+          "| --- | --- | --- |"]
 rows = []
 for name in names:
     diff_path = os.path.join(out, "%s-diff.json" % name)
