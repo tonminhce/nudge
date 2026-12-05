@@ -375,9 +375,7 @@ where
     if signal.aborted() {
         return Err(ClientError::Cancelled);
     }
-    if let Err(error) = put_file(&target, file, signal, on_progress).await {
-        return Err(error);
-    }
+    put_file(&target, file, signal, on_progress).await?;
     complete_file_upload_with_signal(client, base_url, &target.file_id, bearer_token, signal).await
 }
 
