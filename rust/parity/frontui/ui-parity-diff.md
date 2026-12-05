@@ -658,6 +658,19 @@ Three things the block below cannot claim, stated before the rows rather than af
    both that a second animation tier exists and that it never did. `rust/parity/frontui/2026-12-05-ledger-rows.md`
    stays the splice source; the replacement block for `:7559`-`:7562` is unchanged and the line numbers
    I gave for `40f29c76` still point at the same bullet on `cac6b5e3`.
+9. Fold state re-measured on the current pushed tip `cca43e5e`. `git ls-remote origin refs/heads/main`
+   answers `cac6b5e3`, so `git merge-base --is-ancestor origin/main HEAD` is now **false** (the lane is
+   **1** commit behind) and `git diff origin/main HEAD -- rust/UI_PARITY.md` reads `0 337` — that is the
+   two-dot artifact of an ahead main, not a lane-side ledger deletion: the lane never writes
+   `rust/UI_PARITY.md`, and the fold's 3-way merge keeps main's newer lines. The fold proof is
+   `git merge-tree --write-tree origin/main HEAD` → rc **0** with **0** `CONFLICT` lines. Lane delta from
+   the merge base is 128 files with **5** `.rs`. Batch BJ's harness ended green (`HARNESS_RC=0`,
+   `passed=3588 failed=0`, `db_state=reachable`, `db_loss_lines=0`, `redis_refusals=0`, `transitions=0`,
+   `GATE_DONE` at 13:43:11Z), and the lane's own gate-facing legs on this tip are fmt 0 / 0 diffs, host
+   clippy 0, and the three wasm legs 0/0/0 (see the wasm-legs section). The `ui-parity-diff` marker pair
+   was widened to the whole file — before that the closing marker sat above *Actor re-measurement*,
+   *Motion tier*, *Provenance*, *Next block* and the created-by sections, which main's published block
+   already carries, so a re-splice from the narrow region would have deleted them.
 
 ### The motion tier, classified per family (front-ui lane, 2026-12-05)
 
