@@ -1,0 +1,30 @@
+{
+  "getAuthTokensFromLoginToken": {
+    "cookies": [],
+    "hasToken": true,
+    "http": 200,
+    "setCookieCount": 0
+  },
+  "signIn": {
+    "cookies": [],
+    "errorMessages": [],
+    "hasData": true,
+    "http": 200,
+    "setCookieCount": 0
+  },
+  "signIn_withOriginHeader": {
+    "cookies": [],
+    "errorMessages": [
+      "Request origin is not allowed to receive a session cookie"
+    ],
+    "hasData": false,
+    "http": 200,
+    "setCookieCount": 0
+  },
+  "signOut": {
+    "cookies": [],
+    "errorMessages": [],
+    "http": 200,
+    "setCookieCount": 0
+  }
+}

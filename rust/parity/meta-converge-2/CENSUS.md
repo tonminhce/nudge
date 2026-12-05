@@ -1,0 +1,384 @@
+# Metadata-plane arm census — meta-converge-2 (2026-12-05)
+
+Derived from code, not from a relay. Reproduce with:
+
+```
+python3 rust/parity/meta-converge-2/census-arms.py --watch <names>
+REF_HOST=ws-17jjf9u2w16ju9hkk0noxopgi python3 rust/parity/meta-converge-2/capture-reference-frames.py
+```
+
+## Served vs armed (operation_kind.rs `roots_of_kind` = ROOT_KINDS ∪ STUB_ROOTS)
+
+| set | count |
+| --- | --- |
+| served roots (ROOT_KINDS + STUB_ROOTS) | 479 |
+| armed roots (a `dispatch(ctx)` or `dispatch_public` arm, both spellings) | 160 |
+| public-listed roots (`PUBLIC_AUTH_ROOT_FIELDS`) | 18 |
+| served **and** unarmed | 320 |
+
+**320 is not a backlog.** STUB_ROOTS carries 341 rows that answer the stub node
+on purpose (the differ scores those as `route-extra`/`op-extra` surface, not a
+runtime refusal). "Unarmed" only means "no real arm yet", so the actionable set
+is the auth carriers below, which the coordinator scoped to eleven.
+
+## The eleven — proved served + unarmed on tip 9303c932
+
+Census output (`--watch`) reports all eleven `served / unarmed`, and correctly
+reports the previously-armed seven (`deleteTwoFactorAuthenticationMethod`,
+`createApiKey`, `generateApiKeyToken`, `revokeApiKey`, `deleteWorkspaceInvitation`,
+`twoFactorAuthenticationBackupCodeStatus`, `sendInvitations`,
+`initiateOTPProvisioningForAuthenticatedUser`, `getAuthTokensFromLoginToken`,
+`signIn`) as `armed` — so the parser sees BOTH the `CONST_FIELD =>` form and the
+guarded `"name" if !ctx.is_query =>` form.
+
+## Live reference frames (read-only, invalid-by-construction, :3001 up)
+
+Introspection is disabled on the reference, so the frames are live-operation
+answers, not `__type`. `setCookie=no` everywhere an anonymous caller is refused.
+
+### Family A — loginToken resolver reached WITHOUT a bearer
+
+| root | reference code | reference message |
+| --- | --- | --- |
+| getAuthTokensFromOTP | UNAUTHENTICATED | `Token invalid.` |
+| getAuthTokensFromTwoFactorAuthenticationRecoveryCode | UNAUTHENTICATED | `Token invalid.` |
+| initiateOTPProvisioning | UNAUTHENTICATED | `Token invalid.` |
+| getAuthTokensFromSSOExchangeToken | BAD_USER_INPUT | `Invalid SSO exchange token` |
+| signUpInWorkspace | BAD_USER_INPUT | `email must be an email` |
+
+These refuse at the **resolver** (it reads the loginToken/email argument), not at
+a bearer gate. They belong on `dispatch_public` (api.rs:662 routes a public root
+to `dispatch_public` **before** the bearer resolution at :669). getAuthTokensFromSSOExchangeToken
+is the pattern: it was already in `PUBLIC_AUTH_ROOT_FIELDS` but had no arm, so it
+hit the `_ =>` fallthrough and answered `UNAUTHENTICATED "Missing authentication
+token"` — the wrong frame. **Armed in commit `ee6fa577`** to match the reference's
+BAD_USER_INPUT frame; delegates `consume_sso_exchange_token` →
+`issue_workspace_agnostic_token` + `issue_refresh_token` → `token_pair_node`,
+mirroring the existing `verifyEmailAndGetLoginToken` assembly.
+
+### Family B — bearer required (reference guards with a session token)
+
+| root | reference code | reference message |
+| --- | --- | --- |
+| generateTwoFactorAuthenticationRecoveryCode | UNAUTHENTICATED | `Missing authentication token` |
+| generateTwoFactorAuthenticationBackupCodes | UNAUTHENTICATED | `Missing authentication token` |
+| impersonate | UNAUTHENTICATED | `Missing authentication token` |
+| stopImpersonation | UNAUTHENTICATED | `Missing authentication token` |
+| activateWorkspace | UNAUTHENTICATED | `Missing authentication token` |
+| findWorkspaceInvitations | GRAPHQL_VALIDATION_FAILED | `Cannot query field "edges" on type "WorkspaceInvitation"` |
+
+The port already answers `Missing authentication token` for an anonymous caller
+on these (bearer gate at api.rs:669 runs first), so the ANONYMOUS behaviour already
+matches the reference. Arming changes only the authenticated path, whose success
+would WRITE the reference (enrollment, impersonation, activation) — so the
+reference side is evidence-limited to the refusal + the shape. findWorkspaceInvitations
+returns a plain `[WorkspaceInvitation]` list (no relay `edges`): the port's
+selection.rs shape for it must be checked against that in the window.
+
+**Decision 5 (confirmed):** the successful path of the five Family-B roots WRITES to
+the reference (enroll / generate-codes / impersonate / activate), so no success frame
+is capturable read-only. A Family-B pin may therefore assert ONLY the refusal frame
+(`UNAUTHENTICATED "Missing authentication token"` + `subCode` + friendly text), and
+those ports already answer it via the bearer gate at api.rs:669, so they stay guarded
+and their existing pins are already correct — no rewrite.
+
+## Pin rewrites (per coordinator decision 1–2) — flip-prove pending window
+
+Resolved by public-listing + arming the three Family-A roots on `dispatch_public`
+(mirroring `getAuthTokensFromLoginToken`) and rewriting BOTH committed tests to the
+MEASURED reference frame. Not deleted, not weakened to a substring, no root dropped.
+Old → new pin names (for the ledger's pin-list re-anchor):
+
+- `the_six_unarmed_public_auth_roots_split_as_the_reference_guards_them`
+  → `the_login_token_auth_roots_are_public_listed_so_the_reference_resolver_runs_for_an_anonymous_caller`
+  (handlers.rs:6296) — now asserts all seven auth roots are `is_public_metadata_root_field`,
+  with the OTP/recovery/provisioning group justified by the live `Token invalid.` frame.
+- `a_root_the_reference_guards_is_refused_anonymously_not_answered_with_a_stub`
+  → `the_anonymous_otp_and_recovery_and_provisioning_roots_answer_the_reference_token_invalid_frame`
+  (handlers.rs:7311) — probes the three Family-A roots through `dispatch_public` and
+  asserts the port reaches `UNAUTHENTICATED "Token invalid."` (not the header guard's
+  `Missing authentication token`), plus the captured `subCode`/`userFriendlyMessage`.
+
+Arming lives in `handlers.rs`: `PUBLIC_AUTH_ROOT_FIELDS` (+getAuthTokensFromOTP,
++getAuthTokensFromTwoFactorAuthenticationRecoveryCode, +initiateOTPProvisioning), three
+`dispatch_public` arms, and three resolvers that delegate `two_factor::get_auth_tokens_from_otp`,
+`two_factor::redeem_recovery_code`, and `two_factor::initiate_provisioning` — the login-token
+verify in every one is `workspace_id_from_login_token`, which yields `Token invalid.` for a
+bogus token, so the anonymous probe refuses at the resolver exactly like the reference.
+
+Under the active BUILD HOLD these pins are committed but NOT yet compiled/flip-proven;
+the flip (temporarily re-guard one root → see the FAILED line name the pin → restore, record
+its rc) runs in the window before the batch folds.
+
+
+## Per-root status
+
+| root | status | blocker / plan |
+| --- | --- | --- |
+| getAuthTokensFromSSOExchangeToken | ARMED ee6fa577 | verify + flip-prove in window |
+| getAuthTokensFromOTP | ARMED (public + dispatch arm, this session) | delegates `two_factor::get_auth_tokens_from_otp`; flip-prove in window |
+| getAuthTokensFromTwoFactorAuthenticationRecoveryCode | ARMED (public + dispatch arm, this session) | delegates `two_factor::redeem_recovery_code`; flip-prove in window |
+| initiateOTPProvisioning | ARMED (public + dispatch arm, this session) | login-token verify → decode `sub` → `two_factor::initiate_provisioning`; flip-prove in window |
+| signUpInWorkspace | NOT armed — reported blocker | wrapper insufficient: `auth/service::sign_up` always CREATES a new workspace (service.rs:115/145), there is no path that signs a new user into an EXISTING invited workspace, so a `pub(crate)` wrapper on `join_workspace_if_invited` cannot complete it. Stopped per decision 3 rather than widening into the auth lane's sign-up ownership. Still public-listed. |
+| generateTwoFactorAuthenticationRecoveryCode | Family B | bearer arm; success writes reference; port-only pin |
+| generateTwoFactorAuthenticationBackupCodes | Family B | same |
+| impersonate | Family B | adapter over workspace_lifecycle::impersonate (pub(crate), returns Json<Value>) |
+| stopImpersonation | Family B | REST handler returns a cookie-bearing Response → needs reimpl + cookie threading (overlaps BLOCK B) |
+| activateWorkspace | Family B | happy frame needs a workspace-seed fixture |
+| findWorkspaceInvitations | PINNED (list shape) | selection.rs:4774 already declares `[WorkspaceInvitation!]!`; added `find_workspace_invitations_publishes_the_measured_list_shape_not_a_relay_connection` (selection.rs) asserting NON_NULL→LIST→NON_NULL→OBJECT `WorkspaceInvitation` on `__type("Query")`, matching the reference's `edges`-rejection. Flip-prove in window. |
+
+## Coordinator RELAY — delivery REFUSED, coordinator must carry from main (2026-12-05)
+
+The coordinator asked meta-converge to relay two instructions verbatim, assuming a
+top-level lane channel permits cross-session forwarding. It does NOT here: this session is
+itself delegated from the coordinator turn, and `send_message_to_chat_session` returned:
+
+> 由其他会话委派的任务必须直接执行，不能继续向其他会话转发消息。
+> ("a task delegated from another session must be executed directly; you cannot forward
+> messages to other sessions")
+
+No delivery was made to `83964a70` or `fa9e2d22`. The two texts are recorded below VERBATIM
+so the coordinator can carry them from the main conversation.
+
+### TO THE CORE-INTROSPECTION LANE `83964a70`:
+
+> MC measured both reference planes with a signed, validation-only probe: the reference
+> serves `recordPermissions`, `createFileUpload` and `completeFileUpload` on /metadata and
+> NOT on core (`Cannot query field`), while the PORT registers all three on the core
+> transport at `query/entry/graphql.rs:3940/:3942/:3943` (arms `:3988/:3994/:4014`, schema
+> decl `:5177`). The reference's core is 534 roots (116 Query + 418 Mutation) against the
+> port's 538 — four extra core roots. Drop the three that the reference serves only on
+> /metadata, and make `search` match the reference's PUBLICATION: served, but hidden from
+> the port's core `__schema`/`__type`. Do not edit the frontend yourself:
+> `front-core/src/file_upload.rs` (Endpoint::Core) and `front-app/src/record_merge.rs` are
+> front-ui's files and the caller move must happen there. Evidence:
+> `rust/parity/meta-converge-2/op-extra-placement/reference-placement-signed.json`. The
+> differ's mis-anchored `search` row (anchored at `metadata/builders.rs:96`, which is inside
+> `RESERVED_METADATA_NAME_KEYWORDS` — naming keywords, not a type) is being fixed by the
+> coordinator's scoped carve-out on `rust/tools/api-surface-diff.py`; the core lane owns the
+> ROOT behaviour, the instrument owns the row's scoring.
+
+### TO THE FRONT-UI LANE `fa9e2d22`:
+
+> The file-upload and record-permission callers must move from the core transport to
+> /metadata, because the reference serves those roots on /metadata only:
+> `front-core/src/file_upload.rs` (Endpoint::Core) and `front-app/src/record_merge.rs`. You
+> own those files; the core lane owns the server side. Keep your UI pins measuring the
+> reference's real behaviour, and keep your deliverable carrying exactly ONE marker pair
+> (or none) — the splice strips any markers a lane ships and wraps exactly one pair.
+
+## BLOCK B — session cookie: RESOLVED as two pins + an origin gate (2026-12-05)
+
+The reference's GraphQL carriers on `/metadata` emit ZERO `Set-Cookie`: `signIn`,
+`getAuthTokensFromLoginToken`, `signOut` each answer 200 with the token in the body
+and `setCookieCount=0` (`session-cookie/reference-cookie-behaviour.json`). The cookie
+writer is therefore DROPPED — the port already never sets a cookie on this plane.
+
+Two-sided evidence + the two pins:
+
+- **(a) no-cookie-on-success** — `the_metadata_sign_in_success_response_carries_the_token_in_the_body_and_no_session_cookie`
+  (metadata/api.rs tests). The carrier path builds every frame through
+  `graphql_json_response`, which sets only CONTENT_TYPE, so a success answer can never
+  carry a Set-Cookie. Matches reference-cookie-behaviour.json `setCookieCount=0`.
+- **(b) disallowed-Origin refusal** — `the_sign_in_carrier_refuses_a_disallowed_origin_with_the_reference_forbidden_frame`
+  (metadata/api.rs tests), backed by the new
+  `carrier_origin_rejection` helper wired into the public-root branch
+  (metadata/api.rs:662) for the `signIn` carrier only (the one measured carrier).
+  Reference frame (`session-cookie/reference-origin-refusal-frame.json`):
+  `data:null`, `code:FORBIDDEN`, `subCode:FORBIDDEN_EXCEPTION`,
+  `userFriendlyMessage:"You do not have permission to perform this action."`,
+  `message:"Request origin is not allowed to receive a session cookie"`
+  (`auth/session.rs:23 SESSION_COOKIE_ISSUE_FORBIDDEN_MESSAGE`). The gate calls the
+  auth-lane `is_request_allowed_to_receive_session_cookie` (pub) — no auth/** file is
+  written. Re-probe with `python3 session-cookie/probe-origin-frame.py`.
+
+Only `signIn` is gated: the disallowed-Origin frame was measured for that carrier;
+the exchange carriers (`getAuthTokensFromLoginToken`, the family-A roots) take origin
+as a GraphQL ARGUMENT (`assert_origin_serves_workspace` → "Workspace not found") — a
+different check, not the session-cookie gate, so they are untouched. Flip-prove both
+pins in-window (drop the gate → the refusal pin goes red).
+
+## DIFFER op-extra fix — behaviour probe + anchor de-mis-anchoring (2026-12-05)
+
+Scoped carve-out on `rust/tools/api-surface-diff.py`, ONLY the core op-extra/op-missing
+scoring and its anchor derivation (coordinator decision 3, condition ii).
+
+**Behaviour probe** — `reference_serves_core_root` (read-only `post`, never a write):
+a port-only core root is scored op-extra only when the reference is PROVEN not to serve
+it (a live `Cannot query field "<op>"`). A root hidden from `__schema` but actually served
+(the `search` publication gap) is dropped. `core_op_extra_decision(derived, serves)` is the
+pure gate (derived stays; served→drop; None/inconclusive stays). Live premise
+(`op-extra-placement/reference-core-behaviour.json`, read-only :3001 sign-in then /graphql):
+
+| root | reference /graphql answer | served? |
+| --- | --- | --- |
+| search | `Field "search" argument "limit" ... required` (no "Cannot query field") | YES → suppressed |
+| recordPermissions | `Cannot query field "recordPermissions" on type "Query"` | no → stays |
+| createFileUpload | `Cannot query field "createFileUpload" on type "Query"` | no → stays |
+| completeFileUpload | `Cannot query field "completeFileUpload" on type "Query"` | no → stays |
+
+→ op-extra family **4 → 3** (search removed), exactly one row. The other 19 rows + the
+family counts are unchanged by design (the probe only suppresses a root the reference
+serves); a full `measure-batch-ledger.sh` confirms the identical-inventory in-window.
+
+**Anchor fix** — `line_for` returned the FIRST arbitrary literal hit for the op token
+before the surface fallback, so a core op-extra row landed on an unrelated file (the
+ledger showed `metadata/builders.rs:96`; on this tree the token `search` first hits my
+own `selection.rs:18244`). Now a `core` op-missing/op-extra row short-circuits to
+`ANCHORS["core_sdl"]` = `query/entry/schema.rs:254` (the core SDL declaration the port
+builds), attributed by surface/family, never a stray literal. This is an ANCHOR-column
+correction, not a row-count change.
+
+**Selftest rc=0 (offline, Python-only, no build):** `--introspection-selftest` now also
+asserts `core_op_extra_decision` suppresses a served-but-hidden root / keeps absent +
+inconclusive + derived, and that `line_for(None,"search","op-extra","core") == core_sdl`
+with no `builders.rs`. `--route-selftest --enum-selftest --dispatch-clear-selftest
+--differ-fidelity-selftest` all still rc=0. (`--deprecation-selftest` is rc=1 on this
+tip for a pre-existing registry-count drift — untouched by this change, condition ii.)
+
+## BLOCK B — session cookie (prep)
+
+metadata/api has zero `Set-Cookie`; every Family-A/B anonymous refusal above came
+back `setCookie=no` (a refused call sets none, as expected). The reference's cookie
+attributes can only be read from a **successful** auth answer, which needs valid
+credentials — deferred to the window / creds check. `session::issue_session_for_token_pair`
+is the writer already used by the REST `exchange_token` (auth/sso.rs).
+
+## FMT + anchor refresh (commit `662ff48f`)
+
+Ran `rustfmt --edition 2021 --check` (no `rustfmt.toml` → defaults) on the three owned
+`.rs`: all **parse cleanly (stderr=0, no syntax error)** and, after one fmt pass, all
+`--check` rc=0. Diff scope = my 3 files only (+17/−10, mechanical re-wraps). This locks
+the gate's `cargo fmt --all --check` leg offline; clippy + flip still need the window.
+
+Refreshed pin anchors (line numbers shifted after fmt — use THESE, not the pre-fmt ones):
+| pin | file:line |
+| --- | --- |
+| login-token roots public+listed (rewritten) | `metadata/api/handlers.rs:6295` |
+| anonymous OTP/recovery/provisioning → "Token invalid." (rewritten, async) | `metadata/api/handlers.rs:7311` |
+| over-served roots publish reference type text | `metadata/api/selection.rs:18201` |
+| search absent from metadata Query | `metadata/api/selection.rs:18241` |
+| findWorkspaceInvitations list shape (not relay) | `metadata/api/selection.rs:18254` |
+| signIn success: token in body, no Set-Cookie | `metadata/api.rs:1750` |
+| signIn carrier refuses disallowed Origin | `metadata/api.rs:1783` |
+| origin gate helper `carrier_origin_rejection` | `metadata/api.rs:1291` |
+
+Flip-prove (bỏ guard/cổng → FAILED gọi tên pin → restore → ghi rc) và build-prove SSO arm
+vẫn **PENDING** — cửa sổ build đóng (fleet cargo/rustc còn sống). Không đo, không bịa rc.
+
+## Window-v2 pass (2026-12-05, coordinator relaxed rule)
+
+Merged `origin/main` `a7c30417` → merge commit `c74a84d5`. merge-tree rc=0, zero CONFLICT;
+`git grep` proves my 7 pins + `carrier_origin_rejection` + 2 differ fns survive in the merged
+tree (the earlier "0" was the zsh `$VAR:rust` `:r`-modifier bug, not dropped work).
+
+**BUILD PROVEN (offline-measurable rc):** `cargo clippy -p nudge-server --all-targets -- -D warnings`
+→ `CLIPPY_RC=0`, 0 errors, 0 warnings, 52.92s. Compiles+lints the merged tree incl. all pin tests.
+(Ran from `rust/`, `CARGO_TARGET_DIR=/tmp/nudge-target-meta-converge`. The very first launch hit
+`CLIPPY_RC=101` = `could not find Cargo.toml` because I ran from the worktree ROOT — an env event,
+not a code verdict.)
+
+**6 pure pins — baseline:** `cargo test -p nudge-server --lib -- <6 names>` → `running 6 tests`
+(multi-filter OR works), **4 passed / 2 failed**. The 2 failures are NOT a product regression and
+NOT a flip: my `json!` expected literals carried a leaf `"ofType": null` the introspection query
+never selects (`{ kind name }` at the terminal node), so `left`==correct list shape, `right` had a
+spurious key. Fixed all 4 leaf OBJECTs (recordPermissions/createFileUpload/completeFileUpload/
+WorkspaceInvitation) → commit `7ffb0fa7`. Constraint NON_NULL→LIST→NON_NULL→OBJECT unchanged.
+
+**7311 (async OTP/recovery/provisioning "Token invalid.") is DB+redis-gated:** early-returns without
+`NUDGE_TEST_DATABASE_URL`, else `migrate_core` + `AppState::connect`. Local red-then-green needs
+infra-db-1 + core migrate (+ redis the AppState dials). Plan: run against a recreated
+`nudge_workspace_test` with the env exported (no harness alive), else defer its runtime flip to the
+canonical batch gate which exports `NUDGE_TEST_DATABASE_URL`+`TEST_REDIS_URL`. It COMPILES green now.
+
+**DIFFER (merged tree) — all rc=0, offline:** introspection / differ-fidelity / route / batch-route /
+enum / dispatch-clear. `line_for(...,op-extra|op-missing,"core")` → `ANCHORS["core_sdl"]`; the
+introspection selftest asserts `"builders.rs" not in search_anchor`. So item-3 (search row off
+`metadata/builders.rs:96`) is PROVEN offline.
+
+**WINDOW NOW:** usable fine (3001–4302 MiB) but swap rose to 8462 MiB (>7000 cap) → closed on swap;
+no cargo while over-cap (OOM rc=143 risk + headroom). Waiter `b8ahxvz69` re-armed on the v2 rule.
+When it fires: confirm 6/6 green (post-literal-fix) → product flips (set-cookie on
+`graphql_json_response`; `carrier_origin_rejection`→None; rename `"getAuthTokensFromOTP"` in the
+public list value-side, length held) → revert→green → 7311 DB run → push ONE proven tip.
+
+## Final pass (2026-12-05, build window removed by the user)
+
+**Flip suite on tip `e0780bc3`** (`origin/main` `4a5271da` merged) —
+`cargo test -p nudge-server --lib -- --test-threads 4 <ors>`,
+11 targeted flips between two baselines (log `/tmp/mc-flip-suite2.log`, one `test result:` line and
+exactly one `---- <pin>` name per case, so no case is a compile event):
+
+| case | perturbation | rc | pin that went RED |
+| --- | --- | --- | --- |
+| baseline | none | 0 | — (8 passed) |
+| f1_uploadtarget | `FileUploadTarget` → `…Probe` in the product row | 101 | `the_over_served_metadata_roots_publish_the_reference_type_text_on_their_plane` |
+| f2_signedurl | `FileWithSignedUrl` → `…Probe` | 101 | same pin |
+| f3_list_otp | `"getAuthTokensFromOTP"` → `…Probe` in `PUBLIC_AUTH_ROOT_FIELDS` | 101 | `the_login_token_auth_roots_are_public_listed_so_the_reference_resolver_runs_for_an_anonymous_caller` |
+| f4_list_sso | `"getAuthTokensFromSSOExchangeToken"` → `…Probe` | 101 | same pin |
+| f5_api | set-cookie on the success carrier **and** `carrier_origin_rejection` → `None` | 101 | both Block-B pins (`…carries_the_token_in_the_body_and_no_session_cookie`, `the_sign_in_carrier_refuses_a_disallowed_origin_with_the_reference_forbidden_frame`) |
+| f7_arm_otp | arm-side rename, list value untouched, length held | 101 | `the_anonymous_otp_and_recovery_and_provisioning_roots_answer_the_reference_token_invalid_frame` |
+| f8_arm_recovery | arm-side rename | 101 | same pin |
+| f9_arm_provisioning | arm-side rename | 101 | same pin |
+| f10_arm_sso | arm-side rename | 101 | `sso_exchange_root_reaches_its_arm_and_carries_the_reference_refusal_frame` |
+| f11_search | `"search"` dropped from `CORE_QUERY_ROOT_NAMES` | 101 | `search_is_absent_from_the_metadata_query_the_way_the_reference_places_it` |
+| f12_invite | list→relay Connection shape in the product | 101 | `find_workspace_invitations_publishes_the_measured_list_shape_not_a_relay_connection` |
+| final | restored | 0 | — (8 passed) |
+
+The arm cases are the non-vacuity proof the coordinator asked for: the DB-gated pin early-returns
+without the harness env, so it cannot go red from a fixture edit — renaming the arm it dispatches
+through is what shows the pin is wired to `dispatch_public`.
+
+**The 7311 pin's own string flip** (`/tmp/mc-attr.log`): `FLIP_FRIENDLY_RC=101` naming
+`the_anonymous_otp_and_recovery_and_provisioning_roots_answer_the_reference_token_invalid_frame`,
+then `RESTORED const_clean=0`.
+
+**Attribution of the 5 `metadata::api` module failures** (run with my fix present: 400 passed / 5
+failed against `nudge_ui_parity`). On a clean `HEAD` copy (`has_fix=0`, 2 dirty paths) the **same 5**
+fail (`HEAD5_RC=101`, 2705 filtered), and every panic reads
+`no encryption key matches the envelope key id` — signIn at `handlers.rs:7235`, renewToken at
+`:7424`, generateApiKeyToken at `:8727`, the app-tarball upload at `service.rs:9972`, and the public
+roots shape at `collections.rs:712` (which asserts the reference `["Token invalid."]` frame the guard
+refusal replaces). The metadata-plane parity seed never provisions an `auth_config` signing key, so
+the roots 500 before reaching the assertions my pins exist to protect. `metadata::api::tests` alone:
+**27 passed / 0 failed**. Not weakened, not mine — resolved or reproduced by the canonical harness.
+
+**Differ (7/7 selftests rc=0 on the tightened instrument).** New in this pass, from today's live
+probe: the op-extra behaviour leg had a blind spot. An unauthenticated request to the reference core
+plane answers `Authentication required` / `UNAUTHENTICATED` for **every** root, and the old probe read
+any non-`Cannot query field` body as "served" — an expired ledger token would have silently cleared
+`recordPermissions`, `createFileUpload`, `completeFileUpload` and `search` in one run. Extracted
+`core_root_probe_verdict(op, body)`: only `Cannot query field "<op>"` is absence, a body made entirely
+of guard/server codes is `None` (row survives), a selection- or argument-level complaint plus any
+populated `data` is "served". The document now uses the loop's own operation keyword, so a Mutation
+root is probed as `mutation { … }` instead of a query that could never route. Six pure-verdict cases
+(including guard+absence in one body) joined `--introspection-selftest`, and the three metadata-
+registered roots are asserted to anchor at `ANCHORS["core_sdl"]` rather than a `selection.rs` row.
+
+**Ledger measurement (published artifact `rust/parity/backend/api-surface-diff-2026-12-05-d4539425-seeded-ledger.md`,
+21 rows / 21 groups / 0 gaps): route-extra 18, root-op-extra 3.** The three remaining op-extra rows are
+`core/Query recordPermissions` (`selection.rs:4245`), `core/Mutation completeFileUpload` (`:4300`),
+`core/Mutation createFileUpload` (`:4329`). Measured today against the live reference: all three are
+refused on `/graphql` (`Cannot query field … on type "Query"/"Mutation"`, authenticated) and all three
+are recognised on `/metadata` — exactly the type text my pins assert. So **my pins close 0 of the 3 on
+their own**; they are the metadata-home evidence, and the rows fall only when the core lane drops the
+registrations at `query/entry/graphql.rs:3940/:3988/:5177`, `:3942/:3994/:5359`, `:3943/:4014/:5369`.
+Expected movement after both folds: **21 → 18** rows, route-extra untouched at 18, gaps 0. The
+`search` row that the carve-out targeted is already gone — the published 21-row ledger carries op-extra 3
+(the 4 → 3 movement the coordinator asked to see), and the re-anchor keeps it off
+`metadata/builders.rs:96`.
+
+**Merged-tree final leg** (tip `9d50666c`, `origin/main` `7f8e79fc` folded; batch BI's harness was
+alive, so this is the last cargo this lane starts): `cargo fmt --all --check` **rc 0**;
+`cargo clippy -j 2 -p nudge-server --all-targets -- -D warnings` **rc 0** (zero `error` lines).
+
+**The strengthened SSO pin needs the test env or it is a vacuous green.** Run plain, it reads
+`1 passed … finished in 0.00s` because `handlers.rs:7759` early-returns without
+`NUDGE_TEST_DATABASE_URL`. With `NUDGE_TEST_DATABASE_URL=…/nudge_ui_parity` +
+`TEST_REDIS_URL`/`TEST_METADATA_REDIS_URL` exported (`/tmp/mc-ssoenv.log`): green **rc 0** (1 passed,
+0.19s), then the product-side flip — the friendly const's CONTENT only — **rc 101**, `1 failed`, the
+FAILED name is exactly this pin, panic `handlers.rs:7788:9` with
+`left: "Authentication failed, please sign in again now."` vs
+`right: "Authentication failed, please sign in again."`; restore → green **rc 0** again. An earlier
+attempt at this flip dropped the statement's `;` and returned rc 101 with **no `test result:` line** —
+a compile event, not a bite; it is not counted.
