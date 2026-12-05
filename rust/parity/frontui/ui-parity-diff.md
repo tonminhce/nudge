@@ -612,10 +612,14 @@ Three things the block below cannot claim, stated before the rows rather than af
    `row-test-hooks`, `row-positioning`, `container-min-width`, `header-label-box-height`,
    `row-text-cell-separator`, `body-cell-column-class`, `input-value-reflection` and
    `submit-disabled-attribute`.
-5. Breadth (the tier has no coverage past auth and the people index): add `settings` and
-   `record-detail` scenarios to `rust/tools/ui-parity-scenarios.mjs`, using the existing
-   `prepare(tab, context)` hook. Reference contracts get probed from the live reference first, never
-   guessed from the port's markup.
+5. Breadth, corrected against the artifacts: `settings` is **already measured on both sides** —
+   `rust/parity/frontui/motion-2026-12-05/{frontui-motion-ref,frontui-motion-port}-2026-12-05.json` both
+   carry a `/settings` surface, classified at `motion-parity-diff.md:40`-`:41` — so what remains is
+   `record-detail`, which no capture has navigated (the only record ids in any `href` are percent-encoded
+   inside the port's `panel=` query parameter; see the *`/settings` surface* section). Add it to
+   `rust/tools/ui-parity-scenarios.mjs`
+   through the existing `prepare(tab, context)` hook, with the reference contract probed from the live
+   reference first, never guessed from the port's markup.
 6. Motion tier, in the order the first block makes them decidable:
    (a) make the port's four people surfaces actually distinct — drive the palette with the port's own
    control instead of ⌘K, and re-hover a row whose `background` transition the port does carry, or
@@ -829,5 +833,137 @@ pass) gives:
 Each leg reports one `Checking` line, which is the gate's own guard against a leg that "passed" by
 rebuilding nothing (`gate-batch.sh:65`-`:68` turns that into rc 99). So the lane's gate-facing picture
 on `14850b8a` is: fmt 0 with 0 diffs, host clippy 0, all three wasm legs 0, five pin legs green.
+
+
+### The `/settings` surface was already captured — and the two scans are not the same page
+
+Item 5 used to say the tier "has no coverage past auth and the people index". That is wrong on the
+artifacts this lane already ships: `rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json`
+and `…-port-…json` both carry a `/settings` surface, and `motion-parity-diff.md:40`-`:41` already classify
+it (`motion-animated-element-set` 12 labels/8 unmatched vs 19/15, and a cosmetic `motion-token-format`
+row — `tokenFast .15` vs `0.15`, `tokenInstant .075` vs `0.075`, `tokenNormal .3` vs `0.3`, same seconds,
+different literal). The surface verdict is `DIFF` with 1 divergence.
+
+Reading the two row lists side by side explains why that element-set row must not be booked as a motion
+parity: **the port scanned a different URL than the reference.** Reference `href=http://127.0.0.1:3001/settings`
+(12 rows); port `href=http://127.0.0.1:3093/settings/profile` (19 rows). The rewrite is the port's own:
+the route table declares `/settings/*rest` (`app.rs:319`) and the settings page's effect resolves the
+section and navigates when the requested one differs from the resolved one
+(`settings.rs:321`-`:331`, `if requested != Some(resolved) { navigate_for_effect(resolved.route(), …) }`)
+— a bare `/settings` has `rest=""`, so it lands on the profile route. The reference answered `/settings`
+without touching the path.
+
+The label sets differ by more than the tab: the port's settings surface carries eight `a#drawer-item`
+rows (Companies, Dashboards, Notes, Opportunities, People, Probes, Tasks), plus `drawer-header-button`
+Search/Collapse, `app-icon-button` Notifications/theme-toggle and the profile `t-button`s (Upload, Remove,
+Change Password, Delete account). The reference's settings surface carries **no `drawer-item` at all** and
+instead shows its own panels: three `div#_panel…` rows on `height, opacity` at `0.3s`, a `span#_thumb…`
+on `inset-inline-start` at `0.3s` (a switch thumb), a `span…#sw…` on `background-color`, and two width
+transitions. So part of the 19-vs-12 gap is which drawer is expanded and which panel set is mounted, not
+a duration or easing difference. The cause stays open until a controlled re-capture — both sides, one
+bundle, same landing path — decides whether the reference simply renders its objects drawer collapsed on
+its settings route. Until then this row is **NOT a claimed parity divergence**; it is located and
+re-checkable at `app.rs:319` and `settings.rs:321`.
+
+What the tier genuinely still lacks is the **record-detail route**, not settings. A scan of all 83 JSON
+artifacts under `rust/parity/frontui/` finds a record id in exactly **2** surface `href`s, and both are
+the port's own `:side-panel`, where the id sits percent-encoded inside a query parameter
+(`/objects/people?panel=%2Fobjects%2Fpeople%2Fbc41a498-…`) rather than in the pathname; the reference's
+`:side-panel` `href` stays `/objects/people`. No capture has ever navigated a record route. `/objects/:plural/:id`
+and `/object/:singular/:id` both exist as routes (`app.rs:316`, `:318`), so the full-record page
+`RecordShowPage` renders is unmeasured on both sides.
+
+### The reference's record surface, probed from the live reference (no lane build)
+
+Item 5 said the reference contract has to be probed from the reference rather than guessed from the
+port's markup, so that half was banked while the build window was closed. Runners and artifacts live in
+`rust/parity/frontui/show-page/` (`run-ref-click.sh`, `ref-workspace-people.sh`, `ref-person.sh`).
+
+Which workspace the browser lands in was measured, not assumed: `ref-workspace-people.sh` censused every
+`workspace_*` schema read-only, and the record id the reference itself links is the one in
+`workspace_17jjf9u2w16ju9hkk0noxopgi` — the host named by `creds.origin` — not the 8-person
+`workspace_bs1q9gshl7viwnh7q29z7gi5q`. A first capture used the latter's id and is kept as
+`reference-record-foreign-id-404.json` precisely because it is a control: a foreign-workspace id answers
+the not-found shell.
+
+Measured, all reference-side:
+
+| leg | artifact | result |
+| --- | --- | --- |
+| click the row on `/objects/people` | `reference-panel-click.json` | the reference navigates to `/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed` — the panel parameter carries a **singular** `/object/<singular>/<id>` path |
+| deep-link `/objects/people/bc41a498-…` (plural, index-style) | `reference-record-plural-id-404.json` | the not-found shell: `The page you're seeking is either gone or never was`, body innerText 2130 chars. Not a code verdict on the port — this route is simply not the reference's |
+| deep-link `/object/person/bc41a498-…` (singular) | `reference-singular-route.json`, `reference-singular-body.json` | the route is served: no 404, breadcrumb `People / Bob Diaz`, pager `(1/1)`. But `[data-record-show-page-body]` is an empty container (`<div data-record-show-page-body><div class="s1n20cjt"></div></div>`, 85 chars) and body innerText is 83 chars — the field rows are not in the DOM at ~16 s of settle |
+| the opened panel's own root | `reference-panel-aside.json` | `aside.s1kdkk32` sized by `--side-panel-width`, carrying `data-record-show-page-body`, `data-side-panel-page-info`, `data-page-surface`, a 48px header row, and innerText `B \| Bob Diaz` (10 chars) — the record's field labels (`Email`, `Job title`, `Company`) are absent from its 4153-char markup |
+
+So the reference's record surface is the **panel over the index with a singular-path parameter**, and on a
+cold deep-link its field area renders empty inside the documented body marker. Two consequences, both
+stated as open rather than as parity: the port's full-record page (`app.rs:318`
+`/object/:singular/:id` → `RecordShowPage`, the route my name-cell pin targets) has no reference-side
+page counterpart to diff against at the same settle budget, and any record-detail row this lane files has
+to say which surface it compared — panel or page — because the reference answers those two URLs with
+different amounts of DOM. No divergence row is claimed from this half; the port legs run after the trunk
+rebuild, against the same record id (`bc41a498-…` is the id **both** sides carry, which the port's
+`?panel=%2Fobjects%2Fpeople%2Fbc41a498-…` in the motion artifact already showed).
+
+The wire capture `reference-panel-click-wire.json` was scanned before committing: 2 JWT-shaped strings
+were replaced with `<redacted-jwt>`, and the post-redaction scan reads 0 bearer, 0 `password`/`accessToken`
+/`refreshToken` values and 0 `Cookie:` strings. `rust/tools/redact-capture.py` does not cover this file's
+shape — it rewrites `requests[].postData` / `selectionSet` / `variables`, while this tool writes
+`url`/`method`/`query`/`summary` — so the redaction was done against the JWT pattern directly.
+
+### The coordinator's five CC items, re-checked against this tip (`ae9096b4`) — three are already closed
+
+The CC-4..CC-9 rows were quoted to me as open. Each was re-verified against the source on this branch
+before writing anything, because a ledger row naming a line that does not contain the claimed code sends
+the next reader after a phantom. Measured with `grep -n` on `ae9096b4`, no build:
+
+| item | quoted anchor | what the tip actually has | verdict |
+| --- | --- | --- | --- |
+| CC-4 command-menu ARIA | `front-app/src/command_menu.rs:1243` carries `role=listbox`/`role=option` + "Commands and records" | `:1243` is `<div id="command-menu-results">`; `role="listbox"`, `role="option"` and `"Commands and records"` each grep **0** times in `command_menu.rs` | **CLOSED** — the port emits neither, which is the stated reference contract |
+| CC-6 create-record button | `record_index.rs:1812`, `:5236`, `record-create-panel[role=dialog]` | `:1812` is `.collect::<Vec<_>>();` and `:5236` is a `record_table_row(...)` call. The real surface is `record_index.rs:1831`/`:1833`/`:1836`/`:1837` (`<button type="button" class="record-table-add-new" on:click=move |_| on_add.run(())>`) | anchor **WRONG**, surface **REAL** — stays a divergence row, but the fix is a product decision (delete a user-facing button), not a parity slip |
+| CC-7 caret colour | port computed `rgb(0, 0, 0)` vs reference `color(display-p3 0.2 0.2 0.2)` | `front-app/assets/style.css:58` `input, textarea { caret-color: var(--t-font-color-primary); }` and `front-app/assets/tokens-light.css:164` `--t-font-color-primary: color(display-p3 0.2 0.2 0.2)` — the reference's stated value. Pinned at `front-app/src/main.rs:202` and `:209` | source **MATCHES**; the `rgb(0, 0, 0)` reading is not reproducible from the shipped token, so it needs a fresh two-sided capture before it can be filed |
+| CC-8 `/home` empty title | `/home` document title empty | `front-app/src/head.rs:28` seeds `route_title` to `page_title::APP_NAME`, `:40` `document_title()` = `resolve_document_title(route_title, page_titles)`, and `front-core/src/page_title.rs:60-65` falls back to `route_title` when the stack is empty — so an empty title is only reachable if a route writes an empty string | **NOT SUPPORTED** as stated; needs the capture that shows which of the two signals is empty |
+| CC-9 `/settings/communications` → Profile | slug/permission resolution `settings.rs:110-115` | `communications` **is** a registered slug: `front-core/src/access_context.rs:214` (`as_str`) and `:248` (`route()`), so `parse_settings_section` (`settings.rs:48-53`) resolves it. `:110-115` is the *permission* fallback: `allowed_settings_sections(...).first()` | mechanism **REASSIGNED** — the fall-through is `section_allowed` (`settings.rs:55-65`) rejecting the account, not an unknown route. The separate real divergence is the slug name: the port says `communications` where the reference says `emails` |
+
+CC-4's pin is non-vacuous, proven by its flip pair rather than by the grep alone:
+`rust/parity/frontui/C1-menu.log` ends `test result: ok. 1 passed; 0 failed` and
+`rust/parity/frontui/C2-menu.log` ends `test tests::the_command_menu_carries_no_listbox_or_option_roles ... FAILED`
+with `0 passed; 1 failed` after the roles were re-added — pin at `front-app/src/main.rs:214`, restored
+afterwards. The core pair shows the inverse: the flipped leg (`C1-core.log`) fails two `file_upload::tests`
+and the unflipped leg (`C2-core.log`) reads `10 passed; 0 failed`.
+
+### Created-by, settled by row census: the named case is unobservable on the reference, so no pin may assert it
+
+The ask was "the renderer must render the NAME ALONE for a non-blank actor, with the pin asserting exactly
+that". `rust/parity/frontui/created-by/census-ref-creator.sh` (read-only, `twenty_ref` only) answers whether
+the reference even has a row to test that against:
+
+| schema | table | rows | NULL | len 1 | blank after btrim | non-blank |
+| --- | --- | --- | --- | --- | --- | --- |
+| `workspace_17jjf9u2w16ju9hkk0noxopgi` (the capture origin's) | person | 1 | 0 | 1 | 1 | **0** |
+| | company | 10 | 8 | 2 | 10 | **0** |
+| | task / note / opportunity | 0 | — | — | — | **0** |
+| `workspace_bs1q9gshl7viwnh7q29z7gi5q` (8 people) | person | 8 | 0 | 8 | 8 | **0** |
+| | company | 9 | 1 | 8 | 9 | **0** |
+
+Distinct non-null names across both schemas: `[ ]` — one space, nothing else. So there is **no non-blank
+creator row anywhere the parity account can read**, and the "name alone, no leading dash" half of the
+contract has no comparator on the reference side. The measured half stays the measured half: with the
+corrected fixture (`db4cd007` seeds one space plus this workspace's member) both sides render the created-by
+cell as `'- '` = codepoints [45, 32] and the chip as initial + RAW name (`'BBob Diaz'`, `'IInitech'`) — byte
+identical. Writing a brief's contradicted contract into a pin would pin an unmeasured claim; if the named
+case must be closed, the cheap route is a **port-side** seeded row with a non-blank `createdByName` in
+`nudge_ui_parity` (a permitted name), which needs no reference sign-in and no mutation of the read-only host.
+
+### What is blocked, and why nothing was pushed to answer it
+
+Two of the remaining asks need a served bundle, not a source edit: the re-captured column-header duration leg
+and the `/home` + caret captures. The machine says otherwise right now — a canonical harness is live
+(`pgrep` finds `test-workspace.sh` pid 51147 and `gate-batch.sh` pid 50991, holding port 3040), usable RAM is
+**3.0 GiB** by the `vm_stat` rule ((free+inactive+speculative)×16384), and `cargo` is already running. A
+`trunk build` under those conditions is the exact failure recorded for batch BI: the harness gets OOM-killed
+mid-leg, its chain log stops at `harness leg start` with no `HARNESS_RC=`, and the batch publishes nothing.
+So this tip carries the verification and the census only, and the two capture legs stay open with their
+anchors named.
 
 <!-- END GENERATED ui-parity-diff -->

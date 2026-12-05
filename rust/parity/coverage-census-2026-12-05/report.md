@@ -165,3 +165,77 @@ The 9 divergences are written as open-task rows in `ledger-rows.md` (same
 `| # | state | measured divergence | anchor | who can close it |` convention), each with the port
 `file:line` and both capture paths. The coordinator splices those into `rust/UI_PARITY.md`; the
 census does not edit that file.
+
+---
+
+## Backend census (2026-12-05 next block)
+
+Five backend surfaces the four frontend/GraphQL tiers never covered — **webhooks, events, job queue,
+migrations, permission rules** — measured with the same discipline. Reference = live read-only Twenty
+2.61.0 (`127.0.0.1:3001`, parity-workspace Host). Port = the census-built binary (`CARGO_TARGET_DIR=
+/tmp/nudge-target-coverage-census`, cold `-j 1` build beside the live BL gate, own target dir, never the
+canonical `rust/target`), booted on a private port against `nudge_ui_parity` for read-only `/metadata`
+introspection. Migrations = read-only `information_schema` diff of `twenty_ref` vs `nudge_ui_parity`.
+
+### Tier 5 — MIGRATIONS (two-sided, DB-only)
+
+| item | verdict | measured |
+| --- | --- | --- |
+| Workspace object tables | **measured-equal** | ref `workspace_17jjf9u2` 41 (40 real + shared `_probe`) == port `workspace_51n8` 41, same set |
+| Workspace column full signature | **measured-equal** | 880 == 880; `type|null|varchar-len` diff = **0 lines** |
+| Core shared tables | **measured-equal** on the 81 shared tables | 0 per-table column differences |
+| Core tables absent on port | **diverges (architectural)** | `_typeorm_migrations`, `_typeorm_generated_columns_and_materialized_views` — TypeORM bookkeeping, port is Rust |
+| Core tables extra on port | **diverges** | `queueJob` (30 cols), `databaseEvent` (18 cols), `messageView`, `shortLinkClick` |
+| Baseline-vs-live fidelity | **diverges** | tracked `workspace-schema-2.61.0.sql` (Debian pg_dump of `twenty_ref.workspace_6n57znb4w89f8r7xudebmf0`, still 39 tables on the live ref, no `accessGroupState`) is 1 product table behind BOTH live sides. Live port `workspace_51n8` = 41 (40 real + `_probe`); live ref parity `workspace_17jjf9u2` = 41 (40 real + `_probe`); both sides carry `accessGroupState` with identical column shape + `accessGroupState_pkey` + `accessGroupState_id_check`; 0 materialized views on either side → NOT a PG-internal artifact. **Live-vs-live workspace set: 0 port-only, 0 ref-only** — this is NOT the same class as CC-17 |
+
+The record-parity object schema is byte-for-byte equal **live vs live**. The actionable finding (CC-16)
+is baseline staleness: the tracked `.sql` is a snapshot of a different reference workspace (`6n57znb4…`)
+that was provisioned before the reference's own `accessGroupState` migration ran. Fix = re-dump the
+baseline from a current reference workspace (e.g. `17jjf9u2…`), do NOT add the table to the port (it
+already has it) and do NOT drop it (the reference has it too). The core-plane deltas are the port's
+own SQL-backed queue/event persistence vs the reference's Redis/BullMQ approach → CC-17 (genuinely
+port-only core tables).
+
+### Tiers 6–9 — webhooks / events / job queue / permission rules (live two-sided, booted port)
+
+Both planes introspected live (`__schema` + per-type `__type`): reference at `127.0.0.1:3001`, port
+booted on private **:3061** against `nudge_ui_parity`. The port's cold `-j 1` build finished at
+`BUILD_RC=0 2026-12-05T15:37:09Z`; `APP_SECRET` resolved via `nudge_app_secret_env` to `/tmp/acs-lane.env`;
+the port token came from `mint-port-token.py` (len 590). Reference token len 668 (minted before the
+block). Never `:3040`, never the canonical harness.
+
+**Root-set parity (all four families):** EXACT on both planes.
+- metadata query roots: ref **162** / port **162** (0 set diff)
+- metadata mutation roots: ref **299** / port **299** (0 set diff)
+- metadata subscription roots: ref **5** / port **5** (same names)
+
+**Type-set parity:** ref **730** types / port **603** (129 ref-only, 2 port-only `Timestamp`, `Void`).
+Eleven of the 129 are inside the objective's backend families and are the concrete divergences
+CC-19..CC-22. Every present type in these families carries the reference's field set.
+
+| tier | items | measured-equal | diverges | ceiling |
+| --- | --- | --- | --- | --- |
+| 5 Migrations | 6 | 3 | 3 (CC-16/CC-17 + baseline staleness) | 0 |
+| 6 Webhooks | 3 | 2 (roots, inputs) | 1 (CC-19 `Webhook` type absent) | 1 (CC-18 delivery wire contract) |
+| 7 Events | 3 | 2 (subscription roots, EventSubscription shape) | 1 (CC-20 five payload types absent) | 1 (CC-24 live emission) |
+| 8 Job queue | 4 | 3 (roots, `JobStatus`/`JobState`, enqueue I/O) | 1 (CC-21 `EnqueuedJob` absent) | 1 (CC-25 live queue content) |
+| 9 Permissions | 3 | 2 (roots, core CRUD shapes) | 1 (CC-22 four permission types absent) | 0 |
+
+**The precise failure pattern:** the port's metadata plane registers the CRUD **mutations**, the
+subscription **roots**, the **input** types (`CreateWebhookInput`, `UpsertObjectPermissionsInput`,
+`RowLevelPermissionPredicate`/`Group`), the response wrappers (`EnqueueJobsResult`,
+`RecordPermissionsResult`), and the enums (`JobState`, `PermissionFlagType`) — but not several of the
+**object return types**: `Webhook`, `ObjectRecordEvent`, `ObjectRecordEventProperties`,
+`ObjectRecordEventWithQueryIds`, `MetadataEvent`, `EventLogPageInfo`, `EnqueuedJob`, `PermissionFlag`,
+`MarketplaceAppRoleObjectPermission`, `MarketplaceAppRoleFieldPermission`,
+`UpsertRowLevelPermissionRulesResult`. That is why `__type(name:"Webhook")` returns null while
+`createWebhook` is present as a mutation root — the mutation references a type name that is not in the
+port's `schema_type_specs()` table.
+
+**Ceilings, honestly labelled:** the webhook DELIVERY wire contract (headers, method, signature scheme,
+payload body) and the runtime event/queue contents cannot be observed read-only on the reference —
+firing a delivery is an outbound POST; the subscription only yields when a real record mutation is
+published; the reference's BullMQ queue contents require enqueuing a job. The schema-level shapes ARE
+measured two-sided. Port side of the delivery contract is **source-derived**: `sender.rs:127` POST,
+`signature.rs:5-14` HMAC-SHA256 with headers `X-Twenty-Webhook-{Signature,Timestamp,Nonce,Delivery-Id}`.
+Whether the reference uses the same header name is NOT measured — recorded as CEILING, not divergence.
