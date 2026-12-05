@@ -1,0 +1,3228 @@
+{
+  "_plane": "metadata",
+  "_port": 3061,
+  "result": {
+    "data": {
+      "__schema": {
+        "mutationType": {
+          "fields": [
+            {
+              "name": "activateSkill",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Skill",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "activateWorkspace",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Workspace",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "addAgentChatMessageReaction",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "LIST",
+                  "name": null,
+                  "ofType": {
+                    "kind": "NON_NULL",
+                    "name": null
+                  }
+                }
+              }
+            },
+            {
+              "name": "addQueryToEventStream",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "approveApplicationIframeMediaPermissions",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Application",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "archiveInboxThread",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "assignAgentChatThread",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "assignRoleToAgent",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "assignRoleToApiKey",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "attachRecordToInboxThread",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "authorizeApp",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "AuthorizeApp",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "cancelMessageCampaign",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "CancelMessageCampaignOutputDTO",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "cancelSwitchBillingInterval",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "BillingUpdate",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "cancelSwitchBillingPlan",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "BillingUpdate",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "cancelSwitchResourceCreditPrice",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "BillingUpdate",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "checkCustomDomainValidRecords",
+              "type": {
+                "kind": "OBJECT",
+                "name": "DomainValidRecords",
+                "ofType": null
+              }
+            },
+            {
+              "name": "checkPublicDomainValidRecords",
+              "type": {
+                "kind": "OBJECT",
+                "name": "DomainValidRecords",
+                "ofType": null
+              }
+            },
+            {
+              "name": "checkoutSession",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "BillingSession",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "claimApplicationRegistrationOwnership",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ApplicationRegistration",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "completeAppTarballUpload",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ApplicationRegistration",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "completeApplicationFileUploads",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "CompleteApplicationFileUploadsResult",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "completeBookCallOnboardingStep",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "OnboardingStepSuccess",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "completeFileUpload",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "FileWithSignedUrl",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "completeNewWorkspaceLogoUpload",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "FileWithSignedUrl",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "completeWorkspaceLogoUpload",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "FileWithSignedUrl",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "completeWorkspaceMemberProfilePictureUpload",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "FileWithSignedUrl",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "connectApplicationWithApiKey",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "UUID",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createAgentChatChannel",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "AgentChatChannel",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createApiKey",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ApiKey",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createAppMessageChannel",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "MessageChannel",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createApplicationFileUploads",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "CreateApplicationFileUploadsResult",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createApplicationRegistration",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "CreateApplicationRegistration",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createApprovedAccessDomain",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ApprovedAccessDomain",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createBillingPaymentMethodSetupIntent",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "BillingPaymentIntent",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createCalendarEvent",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "CreateCalendarEventOutput",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createChatThread",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "AgentChatThread",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createCommandMenuItem",
+              "type": null
+            },
+            {
+              "name": "createDevelopmentApplication",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "DevelopmentApplication",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createEmailGroupChannel",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "CreateEmailGroupChannelOutput",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createEmailingDomain",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "EmailingDomain",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createFileUpload",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "FileUploadTarget",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createFrontComponent",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "FrontComponent",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createManyNavigationMenuItems",
+              "type": null
+            },
+            {
+              "name": "createManyViewFieldGroups",
+              "type": null
+            },
+            {
+              "name": "createManyViewFields",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "LIST",
+                  "name": null,
+                  "ofType": {
+                    "kind": "NON_NULL",
+                    "name": null
+                  }
+                }
+              }
+            },
+            {
+              "name": "createManyViewGroups",
+              "type": null
+            },
+            {
+              "name": "createMcpServer",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "McpServer",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createMessageSuppression",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "MessageSuppression",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createNavigationMenuItem",
+              "type": null
+            },
+            {
+              "name": "createNewWorkspaceLogoUpload",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "FileUploadTarget",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createOIDCIdentityProvider",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "SetupSso",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createObjectEvent",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Analytics",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createOneAgent",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Agent",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createOneField",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Field",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createOneIndex",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Index",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createOneLogicFunction",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "LogicFunction",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createOneObject",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Object",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createOneRole",
+              "type": null
+            },
+            {
+              "name": "createPageLayout",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "PageLayout",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createPageLayoutTab",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "PageLayoutTab",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createPageLayoutWidget",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "PageLayoutWidget",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createPublicDomain",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "PublicDomain",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createRelatedRecordPath",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "RelatedRecordPath",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createSAMLIdentityProvider",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "SetupSso",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createSkill",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Skill",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createSubscriptionPaymentIntent",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "BillingPaymentIntent",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createUnsubscribeTopic",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "UnsubscribeTopic",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createUsageLimit",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "UsageLimit",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createValidationRule",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": null
+              }
+            },
+            {
+              "name": "createView",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "View",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createViewField",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ViewField",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createViewFieldGroup",
+              "type": null
+            },
+            {
+              "name": "createViewFilter",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ViewFilter",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createViewFilterGroup",
+              "type": null
+            },
+            {
+              "name": "createViewGroup",
+              "type": null
+            },
+            {
+              "name": "createViewSort",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ViewSort",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createWebhook",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": null
+              }
+            },
+            {
+              "name": "deactivateSkill",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Skill",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteAgentChatChannel",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteAppKeyValue",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteAppMessageChannel",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "MessageChannel",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteApplicationRegistration",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteApprovedAccessDomain",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteCommandMenuItem",
+              "type": null
+            },
+            {
+              "name": "deleteConnectedAccount",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ConnectedAccountPublicDTO",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteCurrentWorkspace",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Workspace",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteEmailGroupChannel",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "MessageChannel",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteEmailingDomain",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteFrontComponent",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "FrontComponent",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteManyNavigationMenuItems",
+              "type": null
+            },
+            {
+              "name": "deleteMcpServer",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "McpServer",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteMessageSuppression",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteNavigationMenuItem",
+              "type": null
+            },
+            {
+              "name": "deleteOneAgent",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Agent",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteOneField",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Field",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteOneIndex",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Index",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteOneLogicFunction",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "LogicFunction",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteOneObject",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Object",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteOneRole",
+              "type": null
+            },
+            {
+              "name": "deletePublicDomain",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteQueuedChatMessage",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteRelatedRecordPath",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "RelatedRecordPath",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteSSOIdentityProvider",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "DeleteSso",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteSkill",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Skill",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteTwoFactorAuthenticationMethod",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "DeleteTwoFactorAuthenticationMethod",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteUnsubscribeTopic",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteUsageLimit",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteUser",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "User",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteUserFromWorkspace",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "UserWorkspace",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteValidationRule",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": null
+              }
+            },
+            {
+              "name": "deleteView",
+              "type": null
+            },
+            {
+              "name": "deleteViewField",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ViewField",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deleteViewFieldGroup",
+              "type": null
+            },
+            {
+              "name": "deleteViewFilter",
+              "type": null
+            },
+            {
+              "name": "deleteViewFilterGroup",
+              "type": null
+            },
+            {
+              "name": "deleteViewGroup",
+              "type": null
+            },
+            {
+              "name": "deleteViewSort",
+              "type": null
+            },
+            {
+              "name": "deleteWebhook",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": null
+              }
+            },
+            {
+              "name": "deleteWorkspaceInvitation",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "destroyPageLayout",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "destroyPageLayoutTab",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "destroyPageLayoutWidget",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "destroyView",
+              "type": null
+            },
+            {
+              "name": "destroyViewField",
+              "type": null
+            },
+            {
+              "name": "destroyViewFieldGroup",
+              "type": null
+            },
+            {
+              "name": "destroyViewFilter",
+              "type": null
+            },
+            {
+              "name": "destroyViewFilterGroup",
+              "type": null
+            },
+            {
+              "name": "destroyViewGroup",
+              "type": null
+            },
+            {
+              "name": "destroyViewSort",
+              "type": null
+            },
+            {
+              "name": "detachRecordFromInboxThread",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "disconnectConnectedAccount",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ConnectedAccountPublicDTO",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "duplicateDashboard",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "DuplicatedDashboard",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "duplicateMessageList",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "DuplicatedMessageList",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "editSSOIdentityProvider",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "EditSso",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "emailPasswordResetLink",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "EmailPasswordResetLink",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "endSubscriptionTrialPeriod",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "BillingEndTrialPeriod",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "enqueueJobs",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "EnqueueJobsResult",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "enrichWorkspaceCompany",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "WorkspaceCompanyEnrichmentResult",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "executeOneLogicFunction",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "LogicFunctionExecutionResult",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "generate",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "GenerateResult",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "generateApiKeyToken",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ApiKeyToken",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "generateFrontComponentApplicationTokenPair",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ApplicationTokenPair",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "generatePlaygroundToken",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "AuthToken",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "generateTransientToken",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "TransientToken",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "generateTwoFactorAuthenticationBackupCodes",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "TwoFactorAuthenticationBackupCodes",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "generateTwoFactorAuthenticationRecoveryCode",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "TwoFactorAuthenticationRecoveryCode",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "getAuthTokensFromLoginToken",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "AuthTokens",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "getAuthTokensFromOTP",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "AuthTokens",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "getAuthTokensFromSSOExchangeToken",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "AuthTokens",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "TwoFactorAuthenticationRecoveryCodeRedemption",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "getAuthorizationUrlForSSO",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "GetAuthorizationUrlForSSO",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "getLoginTokenFromCredentials",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "LoginToken",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "goBackToPreviousOnboardingStep",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "OnboardingStepNavigation",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "grantApplicationCapabilities",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ApplicationCapabilityGrant",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "impersonate",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Impersonate",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "ingestAppMessages",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "IngestAppMessagesOutput",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "initiateOTPProvisioning",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "InitiateTwoFactorAuthenticationProvisioning",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "initiateOTPProvisioningForAuthenticatedUser",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "InitiateTwoFactorAuthenticationProvisioning",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "installApplication",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Application",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "markAgentChatThreadAsDoneInChannel",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "markAppChannelThreadAsRead",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "moveAgentChatThreadToChannel",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "openDirectMessage",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "UUID",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "prepareGettingStartedWorkflow",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "GettingStartedWorkflow",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "refreshEnterpriseValidityToken",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "releaseEnterpriseServerBinding",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "EnterpriseLicenseInfoDTO",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "removeAgentChatMessageReaction",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "LIST",
+                  "name": null,
+                  "ofType": {
+                    "kind": "NON_NULL",
+                    "name": null
+                  }
+                }
+              }
+            },
+            {
+              "name": "removeQueryFromEventStream",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "removeRecordShare",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "RecordSharingDTO",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "removeRoleFromAgent",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "renewApplicationToken",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ApplicationTokenPair",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "renewToken",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "AuthTokens",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "reopenAgentChatThreadInChannel",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "reportAppConnectionAuthFailure",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "resendEmailVerificationToken",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ResendEmailVerificationToken",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "resendWorkspaceInvitation",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "SendInvitations",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "resetAiChatAssistantProfile",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "AiChatAssistantProfile",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "resetCommandMenuItem",
+              "type": null
+            },
+            {
+              "name": "resetPageLayoutTabToDefault",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "PageLayoutTab",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "resetPageLayoutToDefault",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "PageLayout",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "resetPageLayoutWidgetToDefault",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "PageLayoutWidget",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "resetTimelineActivityType",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "TimelineActivityType",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "retryChatMessage",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "SendChatMessageResult",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "revokeAllOtherUserSessions",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Int",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "revokeApiKey",
+              "type": {
+                "kind": "OBJECT",
+                "name": "ApiKey",
+                "ofType": null
+              }
+            },
+            {
+              "name": "revokeApplicationAuthorization",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "revokeTwoFactorAuthenticationRecoveryCode",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "revokeUserSession",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "revokeWorkspaceApplicationAuthorization",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "rotateApplicationRegistrationClientSecret",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "RotateClientSecret",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "runAgent",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "RunAgentResult",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "runApplicationHealthCheck",
+              "type": {
+                "kind": "OBJECT",
+                "name": "ApplicationHealthCheckResult",
+                "ofType": null
+              }
+            },
+            {
+              "name": "runMyApplicationHealthCheck",
+              "type": {
+                "kind": "OBJECT",
+                "name": "ApplicationHealthCheckResult",
+                "ofType": null
+              }
+            },
+            {
+              "name": "saveImapSmtpCaldavAccount",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ImapSmtpCaldavConnectionSuccess",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "sendAppChannelMessage",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "SendAppChannelMessageOutput",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "sendChatMessage",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "SendChatMessageResult",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "sendEmail",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "SendEmailOutput",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "sendInboxMessage",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "SendInboxMessageResult",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "sendInvitations",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "SendInvitations",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "sendMessageCampaign",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "SendMessageCampaignOutputDTO",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "sendMessageCampaignTest",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "SendEmailViaDomainOutput",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "setAppKeyValue",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "AppKeyValue",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "setBillingPartnerCode",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "BillingPartnerCode",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "setEnterpriseKey",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "EnterpriseLicenseInfoDTO",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "setRecordPrivate",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "RecordSharingDTO",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "setRecordShare",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "RecordSharingDTO",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "setResourceCreditSubscriptionPrice",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "BillingUpdate",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "signIn",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "AvailableWorkspacesAndAccessTokens",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "signOut",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "signUp",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "AvailableWorkspacesAndAccessTokens",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "signUpInNewWorkspace",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "SignUp",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "signUpInWorkspace",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "SignUp",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "skipSyncEmailOnboardingStep",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "OnboardingStepSuccess",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "snoozeAgentChatThreadInChannel",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "startChannelSync",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ChannelSyncSuccess",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "startWorkspaceSetupChat",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "StartWorkspaceSetupChatResult",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "stopAgentChatStream",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "stopGenerate",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "stopImpersonation",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "StopImpersonation",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "switchBillingPlan",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "BillingUpdate",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "switchSubscriptionInterval",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "BillingUpdate",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "syncAppMessageFolders",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "LIST",
+                  "name": null,
+                  "ofType": {
+                    "kind": "NON_NULL",
+                    "name": null
+                  }
+                }
+              }
+            },
+            {
+              "name": "syncApplication",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "WorkspaceMigration",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "syncMarketplaceCatalog",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "syncMcpServerTools",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "McpServer",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "trackAnalytics",
+              "type": null
+            },
+            {
+              "name": "transferApplicationRegistrationOwnership",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ApplicationRegistration",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "triggerAddPeopleToMessageListJob",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "TriggerAddPeopleToMessageListJobResult",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "triggerInstallApplication",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "TriggerInstallApplicationResult",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "triggerUninstallApplication",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "TriggerUninstallApplicationResult",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "triggerUpgradeApplication",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "TriggerUpgradeApplicationResult",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "uninstallApplication",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateAgentChatChannel",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "AgentChatChannel",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateAgentChatThreadInboxState",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "LIST",
+                  "name": null,
+                  "ofType": {
+                    "kind": "NON_NULL",
+                    "name": null
+                  }
+                }
+              }
+            },
+            {
+              "name": "updateApiKey",
+              "type": {
+                "kind": "OBJECT",
+                "name": "ApiKey",
+                "ofType": null
+              }
+            },
+            {
+              "name": "updateAppMessageChannel",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "MessageChannel",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateApplication",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Application",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateApplicationRegistration",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ApplicationRegistration",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateApplicationRegistrationVariable",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ApplicationRegistrationVariable",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateCalendarChannel",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "CalendarChannel",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateCommandMenuItem",
+              "type": null
+            },
+            {
+              "name": "updateEmailGroupChannel",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "MessageChannel",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateFocusedTab",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateFrontComponent",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "FrontComponent",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateGettingStarted",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "GettingStartedProgress",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateInboxNotificationSettings",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "UserWorkspace",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateLabPublicFeatureFlag",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "FeatureFlag",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateManyNavigationMenuItems",
+              "type": null
+            },
+            {
+              "name": "updateManyObjects",
+              "type": null
+            },
+            {
+              "name": "updateManyViewGroups",
+              "type": null
+            },
+            {
+              "name": "updateMcpServer",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "McpServer",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateMessageChannel",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "MessageChannel",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateMessageFolder",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "MessageFolder",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateMessageFolders",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "LIST",
+                  "name": null,
+                  "ofType": {
+                    "kind": "NON_NULL",
+                    "name": null
+                  }
+                }
+              }
+            },
+            {
+              "name": "updateMyUserApplicationVariable",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateNavigationMenuItem",
+              "type": null
+            },
+            {
+              "name": "updateOneAgent",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Agent",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateOneApplicationVariable",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateOneField",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Field",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateOneLogicFunction",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateOneObject",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Object",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateOneRole",
+              "type": null
+            },
+            {
+              "name": "updatePageLayout",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "PageLayout",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updatePageLayoutTab",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "PageLayoutTab",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updatePageLayoutWidget",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "PageLayoutWidget",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updatePageLayoutWithTabsAndWidgets",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "PageLayout",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updatePasswordViaResetToken",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "InvalidatePassword",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateSkill",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Skill",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateTimelineActivityType",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "TimelineActivityType",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateUnsubscribeTopic",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "UnsubscribeTopic",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateUsageLimit",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "UsageLimit",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateUserCreditsFallback",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "BillingCustomer",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateUserEmail",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateValidationRule",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": null
+              }
+            },
+            {
+              "name": "updateView",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "View",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateViewField",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ViewField",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateViewFieldGroup",
+              "type": null
+            },
+            {
+              "name": "updateViewFilter",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ViewFilter",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateViewFilterGroup",
+              "type": null
+            },
+            {
+              "name": "updateViewGroup",
+              "type": null
+            },
+            {
+              "name": "updateViewSort",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ViewSort",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateWebhook",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": null
+              }
+            },
+            {
+              "name": "updateWorkspace",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Workspace",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateWorkspaceAllowedEmbeddingOrigins",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Workspace",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateWorkspaceIframeMediaPermissions",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Workspace",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updateWorkspaceMemberRole",
+              "type": null
+            },
+            {
+              "name": "updateWorkspaceMemberSettings",
+              "type": null
+            },
+            {
+              "name": "upsertFieldPermissions",
+              "type": null
+            },
+            {
+              "name": "upsertFieldsWidget",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "View",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "upsertObjectPermissions",
+              "type": null
+            },
+            {
+              "name": "upsertPermissionFlags",
+              "type": null
+            },
+            {
+              "name": "upsertRowLevelPermissionRules",
+              "type": null
+            },
+            {
+              "name": "upsertViewWidget",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "View",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "upsertWebPushSubscription",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "validateApprovedAccessDomain",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "ApprovedAccessDomain",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "verifyEmailAndGetLoginToken",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "VerifyEmailAndGetLoginToken",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "verifyEmailAndGetWorkspaceAgnosticToken",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "AvailableWorkspacesAndAccessTokens",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "verifyEmailingDomain",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "EmailingDomain",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "verifyTwoFactorAuthenticationMethodForAuthenticatedUser",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "VerifyTwoFactorAuthenticationMethod",
+                  "ofType": null
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

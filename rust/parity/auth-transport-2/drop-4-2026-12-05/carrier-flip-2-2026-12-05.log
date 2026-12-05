@@ -1,0 +1,58 @@
+== BASELINE rc=0 result=test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s failed=0
+== FLIP_api-keys rc=101 result=test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::routes::tests::the_api_key_flows_are_routed_on_the_metadata_plane_only ... FAILED
+   COMPILE error: test failed, to rerun pass `-p nudge-server --lib`
+VERDICT api-keys rc=101 BITES_EXPECTED_PIN
+RESTORE_api-keys cmp=byte_identical
+== FLIP_api-key-token rc=101 result=test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::routes::tests::the_api_key_flows_are_routed_on_the_metadata_plane_only ... FAILED
+   COMPILE error: test failed, to rerun pass `-p nudge-server --lib`
+VERDICT api-key-token rc=101 BITES_EXPECTED_PIN
+RESTORE_api-key-token cmp=byte_identical
+== FLIP_api-key-revoke rc=101 result=test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::routes::tests::the_api_key_flows_are_routed_on_the_metadata_plane_only ... FAILED
+   COMPILE error: test failed, to rerun pass `-p nudge-server --lib`
+VERDICT api-key-revoke rc=101 BITES_EXPECTED_PIN
+RESTORE_api-key-revoke cmp=byte_identical
+== FLIP_delete-invitation rc=101 result=test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::account_tokens::tests::the_delete_invitation_flow_is_routed_on_the_metadata_plane_only ... FAILED
+   COMPILE error: test failed, to rerun pass `-p nudge-server --lib`
+VERDICT delete-invitation rc=101 BITES_EXPECTED_PIN
+RESTORE_delete-invitation cmp=byte_identical
+== FLIP_backup-code-status rc=101 result=test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::two_factor::tests::the_backup_code_status_and_method_delete_flows_are_routed_on_the_metadata_plane_only ... FAILED
+   COMPILE error: test failed, to rerun pass `-p nudge-server --lib`
+VERDICT backup-code-status rc=101 BITES_EXPECTED_PIN
+RESTORE_backup-code-status cmp=byte_identical
+== FLIP_delete-tfa-method rc=101 result=test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::two_factor::tests::the_backup_code_status_and_method_delete_flows_are_routed_on_the_metadata_plane_only ... FAILED
+   COMPILE error: test failed, to rerun pass `-p nudge-server --lib`
+VERDICT delete-tfa-method rc=101 BITES_EXPECTED_PIN
+RESTORE_delete-tfa-method cmp=byte_identical
+== FLIP_provision-user rc=101 result=test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::two_factor::tests::the_authenticated_provisioning_flow_is_routed_on_the_metadata_plane_only ... FAILED
+   COMPILE error: test failed, to rerun pass `-p nudge-server --lib`
+VERDICT provision-user rc=101 BITES_EXPECTED_PIN
+RESTORE_provision-user cmp=byte_identical
+== FLIP_current-user rc=101 result=test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::routes::tests::the_current_user_flow_is_routed_on_the_metadata_plane_only ... FAILED
+   COMPILE error: test failed, to rerun pass `-p nudge-server --lib`
+VERDICT current-user rc=101 BITES_EXPECTED_PIN
+RESTORE_current-user cmp=byte_identical
+== FLIP_resend-invitation rc=101 result=test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::account_tokens::tests::the_resend_invitation_flow_is_routed_on_the_metadata_plane_only ... FAILED
+   COMPILE error: test failed, to rerun pass `-p nudge-server --lib`
+VERDICT resend-invitation rc=101 BITES_EXPECTED_PIN
+RESTORE_resend-invitation cmp=byte_identical
+== FLIP_roles-root rc=101 result=test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::routes::tests::the_roles_flow_is_routed_on_the_metadata_plane_only ... FAILED
+   COMPILE error: test failed, to rerun pass `-p nudge-server --lib`
+VERDICT roles-root rc=101 BITES_EXPECTED_PIN
+RESTORE_roles-root cmp=byte_identical
+== FLIP_login-token-arm rc=101 result=test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::routes::tests::the_credentials_to_login_token_flow_is_routed_on_the_metadata_plane_only ... FAILED
+   COMPILE error: test failed, to rerun pass `-p nudge-server --lib`
+VERDICT login-token-arm rc=101 BITES_EXPECTED_PIN
+RESTORE_login-token-arm cmp=byte_identical
+== RESTORED_AFTER_ALL rc=0 result=test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 2701 filtered out; finished in 0.00s failed=0
+FLIP_DONE handlers_dirty=0 src_dirty_lines=0

@@ -1,0 +1,676 @@
+{
+ "Webhook": null,
+ "CreateWebhookInput": {
+  "name": "CreateWebhookInput",
+  "kind": "INPUT_OBJECT",
+  "fields": null,
+  "inputFields": [
+   {
+    "name": "id"
+   },
+   {
+    "name": "targetUrl"
+   },
+   {
+    "name": "operations"
+   },
+   {
+    "name": "description"
+   },
+   {
+    "name": "secret"
+   },
+   {
+    "name": "roleId"
+   }
+  ],
+  "enumValues": null
+ },
+ "UpdateWebhookInput": {
+  "name": "UpdateWebhookInput",
+  "kind": "INPUT_OBJECT",
+  "fields": null,
+  "inputFields": [
+   {
+    "name": "id"
+   },
+   {
+    "name": "update"
+   }
+  ],
+  "enumValues": null
+ },
+ "UpdateWebhookInputUpdates": {
+  "name": "UpdateWebhookInputUpdates",
+  "kind": "INPUT_OBJECT",
+  "fields": null,
+  "inputFields": [
+   {
+    "name": "targetUrl"
+   },
+   {
+    "name": "operations"
+   },
+   {
+    "name": "description"
+   },
+   {
+    "name": "secret"
+   },
+   {
+    "name": "roleId"
+   }
+  ],
+  "enumValues": null
+ },
+ "EventSubscription": {
+  "name": "EventSubscription",
+  "kind": "OBJECT",
+  "fields": [
+   {
+    "name": "eventStreamId"
+   },
+   {
+    "name": "metadataEvents"
+   },
+   {
+    "name": "objectRecordEventsWithQueryIds"
+   },
+   {
+    "name": "queueJobEvents"
+   }
+  ],
+  "inputFields": null,
+  "enumValues": null
+ },
+ "ObjectRecordEvent": null,
+ "MetadataEvent": null,
+ "ObjectRecordEventProperties": null,
+ "ObjectRecordEventWithQueryIds": null,
+ "DatabaseEventAction": {
+  "name": "DatabaseEventAction",
+  "kind": "ENUM",
+  "fields": null,
+  "inputFields": null,
+  "enumValues": [
+   {
+    "name": "CREATED"
+   },
+   {
+    "name": "UPDATED"
+   },
+   {
+    "name": "DELETED"
+   },
+   {
+    "name": "DESTROYED"
+   },
+   {
+    "name": "RESTORED"
+   },
+   {
+    "name": "UPSERTED"
+   }
+  ]
+ },
+ "EnqueuedJob": null,
+ "JobState": {
+  "name": "JobState",
+  "kind": "ENUM",
+  "fields": null,
+  "inputFields": null,
+  "enumValues": [
+   {
+    "name": "COMPLETED"
+   },
+   {
+    "name": "FAILED"
+   },
+   {
+    "name": "ACTIVE"
+   },
+   {
+    "name": "WAITING"
+   },
+   {
+    "name": "DELAYED"
+   },
+   {
+    "name": "PRIORITIZED"
+   },
+   {
+    "name": "WAITING_CHILDREN"
+   }
+  ]
+ },
+ "JobStatus": {
+  "name": "JobStatus",
+  "kind": "OBJECT",
+  "fields": [
+   {
+    "name": "attemptsMade"
+   },
+   {
+    "name": "enqueuedAt"
+   },
+   {
+    "name": "failedReason"
+   },
+   {
+    "name": "finishedAt"
+   },
+   {
+    "name": "jobId"
+   },
+   {
+    "name": "progress"
+   },
+   {
+    "name": "startedAt"
+   },
+   {
+    "name": "state"
+   }
+  ],
+  "inputFields": null,
+  "enumValues": null
+ },
+ "EnqueueJobInput": {
+  "name": "EnqueueJobInput",
+  "kind": "INPUT_OBJECT",
+  "fields": null,
+  "inputFields": [
+   {
+    "name": "delayMs"
+   },
+   {
+    "name": "jobId"
+   },
+   {
+    "name": "logicFunctionUniversalIdentifier"
+   },
+   {
+    "name": "payload"
+   },
+   {
+    "name": "retryLimit"
+   }
+  ],
+  "enumValues": null
+ },
+ "EnqueueJobsResult": {
+  "name": "EnqueueJobsResult",
+  "kind": "OBJECT",
+  "fields": [
+   {
+    "name": "availableBytes"
+   },
+   {
+    "name": "enqueued"
+   },
+   {
+    "name": "enqueuedJobsCount"
+   },
+   {
+    "name": "jobIds"
+   },
+   {
+    "name": "jobs"
+   },
+   {
+    "name": "logicFunctionUniversalIdentifier"
+   }
+  ],
+  "inputFields": null,
+  "enumValues": null
+ },
+ "EnqueueJobItemInput": {
+  "name": "EnqueueJobItemInput",
+  "kind": "INPUT_OBJECT",
+  "fields": null,
+  "inputFields": [
+   {
+    "name": "jobId"
+   },
+   {
+    "name": "payload"
+   }
+  ],
+  "enumValues": null
+ },
+ "ObjectPermission": {
+  "name": "ObjectPermission",
+  "kind": "OBJECT",
+  "fields": [
+   {
+    "name": "canDestroyObjectRecords"
+   },
+   {
+    "name": "canReadObjectRecords"
+   },
+   {
+    "name": "canSoftDeleteObjectRecords"
+   },
+   {
+    "name": "canUpdateObjectRecords"
+   },
+   {
+    "name": "objectMetadataId"
+   },
+   {
+    "name": "rowLevelPermissionPredicateGroups"
+   },
+   {
+    "name": "rowLevelPermissionPredicates"
+   },
+   {
+    "name": "uneditableFields"
+   },
+   {
+    "name": "unreadableFields"
+   }
+  ],
+  "inputFields": null,
+  "enumValues": null
+ },
+ "ObjectPermissionInput": {
+  "name": "ObjectPermissionInput",
+  "kind": "INPUT_OBJECT",
+  "fields": null,
+  "inputFields": [
+   {
+    "name": "canDestroyObjectRecords"
+   },
+   {
+    "name": "canReadObjectRecords"
+   },
+   {
+    "name": "canSoftDeleteObjectRecords"
+   },
+   {
+    "name": "canUpdateObjectRecords"
+   },
+   {
+    "name": "objectMetadataId"
+   }
+  ],
+  "enumValues": null
+ },
+ "FieldPermission": {
+  "name": "FieldPermission",
+  "kind": "OBJECT",
+  "fields": [
+   {
+    "name": "canReadFieldValue"
+   },
+   {
+    "name": "canUpdateFieldValue"
+   },
+   {
+    "name": "fieldMetadataId"
+   },
+   {
+    "name": "id"
+   },
+   {
+    "name": "objectMetadataId"
+   },
+   {
+    "name": "roleId"
+   },
+   {
+    "name": "rowLevelPermissionPredicateGroupId"
+   }
+  ],
+  "inputFields": null,
+  "enumValues": null
+ },
+ "FieldPermissionInput": {
+  "name": "FieldPermissionInput",
+  "kind": "INPUT_OBJECT",
+  "fields": null,
+  "inputFields": [
+   {
+    "name": "canReadFieldValue"
+   },
+   {
+    "name": "canUpdateFieldValue"
+   },
+   {
+    "name": "fieldMetadataId"
+   },
+   {
+    "name": "objectMetadataId"
+   },
+   {
+    "name": "rowLevelPermissionPredicateGroupId"
+   }
+  ],
+  "enumValues": null
+ },
+ "RowLevelPermissionRule": {
+  "name": "RowLevelPermissionRule",
+  "kind": "OBJECT",
+  "fields": [
+   {
+    "name": "canCreateRecords"
+   },
+   {
+    "name": "canDestroyRecords"
+   },
+   {
+    "name": "canReadRecords"
+   },
+   {
+    "name": "canSoftDeleteRecords"
+   },
+   {
+    "name": "canUpdateRecords"
+   },
+   {
+    "name": "id"
+   },
+   {
+    "name": "objectMetadataId"
+   }
+  ],
+  "inputFields": null,
+  "enumValues": null
+ },
+ "RowLevelPermissionRuleInput": {
+  "name": "RowLevelPermissionRuleInput",
+  "kind": "INPUT_OBJECT",
+  "fields": null,
+  "inputFields": [
+   {
+    "name": "canCreateRecords"
+   },
+   {
+    "name": "canDestroyRecords"
+   },
+   {
+    "name": "canReadRecords"
+   },
+   {
+    "name": "canSoftDeleteRecords"
+   },
+   {
+    "name": "canUpdateRecords"
+   },
+   {
+    "name": "id"
+   },
+   {
+    "name": "predicateGroups"
+   },
+   {
+    "name": "predicates"
+   }
+  ],
+  "enumValues": null
+ },
+ "RowLevelPermissionPredicate": {
+  "name": "RowLevelPermissionPredicate",
+  "kind": "OBJECT",
+  "fields": [
+   {
+    "name": "fieldMetadataId"
+   },
+   {
+    "name": "id"
+   },
+   {
+    "name": "objectMetadataId"
+   },
+   {
+    "name": "operand"
+   },
+   {
+    "name": "positionInRowLevelPermissionPredicateGroup"
+   },
+   {
+    "name": "relationFieldMetadataId"
+   },
+   {
+    "name": "roleId"
+   },
+   {
+    "name": "rowLevelPermissionPredicateGroupId"
+   },
+   {
+    "name": "rowLevelPermissionRuleId"
+   },
+   {
+    "name": "subFieldName"
+   },
+   {
+    "name": "value"
+   },
+   {
+    "name": "workspaceMemberFieldMetadataId"
+   },
+   {
+    "name": "workspaceMemberRelationFieldMetadataId"
+   },
+   {
+    "name": "workspaceMemberSubFieldName"
+   }
+  ],
+  "inputFields": null,
+  "enumValues": null
+ },
+ "RowLevelPermissionPredicateGroup": {
+  "name": "RowLevelPermissionPredicateGroup",
+  "kind": "OBJECT",
+  "fields": [
+   {
+    "name": "canDestroyRecords"
+   },
+   {
+    "name": "canReadRecords"
+   },
+   {
+    "name": "canSoftDeleteRecords"
+   },
+   {
+    "name": "canUpdateRecords"
+   },
+   {
+    "name": "id"
+   },
+   {
+    "name": "logicalOperator"
+   },
+   {
+    "name": "objectMetadataId"
+   },
+   {
+    "name": "parentRowLevelPermissionPredicateGroupId"
+   },
+   {
+    "name": "positionInRowLevelPermissionPredicateGroup"
+   },
+   {
+    "name": "roleId"
+   },
+   {
+    "name": "rowLevelPermissionRuleId"
+   }
+  ],
+  "inputFields": null,
+  "enumValues": null
+ },
+ "PermissionFlag": null,
+ "PermissionFlagType": {
+  "name": "PermissionFlagType",
+  "kind": "ENUM",
+  "fields": null,
+  "inputFields": null,
+  "enumValues": [
+   {
+    "name": "API_KEYS_AND_WEBHOOKS"
+   },
+   {
+    "name": "WORKSPACE"
+   },
+   {
+    "name": "WORKSPACE_MEMBERS"
+   },
+   {
+    "name": "ROLES"
+   },
+   {
+    "name": "DATA_MODEL"
+   },
+   {
+    "name": "SECURITY"
+   },
+   {
+    "name": "WORKFLOWS"
+   },
+   {
+    "name": "IMPERSONATE"
+   },
+   {
+    "name": "SSO_BYPASS"
+   },
+   {
+    "name": "APPLICATIONS"
+   },
+   {
+    "name": "MARKETPLACE_APPS"
+   },
+   {
+    "name": "LAYOUTS"
+   },
+   {
+    "name": "BILLING"
+   },
+   {
+    "name": "AI_SETTINGS"
+   },
+   {
+    "name": "AI"
+   },
+   {
+    "name": "VIEWS"
+   },
+   {
+    "name": "UPLOAD_FILE"
+   },
+   {
+    "name": "DOWNLOAD_FILE"
+   },
+   {
+    "name": "SEND_EMAIL_TOOL"
+   },
+   {
+    "name": "CREATE_CALENDAR_EVENT_TOOL"
+   },
+   {
+    "name": "HTTP_REQUEST_TOOL"
+   },
+   {
+    "name": "CODE_INTERPRETER_TOOL"
+   },
+   {
+    "name": "IMPORT_CSV"
+   },
+   {
+    "name": "EXPORT_CSV"
+   },
+   {
+    "name": "CONNECTED_ACCOUNTS"
+   },
+   {
+    "name": "PROFILE_INFORMATION"
+   },
+   {
+    "name": "READ_PRIVATE_CHANNELS"
+   }
+  ]
+ },
+ "RecordPermissionsDTO": {
+  "name": "RecordPermissionsDTO",
+  "kind": "OBJECT",
+  "fields": [
+   {
+    "name": "canDelete"
+   },
+   {
+    "name": "canRead"
+   },
+   {
+    "name": "canSoftDelete"
+   },
+   {
+    "name": "canUpdate"
+   }
+  ],
+  "inputFields": null,
+  "enumValues": null
+ },
+ "RecordPermissionsResult": {
+  "name": "RecordPermissionsResult",
+  "kind": "OBJECT",
+  "fields": [
+   {
+    "name": "objectMetadataId"
+   },
+   {
+    "name": "permissions"
+   },
+   {
+    "name": "recordId"
+   }
+  ],
+  "inputFields": null,
+  "enumValues": null
+ },
+ "UpsertObjectPermissionsInput": {
+  "name": "UpsertObjectPermissionsInput",
+  "kind": "INPUT_OBJECT",
+  "fields": null,
+  "inputFields": [
+   {
+    "name": "objectPermissions"
+   },
+   {
+    "name": "roleId"
+   }
+  ],
+  "enumValues": null
+ },
+ "UpsertFieldPermissionsInput": {
+  "name": "UpsertFieldPermissionsInput",
+  "kind": "INPUT_OBJECT",
+  "fields": null,
+  "inputFields": [
+   {
+    "name": "fieldPermissions"
+   },
+   {
+    "name": "roleId"
+   }
+  ],
+  "enumValues": null
+ },
+ "UpsertRowLevelPermissionRulesInput": {
+  "name": "UpsertRowLevelPermissionRulesInput",
+  "kind": "INPUT_OBJECT",
+  "fields": null,
+  "inputFields": [
+   {
+    "name": "objectMetadataId"
+   },
+   {
+    "name": "roleId"
+   },
+   {
+    "name": "rules"
+   }
+  ],
+  "enumValues": null
+ },
+ "WebhookField": null
+}

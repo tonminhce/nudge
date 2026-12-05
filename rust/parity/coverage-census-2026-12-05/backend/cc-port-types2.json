@@ -1,0 +1,14 @@
+{
+  "_plane": "metadata",
+  "_port": 3061,
+  "result": {
+    "errors": [
+      {
+        "message": "Operation \"query\" has more than one root field.",
+        "extensions": {
+          "code": "GRAPHQL_VALIDATION_FAILED"
+        }
+      }
+    ]
+  }
+}

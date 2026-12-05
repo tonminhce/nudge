@@ -1,0 +1,10 @@
+RUN_STARTED=2026-12-05T13:10:47Z
+HEAD=ddb95c2d merged_with=69a836f7
+ENV CARGO_TARGET_DIR=/tmp/nudge-target-auth-transport jobs=2
+ENV NUDGE_TEST_DATABASE_URL=UNSET TEST_REDIS_URL=UNSET
+ENV gate_harness ws=0 gate=2 cargo=1 rustc=0
+FMT_RC=0
+CLIPPY_RC=0 clippy_error_lines=0 warnings=0
+WIRE_DRIVER_RC=1 wire_legs=0
+CARRIER2_DRIVER_RC=1 verdicts=
+RUN_DONE=2026-12-05T13:11:11Z tree_dirty=1

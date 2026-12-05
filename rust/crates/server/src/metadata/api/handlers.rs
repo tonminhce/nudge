@@ -1405,6 +1405,7 @@ pub const FIND_WORKSPACE_FROM_INVITE_HASH_FIELD: &str = "findWorkspaceFromInvite
 pub const SIGN_OUT_FIELD: &str = "signOut";
 pub const RENEW_TOKEN_FIELD: &str = "renewToken";
 pub const SIGN_UP_FIELD: &str = "signUp";
+pub const SIGN_UP_IN_WORKSPACE_FIELD: &str = "signUpInWorkspace";
 pub const EMAIL_PASSWORD_RESET_LINK_FIELD: &str = "emailPasswordResetLink";
 pub const VALIDATE_PASSWORD_RESET_TOKEN_FIELD: &str = "validatePasswordResetToken";
 pub const UPDATE_PASSWORD_VIA_RESET_TOKEN_FIELD: &str = "updatePasswordViaResetToken";
@@ -1429,7 +1430,7 @@ pub const PUBLIC_AUTH_ROOT_FIELDS: &[&str] = &[
     SIGN_IN_FIELD,
     SIGN_OUT_FIELD,
     SIGN_UP_FIELD,
-    "signUpInWorkspace",
+    SIGN_UP_IN_WORKSPACE_FIELD,
     UPDATE_PASSWORD_VIA_RESET_TOKEN_FIELD,
     VALIDATE_PASSWORD_RESET_TOKEN_FIELD,
     VERIFY_EMAIL_AND_GET_LOGIN_TOKEN_FIELD,
@@ -1479,6 +1480,7 @@ pub async fn dispatch_public(
         SIGN_OUT_FIELD => sign_out(state, selection, variables).await,
         RENEW_TOKEN_FIELD => renew_token(state, selection, variables).await,
         SIGN_UP_FIELD => sign_up(state, selection, variables).await,
+        SIGN_UP_IN_WORKSPACE_FIELD => sign_up_in_workspace(selection, variables),
         EMAIL_PASSWORD_RESET_LINK_FIELD => {
             email_password_reset_link(state, selection, variables).await
         }
@@ -2739,6 +2741,51 @@ async fn sign_up(
             }],
         },
     }))
+}
+
+/// `signUpInWorkspace` signs a new account into an EXISTING workspace through an
+/// invitation, and the port has that join only inside the auth plane
+/// (`join_workspace_if_invited` is module-private at auth/account_tokens.rs:474), so no
+/// node can be built without provisioning a workspace the caller was never invited to.
+/// The reference refuses it the same way once its DTO rules have run, so this arm
+/// reproduces that ladder frame for frame
+/// (`rust/parity/meta-converge-2/signUpInWorkspace/reference-ladder.json`,
+/// `reference-invite-legs.json`, `reference-password-rule.json`,
+/// `reference-whitespace-rule.json`) and keeps the root public-listed.
+fn sign_up_in_workspace(
+    selection: &FieldSelection,
+    variables: &Value,
+) -> Result<Value, GraphQlError> {
+    let email = public_argument_text(selection, variables, "email").unwrap_or_default();
+
+    if email.is_empty() {
+        return Err(
+            GraphQlError::user_input("email must be an email, email should not be empty")
+                .with_user_friendly_message("An error occurred."),
+        );
+    }
+
+    if !crate::workflow::actions::exec::is_valid_email_address(&email) {
+        return Err(GraphQlError::user_input("email must be an email")
+            .with_user_friendly_message("An error occurred."));
+    }
+
+    let password = public_argument_text(selection, variables, "password").unwrap_or_default();
+
+    if password.is_empty() {
+        return Err(argument_should_not_be_empty("password")
+            .with_user_friendly_message("An error occurred."));
+    }
+
+    if !crate::auth::crypto::is_valid_password(&password) {
+        return Err(GraphQlError::user_input("Password too weak")
+            .with_sub_code("INVALID_INPUT")
+            .with_user_friendly_message("Password too weak"));
+    }
+
+    Err(GraphQlError::forbidden("New workspace setup is disabled")
+        .with_sub_code("SIGNUP_DISABLED")
+        .with_user_friendly_message("New workspace setup is disabled"))
 }
 
 fn invite_hash_argument(
@@ -7047,7 +7094,11 @@ mod tests {
             redis_cache_prefix: String::new(),
             app_secret: "integration-test-secret".to_string(),
             encryption_key: None,
-            fallback_encryption_key: None,
+            // A pre-provisioned parity database carries a current `core."signingKey"` row wrapped by
+            // whichever APP_SECRET booted it first, and `load_or_create_current_key` refuses rather
+            // than rotating. The ledger tool adopts that secret; the tests take it as a fallback key so
+            // the same row decrypts here without re-wrapping it under a secret the server no longer has.
+            fallback_encryption_key: std::env::var("APP_SECRET").ok(),
             access_token_expires_in_secs: 1800,
             refresh_token_expires_in_secs: 60 * 24 * 60 * 60,
             login_token_expires_in_secs: 900,
@@ -10376,6 +10427,305 @@ mod tests {
              workspace is already provisioned (reference-auth-envelope.txt, LEG \
              signUp-short-password), and the port has that gate only in the SSO path \
              (auth/sso/flow.rs:451)"
+        );
+    }
+
+    /// The `signUpInWorkspace` refusal ladder, measured on the reference as
+    /// `rust/parity/meta-converge-2/signUpInWorkspace/reference-ladder.json` and
+    /// `reference-password-rule.json` (anonymous, no bearer, census
+    /// `core."user"`+`workspace`+`userWorkspace`+`userSession`+`appToken` identical before and
+    /// after, so none of these legs writes).
+    #[tokio::test]
+    async fn the_sign_up_in_workspace_root_carries_the_reference_refusal_ladder() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the invited-sign-up test state");
+
+        let probe_email = format!("parity-invite-{}@example.com", uuid::Uuid::new_v4());
+
+        refusal_leg(
+            &state,
+            r#"mutation { signUpInWorkspace(email: "not-an-email", password: "x") { loginToken { token } } }"#,
+            "BAD_USER_INPUT",
+            "email must be an email",
+            None,
+            "An error occurred.",
+            "the root is public-listed, so an anonymous caller with a malformed address must reach \
+             the DTO rule, not the header guard's UNAUTHENTICATED 'Missing authentication token' \
+             fallthrough",
+        )
+        .await;
+
+        refusal_leg(
+            &state,
+            &format!(
+                "mutation {{ signUpInWorkspace(email: \"{probe_email}\", password: \"\") \
+                 {{ loginToken {{ token }} }} }}"
+            ),
+            "BAD_USER_INPUT",
+            "password should not be empty",
+            None,
+            "An error occurred.",
+            "the reference validates the empty password with the same class-validator message \
+             (reference-ladder.json, LEG empty-password)",
+        )
+        .await;
+
+        refusal_leg(
+            &state,
+            &format!(
+                "mutation {{ signUpInWorkspace(email: \"{probe_email}\", password: \"abcdefg\") \
+                 {{ loginToken {{ token }} }} }}"
+            ),
+            "BAD_USER_INPUT",
+            "Password too weak",
+            Some("INVALID_INPUT"),
+            "Password too weak",
+            "a seven-character address is refused at the strength rule, which the port already \
+             owns as `auth::crypto::is_valid_password` (reference-password-rule.json: len 7 \
+             refused, len 8 passed to the sign-up gate)",
+        )
+        .await;
+
+        refusal_leg(
+            &state,
+            &format!(
+                "mutation {{ signUpInWorkspace(email: \"{probe_email}\", password: \"abc\\ndefgh\") \
+                 {{ loginToken {{ token }} }} }}"
+            ),
+            "BAD_USER_INPUT",
+            "Password too weak",
+            Some("INVALID_INPUT"),
+            "Password too weak",
+            "the rule is not a bare length test: a nine-character password carrying a newline is \
+             refused by the reference too (reference-password-rule.json), which is the newline \
+             clause of `is_valid_password`",
+        )
+        .await;
+
+        let fifty_one = "p".repeat(51);
+        let fifty = "p".repeat(50);
+
+        refusal_leg(
+            &state,
+            r#"mutation { signUpInWorkspace(email: "", password: "abcdefgh") { loginToken { token } } }"#,
+            "BAD_USER_INPUT",
+            "email must be an email, email should not be empty",
+            None,
+            "An error occurred.",
+            "class-validator reports every rule that fails, in declaration order, so an absent \
+             address is named by `@IsEmail()` and `@IsNotEmpty()` together \
+             (reference-invite-legs.json, LEG email-empty)",
+        )
+        .await;
+
+        refusal_leg(
+            &state,
+            r#"mutation { signUpInWorkspace(email: "   ", password: "abcdefgh") { loginToken { token } } }"#,
+            "BAD_USER_INPUT",
+            "email must be an email",
+            None,
+            "An error occurred.",
+            "only the address rule fails here: `@IsNotEmpty()` does not trim, so a whitespace \
+             email must NOT be reported as empty the way `checked_argument_text` would read it \
+             (reference-whitespace-rule.json, LEG email-whitespace)",
+        )
+        .await;
+
+        refusal_leg(
+            &state,
+            r#"mutation { signUpInWorkspace(email: "a@@b.co", password: "abcdefgh") { loginToken { token } } }"#,
+            "BAD_USER_INPUT",
+            "email must be an email",
+            None,
+            "An error occurred.",
+            "the second `@` makes the address invalid, which `normalize_email` allows and \
+             `is_valid_email_address` refuses (reference-whitespace-rule.json, LEG \
+             email-two-at-signs) - this leg is why the arm validates through the latter",
+        )
+        .await;
+
+        refusal_leg(
+            &state,
+            &format!(
+                "mutation {{ signUpInWorkspace(email: \"{probe_email}\", password: \"   \") \
+                 {{ loginToken {{ token }} }} }}"
+            ),
+            "BAD_USER_INPUT",
+            "Password too weak",
+            Some("INVALID_INPUT"),
+            "Password too weak",
+            "a whitespace password is a length failure, not an empty one: the reference's \
+             `@IsNotEmpty()` passes it and the strength rule refuses it \
+             (reference-whitespace-rule.json, LEG password-whitespace)",
+        )
+        .await;
+
+        refusal_leg(
+            &state,
+            &format!(
+                "mutation {{ signUpInWorkspace(email: \"{probe_email}\", password: \"{fifty}\") \
+                 {{ loginToken {{ token }} }} }}"
+            ),
+            "FORBIDDEN",
+            "New workspace setup is disabled",
+            Some("SIGNUP_DISABLED"),
+            "New workspace setup is disabled",
+            "the upper bound is inclusive, so fifty characters reaches the sign-up gate \
+             (reference-whitespace-rule.json, LEG password-equals-50)",
+        )
+        .await;
+
+        refusal_leg(
+            &state,
+            &format!(
+                "mutation {{ signUpInWorkspace(email: \"{probe_email}\", password: \"{fifty_one}\") \
+                 {{ loginToken {{ token }} }} }}"
+            ),
+            "BAD_USER_INPUT",
+            "Password too weak",
+            Some("INVALID_INPUT"),
+            "Password too weak",
+            "the rule has an upper bound the port's own `is_valid_password` already carries: \
+             fifty-one characters is refused (reference-whitespace-rule.json, LEG password-51)",
+        )
+        .await;
+
+        refusal_leg(
+            &state,
+            &format!(
+                "mutation {{ signUpInWorkspace(email: \"{probe_email}\", password: \"abcdefgh\") \
+                 {{ loginToken {{ token }} }} }}"
+            ),
+            "FORBIDDEN",
+            "New workspace setup is disabled",
+            Some("SIGNUP_DISABLED"),
+            "New workspace setup is disabled",
+            "past validation the port has no path that signs a new account into an EXISTING \
+             invited workspace (`join_workspace_if_invited` is module-private at \
+             auth/account_tokens.rs:474), so it refuses with the frame the reference measures for \
+             this same document (reference-ladder.json, LEG wellformed-args) instead of \
+             provisioning an uninvited workspace",
+        )
+        .await;
+
+        refusal_leg(
+            &state,
+            r#"mutation { signUpInWorkspace(email: "A@B.CO", password: "abcdefgh") { loginToken { token } } }"#,
+            "FORBIDDEN",
+            "New workspace setup is disabled",
+            Some("SIGNUP_DISABLED"),
+            "New workspace setup is disabled",
+            "an uppercase domain is a valid address, so the email rule must not reject it on its \
+             way to the gate (reference-whitespace-rule.json, LEG email-uppercase-domain)",
+        )
+        .await;
+
+        refusal_leg(
+            &state,
+            &format!(
+                "mutation {{ signUpInWorkspace(email: \"{probe_email}\", password: \"abcdefgh\", \
+                 workspaceId: \"{}\", workspaceInviteHash: \"parity-no-such-hash\", \
+                 workspacePersonalInviteToken: \"parity-no-such-token\") \
+                 {{ loginToken {{ token }} }} }}",
+                uuid::Uuid::new_v4()
+            ),
+            "FORBIDDEN",
+            "New workspace setup is disabled",
+            Some("SIGNUP_DISABLED"),
+            "New workspace setup is disabled",
+            "the refusal is about the missing invite-join path, not about a rejected argument: the \
+             reference answers the same frame whether the invitation is absent, bogus, or fully \
+             populated (reference-invite-legs.json, LEGS invite-hash-bogus, workspace-id-nil, \
+             both-invite-args), which is why the arm reads no invitation at all",
+        )
+        .await;
+
+        assert_eq!(
+            user_rows_for(&state, &[&probe_email, "a@b.co"]).await,
+            0,
+            "no account may exist for either address this pin sent: every leg is refused before \
+             the auth service can write (reference-ladder.json, LEG wellformed-args)"
+        );
+        assert_eq!(
+            session_rows_for(&state, &probe_email).await,
+            0,
+            "a refused sign-up may not leave a session behind for the probe address"
+        );
+    }
+
+    /// The accounts existing for the addresses this pin sent. A process-global `core."workspace"`
+    /// census is not an invariant this pin owns: on `229cd388` the block read `841 != 840` with all
+    /// thirteen frame legs passing, and the shared database is written by sibling tests running at
+    /// `--test-threads 4` and re-seeded by instruments outside this module. These rows are this pin's
+    /// own addresses, so only this root can move them.
+    async fn user_rows_for(state: &crate::state::AppState, emails: &[&str]) -> i64 {
+        let mut rows = 0;
+        for email in emails {
+            rows += sqlx::query_scalar::<_, i64>(
+                "SELECT count(*) FROM core.\"user\" WHERE lower(email) = lower($1)",
+            )
+            .bind(*email)
+            .fetch_one(&state.core_pool)
+            .await
+            .expect("counting the accounts this pin addressed");
+        }
+        rows
+    }
+
+    async fn session_rows_for(state: &crate::state::AppState, email: &str) -> i64 {
+        sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM core.\"userSession\" s JOIN core.\"user\" u ON u.id = s.\"userId\" \
+             WHERE lower(u.email) = lower($1)",
+        )
+        .bind(email)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("counting the sessions this pin addressed")
+    }
+
+    async fn refusal_leg(
+        state: &crate::state::AppState,
+        document: &str,
+        code: &str,
+        message: &str,
+        sub_code: Option<&str>,
+        friendly: &str,
+        why: &str,
+    ) {
+        let root = selected_root(document);
+        let payload = dispatch_public(state, &root.field, &json!({})).await;
+        let error = payload
+            .errors
+            .first()
+            .unwrap_or_else(|| panic!("{document} answered no error: {:?}", payload.data));
+
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (code, message),
+            "{why}"
+        );
+        assert_eq!(
+            error.extensions.get("subCode").and_then(Value::as_str),
+            sub_code,
+            "the reference carries subCode={} for {document}: {:?}",
+            sub_code.unwrap_or("<absent>"),
+            error.extensions
+        );
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!(friendly),
+            "the reference's descriptor for {document}: {:?}",
+            error.extensions
         );
     }
 }

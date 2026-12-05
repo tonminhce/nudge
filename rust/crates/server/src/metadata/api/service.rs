@@ -3979,7 +3979,11 @@ mod db_tests {
             redis_cache_prefix: String::new(),
             app_secret: "integration-test-secret".to_string(),
             encryption_key: None,
-            fallback_encryption_key: None,
+            // Same adoption as `handlers::tests::auth_config`: a parity database's current
+            // `core."signingKey"` row is wrapped by whichever APP_SECRET booted that server first,
+            // and the key loader refuses rather than rotating. The canonical harness exports no
+            // APP_SECRET, so this stays `None` there and a fresh database self-provisions its key.
+            fallback_encryption_key: std::env::var("APP_SECRET").ok(),
             access_token_expires_in_secs: 1800,
             refresh_token_expires_in_secs: 3600,
             login_token_expires_in_secs: 900,

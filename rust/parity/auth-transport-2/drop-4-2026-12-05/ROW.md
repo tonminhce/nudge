@@ -671,7 +671,7 @@ paths. Four roots gained an armed dispatch arm; the per-path deltas are:
 cannot read a request header or emit `Set-Cookie`: the three CARRY-COOKIE rows and the five earlier ones
 stay REST-only for the same measured reason as before, not for lack of an arm.
 
-**The first droppable row is `/auth/otp/provision`** (`auth/two_factor.rs:1782`, one
+**The first candidate row was `/auth/otp/provision`** (`auth/two_factor.rs:1782`, one
 `post(provision)` verb, `suite_legs=3` — two call sites in `rust/tools/e2e/two-factor.inc.sh:51` and
 `:59` — `instrument_legs=2`, one of them the differ pairing at
 `rust/tools/build-rest-route-artifact.py:51`). It is held out of this push because the drop needs a
@@ -683,12 +683,194 @@ with the SAME assertions (the metadata plane answers HTTP 200 for a refusal, so 
 `graphql_error_code()` and payload greps instead of the status), add the carrier-arm assertion to the pin,
 then flip the arm key at `handlers.rs:1465` and record the FAILED line naming the pin.
 
+*(Superseded by the next section but one: the arm is there, the guards are not, so the route stays.)*
+
 
 ## Ledger rows scored for this family, measured per tip
 
 `grep -c 'rest-route-extra' rust/UI_PARITY.md` reads **19** at `7f8e79fc`, `4a5271da` and `4712b394`; one
 of those is the legend line, so the `GENERATED api-surface-diff` table carries **18** scored rows on the
 merged tree and **all 18 name a `/auth` path** (block lines 40-57). `/auth/otp/provision` is block line 47.
-The family therefore stands at 18, not the 21 named in the brief: three rows closed in earlier folds, and
-none of the four rows MC's `4712b394` un-armed for the 2FA trio is a scored row of its own. Dropping
-`/auth/otp/provision` moves the measured table 18 -> 17.
+The family therefore stands at 18, not the 21 named in the brief: three rows closed in earlier folds. The
+three rows that moved `CARRY` -> `CARRY-COOKIE` under MC's fold (`/auth/otp/tokens`,
+`/auth/otp/recovery/tokens`, `/auth/sso/exchange-token`) stay open for the cookie reason, not the
+missing-arm reason. Dropping `/auth/otp/provision` moves the measured table 18 -> 17.
+
+
+## The reference side of all 18 rows, captured in one run
+
+`probe-ref-18-paths.py` -> `ref-18-paths-2026-12-05.txt` (2026-12-05, anonymous, `GET` + `POST {}` against
+the read-only reference on `:3001`, bodies truncated at 200 bytes so nothing token-shaped is stored).
+Result: **36 legs, 36 cannot-route, 0 served-by-a-handler, 0 transport errors.** Every one of the 18 paths
+answers, on both verbs:
+
+```
+http=404  ct=application/json; charset=utf-8
+{"message":"Cannot <METHOD> <path>","error":"Not Found","statusCode":404}
+```
+
+That is the closure rule in one line: the reference serves none of these paths, so the port must answer
+the reference's frame, and a row closes only when the path is unmounted **and** the behaviour is still
+reachable the way the reference reaches it (the metadata carrier). Dropping a registration without the
+carrier moves the row from `rest-route-extra` to `route-missing`, which is why no row here closes on a
+mount change alone.
+
+Per-path state on the merged tree (`ddb95c2d`), port side from the ledger row's own evidence cell, reference
+side from `ref-18-paths-2026-12-05.txt`, blocker from `carrier-equivalence-HEAD-196883bd.txt`:
+
+| path | port answers now | reference answers | measured blocker | suite/instr |
+| --- | --- | --- | --- | --- |
+| /auth/otp/provision | its own `post(provision)` handler (`two_factor.rs:1782`) | 404 cannot-route, both verbs | **none** - `initiateOTPProvisioning` armed at `handlers.rs:1465`, no cookie binding | 3 / 2 |
+| /auth/workspace-invitations | `post(send_invitations).get(find_workspace_invitations)` (`account_tokens.rs:58`) | 404 both verbs | GET half unarmed: `sendInvitations` arm at `handlers.rs:281`, `findWorkspaceInvitations` has no arm | 22 / 4 |
+| /auth/workspace-invitations/accept | `post(accept_workspace_invitation)` (`account_tokens.rs:62`) | 404 both verbs | `signUpInWorkspace` has no dispatch arm | 6 / 1 |
+| /auth/sign-up | `post(sign_up)` (`routes.rs:18`) | 404 both verbs | cookie issue + carrier ignores `workspaceDisplayName`/`subdomain` (`handlers.rs:1481`) | 24 / 5 |
+| /auth/tokens | `post(auth_tokens)` (`routes.rs:19`) | 404 both verbs | `issue_session_for_token_pair` is the contract (`handlers.rs:1452`) | 11 / 1 |
+| /auth/token | `post(renew_token)` (`routes.rs:20`) | 404 both verbs | cookie issue + the `RenewalBridge` origin (`handlers.rs:1480`) | 15 / 2 |
+| /auth/sign-out | `post(sign_out)` (`routes.rs:21`) | 404 both verbs | cookie clear; carrier passes `None` for the session token (`handlers.rs:1479`) | 1 / 1 |
+| /auth/sso/exchange-token | `post(exchange_token)` (`sso.rs:135`) | 404 both verbs | armed for the token contract only, cookie-bound (`handlers.rs:1455`) | 3 / 1 |
+| /auth/otp/verify | `post(verify)` (`two_factor.rs:1783`) | 404 both verbs | `verifyTwoFactorAuthenticationMethodForAuthenticatedUser` has no arm | 2 / 1 |
+| /auth/otp/tokens | `post(otp_tokens)` (`two_factor.rs:1784`) | 404 both verbs | armed (`handlers.rs:1458`) but cookie-bound | 4 / 1 |
+| /auth/otp/recovery/tokens | `post(recovery_tokens)` (`two_factor.rs:1785`) | 404 both verbs | armed (`handlers.rs:1459`) but cookie-bound | 4 / 1 |
+| /auth/otp/backup-codes | `post(generate_backup_codes)` (`two_factor.rs:1786`) | 404 both verbs | `generateTwoFactorAuthenticationBackupCodes` has no arm | 3 / 2 |
+| /auth/otp/recovery/generate | `post(recovery_generate)` (`two_factor.rs:1787`) | 404 both verbs | `generateTwoFactorAuthenticationRecoveryCode` has no arm | 1 / 1 |
+| /auth/workspace | `post(create_workspace)` (`workspace_lifecycle.rs:1577`) | 404 both verbs | no root and no `STUB_ROOTS` shape at all | 30 / 10 |
+| /auth/workspace/activate | `post(activate)` (`workspace_lifecycle.rs:1578`) | 404 both verbs | `activateWorkspace` has no arm | 2 / 1 |
+| /auth/impersonate | `post(impersonate)` (`workspace_lifecycle.rs:1579`) | 404 both verbs | `impersonate` has no arm | 8 / 3 |
+| /auth/impersonation/tokens | `post(impersonation_tokens)` (`workspace_lifecycle.rs:1580`) | 404 both verbs | armed (`handlers.rs:1452`) but parks the founder session via cookies | 2 / 2 |
+| /auth/stop-impersonation | `post(stop_impersonation)` (`workspace_lifecycle.rs:1581`) | 404 both verbs | `stopImpersonation` has no arm | 4 / 2 |
+
+Totals: **1 droppable / 8 cookie-bound / 9 with no dispatch arm**, 145 suite legs and 41 instrument legs.
+`grep -c HeaderMap metadata/api/handlers.rs` = 0 on `ddb95c2d` is the single measurement behind all 8
+cookie-bound rows: the metadata plane cannot read a request header, so it cannot see the session cookie or
+emit `Set-Cookie`.
+
+
+## Correction: `/auth/otp/provision` is NOT droppable — the armed carrier enforces neither refusal
+
+The section above reads the merged tree as one row opened, on the strength of `verdict=DROP`. That verdict
+was gated only on (a) an armed dispatch arm and (b) no session-cookie binding, and it has no axis for the
+refusals a handler enforces. Adding that axis to the instrument settles the row the other way.
+
+`carrier-equivalence.py` now computes `guards()` per side: every `assert_*(` call plus an
+`AuthProvider::Impersonation` branch, expanded one hop through the router module so a guard reached via a
+shared service counts. Re-run on the merged tree
+(`carrier-equivalence-guards-HEAD-8673c7ac.txt`): **DROP 0 / CARRY-COOKIE 8 / CARRY-GUARD 1 / CARRY 19**
+over the same 28 paths, and the new class is exactly the one row:
+
+```
+/auth/otp/provision  :1782  verbs=post(provision)
+  rest_guards=assert_enrollment_not_reserved_for_recovery,impersonation-login-token
+  carrier_guards=assert_origin_serves_workspace
+  verdict=CARRY-GUARD
+```
+
+The measurement behind each side, by call-site census rather than reading:
+
+| guard | REST handler | metadata carrier | proof |
+| --- | --- | --- | --- |
+| recovery-reserved enrollment refused | `two_factor.rs:1631` and `:1635`, around the shared service call | never called | `grep -rn assert_enrollment_not_reserved_for_recovery rust/crates/server/src` returns the definition at `:561` and only those two call sites |
+| impersonation login token refused | `two_factor.rs:1601` | never checked | `grep -rn 'AuthProvider::Impersonation' metadata/api/handlers.rs` = **0 hits**, so no root on the metadata plane refuses an impersonation login token |
+| caller-named workspace matched to the token | `two_factor.rs:1612` | replaced by `assert_origin_serves_workspace`, which is a no-op unless the origin carries a `ws-` first host label (`handlers.rs:3050`) | the reference requires `origin: String!` while the port's carrier defaults it (`handlers.rs:2491`) |
+
+Dropping the route today would delete the port's only enforcement of the first two refusals on the
+provisioning capability, and `metadata/api/handlers.rs` is meta-converge's file, not this lane's. So the
+route stays, the row stays open, and what unblocks it is a carrier-side change with an exact shape: add
+the impersonation branch and the two `assert_enrollment_not_reserved_for_recovery` calls to
+`initiate_otp_provisioning_root` (`handlers.rs:2480-2517`) so the guards live behind both planes, then the
+instrument re-scores the path `DROP` and the leg move in the section above applies unchanged. The
+guard axis changed no other verdict (`CARRY-COOKIE 8`, `CARRY 19` held), which is why it is trustworthy
+as a blocker rather than a blanket refusal.
+
+## Final verdict per row, on `ab81f91a`, with the owner of the remaining work
+
+The published ledger is **18 rows, all `rest-route-extra`, all in `auth/**`** — counted on
+`origin/main:rust/UI_PARITY.md`: 18 table rows whose kind cell is `rest-route-extra`, anchored at
+`account_tokens.rs:58/:62`, `routes.rs:18/:19/:20/:21`, `sso.rs:135`, `two_factor.rs:1782-1787`,
+`workspace_lifecycle.rs:1577-1581`. Every one of those anchors is a `.route("/auth…")` literal that my
+carrier census also finds mounted on `ab81f91a`, so the row set and my scored set agree path for path.
+
+### The column that decides the ledger is structural, and the instrument says so in its own code
+
+Reading `rust/tools/api-surface-diff.py` rather than assuming: a `rest-route-extra` row is emitted from
+`port_only` membership, and `port_routes` is `collect_port_routes()` (`:5976`, defined `:7066`) — a static
+scan of `.route("…")` literals across `rust/crates/server/src/**/*.rs`, cut at the first `#[cfg(test)] mod`
+of each file. Inside that branch the only live probe is reference-side: `http_probe(method, ref_origin +
+path, …)` (`:6019`), and the row's port cell is built from the scan, not the wire — `"port registers %s
+(%s)" % (path, sorted(entry["methods"]))` with `entry["line"]` (`:6040-6044`). `port_specific_handler()`
+(the predicate that knows the cannot-route frame) is used for `route-missing` rows only.
+
+So, precisely:
+
+1. **Does the port answer the reference's 404 frame on the registered verb today? No, for all 18, and not
+   as an empirical accident.** `cannot_route_response` (`routes/mod.rs:103-125`) runs from
+   `not_found_fallback` (`:161-172`), which only fires when no route matched. A path whose literal is in
+   the scan has a matched route on its registered verb, so its answer is a handler answer.
+2. The direction is nonetheless **measured**, not asserted: the `FLIP_PATHS` leg of
+   `gate-hold-2026-12-05.log` re-registered one dropped path (`/auth/me`) on the REST plane and both frame
+   pins went red — `FLIP_PATHS rc=101 … test result: FAILED. 0 passed; 2 failed; 2709 filtered out`, with
+   both `FAILED_PIN` lines naming `a_dropped_auth_path_answers_the_reference_cannot_route_frame` and
+   `every_dropped_auth_path_answers_the_cannot_route_frame_over_the_wire`. Matched count 2 of 2, and the
+   restore came back `mount=byte_identical routes=byte_identical`, `RESTORED_AFTER_PATHS rc=0`.
+3. The positive control on the same tree is the 11 already-dropped paths: 22 wire legs (11 paths × GET and
+   POST) assert `404` + `application/json; charset=utf-8` + the exact reference body inside
+   `every_dropped_auth_path_answers_the_cannot_route_frame_over_the_wire`, and the filtered run reports
+   `test result: ok. 2 passed; 0 failed; 2709 filtered out`.
+
+**A row therefore closes when its `.route("/auth…")` literal leaves the product region, and only when the
+behaviour it carried is still reachable the way the reference reaches it.** The wire frame is what makes
+that drop safe (it is the fallback's answer, and the pins prove it), not what the instrument scores — so
+`rest-route-extra` count == still-mounted count for the 18, and the ledger stays at 18 until a carrier
+lands in `metadata/api/**`.
+
+### The table
+
+Verdict classes are the ones the coordinator named. `CARRY-COOKIE` and `CARRY` keep the row open with the
+reason recorded; `CARRIER-GAP` names the exact refusal and line for meta-converge. Owners: **MC** = the
+meta-converge lane (`metadata/api/**`, not this lane's file), **AUTH** = this lane (drop the literal, move
+the legs, re-score).
+
+| # | path (registration) | verdict | why, measured | owner | port answers the ref 404 frame on the registered verb? | what it answers instead |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `/auth/otp/provision` `two_factor.rs:1782` post | **CARRIER-GAP** | arm exists (`handlers.rs:1465`) and the carrier is reachable, but `rest_guards=assert_enrollment_not_reserved_for_recovery,impersonation-login-token` vs `carrier_guards=assert_origin_serves_workspace` — the carrier enforces neither (`carrier-equivalence-guards-HEAD-8673c7ac.txt`) | MC adds the two refusals to `initiate_otp_provisioning_root` (`handlers.rs:2480-2517`); AUTH then drops | no | `Json<ProvisionInput>` rejection at `:1590` (axum 400 decode frame) before any credential check |
+| 2 | `/auth/sign-up` `routes.rs:18` post | CARRY-COOKIE | `issue_session_for_token_pair` is only in the REST handler; `grep -c HeaderMap metadata/api/handlers.rs` = 0 | MC (needs plane header/cookie access), then AUTH | no | headers read at `:53`, credential refusal → 401 UNAUTHENTICATED (`error.rs:39-45`) |
+| 3 | `/auth/tokens` `routes.rs:19` post | CARRY-COOKIE | same, `handlers.rs:1452` armed for the token contract only | MC, then AUTH | no | `headers` read at `:83`, credential refusal → 401 UNAUTHENTICATED (`error.rs:39-45`) |
+| 4 | `/auth/token` `routes.rs:20` post | CARRY-COOKIE | same, plus the `RenewalBridge` origin at `handlers.rs:1480` | MC, then AUTH | no | 401 via `error.rs:39-45` (`headers:107`) |
+| 5 | `/auth/sign-out` `routes.rs:21` post | CARRY-COOKIE | `session_cookie_clear_values,extract_session_token` are REST-only; the carrier passes `None` for the session token (`handlers.rs:1479`) | MC, then AUTH | no | `Option<Json<SignOutInput>>` at `:134` → cookie-clear path, never a 404 |
+| 6 | `/auth/otp/tokens` `two_factor.rs:1784` post | CARRY-COOKIE | armed (`handlers.rs:1458`), cookie-bound (`headers:1666`) | MC, then AUTH | no | 401 via `error.rs:39-45` |
+| 7 | `/auth/otp/recovery/tokens` `two_factor.rs:1785` post | CARRY-COOKIE | armed (`handlers.rs:1459`), cookie-bound (`headers:1696`) | MC, then AUTH | no | 401 via `error.rs:39-45` |
+| 8 | `/auth/sso/exchange-token` `sso.rs:135` post | CARRY-COOKIE | armed (`handlers.rs:1455`), cookie-bound (`headers:51`) | MC, then AUTH | no | 401 via `error.rs:39-45` |
+| 9 | `/auth/impersonation/tokens` `workspace_lifecycle.rs:1580` post | CARRY-COOKIE | armed (`handlers.rs:1452`) but parks the founder session through cookies (`headers:1381`) | MC, then AUTH | no | 401 via `error.rs:39-45` |
+| 10 | `/auth/workspace-invitations` `account_tokens.rs:58` post+get | CARRY | post half has an arm (`handlers.rs:281`), the **get half has no armed root**: `1 of 2 mounted verbs have no armed root: get find_workspace_invitations->findWorkspaceInvitations` | MC (arm `findWorkspaceInvitations`), then AUTH | no (both verbs) | `AuthContext` on both handlers (`account_tokens.rs:1474`, `:1505`) → 401 UNAUTHENTICATED `Missing authentication token` |
+| 11 | `/auth/workspace-invitations/accept` `account_tokens.rs:62` post | CARRY | `signUpInWorkspace` has no dispatch arm, only the declared `SignUp!` shape; carrier also never calls `normalize_email` | MC, then AUTH | no | `Json<AcceptInvitationInput>` at `:1600` → 400 rejection |
+| 12 | `/auth/otp/verify` `two_factor.rs:1783` post | CARRY | `verifyTwoFactorAuthenticationMethodForAuthenticatedUser` has no arm (private block ends `:282`); carrier reads no `otp` argument | MC, then AUTH | no | `AuthContext` at `:1642` → 401 |
+| 13 | `/auth/otp/backup-codes` `two_factor.rs:1786` post | CARRY | `generateTwoFactorAuthenticationBackupCodes` has no arm; carrier reads no `otp` | MC, then AUTH | no | `AuthContext` at `:1743` → 401 |
+| 14 | `/auth/otp/recovery/generate` `two_factor.rs:1787` post | CARRY | `generateTwoFactorAuthenticationRecoveryCode` has no arm; carrier reads no `otp,user_id` | MC, then AUTH | no | `AuthContext` at `:1759` → 401 |
+| 15 | `/auth/workspace` `workspace_lifecycle.rs:1577` post | CARRY | no root in the OPS map at all (`build-rest-route-artifact.py:40-63`) and no `STUB_ROOTS` shape | MC (root first), then AUTH | no | `AuthContext` at `:917` → 401 |
+| 16 | `/auth/workspace/activate` `workspace_lifecycle.rs:1578` post | CARRY | `activateWorkspace` declared `Workspace!` but no dispatch arm | MC, then AUTH | no | `AuthContext` at `:1017` → 401 |
+| 17 | `/auth/impersonate` `workspace_lifecycle.rs:1579` post | CARRY | `impersonate` no arm; carrier reads no `user_id,workspace_id`. Already annotated in the differ as known port-only surface (`api-surface-diff.py:5980`), which adds a note and **does not** remove the row | MC, then AUTH | no | `AuthContext` at `:1240` → 401 |
+| 18 | `/auth/stop-impersonation` `workspace_lifecycle.rs:1581` post | CARRY | `stopImpersonation` no arm, and the REST handler alone reaches `revoke_session_by_token`, `impersonator_cookie_clear_values`, `resolve_session` | MC, then AUTH | no | `headers:1498` → 401 / session-revoke path |
+
+Totals on `ab81f91a`: **DROP 0 / CARRIER-GAP 1 / CARRY-COOKIE 8 / CARRY 9** (the census scores 28 mounted
+`/auth` paths; 10 of them — the SSO browser-redirect family and `/auth/apps/client-metadata.json` — are not
+rows because the reference declares them, so they never entered this set).
+
+The `what it answers instead` column is stated at the mechanism level from the handler signatures
+(greps above, `ab81f91a`): the 401 class is `AuthContext` → `auth/middleware.rs:461` →
+`error::missing_credential`, which is 401 `UNAUTHENTICATED` for any path starting `/auth/` and 403
+`FORBIDDEN_EXCEPTION` elsewhere, with the four behaviours pinned at `auth/error.rs:153/:168/:183/:198`. The
+exact body per path still needs a live boot on a fresh binary (the cached
+`/tmp/nudge-target-auth-transport/debug/nudge-server` predates the drops and 6,487 lines of merged server
+code, so it cannot stand for `ab81f91a`), and a live boot is a build — held while a harness is alive.
+The in-process wire pin already gives me the router without a build, so the port-side frame census for
+these 18 belongs in the next build window as a leg of that pin.
+
+### Rows expected to close on this push
+
+**Zero.** This tip changes no registration and no product code, so the ledger stays 18 rows / 18 groups.
+For the next batch the prediction, stated before measuring: MC's carrier-side guard edit on row 1 makes
+`carrier-equivalence.py` re-score `/auth/otp/provision` as `DROP`, this lane then removes the literal and
+the row falls 18 → 17 with the 3 e2e legs and 2 instrument legs of `two-factor.inc.sh:51/:59` moved onto
+`initiateOTPProvisioning` / `initiateOTPProvisioningForAuthenticatedUser`. Rows 10-18 need an arm each;
+rows 2-9 need the metadata plane to carry headers, which `grep -c HeaderMap metadata/api/handlers.rs` = 0
+says is not true today. No row here is closed by evidence alone — unlike batch AD, where two rows closed
+because the port had already dropped the routes; every path in this table is still mounted.
