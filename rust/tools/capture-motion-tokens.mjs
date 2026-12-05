@@ -283,10 +283,11 @@ try {
         await pressKey('Escape');
         await delay(800);
       }
-      const iconBtn = '([...document.querySelectorAll("aside button,nav button,header button")].find((b)=>b.getBoundingClientRect().width>0&&b.getBoundingClientRect().width<40))';
+      const iconBtn = '([...document.querySelectorAll("aside button,nav button,header button,button")].find((b)=>{const r=b.getBoundingClientRect();return r.width>0&&r.width<44&&String(b.textContent||"").trim()===""&&r.top<700&&r.top>0;})||[...document.querySelectorAll("aside button,nav button,header button")].find((b)=>{const r=b.getBoundingClientRect();return r.width>0&&r.width<48;})||null)';
       if (await hoverEl(iconBtn)) {
-        await delay(1200);
+        await delay(2000);
         results.surfaces[route + ':tooltip'] = JSON.parse(await ev(SCAN));
+        results.probes[route + ':tooltip'] = JSON.parse(await ev(PROBE(PROBE_PAIRS)));
       }
     }
   }
