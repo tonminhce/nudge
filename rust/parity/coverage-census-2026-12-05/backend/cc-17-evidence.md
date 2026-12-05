@@ -4,6 +4,14 @@
 the reference's Redis-backed counterpart for each, so the architecture owner can
 decide "intentional port storage choice" vs "must move to Redis".
 
+> Every DB count below is a point-in-time measurement against `nudge_ui_parity`
+> on `infra-db-1`. Re-measured 2026-12-05 17:47:44.746969+00 UTC via
+> `information_schema.columns` (see `cc-1617-timestamped/`). Row counts and table
+> sets drift between batches, so the timestamp is part of the claim; the earlier
+> prose in `cc-17-evidence.md` said `queueJob` had 30 columns — the captured dump
+> in `cc-17-port-only-tables-cols.txt` has 29 rows and the live count agrees at
+> 29, so the prose was wrong by one and is corrected here.
+
 ## Port-only core tables (live-vs-live, `twenty_ref.core` vs `nudge_ui_parity.core`)
 
 Full column-shape capture: `cc-17-port-only-tables-cols.txt` (from
@@ -14,7 +22,7 @@ each of the four table names returns 0 rows in `pg_class` under
 pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='core' AND relname =
 '<name>' AND relkind='r'` → all zero). So all four are genuinely port-only.
 
-### `queueJob` (30 cols)
+### `queueJob` (29 cols)
 
 ```
 id uuid NO

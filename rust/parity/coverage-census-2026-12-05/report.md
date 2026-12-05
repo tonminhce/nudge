@@ -185,7 +185,7 @@ introspection. Migrations = read-only `information_schema` diff of `twenty_ref` 
 | Workspace column full signature | **measured-equal** | 880 == 880; `type|null|varchar-len` diff = **0 lines** |
 | Core shared tables | **measured-equal** on the 81 shared tables | 0 per-table column differences |
 | Core tables absent on port | **diverges (architectural)** | `_typeorm_migrations`, `_typeorm_generated_columns_and_materialized_views` — TypeORM bookkeeping, port is Rust |
-| Core tables extra on port | **diverges** | `queueJob` (30 cols), `databaseEvent` (18 cols), `messageView`, `shortLinkClick` |
+| Core tables extra on port | **diverges** | `queueJob` (29 cols), `databaseEvent` (18 cols), `messageView` (6), `shortLinkClick` (7) |
 | Baseline-vs-live fidelity | **diverges** | tracked `workspace-schema-2.61.0.sql` (Debian pg_dump of `twenty_ref.workspace_6n57znb4w89f8r7xudebmf0`, still 39 tables on the live ref, no `accessGroupState`) is 1 product table behind BOTH live sides. Live port `workspace_51n8` = 41 (40 real + `_probe`); live ref parity `workspace_17jjf9u2` = 41 (40 real + `_probe`); both sides carry `accessGroupState` with identical column shape + `accessGroupState_pkey` + `accessGroupState_id_check`; 0 materialized views on either side → NOT a PG-internal artifact. **Live-vs-live workspace set: 0 port-only, 0 ref-only** — this is NOT the same class as CC-17 |
 
 The record-parity object schema is byte-for-byte equal **live vs live**. The actionable finding (CC-16)
