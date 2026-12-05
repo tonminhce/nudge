@@ -353,7 +353,8 @@ mod tests {
         assert!(markup.contains("name=display_name.clone()"));
         assert!(markup.contains("color_seed=workspace_badge_seed(&display_name)"));
         assert!(markup.contains("welcome_heading(&workspace_name.get())"));
-        assert!(markup.contains("\"workspaceDisplayName\": display_name,"));
+        assert!(markup.contains("signUp(email: $email, password: $password, locale: $locale)"));
+        assert!(!markup.contains("\"workspaceDisplayName\":"));
         assert!(shared.contains(".auth-heading-inner { margin: 16px 0; }"));
         assert!(shared.contains(".auth-form-wrap { display: flex; width: 100%;"));
         assert!(shared
