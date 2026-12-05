@@ -180,6 +180,12 @@ pub fn AuthPage() -> impl IntoView {
         }
     };
 
+    let submit_blocked = Signal::derive(move || {
+        loading.get()
+            || (step.get() == AuthStep::Password
+                && (password.get().chars().count() < 8 || !is_valid_email(&email.get())))
+    });
+
     Effect::new(move |_| {
         email_input_ref.get().map(|element| element.focus());
     });
@@ -273,12 +279,8 @@ pub fn AuthPage() -> impl IntoView {
                                 class="t-button auth-submit"
                                 type="submit"
                                 tabindex="0"
-                                disabled=move || {
-                                    loading.get()
-                                        || (step.get() == AuthStep::Password
-                                            && (password.get().chars().count() < 8
-                                                || !is_valid_email(&email.get())))
-                                }
+                                disabled=move || submit_blocked.get()
+                                data-disabled=move || submit_blocked.get().then_some("")
                                 data-variant="solid"
                                 data-color="neutral"
                                 data-size="md"
@@ -561,6 +563,31 @@ mod tests {
     fn account_status_selects_the_matching_auth_action() {
         assert_eq!(auth_mode(true), AuthMode::SignIn);
         assert_eq!(auth_mode(false), AuthMode::SignUp);
+    }
+
+    #[test]
+    fn the_blocked_submit_marks_its_state_on_the_element() {
+        let product = {
+            let source = include_str!("auth.rs");
+            &source[..source.find("#[cfg(test)]").expect("test module boundary")]
+        };
+        assert_eq!(
+            product.matches("let submit_blocked = Signal::derive(").count(),
+            1,
+            "one derived condition owns the incomplete-form state"
+        );
+        assert_eq!(
+            product.matches("=move || submit_blocked.get()").count(),
+            2,
+            "the property binding and the data-disabled binding both read the derived signal"
+        );
+        assert_eq!(
+            product
+                .matches("data-disabled=move || submit_blocked.get().then_some(\"\")")
+                .count(),
+            1,
+            "the attribute is written empty while blocked and removed once the form is complete"
+        );
     }
 
     #[test]

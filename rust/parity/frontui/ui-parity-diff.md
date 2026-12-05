@@ -107,10 +107,13 @@ two child-text legs. That is why the family is worth fixing before anything else
   plus `bind:value`, so the attribute keeps the mount-time empty string. Aligning it means fighting the
   framework, so it stays filed rather than fixed.
 - **submit-disabled-attribute** — unlike the value leg this one is alignable at the call site: the
-  reference marks the incomplete submit on the element with `data-disabled`, the port drives the same
-  state through the `disabled` property (`auth.rs:276`) so nothing lands in `attributes`. A data
-  attribute costs nothing and changes no behaviour, so this is a fix candidate rather than a permanent
-  deviation; it stays as a row until a capture shows it gone.
+  reference marks the incomplete submit on the element with `data-disabled`, the port drove the same
+  state through the `disabled` property (`auth.rs:276`) so nothing landed in `attributes`. The condition
+  is now hoisted to one derived signal (`auth.rs:183`) and the button writes
+  `data-disabled=""` while blocked and removes it once the form is complete; pinned by
+  `the_blocked_submit_marks_its_state_on_the_element` and flipped as `f3`. The row above still describes
+  the last measured capture — the attribute is a code change awaiting its two-sided leg, so it stays
+  listed until a run shows the leg gone.
 - **step-focus-transfer** — the only auth divergence left that is behavioural. `auth.rs:184` focuses
   the email input when the step mounts, and nothing moves focus when the form advances to the
   password step, so the port's completed-email field keeps the focus ring. The reference's border leg
