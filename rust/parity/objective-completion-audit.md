@@ -3,6 +3,55 @@
 Audit date: 2026-12-02 (final revision of the 2026-12-01/02 wave). `origin/main` = `e09a9a5a`, closing gate GREEN: fmt 0, clippy 0, harness 1554/0, front-app 323/0. The credential probe now scores **80 / 80** on both bases and the `User` field probe **40 / 40**.
 rows are listed at the end with the lane that owns each one.
 
+## Re-stated 2026-12-05 after the batch AY publish — `origin/main` = `adf718e4`
+
+**The objective is NOT achieved.** Batch AY is published: the `feature/front-ui` fold (`5acc3433` -> `e0a2a0c2`,
+73 files, 3 `.rs`) plus the CI fix `7ee834ef` (the workspace-cache db_test moved into the module CI skips and got
+a real CI leg). Its canonical gate is green — `FMT_RC=0`, `CLIPPY_RC=0` with a real `Checking nudge-server` line,
+the three wasm legs 0, `HARNESS_RC=0`, `HARNESS_RESULT_LINES=11` (3545 passed / 0 failed),
+`HARNESS_DB_STATE=reachable`, `HARNESS_DB_LOSS_LINES=0`, `HARNESS_REDIS_REFUSALS=0`, `GATE_DONE` — and the
+ledger was re-measured on that same tree with the tracked instrument (`BUILD_RC=0`, `BIN_FRESH=1`, `SEED_RC=0`,
+`MEASURE_RC=0`, run label `2026-12-05-7ee834ef-seeded`): **36 rows / 36 groups / 0 measurement gaps**, i.e. the
+prediction recorded before the measurement was confirmed exactly.
+
+| family | rows | owner (live) | what closes it |
+| --- | --- | --- | --- |
+| route-extra | 29 | auth-transport | the capability must be reachable on the reference's GraphQL auth roots BEFORE the REST registration is dropped; the port's REST handler also issues/clears a session cookie, which the metadata plane cannot do |
+| op-extra | 6 | meta-converge (5), core-introspection (1) | the reference declares no counterpart for these port-only roots; `abortFileUpload` is the one core-plane root and its removal also touches `front-core/src/file_upload.rs` |
+| introspection | 1 | meta-converge | the /metadata plane rejects `__schema`/`__type` while the reference answers them for an authenticated caller |
+
+**What is still not ledgered at all** (measured on the published tree, not inferred): `rust/UI_PARITY.md` has ZERO
+`GENERATED ui-parity-diff` markers, so the UI tier's measured divergences have no published ledger; and in
+`rust/FEATURE-PARITY.md` the animation/interaction tier is nearly absent (`animation` 2 mentions, `transition` 1,
+`easing` 0, `hover` 0, `modal` 0, `shortcut` 0, `skeleton` 1, `focus` 3) while the backend tiers are heavily
+represented (`workflow` 301, `agent` 163, `MCP` 108, `icon` 24). The evidence for those tiers EXISTS
+(`rust/parity/ui/` 312 files with `animation-browser-checklist-2.61.0.md`, `animation-inventory-2.61.0.md`,
+`animations-{reference,port-before-control,port-after-fixes}-2026-12-01.json`, `anim-residuals-port3-2026-12-01.json`;
+`rust/parity/icons/` 25 files with the colour and state audits; `rust/parity/overlays/` 72 files with
+`overlay-motion-transition-diff.json` and the release frame times; instruments `rust/tools/capture-motion-tokens.mjs`,
+`capture-icon-states.mjs`, `capture-icon-colors.mjs`) but it is dated 2026-12-01 and was never turned into rows.
+**Next dispatch when a lane slot frees:** re-measure the animation + icon + interaction tiers against the live
+reference on the current tree and deliver a `GENERATED motion-parity-diff` block with one row per divergence
+carrying the port file:line, the measured duration and easing, and the reference's value.
+
+**Measurement-integrity rule that now applies to every tier** (learned from the UI tier's first delivery): a
+per-scenario count proves nothing until the scenario is proven DISTINCT. Checksumming the UI capture showed
+`welcome-nudge.png` and `signin-nudge.png` byte-identical and the DOM hashes of welcome/signin/password/toast
+all equal on both sides — three scenarios had captured the welcome page, and the `toast | 0 | measured equal` row
+would have published as "the toast surface matches the reference". So: record the origin URL, the resulting route,
+a DOM fingerprint and the screenshot sha256 per capture; a fingerprint that equals another scenario's is a FAILED
+scenario -> unmeasured, never a pass; a zero count is a pass only for a surface proven distinct.
+
+**Environment facts for the next lane** (they cost an hour this cycle): the parity database `nudge_ui_parity`'s
+signing key belongs to the secret in `/tmp/nudge-server-ui-parity.env` (fingerprint `82e2b213`); a server booted
+against it with any other secret re-creates the key with an id the ledger instrument cannot adopt, and the
+instrument then fails with `ENV_APP_SECRET_MISMATCH` — a message that names the wrong cause (the real state was
+"no key row"). Boot with that env file and take `PG_DATABASE_URL`/`REDIS_URL` from `nudge_pg_url nudge_ui_parity`
+and `nudge_redis_url_live`; the file's own values point at the dead Homebrew `:5444` Postgres and the dead `:6380`
+Redis. The ledger identity `ledger@local.test` (from `/tmp/nudge-ledger-creds.json`) owns workspace
+`2fa2200d-b39d-4e7e-886a-c38295317691`; the port's `POST /auth/sign-up` answers 201 with
+`accessToken, refreshToken, user, workspace, workspaceId`.
+
 ## Re-stated 2026-12-04 after the batch AN publish
 
 `origin/main` = `89a2ea82`; batches AA through AN are published (fourteen batches, every one with
@@ -185,3 +234,27 @@ when the artifact named in it exists in `rust/parity/` for BOTH sides (reference
 comparison tool ran on those two artifacts, and the residual delta count is recorded. See
 `rust/UI_PARITY.md` for the per-area ledgers and the `Evidence that must not be reused` section
 for captures that do not certify a surface.
+
+## Batch AZ (2026-12-05) — the front-ui auth-layout slice, the UI-tier capture and the first UI ledger
+
+Batch AZ folds `d1d630e4` ("Drop the auth card wrapper so the layout hosts the reference's four blocks", plus the
+`2026-12-05-5acc3433-ui` capture artifacts) into main as `bc7ba0cf`, gated by the canonical gate and re-measured
+with the tracked instrument. **The commit message of that publish names the CI leg fix, which was already published
+in batch AY; the AZ diff itself is the front-ui auth-layout slice, the UI-tier capture, the first
+`GENERATED ui-parity-diff` ledger block in `rust/UI_PARITY.md`, and the API-surface re-measure.**
+
+The UI tier now has a published ledger for the first time (the marker pair did not exist before). Both measured
+rounds are in it with their limits stated per row: the 2026-12-04 round on tip `8af3d431` (welcome 55, signin 24
+NOT the signed-in surface, password 192 NOT the password screen, toast 10 on `/welcome`, objects 327 on
+`/objects/people`, welcome-common 0) and the 2026-12-05 round on `5acc3433` (welcome 42, signin 41 — the capture is
+byte-identical to `welcome`, PNG sha `62e34cfe8dbb2133` / `2fb5dbe8ba4c095f` — password 120 with the same duplicate
+DOM hash, toast 0 explicitly NOT a parity claim, objects 116 with distinct fingerprints). Per-divergence rows with
+the port's file:line are still owed by the front-ui lane, and the animation/icon/interaction tier still has
+evidence but no ledger.
+
+Two measured facts that change the remaining close conditions: the meta-converge lane measured that FIVE of the
+six `op-extra` rows are premise corrections rather than drops (the reference DOES publish counterparts for
+`Workspace!`, `[RecordPermissionsResult!]!`, `FileWithSignedUrl!`, `FileUploadTarget!` and the logo roots), so
+those rows close with the port keeping its root; only `SearchResultConnection!` has no reference counterpart. And
+the nine still-un-armed roots are the carriers the auth lane's 29 route-extra rows are blocked on, which makes the
+arming queue the auth lane's critical path.

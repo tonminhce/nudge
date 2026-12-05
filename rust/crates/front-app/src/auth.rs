@@ -186,56 +186,54 @@ pub fn AuthPage() -> impl IntoView {
 
     view! {
         <div class="auth-layout">
-            <section
-                class=move || if step.get() == AuthStep::Password { "auth-card auth-card-password" } else { "auth-card" }
-            >
-                <div class="auth-brand" data-duration="normal">
-                    <div class="auth-brand-inner">
-                        <a href="/welcome" class="auth-logo" data-discover="true">
-                            <div class="auth-logo-mark"></div>
-                        </a>
-                        <div class="auth-workspace-badge-wrap" style="text-align: start">
-                            {move || {
-                                let display_name = workspace_name.get();
-                                view! {
-                                    <Avatar
-                                        class="auth-workspace-badge"
-                                        name=display_name.clone()
-                                        color_seed=workspace_badge_seed(&display_name)
-                                        size=AvatarSize::Lg
-                                        shape=AvatarShape::Square
-                                    />
-                                }
-                            }}
-                        </div>
+            <div class="auth-brand auth-animated" data-duration="normal">
+                <div class="auth-brand-inner">
+                    <a href="/welcome" class="auth-logo" data-discover="true">
+                        <div class="auth-logo-mark"></div>
+                    </a>
+                    <div class="auth-workspace-badge-wrap" style="text-align: start">
+                        {move || {
+                            let display_name = workspace_name.get();
+                            view! {
+                                <Avatar
+                                    class="auth-workspace-badge"
+                                    name=display_name.clone()
+                                    color_seed=workspace_badge_seed(&display_name)
+                                    size=AvatarSize::Lg
+                                    shape=AvatarShape::Square
+                                />
+                            }
+                        }}
                     </div>
                 </div>
-                <div class="auth-heading"><div class="auth-heading-inner"><div class="auth-heading-text" data-duration="normal">{move || welcome_heading(&workspace_name.get())}</div></div></div>
-                <div class="auth-form-wrap">
-                    <div class="auth-form-inner">
-                        <form class="auth-form" on:submit=move |event| {
-                            event.prevent_default();
-                            submit();
-                        }>
-                            <div class="auth-field">
-                                <div class="auth-input-wrap">
-                                    <input node_ref=email_input_ref class="t-input auth-input" autocomplete="email" tabindex="0" value=""
-                                        placeholder="Email" bind:value=email
-                                        on:input=move |_| {
-                                            if step.get() == AuthStep::Password {
-                                                step.set(AuthStep::Email);
-                                                password.set(String::new());
-                                                password_visible.set(false);
-                                                error.set(None);
-                                            }
+            </div>
+            <div class="auth-heading"><div class="auth-heading-inner"><div class="auth-heading-text auth-animated" data-duration="normal">{move || welcome_heading(&workspace_name.get())}</div></div></div>
+            <div class="auth-form-wrap">
+                <div class="auth-form-inner">
+                    <form class="auth-form" on:submit=move |event| {
+                        event.prevent_default();
+                        submit();
+                    }>
+                        <div class="auth-field">
+                            <div class="auth-input-wrap">
+                                <input node_ref=email_input_ref class="t-input auth-input" autocomplete="email" tabindex="0" value=""
+                                    placeholder="Email" bind:value=email
+                                    on:input=move |_| {
+                                        if step.get() == AuthStep::Password {
+                                            step.set(AuthStep::Email);
+                                            password.set(String::new());
+                                            password_visible.set(false);
+                                            error.set(None);
                                         }
-                                    />
-                                </div>
+                                    }
+                                />
                             </div>
-                            {move || match step.get() {
-                                AuthStep::Email => ().into_any(),
-                                AuthStep::Password => view! {
-                                    <div class="auth-password">
+                        </div>
+                        {move || match step.get() {
+                            AuthStep::Email => ().into_any(),
+                            AuthStep::Password => view! {
+                                <div class="auth-password">
+                                    <div class="auth-password-field">
                                         <input
                                             class="t-input auth-input"
                                             type=move || if password_visible.get() { "text" } else { "password" }
@@ -260,57 +258,58 @@ pub fn AuthPage() -> impl IntoView {
                                             </div>
                                         </div>
                                     </div>
-                                    {if user_exists.get() {
-                                        None
-                                    } else {
-                                        Some(view! { <p id="auth-password-hint" class="auth-password-hint">{"At least 8 characters long."}</p> })
-                                    }}
-                                }.into_any(),
-                            }}
-                            {move || error.get().map(|message| view! { <div class="auth-error" role="alert">{message}</div> })}
-                            <div class="auth-submit-row">
-                                <button
-                                    class="t-button auth-submit"
-                                    type="submit"
-                                    tabindex="0"
-                                    disabled=move || {
-                                        loading.get()
-                                            || (step.get() == AuthStep::Password
-                                                && (password.get().chars().count() < 8
-                                                    || !is_valid_email(&email.get())))
-                                    }
-                                    data-variant="solid"
-                                    data-color="neutral"
-                                    data-size="md"
-                                    data-full-width="true"
-                                    data-elevated="true"
-                                >
-                                    <span class="t-button-content">
-                                        <span class="t-button-label">
-                                            {move || {
-                                                if loading.get() {
-                                                    "Please wait...".to_string()
-                                                } else {
-                                                    match step.get() {
-                                                        AuthStep::Email => "Continue".to_string(),
-                                                        AuthStep::Password => match auth_mode(user_exists.get()) {
-                                                            AuthMode::SignIn => "Sign in".to_string(),
-                                                            AuthMode::SignUp => "Sign up".to_string(),
-                                                        },
-                                                    }
+                                </div>
+                                {if user_exists.get() {
+                                    None
+                                } else {
+                                    Some(view! { <p id="auth-password-hint" class="auth-password-hint">{"At least 8 characters long."}</p> })
+                                }}
+                            }.into_any(),
+                        }}
+                        {move || error.get().map(|message| view! { <div class="auth-error" role="alert">{message}</div> })}
+                        <div class="auth-submit-row">
+                            <button
+                                class="t-button auth-submit"
+                                type="submit"
+                                tabindex="0"
+                                disabled=move || {
+                                    loading.get()
+                                        || (step.get() == AuthStep::Password
+                                            && (password.get().chars().count() < 8
+                                                || !is_valid_email(&email.get())))
+                                }
+                                data-variant="solid"
+                                data-color="neutral"
+                                data-size="md"
+                                data-full-width="true"
+                                data-elevated="true"
+                            >
+                                <span class="t-button-content">
+                                    <span class="t-button-label">
+                                        {move || {
+                                            if loading.get() {
+                                                "Please wait...".to_string()
+                                            } else {
+                                                match step.get() {
+                                                    AuthStep::Email => "Continue".to_string(),
+                                                    AuthStep::Password => match auth_mode(user_exists.get()) {
+                                                        AuthMode::SignIn => "Sign in".to_string(),
+                                                        AuthMode::SignUp => "Sign up".to_string(),
+                                                    },
                                                 }
-                                            }}
-                                        </span>
+                                            }
+                                        }}
                                     </span>
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+                                </span>
+                            </button>
+                        </div>
+                    </form>
                 </div>
                 <Show when=move || step.get() == AuthStep::Password fallback=|| ()>
                     <button
                         type="button"
                         class="auth-forgot"
+                        tabindex="0"
                         data-variant="link"
                         data-color="neutral"
                         data-size="md"
@@ -321,14 +320,14 @@ pub fn AuthPage() -> impl IntoView {
                         </span>
                     </button>
                 </Show>
-                <Show when=move || step.get() == AuthStep::Email fallback=|| ()>
-                    <div class="auth-footer">
-                        <a href=PRIVACY_POLICY_HREF target="_blank" rel="noopener noreferrer">"Privacy Policy"</a>
-                        <span>"•"</span>
-                        <a href=TERMS_OF_SERVICE_HREF target="_blank" rel="noopener noreferrer">"Terms of Service"</a>
-                    </div>
-                </Show>
-            </section>
+            </div>
+            <Show when=move || step.get() == AuthStep::Email fallback=|| ()>
+                <div class="auth-footer">
+                    <a href=PRIVACY_POLICY_HREF target="_blank" rel="noopener noreferrer">"Privacy Policy"</a>
+                    <span>"•"</span>
+                    <a href=TERMS_OF_SERVICE_HREF target="_blank" rel="noopener noreferrer">"Terms of Service"</a>
+                </div>
+            </Show>
             <Show when=move || notice.get().is_some() fallback=|| ()>
                 <ToastViewport>
                     <Toast
