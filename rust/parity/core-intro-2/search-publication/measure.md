@@ -87,6 +87,12 @@ published field.
 - Pins: `the_core_schema_hides_the_search_family_because_the_reference_publishes_neither_the_root_nor_the_types`
   and `the_search_root_stays_served_and_validator_visible_although_the_core_schema_hides_it`
   (`query/entry/graphql.rs`, after `the_core_root_catalog_matches_the_roots_the_handler_serves`).
+- The hide pin walks its own literal `MEASURED_HIDDEN_SEARCH_FAMILY` (`query/entry/graphql.rs:13570`)
+  rather than `CORE_HIDDEN_INTROSPECTION_TYPES`, because a pin that iterates the constant it is
+  supposed to constrain stays green when the constant is narrowed - the flip would have nothing to
+  bite. The third pin, `the_core_hide_list_only_covers_names_measured_hidden_on_the_reference_core`,
+  closes the other direction: a name may only enter the hide list if
+  `ref-core-schema-full.json` measured it absent from the reference's 664 published core types.
 
 ## Premise corrected in an existing pin
 

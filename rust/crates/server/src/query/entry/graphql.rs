@@ -13567,7 +13567,14 @@ mod tests {
         );
 
         let declared = answer_type_names(&schema);
-        for hidden in CORE_HIDDEN_INTROSPECTION_TYPES {
+        const MEASURED_HIDDEN_SEARCH_FAMILY: [&str; 5] = [
+            "ObjectRecordFilterInput",
+            "SearchRecord",
+            "SearchResultConnection",
+            "SearchResultEdge",
+            "SearchResultPageInfo",
+        ];
+        for hidden in MEASURED_HIDDEN_SEARCH_FAMILY {
             assert!(
                 declared.iter().all(|(name, _)| name.as_str() != hidden),
                 "`{hidden}` is published in __schema.types although the reference answers \
@@ -13646,6 +13653,35 @@ mod tests {
                  reference still enforces on a root it hides from introspection"
             );
         }
+    }
+
+    #[test]
+    fn the_core_hide_list_only_covers_names_measured_hidden_on_the_reference_core() {
+        const REFERENCE_HIDDEN_CORE_TYPES: [&str; 11] = [
+            "ObjectRecordFilterInput",
+            "RecordPermissionsInput",
+            "RecordPermissionsResult",
+            "RecordTargetInput",
+            "FileUploadTarget",
+            "FileWithSignedUrl",
+            "SearchRecord",
+            "SearchResultConnection",
+            "SearchResultEdge",
+            "SearchResultPageInfo",
+            "SearchResultType",
+        ];
+        for hidden in CORE_HIDDEN_INTROSPECTION_TYPES {
+            assert!(
+                REFERENCE_HIDDEN_CORE_TYPES.contains(&hidden),
+                "`{hidden}` is hidden from the port's core schema although the live reference was \
+                 measured publishing it among its 664 core types"
+            );
+        }
+        assert_eq!(
+            CORE_HIDDEN_INTROSPECTION_FIELDS,
+            ["search"],
+            "search is the only core root measured published away while still executed"
+        );
     }
 
     fn core_filter_shape_spec(type_name: &str) -> Value {
