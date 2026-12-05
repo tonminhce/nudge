@@ -1,0 +1,423 @@
+health: {"status":"ok","info":{},"error":{},"details":{}}
+
+PASS  sign up                            HTTP 201
+PASS    workspace id present            
+PASS    access token present            
+PASS    user workspace row created      
+PASS    admin role target created       
+PASS    workspace member row created    
+PASS  check user exists                  HTTP 200
+PASS    exists is true                  
+PASS  check user with invalid email      HTTP 200
+PASS    invalid email is treated as new 
+PASS  duplicate sign up rejected         HTTP 403
+PASS    error code                      
+PASS  me with access token               HTTP 200
+PASS    returns the user                
+PASS  me without token                   HTTP 200
+PASS    unauthenticated without token   
+PASS  me with tampered token             HTTP 200
+PASS    unauthenticated subCode         
+PASS  login token wrong password         HTTP 200
+PASS    unauthenticated on wrong password
+PASS  login token with right password    HTTP 200
+PASS    login token present             
+PASS  exchange login token               HTTP 200
+PASS    refresh token present           
+PASS  login token is single use          HTTP 200
+PASS    replay rejected as unauthenticated
+PASS  renew refresh token                HTTP 200
+PASS    new refresh token present       
+PASS  rotated refresh token              HTTP 200
+PASS    rotated reuse still answers     
+PASS  new refresh token works            HTTP 200
+PASS  sign out                           HTTP 200
+PASS    sign out reports true           
+PASS  signed out token beyond grace      HTTP 200
+PASS    signed out token still answers  
+PASS  cookie sign up                     HTTP 201
+PASS    session cookie issued           
+PASS  me with session cookie             HTTP 200
+PASS    returns the cookie user         
+PASS  me with cookie without opt-in      HTTP 401
+PASS  session token as bearer rejected   HTTP 401
+PASS    cookie-only message             
+PASS  csrf foreign origin blocked        HTTP 403
+PASS    csrf error code                 
+PASS  csrf missing origin fails closed   HTTP 403
+PASS  login token with allowed origin    HTTP 200
+PASS  exchange with allowed origin       HTTP 200
+PASS    replacement cookie issued       
+PASS    replacement differs             
+PASS  old session superseded             HTTP 401
+PASS  replacement session works          HTTP 200
+PASS  login token for bridge flow        HTTP 200
+PASS  bridge exchange                    HTTP 200
+PASS    bridge cookie captured          
+PASS  renewal with presented session     HTTP 200
+PASS    bridge reuses the session       
+PASS  reused session still active        HTTP 200
+PASS  cookie sign out                    HTTP 200
+PASS    cookie cleared                  
+PASS  signed out session rejected        HTTP 401
+PASS  tokens: sign up reset user         HTTP 201
+PASS    session cookie captured         
+PASS  tokens: session live before password change HTTP 200
+PASS  tokens: reset link accepted        HTTP 200
+PASS    success true                    
+PASS  tokens: reset link second          HTTP 200
+PASS  tokens: reset link third           HTTP 200
+PASS  tokens: reset link throttled       HTTP 200
+PASS    limit reached code              
+PASS    throttled call issues no success
+PASS    reset token live for the happy path
+PASS  tokens: validate reset token       HTTP 200
+PASS    hasPassword true                
+PASS    returns the email               
+PASS  tokens: update password via reset token HTTP 200
+PASS    update reports success          
+PASS  tokens: sessions revoked on password change HTTP 401
+PASS  tokens: old password rejected      HTTP 200
+PASS    old password unauthenticated    
+PASS    no login token for the old password
+PASS  tokens: new password accepted      HTTP 200
+PASS    new password mints a login token
+PASS  tokens: reset token invalidated after use HTTP 200
+PASS    used token reports forbidden    
+PASS    used token issues no node       
+PASS  tokens: unknown reset token rejected HTTP 200
+PASS    forbidden code                  
+PASS    unknown token issues no node    
+PASS  tokens: update with unknown token rejected HTTP 200
+PASS    unknown update token reports forbidden
+PASS  tokens: unknown verification token rejected HTTP 200
+PASS    invalid token code              
+PASS    verification subject user found 
+PASS  tokens: verification with a real token succeeds HTTP 200
+PASS    login token issued              
+PASS    returns the verified email      
+PASS    user verified by the endpoint   
+PASS    token row consumed              
+PASS  tokens: verified user exchanges the login token HTTP 200
+PASS    access token present            
+PASS  tokens: replay of a used token rejected HTTP 200
+PASS    replay reports already verified 
+PASS    replay issues no login token    
+PASS  tokens: verify for verified email rejected HTTP 200
+PASS    already verified code           
+PASS  tokens: resend verification gated  HTTP 200
+PASS    gated code                      
+PASS  tokens: unknown invite hash invalid HTTP 200
+PASS    isValid false                   
+PASS  tokens: inviter signed up          HTTP 201
+PASS    inviter token present           
+PASS    invite hash present             
+PASS  tokens: invite hash valid          HTTP 200
+PASS    isValid true                    
+PASS  tokens: workspace from invite hash HTTP 200
+PASS    returns the workspace id        
+PASS  tokens: workspace from unknown hash rejected HTTP 200
+PASS    workspace does not exist        
+PASS    rejected as invalid input       
+PASS  tokens: invitations need auth      HTTP 401
+PASS  tokens: invitations list needs auth HTTP 401
+PASS  tokens: invitation sent            HTTP 200
+PASS    success true                    
+PASS    result carries the email        
+PASS    invitation token stored verbatim
+PASS  tokens: invitations listed         HTTP 200
+PASS    one invitation                  
+PASS    token value not leaked          
+PASS  tokens: duplicate invitation reported HTTP 200
+PASS    success false                   
+PASS    already invited error           
+PASS  tokens: member invite rejected     HTTP 200
+PASS    already in workspace error      
+PASS  tokens: malformed invitee rejected HTTP 400
+PASS  tokens: duplicate invitees rejected HTTP 400
+PASS  tokens: unknown role rejected      HTTP 400
+PASS  tokens: accept unknown invitation rejected HTTP 403
+PASS  tokens: accept with wrong email rejected HTTP 403
+PASS    email mismatch message          
+PASS  tokens: invitation accepted        HTTP 200
+PASS    joins the inviting workspace    
+PASS  tokens: accepted invitation is single use HTTP 403
+PASS  tokens: invited user can log in    HTTP 200
+PASS    login token issued              
+PASS  tokens: second invitation sent     HTTP 200
+PASS  tokens: invitation resent          HTTP 200
+PASS    resend success                  
+PASS    resend rotated the token        
+PASS  tokens: old token rejected after resend HTTP 403
+PASS  tokens: new token accepted         HTTP 200
+PASS  tokens: resent invitee can log in  HTTP 200
+PASS    invitee login token minted      
+PASS  tokens: third invitation sent      HTTP 200
+PASS  tokens: invitation revoked         HTTP 200
+PASS    success string                  
+PASS  tokens: revoking twice errors      HTTP 200
+PASS    error string                    
+PASS    deleted invitation gone         
+PASS  graphql: unauthenticated query     HTTP 200
+PASS    UNAUTHENTICATED code            
+PASS  graphql: introspection roots       HTTP 200
+PASS    query root                      
+PASS    mutation root                   
+PASS  graphql: people connection         HTTP 200
+PASS    edges shape                     
+PASS    total count                     
+PASS  graphql: createCompany             HTTP 200
+PASS    no errors                       
+PASS    manual actor                    
+PASS    company id captured             
+PASS  graphql: updateCompany             HTTP 200
+PASS    updated name                    
+PASS  graphql: deleteCompany             HTTP 200
+PASS    returns trashed record          
+PASS  graphql: deleted company hidden    HTTP 200
+PASS    record not found                
+PASS  graphql: core workspace mix rejected HTTP 200
+PASS    BAD_USER_INPUT code             
+FAIL    mix subCode                     
+PASS  impersonation target signed up     HTTP 201
+PASS    target workspace id present     
+PASS  server admin exists               
+PASS    admin holds canImpersonate      
+PASS    admin workspace resolved        
+PASS  admin login token for session      HTTP 200
+PASS  admin session established          HTTP 200
+PASS    admin session cookie            
+PASS  founder impersonates target cross workspace HTTP 200
+PASS  impersonation token exchange       HTTP 200
+PASS    impersonation session issued    
+PASS    founder session parked          
+PASS    parked carries the admin session
+PASS  me as impersonated target          HTTP 200
+PASS    target email served             
+PASS    impersonation flagged           
+PASS  stop impersonation                 HTTP 200
+PASS    restore reported                
+PASS    founder session restored        
+PASS    impersonator cookies cleared    
+PASS  me after restore                   HTTP 200
+PASS    admin identity back             
+PASS    impersonation cleared           
+PASS  impersonation session revoked      HTTP 401
+PASS  metadata: unauthenticated query    HTTP 200
+FAIL    UNAUTHENTICATED code            
+PASS  metadata: objects query            HTTP 200
+FAIL    returns person                  
+PASS  metadata: createOneObject          HTTP 200
+PASS    no error payload                
+PASS    rocket id captured              
+PASS  metadata: rocket listed           
+PASS  metadata: invalid name rejected    HTTP 200
+PASS    validation error                
+PASS  metadata: delete unknown id        HTTP 200
+PASS    not-found error                 
+PASS  metadata: deleteOneObject rocket   HTTP 200
+PASS    no error                        
+PASS  metadata: rocket removed          
+FAIL  rest: unauthenticated list         HTTP 403 (expected 401)
+PASS  rest: filtered ordered list        HTTP 200
+PASS    data.people envelope            
+PASS    totalCount present              
+PASS    pageInfo present                
+PASS  rest: createOne person             HTTP 201
+PASS    createPerson envelope           
+PASS    person id captured              
+PASS  rest: findOne person               HTTP 200
+PASS    data.person envelope            
+PASS  rest: updateOne person             HTTP 200
+PASS    updatePerson envelope           
+PASS    updated job title               
+PASS  rest: deleteOne person             HTTP 200
+PASS    deletePerson envelope           
+PASS  rest: soft-deleted person hidden   HTTP 404
+PASS  rest: create destroy target        HTTP 201
+PASS  rest: destroyOne person            HTTP 200
+PASS    destroyPerson envelope          
+PASS  rest: create restore target        HTTP 201
+PASS  rest: restore person               HTTP 200
+PASS    restorePerson envelope          
+PASS  rest: create groupBy target        HTTP 201
+PASS  rest: people groupBy               HTTP 200
+PASS    dimension envelope              
+PASS    totalCount per group            
+PASS  rest: unknown object rejected      HTTP 400
+PASS    unknown object message          
+PASS  rest: invalid limit rejected       HTTP 400
+PASS    limit error message             
+PASS  rest: invalid filter rejected      HTTP 400
+PASS    filter error message            
+PASS  rest: bulk delete empty filter rejected HTTP 400
+PASS    mandatory filter message        
+
+[sso]
+PASS  google start redirects when disabled HTTP 302
+PASS    google disabled message         
+PASS  google redirect redirects when disabled HTTP 302
+PASS    google disabled message on redirect
+PASS  microsoft start redirects when disabled HTTP 302
+PASS    microsoft disabled message      
+PASS  oidc login unknown idp redirects   HTTP 302
+PASS    oidc unknown idp message        
+PASS  oidc login malformed id redirects  HTTP 302
+PASS    oidc malformed id message       
+PASS  oidc callback without state redirects HTTP 302
+PASS    invalid state message           
+PASS  oidc callback unknown state redirects HTTP 302
+PASS    unknown state message           
+PASS  saml metadata renders              HTTP 200
+PASS    entity id is the login url      
+PASS    wants assertions signed         
+PASS    acs is the callback url         
+PASS  saml login unknown idp redirects   HTTP 302
+PASS    saml unknown idp message        
+PASS  saml callback unknown idp redirects HTTP 302
+PASS    saml callback unknown idp message
+PASS  sso exchange token redeems         HTTP 200
+PASS    workspace agnostic token present
+PASS  sso exchange token is single use   HTTP 400
+PASS    opaque invalid token error      
+PASS  unknown sso exchange token rejected HTTP 400
+PASS  sso session token resolves the user HTTP 200
+PASS    exchange user email             
+PASS  2fa sign up                        HTTP 201
+PASS    workspace present               
+PASS    user id present                 
+PASS  2fa login token                    HTTP 200
+PASS    login token minted              
+PASS  otp provision                      HTTP 200
+PASS    otpauth uri present             
+PASS    uri carries totp params         
+PASS    secret extracted                
+PASS  otp provision reuses pending secret HTTP 200
+PASS    same uri                        
+PASS  sign in while only pending         HTTP 200
+PASS    access token present            
+PASS  otp verify enrolls                 HTTP 200
+PASS    method id present               
+PASS    ten backup codes                
+PASS  backup code status                 HTTP 200
+PASS    ten remaining                   
+PASS  login token after enrollment       HTTP 200
+PASS    login token minted              
+PASS  exchange requires otp              HTTP 200
+PASS    no token issued while unverified
+PASS    verification required code      
+PASS  wrong otp rejected                 HTTP 400
+PASS    invalid otp code                
+PASS    login token survives failed otp 
+PASS  second wrong otp still invalid not throttled HTTP 400
+PASS  next step otp issues tokens        HTTP 200
+PASS    access token issued             
+PASS  otp replay rejected                HTTP 400
+PASS    replay is invalid otp           
+PASS    login token minted              
+PASS  backup code redeems login          HTTP 200
+PASS    tokens from backup code         
+PASS    no provisioning uri             
+PASS    login token minted              
+PASS  backup code works exactly once     HTTP 400
+PASS    invalid recovery code           
+PASS  recovery code for self rejected    HTTP 403
+PASS    target not allowed              
+PASS  backup codes regenerated           HTTP 200
+PASS    fresh code differs              
+PASS    fresh set counts ten            
+PASS    login token minted              
+PASS  revoked old code rejected          HTTP 400
+PASS  garbage recovery code rejected     HTTP 400
+PASS    invalid recovery code           
+PASS  2fa method disabled                HTTP 200
+PASS    success true                    
+PASS    backup codes gone               
+PASS    login token minted              
+PASS  exchange works after disable       HTTP 200
+PASS  verify without method rejected     HTTP 403
+PASS    method not found                
+PASS  authenticated provisioning         HTTP 200
+PASS    uri present                     
+PASS  wl admin sign up                   HTTP 201
+PASS    wl admin token                  
+PASS    wl admin user id                
+PASS  create second workspace            HTTP 201
+PASS    workspace login token           
+PASS    second workspace id             
+PASS    workspace ids differ            
+PASS  second workspace subdomain taken   HTTP 400
+PASS    taken error code                
+PASS  reserved subdomain rejected        HTTP 400
+PASS    invalid error code              
+PASS  workspace name required            HTTP 400
+PASS  workspace creation needs auth      HTTP 401
+PASS  exchange tokens for second workspace HTTP 200
+PASS    second workspace token          
+PASS  me shows the second workspace      HTTP 200
+PASS    second workspace in me          
+PASS  roles empty before activation      HTTP 200
+PASS    no roles yet                    
+PASS  activate second workspace          HTTP 200
+PASS    activation status               
+PASS  activation is idempotent           HTTP 200
+PASS  roles after activation             HTTP 200
+PASS    admin role seeded               
+PASS    member role seeded              
+PASS    custom application role seeded  
+PASS  wl other user sign up              HTTP 201
+PASS    other user present              
+PASS  impersonation start needs auth     HTTP 401
+PASS  impersonation without the admin role denied HTTP 403
+PASS    server level forbidden envelope 
+PASS  unknown target user workspace      HTTP 500
+PASS    target missing code             
+PASS  admin context reaches the self check HTTP 403
+PASS    self impersonation message      
+PASS  server level impersonation denied  HTTP 403
+PASS    server level message            
+PASS  non admin cannot impersonate       HTTP 403
+PASS    self impersonation forbidden envelope
+PASS  stop impersonation needs auth      HTTP 401
+PASS  stop without impersonation denied  HTTP 403
+PASS    not impersonating message       
+PASS  impersonation exchange rejects garbage HTTP 401
+PASS  wl api key created                 HTTP 201
+PASS  wl api key token minted            HTTP 200
+PASS  api keys cannot impersonate        HTTP 403
+PASS    api key message                 
+PASS  wl cookie sign up                  HTTP 201
+PASS    wl cookie session issued        
+PASS  cookie session creates a workspace HTTP 201
+PASS    cookie flow login token         
+PASS  cookie flow exchange into second workspace HTTP 200
+PASS    replacement cookie issued       
+PASS  cookie me shows the second workspace HTTP 200
+PASS    cookie second workspace in me   
+PASS  cookie stop without impersonation denied HTTP 403
+PASS    cookie not impersonating message
+PASS  roles listed                       HTTP 200
+PASS    admin role found                
+PASS  api key created                    HTTP 201
+PASS    key id present                  
+PASS  api key token minted               HTTP 200
+PASS    token present                   
+PASS  me rejects api key context         HTTP 200
+PASS    unauthenticated for api key     
+PASS  roles with api key token           HTTP 200
+PASS  api key revoked                    HTTP 200
+PASS    revokedAt set                   
+PASS  revoked api key rejected           HTTP 403
+PASS    revoked message                 
+PASS  expired key created                HTTP 201
+PASS  minting for expired key rejected   HTTP 403
+PASS    expired message                 
+PASS  short lived key created            HTTP 201
+PASS  short lived token minted           HTTP 200
+PASS  short lived token works            HTTP 200
+PASS  expired api key rejected           HTTP 403
+PASS    expired message                 
+PASS  api key with unknown role rejected HTTP 400
+PASS  api key creation needs auth        HTTP 401
+
+413 checks, 4 failures

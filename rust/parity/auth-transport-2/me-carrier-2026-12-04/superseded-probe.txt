@@ -1,0 +1,15 @@
+BOOT_READY=1
+COOKIE_A_len=48
+WS_ID_present=36
+{"data":{"currentUser":{"id":"2707ae20-c77d-4852-b8f1-41ec57834c61","email":"sup-222825@nudge.test","currentWorkspace":{"id":"5b63dcb1-9338-4ec3-9b3e-94f179afd00e"}}}}
+LOGIN_TOKEN_len=456
+COOKIE_B_len=48 differs=1
+--- metadata currentUser with SUPERSEDED cookie ---
+{"errors":[{"message":"Session was replaced by a newer sign-in.","extensions":{"subCode":"SESSION_SUPERSEDED","code":"INTERNAL_SERVER_ERROR"}}]}
+-n GET /rest/people (data plane) -> 
+http 401 {"statusCode":401,"messages":["Session was replaced by a newer sign-in."],"error":"SESSION_SUPERSEDED"}
+--- metadata currentUser with NEW cookie ---
+{"data":{"currentUser":{"id":"2707ae20-c77d-4852-b8f1-41ec57834c61","email":"sup-222825@nudge.test"}}}
+865d8c5e-9d3d-4c97-bcd3-329a2f793325|<hash>|t|SUPERSEDED
+a0a993e6-ff61-4c8e-948d-0b57fde926c5|<hash>|f|
+PROBE_DONE

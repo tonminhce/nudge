@@ -1,0 +1,6 @@
+REF type SendInvitations -> [('success', 'Boolean'), ('errors', 'NON_NULL'), ('result', 'NON_NULL')]
+REF type WorkspaceInvitation -> [('id', 'UUID'), ('email', 'String'), ('roleId', 'UUID'), ('expiresAt', 'DateTime')]
+REF dead-appTokenId http=200 data=None code=['GRAPHQL_VALIDATION_FAILED', 'GRAPHQL_VALIDATION_FAILED'] sub=[None, None] msg=Field "errors" must not have a selection since type "[String!]!" has n
+REF dead-appTokenId ANON http=200 code=['GRAPHQL_VALIDATION_FAILED', 'GRAPHQL_VALIDATION_FAILED'] sub=[None, None]
+REF { getRoles { 8 scalars } } -> http=200 rows=[{"id": "897ec20c-95c0-4ba7-84de-1d8b21d5f08a", "label": "Admin", "description": null, "icon": null, "isEditable": true, "canBeAssignedToUsers": true, "canAccessAllTools": false, "canUpdateAllSettings": true}, {"id": "b4bfc9ac-c78a-45f3-a398-542cec0da203", "la
+REF anonymous { getRoles } -> http=200 code=['UNAUTHENTICATED'] sub=['UNAUTHENTICATED']

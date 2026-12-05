@@ -1,0 +1,13 @@
+BOOT=ok pg=nudge_ui_parity secret_env=/tmp/nudge-server-ui-parity.env
+REF-MINT signIn http=200 workspaces=1
+REF-MINT getAuthTokensFromLoginToken http=200 PORT_TOKEN_len=590 type=ACCESS workspaceId_claim=True
+PORT workspace b5e6a7ac-bb94-4009-9659-129565c9de50 subdomain=ws-arolhryth7zrh8shtzk5jhv0w origin_for_root=http://ws-arolhryth7zrh8shtzk5jhv0w.localhost:3000 lookup_err=
+PORT POST /auth/login-token (parity token) -> http=200 ct=application/json; charset=utf-8 keys=['loginToken']
+PORT { getLoginTokenFromCredentials } -> http=200 keys=['loginToken'] loginToken=['expiresAt', 'token']
+PORT { getLoginTokenFromCredentials } with the loopback origin -> http=200 code=['UNAUTHENTICATED'] sub=['WORKSPACE_NOT_FOUND']
+PORT root-issued loginToken consumed by getAuthTokensFromLoginToken -> http=200 got_token=True len=590
+PAIR wrong-password: REST http=401 body={'statusCode': 401, 'messages': ['Wrong password.'], 'error': 'UNAUTHE | GRAPHQL http=200 code=['FORBIDDEN'] sub=['FORBIDDEN_EXCEPTION'] msg=Wrong password.
+PAIR unknown-email (anonymous root): GRAPHQL http=200 code=['UNAUTHENTICATED'] sub=['USER_NOT_FOUND'] msg=User not found
+PAIR anonymous: REST http=200 ct=application/json; charset=utf-8 | GRAPHQL http=200 code=[]
+CONTROL registered-guard GET /auth/roles -> http=200
+BOOT_STOPPED=1

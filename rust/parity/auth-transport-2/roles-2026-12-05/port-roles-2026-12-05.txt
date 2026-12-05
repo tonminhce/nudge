@@ -1,0 +1,16 @@
+BOOT=ok pg=nudge_ui_parity secret_env=/tmp/nudge-server-ui-parity.env
+MINT getAuthTokensFromLoginToken http=200 ACCESS_len=590
+PORT GET /auth/roles -> http=200 ct=application/json; charset=utf-8 body={'roles': [{'id': '60e37be9-baec-43f0-bf20-344c34f81684', 'label': 'Admin'}, {'id': 'a2f9d57d-5449-4a7c-821a-1d1ca1cce8a5', 'label': 'Member'}]}
+PORT { getRoles { 8 scalars } } -> http=200 rows=2 first={"id": "60e37be9-baec-43f0-bf20-344c34f81684", "label": "Admin", "description": null, "icon": null, "isEditable": true, "canBeAssignedToUsers": true, "canAccessAllTools": false, "canUpdateAllSettings": true}
+PORT { getRoles { id label } } -> http=200 rows=[{"id": "60e37be9-baec-43f0-bf20-344c34f81684", "label": "Admin"}, {"id": "a2f9d57d-5449-4a7c-821a-1d1ca1cce8a5", "label": "Member"}]
+PORT anonymous { getRoles } -> http=200 code=['UNAUTHENTICATED'] sub=['UNAUTHENTICATED']
+PORT POST /auth/api-keys -> http=201 key_id_present=True
+PORT POST /auth/api-keys/token -> http=200 token_len=444
+KEY REST /auth/roles (valid key) -> http=200 body={'roles': [{'id': '60e37be9-baec-43f0-bf20-344c34f81684', 'label': 'Admin'}, {'id': 'a2f9d57d-5449-4a7c-821a-1d1ca1cce8a
+KEY { getRoles } (valid key) -> http=200 rows=2 code=[]
+KEY { currentUser } (valid key) -> http=200 code=['UNAUTHENTICATED']
+PORT POST /auth/api-keys/revoke -> http=200
+KEY REST /auth/roles (revoked) -> http=403 msg={'statusCode': 403, 'messages': ['This API Key is revoked'], 'error': 'FORBIDDEN_EXCEPTION'}
+KEY { getRoles } (revoked) -> http=200 code=['FORBIDDEN'] sub=['FORBIDDEN_EXCEPTION'] msg=This API Key is revoked
+KEY { currentWorkspace } (revoked) -> http=200 code=['FORBIDDEN'] msg=This API Key is revoked
+BOOT_STOPPED=1

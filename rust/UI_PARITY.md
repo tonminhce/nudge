@@ -12730,6 +12730,46 @@ workspace from `origin`, and `workspace_labels_from_origin` only recognises a `w
 label, so localhost and IP origins resolve no workspace and the harness workspaces are unreachable
 through it.
 
+### Moved, 2026-12-04 late session: the `/auth/me` identity family (16 call sites, route dropped)
+
+Line numbers in the table above refer to tip `b0aaf6a2`; the census below is re-measured on
+`6becd47c` → this worktree. Full evidence, including the two-sided capture, is in
+`rust/parity/auth-transport-2/me-carrier-2026-12-04/NOTE.md`.
+
+The `/auth/me` registration is deleted (`auth/routes.rs`: 11 → 10 `.route()` sites, 39 → 38 across
+`crates/server/src/auth/**`) together with its handler, so the port now answers `404 Cannot GET
+/auth/me` for the path with and without a bearer, while the still-registered controls answer 401
+(`/auth/roles`) and 403 (`/rest/people`).
+
+Two premises this section carried are corrected by that capture:
+
+* **Cookie transport is not a blocker for an identity READ.** The claim at "Blocked, session-cookie
+  transport" was that a leg reading a `twenty-session` cookie "cannot be answered by the metadata
+  plane at all". Measured: `POST /metadata { currentUser { id email } }` with
+  `cookie: twenty-session=sess_…`, `x-twenty-session-cookie: 1` and an allowed `origin` returns
+  `200 data` for the cookie's user. What the metadata plane cannot do is **issue** a `Set-Cookie`, so
+  the residual cookie blocker is `SET_COOKIE`-producing legs (`/auth/sign-up`, `/auth/login-token`,
+  `/auth/tokens`), not cookie-consuming reads. 14 of the 31 sites in that bucket were `/auth/me`
+  reads and moved; 17 remain.
+* **The token-shape bucket is empty.** `sso.inc.sh:111` and `workspace-lifecycle.inc.sh:42` moved:
+  the SSO workspace-agnostic token is proved by its own refusal contract on the metadata plane
+  (`code FORBIDDEN` / subCode `WORKSPACE_NOT_DEFINED`, i.e. authenticated but unscoped) plus a live
+  `renewToken` round trip, and the pre-activation workspace-scope claim rides `currentWorkspace`
+  (reads `core.workspace` only, so it resolves before the workspace schema exists) rather than
+  `currentUser`.
+
+| metadata root | call sites | was | files |
+| --- | --- | --- | --- |
+| `currentUser` | 13 | `/auth/me` | `rust/tools/auth-e2e.sh` (7), `rust/tools/e2e/account-tokens.inc.sh` (2), `rust/tools/e2e/impersonation-success.inc.sh` (3), `rust/tools/e2e/sso.inc.sh` (1) |
+| `currentWorkspace` | 3 | `/auth/me` | `rust/tools/auth-e2e.sh` (1, the workspace-id extraction), `rust/tools/e2e/workspace-lifecycle.inc.sh` (2) |
+| `currentUserSessions` | 2 | the REST `authContext.isImpersonating` node | `rust/tools/e2e/impersonation-success.inc.sh` (the flag the deleted handler synthesised) |
+
+One refusal leg had to name a different carrier field instead of a status: the superseded session
+answers REST `401 SESSION_SUPERSEDED` but metadata `code INTERNAL_SERVER_ERROR` with subCode
+`SESSION_SUPERSEDED` and the same message. The leg asserts the message plus the subCode (measured in
+`superseded-probe.txt`), which keeps the decision; the `INTERNAL_SERVER_ERROR` mapping is the metadata
+plane owner's question, not mine to change.
+
 ### Blocked, replacement root is a stub (81 call sites)
 
 `dispatch_public` falls through to `anonymous_stub_answer` for every name outside the table above

@@ -1,0 +1,20 @@
+BOOT=ok bin=/tmp/nudge-target-auth-transport/debug/nudge-server pg=nudge_ui_parity
+MINT_VIA=tools/mint-port-token.py rc=0 ['workspace b5e6a7ac-bb94-4009-9659-129565c9de50 token len 590 -> /tmp/at-pair-mint.json']
+MINT token_len=590
+COUNT-before   http=200 rows={'errors': [{'message': 'Missing authentication token', 'extensions': {'subCode'
+authed       http=200 invitations=[]
+
+=== the literals the reference was given ===
+ref-dead-literal   00000000-dead-4000-8000-000000000000     http=200 code=INTERNAL_SERVER_ERROR subCode=INVALID_INVITATION present=True ufm="There is an issue with your invitation. Please try again." msg=Invalid appToken
+random-v4          db7289c5-70d4-462a-9575-08c621b2fa2e     http=200 code=INTERNAL_SERVER_ERROR subCode=INVALID_INVITATION present=True ufm="There is an issue with your invitation. Please try again." msg=Invalid appToken
+nil-uuid           00000000-0000-0000-0000-000000000000     http=200 code=INTERNAL_SERVER_ERROR subCode=INVALID_INVITATION present=True ufm="There is an issue with your invitation. Please try again." msg=Invalid appToken
+non-uuid           not-a-uuid                               http=200 code=INTERNAL_SERVER_ERROR subCode=None present=False ufm="An error occurred." msg=invalid input syntax for type uuid: "not-a-uuid"
+empty-string                                                http=200 code=INTERNAL_SERVER_ERROR subCode=None present=False ufm="An error occurred." msg=invalid input syntax for type uuid: ""
+
+=== argument-shape legs ===
+missing-arg        -                                        http=200 code=GRAPHQL_VALIDATION_FAILED subCode=None present=False ufm=null msg=Field "resendWorkspaceInvitation" argument "appTokenId" of type "Strin
+delete-with-sel    00000000-dead-4000-8000-000000000000     http=200 code=GRAPHQL_VALIDATION_FAILED subCode=None present=False ufm=null msg=Field "deleteWorkspaceInvitation" must not have a selection since type
+delete-plain       00000000-dead-4000-8000-000000000000     http=200 data={'deleteWorkspaceInvitation': 'error'} errors=no-errors data={'deleteWorkspaceInvitation': 'error'}
+anonymous          00000000-dead-4000-8000-000000000000     http=200 code=UNAUTHENTICATED subCode=UNAUTHENTICATED present=True ufm="You must be authenticated to perform this action." msg=Missing authentication token
+COUNT-after    http=200 rows={'errors': [{'message': 'Missing authentication token', 'extensions': {'subCode'
+BOOT_STOPPED=1

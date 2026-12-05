@@ -97,7 +97,9 @@ e2e_psql_run -q \
 post /auth/sso/exchange-token "{\"ssoExchangeToken\":\"$SSO_EXCHANGE_TOKEN\"}"
 check "sso exchange token redeems" 200 "$STATUS"
 SSO_AGNOSTIC_TOKEN="$(extract accessToken)"
+SSO_REFRESH_TOKEN="$(extract refreshToken)"
 check_value "  workspace agnostic token present" "$([ -n "$SSO_AGNOSTIC_TOKEN" ] && echo 1 || echo 0)"
+check_value "  refresh token present" "$([ -n "$SSO_REFRESH_TOKEN" ] && echo 1 || echo 0)"
 
 post /auth/sso/exchange-token "{\"ssoExchangeToken\":\"$SSO_EXCHANGE_TOKEN\"}"
 check "sso exchange token is single use" 400 "$STATUS"
@@ -106,10 +108,16 @@ check_value "  opaque invalid token error" "$([ "$(error_code)" = "INVALID_INPUT
 post /auth/sso/exchange-token "{\"ssoExchangeToken\":\"$(printf 'a%.0s' $(seq 1 64))\"}"
 check "unknown sso exchange token rejected" 400 "$STATUS"
 
-# Blocked: metadata currentUser answers FORBIDDEN/WORKSPACE_NOT_DEFINED for a workspace-agnostic
-# app token, where REST /auth/me resolves the user (measured 2026-12-04, see UI_PARITY auth-transport-2).
-get /auth/me -H "authorization: Bearer $SSO_AGNOSTIC_TOKEN"
-check "sso session token resolves the user" 200 "$STATUS"
-check_value "  exchange user email" "$(printf '%s' "$BODY" | grep -c "$SSO_EXCHANGE_EMAIL")"
+# The metadata plane authenticates a workspace-agnostic app token but cannot address a workspace
+# with it (currentUser/currentWorkspace both need the workspaceId claim), so the credential's own
+# validity is proved by renewToken carrying the pair and the scope gap is asserted explicitly.
+md_current_user -H "authorization: Bearer $SSO_AGNOSTIC_TOKEN"
+check "sso agnostic token authenticates on metadata" 200 "$STATUS"
+check_value "  agnostic token lacks a workspace" "$([ "$(graphql_error_code)" = "FORBIDDEN" ] && echo 1 || echo 0)"
+check_value "  workspace not defined subCode" "$([ "$(error_sub_code)" = "WORKSPACE_NOT_DEFINED" ] && echo 1 || echo 0)"
+
+md_renew "$SSO_REFRESH_TOKEN"
+check "sso credential renews on the metadata plane" 200 "$STATUS"
+check_value "  renewal mints a refresh token" "$([ -n "$(md_token_field refreshToken)" ] && echo 1 || echo 0)"
 
 rm -f "$sso_hdrs"

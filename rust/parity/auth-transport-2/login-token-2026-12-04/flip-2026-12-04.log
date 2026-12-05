@@ -1,0 +1,11 @@
+== BASELINE (route dropped) ==
+
+== BASELINE rc=0 ==
+test auth::routes::tests::the_check_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_current_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_credentials_to_login_token_flow_is_routed_on_the_metadata_plane_only ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2670 filtered out; finished in 0.00s
+BASELINE rc=0 failed_lines=0 result_lines=1
+== FLIP A: re-register /auth/login-token with the surviving sign_out handler ==
+20:        .route("/auth/login-token", post(sign_out))
+381:            !router.contains("/auth/login-token"),

@@ -1,0 +1,32 @@
+BOOT_READY=1
+PORT_TOKEN_len=590 COOKIE_len=48 type=ACCESS workspaceId_claim=True
+== PORT: the REST identity route is gone ==
+GET  /auth/me (no token)    -> http 404 ct application/json; charset=utf-8
+{"message":"Cannot GET /auth/me","error":"Not Found","statusCode":404}
+GET  /auth/me (parity token)-> http 404 ct application/json; charset=utf-8
+{"message":"Cannot GET /auth/me","error":"Not Found","statusCode":404}
+POST /auth/me (parity token)-> http 404
+{"message":"Cannot POST /auth/me","error":"Not Found","statusCode":404}
+GET  /auth/roles (control, still registered) -> http 401
+GET  /rest/people (control, still registered) -> http 403
+
+== PORT: the replacement roots answer on the metadata plane ==
+  bearer { currentUser { id email currentWorkspace { id } } } ->
+    {"data":{"currentUser":{"id":"357454f2-64d3-46a9-88e4-59e48f8efbc4","email":"carrier-222438@nudge.test","currentWorkspace":{"id":"417b4178-2320-47ea-b66e-ec98eed5a1e2"}}}}
+  bearer { currentWorkspace { id } } ->
+    {"data":{"currentWorkspace":{"id":"417b4178-2320-47ea-b66e-ec98eed5a1e2"}}}
+  bearer { currentUserSessions { id isImpersonating isCurrent } } ->
+    {"data":{"currentUserSessions":[{"id":"53605c1e-e130-4fbd-b861-5cba9ab4e54f","isImpersonating":false,"isCurrent":true}]}}
+  cookie+opt-in { currentUser { id email } } ->
+    {"data":{"currentUser":{"id":"357454f2-64d3-46a9-88e4-59e48f8efbc4","email":"carrier-222438@nudge.test"}}}
+
+== REFERENCE (read-only) ==
+GET  /auth/me -> http 404
+{"message":"Cannot GET /auth/me","error":"Not Found","statusCode":404}
+  unauthenticated { currentUser { id } } ->
+    {"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+  unauthenticated { currentWorkspace { id } } ->
+    {"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+  unauthenticated { currentUserSessions { id } } ->
+    {"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+CAPTURE_DONE

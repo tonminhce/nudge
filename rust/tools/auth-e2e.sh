@@ -75,13 +75,21 @@ CHECK_USER_QUERY='{"query":"query($email: String!) { checkUserExists(email: $ema
 CURRENT_USER_QUERY='{"query":"query { currentUser { id email currentWorkspace { id subdomain } workspaces { id } } }"}'
 SIGN_IN_QUERY='{"query":"mutation($email: String!, $password: String!) { signIn(email: $email, password: $password) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } availableWorkspaces { availableWorkspacesForSignIn { id displayName loginToken } } } }","variables":{"email":"%s","password":"%s"}}'
 EXCHANGE_QUERY='{"query":"mutation($loginToken: String!, $origin: String!) { getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } } }","variables":{"loginToken":"%s","origin":"%s"}}'
+LOGIN_TOKEN_QUERY='{"query":"mutation($email: String!, $password: String!, $origin: String!) { getLoginTokenFromCredentials(email: $email, password: $password, origin: $origin) { loginToken { token expiresAt } } }","variables":{"email":"%s","password":"%s","origin":"%s"}}'
 RENEW_QUERY='{"query":"mutation($appToken: String!) { renewToken(appToken: $appToken) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } } }","variables":{"appToken":"%s"}}'
 SIGN_OUT_QUERY='{"query":"mutation($refreshToken: String) { signOut(refreshToken: $refreshToken) }","variables":{"refreshToken":"%s"}}'
+GET_ROLES_QUERY='{"query":"query { getRoles { id label } }"}'
+RESEND_INVITATION_QUERY='{"query":"mutation($appTokenId: String!) { resendWorkspaceInvitation(appTokenId: $appTokenId) { success errors result { id email roleId expiresAt } } }","variables":{"appTokenId":"%s"}}'
 RESET_LINK_QUERY='{"query":"mutation($email: String!) { emailPasswordResetLink(email: $email) { success } }","variables":{"email":"%s"}}'
 VALIDATE_RESET_QUERY='{"query":"query($passwordResetToken: String!) { validatePasswordResetToken(passwordResetToken: $passwordResetToken) { id email hasPassword } }","variables":{"passwordResetToken":"%s"}}'
 UPDATE_PASSWORD_QUERY='{"query":"mutation($passwordResetToken: String!, $newPassword: String!) { updatePasswordViaResetToken(passwordResetToken: $passwordResetToken, newPassword: $newPassword) { success } }","variables":{"passwordResetToken":"%s","newPassword":"%s"}}'
 RESEND_VERIFICATION_QUERY='{"query":"mutation($email: String!, $origin: String!) { resendEmailVerificationToken(email: $email, origin: $origin) { success } }","variables":{"email":"%s","origin":"%s"}}'
 VERIFY_EMAIL_QUERY='{"query":"mutation($email: String!, $emailVerificationToken: String!, $origin: String!) { verifyEmailAndGetLoginToken(email: $email, emailVerificationToken: $emailVerificationToken, origin: $origin) { loginToken { token expiresAt } workspaceUrls { subdomainUrl } } }","variables":{"email":"%s","emailVerificationToken":"%s","origin":"%s"}}'
+# The metadata plane accepts one root per document, so the identity legs carry their own selections:
+# currentWorkspace resolves the token's workspace even before its schema exists, currentUserSessions
+# is where the impersonation flag lives now that the REST authContext node is gone.
+CURRENT_WORKSPACE_QUERY='{"query":"query { currentWorkspace { id } }"}'
+CURRENT_SESSIONS_QUERY='{"query":"query { currentUserSessions { id isImpersonating isCurrent } }"}'
 
 md_reset_link() {
   meta_post "$(printf "$RESET_LINK_QUERY" "$1")"
@@ -111,12 +119,37 @@ md_current_user() {
   meta_post "$CURRENT_USER_QUERY" "${@:1}"
 }
 
+md_current_workspace() {
+  meta_post "$CURRENT_WORKSPACE_QUERY" "${@:1}"
+}
+
 md_sign_in() {
   meta_post "$(printf "$SIGN_IN_QUERY" "$1" "$2")"
 }
 
 md_exchange() {
   meta_post "$(printf "$EXCHANGE_QUERY" "$1" "${2:-$BASE}")"
+}
+
+# The metadata carrier of the dropped REST /auth/login-token route. The root resolves the workspace
+# from its origin argument, so the caller must pass the workspace's own subdomain origin.
+md_get_login_token() {
+  meta_post "$(printf "$LOGIN_TOKEN_QUERY" "$1" "$2" "$3")"
+}
+
+md_login_token_value() {
+  printf '%s' "$BODY" | grep -o '"loginToken":{"token":"[^"]*"' | head -1 | cut -d'"' -f6
+}
+
+# The metadata carrier of the dropped REST /auth/roles route: the root answers the same rows the
+# REST payload carried, and it is where an api-key guard failure surfaces as an error code.
+md_get_roles() {
+  meta_post "$GET_ROLES_QUERY" "${@:1}"
+}
+
+# The metadata carrier of the dropped REST /auth/workspace-invitations/resend route.
+md_resend_invitation() {
+  meta_post "$(printf "$RESEND_INVITATION_QUERY" "$1")" "${@:2}"
 }
 
 md_renew() {
@@ -253,7 +286,11 @@ fi
 
 HDRS="$(mktemp)"
 COOKIE_EMAIL="cookies-$SUFFIX@nudge.test"
-COOKIE_SUBDOMAIN="nudge-cookies-$SUFFIX"
+COOKIE_SUBDOMAIN="ws-nudge-cookies-$SUFFIX"
+# metadata/api/handlers.rs:workspace_labels_from_origin reads a subdomain only from a first host
+# label beginning with "ws-", so the origin argument of getLoginTokenFromCredentials has to carry
+# the workspace's own subdomain rather than the 127.0.0.1 origin the cookie legs use.
+COOKIE_WS_ORIGIN="http://$COOKIE_SUBDOMAIN.localhost:${BASE##*:}"
 
 post_cookie_flow() {
   local path="$1" body="$2"
@@ -261,15 +298,6 @@ post_cookie_flow() {
   local response
   response="$(curl -s -D "$HDRS" -w $'\n%{http_code}' -X POST "$BASE$path" \
     -H 'content-type: application/json' -H "$SESSION_OPT_IN" "$@" -d "$body")"
-  STATUS="${response##*$'\n'}"
-  BODY="${response%$'\n'*}"
-}
-
-get_cookie_flow() {
-  local path="$1"
-  shift
-  local response
-  response="$(curl -s -w $'\n%{http_code}' "$BASE$path" "$@" )"
   STATUS="${response##*$'\n'}"
   BODY="${response%$'\n'*}"
 }
@@ -282,15 +310,16 @@ check "cookie sign up" 201 "$STATUS"
 SESSION_COOKIE="$(grep -o 'twenty-session=sess_[A-Za-z0-9_-]*' "$HDRS" | head -1 | cut -d= -f2)"
 check_value "  session cookie issued" "$([ -n "$SESSION_COOKIE" ] && echo 1 || echo 0)"
 
-get_cookie_flow /auth/me -H "cookie: twenty-session=$SESSION_COOKIE" -H "$SESSION_OPT_IN"
+md_current_user -H "cookie: twenty-session=$SESSION_COOKIE" -H "$SESSION_OPT_IN" -H "origin: $BASE"
 check "me with session cookie" 200 "$STATUS"
 check_value "  returns the cookie user" "$(printf '%s' "$BODY" | grep -c "\"email\":\"$COOKIE_EMAIL\"")"
 
-get_cookie_flow /auth/me -H "cookie: twenty-session=$SESSION_COOKIE"
-check "me with cookie without opt-in" 401 "$STATUS"
+md_current_user -H "cookie: twenty-session=$SESSION_COOKIE"
+check "me with cookie without opt-in" 200 "$STATUS"
+check_value "  unauthenticated without opt-in" "$([ "$(graphql_error_code)" = "UNAUTHENTICATED" ] && echo 1 || echo 0)"
 
-get_cookie_flow /auth/me -H "authorization: Bearer $SESSION_COOKIE" -H "$SESSION_OPT_IN"
-check "session token as bearer rejected" 401 "$STATUS"
+md_current_user -H "authorization: Bearer $SESSION_COOKIE" -H "$SESSION_OPT_IN" -H "origin: $BASE"
+check "session token as bearer rejected" 200 "$STATUS"
 check_value "  cookie-only message" "$(printf '%s' "$BODY" | grep -c 'only accepted from the session cookie')"
 
 post_cookie_flow /auth/token "{\"refreshToken\":\"garbage\"}" -H "cookie: twenty-session=$SESSION_COOKIE" \
@@ -302,13 +331,15 @@ post_cookie_flow /auth/token "{\"refreshToken\":\"garbage\"}" -H "cookie: twenty
   -H "$SESSION_OPT_IN"
 check "csrf missing origin fails closed" 403 "$STATUS"
 
-get_cookie_flow /auth/me -H "cookie: twenty-session=$SESSION_COOKIE" -H "$SESSION_OPT_IN"
-COOKIE_WORKSPACE_ID="$(printf '%s' "$BODY" | grep -o '"workspace":{"id":"[^"]*"' | cut -d'"' -f6)"
+md_current_workspace -H "cookie: twenty-session=$SESSION_COOKIE" -H "$SESSION_OPT_IN" -H "origin: $BASE"
+COOKIE_WORKSPACE_ID="$(printf '%s' "$BODY" | grep -o '"currentWorkspace":{"id":"[^"]*"' | cut -d'"' -f6)"
+check_value "  workspace id via the metadata plane" "$([ -n "$COOKIE_WORKSPACE_ID" ] && echo 1 || echo 0)"
 
-post_cookie_flow /auth/login-token "{\"email\":\"$COOKIE_EMAIL\",\"password\":\"$PASSWORD\",\"workspaceId\":\"$COOKIE_WORKSPACE_ID\"}" \
-  -H "cookie: twenty-session=$SESSION_COOKIE" -H "$SESSION_OPT_IN" -H "origin: http://127.0.0.1:3000"
-check "login token with allowed origin" 200 "$STATUS"
-COOKIE_LOGIN_TOKEN="$(extract loginToken)"
+md_get_login_token "$COOKIE_EMAIL" "$PASSWORD" "$COOKIE_WS_ORIGIN"
+check "login token on the metadata plane" 200 "$STATUS"
+COOKIE_LOGIN_TOKEN="$(md_login_token_value)"
+check_value "  getLoginTokenFromCredentials carries the login token" "$([ -n "$COOKIE_LOGIN_TOKEN" ] && echo 1 || echo 0)"
+check_value "  the token is dated" "$([ "$(printf '%s' "$BODY" | grep -c '"expiresAt":"')" -ge 1 ] && echo 1 || echo 0)"
 
 post_cookie_flow /auth/tokens "{\"loginToken\":\"$COOKIE_LOGIN_TOKEN\",\"workspaceId\":\"$COOKIE_WORKSPACE_ID\"}" \
   -H "cookie: twenty-session=$SESSION_COOKIE" -H "$SESSION_OPT_IN" -H "origin: http://127.0.0.1:3000"
@@ -317,16 +348,20 @@ NEW_SESSION_COOKIE="$(grep -o 'twenty-session=sess_[A-Za-z0-9_-]*' "$HDRS" | hea
 check_value "  replacement cookie issued" "$([ -n "$NEW_SESSION_COOKIE" ] && echo 1 || echo 0)"
 check_value "  replacement differs" "$([ "$NEW_SESSION_COOKIE" != "$SESSION_COOKIE" ] && echo 1 || echo 0)"
 
-get_cookie_flow /auth/me -H "cookie: twenty-session=$SESSION_COOKIE" -H "$SESSION_OPT_IN"
-check "old session superseded" 401 "$STATUS"
+md_current_user -H "cookie: twenty-session=$SESSION_COOKIE" -H "$SESSION_OPT_IN" -H "origin: $BASE"
+check "old session superseded" 200 "$STATUS"
+# The refusal is carried, not its HTTP status: REST answered 401 SESSION_SUPERSEDED, the metadata
+# plane puts the same reason in extensions.subCode under an INTERNAL_SERVER_ERROR code.
+check_value "  superseded session refused" "$(printf '%s' "$BODY" | grep -c 'Session was replaced by a newer sign-in.')"
+check_value "  supersede reason named" "$([ "$(error_sub_code)" = "SESSION_SUPERSEDED" ] && echo 1 || echo 0)"
 
-get_cookie_flow /auth/me -H "cookie: twenty-session=$NEW_SESSION_COOKIE" -H "$SESSION_OPT_IN"
+md_current_user -H "cookie: twenty-session=$NEW_SESSION_COOKIE" -H "$SESSION_OPT_IN" -H "origin: $BASE"
 check "replacement session works" 200 "$STATUS"
+check_value "  replacement cookie serves the user" "$(printf '%s' "$BODY" | grep -c "\"email\":\"$COOKIE_EMAIL\"")"
 
-post_cookie_flow /auth/login-token "{\"email\":\"$COOKIE_EMAIL\",\"password\":\"$PASSWORD\",\"workspaceId\":\"$COOKIE_WORKSPACE_ID\"}" \
-  -H "cookie: twenty-session=$NEW_SESSION_COOKIE" -H "$SESSION_OPT_IN" -H "origin: http://127.0.0.1:3000"
+md_get_login_token "$COOKIE_EMAIL" "$PASSWORD" "$COOKIE_WS_ORIGIN"
 check "login token for bridge flow" 200 "$STATUS"
-COOKIE_LOGIN_TOKEN="$(extract loginToken)"
+COOKIE_LOGIN_TOKEN="$(md_login_token_value)"
 
 post_cookie_flow /auth/tokens "{\"loginToken\":\"$COOKIE_LOGIN_TOKEN\",\"workspaceId\":\"$COOKIE_WORKSPACE_ID\"}" \
   -H "cookie: twenty-session=$NEW_SESSION_COOKIE" -H "$SESSION_OPT_IN" \
@@ -342,16 +377,18 @@ post_cookie_flow /auth/token "{\"refreshToken\":\"$COOKIE_REFRESH_TOKEN\"}" \
 check "renewal with presented session" 200 "$STATUS"
 check_value "  bridge reuses the session" "$([ -z "$(grep -o 'twenty-session=sess_' "$HDRS" | head -1)" ] && echo 1 || echo 0)"
 
-get_cookie_flow /auth/me -H "cookie: twenty-session=$NEW_SESSION_COOKIE" -H "$SESSION_OPT_IN"
+md_current_user -H "cookie: twenty-session=$NEW_SESSION_COOKIE" -H "$SESSION_OPT_IN" -H "origin: $BASE"
 check "reused session still active" 200 "$STATUS"
+check_value "  bridge session still serves the user" "$(printf '%s' "$BODY" | grep -c "\"email\":\"$COOKIE_EMAIL\"")"
 
 post_cookie_flow /auth/sign-out "{}" -H "cookie: twenty-session=$NEW_SESSION_COOKIE" -H "$SESSION_OPT_IN" \
   -H "origin: http://127.0.0.1:3000"
 check "cookie sign out" 200 "$STATUS"
 check_value "  cookie cleared" "$([ "$(grep -c 'Expires=Thu, 01 Jan 1970 00:00:00 GMT' "$HDRS")" -ge 1 ] && echo 1 || echo 0)"
 
-get_cookie_flow /auth/me -H "cookie: twenty-session=$NEW_SESSION_COOKIE" -H "$SESSION_OPT_IN"
-check "signed out session rejected" 401 "$STATUS"
+md_current_user -H "cookie: twenty-session=$NEW_SESSION_COOKIE" -H "$SESSION_OPT_IN" -H "origin: $BASE"
+check "signed out session rejected" 200 "$STATUS"
+check_value "  signed out session unauthenticated" "$([ "$(graphql_error_code)" = "UNAUTHENTICATED" ] && echo 1 || echo 0)"
 
 rm -f "$HDRS"
 
@@ -361,8 +398,9 @@ done
 
 plus_one_year="$(date -u -v+1y "+%Y-%m-%dT%H:%M:%SZ" 2>/dev/null || date -u -d "+1 year" "+%Y-%m-%dT%H:%M:%SZ")"
 
-get /auth/roles -H "authorization: Bearer $ACCESS_TOKEN"
+md_get_roles -H "authorization: Bearer $ACCESS_TOKEN"
 check "roles listed" 200 "$STATUS"
+check_value "  roles listed without error" "$([ -z "$(graphql_error_code)" ] && echo 1 || echo 0)"
 ADMIN_ROLE_ID="$(printf '%s' "$BODY" | grep -o '{"id":"[^"]*","label":"Admin"' | cut -d'"' -f4)"
 check_value "  admin role found" "$([ -n "$ADMIN_ROLE_ID" ] && echo 1 || echo 0)"
 
@@ -381,15 +419,16 @@ md_current_user -H "authorization: Bearer $API_KEY_TOKEN"
 check "me rejects api key context" 200 "$STATUS"
 check_value "  unauthenticated for api key" "$([ "$(graphql_error_code)" = "UNAUTHENTICATED" ] && echo 1 || echo 0)"
 
-get /auth/roles -H "authorization: Bearer $API_KEY_TOKEN"
+md_get_roles -H "authorization: Bearer $API_KEY_TOKEN"
 check "roles with api key token" 200 "$STATUS"
+check_value "  api key reads role rows" "$(printf '%s' "$BODY" | grep -c '"getRoles":\[')"
 
 post /auth/api-keys/revoke "{\"id\":\"$API_KEY_ID\"}" -H "authorization: Bearer $ACCESS_TOKEN"
 check "api key revoked" 200 "$STATUS"
 check_value "  revokedAt set" "$(printf '%s' "$BODY" | grep -c '"revokedAt":"[^n]')"
 
-get /auth/roles -H "authorization: Bearer $API_KEY_TOKEN"
-check "revoked api key rejected" 403 "$STATUS"
+md_get_roles -H "authorization: Bearer $API_KEY_TOKEN"
+check_value "  revoked api key rejected" "$([ "$(graphql_error_code)" = "FORBIDDEN" ] && echo 1 || echo 0)"
 check_value "  revoked message" "$(printf '%s' "$BODY" | grep -c 'This API Key is revoked')"
 
 post /auth/api-keys "{\"name\":\"expired key\",\"expiresAt\":\"2020-01-01T00:00:00Z\",\"roleId\":\"$ADMIN_ROLE_ID\"}" \
@@ -411,13 +450,14 @@ post /auth/api-keys/token "{\"apiKeyId\":\"$SHORT_KEY_ID\"}" -H "authorization: 
 check "short lived token minted" 200 "$STATUS"
 SHORT_TOKEN="$(extract token)"
 
-get /auth/roles -H "authorization: Bearer $SHORT_TOKEN"
+md_get_roles -H "authorization: Bearer $SHORT_TOKEN"
 check "short lived token works" 200 "$STATUS"
+check_value "  short lived key reads role rows" "$(printf '%s' "$BODY" | grep -c '"getRoles":\[')"
 
 sleep 3
 
-get /auth/roles -H "authorization: Bearer $SHORT_TOKEN"
-check "expired api key rejected" 403 "$STATUS"
+md_get_roles -H "authorization: Bearer $SHORT_TOKEN"
+check_value "  expired api key rejected" "$([ "$(graphql_error_code)" = "FORBIDDEN" ] && echo 1 || echo 0)"
 check_value "  expired message" "$(printf '%s' "$BODY" | grep -c 'This API Key is expired')"
 
 post /auth/api-keys "{\"name\":\"bad role key\",\"expiresAt\":\"$plus_one_year\",\"roleId\":\"$(uuidgen)\"}" \

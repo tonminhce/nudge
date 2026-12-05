@@ -1,0 +1,27 @@
+BOOT=ok bin=/tmp/nudge-target-auth-transport/debug/nudge-server pg=nudge_ui_parity
+MINT_VIA=tools/mint-port-token.py rc=0 ['workspace b5e6a7ac-bb94-4009-9659-129565c9de50 token len 590 -> /tmp/at-pair-mint.json']
+MINT token_len=590
+
+=== dropped paths (expect 404, json/plain — never a 200 shell) ===
+404  /auth/roles                              ct=application/json; charset=utf- body={"message": "Cannot GET /auth/roles", "error": "Not Found", "statusCode": 404}
+404  /auth/me                                 ct=application/json; charset=utf- body={"message": "Cannot GET /auth/me", "error": "Not Found", "statusCode": 404}
+404  /auth/login-token                        ct=application/json; charset=utf- body={"message": "Cannot POST /auth/login-token", "error": "Not Found", "statusCode": 404}
+404  /auth/workspace-invitations/resend       ct=application/json; charset=utf- body={"message": "Cannot POST /auth/workspace-invitations/resend", "error": "Not Found", "statu
+
+=== surviving neighbours (expect a handler answer, not 404) ===
+200  /auth/sign-out                           body={"success": true}
+422  /auth/api-keys                           body=Failed to deserialize the JSON body into the target type: missing field `name` a
+422  /auth/workspace-invitations/delete       body=Failed to deserialize the JSON body into the target type: missing field `appToke
+200  /auth/otp/backup-codes/status            body={"remainingBackupCodeCount": 0}
+200  /auth/apps/client-metadata.json          body={"client_id": "http://127.0.0.1:3000/auth/apps/client-metadata.json", "client_na
+
+=== carriers for the dropped capabilities ===
+PORT { getRoles { id label } } http=200 rows=2 codes=[]
+PORT resendWorkspaceInvitation(dead) http=200 codes=['INTERNAL_SERVER_ERROR'] sub=[None] msg=invalid input syntax for type uuid: "dead-token-value"
+PORT { currentUser { id email } } http=200 shaped=True codes=[]
+PORT { currentUser } anonymous http=200 codes=['UNAUTHENTICATED'] sub=['UNAUTHENTICATED']
+PORT { getLoginTokenFromCredentials } anonymous http=200 loginToken_keys=- codes=['UNAUTHENTICATED']
+PORT { getLoginTokenFromCredentials } wrong password http=200 codes=['UNAUTHENTICATED'] sub=['WORKSPACE_NOT_FOUND']
+CONTROL { getRoles } with a corrupted token http=200 codes=['UNAUTHENTICATED']
+CONTROL { getRoles } anonymous http=200 codes=['UNAUTHENTICATED']
+BOOT_STOPPED=1
