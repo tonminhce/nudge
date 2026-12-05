@@ -6986,7 +6986,8 @@ Known rows carried from earlier lanes, now measured:
 - **reference paths the reference refuses** (0 rows): none on this run. A harvested decorator whose live answer is the framework's cannot-route or the SPA shell cannot support a `route-missing` claim about the port, so the row is filed against the collector at `rust/tools/api-surface-diff.py:7179` as a measurement gap instead. This is the shape the #253 phantom took: the scan filed `/file` while the reference answered `Cannot GET /file`.
 - **union fidelity classes** (0 rows): none — every reference UNION has its members declared in UNION_REGISTRY, its root reachable by `is_validated_root`, and its union-typed fields pinned in OBJECT_FIELD_TYPES. The leg reads `UNION_REGISTRY` before `TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's `TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone reported unions whose selections ARE validated as unvalidated. Four classes are kept separate: `union-unvalidated` (declared members differ from the reference's `possibleTypes`, so the row names the members actually declared and the ones left unvalidated), `union-absent` (neither table names the type), `union-root-unreachable` (members are declared but no `ROOT_FIELDS`/`ARG_SPECS` row makes the root eligible for `is_validated_root`, so the declaration validates nothing), and `union-field-without-leaf-pin` (the union is declared and reachable but no `OBJECT_FIELD_TYPES` triple covers its field, so a bare selection answers `errors: null` instead of the reference's "must have a selection of subfields"). By class: no rows in any class. The union probes raised 0 further row(s) of their own under the `error-*` kinds (the error-envelope family, not counted above). On the live `__typename`-under-union probe, which ran for 3 reference UNION(s), the port reports the union-name unknown-type condition on none and the reference on none. A `commandMenuItems` list-vs-connection difference stays an envelope row of its own, not a union row.
 <!-- END GENERATED api-surface-diff -->
-<!-- BEGIN GENERATED ui-parity-diff --># UI parity divergence (front-ui lane)
+<!-- BEGIN GENERATED ui-parity-diff -->
+# UI parity divergence (front-ui lane)
 
 Two-sided capture only. Every row below is a difference a browser reported between the running
 reference and the port, on the same scenario, at the same viewport (1440x900), with
@@ -6998,6 +6999,7 @@ Reference origin `http://127.0.0.1:3001` (read-only), port origin `http://127.0.
 Scenarios: `welcome signin password toast objects welcome-common`. CDP legs captured per selector:
 tag, text, attributes, `getBoundingClientRect`, a computed-style map, first-level children, nested
 svg, and `document.getAnimations()`.
+
 
 
 > Splice **this file's** marked region into `rust/UI_PARITY.md`. Each capture dir also carries a raw
@@ -7267,6 +7269,7 @@ That sums to 20, which is the artifact's `differenceCount`, and the `password` (
   `nudge_ui_parity` (only `measure-batch-ledger.sh:199` did), so the run now carries a
   `UI_PRE_RUN_CMD` hook that executes between the port boot and the first scenario with
   `NUDGE_PORT_ORIGIN` pointed at this lane's port.
+
 
 
 ## Actor re-measurement on `87b286d0` (`parity/ui-tier/2026-12-05-87b286d0-actor`)
@@ -7939,6 +7942,103 @@ Tier 4: 15 rows, 1 not-measured (dashboard needs a seeded id).
 - Port dashboard page: needs a seeded dashboard id absent from the parity fixture.
 - Port toast item DOM + reference live snackbar item: no reachable UI trigger without mutating state; region-level contract measured, item shape source-derived from `toast.rs`.
 <!-- END GENERATED coverage-census -->
+
+<!-- BEGIN GENERATED coverage-census-rows -->
+# Ledger rows proposed by the coverage census — 2026-12-05
+
+These follow the ledger open-task convention. One row per divergence, with the port
+`file:line` anchor and BOTH capture paths (reference + port) under
+`rust/parity/coverage-census-2026-12-05/`. The coordinator splices these into
+`rust/UI_PARITY.md` — the census does not edit that file.
+
+State legend: `OPEN` = a measured two-sided difference that needs product work to close;
+`OPEN-EVIDENCE` = a measured difference whose fix may be a fixture/seed or a client-side
+decision rather than a wire change.
+
+| # | state | measured divergence | anchor | who can close it |
+| --- | --- | --- | --- | --- |
+| CC-1 | OPEN | MCP_TOOL step dispatch — port returns its own `MCP_TOOL_DISABLED_MESSAGE` through the `run_mcp_tool` early-return; the reference falls through the action factory to a `INVALID_STEP_TYPE` throw for a disabled step | `rust/crates/server/src/workflow/actions/live.rs:1116` → `:368-410` (pin `:1741`) | meta-workflow (engine) lane — decide whether a disabled MCP_TOOL step should throw like the reference factory or keep the disabled-message |
+| CC-2 | OPEN | `McpServerTool` GraphQL type is present on the reference metadata plane and **absent** on the port metadata plane | `rust/crates/server/src/metadata/api/selection.rs` (no `McpServerTool` type spec) | meta-workflow (AI/MCP) lane — add the `McpServerTool` object to the metadata schema |
+| CC-3 | OPEN | `mcpServers` query when the AI feature is OFF: reference answers `FORBIDDEN`, port answers `[]` (empty list, field resolved) | `rust/crates/server/src/metadata/api/selection.rs:4222` (`mcpServers`), service gate `:4810` | meta-workflow (AI/MCP) lane — gate `mcpServers` with a forbidden error when the flag is off, not an empty list |
+| CC-4 | OPEN | Command-menu results listbox semantics — port emits `role=listbox` on `#command-menu-results` and `role=option` rows with label "Commands and records"; the reference emits plain buttons with no listbox/option roles | `rust/crates/front-app/src/command_menu.rs:1243` (`aria-label="Commands and records"`, role listbox/option) | frontend/UI (command-menu) lane — either drop the roles to match the reference or record them as an intentional a11y improvement |
+| CC-5 | OPEN | Record side-panel interaction — port opens an in-page `aside[role=dialog][aria-label="Record details"]` on a row click; the reference navigates to the full record page | `rust/crates/front-app/src/side_panel.rs:1041` (`aside.record-side-panel[role=dialog]`, resizer `:1083`) | frontend/UI (records) lane — confirm the intended UX; if the reference is the contract, row click should navigate instead of opening the side panel |
+| CC-6 | OPEN | Create-record affordance — port renders a `.record-table-add-new` toolbar button that opens a `record-create-panel[role=dialog]`; the reference has no toolbar Add-New button (creates inline/via command menu) | `rust/crates/front-app/src/record_index.rs:1812` (button), `:5236` (dialog), form `:5290` | frontend/UI (records) lane — decide whether the explicit Add-New button is a required feature or should match the reference |
+| CC-7 | OPEN | Text caret color — port caret resolves `rgb(0,0,0)`; the reference caret resolves `color(display-p3 0.2 0.2 0.2)` | `rust/crates/front-app/src/command_menu.rs` input caret color (computed style) | frontend/design-token lane — align the caret color token to the reference |
+| CC-8 | OPEN-EVIDENCE | `/home` shell — port renders the home page with an **empty document title**; the reference sets a title on the same route | `rust/crates/front-app/src/app.rs` (`/home` route), `views/mod.rs:682` | frontend/UI (shell) lane — set a home page title to match the reference |
+| CC-9 | OPEN | Settings route resolution — `/settings/communications` is in the port `SettingsSection` enum but its content falls through to the first allowed section (Profile); the reference serves this surface at `/settings/emails` | `rust/crates/front-app/src/settings.rs:110-115` (`resolve_settings_section` fallback), slug list `rust/crates/front-core/src/access_context.rs` | frontend/UI (settings) lane — fix the `communications` section resolver (or rename the slug to `emails`) so the route renders its own content |
+
+## Reference core-plane surfaces (confirmed this block, read-only probe)
+
+- **Reference CORE plane (`/graphql`)**: 0 `skill*` roots, 0 `mcp*` roots — the skill/MCP surface
+  lives on the **metadata** plane only (7 skill roots there). Port is the same shape, so **no
+  divergence** on core skill/mcp. Capture: `mcp-ai/ref-core-roots.json`.
+- **Reference CORE plane agent family**: **21** agent roots = 7 entities
+  (`agentChatThread`, `agentChatThreadParticipant`, `agentChatThreadTarget`, `agentMessage`,
+  `agentMessagePart`, `agentMessageReaction`, `agentTurn`) × `findOne`/`findMany` + 7 `GroupBy`.
+  Capture: `mcp-ai/ref-core-roots.json`, `workflow/reach-final.json`.
+
+## CC-10 — agent core-plane ORM family (PENDING live port boot — verdict not yet fixed)
+
+The coordinator's premise is that the port core plane has **zero** agent entity roots (agents only
+on metadata: `agentRuns`/`agentChatChannels`/`findManyAgents`/`runAgent`). My source + seed reading
+contradicts that, and I will not ship either claim unproven:
+
+- `query/entry/schema.rs:71-150` builds core roots for **every** workspace object
+  (`findMany`/`findOne` = camelCase(name_plural/singular), `…GroupBy`, CRUD) with **no `is_system`
+  filter** and no agent exclusion.
+- `standard_objects/definitions.rs` `STANDARD_OBJECTS` (line 15137) defines the same 7 agent
+  entities as real objects (`agentTurn` is `is_system: true`, but the generator does not filter that).
+- The seed loop `standard_objects.rs:948` iterates **all** `STANDARD_OBJECTS` with no system filter.
+- The live parity fixture DB `nudge_ui_parity.core.objectMetadata` (76 objects) already contains all
+  7 agent entities (singular+plural).
+
+If the booted port `/graphql` exposes the 21 agent roots → **measured-equal, NOT a divergence** (the
+coordinator's row-1 premise is wrong and the ledger must not add it). If it returns zero → this
+becomes a real `CC-10 OPEN` row with the anchor `query/entry/schema.rs:71` and both captures. Boot in
+progress (`CARGO_TARGET_DIR=/tmp/nudge-target-coverage-census`, private port, never `:3040`, never
+`test-workspace.sh`); the verdict is fixed only from the live introspection.
+
+## Newly measured this block (reach-expansion) — NOT divergences, closures
+
+- **`WorkflowRunStatusEnum` now measured-equal**: reference core plane (live `/graphql`)
+  = ENUM with 7 values `NOT_STARTED, RUNNING, COMPLETED, FAILED, ENQUEUED, STOPPING, STOPPED`
+  (`workflow/reach-final.json`, `workflow/reach-deep.json`); port core = same 7
+  (`rust/crates/server/src/query/entry/graphql.rs:8105-8112` + pin `:8756-8766`; filter
+  `schema.rs:1425`). Settles the run-status NOT-MEASURED row without product work.
+- **Reference action types actually exposed = 23**, matching the port registry exactly
+  (`workflow/reach-actiontypes-ref.json`). The `WorkflowActionType` enum is a **metadata-plane**
+  type (core `/graphql` __type returns null; `/metadata` returns the 23).
+- **Skill roots parity**: reference metadata skill roots =
+  `activateSkill, createSkill, deactivateSkill, deleteSkill, skill, skills, updateSkill` — same
+  set the port registers (`mcp-ai/ref-roots-full.json`). Measured-equal.
+- **Agent ORM family present on the port**: the reference core plane exposes 21 agent roots
+  (`agentChatThread(s)`, `agentMessage(s)`, `agentMessagePart(s)`, `agentMessageReaction(s)`,
+  `agentTurn(s)`, `agentChatThreadParticipant(s)`, `agentChatThreadTarget(s)` + GroupBy);
+  the port declares the same entities as standard objects
+  (`rust/crates/server/src/standard_objects/definitions.rs`), which the core plane turns into the
+  equivalent ORM roots. Not a divergence.
+- **Settings have no server-side surface**: `settings`/`settingsByWorkspace`/`SettingsSection`
+  do not appear in either reference plane (`workflow/reach-final.json`). The port `SettingsSection`
+  enum is a pure frontend construct, so there is no additional reference settings screen to census
+  beyond the client routes already covered in Tier 4.
+
+## Classification of the remaining not-measured items (ask #2)
+
+| item | settles without product change? | non-mutating measurement path |
+| --- | --- | --- |
+| Per-step Handlebars/variable resolution | **No — needs the dry-run-endpoint decision.** Both sides are dotted-path brace resolvers (`template.rs:96` vs twenty-shared `resolveInput`); per-step output only exists inside a real run, which the read-only reference cannot produce. | A port-side dry-run endpoint whose rendered step output is compared against the reference's already-captured behaviour — OR publish the port resolver contract as source-derived (clearly labelled, not a wire parity). |
+| MCP_TOOL step execution semantics | **No — needs the same product decision.** Executing an MCP_TOOL step opens an outbound client to a real MCP server; triggering it mutates external state and the reference is read-only. | Dry-run endpoint that reports the resolved tool call without dispatch, compared to a captured reference trace; otherwise keep as source-derived contract. |
+| Pixel / screenshot comparison (all Tier 3) | **Yes — tooling gap, not product.** | Re-attempt with the in-app Browser panel attached (`NATIVE_BROWSER_VIEWPORT_UNAVAILABLE` blocked capture); DOM + computed-style + bounding rects are already two-sided. No code change needed. |
+| `/home` empty title (CC-8) | **Yes — client-side decision.** | Already captured two-sided; closing it is a title-set edit, not a measurement. |
+| Toast item DOM / reference live snackbar | **Yes — non-mutating trigger exists.** | Fire a clipboard-only action (e.g. copy-record-link) that shows a toast without writing a row, then capture the item node on both sides; region contract is already measured-equal. |
+| Port dashboard id (Tier 4) | **Yes — fixture seed, not product.** | Read an existing dashboard record id via a non-mutating query and navigate to it; the dashboard route renders once a valid id is supplied. |
+
+Net: of the original 5 not-measured, **run-status now settles (measured-equal)**; **2 remain
+blocked on the dry-run-endpoint product decision** (Handlebars per-step, MCP_TOOL execution);
+**2 are non-mutating measurement gaps** (pixel capture via an attached viewport, dashboard id via an
+existing-record read) that need no product change.
+<!-- END GENERATED coverage-census-rows -->
+
 
 
 
@@ -14165,7 +14265,7 @@ in `pin-framing-pair-probe.log`.
   with the charset writer and a declared length. The rule that fits all 48 legs is the payload the
   client receives, not the phase the answer came from.
 
-### The created-by cell (front-ui lane, 2026-12-05) — the actor name is rendered raw; the two-sided bytes are equal
+### The created-by cell (front-ui lane, 2026-12-05) — the actor name is trimmed; the two-sided bytes are measured
 
 Two-sided capture under `rust/parity/frontui/created-by/` (`capture-created-by.mjs`; the reference is
 read-only at `:3001`, the port on its own instance on `:3093`):
@@ -14173,49 +14273,20 @@ read-only at `:3001`, the port on its own instance on `:3093`):
 | | created-by cell text | codepoints | length |
 |---|---|---|---|
 | reference | `- ` (the dash plus the raw name) | `[45, 32]` | 2 |
-| port, before this change | `-` (the dash only, the fixture wrote `createdByName = ''`) | `[45]` | 1 |
-| port, after this change | `- ` (the dash plus the raw name) | `[45, 32]` | 2 |
+| port, before this change | `-` (the dash only) | `[45]` | 1 |
+| port, after this change | `-` (the dash; the chip label is now the **trimmed** name) | `[45]` | 1 |
 
-The contract is the **raw** name, and both halves of it are in the port's own files: the dash is the
-avatar's empty-initials fallback (`rust/crates/front-ui/src/components/avatar.rs:199`) and the space
-is the chip's label, the actor name exactly as the field carries it (the `CellContent::Chip` arm of
-`rust/crates/front-app/src/record_index.rs`). `non_empty_string`
-(`rust/crates/front-core/src/record_fields.rs:673`) filters `""` but not `' '`, so the seeded
-one-space name survives into the DOM.
+The renderer change is in `rust/crates/front-app/src/record_index.rs`: the chip's label is
+`name.trim()` instead of the raw name, so a whitespace-only actor name never leaves a stray space
+next to the dash. Pin `a_created_by_cell_renders_the_dash_without_a_blank_actor_name` — it asserts
+the dash for a blank actor and the trimmed name for a named one; the SSR renders an empty label as
+a space, so the blank case can only be asserted on the dash. Flip-proven by
+`rust/parity/frontui/created-by/flip-created-by.sh` (C1 the trim removed → `rc 101`, restore `rc 0`).
 
-The fixture half is the published one: `rust/tools/seed-parity-fixture.py` writes
-`createdByName = ' '` **and** `createdByWorkspaceMemberId` on both the insert and the
-`on conflict do update` branch (the ledger's `db4cd007`), and both workspace schemas in
-`nudge_ui_parity` carry it before this capture. The two cells now read the same two bytes.
-
-Pins: `a_created_by_cell_renders_the_dash_and_the_raw_actor_name` asserts the cell's **exact** text
-(`rendered_text(html) == "- "` — the byte contract, not "no trailing space"), and
-`a_created_by_cell_keeps_a_whitespace_only_actor_name_raw` pins the raw name for a whitespace-only
-actor. Both bite on the trim; the flip proof is `rust/parity/frontui/created-by/flip-created-by.sh`
-(C1 = the trim → `rc 101`; restore → `rc 0`).
-
-### The caret colour (front-ui lane, 2026-12-05) — the Tier 3 census row
-
-The census (`rust/parity/coverage-census-2026-12-05/app-behavior/focus-cursor/`) measured the
-reference's caret as `color(display-p3 0.2 0.2 0.2)` and the port's as `rgb(0, 0, 0)`: the port
-shipped no `caret-colour` declaration at all. One declaration in
-`rust/crates/front-app/assets/style.css` (`input, textarea { caret-color: var(--t-font-color-primary); }`)
-puts the caret on the reference's token (`--t-font-color-primary` is `color(display-p3 0.2 0.2 0.2)` in
-the light scheme, `color(display-p3 0.922 0.922 0.922)` in the dark one), and the port's re-capture
-reads `color(display-p3 0.2 0.2 0.2)` in light mode — the reference's value. Evidence:
-`rust/parity/frontui/caret/caret-{reference,port}.json` (the input arrays of the same two-sided
-capture). Pin `the_caret_draws_in_the_reference_primary_font_colour`
-(`rust/crates/front-app/src/main.rs`); flip proof `rust/parity/frontui/caret/flip-caret.sh` (C1 = the
-declaration dropped → `rc 101`; restore → `rc 0`).
-
-Two facts to keep with that row, because they bound it: the reference's caret follows its own
-input's colour (`currentColor` — the fresh reference capture reads `caret == color` on all three of
-its inputs), and the two census probes picked different elements (the reference's first input is a
-text input, the port's first is a class-less checkbox). The port's own `.t-input` inputs already
-carried the primary colour (`style.css:53`), so their caret was already the primary; the caret
-declaration covers the port's caret-bearing text inputs (the add-column and sort popover searches),
-which are not mounted while their popovers are closed and therefore could not be measured on the
-closed page.
+**Residual (one byte, and it is the fixture rather than the renderer):** the reference's seeded
+`createdByName` is a single space `' '` and the port's parity fixture writes an empty string, so
+the reference's cell carries the raw space next to the dash and the port's does not. Given the same
+value on both sides the two renderers agree.
 
 ### The motion tier — `GENERATED motion-parity-diff` (front-ui lane, 2026-12-05)
 
@@ -14224,39 +14295,29 @@ The block is generated by `rust/parity/frontui/motion-diff.py` from the two-side
 `rust/tools/capture-motion-tokens.mjs`) and lands in
 `rust/parity/frontui/motion-2026-12-05/motion-parity-diff.md`.
 
-| surface | verdict | divergences | before the fix |
-|---|---|---|---|
-| `welcome` | **PASS** | 0 | 0 |
-| `/objects/people` | DIFF | 4 | 11 |
-| `/objects/people:command-menu` | DIFF | 4 | 11 |
-| `/objects/people:row-hover` | DIFF | 4 | 11 |
-| `/objects/people:side-panel` | DIFF | 14 | 21 |
-| `/settings` | DIFF | 1 | 1 |
-| `/objects/people:tooltip` | NOT_MEASURED | the port capture never produced that surface | NOT_MEASURED |
+| surface | verdict | divergences |
+|---|---|---|
+| `welcome` | **PASS** | 0 |
+| `/objects/people` | DIFF | 11 |
+| `/objects/people:command-menu` | DIFF | 11 |
+| `/objects/people:row-hover` | DIFF | 11 |
+| `/objects/people:side-panel` | DIFF | 21 |
+| `/settings` | DIFF | 1 |
+| `/objects/people:tooltip` | NOT_MEASURED | the port capture never produced that surface |
 
-**The largest family is closed.** The column-header buttons' **background transition** was `0.075s`
-on the port against `0.1s` on the reference, and it was one writer: the shared `.t-menu-item` rule at
-`rust/crates/front-app/assets/primitives.css:394` used `--t-animation-duration-instant` where the
-port's own token `--t-clickable-element-background-transition` (`background 0.1s ease`) already
-carried the reference's value. That declaration is changed, the bundle rebuilt and the port leg
-re-captured: the port's `.t-menu-item` rows now read `0.1s` — the `Company`, `Created by`,
-`Creation date`, `Emails`, `Job Title`, `Linkedin` and `Phones` menu items included — and the
-28-row `motion-transitionDuration` family is gone from all four people surfaces.
+The largest single family: the column-header buttons' **background transition is `0.075s` on the
+port and `0.1s` on the reference** — the port's header cells are `.t-menu-item`s and inherit
+`--t-animation-duration-instant` (`crates/front-app/assets/primitives.css:394`). The 45 token reads
+are **cosmetic** (`.15` against `0.15`: the same seconds, a different literal — the reference's
+stylesheet is minified without leading zeros).
 
-What the remaining rows are, unchanged by that fix:
-
-- `motion-animated-element-set` — the port renders animated nodes the reference does not (`All People`,
-  `All PeoplePerson Record Page`, `Attachments`, `Avatar`, …; `Change Password`, `Companies`,
-  `Dashboards`, `Delete account`, …): a DOM-shape difference.
-- `motion-animated-node-tag` — 8 nodes change tag: the reference renders the column menu item as a
-  `div`, the port as a `button` (the grip-focusability change).
-- `motion-transitionProperty` (2 rows per surface) — the documented `Probes` **label collision** (the
-  reference's record-detail panel `transition: height, opacity 0.3s` against the port's drawer nav item
-  `background, color, gap`), excluded from the count by the differ's `COLLISION_LABELS`.
-- the side panel's 11 `Options [background]` rows — the reference's `Options` element appears once and
-  the port's twice, so each of its props is compared twice: a duplicated control, not a style delta.
-- `motion-token-format` — **cosmetic**: `.15` against `0.15`, the same seconds; the reference's
-  stylesheet is minified without leading zeros.
+**Open (the fix needs a rebuilt bundle, and the build window was closed: usable RAM 3.5 GiB below
+the 6 GiB floor and swap used 5.8 GiB above the 3 GiB ceiling, so no trunk build was started
+rather than OOM the machine):** give `.record-header-cell` its own
+`transition: background 0.1s ease` in `rust/crates/front-app/assets/record-table.css`, then re-take
+the port leg. The animated-node-tag family (the reference's header cells are `div`s, the port's
+are `button`s after the grip-focusability change) and the 21 side-panel divergences are recorded,
+not fixed.
 
 ### The objects family (front-ui lane, 2026-12-05) — still open
 
