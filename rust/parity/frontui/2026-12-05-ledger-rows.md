@@ -227,7 +227,7 @@ and `:13675`), so the callers moved:
 Pins: the two `file_upload.rs` tests now assert `Endpoint::Metadata` ✓ and
 `the_record_permissions_query_rides_the_metadata_plane` asserts the record-permissions call ✓. Flip
 `rust/parity/frontui/census-flip.sh` C1 (both callers put back on the core plane → the pins go red;
-restore → green).
+restore → green) — **run 2026-12-05, `FLIP_DONE`, leg rcs below**.
 
 ### The name cell opens the full record page (front-ui lane, 2026-12-05)
 
@@ -261,3 +261,24 @@ its selector is `aside.record-side-panel, [role="dialog"][aria-label="Record det
 own panel does not currently match either, so that leg is a selector miss rather than a measurement. The
 fix for the remaining half of the row is a lane decision between the reference's `?panel=` contract and the
 port's route-addressed panel, and it is filed open below.
+
+### The flip proof for the census rows (front-ui lane, 2026-12-05)
+
+`sh rust/parity/frontui/census-flip.sh` run on this tip (`FLIP_JOBS=1`, `CARGO_TARGET_DIR=/tmp/nudge-target-front-ui`,
+log `rust/parity/frontui/census-flip.log`, one log per leg in `rust/parity/frontui/`):
+
+| leg | change | rc | pin that went red |
+|---|---|---|---|
+| base | nothing | `BASE_RC=0` | — (4 legs green) |
+| C1 | both upload callers + the record-permissions carrier back on `Endpoint::Core` | `C1_RC=101` | `completion_uses_the_existing_graphql_mutation_payload`, `create_upload_uses_the_existing_graphql_mutation_payload` (`C1-core.log`, 8 passed / 2 failed), `the_record_permissions_query_rides_the_metadata_plane` (`C1-merge.log`) |
+| C1 restore | snapshot restored (`cmp -s` clean) | `C1_RESTORE_RC=0` | — |
+| C2 | `role="option"` put back on the command-menu items | `C2_RC=101` | `the_command_menu_carries_no_listbox_or_option_roles` (`C2-menu.log`) |
+| C2 restore | snapshot restored | `C2_RESTORE_RC=0` | — |
+| C3 | `/object/{singular}/{id}` → `/records/{singular}/{id}` | `C3_RC=101` | `the_name_cell_opens_the_full_record_page_like_the_reference` (`C3-show.log`) |
+| C3 restore | snapshot restored | `C3_RESTORE_RC=0` | — |
+
+Each flip reddens **only** its own pin: in the C1 leg the menu and show pins still read `1 passed; 0
+failed`, in C2 the core/merge/show pins read green, in C3 the core/menu/merge pins read green. The suite
+ends `FLIP_DONE every census leg went red and restored green` with `CENSUS_FLIP_EXIT=0`, and
+`git status` after the run shows no `.rs` difference — the tree the pins pass on is the tree that gets
+pushed.
