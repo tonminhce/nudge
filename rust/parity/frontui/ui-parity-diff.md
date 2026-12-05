@@ -564,3 +564,32 @@ Each family, with what it actually is:
 
 The `:side-panel` surface's 21 rows decompose as: 7 transition rows (one declaration), 8 duplicate-`Options`
 rows, 2 collision rows, 1 node-tag row, 1 element-set row and 1 cosmetic row.
+
+### The objects family, split (front-ui lane, 2026-12-05)
+
+`rust/parity/ui-tier/2026-12-05-87b286d0-before/objects-diff.json` — `differenceCount` = 16,
+`matched` = false, `tolerance` = 0, 49 ignored properties. Every difference is a computed-style
+delta on a named selector, so the family is scoreable as style rows; no node-shape delta is
+scored by this instrument.
+
+- `selectors.container.style.minWidth: reference='auto' port='1340px'`
+- `selectors.container.text: reference='[id="record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e"] div.record-table-column-field-0 { width: var(--record-table-column-field-0); min-width: var(--record-table-column-field-0); max-width: var(--record-table-column-field-0); } [id="record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e"] div.record-table-column-field-1 { width: var(--record-table-column-field-1); min-width: var(--record-table-column-field-1); max-width: var(--record-table-column-field-1); } [id="record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e"] div.record-table-column-field-2 { width: var(--record-table-column-field-2); min-width: var(--record-table-column-field-2); max-width: var(--record-table-column-field-2); } [id="record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e"] div.record-table-column-field-3 { width: var(--record-table-column-field-3); min-width: var(--record-table-column-field-3); max-width: var(--record-table-column-field-3); } [id="record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e"] div.record-table-column-field-4 { width: var(--record-table-column-field-4); min-width: var(--record-table-column-field-4); max-width: var(--record-table-column-field-4); } [id="record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e"] div.record-table-column-field-5 { width: var(--record-table-column-field-5); min-width: var(--record-table-column-field-5); max-width: var(--record-table-column-field-5); } [id="record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e"] div.record-table-column-field-6 { width: var(--record-table-column-field-6); min-width: var(--record-table-column-field-6); max-width: var(--record-table-column-field-6); } [id="record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e"] div.record-table-column-field-7 { width: var(--record-table-column-field-7); min-width: var(--record-table-column-field-7); max-width: var(--record-table-column-field-7); }NameContact\'s nameEmailsContact\'s EmailsCreated byThe creator of the recordCompanyContact\'s companyPhonesContact\'s phone numbersCreation dateCreation dateJob TitleContact\'s job titleLinkedinContact\'s Linkedin accountBBob Diaz- 7 days agoAdd NewCalculateUnique of Emails0Empty of Phones100%Earliest of Creation date7 days ago' port="NameContact's nameEmailsContact's EmailsCreated byThe creator of the recordCompanyContact's companyPhonesContact's phone numbersCreation dateCreation dateJob TitleContact's job titleLinkedinContact's Linkedin accountTo pick up a draggable item, press the space bar. While dragging, use the arrow keys to move the item in a given direction. Press space again to drop the item in its new position, or press escape to cancel.BBob Diaz- 7 days agoAdd NewCalculateUnique of Emails0Empty of Phones100%Earliest of Creation date7 days ago"`
+- `selectors.headerAddColumn.svg.rect.right: reference=-105 port=-97`
+- `selectors.headerAddColumn.svg.rect.width: reference=16 port=0`
+- `selectors.headerAddColumn.svg.rect.x: reference=1529 port=1537`
+- `selectors.headerCreated.children[1].rect.bottom: reference=781 port=780`
+- `selectors.headerCreated.children[1].rect.height: reference=31 port=32`
+- `selectors.headerEmails.children[1].rect.bottom: reference=781 port=780`
+- `selectors.headerEmails.children[1].rect.height: reference=31 port=32`
+- `selectors.rowFirst.attributes.data-record-id: reference=None port='bc41a498-9c3b-44b7-a7b4-29d3b31af2ed'`
+- `selectors.rowFirst.attributes.data-row-index: reference=None port='0'`
+- `selectors.rowFirst.attributes.tabindex: reference=None port='0'`
+- `selectors.rowFirst.style.bottom: reference='0px' port='32px'`
+- `selectors.rowFirst.style.inset: reference='0px' port='0px 8px 32px 0px'`
+- `selectors.rowFirst.style.position: reference='relative' port='absolute'`
+- `selectors.rowFirst.style.right: reference='0px' port='8px'`
+
+Each difference needs its own two-sided capture before it can close a row: the instrument's grid
+map still points at different nodes on the two sides (the port renders `th.record-table-cell` with
+no `role=columnheader` / `role=cell`), so a difference on the port's side can be the port's node
+and the reference's the other one.
