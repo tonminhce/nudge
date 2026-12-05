@@ -6920,12 +6920,12 @@ recorded in the batch AS verdict (`rust/parity/batch-as/gate-2026-12-04-round1/G
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-05-d4539425-seeded, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-05-6e7962a1-seeded, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **21** (21 API divergences, 0 data-derived), collapsed into **21 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-d4539425-seeded.json`.
+Rows: **21** (21 API divergences, 0 data-derived), collapsed into **21 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-6e7962a1-seeded.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6985,8 +6985,7 @@ Known rows carried from earlier lanes, now measured:
 - **dispatch answers that did not clear** (0 rows): none on this run. These paths are back in the `route-missing` count: the port's handler ran, but its status or envelope is not the reference's, which is the signature of the record dispatcher swallowing a path the reference declares as its own route (#251 for the last-segment identifier rule). A diverging control also lands here, since the fixture cannot prove agreement either way.
 - **reference paths the reference refuses** (0 rows): none on this run. A harvested decorator whose live answer is the framework's cannot-route or the SPA shell cannot support a `route-missing` claim about the port, so the row is filed against the collector at `rust/tools/api-surface-diff.py:7179` as a measurement gap instead. This is the shape the #253 phantom took: the scan filed `/file` while the reference answered `Cannot GET /file`.
 - **union fidelity classes** (0 rows): none — every reference UNION has its members declared in UNION_REGISTRY, its root reachable by `is_validated_root`, and its union-typed fields pinned in OBJECT_FIELD_TYPES. The leg reads `UNION_REGISTRY` before `TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's `TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone reported unions whose selections ARE validated as unvalidated. Four classes are kept separate: `union-unvalidated` (declared members differ from the reference's `possibleTypes`, so the row names the members actually declared and the ones left unvalidated), `union-absent` (neither table names the type), `union-root-unreachable` (members are declared but no `ROOT_FIELDS`/`ARG_SPECS` row makes the root eligible for `is_validated_root`, so the declaration validates nothing), and `union-field-without-leaf-pin` (the union is declared and reachable but no `OBJECT_FIELD_TYPES` triple covers its field, so a bare selection answers `errors: null` instead of the reference's "must have a selection of subfields"). By class: no rows in any class. The union probes raised 0 further row(s) of their own under the `error-*` kinds (the error-envelope family, not counted above). On the live `__typename`-under-union probe, which ran for 3 reference UNION(s), the port reports the union-name unknown-type condition on none and the reference on none. A `commandMenuItems` list-vs-connection difference stays an envelope row of its own, not a union row.
-<!-- END GENERATED api-surface-diff -->
-<!-- BEGIN GENERATED ui-parity-diff -->
+<!-- END GENERATED api-surface-diff --><!-- BEGIN GENERATED ui-parity-diff -->
 # UI parity divergence (front-ui lane)
 
 Two-sided capture only. Every row below is a difference a browser reported between the running

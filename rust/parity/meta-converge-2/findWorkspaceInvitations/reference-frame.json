@@ -1,0 +1,22 @@
+{
+  "status": 200,
+  "setCookie": null,
+  "body": {
+    "errors": [
+      {
+        "message": "Cannot query field \"edges\" on type \"WorkspaceInvitation\".",
+        "locations": [
+          {
+            "line": 1,
+            "column": 36
+          }
+        ],
+        "extensions": {
+          "code": "GRAPHQL_VALIDATION_FAILED"
+        }
+      }
+    ]
+  },
+  "kind": "query",
+  "document": "query { findWorkspaceInvitations { edges { node { id email status } } } }"
+}
