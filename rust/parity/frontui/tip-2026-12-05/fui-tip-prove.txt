@@ -1,0 +1,14 @@
+TIP=9b0c5ca15584258bee994e0ef4bc64d0d231dc37
+USABLE_BEFORE=5.5
+GATE_LIVE test-workspace=       1 gate-batch=       2 cargo=       1 rustc=       0
+FMT_RC=0
+TEST[front-core] rc=0 running=1 results=1 passed=160 failed_lines=0
+TEST[front-ui] rc=0 running=1 results=1 passed=173 failed_lines=0
+TEST[front-app] rc=101 running=0 results=0 passed=0 failed_lines=0
+PIN_CENSUS
+  the_command_menu_carries_no_listbox_or_option_roles decl=crates/front-app/src/main.rs mentioned_in_logs=0
+  the_caret_draws_in_the_reference_primary_font_colour decl=crates/front-app/src/main.rs mentioned_in_logs=0
+  the_toast_layer_carries_the_reference_stack_and_icon_layout decl=crates/front-app/src/main.rs mentioned_in_logs=0
+  a_created_by_cell_keeps_a_whitespace_only_actor_name_raw decl=crates/front-app/src/record_index.rs mentioned_in_logs=0
+  a_whitespace_only_actor_name_falls_to_the_dash_like_an_absent_one decl=NONE mentioned_in_logs=0
+ALL_DONE

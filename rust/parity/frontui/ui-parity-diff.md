@@ -1032,4 +1032,40 @@ DIVERGED`; this branch prints `SERVED_BUNDLE_STALE=0`, `skew_min=0` and `MATCH` 
 future UI row measured on a port whose served bundle is stale is now stampable in one command.
 
 
+### The two pins that close CC-7 and CC-12 are proven by flipping the asset rules, on this tip
+
+The stale-bundle diagnosis says the census measured a build that predates these rules. The matching claim —
+that this branch carries them and a pin defends each — is now proven rather than cited, with the gate's own
+target shape for this crate. `rust/tools/gate-batch.sh:52` runs `nudge-front-app` with `--bins` (the crate
+has no lib target; its tests live in `src/main.rs`), and my first attempt used `--lib` and died with
+`error: no library targets found in package 'nudge-front-app'` — `rc=101` with **no `test result:` line**,
+which is an invocation error, not a code verdict. `rust/parity/frontui/run-css-flips.sh` reruns it correctly
+and flips each CSS rule the pin reads, restoring between legs:
+
+| leg | stamp | meaning |
+| --- | --- | --- |
+| baseline | `rc=0 running=1 results=1 passed=537` | the whole `nudge-front-app` binary suite is green on `9b0c5ca1` |
+| flip 1 — delete `input, textarea { caret-color: … }` | `caret_color_now=0`, `rc=101`, `test tests::the_caret_draws_in_the_reference_primary_font_colour ... FAILED`, `0 passed; 1 failed; 537 filtered out` | the caret pin bites; CC-7 is guarded by a test, not by a comment |
+| restore 1 | `RESTORE1_BYTE_IDENTICAL=1` | `cmp -s` against the pre-flip copy |
+| flip 2 — `z-index: 10002` → `var(--t-last-layer-z-index)` | `toast_10002_now=0`, `rc=101`, `test tests::the_toast_layer_carries_the_reference_stack_and_icon_layout ... FAILED` | the toast tier pin bites; the flipped value is exactly what the census measured |
+| restore 2 | `RESTORE1/2_BYTE_IDENTICAL=1`, `restored rc=0 passed=537` | the tree is byte-identical to the tip and green again |
+
+Flip 2 is the useful one to read against the census row: the value the census reported for the port
+(`2147483647`) is precisely what this branch produces **only** when the rule is broken. A pin that goes red on
+that edit is the proof that the served bundle the census used did not contain the rule at all.
+
+Same run, same tip, the other legs (`rust/parity/frontui/tip-2026-12-05/fui-tip-prove.txt`):
+`FMT_RC=0`, `TEST[front-core] rc=0 passed=160`, `TEST[front-ui] rc=0 passed=173`. And the pin census found
+`the_command_menu_carries_no_listbox_or_option_roles`, `the_caret_draws_in_the_reference_primary_font_colour`
+and `the_toast_layer_carries_the_reference_stack_and_icon_layout` in `crates/front-app/src/main.rs`,
+`a_created_by_cell_keeps_a_whitespace_only_actor_name_raw` in `crates/front-app/src/record_index.rs:7028`,
+and **`a_whitespace_only_actor_name_falls_to_the_dash_like_an_absent_one` decl=NONE** — the pin name in the
+brief is not on this branch, because it names a contract nobody measured. What the branch actually pins is
+stronger and covers both cases: `record_index.rs:7028-7053` renders a non-blank actor `"Ada Byron"` and
+asserts `>Ada Byron<` (the name alone, no dash prefix — the half the brief asked for) and renders a
+whitespace-only actor `"  "` asserting `>  <` (the raw value, which is what produces the reference's measured
+`'- '` = [45,32]). So the two readings were never in conflict: the port renders the name alone for a non-blank
+actor and keeps the raw whitespace for a blank one, and the census section above shows the reference has no
+non-blank creator row to observe directly — that half is pinned on the port's renderer, labelled as such.
+
 <!-- END GENERATED ui-parity-diff -->

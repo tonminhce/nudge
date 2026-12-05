@@ -1,0 +1,11 @@
+TIP=9b0c5ca1 CSS_MTIME=2026-12-05 18:58:59
+baseline rc=0 running=1 results=1 passed=537 named=
+caret_color_now=0
+flip1 rc=101 running=1 results=1 passed=0 named=test tests::the_caret_draws_in_the_reference_primary_font_colour ... FAILED
+RESTORE1_BYTE_IDENTICAL=1
+toast_10002_now=0
+flip2 rc=101 running=1 results=1 passed=0 named=test tests::the_toast_layer_carries_the_reference_stack_and_icon_layout ... FAILED
+RESTORE2_BYTE_IDENTICAL=1
+restored rc=0 running=1 results=1 passed=537 named=
+WORKTREE_DIRTY=       4
+ALL_DONE
