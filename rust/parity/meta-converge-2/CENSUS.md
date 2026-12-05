@@ -535,7 +535,8 @@ are in `signUpInWorkspace/README.md`.
 ### (b) the pin and its flip-proves
 
 `the_sign_up_in_workspace_root_carries_the_reference_refusal_ladder` (`handlers.rs:10439`, helpers
-`count_workspaces` `:10661`, `refusal_leg` `:10668`) — eleven legs plus a workspace-row invariant.
+`count_workspaces` `:10661`, `refusal_leg` `:10668`) — thirteen legs (four email, five password, four
+that reach the gate) plus a workspace-row invariant.
 DB-gated on `NUDGE_TEST_DATABASE_URL`; env fingerprint for the run: `DB_STATE=reachable` on the shared
 `infra-db-1` container against `nudge_ui_parity`, redis from `nudge_redis_url_live` (no hardcoded
 port), `APP_SECRET` adopted from `/tmp/acs-lane.env` (`ADOPT_SOURCE=/tmp/acs-lane.env`).

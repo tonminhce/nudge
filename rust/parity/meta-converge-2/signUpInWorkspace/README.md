@@ -69,9 +69,10 @@ through helpers the repo already owns rather than new ones:
 `the_sign_up_in_workspace_root_carries_the_reference_refusal_ladder`
 (`handlers.rs:10439`, helpers `count_workspaces` `:10661`, `refusal_leg` `:10668`) is DB-gated on
 `NUDGE_TEST_DATABASE_URL` and asserts code, message, `subCode` presence/absence and
-`userFriendlyMessage` per leg, plus that no workspace row appears. Eleven legs: malformed / empty /
-whitespace / double-at-sign email, empty / whitespace / 7-char / newline / 51-char password,
-50-char and uppercase-domain pass-through to the gate, and the fully-populated invitation args leg.
+`userFriendlyMessage` per leg, plus that no workspace row appears. **Thirteen legs**: four email rules
+(malformed, empty, whitespace, double-at-sign), five password rules (empty, seven-char, newline,
+whitespace, fifty-one), and four that pass validation and reach the gate (well-formed, exactly fifty,
+uppercase domain, fully-populated invitation arguments).
 
 ## Open
 
@@ -89,9 +90,11 @@ whitespace / double-at-sign email, empty / whitespace / 7-char / newline / 51-ch
 - The `omitted-args` and `unknown-arg` legs (`GRAPHQL_VALIDATION_FAILED`, HTTP 400) come from the
   entry layer's required-argument check against `ARG_SPECS`, not from this arm, so the pin does not
   claim them.
-- The ledger effect is unmeasured until the next `sh rust/tools/measure-batch-ledger.sh` run; this
-  block changes the port's answer for a root the differ can reach, so at least one row naming
-  `signUpInWorkspace` is expected to move.
+- The published differ table does not score this root, so no ledger row is expected to move from this
+  block: `git grep -c "signUpInWorkspace" origin/main -- rust/UI_PARITY.md` = 1 hit, and that line is
+  prose (`:13374`), not a generated row. Making the fix visible in the ledger needs a per-root
+  error-frame leg in `rust/tools/api-surface-diff.py`, which belongs to the differ's owner — the ledger
+  delta here is zero by measurement, not by assumption.
 - Scripts: `capture-reference-ladder.py`, `capture-reference-password-rule.py`,
   `capture-reference-whitespace-rule.py`, `capture-reference-invite-legs.py`. They mint no token and
   write no rows; re-run them against a live reference to refresh the tables.
