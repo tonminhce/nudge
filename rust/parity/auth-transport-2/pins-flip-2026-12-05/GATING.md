@@ -74,7 +74,14 @@ declared stub root**, **1 blocked on one verb of a shared registration**
 (`/auth/workspace-invitations` GET `findWorkspaceInvitations`), and **2 with no carrier to match**
 (`/auth/otp/provision-user`, `/auth/workspace`).
 
-## What this lane can still do without touching another lane's file
+## Frontend callers of the four dropped paths (measured on the merged tip)
+
+`grep -rn '/auth/roles|/auth/login-token|/auth/workspace-invitations/resend|/auth/me' rust/crates/front-app
+rust/crates/front-core rust/crates/front-ui` → **0 hits**, and the settings screen already reads the
+carrier root directly (`front-app/src/settings.rs:41` declares `query GetRoles { getRoles { … } }`,
+consumed at `:221`). So none of the four closes needs the front-ui lane. The only front-app REST auth
+caller in the table is `/auth/sign-up` (`front-app/src/auth.rs:387`), which stays open on the cookie
+gate anyway.
 
 * The six ready drops are staged: each needs its `.route(...)` line plus the dead axum wrapper
   deleted (the inner `pub` fns stay — MC's roots call `crate::auth::api_keys::create_api_key`,
