@@ -13,9 +13,9 @@ ORIG=/tmp/handlers.rs.drop4-orig
 LOG=$WT/rust/parity/auth-transport-2/drop-4-2026-12-05/carrier-flip-2026-12-05.log
 FILTER=flow_is_routed_on_the_metadata_plane_only
 
-if [ "$(pgrep -x cargo | wc -l | tr -d ' ')" -ne 0 ] || [ "$(pgrep -x rustc | wc -l | tr -d ' ')" -ne 0 ]; then
-  echo "CARGO_BUSY - another build is alive, not starting the flip"; exit 1
-fi
+# The build hold is rescinded (coordinator, 2026-12-05): a lane may build alongside the fleet and the
+# gate, so fleet size is recorded and the run continues. The target dir is lane-private either way.
+echo "NOTE_FLEET cargo=$(pgrep -x cargo | wc -l | tr -d ' ') rustc=$(pgrep -x rustc | wc -l | tr -d ' ')"
 dirty_metadata() {
   for f in api.rs api/handlers.rs api/service.rs; do
     p="$WT/rust/crates/server/src/metadata/$f"
