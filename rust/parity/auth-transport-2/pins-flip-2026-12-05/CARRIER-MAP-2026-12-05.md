@@ -24,6 +24,14 @@ MC has armed **8** roots that main does not have, all in `metadata/api/handlers.
 (`:276`), `deleteWorkspaceInvitation` (`:279`), `createApiKey` (`:280`), `sendInvitations` (`:281`),
 `deleteTwoFactorAuthenticationMethod` (`:268`).
 
+The strongest confirmation that the other seven are NOT armed comes from MC's own tree:
+`git show e463d65c:rust/crates/server/src/metadata/api/handlers.rs` line **6118** declares
+`fn the_six_unarmed_public_auth_roots_split_as_the_reference_guards_them`, which asserts
+`!is_public_metadata_root_field(root)` over `getAuthTokensFromOTP` (`:6120`),
+`getAuthTokensFromTwoFactorAuthenticationRecoveryCode` (`:6121`) and then `getAuthTokensFromSSOExchangeToken`,
+`getAuthorizationUrlForSSO`, `signUpInWorkspace` (`:6129`-`:6131`). A claim that those roots were armed is
+therefore contradicted by an assertion on the branch it was attributed to, not only by my grep.
+
 Two instrument lessons, both of which produced a wrong number here before they were fixed:
 
 - An arm is **not** only in `handlers.rs`. `getRoles` is armed at `metadata/api/roles.rs:16`, so a
