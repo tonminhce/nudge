@@ -63,7 +63,7 @@ start_local_redis() {
     redis-cli -p "$1" ping 2>/dev/null | grep -q PONG && return 0 || return 1
   fi
   REDIS_PORT="$1"
-  redis-server --port "$1" --save '' --appendonly no >/dev/null 2>&1 &
+  redis-server --port "$1" --save '' --appendonly no --tcp-backlog 1024 --maxclients 20000 >/dev/null 2>&1 &
   REDIS_PID=$!
   if ! wait_for_redis "$1"; then
     printf 'Local redis on port %s did not answer PING\n' "$1" >&2
@@ -89,7 +89,7 @@ harness_redis_port() {
 if docker info >/dev/null 2>&1 && docker image inspect redis:7 >/dev/null 2>&1; then
   use_docker_redis=1
   redis_port="$(harness_redis_port)"
-  docker run --detach --rm --name "$redis_container" --publish "127.0.0.1:${redis_port}:6379" redis:7 >/dev/null
+  docker run --detach --rm --name "$redis_container" --publish "127.0.0.1:${redis_port}:6379" redis:7 redis-server --tcp-backlog 1024 --maxclients 20000 >/dev/null
   if ! wait_for_redis "$redis_port"; then
     printf 'The isolated redis on port %s did not answer PING\n' "$redis_port" >&2
     exit 1
@@ -110,7 +110,6 @@ metadata_redis_port="$redis_port"
 metadata_redis_url="redis://127.0.0.1:${redis_port}/15"
 redis-cli -p "$redis_port" -n 15 FLUSHDB >/dev/null 2>&1 \
   || printf 'could not clear the metadata database on %s\n' "$redis_port" >&2
-metadata_redis_url="redis://127.0.0.1:${metadata_redis_port}/15"
 
 printf "Running workspace tests against the shared database %s on %s:%s (recreated by the next run), redis %s and metadata redis %s\n" \
   "$database_name" "$nudge_pg_host" "$nudge_pg_port" "$redis_port" "$metadata_redis_url"
