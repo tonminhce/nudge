@@ -26,6 +26,8 @@ use super::status::STEP_STATUS_SKIPPED;
 use super::status::STEP_STATUS_STOPPED;
 use super::status::STEP_STATUS_SUCCESS;
 use super::status::TRIGGER_STEP_ID;
+use crate::workflow::actions::error::WorkflowStepExecutorErrorCode;
+use crate::workflow::actions::error::WORKFLOW_STEP_EXECUTOR_ERROR_CODES;
 use crate::workflow::repository::build_workflow_run_state;
 
 struct Scripted {
@@ -1138,4 +1140,96 @@ async fn a_step_that_fails_safely_continues_and_keeps_the_run_completed() {
     );
     assert_eq!(order_of(&order), vec![String::from("a"), String::from("b")]);
     assert_eq!(report.final_status, RUN_STATUS_COMPLETED);
+}
+
+#[test]
+fn the_carried_code_decides_the_user_class_exactly_like_the_reference_util() {
+    let user_facing = WORKFLOW_STEP_EXECUTOR_ERROR_CODES
+        .iter()
+        .filter(|code| code.is_user_facing())
+        .map(|code| code.as_str())
+        .collect::<Vec<&str>>();
+
+    assert_eq!(
+        user_facing,
+        vec![
+            "INVALID_STEP_TYPE",
+            "INVALID_STEP_INPUT",
+            "STEP_NOT_FOUND",
+            "FORBIDDEN",
+        ],
+        "is-user-facing-workflow-executor-error.util.js lists these four and no others"
+    );
+    assert_eq!(
+        WORKFLOW_STEP_EXECUTOR_ERROR_CODES.len(),
+        6,
+        "the enumeration the util switches over is the one the exception class ships"
+    );
+
+    let refused = ActionOutput::refused(
+        "WorkflowActionType 'MCP_TOOL' is not enabled",
+        WorkflowStepExecutorErrorCode::InvalidStepType,
+    );
+
+    assert!(
+        refused.is_user_error,
+        "a refused step type is an author mistake, so the reference marks it user-facing"
+    );
+
+    let internal = ActionOutput::refused(
+        "the mcp client timed out",
+        WorkflowStepExecutorErrorCode::InternalError,
+    );
+
+    assert!(
+        !internal.is_user_error,
+        "INTERNAL_ERROR is absent from the util's list, so the reference retries it"
+    );
+
+    let scoped = ActionOutput::refused(
+        "the scoped workspace is gone",
+        WorkflowStepExecutorErrorCode::ScopedWorkspaceNotFound,
+    );
+
+    assert!(
+        !scoped.is_user_error,
+        "SCOPED_WORKSPACE_NOT_FOUND is absent from the util's list too"
+    );
+}
+
+#[test]
+fn a_refused_frame_persists_only_the_keys_the_reference_writes() {
+    let refused = ActionOutput::refused(
+        "Workflow step executor not found for step type 'NOT_A_STEP_TYPE'",
+        WorkflowStepExecutorErrorCode::InvalidStepType,
+    );
+    let patch = refused.step_info_patch();
+    let object = patch.as_object().expect("a step info patch is an object");
+    let mut keys = object.keys().collect::<Vec<&String>>();
+
+    keys.sort();
+
+    assert_eq!(
+        keys,
+        vec![&String::from("error"), &String::from("status")],
+        "the reference's processStepExecutionResult writes status and error for a failed step and keeps the code in the thrown exception"
+    );
+    assert_eq!(
+        object.get("status"),
+        Some(&Value::String(String::from("FAILED")))
+    );
+    assert_eq!(
+        refused.code,
+        Some(WorkflowStepExecutorErrorCode::InvalidStepType),
+        "the code rides on the output so the caller can classify it"
+    );
+
+    let rebuilt = ActionOutput::from_step_info(&patch);
+
+    assert_eq!(
+        rebuilt.code, None,
+        "no code is stored, so nothing reads one back"
+    );
+    assert_eq!(rebuilt.error, refused.error);
+    assert!(!rebuilt.is_user_error);
 }
