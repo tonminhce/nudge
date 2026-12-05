@@ -253,8 +253,6 @@ impl WorkspaceSchema {
         let mut sdl = String::from("schema {\n  query: Query\n  mutation: Mutation\n}\n\n");
         sdl.push_str("scalar DateTime\nscalar JSON\nscalar RawJson\nscalar UUID\n\n");
         sdl.push_str("type FileObject {\n  fileId: UUID!\n  label: String!\n  extension: String\n  url: String\n}\n\n");
-        sdl.push_str("type FileUploadTarget {\n  fileId: UUID!\n  uploadUrl: String!\n  contentType: String!\n  expiresAt: DateTime!\n}\n\n");
-        sdl.push_str("type FileWithSignedUrl {\n  id: UUID!\n  path: String!\n  size: Float!\n  createdAt: DateTime!\n  url: String!\n}\n\n");
         sdl.push_str("enum FilterIs {\n  NULL\n  NOT_NULL\n}\n\n");
         sdl.push_str("input UUIDFilter {\n  eq: UUID\n  gt: UUID\n  gte: UUID\n  in: [UUID]\n  lt: UUID\n  lte: UUID\n  neq: UUID\n  is: FilterIs\n}\n\n");
         sdl.push_str("input DateTimeFilter {\n  eq: DateTime\n  gt: DateTime\n  gte: DateTime\n  in: [DateTime!]\n  lt: DateTime\n  lte: DateTime\n  neq: DateTime\n  is: FilterIs\n  gtField: String\n  gteField: String\n  ltField: String\n  lteField: String\n}\n\n");
@@ -527,8 +525,6 @@ impl WorkspaceSchema {
         }
 
         sdl.push_str("}\n\ntype Mutation {\n");
-        sdl.push_str("  createFileUpload(filename: String!, size: Float!, fileFolder: String!, fieldMetadataId: String, fieldMetadataUniversalIdentifier: String): FileUploadTarget!\n");
-        sdl.push_str("  completeFileUpload(fileId: String!): FileWithSignedUrl!\n");
 
         for object in &self.objects {
             let type_name = pascal_case(&object.name_singular);
@@ -1815,7 +1811,7 @@ fn graphql_scalar(field_type: crate::metadata::flat::FieldMetadataType) -> &'sta
 
 pub const INTROSPECTION_FIELDS: [&str; 2] = ["__schema", "__type"];
 
-pub const CORE_FIELDS: [&str; 11] = [
+pub const CORE_FIELDS: [&str; 10] = [
     "currentUser",
     "workspaceMember",
     "workspaceMembers",
@@ -1825,7 +1821,6 @@ pub const CORE_FIELDS: [&str; 11] = [
     "validateWorkspaceInviteHash",
     "apiKey",
     "apiKeys",
-    "recordPermissions",
     "__typename",
 ];
 
@@ -1937,9 +1932,21 @@ mod tests {
         );
         assert_eq!(
             classify_root("recordPermissions", &schema),
-            RootClassification::Core
+            RootClassification::Core,
+            "the reference publishes recordPermissions on /metadata only, so the root reaches the core \
+             entry, which refuses it rather than serving it"
         );
-        assert!(CORE_FIELDS.contains(&"recordPermissions"));
+        for root in [
+            "recordPermissions",
+            "createFileUpload",
+            "completeFileUpload",
+        ] {
+            assert!(
+                !CORE_FIELDS.contains(&root),
+                "{root} is a metadata-plane root measured absent from the reference core __schema, so \
+                 the core declaration list may not carry it"
+            );
+        }
     }
 
     #[test]
@@ -1956,17 +1963,26 @@ mod tests {
     }
 
     #[test]
-    fn the_sdl_declares_the_upload_mutation_contract() {
+    fn the_sdl_drops_the_metadata_plane_upload_roots_and_keeps_the_file_object() {
         let sdl = schema_with_person().sdl();
 
         assert!(sdl.contains(
-            "type FileUploadTarget {\n  fileId: UUID!\n  uploadUrl: String!\n  contentType: String!\n  expiresAt: DateTime!\n}"
+            "type FileObject {\n  fileId: UUID!\n  label: String!\n  extension: String\n  url: String\n}"
         ));
-        assert!(sdl.contains(
-            "type FileWithSignedUrl {\n  id: UUID!\n  path: String!\n  size: Float!\n  createdAt: DateTime!\n  url: String!\n}"
-        ));
-        assert!(sdl.contains("type Mutation {\n  createFileUpload(filename: String!, size: Float!, fileFolder: String!, fieldMetadataId: String, fieldMetadataUniversalIdentifier: String): FileUploadTarget!\n  completeFileUpload(fileId: String!): FileWithSignedUrl!\n"));
-        assert!(!sdl.contains("abortFileUpload"));
+        for name in [
+            "FileUploadTarget",
+            "FileWithSignedUrl",
+            "createFileUpload",
+            "completeFileUpload",
+            "abortFileUpload",
+        ] {
+            assert!(
+                !sdl.contains(name),
+                "the live reference answers __type(name: \"{name}\") as null on its core plane, so the \
+                 core SDL may not advertise the name"
+            );
+        }
+        assert!(sdl.contains("type Mutation {\n  createPerson(data: PersonCreateInput!, upsert: Boolean, shareWith: [ShareWithInput!]): Person!\n"));
     }
 
     #[test]

@@ -1,0 +1,35 @@
+{
+ "origin": "http://127.0.0.1:3001",
+ "capturedAt": "2026-12-05T11:57:21.434Z",
+ "url": "/objects/people",
+ "source": "rust/parity/frontui/created-by/created-by-reference.json",
+ "inputs": [
+  {
+   "tag": "INPUT",
+   "type": "checkbox",
+   "className": "",
+   "placeholder": null,
+   "color": "rgb(255, 255, 255)",
+   "caretColor": "rgb(255, 255, 255)",
+   "visible": true
+  },
+  {
+   "tag": "INPUT",
+   "type": "checkbox",
+   "className": "",
+   "placeholder": null,
+   "color": "rgb(255, 255, 255)",
+   "caretColor": "rgb(255, 255, 255)",
+   "visible": true
+  },
+  {
+   "tag": "INPUT",
+   "type": "file",
+   "className": "scmhdsd",
+   "placeholder": null,
+   "color": "color(display-p3 0.922 0.922 0.922)",
+   "caretColor": "color(display-p3 0.922 0.922 0.922)",
+   "visible": false
+  }
+ ]
+}

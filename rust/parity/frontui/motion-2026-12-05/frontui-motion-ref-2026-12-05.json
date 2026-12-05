@@ -1,10 +1,10 @@
 {
  "mode": "reference",
- "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
- "capturedAt": "2026-12-05T05:22:00.010Z",
+ "origin": "http://127.0.0.1:3001",
+ "capturedAt": "2026-12-05T11:59:43.793Z",
  "surfaces": {
   "welcome": {
-   "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
+   "href": "http://127.0.0.1:3001/welcome",
    "count": 3,
    "rows": [
     {
@@ -64,7 +64,7 @@
    ]
   },
   "/objects/people": {
-   "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+   "href": "http://127.0.0.1:3001/objects/people",
    "count": 23,
    "rows": [
     {
@@ -484,7 +484,7 @@
    ]
   },
   "/objects/people:row-hover": {
-   "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+   "href": "http://127.0.0.1:3001/objects/people",
    "count": 25,
    "rows": [
     {
@@ -940,7 +940,7 @@
    ]
   },
   "/objects/people:side-panel": {
-   "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+   "href": "http://127.0.0.1:3001/objects/people",
    "count": 29,
    "rows": [
     {
@@ -1468,7 +1468,7 @@
    ]
   },
   "/objects/people:command-menu": {
-   "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+   "href": "http://127.0.0.1:3001/objects/people",
    "count": 31,
    "rows": [
     {
@@ -2032,7 +2032,7 @@
    ]
   },
   "/settings": {
-   "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings",
+   "href": "http://127.0.0.1:3001/settings",
    "count": 12,
    "rows": [
     {

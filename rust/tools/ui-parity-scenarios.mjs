@@ -348,6 +348,7 @@ async function runScenario(name, scenario, options) {
       const capture = await captureSurface(session.tab, selectors, {
         settleMs: options.settleMs ?? 900,
         svgChain: process.env.UI_PARITY_SVG_CHAIN === '1',
+        textLen: process.env.UI_PARITY_TEXT_LEN === '1',
         origin: base,
         declaredRoute: scenario.route ?? null,
         requires: scenario.requires ?? [],

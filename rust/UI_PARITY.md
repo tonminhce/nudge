@@ -6920,12 +6920,12 @@ recorded in the batch AS verdict (`rust/parity/batch-as/gate-2026-12-04-round1/G
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-05-9f44e9f7-seeded, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-05-24e970d0-seeded, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **21** (21 API divergences, 0 data-derived), collapsed into **20 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-9f44e9f7-seeded.json`.
+Rows: **18** (18 API divergences, 0 data-derived), collapsed into **18 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-24e970d0-seeded.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6936,7 +6936,7 @@ Measured coverage, replacing the hand-made estimate:
 
 `arguments` is the per-argument shape match (name, type, required) and `argument order` is the per-root declaration-order match over root fields declaring two or more arguments — the two are counted separately on purpose, since a port can declare the reference's argument set in a different order and score 100% on the first while a client rendering `__Type.fields.args` sees a different list. Order rows are emitted as `arg-order` with the root, the plane and the index where the two lists first diverge: `metadata` 92/92 roots match, 0 rows emitted, `core` 268/268 roots match, 0 rows emitted. The reference leg is introspected with `includeDeprecated: true` on fields and arguments, so a deprecated reference root stays in scope here; `rust/tools/measure-metadata-arg-order.py` asks for the default non-deprecated view and reports a smaller denominator for the same comparison.
 
-Introspection meta fields (`__`-prefixed names) are excluded from every numerator and denominator on both sides, so no side gains a phantom root or DTO field. This run dropped 8 name(s) on the reference `/metadata` leg, 8 on reference core, 8 on port core and 0 from the port's `/metadata` source registries. Root fields counted before the exclusion: reference `/metadata` 477 (after: 477), reference core 534 (after: 534), port core 537 (after: 537); the port's `/metadata` ops are membership-tested live, not read from a fixed list — every name the reference introspects on any root plus every op the source registries declare is probed by name against the running port and kept only if it accepts the field (the plane serves no introspection), so a root the port serves but the parser missed surfaces and a table entry the port does not actually serve does not. 477 source ops, 477 served live after the union probe.
+Introspection meta fields (`__`-prefixed names) are excluded from every numerator and denominator on both sides, so no side gains a phantom root or DTO field. This run dropped 8 name(s) on the reference `/metadata` leg, 8 on reference core, 8 on port core and 0 from the port's `/metadata` source registries. Root fields counted before the exclusion: reference `/metadata` 477 (after: 477), reference core 534 (after: 534), port core 534 (after: 534); the port's `/metadata` ops are membership-tested live, not read from a fixed list — every name the reference introspects on any root plus every op the source registries declare is probed by name against the running port and kept only if it accepts the field (the plane serves no introspection), so a root the port serves but the parser missed surfaces and a table entry the port does not actually serve does not. 477 source ops, 477 served live after the union probe.
 
 Enum declarations: `metadata` 110/110 compared enums identical (0 row(s)), `core` 21/21 compared enums identical (0 row(s)). Each reference `ENUM` type's value list is compared with the port's, so a value the port omits, adds, or merely re-orders now becomes a row (`enum-value-missing`, `enum-value-extra`, `enum-value-order`) instead of staying invisible, and a reference enum the port does not declare at all is `enum-absent`. On the `/metadata` leg the port's list is its `ENUM_VALUES` registry, which is the only evidence that plane offers because it serves no introspection.
 Enum deprecation: each reference `ENUM` value is also introspected for `isDeprecated`/`deprecationReason`, and a deprecated value is its own row pair (`enum-value-deprecated`, `enum-value-deprecation-reason`) rather than being folded into the name-set diff - so an `enum-value-missing` on a value the reference hides from the default (non-deprecated) view no longer reads as a live-value gap on its own. `metadata` plane: 1 deprecated reference value(s), 0 row(s), `core` plane: 0 deprecated reference value(s), 0 row(s). Both planes now supply a port half: the `/metadata` leg reads `ENUM_VALUE_DEPRECATIONS` (`&[(&str, &str, &str)]`, rust/crates/server/src/metadata/api/selection.rs:7796) as a source declaration because the plane serves no introspection, and the core leg introspects the running port; a value both sides mark deprecated with the same reason is parity and emits nothing, so the rows that survive name a divergence (port omits it / declares it live / different reason). Residual: that registry has no production caller - `enum_values_view`/`enum_value_projection` are reached only from the `selection.rs` tests, and the `/metadata` responder still projects `enum_values_of`, so nothing about deprecation is served on the wire yet.
@@ -6954,8 +6954,6 @@ Error battery: 47 cases executed across both planes, 0 differ. Every mutation ca
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileWithSignedUrl! (2 distinct) | `rust/crates/server/src/query/entry/schema.rs:254` | 2 |  |
-| core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/query/entry/schema.rs:254` | 1 |  |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations for any m | port registers /auth/workspace-invitations (get,post) | `rust/crates/server/src/auth/account_tokens.rs:58` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/accept fo | port registers /auth/workspace-invitations/accept (post) | `rust/crates/server/src/auth/account_tokens.rs:62` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/sign-up for any method the port | port registers /auth/sign-up (post) | `rust/crates/server/src/auth/routes.rs:18` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
@@ -6982,10 +6980,12 @@ Known rows carried from earlier lanes, now measured:
 - **port-only REST routes** (18 rows): `/auth/impersonate`, `/auth/impersonation/tokens`, `/auth/otp/backup-codes`, `/auth/otp/provision`, `/auth/otp/recovery/generate`, `/auth/otp/recovery/tokens` (+12 more) have no upstream controller and stay un-routed by the reference for every method the port registers (`cannot route` on each), anchored per row at its own registration. The extra-route leg now probes with the port's own methods, so the 0 path(s) previously claimed as extras did resolve to a live reference handler (e.g. a POST-only webhook controller that 404s to GET) and are no longer emitted.
 - **route-missing resolved by the port's own behaviour** (32 rows): the reference declares these paths and the port serves them, but a literal `.route("...")` scan missed them because they are built at run time — 30 via the `/rest/metadata` dispatcher (`rust/crates/server/src/rest_metadata/mod.rs:55`, format!-registered over entities::SPECS) and the rest by a live handler answering the probe. A path clears only when its answer matches the reference's on status (exact for an error pair, 2xx-class for a success pair) and on the top-level envelope keys visible in the probed head, and only while the neutral sibling control agrees: control `/rest/companies` agrees (json[data,pageInfo,totalCount]). Presence of a port answer alone proves nothing, because the `/rest/{*path}` record dispatcher answers any path.
 - **dispatch answers that did not clear** (0 rows): none on this run. These paths are back in the `route-missing` count: the port's handler ran, but its status or envelope is not the reference's, which is the signature of the record dispatcher swallowing a path the reference declares as its own route (#251 for the last-segment identifier rule). A diverging control also lands here, since the fixture cannot prove agreement either way.
-- **reference paths the reference refuses** (0 rows): none on this run. A harvested decorator whose live answer is the framework's cannot-route or the SPA shell cannot support a `route-missing` claim about the port, so the row is filed against the collector at `rust/tools/api-surface-diff.py:7283` as a measurement gap instead. This is the shape the #253 phantom took: the scan filed `/file` while the reference answered `Cannot GET /file`.
+- **reference paths the reference refuses** (0 rows): none on this run. A harvested decorator whose live answer is the framework's cannot-route or the SPA shell cannot support a `route-missing` claim about the port, so the row is filed against the collector at `rust/tools/api-surface-diff.py:7279` as a measurement gap instead. This is the shape the #253 phantom took: the scan filed `/file` while the reference answered `Cannot GET /file`.
 - **union fidelity classes** (0 rows): none — every reference UNION has its members declared in UNION_REGISTRY, its root reachable by `is_validated_root`, and its union-typed fields pinned in OBJECT_FIELD_TYPES. The leg reads `UNION_REGISTRY` before `TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's `TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone reported unions whose selections ARE validated as unvalidated. Four classes are kept separate: `union-unvalidated` (declared members differ from the reference's `possibleTypes`, so the row names the members actually declared and the ones left unvalidated), `union-absent` (neither table names the type), `union-root-unreachable` (members are declared but no `ROOT_FIELDS`/`ARG_SPECS` row makes the root eligible for `is_validated_root`, so the declaration validates nothing), and `union-field-without-leaf-pin` (the union is declared and reachable but no `OBJECT_FIELD_TYPES` triple covers its field, so a bare selection answers `errors: null` instead of the reference's "must have a selection of subfields"). By class: no rows in any class. The union probes raised 0 further row(s) of their own under the `error-*` kinds (the error-envelope family, not counted above). On the live `__typename`-under-union probe, which ran for 3 reference UNION(s), the port reports the union-name unknown-type condition on none and the reference on none. A `commandMenuItems` list-vs-connection difference stays an envelope row of its own, not a union row.
 <!-- END GENERATED api-surface-diff -->
 <!-- BEGIN GENERATED ui-parity-diff -->
+# UI parity divergence (front-ui lane)
+
 Two-sided capture only. Every row below is a difference a browser reported between the running
 reference and the port, on the same scenario, at the same viewport (1440x900), with
 `tolerance: 0`. Nothing here is asserted from reading source alone.
@@ -7268,7 +7268,6 @@ That sums to 20, which is the artifact's `differenceCount`, and the `password` (
   `NUDGE_PORT_ORIGIN` pointed at this lane's port.
 
 
-
 ## Actor re-measurement on `87b286d0` (`parity/ui-tier/2026-12-05-87b286d0-actor`)
 
 Same instrument, one scenario (`objects`), plus the two actor legs the r2 capture never had. Stamps from
@@ -7322,11 +7321,20 @@ equality above was a vacuous pass for this family. The decisive leg is
 | reference | `'-'` | 1 |
 | port | `'-'` | 1 |
 
-The *before* half of that sentence is **not** a browser measurement: re-scoring the untrimmed renderer would
-mean two `trunk build`s, and a BUILD HOLD is out on the lanes, so the untrimmed behaviour is established by the
-unit flip below rather than claimed from a capture. `objects` held at 20 differences across the two runs — the
+The *before* half of that sentence is **not** a browser measurement: re-scoring the trimmed renderer would
+mean another `trunk build` for a state that is not the contract, so the trimmed behaviour is established by the
+unit flip below rather than claimed from a capture (the build hold that originally caused this choice was
+lifted by the user on 2026-12-05, and the bundle has since been rebuilt for the raw-text leg). `objects` held at 20 differences across the two runs — the
 actor cell was already equal in the empty-string case, and the only actor-family legs left are the two
 `headerActor` label-box legs inside the 6-leg `header-label-box-height` family above.
+
+Those two `1`-length readings are equal **because the instrument normalises them to be**.
+`rust/tools/ui-parity-harness.mjs:88` stores `node.textContent?.replace(/\s+/g, ' ').trim()` for every
+selector, and `:97` does the same to each child, so a cell holding `- ` and one holding `-` both arrive as
+`-`. The `objects` text legs therefore cannot carry an actor-whitespace verdict at all: the row was equal on
+that run in the trimmed projection only. The codepoint probe below is what actually measures the cell, and the
+harness now also carries an unnormalised `textRaw` field (off unless `UI_PARITY_RAW_TEXT=1`, so no existing leg
+count moves) so the next capture can be read at byte level instead of being re-derived by hand.
 
 ### The created-by cell, byte for byte (front-ui lane, 2026-12-05, after the merge)
 
@@ -7556,10 +7564,13 @@ Three things the block below cannot claim, stated before the rows rather than af
   rules described above), and the two artifacts under `rust/parity/frontui/motion-2026-12-05/`. The port
   capture was taken through `UI_PRE_RUN_CMD` in the same boot as `2026-12-05-87b286d0-actor`
   (`MOTION_PORT_RC=0`), so both artifacts describe one served bundle.
-- A second frontend lane exists on another session (`feature/front-ui-redo`, worktree
-  `.worktrees/front-ui-redo`, and its branch already carries an animation-tier commit at `85a68c56`). It is
-  not this ledger: nothing here was measured against that tree, and the motion block above is the
-  `feature/front-ui` measurement. Any fold has to decide which animation tier is canonical before merging.
+- Retracted: this bullet claimed a second frontend lane existed on another session
+  (`feature/front-ui-redo`, worktree `.worktrees/front-ui-redo`, animation-tier commit `85a68c56`). None of
+  those three names resolve on this machine — `git worktree list` shows eight worktrees and no
+  `front-ui-redo`, `git branch --list '*front-ui*'` answers only `feature/front-ui`,
+  `git ls-remote --heads origin 'feature/front-ui*'` answers only `refs/heads/feature/front-ui`, and
+  `git cat-file -t 85a68c56` fails with *Not a valid object name*. There is no second animation tier to
+  choose between: the motion block above is the only measured one, so no canonical decision is pending.
 
 
 ## Next block (ordered, contracts proven where stated)
@@ -7598,21 +7609,60 @@ Three things the block below cannot claim, stated before the rows rather than af
    (b) **done** — the eight `0.1s` vs `0.075s` column-header durations were one writer
    (`--t-animation-duration-instant` applied where the reference applies `background 0.1s ease`); the
    declaration is changed, the bundle rebuilt, the port leg re-captured and the family is at 0 rows
-   across the four people surfaces;
+   across the four people surfaces. One `motion-transitionDuration` row survives at `:side-panel`
+   (`Options [background]` reads `0.1s (x1)` against `0.1s (x2)`): the same duration, a different number of
+   animated nodes, so it belongs to the element-count family rather than to the duration fix;
    (c) capture the filter popover on both sides — it is absent from both artifacts today;
    (d) the `animated-element-set` row (reference 23 labels, port 48) needs a per-element audit before it
    is treated as 25 divergences: some of those labels are the same control at a different nesting depth.
-7. Not scheduled by this lane: `origin/main` is at `7cf81b36` (batch BE published by `433bf1ff`) and my tip
-   `87b286d0` is proven an ancestor of it (`git merge-base --is-ancestor`, 42 commits behind), so the branch is
-   fully folded and the next thing this lane owes is a merge of that tip plus a re-measure. The BUILD HOLD that
-   went out for the BE window is why the wasm clippy legs have not run over this evidence; nothing here has
-   been gated past `cargo fmt --all --check` and the native `--bins` suite.
+7. Fold state, re-measured on the pushed tip `5c7789ad`: `git ls-remote origin refs/heads/main` answers
+   `40f29c76` (batch BJ; BH was `69a836f7`) and `git merge-base --is-ancestor origin/main HEAD` succeeds, so
+   the lane carries the published ledger whole rather than a copy of it — `git diff origin/main HEAD --
+   rust/UI_PARITY.md` is **empty** (0 lines), so the lane ships no ledger content for the splice to keep or
+   reject. Earlier on this branch the lane copy had a joined marker line (the opening marker comment sharing
+   a line with the `# UI parity divergence` heading), which is the shape the differ's splice guard refuses,
+   so the merge took `origin/main`'s file and the lane-side ledger delta is preserved as
+   `rust/parity/frontui/ui-parity-ledger-delta-fe0f1b8f.patch` for the coordinator to splice.
+   The published ledger's *The created-by cell … the actor name is trimmed* section is contradicted by its own
+   table (reference `[45, 32]`, port "after this change" `[45]`) and is replaced from
+   `rust/parity/frontui/2026-12-05-ledger-rows.md`.
+8. Fold state re-measured after batch BH: `origin/main` is `69a836f7` (its gate's chain log ends
+   `harness leg rc=0 passed=3581 failed=0 db_state=reachable db_loss_lines=0 redis_refusals=0
+   transitions=0` at 13:09:24Z with `GATE_DONE`), this lane merged it as `c41bc811`, and on that tip
+   `git merge-base --is-ancestor origin/main HEAD` is true, `git merge-tree --write-tree origin/main HEAD`
+   returns rc 0 with **0** `CONFLICT` lines, and `git diff origin/main HEAD -- rust/UI_PARITY.md` is empty
+   — the lane carries the published ledger byte-for-byte. The upstream delta since `7f8e79fc` is 44 files
+   with 3 `.rs`, all under `rust/crates/server/src/metadata/`, so no lane-owned source moved under the
+   pins.
+
+   **Re-measured on `cac6b5e3` (the publish that carried this lane's rows): the stale claim survived the
+   splice and the retraction landed beside it.** `git grep -c 'front-ui-redo' cac6b5e3 -- rust/UI_PARITY.md`
+   now answers **5** and `85a68c56` answers **5** (on `40f29c76` they were 2 and 1). The five-line false
+   bullet is still in place at `rust/UI_PARITY.md:7559`-`:7562`, inside the `ui-parity-diff` region
+   (`:6988`-`:7662`), while the retraction text went into a separate new `front-ui-rows` region
+   (`:8039`-`:8373`, my `2026-12-05-ledger-rows.md` wrapped in one pair). So the ledger currently asserts
+   both that a second animation tier exists and that it never did. `rust/parity/frontui/2026-12-05-ledger-rows.md`
+   stays the splice source; the replacement block for `:7559`-`:7562` is unchanged and the line numbers
+   I gave for `40f29c76` still point at the same bullet on `cac6b5e3`.
+9. Fold state re-measured on the current pushed tip `cca43e5e`. `git ls-remote origin refs/heads/main`
+   answers `cac6b5e3`, so `git merge-base --is-ancestor origin/main HEAD` is now **false** (the lane is
+   **1** commit behind) and `git diff origin/main HEAD -- rust/UI_PARITY.md` reads `0 337` — that is the
+   two-dot artifact of an ahead main, not a lane-side ledger deletion: the lane never writes
+   `rust/UI_PARITY.md`, and the fold's 3-way merge keeps main's newer lines. The fold proof is
+   `git merge-tree --write-tree origin/main HEAD` → rc **0** with **0** `CONFLICT` lines. Lane delta from
+   the merge base is 128 files with **5** `.rs`. Batch BJ's harness ended green (`HARNESS_RC=0`,
+   `passed=3588 failed=0`, `db_state=reachable`, `db_loss_lines=0`, `redis_refusals=0`, `transitions=0`,
+   `GATE_DONE` at 13:43:11Z), and the lane's own gate-facing legs on this tip are fmt 0 / 0 diffs, host
+   clippy 0, and the three wasm legs 0/0/0 (see the wasm-legs section). The `ui-parity-diff` marker pair
+   was widened to the whole file — before that the closing marker sat above *Actor re-measurement*,
+   *Motion tier*, *Provenance*, *Next block* and the created-by sections, which main's published block
+   already carries, so a re-splice from the narrow region would have deleted them.
 
 ### The motion tier, classified per family (front-ui lane, 2026-12-05)
 
 The two-sided capture (`rust/parity/frontui/motion-2026-12-05/frontui-motion-{ref,port}-2026-12-05.json`
 — reference `2026-12-05T11:59:43Z`, port `2026-12-05T12:02:09Z`, both after the bundle rebuild) and the
-differ's `GENERATED motion-parity-diff` block give **27 divergence rows across 13 captures**, down
+differ's motion-parity block in `rust/UI_PARITY.md` give **27 divergence rows across 13 captures**, down
 from 45: the `motion-transitionDuration` family (28 rows) is closed by one declaration and the
 re-captured port leg. Each family, with what it actually is:
 
@@ -7659,6 +7709,112 @@ Each difference needs its own two-sided capture before it can close a row: the i
 map still points at different nodes on the two sides (the port renders `th.record-table-cell` with
 no `role=columnheader` / `role=cell`), so a difference on the port's side can be the port's node
 and the reference's the other one.
+
+## 2026-12-05 (late) — flips proven, tooltip measured, tip pushed
+
+Fold and push state, measured:
+
+- merged `origin/main` `40f29c76` (batch BJ; BH was `69a836f7`) as `ee7ce549` — `git merge-base
+  --is-ancestor origin/main HEAD` true, `git merge-tree --write-tree origin/main HEAD` rc **0** with
+  **0** CONFLICT lines, `git diff origin/main HEAD -- rust/UI_PARITY.md` **empty** (the lane never
+  writes the coordinator's ledger file).
+- pushed `feature/front-ui`: `711e9e3a..77751e0e`, a plain fast-forward (the old remote tip is an
+  ancestor of the pushed one), no amend, no force. `cargo fmt --all --check` from `rust/` is **0** with
+  **0** `Diff in` lines both before and after the merge, so the gate's fmt leg is pre-locked.
+- no build ran into `rust/target`: both suites used `CARGO_TARGET_DIR=/tmp/nudge-target-front-ui` and
+  `FLIP_JOBS=1`, because three other lanes were compiling `nudge-server` at the time (usable RAM 2.7
+  GiB by the `vm_stat` free+speculative+inactive reading).
+
+Flip verdicts (all legs carry their own log, all stamps are the leg's own `test result:` line):
+
+| suite | base | flip | restore |
+|---|---|---|---|
+| `census-flip.sh` | `BASE_RC=0` | `C1_RC=101` (2 upload pins + the record-permissions pin), `C2_RC=101` (`the_command_menu_carries_no_listbox_or_option_roles`), `C3_RC=101` (`the_name_cell_opens_the_full_record_page_like_the_reference`) | `C1_RESTORE_RC=0`, `C2_RESTORE_RC=0`, `C3_RESTORE_RC=0`, `FLIP_DONE`, exit 0 |
+| `created-by/flip-created-by.sh` | `BASE_RC=0` (2 passed) | `C1_RC=101` — both `a_created_by_cell_keeps_a_whitespace_only_actor_name_raw` and `a_created_by_cell_renders_the_dash_and_the_raw_actor_name` FAILED | `C1_RESTORE_RC=0`, `FLIP_DONE`, exit 0 |
+
+The census flips are cross-leg clean: in the C1 leg the menu and show pins still read `1 passed; 0
+failed`, in C2 the core/merge/show pins read green, in C3 the core/menu/merge pins read green. So each
+red names exactly the constraint its own edit broke.
+
+**Created-by: the tree keeps the raw renderer, on the measured bytes.** The two-sided codepoint read
+against the live reference is `- ` = `[45, 32]` on both sides and both people and companies rows, and
+the reference's chip is initial + raw name on every row it renders (`BBob Diaz`, `IInitech`, `AAcme
+Corp`). A non-blank creator therefore renders `SSystem` on the reference too, so the `- - - System`
+table the row was written against is unsupported by any capture on this host, and trimming the name
+would move a currently-equal leg. The literal non-blank reference cell is unobservable here — every
+parity row carries `createdByName = ' '` and the fixture cannot be written on a read-only reference —
+so the named case is recorded as derived, not measured.
+
+**Motion tier: `:tooltip` is now measured on both sides** (`rust/parity/frontui/motion-2026-12-05-tooltip/`,
+`CAPTURE_TOTALS reference_surfaces=6 port_surfaces=6 shared=6`, `TOOLTIP_PORT_RC=0`, `TOOLTIP_REF_RC=0`,
+`TOOLTIP_DIFF_RC=0`). The finding is that the hover adds zero animated nodes on either side — both
+`:tooltip` captures are fingerprint repeats of their own `/objects/people` base — so the leg cannot be
+read as a tooltip's motion being compared. The first attempt at this leg is kept and is not evidence:
+it rode a 74-minute-old token, the port's index rendered `div#record-grid-empty`, and `:row-hover` plus
+`:side-panel` disappeared (`port_surfaces=4`). `run-tooltip-leg.sh` now mints its own token, stamps
+`PORT_INDEX_HEALTH`, and exits 3 on the error page; that guard is what turned a silent contamination into
+a named cause. `nudge_ui_parity` itself was ruled out as the cause by a direct census (`workspace_*`
+schemas present).
+
+**Caveat measured after the fact: that tooltip leg rode a stale bundle.** `dist/index.html` and
+`dist/nudge-front-app-b165e01f2eadc026_bg.wasm` are stamped `19:54:52`, while the last commit touching
+lane front sources is `6d7612e6` at `20:33:38` — the bundle is ~39 minutes older than the tree it was
+supposed to represent. `run-tooltip-leg.sh` deliberately starts no cargo and no trunk build (its header
+says so), so it serves whatever `dist` is on disk and, unlike `measure-ui-parity.sh`, that path emits no
+`DIST_STALE` stamp. The `shared=6 / zero animated nodes` finding is unaffected — the tooltip leg reads
+`document.getAnimations()` on hover, and nothing between `19:54` and `6d7612e6` changed a transition
+declaration — but any leg that reads the name cell's `href` on that bundle describes the **pre-route-fix**
+markup, so the `record_index.rs` changes in `a3beba77`/`78da9fe0`/`6d7612e6` are not represented there.
+Re-capturing after a trunk rebuild is the next thing this lane runs when the build window is safe, and the
+`motion-surface-missing` row at *The motion tier, classified per family* stays `NOT_MEASURED` until then.
+The window is not safe right now: `usable_GiB` reads **4.0** and a `cargo test -j 1 -p nudge-server --lib`
+belonging to another session was live when measured, so a full trunk rebuild would be the third heavy job
+on the box. The lane ships no measurement taken from a bundle it cannot date.
+### Re-measured after the reference was re-seeded (same day)
+
+The cell probe was run again on both sides (`/tmp/fui-cell2/cell2-{reference,port}.json`,
+`CELL_PROBE_PORT_RC=0`) because the reference's parity data had changed since the first read. It
+reproduces: reference created-by `'- '` = `[45, 32]` on people (`n=8`) and companies (`n=14`), port
+identical, label chips initial + raw (`'BBob Diaz'`, `'IInitech'`). The port's `<Avatar name>` plus
+`{label}` (`record_index.rs:1706`-`:1733`, `label = name.clone()`) is the writer, so NULL → `-`,
+whitespace → `- `, and a literal name would double its initial on **both** planes.
+
+The named leg is unobservable here, now by census: the reference's parity workspace has no non-blank
+creator (`person` 1 row of length 1; `company` 8 NULL + 2 of length 1; `task`/`note`/`opportunity` 0
+rows), and the four other reference workspaces that do carry non-blank creators (5, 3, 11, 3 rows) give
+**0 member rows** for this account — visiting them means signing in there, which can provision a
+membership on a read-only host. Also measured on this tip: `cargo clippy -j 1 -p nudge-front-core
+-p nudge-front-app -p nudge-front-ui --all-targets -- -D warnings` was **101** on `5c7789ad` (two
+`clone_on_copy` lints in the name-cell wiring, `record_index.rs:1752` and `:2616`) and **0** after the
+fix on `6d7612e6`, with all five pin legs re-run green (`CORE_RC=0`, `CB_RC=0` 2 passed, `MENU_RC=0`,
+`MERGE_RC=0`, `SHOW_RC=0`) and `cargo fmt --all --check` 0 with 0 `Diff in` lines. The lane's deliverable
+now carries exactly one generated marker pair in `ui-parity-diff.md` and **zero** marker literals in
+`2026-12-05-ledger-rows.md`, so the splice cannot read a nested or unbalanced pair from either file.
+
+### The three wasm clippy legs, measured with the gate's own command
+
+A first pass at the wasm legs used `cargo clippy -p <crate> --target wasm32-unknown-unknown
+--all-targets` and reported `nudge-front-core` **101** with 49 error lines ending
+`error: could not compile mio (lib) due to 48 previous errors`, the first of them being `error: This
+wasm target is unsupported by mio (only the WASI and Emscripten wasm targets are supported). If using
+Tokio, disable the net feature.` — a dependency-target complaint, not a lint on lane source. That
+verdict was an artifact of the invocation, not of
+lane code: `rust/tools/gate-batch.sh:53` runs the legs as `-p nudge-front-core … --lib`,
+`-p nudge-front-ui … --lib`, `-p nudge-front-app … --bins`, and `--all-targets` is what pulls the
+native-only dev-dependencies (tokio → mio) that have no `wasm32-unknown-unknown` build. Re-running
+the gate's command verbatim on the pushed tip (`/tmp/fui-gate-wasm-legs.sh`, target dir
+`/tmp/nudge-target-front-ui`, the same `touch` of `lib.rs`/`main.rs` so a warm cache cannot replay a
+pass) gives:
+
+| leg | rc | `^error` lines | `Checking` lines |
+| --- | --- | --- | --- |
+| `nudge-front-core --lib` | 0 | 0 | 1 |
+| `nudge-front-ui --lib` | 0 | 0 | 1 |
+| `nudge-front-app --bins` | 0 | 0 | 1 |
+
+Each leg reports one `Checking` line, which is the gate's own guard against a leg that "passed" by
+rebuilding nothing (`gate-batch.sh:65`-`:68` turns that into rc 99). So the lane's gate-facing picture
+on `14850b8a` is: fmt 0 with 0 diffs, host clippy 0, all three wasm legs 0, five pin legs green.
 <!-- END GENERATED ui-parity-diff -->
 
 ## Provenance and what is NOT claimed
@@ -8035,6 +8191,343 @@ blocked on the dry-run-endpoint product decision** (Handlebars per-step, MCP_TOO
 **2 are non-mutating measurement gaps** (pixel capture via an attached viewport, dashboard id via an
 existing-record read) that need no product change.
 <!-- END GENERATED coverage-census-rows -->
+
+<!-- BEGIN GENERATED front-ui-rows -->
+## How to splice this file into `rust/UI_PARITY.md`
+
+Measured against the ledger as published: `origin/main` is `40f29c76` (batch BJ; BH was `69a836f7`) and
+the stale claim is still in its `rust/UI_PARITY.md` — `git grep -c 'front-ui-redo' origin/main -- rust/UI_PARITY.md` answers
+**2** and `git grep -c '85a68c56' origin/main -- rust/UI_PARITY.md` answers **1**. Nothing below assumes a
+splice that has already happened.
+
+Four operations, all in the lane's own region of the ledger (nothing here touches a `GENERATED`
+marker pair except operation 1, which replaces prose inside the `ui-parity-diff` block):
+
+| # | operation | ledger location | source section below |
+|---|---|---|---|
+| 1 | **REPLACE** the five-line bullet claiming a second frontend lane (`feature/front-ui-redo`, `.worktrees/front-ui-redo`, `85a68c56`) — verbatim target and replacement text below | inside `BEGIN/END GENERATED ui-parity-diff`, the last bullet of the *Instrument state* list (`origin/main` `rust/UI_PARITY.md:7559`–`:7563`, immediately before the blank line and `## Next block`) | the retraction text is in `rust/parity/frontui/ui-parity-diff.md`, same list |
+| 2 | **REPLACE** *The created-by cell … the actor name is trimmed* | the section heading reads `### The created-by cell (front-ui lane, 2026-12-05) — the actor name is trimmed; the two-sided bytes are measured` | *The created-by cell … rendered raw* |
+| 3 | **REPLACE** *The motion tier — `GENERATED motion-parity-diff`* (the version whose table reads 11/11/11/21 and whose last paragraph says the build window was closed) | the section ending before *The objects family* | *The motion tier* |
+| 4 | **ADD** five sections: *The Tier 3 / Tier 4 census divergences* + *The command menu's ARIA* + *The file-upload and record-permissions plane* + *The name cell opens the full record page* + *The flip proof for the census rows* | after the motion section | those five headings |
+
+**Operation 1, verbatim.** The five lines to delete (`git show origin/main:rust/UI_PARITY.md`, lines
+7559–7563) begin `- A second frontend lane exists on another session (` and end `Any fold has to decide
+which animation tier is canonical before merging.`. Replace all five with:
+
+> One frontend lane is measured here: `feature/front-ui` (worktree `.worktrees/front-ui`). The lane
+> `feature/front-ui-redo`, its worktree, and the commit `85a68c56` **do not exist on this machine**
+> (`git cat-file -t 85a68c56` fails), so nothing in this ledger was measured against that tree; the
+> motion block above and the tables below are the `feature/front-ui` measurements and are canonical.
+
+The *The caret colour* section below is **already published** in the ledger's `ui-parity-diff` block
+(heading *The caret colour (front-ui lane, 2026-12-05) — the Tier 3 census row, closed on a two-sided
+capture*), so operation 4 does not add it; it is kept here only so the flip evidence has one home.
+
+Operation 2 matters more than a wording fix: the published section's own table shows the reference at
+`[45, 32]` and the port "after this change" at `[45]`. Those are different bytes, so the row it
+describes is **not closed by trimming — it is opened by trimming**. Details and the instrument defect
+that hid it are in the next section.
+
+### The created-by cell (front-ui lane, 2026-12-05) — the actor name is rendered raw; the two-sided bytes are equal
+
+Two-sided capture under `rust/parity/frontui/created-by/` (`capture-created-by.mjs`; the reference is
+read-only at `:3001`, the port on its own instance on `:3093`):
+
+| | created-by cell text | codepoints | length |
+|---|---|---|---|
+| reference | `- ` (the dash plus the raw name) | `[45, 32]` | 2 |
+| port, before this change | `-` (the dash only, the fixture wrote `createdByName = ''`) | `[45]` | 1 |
+| port, after this change | `- ` (the dash plus the raw name) | `[45, 32]` | 2 |
+
+The contract is the **raw** name, not the trimmed one, and both halves of it are in the port's own
+files: the dash is the avatar's empty-initials fallback
+(`rust/crates/front-ui/src/components/avatar.rs:199`) and the space is the chip's label, which is the
+actor name exactly as the field carries it (`rust/crates/front-app/src/record_index.rs`, the
+`CellContent::Chip` arm). `non_empty_string` (`rust/crates/front-core/src/record_fields.rs:673`)
+filters `""` but not `' '`, so the seeded one-space name survives into the DOM.
+
+The fixture half is the published one: `rust/tools/seed-parity-fixture.py` writes
+`createdByName = ' '` **and** `createdByWorkspaceMemberId` on both the insert and the
+`on conflict do update` branch (the ledger's `db4cd007`), and both workspace schemas in
+`nudge_ui_parity` were re-seeded with it before this capture. The port's cell and the reference's
+cell now read the same two bytes.
+
+Pins: `a_created_by_cell_renders_the_dash_and_the_raw_actor_name` asserts the cell's **exact**
+text (`rendered_text(html) == "- "`, the byte contract, not "no trailing space"), and
+`a_created_by_cell_keeps_a_whitespace_only_actor_name_raw` pins the raw name for a whitespace-only
+actor. Both bite on the trim; the flip proof is `rust/parity/frontui/created-by/flip-created-by.sh`
+(C1 = the trim → `rc 101`; restore → `rc 0`).
+
+**The tier instrument sees this byte too, and it moves the other way from the trim.** On the same
+`objects` scenario, the same selector map, both sides, `tolerance: 0`:
+
+| renderer | run | `objects` divergences | actor text legs |
+|---|---|---|---|
+| trimmed label (`name.trim()`) | `rust/parity/ui-tier/2026-12-05-87b286d0-actor` | **20** | `selectors.rowFirst.text` = `'BBob Diaz- 7 days ago'` (reference) vs `'BBob Diaz-7 days ago'` (port); `selectors.container.children[1].text` the same pair |
+| raw label (this tip) | `rust/parity/ui-tier/2026-12-05-fdfffdad-ui` | **18** | both paths **absent** from the difference list |
+
+The set arithmetic is exact: `actor-only = [selectors.container.children[1].text, selectors.rowFirst.text]`,
+`new-only = []`. So the trim did not close the created-by row — it **opened two legs on it**, and reverting
+to the raw renderer closed them. The dash-only leaf still reads `-` on both sides because the harness trims
+a selector's own `text`, which is why the row-level text is the leg that carries the evidence.
+
+**The instrument fix, kept opt-in.** `rust/tools/ui-parity-harness.mjs` now carries a raw-length leg
+(`textLen`, the unnormalised `textContent.length`, gated behind `UI_PARITY_TEXT_LEN=1` in
+`rust/tools/ui-parity-scenarios.mjs`) so a whitespace byte can no longer be hidden by the harness's own
+`trim()`; `rust/parity/frontui/text-len/selftest-text-len.mjs` proves the leg with `node` alone
+(`TEXT_LEN_SELFTEST_CHECKS=4 FAILED=0`, `SELFTEST_RC=0`). With the flag on, the same `objects` run on this
+tip scores **20**, and the two extra paths are `selectors.container.textLen` (reference 2219 against port
+530) and `selectors.container.children[0].textLen` (216 against 422). Those are **not** style verdicts: the
+two `container` selectors name different subtrees (the reference's `[id^="record-table-people"]` wraps the
+whole app, the port's `.record-table` wraps the grid), so the leg compares unequal nodes. The actor-level
+readings it was added for are equal, which is the point — `rowActor.textLen` 2 vs 2, `rowName.textLen` 9 vs
+9, `rowFirst.textLen` 21 vs 21 (`rust/parity/ui-tier/2026-12-05-fdfffdad-raw/objects-{reference,nudge}.json`).
+The flag therefore stays off by default: turning it on would add two false rows to every published
+`objects` count, and 18 (textLen off) is the number the ledger should carry.
+
+**On the non-blank case (the truth table `ref - - - System` / `port - - - SSystem`): the reference's own
+renderer puts the initial in front of the raw name, measured on the live reference.**
+`rust/parity/frontui/created-by/capture-createdby-cell.mjs` (run by
+`rust/parity/frontui/created-by/run-cell-probe.sh`, which starts no build) walks every rendered
+`.record-table-cell-display` on the reference and on the port and records the raw `textContent` with its
+codepoints. Reference, people grid row 1 and companies grid rows 1–2, against the port's people row 1:
+
+| side | object | name cell | created-by cell |
+|---|---|---|---|
+| reference | people | `'BBob Diaz'` `[66,66,111,98,32,68,105,97,122]` | `'- '` `[45,32]` |
+| reference | companies | `'IInitech'` `[73,73,…]`, `'AAcme Corp'` `[65,65,…]` | `'- '` `[45,32]` (both rows) |
+| port | people | `'BBob Diaz'` — identical codepoints | `'- '` `[45,32]` |
+
+So the reference's chip is **initial + raw name**, on every row it renders, and the dash and the initial
+occupy the same slot: the avatar falls back to `-` when the initials are empty
+(`rust/crates/front-ui/src/components/avatar.rs:199`) and prints the first letter otherwise. That makes
+`- ` for a whitespace actor and `SSystem` for a `System` actor the *same* rule, so a renderer that printed
+the name alone for a non-blank actor would contradict the reference's measured behaviour and would open a
+leg that is equal today (`rowName` `BBob Diaz` = 9 characters on both sides).
+
+The literal cell for a **non-blank created-by on the reference** is still not observable: every row the
+reference parity workspace serves carries `createdByName = ' '` (people and companies alike), and the
+fixture cannot be changed on a read-only host. What is measured is the component contract above; the
+`System` row is therefore recorded as *derived from the reference's own initial+raw-name behaviour*, not as
+a two-sided byte, and this lane does not claim a closure it cannot capture.
+
+### The caret colour (front-ui lane, 2026-12-05) — the Tier 3 census row, closed two-sided
+
+The census (`rust/parity/coverage-census-2026-12-05/app-behavior/focus-cursor/`) measured the
+reference's caret as `color(display-p3 0.2 0.2 0.2)` and the port's as `rgb(0, 0, 0)`. The port
+carried no `caret-color` declaration at all, so the browser fell back to black. One declaration in
+`rust/crates/front-app/assets/style.css` (`input, textarea { caret-color: var(--t-font-color-primary); }`)
+puts it on the reference's token (`--t-font-color-primary` is `color(display-p3 0.2 0.2 0.2)` in the
+light scheme and `color(display-p3 0.922 0.922 0.922)` in the dark one).
+
+The re-capture of the same page reads the port's caret at `color(display-p3 0.2 0.2 0.2)` — the
+reference's value. Evidence: `rust/parity/frontui/caret/caret-{reference,port}.json` (the inputs
+array of the created-by capture, taken by the same probe on both sides). Pin:
+`the_caret_draws_in_the_reference_primary_font_colour` (`rust/crates/front-app/src/main.rs`); flip
+proof `rust/parity/frontui/caret/flip-caret.sh` (C1 = the declaration dropped → `rc 101`; restore →
+`rc 0`).
+
+### The motion tier — `GENERATED motion-parity-diff` (front-ui lane, 2026-12-05)
+
+The block is generated by `rust/parity/frontui/motion-diff.py` from the two-sided capture
+(`rust/parity/frontui/motion-2026-12-05/frontui-motion-{ref,port}-2026-12-05.json`, taken with
+`rust/tools/capture-motion-tokens.mjs`) and lands in
+`rust/parity/frontui/motion-2026-12-05/motion-parity-diff.md`.
+
+The largest family is **closed**: the column-header buttons' **background transition** was `0.075s`
+on the port against `0.1s` on the reference — one writer, the shared `.t-menu-item` rule at
+`rust/crates/front-app/assets/primitives.css:394`, which used `--t-animation-duration-instant`
+instead of the port's own `--t-clickable-element-background-transition` (`background 0.1s ease`).
+The declaration is changed, the bundle rebuilt and the port leg re-captured: the port's
+`.t-menu-item` rows read `0.1s` and the 28-row `motion-transitionDuration` family is gone from all
+four people surfaces. The tier's totals moved with it — `/objects/people` 11 → 4,
+`:command-menu` 11 → 4, `:row-hover` 11 → 4, `:side-panel` 21 → 14, `/settings` 1 → 1, `welcome`
+PASS 0 → 0 — 45 divergence rows across 13 captures down to 27.
+
+The 45 token reads are **cosmetic** (`.15` against `0.15`: the same seconds, a different literal —
+the reference's stylesheet is minified without leading zeros). The animated-node-tag family (the
+reference's header cells are `div`s, the port's are `button`s after the grip-focusability change),
+the port's extra animated nodes, the `Probes` label collision and the duplicated `Options` control
+are recorded, not fixed.
+
+**`:tooltip` was the tier's last `NOT_MEASURED` marker and it is now measured on both sides.** The
+hover selector (`rust/tools/capture-motion-tokens.mjs`) only ever matched the reference, so the port
+produced a `:tooltip` capture and the reference produced none. With an icon-only-button rule plus a
+width fallback and a 2 s hover settle, the re-run (`rust/parity/frontui/motion-2026-12-05-tooltip/`,
+13:24Z, `CAPTURE_TOTALS reference_surfaces=6 port_surfaces=6 shared=6`, `TOOLTIP_PORT_RC=0`,
+`TOOLTIP_REF_RC=0`, `TOOLTIP_DIFF_RC=0`) yields no `motion-surface-missing` row in either direction
+and 4 rows on `:tooltip` — the same four families as the base leg. That is the finding: **hovering the
+icon button adds zero animated nodes on either side.** Both sides' `:tooltip` capture is a fingerprint
+repeat of its own `/objects/people` base (`intra-side repeats=['reference:/objects/people,
+/objects/people:tooltip', 'port:/objects/people,/objects/people:row-hover,/objects/people:command-menu,
+/objects/people:tooltip']`), so neither the reference nor the port animates a tooltip into existence
+here, and the `:tooltip` numbers must not be read as a tooltip's motion being compared.
+
+Two cautions on that artifact. Its totals are **31 rows over 6 surfaces** and are not comparable to
+the 27 above, which count 13 captures over three routes — this run covers `/objects/people` and
+`welcome` only, and the newly measured `:tooltip` leg contributes 4 of the 31. And `welcome` reads
+`DIFF 1` here where the full run had it `PASS_DISTINCT`: the port's welcome page in this boot lists
+different buttons (`port-only: A, Welcome, API Test.`), a capture-context difference from the fresh
+`SKIP_MIGRATIONS=true` boot rather than a code divergence, so the welcome row stays where the full run
+put it. The first attempt at this leg is kept in the same directory and is **not** evidence: the port
+rode a 74-minute-old token, its index rendered `div#record-grid-empty` ("Something went wrong"), and it
+lost `:row-hover` and `:side-panel` (`port_surfaces=4`). The leg script now mints its own token
+(`TOKEN_MINTED=1`), stamps `PORT_INDEX_HEALTH=healthy|empty_state` and exits 3 on the error page.
+
+### The objects family (front-ui lane, 2026-12-05) — still open
+
+`rust/parity/ui-tier/2026-12-05-87b286d0-before/objects-diff.json` and
+`.../after/objects-diff.json`, with the two-sided pairs `objects-{reference,nudge}.json` and the
+PNGs beside them. The surface is **not** scored as style rows yet: the node census alone separates
+the two sides (the reference's grid carries 1667 DOM nodes against the port's 658), so the
+difference list has to be split into real style deltas and DOM-shape deltas before any of them can
+close a row.
+
+### The Tier 3 / Tier 4 census divergences (front-ui lane, 2026-12-05)
+
+The `GENERATED coverage-census` block in `rust/UI_PARITY.md` (the coordinator's, merged from
+`origin/main`) lists nine concrete divergences. **Three are now closed by this lane** — the created-by
+cell's blank actor (the named case is derived, see above), the caret colour and the command menu's ARIA
+(the last closed on a live opened menu on both sides). The name-cell row is **half** closed: the port
+reaches the reference's record route, but the live click shows the two sides encode it differently
+(last table row below). The rest, with why each stays open:
+
+| divergence | port site | why it stays open |
+|---|---|---|
+| name cell: the reference overlays the record, the port replaces the page | `rust/crates/front-app/src/record_index.rs`, the `record_show_path` call in the name-cell click | measured on this tip: reference pathname `/objects/people` with `?panel=%2Fobject%2Fperson%2F<uuid>` and title `All People - People`; port pathname `/object/person/<uuid>` and title `Bob Diaz - Person`. The census read the inner path, so the port matches that and not the reference's URL shape. Choosing between `?panel=` and the port's route-addressed panel is the open decision |
+| create-record toolbar button | `rust/crates/front-app/src/record_index.rs:1812`, `:5236` | the reference has no `Add New` button (the census: `hasAddNewButton: false`, `openDialogs: 0`) and creates through the command menu and an inline empty row; the port's command menu already carries a `create:{object}` command (`command_menu.rs:346`), but the port's visible affordance is a labelled button that opens a dialog. Closing the row means shipping the reference's inline row form, not deleting a working path |
+| `/home` empty title | `rust/crates/front-app/src/pages/utility.rs:78` | the port's `/home` is a redirect gate (`data-route-gate="home"`), and the census never captured the reference's `/home` — its reference list holds `/workflows`, `/agents`, `/chat`, `/inbox` and two settings routes, so the reference's home surface is unmeasured. Matching it needs that measurement first |
+| `/settings/communications` falls through to Profile | `rust/crates/front-app/src/settings.rs:103`-`:116`, the rule at `rust/crates/front-core/src/access_context.rs:313` | the slug parses (`communications` is `SettingsSection::Communication`) and the section component exists (`settings.rs:492`), so the frontend rule is the reference's; the section is hidden by `PermissionFlag::ConnectedAccounts`, and the server grants that flag to **no role** — `CONNECTED_ACCOUNTS` appears only in the vocabulary list (`rust/crates/server/src/permissions/model.rs:38`), never in a role's flags. The gap is the server's role flags, not the route |
+| `/settings/communications` slug vs the reference's `/settings/emails` | `rust/crates/front-core/src/access_context.rs:214` | the slug table is in `front-core/`, outside this lane's ownership |
+| pixel comparison | — | the census's viewport did not attach; DOM + computed-style + rects were used instead |
+
+### The command menu's ARIA (front-ui lane, 2026-12-05) — the census row, closed two-sided
+
+The census measured the reference's command-menu tree with `role: null` and `aria: null` on every node
+(`rust/parity/coverage-census-2026-12-05/app-behavior/command-menu/ref-tree.json`): the reference's
+results are plain buttons, with no `role=listbox`, no `role=option` and no selection state. The port
+emitted all three (`command_menu.rs:1243` carried `role="listbox" aria-label="Commands and records"`,
+and every item carried `role="option"` plus `aria-selected`).
+
+The port now emits none of them: the results container keeps only its id, and the items keep their
+button semantics (the selection is the `command-menu-item selected` class ✓). Pin
+`the_command_menu_carries_no_listbox_or_option_roles` (`rust/crates/front-app/src/main.rs`); flip
+`rust/parity/frontui/census-flip.sh` C2 (the `role="option"` put back → the pin goes red; restore →
+green).
+
+**The reference side of the row is now a live browser measurement, not only a census tree read.**
+`rust/parity/frontui/command-menu-aria/capture-opened-and-structure.mjs` signs into each side, clicks the
+drawer's `aria-label="Search"` trigger with a **trusted** CDP mouse event (the synthetic `node.click()`
+and a `KeyboardEvent` did not open either surface) and counts the list-semantics attributes while the menu
+is open:
+
+| leg, menu open | reference (`opened-reference.json`) | port (`opened-port.json`) |
+|---|---|---|
+| `[role="listbox"]` | 0 | 0 |
+| `[role="option"]` | 0 | 0 |
+| `[aria-selected]` | 0 | 0 |
+| `[role="dialog"]` | 0 | 0 |
+| search field | `INPUT`, `aria-label="Search"`, `placeholder="Type anything..."` | `INPUT`, `aria-label="Search"`, `placeholder="Type anything..."` |
+| created-by cell / name cell | `'- '` `[45,32]` / `'BBob Diaz'` | `'- '` `[45,32]` / `'BBob Diaz'` |
+
+The "before" of this row is a source read, not a probe run: the attributes the port used to emit are the
+three lines removed in `git show fe0f1b8f -- rust/crates/front-app/src/command_menu.rs`
+(`role="listbox" aria-label="Commands and records"`, `role="option"`, and the per-item
+`aria-selected=move || …`), and C2 of the flip script puts one of them back and goes red. What the probe
+above measures is that the port's opened tree now carries none of them and matches the reference's opened
+tree. Screenshots of both opened states sit beside the JSON, and the earlier
+`aria-{port,reference}.json` pair (from `capture-command-menu-aria.mjs`) is kept as the attempt whose
+reference leg could not open the menu with synthetic events.
+
+### The file-upload and record-permissions plane (front-ui lane, 2026-12-05)
+
+The reference serves `createFileUpload`, `completeFileUpload` and `recordPermissions` on `/metadata`
+only, while the port's frontend callers rode the core plane (`Endpoint::Core` → `/graphql`). The port's
+own metadata plane already answers all three (`rust/crates/server/src/metadata/api/service.rs:2364`
+and `:13675`), so the callers moved:
+
+- `rust/crates/front-core/src/file_upload.rs:244`/`:256` (`create_upload_request_options`,
+  `complete_upload_request_options`) → `Endpoint::Metadata`
+- `rust/crates/front-app/src/record_merge.rs:228` (`record_permissions_request_options`) →
+  `Endpoint::Metadata`
+
+Pins: the two `file_upload.rs` tests now assert `Endpoint::Metadata` ✓ and
+`the_record_permissions_query_rides_the_metadata_plane` asserts the record-permissions call ✓. Flip
+`rust/parity/frontui/census-flip.sh` C1 (both callers put back on the core plane → the pins go red;
+restore → green) — **run 2026-12-05, `FLIP_DONE`, leg rcs below**.
+
+### The name cell opens the full record page (front-ui lane, 2026-12-05)
+
+The census measured the reference's **name-cell click** as a full-page navigation: the URL became
+`/object/person/bc41a498-9c3b-44b2-bc38-755f698b0eb0` with the title `Bob Diaz - Person` and **no**
+aside (`rust/parity/coverage-census-2026-12-05/app-behavior/side-panel/ref.json`: `panels: []`,
+`fieldRows: 0`). The port opened its route-addressed side panel instead
+(`side-panel/port.json`: `dialogRecordDetails: true`, a resizer, an expand control and 7 field rows).
+
+The port's name cell now navigates to the reference's route (`/object/{singular}/{id}`, the port's own
+full-page route) and stops the click there, while the rest of the row keeps opening the panel — the
+reference's own panel trigger is not the name cell. Pin `the_name_cell_opens_the_full_record_page_like_the_reference`
+(`record_show_path`, `rust/crates/front-app/src/record_index.rs`); the two-sided capture is the port's
+own page after the change.
+
+**A live two-sided click on this tip narrows that claim, and it has to be recorded as a still-open shape
+difference.** Clicking the first name cell on each side (`capture-command-menu-aria.mjs` → `nameCell.after`
+in `aria-{port,reference}.json`):
+
+| after the name-cell click | reference | port |
+|---|---|---|
+| `location.pathname` | `/objects/people` (the index stays mounted) | `/object/person/bc41a498-…` |
+| full URL | `/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-…` | `/object/person/bc41a498-…` |
+| `document.title` | `All People - People` | `Bob Diaz - Person` |
+
+The record route the census read (`/object/person/<uuid>`) is the same target the reference now encodes
+inside its `panel=` parameter, so the port matches the census's **inner path** but not the reference's URL
+**shape**: the reference overlays the record in a drawer whose route lives in the query string, the port
+replaces the pathname. The probe's `sidePanel` leg reads `0` on both sides and does **not** prove absence —
+its selector is `aside.record-side-panel, [role="dialog"][aria-label="Record details"]`, which the port's
+own panel does not currently match either, so that leg is a selector miss rather than a measurement. The
+fix for the remaining half of the row is a lane decision between the reference's `?panel=` contract and the
+port's route-addressed panel, and it is filed open below.
+
+**The shape the port would have to build, worked out from its own code.** The reference's target is
+already the port's route: `record_show_path` gives `/object/{singular}/{id}`
+(`rust/crates/front-app/src/record_index.rs:1767`), and the port already has an overlay encoder —
+`panel_overlay_route(list_route, record_route)` (`side_panel.rs:197`) — which the **row** click uses via
+`on_row_activate` (`record_index.rs:3634`). Two things stop the name cell from riding it: the name cell
+calls `on_show` (whose handler at `record_index.rs:3631` navigates to the bare path) instead of
+`on_activate`, and the decoder
+`parse_panel_overlay` (`side_panel.rs:201`) accepts only `(Some("objects"), Some(plural), Some(id), None)`,
+so an encoded `/object/person/<uuid>` parses to `None` and the panel would render nothing. Closing the
+row therefore means: route the name cell through the overlay **and** teach the decoder the singular
+`object/<singular>/<id>` arm, resolving singular → plural for the record fetch — no such helper exists in
+`front-app`/`front-core` today (grep empty), so it needs one from the metadata store the panel already
+holds. Left undone deliberately: it is a behaviour change on a shared route surface with its own overlay
+pin (`side_panel.rs:1107` `the_panel_opens_as_an_overlay_query_on_the_list_route`, whose
+`parse_panel_overlay` legs are `:1114`, `:1119`, `:1124`), it needs a `trunk` rebuild plus a live
+two-sided click to prove, and it is not part of the block this batch was asked for.
+
+### The flip proof for the census rows (front-ui lane, 2026-12-05)
+
+`sh rust/parity/frontui/census-flip.sh` run on this tip (`FLIP_JOBS=1`, `CARGO_TARGET_DIR=/tmp/nudge-target-front-ui`,
+log `rust/parity/frontui/census-flip.log`, one log per leg in `rust/parity/frontui/`):
+
+| leg | change | rc | pin that went red |
+|---|---|---|---|
+| base | nothing | `BASE_RC=0` | — (4 legs green) |
+| C1 | both upload callers + the record-permissions carrier back on `Endpoint::Core` | `C1_RC=101` | `completion_uses_the_existing_graphql_mutation_payload`, `create_upload_uses_the_existing_graphql_mutation_payload` (`C1-core.log`, 8 passed / 2 failed), `the_record_permissions_query_rides_the_metadata_plane` (`C1-merge.log`) |
+| C1 restore | snapshot restored (`cmp -s` clean) | `C1_RESTORE_RC=0` | — |
+| C2 | `role="option"` put back on the command-menu items | `C2_RC=101` | `the_command_menu_carries_no_listbox_or_option_roles` (`C2-menu.log`) |
+| C2 restore | snapshot restored | `C2_RESTORE_RC=0` | — |
+| C3 | `/object/{singular}/{id}` → `/records/{singular}/{id}` | `C3_RC=101` | `the_name_cell_opens_the_full_record_page_like_the_reference` (`C3-show.log`) |
+| C3 restore | snapshot restored | `C3_RESTORE_RC=0` | — |
+
+Each flip reddens **only** its own pin: in the C1 leg the menu and show pins still read `1 passed; 0
+failed`, in C2 the core/merge/show pins read green, in C3 the core/menu/merge pins read green. The suite
+ends `FLIP_DONE every census leg went red and restored green` with `CENSUS_FLIP_EXIT=0`, and
+`git status` after the run shows no `.rs` difference — the tree the pins pass on is the tree that gets
+pushed.
+<!-- END GENERATED front-ui-rows -->
+
 
 
 

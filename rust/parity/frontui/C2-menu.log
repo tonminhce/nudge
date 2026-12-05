@@ -1,0 +1,22 @@
+   Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/crates/front-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.78s
+     Running unittests src/main.rs (/tmp/nudge-target-front-ui/debug/deps/nudge_front_app-1784108bb922ffa0)
+
+running 1 test
+test tests::the_command_menu_carries_no_listbox_or_option_roles ... FAILED
+
+failures:
+
+---- tests::the_command_menu_carries_no_listbox_or_option_roles stdout ----
+
+thread 'tests::the_command_menu_carries_no_listbox_or_option_roles' (52376294) panicked at crates/front-app/src/main.rs:220:9:
+the reference's command menu items are plain buttons
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::the_command_menu_carries_no_listbox_or_option_roles
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 537 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-front-app --bin nudge-front-app`

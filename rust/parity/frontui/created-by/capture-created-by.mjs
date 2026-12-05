@@ -88,7 +88,10 @@ const report = await session.evaluate(`(() => {
       trimmedLength: text.trim().length,
       rect: box(cell),
       style: styleOf(cell),
-      html: cell.outerHTML.replace(/\\s+/g, ' ').slice(0, 600),
+      html: cell.outerHTML.replace(/\\s+/g, ' ').slice(0, 1600),
+      labelText: cell.querySelector('.t-chip-label')?.textContent ?? null,
+      labelCount: cell.querySelectorAll('.t-chip-label').length,
+      avatarFallback: cell.querySelector('.t-avatar-fallback')?.textContent ?? null,
     };
   };
   return JSON.stringify({
@@ -100,13 +103,34 @@ const report = await session.evaluate(`(() => {
     createdCell: createdIndex >= 0 ? cellAt(createdIndex) : null,
     rowCells: cells.map((cell, index) => ({ index, text: cell.textContent ?? '', className: String(cell.className).slice(0, 80) })),
     nameCell: cellAt(headerLabels.findIndex((label) => /^name/i.test(label))),
+    inputs: [...document.querySelectorAll('input, textarea')].slice(0, 8).map((el) => {
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return {
+        tag: el.tagName,
+        type: el.getAttribute('type'),
+        className: String(el.className).slice(0, 80),
+        placeholder: el.getAttribute('placeholder'),
+        color: s.color,
+        caretColor: s.caretColor,
+        visible: r.width > 0 && r.height > 0,
+      };
+    }),
   });
 })()`);
 
 const parsed = JSON.parse(report);
 writeFileSync(out, JSON.stringify({ origin, capturedAt: new Date().toISOString(), ...parsed }, null, 2));
+if (args['inputs-out']) {
+  mkdirSync(dirname(args['inputs-out']), { recursive: true });
+  writeFileSync(
+    args['inputs-out'],
+    JSON.stringify({ origin, capturedAt: new Date().toISOString(), url: parsed.url, inputs: parsed.inputs }, null, 2),
+  );
+}
 writeFileSync(out.replace(/\.json$/, '.png'), await session.tab.screenshot());
 console.log('wrote', out);
 console.log('createdIndex', parsed.createdIndex, 'createdCell', JSON.stringify(parsed.createdCell && { text: parsed.createdCell.text, cps: parsed.createdCell.codepoints, len: parsed.createdCell.length }));
+console.log('caret', JSON.stringify(parsed.inputs && parsed.inputs.map((input) => ({ className: input.className, color: input.color, caretColor: input.caretColor, visible: input.visible }))));
 await session.close?.();
 process.exit(0);

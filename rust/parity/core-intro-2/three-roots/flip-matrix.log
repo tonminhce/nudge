@@ -1,0 +1,75 @@
+12:12:49Z SNAPSHOT pristine copies taken for 3 files
+12:12:49Z WINDOW_GUARD gate_procs=0 pids=none
+12:13:32Z BUILD_RC=0 (cargo test --lib --no-run)
+12:13:32Z BASELINE the_core_root_catalog_matches_the_roots_the_handler_serves rc=0 failed=False 
+12:13:32Z BASELINE the_dropped_roots_stay_declared_on_the_metadata_carrier rc=0 failed=False 
+12:13:33Z BASELINE the_core_schema_answers_no_metadata_plane_upload_or_permission_type rc=0 failed=False 
+12:13:33Z BASELINE the_core_schema_publishes_no_upload_contract_because_the_reference_declares_it_on_metadata rc=0 failed=False 
+12:13:33Z BASELINE the_core_query_table_publishes_no_record_permissions_because_the_carrier_is_metadata rc=0 failed=False 
+12:13:33Z BASELINE the_file_upload_roots_leave_the_core_surface_because_the_reference_declares_them_on_metadata rc=0 failed=False 
+12:13:35Z BASELINE direct_file_upload_graphql_mutations_deny_without_permission_and_create_no_rows rc=0 failed=False 
+12:13:37Z BASELINE the_app_tarball_upload_denies_a_scoped_calling_application rc=0 failed=False 
+12:13:37Z BASELINE roots_are_classified_into_the_three_upstream_execution_paths rc=0 failed=False 
+12:13:37Z BASELINE the_sdl_drops_the_metadata_plane_upload_roots_and_keeps_the_file_object rc=0 failed=False 
+12:13:37Z FLIP_A-core-catalog-re-adds-a-root APPLIED file=rust/crates/server/src/query/entry/graphql.rs edits=1
+12:13:42Z FLIP A-core-catalog-re-adds-a-root -> the_core_root_catalog_matches_the_roots_the_handler_serves rc=101 failed=False NOT_BITING
+12:13:47Z FLIP A-core-catalog-re-adds-a-root -> the_file_upload_roots_leave_the_core_surface_because_the_reference_declares_them_on_metadata rc=101 failed=False NOT_BITING
+12:13:47Z FLIP_A-core-catalog-re-adds-a-root RESTORED
+12:13:47Z FLIP_B-publication-re-adds-a-type APPLIED file=rust/crates/server/src/query/entry/graphql.rs edits=1
+12:14:03Z FLIP B-publication-re-adds-a-type -> the_core_schema_publishes_no_upload_contract_because_the_reference_declares_it_on_metadata rc=101 failed=True BITING
+12:14:03Z FLIP B-publication-re-adds-a-type -> the_core_schema_answers_no_metadata_plane_upload_or_permission_type rc=101 failed=True BITING
+12:14:03Z FLIP_B-publication-re-adds-a-type RESTORED
+12:14:03Z FLIP_C-dispatch-re-adds-the-arms APPLIED file=rust/crates/server/src/query/entry/graphql.rs edits=1
+12:14:26Z FLIP C-dispatch-re-adds-the-arms -> direct_file_upload_graphql_mutations_deny_without_permission_and_create_no_rows rc=101 failed=True BITING
+12:14:26Z FLIP_C-dispatch-re-adds-the-arms RESTORED
+12:14:26Z FLIP_D-metadata-stub-renamed APPLIED file=rust/crates/server/src/metadata/api/service.rs edits=1
+12:14:47Z FLIP D-metadata-stub-renamed -> the_dropped_roots_stay_declared_on_the_metadata_carrier rc=101 failed=True BITING
+12:14:47Z FLIP_D-metadata-stub-renamed RESTORED
+12:14:47Z FLIP_E-sdl-re-adds-the-type APPLIED file=rust/crates/server/src/query/entry/schema.rs edits=1
+12:15:05Z FLIP E-sdl-re-adds-the-type -> the_sdl_drops_the_metadata_plane_upload_roots_and_keeps_the_file_object rc=101 failed=True BITING
+12:15:05Z FLIP_E-sdl-re-adds-the-type RESTORED
+12:15:05Z FLIP_F-core-fields-re-adds-the-root APPLIED file=rust/crates/server/src/query/entry/schema.rs edits=2
+12:15:23Z FLIP F-core-fields-re-adds-the-root -> roots_are_classified_into_the_three_upstream_execution_paths rc=101 failed=True BITING
+12:15:23Z FLIP_F-core-fields-re-adds-the-root RESTORED
+12:15:23Z FLIP_G-metadata-guard-allows APPLIED file=rust/crates/server/src/metadata/api/service.rs edits=2
+12:15:57Z FLIP G-metadata-guard-allows -> the_app_tarball_upload_denies_a_scoped_calling_application rc=101 failed=True BITING
+12:15:59Z FLIP G-metadata-guard-allows -> direct_file_upload_graphql_mutations_deny_without_permission_and_create_no_rows rc=0 failed=False NOT_BITING
+12:15:59Z FLIP_G-metadata-guard-allows RESTORED
+12:15:59Z FLIP_H-query-table-re-adds-the-field APPLIED file=rust/crates/server/src/query/entry/graphql.rs edits=1
+12:16:31Z FLIP H-query-table-re-adds-the-field -> the_core_query_table_publishes_no_record_permissions_because_the_carrier_is_metadata rc=101 failed=True BITING
+12:16:31Z FLIP_H-query-table-re-adds-the-field RESTORED
+12:16:31Z FLIP_I-permission-payload-key-renamed APPLIED file=rust/crates/server/src/query/entry/graphql.rs edits=1
+12:16:48Z FLIP I-permission-payload-key-renamed -> the_core_query_table_publishes_no_record_permissions_because_the_carrier_is_metadata rc=101 failed=True BITING
+12:16:48Z FLIP_I-permission-payload-key-renamed RESTORED
+12:16:48Z RESTORE_CHECK changed_files=rust/crates/server/src/query/entry/graphql.rs,rust/crates/server/src/query/entry/schema.rs
+12:16:50Z FMT_ALL_RC=0
+12:17:01Z CLIPPY_SERVER_RC=0
+12:17:47Z MODULE_ENTRY_RC=0
+12:17:55Z MODULE_UPLOAD_RC=0
+12:18:19Z MODULE_METADATA_RC=101
+12:18:19Z DRIVER_DONE
+12:19:56Z P2_WINDOW_GUARD gate_procs=0 pids=none
+12:19:56Z P2_TREE graphql/schema modified=True service_clean=True
+12:19:56Z P2_SNAPSHOT refreshed pristine copies
+12:19:56Z P2_FLIP_A2-catalog-swaps-an-entry APPLIED file=rust/crates/server/src/query/entry/graphql.rs
+12:20:08Z P2 A2-catalog-swaps-an-entry -> the_core_root_catalog_matches_the_roots_the_handler_serves rc=101 failed=True BITING
+12:20:08Z P2 A2-catalog-swaps-an-entry the_core_root_catalog_matches_the_roots_the_handler_serves result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2703 f errors=1 panic=thread 'query::entry::graphql::tests::the_core_root_catalog_matches_the_roots_the_handler_serves' (51837374) panicked at
+12:20:08Z P2 A2-catalog-swaps-an-entry the_core_root_catalog_matches_the_roots_the_handler_serves ERR error: test failed, to rerun pass `-p nudge-server --lib`
+12:20:09Z P2 A2-catalog-swaps-an-entry -> the_file_upload_roots_leave_the_core_surface_because_the_reference_declares_them_on_metadata rc=101 failed=True BITING
+12:20:09Z P2 A2-catalog-swaps-an-entry the_file_upload_roots_leave_the_core_surface_because_the_reference_declares_them_on_metadata result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2703 f errors=1 panic=thread 'query::entry::graphql::tests::the_file_upload_roots_leave_the_core_surface_because_the_reference_declares_them_o
+12:20:09Z P2 A2-catalog-swaps-an-entry the_file_upload_roots_leave_the_core_surface_because_the_reference_declares_them_on_metadata ERR error: test failed, to rerun pass `-p nudge-server --lib`
+12:20:09Z P2_FLIP_A2-catalog-swaps-an-entry RESTORED
+12:20:09Z P2_FLIP_G2-metadata-guard-allows-everything APPLIED file=rust/crates/server/src/metadata/api/service.rs
+12:20:33Z P2 G2-metadata-guard-allows-everything -> direct_file_upload_graphql_mutations_deny_without_permission_and_create_no_rows rc=101 failed=True BITING
+12:20:33Z P2 G2-metadata-guard-allows-everything direct_file_upload_graphql_mutations_deny_without_permission_and_create_no_rows result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2703 f errors=1 panic=thread 'query::entry::graphql::tests::direct_file_upload_graphql_mutations_deny_without_permission_and_create_no_rows' (
+12:20:33Z P2 G2-metadata-guard-allows-everything direct_file_upload_graphql_mutations_deny_without_permission_and_create_no_rows ERR error: test failed, to rerun pass `-p nudge-server --lib`
+12:20:35Z P2 G2-metadata-guard-allows-everything -> the_app_tarball_upload_denies_a_scoped_calling_application rc=0 failed=False CHECK_CLASSIFY
+12:20:35Z P2_FLIP_G2-metadata-guard-allows-everything RESTORED
+12:20:35Z P2_REDIS_START
+12:20:55Z P2_METADATA_LEG index_mutations_publish_metadata_events_to_the_subscribers rc=0
+12:20:55Z P2 leg index_mutations_publish_metadata_events_to_the_subscribers result=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2703 filte errors=0 panic=none
+12:20:56Z P2_METADATA_LEG update_many_objects_publishes_one_grouped_batch_with_one_collection_token rc=0
+12:20:56Z P2 leg update_many_objects_publishes_one_grouped_batch_with_one_collection_token result=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2703 filte errors=0 panic=none
+12:20:56Z P2_REDIS_STOPPED
+12:20:56Z P2_RESTORE_CHECK changed_files=rust/crates/server/src/query/entry/graphql.rs,rust/crates/server/src/query/entry/schema.rs
+12:20:56Z P2_DONE

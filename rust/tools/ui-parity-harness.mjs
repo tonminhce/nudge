@@ -86,6 +86,7 @@ function browserExtractor(selectors) {
         matchCount: matches.length,
         tag: node.tagName,
         text: node.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+        ...(TEXT_LEN ? { textLen: (node.textContent ?? '').length } : {}),
         attributes: Object.fromEntries([...node.attributes]
           .map((attribute) => [attribute.name, attribute.value])),
         rect: rectOf(node),
@@ -95,6 +96,7 @@ function browserExtractor(selectors) {
           .map((child) => ({
             tag: child.tagName,
             text: child.textContent?.replace(/\s+/g, ' ').trim().slice(0, 160) ?? '',
+            ...(TEXT_LEN ? { textLen: (child.textContent ?? '').length } : {}),
             rect: rectOf(child),
           })),
         svg: svg ? {
@@ -156,7 +158,7 @@ export async function captureSurface(tab, selectors, options = {}) {
   }
   const extractor = browserExtractor.toString().replace(
     'function browserExtractor(selectors) {',
-    `function extractSurface() { const selectors = ${JSON.stringify(selectors)}; const STYLE_KEYS = ${JSON.stringify(STYLE_KEYS)}; const CHAIN_KEYS = ${JSON.stringify(CHAIN_KEYS)}; const SVG_CHAIN = ${JSON.stringify(options.svgChain === true)};`,
+    `function extractSurface() { const selectors = ${JSON.stringify(selectors)}; const STYLE_KEYS = ${JSON.stringify(STYLE_KEYS)}; const CHAIN_KEYS = ${JSON.stringify(CHAIN_KEYS)}; const SVG_CHAIN = ${JSON.stringify(options.svgChain === true)}; const TEXT_LEN = ${JSON.stringify(options.textLen === true)};`,
   );
   const { dom, ...surface } = await tab.automation.evaluateScript(extractor);
   const screenshot = options.screenshot === false
@@ -167,6 +169,7 @@ export async function captureSurface(tab, selectors, options = {}) {
       selectors,
       settleMs,
       svgChain: options.svgChain === true,
+      textLen: options.textLen === true,
       screenshot: options.screenshot !== false,
       format: options.format ?? 'png',
       fullPage: options.fullPage ?? false,

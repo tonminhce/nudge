@@ -1240,7 +1240,7 @@ pub fn CommandMenu() -> impl IntoView {
                         } else {
                             view! { <span /> }.into_any()
                         }}
-                        <div id="command-menu-results" role="listbox" aria-label="Commands and records">
+                        <div id="command-menu-results">
                             <For each=move || sections.get() key=|section| section.label let(section)>
                                 <div class="command-menu-section" role="group" aria-label=section.label>
                                     <div class="command-menu-section-label">{section.label}</div>
@@ -1277,8 +1277,6 @@ pub fn CommandMenu() -> impl IntoView {
                                                 <button
                                                     type="button"
                                                     id=item.id.clone()
-                                                    role="option"
-                                                    aria-selected=move || if selected_index.get() == index { "true" } else { "false" }
                                                     class=move || if selected_index.get() == index { "command-menu-item selected" } else { "command-menu-item" }
                                                     on:click=move |_| {
                                                         open.set(false);

@@ -1,0 +1,23 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running unittests src/main.rs (/tmp/nudge-target-front-ui/debug/deps/nudge_front_app-1784108bb922ffa0)
+
+running 1 test
+test record_index::tests::the_name_cell_opens_the_full_record_page_like_the_reference ... FAILED
+
+failures:
+
+---- record_index::tests::the_name_cell_opens_the_full_record_page_like_the_reference stdout ----
+
+thread 'record_index::tests::the_name_cell_opens_the_full_record_page_like_the_reference' (52381106) panicked at crates/front-app/src/record_index.rs:7015:9:
+assertion `left == right` failed: the reference's name cell navigates to the full record page
+  left: "/records/person/record-1"
+ right: "/object/person/record-1"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    record_index::tests::the_name_cell_opens_the_full_record_page_like_the_reference
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 537 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-front-app --bin nudge-front-app`

@@ -1,0 +1,446 @@
+{
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "capturedAt": "2026-12-05T13:33:50.170Z",
+  "menu": {
+    "steps": [
+      {
+        "by": "trusted-cmd-k",
+        "opened": false
+      },
+      {
+        "by": "trusted-mouse",
+        "opened": false
+      }
+    ],
+    "before": {
+      "url": "/objects/people",
+      "counts": {
+        "listbox": 0,
+        "option": 0,
+        "ariaSelected": 0,
+        "tree": 0,
+        "treeitem": 0,
+        "dialog": 0,
+        "menu": 0,
+        "menuitem": 0
+      },
+      "items": [],
+      "found": {
+        "#command-menu-results": null,
+        "[data-testid=\"command-menu\"]": null,
+        "[role=\"listbox\"]": null,
+        "[role=\"dialog\"]": null,
+        "[role=\"menu\"]": null,
+        "input[placeholder]": null
+      }
+    },
+    "trigger": {
+      "found": true,
+      "x": 174,
+      "y": 23.5,
+      "tag": "BUTTON",
+      "ariaLabel": "Search",
+      "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    },
+    "after": {
+      "url": "/objects/people",
+      "counts": {
+        "listbox": 0,
+        "option": 0,
+        "ariaSelected": 0,
+        "tree": 0,
+        "treeitem": 0,
+        "dialog": 0,
+        "menu": 0,
+        "menuitem": 0
+      },
+      "items": [],
+      "found": {
+        "#command-menu-results": null,
+        "[data-testid=\"command-menu\"]": null,
+        "[role=\"listbox\"]": null,
+        "[role=\"dialog\"]": null,
+        "[role=\"menu\"]": null,
+        "input[placeholder]": {
+          "tag": "INPUT",
+          "role": null,
+          "ariaLabel": "Search",
+          "cls": "_input_9s89k_1 _sm_9s89k_64",
+          "childCount": 0,
+          "placeholder": "Type anything..."
+        }
+      }
+    }
+  },
+  "menuScreenshot": null,
+  "objects": {
+    "people": {
+      "url": "/objects/people",
+      "title": "All People - People",
+      "rowCount": 0,
+      "heads": [
+        {
+          "cls": "header-cell record-table-column-drag-and-drop s107y1s8",
+          "text": "",
+          "left": 221
+        },
+        {
+          "cls": "header-cell record-table-column-checkbox szzho71",
+          "text": "",
+          "left": 233
+        },
+        {
+          "cls": "header-cell record-table-column-field-0 s1jglerr",
+          "text": "NameContact's name",
+          "left": 261
+        },
+        {
+          "cls": "header-cell record-table-column-field-1 s1jglerr",
+          "text": "EmailsContact's Emails",
+          "left": 471
+        },
+        {
+          "cls": "header-cell record-table-column-field-2 s1jglerr",
+          "text": "Created byThe creator of the record",
+          "left": 621
+        },
+        {
+          "cls": "header-cell record-table-column-field-3 s1jglerr",
+          "text": "CompanyContact's company",
+          "left": 771
+        },
+        {
+          "cls": "header-cell record-table-column-field-4 s1jglerr",
+          "text": "PhonesContact's phone numbers",
+          "left": 921
+        },
+        {
+          "cls": "header-cell record-table-column-field-5 s1jglerr",
+          "text": "Creation dateCreation date",
+          "left": 1071
+        },
+        {
+          "cls": "header-cell record-table-column-field-6 s1jglerr",
+          "text": "Job TitleContact's job title",
+          "left": 1221
+        },
+        {
+          "cls": "header-cell record-table-column-field-7 s1jglerr",
+          "text": "LinkedinContact's Linkedin account",
+          "left": 1371
+        },
+        {
+          "cls": "header-cell record-table-column-add-column-button sil5uss",
+          "text": "",
+          "left": 1521
+        },
+        {
+          "cls": "header-cell record-table-column-last-empty-column s7gou53",
+          "text": "",
+          "left": 1553
+        }
+      ],
+      "cells": [
+        {
+          "raw": "BBob Diaz",
+          "codes": [
+            66,
+            66,
+            111,
+            98,
+            32,
+            68,
+            105,
+            97,
+            122
+          ],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 121,
+          "left": 261
+        },
+        {
+          "raw": "",
+          "codes": [],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 121,
+          "left": 471
+        },
+        {
+          "raw": "- ",
+          "codes": [
+            45,
+            32
+          ],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 121,
+          "left": 621
+        },
+        {
+          "raw": "",
+          "codes": [],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 121,
+          "left": 771
+        },
+        {
+          "raw": "",
+          "codes": [],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 121,
+          "left": 921
+        },
+        {
+          "raw": "7 days ago",
+          "codes": [
+            55,
+            32,
+            100,
+            97,
+            121,
+            115,
+            32,
+            97,
+            103,
+            111
+          ],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 121,
+          "left": 1071
+        },
+        {
+          "raw": "",
+          "codes": [],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 121,
+          "left": 1221
+        },
+        {
+          "raw": "",
+          "codes": [],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 121,
+          "left": 1371
+        }
+      ]
+    },
+    "companies": {
+      "url": "/objects/companies",
+      "title": "All Companies - Companies",
+      "rowCount": 0,
+      "heads": [
+        {
+          "cls": "header-cell record-table-column-drag-and-drop s107y1s8",
+          "text": "",
+          "left": 221
+        },
+        {
+          "cls": "header-cell record-table-column-checkbox szzho71",
+          "text": "",
+          "left": 233
+        },
+        {
+          "cls": "header-cell record-table-column-field-0 s1jglerr",
+          "text": "NameThe company name",
+          "left": 261
+        },
+        {
+          "cls": "header-cell record-table-column-field-1 s1jglerr",
+          "text": "Domain NameThe company website URL. We use this url to fetch the company icon",
+          "left": 441
+        },
+        {
+          "cls": "header-cell record-table-column-field-2 s1jglerr",
+          "text": "Created byThe creator of the record",
+          "left": 545
+        },
+        {
+          "cls": "header-cell record-table-column-field-3 s1jglerr",
+          "text": "Account OwnerYour team member responsible for managing the company account",
+          "left": 695
+        },
+        {
+          "cls": "header-cell record-table-column-field-4 s1jglerr",
+          "text": "Creation dateCreation date",
+          "left": 845
+        },
+        {
+          "cls": "header-cell record-table-column-field-5 s1jglerr",
+          "text": "LinkedinThe company Linkedin account",
+          "left": 995
+        },
+        {
+          "cls": "header-cell record-table-column-field-6 s1jglerr",
+          "text": "AddressAddress of the company",
+          "left": 1165
+        },
+        {
+          "cls": "header-cell record-table-column-add-column-button sil5uss",
+          "text": "",
+          "left": 1335
+        },
+        {
+          "cls": "header-cell record-table-column-last-empty-column s7gou53",
+          "text": "",
+          "left": 1367
+        }
+      ],
+      "cells": [
+        {
+          "raw": "IInitech",
+          "codes": [
+            73,
+            73,
+            110,
+            105,
+            116,
+            101,
+            99,
+            104
+          ],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 121,
+          "left": 261
+        },
+        {
+          "raw": "",
+          "codes": [],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 121,
+          "left": 441
+        },
+        {
+          "raw": "- ",
+          "codes": [
+            45,
+            32
+          ],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 121,
+          "left": 545
+        },
+        {
+          "raw": "",
+          "codes": [],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 121,
+          "left": 695
+        },
+        {
+          "raw": "7 days ago",
+          "codes": [
+            55,
+            32,
+            100,
+            97,
+            121,
+            115,
+            32,
+            97,
+            103,
+            111
+          ],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 121,
+          "left": 845
+        },
+        {
+          "raw": "",
+          "codes": [],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 121,
+          "left": 995
+        },
+        {
+          "raw": "",
+          "codes": [],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 121,
+          "left": 1165
+        },
+        {
+          "raw": "AAcme Corp",
+          "codes": [
+            65,
+            65,
+            99,
+            109,
+            101,
+            32,
+            67,
+            111,
+            114,
+            112
+          ],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 154,
+          "left": 261
+        },
+        {
+          "raw": "",
+          "codes": [],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 154,
+          "left": 441
+        },
+        {
+          "raw": "- ",
+          "codes": [
+            45,
+            32
+          ],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 154,
+          "left": 545
+        },
+        {
+          "raw": "",
+          "codes": [],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 154,
+          "left": 695
+        },
+        {
+          "raw": "7 days ago",
+          "codes": [
+            55,
+            32,
+            100,
+            97,
+            121,
+            115,
+            32,
+            97,
+            103,
+            111
+          ],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 154,
+          "left": 845
+        },
+        {
+          "raw": "",
+          "codes": [],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 154,
+          "left": 995
+        },
+        {
+          "raw": "",
+          "codes": [],
+          "cls": "record-table-cell-display s1efidhj",
+          "top": 154,
+          "left": 1165
+        }
+      ]
+    },
+    "notes": {
+      "skipped": "no cells rendered"
+    },
+    "tasks": {
+      "skipped": "no cells rendered"
+    },
+    "opportunities": {
+      "skipped": "no cells rendered"
+    }
+  }
+}

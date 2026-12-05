@@ -55,6 +55,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 }
 .t-input:focus { border-color: var(--t-accent-accent9); box-shadow: none; }
 .t-input::placeholder { color: var(--t-font-color-tertiary); }
+input, textarea { caret-color: var(--t-font-color-primary); }
 .t-textarea {
   width: 100%;
   min-height: 72px;

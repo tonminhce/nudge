@@ -1,0 +1,21 @@
+{
+  "objects": {
+    "route": "/objects/people",
+    "shares": [],
+    "sides": {
+      "nudge": {
+        "dom": "fd9bf626",
+        "nodes": 658,
+        "png": "b83474de1cc00b37312a626d946aa74735649624ac00e5acc0bddc77c7c5aa6d",
+        "url": "http://127.0.0.1:3093/objects/people"
+      },
+      "reference": {
+        "dom": "3632d7a8",
+        "nodes": 1667,
+        "png": "390e9a3bfb885371ef17c14f3bf92abac0b58442b70b3d56634c48439f4f73d2",
+        "url": "http://127.0.0.1:3001/objects/people"
+      }
+    },
+    "status": "measured"
+  }
+}

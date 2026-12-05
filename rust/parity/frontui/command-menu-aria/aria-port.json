@@ -1,0 +1,62 @@
+{
+  "origin": "http://127.0.0.1:3093",
+  "capturedAt": "2026-12-05T13:01:44.523Z",
+  "url": "/objects/people",
+  "opened": true,
+  "results": {
+    "tag": "DIV",
+    "id": "command-menu-results",
+    "testid": null,
+    "className": "",
+    "role": null,
+    "ariaLabel": null,
+    "childCount": 4
+  },
+  "items": [
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "ariaSelected": null,
+      "ariaLabel": null,
+      "className": "command-menu-item selected",
+      "text": "New CompanyCreate a company"
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "ariaSelected": null,
+      "ariaLabel": null,
+      "className": "command-menu-item",
+      "text": "New DashboardCreate a dashboard"
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "ariaSelected": null,
+      "ariaLabel": null,
+      "className": "command-menu-item",
+      "text": "New NoteCreate a note"
+    }
+  ],
+  "listboxCount": 0,
+  "optionCount": 0,
+  "ariaSelectedCount": 0,
+  "ariaLabelledCount": 8,
+  "nameCell": {
+    "click": {
+      "clicked": true,
+      "selector": ".record-table-cell-inner"
+    },
+    "after": {
+      "url": "/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "title": "Bob Diaz - Person",
+      "sidePanel": 0,
+      "recordShow": true
+    }
+  },
+  "menuOpen": {
+    "opened": false,
+    "by": null,
+    "hadTrigger": true
+  }
+}
