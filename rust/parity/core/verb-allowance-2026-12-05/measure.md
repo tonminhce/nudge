@@ -600,3 +600,67 @@ them, while the port publishes all of them on core. The differ's core type leg i
 (reference declares → port must declare), so this whole family of port-only core **types** is invisible in
 the ledger — 0 rows for it today. That is a coverage statement, not a divergence claim: nothing in the
 ledger depends on it, and the shipped instrument would need a second family to score it.
+
+## The gate said what the removal actually cost: ten orphans in `file/upload.rs`
+
+Batch BB's canonical gate stopped at the clippy leg on the folded tree (`2f1f62e6`, my component
+`80a20586`): `clippy leg rc=101` with **zero lint tags** — a compile verdict. The message was
+`could not compile nudge-server (lib) due to 10 previous errors`, and all ten were dead code in
+`rust/crates/server/src/file/upload.rs`:
+
+| item | pre-deletion line |
+| --- | --- |
+| `const UPLOAD_CANCELLATION_CLAIM` | `upload.rs:69` |
+| `const UPLOAD_CANCELLATION_CANDIDATE` | `upload.rs:83` |
+| `const UPLOAD_CANCELLATION_FINISH` | `upload.rs:89` |
+| `pub async fn abort_file_upload` | `upload.rs:928` |
+| `async fn abort_file_upload_inner` | `upload.rs:951` |
+| `fn cancelled_file_not_found` | `upload.rs:1026` |
+| `fn not_cancellable_upload` | `upload.rs:1034` |
+| `fn recorded_uploader` | `upload.rs:1042` |
+| `async fn finish_cancellation` | `upload.rs:1049` |
+| `pub async fn graphql_abort_file_upload` | `upload.rs:1474` |
+
+The mechanism is the module tree, not a lint setting: `lib.rs` declares `mod file;` (private) and
+`file/mod.rs` declares `pub mod upload;`, so a `pub fn` in `file/upload.rs` is crate-visible only. Once the
+core dispatch arm was gone, nothing outside the crate could reach `graphql_abort_file_upload`, and with it
+the whole cancellation chain lost its only caller. Under `-D warnings` that is a hard error, which is the
+correct verdict: the removal really did orphan a capability, not just a root name.
+
+Option (b) — keep the root served — is not available, and the census is what proves it. A search of every
+`.rs` file under `rust/crates` and every script under `rust/tools` for `abort_file_upload`,
+`graphql_abort_file_upload` and `abortFileUpload` returned **only** `file/upload.rs` itself plus test/pin
+literals: no REST route (`routes/**` has no cancel/delete-file handler; `file/upload.rs` owns the only
+`DELETE FROM core.file` statements, at `:57`, `:61`, `:65` for expiry cleanup), no metadata-plane handler,
+and no other crate. The remaining `abort*` hits are the front-end's own local bookkeeping
+(`front-app/src/file_field.rs:718 abort_file_uploads`, a different function that never calls the server) and
+pins that assert the refusal (`graphql.rs:7598`-`7607`, `:13464`, `schema.rs:1969`, and the meta-converge
+lane's `metadata/api/service.rs:9372`). So the abort machinery was reachable exactly from the root that the
+reference does not publish.
+
+That makes option (a) the honest one: delete the chain. Applied as commit `00178cf5` (546 deletions, one
+file), which removes the ten items above plus the six tests that drove them —
+`aborting_a_pending_upload_removes_the_row_and_the_staged_object`,
+`aborting_a_completed_but_unattached_upload_removes_the_row_and_both_objects`,
+`aborting_a_file_already_attached_to_a_record_is_refused`,
+`aborting_a_file_owned_by_another_workspace_is_refused`,
+`aborting_an_upload_recorded_for_another_principal_is_refused`,
+`a_storage_failure_keeps_the_cancellation_tombstone_for_a_retry` — and `forget_file_row`, the fixture those
+tests alone called. No `#[allow(dead_code)]`, no `#[expect]`, no visibility widening, and no pin loosened:
+the surviving `file::upload` suite is untouched and its legs run in the verification pass below.
+
+Nothing else became unreferenced. Re-censused after the deletion: `StoredFileRow` (still read at
+`upload.rs:825`, `:854`, `:1177`, `:1398`, with `deleted_at` read at `:1441`/`:1477`/`:1496`/`:1503`),
+`temporary_file` (`:945`, `:1443`, `:1448`), `build_pending_upload_resource_path` (`:561`, `:736`),
+`FileFolder::DIRECT_UPLOAD` (`:307`, `:928`), `file_location` (`:717`, `:956`), `file_storage` (12 sites),
+`COMPLETE_FILE_UPLOAD_DEADLINE_SECS` (`:887`, `:897`) and `PENDING_UPLOAD_DELETE` all keep live callers, and
+every `use` line still resolves to at least one reference (`IntoResponse` at `:661`+, `BodyExt` via
+`body.frame()` at `:770`). `rustfmt --edition 2021 --check` on the edited file: clean.
+
+The row's meaning stays two-sided, unchanged by the deletion: the reference publishes no abort root on
+either plane (`ci-ghost-roots.json`, `ci-type-inventory.json`) and refuses the document with
+`Cannot query field "abortFileUpload" on type "Mutation"` — that is the string the port now returns from the
+same framework layer, pinned at `graphql.rs:7604`-`7607` — while the port no longer serves the root at all.
+What the ledger moves to is measured, not asserted; the pending legs are the `nudge-server` clippy leg, the
+ten pins with their flips, and the redirected differ run behind `WINDOW_STABLE` in
+`/tmp/ci-pin-verify4-2026-12-05.log`.
