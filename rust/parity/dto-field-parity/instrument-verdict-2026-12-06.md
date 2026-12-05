@@ -72,11 +72,14 @@ stops letting a link gap be billed as field content.
    `eventLogsLive→EventLogRecord` 7, `exportRecords→RecordExport` 5 — `miss=[] extra=[]` for all), so
    the hole costs 0 rows now. It is latent, not empty: a future divergence on those types would be
    invisible to the ledger while still moving `dtoFields`.
-2. **`dto-field-type` is structurally blind over 91.9% of the source half.** Of 1,663 same-named
-   `(type, field)` pairs on the source side, the port declares a `namedType` for only **135** — the
-   other **1,528** cannot satisfy skip #4, so a genuinely wrong type name there emits nothing. The
-   equivalent live-half number is 933 unresolved of 2,140 (`ledger-rows.md` DT-10); the two are
-   different denominators and must not be quoted as one.
+2. **`dto-field-type` is structurally blind over most of the field pairs it reaches.** The comparison
+   at `:4465-4466` needs a resolved type name on **both** sides. On the source-parsed half the row leg
+   actually reads: 1,663 same-named `(type, field)` pairs, port declares a `namedType` for only **135**
+   → **1,528** cannot fire. On the live-served half, over the same 193 pairs: 1,370 same-named pairs,
+   **543** resolve both sides and **0 differ**, **826** fail because the port names no type, and the
+   reverse direction is 0 (`type-layer-census-2026-12-06.json`). Three different denominators, one
+   conclusion: the type layer that is measurable is clean, and the layer that is not measurable is
+   unmeasurable because the port publishes no type name — not because a check ran and passed.
 
 ## The paragraph for the ledger
 
@@ -100,14 +103,40 @@ stops letting a link gap be billed as field content.
 ## One more correction, aimed at the instrument's own prose
 
 `rust/UI_PARITY.md:6926`, `:6939`, `:6941` and the row-leg note at `api-surface-diff.py:4430-4432`
-all state that the port's `/metadata` plane **serves no introspection**. That is false, and it is the
-premise that pushed the port half into source parsing plus per-name acceptance probes. Measured on a
-booted lane server: `{ __schema { types { name kind } } }` returns 605 type names, and
-`__type(name: "Role")` returns its real field list — while `__schema { types { fields } }` returns
-605 names with **empty** field lists, and any multi-root document is rejected with
-`Operation "query" has more than one root field`. The accurate sentence is: *the plane serves
-introspection, but its bulk type walk is hollow and multi-root queries are rejected, so the port half
-must be walked one `__type(name:)` at a time* — which is what
-`rust/tools/dto-field-parity-capture.py --side port-live` now does. This does not change the verdict
-above (the link is null on the live plane too), but it is why the fleet kept reading the port's DTO
-surface out of `selection.rs`.
+state that the port's `/metadata` plane **serves no introspection**. That is contradicted by the
+tracked capture: `dto-port-live-metadata-2026-12-06.json` holds **597 types** read from the running
+server on :3077 (`kindCensus` = OBJECT 249, INPUT_OBJECT 225, ENUM 110, SCALAR 10, UNION 3), each with
+its real field list — `Role`, `ViewFilter`, `Webhook`-adjacent types included. The accurate sentence is
+*the plane serves introspection, but a type's field lists only come back through a per-type
+`__type(name:)` request, so the port half has to be walked one type at a time* — which is what
+`rust/tools/dto-field-parity-capture.py --side port-live` does (`bulkSchemaHollowTypes=0` in that
+artifact is the walk's own completeness stamp, not evidence that the bulk query works).
+
+Two adjacent claims from the capture session — that `__schema { types { fields } }` returns names with
+**empty** field lists, and that a **multi-root** document is rejected with
+`Operation "query" has more than one root field.` — were observed live but never persisted into a
+tracked artifact, so they are **UNPROVEN here** and deliberately not load-bearing in the verdict above.
+Re-probe when a RAM window opens (single curl each, no build):
+
+```
+curl -s -H "Authorization: Bearer $(python3 -c 'import json;print(json.load(open("/tmp/port-token-3077.json"))["token"])')" \
+  -H 'content-type: application/json' -X POST http://127.0.0.1:3077/metadata \
+  --data '{"query":"{ a: __type(name:\"Role\"){ name } b: __type(name:\"View\"){ name } }"}'
+```
+
+This does not change the verdict: the root→type link is null on the live plane too (`type: null` for
+60 of 477 roots, `null-return-type-census-2026-12-06.json`), so introspecting instead of parsing source
+would not repair the pairing.
+
+## Field type layer, measured over the pairs the row leg reaches
+
+Replaying the 193 `(refType, portType)` pairs against the port's **live** type nodes
+(`type-layer-census-2026-12-06.json`): 1,370 same-named `(type, field)` pairs, of which **543 resolve a
+type name on both sides and 0 of those differ** (0 kind deltas too). The remaining **826** are asymmetric
+in one direction only — the reference names a type and the port's served node names none — and
+`portResolvesRefDoesNot=0`. So over everything reachable, both the field-name layer and the type layer
+are clean; the type layer is simply invisible for 826 pairs because of the `and`-guard at
+`api-surface-diff.py:4465-4466`. `liveOnlyFieldNames=0` and `referenceNamesLivePortLacks=0`: the earlier
+suggestion that the port serves extra DTO field names on these types does not reproduce against the
+tracked halves.
+
