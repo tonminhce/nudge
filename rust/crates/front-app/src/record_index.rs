@@ -1854,6 +1854,7 @@ fn record_index_title(
             type="button"
             class="record-title-kebab"
             aria-label="Command Menu"
+            tabindex="0"
             on:click=move |_| on_command_menu.run(())
         >
             <IconDotsVertical size=16 />
@@ -6116,6 +6117,29 @@ mod tests {
         assert_eq!(grip.attribute("role"), Some("button"));
         assert_eq!(grip.attribute("tabindex"), Some("0"));
         assert_eq!(grip.attribute("aria-roledescription"), Some("draggable"));
+    }
+
+    #[test]
+    fn the_command_menu_kebab_is_an_explicit_tab_stop() {
+        let owner = Owner::default();
+        let html = owner.with(|| {
+            let on_menu = UnsyncCallback::new(|_: ()| {});
+            let icon = view! { <span class="record-title-icon"></span> }.into_any();
+            record_index_title(icon, "People".to_string(), on_menu)
+                .into_view()
+                .to_html()
+        });
+        let nodes = crate::rendered_dom::rendered_nodes(&html);
+        let kebab = nodes
+            .iter()
+            .find(|node| node.has_class("record-title-kebab"))
+            .expect("row command menu button");
+        assert_eq!(kebab.attribute("tabindex"), Some("0"), "{html}");
+        assert_eq!(
+            kebab.attribute("aria-label"),
+            Some("Command Menu"),
+            "{html}"
+        );
     }
 
     fn column_drag_fixture(columns: RwSignal<Vec<FieldMetadata>>) -> ColumnDragState {

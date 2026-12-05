@@ -66,8 +66,9 @@ done
 [ "$ready" = 1 ] || { echo "PORT_READY=0"; tail -12 "$SERVER_LOG"; exit 1; }
 echo "PORT_READY=1 PID=$SERVER_PID BIN=$BIN"
 
+REF_ORIGIN=$(python3 -c "import json;print(json.load(open('/tmp/nudge-ref-creds.json'))['origin'])")
 node "$OUT_DIR/gater-styles.mjs" \
-  --cdpport "${CDP_PORT_PORT:-9551}" \
-  --cdpreference "${CDP_PORT_REF:-9552}" \
+  --cdpport "${CDP_PORT_PORT:-9551}" --originport "http://127.0.0.1:$PORT" \
+  --cdpreference "${CDP_PORT_REF:-9552}" --originreference "$REF_ORIGIN" \
   --out "$OUT_DIR/gater-styles.json"
 echo "GATER_STYLES_RC=$?"

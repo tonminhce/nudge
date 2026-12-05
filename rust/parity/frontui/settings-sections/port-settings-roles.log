@@ -1,0 +1,49 @@
+debug {"probeTag":"span","probeText":"Settings","probeRect":{"x":64,"y":60,"w":51,"h":16},"panelTag":"body","panelCls":"","panelRect":{"x":0,"y":0,"w":1440,"h":900},"rowCount":0}
+nudge wrote /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/settings-sections/port-settings-roles.json found=true nodes=n/a clicked=false
+A
+Aggregate Parity
+Home
+Settings
+Workspace
+Companies
+Dashboards
+Notes
+Opportunities
+People
+Probes
+Tasks
+User
+Profile
+Experience
+Workspace
+General
+Data model
+Layout
+Members
+Developers
+Apps
+AI
+Other
+Community
+Documentation
+Logout
+Other
+/
+Roles
+Roles
+Team
+Invite
+Roles
+All roles
+
+Assign roles to specify access permissions
+
+Name
+App
+Assigned to
+Admin
+Custom
+-
+Member
+Custom
+Create Role

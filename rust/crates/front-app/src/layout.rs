@@ -1047,7 +1047,7 @@ pub fn WorkspaceLayout() -> impl IntoView {
                             }></span>
                         </A>
                     </div>
-                    <button class="global-search" on:click=move |_| command_menu_open.set(true)>
+                    <button class="global-search" tabindex="0" on:click=move |_| command_menu_open.set(true)>
                         <IconSearch size=16 color=FONT_SECONDARY />
                         <span>"Search"</span>
                         <kbd>"⌘ K"</kbd>
@@ -1062,7 +1062,7 @@ pub fn WorkspaceLayout() -> impl IntoView {
                     <div class="drawer-header">
                         <WorkspaceSwitcher collapsed=drawer_collapsed />
                         <div class="drawer-header-actions">
-                            <button class="drawer-header-button" aria-label="Search" title="Search" on:click=move |_| command_menu_open.set(true)>
+                            <button class="drawer-header-button" aria-label="Search" title="Search" tabindex="0" on:click=move |_| command_menu_open.set(true)>
                                 <DrawerButtonIcon name=DRAWER_SEARCH_GLYPH color=FONT_SECONDARY />
                             </button>
                             <button
@@ -1182,6 +1182,7 @@ pub fn WorkspaceLayout() -> impl IntoView {
                             type="button"
                             class="mobile-nav-button"
                             aria-label="Search"
+                            tabindex="0"
                             on:click=move |_| command_menu_open.set(true)
                         >
                             <IconSearch size=20 color=FONT_TERTIARY />
@@ -1414,5 +1415,27 @@ mod tests {
         drawer_icon_leg(DRAWER_COLLAPSE_GLYPH, FONT_SECONDARY, 3);
         drawer_icon_leg(DRAWER_EXPAND_GLYPH, FONT_SECONDARY, 3);
         drawer_icon_leg(DRAWER_EDIT_GLYPH, FONT_TERTIARY, 1);
+    }
+
+    #[test]
+    fn every_search_trigger_is_an_explicit_tab_stop() {
+        let source = include_str!("layout.rs");
+        let product = &source[..source.find("#[cfg(test)]").expect("test module boundary")];
+        let tags: Vec<&str> = product
+            .split("<button")
+            .map(|after| after.split('>').next().unwrap_or_default())
+            .filter(|head| head.contains("global-search") || head.contains("aria-label=\"Search\""))
+            .collect();
+        assert_eq!(
+            tags.len(),
+            3,
+            "the layout ships three search triggers: {tags:?}"
+        );
+        for tag in &tags {
+            assert!(
+                tag.contains("tabindex=\"0\""),
+                "the reference's search control carries tabindex=0 in its rendered attributes: {tag}"
+            );
+        }
     }
 }

@@ -30,12 +30,12 @@ python3 - "$SRC" <<'PY'
 import sys
 p = sys.argv[1]
 s = open(p, encoding='utf-8').read()
-old = '                                    attr:value=move || email.get()\n'
+old = 'node.set_attribute("value", &value)'
 assert s.count(old) == 1, s.count(old)
-open(p, 'w', encoding='utf-8').write(s.replace(old, '                                    value=""\n'))
+open(p, 'w', encoding='utf-8').write(s.replace(old, 'node.set_attribute("data-value", &value)'))
 print("FLIP_LANDED")
 PY
-grep -c 'attr:value=move || email.get()' "$SRC" | sed 's/^/attr_value_now=/' | tee -a "$LOG.txt"
+grep -c 'set_attribute("value"' "$SRC" | sed 's/^/value_attr_writer_now=/' | tee -a "$LOG.txt"
 leg "" flip
 cp "$SRC.orig" "$SRC"
 cmp -s "$SRC" "$SRC.orig" && echo "RESTORE_BYTE_IDENTICAL=1" | tee -a "$LOG.txt" || echo "RESTORE_BYTE_IDENTICAL=0" | tee -a "$LOG.txt"
