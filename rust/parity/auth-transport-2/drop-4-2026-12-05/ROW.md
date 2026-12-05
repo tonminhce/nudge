@@ -1344,3 +1344,31 @@ this tip = 21, removed exactly the three paths, added none. Since `origin/main` 
 close with the fold of this branch rather than before it; fifteen stay open with their port answers recorded in
 `port-vs-reference-frames-2026-12-05.txt`.
 
+## The merge changed one of those fifteen: `signUpInWorkspace` is armed now
+
+Re-running the same instrument against the merged tree (`../sso-drop-2026-12-05/carrier-arm-census-2026-12-06-merged.txt`)
+gives a different arm table, because `metadata/api/handlers.rs` gained 352 lines in `origin/main`:
+
+- `signUpInWorkspace` had **no arm at all** at `66c93b19` (verified: `grep -c 'signUpInWorkspace" =>\|SIGN_UP_IN_WORKSPACE_FIELD =>' = 0`),
+  and now dispatches at `handlers.rs:1483` to the root `sign_up_in_workspace` (`:2755`), with the reference-measured
+  refusal ladder shipped alongside it. So `/auth/workspace-invitations/accept` moved from "no carrier counterpart"
+  to "droppable": fifteen → fourteen. What it still needs, and why this tip does not do it: six e2e legs are written
+  against the REST path (`rust/tools/e2e/account-tokens.inc.sh:210`, `:213`, `:217`, `:221`, `:242`, `:245`), the
+  mount pin in that file asserts exactly two registrations (`auth/account_tokens.rs:2019`), and the path is listed
+  in the still-mounted frame family (`auth/routes.rs:752`). Re-homing those six legs onto the carrier, retargeting
+  the mount count, and re-running that section's battery is a batch of its own, and it belongs to whichever lane
+  owns the account-tokens suite.
+- `initiateOTPProvisioning` is still the guard gap it was: `handlers.rs` carries zero hits for
+  `assert_enrollment_not_reserved_for_recovery` and zero for `AuthProvider::Impersonation`, so `/auth/otp/provision`
+  stays open for the same reason, unchanged.
+- Every `dispatch_public` anchor quoted earlier in this file drifted by one line (`dispatch_public` :1444 → :1445),
+  so `:1452/:1465/:1479/:1480/:1481` are now `:1453/:1466/:1480/:1481/:1482`. The arms themselves are unchanged.
+- Worth stating plainly, because the drop's justification depends on it: the three paths this tip removes all had
+  live carrier arms **at the tree the binary was built from** (`getAuthTokensFromSSOExchangeToken` at `66c93b19:1455`,
+  `getAuthTokensFromOTP` at `:1458`, `getAuthTokensFromTwoFactorAuthenticationRecoveryCode` at `:1459`), and the
+  the re-homed legs that exercise them are the ones that went green at `E2E_RC=0`. The `NO-ARM` labels quoted in
+  the row table further up this file came from an earlier probe; the same instrument run on `66c93b19`
+  (`../sso-drop-2026-12-05/carrier-arm-census-2026-12-05.txt`, lines 5/8/9) already read those three as armed, and
+  it is that file's `signUpInWorkspace arm=none` (line 18) that the merge changed.
+
+

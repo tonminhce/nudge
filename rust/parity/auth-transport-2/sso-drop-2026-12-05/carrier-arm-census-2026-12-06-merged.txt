@@ -1,0 +1,29 @@
+# carrier-arm-census.py re-run on the MERGED tree (HEAD 3fea2089, origin/main 7994ad3b merged as d769f946).
+# handlers.rs gained 352 lines in the merge, so every dispatch_public anchor below moved by ~1 and one arm is new.
+# Compare with carrier-arm-census-2026-12-05.txt (same instrument, pre-merge tree).
+
+POST /auth/sign-up                   signUp                                               arm=dispatch_public:1482     const=none
+POST /auth/tokens                    getAuthTokensFromLoginToken                          arm=dispatch_public:1453     const=none
+POST /auth/token                     renewToken                                           arm=dispatch_public:1481     const=none
+POST /auth/sign-out                  signOut                                              arm=dispatch_public:1480     const=none
+POST /auth/sso/exchange-token        getAuthTokensFromSSOExchangeToken                    arm=dispatch_public:1456     const=none
+POST /auth/otp/provision             initiateOTPProvisioning                              arm=dispatch_public:1466     const=none
+POST /auth/otp/verify                verifyTwoFactorAuthenticationMethodForAuthenticatedUser arm=none                     const=none
+POST /auth/otp/tokens                getAuthTokensFromOTP                                 arm=dispatch_public:1459     const=none
+POST /auth/otp/recovery/tokens       getAuthTokensFromTwoFactorAuthenticationRecoveryCode arm=dispatch_public:1460     const=none
+POST /auth/otp/backup-codes          generateTwoFactorAuthenticationBackupCodes           arm=none                     const=none
+POST /auth/otp/recovery/generate     generateTwoFactorAuthenticationRecoveryCode          arm=none                     const=none
+POST /auth/workspace                 signUpInNewWorkspace                                 arm=none                     const=none
+POST /auth/workspace/activate        activateWorkspace                                    arm=none                     const=none
+POST /auth/impersonate               impersonate                                          arm=none                     const=none
+POST /auth/impersonation/tokens      getAuthTokensFromLoginToken                          arm=dispatch_public:1453     const=none
+POST /auth/stop-impersonation        stopImpersonation                                    arm=none                     const=none
+GET|POST /auth/workspace-invitations sendInvitations                                      arm=other:281                const=none
+POST /auth/workspace-invitations/accept signUpInWorkspace                                    arm=dispatch_public:1483     const=none
+
+
+# deltas against the pre-merge reading:
+#   signUpInWorkspace      arm: none (66c93b19, verified 0 arms) -> dispatch_public:1483, root fn sign_up_in_workspace handlers.rs:2755
+#   dispatch_public fn head  1444 -> 1445 (so :1452/:1465/:1479/:1480/:1481 in the earlier notes are now :1453/:1466/:1480/:1481/:1482)
+#   initiateOTPProvisioning  still lacks both guards: grep -c assert_enrollment_not_reserved_for_recovery handlers.rs = 0,
+#                            grep -c "AuthProvider::Impersonation" handlers.rs = 0
