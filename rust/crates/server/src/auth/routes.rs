@@ -459,8 +459,13 @@ mod tests {
         use axum::http::StatusCode;
         use tower::ServiceExt;
 
+        // These legs are answered before any redis or pool access, so the state's client is never
+        // used; an exported TEST_REDIS_URL is honoured when the harness provides one, and the
+        // fallback host is RFC 2606 reserved so no ambient instance can be adopted by a port literal.
+        let redis_url = crate::app_billing::test_support::test_redis_url()
+            .unwrap_or_else(|| "redis://auth-frame-pins.invalid".to_string());
         let app = crate::routes::router(crate::app_billing::test_support::redis_only_state(
-            "redis://127.0.0.1:6399",
+            &redis_url,
         ));
 
         for path in [
@@ -526,8 +531,10 @@ mod tests {
         use axum::http::StatusCode;
         use tower::ServiceExt;
 
+        let redis_url = crate::app_billing::test_support::test_redis_url()
+            .unwrap_or_else(|| "redis://auth-frame-pins.invalid".to_string());
         let app = crate::routes::router(crate::app_billing::test_support::redis_only_state(
-            "redis://127.0.0.1:6399",
+            &redis_url,
         ));
 
         for (method, path) in [

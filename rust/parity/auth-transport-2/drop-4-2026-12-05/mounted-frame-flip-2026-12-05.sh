@@ -18,6 +18,8 @@ MOUNTED=every_still_mounted_auth_path_answers_a_handler_frame_not_the_cannot_rou
 echo "RUN_STARTED=$(date -u +%FT%TZ) HEAD=$(git -C "$WT" rev-parse --short HEAD)" | tee "$OUT"
 echo "ENV CARGO_TARGET_DIR=$CARGO_TARGET_DIR jobs=1" | tee -a "$OUT"
 echo "ENV NUDGE_TEST_DATABASE_URL=${NUDGE_TEST_DATABASE_URL:-UNSET} TEST_REDIS_URL=${TEST_REDIS_URL:-UNSET}" | tee -a "$OUT"
+if [ -n "${TEST_REDIS_URL:-}" ]; then RLEG=exported-TEST_REDIS_URL; else RLEG=reserved-fallback-host; fi
+echo "ENV redis_leg_used_by_the_pins=$RLEG" | tee -a "$OUT"
 echo "ENV fleet ws=$(pgrep -f 'test-workspac[e].sh' | wc -l | tr -d ' ') gate=$(pgrep -f 'gate-batc[h].sh' | wc -l | tr -d ' ')" | tee -a "$OUT"
 
 # The three frame pins share the substring `cannot_route`, so one filter scores the dropped set, the

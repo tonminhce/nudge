@@ -874,3 +874,29 @@ the row falls 18 → 17 with the 3 e2e legs and 2 instrument legs of `two-factor
 rows 2-9 need the metadata plane to carry headers, which `grep -c HeaderMap metadata/api/handlers.rs` = 0
 says is not true today. No row here is closed by evidence alone — unlike batch AD, where two rows closed
 because the port had already dropped the routes; every path in this table is still mounted.
+
+## Shared-infra rule: the two frame pins no longer name a redis port
+
+`AGENTS.md` (published `6d3138ef`) forbids a lane starting its own redis and forbids a port literal in a
+test. Both frame pins in `auth/routes.rs` built their state with `"redis://127.0.0.1:6399"`, which is a
+literal of exactly that class - the fleet's 6377/6389/6400/6411 census is how that was measured. On this
+tip they read the exported name instead:
+
+```rust
+let redis_url = crate::app_billing::test_support::test_redis_url()
+    .unwrap_or_else(|| "redis://auth-frame-pins.invalid".to_string());
+let app = crate::routes::router(crate::app_billing::test_support::redis_only_state(&redis_url));
+```
+
+`test_redis_url()` (`app_billing/test_support.rs:36`) reads `TEST_REDIS_URL` then `TEST_METADATA_REDIS_URL`,
+so a harness-run pins itself to the port the harness actually started. The fallback is not a port at all:
+`redis://auth-frame-pins.invalid` is an RFC 2606 reserved host, so it cannot be adopted by an ambient
+`redis-server` the way a literal port was, and `redis_only_state` only builds a lazy
+`Client::open` (`app_billing/test_support.rs:61`) - every leg of both pins is answered by the router before
+any redis or pool access, which is what the 22 green dropped-path legs and the 19 mounted legs demonstrate.
+The driver stamps which of the two the run used (`ENV redis_leg_used_by_the_pins=`).
+
+Nothing delivered in this directory depended on the stopped strays: `gate-hold-2026-12-05.log` and
+`mounted-frame-*.log` are in-process router legs, `merged-tree-legs-2026-12-05.log` stamps
+`NUDGE_TEST_DATABASE_URL=UNSET TEST_REDIS_URL=UNSET`, and `ref-18-paths-2026-12-05.txt` is HTTP against the
+reference only. `6411` is not assumed by any of them.
