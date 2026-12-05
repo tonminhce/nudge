@@ -7314,3 +7314,14 @@ Recorded here so a fold does not depend on a chat log surviving:
 of `front-app/src/**`. Unowned after this pass: nothing among the 21, but `CC-18 CC-24 CC-25` remain
 measurement ceilings with recorded reasons (webhook wire contract, live event emission, live queue
 contents) and are not closable by any lane without a port-side decision.
+
+### Instrument change rides in the same fold as the numbers it produces (BM8 scope audit, 19:19Z)
+
+The pending fold scope is 59 files against `316c2363`. Besides `metadata/api/selection.rs` (+915),
+`metadata/api/handlers.rs` (+685/−12) and the parity captures, it carries
+**`rust/tools/api-surface-diff.py +275 / −16`** — the differ itself changed. Therefore any movement in
+the published `operations / arguments / DTO fields / DTO types` percentages after this batch is
+attributable to the tool as much as to the port, and must not be reported as product progress without
+either (a) re-running the previous instrument over the same two artifacts, or (b) quoting the new
+leg's own row kinds. Same rule already learned for `--mode` changes: replay the old instrument in the
+same mode before crediting a delta to code.
