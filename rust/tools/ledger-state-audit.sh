@@ -3,7 +3,7 @@
 # A block with 1400 narrative lines and 0 OPEN markers cannot fail a batch, so the open-row tally
 # taken from it is misleading. This prints the density per block; it changes nothing.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 python3 - <<'PY'
 import re, sys, os
 
