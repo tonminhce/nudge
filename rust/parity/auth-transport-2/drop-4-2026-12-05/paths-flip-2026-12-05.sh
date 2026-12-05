@@ -5,7 +5,10 @@
 # them would notice if someone deleted entries from the `dropped` array. Each path is re-registered in
 # turn inside sso.rs's router (that file has no pin slicing its own router, and account_tokens.rs does:
 # its :2019 route-count assert would go red for the wrong reason), and exactly the frame pin must fail.
-# sso.rs is restored from a byte copy and never committed.
+# sso.rs is restored from a byte copy and never committed. The injected route reuses
+# `exchange_token`, which that router already calls at :135, so the flip introduces no new handler
+# type: a flip that manufactures its own compile error is indistinguishable from a pin that bites
+# until you check for a `test result:` line, and the run() helper below refuses to score such a leg.
 set -u
 WT=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/auth-transport
 export WT CARGO_TARGET_DIR=/tmp/nudge-target-auth-transport CARGO_BUILD_JOBS=2
@@ -56,7 +59,7 @@ for p in /auth/api-keys /auth/api-keys/token /auth/api-keys/revoke \
          /auth/otp/method/delete /auth/otp/provision-user /auth/check-user \
          /auth/login-token /auth/me /auth/roles; do
   label=$(printf '%s' "$p" | tr -d '/=' )
-  inject=$(printf '        .route("%s", axum::routing::get(|| async { axum::http::StatusCode::OK }))\n' "$p")
+  inject=$(printf '        .route("%s", post(exchange_token))\n' "$p")
   PATH_TO_INJECT="$p" INJECT="$inject" python3 - "$SSO" "$ANCHOR" <<'PY'
 import os, sys
 p, anchor = sys.argv[1], sys.argv[2]
@@ -77,8 +80,9 @@ PY
   echo "FLIP $p" | tee -a "$LOG"
   run "FLIP_$label"
   restore "$label"
-  run "RESTORED_AFTER_$label"
 done
+
+run RESTORED_AFTER_ALL
 
 echo "FLIP_DONE sso_dirty=$(git -C "$WT" status --short -uno -- rust/crates/server/src/auth/sso.rs | wc -l | tr -d ' ')" >> "$LOG"
 tail -40 "$LOG"
