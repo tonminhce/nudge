@@ -702,3 +702,49 @@ Each difference needs its own two-sided capture before it can close a row: the i
 map still points at different nodes on the two sides (the port renders `th.record-table-cell` with
 no `role=columnheader` / `role=cell`), so a difference on the port's side can be the port's node
 and the reference's the other one.
+
+## 2026-12-05 (late) — flips proven, tooltip measured, tip pushed
+
+Fold and push state, measured:
+
+- merged `origin/main` `40f29c76` (batch BJ; BH was `69a836f7`) as `ee7ce549` — `git merge-base
+  --is-ancestor origin/main HEAD` true, `git merge-tree --write-tree origin/main HEAD` rc **0** with
+  **0** CONFLICT lines, `git diff origin/main HEAD -- rust/UI_PARITY.md` **empty** (the lane never
+  writes the coordinator's ledger file).
+- pushed `feature/front-ui`: `711e9e3a..77751e0e`, a plain fast-forward (the old remote tip is an
+  ancestor of the pushed one), no amend, no force. `cargo fmt --all --check` from `rust/` is **0** with
+  **0** `Diff in` lines both before and after the merge, so the gate's fmt leg is pre-locked.
+- no build ran into `rust/target`: both suites used `CARGO_TARGET_DIR=/tmp/nudge-target-front-ui` and
+  `FLIP_JOBS=1`, because three other lanes were compiling `nudge-server` at the time (usable RAM 2.7
+  GiB by the `vm_stat` free+speculative+inactive reading).
+
+Flip verdicts (all legs carry their own log, all stamps are the leg's own `test result:` line):
+
+| suite | base | flip | restore |
+|---|---|---|---|
+| `census-flip.sh` | `BASE_RC=0` | `C1_RC=101` (2 upload pins + the record-permissions pin), `C2_RC=101` (`the_command_menu_carries_no_listbox_or_option_roles`), `C3_RC=101` (`the_name_cell_opens_the_full_record_page_like_the_reference`) | `C1_RESTORE_RC=0`, `C2_RESTORE_RC=0`, `C3_RESTORE_RC=0`, `FLIP_DONE`, exit 0 |
+| `created-by/flip-created-by.sh` | `BASE_RC=0` (2 passed) | `C1_RC=101` — both `a_created_by_cell_keeps_a_whitespace_only_actor_name_raw` and `a_created_by_cell_renders_the_dash_and_the_raw_actor_name` FAILED | `C1_RESTORE_RC=0`, `FLIP_DONE`, exit 0 |
+
+The census flips are cross-leg clean: in the C1 leg the menu and show pins still read `1 passed; 0
+failed`, in C2 the core/merge/show pins read green, in C3 the core/menu/merge pins read green. So each
+red names exactly the constraint its own edit broke.
+
+**Created-by: the tree keeps the raw renderer, on the measured bytes.** The two-sided codepoint read
+against the live reference is `- ` = `[45, 32]` on both sides and both people and companies rows, and
+the reference's chip is initial + raw name on every row it renders (`BBob Diaz`, `IInitech`, `AAcme
+Corp`). A non-blank creator therefore renders `SSystem` on the reference too, so the `- - - System`
+table the row was written against is unsupported by any capture on this host, and trimming the name
+would move a currently-equal leg. The literal non-blank reference cell is unobservable here — every
+parity row carries `createdByName = ' '` and the fixture cannot be written on a read-only reference —
+so the named case is recorded as derived, not measured.
+
+**Motion tier: `:tooltip` is now measured on both sides** (`rust/parity/frontui/motion-2026-12-05-tooltip/`,
+`CAPTURE_TOTALS reference_surfaces=6 port_surfaces=6 shared=6`, `TOOLTIP_PORT_RC=0`, `TOOLTIP_REF_RC=0`,
+`TOOLTIP_DIFF_RC=0`). The finding is that the hover adds zero animated nodes on either side — both
+`:tooltip` captures are fingerprint repeats of their own `/objects/people` base — so the leg cannot be
+read as a tooltip's motion being compared. The first attempt at this leg is kept and is not evidence:
+it rode a 74-minute-old token, the port's index rendered `div#record-grid-empty`, and `:row-hover` plus
+`:side-panel` disappeared (`port_surfaces=4`). `run-tooltip-leg.sh` now mints its own token, stamps
+`PORT_INDEX_HEALTH`, and exits 3 on the error page; that guard is what turned a silent contamination into
+a named cause. `nudge_ui_parity` itself was ruled out as the cause by a direct census (`workspace_*`
+schemas present).
