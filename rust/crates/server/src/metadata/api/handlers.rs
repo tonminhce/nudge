@@ -1742,7 +1742,7 @@ async fn generate_api_key_token_root(ctx: &OperationContext<'_>) -> Result<Value
 }
 
 /// The REST route refuses provisioning while an enrollment is reserved for a redeemed recovery code,
-/// on both sides of the write (`auth/two_factor.rs:1653`, `:1667`). That predicate is module-private
+/// on both sides of the write (`auth/two_factor.rs:1631`, `:1635`). That predicate is module-private
 /// and `auth/**` belongs to another lane, so the metadata arm carries the same two existence checks:
 /// an arm without it is a bypass that lets a password holder overwrite the authenticator issued with
 /// the recovery code, which is the thing the reservation exists to prevent.
@@ -1784,6 +1784,12 @@ fn recovery_enrollment_refusal() -> GraphQlError {
     ))
 }
 
+/// The REST provision route refuses an impersonation login token before it binds anything else
+/// (`auth/two_factor.rs:1602`). The auth module keeps that message in a private const and `auth/**`
+/// belongs to another lane, so the carrier carries the same literal.
+const IMPERSONATION_LOGIN_TOKEN_MESSAGE: &str =
+    "This operation cannot be performed with an impersonation login token";
+
 async fn initiate_otp_provisioning_for_authenticated_user_root(
     ctx: &OperationContext<'_>,
 ) -> Result<Value, GraphQlError> {
@@ -1821,7 +1827,7 @@ async fn initiate_otp_provisioning_for_authenticated_user_root(
             .map_err(|error| auth_graphql_error(&error))?;
 
     // The route re-checks after the write to catch a recovery issued concurrently
-    // (`auth/two_factor.rs:1667`), so the arm does too and the two planes refuse the same calls.
+    // (`auth/two_factor.rs:1635`), so the arm does too and the two planes refuse the same calls.
     if enrollment_reserved_for_recovery(ctx.state, user_id, workspace_id).await {
         return Err(recovery_enrollment_refusal());
     }
@@ -1832,10 +1838,10 @@ async fn initiate_otp_provisioning_for_authenticated_user_root(
     }))
 }
 
-/// The REST status route (`auth/two_factor.rs:1791`) answers the same count through the same public
-/// helper, so the metadata arm delegates rather than re-writing the predicate: a token counts only while
-/// it is undeleted, unredeemed, and issued against the user's currently VERIFIED method — and a user
-/// with no VERIFIED method counts zero regardless of how many tokens exist.
+/// The port's own count predicate (`auth/two_factor.rs:933`), which this arm is the only product caller
+/// of, so the metadata arm delegates rather than re-writing it: a token counts only while it is
+/// undeleted, unredeemed, and issued against the user's currently VERIFIED method — and a user with no
+/// VERIFIED method counts zero regardless of how many tokens exist.
 async fn two_factor_authentication_backup_code_status_root(
     ctx: &OperationContext<'_>,
 ) -> Result<Value, GraphQlError> {
@@ -2490,19 +2496,25 @@ async fn initiate_otp_provisioning_root(
     let workspace_id = workspace_id_from_login_token(state, &login_token)
         .await
         .map_err(|error| auth_graphql_error(&error))?;
+    let payload = crate::auth::jwt_service::JwtService::decode_payload(&login_token)
+        .ok_or_else(|| GraphQlError::unauthenticated("Token invalid."))?;
+    if payload.get("authProvider").and_then(Value::as_str)
+        == Some(crate::auth::tokens::AuthProvider::Impersonation.as_str())
+    {
+        return Err(auth_graphql_error(&AuthError::forbidden(
+            IMPERSONATION_LOGIN_TOKEN_MESSAGE,
+        )));
+    }
     let origin = public_argument_text(selection, variables, "origin").unwrap_or_default();
     assert_origin_serves_workspace(state, &origin, workspace_id)
         .await
         .map_err(|error| auth_graphql_error(&error))?;
 
-    let email = crate::auth::jwt_service::JwtService::decode_payload(&login_token)
-        .and_then(|payload| {
-            payload
-                .get("sub")
-                .and_then(Value::as_str)
-                .map(str::to_string)
-        })
-        .ok_or_else(|| GraphQlError::unauthenticated("Token invalid."))?;
+    let email = payload
+        .get("sub")
+        .and_then(Value::as_str)
+        .ok_or_else(|| GraphQlError::unauthenticated("Token invalid."))?
+        .to_string();
 
     let row: Option<(Uuid,)> =
         sqlx::query_as("SELECT id FROM core.\"user\" WHERE email = $1 AND \"deletedAt\" IS NULL")
@@ -2514,9 +2526,17 @@ async fn initiate_otp_provisioning_root(
     let (user_id,) =
         row.ok_or_else(|| auth_graphql_error(&AuthError::user_not_found("User not found")))?;
 
+    if enrollment_reserved_for_recovery(state, user_id, workspace_id).await {
+        return Err(recovery_enrollment_refusal());
+    }
+
     let uri = crate::auth::two_factor::initiate_provisioning(state, user_id, &email, workspace_id)
         .await
         .map_err(|error| auth_graphql_error(&error))?;
+
+    if enrollment_reserved_for_recovery(state, user_id, workspace_id).await {
+        return Err(recovery_enrollment_refusal());
+    }
 
     Ok(json!({
         "__typename": "InitiateTwoFactorAuthenticationProvisioning",
@@ -9161,7 +9181,7 @@ mod tests {
         assert_eq!(
             error.message,
             "Enrollment after a recovery must use the authenticator issued with the recovery code",
-            "the guard the REST route wraps the write in (`auth/two_factor.rs:1653`, `:1667`); the \
+            "the guard the REST route wraps the write in (`auth/two_factor.rs:1631`, `:1635`); the \
              metadata plane refusing it is what keeps /metadata from becoming the bypass"
         );
         let (stored_after, _) = stored_method(&state.core_pool, workspace_id)
@@ -9180,6 +9200,207 @@ mod tests {
         .execute(&state.core_pool)
         .await
         .expect("removing the seeded enrollment");
+        cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    /// The `loginToken` carrier for `initiateOTPProvisioning` wrapped its write in neither of the
+    /// refusals the REST `provision` route does, so `/metadata` was the bypass for both: the
+    /// impersonation refusal (`auth/two_factor.rs:1602`) and the recovery reservation on both sides of
+    /// the write (`auth/two_factor.rs:1631`, `:1635`).
+    ///
+    /// Neither leg is reference-measurable: an impersonation login token and a recovery-reserved
+    /// enrollment both have to be *written* on `twenty_ref`, which is read-only. So this pin is
+    /// two-plane (the REST route's frame ⇄ the metadata carrier's frame) and is labelled
+    /// source-derived, the same way the five bearer-guarded ceilings are.
+    #[tokio::test]
+    async fn the_initiate_otp_provisioning_carrier_refuses_an_impersonation_token_and_a_recovery_hold(
+    ) {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the provisioning-carrier test state");
+
+        let (email, _password, workspace_id, _subdomain, user_id) =
+            seed_sign_in_workspace(&state.core_pool).await;
+
+        async fn method_rows(pool: &sqlx::PgPool, workspace_id: Uuid) -> i64 {
+            sqlx::query_scalar::<_, i64>(
+                "SELECT count(*) FROM core.\"twoFactorAuthenticationMethod\" WHERE \"workspaceId\" = $1",
+            )
+            .bind(workspace_id)
+            .fetch_one(pool)
+            .await
+            .expect("counting this workspace's enrollment rows")
+        }
+
+        async fn provision(state: &crate::state::AppState, login_token: &str) -> ResponsePayload {
+            let document = format!(
+                r#"mutation prov {{ initiateOTPProvisioning(loginToken: "{login_token}", origin: "http://127.0.0.1:3040") {{ uri }} }}"#
+            );
+            let selected = selected_root(&document);
+            dispatch_public(state, &selected.field, &json!({})).await
+        }
+
+        let password_token = crate::auth::tokens::issue_login_token(
+            &state,
+            &email,
+            workspace_id,
+            crate::auth::tokens::AuthProvider::Password,
+        )
+        .await
+        .expect("minting the fixture password login token");
+
+        let payload = provision(&state, &password_token).await;
+        assert!(
+            payload.errors.is_empty(),
+            "the control leg must still provision: a guard that refuses every caller is not the \
+             REST route's guard: {:?}",
+            payload.errors
+        );
+        let data = payload.data.expect("the control leg returns data");
+        let uri = data["initiateOTPProvisioning"]["uri"]
+            .as_str()
+            .expect("the control leg answers a uri");
+        assert!(
+            uri.starts_with("otpauth://totp/"),
+            "the control leg's enrollment carries the `otpauth://` shape the reference answers: {uri}"
+        );
+        assert_eq!(
+            method_rows(&state.core_pool, workspace_id).await,
+            1,
+            "the control leg wrote exactly one enrollment row"
+        );
+
+        let impersonation_token = crate::auth::tokens::issue_login_token(
+            &state,
+            &email,
+            workspace_id,
+            crate::auth::tokens::AuthProvider::Impersonation,
+        )
+        .await
+        .expect("minting the fixture impersonation login token");
+
+        let payload = provision(&state, &impersonation_token).await;
+        assert!(
+            payload.data.is_none(),
+            "an impersonation login token may not provision an authenticator: {:?}",
+            payload.data
+        );
+        let error = payload
+            .errors
+            .first()
+            .expect("the carrier refuses an impersonation login token, not silently succeeds");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "FORBIDDEN",
+                "This operation cannot be performed with an impersonation login token"
+            ),
+            "the REST route answers exactly this pair for the same token kind \
+             (`auth/two_factor.rs:1602`, `auth/error.rs:75` -> `metadata/api.rs:106`): {:?}",
+            error
+        );
+        assert_eq!(
+            (
+                &error.extensions["subCode"],
+                &error.extensions["userFriendlyMessage"]
+            ),
+            (
+                &json!("FORBIDDEN_EXCEPTION"),
+                &json!("You do not have permission to perform this action.")
+            ),
+            "the refusal stays identifiable as the impersonation case (`handlers.rs:2111`): {:?}",
+            error.extensions
+        );
+        assert_eq!(
+            method_rows(&state.core_pool, workspace_id).await,
+            1,
+            "the refused impersonation call left the control leg's single enrollment in place"
+        );
+
+        sqlx::query(
+            "DELETE FROM core.\"twoFactorAuthenticationMethod\" WHERE \"workspaceId\" = $1",
+        )
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("clearing the enrollment before the recovery-hold leg");
+
+        let open_holds: Option<(i64,)> = sqlx::query_as(
+            "SELECT count(*) FROM core.\"appToken\" WHERE \"userId\" = $1 AND \"workspaceId\" = $2 \
+             AND type = 'TWO_FACTOR_AUTHENTICATION_RECOVERY_CODE' \
+             AND \"deletedAt\" IS NOT NULL AND \"revokedAt\" IS NULL",
+        )
+        .bind(user_id)
+        .bind(workspace_id)
+        .fetch_optional(&state.core_pool)
+        .await
+        .expect("counting the fixture recovery holds");
+        assert_eq!(
+            open_holds.map(|(count,)| count).unwrap_or_default(),
+            0,
+            "the recovery leg starts from a clean slate so the row it may not create is decisive"
+        );
+
+        sqlx::query(
+            "INSERT INTO core.\"appToken\" \
+             (\"userId\", \"workspaceId\", type, value, \"expiresAt\", \"deletedAt\") \
+             VALUES ($1, $2, 'TWO_FACTOR_AUTHENTICATION_RECOVERY_CODE', 'enc:v2:fixture', \
+                     now() + interval '1 day', now())",
+        )
+        .bind(user_id)
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("reserving the enrollment for a redeemed recovery code");
+
+        let payload = provision(&state, &password_token).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("a recovery-held enrollment refuses a fresh authenticator");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "INTERNAL_SERVER_ERROR",
+                "Enrollment after a recovery must use the authenticator issued with the recovery code"
+            ),
+            "the reservation refusal is the REST route's (`auth/two_factor.rs:1631`), and \
+             `AuthError::new(403, \"RECOVERY_ENROLLMENT_RESTRICTED\", ..)` reaches the plane through \
+             the fallthrough arm at `metadata/api.rs:111`: {:?}",
+            error
+        );
+        assert_eq!(
+            error.extensions["subCode"],
+            json!("RECOVERY_ENROLLMENT_RESTRICTED"),
+            "the refusal names the reservation it is enforcing: {:?}",
+            error.extensions
+        );
+        assert_eq!(
+            method_rows(&state.core_pool, workspace_id).await,
+            0,
+            "the guard runs before the write, so a refused call may not create the enrollment it is \
+             refusing — this census is what separates the pre-write check from the identical \
+             post-write one"
+        );
+
+        sqlx::query(
+            "DELETE FROM core.\"appToken\" WHERE \"userId\" = $1 AND \"workspaceId\" = $2 \
+             AND type = 'TWO_FACTOR_AUTHENTICATION_RECOVERY_CODE'",
+        )
+        .bind(user_id)
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("removing the fixture recovery hold");
         cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
     }
 

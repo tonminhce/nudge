@@ -1,0 +1,15 @@
+signUp                                     PRESENT  Unknown argument "input" on field "Mutation.signUp".
+signUpInNewWorkspace                       PRESENT  Missing authentication token
+getAuthTokensFromLoginToken                PRESENT  Unknown argument "input" on field "Mutation.getAuthTokensFromLoginToken".
+renewAuthenticationTokensFromLoginToken    ABSENT   Cannot query field "renewAuthenticationTokensFromLoginToken" on type "Mutation".
+renewAuthenticationToken                   ABSENT   Cannot query field "renewAuthenticationToken" on type "Mutation".
+revokeAuthenticationToken                  ABSENT   Cannot query field "revokeAuthenticationToken" on type "Mutation".
+revokeSession                              ABSENT   Cannot query field "revokeSession" on type "Mutation".
+initiateOTPProvisioning                    PRESENT  Unknown argument "input" on field "Mutation.initiateOTPProvisioning".
+verifyOTP                                  ABSENT   Cannot query field "verifyOTP" on type "Mutation".
+disableOTPGenerateBackupCodes              ABSENT   Cannot query field "disableOTPGenerateBackupCodes" on type "Mutation".
+generateRecoveryCodes                      ABSENT   Cannot query field "generateRecoveryCodes" on type "Mutation".
+disableOTPMethod                           ABSENT   Cannot query field "disableOTPMethod" on type "Mutation".
+createApiToken                             ABSENT   Cannot query field "createApiToken" on type "Mutation".
+revokeApiToken                             ABSENT   Cannot query field "revokeApiToken" on type "Mutation".
+sendInvitations                            PRESENT  Unknown argument "input" on field "Mutation.sendInvitations".

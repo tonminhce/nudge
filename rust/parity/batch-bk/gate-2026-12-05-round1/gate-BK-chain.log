@@ -1,22 +1,22 @@
-[2026-12-05T14:16:18Z] start batch=BK tip=a0724978 origin_main=a0724978
+[2026-12-05T15:45:04Z] start batch=BK tip=078b5de1 origin_main=da427d60
 FMT_RC=0
-[2026-12-05T14:16:21Z] fmt leg rc=0 (0 output lines)
+[2026-12-05T15:45:08Z] fmt leg rc=0 (0 output lines)
 CLIPPY_RC=0
-[2026-12-05T14:16:34Z] clippy leg rc=0 (0 error tags, 1 nudge-server checking lines)
+[2026-12-05T15:45:29Z] clippy leg rc=0 (0 error tags, 1 nudge-server checking lines)
 WASM_CLIPPY_RC[nudge-front-core --lib]=0
-[2026-12-05T14:16:35Z] wasm clippy leg nudge-front-core --lib rc=0 (0 error lines, 1 checking lines)
+[2026-12-05T15:45:29Z] wasm clippy leg nudge-front-core --lib rc=0 (0 error lines, 1 checking lines)
 WASM_CLIPPY_RC[nudge-front-ui --lib]=0
-[2026-12-05T14:16:36Z] wasm clippy leg nudge-front-ui --lib rc=0 (0 error lines, 1 checking lines)
+[2026-12-05T15:45:31Z] wasm clippy leg nudge-front-ui --lib rc=0 (0 error lines, 1 checking lines)
 WASM_CLIPPY_RC[nudge-front-app --bins]=0
-[2026-12-05T14:16:39Z] wasm clippy leg nudge-front-app --bins rc=0 (0 error lines, 1 checking lines)
-[2026-12-05T14:16:39Z] harness precheck free_kib=113157576 db_state=reachable
-[2026-12-05T14:16:39Z] harness leg start (canonical test-workspace.sh)
+[2026-12-05T15:45:34Z] wasm clippy leg nudge-front-app --bins rc=0 (0 error lines, 1 checking lines)
+[2026-12-05T15:45:35Z] harness precheck free_kib=103659528 db_state=reachable
+[2026-12-05T15:45:35Z] harness leg start (canonical test-workspace.sh)
 HARNESS_RC=0
 HARNESS_RESULT_LINES=11
 HARNESS_DB_STATE=reachable
 HARNESS_DB_LOSS_LINES=0
 HARNESS_REDIS_REFUSALS=0
-[2026-12-05T14:23:51Z] harness leg rc=0 passed=3588 failed=0 db_state=reachable db_loss_lines=0 redis_refusals=0 transitions=0
-[2026-12-05T14:23:51Z] batch BK legs GREEN, marker /tmp/gate-BK-legs-green written
-[2026-12-05T14:23:51Z] the caller writes /tmp/gate-BK-done only after the verdict commit and a PUSH_RC=0
+[2026-12-05T15:59:46Z] harness leg rc=0 passed=3590 failed=0 db_state=reachable db_loss_lines=0 redis_refusals=0 transitions=0
+[2026-12-05T15:59:46Z] batch BK legs GREEN, marker /tmp/gate-BK-legs-green written
+[2026-12-05T15:59:46Z] the caller writes /tmp/gate-BK-done only after the verdict commit and a PUSH_RC=0
 GATE_DONE

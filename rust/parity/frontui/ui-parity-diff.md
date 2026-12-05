@@ -911,4 +911,573 @@ were replaced with `<redacted-jwt>`, and the post-redaction scan reads 0 bearer,
 shape — it rewrites `requests[].postData` / `selectionSet` / `variables`, while this tool writes
 `url`/`method`/`query`/`summary` — so the redaction was done against the JWT pattern directly.
 
+### The coordinator's five CC items, re-checked against this tip (`ae9096b4`) — three are already closed
+
+The CC-4..CC-9 rows were quoted to me as open. Each was re-verified against the source on this branch
+before writing anything, because a ledger row naming a line that does not contain the claimed code sends
+the next reader after a phantom. Measured with `grep -n` on `ae9096b4`, no build:
+
+| item | quoted anchor | what the tip actually has | verdict |
+| --- | --- | --- | --- |
+| CC-4 command-menu ARIA | `front-app/src/command_menu.rs:1243` carries `role=listbox`/`role=option` + "Commands and records" | `:1243` is `<div id="command-menu-results">`; `role="listbox"`, `role="option"` and `"Commands and records"` each grep **0** times in `command_menu.rs` | **CLOSED** — the port emits neither, which is the stated reference contract |
+| CC-6 create-record button | `record_index.rs:1812`, `:5236`, `record-create-panel[role=dialog]` | `:1812` is `.collect::<Vec<_>>();` and `:5236` is a `record_table_row(...)` call. The real surface is `record_index.rs:1831`/`:1833`/`:1836`/`:1837` (`<button type="button" class="record-table-add-new" on:click=move |_| on_add.run(())>`) | anchor **WRONG**, surface **REAL** — stays a divergence row, but the fix is a product decision (delete a user-facing button), not a parity slip |
+| CC-7 caret colour | port computed `rgb(0, 0, 0)` vs reference `color(display-p3 0.2 0.2 0.2)` | `front-app/assets/style.css:58` `input, textarea { caret-color: var(--t-font-color-primary); }` and `front-app/assets/tokens-light.css:164` `--t-font-color-primary: color(display-p3 0.2 0.2 0.2)` — the reference's stated value. Pinned at `front-app/src/main.rs:202` and `:209` | source **MATCHES**; the `rgb(0, 0, 0)` reading is not reproducible from the shipped token, so it needs a fresh two-sided capture before it can be filed |
+| CC-8 `/home` empty title | `/home` document title empty | `front-app/src/head.rs:28` seeds `route_title` to `page_title::APP_NAME`, `:40` `document_title()` = `resolve_document_title(route_title, page_titles)`, and `front-core/src/page_title.rs:60-65` falls back to `route_title` when the stack is empty — so an empty title is only reachable if a route writes an empty string | **NOT SUPPORTED** as stated; needs the capture that shows which of the two signals is empty |
+| CC-9 `/settings/communications` → Profile | slug/permission resolution `settings.rs:110-115` | `communications` **is** a registered slug: `front-core/src/access_context.rs:214` (`as_str`) and `:248` (`route()`), so `parse_settings_section` (`settings.rs:48-53`) resolves it. `:110-115` is the *permission* fallback: `allowed_settings_sections(...).first()` | mechanism **REASSIGNED** — the fall-through is `section_allowed` (`settings.rs:55-65`) rejecting the account, not an unknown route. The separate real divergence is the slug name: the port says `communications` where the reference says `emails` |
+
+CC-4's pin is non-vacuous, proven by its flip pair rather than by the grep alone:
+`rust/parity/frontui/C1-menu.log` ends `test result: ok. 1 passed; 0 failed` and
+`rust/parity/frontui/C2-menu.log` ends `test tests::the_command_menu_carries_no_listbox_or_option_roles ... FAILED`
+with `0 passed; 1 failed` after the roles were re-added — pin at `front-app/src/main.rs:214`, restored
+afterwards. The core pair shows the inverse: the flipped leg (`C1-core.log`) fails two `file_upload::tests`
+and the unflipped leg (`C2-core.log`) reads `10 passed; 0 failed`.
+
+### Created-by, settled by row census: the named case is unobservable on the reference, so no pin may assert it
+
+The ask was "the renderer must render the NAME ALONE for a non-blank actor, with the pin asserting exactly
+that". `rust/parity/frontui/created-by/census-ref-creator.sh` (read-only, `twenty_ref` only) answers whether
+the reference even has a row to test that against:
+
+| schema | table | rows | NULL | len 1 | blank after btrim | non-blank |
+| --- | --- | --- | --- | --- | --- | --- |
+| `workspace_17jjf9u2w16ju9hkk0noxopgi` (the capture origin's) | person | 1 | 0 | 1 | 1 | **0** |
+| | company | 10 | 8 | 2 | 10 | **0** |
+| | task / note / opportunity | 0 | — | — | — | **0** |
+| `workspace_bs1q9gshl7viwnh7q29z7gi5q` (8 people) | person | 8 | 0 | 8 | 8 | **0** |
+| | company | 9 | 1 | 8 | 9 | **0** |
+
+Distinct non-null names across both schemas: `[ ]` — one space, nothing else. So there is **no non-blank
+creator row anywhere the parity account can read**, and the "name alone, no leading dash" half of the
+contract has no comparator on the reference side. The measured half stays the measured half: with the
+corrected fixture (`db4cd007` seeds one space plus this workspace's member) both sides render the created-by
+cell as `'- '` = codepoints [45, 32] and the chip as initial + RAW name (`'BBob Diaz'`, `'IInitech'`) — byte
+identical. Writing a brief's contradicted contract into a pin would pin an unmeasured claim; if the named
+case must be closed, the cheap route is a **port-side** seeded row with a non-blank `createdByName` in
+`nudge_ui_parity` (a permitted name), which needs no reference sign-in and no mutation of the read-only host.
+
+### What is blocked, and why nothing was pushed to answer it
+
+Two of the remaining asks need a served bundle, not a source edit: the re-captured column-header duration leg
+and the `/home` + caret captures. The machine says otherwise right now — a canonical harness is live
+(`pgrep` finds `test-workspace.sh` pid 51147 and `gate-batch.sh` pid 50991, holding port 3040), usable RAM is
+**3.0 GiB** by the `vm_stat` rule ((free+inactive+speculative)×16384), and `cargo` is already running. A
+`trunk build` under those conditions is the exact failure recorded for batch BI: the harness gets OOM-killed
+mid-leg, its chain log stops at `harness leg start` with no `HARNESS_RC=`, and the batch publishes nothing.
+So this tip carries the verification and the census only, and the two capture legs stay open with their
+anchors named.
+
+### CC-11..CC-15 from the coverage census — two are stale-bundle artifacts, one has a wrong anchor set
+
+The census block (`rust/parity/coverage-census-2026-12-05/ledger-rows.md`, committed on the census lane's
+`d93cee68`, which my branch does not carry) raised five more frontend rows. Each was checked against this
+tip and against the census's own saved captures before touching anything.
+
+**CC-12 and CC-7 are the same instrument failure, and it is measurable.** The census read the port's toast
+viewport at `z = "2147483647"` and its input caret at `caret: rgb(0, 0, 0)`
+(`app-behavior/toast/port.json`, `app-behavior/focus-cursor/port.json`). Both source rules exist on this
+branch: `front-app/assets/style.css:158` is
+`.t-toast-viewport { --toaster-offset: 40px; position: fixed; z-index: 10002; …}`, which is the reference's
+own measured value, and `:58` is `input, textarea { caret-color: var(--t-font-color-primary); }`. The
+explanation is the served bundle, not the code:
+
+| tree | `assets/style.css` | served `dist/style-*.css` | toast z in the served bundle | `caret-color` in the served bundle |
+| --- | --- | --- | --- | --- |
+| main checkout (`bd22c09e`) | 2026-12-05 20:34:35 | **2026-12-04 21:47:34** | `z-index: var(--t-last-layer-z-index)` | **0 occurrences** |
+| this branch | 2026-12-05 18:58 | 2026-12-05 19:53:19 | `z-index: 10002` | 1 occurrence |
+
+`--t-last-layer-z-index` resolves to `2147483647` (`front-ui/src/tokens/generated.rs:80`), so a page served
+from the main checkout's bundle reports exactly the two numbers the census recorded. The census lane's own
+worktree has no `dist/style-*.css` at all, so its port could not have served its own CSS — the numbers came
+from a bundle built before the rules landed. This is the failure class my UI tier already refuses
+(`d129a46c` "Make the UI tier refuse a diff measured on an unrendered page", and the
+`UI_SKIP_FRONTEND_BUILD` / `dist_scan` guard at `rust/tools/measure-ui-parity.sh:132-152`): **the census
+must rebuild the port bundle from the tree it is measuring, or point at this branch's `dist`.** Neither row
+needs a product change, and both are pinned here: `main.rs:394` asserts the `10002` declaration and
+`main.rs:397` asserts the last-layer variant is ABSENT; `main.rs:202` asserts the caret rule and `:209` the
+`color(display-p3 ` token value.
+
+**CC-13 cannot be closed from the artifact because the two sides matched different elements.** The saved
+pair is `out.button = {cursor, outline, tabindex}` on both sides but
+`out.row = {cursor: 'auto', tabindex: '0'}` appears **only** in `focus-cursor/port.json` — the reference
+capture has no `row` key at all. The row text itself says as much ("a row node takes the port's
+`tabindex=0` instead"), so `tabindex=null` vs `tabindex=0` compares the port's row handle against the
+reference's button. The runner that produced these objects is not in the repo (grepping `negativeTabindex`
+finds only `ledger-rows.md` and the two JSON files), so the selector is unrecoverable and the comparison is
+not like-for-like. The counts (121/61 vs 35/5) are a DOM-state difference, not a tabindex policy: this
+branch's own record of the same surface is `record_index.rs:1983` and `:2046`, which implement roving
+`tabindex` (`"0"` for the focused index, `"-1"` for the rest) — that is the source of a large
+`negativeTabindex` and it is the correct ARIA grid pattern. What the port has **no** explicit
+`tabindex` for is the command-menu `<button>` at `command_menu.rs:1124-1131`; whether the reference's
+`tabindex=0` button is that same control is exactly what the missing selector would have told us.
+
+**CC-11 is real, but the proposed fix breaks row dragging as measured.** Anchor set on this tip: the four
+column handles are `record_index.rs:1832` (`add-new` row), `:2380` (head), `:2554` (row), `:2641`
+(skeleton) — not `:1808/:2356/:2524/:2610` (`:1808` is inside the rating-star view). The reference's
+`record-index-container-gater-for-drag-scroll` node greps 0 times in this file, so that half of the row
+stands. But `cell-drag` is not decoration on this branch: `begin_pointer` gates the whole row-drag flow on
+`target.closest(".cell-drag")` (`record_index.rs:1226`), `record-table.css` styles
+`.record-table-head > .cell-drag` as the sticky handle (pinned at `:6699`), and two pins name the class
+(`:6107`, `:7568`). Dropping it as the row suggests would disable row reorder. And the census sample cannot
+say what the reference's replacement handle class is, because `handleSample` truncates every `cls` to 40
+characters (`'record-index-container-gater-for-drag-se'`, `'header-cell record-table-column-drag-and'`).
+The count delta is also partly a different cause: 6 of the port's 14 nodes are `t-menu-separator`
+`role=separator` at 0×0, against the reference's single `_separator_wvat8_43` — menu DOM state, not column
+handles. **CC-11 needs one more reference probe with untruncated class lists and the row-drag handle named
+before any class is removed.**
+
+Reproduced with `sh rust/parity/frontui/check-served-bundle.sh` (added this block, run from each tree root):
+main checkout prints `SERVED_BUNDLE_STALE=1`, `skew_min=1367`, `PROBE[caret-color] sources=1 served=0
+DIVERGED`, `PROBE[toast-z-10002] sources=1 served=0 DIVERGED`, `PROBE[toast-z-lastlayer] sources=0 served=1
+DIVERGED`; this branch prints `SERVED_BUNDLE_STALE=0`, `skew_min=0` and `MATCH` on all three probes. Any
+future UI row measured on a port whose served bundle is stale is now stampable in one command.
+
+
+### The two pins that close CC-7 and CC-12 are proven by flipping the asset rules, on this tip
+
+The stale-bundle diagnosis says the census measured a build that predates these rules. The matching claim —
+that this branch carries them and a pin defends each — is now proven rather than cited, with the gate's own
+target shape for this crate. `rust/tools/gate-batch.sh:52` runs `nudge-front-app` with `--bins` (the crate
+has no lib target; its tests live in `src/main.rs`), and my first attempt used `--lib` and died with
+`error: no library targets found in package 'nudge-front-app'` — `rc=101` with **no `test result:` line**,
+which is an invocation error, not a code verdict. `rust/parity/frontui/run-css-flips.sh` reruns it correctly
+and flips each CSS rule the pin reads, restoring between legs:
+
+| leg | stamp | meaning |
+| --- | --- | --- |
+| baseline | `rc=0 running=1 results=1 passed=537` | the whole `nudge-front-app` binary suite is green on `9b0c5ca1` |
+| flip 1 — delete `input, textarea { caret-color: … }` | `caret_color_now=0`, `rc=101`, `test tests::the_caret_draws_in_the_reference_primary_font_colour ... FAILED`, `0 passed; 1 failed; 537 filtered out` | the caret pin bites; CC-7 is guarded by a test, not by a comment |
+| restore 1 | `RESTORE1_BYTE_IDENTICAL=1` | `cmp -s` against the pre-flip copy |
+| flip 2 — `z-index: 10002` → `var(--t-last-layer-z-index)` | `toast_10002_now=0`, `rc=101`, `test tests::the_toast_layer_carries_the_reference_stack_and_icon_layout ... FAILED` | the toast tier pin bites; the flipped value is exactly what the census measured |
+| restore 2 | `RESTORE1/2_BYTE_IDENTICAL=1`, `restored rc=0 passed=537` | the tree is byte-identical to the tip and green again |
+
+Flip 2 is the useful one to read against the census row: the value the census reported for the port
+(`2147483647`) is precisely what this branch produces **only** when the rule is broken. A pin that goes red on
+that edit is the proof that the served bundle the census used did not contain the rule at all.
+
+Same run, same tip, the other legs (`rust/parity/frontui/tip-2026-12-05/fui-tip-prove.txt`):
+`FMT_RC=0`, `TEST[front-core] rc=0 passed=160`, `TEST[front-ui] rc=0 passed=173`. And the pin census found
+`the_command_menu_carries_no_listbox_or_option_roles`, `the_caret_draws_in_the_reference_primary_font_colour`
+and `the_toast_layer_carries_the_reference_stack_and_icon_layout` in `crates/front-app/src/main.rs`,
+`a_created_by_cell_keeps_a_whitespace_only_actor_name_raw` in `crates/front-app/src/record_index.rs:7028`,
+and **`a_whitespace_only_actor_name_falls_to_the_dash_like_an_absent_one` decl=NONE** — the pin name in the
+brief is not on this branch, because it names a contract nobody measured. What the branch actually pins is
+stronger and covers both cases: `record_index.rs:7028-7053` renders a non-blank actor `"Ada Byron"` and
+asserts `>Ada Byron<` (the name alone, no dash prefix — the half the brief asked for) and renders a
+whitespace-only actor `"  "` asserting `>  <` (the raw value, which is what produces the reference's measured
+`'- '` = [45,32]). So the two readings were never in conflict: the port renders the name alone for a non-blank
+actor and keeps the raw whitespace for a blank one, and the census section above shows the reference has no
+non-blank creator row to observe directly — that half is pinned on the port's renderer, labelled as such.
+
+### CC-14 and CC-15 are contradicted by the reference itself, and a control proves it
+
+`rust/parity/frontui/settings-sections/run-ref-settings-sections.sh` (new, read-only, live reference at
+:3001, origin keyed to the capture workspace) captured four reference routes with `document.body` as the root.
+The discriminator is the reference's own not-found copy plus the presence of section headings:
+
+| captured route | `<` in html | body innerText | `<h*>` headings found | not-found copy present |
+| --- | --- | --- | --- | --- |
+| `/settings/profile` (**control**) | 1197 | 4000 | `Picture, Name, Email, Two Factor Authentication, Change Password, Devices` | no |
+| `/settings/workflows` | 1142 | 2256 | none | **yes** |
+| `/settings/ai-templates` | 1142 | 2256 | none | **yes** |
+| `/settings/emails` | 1142 | 2256 | none | **yes** |
+
+The control is what makes the three identical rows readable: a working section renders a different node count
+and real headings, and the three questioned routes render byte-for-byte the same shell containing *"The page
+you're seeking is either gone or never was. Let's get you back on track"*. So the reference does **not** serve
+`/settings/workflows` or `/settings/ai-templates`; the census's `{nodes: 2277, nf: false}` counted the SPA
+shell plus the not-found message and its own not-found detector missed text that is plainly in `innerText`.
+Two consequences pointing in opposite directions:
+
+1. **CC-14/CC-15 must not be closed by adding a section.** Adding Workflows/AiTemplates to `SettingsSection`
+   (`front-core/src/access_context.rs:172-201`, whose `as_str`/`label`/`route` tables are at `:203`/`:220`/
+   `:237`) would create a screen the reference does not have — that opens a divergence instead of closing
+   one. As stated, both rows are **NOT_DIVERGENT**.
+2. **The same capture kills CC-9's naming half.** The reference nav rendered on all four routes lists
+   `profile, experience, general, objects, layout, members, developers, applications, ai, communications,
+   community` — it carries **`/settings/communications`**, which is exactly the port's slug
+   (`access_context.rs:214`, `:248`). `/settings/emails` was the census's invented test URL, and the reference
+   404s it. There is no slug-name divergence to fix.
+3. **A real row takes their place, in the opposite direction.** For a slug it does not know, the port
+   redirects and the reference 404s. The port has the not-found surface with the reference's exact copy
+   (`front-app/src/pages.rs:739-767`, wired as the router fallback at `app.rs:301`, `:331`, `:333`) but a
+   `/settings/*rest` URL never reaches it: `parse_settings_section` (`settings.rs:48-53`) returns `None`, so
+   `resolve_settings_section` (`:103-116`) picks the first allowed section and the effect at `:326-331`
+   navigates there. Closing this means separating *unparseable* (→ not found) from *parseable but
+   unpermitted* (→ today's redirect), and `settings.rs:3767` is the pin that currently asserts the redirect
+   for `"missing"` — it would have to change, deliberately, on a two-sided capture rather than to match a
+   brief. `run-ref-unknown-slugs.sh` captures `/settings/roles` (a section absent from this account's nav)
+   beside `/settings/zz-not-a-section` to separate those two cases; the port half needs a served bundle.
+
+Note the census's own ledger already retracted two invented slugs the same way (`ledger-rows.md:27-29`:
+`/settings/data-model` and `/settings/apps` were wrong test slugs, not divergences). CC-14, CC-15 and the
+`emails` half of CC-9 are the same class that the retraction caught, one row later.
+
+#### The unknown-slug follow-up: the reference cannot tell an unlisted section from garbage, and it shows the port's own not-found copy in place
+
+`sh rust/parity/frontui/settings-sections/run-ref-unknown-slugs.sh`, scored with
+`sh rust/parity/frontui/settings-sections/score-unknown.sh`, asked one question: is `/settings/roles`
+(a section name the reference's own nav does not list for this account) rendered differently from
+`/settings/zz-not-a-section` (a slug that exists nowhere)? If they differed, the port would need to split
+"unparseable" from "unpermitted" in `resolve_settings_section` (`front-app/src/settings.rs:103`). They do not.
+All six captures, with one consistent metric applied to every file:
+
+| route | `<` in outerHTML | tags | innerText | reference not-found copy? | `<h1>`/`<h2>` |
+| --- | --- | --- | --- | --- | --- |
+| `/settings/profile` | 1197 | 613 | 4000 (harness cap) | no | 6 |
+| `/settings/workflows` | 1142 | 589 | 2256 | yes | 0 |
+| `/settings/ai-templates` | 1142 | 589 | 2256 | yes | 0 |
+| `/settings/emails` | 1142 | 589 | 2256 | yes | 0 |
+| `/settings/roles` | 1142 | 589 | 2256 | yes | 0 |
+| `/settings/zz-not-a-section` | 1142 | 589 | 2256 | yes | 0 |
+
+The five non-rendering routes are indistinguishable: same tag count, same 2256 characters, the same sentence —
+"Off the beaten path / The page you're seeking is either gone or never was. Let's get you back on track / Back
+to content" — and no section heading. `roles` behaves exactly like garbage, so there is no observable
+"unpermitted" page for the port to reconcile. Two notes on the numbers, because both bit me while reading
+them: the first table's `1197` is a `html.count("<")` metric while the follow-up's scorer counted `<[a-z]`
+tags, which reads `613` on the same file — the table states both so no row is compared across metrics; and the
+`4000` on profile is the harness's own `innerText.slice(0, 4000)` cap
+(`rust/tools/capture-show-page.mjs:244`), not the page's real length.
+
+The sentence the reference shows is **the port's own string**, character for character:
+`front-app/src/pages.rs:765-770` renders "Off the beaten path", "The page you're seeking is either gone or
+never was. Let's get you back on track" and "Back to content", pinned at `pages.rs:976` and `pages.rs:978`, and
+`app.rs:331`/`app.rs:333` wire `NotFoundPage` as the `*rest` fallback. So the surface already exists. What
+differs is that the port never lets it show on the settings path: the effect at `settings.rs:321-331` compares
+the requested slug with `resolve_settings_section` and calls `navigate_for_effect(resolved.route(), …)` the
+moment they differ, and the unit test `invalid_and_denied_leaves_fall_back_to_the_first_allowed_section`
+(`settings.rs:3762`) pins that outcome — `resolve_settings_section("missing", …)` is asserted to be
+`SettingsSection::Profile` at `settings.rs:3766-3768`. The reference leaves the URL where it is (every
+capture's `href` still ends in the requested slug) and renders the not-found copy in place.
+
+So the surviving row is not "the port lacks two settings screens" — it has neither because the reference ships
+neither — but "for an unlisted `/settings/<slug>` the port moves the URL to the first permitted section where
+the reference stays and shows the not-found page". Closing it means editing the effect at
+`settings.rs:329-330` to leave an unparseable slug alone so `NotFoundPage` renders, and changing the assert at
+`settings.rs:3766-3768` accordingly. That is a deliberate contract change to a pinned behavior, and it needs a
+two-sided capture of the port's own served route before the pin moves, so it is reported rather than
+implemented here. `grep -c not-found rust/crates/front-app/src/settings.rs` reads 0 on this branch — there is no
+settings-specific not-found view to fall back to, only the routed `NotFoundPage`.
+
+### CC-11 follow-up: the untruncated reference probe names one attribute, and CC-13 gets a like-for-like instrument
+
+The previous block ended with "**CC-11 needs one more reference probe with untruncated class lists and the
+row-drag handle named before any class is removed**". That probe now exists and ran against both live
+origins in one pass: `rust/parity/frontui/drag-handle/probe-drag-and-focus.mjs`, selector
+`[class*="drag"], [class*="handle"], [data-dnd-sortable-handle], [aria-roledescription]`, class strings
+kept to 160 characters instead of the census's 40. Captures
+`rust/parity/frontui/drag-handle/dragfocus-port.json` (origin `http://127.0.0.1:3093`, 16:09:36Z) and
+`dragfocus-reference.json` (origin `http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`, 16:09:54Z); the
+reference-only markup reads are `run-ref-drag-handle.sh` → `ref-row.json`, `ref-header.json`,
+`ref-rowparent.json` and `run-ref-gater.sh` → `ref-gater.json`.
+
+**The gater is not a handle.** Untruncated, the node the census calls
+`record-index-container-gater-for-drag-scroll` is `record-index-container-gater-for-drag-select` — and
+`grep -c gater-for-drag rust/crates/front-app/src` is 0 on this branch, so neither spelling exists in port
+source. `ref-gater.json` shows what it wraps:
+
+```
+<div class="record-index-container-gater-for-drag-select s6ifxqw">   ← depth 14, 1 child
+  <div class="s14zn93j"><div class="s7x11bk"></div><div class="ss0phka">
+    <div id="scroll-wrapper-record-table-scroll-people-…" class="s1e6bfi3 scroll-wrapper-x-enabled …">
+```
+
+It is the outermost record-index container, not a per-row or per-cell handle. The port has no wrapper at
+that level either: `grep -rn scroll-wrapper rust/crates/` outside `dist/` is three hits, all of them the
+dashboard's `page-layout-scroll-wrapper` (`dashboard.rs:3754`, `:4024`, styled at `dashboard.css:7`), and
+the record-index hierarchy stops at `<div class="record-table" style=table_style>` (`record_index.rs:5213`).
+Its styles come from the hashed class `s6ifxqw`, so what it changes is not readable from the markup — the
+armed follow-up is `gater-styles.mjs` driven by `run-gater-styles.sh`, which walks the row's ancestor chain on both
+sides and prints `userSelect`, `cursor`, `position`, `overflow` per level. **Not run yet**: both CDP
+sessions (9551/9552) refuse connections as of this write, so that leg is unmeasured, not settled.
+
+**Handles are equal; one attribute is not.** The two samples align node for node:
+
+| node | reference | port |
+| --- | --- | --- |
+| `record-table-column-drag-and-drop` cells | 3 | 3 |
+| header drag cell children | 0 (`ref-header.json`: `<div class="header-cell record-table-column-drag-and-drop s107y1s8" style=…></div>`) | 0 (`record_index.rs:2380`) |
+| `aria-roledescription="draggable"` grips | 8 | 8 |
+| grips carrying `data-dnd-sortable-handle` | 7, all header titles (`s15hjodz`) | 7 header titles (`record-header-title`) **+ 1 row cell** |
+| row drag cell `data-dnd-sortable-handle` | absent | `"true"` — `record_index.rs:2555` |
+| `react-dnd-handle` (the census's reference class) | 0 | 0 |
+| `cell-drag` | 0 | 3 (the same 3 cells, and the pointerdown gate at `:1226` needs it) |
+
+So the real, instrument-visible CC-11 delta is one attribute on the row's drag cell, not a missing handle:
+the reference marks only its header titles as sortable handles and leaves the row cell bare. Nothing in the
+port reads the row-level marker — the only CSS selectors for it are `record-table.css:323`, `:331`, `:337`,
+all scoped to `.record-header-title[data-dnd-sortable-handle]` — but one pin asserts it:
+`the_record_row_handle_carries_the_sortable_marker` (`record_index.rs:6100`, attribute test at `:6107-6112`).
+Dropping the attribute is therefore a two-part change in my files (`:2555` plus that pin rewritten to the
+reference's shape), it needs a `trunk build` before any browser leg can see it, and it is **not applied in
+this commit**: no build was started while `bash rust/tools/gate-batch.sh BM` held the canonical harness
+with 3.7 GiB usable RAM and a sibling lane's `trunk build --release` running.
+
+**CC-13, measured like-for-like for the first time.** Same capture, `/objects/people`, both sides:
+
+| metric | port | reference |
+| --- | --- | --- |
+| focusable nodes | 71 | 52 |
+| explicit `tabindex="0"` | 15 | 44 |
+| explicit `tabindex="-1"` | 30 | 3 |
+| no explicit tabindex (natively focusable) | 26 | 5 |
+| **tabbable total** (0-explicit + native) | **41** | **49** |
+
+Composition, from `tabindexTally` in the two files: the reference's tabbables are
+`div[tabindex=0][role=button]` ×26 (its editable cells), `span[tabindex=0]` ×8, `button[tabindex=0]` ×7,
+`span[tabindex=0][role=checkbox]` ×2, `div[tabindex=0][role=separator]` ×1; the port's are
+`div[tabindex=0][role=button]` ×9, `button[tabindex=0]` ×3, `button[tabindex=0][role=menuitemradio]` ×1,
+`button[tabindex=0][role=menuitem]` ×1, `div[tabindex=0]` ×1. The port's 30 negatives are 24
+`button[tabindex=-1][role=menuitem]` + 6 `button[tabindex=-1][role=menuitemradio]` — menu DOM that stays
+mounted while closed. **The direction the census reported is inverted**: the port is not the side with more
+tabbables (41 vs 49), and the census's "5 vs 19 tabbables in the open menu" is not reproducible — with
+trusted input, neither side opens a menu at all (`cell-port.json`/`cell-reference.json`, 13:07/13:08Z:
+⌘K and a trusted mouse click at the `[aria-label="Search"]` button centre give `listbox=0 option=0 dialog=0`
+on both, `steps=[trusted-cmd-k opened=false, trusted-mouse opened=false]`). What that pair does reproduce is
+the mounted-menu difference: the port carries `menu=2 menuitem=25` on a people table with no menu open, the
+reference carries `menu=0 menuitem=0`. Two caveats that keep this row open: the two sides did not hold the
+same number of data rows at capture time (11:57Z both `rowCount=1`; 13:08Z the reference read `rows=0`,
+16:09Z `tableCells` 39 vs 44), so every count that scales with rows is composition-only; and on the settings
+leg the port is at `/settings/profile` after the redirect while the reference is at `/settings`, so its 43 vs
+22 is two different pages, not a divergence.
+
+**The created-by cell class filter finds nothing on either side, which is consistent with the closed row.**
+The 13:07/13:08Z probe filtered on a `createdby` substring of `class` and returned `0` cells on both sides
+(`cell-port.json`, `cell-reference.json` — the reference's cells are hashed: `table-cell
+record-table-column-field-2 s1e51d2w`). The published byte evidence does not depend on a class name:
+`created-by-port.json`/`created-by-reference.json` (11:57Z, origins `127.0.0.1:3093` and `127.0.0.1:3001`,
+both `rowCount=1`, `createdIndex=4`) record `createdCell.text="- "` with `codepoints [45,32]` at
+`rect x=621 y=121 w=150 h=33` on each side, and `nameCell.text="BBob Diaz"` = `[66,66,111,98,32,68,105,97,
+122]` on each side. That row stays closed; nothing here reopens it.
+
+**Flip status on the pushed tip.** `rust/parity/frontui/run-css-flips.sh` (`-j 1`,
+`CARGO_TARGET_DIR=/tmp/nudge-target-front-ui`) recorded on `9b0c5ca1`: baseline
+`rc=0 running=1 results=1 passed=537`; caret flip `rc=101` with
+`tests::the_caret_draws_in_the_reference_primary_font_colour ... FAILED`; toast flip `rc=101` with
+`tests::the_toast_layer_carries_the_reference_stack_and_icon_layout ... FAILED`; both restores
+`BYTE_IDENTICAL=1`; restored `rc=0 passed=537`. Those logs are tracked at
+`rust/parity/frontui/tip-2026-12-05/fui-flip2.txt`. `HEAD` has since moved to `7b1867da`, and four of the
+five commits after `9b0c5ca1` are evidence-only (`7b1867da` adds captures, `b7129a47` the unknown-slug
+capture, `a3beba77` the created-by/command-menu capture, `6d7612e6` a two-line clippy fix that removes two
+`Copy` callback clones with no markup change); the suite has **not** been re-run on `7b1867da`, so the
+recorded rc belongs to `9b0c5ca1` and is labelled as such.
+### CC-14/CC-15 closed on the port side: an unlisted `/settings/<slug>` now renders the not-found card instead of rewriting the URL
+
+The two blocks above settle the reference half (the reference ships no workflows / ai-templates / roles
+screen — every one of those slugs answers the same 1142-node / 589-tag / 2256-character not-found page, no
+headings, and keeps the requested URL) and name the surviving row (the port rewrote the URL to the first
+permitted section instead). This block is that row being closed, with the port measured on the same probe in
+the same round.
+
+`settings-sections/run-port-settings-slugs.sh` boots the lane's own server on :3093, mints a token with
+`rust/tools/mint-port-token.py`, and captures every slug on **both** sides inside one round — the reference
+re-captured rather than reused, because the fallback shape embeds a record index and a row-count drift
+between two capture times would show up as a fake divergence. `score-slugs.py` then prints one aligned table.
+Probe identical to the reference half: `CAPTURE_MODE=html`, `CAPTURE_ROOT_EXPR=document.body`,
+`CAPTURE_SKIP_CLICK=1`, `/settings/profile` kept as the working control.
+
+| route | side | href after settle | `<` | `<[a-z]` | innerText | not-found copy | h1/h2/h3 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `/settings/workflows` | reference | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `/settings/ai-templates` | reference | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `/settings/emails` | reference | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `/settings/roles` | reference | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `/settings/zz-not-a-section` | reference | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `/settings` | reference | unchanged | 518 | 260 | 171 | no | 0 |
+| `/settings/profile` (**control**) | reference | unchanged | 1197 | 613 | 4000 (cap) | no | 6 |
+| `/settings/workflows` | port, **before** the fix | **`/settings/profile`** | 738 | 337 | 825 | no | 8 |
+| `/settings/workflows` | port, after | unchanged | 539 | 245 | 335 | yes | 0 |
+| `/settings/ai-templates` | port, after | unchanged | 539 | 245 | 335 | yes | 0 |
+| `/settings/emails` | port, after | unchanged | 539 | 245 | 335 | yes | 0 |
+| `/settings/zz-not-a-section` | port, after | unchanged | 539 | 245 | 344 | yes | 0 |
+| `/settings/roles` | port, after | unchanged | 716 | 325 | 380 | no | 2 (`Roles`, `All roles`) |
+| `/settings` | port, after | **`/settings/profile`** | 738 | 337 | 825 | no | 8 |
+| `/settings/profile` (**control**) | port, after | unchanged | 738 | 337 | 825 | no | 8 |
+
+Served-bundle stamps for that round: `DIST=rust/crates/front-app/dist/style-bd62a87801a1bff9.css
+skew_min=0 src=2026-12-05 23:30:40 dist=2026-12-05 23:43:10`, `SERVED_BUNDLE_STALE=0`.
+
+What changed in the product, and where:
+
+- `resolve_settings_section` (`front-app/src/settings.rs:104`) returns `Option<SettingsSection>`: an empty
+  rest still yields the first permitted section, a non-empty rest yields `parse_settings_section(rest)`
+  filtered by `section_allowed` with **no substitute**.
+- the redirect effect (`settings.rs:326-331`) navigates only when a section actually resolved, so a cold
+  visit to `/settings/workflows` keeps its URL.
+- `current_section` is the resolver (`settings.rs:344-348`); the new `unresolvable_leaf` closure sits at
+  `settings.rs:350`; the content branch `} else if unresolvable_leaf() { NotFoundPage().into_any() }` is at
+  `settings.rs:504-505`, between the permitted-section render and the `Opening settings...` loading state, so
+  the nav stays and only the content area becomes the card. `use crate::pages::NotFoundPage;` is the import.
+
+Two pins, one contract and one shape:
+`a_denied_or_unknown_leaf_resolves_to_no_section_and_bare_settings_to_the_first_allowed` replaces
+`invalid_and_denied_leaves_fall_back_to_the_first_allowed_section` (which asserted `missing` → `Profile`) with
+seven legs — `missing` → `None`, denied `members` → `None`, permitted `developers` → `Some(Developers)`,
+`permissions=None` + `members` → `None`, `""` → `Some(Profile)`, `"/"` → `Some(Profile)`, permitted `roles` →
+`Some(Roles)`. `an_unresolved_settings_leaf_renders_the_not_found_card` is a source-shape pin over the product
+half of the file (`include_str!` sliced at `#[cfg(test)]`): the branch appears once, `NotFoundPage().into_any()`
+once, the closure definition once, and the old `unwrap_or(SettingsSection::Experience)` substitution is gone.
+
+```
+TIP=4c3fda93 SRC_MTIME=2026-12-05 23:43:04
+baseline  rc=0   running=1 results=1 passed=35 failed=0
+FLIP1_LANDED   or_else_now=1
+flip1     rc=101 running=1 results=1 passed=0  failed=1
+   settings::tests::a_denied_or_unknown_leaf_resolves_to_no_section_and_bare_settings_to_the_first_allowed ... FAILED
+RESTORE1_BYTE_IDENTICAL=1
+FLIP2_LANDED   branch_now=1
+flip2     rc=101 running=1 results=1 passed=0  failed=1
+   settings::tests::an_unresolved_settings_leaf_renders_the_not_found_card ... FAILED
+RESTORE2_BYTE_IDENTICAL=1
+restored  rc=0   running=1 results=1 passed=35 failed=0
+```
+
+`cargo fmt --all --check` and `cargo clippy -j 1 -p nudge-front-app --all-targets -- -D warnings` both read 0
+on the tip with these edits in the tree
+(`/tmp/fui-bm2-clippy.log`).
+
+The first flip run of `flip-settings-leaf.sh` recorded `flip2 rc=0` and that leg was **not** a proof: the
+flip asserted `s.count(old) == 1` on a literal that occurs twice in the file (once in the branch, once inside
+the pin that reads it), the assert threw before writing, and the leg went green on an untouched file. The
+driver now partitions at `#[cfg(test)]` and asserts on the product half only. A non-landing edit is an
+instrument event, not a result.
+
+The wording matters for the ledger: the 2256-character page is **not** a 404 status page and **not** the
+people table. It is the reference's in-app not-found card (`Off the beaten path` / `The page you're seeking is
+either gone or never was. Let's get you back on track` / `Back to content`) mounted over a second
+`<div data-page-surface="main">` holding the **Companies** index (`All Companies · 599`). `[role=row]` reads 0
+on every route on both sides, so that index is not expressed in the row-role markup the record-index pins use.
+
+`/settings/roles` is a separate row, and it is data rather than routing. Both sides were queried read-only on
+`infra-db-1`: the reference's capture account resolves to the **Admin** role with **zero** rows in
+`core."rolePermissionFlag"` across the whole database (its `core."permissionFlag"` has 27 distinct keys
+including one `ROLES`), while the port's `nudge_ui_parity` carries 148 role-grant rows and 131 `ROLES` flag
+rows, so the port's parity-workspace role is granted `ROLES` and `SettingsSection::Roles =>
+Some(PermissionFlag::Roles)` (`front-core/src/access_context.rs:315`) lets the leaf resolve. That is why the
+port renders `Roles` / `All roles` where the reference falls back. The port's *code* path for a denied leaf is
+now the reference's (the `denied members → None` leg of the contract test), so nothing here needs a
+`SettingsSection` variant; closing the roles row itself needs the two `currentUser.permissions` payloads
+compared, which is a metadata read, not a DOM measurement.
+
+Caveats: `html` is sliced at 60000 characters by the capture harness and `innerText` capped at 4000
+(`rust/tools/capture-show-page.mjs:243-244`), so `nodes<` / `nodes<[a-z]` are counts within the slice and the
+reference's profile row is capped while the port's is not. The two sides' settings screens are not
+node-for-node comparable — the port's Profile renders 738 nodes where the reference renders 1197 — and that
+profile-shape gap is its own open item, not something this row closes.
+
+The scored artifacts for that round are the `port-settings-<slug>.json` / `.log` files and the `ref2-` pair for
+each slug. Seven screenshots in that directory were byte-identical duplicates of another slug's capture and
+were removed rather than committed — four of the five `ref2-` shots all hashed to `23b3f6d9` (the reference
+renders one page for every slug, which is the finding), and the port's `ai-templates` / `emails` shots hashed to
+the `workflows` one while `root` hashed to `profile` (the bare route renders the section it redirects to). The
+four retained port shots and the three retained `ref2-` shots are those distinct bytes.
+### CC-13's command-menu/search tabindex leg, closed on the attribute the instrument reads (front-ui lane, 2026-12-05)
+
+`drag-handle/run-dragfocus2.sh` ran twice: once on the 23:43 bundle (the round that found the delta) and once
+after the source fix and `sh rust/tools/build-frontend.sh` (bundle `style-bd62a87801a1bff9.css`,
+`skew_min=0 src=2026-12-05 23:30:40 dist=2026-12-05 23:58:34`, `SERVED_BUNDLE_STALE=0`). One navigation per
+side, the same selectors, `/objects/people`.
+
+| round | side | drag hits | grips | focusables | `[tabindex]` | `tabindex=-1` | `button[tabindex=0]` | header cells' computed transition |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| before the fix | port | 11 | 8 | 71 | 45 | 30 | **3** | `duration 0s`, `property all` |
+| before the fix | reference | 12 | 8 | 52 | 47 | 3 | 7 | `duration 0s`, `property all` |
+| after the fix | port | 11 | 8 | 71 | 49 | 30 | **7** | `duration 0s`, `property all` |
+| after the fix | reference | 12 | 8 | 52 | 47 | 3 | 7 | `duration 0s`, `property all` |
+
+Three things come out of that row set, and none of them is the census's claim.
+
+**The motion column-header duration is not a divergence.** Both sides report `transition-duration: 0s` /
+`transition-property: all` on every header cell, in both rounds, and `grep -c 0.075s
+rust/crates/front-app/dist/*.css` is 0 across the whole served bundle (the only `0.075` left is the unitless
+`--t-animation-duration-instant` token). The census's `0.075s vs 0.1s` pair was a stale-bundle read, the same
+class as the CC-12 and caret rows.
+
+**The gater wrapper exists and is inert.** The reference carries
+`record-index-container-gater-for-drag-select` with computed `userSelect: auto`, `cursor: auto`,
+`position: static`, `overflow: visible`, `touchAction: auto`; the port has no node with either `gater`
+spelling. Every one of those values is the initial value for a `<div>`, so the wrapper changes nothing the
+instrument can observe — the port's chain computes the same thing without it. CC-11 therefore stays what the
+earlier untruncated probe made it: one attribute delta (`data-dnd-sortable-handle` on the row cell, now
+removed in source and proven by the row pin's flip), not a missing container.
+
+**`tabindex` on the search and command controls was a real attribute delta, and the after-round bytes close
+it.** Before the fix the port rendered the same controls with no attribute at all:
+
+```
+reference: {"tag":"button","aria":"Search","tabindex":"0"}
+reference: {"tag":"button","aria":"Command Menu","tabindex":"0"}
+port     : {"tag":"button","aria":"Search","cls":"drawer-header-button","tabindex":null}
+port     : {"tag":"button","aria":"Command Menu","cls":"record-title-kebab","tabindex":null}
+```
+
+After it, the port's own capture returns the attribute on every trigger it exposes, and the tally column
+matches the reference exactly (`button[tabindex=0]` 7 vs 7):
+
+```
+port: {"cls":"global-search","tabindex":"0","cursor":"pointer"}
+port: {"aria":"Search","cls":"drawer-header-button","tabindex":"0","cursor":"pointer"}
+port: {"aria":"Command Menu","cls":"record-title-kebab","tabindex":"0","cursor":"pointer"}
+port: {"aria":"Search","cls":"mobile-nav-button","tabindex":"0","cursor":"pointer"}   (settings round)
+ref : {"aria":"Search","cls":"_button_1tycy_1 …","tabindex":"0","cursor":"pointer"}
+ref : {"aria":"Command Menu","cls":"_button_1tycy_1 …","tabindex":"0","cursor":"pointer"}
+```
+
+Both are `<button>` elements, so the tab order did not change either way — this closes the attribute the
+capture compares, nothing more, and the ledger wording should say that. `layout.rs` now carries `tabindex="0"`
+on all three search triggers (`:1050` header band, `:1065` drawer, `:1185` mobile nav — the port renders one
+control in three responsive shapes, so all three are made tab stops the way the reference's is) and
+`record_index.rs:1857` on the row's `record-title-kebab`. The port exposes a third search trigger the
+reference does not (`global-search` in the header band, plus the mobile copy); that is the responsive-shape
+count, not a tabindex question, and it is listed below as still open.
+
+Two pins, both proven to bite with `drag-handle/flip-tabindex.sh`:
+
+- `layout::tests::every_search_trigger_is_an_explicit_tab_stop` walks the product half of `layout.rs`,
+  collects every `<button>` opening tag that mentions `global-search` or `aria-label="Search"`, requires
+  three of them, and requires `tabindex="0"` inside each. It asserts the property per element rather than a
+  literal attribute sequence, so rustfmt re-wrapping the tag cannot redden it.
+- `record_index::tests::the_command_menu_kebab_is_an_explicit_tab_stop` renders `record_index_title` through
+  the lane's `rendered_dom` reader and asserts the kebab node's `tabindex` and `aria-label`.
+
+```
+TIP=4c3fda93  2026-12-05T17:03:01Z   CARGO_TARGET_DIR=/tmp/nudge-target-front-ui, -j 1
+baseline  rc=0    running=1 results=1 failed=0   1 passed; 0 failed; 541 filtered out
+FLIP1_LANDED      search_tabindex_now=0
+flip1     rc=101  running=1 results=1 failed=1
+   layout::tests::every_search_trigger_is_an_explicit_tab_stop ... FAILED
+RESTORE1_BYTE_IDENTICAL=1
+FLIP2_LANDED      value_flip_only
+flip2     rc=101  running=1 results=1 failed=1
+   record_index::tests::the_command_menu_kebab_is_an_explicit_tab_stop ... FAILED
+   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 541 filtered out
+RESTORE2_BYTE_IDENTICAL=1
+restored  rc=0    running=1 results=1 failed=0   541 passed; 0 failed
+```
+
+`541 filtered out` on both flipped legs is the point: the flipped binary has the same module census as the
+baseline, so each red can only have come from the named pin.
+
+The first flip run's `flip2 rc=0` was **not** a proof, and the reason is an instrument lesson worth keeping:
+that flip deleted the `tabindex="0"` line, and the flipped build then emitted three dead-code warnings for
+`record_index.rs` items the tests use and compiled 456 tests where the unflipped binary has 542. The leg
+printed `ok. 0 passed; 0 failed; 455 filtered out` — the pin was not in the binary, so no assertion ran. The
+driver now flips the **value** (`"0"` → `"-1"`, line count unchanged) and `leg()` stamps the test census and
+the selected pass/fail pair next to the rc, so a shrunken census is visible in the same line as the verdict.
+
+**What did not close.** The focusable counts (`71` vs `52`) and the `tabindex=-1` counts (`30` vs `3`) are
+still open, unchanged by the fix. The port's 30 negatives are menu DOM mounted closed (24
+`button[tabindex=-1][role=menuitem]` plus 6 `[role=menuitemradio]`) while the reference's menu DOM is not in
+the document at all — the divergence is that the port mounts its menus eagerly, not that it sets tabindex.
+The `/settings/profile` leg from the same round is **not usable as evidence**: the port reads 43 focusables
+where the reference reads 1298 (1273 of them `button[tabindex=0]`), which is the people table still mounted in
+that browser session rather than a settings page — the cold per-route captures in `settings-sections/`
+(reference 1197 nodes / 6 headings, port 738 / 8) are the like-for-like numbers, and that profile-shape gap
+stays open on its own terms.
+
+Served-bundle side effects proven in the same round: `.t-toast-viewport` resolves to `zIndex: 10002` in the
+live port page (`position: fixed`, `bottom: 12px`, `right: 12px`, `pointerEvents: none`), so CC-12 is measured
+on the served bundle rather than only in source. The reference's toast viewport is not in the DOM at all
+(`toast=null` on every reference leg), which is why CC-12 was always a port-side token-value row and not a
+two-sided comparison.
 <!-- END GENERATED ui-parity-diff -->

@@ -1,0 +1,14 @@
+port scalars (10): Boolean, DateTime, Float, ID, Int, JSON, String, Timestamp, UUID, Void
+named scalars of interest: UUID=yes, BigInt=NO, JSONObject=NO, JSON=yes, Date=NO, DateTime=yes, Void=yes, Timestamp=yes
+__type Agent: fields=19
+   id               chain=NON_NULL(-) -> SCALAR(UUID)                    raw={"kind": "NON_NULL", "name": null, "ofType": {"kind": "SCALAR", "name": "UUID", "ofType": null}}
+   isCustom         chain=                                               raw=null
+   name             chain=NON_NULL(-) -> SCALAR(String)                  raw={"kind": "NON_NULL", "name": null, "ofType": {"kind": "SCALAR", "name": "String", "ofType": null}}
+__type NavigationMenuItem: fields=23
+   folderId         chain=                                               raw=null
+   type             chain=                                               raw=null
+   id               chain=NON_NULL(-) -> SCALAR(UUID)                    raw={"kind": "NON_NULL", "name": null, "ofType": {"kind": "SCALAR", "name": "UUID", "ofType": null}}
+__type Skill: fields=11
+   id               chain=                                               raw=null
+explicit ofType selection, Agent.id = {"kind": "NON_NULL", "name": null, "ofType": {"kind": "SCALAR", "name": "UUID"}}
+explicit ofType selection, Agent.name = {"kind": "NON_NULL", "name": null, "ofType": {"kind": "SCALAR", "name": "String"}}

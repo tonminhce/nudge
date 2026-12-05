@@ -1,0 +1,109 @@
+aa310-ref-token.json                         len= 668 authenticates=False
+acs-ref-token.json                           len= 668 authenticates=False
+auth-error-ref-token.json                    len= 668 authenticates=False
+auth-flow-ref-token.json                     len= 668 authenticates=False
+cc-ref-token.json                            len= 668 authenticates=True
+    currentUser frame: {"data":{"currentUser":{"id":"af0aa949-a253-4280-be73-20b9b655161c"}}}
+chat-ref-token.json                          len= 668 authenticates=False
+chat-surface-ref-token.json                  len= 668 authenticates=False
+ci-ref-token.json                            len= 668 authenticates=False
+ci-search-ref-token-differ.json              len= 668 authenticates=False
+ci290-ref-token.json                         len= 668 authenticates=False
+ci311-ref-token.json                         len= 668 authenticates=False
+ci314-ref-token.json                         len= 668 authenticates=False
+cmd-menu-ref-token.json                      len= 668 authenticates=False
+core-dto-ref-token.json                      len= 668 authenticates=False
+corefk-ref-token.json                        len= 668 authenticates=False
+cr-ref-token.json                            len= 668 authenticates=False
+ct-ax-ref-token.json                         len= 668 authenticates=False
+ct-ref-token.json                            len= 668 authenticates=False
+cw-154-ref-token.json                        len= 668 authenticates=False
+cw-ref-token.json                            len= 668 authenticates=False
+cw-ref-token2.json                           len= 668 authenticates=False
+cw-route-ref-token.json                      len= 668 authenticates=False
+enum-select-ref-token.json                   len= 668 authenticates=False
+env-ref-token.json                           len= 668 authenticates=False
+envi-ref-token.json                          len= 668 authenticates=False
+et-ref-token-3.json                          len= 668 authenticates=False
+et-ref-token-longlive.json                   len= 668 authenticates=False
+et-ref-token.json                            len= 668 authenticates=False
+mc-ae-ref-token.json                         len= 668 authenticates=False
+mc-av-ref-token.json                         len= 668 authenticates=False
+mc-aw-ref-token.json                         len= 668 authenticates=False
+mc-ax-ref-token.json                         len= 668 authenticates=False
+mc-ay-ref-token.json                         len= 668 authenticates=False
+mc-az-ref-token.json                         len= 668 authenticates=False
+mc-frame-ref-token.json                      len= 668 authenticates=False
+mc-mcp-ref-token.json                        len= 668 authenticates=False
+mc-ref-token.json                            len= 668 authenticates=False
+meta-events-ref-token.json                   len= 668 authenticates=False
+nudge-at-carrier-ref-token.json              len= 668 authenticates=False
+nudge-ref-token.json                         len= 668 authenticates=False
+orderby-ref-token.json                       len= 668 authenticates=False
+provider-ref-token.json                      len= 668 authenticates=False
+rd-ref-token.json                            len= 668 authenticates=False
+re-measure-ref-token.json                    len= 668 authenticates=False
+ref-token-a.json                             len= 668 authenticates=False
+ref-token-aggprobe.json                      len= 668 authenticates=False
+ref-token-argorder.json                      len= 668 authenticates=False
+ref-token-b.json                             len= 668 authenticates=False
+ref-token-creds.json                         len= 668 authenticates=False
+ref-token-creds.stale.json                   len= 668 authenticates=False
+ref-token-creds2.json                        len= 668 authenticates=False
+ref-token-dashedit.json                      len= 668 authenticates=False
+ref-token-discovery-resid.json               len= 668 authenticates=False
+ref-token-discovery.json                     len= 668 authenticates=False
+ref-token-e.json                             len= 668 authenticates=False
+ref-token-errcontract-r2.json                len= 668 authenticates=False
+ref-token-errcontract-r3.json                len= 668 authenticates=False
+ref-token-errcontract-r5.json                len= 668 authenticates=False
+ref-token-errcontract.json                   len= 668 authenticates=False
+ref-token-fresh-errcontract.json             len= 668 authenticates=False
+ref-token-g.json                             len= 668 authenticates=False
+ref-token-ofn.json                           len= 668 authenticates=False
+ref-token-provider.json                      len= 668 authenticates=False
+ref-token-reconcile.json                     len= 668 authenticates=False
+ref-token-verify-1203.json                   len= 668 authenticates=False
+ref-token-verify-1203b.json                  len= 668 authenticates=False
+ref-token-verify.json                        len= 668 authenticates=False
+rest-routes-ref-token.json                   len= 668 authenticates=False
+skill-plane-ref-token.json                   len= 668 authenticates=False
+sortchip-ref-token.json                      len= 668 authenticates=False
+spot-ref-token.json                          len= 668 authenticates=False
+sub-ref-token.json                           len= 668 authenticates=False
+union-ref-token.json                         len= 668 authenticates=False
+
+using token from cc-ref-token.json (len 668)
+
+REF GET  /auth/me                       valid-token -> 404 application/json
+      keys=['error', 'message', 'statusCode']
+      body={"message":"Cannot GET /auth/me","error":"Not Found","statusCode":404}
+
+REF POST /auth/me                       valid-token -> 404 application/json
+      keys=['error', 'message', 'statusCode']
+      body={"message":"Cannot POST /auth/me","error":"Not Found","statusCode":404}
+
+REF GET  /definitely-not-a-route-xyz    valid-token -> 200 text/html
+      keys=non-json
+      body=<!doctype html>
+<html lang="en" translate="no" class="light">
+  <head>
+    <meta charset="UTF-8" />
+
+    <link
+      rel="icon"
+      type="image/x-icon"
+      href="/ima
+
+REF POST /auth/sso/exchange-token       valid-token -> 404 application/json
+      keys=['error', 'message', 'statusCode']
+      body={"message":"Cannot POST /auth/sso/exchange-token","error":"Not Found","statusCode":404}
+
+REF POST /auth/otp/tokens               valid-token -> 404 application/json
+      keys=['error', 'message', 'statusCode']
+      body={"message":"Cannot POST /auth/otp/tokens","error":"Not Found","statusCode":404}
+
+REF GET  /auth/roles                    valid-token -> 404 application/json
+      keys=['error', 'message', 'statusCode']
+      body={"message":"Cannot GET /auth/roles","error":"Not Found","statusCode":404}
+

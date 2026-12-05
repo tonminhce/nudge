@@ -418,3 +418,119 @@ NOT_MEASURED scenarios, the motion tier's column-header duration (0.075s vs 0.1s
 census's 9 divergences are measured but not closed, and four objective tiers (workflow engine, AI/agents/
 skills/MCP, app behaviour, the remaining pages) have only a census - of which five items are explicit
 CEILINGS whose success frame can only be observed by mutating the read-only reference.
+
+## Refresh 15:31:34Z — the published API ledger reads 21 rows (not 18), and the restore that fixed it
+
+The completion map above said 18 API rows; the PUBLISHED ledger says **21**. Batch BH's publish
+measured 21 (label `2026-12-05-4712b394-seeded`, commits `69a836f7b`/`4712b3946`, both in main), and a
+later consolidation of a duplicated block had put BK's OLDER 18-row measurement back into the file -
+so the ledger was three rows optimistic until it was restored from git history (`9b6d0995`). The rule
+now in `rust/tools/batch/publish.sh`: every generated block must carry exactly one BEGIN and one END
+marker, or the publish refuses to commit; and when two copies exist, the one with the NEWEST LABEL wins,
+not the one that sits later in the file.
+
+**The published 21 rows, all owned:**
+- 3 `root-op-extra` - the reference serves `FileWithSignedUrl!`, `FileUploadTarget!` and
+  `[RecordPermissionsResult!]!` on /metadata only, while the port still registers them on the core
+  transport (`metadata/api/selection.rs:4245`/`:4300`/`:4329`; the core registrations
+  `query/entry/graphql.rs:3940/:3942/:3943` with arms `:3988/:3994/:4014` and SDL
+  `:5177/:5359/:5369`). Owner: the core lane's removal + MC's metadata-plane pins.
+- 18 `rest-route-extra` - the reference cannot route each auth path for ANY method the port registers
+  (`auth/account_tokens.rs:58`/`:62`, `auth/routes.rs:18`-`:21`, `auth/sso.rs:135`,
+  `auth/two_factor.rs:1808`-`:1813`, `auth/workspace_lifecycle.rs:1577`-`:1581`). Owner: the auth lane,
+  with the carrier arms in MC's file - the split is 11 rows on an unarmed carrier root, 5 rows whose
+  blocker is the port's e2e legs expecting a cookie the reference never sets (the token is in the BODY),
+  and 1 row (`/auth/workspace`) that has no root on either side and closes by dropping the registration.
+
+**Still open beyond the API ledger**: the UI tier (`objects` 16/20 on the current tree, `toast` 5,
+`password` 4, plus two NOT_MEASURED scenarios that resolve to the same screenshot as `welcome`), the
+motion tier's column-header duration (0.075s vs 0.1s - one declaration in `record-table.css`), the nine
+census UI/AI/MCP divergences, the workflow tier's TWO divergences (MCP_TOOL dispatch, Handlebars
+resolution - a lane now owns `workflow/**`), and five CEILINGS whose success frames need a product
+decision about a port-side dry-run endpoint. The census is also being extended to the five backend
+surfaces no tier covered: webhooks, events, the job queue, migrations and permission rules.
+
+## Requirement -> evidence -> owner -> state (15:38:53Z)
+
+| objective requirement | the evidence that answers it | owner | state |
+| --- | --- | --- | --- |
+| every API endpoint / GraphQL operation / REST route | the api-surface ledger block (21 rows) + the census's root captures | auth lane (18 rows), MC + core lane (3 rows) | 21 open rows, each owned and measured |
+| error contract | the census's refusal-frame captures + MC's carrier arms | MC | measured per root; the auth roots' frames are the open part |
+| permission rule | census tier 5 (briefed) | census lane | census in progress |
+| migration | census tier 5 + `rust/baseline/workspace-schema-2.61.0.sql` | census lane | census in progress |
+| webhook / event / job queue | census tier 5 (briefed) | census lane | census in progress |
+| workflow engine: 23 action types | `WorkflowActionType.ref.json` vs `.port.json` | census | MEASURED EQUAL (23/23, same order) |
+| workflow engine: 4 trigger kinds | `triggers/WorkflowTriggerType.ref.json` vs `.port.json` | census | MEASURED EQUAL (4/4) |
+| workflow engine: Handlebars / variable resolution | the reference's shared `resolveInput(toolInput, context)` vs the port's `parse_template_variable_with_fallback` (`workflow/variable/template.rs:96`) | workflow lane | OPEN |
+| AI agents / skills / MCP | `mcp-ai/` capture pairs; the agent family 21/21 and skill roots 7/7 equal | MC (2 rows) + census | 2 OPEN rows (`McpServerTool` absent, the `mcpServers` FORBIDDEN gate), 1 CEILING (MCP_TOOL execution) |
+| every page / panel / settings screen | the census's `frontend-pages/` route lists + the UI ledger's per-row table | front-ui + census | the six UI divergences + the route differences |
+| empty state / cell renderer / filter-sort / keyboard / focus flow | the ui-parity ledger's per-family table with the port's `file:line` | front-ui | 3 password families, 7 objects families, 1 toast family |
+| animation: transitions, duration, easing | the `GENERATED motion-parity-diff` block + `rust/tools/capture-motion-tokens.mjs` | front-ui | ONE family open (column-header 0.075s vs 0.1s) |
+| icon colour + behavioural state | the same motion block | front-ui | measured |
+| app behaviour: modal, toast, side panel, command menu, drag, cursor/focus | the census's `app-behavior/` capture pairs (both sides) | front-ui + census | measured; the port side is the open part |
+| created-by cell | the ledger's byte-for-byte section (both cells `- `, flip rc 101) | front-ui | CLOSED two-sided |
+| the four not-measured items | the reference's captured root list (no dry-run/preview/simulate/test/execute root) | census | CEILING - needs a product decision on a port-side dry-run endpoint |
+
+The objective is NOT achieved: 21 measured API rows are open, the UI tier has open families, the motion
+tier has one family, nine census divergences are measured but not closed, and five items are ceilings.
+
+## Refresh 15:45:30Z — batch BH published: the API ledger is 18 rows, ALL of them auth route-extra
+
+`origin/main` = `da427d60` (batch BH). Gate: `FMT_RC=0`, `CLIPPY_RC=0`, `HARNESS_RC=0`,
+`HARNESS_RESULT_LINES=11`, `HARNESS_DB_STATE=reachable`, `HARNESS_DB_LOSS_LINES=0`,
+`HARNESS_REDIS_REFUSALS=0`. Instrument: `BUILD_RC=0`, `BIN_FRESH=1`, `SEED_RC=0`, `MEASURE_RC=0`.
+
+**The API-surface ledger is now 18 rows and every one is `rest-route-extra`** - the `root-op-extra` family
+(3) and the `op-extra` family (2) are CLOSED. All six generated blocks carry exactly one whole-line
+marker pair (api-surface, ui-parity, motion, census, census-rows, front-ui-rows), verified by
+`rust/tools/batch/verify-batch.sh`.
+
+Also settled this batch: the workflow RECOVERY leg that hung batch BL PASSES on a recreated harness
+database (11 result lines, 0 FAILED) - so the hang was STALE STATE in the retained harness DB, not a
+missing wake-up consumer. The coordinator recreated the database through the sanctioned helper
+(`nudge_pg_recreate nudge_workspace_test`) and told the workflow lane to make the leg deterministic on a
+RETAINED database (twice in a row, no recreate between) instead of chasing a product bug that does not
+exist.
+
+Batch BK is already folding (tip `078b5de1` = the census's backend census + the second front-ui
+branch's add-column-icon fix), gate started 15:45:04Z.
+
+## Refresh 15:47:34Z — the live state of the requirement map
+
+| requirement | state now |
+| --- | --- |
+| API surface (endpoints / GraphQL / REST) | **18 rows, all `rest-route-extra`** (auth's 18 paths). The `root-op-extra` (3) and `op-extra` (2) families are CLOSED. The auth lane has published its carrier-readiness scoring for all 18 (`79c4a468`); meta-converge published the carrier-gap commit (`24b71ff4`); both are in the next fold's set. |
+| error contract | one OPEN row now filed as `CO-1` in the ledger's coordinator block: `resendWorkspaceInvitation` carries `extensions.subCode` on the port where the reference carries none (`metadata/api.rs:112`, origin `auth/account_tokens.rs:1553`/`:1556`, forwarded `handlers.rs:2073`, and the existing pin never asserts the ABSENCE of the slot). Owned by the meta-converge lane, together with a new `error-subCode` leg in the differ so the class is SCORED. |
+| permission rule / migration / webhook / event / job queue | MEASURED two-sided and live by the census lane (24k lines of captures); the concrete OPEN rows are the missing OBJECT types (`Webhook` CC-19, five event payload types CC-20, `EnqueuedJob` CC-21, four permission types CC-22 - all in `metadata/api/selection.rs`, owned by meta-converge), the port-only `accessGroupState` table (CC-16, reframed from "the baseline is short" to "the port has a table the reference does not") and the port-only core tables (CC-17, an architecture decision). CEILINGS with proof: CC-18 webhook delivery, CC-24 live event emission, CC-25 live job-queue shapes. |
+| workflow engine | 23 action types and 4 trigger kinds MEASURED EQUAL; the two OPEN rows (MCP_TOOL dispatch channel, Handlebars resolution) are with the workflow lane, whose PRIORITY 0 was just CORRECTED: the recovery leg that hung batch BH's predecessor PASSES on a recreated harness database, so the hang was STALE STATE in the retained DB, not a product bug. The lane is now making the leg deterministic on a retained database. |
+| AI agents / skills / MCP | agent family 21/21, skill roots 7/7, `McpServer` and `runAgent` shapes, metadata surface 27/27 + 14/14 all EQUAL; OPEN: `McpServerTool` absent, the `mcpServers` FORBIDDEN gate, plus the ceiling on MCP_TOOL execution. |
+| frontend / UI / animation / app behaviour | the UI ledger carries 11 families with the port's `file:line` (3 password, 7 objects, 1 toast) and the census adds CC-11..CC-15 (column-drag handle, toast stacking z-index, focus/tabindex set, two unserved settings screens); the motion tier's one open family is the column-header duration 0.075s vs 0.1s; the created-by cell is CLOSED two-sided (the pin asserts `"- "`, flip rc 101). |
+
+The objective is still not achieved: 18 measured API rows are open, the UI/motion families are open, nine
+census divergences are measured but not closed, and six items are ceilings whose success frames need a
+product decision (a port-side dry-run endpoint) or are unobservable by construction.
+
+## 2026-12-05, end of session — what the next session must do FIRST
+
+1. Read the BM3 gate verdict: `grep -E '^(HARNESS_RC|HARNESS_RESULT_LINES|HARNESS_DB_STATE|HARNESS_DB_LOSS_LINES|HARNESS_REDIS_REFUSALS|GATE_DONE|GATE_RED)' /tmp/gate-BM3-chain.log`.
+   The static legs were already green (`FMT_RC=0`, `CLIPPY_RC=0`, three wasm legs `0`). The
+   harness leg ran on a RECREATED `nudge_workspace_test` (0 workspace schemas) because the
+   harness recreates that database for the NEXT run — the previous leg's 2574 leftover schemas
+   were what made three db_tests red. The rule is in `AGENTS.md`.
+   If it went green, `fold.sh BM3` publishes and pushes on its own (`origin/main` moves off
+   `7994ad3b`). If it went red, the publish refused and nothing was pushed — recreate the
+   database and re-gate under a NEW letter, never reuse a letter whose chain log exists.
+2. `origin/main` is still `7994ad3b`; the local main carries the unpublished work:
+   `89c7ded4` (CO-2, the workflow-run persistence layer measured equal), `3a052aef` (the eleven
+   reference OBJECT type shapes + `rust/tools/capture-missing-type-shapes.py`), `437912f1` (the
+   reference's 404 frame for the eighteen unrouted auth routes),
+   `551359a0` (CO-3, the unmeasured GraphQL enum-label and field-list classes),
+   `6688b4fd` (the AGENTS.md harness-database rule), plus the lane merges `bde732a2`
+   (front-ui), `d5513753` (front-ui-2), `3acd26c6` (workflow-tier) and the BM2/BM3 ledger splices.
+3. The BM4 waiter (`/tmp/bm4-fold-wait.sh`) folds the next moved lane tips into BM4 and prints a
+   heartbeat every poll — a silent waiter is reaped by the session's process cleanup.
+4. ONE gate per tree. Two gates on the same tree wrote the same chain log and produced a
+   meaningless `WASM_CLIPPY_RC=99` (zero error tags, a finished build) and a refused publish.
+5. The ledger still reads 18 rows, all `rest-route-extra`. The specs the auth lane needs are
+   measured and committed (`437912f1`); the specs MC needs for CC-19..CC-22 are measured and
+   committed (`3a052aef`); the enum/field-list class is filed as CO-3 for the census lane.

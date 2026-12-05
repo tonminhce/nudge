@@ -83,7 +83,7 @@
   align-items: center;
   box-sizing: border-box;
   gap: var(--t-spacing-1);
-  height: var(--t-spacing-8);
+  height: 100%;
   padding-inline: var(--t-spacing-2);
   font-weight: var(--t-font-weight-medium);
   overflow: hidden;

@@ -1,0 +1,20 @@
+legs answering with NO error while selecting an unknown field: 9
+   Query     accessGroupPropagationProgress     AccessGroupPropagationProgress mode=bare       bogusKeyInPayload=True {"accessGroupPropagationProgress": {"totalRecordCount": 0, "remainingRecordCount": 0, "isI
+   Query     accessGroupPropagationProgress     AccessGroupPropagationProgress mode=bogus-arg  bogusKeyInPayload=True {"accessGroupPropagationProgress": {"totalRecordCount": 0, "remainingRecordCount": 0, "isI
+   Query     fields                             FieldConnection              mode=bare       bogusKeyInPayload=False {"fields": {"pageInfo": {"__typename": "PageInfo", "hasNextPage": true, "hasPreviousPage":
+   Query     getPermissionFlags                 PermissionFlag               mode=bare       bogusKeyInPayload=False {"getPermissionFlags": []}
+   Query     getPermissionFlags                 PermissionFlag               mode=bogus-arg  bogusKeyInPayload=False {"getPermissionFlags": []}
+   Query     getRoles                           Role                         mode=bare       bogusKeyInPayload=True {"getRoles": [{"id": "cf21bc84-4683-4e24-8cf0-afc98abed6b2", "universalIdentifier": "20202
+   Query     getRoles                           Role                         mode=bogus-arg  bogusKeyInPayload=True {"getRoles": [{"id": "cf21bc84-4683-4e24-8cf0-afc98abed6b2", "universalIdentifier": "20202
+   Query     webhooks                           Webhook                      mode=bare       bogusKeyInPayload=False {"webhooks": []}
+   Query     webhooks                           Webhook                      mode=bogus-arg  bogusKeyInPayload=False {"webhooks": []}
+
+distinct error shapes over the 54 errored legs: 54
+    1 x Unknown argument "thisArgumentDoesNotExist" on field "Mutation.createCommandMenu
+    1 x Unknown argument "thisArgumentDoesNotExist" on field "Mutation.createManyNavigat
+    1 x Unknown argument "thisArgumentDoesNotExist" on field "Mutation.createManyViewFie
+    1 x Unknown argument "thisArgumentDoesNotExist" on field "Mutation.createManyViewGro
+    1 x Unknown argument "thisArgumentDoesNotExist" on field "Mutation.createNavigationM
+    1 x Unknown argument "thisArgumentDoesNotExist" on field "Mutation.createOneRole".
+    1 x Unknown argument "thisArgumentDoesNotExist" on field "Mutation.createValidationR
+    1 x Unknown argument "thisArgumentDoesNotExist" on field "Mutation.createViewFieldGr

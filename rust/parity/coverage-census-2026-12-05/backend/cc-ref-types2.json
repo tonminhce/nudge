@@ -1,0 +1,239 @@
+{
+  "_plane": "metadata",
+  "_host": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "result": {
+    "data": {
+      "wh": {
+        "name": "Webhook",
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "id",
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "UUID"
+              }
+            }
+          },
+          {
+            "name": "targetUrl",
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "String"
+              }
+            }
+          },
+          {
+            "name": "operations",
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "LIST",
+                "name": null
+              }
+            }
+          },
+          {
+            "name": "description",
+            "type": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            }
+          },
+          {
+            "name": "secret",
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "String"
+              }
+            }
+          },
+          {
+            "name": "applicationId",
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "UUID"
+              }
+            }
+          },
+          {
+            "name": "createdAt",
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "DateTime"
+              }
+            }
+          },
+          {
+            "name": "updatedAt",
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "DateTime"
+              }
+            }
+          },
+          {
+            "name": "deletedAt",
+            "type": {
+              "kind": "SCALAR",
+              "name": "DateTime",
+              "ofType": null
+            }
+          },
+          {
+            "name": "role",
+            "type": {
+              "kind": "OBJECT",
+              "name": "Role",
+              "ofType": null
+            }
+          }
+        ]
+      },
+      "rlPred": {
+        "name": "RowLevelPermissionPredicate",
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "id"
+          },
+          {
+            "name": "fieldMetadataId"
+          },
+          {
+            "name": "relationFieldMetadataId"
+          },
+          {
+            "name": "objectMetadataId"
+          },
+          {
+            "name": "operand"
+          },
+          {
+            "name": "subFieldName"
+          },
+          {
+            "name": "workspaceMemberFieldMetadataId"
+          },
+          {
+            "name": "workspaceMemberSubFieldName"
+          },
+          {
+            "name": "workspaceMemberRelationFieldMetadataId"
+          },
+          {
+            "name": "rowLevelPermissionPredicateGroupId"
+          },
+          {
+            "name": "positionInRowLevelPermissionPredicateGroup"
+          },
+          {
+            "name": "roleId"
+          },
+          {
+            "name": "value"
+          },
+          {
+            "name": "rowLevelPermissionRuleId"
+          }
+        ]
+      },
+      "rlGroup": {
+        "name": "RowLevelPermissionPredicateGroup",
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "id"
+          },
+          {
+            "name": "parentRowLevelPermissionPredicateGroupId"
+          },
+          {
+            "name": "logicalOperator"
+          },
+          {
+            "name": "positionInRowLevelPermissionPredicateGroup"
+          },
+          {
+            "name": "canReadRecords"
+          },
+          {
+            "name": "canUpdateRecords"
+          },
+          {
+            "name": "canSoftDeleteRecords"
+          },
+          {
+            "name": "canDestroyRecords"
+          },
+          {
+            "name": "roleId"
+          },
+          {
+            "name": "objectMetadataId"
+          },
+          {
+            "name": "rowLevelPermissionRuleId"
+          }
+        ]
+      },
+      "recPerm": {
+        "name": "RecordPermissionsResult",
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "objectMetadataId"
+          },
+          {
+            "name": "recordId"
+          },
+          {
+            "name": "permissions"
+          }
+        ]
+      },
+      "objPermIn": {
+        "name": "ObjectPermissionInput",
+        "kind": "INPUT_OBJECT",
+        "inputFields": [
+          {
+            "name": "objectMetadataId"
+          },
+          {
+            "name": "canReadObjectRecords"
+          },
+          {
+            "name": "canUpdateObjectRecords"
+          },
+          {
+            "name": "canSoftDeleteObjectRecords"
+          },
+          {
+            "name": "canDestroyObjectRecords"
+          }
+        ]
+      },
+      "whOps": null
+    }
+  }
+}

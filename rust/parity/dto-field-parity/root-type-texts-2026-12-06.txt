@@ -1,0 +1,10 @@
+ROOT_TYPE_TEXTS window lines 4599..5207 entries=362
+pairs whose root HAS a ROOT_TYPE_TEXTS edge: 6
+pairs whose root has NO edge: 46 over 46 distinct roots
+  declared createValidationRule           -> ValidationRule!            (:4605) refType=ValidationRule typeDeclared=False
+  declared createWebhook                  -> Webhook!                   (:4610) refType=Webhook typeDeclared=False
+  declared deleteValidationRule           -> ValidationRule!            (:4614) refType=ValidationRule typeDeclared=False
+  declared deleteWebhook                  -> Webhook!                   (:4616) refType=Webhook typeDeclared=False
+  declared updateValidationRule           -> ValidationRule!            (:4621) refType=ValidationRule typeDeclared=False
+  declared updateWebhook                  -> Webhook!                   (:4626) refType=Webhook typeDeclared=False
+roots with no edge: accessGroupPropagationProgress, commandMenuItem, createCommandMenuItem, createManyNavigationMenuItems, createManyViewFieldGroups, createManyViewGroups, createNavigationMenuItem, createOneRole, createViewFieldGroup, createViewFilterGroup, createViewGroup, deleteCommandMenuItem, deleteManyNavigationMenuItems, deleteNavigationMenuItem, deleteViewFieldGroup, deleteViewFilter, deleteViewGroup, destroyViewField, destroyViewFieldGroup, destroyViewFilter, destroyViewGroup, fields, getPermissionFlags, getRole, getRoles, navigationMenuItem, resetCommandMenuItem, trackAnalytics, updateCommandMenuItem, updateManyNavigationMenuItems, updateManyObjects, updateManyViewGroups, updateNavigationMenuItem, updateOneRole, updateViewFieldGroup, updateViewFilterGroup, updateViewGroup, updateWorkspaceMemberRole, upsertFieldPermissions, upsertObjectPermissions, upsertPermissionFlags, upsertRowLevelPermissionRules, validationRules, validationRulesReadingField, webhook, webhooks

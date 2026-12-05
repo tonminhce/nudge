@@ -1,0 +1,195 @@
+{
+  "origin": "http://127.0.0.1:3001",
+  "capturedAt": "2026-12-05T17:47:06.766Z",
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "scrollWidth": 1440,
+  "container": {
+    "tag": "DIV",
+    "id": "record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e",
+    "cls": "s16b0281",
+    "x": 221,
+    "y": 88,
+    "w": 1340,
+    "h": 130,
+    "right": 1561,
+    "display": "flex",
+    "position": "relative",
+    "width": "1340px",
+    "minWidth": "auto",
+    "maxWidth": "none",
+    "flexBasis": "auto",
+    "flexDirection": "column",
+    "overflowX": "visible",
+    "clientWidth": 1340,
+    "inlineStyle": "--s16b0281-0: auto; --record-table-column-field-0: 210px; --record-table-column-field-1: 150px; --record-table-column-field-2: 150px; --record-table-column-field-3: 150px; --record-table-column-field-4: 150px; --record-table-column-field-5: 150px; --record-table-column-field-6: 150px; --record-table-column-field-7: 150px; --record-table-drag-drop-width: 12px; --record-table-checkbox-width: 28px; --record-table-vertical-scroll-visibility: hidden; --record-table-horizontal-scroll-visibility: hidden; --record-table-virtualization-body-placeholder-width: 1340px; --record-table-column-last-empty-column: 0px; --record-table-column-with-group-last-empty-column: 0px;"
+  },
+  "ancestors": [
+    {
+      "depth": 1,
+      "tag": "DIV",
+      "id": null,
+      "cls": "s17csglx",
+      "x": 221,
+      "y": 88,
+      "w": 1340,
+      "h": 797,
+      "right": 1561,
+      "display": "flex",
+      "position": "relative",
+      "width": "1340px",
+      "minWidth": "0px",
+      "maxWidth": "none",
+      "flexBasis": "auto",
+      "flexDirection": "column",
+      "overflowX": "visible",
+      "clientWidth": 1340
+    },
+    {
+      "depth": 2,
+      "tag": "DIV",
+      "id": "scroll-wrapper-record-table-scroll-people-538996b0-c9a9-5aa3-984b-d089e618e53e",
+      "cls": "s1e6bfi3 scroll-wrapper-x-enabled scroll-wrapper-y-enabled",
+      "x": 221,
+      "y": 88,
+      "w": 1219,
+      "h": 812,
+      "right": 1440,
+      "display": "block",
+      "position": "static",
+      "width": "1219px",
+      "minWidth": "auto",
+      "maxWidth": "none",
+      "flexBasis": "auto",
+      "flexDirection": "row",
+      "overflowX": "auto",
+      "clientWidth": 1219
+    },
+    {
+      "depth": 3,
+      "tag": "DIV",
+      "id": null,
+      "cls": "ss0phka",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "display": "contents",
+      "position": "static",
+      "width": "auto",
+      "minWidth": "0px",
+      "maxWidth": "none",
+      "flexBasis": "auto",
+      "flexDirection": "row",
+      "overflowX": "visible",
+      "clientWidth": 0
+    },
+    {
+      "depth": 4,
+      "tag": "DIV",
+      "id": null,
+      "cls": "s14zn93j",
+      "x": 221,
+      "y": 88,
+      "w": 1219,
+      "h": 812,
+      "right": 1440,
+      "display": "flex",
+      "position": "static",
+      "width": "1219px",
+      "minWidth": "auto",
+      "maxWidth": "none",
+      "flexBasis": "auto",
+      "flexDirection": "column",
+      "overflowX": "hidden",
+      "clientWidth": 1219
+    }
+  ],
+  "matchedRules": [],
+  "styleTagsTotal": 2,
+  "styleTagsInsideContainer": 1,
+  "styleTextsInsideContainer": [
+    "[id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-0 { width: var(--record-table-column-field-0); min-width: var(--record-table-column-field-0); max-width: var(--record-table-column-field-0); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-1 { width: var(--record-table-column-field-1); min-width: var(--record-table-column-field-1); max-width: var(--record-table-column-field-1); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-2 { width: var(--record-table-column-field-2); min-width: var(--record-table-column-field-2); max-width: var(--record-table-column-field-2); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-3 { width: var(--record-table-column-field-3); min-width: var(--record-table-column-field-3); m"
+  ],
+  "columnRules": [
+    ".s16b0281 div.header-cell.record-table-column-field-0 { background-color: var(--t-background-primary); z-index: 14; position: sticky; inset-inline-start: var(--record-table-first-column-left); inset-inline-end: 0px; }",
+    ".s16b0281 div.header-cell.record-table-column-field-0::after { content: \"\"; width: 4px; height: calc(100% + 2px); box-shadow: 2px 0px 4px 0px var(--t-box-shadow-color),0px 0px 4px 0px var(--t-box-shadow-color); clip-path: inset(0px -4px 0px 0px); visibility: v",
+    ".s16b0281 div.table-cell.record-table-column-field-0 { z-index: 8; position: sticky; inset-inline-start: var(--record-table-first-column-left); }",
+    ".s16b0281 div.table-cell.record-table-column-field-0::after { content: \"\"; width: 4px; height: calc(100% + 2px); box-shadow: 2px 0px 4px 0px var(--t-box-shadow-color),0px 0px 4px 0px var(--t-box-shadow-color); clip-path: inset(0px -4px 0px 0px); visibility: va",
+    ".sxd9i94 div.table-cell.record-table-column-field-0 { z-index: 8; position: sticky; inset-inline-start: calc(var(--record-table-drag-drop-width) + var(--record-table-checkbox-width)); }",
+    ".sxd9i94 div.table-cell.record-table-column-field-0::after { content: \"\"; width: 4px; height: calc(100% + 2px); box-shadow: 2px 0px 4px 0px var(--t-box-shadow-color),0px 0px 4px 0px var(--t-box-shadow-color); clip-path: inset(0px -4px 0px 0px); visibility: var",
+    "[id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-0 { width: var(--record-table-column-field-0); min-width: var(--record-table-column-field-0); max-width: var(--record-table-column-field-0); }",
+    "[id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-1 { width: var(--record-table-column-field-1); min-width: var(--record-table-column-field-1); max-width: var(--record-table-column-field-1); }",
+    "[id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-2 { width: var(--record-table-column-field-2); min-width: var(--record-table-column-field-2); max-width: var(--record-table-column-field-2); }",
+    "[id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-3 { width: var(--record-table-column-field-3); min-width: var(--record-table-column-field-3); max-width: var(--record-table-column-field-3); }",
+    "[id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-4 { width: var(--record-table-column-field-4); min-width: var(--record-table-column-field-4); max-width: var(--record-table-column-field-4); }",
+    "[id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-5 { width: var(--record-table-column-field-5); min-width: var(--record-table-column-field-5); max-width: var(--record-table-column-field-5); }",
+    "[id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-6 { width: var(--record-table-column-field-6); min-width: var(--record-table-column-field-6); max-width: var(--record-table-column-field-6); }",
+    "[id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-7 { width: var(--record-table-column-field-7); min-width: var(--record-table-column-field-7); max-width: var(--record-table-column-field-7); }"
+  ],
+  "viewportSweep": [
+    {
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "container": {
+        "w": 1340,
+        "right": 1561,
+        "width": "1340px",
+        "minWidth": "auto"
+      },
+      "parent": {
+        "w": 1340,
+        "clientWidth": 1340,
+        "display": "flex"
+      },
+      "grandparent": {
+        "w": 1219,
+        "clientWidth": 1219,
+        "display": "block"
+      }
+    },
+    {
+      "viewport": 2400,
+      "scrollWidth": 2400,
+      "container": {
+        "w": 2178,
+        "right": 2399,
+        "width": "2178px",
+        "minWidth": "auto"
+      },
+      "parent": {
+        "w": 2178,
+        "clientWidth": 2178,
+        "display": "flex"
+      },
+      "grandparent": {
+        "w": 2179,
+        "clientWidth": 2179,
+        "display": "block"
+      }
+    },
+    {
+      "viewport": 1000,
+      "scrollWidth": 1000,
+      "container": {
+        "w": 1340,
+        "right": 1561,
+        "width": "1340px",
+        "minWidth": "auto"
+      },
+      "parent": {
+        "w": 1340,
+        "clientWidth": 1340,
+        "display": "flex"
+      },
+      "grandparent": {
+        "w": 779,
+        "clientWidth": 779,
+        "display": "block"
+      }
+    }
+  ]
+}

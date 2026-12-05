@@ -1,0 +1,24 @@
+{
+ "measuredAt": "2026-12-06T01:30:46+0700",
+ "referenceRichTypes": 372,
+ "portDeclaredByLiveName": 249,
+ "referenceRichTypesNotDeclared": 123,
+ "fieldUnitsOverDeclaredTypes": 2140,
+ "fieldNameHits": 2140,
+ "pct": 100.0,
+ "dedupedBy": "type name (not per root)",
+ "sampleUndeclared": [
+  "AccessGroupPropagationProgress",
+  "AgentDailyRunCount",
+  "AgentMessagePart",
+  "AgentRecentRun",
+  "AggregateChartConfiguration",
+  "AiRunUsage",
+  "AiSystemPromptSection",
+  "ApiConfig",
+  "ApplicationConnectionProviderOAuthConfig",
+  "ApplicationExportApplication",
+  "ApplicationExportCoverageEntry",
+  "ApplicationExportFile"
+ ]
+}

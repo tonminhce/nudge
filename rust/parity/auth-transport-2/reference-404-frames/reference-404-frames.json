@@ -1,0 +1,261 @@
+{
+  "controls": [
+    {
+      "body_head": "<!doctype html>\n<html lang=\"en\" translate=\"no\" class=\"light\">\n  <head>\n    <meta charset=\"UTF-8\" />\n\n    <link\n      rel=\"icon\"\n      type=\"image/x-icon\"\n      href=\"/images/icons/android/android-launchericon-48-48.png\"\n      data-rh=\"true\"\n    />\n    <link rel=\"apple-touch-icon\" href=\"/images/icons/ios/192.png\" />\n    <link rel=\"manifest\" href=\"/manifest.json\" crossorigin=\"use-credentials\" />\n\n  ",
+      "body_len": 103235,
+      "headers": {
+        "Cache-Control": "no-store",
+        "Content-Type": "text/html; charset=utf-8",
+        "Vary": "Origin",
+        "X-Powered-By": "Express"
+      },
+      "method": "GET",
+      "path": "/definitely-not-a-route-xyz",
+      "status": 200
+    },
+    {
+      "body_head": "{\"errors\":[{\"message\":\"POST body sent invalid JSON.\",\"extensions\":{\"code\":\"BAD_REQUEST\",\"originalError\":{\"name\":\"SyntaxError\",\"message\":\"Unexpected end of JSON input, \\\"\\\" is not valid JSON\"}}}]}",
+      "body_len": 195,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Origin",
+        "X-Powered-By": "Express"
+      },
+      "method": "POST",
+      "path": "/metadata",
+      "status": 400
+    }
+  ],
+  "note": "read-only probes; the payload is an empty JSON object on unrouted paths",
+  "reference": "http://127.0.0.1:3001",
+  "routes": [
+    {
+      "body_head": "{\"message\":\"Cannot GET /auth/workspace-invitations\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "body_len": 89,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Origin",
+        "X-Powered-By": "Express"
+      },
+      "method": "GET",
+      "path": "/auth/workspace-invitations",
+      "status": 404
+    },
+    {
+      "body_head": "{\"message\":\"Cannot POST /auth/workspace-invitations\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "body_len": 90,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Origin",
+        "X-Powered-By": "Express"
+      },
+      "method": "POST",
+      "path": "/auth/workspace-invitations",
+      "status": 404
+    },
+    {
+      "body_head": "{\"message\":\"Cannot POST /auth/workspace-invitations/accept\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "body_len": 97,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Origin",
+        "X-Powered-By": "Express"
+      },
+      "method": "POST",
+      "path": "/auth/workspace-invitations/accept",
+      "status": 404
+    },
+    {
+      "body_head": "{\"message\":\"Cannot POST /auth/sign-up\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "body_len": 76,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Origin",
+        "X-Powered-By": "Express"
+      },
+      "method": "POST",
+      "path": "/auth/sign-up",
+      "status": 404
+    },
+    {
+      "body_head": "{\"message\":\"Cannot POST /auth/tokens\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "body_len": 75,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Origin",
+        "X-Powered-By": "Express"
+      },
+      "method": "POST",
+      "path": "/auth/tokens",
+      "status": 404
+    },
+    {
+      "body_head": "{\"message\":\"Cannot POST /auth/token\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "body_len": 74,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Origin",
+        "X-Powered-By": "Express"
+      },
+      "method": "POST",
+      "path": "/auth/token",
+      "status": 404
+    },
+    {
+      "body_head": "{\"message\":\"Cannot POST /auth/sign-out\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "body_len": 77,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Origin",
+        "X-Powered-By": "Express"
+      },
+      "method": "POST",
+      "path": "/auth/sign-out",
+      "status": 404
+    },
+    {
+      "body_head": "{\"message\":\"Cannot POST /auth/sso/exchange-token\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "body_len": 87,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Origin",
+        "X-Powered-By": "Express"
+      },
+      "method": "POST",
+      "path": "/auth/sso/exchange-token",
+      "status": 404
+    },
+    {
+      "body_head": "{\"message\":\"Cannot POST /auth/otp/provision\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "body_len": 82,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Origin",
+        "X-Powered-By": "Express"
+      },
+      "method": "POST",
+      "path": "/auth/otp/provision",
+      "status": 404
+    },
+    {
+      "body_head": "{\"message\":\"Cannot POST /auth/otp/verify\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "body_len": 79,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Origin",
+        "X-Powered-By": "Express"
+      },
+      "method": "POST",
+      "path": "/auth/otp/verify",
+      "status": 404
+    },
+    {
+      "body_head": "{\"message\":\"Cannot POST /auth/otp/tokens\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "body_len": 79,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Origin",
+        "X-Powered-By": "Express"
+      },
+      "method": "POST",
+      "path": "/auth/otp/tokens",
+      "status": 404
+    },
+    {
+      "body_head": "{\"message\":\"Cannot POST /auth/otp/recovery/tokens\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "body_len": 88,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Origin",
+        "X-Powered-By": "Express"
+      },
+      "method": "POST",
+      "path": "/auth/otp/recovery/tokens",
+      "status": 404
+    },
+    {
+      "body_head": "{\"message\":\"Cannot POST /auth/otp/backup-codes\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "body_len": 85,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Origin",
+        "X-Powered-By": "Express"
+      },
+      "method": "POST",
+      "path": "/auth/otp/backup-codes",
+      "status": 404
+    },
+    {
+      "body_head": "{\"message\":\"Cannot POST /auth/otp/recovery/generate\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "body_len": 90,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Origin",
+        "X-Powered-By": "Express"
+      },
+      "method": "POST",
+      "path": "/auth/otp/recovery/generate",
+      "status": 404
+    },
+    {
+      "body_head": "{\"message\":\"Cannot POST /auth/workspace\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "body_len": 78,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Origin",
+        "X-Powered-By": "Express"
+      },
+      "method": "POST",
+      "path": "/auth/workspace",
+      "status": 404
+    },
+    {
+      "body_head": "{\"message\":\"Cannot POST /auth/workspace/activate\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "body_len": 87,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Origin",
+        "X-Powered-By": "Express"
+      },
+      "method": "POST",
+      "path": "/auth/workspace/activate",
+      "status": 404
+    },
+    {
+      "body_head": "{\"message\":\"Cannot POST /auth/impersonate\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "body_len": 80,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Origin",
+        "X-Powered-By": "Express"
+      },
+      "method": "POST",
+      "path": "/auth/impersonate",
+      "status": 404
+    },
+    {
+      "body_head": "{\"message\":\"Cannot POST /auth/impersonation/tokens\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "body_len": 89,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Origin",
+        "X-Powered-By": "Express"
+      },
+      "method": "POST",
+      "path": "/auth/impersonation/tokens",
+      "status": 404
+    },
+    {
+      "body_head": "{\"message\":\"Cannot POST /auth/stop-impersonation\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "body_len": 87,
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Origin",
+        "X-Powered-By": "Express"
+      },
+      "method": "POST",
+      "path": "/auth/stop-impersonation",
+      "status": 404
+    }
+  ]
+}

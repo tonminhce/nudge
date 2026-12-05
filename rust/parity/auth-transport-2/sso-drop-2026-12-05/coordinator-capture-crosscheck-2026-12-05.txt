@@ -1,0 +1,64 @@
+capture provenance: 437912f1 Capture the reference's 404 frame for the eighteen unrouted auth routes (read from the object store; NOT an ancestor of origin/main)
+capture: keys=['controls', 'note', 'reference', 'routes']  routes=19  reference=http://127.0.0.1:3001
+note: read-only probes; the payload is an empty JSON object on unrouted paths
+
+GET    /auth/workspace-invitations            status=404 ct=application/json; charset=utf-8 keys=error,message,statusCode
+POST   /auth/workspace-invitations            status=404 ct=application/json; charset=utf-8 keys=error,message,statusCode
+POST   /auth/workspace-invitations/accept     status=404 ct=application/json; charset=utf-8 keys=error,message,statusCode
+POST   /auth/sign-up                          status=404 ct=application/json; charset=utf-8 keys=error,message,statusCode
+POST   /auth/tokens                           status=404 ct=application/json; charset=utf-8 keys=error,message,statusCode
+POST   /auth/token                            status=404 ct=application/json; charset=utf-8 keys=error,message,statusCode
+POST   /auth/sign-out                         status=404 ct=application/json; charset=utf-8 keys=error,message,statusCode
+POST   /auth/sso/exchange-token               status=404 ct=application/json; charset=utf-8 keys=error,message,statusCode
+POST   /auth/otp/provision                    status=404 ct=application/json; charset=utf-8 keys=error,message,statusCode
+POST   /auth/otp/verify                       status=404 ct=application/json; charset=utf-8 keys=error,message,statusCode
+POST   /auth/otp/tokens                       status=404 ct=application/json; charset=utf-8 keys=error,message,statusCode
+POST   /auth/otp/recovery/tokens              status=404 ct=application/json; charset=utf-8 keys=error,message,statusCode
+POST   /auth/otp/backup-codes                 status=404 ct=application/json; charset=utf-8 keys=error,message,statusCode
+POST   /auth/otp/recovery/generate            status=404 ct=application/json; charset=utf-8 keys=error,message,statusCode
+POST   /auth/workspace                        status=404 ct=application/json; charset=utf-8 keys=error,message,statusCode
+POST   /auth/workspace/activate               status=404 ct=application/json; charset=utf-8 keys=error,message,statusCode
+POST   /auth/impersonate                      status=404 ct=application/json; charset=utf-8 keys=error,message,statusCode
+POST   /auth/impersonation/tokens             status=404 ct=application/json; charset=utf-8 keys=error,message,statusCode
+POST   /auth/stop-impersonation               status=404 ct=application/json; charset=utf-8 keys=error,message,statusCode
+
+FRAMES_MATCHING_THE_THREE_FIELD_CONTRACT=19/19
+
+port-side per-route frame pins (14):
+  /auth/api-keys                         captured_by_reference=NO
+  /auth/api-keys/revoke                  captured_by_reference=NO
+  /auth/api-keys/token                   captured_by_reference=NO
+  /auth/check-user                       captured_by_reference=NO
+  /auth/login-token                      captured_by_reference=NO
+  /auth/me                               captured_by_reference=NO
+  /auth/otp/backup-codes/status          captured_by_reference=NO
+  /auth/otp/method/delete                captured_by_reference=NO
+  /auth/otp/provision-user               captured_by_reference=NO
+  /auth/otp/recovery/tokens              captured_by_reference=['POST']
+  /auth/otp/tokens                       captured_by_reference=['POST']
+  /auth/roles                            captured_by_reference=NO
+  /auth/sso/exchange-token               captured_by_reference=['POST']
+  /auth/workspace-invitations/delete     captured_by_reference=NO
+
+reference-captured paths with NO port-side per-route pin (15):
+  /auth/impersonate                      methods=['POST']
+  /auth/impersonation/tokens             methods=['POST']
+  /auth/otp/backup-codes                 methods=['POST']
+  /auth/otp/provision                    methods=['POST']
+  /auth/otp/recovery/generate            methods=['POST']
+  /auth/otp/verify                       methods=['POST']
+  /auth/sign-out                         methods=['POST']
+  /auth/sign-up                          methods=['POST']
+  /auth/stop-impersonation               methods=['POST']
+  /auth/token                            methods=['POST']
+  /auth/tokens                           methods=['POST']
+  /auth/workspace                        methods=['POST']
+  /auth/workspace-invitations            methods=['GET', 'POST']
+  /auth/workspace-invitations/accept     methods=['POST']
+  /auth/workspace/activate               methods=['POST']
+
+port-pinned paths absent from the reference capture (11): ['/auth/api-keys', '/auth/api-keys/revoke', '/auth/api-keys/token', '/auth/check-user', '/auth/login-token', '/auth/me', '/auth/otp/backup-codes/status', '/auth/otp/method/delete', '/auth/otp/provision-user', '/auth/roles', '/auth/workspace-invitations/delete']
+
+controls:
+  GET    /definitely-not-a-route-xyz    status=200 body_len=103235 ct=text/html; charset=utf-8
+  POST   /metadata                      status=400 body_len=195 ct=application/json; charset=utf-8

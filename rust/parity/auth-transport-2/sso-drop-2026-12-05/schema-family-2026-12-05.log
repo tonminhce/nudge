@@ -1,0 +1,20 @@
+APP_SECRET_ENV_ADOPTED=acs-lane.env
+BOOT_PID=83048
+HEALTHZ=1 after 0 probes
+=== the queries the e2e suite posts (field + argument literals) ===
+  query getAuthTokensFromSSOExchangeToken args: ssoExchangeToken: $ssoExchangeToken
+  query getAuthTokensFromOTP args: loginToken: $loginToken, otp: $otp
+  query getAuthTokensFromTwoFactorAuthenticationRecoveryCode args: loginToken: $loginToken, recoveryCode: $recoveryCode
+  op_literal getAuthTokensFromLoginToken
+  op_literal getAuthTokensFromOTP
+  op_literal getAuthTokensFromSSOExchangeToken
+  op_literal getAuthTokensFromTwoFactorAuthenticationRecoveryCode
+  op_literal renewToken
+  op_literal signOut
+=== port metadata schema for that family ===
+INTROSPECTION_ERRORS [{"message": "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\".", "extensions": {"code": "GRAPHQL_VALIDATION_FAILED"}}, {"message": "GraphQL introspection has been disabled, but the requested query contained the field \"mutationType\".", "extensions":
+=== reference metadata schema for the same family (read-only introspection) ===
+REF_ORIGIN=http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001
+REQUEST_FAILED URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>
+KILLED_BOOT_PID=83048
+RUN_DONE=2026-12-05T17:00:50Z

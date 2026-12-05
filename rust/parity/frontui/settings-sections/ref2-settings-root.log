@@ -1,0 +1,23 @@
+debug {"probeTag":"span","probeText":"Settings","probeRect":{"x":64,"y":60,"w":51,"h":16},"panelTag":"body","panelCls":"","panelRect":{"x":0,"y":0,"w":1440,"h":900},"rowCount":0}
+reference wrote /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/settings-sections/ref2-settings-root.json found=true nodes=n/a clicked=false
+M
+My Workspace
+Home
+Settings
+User
+Profile
+Experience
+Workspace
+General
+Data model
+Layout
+Members
+Developers
+Apps
+AI
+Communication
+Other
+Community
+Documentation
+Logout
+Logs

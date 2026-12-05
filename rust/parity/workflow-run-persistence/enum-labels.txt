@@ -1,0 +1,61 @@
+# workflowRun persistence layer, port vs reference, measured 2026-12-05
+# reference: postgres://...@127.0.0.1:5432/twenty_ref (READ-ONLY, SELECT only)
+# port:      postgres://...@127.0.0.1:5432/nudge_ui_parity
+
+## reference enum labels (workspace_17jjf9u2w16ju9hkk0noxopgi.workflowRun)
+createdBySource = EMAIL
+createdBySource = CALENDAR
+createdBySource = WORKFLOW
+createdBySource = AGENT
+createdBySource = API
+createdBySource = IMPORT
+createdBySource = MANUAL
+createdBySource = SYSTEM
+createdBySource = WEBHOOK
+createdBySource = APPLICATION
+status = NOT_STARTED
+status = RUNNING
+status = COMPLETED
+status = FAILED
+status = ENQUEUED
+status = STOPPING
+status = STOPPED
+updatedBySource = EMAIL
+updatedBySource = CALENDAR
+updatedBySource = WORKFLOW
+updatedBySource = AGENT
+updatedBySource = API
+updatedBySource = IMPORT
+updatedBySource = MANUAL
+updatedBySource = SYSTEM
+updatedBySource = WEBHOOK
+updatedBySource = APPLICATION
+
+## port enum labels (workspace_51n8pnntqxxbuzejsyqz4ltnn.workflowRun)
+createdBySource = EMAIL
+createdBySource = CALENDAR
+createdBySource = WORKFLOW
+createdBySource = AGENT
+createdBySource = API
+createdBySource = IMPORT
+createdBySource = MANUAL
+createdBySource = SYSTEM
+createdBySource = WEBHOOK
+createdBySource = APPLICATION
+status = NOT_STARTED
+status = RUNNING
+status = COMPLETED
+status = FAILED
+status = ENQUEUED
+status = STOPPING
+status = STOPPED
+updatedBySource = EMAIL
+updatedBySource = CALENDAR
+updatedBySource = WORKFLOW
+updatedBySource = AGENT
+updatedBySource = API
+updatedBySource = IMPORT
+updatedBySource = MANUAL
+updatedBySource = SYSTEM
+updatedBySource = WEBHOOK
+updatedBySource = APPLICATION

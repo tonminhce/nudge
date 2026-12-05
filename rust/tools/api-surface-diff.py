@@ -5075,7 +5075,7 @@ def sync_ui_parity(ledger_path):
     if begin_at is not None and end_at is not None:
         head = "".join(lines[:begin_at])
         tail = "".join(lines[end_at + 1:])
-        text = head + block.strip("\n") + tail
+        text = head + block.strip("\n") + "\n" + tail.lstrip("\n")
     else:
         text = text.rstrip("\n") + "\n\n" + block
     with open(UI_PARITY, "w", encoding="utf-8") as handle:

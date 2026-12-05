@@ -1,0 +1,14 @@
+{
+  "captured": "2026-12-05 reference live read-only",
+  "core_root_count": 534,
+  "metadata_root_count": 461,
+  "dry_preview_simulate_test_execute_hits": [
+    "executeOneLogicFunction",
+    "getAiSystemPromptPreview",
+    "gettingStartedWorkflowPreviews",
+    "previewMessageCampaignAudience",
+    "previewMessageCampaignSend",
+    "sendMessageCampaignTest"
+  ],
+  "conclusion": "no read-only dry-run/test/execute root exists on either reference plane -> a workflow run outcome cannot be observed without mutating the reference"
+}

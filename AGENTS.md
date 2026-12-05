@@ -52,6 +52,17 @@
 
 ## Gates
 
+### Running a batch
+
+The batch orchestration lives in the repo at `rust/tools/batch/` - `fold.sh` (merge the lane tips,
+splice the generated ledger blocks, run the canonical gate, then publish) and `publish.sh` (measure
+with the tracked instrument, splice the api-surface block, commit the verdict plus the gate logs, push).
+Read `rust/tools/batch/README.md` before running one: it records the rules the scripts encode (one gate
+per batch judged by its MARKERS, a red harness leg is a code verdict only when the environment stamps
+hold, every generated ledger block carries exactly one whole-line marker pair, the measurement is the
+only verdict, and an instrument asserts a property rather than a snapshot of the tree).
+
+
 - One canonical gate per batch: `bash rust/tools/gate-batch.sh <LETTER>` — `cargo fmt --all --check`,
   `cargo clippy -j 2 --workspace --all-targets -- -D warnings`, three wasm32 clippy legs,
   `bash rust/tools/test-workspace.sh`.
@@ -66,6 +77,25 @@
   `cargo test -p nudge-server` db_test, `pgrep -f test-workspace.sh` must return nothing: a flip script
   that seeds or drops that database while a harness leg is running produces a red leg that is not a
   code verdict.
+- **The harness recreates `nudge_workspace_test` itself, at the START of every run**
+  (`test-workspace.sh:32` calls `nudge_pg_recreate`; the line "recreated by the next run" at
+  `test-workspace.sh:131` is a note to the reader, not a promise that nothing drops it). So **no
+  row survives a leg** and a red db_test leg is NEVER stale-row residue. The two mechanisms that
+  actually produce it:
+  1. **A lane running `cargo test -p nudge-server` db_tests while a canonical harness leg is live.**
+     Every `nudge-server` test binary targets the SAME shared `nudge_workspace_test`, and the
+     lane's own run recreates it under the gate. Live witness: four legs panicking at
+     `query/runner/test_support.rs:96` with `code "3D000", database "nudge_workspace_test" does not
+     exist ... It seems to have just been dropped or renamed`. While a gate runs, a lane may build
+     and run NON-db tests only.
+  2. **An unbounded `DROP SCHEMA … CASCADE` in a leg's cleanup.** The schema drop needs ACCESS
+     EXCLUSIVE while the process-wide `WORKFLOW_DISPATCHER`/`RELAY` pools leak `idle in transaction`
+     claim connections holding ACCESS SHARE, so the leg waits with no verdict line. Fixed at
+     `workflow/test_support.rs:627-646` (3s `lock_timeout`, 3 attempts, 8s wall clock, a WARN naming
+     the blockers), stamped as `HARNESS_LOCK_WAIT` by `test-workspace.sh:192-218`; it is silent on a
+     green leg.
+  Before blaming the product, check which of these two the log shows.
+
 - Never hardcode a redis port in a test. The harness exports `TEST_REDIS_URL` for the port it
   actually started and `query/runner/test_support.rs::test_config` honours it. An ambient
   `redis-server` left on some other port is not part of the environment contract - that is how 16

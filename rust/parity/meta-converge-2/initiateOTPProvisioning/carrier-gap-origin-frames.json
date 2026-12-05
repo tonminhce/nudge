@@ -1,0 +1,160 @@
+{
+  "refUrl": "http://127.0.0.1:3001/metadata",
+  "hostLabel": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "workspaceId": "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2",
+  "note": "read-only; the login token is used in-request only and never stored here",
+  "referenceArgumentShapes": {
+    "initiateOTPProvisioning": [
+      "loginToken!",
+      "origin!"
+    ],
+    "getAuthTokensFromOTP": [
+      "otp!",
+      "loginToken!",
+      "captchaToken",
+      "origin!"
+    ],
+    "signUpInWorkspace": [
+      "email!",
+      "password!",
+      "workspaceId",
+      "workspaceInviteHash",
+      "workspacePersonalInviteToken",
+      "captchaToken",
+      "locale",
+      "verifyEmailRedirectPath"
+    ]
+  },
+  "legs": {
+    "getAuthTokensFromOTP__own_label": {
+      "http": 200,
+      "code": "BAD_USER_INPUT",
+      "subCode": "INVALID_OTP",
+      "message": "Invalid OTP",
+      "userFriendlyMessage": "Invalid verification code. Please try again.",
+      "setCookie": false,
+      "answeredUri": false,
+      "mintedAccessToken": false,
+      "dataIsNull": true
+    },
+    "getAuthTokensFromOTP__foreign_label": {
+      "http": 200,
+      "code": "BAD_USER_INPUT",
+      "subCode": "INVALID_OTP",
+      "message": "Invalid OTP",
+      "userFriendlyMessage": "Invalid verification code. Please try again.",
+      "setCookie": false,
+      "answeredUri": false,
+      "mintedAccessToken": false,
+      "dataIsNull": true
+    },
+    "getAuthTokensFromOTP__unlabelled_ip": {
+      "http": 200,
+      "code": "BAD_USER_INPUT",
+      "subCode": "INVALID_OTP",
+      "message": "Invalid OTP",
+      "userFriendlyMessage": "Invalid verification code. Please try again.",
+      "setCookie": false,
+      "answeredUri": false,
+      "mintedAccessToken": false,
+      "dataIsNull": true
+    },
+    "getAuthTokensFromOTP__label_without_port": {
+      "http": 200,
+      "code": "BAD_USER_INPUT",
+      "subCode": "INVALID_OTP",
+      "message": "Invalid OTP",
+      "userFriendlyMessage": "Invalid verification code. Please try again.",
+      "setCookie": false,
+      "answeredUri": false,
+      "mintedAccessToken": false,
+      "dataIsNull": true
+    },
+    "initiateOTPProvisioning__own_label": {
+      "http": 200,
+      "code": null,
+      "subCode": null,
+      "message": null,
+      "userFriendlyMessage": null,
+      "setCookie": false,
+      "answeredUri": true,
+      "mintedAccessToken": false,
+      "dataIsNull": false
+    },
+    "initiateOTPProvisioning__foreign_label": {
+      "http": 200,
+      "code": null,
+      "subCode": null,
+      "message": null,
+      "userFriendlyMessage": null,
+      "setCookie": false,
+      "answeredUri": true,
+      "mintedAccessToken": false,
+      "dataIsNull": false
+    },
+    "initiateOTPProvisioning__unlabelled_ip": {
+      "http": 200,
+      "code": null,
+      "subCode": null,
+      "message": null,
+      "userFriendlyMessage": null,
+      "setCookie": false,
+      "answeredUri": true,
+      "mintedAccessToken": false,
+      "dataIsNull": false
+    },
+    "initiateOTPProvisioning__label_without_port": {
+      "http": 200,
+      "code": null,
+      "subCode": null,
+      "message": null,
+      "userFriendlyMessage": null,
+      "setCookie": false,
+      "answeredUri": true,
+      "mintedAccessToken": false,
+      "dataIsNull": false
+    },
+    "getAuthTokensFromLoginToken__own_label": {
+      "http": 200,
+      "code": null,
+      "subCode": null,
+      "message": null,
+      "userFriendlyMessage": null,
+      "setCookie": false,
+      "answeredUri": false,
+      "mintedAccessToken": true,
+      "dataIsNull": false
+    },
+    "getAuthTokensFromLoginToken__foreign_label": {
+      "http": 200,
+      "code": null,
+      "subCode": null,
+      "message": null,
+      "userFriendlyMessage": null,
+      "setCookie": false,
+      "answeredUri": false,
+      "mintedAccessToken": true,
+      "dataIsNull": false
+    },
+    "getAuthTokensFromLoginToken__unlabelled_ip": {
+      "http": 200,
+      "code": null,
+      "subCode": null,
+      "message": null,
+      "userFriendlyMessage": null,
+      "setCookie": false,
+      "answeredUri": false,
+      "mintedAccessToken": true,
+      "dataIsNull": false
+    }
+  },
+  "census": {
+    "methodRowsForWorkspace_before": "1",
+    "methodRowsTotal_before": "4",
+    "recoveryTokensTotal_before": "0",
+    "methodRowsForWorkspace_after": "1",
+    "methodRowsTotal_after": "4",
+    "recoveryTokensTotal_after": "0"
+  },
+  "writesOccurred": false
+}
