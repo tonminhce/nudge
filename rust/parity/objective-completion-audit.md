@@ -418,3 +418,34 @@ NOT_MEASURED scenarios, the motion tier's column-header duration (0.075s vs 0.1s
 census's 9 divergences are measured but not closed, and four objective tiers (workflow engine, AI/agents/
 skills/MCP, app behaviour, the remaining pages) have only a census - of which five items are explicit
 CEILINGS whose success frame can only be observed by mutating the read-only reference.
+
+## Refresh 15:31:34Z — the published API ledger reads 21 rows (not 18), and the restore that fixed it
+
+The completion map above said 18 API rows; the PUBLISHED ledger says **21**. Batch BH's publish
+measured 21 (label `2026-12-05-4712b394-seeded`, commits `69a836f7b`/`4712b3946`, both in main), and a
+later consolidation of a duplicated block had put BK's OLDER 18-row measurement back into the file -
+so the ledger was three rows optimistic until it was restored from git history (`9b6d0995`). The rule
+now in `rust/tools/batch/publish.sh`: every generated block must carry exactly one BEGIN and one END
+marker, or the publish refuses to commit; and when two copies exist, the one with the NEWEST LABEL wins,
+not the one that sits later in the file.
+
+**The published 21 rows, all owned:**
+- 3 `root-op-extra` - the reference serves `FileWithSignedUrl!`, `FileUploadTarget!` and
+  `[RecordPermissionsResult!]!` on /metadata only, while the port still registers them on the core
+  transport (`metadata/api/selection.rs:4245`/`:4300`/`:4329`; the core registrations
+  `query/entry/graphql.rs:3940/:3942/:3943` with arms `:3988/:3994/:4014` and SDL
+  `:5177/:5359/:5369`). Owner: the core lane's removal + MC's metadata-plane pins.
+- 18 `rest-route-extra` - the reference cannot route each auth path for ANY method the port registers
+  (`auth/account_tokens.rs:58`/`:62`, `auth/routes.rs:18`-`:21`, `auth/sso.rs:135`,
+  `auth/two_factor.rs:1808`-`:1813`, `auth/workspace_lifecycle.rs:1577`-`:1581`). Owner: the auth lane,
+  with the carrier arms in MC's file - the split is 11 rows on an unarmed carrier root, 5 rows whose
+  blocker is the port's e2e legs expecting a cookie the reference never sets (the token is in the BODY),
+  and 1 row (`/auth/workspace`) that has no root on either side and closes by dropping the registration.
+
+**Still open beyond the API ledger**: the UI tier (`objects` 16/20 on the current tree, `toast` 5,
+`password` 4, plus two NOT_MEASURED scenarios that resolve to the same screenshot as `welcome`), the
+motion tier's column-header duration (0.075s vs 0.1s - one declaration in `record-table.css`), the nine
+census UI/AI/MCP divergences, the workflow tier's TWO divergences (MCP_TOOL dispatch, Handlebars
+resolution - a lane now owns `workflow/**`), and five CEILINGS whose success frames need a product
+decision about a port-side dry-run endpoint. The census is also being extended to the five backend
+surfaces no tier covered: webhooks, events, the job queue, migrations and permission rules.
