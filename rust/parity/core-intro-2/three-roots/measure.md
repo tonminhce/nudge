@@ -128,3 +128,55 @@ core root catalog.
   `Cannot query field "totalCount" on type "SearchResultConnection".` A row derived from a schema dump
   cannot read that as "no reference counterpart". Editing `rust/tools/api-surface-diff.py` to probe
   behaviour stays with meta-converge under its carve-out.
+
+## Merged state against batch BH (2026-12-05, second block)
+
+`origin/main` moved to `4712b394` ("Batch BH: fold the lane tips, publish the measured ledger and the
+gate verdict"; its tracked round-1 chain log carries `HARNESS_RC=0`). This lane merged it as `2046456e`
+after `git merge-tree --write-tree HEAD origin/main` returned rc 0 with no CONFLICT output.
+
+Scope of that merge on the files this block reads:
+`git diff --name-only 7f8e79fc origin/main -- query/entry/graphql.rs query/entry/schema.rs
+metadata/api/service.rs` answers **empty** — batch BH carried `metadata/api.rs`, `metadata/api/handlers.rs`
+and `metadata/api/selection.rs` instead. So the pin inventory re-grepped on the merged tip is unchanged,
+at the same line numbers (`graphql.rs:6308`, `:6674`, `:7411`, `:8887`, `:9355`, `:13367`, `:13419`,
+`:13449`; `schema.rs:1906`, `:1966`), `CORE_ROOT_FIELDS` is still `[&str; 3]` and `CORE_FIELDS` still
+`[&str; 10]`. The crate changed though, so fmt / clippy `-D warnings` / the pins / the full `--lib` are
+re-run on the merged tree rather than inherited from `325ec7f1`.
+
+### Two independent corroborations arrived with BH
+
+- `rust/parity/meta-converge-2/op-extra-placement/CORE-REMOVAL-ANCHORS.md` (meta-converge's own signed
+  two-plane probe) reaches the same placement table this lane published from `probe-two-plane.py`:
+  `recordPermissions` / `createFileUpload` / `completeFileUpload` ABSENT from the reference core plane
+  with the `Cannot query field … on type "Query"/"Mutation"` refusals, served on `/metadata`; and
+  `search` the reverse case — **served** on core (`Field "search" argument "limit" … required`, not a
+  `Cannot query field`), hidden from its own `__schema`. That document names the core lane as the owner
+  of the three removals and states the differ fix suppressed the `search` false row.
+- `rust/parity/coverage-census-2026-12-05/mcp-ai/ref-core-roots.json` records
+  `core_query_count = 116` from a different probe of the same reference, which agrees with this lane's
+  tracked `../search-publication/ref-core-schema-full.json` (`queryCount` 116, `mutationCount` 418).
+
+### The published baseline this fold is expected to move
+
+`rust/UI_PARITY.md` on `4712b394`, inside the `GENERATED api-surface-diff` markers (`:6921`–`:6988`):
+"Rows: **21** (21 API divergences, 0 data-derived), collapsed into **21 groups**", artifact
+`api-surface-diff-2026-12-05-6e7962a1-seeded.json`. Coverage reads `/metadata 477/477` and core
+`/graphql 534/534`; those are reference denominators, so they stay 534/534 after this fold — the
+movement is in the rows, not the coverage table.
+
+The three `op-extra` rows in that table are exactly this block's trio, and the differ anchors them on
+meta-converge's side (`metadata/api/selection.rs:4245` `[RecordPermissionsResult!]!`, `:4300`
+`FileWithSignedUrl!`, `:4329` `FileUploadTarget!`) with `no reference counterpart` on the core plane.
+The remaining 18 are `rest/rest-route-extra`, owned by the auth lane, so the expected movement is
+21 → 18 rows and 21 → 18 groups with `route-extra` untouched.
+
+### Still reported, not fixed here
+
+The `metadata/builders.rs:96` (`SearchResultConnection!`) anchor survives in `rust/UI_PARITY.md` at
+`:13196` and `:13441`, inside two duplicated copies of the same hand-written section (both headings read
+"Core-plane `__schema` residuals that no ledger row scores", at `:13182` and `:13427` of the 14,328-line
+file on `4712b394`). Those are prose, not instrument output, so this lane leaves the splice and the
+de-duplication to whoever owns the ledger file; the re-derived port anchors are in the "Open items"
+section above.
+
