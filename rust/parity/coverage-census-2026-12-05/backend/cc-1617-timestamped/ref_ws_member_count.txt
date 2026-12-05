@@ -1,0 +1,3 @@
+ERROR:  relation "core.workspaceMember" does not exist
+LINE 1: select count(*) from core."workspaceMember";
+                             ^

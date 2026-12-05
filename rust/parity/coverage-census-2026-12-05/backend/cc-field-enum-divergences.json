@@ -1,0 +1,1879 @@
+{
+  "portMeasuredAt": "2026-12-05T17:55:50Z",
+  "referenceMeasuredAt": "2026-12-05T17:55:50Z",
+  "counts": {
+    "shared": 480,
+    "spec_meta_present_in_aggregate_but_absent_per_type": 6,
+    "all_null_types": 160,
+    "partial_null_types": 40,
+    "zero_null_types": 49,
+    "real_field_missing": 0,
+    "real_field_extra": 0,
+    "real_arg_missing": 2,
+    "real_arg_extra": 11,
+    "real_input_missing": 0,
+    "real_input_extra": 4,
+    "real_type_mismatch": 0,
+    "real_input_type_mismatch": 0,
+    "enum_shared": 110,
+    "enum_divergent": 0
+  },
+  "buckets": {
+    "spec_meta_per_type_absent": [
+      {
+        "name": "__Directive",
+        "aggregate_has": true,
+        "port_present": false,
+        "port_field_count": 0,
+        "ref_present": true,
+        "ref_field_count": 7
+      },
+      {
+        "name": "__EnumValue",
+        "aggregate_has": true,
+        "port_present": false,
+        "port_field_count": 0,
+        "ref_present": true,
+        "ref_field_count": 4
+      },
+      {
+        "name": "__Field",
+        "aggregate_has": true,
+        "port_present": false,
+        "port_field_count": 0,
+        "ref_present": true,
+        "ref_field_count": 6
+      },
+      {
+        "name": "__InputValue",
+        "aggregate_has": true,
+        "port_present": false,
+        "port_field_count": 0,
+        "ref_present": true,
+        "ref_field_count": 6
+      },
+      {
+        "name": "__Schema",
+        "aggregate_has": true,
+        "port_present": false,
+        "port_field_count": 0,
+        "ref_present": true,
+        "ref_field_count": 6
+      },
+      {
+        "name": "__Type",
+        "aggregate_has": true,
+        "port_present": false,
+        "port_field_count": 0,
+        "ref_present": true,
+        "ref_field_count": 11
+      }
+    ],
+    "all_null_field_types": [
+      {
+        "name": "AgentChatChannel",
+        "field_count": 9,
+        "null_count": 9
+      },
+      {
+        "name": "AgentChatChannelRole",
+        "field_count": 4,
+        "null_count": 4
+      },
+      {
+        "name": "AgentChatChannelSummary",
+        "field_count": 11,
+        "null_count": 11
+      },
+      {
+        "name": "AgentChatChannelThreadIds",
+        "field_count": 3,
+        "null_count": 3
+      },
+      {
+        "name": "AgentChatEvent",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "AgentChatOpenThreadsSummary",
+        "field_count": 10,
+        "null_count": 10
+      },
+      {
+        "name": "AgentChatThread",
+        "field_count": 13,
+        "null_count": 13
+      },
+      {
+        "name": "AgentChatThreadParticipant",
+        "field_count": 9,
+        "null_count": 9
+      },
+      {
+        "name": "AgentMessage",
+        "field_count": 14,
+        "null_count": 14
+      },
+      {
+        "name": "AgentMessageReactionSummary",
+        "field_count": 4,
+        "null_count": 4
+      },
+      {
+        "name": "AgentRun",
+        "field_count": 18,
+        "null_count": 18
+      },
+      {
+        "name": "AgentRunInsights",
+        "field_count": 6,
+        "null_count": 6
+      },
+      {
+        "name": "AgentRunSummary",
+        "field_count": 3,
+        "null_count": 3
+      },
+      {
+        "name": "AiChatUsage",
+        "field_count": 4,
+        "null_count": 4
+      },
+      {
+        "name": "AiChatUserCreditsUsage",
+        "field_count": 3,
+        "null_count": 3
+      },
+      {
+        "name": "AiSystemPromptPreview",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "ApiKey",
+        "field_count": 7,
+        "null_count": 7
+      },
+      {
+        "name": "ApiKeyToken",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "AppConnection",
+        "field_count": 14,
+        "null_count": 14
+      },
+      {
+        "name": "AppKeyValue",
+        "field_count": 3,
+        "null_count": 3
+      },
+      {
+        "name": "ApplicationAuthorization",
+        "field_count": 11,
+        "null_count": 11
+      },
+      {
+        "name": "ApplicationCapabilityGrant",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "ApplicationConnectedAccountDTO",
+        "field_count": 20,
+        "null_count": 20
+      },
+      {
+        "name": "ApplicationConnectedMemberCount",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "ApplicationConnectionProvider",
+        "field_count": 8,
+        "null_count": 8
+      },
+      {
+        "name": "ApplicationExport",
+        "field_count": 4,
+        "null_count": 4
+      },
+      {
+        "name": "ApplicationHealthCheckResult",
+        "field_count": 4,
+        "null_count": 4
+      },
+      {
+        "name": "ApplicationMonitoring",
+        "field_count": 15,
+        "null_count": 15
+      },
+      {
+        "name": "ApplicationPreferences",
+        "field_count": 4,
+        "null_count": 4
+      },
+      {
+        "name": "ApplicationRegistration",
+        "field_count": 17,
+        "null_count": 17
+      },
+      {
+        "name": "ApplicationRegistrationStats",
+        "field_count": 7,
+        "null_count": 7
+      },
+      {
+        "name": "ApplicationRegistrationVariable",
+        "field_count": 12,
+        "null_count": 12
+      },
+      {
+        "name": "ApprovedAccessDomain",
+        "field_count": 4,
+        "null_count": 4
+      },
+      {
+        "name": "AuthTokens",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "AuthorizeApp",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "AutocompleteResult",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "AvailableWorkspacesAndAccessTokens",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "BillingEndTrialPeriod",
+        "field_count": 5,
+        "null_count": 5
+      },
+      {
+        "name": "BillingPartnerCode",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "BillingPaymentIntent",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "BillingPlan",
+        "field_count": 7,
+        "null_count": 7
+      },
+      {
+        "name": "BillingResourceCreditUsage",
+        "field_count": 11,
+        "null_count": 11
+      },
+      {
+        "name": "BillingSession",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "BillingUpdate",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "CalendarChannel",
+        "field_count": 16,
+        "null_count": 16
+      },
+      {
+        "name": "CampaignAudiencePreviewDTO",
+        "field_count": 8,
+        "null_count": 8
+      },
+      {
+        "name": "CancelMessageCampaignOutputDTO",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "ChannelSyncSuccess",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "ChatStreamCatchupChunks",
+        "field_count": 3,
+        "null_count": 3
+      },
+      {
+        "name": "ClaimableApplicationRegistration",
+        "field_count": 8,
+        "null_count": 8
+      },
+      {
+        "name": "CompleteApplicationFileUploadsResult",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "ConnectedImapSmtpCaldavAccount",
+        "field_count": 5,
+        "null_count": 5
+      },
+      {
+        "name": "CreateApplicationFileUploadsResult",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "CreateApplicationRegistration",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "CreateCalendarEventOutput",
+        "field_count": 5,
+        "null_count": 5
+      },
+      {
+        "name": "CreateEmailGroupChannelOutput",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "DeleteSso",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "DeleteTwoFactorAuthenticationMethod",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "DevelopmentApplication",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "DomainValidRecords",
+        "field_count": 4,
+        "null_count": 4
+      },
+      {
+        "name": "DuplicatedDashboard",
+        "field_count": 6,
+        "null_count": 6
+      },
+      {
+        "name": "DuplicatedMessageList",
+        "field_count": 7,
+        "null_count": 7
+      },
+      {
+        "name": "EditSso",
+        "field_count": 5,
+        "null_count": 5
+      },
+      {
+        "name": "EmailPasswordResetLink",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "EmailingDomain",
+        "field_count": 9,
+        "null_count": 9
+      },
+      {
+        "name": "EnqueueJobResult",
+        "field_count": 3,
+        "null_count": 3
+      },
+      {
+        "name": "EnqueueJobsResult",
+        "field_count": 6,
+        "null_count": 6
+      },
+      {
+        "name": "EnterpriseLicenseInfoDTO",
+        "field_count": 4,
+        "null_count": 4
+      },
+      {
+        "name": "EnterpriseSubscriptionStatusDTO",
+        "field_count": 6,
+        "null_count": 6
+      },
+      {
+        "name": "EventLogQueryResult",
+        "field_count": 3,
+        "null_count": 3
+      },
+      {
+        "name": "EventLogRecord",
+        "field_count": 7,
+        "null_count": 7
+      },
+      {
+        "name": "EventSubscription",
+        "field_count": 4,
+        "null_count": 4
+      },
+      {
+        "name": "File",
+        "field_count": 4,
+        "null_count": 4
+      },
+      {
+        "name": "FileUploadTarget",
+        "field_count": 4,
+        "null_count": 4
+      },
+      {
+        "name": "FileWithSignedUrl",
+        "field_count": 5,
+        "null_count": 5
+      },
+      {
+        "name": "FindAvailableSSOIDP",
+        "field_count": 6,
+        "null_count": 6
+      },
+      {
+        "name": "GenerateResult",
+        "field_count": 6,
+        "null_count": 6
+      },
+      {
+        "name": "GetAuthorizationUrlForSSO",
+        "field_count": 3,
+        "null_count": 3
+      },
+      {
+        "name": "GettingStartedProgress",
+        "field_count": 5,
+        "null_count": 5
+      },
+      {
+        "name": "GettingStartedWorkflow",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "GettingStartedWorkflowPreview",
+        "field_count": 3,
+        "null_count": 3
+      },
+      {
+        "name": "ImapSmtpCaldavConnectionSuccess",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "Impersonate",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "IngestAppMessagesOutput",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "InitiateTwoFactorAuthenticationProvisioning",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "InvalidatePassword",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "InviteSuggestion",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "JobStatus",
+        "field_count": 8,
+        "null_count": 8
+      },
+      {
+        "name": "LogicFunctionExecutionResult",
+        "field_count": 5,
+        "null_count": 5
+      },
+      {
+        "name": "LogicFunctionLogs",
+        "field_count": 3,
+        "null_count": 3
+      },
+      {
+        "name": "LoginToken",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "MarketplaceApp",
+        "field_count": 10,
+        "null_count": 10
+      },
+      {
+        "name": "MarketplaceAppDetail",
+        "field_count": 29,
+        "null_count": 29
+      },
+      {
+        "name": "McpServer",
+        "field_count": 13,
+        "null_count": 13
+      },
+      {
+        "name": "MessageChannel",
+        "field_count": 25,
+        "null_count": 25
+      },
+      {
+        "name": "MessageFolder",
+        "field_count": 10,
+        "null_count": 10
+      },
+      {
+        "name": "MessageSuppression",
+        "field_count": 6,
+        "null_count": 6
+      },
+      {
+        "name": "MessageSuppressionList",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "MetadataTranslation",
+        "field_count": 9,
+        "null_count": 9
+      },
+      {
+        "name": "ObjectRecordCount",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "OnboardingStepNavigation",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "OnboardingStepSuccess",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "PlaceDetailsResult",
+        "field_count": 6,
+        "null_count": 6
+      },
+      {
+        "name": "PreviewMessageCampaignSendOutputDTO",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "PublicApplicationRegistration",
+        "field_count": 7,
+        "null_count": 7
+      },
+      {
+        "name": "PublicCalendarChannel",
+        "field_count": 5,
+        "null_count": 5
+      },
+      {
+        "name": "PublicDomain",
+        "field_count": 5,
+        "null_count": 5
+      },
+      {
+        "name": "PublicWorkspaceData",
+        "field_count": 6,
+        "null_count": 6
+      },
+      {
+        "name": "PublicWorkspaceDataSummary",
+        "field_count": 3,
+        "null_count": 3
+      },
+      {
+        "name": "RecordExport",
+        "field_count": 5,
+        "null_count": 5
+      },
+      {
+        "name": "RecordSharingDTO",
+        "field_count": 7,
+        "null_count": 7
+      },
+      {
+        "name": "RelatedRecordPath",
+        "field_count": 6,
+        "null_count": 6
+      },
+      {
+        "name": "ResendEmailVerificationToken",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "RotateClientSecret",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "RunAgentResult",
+        "field_count": 6,
+        "null_count": 6
+      },
+      {
+        "name": "SdkClientChecksums",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "SendAppChannelMessageOutput",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "SendChatMessageResult",
+        "field_count": 5,
+        "null_count": 5
+      },
+      {
+        "name": "SendEmailOutput",
+        "field_count": 3,
+        "null_count": 3
+      },
+      {
+        "name": "SendEmailViaDomainOutput",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "SendInboxMessageResult",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "SendInvitations",
+        "field_count": 3,
+        "null_count": 3
+      },
+      {
+        "name": "SendMessageCampaignOutputDTO",
+        "field_count": 3,
+        "null_count": 3
+      },
+      {
+        "name": "SetupSso",
+        "field_count": 5,
+        "null_count": 5
+      },
+      {
+        "name": "SignUp",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "Skill",
+        "field_count": 12,
+        "null_count": 12
+      },
+      {
+        "name": "StartWorkspaceSetupChatResult",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "StopImpersonation",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "SubdomainAvailabilityDTO",
+        "field_count": 4,
+        "null_count": 4
+      },
+      {
+        "name": "TimelineActivityType",
+        "field_count": 14,
+        "null_count": 14
+      },
+      {
+        "name": "ToolIndexEntry",
+        "field_count": 9,
+        "null_count": 9
+      },
+      {
+        "name": "TransientToken",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "TriggerAddPeopleToMessageListJobResult",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "TriggerInstallApplicationJobResult",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "TriggerInstallApplicationResult",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "TriggerUninstallApplicationJobResult",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "TriggerUninstallApplicationResult",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "TriggerUpgradeApplicationResult",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "TwoFactorAuthenticationBackupCodeStatus",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "TwoFactorAuthenticationBackupCodes",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "TwoFactorAuthenticationRecoveryCode",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "TwoFactorAuthenticationRecoveryCodeRedemption",
+        "field_count": 3,
+        "null_count": 3
+      },
+      {
+        "name": "TwoFactorAuthenticationRecoveryStatus",
+        "field_count": 3,
+        "null_count": 3
+      },
+      {
+        "name": "UnsubscribeTopic",
+        "field_count": 6,
+        "null_count": 6
+      },
+      {
+        "name": "UsageAnalytics",
+        "field_count": 8,
+        "null_count": 8
+      },
+      {
+        "name": "UsageLimit",
+        "field_count": 13,
+        "null_count": 13
+      },
+      {
+        "name": "UsageQuotaDefinitions",
+        "field_count": 3,
+        "null_count": 3
+      },
+      {
+        "name": "UsageQuotaScopeConsumption",
+        "field_count": 3,
+        "null_count": 3
+      },
+      {
+        "name": "UsageQuotaWithConsumption",
+        "field_count": 14,
+        "null_count": 14
+      },
+      {
+        "name": "ValidatePasswordResetToken",
+        "field_count": 3,
+        "null_count": 3
+      },
+      {
+        "name": "VerifyEmailAndGetLoginToken",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "VerifyTwoFactorAuthenticationMethod",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "WorkspaceAiStats",
+        "field_count": 3,
+        "null_count": 3
+      },
+      {
+        "name": "WorkspaceCompanyEnrichmentResult",
+        "field_count": 5,
+        "null_count": 5
+      },
+      {
+        "name": "WorkspaceCreationDefaultsDTO",
+        "field_count": 2,
+        "null_count": 2
+      },
+      {
+        "name": "WorkspaceFromInviteHash",
+        "field_count": 4,
+        "null_count": 4
+      },
+      {
+        "name": "WorkspaceInvitation",
+        "field_count": 4,
+        "null_count": 4
+      },
+      {
+        "name": "WorkspaceInviteHashValid",
+        "field_count": 1,
+        "null_count": 1
+      },
+      {
+        "name": "WorkspaceMemberApplicationVariables",
+        "field_count": 3,
+        "null_count": 3
+      },
+      {
+        "name": "WorkspaceMigration",
+        "field_count": 2,
+        "null_count": 2
+      }
+    ],
+    "partial_null_field_types": [
+      {
+        "name": "Agent",
+        "field_count": 20,
+        "null_count": 1,
+        "null_fields": [
+          "isCustom"
+        ]
+      },
+      {
+        "name": "Application",
+        "field_count": 35,
+        "null_count": 1,
+        "null_fields": [
+          "defaultRoleId"
+        ]
+      },
+      {
+        "name": "ApplicationRegistrationSummary",
+        "field_count": 4,
+        "null_count": 1,
+        "null_fields": [
+          "sourceType"
+        ]
+      },
+      {
+        "name": "ApplicationVariable",
+        "field_count": 11,
+        "null_count": 1,
+        "null_fields": [
+          "scope"
+        ]
+      },
+      {
+        "name": "BarChartData",
+        "field_count": 12,
+        "null_count": 2,
+        "null_fields": [
+          "groupMode",
+          "layout"
+        ]
+      },
+      {
+        "name": "CollectionHash",
+        "field_count": 2,
+        "null_count": 1,
+        "null_fields": [
+          "collectionName"
+        ]
+      },
+      {
+        "name": "CommandMenuItem",
+        "field_count": 25,
+        "null_count": 2,
+        "null_fields": [
+          "availabilityType",
+          "engineComponentKey"
+        ]
+      },
+      {
+        "name": "ConnectedAccountPublicDTO",
+        "field_count": 19,
+        "null_count": 2,
+        "null_fields": [
+          "scope",
+          "visibility"
+        ]
+      },
+      {
+        "name": "Field",
+        "field_count": 29,
+        "null_count": 2,
+        "null_fields": [
+          "isUIReadOnly",
+          "type"
+        ]
+      },
+      {
+        "name": "FieldEdge",
+        "field_count": 2,
+        "null_count": 1,
+        "null_fields": [
+          "cursor"
+        ]
+      },
+      {
+        "name": "FrontComponent",
+        "field_count": 20,
+        "null_count": 1,
+        "null_fields": [
+          "applicationTokenPair"
+        ]
+      },
+      {
+        "name": "FrontComponentWidgetAvailability",
+        "field_count": 2,
+        "null_count": 1,
+        "null_fields": [
+          "pageLayoutType"
+        ]
+      },
+      {
+        "name": "Index",
+        "field_count": 11,
+        "null_count": 2,
+        "null_fields": [
+          "indexType",
+          "isCustom"
+        ]
+      },
+      {
+        "name": "IndexEdge",
+        "field_count": 2,
+        "null_count": 1,
+        "null_fields": [
+          "cursor"
+        ]
+      },
+      {
+        "name": "LogicFunction",
+        "field_count": 18,
+        "null_count": 1,
+        "null_fields": [
+          "executionMode"
+        ]
+      },
+      {
+        "name": "MinimalView",
+        "field_count": 4,
+        "null_count": 2,
+        "null_fields": [
+          "key",
+          "type"
+        ]
+      },
+      {
+        "name": "Mutation",
+        "field_count": 309,
+        "null_count": 49,
+        "null_fields": [
+          "createCommandMenuItem",
+          "createManyNavigationMenuItems",
+          "createManyViewFieldGroups",
+          "createManyViewGroups",
+          "createNavigationMenuItem",
+          "createOneRole",
+          "createValidationRule",
+          "createViewFieldGroup",
+          "createViewFilterGroup",
+          "createViewGroup",
+          "createWebhook",
+          "deleteCommandMenuItem",
+          "deleteManyNavigationMenuItems",
+          "deleteNavigationMenuItem",
+          "deleteOneRole",
+          "deleteValidationRule",
+          "deleteView",
+          "deleteViewFieldGroup",
+          "deleteViewFilter",
+          "deleteViewFilterGroup",
+          "deleteViewGroup",
+          "deleteViewSort",
+          "deleteWebhook",
+          "destroyView",
+          "destroyViewField",
+          "destroyViewFieldGroup",
+          "destroyViewFilter",
+          "destroyViewFilterGroup",
+          "destroyViewGroup",
+          "destroyViewSort",
+          "resetCommandMenuItem",
+          "trackAnalytics",
+          "updateCommandMenuItem",
+          "updateManyNavigationMenuItems",
+          "updateManyObjects",
+          "updateManyViewGroups",
+          "updateNavigationMenuItem",
+          "updateOneRole",
+          "updateValidationRule",
+          "updateViewFieldGroup",
+          "updateViewFilterGroup",
+          "updateViewGroup",
+          "updateWebhook",
+          "updateWorkspaceMemberRole",
+          "updateWorkspaceMemberSettings",
+          "upsertFieldPermissions",
+          "upsertObjectPermissions",
+          "upsertPermissionFlags",
+          "upsertRowLevelPermissionRules"
+        ]
+      },
+      {
+        "name": "NavigationMenuItem",
+        "field_count": 24,
+        "null_count": 2,
+        "null_fields": [
+          "folderId",
+          "type"
+        ]
+      },
+      {
+        "name": "Object",
+        "field_count": 32,
+        "null_count": 3,
+        "null_fields": [
+          "duplicateCriteria",
+          "isUIReadOnly",
+          "openRecordIn"
+        ]
+      },
+      {
+        "name": "ObjectEdge",
+        "field_count": 2,
+        "null_count": 1,
+        "null_fields": [
+          "cursor"
+        ]
+      },
+      {
+        "name": "ObjectPermission",
+        "field_count": 10,
+        "null_count": 1,
+        "null_fields": [
+          "restrictedFields"
+        ]
+      },
+      {
+        "name": "ObjectRecordsPermissions",
+        "field_count": 11,
+        "null_count": 1,
+        "null_fields": [
+          "restrictedFields"
+        ]
+      },
+      {
+        "name": "PageInfo",
+        "field_count": 4,
+        "null_count": 2,
+        "null_fields": [
+          "endCursor",
+          "startCursor"
+        ]
+      },
+      {
+        "name": "PageLayout",
+        "field_count": 13,
+        "null_count": 1,
+        "null_fields": [
+          "type"
+        ]
+      },
+      {
+        "name": "PageLayoutTab",
+        "field_count": 15,
+        "null_count": 2,
+        "null_fields": [
+          "isOverridden",
+          "layoutMode"
+        ]
+      },
+      {
+        "name": "PageLayoutWidget",
+        "field_count": 20,
+        "null_count": 3,
+        "null_fields": [
+          "gridPosition",
+          "isOverridden",
+          "type"
+        ]
+      },
+      {
+        "name": "PublicConnectionParametersOutput",
+        "field_count": 4,
+        "null_count": 1,
+        "null_fields": [
+          "connectionSecurity"
+        ]
+      },
+      {
+        "name": "Query",
+        "field_count": 163,
+        "null_count": 11,
+        "null_fields": [
+          "accessGroupPropagationProgress",
+          "commandMenuItem",
+          "fields",
+          "getPermissionFlags",
+          "getRole",
+          "getRoles",
+          "navigationMenuItem",
+          "validationRules",
+          "validationRulesReadingField",
+          "webhook",
+          "webhooks"
+        ]
+      },
+      {
+        "name": "Relation",
+        "field_count": 5,
+        "null_count": 1,
+        "null_fields": [
+          "type"
+        ]
+      },
+      {
+        "name": "RowLevelPermissionPredicate",
+        "field_count": 14,
+        "null_count": 1,
+        "null_fields": [
+          "operand"
+        ]
+      },
+      {
+        "name": "RowLevelPermissionPredicateGroup",
+        "field_count": 11,
+        "null_count": 1,
+        "null_fields": [
+          "logicalOperator"
+        ]
+      },
+      {
+        "name": "SettingsMenuItem",
+        "field_count": 11,
+        "null_count": 1,
+        "null_fields": [
+          "scope"
+        ]
+      },
+      {
+        "name": "User",
+        "field_count": 26,
+        "null_count": 3,
+        "null_fields": [
+          "onboardingStatus",
+          "previousOnboardingStatus",
+          "userVars"
+        ]
+      },
+      {
+        "name": "UserWorkspace",
+        "field_count": 13,
+        "null_count": 1,
+        "null_fields": [
+          "permissionFlags"
+        ]
+      },
+      {
+        "name": "View",
+        "field_count": 37,
+        "null_count": 7,
+        "null_fields": [
+          "calendarLayout",
+          "isCustom",
+          "kanbanAggregateOperation",
+          "key",
+          "openRecordIn",
+          "type",
+          "visibility"
+        ]
+      },
+      {
+        "name": "ViewFieldGroup",
+        "field_count": 12,
+        "null_count": 1,
+        "null_fields": [
+          "isOverridden"
+        ]
+      },
+      {
+        "name": "ViewFilter",
+        "field_count": 13,
+        "null_count": 1,
+        "null_fields": [
+          "operand"
+        ]
+      },
+      {
+        "name": "ViewFilterGroup",
+        "field_count": 9,
+        "null_count": 1,
+        "null_fields": [
+          "logicalOperator"
+        ]
+      },
+      {
+        "name": "ViewSort",
+        "field_count": 10,
+        "null_count": 1,
+        "null_fields": [
+          "direction"
+        ]
+      },
+      {
+        "name": "WorkspaceMember",
+        "field_count": 16,
+        "null_count": 4,
+        "null_fields": [
+          "dateFormat",
+          "numberFormat",
+          "openRecordIn",
+          "timeFormat"
+        ]
+      }
+    ],
+    "mutation_null_returns": [
+      {
+        "field": "createCommandMenuItem",
+        "ref_type": "CommandMenuItem!",
+        "ret_name": "CommandMenuItem",
+        "selection_rs_lines": [
+          106,
+          201,
+          2844
+        ]
+      },
+      {
+        "field": "createManyNavigationMenuItems",
+        "ref_type": "[NavigationMenuItem!]!",
+        "ret_name": "NavigationMenuItem",
+        "selection_rs_lines": [
+          379,
+          2998,
+          3480
+        ]
+      },
+      {
+        "field": "createManyViewFieldGroups",
+        "ref_type": "[ViewFieldGroup!]!",
+        "ret_name": "ViewFieldGroup",
+        "selection_rs_lines": [
+          771,
+          805,
+          3126
+        ]
+      },
+      {
+        "field": "createManyViewGroups",
+        "ref_type": "[ViewGroup!]!",
+        "ret_name": "ViewGroup",
+        "selection_rs_lines": [
+          775,
+          857,
+          1301
+        ]
+      },
+      {
+        "field": "createNavigationMenuItem",
+        "ref_type": "NavigationMenuItem!",
+        "ret_name": "NavigationMenuItem",
+        "selection_rs_lines": [
+          379,
+          2998,
+          3480
+        ]
+      },
+      {
+        "field": "createOneRole",
+        "ref_type": "Role!",
+        "ret_name": "Role",
+        "selection_rs_lines": [
+          108,
+          515,
+          908
+        ]
+      },
+      {
+        "field": "createValidationRule",
+        "ref_type": "ValidationRule!",
+        "ret_name": "ValidationRule",
+        "selection_rs_lines": [
+          4605,
+          4614,
+          4621
+        ]
+      },
+      {
+        "field": "createViewFieldGroup",
+        "ref_type": "ViewFieldGroup!",
+        "ret_name": "ViewFieldGroup",
+        "selection_rs_lines": [
+          771,
+          805,
+          3126
+        ]
+      },
+      {
+        "field": "createViewFilterGroup",
+        "ref_type": "ViewFilterGroup!",
+        "ret_name": "ViewFilterGroup",
+        "selection_rs_lines": [
+          773,
+          842,
+          1299
+        ]
+      },
+      {
+        "field": "createViewGroup",
+        "ref_type": "ViewGroup!",
+        "ret_name": "ViewGroup",
+        "selection_rs_lines": [
+          775,
+          857,
+          1301
+        ]
+      },
+      {
+        "field": "createWebhook",
+        "ref_type": "Webhook!",
+        "ret_name": "Webhook",
+        "selection_rs_lines": [
+          4610,
+          4616,
+          4626
+        ]
+      },
+      {
+        "field": "deleteCommandMenuItem",
+        "ref_type": "CommandMenuItem!",
+        "ret_name": "CommandMenuItem",
+        "selection_rs_lines": [
+          106,
+          201,
+          2844
+        ]
+      },
+      {
+        "field": "deleteManyNavigationMenuItems",
+        "ref_type": "[NavigationMenuItem!]!",
+        "ret_name": "NavigationMenuItem",
+        "selection_rs_lines": [
+          379,
+          2998,
+          3480
+        ]
+      },
+      {
+        "field": "deleteNavigationMenuItem",
+        "ref_type": "NavigationMenuItem!",
+        "ret_name": "NavigationMenuItem",
+        "selection_rs_lines": [
+          379,
+          2998,
+          3480
+        ]
+      },
+      {
+        "field": "deleteOneRole",
+        "ref_type": "String!",
+        "ret_name": "String",
+        "selection_rs_lines": [
+          20,
+          3183,
+          3184
+        ]
+      },
+      {
+        "field": "deleteValidationRule",
+        "ref_type": "ValidationRule!",
+        "ret_name": "ValidationRule",
+        "selection_rs_lines": [
+          4605,
+          4614,
+          4621
+        ]
+      },
+      {
+        "field": "deleteView",
+        "ref_type": "Boolean!",
+        "ret_name": "Boolean",
+        "selection_rs_lines": [
+          14,
+          3189,
+          3190
+        ]
+      },
+      {
+        "field": "deleteViewFieldGroup",
+        "ref_type": "ViewFieldGroup!",
+        "ret_name": "ViewFieldGroup",
+        "selection_rs_lines": [
+          771,
+          805,
+          3126
+        ]
+      },
+      {
+        "field": "deleteViewFilter",
+        "ref_type": "ViewFilter!",
+        "ret_name": "ViewFilter",
+        "selection_rs_lines": [
+          774,
+          823,
+          1300
+        ]
+      },
+      {
+        "field": "deleteViewFilterGroup",
+        "ref_type": "Boolean!",
+        "ret_name": "Boolean",
+        "selection_rs_lines": [
+          14,
+          3189,
+          3190
+        ]
+      },
+      {
+        "field": "deleteViewGroup",
+        "ref_type": "ViewGroup!",
+        "ret_name": "ViewGroup",
+        "selection_rs_lines": [
+          775,
+          857,
+          1301
+        ]
+      },
+      {
+        "field": "deleteViewSort",
+        "ref_type": "Boolean!",
+        "ret_name": "Boolean",
+        "selection_rs_lines": [
+          14,
+          3189,
+          3190
+        ]
+      },
+      {
+        "field": "deleteWebhook",
+        "ref_type": "Webhook!",
+        "ret_name": "Webhook",
+        "selection_rs_lines": [
+          4610,
+          4616,
+          4626
+        ]
+      },
+      {
+        "field": "destroyView",
+        "ref_type": "Boolean!",
+        "ret_name": "Boolean",
+        "selection_rs_lines": [
+          14,
+          3189,
+          3190
+        ]
+      },
+      {
+        "field": "destroyViewField",
+        "ref_type": "ViewField!",
+        "ret_name": "ViewField",
+        "selection_rs_lines": [
+          772,
+          780,
+          820
+        ]
+      },
+      {
+        "field": "destroyViewFieldGroup",
+        "ref_type": "ViewFieldGroup!",
+        "ret_name": "ViewFieldGroup",
+        "selection_rs_lines": [
+          771,
+          805,
+          3126
+        ]
+      },
+      {
+        "field": "destroyViewFilter",
+        "ref_type": "ViewFilter!",
+        "ret_name": "ViewFilter",
+        "selection_rs_lines": [
+          774,
+          823,
+          1300
+        ]
+      },
+      {
+        "field": "destroyViewFilterGroup",
+        "ref_type": "Boolean!",
+        "ret_name": "Boolean",
+        "selection_rs_lines": [
+          14,
+          3189,
+          3190
+        ]
+      },
+      {
+        "field": "destroyViewGroup",
+        "ref_type": "ViewGroup!",
+        "ret_name": "ViewGroup",
+        "selection_rs_lines": [
+          775,
+          857,
+          1301
+        ]
+      },
+      {
+        "field": "destroyViewSort",
+        "ref_type": "Boolean!",
+        "ret_name": "Boolean",
+        "selection_rs_lines": [
+          14,
+          3189,
+          3190
+        ]
+      },
+      {
+        "field": "resetCommandMenuItem",
+        "ref_type": "CommandMenuItem!",
+        "ret_name": "CommandMenuItem",
+        "selection_rs_lines": [
+          106,
+          201,
+          2844
+        ]
+      },
+      {
+        "field": "trackAnalytics",
+        "ref_type": "Analytics!",
+        "ret_name": "Analytics",
+        "selection_rs_lines": [
+          62,
+          3201,
+          4335
+        ]
+      },
+      {
+        "field": "updateCommandMenuItem",
+        "ref_type": "CommandMenuItem!",
+        "ret_name": "CommandMenuItem",
+        "selection_rs_lines": [
+          106,
+          201,
+          2844
+        ]
+      },
+      {
+        "field": "updateManyNavigationMenuItems",
+        "ref_type": "[NavigationMenuItem!]!",
+        "ret_name": "NavigationMenuItem",
+        "selection_rs_lines": [
+          379,
+          2998,
+          3480
+        ]
+      },
+      {
+        "field": "updateManyObjects",
+        "ref_type": "[Object!]!",
+        "ret_name": "Object",
+        "selection_rs_lines": [
+          112,
+          409,
+          457
+        ]
+      },
+      {
+        "field": "updateManyViewGroups",
+        "ref_type": "[ViewGroup!]!",
+        "ret_name": "ViewGroup",
+        "selection_rs_lines": [
+          775,
+          857,
+          1301
+        ]
+      },
+      {
+        "field": "updateNavigationMenuItem",
+        "ref_type": "NavigationMenuItem!",
+        "ret_name": "NavigationMenuItem",
+        "selection_rs_lines": [
+          379,
+          2998,
+          3480
+        ]
+      },
+      {
+        "field": "updateOneRole",
+        "ref_type": "Role!",
+        "ret_name": "Role",
+        "selection_rs_lines": [
+          108,
+          515,
+          908
+        ]
+      },
+      {
+        "field": "updateValidationRule",
+        "ref_type": "ValidationRule!",
+        "ret_name": "ValidationRule",
+        "selection_rs_lines": [
+          4605,
+          4614,
+          4621
+        ]
+      },
+      {
+        "field": "updateViewFieldGroup",
+        "ref_type": "ViewFieldGroup!",
+        "ret_name": "ViewFieldGroup",
+        "selection_rs_lines": [
+          771,
+          805,
+          3126
+        ]
+      },
+      {
+        "field": "updateViewFilterGroup",
+        "ref_type": "ViewFilterGroup!",
+        "ret_name": "ViewFilterGroup",
+        "selection_rs_lines": [
+          773,
+          842,
+          1299
+        ]
+      },
+      {
+        "field": "updateViewGroup",
+        "ref_type": "ViewGroup!",
+        "ret_name": "ViewGroup",
+        "selection_rs_lines": [
+          775,
+          857,
+          1301
+        ]
+      },
+      {
+        "field": "updateWebhook",
+        "ref_type": "Webhook!",
+        "ret_name": "Webhook",
+        "selection_rs_lines": [
+          4610,
+          4616,
+          4626
+        ]
+      },
+      {
+        "field": "updateWorkspaceMemberRole",
+        "ref_type": "WorkspaceMember!",
+        "ret_name": "WorkspaceMember",
+        "selection_rs_lines": [
+          561,
+          889,
+          1118
+        ]
+      },
+      {
+        "field": "updateWorkspaceMemberSettings",
+        "ref_type": "Boolean!",
+        "ret_name": "Boolean",
+        "selection_rs_lines": [
+          14,
+          3189,
+          3190
+        ]
+      },
+      {
+        "field": "upsertFieldPermissions",
+        "ref_type": "[FieldPermission!]!",
+        "ret_name": "FieldPermission",
+        "selection_rs_lines": [
+          548,
+          551,
+          993
+        ]
+      },
+      {
+        "field": "upsertObjectPermissions",
+        "ref_type": "[ObjectPermission!]!",
+        "ret_name": "ObjectPermission",
+        "selection_rs_lines": [
+          549,
+          967,
+          3019
+        ]
+      },
+      {
+        "field": "upsertPermissionFlags",
+        "ref_type": "[RolePermissionFlag!]!",
+        "ret_name": "RolePermissionFlag",
+        "selection_rs_lines": [
+          550,
+          960,
+          3071
+        ]
+      },
+      {
+        "field": "upsertRowLevelPermissionRules",
+        "ref_type": "UpsertRowLevelPermissionRulesResult!",
+        "ret_name": "UpsertRowLevelPermissionRulesResult",
+        "selection_rs_lines": []
+      }
+    ],
+    "real_field_missing": [],
+    "real_field_extra": [],
+    "real_arg_missing": [
+      {
+        "type": "Object",
+        "field": "indexMetadatas",
+        "arg": "filter",
+        "ref_type": "IndexFilter!"
+      },
+      {
+        "type": "Object",
+        "field": "indexMetadatas",
+        "arg": "paging",
+        "ref_type": "CursorPaging!"
+      }
+    ],
+    "real_arg_extra": [
+      {
+        "type": "Application",
+        "field": "objects",
+        "arg": "filter",
+        "port_type": "ObjectFilter!"
+      },
+      {
+        "type": "Application",
+        "field": "objects",
+        "arg": "paging",
+        "port_type": "CursorPaging!"
+      },
+      {
+        "type": "ApplicationContent",
+        "field": "fields",
+        "arg": "filter",
+        "port_type": "FieldFilter!"
+      },
+      {
+        "type": "ApplicationContent",
+        "field": "fields",
+        "arg": "paging",
+        "port_type": "CursorPaging!"
+      },
+      {
+        "type": "ApplicationContent",
+        "field": "objects",
+        "arg": "filter",
+        "port_type": "ObjectFilter!"
+      },
+      {
+        "type": "ApplicationContent",
+        "field": "objects",
+        "arg": "paging",
+        "port_type": "CursorPaging!"
+      },
+      {
+        "type": "CommandMenuItem",
+        "field": "frontComponent",
+        "arg": "id",
+        "port_type": "UUID!"
+      },
+      {
+        "type": "Field",
+        "field": "object",
+        "arg": "id",
+        "port_type": "UUID!"
+      },
+      {
+        "type": "GenerateResult",
+        "field": "object",
+        "arg": "id",
+        "port_type": "UUID!"
+      },
+      {
+        "type": "MarketplaceAppDetail",
+        "field": "objects",
+        "arg": "filter",
+        "port_type": "ObjectFilter!"
+      },
+      {
+        "type": "MarketplaceAppDetail",
+        "field": "objects",
+        "arg": "paging",
+        "port_type": "CursorPaging!"
+      }
+    ],
+    "real_input_missing": [],
+    "real_input_extra": [
+      {
+        "type": "CreateViewInput",
+        "input": "isPrivate",
+        "port_type": "Boolean"
+      },
+      {
+        "type": "CreateViewInput",
+        "input": "isSystemSideEffect",
+        "port_type": "Boolean"
+      },
+      {
+        "type": "CreateViewInput",
+        "input": "universalIdentifier",
+        "port_type": "UUID"
+      },
+      {
+        "type": "UpdateViewInput",
+        "input": "isPrivate",
+        "port_type": "Boolean"
+      }
+    ],
+    "real_type_mismatch": [],
+    "real_input_type_mismatch": [],
+    "enum_divergences": [],
+    "port_only_names": [],
+    "ref_only_names": []
+  }
+}
