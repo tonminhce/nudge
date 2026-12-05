@@ -219,3 +219,64 @@ For the folded tip, with `SYNC_UI_PARITY=0` and a redirected `OUT_DIR` on this l
   publishes neither the root nor the types, so hiding them cannot open a `missing` leg, and
   `op-unpublished` requires the reference to declare the root.
 - if the measurement lands anywhere else, that difference is the finding.
+
+## Measured verdict on the folded tip (`847e56a0`, 2026-12-05)
+
+Log `/tmp/ci-search-hide-2026-12-05.log`, per-leg logs in `/tmp/ci-search-hide-2026-12-05/`, ledger
+artifact pair kept in `/tmp/ci-search-hide-2026-12-05/keep/`. `CARGO_TARGET_DIR=/tmp/nudge-target-core-introspection`,
+private redis :6498, `rust/target` untouched, `rust/UI_PARITY.md` untouched (`SYNC_UI_PARITY=0`).
+
+| leg | value |
+| --- | --- |
+| build | `BUILD_RC=0 errors=0`, `LIST_LINES=2702` |
+| pins | **23/23** green, each `running 1 test` + `test result: ok. 1 passed; 0 failed` |
+| clippy | `CLIPPY_RC=0 checking=1 errors=0 warnings=0` under `-D warnings` |
+| fmt | `FMT_RC=0`, log 0 bytes |
+| ledger | `LEDGER2_RC=0` - **22 rows / 22 groups / api 22 / data 0 / gaps 0** |
+| byKind | `op-extra 3` (was 4), `route-extra 19` (unchanged), nothing else |
+| port core roots | `{'Query': 117, 'Mutation': 420}` - the `Query` count fell by exactly one |
+| reference core roots | `{'Query': 116, 'Mutation': 418}` - unchanged |
+| port core types | **667** (was 672), reference core types **656** unchanged |
+| core coverage | args 1296/1296, argOrder 268/268, `/metadata` ops 477/477 |
+
+Every number in the pre-stated expectation landed: `op-extra` 4 -> 3, ledger 23 -> 22 rows and groups,
+port `Query` 118 -> 117, port core types 672 -> 667, gaps 0, data 0, and no new row of any other kind.
+The 3 surviving `core/` rows are the `recordPermissions` / `createFileUpload` / `completeFileUpload`
+trio this lane cannot drop while the shipped front reads them from `/graphql`.
+
+Two instrument facts worth keeping:
+
+- a redirected `OUT_DIR` is not enough on its own. `fidelity_selftest` reads its own inputs from
+  `OUT_DIR` (`differ-fidelity-probe-2026-12-03.json`, `differ-fidelity-dispatch-fixture.rs`, the
+  framing hand-capture, and it walks `api-surface-diff-*-seeded.json` as render fixtures), so the first
+  redirected run failed with `FAIL fidelity selftest: missing live capture`. The canonical
+  `rust/parity/backend/` copies were **copied aside** into `/tmp/ci-ledger-out/`; nothing in the shared
+  directory was written.
+- flip F1 as first written is **not a verdict**. Emptying the field const to `[&str; 0]` collides with
+  the tripwire pin's `assert_eq!` against a `[&str; 1]` literal, so cargo died with
+  `error[E0277]: can't compare [&str; 0] with [&str; 1]` at `graphql.rs:13680` and the leg reported
+  `rc=101 running=0 result_line=NONE` - the test never ran. F2/F3/F4 are real reds
+  (`rc=101` with `test result: FAILED. 0 passed; 1 failed`, each restore leg back to `ok`, dirty 1 -> 0
+  across the `git checkout --`), and F1 is re-derived as a same-length name drift so the file still
+  parses and the red can only come from behaviour.
+
+### F1 re-derived, then measured (phase 4)
+
+The drift form is `CORE_HIDDEN_INTROSPECTION_FIELDS: [&str; 1] = ["search-unpublished-root-name-drift"]`
+- same array length, so the tripwire's `assert_eq!` still compiles and can only fail on content.
+Helper `/tmp/ci-f1b-flip.py` (exact literal replace, refuses unless the line occurs once, prints the
+rewritten line), log stamps `P4_*` in the same file.
+
+| stamp | value |
+| --- | --- |
+| flip proof | `drift_hits=1 dirty=1` on `graphql.rs:5717`, and `compiled=1` in the leg log - the recompile read the flipped tree |
+| hide pin | `rc=101 running=1 failed=1` `test result: FAILED. 0 passed` |
+| the assertion that fired | `graphql.rs:13558` - `the reference publishes 116 core Query roots and none of them is \`search\`: ["search", "recordPermissions"]` |
+| tripwire pin | `rc=101 running=1 failed=1`, `graphql.rs:13680` - `left: ["search-unpublished-root-name-drift"] right: ["search"]` |
+| after revert | `drift_hits=0 dirty=0`, both legs `rc=0 test result: ok. 1 passed` |
+
+So the published `search` root reappears the moment the hidden name stops matching, which is the
+behaviour the pin is for: the hide is driven by the const, not by the catalog or the dispatch. The
+final worktree stamp `P4_DIRTY=1` is this document, edited while the legs ran; `graphql.rs` is clean.
+
+
