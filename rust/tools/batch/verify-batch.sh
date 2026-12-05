@@ -16,7 +16,7 @@ if [ -n "$LETTER" ]; then
   grep -E '^(BUILD_RC|BIN_FRESH|SEED_RC|MEASURE_RC)=' "/tmp/measure-ledger-$LOWER.log" 2>/dev/null
 fi
 echo "== published ledger"
-grep -m1 -o 'Rows: \*\*[0-9]*\*\* ([0-9]* API divergences, [0-9]* data-derived), collapsed into \*\*[0-9]*\*\* groups' rust/UI_PARITY.md
+grep -m1 -o 'Rows: \*\*[0-9]*\*\*' rust/UI_PARITY.md; grep -m1 -o 'collapsed into \*\*[0-9]*\*\* groups' rust/UI_PARITY.md
 awk '/BEGIN GENERATED api-surface-diff/,/END GENERATED api-surface-diff/' rust/UI_PARITY.md | grep -oE '\| (root-op-extra|rest-route-extra|op-extra) ' | sort | uniq -c
 echo "== generated block marker pairs (must be 1/1 each)"
 for kind in api-surface-diff ui-parity-diff motion-parity-diff coverage-census coverage-census-rows front-ui-rows; do
