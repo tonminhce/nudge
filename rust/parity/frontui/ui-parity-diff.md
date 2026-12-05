@@ -94,6 +94,12 @@ the run that measured it, and where in the port's source the difference is produ
 it, and what was probed) is under **Family notes** so a splicer can take just the table. No row is
 `unlocated`: all 11 resolve to a port file:line.
 
+Totals, so a checker does not have to guess which number this file owns: the table above carries the
+**77 legs** of the current capture (`2026-12-05-80d2219b-r2-ui`), broken out by family below and summing
+exactly. The **307**-row figure belongs to the earlier lineage table (the reclassification of the 378 legs
+counted on `b5eeadb8`) and is a different run set — the two totals must not be added, and no reader should
+expect this file to state 307.
+
 | surface | scenario | kind | family | reference | port | port file:line |
 | --- | --- | --- | --- | --- | --- | --- |
 | front-app/auth | password | attribute | input-value-reflection | `attributes.value` carries the typed email on the controlled input | `attributes.value` is the empty string written at mount (property bound, attribute not updated) | `rust/crates/front-app/src/auth.rs:219` |
@@ -106,7 +112,7 @@ it, and what was probed) is under **Family notes** so a splicer can take just th
 | front-app/record-index | objects | style | row-positioning | `position: relative`, insets `0px` | `position: absolute`, insets `0px 8px 32px 0px` | `rust/crates/front-app/assets/style.css:343` |
 | front-app/record-index | objects | style | container-min-width | `min-width: auto` (reaches 1340px through column widths) | `min-width: 1340px` from `--record-min-width` | `rust/crates/front-app/assets/style.css:336` |
 | front-app/record-index | objects | text | container-runtime-style-text | `container.text` includes the CSS text of a `<style>` element the reference injects inside the table container (`[id="record-table-people-..."] div.record-table-column-field-0 { width: ... }`) | no style element inside the container, so the text legs cannot line up | `rust/crates/front-app/src/record_index.rs:5165` |
-| front-app/record-index | objects | data-fixture | created-by-cell-value | created-by cell reads "-" | created-by cell reads "SSystem" (avatar fallback glyph plus the creator label) | `rust/crates/front-app/src/record_index.rs:1737` |
+| front-app/record-index | objects | data-fixture | created-by-cell-value | created-by cell reads "-" — that row stores `createdByName` as a **single space** with a member-backed actor (`6e5b7f0a-8832-4b66-8452-e7f3309ba7d1`) | created-by cell reads "SSystem" (avatar initial `S` plus the creator label) because the port's row still carries the column DEFAULT `'System'` with a NULL member — a SEED difference, not a cell difference; `seed-parity-fixture.py:369`-`:372` now writes `''` with `on conflict do update`, and the empty name reaches the dash through `record_fields.rs:448` then `avatar.rs:199`. If the cell still reads "SSystem" after the seeded re-run, the renderer is the divergence and it is this lane's file | `rust/crates/front-app/src/record_index.rs:1696` |
 
 ## What the 77 legs are made of
 
@@ -201,21 +207,45 @@ two child-text legs. That is why the family is worth fixing before anything else
   reference's table container, so its text leg contains CSS source. A port without runtime style
   injection cannot match that text, and matching it would mean shipping a fake stylesheet element.
   Filed as a mechanism divergence.
-- **created-by-cell-value** — belongs to the fixture owner (`rust/tools/seed-parity-fixture.py`). Read-only
-  census on the two live databases today (port `nudge_ui_parity` / `workspace_arolhryth7zrh8shtzk5jhv0w`,
-  reference `twenty_ref` / `workspace_17jjf9u2w16ju9hkk0noxopgi`, one person row each): the port carries
-  `createdByName='System'` with `createdByWorkspaceMemberId` NULL, the reference carries
-  `createdByName IS NULL` (not the empty string) with the member SET, both `source=MANUAL`. So the value
-  this family measures is data, and the port's database has not been re-seeded since the fixture patch —
-  the row survives until a seed runs against `nudge_ui_parity`.
+- **created-by-cell-value** — belongs to the fixture owner (`rust/tools/seed-parity-fixture.py`). The two
+  legs that produce this family are `selectors.rowFirst.children[4].text` (reference `"-"`, port
+  `"SSystem"`) and the whole-row text leg
+  `selectors.rowFirst.text` (`"BBob Diaz- 7 days ago"` vs `"BBob DiazSSystem7 days ago"`) — the leading
+  `B`/`S` is the avatar fallback glyph, so the port's cell renders the creator label where the reference
+  renders a dash. Read-only census on the two live databases, stated per column so a reader can check it
+  (`psql -tA`, one person row each; port `nudge_ui_parity` / `workspace_arolhryth7zrh8shtzk5jhv0w`,
+  reference `twenty_ref` / `workspace_17jjf9u2w16ju9hkk0noxopgi`):
+
+  | side | `createdBySource` | `createdByName` | member | column default |
+  | --- | --- | --- | --- | --- |
+  | port | `MANUAL` | `'System'` (len 6) | NULL | `'System'::text` |
+  | reference | `MANUAL` | `' '` — **one space**, `is null` false, len 1 | `6e5b7f0a-8832-4b66-8452-e7f3309ba7d1` | `'System'::text` |
+
+  That corrects both earlier readings of the reference row: it is not `''` and it is not NULL, it is a
+  single space, which is what a `-tA` dump shows as a blank field. Both schemas carry the same
+  `'System'` column default, so a seed that omits the column reproduces the port's value regardless of
+  the insert path, and `do nothing` on conflict kept the stale default through every earlier re-seed.
+  `nudge_ui_parity` has still not been seeded by the patched fixture, so the value this family measures is
+  data, and the port's row is the pre-patch one.
   Mechanism, read from source and testable before the run: the port's ACTOR cell takes
   `non_empty_string(value["name"])` (`rust/crates/front-core/src/record_fields.rs:448`, and
-  `non_empty_string` at `:673` filters `""` to `None`), so an empty name and a NULL name are the same
-  input to the renderer, and the empty chip is pinned to the reference's dash at
-  `rust/crates/front-app/src/record_index.rs:6915` (`>-</span>`). Prediction, stated before measuring: a
-  re-seed with the patched fixture closes this family to 0 legs whether it writes `''` or `NULL`. If the
-  post-seed capture still shows anything but the dash, the renderer is the divergence and it moves into
-  this lane's file, not the fixture.
+  `non_empty_string` at `:673` filters `""` to `None` — note it tests `is_empty()`, not `trim()`, so the
+  reference's own `' '` would NOT be filtered here while the reference still renders a dash), so an empty
+  name and a NULL name are the same input to the renderer. The dash itself is produced by the avatar
+  fallback at `rust/crates/front-ui/src/components/avatar.rs:199`-`:201` (`initial.is_empty()` renders
+  `"-"`) and the arm that feeds it is the `CellContent::Chip` view at
+  `rust/crates/front-app/src/record_index.rs:1696`-`:1722`; the behaviour is pinned by the assertion at
+  `rust/crates/front-app/src/record_index.rs:6915` (`>-</span>`). Anchor history worth knowing:
+  `ab016c2f` put `record_index.rs:1635` on this row, which is the column-menu toggle inside the
+  `header-cell-menu-mount` family, not this cell — corrected to `:1696` here. Prediction, stated before
+  measuring: a re-seed with the patched fixture closes this family to 0 legs, because the patch writes
+  `''` (not the reference's `' '`) and `''` is exactly what the port filters. If the post-seed capture
+  still shows anything but the dash, the renderer is the divergence and it moves into this lane's file, not
+  the fixture. One follow-on to watch rather than assume: the fixture never sets
+  `createdByWorkspaceMemberId`, so after the re-seed the port's shape/color seed still comes from the
+  `None` arm (`record_fields.rs:452`-`:456`) while the reference's row is member-backed; no
+  `children[4].attributes.*` leg appears in the current diff, so that difference is invisible to the keys
+  this instrument compares today.
   The instrument could not have measured this on its own: `measure-ui-parity.sh` never seeded
   `nudge_ui_parity` (only `measure-batch-ledger.sh:199` did), so the run now carries a
   `UI_PRE_RUN_CMD` hook that executes between the port boot and the first scenario with
