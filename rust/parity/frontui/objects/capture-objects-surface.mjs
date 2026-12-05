@@ -91,6 +91,27 @@ const report = await session.evaluate(`(() => {
       minWidth: containerStyle.minWidth,
       width: containerStyle.width,
       ...box(container),
+      minWidthRules: [...document.styleSheets].flatMap((sheet) => {
+        let rules = [];
+        try {
+          rules = [...sheet.cssRules];
+        } catch {}
+        return rules
+          .filter((rule) => rule.selectorText && rule.style && rule.style.minWidth)
+          .filter((rule) => {
+            try {
+              return container.matches(rule.selectorText);
+            } catch {
+              return false;
+            }
+          })
+          .map((rule) => ({
+            href: sheet.href ? sheet.href.split('/').pop() : 'inline',
+            selector: rule.selectorText,
+            minWidth: rule.style.minWidth,
+          }));
+      }),
+      inlineStyle: container.getAttribute('style'),
     } : null,
     header: header ? {
       cls: String(header.className).slice(0, 80),

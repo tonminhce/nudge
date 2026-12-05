@@ -6818,8 +6818,12 @@ mod tests {
         };
         let shell = shared_rule(".record-index .record-table {");
         assert!(
-            shell.contains("min-width: var(--record-min-width)") && shell.contains("width: 100%"),
-            "the index shell fills its track and floors at the column sum: {shell}"
+            shell.contains("width: 100%"),
+            "the index shell fills its track: {shell}"
+        );
+        assert!(
+            !shell.contains("min-width"),
+            "the reference's container reads min-width auto and reaches the column sum on its own: {shell}"
         );
         let rows = shared_rule(
             ".record-index .record-table:not(.record-table-skeleton) > .record-table-head,",
