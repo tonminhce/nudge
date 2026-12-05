@@ -769,3 +769,28 @@ fix on `6d7612e6`, with all five pin legs re-run green (`CORE_RC=0`, `CB_RC=0` 2
 `MERGE_RC=0`, `SHOW_RC=0`) and `cargo fmt --all --check` 0 with 0 `Diff in` lines. The lane's deliverable
 now carries exactly one generated marker pair in `ui-parity-diff.md` and **zero** marker literals in
 `2026-12-05-ledger-rows.md`, so the splice cannot read a nested or unbalanced pair from either file.
+
+### The three wasm clippy legs, measured with the gate's own command
+
+A first pass at the wasm legs used `cargo clippy -p <crate> --target wasm32-unknown-unknown
+--all-targets` and reported `nudge-front-core` **101** with 49 error lines ending
+`error: could not compile mio (lib) due to 48 previous errors`, the first of them being `error: This
+wasm target is unsupported by mio (only the WASI and Emscripten wasm targets are supported). If using
+Tokio, disable the net feature.` — a dependency-target complaint, not a lint on lane source. That
+verdict was an artifact of the invocation, not of
+lane code: `rust/tools/gate-batch.sh:53` runs the legs as `-p nudge-front-core … --lib`,
+`-p nudge-front-ui … --lib`, `-p nudge-front-app … --bins`, and `--all-targets` is what pulls the
+native-only dev-dependencies (tokio → mio) that have no `wasm32-unknown-unknown` build. Re-running
+the gate's command verbatim on the pushed tip (`/tmp/fui-gate-wasm-legs.sh`, target dir
+`/tmp/nudge-target-front-ui`, the same `touch` of `lib.rs`/`main.rs` so a warm cache cannot replay a
+pass) gives:
+
+| leg | rc | `^error` lines | `Checking` lines |
+| --- | --- | --- | --- |
+| `nudge-front-core --lib` | 0 | 0 | 1 |
+| `nudge-front-ui --lib` | 0 | 0 | 1 |
+| `nudge-front-app --bins` | 0 | 0 | 1 |
+
+Each leg reports one `Checking` line, which is the gate's own guard against a leg that "passed" by
+rebuilding nothing (`gate-batch.sh:65`-`:68` turns that into rc 99). So the lane's gate-facing picture
+on `14850b8a` is: fmt 0 with 0 diffs, host clippy 0, all three wasm legs 0, five pin legs green.
