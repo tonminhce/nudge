@@ -370,6 +370,10 @@ mod tests {
     fn welcome_plane_rules_match_the_reference_structure() {
         let shared = include_str!("../assets/style.css");
         let markup = include_str!("auth.rs");
+        let product = markup
+            .split("#[cfg(test)]")
+            .next()
+            .unwrap_or(markup);
         assert!(shared.contains(".auth-brand { position: static; width: 48px; height: 80px;"));
         assert!(shared.contains(".auth-brand-inner { position: relative; inset: 0px; width: 48px;"));
         assert!(markup
@@ -378,7 +382,7 @@ mod tests {
         assert!(markup.contains("name=display_name.clone()"));
         assert!(markup.contains("color_seed=workspace_badge_seed(&display_name)"));
         assert!(markup.contains("welcome_heading(&workspace_name.get())"));
-        let sign_up_call = markup
+        let sign_up_call = product
             .split("signUp(")
             .nth(1)
             .map(|rest| &rest[..rest.find(')').unwrap_or(rest.len().min(160))])
@@ -390,7 +394,7 @@ mod tests {
             );
         }
         assert!(
-            !markup.contains("\"workspaceDisplayName\":"),
+            !product.contains("\"workspaceDisplayName\":"),
             "the REST-only workspace display name field is not part of the reference's signUp"
         );
         assert!(shared.contains(".auth-heading-inner { margin: 16px 0; }"));
