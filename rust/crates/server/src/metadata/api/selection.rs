@@ -18209,7 +18209,7 @@ mod tests {
             json!({"kind": "NON_NULL", "name": null, "ofType": {
                 "kind": "LIST", "name": null, "ofType": {
                     "kind": "NON_NULL", "name": null, "ofType": {
-                        "kind": "OBJECT", "name": "RecordPermissionsResult", "ofType": null
+                        "kind": "OBJECT", "name": "RecordPermissionsResult"
                     }
                 }
             }}),
@@ -18224,14 +18224,14 @@ mod tests {
         assert_eq!(
             member_entry(&mutation_answer, "fields", "createFileUpload")["type"],
             json!({"kind": "NON_NULL", "name": null, "ofType": {
-                "kind": "OBJECT", "name": "FileUploadTarget", "ofType": null
+                "kind": "OBJECT", "name": "FileUploadTarget"
             }}),
             "the live reference declares createFileUpload as FileUploadTarget! on /metadata"
         );
         assert_eq!(
             member_entry(&mutation_answer, "fields", "completeFileUpload")["type"],
             json!({"kind": "NON_NULL", "name": null, "ofType": {
-                "kind": "OBJECT", "name": "FileWithSignedUrl", "ofType": null
+                "kind": "OBJECT", "name": "FileWithSignedUrl"
             }}),
             "the live reference declares completeFileUpload as FileWithSignedUrl! on /metadata"
         );
@@ -18262,7 +18262,7 @@ mod tests {
             json!({"kind": "NON_NULL", "name": null, "ofType": {
                 "kind": "LIST", "name": null, "ofType": {
                     "kind": "NON_NULL", "name": null, "ofType": {
-                        "kind": "OBJECT", "name": "WorkspaceInvitation", "ofType": null
+                        "kind": "OBJECT", "name": "WorkspaceInvitation"
                     }
                 }
             }}),
