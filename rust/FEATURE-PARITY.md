@@ -7158,3 +7158,48 @@ block's BEGIN; the fidelity check hardcoded a root COUNT that the port legitimat
 filter that matched no test still exited 0; and a window rule whose thresholds the machine could not
 satisfy starved the whole fleet. The batch orchestration now lives in the repo at
 `rust/tools/batch/` with those rules written down, so a restarted machine does not lose the chain.
+
+### Measured checkpoints (19:02Z, batch BM6 landed - supersedes the 18-row line above)
+
+`origin/main = 316c2363`, published by the canonical batch BM6 gate: `FMT_RC=0`, `CLIPPY_RC=0`,
+`WASM_CLIPPY_RC[nudge-front-core --lib]=0`, `[nudge-front-ui --lib]=0`, `[nudge-front-app --bins]=0`,
+`HARNESS_RC=0` with `HARNESS_RESULT_LINES=11` and **0 `FAILED`**, environment stamps
+`HARNESS_DB_STATE=reachable`, `HARNESS_DB_LOSS_LINES=0`, `HARNESS_REDIS_REFUSALS=0`, and instrument
+stamps `BUILD_RC=0 BIN_FRESH=1 SEED_RC=0 MEASURE_RC=0 LEDGER_MARKERS_OK=1 PUSH_RC=0`.
+
+**API surface: 18 -> 15 rows / 15 groups, still every row `rest-route-extra` in
+`rust/crates/server/src/auth/**`.** Three rows closed by the auth-transport lane's tip `b3fcd917`,
+which is now an ancestor of main (measured with `git merge-base --is-ancestor`). No `dto-field-*`
+or `enum-value-*` row is open, and no `root-op-extra`/`op-extra` row remains either: the API ledger
+is now a single family.
+
+Two instrument corrections that the ledger should carry, not just the commit log:
+
+1. **The harness was not exporting its test environment.** `rust/tools/test-workspace.sh` put four
+   assignments (`TEST_METADATA_REDIS_URL`, `TEST_REDIS_URL`, `NUDGE_REQUIRE_REDIS_TESTS`,
+   `NUDGE_TEST_DATABASE_URL`) in front of a COMMENT line instead of in front of `cargo test`, and
+   the `set -a` / `set +a` pair at lines 137-141 closes allexport before them - so the test process
+   saw none of them. Symptom: 39 env-gated tests panicking `NotPresent` at
+   `permissions/access_group.rs:3120`, `webhook/queue.rs:1178`, `app_billing/credits.rs:440` with
+   every environment stamp green. Fixed by making them a real command prefix; BM5 (red) and BM6
+   (green) are the same tree, so the A/B is the proof.
+2. **CO-3 withdrawn (`d59dc227`).** I claimed the enum-label and field-list classes were unmeasured
+   after reading one lane's ad-hoc capture (`cc-*-schema-metadata.json`, type entries are
+   `kind`+`name`). The instrument is not blind: `api-surface-diff.py:266` `BULK_TYPES` requests
+   `fields / inputFields / enumValues(includeDeprecated) / possibleTypes` over `type_chain(3)` and
+   emits `dto-field-missing/extra/type` and `enum-value-order/missing/extra/deprecated`. The live
+   open question is a COVERAGE denominator (`3802/4562` fields, `357/409` types): are the
+   uncounted fields uncounted because the port declares no such type (legitimate), or because the
+   differ skips a type both sides have (instrument bug). Assigned to the dto-field-parity lane.
+
+Still open at this checkpoint: 15 `rest-route-extra` rows (auth-transport); 23 rows in the
+`GENERATED coverage-census-rows` block, of which CC-19..CC-23 are the missing-declaration cluster
+(meta-converge owns `metadata/api/selection.rs`; the reference field lists it needs are tracked at
+`rust/parity/metadata-missing-types/ref-type-shapes.json`, plus `McpServerTool` =
+`name/description/inputSchema/annotations` and `McpServer.tools -> [McpServerTool!]!`); CC-11..CC-13
+(front-ui / front-ui-2, with the premise correction that the reference FALLS BACK for
+`/settings/workflows|ai-templates|emails` - 1142 nodes / 2256 chars / no headings - while
+`/settings/profile` is the real settings page at 1197 nodes + headings); CO-1 (error envelope,
+re-scoped: the reference DOES write `extensions.subCode` on the expired-token frame, so the contract
+is per-frame, not "absent"); CC-18/CC-24/CC-25 ceilings, now with measured reasons (`core.webhook`
+0 rows; 63 `workflowRun` tables and 0 rows in `twenty_ref`; no dry-run root among 995 roots).
