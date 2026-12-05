@@ -21,13 +21,61 @@ decision rather than a wire change.
 | CC-8 | OPEN-EVIDENCE | `/home` shell — port renders the home page with an **empty document title**; the reference sets a title on the same route | `rust/crates/front-app/src/app.rs` (`/home` route), `views/mod.rs:682` | frontend/UI (shell) lane — set a home page title to match the reference |
 | CC-9 | OPEN | Settings route resolution — `/settings/communications` is in the port `SettingsSection` enum but its content falls through to the first allowed section (Profile); the reference serves this surface at `/settings/emails` | `rust/crates/front-app/src/settings.rs:110-115` (`resolve_settings_section` fallback), slug list `rust/crates/front-core/src/access_context.rs` | frontend/UI (settings) lane — fix the `communications` section resolver (or rename the slug to `emails`) so the route renders its own content |
 
+## Reference core-plane surfaces (confirmed this block, read-only probe)
+
+- **Reference CORE plane (`/graphql`)**: 0 `skill*` roots, 0 `mcp*` roots — the skill/MCP surface
+  lives on the **metadata** plane only (7 skill roots there). Port is the same shape, so **no
+  divergence** on core skill/mcp. Capture: `mcp-ai/ref-core-roots.json`.
+- **Reference CORE plane agent family**: **21** agent roots = 7 entities
+  (`agentChatThread`, `agentChatThreadParticipant`, `agentChatThreadTarget`, `agentMessage`,
+  `agentMessagePart`, `agentMessageReaction`, `agentTurn`) × `findOne`/`findMany` + 7 `GroupBy`.
+  Capture: `mcp-ai/ref-core-roots.json`, `workflow/reach-final.json`.
+
+## CC-10 — agent core-plane ORM family — CLOSED measured-equal (live, both sides)
+
+The coordinator's premise was that the port core plane has **zero** agent entity roots (agents only
+on metadata). A **live** boot of the census-built port on a private port (never `:3040`, never
+`test-workspace.sh`) disproves it:
+
+- Reference core `/graphql` (live): **21** agent roots — 7 entities
+  (`agentChatThread`, `agentChatThreadParticipant`, `agentChatThreadTarget`, `agentMessage`,
+  `agentMessagePart`, `agentMessageReaction`, `agentTurn`) × findMany/findOne + 7 GroupBy.
+  Capture: `mcp-ai/ref-core-roots.json`, `workflow/reach-final.json`.
+- Port core `/graphql` (live `nudge_ui_parity`, :3058): the **identical 21** roots
+  (`sorted(ref)==sorted(port)`, empty diff both directions).
+  Capture: `mcp-ai/port-core-roots.json`.
+- Root generator `query/entry/schema.rs:71-150` builds findMany/findOne/GroupBy/CRUD for **every**
+  workspace object with **no `is_system` filter**; the 7 agent entities are in
+  `STANDARD_OBJECTS` (`standard_objects/definitions.rs:15137`) and are seeded
+  (`standard_objects.rs:948`; live `core.objectMetadata` carries all 7).
+
+This is **not a divergence** — do not add it as an open ledger row. The metadata-plane agent ops the
+coordinator listed (`agentRuns`/`agentChatChannels`/`findManyAgents`/`runAgent`) exist on **both**
+sides AND do not preclude the core-plane ORM entity roots, which also match.
+
+**Related core-plane confirmations (live, both sides):**
+- Port core skill roots = **0**, mcp roots = **0**; reference core skill = **0**, mcp = **0** — the
+  skill/MCP surface is metadata-plane only on both. No divergence. `mcp-ai/port-core-roots.json`,
+  `mcp-ai/ref-core-roots.json`.
+- **`WorkflowRunStatusEnum`** re-verified against a **live port probe** (not the earlier `#[cfg(test)]`
+  fixture): port live = `NOT_STARTED, RUNNING, COMPLETED, FAILED, ENQUEUED, STOPPING, STOPPED` ==
+  reference live, same 7, same order. `mcp-ai/port-core-roots.json`.
+  - Evidence correction: my first pass cited `graphql.rs:8105-8112` + pin `:8756-8766` for the port
+    side; those are inside `#[cfg(test)] mod tests` (`graphql.rs:6139`). The **live** port capture
+    replaces that — the enum is emitted at runtime from the seeded `workflowRun.status` options, so
+    the measured-equal verdict stands, now wire-backed on both sides.
+  - A first `:3057` read of "no workflowRun roots / no enum" was a **query artifact** — a combined
+    `__schema`+`__type` multi-root operation the port parser rejects. A single-root query returns the
+    full set (`workflowRun`, `workflowRuns`, `workflowRunsGroupBy` + CRUD).
+
 ## Newly measured this block (reach-expansion) — NOT divergences, closures
 
-- **`WorkflowRunStatusEnum` now measured-equal**: reference core plane (live `/graphql`)
-  = ENUM with 7 values `NOT_STARTED, RUNNING, COMPLETED, FAILED, ENQUEUED, STOPPING, STOPPED`
-  (`workflow/reach-final.json`, `workflow/reach-deep.json`); port core = same 7
-  (`rust/crates/server/src/query/entry/graphql.rs:8105-8112` + pin `:8756-8766`; filter
-  `schema.rs:1425`). Settles the run-status NOT-MEASURED row without product work.
+- **`WorkflowRunStatusEnum` measured-equal (live both sides)**: reference core (live `/graphql`)
+  = ENUM with 7 values `NOT_STARTED, RUNNING, COMPLETED, FAILED, ENQUEUED, STOPPING, STOPPED`;
+  port core (live boot, `nudge_ui_parity`) = the same 7 in the same order
+  (`mcp-ai/port-core-roots.json`). The earlier `#[cfg(test)]` fixture/pin
+  (`graphql.rs:8105-8112`, `:8756-8766`) is superseded by the live capture. Settles run-status
+  without product work.
 - **Reference action types actually exposed = 23**, matching the port registry exactly
   (`workflow/reach-actiontypes-ref.json`). The `WorkflowActionType` enum is a **metadata-plane**
   type (core `/graphql` __type returns null; `/metadata` returns the 23).
