@@ -12,7 +12,8 @@ The published row is `dtoFields 3802/4562 (83.3%)`, `dtoTypes 357/409 (87.3%)`. 
 units and 52 type units decompose as `703 + 57` fields and `46 + 6` types over 52 `(root, type)`
 pairs touching 20 distinct reference types. One mechanism produces all of it: the port cannot tell
 a client what 52 roots return. Over the roots it *can* link, field-name parity is
-`3802/3802 (100.0%)` on both halves independently — see DT-12.
+`3802/3802 (100.0%)` on both halves independently — see DT-12, and
+`counting-rule-2026-12-06.md` for the line-by-line rule and the 52-pair inventory.
 
 ---
 
