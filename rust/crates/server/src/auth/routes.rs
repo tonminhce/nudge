@@ -9,7 +9,6 @@ use serde_json::json;
 use std::net::SocketAddr;
 
 use super::error::AuthResult;
-use super::middleware::AuthContext;
 use super::service::{self, LoginTokenInput, SignUpInput};
 use super::session::{self, CreationOrigin, SessionRequestContext};
 use crate::state::AppState;
@@ -20,9 +19,6 @@ pub fn router() -> Router<AppState> {
         .route("/auth/tokens", post(auth_tokens))
         .route("/auth/token", post(renew_token))
         .route("/auth/sign-out", post(sign_out))
-        .route("/auth/api-keys", post(create_api_key))
-        .route("/auth/api-keys/token", post(api_key_token))
-        .route("/auth/api-keys/revoke", post(revoke_api_key))
         .route("/auth/apps/client-metadata.json", get(apps_client_metadata))
         .merge(super::two_factor::router())
         .merge(super::account_tokens::router())
@@ -154,68 +150,6 @@ async fn sign_out(
         json!({ "success": true }),
         cookies,
     ))
-}
-
-async fn create_api_key(
-    State(state): State<AppState>,
-    context: AuthContext,
-    Json(input): Json<super::api_keys::CreateApiKeyInput>,
-) -> AuthResult<(StatusCode, Json<serde_json::Value>)> {
-    let workspace_id = super::api_keys::workspace_id_from(&context)?;
-
-    let created = super::api_keys::create_api_key(&state, workspace_id, input).await?;
-
-    Ok((
-        StatusCode::CREATED,
-        Json(json!({
-            "apiKey": {
-                "id": created.id,
-                "name": created.name,
-                "expiresAt": created.expires_at.to_rfc3339(),
-            },
-        })),
-    ))
-}
-
-async fn api_key_token(
-    State(state): State<AppState>,
-    context: AuthContext,
-    Json(input): Json<super::api_keys::ApiKeyTokenInput>,
-) -> AuthResult<Json<serde_json::Value>> {
-    let workspace_id = super::api_keys::workspace_id_from(&context)?;
-
-    let token = super::api_keys::generate_api_key_token(
-        &state,
-        workspace_id,
-        input.api_key_id,
-        match &input.expires_at {
-            Some(raw) => Some(
-                chrono::DateTime::parse_from_rfc3339(raw)
-                    .map_err(|_| {
-                        super::error::AuthError::invalid_input("expiresAt must be an ISO 8601 date")
-                    })?
-                    .with_timezone(&chrono::Utc),
-            ),
-            None => None,
-        },
-    )
-    .await?;
-
-    Ok(Json(json!({ "token": token })))
-}
-
-async fn revoke_api_key(
-    State(state): State<AppState>,
-    context: AuthContext,
-    Json(input): Json<super::api_keys::RevokeApiKeyInput>,
-) -> AuthResult<Json<serde_json::Value>> {
-    let workspace_id = super::api_keys::workspace_id_from(&context)?;
-
-    let revoked = super::api_keys::revoke_api_key(&state, workspace_id, input.id).await?;
-
-    Ok(Json(json!({
-        "apiKey": super::api_keys::api_key_json(&revoked),
-    })))
 }
 
 const CLIENT_SOFTWARE_VERSION: &str = "2.61.0";
@@ -409,6 +343,47 @@ mod tests {
         assert!(
             dispatcher.contains("super::roles::dispatch"),
             "the metadata carrier loses its dispatch target while the REST route is gone"
+        );
+    }
+
+    #[test]
+    fn the_api_key_flows_are_routed_on_the_metadata_plane_only() {
+        let source = include_str!("routes.rs");
+        let product = source.split("#[cfg(test)]").next().expect("product region");
+        let start = product.find("pub fn router()").expect("router");
+        let router = &product[start..start + product[start..].find("\n}").expect("router end")];
+        let dispatcher = include_str!("../metadata/api/handlers.rs");
+        let api_keys = include_str!("api_keys.rs");
+
+        assert!(
+            !router.contains("/auth/api-keys"),
+            "the REST api-key routes must stay dropped: metadata createApiKey, generateApiKeyToken and revokeApiKey carry them"
+        );
+        assert!(!product.contains("async fn create_api_key("));
+        assert!(!product.contains("async fn api_key_token("));
+        assert!(!product.contains("async fn revoke_api_key("));
+        assert!(
+            dispatcher
+                .contains("\"createApiKey\" if !ctx.is_query => create_api_key_root(ctx).await"),
+            "createApiKey loses its dispatch arm while the REST route is gone"
+        );
+        assert!(
+            dispatcher
+                .contains("\"generateApiKeyToken\" if !ctx.is_query => generate_api_key_token_root(ctx).await"),
+            "generateApiKeyToken loses its dispatch arm while the REST route is gone"
+        );
+        assert!(
+            dispatcher
+                .contains("\"revokeApiKey\" if !ctx.is_query => revoke_api_key_root(ctx).await"),
+            "revokeApiKey loses its dispatch arm while the REST route is gone"
+        );
+        assert!(
+            !api_keys.contains("pub struct ApiKeyTokenInput"),
+            "the api-key body DTOs existed only to deserialize the dropped routes"
+        );
+        assert!(
+            !api_keys.contains("pub struct RevokeApiKeyInput"),
+            "the api-key body DTOs existed only to deserialize the dropped routes"
         );
     }
 }

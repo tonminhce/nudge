@@ -90,6 +90,16 @@ VERIFY_EMAIL_QUERY='{"query":"mutation($email: String!, $emailVerificationToken:
 # is where the impersonation flag lives now that the REST authContext node is gone.
 CURRENT_WORKSPACE_QUERY='{"query":"query { currentWorkspace { id } }"}'
 CURRENT_SESSIONS_QUERY='{"query":"query { currentUserSessions { id isImpersonating isCurrent } }"}'
+# The metadata carriers of the dropped REST /auth/api-keys, /auth/api-keys/token,
+# /auth/workspace-invitations/delete, /auth/otp/backup-codes/status and /auth/otp/method/delete
+# routes. The argument names and required-ness are the reference's own schema, read from its
+# validation refusals in ../rust/parity/auth-transport-2/drop-4-2026-12-05/ref-carrier-signatures.txt.
+CREATE_API_KEY_QUERY='{"query":"mutation($input: CreateApiKeyInput!) { createApiKey(input: $input) { id name expiresAt } }","variables":{"input":{"name":"%s","expiresAt":"%s","roleId":"%s"}}}'
+API_KEY_TOKEN_QUERY='{"query":"mutation($apiKeyId: UUID!, $expiresAt: String!) { generateApiKeyToken(apiKeyId: $apiKeyId, expiresAt: $expiresAt) { token } }","variables":{"apiKeyId":"%s","expiresAt":"%s"}}'
+REVOKE_API_KEY_QUERY='{"query":"mutation($input: RevokeApiKeyInput!) { revokeApiKey(input: $input) { id name revokedAt } }","variables":{"input":{"id":"%s"}}}'
+DELETE_INVITATION_QUERY='{"query":"mutation($appTokenId: String!) { deleteWorkspaceInvitation(appTokenId: $appTokenId) }","variables":{"appTokenId":"%s"}}'
+BACKUP_CODE_STATUS_QUERY='{"query":"query { twoFactorAuthenticationBackupCodeStatus { remainingBackupCodeCount } }"}'
+DELETE_TFA_METHOD_QUERY='{"query":"mutation($twoFactorAuthenticationMethodId: UUID!) { deleteTwoFactorAuthenticationMethod(twoFactorAuthenticationMethodId: $twoFactorAuthenticationMethodId) { success } }","variables":{"twoFactorAuthenticationMethodId":"%s"}}'
 
 md_reset_link() {
   meta_post "$(printf "$RESET_LINK_QUERY" "$1")"
@@ -158,6 +168,40 @@ md_renew() {
 
 md_sign_out() {
   meta_post "$(printf "$SIGN_OUT_QUERY" "$1")"
+}
+
+# The metadata carrier of the dropped REST /auth/api-keys route. The root resolves the workspace from
+# the caller's own token and refuses an unresolvable roleId with the reference's not-found frame.
+md_create_api_key() {
+  meta_post "$(printf "$CREATE_API_KEY_QUERY" "$1" "$2" "$3")" "${@:4}"
+}
+
+# The metadata carrier of the dropped REST /auth/api-keys/token route. The root requires expiresAt, so
+# the legs pass the key's own expiry, which is the lifetime the REST handler defaulted to.
+md_api_key_token() {
+  meta_post "$(printf "$API_KEY_TOKEN_QUERY" "$1" "$2")" "${@:3}"
+}
+
+# The metadata carrier of the dropped REST /auth/api-keys/revoke route. The root answers the api-key
+# node directly rather than wrapped in an `apiKey` field the way the REST body did.
+md_revoke_api_key() {
+  meta_post "$(printf "$REVOKE_API_KEY_QUERY" "$1")" "${@:2}"
+}
+
+# The metadata carrier of the dropped REST /auth/workspace-invitations/delete route. The root answers
+# the same bare "success"/"error" string the REST body carried.
+md_delete_invitation() {
+  meta_post "$(printf "$DELETE_INVITATION_QUERY" "$1")" "${@:2}"
+}
+
+# The metadata carrier of the dropped REST /auth/otp/backup-codes/status route.
+md_backup_code_status() {
+  meta_post "$BACKUP_CODE_STATUS_QUERY" "${@:1}"
+}
+
+# The metadata carrier of the dropped REST /auth/otp/method/delete route.
+md_delete_tfa_method() {
+  meta_post "$(printf "$DELETE_TFA_METHOD_QUERY" "$1")" "${@:2}"
 }
 
 error_sub_code() {
@@ -404,15 +448,16 @@ check_value "  roles listed without error" "$([ -z "$(graphql_error_code)" ] && 
 ADMIN_ROLE_ID="$(printf '%s' "$BODY" | grep -o '{"id":"[^"]*","label":"Admin"' | cut -d'"' -f4)"
 check_value "  admin role found" "$([ -n "$ADMIN_ROLE_ID" ] && echo 1 || echo 0)"
 
-post /auth/api-keys "{\"name\":\"e2e key\",\"expiresAt\":\"$plus_one_year\",\"roleId\":\"$ADMIN_ROLE_ID\"}" \
+md_create_api_key "e2e key" "$plus_one_year" "$ADMIN_ROLE_ID" \
   -H "authorization: Bearer $ACCESS_TOKEN"
-check "api key created" 201 "$STATUS"
-API_KEY_ID="$(printf '%s' "$BODY" | grep -o '"apiKey":{"id":"[^"]*"' | cut -d'"' -f6)"
+check "api key created" 200 "$STATUS"
+check_value "  create answered without error" "$([ -z "$(graphql_error_code)" ] && echo 1 || echo 0)"
+API_KEY_ID="$(printf '%s' "$BODY" | grep -o '"createApiKey":{[^}]*}' | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)"
 check_value "  key id present" "$([ -n "$API_KEY_ID" ] && echo 1 || echo 0)"
 
-post /auth/api-keys/token "{\"apiKeyId\":\"$API_KEY_ID\"}" -H "authorization: Bearer $ACCESS_TOKEN"
+md_api_key_token "$API_KEY_ID" "$plus_one_year" -H "authorization: Bearer $ACCESS_TOKEN"
 check "api key token minted" 200 "$STATUS"
-API_KEY_TOKEN="$(extract token)"
+API_KEY_TOKEN="$(md_token_field generateApiKeyToken)"
 check_value "  token present" "$([ -n "$API_KEY_TOKEN" ] && echo 1 || echo 0)"
 
 md_current_user -H "authorization: Bearer $API_KEY_TOKEN"
@@ -423,32 +468,32 @@ md_get_roles -H "authorization: Bearer $API_KEY_TOKEN"
 check "roles with api key token" 200 "$STATUS"
 check_value "  api key reads role rows" "$(printf '%s' "$BODY" | grep -c '"getRoles":\[')"
 
-post /auth/api-keys/revoke "{\"id\":\"$API_KEY_ID\"}" -H "authorization: Bearer $ACCESS_TOKEN"
+md_revoke_api_key "$API_KEY_ID" -H "authorization: Bearer $ACCESS_TOKEN"
 check "api key revoked" 200 "$STATUS"
-check_value "  revokedAt set" "$(printf '%s' "$BODY" | grep -c '"revokedAt":"[^n]')"
+check_value "  revokedAt set" "$(printf '%s' "$BODY" | grep -c '"revokedAt":"[0-9]')"
 
 md_get_roles -H "authorization: Bearer $API_KEY_TOKEN"
 check_value "  revoked api key rejected" "$([ "$(graphql_error_code)" = "FORBIDDEN" ] && echo 1 || echo 0)"
 check_value "  revoked message" "$(printf '%s' "$BODY" | grep -c 'This API Key is revoked')"
 
-post /auth/api-keys "{\"name\":\"expired key\",\"expiresAt\":\"2020-01-01T00:00:00Z\",\"roleId\":\"$ADMIN_ROLE_ID\"}" \
+md_create_api_key "expired key" "2020-01-01T00:00:00Z" "$ADMIN_ROLE_ID" \
   -H "authorization: Bearer $ACCESS_TOKEN"
-check "expired key created" 201 "$STATUS"
-EXPIRED_KEY_ID="$(printf '%s' "$BODY" | grep -o '"apiKey":{"id":"[^"]*"' | cut -d'"' -f6)"
+check "expired key created" 200 "$STATUS"
+EXPIRED_KEY_ID="$(printf '%s' "$BODY" | grep -o '"createApiKey":{[^}]*}' | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)"
 
-post /auth/api-keys/token "{\"apiKeyId\":\"$EXPIRED_KEY_ID\"}" -H "authorization: Bearer $ACCESS_TOKEN"
-check "minting for expired key rejected" 403 "$STATUS"
+md_api_key_token "$EXPIRED_KEY_ID" "$plus_one_year" -H "authorization: Bearer $ACCESS_TOKEN"
+check "minting for expired key rejected" 200 "$STATUS"
 check_value "  expired message" "$(printf '%s' "$BODY" | grep -c 'This API Key has expired')"
 
 in_two_seconds="$(date -u -v+2S "+%Y-%m-%dT%H:%M:%SZ" 2>/dev/null || date -u -d "+2 seconds" "+%Y-%m-%dT%H:%M:%SZ")"
-post /auth/api-keys "{\"name\":\"short lived key\",\"expiresAt\":\"$in_two_seconds\",\"roleId\":\"$ADMIN_ROLE_ID\"}" \
+md_create_api_key "short lived key" "$in_two_seconds" "$ADMIN_ROLE_ID" \
   -H "authorization: Bearer $ACCESS_TOKEN"
-check "short lived key created" 201 "$STATUS"
-SHORT_KEY_ID="$(printf '%s' "$BODY" | grep -o '"apiKey":{"id":"[^"]*"' | cut -d'"' -f6)"
+check "short lived key created" 200 "$STATUS"
+SHORT_KEY_ID="$(printf '%s' "$BODY" | grep -o '"createApiKey":{[^}]*}' | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)"
 
-post /auth/api-keys/token "{\"apiKeyId\":\"$SHORT_KEY_ID\"}" -H "authorization: Bearer $ACCESS_TOKEN"
+md_api_key_token "$SHORT_KEY_ID" "$in_two_seconds" -H "authorization: Bearer $ACCESS_TOKEN"
 check "short lived token minted" 200 "$STATUS"
-SHORT_TOKEN="$(extract token)"
+SHORT_TOKEN="$(md_token_field generateApiKeyToken)"
 
 md_get_roles -H "authorization: Bearer $SHORT_TOKEN"
 check "short lived token works" 200 "$STATUS"
@@ -460,12 +505,14 @@ md_get_roles -H "authorization: Bearer $SHORT_TOKEN"
 check_value "  expired api key rejected" "$([ "$(graphql_error_code)" = "FORBIDDEN" ] && echo 1 || echo 0)"
 check_value "  expired message" "$(printf '%s' "$BODY" | grep -c 'This API Key is expired')"
 
-post /auth/api-keys "{\"name\":\"bad role key\",\"expiresAt\":\"$plus_one_year\",\"roleId\":\"$(uuidgen)\"}" \
+md_create_api_key "bad role key" "$plus_one_year" "$(uuidgen)" \
   -H "authorization: Bearer $ACCESS_TOKEN"
-check "api key with unknown role rejected" 400 "$STATUS"
+check "api key with unknown role rejected" 200 "$STATUS"
+check_value "  unknown role frame" "$(printf '%s' "$BODY" | grep -c 'Could not find flat entity in maps')"
 
-post /auth/api-keys "{\"name\":\"e2e key\",\"expiresAt\":\"$plus_one_year\",\"roleId\":\"$ADMIN_ROLE_ID\"}"
-check "api key creation needs auth" 401 "$STATUS"
+md_create_api_key "e2e key" "$plus_one_year" "$ADMIN_ROLE_ID"
+check "api key creation needs auth" 200 "$STATUS"
+check_value "  unauthenticated without a token" "$([ "$(graphql_error_code)" = "UNAUTHENTICATED" ] && echo 1 || echo 0)"
 
 printf '\n%d checks, %d failures\n' "$results" "$failures"
 
