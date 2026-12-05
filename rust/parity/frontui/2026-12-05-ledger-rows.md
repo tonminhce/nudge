@@ -1,8 +1,8 @@
 
 ## How to splice this file into `rust/UI_PARITY.md`
 
-Measured against the ledger as published: `origin/main` is `69a836f7` (batch BH) and the stale claim is
-still in its `rust/UI_PARITY.md` — `git grep -c 'front-ui-redo' origin/main -- rust/UI_PARITY.md` answers
+Measured against the ledger as published: `origin/main` is `40f29c76` (batch BJ; BH was `69a836f7`) and
+the stale claim is still in its `rust/UI_PARITY.md` — `git grep -c 'front-ui-redo' origin/main -- rust/UI_PARITY.md` answers
 **2** and `git grep -c '85a68c56' origin/main -- rust/UI_PARITY.md` answers **1**. Nothing below assumes a
 splice that has already happened.
 
@@ -11,10 +11,19 @@ marker pair except operation 1, which replaces prose inside the `ui-parity-diff`
 
 | # | operation | ledger location | source section below |
 |---|---|---|---|
-| 1 | **REPLACE** the four-line bullet claiming a second frontend lane (`feature/front-ui-redo`, `.worktrees/front-ui-redo`, `85a68c56`) | inside `BEGIN/END GENERATED ui-parity-diff`, the bullet at the end of the *Instrument state* list | the retraction text is in `rust/parity/frontui/ui-parity-diff.md`, same list |
+| 1 | **REPLACE** the five-line bullet claiming a second frontend lane (`feature/front-ui-redo`, `.worktrees/front-ui-redo`, `85a68c56`) — verbatim target and replacement text below | inside `BEGIN/END GENERATED ui-parity-diff`, the last bullet of the *Instrument state* list (`origin/main` `rust/UI_PARITY.md:7559`–`:7563`, immediately before the blank line and `## Next block`) | the retraction text is in `rust/parity/frontui/ui-parity-diff.md`, same list |
 | 2 | **REPLACE** *The created-by cell … the actor name is trimmed* | the section heading reads `### The created-by cell (front-ui lane, 2026-12-05) — the actor name is trimmed; the two-sided bytes are measured` | *The created-by cell … rendered raw* |
 | 3 | **REPLACE** *The motion tier — `GENERATED motion-parity-diff`* (the version whose table reads 11/11/11/21 and whose last paragraph says the build window was closed) | the section ending before *The objects family* | *The motion tier* |
-| 4 | **ADD** two sections: *The Tier 3 / Tier 4 census divergences* + *The command menu's ARIA* + *The file-upload and record-permissions plane* + *The name cell opens the full record page* | after the motion section | those four headings |
+| 4 | **ADD** five sections: *The Tier 3 / Tier 4 census divergences* + *The command menu's ARIA* + *The file-upload and record-permissions plane* + *The name cell opens the full record page* + *The flip proof for the census rows* | after the motion section | those five headings |
+
+**Operation 1, verbatim.** The five lines to delete (`git show origin/main:rust/UI_PARITY.md`, lines
+7559–7563) begin `- A second frontend lane exists on another session (` and end `Any fold has to decide
+which animation tier is canonical before merging.`. Replace all five with:
+
+> One frontend lane is measured here: `feature/front-ui` (worktree `.worktrees/front-ui`). The lane
+> `feature/front-ui-redo`, its worktree, and the commit `85a68c56` **do not exist on this machine**
+> (`git cat-file -t 85a68c56` fails), so nothing in this ledger was measured against that tree; the
+> motion block above and the tables below are the `feature/front-ui` measurements and are canonical.
 
 The *The caret colour* section below is **already published** in the ledger's `ui-parity-diff` block
 (heading *The caret colour (front-ui lane, 2026-12-05) — the Tier 3 census row, closed on a two-sided
