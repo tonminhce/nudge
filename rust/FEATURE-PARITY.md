@@ -7395,3 +7395,12 @@ Checks that must be honoured when reading any number above
 differ regressed, fewer than 13 means rows vanished without being closed. `bash
 rust/tools/ledger-state-audit.sh` prints which tiers still carry no state, and today it says the
 frontend, motion and app-behavior tiers (items 2-4 of the objective) are narrative, not measured.
+
+### 13-vs-15 resolved by binary provenance (19:22Z)
+The re-measure printed 15 `route-extra` rows instead of the predicted 13. Evidence: the
+measurement uses `rust/target/debug/nudge-server`, whose mtime is `2026-12-06T02:12:03`
+and the removed path string `/auth/workspace-invitations` still appears inside that binary
+(1 hits), while the working tree has 0 such `.route()`
+registrations. So the extra rows came from a STALE BINARY, not from a differ regression: the
+instrument is fine, the artifact is invalid for the current tree. Rule for the next run: read
+BUILD_RC and BIN_FRESH from the measure log before trusting any Rows count.
