@@ -1449,6 +1449,9 @@ pub async fn dispatch_public(
         GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD => {
             get_auth_tokens_from_login_token(state, selection, variables).await
         }
+        "getAuthTokensFromSSOExchangeToken" => {
+            get_auth_tokens_from_sso_exchange_token_root(state, selection, variables).await
+        }
         CHECK_USER_EXISTS_FIELD => check_user_exists(state, selection, variables).await,
         GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD => {
             get_login_token_from_credentials(state, selection, variables).await
@@ -2330,6 +2333,47 @@ async fn get_auth_tokens_from_login_token(
             issued.access_token,
             issued.refresh_token,
             state.config.access_token_expires_in_secs,
+            state.config.refresh_token_expires_in_secs,
+        ),
+    }))
+}
+
+async fn get_auth_tokens_from_sso_exchange_token_root(
+    state: &AppState,
+    selection: &FieldSelection,
+    variables: &Value,
+) -> Result<Value, GraphQlError> {
+    let plain_token = public_argument_text(selection, variables, "ssoExchangeToken")
+        .filter(|value| !value.trim().is_empty())
+        .ok_or_else(|| GraphQlError::user_input("ssoExchangeToken is required"))?;
+
+    let consumed = crate::auth::sso::flow::consume_sso_exchange_token(state, &plain_token)
+        .await
+        .map_err(|error| auth_graphql_error(&error))?;
+
+    let access_token = crate::auth::tokens::issue_workspace_agnostic_token(
+        state,
+        consumed.user_id,
+        consumed.auth_provider,
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?;
+
+    let refresh_token = crate::auth::tokens::issue_refresh_token(
+        state,
+        consumed.user_id,
+        None,
+        consumed.auth_provider,
+        crate::auth::jwt_service::TokenType::WorkspaceAgnostic,
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(json!({
+        "tokens": token_pair_node(
+            access_token,
+            refresh_token,
+            state.config.workspace_agnostic_token_expires_in_secs,
             state.config.refresh_token_expires_in_secs,
         ),
     }))
@@ -7560,6 +7604,39 @@ mod tests {
         );
 
         cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn sso_exchange_root_reaches_its_arm_and_carries_the_reference_refusal_frame() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the sso-exchange test state");
+
+        let query = r#"mutation sso { getAuthTokensFromSSOExchangeToken(ssoExchangeToken: "not-a-real-exchange-token") { tokens { accessOrWorkspaceAgnosticToken { token } } } }"#;
+        let selected = selected_root(query);
+        let payload = dispatch_public(&state, &selected.field, &json!({})).await;
+
+        assert!(
+            payload.data.is_none(),
+            "getAuthTokensFromSSOExchangeToken must reach its arm, not the public fallthrough: {:?}",
+            payload.data
+        );
+        let error = payload
+            .errors
+            .first()
+            .expect("an unresolvable ssoExchangeToken must be refused by the arm");
+        assert_eq!(error.code, "BAD_USER_INPUT");
+        assert_eq!(error.message, "Invalid SSO exchange token");
+        assert_eq!(error.extensions["subCode"], json!("INVALID_INPUT"));
     }
 
     #[tokio::test]
