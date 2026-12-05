@@ -129,6 +129,9 @@ target dir:
                    auth/error.rs, auth/workspace_lifecycle.rs, query/entry/rest.rs, query/entry/graphql.rs)
     FMT_RC=0      (cargo fmt --all --check)
 
-The whole `metadata::api` module pass and the flip legs for the new helper are **not yet run** — a
-canonical harness took the window at 2026-12-05T20:57:55Z (`WINDOW harness=2 batch=1`, driver exited 3
-without touching the database), so no claim is made for them. Full write-up in `CENSUS.md` section (q).
+The whole `metadata::api` module pass and the flip legs for the new helper were run after that note,
+once the canonical harness released the window at 2026-12-05T21:04:35Z: the module passes on the
+pushed tree (`META2_RC=0`, `422 passed; 0 failed`) once the driver exports the two redis names the
+harness itself exports, and the three flip legs each produce `rc=101` from a single changed product
+value. The first module attempt's seven reds were my driver's missing environment; both the mechanism
+and the control are written up in `CENSUS.md` sections (r) and (s).

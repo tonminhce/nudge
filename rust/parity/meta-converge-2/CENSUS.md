@@ -1561,9 +1561,63 @@ moved to `carrier-anchors-2026-12-06.md`. The `///` count went 96 to 59, which i
 `316c2363` baseline, so no comment that predates this branch was touched and none of my own survived.
 
 Still open at the time of writing, because a canonical harness took the window at 20:57:55Z
-(`WINDOW harness=2 batch=1`, so the db driver refused to run):
+(`WINDOW harness=2 batch=1`, so the db driver refused to run) — the first two are closed in sections
+(r) and (s) below:
 
 - the whole `metadata::api` module pass over these fourteen carrier sites (pins leg and clippy are
   measured green: 288 passed / 0 failed, `CLIPPY_RC=0`);
 - flip legs for the new helper, so the frame pin is proven non-vacuous the way the other CO-1 pins are;
 - the `stopImpersonation` restore-session ceiling and the `INVALID_CONFIGURATION` reference frame.
+
+## r) The module pass, and why its first red was not a code verdict
+
+First run on the pushed tree `f6ed7760`, window measured open (`harness=0 batch=0`, `DBLOSS=0`, so
+not the lane-races-a-gate class): `META_RC=101`, `415 passed; 7 failed`. Every one of the seven is my
+driver's environment, not the code:
+
+- four legs (`sign_in_and_login_token_exchange…`, `…password_reset_link…`, `…send_invitations…`,
+  `the_seven_auth_carriers…`) panicked with `Connection refused (os error 61)` because
+  `query/runner/test_support.rs:22` reads `TEST_REDIS_URL` and falls back to the literal
+  `redis://127.0.0.1:6397` when it is unset; the same run recorded `LISTENER_6397=0`, so nothing
+  binds that port.
+- three legs (`events.rs:825`, `service.rs:12816`, `service.rs:12956`) failed on
+  `VarError::NotPresent`: `metadata::api::events.rs:824` and `metadata/api/service.rs:4043` do
+  `.expect("test-workspace.sh configures metadata token Redis")` on `TEST_METADATA_REDIS_URL`.
+  Four plus three is exactly seven.
+
+The canonical harness exports both names at `rust/tools/test-workspace.sh:216-217`; my first driver
+exported only `NUDGE_TEST_DATABASE_URL`. Control re-run with the two names read through
+`pg-shared.sh`'s `nudge_redis_url_live` (the shared `infra-redis-1`, no redis of my own, no literal
+port), same tree, same filter, `-j 1`:
+
+    META2_RC=0   test result: ok. 422 passed; 0 failed; 2335 filtered out; finished in 53.81s
+    REFUSALS=0   NOTPRESENT=0   DBLOSS=0   LISTENER_6397=0
+
+so the whole `metadata::api` module, including the fourteen rewritten carriers, passes on the pushed
+tree. `CLIPPY_RC=0` (`-j 1 -p nudge-server --lib -- -D warnings`) and `FMT_RC=0` (`cargo fmt --all
+--check`) hold on the same commit.
+
+## s) Flip legs: the frame pin and the validation pin both bite
+
+Three single-value flips, each reverted before the next, `CLEAN_TREE=0` after the suite:
+
+| flip | changed value | result | what it proves |
+| --- | --- | --- | --- |
+| F1 | `missing_token_refusal` body back to a bare `GraphQlError::unauthenticated("Missing authentication token")` | `FLIP_RC=101`, panic `handlers.rs:9865` | the subCode reaches the carriers only through the mapper |
+| F2b | `metadata/api.rs:93` `"subCode": "UNAUTHENTICATED"` to `"XNAUTHENTICATED"` | `F2B_CARRIER_RC=101`, `F2B_MAPPER_RC=101` (39 passed / 1 failed) | the carrier frame is literally produced at that line, and the plane's own mapper pin is non-vacuous for the value too |
+| F3 | `metadata/api/selection.rs:12977` `"Unknown argument"` to `"Unknownd argument"` | `FLIP_RC=101`, panic `handlers.rs:9887` | the rewritten leg reads the product message, it is not a canned string |
+
+F2b's panic shows the flipped value inside the served frame (`left: … "subCode": String("XNAUTHENTICATED")`)
+against the literal expectation (`right: … "subCode": String("UNAUTHENTICATED")`), so the assertion is a
+literal comparison rather than something derived from the helper it tests. A control run after the
+revert gives `CONTROL_REVERT_RC=0`, `test result: ok. 1 passed; 0 failed`.
+
+Two mis-reads in my own first pass, recorded because they cost a cycle each:
+
+- `COMPILE_ERR=1` on F1 and F3 was cargo's own `error: test failed, to rerun pass` notice, not an
+  `error[E…]` line. The counts became meaningful only after grepping `^error\[E`.
+- The first F2 attempt asserted one occurrence of `"subCode": "UNAUTHENTICATED",` and failed with
+  `anchor count=3` (the early return, the `"UNAUTHENTICATED"` arm at :101, and a test's expected json at
+  :1663). The python aborted, nothing was written, and the `FLIP_RC=0` it printed was a run of the
+  unflipped tree — a clean-tree control, not a no-bite verdict. The corrected driver checks
+  `git diff --name-only` before reading any rc.
