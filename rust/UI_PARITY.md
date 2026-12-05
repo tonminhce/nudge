@@ -9654,6 +9654,12 @@ literal in the reference's CSS. It occurs there exactly once and it is a colour
 (`--t-color-transparent-brown1:#91110002`). Every stacked-surface claim needs either a mounted-node capture
 or the sheet rule plus its inline override — a substring count in a stylesheet is neither.
 <!-- END GENERATED front-ui-rows -->
+
+<!-- BEGIN GENERATED dto-field-rows -->
+<!-- END GENERATED dto-field-rows -->
+
+<!-- BEGIN GENERATED workflow-rows -->
+<!-- END GENERATED workflow-rows -->
 <!-- BEGIN GENERATED coordinator-rows -->
 ## Open tasks the coordinator owns (measured two-sided, filed by the lane that measured them)
 
