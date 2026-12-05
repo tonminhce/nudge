@@ -13561,7 +13561,9 @@ mod tests {
         );
         assert!(
             names.contains(&"recordPermissions"),
-            "a root the reference only refuses at validation must stay published: {names:?}"
+            "the reference hides recordPermissions from core publication and from validation, but the \
+             shipped front still reads it from /graphql, so the hide list may not widen past search: \
+             {names:?}"
         );
 
         let declared = answer_type_names(&schema);

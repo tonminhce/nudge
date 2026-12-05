@@ -121,6 +121,44 @@ three roots are already armed on the port's metadata plane (`metadata/api/servic
 `field_entry` publication, which needs `front-app/**` and the rest of `front-core/src/file_upload.rs`
 - neither is this lane's file.
 
+## The complete published universe, measured after the first pass
+
+`probe-schema-full.py` (same directory, output `ref-core-schema-full.json`) takes the whole
+`__schema` answer instead of a named subset, because the brief's `introspection` row cannot be closed
+against a list the probe never enumerated.
+
+| leg | live reference |
+| --- | --- |
+| `/graphql` published types | **664** - 173 OBJECT, 455 INPUT_OBJECT, 23 ENUM, 13 SCALAR |
+| `/graphql` root fields | **116** Query, **418** Mutation |
+| `/metadata` published types | **730** |
+| types on both planes | **31** (`Query`, `Mutation`, `PageInfo`, `DateTime`, `ConnectionCursor`, `UUID`, `JSON`, `WorkspaceMember`, the 8 `__*` meta types, 5 scalars, …) |
+
+So the two planes are near-disjoint (633 core-only, 699 metadata-only). Any type name outside those
+664 is invisible to the ledger, since the differ has no `type-extra` leg.
+
+Where the 11 hidden-on-core names actually went:
+
+| name | on `/metadata`? | meaning |
+| --- | --- | --- |
+| `FileUploadTarget`, `FileWithSignedUrl`, `RecordPermissionsResult`, `RecordTargetInput` | **yes** | a plane move - the root belongs on `/metadata`, so the type moved with it |
+| `SearchRecord`, `SearchResultConnection`, `SearchResultEdge`, `SearchResultPageInfo`, `SearchResultType`, `ObjectRecordFilterInput` | **no** | hidden from introspection on *both* planes while `search` still executes on core |
+| `RecordPermissionsInput` | **no** | the reference declares no such type anywhere - my first probe guessed the name |
+
+Corrections this enumeration forced:
+
+- the port already names the enum `WorkflowRunStatusEnum` (`query/entry/graphql.rs:8739`), the same
+  name the reference publishes, so the `Enum`-suffix family is not a divergence;
+- the port already types cursors as `ConnectionCursor` (`query/entry/graphql.rs:4697-4698`, pinned at
+  `:13977`), so the residual recorded against the earlier lane run is closed;
+- `recordPermissions` is hidden on core *publication* too, not merely refused at validation, so the
+  pin message in `the_core_schema_hides_the_search_family…` now says why the port still publishes it
+  (the shipped front reads it from `/graphql`) instead of implying the reference publishes it;
+- the remaining port-side extra that no ledger leg scores is `User`
+  (`query/entry/graphql.rs:5421`): the reference core publishes no type containing `User` at all
+  (`user-ish core: []`), it is metadata-only. `ObjectRecordFilterInput` was the second such name and
+  this change removes it.
+
 ## Expectation stated before measuring
 
 For the folded tip, with `SYNC_UI_PARITY=0` and a redirected `OUT_DIR` on this lane's own port:
