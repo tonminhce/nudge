@@ -1,0 +1,45 @@
+# reference carrier-root arg contract, validation-frame oracle, 2026-12-06T02:16:00Z
+# oracle: Unknown argument = arg absent | is required = arg present+required | cannot represent = arg present, wrong type | Field X doesn't exist = root absent
+
+signUp  no-args -> 200 GRAPHQL_VALIDATION_FAILED: Field "signUp" argument "email" of type "String!" is required, but it was not provided. | GRAPHQL_VALIDATION_FAILED: Field "signUp" argument "password" of type "String!" is required, but it was not provided.
+   arg email                        known=True  GRAPHQL_VALIDATION_FAILED: String cannot represent a non string value: 12345 | GRAPHQL_VALIDATION_FAILED: Field "signUp" argument "password" of type "String!" is required, but it was not provided.
+   arg password                     known=True  GRAPHQL_VALIDATION_FAILED: String cannot represent a non string value: 12345 | GRAPHQL_VALIDATION_FAILED: Field "signUp" argument "email" of type "String!" is required, but it was not provided.
+   arg locale                       known=True  GRAPHQL_VALIDATION_FAILED: String cannot represent a non string value: 12345 | GRAPHQL_VALIDATION_FAILED: Field "signUp" argument "email" of type "String!" is required, but it was not provided. | GRAPHQL_VALIDATION_FAILED: Field "
+   arg workspaceDisplayName         known=False GRAPHQL_VALIDATION_FAILED: Unknown argument "workspaceDisplayName" on field "Mutation.signUp". | GRAPHQL_VALIDATION_FAILED: Field "signUp" argument "email" of type "String!" is required, but it was not provided. | GRAPHQL_VALIDATI
+   arg workspaceName                known=False GRAPHQL_VALIDATION_FAILED: Unknown argument "workspaceName" on field "Mutation.signUp". | GRAPHQL_VALIDATION_FAILED: Field "signUp" argument "email" of type "String!" is required, but it was not provided. | GRAPHQL_VALIDATION_FAIL
+   arg captchaToken                 known=True  GRAPHQL_VALIDATION_FAILED: String cannot represent a non string value: 12345 | GRAPHQL_VALIDATION_FAILED: Field "signUp" argument "email" of type "String!" is required, but it was not provided. | GRAPHQL_VALIDATION_FAILED: Field "
+   arg verifyEmailRedirectPath      known=True  GRAPHQL_VALIDATION_FAILED: String cannot represent a non string value: 12345 | GRAPHQL_VALIDATION_FAILED: Field "signUp" argument "email" of type "String!" is required, but it was not provided. | GRAPHQL_VALIDATION_FAILED: Field "
+   arg affiliatePartnerName         known=True  GRAPHQL_VALIDATION_FAILED: String cannot represent a non string value: 12345 | GRAPHQL_VALIDATION_FAILED: Field "signUp" argument "email" of type "String!" is required, but it was not provided. | GRAPHQL_VALIDATION_FAILED: Field "
+   arg input                        known=False GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.signUp". | GRAPHQL_VALIDATION_FAILED: Field "signUp" argument "email" of type "String!" is required, but it was not provided. | GRAPHQL_VALIDATION_FAILED: Fiel
+   arg origin                       known=False GRAPHQL_VALIDATION_FAILED: Unknown argument "origin" on field "Mutation.signUp". | GRAPHQL_VALIDATION_FAILED: Field "signUp" argument "email" of type "String!" is required, but it was not provided. | GRAPHQL_VALIDATION_FAILED: Fie
+   frag AvailableWorkspacesAndAccessTokens FORBIDDEN/SIGNUP_DISABLED: New workspace setup is disabled
+   frag ApiKeyDenied                 GRAPHQL_VALIDATION_FAILED: Unknown type "ApiKeyDenied".
+   frag AuthTokensAndWorkspace       GRAPHQL_VALIDATION_FAILED: Unknown type "AuthTokensAndWorkspace".
+
+signUpInNewWorkspace  no-args -> 200 UNAUTHENTICATED/UNAUTHENTICATED: Missing authentication token
+   arg workspaceName                known=False GRAPHQL_VALIDATION_FAILED: Unknown argument "workspaceName" on field "Mutation.signUpInNewWorkspace".
+   arg workspaceDisplayName         known=False GRAPHQL_VALIDATION_FAILED: Unknown argument "workspaceDisplayName" on field "Mutation.signUpInNewWorkspace".
+   arg checkUserExistsRedirectPath  known=False GRAPHQL_VALIDATION_FAILED: Unknown argument "checkUserExistsRedirectPath" on field "Mutation.signUpInNewWorkspace".
+   arg hosting                      known=False GRAPHQL_VALIDATION_FAILED: Unknown argument "hosting" on field "Mutation.signUpInNewWorkspace".
+   arg captchaToken                 known=False GRAPHQL_VALIDATION_FAILED: Unknown argument "captchaToken" on field "Mutation.signUpInNewWorkspace".
+   arg input                        known=True  GRAPHQL_VALIDATION_FAILED: Expected value of type "SignUpInNewWorkspaceInput", found 12345.
+   frag SignUp                       UNAUTHENTICATED/UNAUTHENTICATED: Missing authentication token
+   frag AvailableWorkspacesAndAccessTokens GRAPHQL_VALIDATION_FAILED: Fragment cannot be spread here as objects of type "SignUp" can never be of type "AvailableWorkspacesAndAccessTokens".
+   frag ApiKeyDenied                 GRAPHQL_VALIDATION_FAILED: Unknown type "ApiKeyDenied".
+
+updateWorkspace  no-args -> 200 GRAPHQL_VALIDATION_FAILED: Field "updateWorkspace" argument "data" of type "UpdateWorkspaceInput!" is required, but it was not provided.
+   arg input                        known=False GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.updateWorkspace". | GRAPHQL_VALIDATION_FAILED: Field "updateWorkspace" argument "data" of type "UpdateWorkspaceInput!" is required, but it was not provided.
+   arg id                           known=False GRAPHQL_VALIDATION_FAILED: Unknown argument "id" on field "Mutation.updateWorkspace". | GRAPHQL_VALIDATION_FAILED: Field "updateWorkspace" argument "data" of type "UpdateWorkspaceInput!" is required, but it was not provided.
+   arg displayName                  known=False GRAPHQL_VALIDATION_FAILED: Unknown argument "displayName" on field "Mutation.updateWorkspace". | GRAPHQL_VALIDATION_FAILED: Field "updateWorkspace" argument "data" of type "UpdateWorkspaceInput!" is required, but it was not provid
+   arg newDisplayName               known=False GRAPHQL_VALIDATION_FAILED: Unknown argument "newDisplayName" on field "Mutation.updateWorkspace". | GRAPHQL_VALIDATION_FAILED: Field "updateWorkspace" argument "data" of type "UpdateWorkspaceInput!" is required, but it was not pro
+   arg allowMemberPublicOutput      known=False GRAPHQL_VALIDATION_FAILED: Unknown argument "allowMemberPublicOutput" on field "Mutation.updateWorkspace". | GRAPHQL_VALIDATION_FAILED: Field "updateWorkspace" argument "data" of type "UpdateWorkspaceInput!" is required, but it wa
+   frag Workspace                    GRAPHQL_VALIDATION_FAILED: Field "updateWorkspace" argument "data" of type "UpdateWorkspaceInput!" is required, but it was not provided.
+   frag ApiError                     GRAPHQL_VALIDATION_FAILED: Unknown type "ApiError". | GRAPHQL_VALIDATION_FAILED: Field "updateWorkspace" argument "data" of type "UpdateWorkspaceInput!" is required, but it was not provided.
+
+getAuthTokensFromLoginToken  no-args -> 200 GRAPHQL_VALIDATION_FAILED: Field "getAuthTokensFromLoginToken" argument "loginToken" of type "String!" is required, but it was not provided. | GRAPHQL_VALIDATION_FAILED: Field "getAuthTokensFromLoginToken" argument "origin" of type "String!" is required, but it was not provided.
+   arg loginToken                   known=True  GRAPHQL_VALIDATION_FAILED: String cannot represent a non string value: 12345 | GRAPHQL_VALIDATION_FAILED: Field "getAuthTokensFromLoginToken" argument "origin" of type "String!" is required, but it was not provided.
+   arg origin                       known=True  GRAPHQL_VALIDATION_FAILED: String cannot represent a non string value: 12345 | GRAPHQL_VALIDATION_FAILED: Field "getAuthTokensFromLoginToken" argument "loginToken" of type "String!" is required, but it was not provided.
+   arg captchaToken                 known=False GRAPHQL_VALIDATION_FAILED: Unknown argument "captchaToken" on field "Mutation.getAuthTokensFromLoginToken". | GRAPHQL_VALIDATION_FAILED: Field "getAuthTokensFromLoginToken" argument "loginToken" of type "String!" is required, but 
+   frag AuthTokens                   GRAPHQL_VALIDATION_FAILED: Field "getAuthTokensFromLoginToken" argument "loginToken" of type "String!" is required, but it was not provided. | GRAPHQL_VALIDATION_FAILED: Field "getAuthTokensFromLoginToken" argument "origin" of typ
+   frag AuthTokensAndWorkspace       GRAPHQL_VALIDATION_FAILED: Unknown type "AuthTokensAndWorkspace". | GRAPHQL_VALIDATION_FAILED: Field "getAuthTokensFromLoginToken" argument "loginToken" of type "String!" is required, but it was not provided. | GRAPHQL_VALIDATION_
+   frag ApiKeyDenied                 GRAPHQL_VALIDATION_FAILED: Unknown type "ApiKeyDenied". | GRAPHQL_VALIDATION_FAILED: Field "getAuthTokensFromLoginToken" argument "loginToken" of type "String!" is required, but it was not provided. | GRAPHQL_VALIDATION_FAILED: Fi

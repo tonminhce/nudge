@@ -1,0 +1,34 @@
+# reference input-object field oracle 2026-12-06T02:36:57Z
+# ABSENT = validation rejects the field | KNOWN = validation passed, auth guard refused, no row written
+
+== SignUpInNewWorkspaceInput via Mutation.signUpInNewWorkspace(input:)
+   displayName                    KNOWN (auth guard stopped it, no write)
+   captchaToken                   KNOWN (auth guard stopped it, no write)
+   affiliatePartnerName           KNOWN (auth guard stopped it, no write)
+
+== UpdateWorkspaceInput via Mutation.updateWorkspace(data:)
+   displayName                    KNOWN (auth guard stopped it, no write)
+   inviteHash                     KNOWN (auth guard stopped it, no write)
+   customDomain                   KNOWN (auth guard stopped it, no write)
+
+== SignUpWorkspaceInviteInput via Mutation.signUpInWorkspace(input:)
+   name                           OTHER GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.signUpInWorkspace".
+   displayName                    OTHER GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.signUpInWorkspace".
+   workspaceDisplayName           OTHER GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.signUpInWorkspace".
+   workspaceName                  OTHER GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.signUpInWorkspace".
+   checkUserExistsRedirectPath    OTHER GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.signUpInWorkspace".
+   hosting                        OTHER GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.signUpInWorkspace".
+   captchaToken                   OTHER GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.signUpInWorkspace".
+   verifyEmailRedirectPath        OTHER GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.signUpInWorkspace".
+   affiliatePartnerName           OTHER GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.signUpInWorkspace".
+   locale                         OTHER GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.signUpInWorkspace".
+   email                          OTHER GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.signUpInWorkspace".
+   password                       OTHER GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.signUpInWorkspace".
+   inviteHash                     OTHER GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.signUpInWorkspace".
+   workspaceId                    OTHER GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.signUpInWorkspace".
+   allowMemberPublicOutput        OTHER GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.signUpInWorkspace".
+   newDisplayName                 OTHER GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.signUpInWorkspace".
+   domain                         OTHER GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.signUpInWorkspace".
+   customDomain                   OTHER GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.signUpInWorkspace".
+   defaultAvatarKey               OTHER GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.signUpInWorkspace".
+   isReadOnly                     OTHER GRAPHQL_VALIDATION_FAILED: Unknown argument "input" on field "Mutation.signUpInWorkspace".

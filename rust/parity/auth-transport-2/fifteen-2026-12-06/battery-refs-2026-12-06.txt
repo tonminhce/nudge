@@ -1,0 +1,17 @@
+# battery-only references to the fifteen paths (measured 2026-12-05T19:14:31Z, tree 316c2363)
+# globs: rust/tools/auth-e2e.sh, rust/tools/e2e/*.inc.sh, *.mjs
+/auth/sign-up files=19 hits=29
+/auth/tokens files=10 hits=12
+/auth/token files=11 hits=17
+/auth/sign-out files=2 hits=2
+/auth/otp/provision files=3 hits=5
+/auth/otp/verify files=2 hits=3
+/auth/otp/backup-codes files=3 hits=5
+/auth/otp/recovery/generate files=2 hits=2
+/auth/workspace-invitations files=4 hits=26
+/auth/workspace-invitations/accept files=2 hits=7
+/auth/workspace files=5 hits=40
+/auth/workspace/activate files=2 hits=3
+/auth/impersonate files=4 hits=11
+/auth/impersonation/tokens files=4 hits=4
+/auth/stop-impersonation files=4 hits=6
