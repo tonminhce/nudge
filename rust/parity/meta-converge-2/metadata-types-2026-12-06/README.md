@@ -50,3 +50,14 @@ two claims apart. Full output in `shape-diff-sabotage.txt`, control run in `shap
 An earlier hand-written version of this file reported `NOT DECLARED` for all eleven because its regex
 required the compact one-line tuple form and ignored rustfmt's trailing comma — the failure mode this
 instrument exists to avoid, where a read error looks exactly like a clean result.
+
+Added with the carrier fold (sections (j)-(k) of `../../CENSUS.md`):
+
+- `mc-ref-carriers.py`, `shape-diff-ref-carriers.txt`, `ref-carriers.json` — read-only reference
+  introspection: which root or parent field carries each of the eleven types, and whether the reference
+  reaches it at all (730 types, 419 root-reachable, all eleven yes).
+- `mc-ref-parent-shapes.py`, `ref-parent-shapes.txt` — the reference shapes of the four carrier parents.
+- `mc-carrier-gap.py`, `carrier-gap-control.txt`, `carrier-gap-after.txt` — the port-vs-reference
+  carrier slot diff: 13 missing before the fold, 3 after.
+- `shape-diff-after-carriers.txt`, `shape-diff-sabotage-after.txt`, `flip-carrier.log`,
+  `legs-after-carriers.log`, `module-pure.log` — post-fold measurements.

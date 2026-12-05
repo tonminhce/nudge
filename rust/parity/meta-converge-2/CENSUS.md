@@ -1093,3 +1093,105 @@ Pure-unit leg on the tip, no database touched: `the_metadata_plane_declares_the_
 `the_metadata_plane_declares_mcp_server_tool_the_way_the_reference_does`,
 `the_auth_envelope_carries_the_extension_key_set_the_reference_stamps_per_class` ->
 `test result: ok. 6 passed; 0 failed; 2722 filtered out`, `PURE_RC=0`, `ERROR_LINES=0`.
+
+## 2026-12-06 (j) the carrier chains, measured on the reference, then folded
+
+`diff-shapes.py` proves shape; it cannot prove a type is served. The instrument reported
+`SHAPE_DIVERGENT=0` but `ROOT_REACHABLE=1/11` (only `Webhook`) and `CARRIERLESS=8`, so the question
+became: does the reference itself reach those eight from a root, or are they declared-but-unreachable
+there too? `mc-ref-carriers.py` answers it read-only against `http://127.0.0.1:3001/metadata` with the
+token's liveness proved by payload (`__type(name:"Webhook")` returns `{name: Webhook, kind: OBJECT}`;
+an expired token would return an errors frame, not data).
+
+Measured, not assumed:
+
+- reference metadata schema: **730 types introspected, 377 with fields, 419 reachable from a root**;
+  query roots **162**, mutation roots **299**, subscription roots **5** — the same three root counts the
+  published backend census holds, which is the cross-check that the capture came from a live schema.
+- **all eleven targets are reachable in the reference** (`REF_REACHES[*]=yes`), each through one named
+  parent slot. So the port's eight carrierless rows are a real gap, not a reference-side artefact.
+- the parents: `EnqueueJobsResult.jobs -> [EnqueuedJob!]!`, `EventLogQueryResult.pageInfo ->
+  EventLogPageInfo!`, `EventSubscription.metadataEvents -> [MetadataEvent!]!`,
+  `EventSubscription.objectRecordEventsWithQueryIds -> [ObjectRecordEventWithQueryIds!]!`,
+  `MarketplaceAppRole.{objectPermissions,fieldPermissions}`, and roots `Query.webhooks`,
+  `Query.webhook`, `Query.getPermissionFlags`, `Mutation.upsertRowLevelPermissionRules`.
+- `ROOT_TYPE_TEXTS` is the **only** table that gives a root its introspected type
+  (`selection.rs:13414`); `ROOT_FIELDS` is the validation table and `operation_kind::ROOT_KINDS` is only
+  the name list. That is why a root can be dispatched by the handler (`handlers.rs:140` `list_webhooks`,
+  `roles.rs:18` `get_permission_flags`) and still introspect with no type.
+
+Two instrument bugs died before the number was believed: an operation written without `query{ }` reads
+`Syntax Error: Unexpected Name "__schema".` and looks like an empty schema, and a hand-counted nested
+selection was brace-unbalanced (`Syntax Error: Unexpected "}".`) — the selection is now built by
+`type_sel(depth)` rather than counted.
+
+`mc-carrier-gap.py` diffs the captured slots against the port's tables. Control:
+`MISSING_REF_CARRIER_SLOTS=13`. After this commit's fold it is **3**:
+
+- added to `OBJECT_FIELD_TYPES`: the four parent field rows above (the parents already named those
+  fields in `TYPE_REGISTRY`, so no registry edit was needed);
+- added to `ROOT_TYPE_TEXTS`: `("webhooks","[Webhook!]!")`, `("getPermissionFlags","[PermissionFlag!]!")`,
+  `("upsertRowLevelPermissionRules","UpsertRowLevelPermissionRulesResult!")`;
+- re-measured: `ROOT_REACHABLE` **1/11 -> 9/11**, `CARRIERLESS` **8 -> 2**.
+
+The three that remain are deliberate, not overlooked:
+
+1. `MarketplaceAppRole.fieldPermissions` / `.objectPermissions` — the port does not table
+   `MarketplaceAppRole` at all, and the reference reaches it through `MarketplaceAppDetail.roles`, which
+   the port does not table either. Closing these two is **two more type declarations beyond the 11+1
+   spec**; their reference shapes are captured (`ref-parent-shapes.txt`) so the brief can be written
+   without another probe.
+2. `Query.webhook` (singular) — the reference types it **nullable** (`webhook -> Webhook`), and a
+   nullable `ROOT_TYPE_TEXTS` row flips `root_declares_nullable_data` (`selection.rs:13607`), which
+   `handlers.rs:325` and `service.rs:2435` read to choose the error envelope. The port dispatches it
+   (`handlers.rs:141 get_webhook`), so the row is truthful — but the behaviour change needs the DB legs,
+   so it waits for the harness window instead of riding in blind.
+
+No reference mutation was probed for this section: the frame for `mutation { deleteWebhook(id:"…"){ zzzq } }`
+would require a write-shaped operation on a read-only host, so the `ROOT_FIELDS` strengthening that
+would make those subtrees validated stays recorded as an open row rather than being asserted from prior
+knowledge.
+
+New pure pin: `the_paths_the_reference_walks_to_the_new_types_answer_the_reference_chain_when_introspected`
+walks `__type(name:"<owner>"){fields{name type{…}}}` through `introspection_type_answer` — the function
+the served introspection calls — for all seven slots and renders the wrapper chain back to the shorthand
+(`introspected_type_text`), so a dropped `!` or `[]` fails by name, not by count.
+
+Module-wide pure run on the working tree (`/tmp/mc-module-pure.log`, no `NUDGE_TEST_DATABASE_URL`,
+`GATE_AT_START=0`, `GATE_AT_END=0`): `419 passed; 1 failed`. The failure is
+`metadata::api::events::tests::redis_collection_tokens_are_opaque_scoped_and_rotate_on_mutation` panicking
+at `events.rs:825` on `TEST_METADATA_REDIS_URL: NotPresent` — a harness-env leg, the file is byte-identical
+to `origin/main`, and it is outside this lane's diff. It is green under the canonical harness, which
+exports that variable; it is recorded here so a future reader does not mistake it for a product red.
+
+Leg markers after the fold (`/tmp/mc-carrier-legs.log`): `FMT_WRITE_RC=0`, `FMT_CHECK_RC=0`,
+`PURE_RC=0` with `test result: ok. 7 passed; 0 failed; 2722 filtered out` (the filter list grew from six
+names to seven, so the new pin is in the count), `CLIPPY_RC=0`, `ERROR_LINES_TOTAL=0`.
+
+## 2026-12-06 (k) the fold proven non-vacuous, and the sabotage suite re-anchored
+
+Flip proof on the new pure pin (`/tmp/mc-flip-carrier.log`, tree restored from a copy — the working
+diff was uncommitted, so `git checkout --` was never used):
+
+- deleting `ROOT_TYPE_TEXTS ("webhooks","[Webhook!]!")` (29 chars) ->
+  `the_paths_the_reference_walks_to_the_new_types_answer_the_reference_chain_when_introspected`
+  panics at `selection.rs:17425`, `test result: FAILED. 0 passed; 1 failed; 2728 filtered out`,
+  `FLIP_RC[webhooks-row]=101`;
+- deleting `OBJECT_FIELD_TYPES ("EnqueueJobsResult","jobs","[EnqueuedJob!]!")` (50 chars) -> same pin,
+  same line, `FLIP_RC[jobs-row]=101`;
+- `RESTORED_BYTE_IDENTICAL=1`, and the post-restore diff is still exactly `+66` in `selection.rs`.
+
+`sabotage.py` had to be re-anchored after the carrier rows landed, and the reason is worth recording:
+legs S6/S7 asserted the literal `ROOT_REACHABLE=1/11`, which was true before the fold and false after
+it, so two real detections read as NO-BITE. The expectations are now **property** assertions read back
+from the control run — the mutation must strictly lower root-reachability and strictly raise the
+carrierless count while `SHAPE_DIVERGENT=0` holds — so they survive the next fold. One further correction
+in the same pass: the helper also demanded `rc == 1`, but the instrument exits on shape divergence only
+(the carrier claim is gated by the Rust pin, not by the script), which made all four carrier legs read
+NO-BITE. Final suite, `shape-diff-sabotage-after.txt`: `CONTROL rc=0 match_rows=11 root_reach=9/11
+carrierless=2`, S1–S9 all **BITES**, `SABOTAGE_FAILED=0`, `SAB_AFTER_RC=0`.
+
+Carrier gap re-measured against the reference capture (`carrier-gap-after.txt`):
+`MISSING_REF_CARRIER_SLOTS` **13 -> 3**, with the residue named in section (j) — the two
+`MarketplaceAppRole.*` slots that need two more type declarations, and `Query.webhook` whose reference
+type is nullable and therefore couples to `root_declares_nullable_data`.

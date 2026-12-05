@@ -59,6 +59,40 @@ def expect(label, rc, body, needles):
     return 1
 
 
+def counts(body):
+    """The instrument's own reachability columns, read back rather than hardcoded.
+
+    Pinning a literal like `ROOT_REACHABLE=1/11` made this suite go NO-BITE for the wrong reason the
+    moment the carrier rows landed: the expectation had drifted, not the instrument.
+    """
+    reach = re.search(r"ROOT_REACHABLE=(\d+)/11", body)
+    carrier = re.search(r"CARRIERLESS=(\d+)", body)
+    if not reach or not carrier:
+        return -1, -1
+    return int(reach.group(1)), int(carrier.group(1))
+
+
+def expect_carrier_drop(label, rc, body, reach0, carrier0):
+    """A carrier mutation must move the reachability columns and leave the shape column alone.
+
+    rc is reported but not required: the instrument exits on shape divergence only, because the carrier
+    claim is gated by the Rust pin rather than by this script's exit code. Demanding rc==1 here made
+    four genuine bites read as NO-BITE.
+    """
+    if rc == -1:
+        print(f"{label}: {body}")
+        return 1
+    reach, carrier = counts(body)
+    ok = "SHAPE_DIVERGENT=0" in body and reach < reach0 and carrier > carrier0
+    print(
+        f"{label}: {'BITES' if ok else 'NO-BITE'} rc={rc} reach={reach}/{reach0} "
+        f"carrierless={carrier}/{carrier0} shape_held={'SHAPE_DIVERGENT=0' in body}"
+    )
+    if not ok:
+        print("   tail: " + " | ".join(body.strip().splitlines()[-3:]))
+    return 0 if ok else 1
+
+
 fails = 0
 
 # control: the shipped tree must be clean on shape and report the reachability split
@@ -66,9 +100,10 @@ ctrl = subprocess.run(
     [sys.executable, os.path.join(HERE, "diff-shapes.py")], capture_output=True, text=True
 )
 shape_rows = len(re.findall(r": MATCH ", ctrl.stdout))
+REACH0, CARRIER0 = counts(ctrl.stdout)
 print(
-    f"CONTROL: rc={ctrl.returncode} match_rows={shape_rows} "
-    + ("root_reach=1 " if "ROOT_REACHABLE=1/11" in ctrl.stdout else "root_reach=NOT-1 ")
+    f"CONTROL: rc={ctrl.returncode} match_rows={shape_rows} root_reach={REACH0}/11 "
+    f"carrierless={CARRIER0} "
     + ("divergent0 " if "SHAPE_DIVERGENT=0" in ctrl.stdout else "DIVERGENT!=0")
 )
 fails += 0 if ctrl.returncode == 0 and shape_rows == 11 else 1
@@ -133,12 +168,16 @@ legs.append(
     )
 )
 legs.append(
-    expect(
-        "S6-root-carrier-deleted",
+    expect_carrier_drop(
+        "S6-parent-field-row-deleted",
         *mutate(
-            "s6", lambda t: t.replace('("createWebhook", "Webhook!")', "", 1)
+            "s6",
+            lambda t: re.sub(
+                r'\(\s*"EnqueueJobsResult",\s*"jobs",\s*"[^"]*",?\s*\),', "", t, count=1
+            ),
         ),
-        ["ROOT_REACHABLE=1/11"],
+        REACH0,
+        CARRIER0,
     )
 )
 fails += sum(legs)
@@ -146,17 +185,47 @@ fails += sum(legs)
 # delete every Webhook-returning root row at once: the type is still shape-perfect, so only the
 # reachability column may move.
 def drop_all_webhook_roots(t):
-    for root in ("createWebhook", "updateWebhook", "deleteWebhook"):
-        t = t.replace(f'("{root}", "Webhook!")', "", 1)
-    return t
+    return re.sub(
+        r'\(\s*"(?:createWebhook|updateWebhook|deleteWebhook|webhooks)",\s*"[^"]*",?\s*\),',
+        "",
+        t,
+    )
 
 
 legs2 = [
-    expect(
+    expect_carrier_drop(
         "S7-all-webhook-roots-deleted",
         *mutate("s7", drop_all_webhook_roots),
-        ["Webhook: MATCH", "ROOT_REACHABLE=0/11", "SHAPE_DIVERGENT=0"],
-    )
+        REACH0,
+        CARRIER0,
+    ),
+    expect_carrier_drop(
+        "S8-new-root-rows-deleted",
+        *mutate(
+            "s8",
+            lambda t: re.sub(
+                r'\(\s*"(?:webhooks|getPermissionFlags|upsertRowLevelPermissionRules)",\s*"[^"]*",?\s*\),',
+                "",
+                t,
+            ),
+        ),
+        REACH0,
+        CARRIER0,
+    ),
+    expect_carrier_drop(
+        "S9-all-new-carrier-rows-deleted",
+        *mutate(
+            "s9",
+            lambda t: re.sub(
+                r'\(\s*"(?:EnqueueJobsResult|EventLogQueryResult|EventSubscription)",\s*'
+                r'"(?:jobs|pageInfo|metadataEvents|objectRecordEventsWithQueryIds)",\s*"[^"]*",?\s*\),',
+                "",
+                t,
+            ),
+        ),
+        REACH0,
+        CARRIER0,
+    ),
 ]
 fails += sum(legs2)
 

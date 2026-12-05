@@ -1,0 +1,17 @@
+PARSED registry_types=260 enum_types=110 object_type_owners=50 scalar_type_owners=88
+EnqueuedJob: MATCH fields=2 refFields=2 types_ok=True refs_ok=True carriers=['EnqueueJobsResult']
+EventLogPageInfo: MATCH fields=2 refFields=2 types_ok=True refs_ok=True carriers=['EventLogQueryResult']
+MarketplaceAppRoleFieldPermission: MATCH fields=5 refFields=5 types_ok=True refs_ok=True carriers=[]
+MarketplaceAppRoleObjectPermission: MATCH fields=6 refFields=6 types_ok=True refs_ok=True carriers=[]
+MetadataEvent: MATCH fields=5 refFields=5 types_ok=True refs_ok=True carriers=['EventSubscription']
+ObjectRecordEvent: MATCH fields=6 refFields=6 types_ok=True refs_ok=True carriers=['ObjectRecordEventWithQueryIds']
+ObjectRecordEventProperties: MATCH fields=4 refFields=4 types_ok=True refs_ok=True carriers=['MetadataEvent', 'ObjectRecordEvent']
+ObjectRecordEventWithQueryIds: MATCH fields=2 refFields=2 types_ok=True refs_ok=True carriers=['EventSubscription']
+PermissionFlag: MATCH fields=10 refFields=10 types_ok=True refs_ok=True carriers=['getPermissionFlags[R]']
+UpsertRowLevelPermissionRulesResult: MATCH fields=3 refFields=3 types_ok=True refs_ok=True carriers=['upsertRowLevelPermissionRules[R]']
+Webhook: MATCH fields=10 refFields=10 types_ok=True refs_ok=True carriers=['createWebhook[R]', 'deleteWebhook[R]', 'updateWebhook[R]', 'webhooks[R]']
+
+SCOPED=11 SHAPE_DIVERGENT=0 REACHABLE=9 CARRIERLESS=2
+CARRIERLESS_TYPES=MarketplaceAppRoleFieldPermission,MarketplaceAppRoleObjectPermission
+ROOT_REACHABLE=9/11 EnqueuedJob,EventLogPageInfo,MetadataEvent,ObjectRecordEvent,ObjectRecordEventProperties,ObjectRecordEventWithQueryIds,PermissionFlag,UpsertRowLevelPermissionRulesResult,Webhook
+SHAPE_AFTER_RC=0

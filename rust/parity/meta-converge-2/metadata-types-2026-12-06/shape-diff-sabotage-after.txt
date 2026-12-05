@@ -1,0 +1,12 @@
+CONTROL: rc=0 match_rows=11 root_reach=9/11 carrierless=2 divergent0 
+S1-field-dropped: BITES rc=1 named ['EnqueuedJob: DECLARED', "missing=['sizeBytes']", 'SHAPE_DIVERGENT=1']
+S2-nonnull-lost: BITES rc=1 named ['EventLogPageInfo: DECLARED', 'type-mismatch', 'hasNextPage: ref Boolean! vs port Boolean']
+S3-type-untabled: BITES rc=1 named ['MarketplaceAppRoleObjectPermission: NOT DECLARED', 'SHAPE_DIVERGENT=1']
+S4-relation-target-untabled: BITES rc=1 named ['Webhook: DECLARED', "untabled-ref=['RoleNotTabledAnywhere']"]
+S5-enum-deleted: BITES rc=1 named ['unknown-field-type', 'type:MetadataEventAction']
+S6-parent-field-row-deleted: BITES rc=0 reach=8/9 carrierless=3/2 shape_held=True
+S7-all-webhook-roots-deleted: BITES rc=0 reach=8/9 carrierless=3/2 shape_held=True
+S8-new-root-rows-deleted: BITES rc=0 reach=7/9 carrierless=4/2 shape_held=True
+S9-all-new-carrier-rows-deleted: BITES rc=0 reach=3/9 carrierless=6/2 shape_held=True
+SABOTAGE_FAILED=0
+SAB_AFTER_RC=0

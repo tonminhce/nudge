@@ -3073,6 +3073,14 @@ const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &[
         "PublicImapSmtpCaldavConnectionParameters",
     ),
     ("DeletedWorkspaceMember", "name", "FullName!"),
+    ("EnqueueJobsResult", "jobs", "[EnqueuedJob!]!"),
+    ("EventLogQueryResult", "pageInfo", "EventLogPageInfo!"),
+    ("EventSubscription", "metadataEvents", "[MetadataEvent!]!"),
+    (
+        "EventSubscription",
+        "objectRecordEventsWithQueryIds",
+        "[ObjectRecordEventWithQueryIds!]!",
+    ),
     ("Field", "morphRelations", "[Relation!]"),
     ("Field", "object", "Object"),
     ("Field", "relation", "Relation"),
@@ -4856,6 +4864,12 @@ const ROOT_TYPE_TEXTS: &[(&str, &str)] = &[
     ("updateViewFilter", "ViewFilter!"),
     ("updateViewSort", "ViewSort!"),
     ("updateWebhook", "Webhook!"),
+    ("webhooks", "[Webhook!]!"),
+    ("getPermissionFlags", "[PermissionFlag!]!"),
+    (
+        "upsertRowLevelPermissionRules",
+        "UpsertRowLevelPermissionRulesResult!",
+    ),
     ("field", "Field!"),
     ("getPageLayout", "PageLayout"),
     ("getPageLayoutTab", "PageLayoutTab!"),
@@ -17363,6 +17377,58 @@ mod tests {
                  too"
             );
             assert_eq!(child_type(children, child), Some(base));
+        }
+    }
+
+    fn introspected_type_text(typed: &Value) -> String {
+        match typed["kind"].as_str() {
+            Some("NON_NULL") => introspected_type_text(&typed["ofType"]) + "!",
+            Some("LIST") => format!("[{}]", introspected_type_text(&typed["ofType"])),
+            _ => typed["name"].as_str().unwrap_or("<none>").to_string(),
+        }
+    }
+
+    #[test]
+    fn the_paths_the_reference_walks_to_the_new_types_answer_the_reference_chain_when_introspected()
+    {
+        const TYPE_SEL: &str = "kind name ofType { kind name ofType { kind name ofType \
+             { kind name ofType { kind name } } } }";
+        for (owner, field, text) in [
+            ("EnqueueJobsResult", "jobs", "[EnqueuedJob!]!"),
+            ("EventLogQueryResult", "pageInfo", "EventLogPageInfo!"),
+            ("EventSubscription", "metadataEvents", "[MetadataEvent!]!"),
+            (
+                "EventSubscription",
+                "objectRecordEventsWithQueryIds",
+                "[ObjectRecordEventWithQueryIds!]!",
+            ),
+            ("Query", "webhooks", "[Webhook!]!"),
+            ("Query", "getPermissionFlags", "[PermissionFlag!]!"),
+            (
+                "Mutation",
+                "upsertRowLevelPermissionRules",
+                "UpsertRowLevelPermissionRulesResult!",
+            ),
+        ] {
+            let query = format!(
+                "query T {{ __type(name: \"{owner}\") {{ fields {{ name type {{ {TYPE_SEL} }} \
+                 }} }} }}"
+            );
+            let (typed, _) = selected_operation(&query);
+            let answer = introspection_type_answer(typed.argument("name"), &typed.selection);
+            let entry = member_entry(&answer, "fields", field);
+            assert_ne!(
+                entry,
+                Value::Null,
+                "{owner} must name {field} in its introspected field list, otherwise the type it \
+                 returns is unreachable from the served schema"
+            );
+            assert_eq!(
+                introspected_type_text(&entry["type"]),
+                text,
+                "the reference introspects {owner}.{field} as \"{text}\" and the plane renders the \
+                 same wrapper chain"
+            );
         }
     }
 
