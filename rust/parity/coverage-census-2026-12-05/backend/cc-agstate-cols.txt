@@ -1,0 +1,6 @@
+port|1|id|smallint|NO
+port|2|generation|bigint|NO
+port|3|materializedGeneration|integer|NO
+ref|1|id|smallint|NO
+ref|2|generation|bigint|NO
+ref|3|materializedGeneration|integer|NO

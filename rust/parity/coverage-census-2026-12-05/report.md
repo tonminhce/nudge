@@ -186,11 +186,15 @@ introspection. Migrations = read-only `information_schema` diff of `twenty_ref` 
 | Core shared tables | **measured-equal** on the 81 shared tables | 0 per-table column differences |
 | Core tables absent on port | **diverges (architectural)** | `_typeorm_migrations`, `_typeorm_generated_columns_and_materialized_views` — TypeORM bookkeeping, port is Rust |
 | Core tables extra on port | **diverges** | `queueJob` (30 cols), `databaseEvent` (18 cols), `messageView`, `shortLinkClick` |
-| Baseline-vs-live fidelity | **diverges** | tracked `workspace-schema-2.61.0.sql` = 39 tables; live port workspace = 40 real (`+accessGroupState`, which the reference also has) |
+| Baseline-vs-live fidelity | **diverges** | tracked `workspace-schema-2.61.0.sql` (Debian pg_dump of `twenty_ref.workspace_6n57znb4w89f8r7xudebmf0`, still 39 tables on the live ref, no `accessGroupState`) is 1 product table behind BOTH live sides. Live port `workspace_51n8` = 41 (40 real + `_probe`); live ref parity `workspace_17jjf9u2` = 41 (40 real + `_probe`); both sides carry `accessGroupState` with identical column shape + `accessGroupState_pkey` + `accessGroupState_id_check`; 0 materialized views on either side → NOT a PG-internal artifact. **Live-vs-live workspace set: 0 port-only, 0 ref-only** — this is NOT the same class as CC-17 |
 
-The record-parity object schema is byte-for-byte equal. The actionable finding is the stale baseline
-(`accessGroupState` missing from the tracked SQL). The core-plane deltas are the port's own SQL-backed
-queue/event persistence vs the reference's Redis/BullMQ approach.
+The record-parity object schema is byte-for-byte equal **live vs live**. The actionable finding (CC-16)
+is baseline staleness: the tracked `.sql` is a snapshot of a different reference workspace (`6n57znb4…`)
+that was provisioned before the reference's own `accessGroupState` migration ran. Fix = re-dump the
+baseline from a current reference workspace (e.g. `17jjf9u2…`), do NOT add the table to the port (it
+already has it) and do NOT drop it (the reference has it too). The core-plane deltas are the port's
+own SQL-backed queue/event persistence vs the reference's Redis/BullMQ approach → CC-17 (genuinely
+port-only core tables).
 
 ### Tiers 6–9 — webhooks / events / job queue / permission rules (live two-sided, booted port)
 

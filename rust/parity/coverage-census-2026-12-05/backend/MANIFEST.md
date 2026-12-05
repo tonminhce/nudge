@@ -9,6 +9,9 @@
 - `cc-ref-ws-cols.txt` / `cc-port-ws-cols.txt` `table.column` (880 / 880)
 - `cc-ref-sig.txt` / `cc-port-ws-sig.txt` full column signature (`col | type | null | len`)
 - `cc-baseline-tables.txt` tables parsed from `rust/baseline/workspace-schema-2.61.0.sql` (39 CREATE TABLE)
+- `cc-ref-ws-pgclass-live.txt` re-query of the reference parity workspace via `pg_class` on `twenty_ref` (41 rows; matches `cc-ref-ws-tables.txt`, includes `accessGroupState` and `_probe`)
+- `cc-agstate-cols.txt` two-sided `accessGroupState` column shape: `side|ordinal|column|type|null` (port + ref, identical 3 columns)
+- `cc-agstate-constraints.txt` two-sided `accessGroupState` constraint list: `side|conname|contype` (both `accessGroupState_pkey` + `accessGroupState_id_check`)
 
 ## GraphQL schema introspection (live two-sided)
 - `cc-ref-schema-metadata.json` reference `/metadata` full `__schema` (162q / 299m / 5sub / 730 types)
