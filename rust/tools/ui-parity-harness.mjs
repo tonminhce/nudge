@@ -29,6 +29,21 @@ function browserExtractor(selectors) {
       bottom: innerHeight - rect.bottom,
     };
   };
+  const chainOf = (node) => {
+    const chain = [];
+    let current = node.parentElement;
+    while (current && current !== document.body && chain.length < 6) {
+      const computed = getComputedStyle(current);
+      chain.push({
+        tag: current.tagName,
+        classes: (current.getAttribute('class') ?? '').split(/\s+/).filter(Boolean).slice(0, 6).join(' '),
+        rect: rectOf(current),
+        style: Object.fromEntries(CHAIN_KEYS.map((key) => [key, computed[key]])),
+      });
+      current = current.parentElement;
+    }
+    return chain;
+  };
   const animationOf = (node) => node.getAnimations({ subtree: true }).map((animation) => ({
     state: animation.playState,
     duration: animation.effect?.getTiming().duration ?? null,
@@ -79,12 +94,19 @@ function browserExtractor(selectors) {
           width: svg.getAttribute('width'),
           height: svg.getAttribute('height'),
           rect: rectOf(svg),
+          ...(SVG_CHAIN ? { chain: chainOf(svg) } : {}),
         } : null,
         animations: animationOf(node),
       }];
     })),
   };
 }
+
+const CHAIN_KEYS = [
+  'display', 'position', 'width', 'height', 'minWidth', 'maxWidth', 'boxSizing',
+  'flexDirection', 'flexWrap', 'flexBasis', 'flexGrow', 'flexShrink', 'alignItems',
+  'justifyContent', 'alignSelf', 'padding', 'overflow',
+];
 
 const VISUAL_STYLE_KEYS = [
   'display', 'position', 'flexDirection', 'flexWrap', 'alignItems', 'alignSelf',
@@ -120,7 +142,7 @@ export async function captureSurface(tab, selectors, options = {}) {
   }
   const extractor = browserExtractor.toString().replace(
     'function browserExtractor(selectors) {',
-    `function extractSurface() { const selectors = ${JSON.stringify(selectors)}; const STYLE_KEYS = ${JSON.stringify(STYLE_KEYS)};`,
+    `function extractSurface() { const selectors = ${JSON.stringify(selectors)}; const STYLE_KEYS = ${JSON.stringify(STYLE_KEYS)}; const CHAIN_KEYS = ${JSON.stringify(CHAIN_KEYS)}; const SVG_CHAIN = ${JSON.stringify(options.svgChain === true)};`,
   );
   const metrics = await tab.automation.evaluateScript(extractor);
   const screenshot = options.screenshot === false
@@ -130,6 +152,7 @@ export async function captureSurface(tab, selectors, options = {}) {
     capture: {
       selectors,
       settleMs,
+      svgChain: options.svgChain === true,
       screenshot: options.screenshot !== false,
       format: options.format ?? 'png',
       fullPage: options.fullPage ?? false,

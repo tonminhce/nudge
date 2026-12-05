@@ -331,7 +331,10 @@ async function runScenario(name, scenario, options) {
         console.log(await session.evaluate(outlineScript));
         continue;
       }
-      const capture = await captureSurface(session.tab, selectors, { settleMs: options.settleMs ?? 900 });
+      const capture = await captureSurface(session.tab, selectors, {
+        settleMs: options.settleMs ?? 900,
+        svgChain: process.env.UI_PARITY_SVG_CHAIN === '1',
+      });
       capture.ready = ready;
       capture.declaredRoute = scenario.route ?? null;
       surfaces[surface] = capture;
