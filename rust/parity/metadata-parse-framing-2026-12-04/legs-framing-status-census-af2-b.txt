@@ -1,0 +1,52 @@
+REF_TOKEN_PRESENT=0 PORT_TOKEN_PRESENT=0
+CASE invalid-document-syntax
+  ref  status=200 ct=application/json; charset=utf-8 cl=149 body={"errors":[{"message":"Syntax Error: Expected Name, found <EOF>.","locations":[{"line":1,"column":8}],"extensions":{"code":"GRAPHQL_PARSE_FAILED"}}]}
+  port status=200 ct=application/json; charset=utf-8 cl=149 body={"errors":[{"message":"Syntax Error: Expected Name, found <EOF>.","locations":[{"line":1,"column":8}],"extensions":{"code":"GRAPHQL_PARSE_FAILED"}}]}
+CASE empty-query-string
+  ref  status=200 ct=application/json; charset=utf-8 cl=139 body={"errors":[{"message":"Syntax Error: Unexpected <EOF>.","locations":[{"line":1,"column":1}],"extensions":{"code":"GRAPHQL_PARSE_FAILED"}}]}
+  port status=200 ct=application/json; charset=utf-8 cl=139 body={"errors":[{"message":"Syntax Error: Unexpected <EOF>.","locations":[{"line":1,"column":1}],"extensions":{"code":"GRAPHQL_PARSE_FAILED"}}]}
+CASE whitespace-query
+  ref  status=200 ct=application/json; charset=utf-8 cl=139 body={"errors":[{"message":"Syntax Error: Unexpected <EOF>.","locations":[{"line":1,"column":4}],"extensions":{"code":"GRAPHQL_PARSE_FAILED"}}]}
+  port status=200 ct=application/json; charset=utf-8 cl=139 body={"errors":[{"message":"Syntax Error: Unexpected <EOF>.","locations":[{"line":1,"column":4}],"extensions":{"code":"GRAPHQL_PARSE_FAILED"}}]}
+CASE missing-query-key
+  ref  status=200 ct=application/json; charset=utf-8 cl=89 body={"errors":[{"message":"Must provide query string.","extensions":{"code":"BAD_REQUEST"}}]}
+  port status=200 ct=application/json; charset=utf-8 cl=89 body={"errors":[{"message":"Must provide query string.","extensions":{"code":"BAD_REQUEST"}}]}
+CASE two-anonymous-operations
+  ref  status=400 ct=application/json; charset=utf-8 cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=400 ct=application/json; charset=utf-8 cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+CASE unknown-operation-name
+  ref  status=400 ct=application/json; charset=utf-8 cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=400 ct=application/json; charset=utf-8 cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+CASE anonymous-with-operation-name
+  ref  status=400 ct=application/json; charset=utf-8 cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=400 ct=application/json; charset=utf-8 cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+CASE operation-mismatch-subscription
+  ref  status=200 ct=application/json; charset=utf-8 cl=182 body={"errors":[{"message":"Subscription \"S\" must not select an introspection top level field.","locations":[{"line":1,"column":18}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+  port status=200 ct=application/json; charset=utf-8 cl=186 body={"errors":[{"message":"Anonymous Subscription must not select an introspection top level field.","locations":[{"line":1,"column":18}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+  SAME_STATUS_BODY_DIFFERS
+CASE no-content-type
+  ref  status=400 ct=application/json; charset=utf-8 cl=146 body={"errors":[{"message":"Unexpected parameter \"{\"query\": \"query { __typename }\"}\" in the request body.","extensions":{"code":"BAD_REQUEST"}}]}
+  port status=400 ct=application/json; charset=utf-8 cl=146 body={"errors":[{"message":"Unexpected parameter \"{\"query\": \"query { __typename }\"}\" in the request body.","extensions":{"code":"BAD_REQUEST"}}]}
+CASE text-plain-content-type
+  ref  status=415 ct=None cl=None body=
+  port status=415 ct=None cl=None body=
+CASE form-urlencoded-content-type
+  ref  status=400 ct=application/json; charset=utf-8 cl=146 body={"errors":[{"message":"Unexpected parameter \"{\"query\": \"query { __typename }\"}\" in the request body.","extensions":{"code":"BAD_REQUEST"}}]}
+  port status=400 ct=application/json; charset=utf-8 cl=146 body={"errors":[{"message":"Unexpected parameter \"{\"query\": \"query { __typename }\"}\" in the request body.","extensions":{"code":"BAD_REQUEST"}}]}
+CASE charset-suffixed-content-type
+  ref  status=200 ct=application/json; charset=utf-8 cl=31 body={"data":{"__typename":"Query"}}
+  port status=200 ct=application/json; charset=utf-8 cl=31 body={"data":{"__typename":"Query"}}
+CASE get-with-query-param
+  ref  status=200 ct=application/json; charset=utf-8 cl=31 body={"data":{"__typename":"Query"}}
+  port status=200 ct=application/json; charset=utf-8 cl=31 body={"data":{"__typename":"Query"}}
+CASE get-plain
+  ref  status=200 ct=application/json; charset=utf-8 cl=31 body={"data":{"__typename":"Query"}}
+  port status=200 ct=application/json; charset=utf-8 cl=31 body={"data":{"__typename":"Query"}}
+CASE only-extensions-key
+  ref  status=200 ct=application/json; charset=utf-8 cl=89 body={"errors":[{"message":"Must provide query string.","extensions":{"code":"BAD_REQUEST"}}]}
+  port status=200 ct=application/json; charset=utf-8 cl=89 body={"errors":[{"message":"Must provide query string.","extensions":{"code":"BAD_REQUEST"}}]}
+CASE persisted-query-missing-hash
+  ref  status=200 ct=application/json; charset=utf-8 cl=89 body={"errors":[{"message":"Must provide query string.","extensions":{"code":"BAD_REQUEST"}}]}
+  port status=200 ct=application/json; charset=utf-8 cl=89 body={"errors":[{"message":"Must provide query string.","extensions":{"code":"BAD_REQUEST"}}]}
+DIVERGENT_STATUS_CASES=
+BODY_ONLY_DIFF_CASES=operation-mismatch-subscription

@@ -1,0 +1,57 @@
+# Reference legs for root 8, `createApiKey`.
+
+# Captured 2026-12-05 against the live reference twenty-ref at 127.0.0.1:3001 with the parity workspace
+# bearer (../metadata-op-extra-2026-12-04/mint-ref-token.py). Reproduce with:
+#   python3 probe-reference-errors.py createApiKey
+#
+# `createApiKey` writes a row when the input is valid, so no leg here is a complete call: each one is
+# invalid in at least one dimension (an absent argument, an empty input object, a blank name, a word
+# where a date belongs, a role id that owns no row, a field the input type does not declare, a
+# subselection the return type does not have). The core census is printed on either side of the run and
+# is unchanged, which is the part that decides nothing was written rather than the part that hopes so.
+
+ROOT=createApiKey CENSUS_BEFORE=2443
+LEG no-arg auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "createApiKey" argument "input" of type "CreateApiKeyInput!" is required, but it was not provided.
+LEG no-arg auth=anonymous http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "createApiKey" argument "input" of type "CreateApiKeyInput!" is required, but it was not provided.
+LEG empty-input auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "CreateApiKeyInput.name" of required type "String!" was not provided.
+LEG empty-input auth=anonymous http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "CreateApiKeyInput.name" of required type "String!" was not provided.
+LEG empty-name-random-role auth=bearer http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=NOT_FOUND|ENTITY_NOT_FOUND|Could not find flat entity in maps
+LEG empty-name-random-role auth=anonymous http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=UNAUTHENTICATED|UNAUTHENTICATED|Missing authentication token
+LEG expires-at-not-a-date auth=bearer http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=INTERNAL_SERVER_ERROR|None|invalid input syntax for type timestamp with time zone: "0NaN-NaN-NaNTNaN:NaN:NaN.NaN+NaN:NaN"
+  RAW={"errors":[{"message":"invalid input syntax for type timestamp with time zone: \"0NaN-NaN-NaNTNaN:NaN:NaN.NaN+NaN:NaN\"","extensions":{"code":"INTERNAL_SERVER_ERROR","userFriendlyMessage":"An error occurred."}}],"data":null}
+LEG unknown-input-field auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "bogus" is not defined by type "CreateApiKeyInput".
+LEG unknown-subfield auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Cannot query field "notAField" on type "ApiKey".
+LEG role-id-not-a-uuid auth=bearer http=200 ctype=application/graphql-response+json; charset=utf-8 data=None err=NOT_FOUND|ENTITY_NOT_FOUND|Could not find flat entity in maps
+LEG only-name auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "CreateApiKeyInput.expiresAt" of required type "String!" was not provided.
+LEG name-and-expires-at auth=bearer http=400 ctype=application/graphql-response+json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "CreateApiKeyInput.roleId" of required type "UUID!" was not provided.
+ROOT=createApiKey CENSUS_AFTER=2443
+
+# Shape declaration, read-only introspection on the same token (the success frame itself is not captured:
+# it would write an apiKey and a roleTarget row into the reference, and the standing constraint for this
+# lane keeps the reference read-only):
+#   __type(name: "CreateApiKeyInput").inputFields -> name: String!, expiresAt: String!,
+#                                                    revokedAt: String, roleId: UUID!
+#   __type(name: "ApiKey").fields               -> id, name, expiresAt, revokedAt, createdAt,
+#                                                    updatedAt, role
+# The port declares the same four input fields and the same types, but in the order
+# expiresAt, name, revokedAt, roleId. That order is what decides which field an `input: {}` call names,
+# so the declaration in metadata/api/selection.rs was sorted to the reference's order.
+
+# Reading of the frames:
+# * The required-field family is validator-level and independent of credentials: no-arg and empty-input
+#   answer the same sentence for a bearer and an anonymous caller, so the shape checks sit ahead of the
+#   credential guard. The guard sits ahead of every lookup: the anonymous full-shape call answers
+#   UNAUTHENTICATED rather than the entity refusal the same body answers while authenticated.
+# * The reference walks the input fields in its declared order: name, then expiresAt, then roleId.
+# * A role id that cannot resolve — a word, or a uuid owning no row — answers
+#   NOT_FOUND/ENTITY_NOT_FOUND "Could not find flat entity in maps" at HTTP 200, so the lookup rejects it
+#   before the name rule is reached. The port's shared helper (auth/api_keys.rs:193) checks the name
+#   first and answers the missing role as INVALID_INPUT "Role not found in this workspace". Both orders
+#   refuse, so the arm delegates rather than re-implementing either, and the two precedence gaps are
+#   recorded in handlers.rs' pin messages and belong to the auth lane's helper.
+# * A malformed date reaches the reference's SQL cast (INTERNAL_SERVER_ERROR with a NaN timestamp),
+#   which the port refuses earlier as INVALID_INPUT. Same refusal family, different layer.
+# * The unmeasured combination is the success frame. `auth/api_keys.rs` returns id, name and expiresAt
+#   only, so the node the armed root can build carries those three plus __typename; the reference's
+#   ApiKey also declares revokedAt, createdAt, updatedAt and role, which the port's helper does not
+#   return. That is a located gap in the auth plane, not something this arm can invent.

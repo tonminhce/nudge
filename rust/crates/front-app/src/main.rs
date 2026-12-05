@@ -279,7 +279,8 @@ mod tests {
         assert!(markup.contains("\"workspaceDisplayName\": display_name,"));
         assert!(shared.contains(".auth-heading-inner { margin: 16px 0; }"));
         assert!(shared.contains(".auth-form-wrap { display: flex; width: 100%;"));
-        assert!(shared.contains(".auth-form-inner { width: 100%; margin: 16px 0 32px; }"));
+        assert!(shared
+            .contains(".auth-form-inner { width: 440px; max-width: 100%; margin: 16px 0 32px; }"));
         assert!(shared.contains(
             "min-width: 0; min-height: 0; flex-direction: column; align-items: center; margin: 0;"
         ));
@@ -287,6 +288,43 @@ mod tests {
             ".auth-workspace-badge-wrap { position: absolute; right: -12px; bottom: -12px;"
         ));
         assert!(shared.contains("margin: 0; color: var(--t-font-color-tertiary);"));
+        assert!(
+            !shared.contains(".auth-card"),
+            "the auth plane regained the extra card wrapper that puts a fifth level between the \
+             layout and its blocks"
+        );
+        assert!(
+            !markup.contains("<section"),
+            "the auth layout hosts a wrapper element the reference does not have"
+        );
+        assert!(
+            shared.contains(".auth-layout {\n  display: flex;\n  height: 100vh;\n  flex: 1 1 0%;")
+        );
+        assert!(
+            !shared.contains(".auth-layout {\n  display: flex;\n  height: 100vh;\n  min-height: 0;"),
+            "the auth layout regained the min-height/inset/background that the reference paints over"
+        );
+        assert!(
+            !shared.contains("background: color(display-p3 .988 .988 .988);"),
+            "the auth layout hardcodes a light background again"
+        );
+        assert!(shared.contains(".auth-animated { animation: animated-ease-in-"));
+        assert!(
+            markup.contains("<div class=\"auth-brand auth-animated\" data-duration=\"normal\">")
+        );
+        assert!(markup
+            .contains("<div class=\"auth-heading-text auth-animated\" data-duration=\"normal\">"));
+        assert!(shared.contains(".auth-password { width: 100%; height: 44px; }"));
+        assert!(shared
+            .contains(".auth-password-field { position: relative; width: 100%; height: 32px; }"));
+        assert!(
+            !shared.contains(".auth-password .auth-input { padding-right: 36px;"),
+            "the password input reserves padding for the reveal control the reference overlays"
+        );
+        assert!(shared.contains("width: max-content; margin: 0; padding: 0 4px;"));
+        assert!(shared.contains("justify-content: center; transition: background 0.1s; }"));
+        assert!(markup.contains("class=\"auth-forgot\"\n                        tabindex=\"0\""));
+        assert!(markup.contains("</form>\n                </div>\n                <Show when=move || step.get() == AuthStep::Password"));
     }
 
     #[test]

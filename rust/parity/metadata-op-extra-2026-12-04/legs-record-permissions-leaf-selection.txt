@@ -1,0 +1,4 @@
+REF leg=uuid-leaf-with-selection http=200 bytes=436 errors=2 msgs=Field "objectMetadataId" must not have a selection since type "UUID!" has no subfields. || Field "permissions" of type "RecordPermissionsDTO!" must have a selection of subfields. Did you mean "permissions { ... }"?
+REF leg=dto-leaf-with-selection http=200 bytes=199 errors=1 msgs=Field "canRead" must not have a selection since type "Boolean!" has no subfields.
+REF leg=dto-all-flags http=200 bytes=33 errors=0 msgs=
+REF leg=dto-typo-suggest http=200 bytes=203 errors=1 msgs=Cannot query field "canRed" on type "RecordPermissionsDTO". Did you mean "canRead"?

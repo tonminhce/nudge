@@ -1,0 +1,12 @@
+port/metadata createFileUpload     status=200 bytes=713 data_keys=["contentType", "expiresAt", "fileId", "uploadUrl"] error=- code=-
+PORT_CREATED_FILE_ID_PRESENT=True
+port/metadata completeFileUpload   status=200 bytes=212 data_keys=null error="Entity performing the request does not have permission" code=FORBIDDEN
+port/metadata complete unknown id  status=200 bytes=212 data_keys=null error="Entity performing the request does not have permission" code=FORBIDDEN
+port/graphql createFileUpload (same args) status=200 bytes=745 data_keys=["__typename", "contentType", "expiresAt", "fileId", "uploadUrl"] error=- code=-
+port/graphql AppTarball literal    status=200 bytes=155 data_keys=null error="Argument \"fileFolder\" got invalid value \"AppTarball\"" code=BAD_USER_INPUT
+ref/metadata createFileUpload (no args) status=200 bytes=637 data_keys=null error="Field \"createFileUpload\" argument \"filename\" of type \"String!\" is require code=GRAPHQL_VALIDATION_FAILED
+ref/graphql createFileUpload       status=200 bytes=175 data_keys=null error="Cannot query field \"createFileUpload\" on type \"Mutation\"." code=GRAPHQL_VALIDATION_FAILED
+port/metadata abortFileUpload      status=200 bytes=174 data_keys=null error="Cannot query field \"abortFileUpload\" on type \"Mutation\"." code=GRAPHQL_VALIDATION_FAILED
+port/graphql abortFileUpload       status=200 bytes=308 data_keys=null error="Entity performing the request does not have permission" code=FORBIDDEN
+ref/metadata abortFileUpload       status=200 bytes=235 data_keys=null error="Cannot query field \"abortFileUpload\" on type \"Mutation\". Did you mean \"cre code=GRAPHQL_VALIDATION_FAILED
+LIVE_DELEGATION_RC=0

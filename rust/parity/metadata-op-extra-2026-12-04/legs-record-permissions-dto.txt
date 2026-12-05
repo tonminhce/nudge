@@ -1,0 +1,4 @@
+TYPE RecordPermissionsResult kind=OBJECT fields=[objectMetadataId:UUID recordId:UUID permissions:RecordPermissionsDTO] inputFields=[] enumValues=[]
+TYPE RecordPermissionsDTO kind=OBJECT fields=[canRead:Boolean canUpdate:Boolean canDelete:Boolean canSoftDelete:Boolean] inputFields=[] enumValues=[]
+TYPE RecordPermissionsObjectDTO absent {"data": {"__type": null}}
+TYPE RecordTargetInput kind=INPUT_OBJECT fields=[] inputFields=[objectMetadataId:UUID recordId:UUID] enumValues=[]

@@ -360,10 +360,16 @@ def main():
 
     psql(
         database,
-        f'''insert into "{schema}".person (id, "createdAt", "updatedAt", "nameFirstName", "nameLastName", position)
+        # The reference's own seeded person row carries an EMPTY created-by name and a member-backed
+        # actor, so its created-by cell renders the reference's dash; this row's column default is
+        # 'System', which renders the port's own actor label. The created-by cell is therefore a
+        # DATA difference, not a renderer difference, and it is closed by seeding the same shape the
+        # reference has. `on conflict do update` is required because the row already exists from an
+        # earlier seed and `do nothing` would keep the old created-by forever.
+        f'''insert into "{schema}".person (id, "createdAt", "updatedAt", "nameFirstName", "nameLastName", position, "createdByName")
             values ('{FIXTURE["id"]}', '{FIXTURE["created_at"]}', '{FIXTURE["created_at"]}',
-                    '{FIXTURE["first_name"]}', '{FIXTURE["last_name"]}', 0)
-            on conflict (id) do nothing;''',
+                    '{FIXTURE["first_name"]}', '{FIXTURE["last_name"]}', 0, '')
+            on conflict (id) do update set "createdByName" = '';''',
     )
 
     seed_token = access_token(origin, creds, token, workspace_id)

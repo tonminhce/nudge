@@ -1,0 +1,22 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.83s
+     Running unittests src/lib.rs (target/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::handlers::tests::the_six_unarmed_public_auth_roots_split_as_the_reference_guards_them ... FAILED
+
+failures:
+
+---- metadata::api::handlers::tests::the_six_unarmed_public_auth_roots_split_as_the_reference_guards_them stdout ----
+
+thread 'metadata::api::handlers::tests::the_six_unarmed_public_auth_roots_split_as_the_reference_guards_them' (45464683) panicked at crates/server/src/metadata/api/handlers.rs:5701:13:
+getAuthTokensFromTwoFactorAuthenticationRecoveryCode answers an unauthenticated caller with {"code":"UNAUTHENTICATED","subCode":"UNAUTHENTICATED","message":"Token invalid."} on the reference's /metadata plane, so it is guarded there and must not bypass the credential check here
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::handlers::tests::the_six_unarmed_public_auth_roots_split_as_the_reference_guards_them
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2689 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-server --lib`

@@ -265,6 +265,23 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
             crate::ai::dispatch(ctx).await
         }
         "resendWorkspaceInvitation" if !ctx.is_query => resend_workspace_invitation_root(ctx).await,
+        "deleteTwoFactorAuthenticationMethod" if !ctx.is_query => {
+            delete_two_factor_authentication_method_root(ctx).await
+        }
+        "revokeApiKey" if !ctx.is_query => revoke_api_key_root(ctx).await,
+        "generateApiKeyToken" if !ctx.is_query => generate_api_key_token_root(ctx).await,
+        "initiateOTPProvisioningForAuthenticatedUser" if !ctx.is_query => {
+            initiate_otp_provisioning_for_authenticated_user_root(ctx).await
+        }
+        "twoFactorAuthenticationBackupCodeStatus" if ctx.is_query => {
+            two_factor_authentication_backup_code_status_root(ctx).await
+        }
+        "deleteWorkspaceInvitation" if !ctx.is_query => delete_workspace_invitation_root(ctx).await,
+        "createApiKey" if !ctx.is_query => create_api_key_root(ctx).await,
+        "sendInvitations" if !ctx.is_query => send_invitations_root(ctx).await,
+        name if super::service::upload_permission_gate_root(name) && !ctx.is_query => {
+            super::service::upload_root(ctx).await
+        }
         name if super::service::stub_root(name).is_some() => stub_root(ctx).await,
         _ => Err(GraphQlError::validation(format!(
             "Cannot query field \"{operation_name}\" on type."
@@ -281,6 +298,15 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
             };
 
             ResponsePayload::data(json!({ ctx.selection.response_key(): projected }))
+        }
+        Err(error)
+            if super::service::guard_denial_carries_null_data(operation_name, error.code) =>
+        {
+            let mut payload = ResponsePayload::errors(vec![error]);
+
+            payload.data = Some(Value::Null);
+
+            payload
         }
         Err(error) if super::selection::root_declares_nullable_data(operation_name) => {
             let mut payload = ResponsePayload::errors(vec![error]);
@@ -1392,9 +1418,7 @@ pub const PUBLIC_AUTH_ROOT_FIELDS: &[&str] = &[
     EMAIL_PASSWORD_RESET_LINK_FIELD,
     FIND_WORKSPACE_FROM_INVITE_HASH_FIELD,
     GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD,
-    "getAuthTokensFromOTP",
     "getAuthTokensFromSSOExchangeToken",
-    "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
     "getAuthorizationUrlForSSO",
     GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD,
     RENEW_TOKEN_FIELD,
@@ -1412,11 +1436,6 @@ pub const PUBLIC_AUTH_ROOT_FIELDS: &[&str] = &[
 pub fn is_public_metadata_root_field(name: &str) -> bool {
     PUBLIC_AUTH_ROOT_FIELDS.contains(&name)
         || matches!(name, PUBLIC_WORKSPACE_DATA_FIELD | TRACK_ANALYTICS_FIELD)
-}
-
-fn anonymous_stub_answer(name: &str) -> Option<Value> {
-    let root = super::service::stub_root(name)?;
-    Some(super::service::stub_root_value(root.return_type))
 }
 
 pub async fn dispatch_public(
@@ -1459,12 +1478,15 @@ pub async fn dispatch_public(
         VERIFY_EMAIL_AND_GET_LOGIN_TOKEN_FIELD => {
             verify_email_and_get_login_token(state, selection, variables).await
         }
-        name => match anonymous_stub_answer(name) {
-            Some(node) => Ok(node),
-            None => Err(GraphQlError::validation(format!(
-                "Cannot query field \"{name}\" on type."
-            ))),
-        },
+        _ => {
+            let mut payload = ResponsePayload::errors(vec![auth_graphql_error(
+                &AuthError::missing_authentication_token(),
+            )]);
+
+            payload.data = Some(Value::Null);
+
+            return payload;
+        }
     };
 
     match result {
@@ -1577,6 +1599,450 @@ fn public_argument_text(
         .and_then(Value::as_str)
         .or_else(|| selection.argument(name).and_then(Value::as_str))
         .map(str::to_string)
+}
+
+async fn delete_two_factor_authentication_method_root(
+    ctx: &OperationContext<'_>,
+) -> Result<Value, GraphQlError> {
+    let method_id = argument_value(ctx, "twoFactorAuthenticationMethodId");
+    let Some(method_id) = method_id.as_str() else {
+        return Err(GraphQlError::validation(
+            "Field \"deleteTwoFactorAuthenticationMethod\" argument \
+             \"twoFactorAuthenticationMethodId\" of type \"UUID!\" is required, but it was not \
+             provided.",
+        ));
+    };
+    let Ok(method_id) = Uuid::parse_str(method_id) else {
+        return Err(GraphQlError::internal(format!(
+            "invalid input syntax for type uuid: \"{method_id}\""
+        ))
+        .with_user_friendly_message("An error occurred."));
+    };
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let user_id = auth
+        .user_id
+        .ok_or_else(|| auth_graphql_error(&AuthError::unauthenticated("Token invalid.")))?;
+    let workspace_id = crate::auth::api_keys::workspace_id_from(auth)
+        .map_err(|error| auth_graphql_error(&error))?;
+
+    crate::auth::two_factor::delete_method(ctx.state, user_id, workspace_id, method_id)
+        .await
+        .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(json!({ "success": true }))
+}
+
+async fn revoke_api_key_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    // Required-field shape first: the reference answers the omitted `id` with the validator's own
+    // text identically for a bearer call and an anonymous one, so no credential check can precede
+    // it. The credential check precedes the uuid cast, which is what the anonymous `not-a-uuid`
+    // leg measures.
+    let input = input_argument(ctx.selection, ctx.variables);
+    if input.get("id").and_then(Value::as_str).is_none() {
+        return Err(GraphQlError::validation(
+            "Field \"RevokeApiKeyInput.id\" of required type \"UUID!\" was not provided.",
+        ));
+    }
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let workspace_id = crate::auth::api_keys::workspace_id_from(auth)
+        .map_err(|error| auth_graphql_error(&error))?;
+    let raw_id = input
+        .get("id")
+        .and_then(Value::as_str)
+        .expect("the required id was checked above");
+    let Ok(id) = Uuid::parse_str(raw_id) else {
+        return Err(GraphQlError::internal(format!(
+            "invalid input syntax for type uuid: \"{raw_id}\""
+        ))
+        .with_user_friendly_message("An error occurred."));
+    };
+
+    match crate::auth::api_keys::revoke_api_key(ctx.state, workspace_id, id).await {
+        Ok(row) => Ok(crate::auth::api_keys::api_key_json(&row)),
+        // An id owning no row answers `{"data":{"revokeApiKey":null}}` with no error frame at all,
+        // so the lookup's not-found collapses to the null node instead of an envelope the nullable
+        // `ApiKey` root would only wrap again.
+        Err(error) if error.code == "API_KEY_NOT_FOUND" => Ok(Value::Null),
+        Err(error) => Err(auth_graphql_error(&error)),
+    }
+}
+
+async fn generate_api_key_token_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let workspace_id = crate::auth::api_keys::workspace_id_from(auth)
+        .map_err(|error| auth_graphql_error(&error))?;
+    let raw_id = argument_value(ctx, "apiKeyId");
+    let Some(raw_id) = raw_id.as_str() else {
+        return Err(GraphQlError::validation(
+            "Field \"generateApiKeyToken\" argument \"apiKeyId\" of type \"UUID!\" is required, \
+             but it was not provided.",
+        ));
+    };
+    let Ok(api_key_id) = Uuid::parse_str(raw_id) else {
+        return Err(GraphQlError::user_input("apiKeyId must be a UUID")
+            .with_user_friendly_message("An error occurred."));
+    };
+    // Measured precedence: a key the workspace does not own is refused before the reference looks at
+    // `expiresAt` (`legs-reference-arg-errors.txt`, LEG expires-at-not-a-date answers the not-found
+    // frame), so an unparseable date is carried as `None` through the minting validation and only
+    // refused once the key itself is good. The REST route parses first; the metadata plane does not.
+    let raw_expires_at = argument_value(ctx, "expiresAt");
+    let parsed_expires_at = raw_expires_at
+        .as_str()
+        .and_then(|raw| DateTime::parse_from_rfc3339(raw).ok())
+        .map(|at| at.with_timezone(&Utc));
+    let expires_at_refused = raw_expires_at
+        .as_str()
+        .is_some_and(|_| parsed_expires_at.is_none());
+
+    match crate::auth::api_keys::generate_api_key_token(
+        ctx.state,
+        workspace_id,
+        api_key_id,
+        parsed_expires_at,
+    )
+    .await
+    {
+        Ok(_) if expires_at_refused => Err(GraphQlError::user_input(
+            "expiresAt must be an ISO 8601 date",
+        )),
+        Ok(token) => Ok(json!({ "token": token })),
+        // The reference carries the lookup's own sentence as an internal error with its generic
+        // descriptor, not the auth layer's 404 category.
+        Err(error) if error.code == "API_KEY_NOT_FOUND" => {
+            Err(GraphQlError::internal(error.messages.join(", "))
+                .with_user_friendly_message("API key not found."))
+        }
+        Err(error) => Err(auth_graphql_error(&error)),
+    }
+}
+
+/// The REST route refuses provisioning while an enrollment is reserved for a redeemed recovery code,
+/// on both sides of the write (`auth/two_factor.rs:1653`, `:1667`). That predicate is module-private
+/// and `auth/**` belongs to another lane, so the metadata arm carries the same two existence checks:
+/// an arm without it is a bypass that lets a password holder overwrite the authenticator issued with
+/// the recovery code, which is the thing the reservation exists to prevent.
+async fn enrollment_reserved_for_recovery(
+    state: &AppState,
+    user_id: Uuid,
+    workspace_id: Uuid,
+) -> bool {
+    let Ok(user_workspace_id) =
+        crate::auth::tokens::user_workspace_id(state, &user_id, &workspace_id).await
+    else {
+        return false;
+    };
+
+    let reserved: Option<(bool,)> = sqlx::query_as(
+        "SELECT NOT EXISTS(SELECT 1 FROM core.\"twoFactorAuthenticationMethod\" \
+         WHERE \"userWorkspaceId\" = $1 AND status = 'VERIFIED' AND \"deletedAt\" IS NULL) \
+         AND EXISTS(SELECT 1 FROM core.\"appToken\" at \
+         WHERE at.\"userId\" = $2 AND at.\"workspaceId\" = $3 \
+         AND at.type = 'TWO_FACTOR_AUTHENTICATION_RECOVERY_CODE' \
+         AND at.\"deletedAt\" IS NOT NULL AND at.\"revokedAt\" IS NULL \
+         AND at.\"createdAt\" >= (SELECT \"createdAt\" FROM core.\"userWorkspace\" WHERE id = $1))",
+    )
+    .bind(user_workspace_id)
+    .bind(user_id)
+    .bind(workspace_id)
+    .fetch_optional(&state.core_pool)
+    .await
+    .unwrap_or(None);
+
+    reserved.is_some_and(|(reserved,)| reserved)
+}
+
+fn recovery_enrollment_refusal() -> GraphQlError {
+    auth_graphql_error(&AuthError::new(
+        403,
+        "RECOVERY_ENROLLMENT_RESTRICTED",
+        "Enrollment after a recovery must use the authenticator issued with the recovery code",
+    ))
+}
+
+async fn initiate_otp_provisioning_for_authenticated_user_root(
+    ctx: &OperationContext<'_>,
+) -> Result<Value, GraphQlError> {
+    // Two distinct refusals, both the REST route's: no credential at all answers the reference's
+    // `Missing authentication token` (`legs-reference-arg-errors-root4.txt`, LEG anonymous-valid),
+    // and a credential that names no user answers `Token invalid.` (`auth/two_factor.rs:1588`). Only
+    // the first is measurable against the reference, because minting a valid userless token means
+    // writing a credential into it.
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let user_id = auth
+        .user_id
+        .ok_or_else(|| auth_graphql_error(&AuthError::unauthenticated("Token invalid.")))?;
+    let workspace_id = crate::auth::api_keys::workspace_id_from(auth)
+        .map_err(|error| auth_graphql_error(&error))?;
+
+    if enrollment_reserved_for_recovery(ctx.state, user_id, workspace_id).await {
+        return Err(recovery_enrollment_refusal());
+    }
+
+    let email: Option<(String,)> =
+        sqlx::query_as("SELECT email::text FROM core.\"user\" WHERE id = $1")
+            .bind(user_id)
+            .fetch_optional(&ctx.state.core_pool)
+            .await
+            .map_err(|error| auth_graphql_error(&AuthError::internal(error.to_string())))?;
+
+    let (email,) =
+        email.ok_or_else(|| auth_graphql_error(&AuthError::user_not_found("User not found")))?;
+
+    let uri =
+        crate::auth::two_factor::initiate_provisioning(ctx.state, user_id, &email, workspace_id)
+            .await
+            .map_err(|error| auth_graphql_error(&error))?;
+
+    // The route re-checks after the write to catch a recovery issued concurrently
+    // (`auth/two_factor.rs:1667`), so the arm does too and the two planes refuse the same calls.
+    if enrollment_reserved_for_recovery(ctx.state, user_id, workspace_id).await {
+        return Err(recovery_enrollment_refusal());
+    }
+
+    Ok(json!({
+        "__typename": "InitiateTwoFactorAuthenticationProvisioning",
+        "uri": uri
+    }))
+}
+
+/// The REST status route (`auth/two_factor.rs:1791`) answers the same count through the same public
+/// helper, so the metadata arm delegates rather than re-writing the predicate: a token counts only while
+/// it is undeleted, unredeemed, and issued against the user's currently VERIFIED method — and a user
+/// with no VERIFIED method counts zero regardless of how many tokens exist.
+async fn two_factor_authentication_backup_code_status_root(
+    ctx: &OperationContext<'_>,
+) -> Result<Value, GraphQlError> {
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let user_id = auth
+        .user_id
+        .ok_or_else(|| auth_graphql_error(&AuthError::unauthenticated("Token invalid.")))?;
+    let workspace_id = crate::auth::api_keys::workspace_id_from(auth)
+        .map_err(|error| auth_graphql_error(&error))?;
+
+    let remaining =
+        crate::auth::two_factor::remaining_backup_code_count(ctx.state, user_id, workspace_id)
+            .await
+            .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(json!({
+        "__typename": "TwoFactorAuthenticationBackupCodeStatus",
+        "remainingBackupCodeCount": remaining,
+    }))
+}
+
+/// The metadata carrier for `deleteWorkspaceInvitation`. The REST route and this root share
+/// `auth/account_tokens.rs:1581`, which already answers exactly `success`/`error` and scopes the
+/// delete by `workspaceId`, so the arm only reproduces the frames the reference answers before the
+/// service runs: the required-argument sentence, the credential refusal, and the database's own
+/// uuid rejection.
+///
+/// The credential check sits before the uuid parse on purpose. Both orders agree on every frame
+/// measured in `rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors-root7.txt`
+/// (that file probes a malformed id only while authenticated), and refusing first is the one that
+/// cannot leak a column type to a caller with no token.
+async fn delete_workspace_invitation_root(
+    ctx: &OperationContext<'_>,
+) -> Result<Value, GraphQlError> {
+    let app_token_id = argument_value(ctx, "appTokenId");
+    let Some(app_token_id) = app_token_id.as_str() else {
+        return Err(GraphQlError::validation(
+            "Field \"deleteWorkspaceInvitation\" argument \"appTokenId\" of type \"String!\" is \
+             required, but it was not provided.",
+        ));
+    };
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let Ok(app_token_id) = Uuid::parse_str(app_token_id) else {
+        return Err(GraphQlError::internal(format!(
+            "invalid input syntax for type uuid: \"{app_token_id}\""
+        ))
+        .with_user_friendly_message("An error occurred."));
+    };
+    let axum::Json(payload) = crate::auth::account_tokens::delete_workspace_invitation(
+        axum::extract::State(ctx.state.clone()),
+        auth.clone(),
+        axum::Json(crate::auth::account_tokens::AppTokenIdInput { app_token_id }),
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(payload)
+}
+
+/// The metadata carrier for `createApiKey`. It resolves through the helper the REST route already uses
+/// (`auth/routes.rs:184` → `auth/api_keys.rs:193`), so the arm contributes only the frames the reference
+/// answers before that helper runs: the input shape, then the credential guard, then the role lookup.
+///
+/// A `roleId` that is not a uuid is refused with the service's own role-not-found message rather than a
+/// cast sentence, because the reference answers the same `NOT_FOUND`/`ENTITY_NOT_FOUND` pair for a word
+/// and for a uuid that owns no row (`legs-reference-arg-errors-root8.txt`, LEG role-id-not-a-uuid beside
+/// LEG empty-name-random-role) — the lookup rejects both, so the port's equivalent lookup answer is the
+/// faithful one.
+async fn create_api_key_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let input_given =
+        ctx.selection.argument("input").is_some() || ctx.variables.get("input").is_some();
+    if !input_given {
+        return Err(GraphQlError::validation(
+            "Field \"createApiKey\" argument \"input\" of type \"CreateApiKeyInput!\" is required, \
+             but it was not provided.",
+        ));
+    }
+    let input = input_argument(ctx.selection, ctx.variables);
+    for (field, type_ref) in [
+        ("name", "String!"),
+        ("expiresAt", "String!"),
+        ("roleId", "UUID!"),
+    ] {
+        if input.get(field).is_none() {
+            return Err(GraphQlError::validation(format!(
+                "Field \"CreateApiKeyInput.{field}\" of required type \"{type_ref}\" was not \
+                 provided."
+            )));
+        }
+    }
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let workspace_id = crate::auth::api_keys::workspace_id_from(auth)
+        .map_err(|error| auth_graphql_error(&error))?;
+    let role_id = match input.get("roleId").and_then(Value::as_str) {
+        Some(raw) => Uuid::parse_str(raw).map_err(|_| role_lookup_error()),
+        None => Err(role_lookup_error()),
+    }?;
+
+    let created = crate::auth::api_keys::create_api_key(
+        ctx.state,
+        workspace_id,
+        crate::auth::api_keys::CreateApiKeyInput {
+            name: input
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string(),
+            expires_at: input
+                .get("expiresAt")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string(),
+            revoked_at: input
+                .get("revokedAt")
+                .and_then(Value::as_str)
+                .map(str::to_string),
+            role_id,
+        },
+    )
+    .await
+    .map_err(|error| {
+        if missing_role_failure(&error) {
+            return role_lookup_error();
+        }
+
+        auth_graphql_error(&error)
+    })?;
+
+    Ok(json!({
+        "__typename": "ApiKey",
+        "id": created.id,
+        "name": created.name,
+        "expiresAt": created.expires_at.to_rfc3339(),
+    }))
+}
+
+fn missing_role_failure(error: &AuthError) -> bool {
+    error.code == "INVALID_INPUT"
+        && error
+            .messages
+            .iter()
+            .any(|message| message == "Role not found in this workspace")
+}
+
+fn role_lookup_error() -> GraphQlError {
+    // The reference's api-key plane refuses an unresolvable role with this frame for both a word in the
+    // uuid slot and a uuid owning no row (legs-reference-arg-errors-root8.txt, LEG role-id-not-a-uuid and
+    // LEG empty-name-random-role), which is not the sentence the auth helper raises.
+    GraphQlError::not_found("Could not find flat entity in maps")
+        .with_sub_code("ENTITY_NOT_FOUND")
+        .with_user_friendly_message("An error occurred.")
+}
+
+fn with_invitation_typenames(mut node: Value) -> Value {
+    let Some(object) = node.as_object_mut() else {
+        return node;
+    };
+
+    object.insert("__typename".to_string(), json!("SendInvitations"));
+
+    if let Some(rows) = object.get_mut("result").and_then(Value::as_array_mut) {
+        for row in rows {
+            if let Some(member) = row.as_object_mut() {
+                member.insert("__typename".to_string(), json!("WorkspaceInvitation"));
+            }
+        }
+    }
+
+    node
+}
+
+async fn send_invitations_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let emails = argument_value(ctx, "emails");
+    let Some(addresses) = emails.as_array() else {
+        return Err(GraphQlError::validation(
+            "Field \"sendInvitations\" argument \"emails\" of type \"[String!]!\" is required, \
+             but it was not provided.",
+        ));
+    };
+    let role_id = argument_value(ctx, "roleId")
+        .as_str()
+        .map(|raw| {
+            Uuid::parse_str(raw).map_err(|_| {
+                GraphQlError::user_input("roleId must be a UUID")
+                    .with_user_friendly_message("An error occurred.")
+            })
+        })
+        .transpose()?;
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let axum::Json(payload) = crate::auth::account_tokens::send_invitations(
+        axum::extract::State(ctx.state.clone()),
+        auth.clone(),
+        axum::Json(crate::auth::account_tokens::SendInvitationsInput {
+            emails: addresses
+                .iter()
+                .filter_map(Value::as_str)
+                .map(str::to_string)
+                .collect(),
+            role_id,
+        }),
+    )
+    .await
+    .map_err(|error| {
+        // The reference answers the invitation plane's own role refusal, which is not the sentence the
+        // auth helper produces: `NOT_FOUND`/`ROLE_NOT_FOUND` "Role not found", friendly text "Role not
+        // found.". Only the missing-row case is re-framed — a role that exists but cannot be assigned
+        // keeps the helper's answer, because that branch cannot be probed without inviting somebody.
+        if missing_role_failure(&error) {
+            return GraphQlError::not_found("Role not found")
+                .with_sub_code("ROLE_NOT_FOUND")
+                .with_user_friendly_message("Role not found.");
+        }
+
+        auth_graphql_error(&error)
+    })?;
+
+    Ok(with_invitation_typenames(payload))
 }
 
 async fn resend_workspace_invitation_root(
@@ -5158,6 +5624,7 @@ mod tests {
     use super::push_filter_clauses;
     use super::workspace_labels_from_origin;
     use super::FilterParam;
+    use super::ResponsePayload;
     use super::COMMAND_MENU_ITEM_FILTER_FIELDS;
     use super::DEFAULT_METADATA_PAGE_SIZE;
     use super::MAX_COMMAND_MENU_PAGE_SIZE;
@@ -5645,6 +6112,37 @@ mod tests {
         assert!(is_public_metadata_root_field("getAuthTokensFromLoginToken"));
         assert!(!is_public_metadata_root_field("currentUser"));
         assert!(!is_public_metadata_root_field("objects"));
+    }
+
+    #[test]
+    fn the_six_unarmed_public_auth_roots_split_as_the_reference_guards_them() {
+        for root in [
+            "getAuthTokensFromOTP",
+            "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
+        ] {
+            assert!(
+                !is_public_metadata_root_field(root),
+                "{root} answers an unauthenticated caller with \
+                 {{\"code\":\"UNAUTHENTICATED\",\"subCode\":\"UNAUTHENTICATED\",\"message\":\
+                 \"Token invalid.\"}} on the reference's /metadata plane, so it is guarded there \
+                 and must not bypass the credential check here"
+            );
+        }
+
+        for root in [
+            "getAuthTokensFromSSOExchangeToken",
+            "getAuthorizationUrlForSSO",
+            "signUpInWorkspace",
+            "verifyEmailAndGetWorkspaceAgnosticToken",
+        ] {
+            assert!(
+                is_public_metadata_root_field(root),
+                "{root} reaches its resolver on the reference without any credential \
+                 (measured frames: BAD_USER_INPUT \"Invalid SSO exchange token\", NOT_FOUND \
+                 \"Identity Provider not found\", BAD_USER_INPUT \"email must be an email\", \
+                 FORBIDDEN \"Invalid email verification token\"), so the port keeps it public"
+            );
+        }
     }
 
     #[test]
@@ -6398,6 +6896,30 @@ mod tests {
         select_operation(&request).expect("selecting the auth operation root")
     }
 
+    async fn dispatch_auth_root(
+        state: &crate::state::AppState,
+        workspace_id: Uuid,
+        auth: Option<&crate::auth::middleware::AuthContext>,
+        query: &str,
+    ) -> ResponsePayload {
+        let selected = selected_root(query);
+        let variables = json!({});
+        let ctx = OperationContext {
+            state,
+            workspace_id,
+            auth,
+            selection: &selected.field,
+            variables: &variables,
+            // The carrier arming pins cover both planes, so the kind comes from the document rather
+            // than being fixed: a query root is only reached by an arm guarded on `ctx.is_query`.
+            is_query: matches!(
+                selected.kind,
+                crate::metadata::api::graphql::OperationKind::Query
+            ),
+        };
+        dispatch(&ctx).await
+    }
+
     async fn seed_sign_in_workspace(pool: &sqlx::PgPool) -> (String, String, Uuid, String, Uuid) {
         let workspace_id = Uuid::new_v4();
         let subdomain = format!("ws-signin-{}", Uuid::new_v4().simple());
@@ -6604,6 +7126,71 @@ mod tests {
         );
 
         cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn a_root_the_reference_guards_is_refused_anonymously_not_answered_with_a_stub() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the anonymous-refusal test state");
+
+        for (document, root) in [
+            (
+                r#"mutation otp { getAuthTokensFromOTP(otp: "000000", loginToken: "not-a-real-login-token", origin: "http://127.0.0.1:3001") { tokens { accessOrWorkspaceAgnosticToken { token } } } }"#,
+                "getAuthTokensFromOTP",
+            ),
+            (
+                r#"mutation recovery { getAuthTokensFromTwoFactorAuthenticationRecoveryCode(recoveryCode: "AAAAAA", loginToken: "not-a-real-login-token", origin: "http://127.0.0.1:3001") { tokens { accessOrWorkspaceAgnosticToken { token } } } }"#,
+                "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
+            ),
+        ] {
+            let selected = selected_root(document);
+            let payload = dispatch_public(&state, &selected.field, &json!({})).await;
+            let rendered = payload.to_json();
+
+            assert_eq!(
+                rendered["data"],
+                Value::Null,
+                "the public dispatch may not answer `{root}` with the stub node any more: the \
+                 reference refuses it, so the port carries a null data node like the reference's \
+                 own refusal frame: {rendered}"
+            );
+            let error = payload
+                .errors
+                .first()
+                .expect("a guarded root answered anonymously is refused, not empty");
+
+            assert_eq!(
+                (error.code, error.message.as_str()),
+                ("UNAUTHENTICATED", "Missing authentication token",),
+                "the reference's credential-less /metadata refusal is UNAUTHENTICATED \
+                 \"Token invalid.\" because its guard reads the loginToken argument; the port's \
+                 refusal for the same guarded root carries the missing-token text the reference \
+                 uses for a header-less caller: {:?}",
+                error
+            );
+            assert_eq!(
+                error.extensions["subCode"],
+                json!("UNAUTHENTICATED"),
+                "the refusal stays identifiable as the credential-less case: {:?}",
+                error.extensions
+            );
+            assert_eq!(
+                error.extensions["userFriendlyMessage"],
+                json!("You must be authenticated to perform this action."),
+                "the reference's friendly text for a credential-less caller, captured verbatim: {:?}",
+                error.extensions
+            );
+        }
     }
 
     #[tokio::test]
@@ -7532,6 +8119,1975 @@ mod tests {
         );
 
         cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn the_auth_root_delete_two_factor_method_removes_the_row_it_names() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the two-factor deletion test state");
+
+        let (email, _, workspace_id, _, user_id) = seed_sign_in_workspace(&state.core_pool).await;
+        let (user_workspace_id,): (Uuid,) = sqlx::query_as(
+            "SELECT id FROM core.\"userWorkspace\" WHERE \"userId\" = $1 AND \"workspaceId\" = $2",
+        )
+        .bind(user_id)
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("the seeded membership the method hangs from");
+
+        let method_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"twoFactorAuthenticationMethod\" (id, \"userWorkspaceId\", secret, \
+             status, strategy, \"workspaceId\") VALUES ($1, $2, $3, 'PENDING', 'TOTP', $4)",
+        )
+        .bind(method_id)
+        .bind(user_workspace_id)
+        .bind("enc:v2:nudge-test-secret")
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("seeding the enrolled method");
+
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+        let variables = json!({});
+
+        let owned_document = format!(
+            r#"mutation {{ deleteTwoFactorAuthenticationMethod(twoFactorAuthenticationMethodId: "{method_id}") {{ success }} }}"#
+        );
+        let owned = selected_root(&owned_document);
+        let ctx = OperationContext {
+            state: &state,
+            workspace_id,
+            auth: Some(&auth),
+            selection: &owned.field,
+            variables: &variables,
+            is_query: false,
+        };
+        let payload = dispatch(&ctx).await;
+        assert_eq!(
+            payload.data,
+            Some(json!({ "deleteTwoFactorAuthenticationMethod": { "success": true } })),
+            "the reference answers its own method id with the success node, so the carrier must \
+             reach the enrollment table rather than the stub shape (rust/parity/\
+             metadata-stub-arms-2026-12-05/legs-reference-answers.txt, LEG \
+             deleteTwoFactorAuthenticationMethod-owned-row)"
+        );
+
+        let (remaining,): (i64,) = sqlx::query_as(
+            "SELECT count(*) FROM core.\"twoFactorAuthenticationMethod\" WHERE id = $1",
+        )
+        .bind(method_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("counting the method row after the carrier ran");
+        assert_eq!(
+            remaining, 0,
+            "the success node is only parity when the row it names is gone"
+        );
+
+        let bogus = selected_root(
+            r#"mutation { deleteTwoFactorAuthenticationMethod(twoFactorAuthenticationMethodId: "00000000-dead-4000-8000-000000000000") { success } }"#,
+        );
+        let ctx = OperationContext {
+            state: &state,
+            workspace_id,
+            auth: Some(&auth),
+            selection: &bogus.field,
+            variables: &variables,
+            is_query: false,
+        };
+        let payload = dispatch(&ctx).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("a method id with no row is refused by the enrollment lookup");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "BAD_USER_INPUT",
+                "Two-factor authentication method not found"
+            ),
+            "the live reference refuses a method id it does not own with this exact pair"
+        );
+        assert_eq!(
+            error.extensions["subCode"],
+            json!("INVALID_INPUT"),
+            "the refusal keeps the auth layer's own subCode"
+        );
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("Invalid input provided."),
+            "the refusal carries the descriptor the reference sends, as a bare string"
+        );
+
+        cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn the_auth_root_revoke_api_key_revokes_the_row_it_names() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the api-key revocation test state");
+
+        let (email, _, workspace_id, _, _) = seed_sign_in_workspace(&state.core_pool).await;
+        let api_key_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"apiKey\" (id, name, \"expiresAt\", \"revokedAt\", \"workspaceId\") \
+             VALUES ($1, 'MC carrier fixture', now() + interval '1 hour', NULL, $2)",
+        )
+        .bind(api_key_id)
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("seeding an unrevoked api key");
+
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(Uuid::new_v4()),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+        let variables = json!({});
+
+        let owned_document = format!(
+            r#"mutation {{ revokeApiKey(input: {{ id: "{api_key_id}" }}) {{ id name revokedAt }} }}"#
+        );
+        let owned = selected_root(&owned_document);
+        let ctx = OperationContext {
+            state: &state,
+            workspace_id,
+            auth: Some(&auth),
+            selection: &owned.field,
+            variables: &variables,
+            is_query: false,
+        };
+        let payload = dispatch(&ctx).await;
+        assert!(
+            payload.errors.is_empty(),
+            "the reference returns the node with no error frame: {:?}",
+            payload
+                .errors
+                .first()
+                .map(|error| (error.code, error.message.as_str()))
+        );
+        let data = payload
+            .data
+            .expect("the armed root answers a data slot, not an errors-only frame");
+        let node = &data["revokeApiKey"];
+        assert_eq!(
+            node["id"],
+            json!(api_key_id.to_string()),
+            "the node is the row the carrier was handed, not a stub placeholder"
+        );
+        assert_eq!(
+            node["name"],
+            json!("MC carrier fixture"),
+            "the node is projected from the stored row through the caller's own selection"
+        );
+        assert!(
+            node["revokedAt"].is_string(),
+            "the reference stamps revokedAt on the node it returns; the stub shape leaves the \
+             whole selection null: {node}"
+        );
+
+        let (revoked,): (bool,) =
+            sqlx::query_as("SELECT \"revokedAt\" IS NOT NULL FROM core.\"apiKey\" WHERE id = $1")
+                .bind(api_key_id)
+                .fetch_one(&state.core_pool)
+                .await
+                .expect("reading the api key row after the carrier ran");
+        assert!(
+            revoked,
+            "the row census is the independent counter for this arm: the seed left revokedAt NULL \
+             and only the auth layer's UPDATE sets it, which the stub_root fallthrough never issues"
+        );
+
+        let orphan = Uuid::new_v4();
+        let orphan_document = format!(
+            r#"mutation {{ revokeApiKey(input: {{ id: "{orphan}" }}) {{ id revokedAt }} }}"#
+        );
+        let orphan_selection = selected_root(&orphan_document);
+        let ctx = OperationContext {
+            state: &state,
+            workspace_id,
+            auth: Some(&auth),
+            selection: &orphan_selection.field,
+            variables: &variables,
+            is_query: false,
+        };
+        let payload = dispatch(&ctx).await;
+        assert!(
+            payload.errors.is_empty(),
+            "an id owning no row is answered without an error frame on the reference, so the arm \
+             must not turn the lookup's API_KEY_NOT_FOUND into an envelope: {:?}",
+            payload
+                .errors
+                .first()
+                .map(|error| (error.code, error.message.as_str()))
+        );
+        assert_eq!(
+            payload.data,
+            Some(json!({ "revokeApiKey": Value::Null })),
+            "rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors.txt, LEG \
+             id-owns-no-row, is data.revokeApiKey = null"
+        );
+
+        let malformed = selected_root(
+            r#"mutation { revokeApiKey(input: { id: "not-a-uuid" }) { id revokedAt } }"#,
+        );
+        let ctx = OperationContext {
+            state: &state,
+            workspace_id,
+            auth: Some(&auth),
+            selection: &malformed.field,
+            variables: &variables,
+            is_query: false,
+        };
+        let payload = dispatch(&ctx).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("the reference leaks the postgres uuid cast through the root");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "INTERNAL_SERVER_ERROR",
+                "invalid input syntax for type uuid: \"not-a-uuid\""
+            ),
+            "the live reference answers this pair rather than a validation refusal for a \
+             syntactically invalid UUID inside the input object"
+        );
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("An error occurred."),
+            "the internal error keeps the reference's own generic descriptor"
+        );
+        assert_eq!(
+            payload.data,
+            Some(json!({ "revokeApiKey": Value::Null })),
+            "the nullable ApiKey root carries a null data slot beside the error"
+        );
+
+        let anonymous = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"apiKey\" (id, name, \"expiresAt\", \"revokedAt\", \"workspaceId\") \
+             VALUES ($1, 'MC untouched fixture', now() + interval '1 hour', NULL, $2)",
+        )
+        .bind(anonymous)
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("seeding the row the refused call must leave alone");
+        let anonymous_document = format!(
+            r#"mutation {{ revokeApiKey(input: {{ id: "{anonymous}" }}) {{ id revokedAt }} }}"#
+        );
+        let anonymous_selection = selected_root(&anonymous_document);
+        let ctx = OperationContext {
+            state: &state,
+            workspace_id,
+            auth: None,
+            selection: &anonymous_selection.field,
+            variables: &variables,
+            is_query: false,
+        };
+        let payload = dispatch(&ctx).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("an unauthenticated caller is refused before the row is touched");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("UNAUTHENTICATED", "Missing authentication token"),
+            "the anonymous not-a-uuid leg on the reference answers the credential refusal, which \
+             places the auth check ahead of the uuid cast"
+        );
+        let (still_valid,): (bool,) =
+            sqlx::query_as("SELECT \"revokedAt\" IS NULL FROM core.\"apiKey\" WHERE id = $1")
+                .bind(anonymous)
+                .fetch_one(&state.core_pool)
+                .await
+                .expect("re-reading the second row after the anonymous call");
+        assert!(
+            still_valid,
+            "a caller the carrier refused must leave the row it named unrevoked"
+        );
+
+        sqlx::query("DELETE FROM core.\"apiKey\" WHERE id = ANY($1)")
+            .bind(vec![api_key_id, anonymous])
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the seeded api keys");
+        cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn the_auth_root_generate_api_key_token_mints_a_token_that_verifies() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the api-key minting test state");
+
+        let (email, _, workspace_id, _, _) = seed_sign_in_workspace(&state.core_pool).await;
+        let live_key = Uuid::new_v4();
+        let revoked_key = Uuid::new_v4();
+        for (id, revoked) in [(live_key, false), (revoked_key, true)] {
+            sqlx::query(if revoked {
+                "INSERT INTO core.\"apiKey\" (id, name, \"expiresAt\", \"revokedAt\", \"workspaceId\") \
+                 VALUES ($1, 'MC revoked fixture', now() + interval '1 day', now(), $2)"
+            } else {
+                "INSERT INTO core.\"apiKey\" (id, name, \"expiresAt\", \"revokedAt\", \"workspaceId\") \
+                 VALUES ($1, 'MC mint fixture', now() + interval '1 day', NULL, $2)"
+            })
+            .bind(id)
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("seeding the api keys the carrier is handed");
+        }
+
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(Uuid::new_v4()),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+        let mint_document = format!(
+            r#"mutation {{ generateApiKeyToken(apiKeyId: "{live_key}", expiresAt: "2030-01-01T00:00:00.000Z") {{ token }} }}"#
+        );
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), &mint_document).await;
+        assert!(
+            payload.errors.is_empty(),
+            "the reference mints for a key the workspace owns: {:?}",
+            payload
+                .errors
+                .first()
+                .map(|error| (error.code, error.message.as_str()))
+        );
+        let token = payload.data.as_ref().and_then(|data| {
+            data["generateApiKeyToken"]["token"]
+                .as_str()
+                .map(str::to_owned)
+        });
+        let token = token.expect("the armed root answers the ApiKeyToken node with a token string");
+        let claims = state
+            .jwt
+            .verify_typed(&token, crate::auth::jwt_service::TokenType::ApiKey)
+            .await
+            .expect(
+                "the independent counter: the minted string verifies against the server's own keys",
+            );
+        assert_eq!(
+            claims["jti"],
+            json!(live_key.to_string()),
+            "the token is bound to the key the caller named, which a stub placeholder cannot be"
+        );
+        assert_eq!(
+            claims["workspaceId"],
+            json!(workspace_id.to_string()),
+            "the token carries the workspace the credential resolved to"
+        );
+
+        let orphan = Uuid::new_v4();
+        let orphan_document = format!(
+            r#"mutation {{ generateApiKeyToken(apiKeyId: "{orphan}", expiresAt: "2030-01-01T00:00:00.000Z") {{ token }} }}"#
+        );
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), &orphan_document).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("a key the workspace does not own is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "INTERNAL_SERVER_ERROR",
+                format!("API Key with id {orphan} not found").as_str()
+            ),
+            "rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors.txt, LEG \
+             id-owns-no-row, carries the lookup's own sentence as an internal error"
+        );
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("API key not found."),
+            "the descriptor is the reference's, not the auth layer's 404 wording"
+        );
+        assert_eq!(
+            payload.to_json()["data"],
+            Value::Null,
+            "ApiKeyToken! is non-null, so the frame the transport renders carries a null data \
+             node rather than a node slot: \
+             rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors-root3.txt, LEG \
+             id-owns-no-row RAW ends with `\"data\":null`"
+        );
+
+        let malformed_document = r#"mutation { generateApiKeyToken(apiKeyId: "not-a-uuid", expiresAt: "2030-01-01T00:00:00.000Z") { token } }"#;
+        let payload =
+            dispatch_auth_root(&state, workspace_id, Some(&auth), malformed_document).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("the reference refuses a non-uuid apiKeyId as user input");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("BAD_USER_INPUT", "apiKeyId must be a UUID"),
+            "the live reference answers this pair rather than leaking a database cast, which is \
+             how it differs from the revokeApiKey root"
+        );
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("An error occurred."),
+            "the refusal keeps the generic descriptor the reference sends"
+        );
+
+        let compound_document = r#"mutation { generateApiKeyToken(apiKeyId: "bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6", expiresAt: "tomorrow") { token } }"#;
+        let payload =
+            dispatch_auth_root(&state, workspace_id, Some(&auth), compound_document).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("the missing key is still refused");
+        assert!(
+            error.message.contains("API Key with id"),
+            "the measured precedence is the key lookup first: the reference answers the not-found \
+             frame for a bad `expiresAt` on a key it does not own, got {}/{}",
+            error.code,
+            error.message
+        );
+
+        let anonymous_document = format!(
+            r#"mutation {{ generateApiKeyToken(apiKeyId: "{live_key}", expiresAt: "2030-01-01T00:00:00.000Z") {{ token }} }}"#
+        );
+        let payload = dispatch_auth_root(&state, workspace_id, None, &anonymous_document).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("an unauthenticated caller is refused before the mint");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("UNAUTHENTICATED", "Missing authentication token"),
+            "the credential check precedes the uuid cast, which is what the anonymous \
+             not-a-uuid leg measures"
+        );
+
+        let revoked_document = format!(
+            r#"mutation {{ generateApiKeyToken(apiKeyId: "{revoked_key}", expiresAt: "2030-01-01T00:00:00.000Z") {{ token }} }}"#
+        );
+        let payload =
+            dispatch_auth_root(&state, workspace_id, Some(&auth), &revoked_document).await;
+        assert!(
+            !payload.errors.is_empty(),
+            "a revoked key must not mint through the carrier"
+        );
+        let leaked = payload
+            .data
+            .as_ref()
+            .and_then(|data| data["generateApiKeyToken"]["token"].as_str())
+            .unwrap_or_default();
+        assert!(
+            leaked.is_empty(),
+            "the refusal carries no token string in the data slot: {leaked}"
+        );
+
+        sqlx::query("DELETE FROM core.\"apiKey\" WHERE id = ANY($1)")
+            .bind(vec![live_key, revoked_key])
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the seeded api keys");
+        cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn the_auth_root_initiate_otp_provisioning_for_authenticated_user_issues_a_real_secret() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+
+        async fn rows(pool: &sqlx::PgPool, workspace_id: Uuid) -> i64 {
+            let (count,): (i64,) = sqlx::query_as(
+                "SELECT count(*) FROM core.\"twoFactorAuthenticationMethod\" \
+                 WHERE \"workspaceId\" = $1 AND \"deletedAt\" IS NULL",
+            )
+            .bind(workspace_id)
+            .fetch_one(pool)
+            .await
+            .expect("counting the enrollment rows");
+
+            count
+        }
+
+        async fn stored_method(
+            pool: &sqlx::PgPool,
+            workspace_id: Uuid,
+        ) -> Option<(String, String)> {
+            sqlx::query_as(
+                "SELECT secret, status::text FROM core.\"twoFactorAuthenticationMethod\" \
+                 WHERE \"workspaceId\" = $1 AND \"deletedAt\" IS NULL",
+            )
+            .bind(workspace_id)
+            .fetch_optional(pool)
+            .await
+            .expect("reading the enrollment row")
+        }
+
+        async fn set_status(pool: &sqlx::PgPool, workspace_id: Uuid, status: &str) {
+            sqlx::query(
+                "UPDATE core.\"twoFactorAuthenticationMethod\" \
+                 SET status = $2::core.\"twoFactorAuthenticationMethod_status_enum\" \
+                 WHERE \"workspaceId\" = $1",
+            )
+            .bind(workspace_id)
+            .bind(status)
+            .execute(pool)
+            .await
+            .expect("setting the enrollment status the next leg is written against");
+        }
+
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the provisioning test state");
+
+        let (email, _, workspace_id, _, user_id) = seed_sign_in_workspace(&state.core_pool).await;
+        let document =
+            "mutation { initiateOTPProvisioningForAuthenticatedUser { uri __typename } }";
+
+        let payload = dispatch_auth_root(&state, workspace_id, None, document).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("an anonymous carrier call is refused, not stubbed");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("UNAUTHENTICATED", "Missing authentication token"),
+            "rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors-root4.txt, LEG \
+             anonymous-valid, the same pair roots 2 and 3 answer"
+        );
+        assert_eq!(
+            rows(&state.core_pool, workspace_id).await,
+            0,
+            "the credential guard runs before the enrollment write, so an anonymous call leaves \
+             no half-provisioned method behind"
+        );
+
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), document).await;
+        let node = payload
+            .data
+            .as_ref()
+            .and_then(|data| data["initiateOTPProvisioningForAuthenticatedUser"].as_object())
+            .cloned()
+            .expect("the armed root answers the provisioning node");
+        let uri = node
+            .get("uri")
+            .and_then(Value::as_str)
+            .expect("the node carries the otpauth uri the reference answers")
+            .to_string();
+        assert_eq!(
+            node.get("__typename").and_then(Value::as_str),
+            Some("InitiateTwoFactorAuthenticationProvisioning"),
+            "the reference's happy frame names the provisioned type beside the uri"
+        );
+
+        let (_, query) = uri.split_once('?').expect("the uri carries a query");
+        let param = |name: &str| -> Option<String> {
+            query
+                .split('&')
+                .find_map(|pair| pair.strip_prefix(&format!("{name}=")))
+                .map(str::to_owned)
+        };
+        assert!(
+            uri.starts_with("otpauth://totp/Nudge%20-%20Sign%20In%20Test:"),
+            "the label is the percent-encoded issuer and account as the reference formats it: {uri}"
+        );
+        assert!(
+            uri.contains("%40example.com"),
+            "the account name goes through the same encoder that produced the reference's \
+             `%40refhq.test`: {uri}"
+        );
+        assert_eq!(
+            (
+                param("period").as_deref(),
+                param("digits").as_deref(),
+                param("algorithm").as_deref(),
+            ),
+            (Some("30"), Some("6"), Some("SHA1")),
+            "the parameter set the reference's uri carries: {uri}"
+        );
+        assert_eq!(
+            param("issuer").as_deref(),
+            Some("Nudge%20-%20Sign%20In%20Test"),
+            "the issuer repeats in the query as it does in the reference frame"
+        );
+        let secret = param("secret").expect("the uri carries the provisioned secret");
+        let raw = crate::auth::two_factor::decode_totp_secret(&secret)
+            .expect("the secret decodes as base32, which a stub placeholder cannot");
+        assert_eq!(
+            raw.len(),
+            10,
+            "the decoded width is what `auth/two_factor.rs:34` generates for a new enrollment"
+        );
+
+        let (stored, status) = stored_method(&state.core_pool, workspace_id)
+            .await
+            .expect("the carrier wrote the enrollment row");
+        assert_eq!(
+            status, "PENDING",
+            "a fresh provisioning stays pending until an OTP verifies it"
+        );
+        assert!(
+            stored.starts_with("enc:v2:"),
+            "the secret is stored as a workspace-keyed envelope: {stored}"
+        );
+        assert!(
+            !stored.contains(&secret),
+            "the plaintext secret from the uri never reaches the row"
+        );
+        assert_eq!(rows(&state.core_pool, workspace_id).await, 1);
+
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), document).await;
+        let second = payload
+            .data
+            .as_ref()
+            .and_then(|data| data["initiateOTPProvisioningForAuthenticatedUser"]["uri"].as_str())
+            .expect("a repeat call answers a uri");
+        let repeated = second
+            .split_once('?')
+            .map(|(_, query)| query)
+            .and_then(|query| {
+                query
+                    .split('&')
+                    .find_map(|pair| pair.strip_prefix("secret="))
+                    .map(str::to_owned)
+            });
+        assert_eq!(
+            param("secret").as_deref(),
+            repeated.as_deref(),
+            "the pending method is reused rather than rotated, so a second call keeps the secret \
+             the caller was already shown"
+        );
+        assert_eq!(
+            rows(&state.core_pool, workspace_id).await,
+            1,
+            "reuse writes no second enrollment row"
+        );
+
+        set_status(&state.core_pool, workspace_id, "VERIFIED").await;
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), document).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("a verified method is not silently re-provisioned");
+        assert_eq!(
+            error.message,
+            "A two factor authentication method has already been set. Please delete it and try \
+             again.",
+            "the arm delegates the already-provisioned refusal to the service the REST route calls; \
+             the reference frame for this leg is unmeasured because enrolling a real second factor \
+             there would write"
+        );
+
+        set_status(&state.core_pool, workspace_id, "PENDING").await;
+        let (stored_before, _) = stored_method(&state.core_pool, workspace_id)
+            .await
+            .expect("the enrollment row is still present");
+        sqlx::query(
+            "INSERT INTO core.\"appToken\" \
+             (\"userId\", \"workspaceId\", type, value, \"expiresAt\", \"deletedAt\") \
+             VALUES ($1, $2, 'TWO_FACTOR_AUTHENTICATION_RECOVERY_CODE', 'enc:v2:fixture', \
+                     now() + interval '1 day', now())",
+        )
+        .bind(user_id)
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("reserving the enrollment for a redeemed recovery code");
+
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), document).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("a recovery-reserved enrollment refuses a fresh authenticator");
+        assert_eq!(
+            error.message,
+            "Enrollment after a recovery must use the authenticator issued with the recovery code",
+            "the guard the REST route wraps the write in (`auth/two_factor.rs:1653`, `:1667`); the \
+             metadata plane refusing it is what keeps /metadata from becoming the bypass"
+        );
+        let (stored_after, _) = stored_method(&state.core_pool, workspace_id)
+            .await
+            .expect("the enrollment row survived the refusal");
+        assert_eq!(
+            stored_after, stored_before,
+            "the refused call left the recovery-issued secret intact"
+        );
+        assert_eq!(rows(&state.core_pool, workspace_id).await, 1);
+
+        sqlx::query(
+            "DELETE FROM core.\"twoFactorAuthenticationMethod\" WHERE \"workspaceId\" = $1",
+        )
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("removing the seeded enrollment");
+        cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn the_metadata_query_root_backup_code_status_counts_only_live_codes() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+
+        async fn verified_method(
+            state: &crate::state::AppState,
+            user_id: Uuid,
+            workspace_id: Uuid,
+            status: &str,
+        ) -> Uuid {
+            let user_workspace_id =
+                crate::auth::tokens::user_workspace_id(state, &user_id, &workspace_id)
+                    .await
+                    .expect("the seeded membership");
+
+            sqlx::query_as::<_, (Uuid,)>(
+                "INSERT INTO core.\"twoFactorAuthenticationMethod\" \
+                 (\"userWorkspaceId\", secret, status, strategy, \"workspaceId\") \
+                 VALUES ($1, 'enc:v2:fixture', \
+                         $2::core.\"twoFactorAuthenticationMethod_status_enum\", 'TOTP', $3) \
+                 RETURNING id",
+            )
+            .bind(user_workspace_id)
+            .bind(status)
+            .bind(workspace_id)
+            .fetch_one(&state.core_pool)
+            .await
+            .expect("seeding an authentication method")
+            .0
+        }
+
+        async fn backup_code(
+            state: &crate::state::AppState,
+            user_id: Uuid,
+            workspace_id: Uuid,
+            method_id: Uuid,
+        ) -> Uuid {
+            sqlx::query_as::<_, (Uuid,)>(
+                "INSERT INTO core.\"appToken\" \
+                 (\"userId\", \"workspaceId\", type, value, \"expiresAt\", context) \
+                 VALUES ($1, $2, 'TWO_FACTOR_AUTHENTICATION_BACKUP_CODE', 'enc:v2:fixture', \
+                         now() + interval '1 day', $3) \
+                 RETURNING id",
+            )
+            .bind(user_id)
+            .bind(workspace_id)
+            .bind(json!({ "twoFactorAuthenticationMethodId": method_id.to_string() }))
+            .fetch_one(&state.core_pool)
+            .await
+            .expect("seeding a backup code")
+            .0
+        }
+
+        async fn settle(state: &crate::state::AppState, code_id: Uuid, column: &str) {
+            sqlx::query(sqlx::AssertSqlSafe(format!(
+                "UPDATE core.\"appToken\" SET \"{column}\" = now() WHERE id = $1",
+                column = column
+            )))
+            .bind(code_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("settling a backup code");
+        }
+
+        async fn count(
+            state: &crate::state::AppState,
+            auth: &crate::auth::middleware::AuthContext,
+        ) -> Option<i64> {
+            let document = "query { twoFactorAuthenticationBackupCodeStatus { \
+                            remainingBackupCodeCount __typename } }";
+            let payload = dispatch_auth_root(
+                state,
+                auth.workspace_id.expect("a workspace-scoped token"),
+                Some(auth),
+                document,
+            )
+            .await;
+
+            payload
+                .data
+                .as_ref()?
+                .get("twoFactorAuthenticationBackupCodeStatus")?
+                .get("remainingBackupCodeCount")?
+                .as_i64()
+        }
+
+        assert!(
+            !crate::metadata::api::operation_kind::serves_root(
+                "twoFactorAuthenticationBackupCodeStatus",
+                crate::metadata::api::graphql::OperationKind::Mutation
+            ),
+            "the reference refuses the mutation plane for this root \
+             (rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors-root6.txt, LEG \
+             mutation-plane); metadata/api.rs:574 is the gate that refuses it, and the arm's \
+             `if ctx.is_query` guard keeps the answer on the query side"
+        );
+
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the backup code test state");
+
+        let (email, _, workspace_id, _, user_id) = seed_sign_in_workspace(&state.core_pool).await;
+        let document = "query { twoFactorAuthenticationBackupCodeStatus { \
+                        remainingBackupCodeCount __typename } }";
+
+        let payload = dispatch_auth_root(&state, workspace_id, None, document).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("an anonymous status call is refused, not stubbed");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("UNAUTHENTICATED", "Missing authentication token"),
+            "rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors-root6.txt, LEG \
+             query-valid auth=anonymous, which answers the same pair as the mutation carriers"
+        );
+        assert_eq!(
+            payload.to_json()["data"],
+            Value::Null,
+            "the reference's refusal frame carries a null data slot rather than a stub node"
+        );
+
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), document).await;
+        let node = payload
+            .data
+            .as_ref()
+            .and_then(|data| data["twoFactorAuthenticationBackupCodeStatus"].as_object())
+            .cloned()
+            .expect("the armed query root answers the status node");
+        assert_eq!(
+            node.get("__typename").and_then(Value::as_str),
+            Some("TwoFactorAuthenticationBackupCodeStatus"),
+            "the reference names the status type beside the count (legs-reference-answers.txt, \
+             ROOT twoFactorAuthenticationBackupCodeStatus)"
+        );
+        assert_eq!(
+            count(&state, &auth).await,
+            Some(0),
+            "a member with no VERIFIED method has no backup codes, the frame the reference \
+             answers for the parity workspace"
+        );
+
+        let method_id = verified_method(&state, user_id, workspace_id, "VERIFIED").await;
+        let mut codes = Vec::new();
+        for _ in 0..3 {
+            codes.push(backup_code(&state, user_id, workspace_id, method_id).await);
+        }
+        assert_eq!(
+            count(&state, &auth).await,
+            Some(3),
+            "three live codes issued against the verified method count three, which no stub \
+             placeholder can produce"
+        );
+
+        settle(&state, codes[0], "revokedAt").await;
+        assert_eq!(
+            count(&state, &auth).await,
+            Some(2),
+            "a redeemed code stops counting"
+        );
+
+        settle(&state, codes[1], "deletedAt").await;
+        assert_eq!(
+            count(&state, &auth).await,
+            Some(1),
+            "a deleted code stops counting too"
+        );
+
+        backup_code(&state, user_id, workspace_id, Uuid::new_v4()).await;
+        assert_eq!(
+            count(&state, &auth).await,
+            Some(1),
+            "a code issued against a method that is not the verified one is out of scope, so the \
+             predicate is a join rather than a sum over the user's tokens"
+        );
+
+        sqlx::query(
+            "UPDATE core.\"twoFactorAuthenticationMethod\" SET status = \
+             'PENDING'::core.\"twoFactorAuthenticationMethod_status_enum\" WHERE id = $1",
+        )
+        .bind(method_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("demoting the verified method");
+        assert_eq!(
+            count(&state, &auth).await,
+            Some(0),
+            "with no VERIFIED method the count is zero even though an undeleted code remains, \
+             which is the branch the reference's parity frame exercises"
+        );
+
+        sqlx::query("DELETE FROM core.\"appToken\" WHERE \"workspaceId\" = $1")
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the seeded backup codes");
+        sqlx::query(
+            "DELETE FROM core.\"twoFactorAuthenticationMethod\" WHERE \"workspaceId\" = $1",
+        )
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("removing the seeded methods");
+        cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn the_metadata_mutation_root_delete_workspace_invitation_answers_the_service_outcome() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+
+        async fn seed_token(
+            state: &crate::state::AppState,
+            user_id: Uuid,
+            workspace_id: Uuid,
+            token_type: &str,
+        ) -> Uuid {
+            sqlx::query_as::<_, (Uuid,)>(
+                "INSERT INTO core.\"appToken\" \
+                 (\"userId\", \"workspaceId\", type, value, \"expiresAt\") \
+                 VALUES ($1, $2, $3, 'fixture-value', now() + interval '1 day') \
+                 RETURNING id",
+            )
+            .bind(user_id)
+            .bind(workspace_id)
+            .bind(token_type)
+            .fetch_one(&state.core_pool)
+            .await
+            .expect("seeding an app token")
+            .0
+        }
+
+        async fn survives(state: &crate::state::AppState, id: Uuid) -> bool {
+            let (present,): (bool,) =
+                sqlx::query_as("SELECT EXISTS (SELECT 1 FROM core.\"appToken\" WHERE id = $1)")
+                    .bind(id)
+                    .fetch_one(&state.core_pool)
+                    .await
+                    .expect("checking the seeded token");
+
+            present
+        }
+
+        // `appToken.workspaceId` is a real foreign key (`20260101000100_core_baseline.sql:4860`), and
+        // `workspace.workspaceCustomApplicationId` is NOT NULL, so an out-of-scope invitation needs an
+        // actual workspace beside its custom application rather than a random uuid.
+        async fn foreign_workspace(state: &crate::state::AppState) -> Uuid {
+            let workspace_id = Uuid::new_v4();
+            let application_id = Uuid::new_v4();
+            let mut transaction = state
+                .core_pool
+                .begin()
+                .await
+                .expect("beginning the foreign workspace fixture");
+
+            sqlx::query("SET CONSTRAINTS ALL DEFERRED")
+                .execute(&mut *transaction)
+                .await
+                .expect("deferring the foreign workspace fixture keys");
+
+            // PENDING_CREATION rather than ACTIVE: the check constraint
+            // `onboarded_workspace_requires_default_role` makes an onboarded workspace carry a
+            // `defaultRoleId`, which this fixture has no reason to create.
+            sqlx::query(
+                "INSERT INTO core.workspace \
+                 (id, \"displayName\", \"inviteHash\", \"activationStatus\", subdomain, \
+                  \"workspaceCustomApplicationId\", \"isPasswordAuthEnabled\", \"databaseSchema\") \
+                 VALUES ($1, $2, $3, 'PENDING_CREATION', $4, $5, true, $6)",
+            )
+            .bind(workspace_id)
+            .bind("Foreign Invitations")
+            .bind(Uuid::new_v4())
+            .bind(format!("foreign-{}", Uuid::new_v4().simple()))
+            .bind(application_id)
+            .bind(nudge_core::ids::workspace_schema_name(&workspace_id))
+            .execute(&mut *transaction)
+            .await
+            .expect("inserting the foreign workspace");
+
+            sqlx::query(
+                "INSERT INTO core.application \
+                 (id, \"universalIdentifier\", name, \"sourceType\", state, \"sourcePath\", \
+                  \"workspaceId\") \
+                 VALUES ($1, $2, $3, 'LOCAL', 'INSTALLED', '', $4)",
+            )
+            .bind(application_id)
+            .bind(Uuid::new_v4())
+            .bind("Foreign Invitations")
+            .bind(workspace_id)
+            .execute(&mut *transaction)
+            .await
+            .expect("inserting the foreign workspace's custom application");
+
+            transaction
+                .commit()
+                .await
+                .expect("committing the foreign workspace fixture");
+
+            workspace_id
+        }
+
+        fn outcome(payload: &ResponsePayload) -> Option<&str> {
+            payload
+                .data
+                .as_ref()
+                .and_then(|data| data["deleteWorkspaceInvitation"].as_str())
+        }
+
+        assert!(
+            !crate::metadata::api::operation_kind::serves_root(
+                "deleteWorkspaceInvitation",
+                crate::metadata::api::graphql::OperationKind::Query
+            ),
+            "the reference puts this root on Mutation (rust/parity/metadata-stub-arms-2026-12-05/\
+             legs-reference-arg-errors-root7.txt, LEG unknown-arg quotes \
+             \"Mutation.deleteWorkspaceInvitation\"), so the arm is guarded on `!ctx.is_query`"
+        );
+
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the invitation deletion test state");
+
+        let (email, _, workspace_id, _, user_id) = seed_sign_in_workspace(&state.core_pool).await;
+        let live_id = Uuid::new_v4();
+        let document =
+            format!("mutation {{ deleteWorkspaceInvitation(appTokenId: \"{live_id}\") }}");
+
+        let payload = dispatch_auth_root(&state, workspace_id, None, &document).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("an anonymous delete is refused, not stubbed");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("UNAUTHENTICATED", "Missing authentication token"),
+            "rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors-root7.txt, LEG \
+             anonymous-random-id, which carries a valid-shaped id so the refusal is the credential \
+             guard rather than an argument error"
+        );
+        assert_eq!(
+            payload.to_json()["data"],
+            Value::Null,
+            "the reference's refusal frame nulls data rather than answering the scalar"
+        );
+
+        let missing = dispatch_auth_root(
+            &state,
+            workspace_id,
+            None,
+            "mutation { deleteWorkspaceInvitation }",
+        )
+        .await;
+        let error = missing
+            .errors
+            .first()
+            .expect("the required String! argument is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "GRAPHQL_VALIDATION_FAILED",
+                "Field \"deleteWorkspaceInvitation\" argument \"appTokenId\" of type \"String!\" is required, but it was not provided."
+            ),
+            "the reference answers this sentence for both credential states, so the argument check \
+             sits ahead of the auth guard (legs-reference-arg-errors-root7.txt, LEG no-arg)"
+        );
+
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+
+        let malformed = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { deleteWorkspaceInvitation(appTokenId: \"not-a-uuid\") }",
+        )
+        .await;
+        let error = malformed
+            .errors
+            .first()
+            .expect("a word where a uuid belongs is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "INTERNAL_SERVER_ERROR",
+                "invalid input syntax for type uuid: \"not-a-uuid\""
+            ),
+            "the reference lets the id reach its uuid cast and returns the database sentence \
+             (legs-reference-arg-errors-root7.txt, LEG id-not-a-uuid) rather than an input validation \
+             category"
+        );
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("An error occurred."),
+            "the cast refusal carries no descriptor of its own"
+        );
+
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), &document).await;
+        assert_eq!(
+            outcome(&payload),
+            Some("error"),
+            "an id that owns no row is a failed delete at HTTP 200, not an authorization error \
+             (legs-reference-arg-errors-root7.txt, LEG random-id); the un-armed carrier answers the \
+             empty string instead, which is `stub_root_value` filling `String!`"
+        );
+
+        let mine = seed_token(&state, user_id, workspace_id, "INVITATION_TOKEN").await;
+        let document = format!("mutation {{ deleteWorkspaceInvitation(appTokenId: \"{mine}\") }}");
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), &document).await;
+        assert_eq!(
+            outcome(&payload),
+            Some("success"),
+            "a token in the caller's own workspace is deleted, which is the write the REST route \
+             performs through the same helper"
+        );
+        assert!(
+            !survives(&state, mine).await,
+            "the success answer is backed by the row actually being gone"
+        );
+
+        let other_workspace = foreign_workspace(&state).await;
+        let foreign = seed_token(&state, user_id, other_workspace, "INVITATION_TOKEN").await;
+        let document =
+            format!("mutation {{ deleteWorkspaceInvitation(appTokenId: \"{foreign}\") }}");
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), &document).await;
+        assert_eq!(
+            outcome(&payload),
+            Some("error"),
+            "another workspace's invitation is simply not in scope (auth/account_tokens.rs:1581 \
+             deletes by id AND workspaceId), so the caller gets the same `error` as for a row that \
+             does not exist"
+        );
+        assert!(
+            survives(&state, foreign).await,
+            "the foreign token survives, which is the part a stub could never get wrong by accident \
+             and the reason the leg asserts the row rather than only the answer"
+        );
+
+        let not_an_invitation = seed_token(&state, user_id, workspace_id, "API_KEY").await;
+        let document = format!(
+            "mutation {{ deleteWorkspaceInvitation(appTokenId: \"{not_an_invitation}\") }}"
+        );
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), &document).await;
+        assert_eq!(
+            outcome(&payload),
+            Some("error"),
+            "only the invitation token types are in scope, so a same-workspace token of another \
+             kind is not a delete target"
+        );
+        assert!(
+            survives(&state, not_an_invitation).await,
+            "the out-of-type token survives, which is what makes the previous leg a type filter \
+             rather than a row-count accident"
+        );
+
+        sqlx::query("DELETE FROM core.workspace WHERE id = $1")
+            .bind(other_workspace)
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the foreign workspace, which cascades its token");
+        sqlx::query("DELETE FROM core.\"application\" WHERE \"workspaceId\" = $1")
+            .bind(other_workspace)
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the foreign custom application");
+        sqlx::query("DELETE FROM core.\"appToken\" WHERE \"workspaceId\" = $1")
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the seeded tokens");
+        cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn the_metadata_mutation_root_create_api_key_writes_the_key_it_names() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+
+        async fn key_rows(state: &crate::state::AppState, workspace_id: Uuid) -> i64 {
+            let (count,): (i64,) =
+                sqlx::query_as("SELECT count(*) FROM core.\"apiKey\" WHERE \"workspaceId\" = $1")
+                    .bind(workspace_id)
+                    .fetch_one(&state.core_pool)
+                    .await
+                    .expect("counting the workspace's api keys");
+
+            count
+        }
+
+        async fn seed_role(state: &crate::state::AppState, workspace_id: Uuid) -> Uuid {
+            let (application_id,): (Uuid,) = sqlx::query_as(
+                "SELECT id FROM core.\"application\" WHERE \"workspaceId\" = $1 LIMIT 1",
+            )
+            .bind(workspace_id)
+            .fetch_one(&state.core_pool)
+            .await
+            .expect("the seeded workspace's custom application");
+            let role_id = Uuid::new_v4();
+
+            sqlx::query(
+                "INSERT INTO core.role \
+                 (id, \"universalIdentifier\", \"applicationId\", \"workspaceId\", label) \
+                 VALUES ($1, $1, $2, $3, $4)",
+            )
+            .bind(role_id)
+            .bind(application_id)
+            .bind(workspace_id)
+            .bind(format!("Probe role {}", role_id.simple()))
+            .execute(&state.core_pool)
+            .await
+            .expect("seeding a role the key can be assigned to");
+
+            role_id
+        }
+
+        assert!(
+            !crate::metadata::api::operation_kind::serves_root(
+                "createApiKey",
+                crate::metadata::api::graphql::OperationKind::Query
+            ),
+            "the reference declares createApiKey on Mutation (rust/parity/metadata-stub-arms-2026-12-05/\
+             legs-reference-arg-errors-root8.txt, LEG unknown-subfield names the type \"ApiKey\" on the \
+             mutation root), so the arm is guarded on `!ctx.is_query`"
+        );
+
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the api key creation test state");
+
+        let (email, _, workspace_id, _, user_id) = seed_sign_in_workspace(&state.core_pool).await;
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+        let missing_input = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { createApiKey { id } }",
+        )
+        .await;
+        let error = missing_input
+            .errors
+            .first()
+            .expect("the absent CreateApiKeyInput is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "GRAPHQL_VALIDATION_FAILED",
+                "Field \"createApiKey\" argument \"input\" of type \"CreateApiKeyInput!\" is required, but it was not provided."
+            ),
+            "rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors-root8.txt, LEG no-arg, \
+             which the reference answers identically for a bearer and an anonymous caller"
+        );
+
+        let empty = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { createApiKey(input: {}) { id } }",
+        )
+        .await;
+        let error = empty
+            .errors
+            .first()
+            .expect("an empty input object is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "GRAPHQL_VALIDATION_FAILED",
+                "Field \"CreateApiKeyInput.name\" of required type \"String!\" was not provided."
+            ),
+            "the reference names `name`, the first field its own inputFields order declares; the port's \
+             declaration matched that order only after this capture, so an `input: {{}}` call that answers \
+             `expiresAt` here means the table was re-sorted back"
+        );
+
+        for (document, field, type_ref) in [
+            (
+                "mutation { createApiKey(input: {name: \"probe\"}) { id } }",
+                "expiresAt",
+                "String!",
+            ),
+            (
+                "mutation { createApiKey(input: {name: \"probe\", expiresAt: \
+                 \"2030-01-01T00:00:00.000Z\"}) { id } }",
+                "roleId",
+                "UUID!",
+            ),
+        ] {
+            let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), document).await;
+            let error = payload
+                .errors
+                .first()
+                .expect("each remaining required field is refused in turn");
+            assert_eq!(
+                error.message,
+                format!(
+                    "Field \"CreateApiKeyInput.{field}\" of required type \"{type_ref}\" was not \
+                     provided."
+                ),
+                "the reference walks the fields in its declared order (LEG only-name, LEG \
+                 name-and-expires-at), which is the order the arm checks them in"
+            );
+        }
+
+        let guarded = dispatch_auth_root(
+            &state,
+            workspace_id,
+            None,
+            "mutation { createApiKey(input: {name: \"\", expiresAt: \
+             \"2030-01-01T00:00:00.000Z\", roleId: \"bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6\"}) { id } }",
+        )
+        .await;
+        let error = guarded
+            .errors
+            .first()
+            .expect("an anonymous create is refused, not stubbed");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("UNAUTHENTICATED", "Missing authentication token"),
+            "LEG empty-name-random-role auth=anonymous: the shape checks run ahead of the credential \
+             guard, which in turn runs ahead of any lookup"
+        );
+        assert_eq!(
+            guarded.to_json()["data"],
+            Value::Null,
+            "the reference's refusal frame carries a null data slot"
+        );
+
+        let before = key_rows(&state, workspace_id).await;
+
+        let unnamed = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { createApiKey(input: {name: \"\", expiresAt: \
+             \"2030-01-01T00:00:00.000Z\", roleId: \"bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6\"}) { id } }",
+        )
+        .await;
+        let error = unnamed
+            .errors
+            .first()
+            .expect("a blank name is refused by the shared helper");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("BAD_USER_INPUT", "Name must not be empty"),
+            "the port's own precedence (`auth/api_keys.rs:198` checks the name before the role lookup), \
+             which differs from the reference: the same frame answers NOT_FOUND/ENTITY_NOT_FOUND \
+             \"Could not find flat entity in maps\" because the reference resolves the role first. The \
+             role frame itself is now reproduced by the arm, so what survives here is the ordering, \
+             which belongs to the auth lane's helper and cannot be matched in this plane without \
+             duplicating its role query"
+        );
+        assert_eq!(
+            error.extensions["subCode"],
+            json!("INVALID_INPUT"),
+            "the auth error's own code survives as the subCode, which is how the reference's DTO family \
+             labels the same refusal"
+        );
+
+        let undated = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { createApiKey(input: {name: \"probe\", expiresAt: \"tomorrow\", \
+             roleId: \"bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6\"}) { id name expiresAt } }",
+        )
+        .await;
+        let error = undated
+            .errors
+            .first()
+            .expect("a word where a date belongs is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("BAD_USER_INPUT", "expiresAt must be an ISO 8601 date"),
+            "the port refuses the word before touching the database, where the reference coerces it to a \
+             NaN timestamp and answers the Postgres cast sentence as INTERNAL_SERVER_ERROR \
+             (LEG expires-at-not-a-date) — a second measured precedence gap in the shared helper"
+        );
+
+        let unassigned = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { createApiKey(input: {name: \"probe\", expiresAt: \
+             \"2030-01-01T00:00:00.000Z\", roleId: \"bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6\"}) { id } }",
+        )
+        .await;
+        let error = unassigned
+            .errors
+            .first()
+            .expect("a role id owning no row is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("NOT_FOUND", "Could not find flat entity in maps"),
+            "the reference answers this pair for a uuid that resolves to no role row, and the arm \
+             re-frames the auth helper's own \"Role not found in this workspace\" into it rather than \
+             letting a metadata-plane refusal surface as a bad-input error (LEG role-id-not-a-uuid and \
+             LEG empty-name-random-role in the reference capture agree on this frame)"
+        );
+        assert_eq!(
+            (
+                error.extensions["subCode"].as_str(),
+                error.extensions["userFriendlyMessage"].as_str(),
+            ),
+            (Some("ENTITY_NOT_FOUND"), Some("An error occurred.")),
+            "the frame carries the lookup's own subCode and the generic friendly text"
+        );
+        let malformed_role = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { createApiKey(input: {name: \"probe\", expiresAt: \
+             \"2030-01-01T00:00:00.000Z\", roleId: \"not-a-uuid\"}) { id } }",
+        )
+        .await;
+        assert_eq!(
+            malformed_role
+                .errors
+                .first()
+                .map(|error| (error.code, error.message.as_str())),
+            Some(("NOT_FOUND", "Could not find flat entity in maps")),
+            "the reference cannot tell a malformed uuid from a missing row on this root — both are the \
+             same frame — so the port may not either (legs-reference-arg-errors-root8.txt, LEG \
+             role-id-not-a-uuid)"
+        );
+        assert_eq!(
+            key_rows(&state, workspace_id).await,
+            before,
+            "every refusal above wrote no key"
+        );
+
+        let role_id = seed_role(&state, workspace_id).await;
+        let document = format!(
+            "mutation {{ createApiKey(input: {{name: \"Probe key\", expiresAt: \
+             \"2030-01-01T00:00:00.000Z\", roleId: \"{role_id}\"}}) {{ id name expiresAt __typename }} }}"
+        );
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), &document).await;
+        let node = payload
+            .data
+            .as_ref()
+            .and_then(|data| data["createApiKey"].as_object())
+            .cloned()
+            .expect("the armed mutation root answers the created key");
+        assert_eq!(
+            node.get("__typename").and_then(Value::as_str),
+            Some("ApiKey"),
+            "the projection fills `__typename` only from the node's own slot (service.rs:2298), so the \
+             arm has to name the type the reference declares"
+        );
+        assert_eq!(
+            node.get("name").and_then(Value::as_str),
+            Some("Probe key"),
+            "the name round-trips, which no stub placeholder can produce for `ApiKey!`"
+        );
+        let created_id = Uuid::parse_str(
+            node.get("id")
+                .and_then(Value::as_str)
+                .expect("the created key carries its id"),
+        )
+        .expect("the answer's id parses back to a uuid, so it is the row's real primary key");
+        assert_eq!(
+            node.get("expiresAt").and_then(Value::as_str),
+            Some("2030-01-01T00:00:00+00:00"),
+            "the expiresAt the reference's DTO returns beside id and name"
+        );
+
+        let (stored_name, stored_role): (String, i64) = sqlx::query_as(
+            "SELECT k.name, count(t.\"roleId\") FROM core.\"apiKey\" k \
+             LEFT JOIN core.\"roleTarget\" t ON t.\"apiKeyId\" = k.id \
+             WHERE k.id = $1 GROUP BY k.name",
+        )
+        .bind(created_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("reading the key the carrier wrote");
+        assert_eq!(stored_name, "Probe key");
+        assert_eq!(
+            stored_role, 1,
+            "the key is actually attached to the role the input named, so the arm resolved the carrier \
+             rather than echoing a placeholder"
+        );
+        assert_eq!(key_rows(&state, workspace_id).await, before + 1);
+
+        sqlx::query("DELETE FROM core.\"roleTarget\" WHERE \"apiKeyId\" = $1")
+            .bind(created_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the role target");
+        sqlx::query("DELETE FROM core.\"apiKey\" WHERE \"workspaceId\" = $1")
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the created key");
+        sqlx::query("DELETE FROM core.role WHERE \"workspaceId\" = $1")
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the seeded role");
+        cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn the_metadata_mutation_root_send_invitations_answers_the_measured_empty_frame() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+
+        async fn invitation_rows(
+            state: &crate::state::AppState,
+            workspace_id: Uuid,
+            email: &str,
+        ) -> i64 {
+            let (count,): (i64,) = sqlx::query_as(
+                "SELECT count(*) FROM core.\"appToken\" \
+                 WHERE \"workspaceId\" = $1 AND type = 'INVITATION_TOKEN' \
+                 AND lower(context->>'email') = lower($2)",
+            )
+            .bind(workspace_id)
+            .bind(email)
+            .fetch_one(&state.core_pool)
+            .await
+            .expect("counting the invitation rows for an address");
+
+            count
+        }
+
+        fn node(payload: &ResponsePayload) -> Option<&Value> {
+            payload.data.as_ref().map(|data| &data["sendInvitations"])
+        }
+
+        assert!(
+            !crate::metadata::api::operation_kind::serves_root(
+                "sendInvitations",
+                crate::metadata::api::graphql::OperationKind::Query
+            ),
+            "the reference puts this root on Mutation (rust/parity/metadata-stub-arms-2026-12-05/\
+             legs-reference-arg-errors-root9.txt, LEG unknown-arg quotes \
+             \"Mutation.sendInvitations\"), so the arm is guarded on `!ctx.is_query`"
+        );
+
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the invitation sending test state");
+
+        let (sender_email, _, workspace_id, _, user_id) =
+            seed_sign_in_workspace(&state.core_pool).await;
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+
+        let missing = dispatch_auth_root(
+            &state,
+            workspace_id,
+            None,
+            "mutation { sendInvitations { success } }",
+        )
+        .await;
+        let error = missing
+            .errors
+            .first()
+            .expect("the required [String!]! argument is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "GRAPHQL_VALIDATION_FAILED",
+                "Field \"sendInvitations\" argument \"emails\" of type \"[String!]!\" is required, but it was not provided."
+            ),
+            "the reference answers this sentence for an anonymous caller too, so the argument layer \
+             sits ahead of the credential guard (legs-reference-arg-errors-root9.txt, LEG no-arg)"
+        );
+
+        let undeclared = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { sendInvitations(emails: []) { notAField } }",
+        )
+        .await;
+        assert!(
+            undeclared.errors.is_empty(),
+            "the reference refuses an undeclared subfield with GRAPHQL_VALIDATION_FAILED \
+             \"Cannot query field \\\"notAField\\\" on type \\\"SendInvitations\\\".\" \
+             (legs-reference-arg-errors-root9.txt, LEG empty-list-node), and this plane does not: its \
+             layer-1 validator checks argument and input-object shapes but never walks the return \
+             type's subfields, so an unknown selection is a located schema-layer gap rather than \
+             something one carrier arm can close: {}",
+            undeclared.to_json()
+        );
+        assert_eq!(
+            undeclared.to_json()["data"]["sendInvitations"],
+            json!({ "notAField": Value::Null }),
+            "the projection answers the requested key with null rather than dropping it or refusing \
+             it: the reference has no such node (it refuses the whole selection at \
+             GRAPHQL_VALIDATION_FAILED, legs-reference-arg-errors-root9.txt, LEG empty-list-node), so \
+             the divergence is the reference's refusal, not anything this carrier arm controls"
+        );
+
+        let anonymous = dispatch_auth_root(
+            &state,
+            workspace_id,
+            None,
+            "mutation { sendInvitations(emails: [\"probe@example.invalid\"]) { success } }",
+        )
+        .await;
+        let error = anonymous
+            .errors
+            .first()
+            .expect("an anonymous send is refused, not stubbed");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("UNAUTHENTICATED", "Missing authentication token"),
+            "legs-reference-arg-errors-root9.txt, LEG empty-list auth=anonymous: a well-shaped \
+             anonymous call meets the credential guard, not the email rules"
+        );
+        assert_eq!(
+            anonymous.to_json()["data"],
+            Value::Null,
+            "the refusal frame nulls data"
+        );
+
+        let bad_role = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { sendInvitations(emails: [\"probe@example.invalid\"], \
+             roleId: \"not-a-uuid\") { success } }",
+        )
+        .await;
+        let error = bad_role
+            .errors
+            .first()
+            .expect("a word where a uuid belongs is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("BAD_USER_INPUT", "roleId must be a UUID"),
+            "the reference answers this in its DTO layer with no subCode, which is the frame the arm \
+             reproduces here instead of delegating (legs-reference-arg-errors-root9.txt, LEG \
+             role-id-not-a-uuid)"
+        );
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("An error occurred."),
+            "the DTO refusal carries the generic descriptor the reference's frame shows"
+        );
+        assert!(
+            error.extensions.get("subCode").is_none(),
+            "the reference's frame has no subCode, so neither may the port's"
+        );
+
+        let malformed = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { sendInvitations(emails: [\"not-an-email\"]) { success } }",
+        )
+        .await;
+        let error = malformed
+            .errors
+            .first()
+            .expect("an address without a domain is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("BAD_USER_INPUT", "Email is not a valid email address"),
+            "same category as the reference's `each value in emails must be an email`, different \
+             sentence: that wording belongs to the auth plane's DTO annotations, which this plane \
+             reaches through send_invitations, so matching it here would mean re-declaring the auth \
+             lane's validation rule (legs-reference-arg-errors-root9.txt, LEG malformed-email)"
+        );
+        assert_eq!(
+            error.extensions["subCode"],
+            json!("INVALID_INPUT"),
+            "the port's auth helper tags the refusal, the reference's DTO does not"
+        );
+
+        let duplicate = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { sendInvitations(emails: [\"dup@example.invalid\", \
+             \"dup@example.invalid\"]) { success } }",
+        )
+        .await;
+        let error = duplicate
+            .errors
+            .first()
+            .expect("a repeated address is refused");
+        assert_eq!(
+            error.code,
+            "BAD_USER_INPUT",
+            "the reference answers `All emails's elements must be unique` in the same category; the \
+             port's sentence is `Emails must be unique in an invitation batch` \
+             (legs-reference-arg-errors-root9.txt, LEG duplicate-emails)"
+        );
+        assert_eq!(
+            duplicate.to_json()["data"],
+            Value::Null,
+            "a refused batch writes nothing"
+        );
+
+        let ghost_role = Uuid::new_v4();
+        let role_address = format!("role-{}@example.invalid", Uuid::new_v4().simple());
+        let role_document = format!(
+            "mutation {{ sendInvitations(emails: [\"{role_address}\"], roleId: \"{ghost_role}\") \
+             {{ success errors }} }}"
+        );
+        let roleless = dispatch_auth_root(&state, workspace_id, Some(&auth), &role_document).await;
+        let error = roleless
+            .errors
+            .first()
+            .expect("a role that owns no row is refused before any invitation is written");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("NOT_FOUND", "Role not found"),
+            "the reference's invitation plane answers this exact pair for a well-formed role uuid that \
+             owns no row, and the arm re-frames the auth helper's own sentence into it — the un-armed \
+             carrier answers the stub node, so this leg is what the flip bites on \
+             (legs-reference-arg-errors-root9.txt, LEG valid-email-ghost-role)"
+        );
+        assert_eq!(
+            (
+                error.extensions["subCode"].as_str(),
+                error.extensions["userFriendlyMessage"].as_str(),
+            ),
+            (Some("ROLE_NOT_FOUND"), Some("Role not found.")),
+            "the reference carries its own subCode and a specific friendly text here, unlike the \
+             api-key plane's generic \"An error occurred.\""
+        );
+        assert_eq!(
+            invitation_rows(&state, workspace_id, &role_address).await,
+            0,
+            "the role refusal happens ahead of the insert, so nothing was invited"
+        );
+
+        let empty = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { sendInvitations(emails: []) { __typename success errors \
+             result { __typename id email roleId expiresAt } } }",
+        )
+        .await;
+        assert!(
+            empty.errors.is_empty(),
+            "an empty batch is a valid batch on the reference, which answers it at HTTP 200 with a \
+             full node rather than an error: {}",
+            empty.to_json()
+        );
+        assert_eq!(
+            node(&empty),
+            Some(&json!({
+                "__typename": "SendInvitations",
+                "success": true,
+                "errors": [],
+                "result": [],
+            })),
+            "the frame the reference answers verbatim (legs-reference-arg-errors-root9.txt, LEG \
+             empty-list-frame); the un-armed carrier fills an object return with __typename only"
+        );
+
+        let address = format!("probe-{}@example.invalid", Uuid::new_v4().simple());
+        let document = format!(
+            "mutation {{ sendInvitations(emails: [\"{address}\"]) {{ __typename success errors \
+             result {{ __typename id email roleId expiresAt }} }} }}"
+        );
+        let invited = dispatch_auth_root(&state, workspace_id, Some(&auth), &document).await;
+        assert!(
+            invited.errors.is_empty(),
+            "one well-formed address reaches the carrier: {}",
+            invited.to_json()
+        );
+        let body = node(&invited).expect("the mutation answers a node").clone();
+        assert_eq!(body["__typename"], json!("SendInvitations"));
+        assert_eq!(body["success"], json!(true));
+        assert_eq!(body["errors"], json!([]));
+        assert_eq!(
+            body["result"].get(0).and_then(|row| row.get("email")),
+            Some(&json!(address)),
+            "the address comes back from the row the carrier created"
+        );
+        assert_eq!(
+            body["result"].get(0).and_then(|row| row.get("__typename")),
+            Some(&json!("WorkspaceInvitation")),
+            "the element type the reference's own validator names"
+        );
+        assert!(
+            body["result"]
+                .get(0)
+                .and_then(|row| row.get("id"))
+                .is_some(),
+            "an invited row carries its primary key"
+        );
+        assert_eq!(
+            invitation_rows(&state, workspace_id, &address).await,
+            1,
+            "the answer is backed by the appToken row the auth plane inserted"
+        );
+
+        sqlx::query(
+            "DELETE FROM core.\"appToken\" WHERE \"workspaceId\" = $1 \
+             AND lower(context->>'email') = lower($2)",
+        )
+        .bind(workspace_id)
+        .bind(&address)
+        .execute(&state.core_pool)
+        .await
+        .expect("removing the invitation the pin created");
+        assert_eq!(
+            invitation_rows(&state, workspace_id, &address).await,
+            0,
+            "the pin leaves no invitation behind in the test database"
+        );
+
+        cleanup_sign_in_fixture(&state.core_pool, &sender_email, workspace_id).await;
     }
 
     #[tokio::test]

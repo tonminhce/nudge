@@ -1,0 +1,11 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.71s
+     Running unittests src/lib.rs (target/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 3 tests
+test metadata::api::handlers::tests::the_metadata_mutation_root_create_api_key_writes_the_key_it_names ... ok
+test metadata::api::handlers::tests::the_metadata_mutation_root_delete_workspace_invitation_answers_the_service_outcome ... ok
+test metadata::api::handlers::tests::the_metadata_mutation_root_send_invitations_answers_the_measured_empty_frame ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2694 filtered out; finished in 0.79s
+
