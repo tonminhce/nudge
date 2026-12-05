@@ -12894,7 +12894,7 @@ pub fn introspection_errors_signed(
     field: &FieldSelection,
     kind: OperationKind,
 ) -> Vec<GraphQlError> {
-    if kind == OperationKind::Query && field.name == TYPE_FIELD {
+    if kind == OperationKind::Query && matches!(field.name.as_str(), TYPE_FIELD | SCHEMA_FIELD) {
         introspection_errors_inner(field, kind, false)
     } else {
         introspection_errors(field, kind)
@@ -12986,6 +12986,92 @@ pub fn introspection_type_answer(name: Option<&Value>, selections: &[FieldSelect
             _ => Value::Null,
         };
 
+        output.insert(selection.response_key().to_string(), value);
+    }
+
+    Value::Object(output)
+}
+
+pub fn schema_introspection_root(field: &FieldSelection) -> bool {
+    field.name == SCHEMA_FIELD
+}
+
+fn schema_type_universe() -> Vec<(&'static str, &'static str)> {
+    let mut types: Vec<(&'static str, &'static str)> = Vec::new();
+
+    for name in SCALAR_TYPES {
+        types.push((*name, "SCALAR"));
+    }
+    for (name, _) in ENUM_VALUES {
+        types.push((*name, "ENUM"));
+    }
+    for (name, _) in INPUT_TYPES {
+        types.push((*name, "INPUT_OBJECT"));
+    }
+    for (name, _) in UNION_REGISTRY {
+        types.push((*name, "UNION"));
+    }
+    for (name, _, _) in TYPE_REGISTRY {
+        types.push((*name, "OBJECT"));
+    }
+    for (name, _) in super::operation_kind::ROOT_TYPE_NAMES {
+        types.push((*name, "OBJECT"));
+    }
+    for (name, _) in META_TYPES {
+        types.push((*name, "OBJECT"));
+    }
+
+    types
+}
+
+pub fn introspection_schema_answer(selections: &[FieldSelection]) -> Value {
+    let mut output = Map::new();
+
+    for selection in selections {
+        let value = match selection.name.as_str() {
+            "queryType" => introspection_type_answer(Some(&json!("Query")), &selection.selection),
+            "mutationType" => {
+                introspection_type_answer(Some(&json!("Mutation")), &selection.selection)
+            }
+            "subscriptionType" => {
+                introspection_type_answer(Some(&json!("Subscription")), &selection.selection)
+            }
+            "types" => Value::Array(
+                schema_type_universe()
+                    .into_iter()
+                    .map(|(name, kind)| {
+                        let mut node = Map::new();
+                        for sub in &selection.selection {
+                            let v = match sub.name.as_str() {
+                                "name" => json!(name),
+                                "kind" => json!(kind),
+                                _ => Value::Null,
+                            };
+                            node.insert(sub.response_key().to_string(), v);
+                        }
+                        Value::Object(node)
+                    })
+                    .collect(),
+            ),
+            "directives" => Value::Array(
+                ["include", "skip", "deprecated", "specifiedBy", "oneOf"]
+                    .into_iter()
+                    .map(|name| {
+                        let mut node = Map::new();
+                        for sub in &selection.selection {
+                            let v = match sub.name.as_str() {
+                                "name" => json!(name),
+                                _ => Value::Null,
+                            };
+                            node.insert(sub.response_key().to_string(), v);
+                        }
+                        Value::Object(node)
+                    })
+                    .collect(),
+            ),
+            "description" => Value::Null,
+            _ => Value::Null,
+        };
         output.insert(selection.response_key().to_string(), value);
     }
 
@@ -16524,7 +16610,40 @@ mod tests {
         );
         assert_eq!(
             signed_type_answer("query T { __schema { queryType { name } } }"),
-            vec![disabled("__schema"), disabled("queryType")]
+            Vec::<String>::new()
+        );
+    }
+
+    #[test]
+    fn a_signed_schema_answer_carries_the_reference_shape() {
+        let (field, _) = selected_operation(
+            "query T { __schema { queryType { name } types { name kind } directives { name } } }",
+        );
+
+        let answer = introspection_schema_answer(&field.selection);
+
+        assert_eq!(answer["queryType"], json!({ "name": "Query" }));
+
+        let types = answer["types"].as_array().expect("types is an array");
+        assert!(types
+            .iter()
+            .any(|t| t["name"] == json!("Query") && t["kind"] == json!("OBJECT")));
+        assert!(types
+            .iter()
+            .any(|t| t["name"] == json!("Mutation") && t["kind"] == json!("OBJECT")));
+        assert!(types
+            .iter()
+            .any(|t| t["name"] == json!("String") && t["kind"] == json!("SCALAR")));
+
+        let directives: Vec<&str> = answer["directives"]
+            .as_array()
+            .expect("directives is an array")
+            .iter()
+            .map(|d| d["name"].as_str().unwrap_or(""))
+            .collect();
+        assert_eq!(
+            directives,
+            vec!["include", "skip", "deprecated", "specifiedBy", "oneOf"]
         );
     }
 

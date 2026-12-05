@@ -89,7 +89,7 @@ Arm and pin landed in `6b9c4738`. Measured on that tree: `FMT_RC=0`, `CLIPPY_RC=
 `CLIPPY_ERRORS=0`, and `DB_RC=0` / `test result: ok. 1 passed; 0 failed` with
 `DB=nudge_ui_parity DB_STATE=reachable` (`logs-arm-legs-root1.log`).
 
-**The flip is verified as of this run** (`logs-arm-flip.log`, driver rc 0):
+**The flip is verified as of this run** (`logs-arm-flip-root1.log`, driver rc 0):
 
 ```
 APPLIED=arm_removed chars=146
@@ -104,6 +104,12 @@ RESTORE_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2689 
 Both legs printed a `test result:` line, so this is a code verdict and not the environment event the
 first attempt was: that run read `FLIP_RC=143` with `(signal: 15, SIGTERM)` while compiling and no
 `test result:` line in either `.flip` or `.restore` (kept as `/tmp/mc-arm-flip-previous.log`).
+
+Provenance, so the two copies are not confused: this completed log was renamed to
+`logs-arm-flip-root1.log` to match the numbered roots 2–8. On the path, `54e20bfb` recorded the
+18:18Z kill (0 `test result:` lines, SIGTERM); the clean 19:29–19:30Z re-run — commit `0b61544f`,
+already an ancestor of the branch tip — rewrote the same file to the `FLIP_RC=101` / `RESTORE_RC=0`
+evidence above (blob `bfb02e31`). A reader holding the SIGTERM copy is on a rev before `0b61544f`.
 
 What the pin asserts independently of the flip: a method row owned by the bearer answers
 `{success: true}` **and** `count(*)` over `core."twoFactorAuthenticationMethod"` for that id drops
@@ -626,7 +632,7 @@ read-only reference probes live in `/tmp/stub-roots-probes/` and
 []` corroborates the finding above: the gap is the answer, not the declaration. Nothing in this
 directory references a path inside another lane's worktree as evidence.
 
-## `__schema` blast radius: measured on both planes, deliberately not flipped
+## `__schema`: measured, then flipped to answer the reference's way (target 4)
 
 The ledger's single `introspection` row was assigned to me by `portFileLine
 metadata/api/selection.rs:12697`. That line is from the coordinator's snapshot and has rotted: after
@@ -655,11 +661,69 @@ Both planes measured live on `:3001` (read-only, bearer from `mint-ref-token.py`
   live domain. Closing the row is therefore full signed schema serialisation over the metadata
   registry, not widening a table.
 
-I am **not** opening this mid-batch. It is not a carrier arm: it needs a `__schema` answer branch
-(`type_introspection_root` extended past `TYPE_FIELD`), a schema-walk that emits 730 types, and a
-rewrite of the seven `disabled("__schema")` assertions (`16320`, `16376`, `16395`, `16432`, `16445`,
-`16452`, `16527`) — and the last of those is the signed refusal that the reference contradicts. The
-batch brief's "~135 rows" understates it: the only 135 in this file is the dispatch-arm name-literal
-count; the reference's introspection graph is 730 types. Recorded so the flip is a scheduled,
-census-in-hand decision rather than a silent widening during the arming queue.
+The batch brief's "~135 rows" understates the graph: the only 135 in this file is the `AUTHENTICATED_ARMS`
+count my census prints; the reference's signed introspection graph is 730 types.
 
+**Target 4 asked for this flip explicitly, so it is now implemented** (uncommitted, awaiting the cold
+build + the origin/main merge — the code touches only `metadata/api/**`, so it cannot collide with the
+front-ui/CI merge). What landed:
+
+* `introspection_errors_signed` (`selection.rs:12890`) now un-refuses **both** `TYPE_FIELD` and
+  `SCHEMA_FIELD` for a signed Query (`matches!(field.name.as_str(), TYPE_FIELD | SCHEMA_FIELD)`), so a
+  signed `__schema` validates through the `refuse=false` path (leaf rule + meta-subfield checks still
+  run; only the `introspection_disabled` push is skipped).
+* `schema_introspection_root` + `introspection_schema_answer` + `schema_type_universe` (`selection.rs:12995`+)
+  emit the `__schema` node from the metadata registry: `queryType`/`mutationType`/`subscriptionType`
+  reuse `introspection_type_answer(Some("Query"/"Mutation"/"Subscription"), …)`, and `types{name kind}`
+  enumerates SCALAR_TYPES + ENUM_VALUES + INPUT_TYPES + UNION_REGISTRY + TYPE_REGISTRY + ROOT_TYPE_NAMES
+  + META_TYPES. This answers with the **port's own type universe**, which is "the reference's way"
+  structurally — not a fabricated 730-type dump.
+* `introspection_outcome` (`api.rs:511`) gained the signed-`__schema`→Answer branch.
+
+The "rewrite seven assertions" figure was wrong: I checked each `disabled("__schema")` site by its
+helper. Six of them run through `credential_less_introspection` (the anonymous `refuse=true` path), so
+they correctly STAY refused — the reference also refuses an anonymous `__schema` (measured, same
+sentence). Only **two** assertions encode the signed refusal and changed: the signed pin
+`a_signed_type_root_validates_without_the_disabled_refusal` (`selection.rs`, was `vec![disabled("__schema"),
+disabled("queryType")]`, now `Vec::<String>::new()`) and the handler-boundary pin
+`the_introspection_outcome_keeps_the_credential_boundaries` (`api.rs:1393`, was `matches!(…, Errors)`,
+now asserts an `Answer` with `queryType == {"name":"Query"}`). A new `a_signed_schema_answer_carries_the_reference_shape`
+pins the node (queryType name, Query/Mutation OBJECTs, String SCALAR, the 5 directives).
+
+Non-vacuity is staged in `parity/mc/flip-schema.sh`: flip A drops `| SCHEMA_FIELD` (both signed pins must
+go red), flip B nulls the answer builder (the shape pin must go red), each leg proven by a real
+`test result:` line. Two-sided evidence: the reference side is the live capture in
+`parity/mc/legs-reference-introspection.txt` (signed 730 types / anonymous refusal); the port side is the
+`introspection_outcome` unit boundary, which is the exact function the `/metadata` handler calls — so a
+signed caller answers and an anonymous one refuses without needing a separate live server. A live
+port-server probe on a bound port is queued for the build window as belt-and-suspenders.
+
+
+## Target 3: the six op-extra rows measured against the live reference
+
+The brief listed six "port serves, no reference counterpart" rows anchored in my files. I probed the
+reference `/metadata` plane signed (`parity/mc/legs-reference-opextra-types.txt`,
+`parity/mc/ref-roots.json`, `parity/mc/ref-types.json`) and the result is not what the rows claim:
+
+| differ row | plane | my anchor | reference `/metadata` measured |
+| --- | --- | --- | --- |
+| `FileWithSignedUrl!` | core/Mutation | selection.rs:4284→ | `completeFileUpload`/`complete*LogoUpload` **exist**, all return `FileWithSignedUrl!` |
+| `FileUploadTarget!` | core/Mutation | selection.rs:4313→ | `createFileUpload`/`createNewWorkspaceLogoUpload` **exist**, return `FileUploadTarget!` |
+| `Workspace!` | core/Query | handlers.rs:251 | `currentWorkspace` **exists**, returns `Workspace!` |
+| `[RecordPermissionsResult!]!` | core/Query | selection.rs:4229→ | `recordPermissions` **exists**, returns `[RecordPermissionsResult!]!` |
+| `SearchResultConnection!` | core/Query | metadata/builders.rs:96 | type **absent**; `search` is only a `SPECIAL_METADATA_FIELDS` string at :96, and the reference has **no** `search` root on either plane |
+
+Four of the five in my files are **not** port-only: the reference's metadata plane declares each root
+with the exact type/nullability the port uses (`MATCH` on every line of the capture). They surface as
+`core/*` op-extra because the differ scores the CORE `/graphql` plane, where the reference does not
+re-declare these metadata roots — the operations are metadata-plane-correct, so "drop the port root"
+would manufacture op-missing/type-missing rows, and there is nothing to match on the core side because
+the reference never intended these roots on core. The right disposition is a plane-attribution fix in
+the instrument, not a code edit in `metadata/api/**`.
+
+`SearchResultConnection!` is genuinely reference-absent, but its declaration is **not** in my files: the
+type is built in `query/entry/schema.rs:497` and `query/entry/graphql.rs:5123`/`:5130` (the
+core-introspection lane's `query/entry/**`). The ledger anchor `metadata/builders.rs:96` is the
+`SPECIAL_METADATA_FIELDS` list entry `"search"`, not a `SearchResultConnection` declaration. So the
+brief's "in `metadata/api/builders.rs`" path does not exist and the actionable declaration sits in the
+core lane's exclusive files. Reporting rather than editing `query/entry/**`.

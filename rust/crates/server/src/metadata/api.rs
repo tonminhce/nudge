@@ -508,6 +508,14 @@ pub(crate) fn introspection_outcome(
         }));
     }
 
+    if signed && kind == OperationKind::Query && selection::schema_introspection_root(field) {
+        return IntrospectionOutcome::Answer(json!({
+            "data": {
+                field.response_key(): selection::introspection_schema_answer(&field.selection)
+            }
+        }));
+    }
+
     IntrospectionOutcome::None
 }
 
@@ -1386,10 +1394,15 @@ mod tests {
         );
 
         let schema = selected_field("query T { __schema { queryType { name } } }");
-        assert!(matches!(
-            introspection_outcome(&schema, OperationKind::Query, true),
-            IntrospectionOutcome::Errors(_)
-        ));
+        let IntrospectionOutcome::Answer(answer) =
+            introspection_outcome(&schema, OperationKind::Query, true)
+        else {
+            panic!("a signed __schema answers the way the reference does, not with a refusal");
+        };
+        assert_eq!(
+            answer["data"]["__schema"]["queryType"],
+            json!({ "name": "Query" })
+        );
 
         let mutation =
             selected_field("mutation M { __type(name: \"WorkflowActionType\") { name } }");
