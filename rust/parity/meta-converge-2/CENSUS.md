@@ -700,4 +700,108 @@ pins above. If the coordinator wants the fix visible in the ledger, the ask belo
 this from an unpinned behaviour difference into a scored row. Do not read the absence of a row as the
 absence of a defect, and do not read this block as a row closure.
 
+## Carrier gaps on the `initiateOTPProvisioning` loginToken carrier (2026-12-05)
+
+The auth lane's `guards()` axis read **DROP 0 / CARRY-COOKIE 8 / CARRY-GUARD 1 / CARRY 19** and named
+three refusals the REST `provision` route performs and this lane's metadata carrier did not. Two are
+real and are implemented here; the third is real but points the other way, and the reference settles it.
+
+### (a) gap (a) + gap (b): implemented, in `metadata/api/handlers.rs`
+
+The carrier is `initiate_otp_provisioning_root` (`:2488`). It now reads:
+
+- **impersonation** (`:2501`–`:2507`): the decoded login payload's `authProvider` is compared against
+  `crate::auth::tokens::AuthProvider::Impersonation.as_str()` — the same enum the REST route compares
+  (`auth/two_factor.rs:1601`), not a re-typed string — and answers
+  `auth_graphql_error(&AuthError::forbidden(IMPERSONATION_LOGIN_TOKEN_MESSAGE))`. The message lives in
+  a **private const** in `auth/two_factor.rs:53`, and `auth/**` is another lane's, so `:1790` carries the
+  literal the way `recovery_enrollment_refusal()` (`:1779`) already carries its own.
+- **recovery hold** (`:2529` pre-write, `:2537` post-write): the carrier reuses the existing local
+  `enrollment_reserved_for_recovery` / `recovery_enrollment_refusal` pair rather than inventing a third
+  predicate, mirroring `auth/two_factor.rs:1631` and `:1635` and the sibling authenticated carrier at
+  `:1810`/`:1831`.
+
+`grep -rn 'AuthProvider::Impersonation' metadata/api/handlers.rs` was **0 hits** before this change and is
+**1** after; the whole metadata plane had no impersonation read at all, so this is the first.
+
+### (b) the pin and what each leg can and cannot claim
+
+`the_initiate_otp_provisioning_carrier_refuses_an_impersonation_token_and_a_recovery_hold` (`:9216`).
+Four legs, one fixture workspace (`seed_sign_in_workspace`), all row invariants **workspace-keyed** so they
+are race-safe at `--test-threads 4`:
+
+| leg | assertion | source of the expectation |
+| --- | --- | --- |
+| control | a `Password` login token still provisions, `otpauth://` prefix, exactly 1 method row | reference `uri` shape, `carrier-gap-origin-frames.json` |
+| impersonation | `data` null + `code FORBIDDEN` / the REST message / `subCode FORBIDDEN_EXCEPTION` / `userFriendlyMessage "You do not have permission to perform this action."`, row count unchanged | port REST route (`auth/two_factor.rs:1602` → `auth/error.rs:75` → `metadata/api.rs:106` → `handlers.rs:2111`) — **source-derived, not reference-measured** |
+| recovery hold | `code INTERNAL_SERVER_ERROR` / the reservation message / `subCode RECOVERY_ENROLLMENT_RESTRICTED`, **and 0 method rows** | port REST route (`auth/two_factor.rs:1631`) — **source-derived** |
+
+The recovery leg deliberately seeds the hold with **no** enrollment row. That is what makes it
+non-vacuous in the direction that matters: the pre- and post-write guards answer the *identical* frame, so
+a message-only assertion cannot tell them apart. Deleting the pre-write guard lets the write happen and
+then refuses the response — the frame assertion stays green and the **row census goes red**. The pin
+asserts the census for exactly that reason.
+
+Neither refusal is reference-measurable: minting an impersonation login token on `twenty_ref` means
+running its `impersonate` write path, and a recovery-held enrollment means running its recovery redeem
+path. The reference is read-only, so both legs are labelled **source-derived** and stay open the way the
+five bearer-guarded CEILINGS do. The pin's flip rcs are recorded below when the round lands.
+
+### (c) gap (c) is real, but the reference points the other way
+
+The brief's premise was that the REST route binds the token to a workspace and the carrier does not.
+Measured against the reference (`initiateOTPProvisioning/carrier-gap-origin-frames.py`, 11 legs,
+`WRITES_OCCURRED false`, censuses identical 1/4/0 before and after):
+
+- the reference's `initiateOTPProvisioning` declares **`loginToken!` and `origin!` only** — there is no
+  `workspaceId` argument to compare, so the REST comparison has no metadata-plane counterpart;
+- `initiateOTPProvisioning` answers a `uri` for **all four** origins, including a foreign workspace label
+  (`ws-ffff…`) and an unlabelled IP;
+- `getAuthTokensFromLoginToken` **mints** an access token for a foreign label and for an unlabelled IP
+  (own label is the baseline);
+- `getAuthTokensFromOTP` answers the identical `BAD_USER_INPUT / INVALID_OTP` for all four origins, so its
+  origin argument is inert on the refusal path too.
+
+The port, by contrast, **refuses** a foreign labelled origin: `assert_origin_serves_workspace`
+(`handlers.rs:3112`) answers `Workspace not found` when the label names another workspace, and the
+existing pin at `:7337` asserts that refusal (`data.is_none()`, `code UNAUTHENTICATED`) while accepting a
+bare host. So on this axis the port is **stricter than the reference**, not more permissive. Adding the
+refusal the brief asks for would move `/metadata` further from the measured reference, and relaxing the
+existing one is a live auth-guard change in `metadata/api/**` that this lane will not make unilaterally.
+**No code change for gap (c); the decision is the coordinator's**, with the frames above as the evidence.
+
+### (d) anchors corrected
+
+`auth/two_factor.rs:1653`/`:1667` → **`:1631`/`:1635`** (measured: the predicate is defined at `:561`, the
+two call sites are `:1631` and `:1635`) at `handlers.rs:1745`, `:1830` and inside the sibling pin's
+message at `:9184`. `parity/metadata-stub-arms-2026-12-05/README.md:248` still carries the old pair and is
+left as written; this section is the correction for it. The status-root comment also claimed a REST twin
+at `two_factor.rs:1791` — `remaining_backup_code_count` is defined at `:933` and `handlers.rs:1858` is its
+**only product caller** crate-wide, so the comment now says that instead.
+
+### (e) expected ledger effect — stated before any measurement
+
+The published api-surface block on the consolidated `rust/UI_PARITY.md` is **18 rows**, all
+`rest-route-extra`, and none of them names `initiateOTPProvisioning` or any auth carrier root. This tip
+adds no root and removes no route, so **expected row closure: 0**. What it changes is which refusals
+`/metadata` answers for a login-token caller, which the differ does not score today — the same gap relay
+item 3 records. Flip rcs: G1 (impersonation guard deleted), G2 (message const reworded), G3 (pre-write
+recovery guard deleted), G4 (test-side `otpauth` prefix, the DB-liveness control that can only bite if the
+control leg reached a live database) — **PENDING, round 8 in flight**; nothing here is claimed green until
+`/tmp/mc-r8.log` carries the rc markers.
+
+#### (e.1) re-checked against the consolidated file, `origin/main` = `931e18a9` (measured)
+
+Read with the whole-line rule, not an awk range: **6** `BEGIN GENERATED` lines and **6** `END GENERATED`
+lines, one pair per block, so the duplicate block relay item 4 reported is gone. The three remaining
+in-line `END GENERATED` strings are prose (`:8207`, `:10969`, `:13589`) and sit after the real
+`api-surface-diff` pair, so a range extraction can no longer re-open. Inside `:6921`–`:6985` there are two
+tables: a two-row coverage table (`:6934` `/metadata` 477/477 operations, `:6935` core `/graphql`
+534/534) and the divergence table whose **18** rows run `:6957`–`:6974`, every one of them
+`rest` / `route-extra` / `rest-route-extra` naming an `/auth/*` path — no metadata root. Grep counts on
+that tip: `initiateOTPProvisioning` 1 hit, `signUpInWorkspace` 1, `getAuthTokensFromOTP` 1,
+`findWorkspaceInvitations` 3, `stopImpersonation` 2, `activateWorkspace` 4, and **0 of any of them inside
+the block**. So relay item 3's and §(e)'s expected closure of **0 rows** is confirmed against 18, not the
+superseded 36.
+
 
