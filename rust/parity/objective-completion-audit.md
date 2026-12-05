@@ -509,3 +509,28 @@ branch's add-column-icon fix), gate started 15:45:04Z.
 The objective is still not achieved: 18 measured API rows are open, the UI/motion families are open, nine
 census divergences are measured but not closed, and six items are ceilings whose success frames need a
 product decision (a port-side dry-run endpoint) or are unobservable by construction.
+
+## 2026-12-05, end of session — what the next session must do FIRST
+
+1. Read the BM3 gate verdict: `grep -E '^(HARNESS_RC|HARNESS_RESULT_LINES|HARNESS_DB_STATE|HARNESS_DB_LOSS_LINES|HARNESS_REDIS_REFUSALS|GATE_DONE|GATE_RED)' /tmp/gate-BM3-chain.log`.
+   The static legs were already green (`FMT_RC=0`, `CLIPPY_RC=0`, three wasm legs `0`). The
+   harness leg ran on a RECREATED `nudge_workspace_test` (0 workspace schemas) because the
+   harness recreates that database for the NEXT run — the previous leg's 2574 leftover schemas
+   were what made three db_tests red. The rule is in `AGENTS.md`.
+   If it went green, `fold.sh BM3` publishes and pushes on its own (`origin/main` moves off
+   `7994ad3b`). If it went red, the publish refused and nothing was pushed — recreate the
+   database and re-gate under a NEW letter, never reuse a letter whose chain log exists.
+2. `origin/main` is still `7994ad3b`; the local main carries the unpublished work:
+   `89c7ded4` (CO-2, the workflow-run persistence layer measured equal), `3a052aef` (the eleven
+   reference OBJECT type shapes + `rust/tools/capture-missing-type-shapes.py`), `437912f1` (the
+   reference's 404 frame for the eighteen unrouted auth routes),
+   `551359a0` (CO-3, the unmeasured GraphQL enum-label and field-list classes),
+   `6688b4fd` (the AGENTS.md harness-database rule), plus the lane merges `bde732a2`
+   (front-ui), `d5513753` (front-ui-2), `3acd26c6` (workflow-tier) and the BM2/BM3 ledger splices.
+3. The BM4 waiter (`/tmp/bm4-fold-wait.sh`) folds the next moved lane tips into BM4 and prints a
+   heartbeat every poll — a silent waiter is reaped by the session's process cleanup.
+4. ONE gate per tree. Two gates on the same tree wrote the same chain log and produced a
+   meaningless `WASM_CLIPPY_RC=99` (zero error tags, a finished build) and a refused publish.
+5. The ledger still reads 18 rows, all `rest-route-extra`. The specs the auth lane needs are
+   measured and committed (`437912f1`); the specs MC needs for CC-19..CC-22 are measured and
+   committed (`3a052aef`); the enum/field-list class is filed as CO-3 for the census lane.
