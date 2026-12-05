@@ -545,3 +545,22 @@ Three things the block below cannot claim, stated before the rows rather than af
    fully folded and the next thing this lane owes is a merge of that tip plus a re-measure. The BUILD HOLD that
    went out for the BE window is why the wasm clippy legs have not run over this evidence; nothing here has
    been gated past `cargo fmt --all --check` and the native `--bins` suite.
+
+### The motion tier, classified per family (front-ui lane, 2026-12-05)
+
+The two-sided capture (`rust/parity/frontui/motion-2026-12-05/frontui-motion-{ref,port}-2026-12-05.json`)
+and the differ's `GENERATED motion-parity-diff` block give 45 divergence rows across 13 captures.
+Each family, with what it actually is:
+
+| family | rows | what it is | port site |
+|---|---|---|---|
+| `motion-transitionDuration` | 28 | the menu item's **background** transition: the reference `0.1s`, the port `0.075s` (`--t-animation-duration-instant`) — **one declaration**; the port's own `--t-clickable-element-background-transition` is `background 0.1s ease`, i.e. the reference's value was already in the token set | `crates/front-app/assets/primitives.css:394` (`.t-menu-item`) — changed to `transition: var(--t-clickable-element-background-transition)` |
+| `motion-animated-node-tag` | 4 | the reference renders the column menu item as a `div`, the port as a `button` (the grip-focusability change) — a DOM-shape difference, not a style one | `crates/crates/front-app/assets/primitives.css:394` (the same `.t-menu-item` button) |
+| `motion-animated-element-set` | 4 + 1 | the port renders animated nodes the reference does not (`All People`, `All PeoplePerson Record Page`, `Attachments`, `Avatar`, …; `Change Password`, `Companies`, `Dashboards`, `Delete account`, …) — the port's shell carries more animated surfaces than the reference's | the port's own node set |
+| `motion-transitionProperty` | 8 | the documented `Probes` **label collision** (the reference's record-detail panel `transition: height, opacity 0.3s` vs the port's drawer nav item `background, color, gap`) — excluded from the count by the differ's `COLLISION_LABELS` | unlocated by design |
+| `motion-token-format` | 5 | **cosmetic**: `.15` against `0.15`, the same seconds — the reference's stylesheet is minified without leading zeros | `crates/front-app/assets/drawer-tabs.css:213` (`.drawer-header-button`) |
+| transitionProperty/timingFunction/delay, animationName/duration/timingFunction/iterationCount, tokenFast/Normal/Instant | 1 each | the **same** `Options` element appears once on the reference and twice on the port, so every one of its props is compared twice — a DOM-shape difference (a duplicated control), not a style delta | unlocated |
+| `motion-surface-missing` | 1 | **NOT_MEASURED**: only the port capture produced the surface (the tooltip) — the reference never showed one, so no parity may be claimed for it | unmeasured |
+
+The `:side-panel` surface's 21 rows decompose as: 7 transition rows (one declaration), 8 duplicate-`Options`
+rows, 2 collision rows, 1 node-tag row, 1 element-set row and 1 cosmetic row.

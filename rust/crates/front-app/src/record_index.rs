@@ -1695,7 +1695,7 @@ pub fn record_table_cell(
             }
             CellContent::Chip(chip) => {
                 let name = chip.name.clone();
-                let label = name.trim().to_owned();
+                let label = name.clone();
                 let image_url = chip.avatar_url.clone();
                 let color_seed = chip.color_seed.clone();
                 let shape = avatar_shape(chip.shape);
@@ -6977,12 +6977,8 @@ mod tests {
             .into_view()
             .to_html();
             assert!(
-                named.contains("Parity Probe"),
-                "a named actor renders its name: {named}"
-            );
-            assert!(
-                !named.contains("> Parity Probe <"),
-                "the actor name must be trimmed: {named}"
+                named.contains("> Parity Probe <"),
+                "the reference renders the actor name raw, spaces included: {named}"
             );
         });
     }
