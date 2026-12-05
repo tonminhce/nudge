@@ -87,15 +87,15 @@ echo "C2_RESTORE_RC=$C2_RESTORE_RC"
 [ "$C2_RC" -ne 0 ] || fail "C2 must go red"
 [ "$C2_RESTORE_RC" -eq 0 ] || fail "C2 restore must go green"
 
-echo "C3 shrink the container back to its shell width"
-python3 - "$STYLE" <<'PY2'
+echo "C3 shrink the container to its columns instead of its track"
+python3 - "$STYLE" <<'PY3'
 import sys
 path = sys.argv[1]
 src = open(path).read()
-old = ".record-index .record-table { width: fit-content; }"
+old = ".record-index .record-table { width: 100%; }"
 assert src.count(old) == 1, src.count(old)
-open(path, 'w').write(src.replace(old, ".record-index .record-table { width: 100%; }"))
-PY2
+open(path, 'w').write(src.replace(old, ".record-index .record-table { width: fit-content; }"))
+PY3
 C3_RC=0
 run_pins || C3_RC=$?
 echo "C3_RC=$C3_RC"
