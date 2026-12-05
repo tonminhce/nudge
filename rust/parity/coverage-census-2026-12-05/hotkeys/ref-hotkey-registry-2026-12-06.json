@@ -1,0 +1,155 @@
+{
+  "bundle": "reference twenty-ref :3001 assets (2.61.0 shipped)",
+  "chunksScanned": 966,
+  "registrationSites": 99,
+  "uniqueCombos": [
+    "/",
+    "@",
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "Backspace",
+    "Ctrl+Enter",
+    "Ctrl+a",
+    "Ctrl+j",
+    "Ctrl+k",
+    "Ctrl+o",
+    "Delete",
+    "Enter",
+    "Escape",
+    "Meta+?",
+    "Meta+Enter",
+    "Meta+a",
+    "Meta+j",
+    "Meta+k",
+    "Meta+o",
+    "Shift+?",
+    "Shift+Enter",
+    "Shift+Tab",
+    "Shift+tab",
+    "Shift+x",
+    "Tab",
+    "j",
+    "k",
+    "tab",
+    "x"
+  ],
+  "combosByChunk": {
+    "Enter": [
+      "DialogInstance-BYLFSVA3.js",
+      "SettingsTextInput-BFUd0Mml.js",
+      "TabListHeight-CV3HImi6.js",
+      "index-D_gRoLXE.js",
+      "useCombinedFindManyRecords-BcNPx0MU.js",
+      "useRegisterInputEvents-zXymIwDN.js"
+    ],
+    "Escape": [
+      "Dropdown-DcLRluPS.js",
+      "DropdownMenuInnerSelect-DNWoa6bM.js",
+      "FormRichTextFieldInput-DWzT56rJ.js",
+      "SettingsTextInput-BFUd0Mml.js",
+      "TabListHeight-CV3HImi6.js",
+      "index-D_gRoLXE.js",
+      "useCombinedFindManyRecords-BcNPx0MU.js",
+      "useRegisterInputEvents-zXymIwDN.js"
+    ],
+    "Ctrl+o": [
+      "SidePanelOptionsDropdown-IHXc_1jf.js"
+    ],
+    "Meta+o": [
+      "SidePanelOptionsDropdown-IHXc_1jf.js"
+    ],
+    "ArrowLeft": [
+      "TabListHeight-CV3HImi6.js",
+      "useCombinedFindManyRecords-BcNPx0MU.js"
+    ],
+    "ArrowRight": [
+      "TabListHeight-CV3HImi6.js",
+      "useCombinedFindManyRecords-BcNPx0MU.js"
+    ],
+    "Ctrl+Enter": [
+      "TabListHeight-CV3HImi6.js",
+      "index-D_gRoLXE.js",
+      "setNestedValue-Bie6abv0.js",
+      "useCombinedFindManyRecords-BcNPx0MU.js"
+    ],
+    "Meta+Enter": [
+      "TabListHeight-CV3HImi6.js",
+      "index-D_gRoLXE.js",
+      "setNestedValue-Bie6abv0.js",
+      "useCombinedFindManyRecords-BcNPx0MU.js"
+    ],
+    "tab": [
+      "TabListHeight-CV3HImi6.js",
+      "useCombinedFindManyRecords-BcNPx0MU.js"
+    ],
+    "Shift+tab": [
+      "TabListHeight-CV3HImi6.js",
+      "useCombinedFindManyRecords-BcNPx0MU.js"
+    ],
+    "Shift+?": [
+      "index-D_gRoLXE.js"
+    ],
+    "Meta+?": [
+      "index-D_gRoLXE.js"
+    ],
+    "Ctrl+k": [
+      "index-D_gRoLXE.js"
+    ],
+    "Meta+k": [
+      "index-D_gRoLXE.js"
+    ],
+    "/": [
+      "index-D_gRoLXE.js"
+    ],
+    "@": [
+      "index-D_gRoLXE.js"
+    ],
+    "Ctrl+j": [
+      "index-D_gRoLXE.js"
+    ],
+    "Meta+j": [
+      "index-D_gRoLXE.js"
+    ],
+    "ArrowUp": [
+      "useCombinedFindManyRecords-BcNPx0MU.js"
+    ],
+    "ArrowDown": [
+      "useCombinedFindManyRecords-BcNPx0MU.js"
+    ],
+    "Ctrl+a": [
+      "useCombinedFindManyRecords-BcNPx0MU.js"
+    ],
+    "Meta+a": [
+      "useCombinedFindManyRecords-BcNPx0MU.js"
+    ],
+    "x": [
+      "useCombinedFindManyRecords-BcNPx0MU.js"
+    ],
+    "Shift+x": [
+      "useCombinedFindManyRecords-BcNPx0MU.js"
+    ],
+    "Shift+Enter": [
+      "useCombinedFindManyRecords-BcNPx0MU.js"
+    ],
+    "k": [
+      "useCombinedFindManyRecords-BcNPx0MU.js"
+    ],
+    "j": [
+      "useCombinedFindManyRecords-BcNPx0MU.js"
+    ],
+    "Backspace": [
+      "useCombinedFindManyRecords-BcNPx0MU.js"
+    ],
+    "Delete": [
+      "useCombinedFindManyRecords-BcNPx0MU.js"
+    ],
+    "Tab": [
+      "useRegisterInputEvents-zXymIwDN.js"
+    ],
+    "Shift+Tab": [
+      "useRegisterInputEvents-zXymIwDN.js"
+    ]
+  }
+}
