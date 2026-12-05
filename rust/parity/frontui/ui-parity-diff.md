@@ -749,3 +749,23 @@ it rode a 74-minute-old token, the port's index rendered `div#record-grid-empty`
 `PORT_INDEX_HEALTH`, and exits 3 on the error page; that guard is what turned a silent contamination into
 a named cause. `nudge_ui_parity` itself was ruled out as the cause by a direct census (`workspace_*`
 schemas present).
+### Re-measured after the reference was re-seeded (same day)
+
+The cell probe was run again on both sides (`/tmp/fui-cell2/cell2-{reference,port}.json`,
+`CELL_PROBE_PORT_RC=0`) because the reference's parity data had changed since the first read. It
+reproduces: reference created-by `'- '` = `[45, 32]` on people (`n=8`) and companies (`n=14`), port
+identical, label chips initial + raw (`'BBob Diaz'`, `'IInitech'`). The port's `<Avatar name>` plus
+`{label}` (`record_index.rs:1706`-`:1733`, `label = name.clone()`) is the writer, so NULL → `-`,
+whitespace → `- `, and a literal name would double its initial on **both** planes.
+
+The named leg is unobservable here, now by census: the reference's parity workspace has no non-blank
+creator (`person` 1 row of length 1; `company` 8 NULL + 2 of length 1; `task`/`note`/`opportunity` 0
+rows), and the four other reference workspaces that do carry non-blank creators (5, 3, 11, 3 rows) give
+**0 member rows** for this account — visiting them means signing in there, which can provision a
+membership on a read-only host. Also measured on this tip: `cargo clippy -j 1 -p nudge-front-core
+-p nudge-front-app -p nudge-front-ui --all-targets -- -D warnings` was **101** on `5c7789ad` (two
+`clone_on_copy` lints in the name-cell wiring, `record_index.rs:1752` and `:2616`) and **0** after the
+fix on `6d7612e6`, with all five pin legs re-run green (`CORE_RC=0`, `CB_RC=0` 2 passed, `MENU_RC=0`,
+`MERGE_RC=0`, `SHOW_RC=0`) and `cargo fmt --all --check` 0 with 0 `Diff in` lines. The lane's deliverable
+now carries exactly one generated marker pair in `ui-parity-diff.md` and **zero** marker literals in
+`2026-12-05-ledger-rows.md`, so the splice cannot read a nested or unbalanced pair from either file.

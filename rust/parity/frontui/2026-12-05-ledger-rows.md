@@ -11,7 +11,7 @@ marker pair except operation 1, which replaces prose inside the `ui-parity-diff`
 
 | # | operation | ledger location | source section below |
 |---|---|---|---|
-| 1 | **REPLACE** the five-line bullet claiming a second frontend lane (`feature/front-ui-redo`, `.worktrees/front-ui-redo`, `85a68c56`) — verbatim target and replacement text below | inside `BEGIN/END GENERATED ui-parity-diff`, the last bullet of the *Instrument state* list (`origin/main` `rust/UI_PARITY.md:7559`–`:7563`, immediately before the blank line and `## Next block`) | the retraction text is in `rust/parity/frontui/ui-parity-diff.md`, same list |
+| 1 | **REPLACE** the five-line bullet claiming a second frontend lane (`feature/front-ui-redo`, `.worktrees/front-ui-redo`, `85a68c56`) — verbatim target and replacement text below | inside the ledger's `ui-parity-diff` generated block, the last bullet of the *Instrument state* list (`origin/main` `rust/UI_PARITY.md:7559`–`:7563`, immediately before the blank line and `## Next block`) | the retraction text is in `rust/parity/frontui/ui-parity-diff.md`, same list |
 | 2 | **REPLACE** *The created-by cell … the actor name is trimmed* | the section heading reads `### The created-by cell (front-ui lane, 2026-12-05) — the actor name is trimmed; the two-sided bytes are measured` | *The created-by cell … rendered raw* |
 | 3 | **REPLACE** *The motion tier — `GENERATED motion-parity-diff`* (the version whose table reads 11/11/11/21 and whose last paragraph says the build window was closed) | the section ending before *The objects family* | *The motion tier* |
 | 4 | **ADD** five sections: *The Tier 3 / Tier 4 census divergences* + *The command menu's ARIA* + *The file-upload and record-permissions plane* + *The name cell opens the full record page* + *The flip proof for the census rows* | after the motion section | those five headings |
@@ -116,6 +116,28 @@ reference parity workspace serves carries `createdByName = ' '` (people and comp
 fixture cannot be changed on a read-only host. What is measured is the component contract above; the
 `System` row is therefore recorded as *derived from the reference's own initial+raw-name behaviour*, not as
 a two-sided byte, and this lane does not claim a closure it cannot capture.
+
+**Re-measured after the reference's parity data changed (same day, later run).** The reference host was
+re-seeded between captures, so the cell probe was run again against the live reference and the port
+(`/tmp/fui-cell2/cell2-{reference,port}.json`, `CELL_PROBE_PORT_RC=0`, `run-cell-probe.sh` with an
+explicit `PROBE_SCRIPT`): the reference's created-by cell reads `'- '` = `[45, 32]` on **both** people
+(`n=8`) and companies (`n=14`), and the port reads the identical `'- '` = `[45, 32]`, while each side's
+label chip is initial + raw name (`'BBob Diaz'` = `[66, 66, 111, 98, 32, 68, 105, 97, 122]`,
+`'IInitech'` = `[73, 73, 110, 105, 116, 101, 99, 104]`). The port's renderer is the reason
+(`record_index.rs:1706`-`:1733`: `<Avatar name>` **plus** `{label}` with `label = name.clone()`), so the
+cell is initial + raw name: a NULL/absent creator gives `-` (len 1), a whitespace-only one gives `- `
+(len 2), and a literal `System` would give `SSystem` on **both** planes.
+
+**Why the named half cannot be measured, with the census rather than an assertion.** The reference's
+parity workspace holds no non-blank creator at all (`person` = 1 row with `createdByName` of length 1;
+`company` = 10 rows, 8 NULL and 2 of length 1; `task`/`note`/`opportunity` = 0 rows), and four *other*
+reference workspaces do carry non-blank creators (5, 3, 11 and 3 rows) but my parity account has
+**0 member rows** in them — reaching them means signing in there, which can provision a membership, and
+the reference is read-only. So the `- - - System` table has no capturable witness on this machine: the
+`NULL` and blank legs are measured (and equal), the named leg is derived from the port's own code path,
+and it is labelled that way in the table above. If the named leg is to be closed, the cheapest route is a
+port-side row seeded with a literal creator name (`nudge_ui_parity` is writable) measured against the
+reference's chip geometry, not a re-assertion of the table.
 
 ### The caret colour (front-ui lane, 2026-12-05) — the Tier 3 census row, closed two-sided
 
