@@ -211,6 +211,19 @@ mod tests {
     }
 
     #[test]
+    fn the_add_column_icon_keeps_the_reference_size() {
+        let css = include_str!("../assets/record-table.css");
+        assert!(
+            css.contains(".record-column-add-icon {\n  display: inline-flex;\n  flex: none;\n"),
+            "the reference's add-column icon measures 16x16 and must not shrink"
+        );
+        assert!(
+            css.contains(".record-column-add-icon svg {\n  display: block;\n  flex: none;\n"),
+            "the reference's add-column svg measures 16x16 and must not shrink"
+        );
+    }
+
+    #[test]
     fn the_command_menu_carries_no_listbox_or_option_roles() {
         let source = include_str!("command_menu.rs");
         assert!(
