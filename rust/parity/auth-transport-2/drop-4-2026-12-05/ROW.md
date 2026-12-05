@@ -469,3 +469,181 @@ field makes the loop skip instead of fire. `TEST=1 sh window-wait2.sh` prints th
 before the monitor is armed.
 
 
+
+
+## Batch BG: the 18 remaining rows, scored per verb against the carrier plane
+
+The coordinator's block is 18 `rest-route-extra` rows on `origin/main` `4a5271da`
+(`grep -c 'rest-route-extra.*/auth/' rust/UI_PARITY.md` = 18, lines 6960-6977). I refused to answer
+that from memory, so `carrier-equivalence.py` now scores every path the five auth routers actually
+mount (28 of them) against the metadata carrier: the mapped root, whether a dispatch arm exists and
+on which line, which auth service each side calls, which arguments each side reads, whether the REST
+handler touches the session-cookie surface, and the leg counts in `rust/tools`. Output is tracked as
+`carrier-equivalence-HEAD-4a5271da.txt`. Verdicts: **DROP 0, CARRY-COOKIE 5, CARRY 23.**
+
+Two structural facts decide all 18, and both are measurements, not opinions:
+
+**1. The metadata dispatch plane has no request headers.** `grep -c HeaderMap
+metadata/api/handlers.rs` = **0**. Every carrier arm is either `(state, selection, variables)` or
+`(ctx)`, so a carrier can neither read a `twenty-session` cookie nor emit `Set-Cookie`. The port's
+cookie surface therefore lives only in REST handlers: `auth/session.rs:1217`
+`issue_session_for_token_pair` is reached from `auth/routes.rs:59` (`/auth/sign-up`), `:90`
+(`/auth/tokens`), `:113` (`/auth/token`), `auth/two_factor.rs:1674` (`/auth/otp/tokens`),
+`:1712` (`/auth/otp/recovery/tokens`), `auth/sso.rs:88` (`/auth/sso/exchange-token`) and
+`auth/workspace_lifecycle.rs:1455` (`/auth/impersonation/tokens`); the clear half
+(`session_cookie_clear_values`) from `auth/routes.rs:145` (`/auth/sign-out`) and
+`auth/workspace_lifecycle.rs:1563`. Those four `routes.rs` rows are CARRY-COOKIE: their carriers
+(`signUp` @ `handlers.rs:1465`, `getAuthTokensFromLoginToken` @ `:1449`, `renewToken` @ `:1464`,
+`signOut` @ `:1463`) do reach the same service call - `service::sign_up`,
+`service::get_auth_tokens_from_login_token`, `service::renew_token`, `session::sign_out` - so the
+*token* contract is carried, but the cookie contract has no home until the dispatch plane takes
+headers. Dropping the route today would delete the coverage, not move it, and the sign-out half is
+worse: `handlers.rs:2657` calls `session::sign_out(state, None, refresh_token)`, i.e. it revokes only
+the `appToken` row (`session.rs:1009`) and never the session row
+(`revoke_session_by_token`, `session.rs:981`), so a carrier-only sign-out leaves a presented session
+cookie usable. `auth-e2e.sh:440-442` is the leg that proves it, and it is exactly the kind of leg I
+must not weaken.
+
+**2. Thirteen roots are declared but unarmed.** `STUB_ROOTS` in `metadata/api/service.rs:13178` is a
+schema-shape table (name / kind / return_type), not an implementation flag - `signOut` and
+`getAuthTokensFromLoginToken` appear there and are armed. What matters is the arm:
+`handlers.rs:267-282` carries `resendWorkspaceInvitation`,
+`deleteTwoFactorAuthenticationMethod`, `revokeApiKey`, `generateApiKeyToken`,
+`initiateOTPProvisioningForAuthenticatedUser`,
+`twoFactorAuthenticationBackupCodeStatus`, `deleteWorkspaceInvitation`, `createApiKey`,
+`sendInvitations`, and the upload gate, and `dispatch_public` (`:1441`) carries
+the four token roots at `:1449`/`:1463`/`:1464`/`:1465`. Everything else falls to
+`handlers.rs:285` `name if super::service::stub_root(name).is_some() => stub_root(ctx).await`, which answers the stub
+refusal. Unarmed roots blocking my rows: `initiateOTPProvisioning`, `getAuthTokensFromOTP`,
+`getAuthTokensFromTwoFactorAuthenticationRecoveryCode`,
+`verifyTwoFactorAuthenticationMethodForAuthenticatedUser`,
+`generateTwoFactorAuthenticationBackupCodes`, `generateTwoFactorAuthenticationRecoveryCode`,
+`getAuthTokensFromSSOExchangeToken`, `signUpInWorkspace`, `findWorkspaceInvitations`, `impersonate`,
+`stopImpersonation`, `activateWorkspace`, and `createWorkspace` (no arm and no `STUB_ROOTS` shape).
+For each of those, arming is `metadata/api/**` work, which is the meta-converge lane's exclusive
+file set and it is out of this batch.
+
+One extra blocker names itself on `/auth/sign-up`: the REST DTO is
+`SignUpInput{email, password, locale, workspace_display_name, subdomain}` (`auth/service.rs`) while
+the carrier reads only `email, locale, password` and passes `workspace_display_name: None,
+subdomain: None` at `handlers.rs:2524-2525`. 24 tool legs and the canonical ledger seeder
+(`seed-parity-fixture.py:319`, which sends `workspaceDisplayName: "My Workspace"`) depend on the
+named/subdomined workspace, and the differ's own selftest asserts the reference has no REST sign-up
+controller (`api-surface-diff.py:2481-2483`), so that row legitimately stays until the carrier grows
+the two arguments.
+
+`/auth/workspace-invitations` needed a new instrument leg to catch: the row is one path with two
+verbs, `post(send_invitations).get(find_workspace_invitations)` (`account_tokens.rs:58`), and
+`sendInvitations` is armed while `findWorkspaceInvitations` has zero hits in `handlers.rs`. A
+per-path check calls that droppable; a per-verb check (which is what the row means - the path must
+stop answering for any method) says the GET half has no carrier, so the path stays.
+
+## What unblocks each row, with the exact edit named
+
+| row (ledger line) | anchor | unblocking edit | owner |
+| --- | --- | --- | --- |
+| /auth/sign-up (6962) | `routes.rs:18` | add `workspaceDisplayName` + `subdomain` to the `signUp` carrier (`handlers.rs:2524-2525`) and give the plane headers | metadata |
+| /auth/tokens (6963) | `:19` | headers on the dispatch plane, then move the 11 legs to `getAuthTokensFromLoginToken` | metadata |
+| /auth/token (6964) | `:20` | same; the `RenewalBridge` cookie reuse (`routes.rs:117`) has no other vehicle | metadata |
+| /auth/sign-out (6965) | `:21` | `handlers.rs:2657` must pass the presented session token, which needs headers | metadata |
+| /auth/sso/exchange-token (6966) | `sso.rs:135` | arm `getAuthTokensFromSSOExchangeToken` (declared `AuthTokens!`) | metadata |
+| /auth/otp/provision (6967) | `two_factor.rs:1782` | arm `initiateOTPProvisioning` | metadata |
+| /auth/otp/verify (6968) | `:1783` | arm `verifyTwoFactorAuthenticationMethodForAuthenticatedUser` | metadata |
+| /auth/otp/tokens (6969) | `:1784` | arm `getAuthTokensFromOTP` + headers | metadata |
+| /auth/otp/recovery/tokens (6970) | `:1785` | arm `getAuthTokensFromTwoFactorAuthenticationRecoveryCode` + headers | metadata |
+| /auth/otp/backup-codes (6971) | `:1786` | arm `generateTwoFactorAuthenticationBackupCodes` | metadata |
+| /auth/otp/recovery/generate (6972) | `:1787` | arm `generateTwoFactorAuthenticationRecoveryCode` | metadata |
+| /auth/workspace (6973) | `workspace_lifecycle.rs:1577` | no root at all, not even a `STUB_ROOTS` shape - the differ cannot score it | metadata |
+| /auth/workspace/activate (6974) | `:1578` | arm `activateWorkspace` | metadata |
+| /auth/impersonate (6975) | `:1579` | arm `impersonate` | metadata |
+| /auth/impersonation/tokens (6976) | `:1580` | the differ maps it to `getAuthTokensFromLoginToken`, which IS armed, but the handler also parks the founder session through `issue_session_for_token_pair` (`workspace_lifecycle.rs:1455`, `session.rs:1236`) and `stop_impersonation` reads and clears it (`:1539`, `:1563`, `:1566`) - headers again | metadata |
+| /auth/stop-impersonation (6977) | `:1581` | arm `stopImpersonation`; its revoke/restore path is 7 session calls deep | metadata |
+| /auth/workspace-invitations (6960) | `account_tokens.rs:58` | arm `findWorkspaceInvitations` (the GET half) | metadata |
+| /auth/workspace-invitations/accept (6961) | `:62` | arm `signUpInWorkspace` | metadata |
+
+So the block is not 18 auth-lane edits; it is one plane change (headers on the metadata dispatch
+context) plus 13 arms, all in `metadata/api/**`. Once those land, 15 of the 18 rows are a
+registration delete plus a leg move each, and my pins already cover the pattern.
+
+
+## The `/auth/me` credential leg, settled by measurement
+
+The owed item was "`/auth/me` without a token must answer 401, not 403". Three measurements answer it,
+and none of them supports a code change:
+
+1. **The reference has no `/auth/me` controller.** `GET /auth/me` and `POST /auth/me` both answer
+   `404 {"message":"Cannot GET /auth/me","error":"Not Found","statusCode":404}` with
+   `application/json; charset=utf-8`, with no bearer and with an invalid bearer
+   (`ref-missing-token-rebaseline-2026-12-05.txt`, `ref-auth-me-status-2026-12-05.txt`). The transport
+   status for that path is 404 on both sides; 401 is not the reference's frame for it.
+2. **The port already answers the same 404** because `routes.rs` never registers the path (it appears
+   only in the negative assertion at `auth/routes.rs:288` and in the dropped array at `:411`), so the
+   request reaches `cannot_route_response` (`routes/mod.rs:103`). This was previously pinned only as
+   *source text*; `every_dropped_auth_path_answers_the_cannot_route_frame_over_the_wire`
+   (`auth/routes.rs`, after the frame pin) now drives the real `crate::routes::router(...)` with
+   `oneshot` and asserts status, content type and the exact frame body for all eleven dropped paths on
+   both GET and POST (`Cannot GET /auth/me` is 70 bytes). That is the request-level half the batch was missing.
+3. **Where a credential IS required on the auth surface, the port answers 401, and the reference does
+   too on its unauthenticated plane.** `AuthError::missing_credential` (`auth/error.rs:39-45`) returns
+   `unauthenticated` (401 `UNAUTHENTICATED`) for a path starting with `/auth/` (`AUTH_SURFACE_PREFIX`,
+   `:13`) and keeps `forbidden` (403 `FORBIDDEN_EXCEPTION`) elsewhere; the single production caller is
+   the request-parts guard at `auth/middleware.rs:461`, so every mounted auth route that takes the
+   extractor gets 401. `GET /rest/people` without a token answers
+   `{"statusCode":403,"messages":["Missing authentication token"],"error":"FORBIDDEN_EXCEPTION"}` on the
+   reference (`ref-missing-token-rebaseline-2026-12-05.txt`) and the port matches that byte-for-byte
+   (`a_credential_less_data_plane_request_keeps_the_reference_forbidden_leg`, `auth/error.rs:183-195`).
+   The metadata plane answers HTTP **200** with `extensions.code/subCode = UNAUTHENTICATED` on the
+   reference (`ref-metadata-anon-frames-2026-12-05.txt`), which is the "401" the ledger row names - it
+   is the extension code, not the transport status - and the port already reproduces that frame
+   (`metadata/api.rs:810-812` `credential_rejection`, pinned at `metadata/api.rs:1615-1631`).
+
+So: no product edit was made for this item because the 403-vs-401 gap does not exist on this tip. The
+only change is the new request-level pin, and its flip is recorded with the mount flip.
+
+
+## Flip-instrument correction: v1 of the carrier flip under-reported
+
+`carrier-flip-2026-12-05.sh` filtered on `flow_is_routed_on_the_metadata_plane_only`. Two carrier pins
+have plural names and were therefore never in the run: `the_api_key_flows_are_routed_...`
+(`auth/routes.rs:350`) and `the_backup_code_status_and_method_delete_flows_are_...`
+(`auth/two_factor.rs:2117`). Its first three legs (`createApiKey`, `generateApiKeyToken`,
+`revokeApiKey`) came back `rc=0 7 passed` - that is the filter missing the owning pin, **not** proof the
+arms are unpinned. Its `super::roles::dispatch` flip also could not have compiled (a rename of a live
+path), and the legs after it read `rc=101 result=<empty>`, which is a compile error and not a verdict
+(my own new `auth/routes.rs` test was missing one import at that moment).
+
+`carrier-flip-2-2026-12-05.py` is the corrected instrument: filter `routed_on_the_metadata_plane_only`
+(9 pins), eleven flips that all keep the crate compiling (arm KEY renames, plus
+`GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD if true =>` and the `"getRoles"` root string), and each leg
+records which pin went red against the pin expected to go red, so `DOES_NOT_BITE` and
+`RED_WITH_OTHER_PINS` are called out instead of being read as green. Its log is
+`carrier-flip-2-2026-12-05.log`; the v1 log is kept unchanged as the record of the mis-targeting.
+
+
+## Leg census for the 18 rows (from the carrier-equivalence artifact, not estimated)
+
+Counted by `carrier-equivalence.py` over `rust/tools` at `4a5271da`: `suite_legs` are `check`/`check_value`
+call sites in the auth e2e suite naming the path, `instrument_legs` are the differ/route-artifact legs
+pairing the path with a carrier root.
+
+| path | suite | instrument | why it carries |
+| --- | --- | --- | --- |
+| /auth/workspace-invitations | 22 | 4 | GET half has no carrier (`findWorkspaceInvitations` unarmed) |
+| /auth/workspace-invitations/accept | 6 | 1 | `signUpInWorkspace` unarmed |
+| /auth/sign-up | 24 | 5 | cookie issue + carrier ignores `workspaceDisplayName`/`subdomain` |
+| /auth/tokens | 11 | 1 | cookie issue is the contract |
+| /auth/token | 15 | 2 | cookie issue + the `RenewalBridge` origin |
+| /auth/sign-out | 1 | 1 | cookie clear + carrier passes `None` for the session token |
+| /auth/sso/exchange-token | 3 | 1 | `getAuthTokensFromSSOExchangeToken` unarmed |
+| /auth/otp/provision | 3 | 2 | `initiateOTPProvisioning` unarmed |
+| /auth/otp/verify | 2 | 1 | `verifyTwoFactorAuthenticationMethodForAuthenticatedUser` unarmed |
+| /auth/otp/tokens | 4 | 1 | `getAuthTokensFromOTP` unarmed + cookie-bound |
+| /auth/otp/recovery/tokens | 4 | 1 | `getAuthTokensFromTwoFactorAuthenticationRecoveryCode` unarmed + cookie-bound |
+| /auth/otp/backup-codes | 3 | 2 | `generateTwoFactorAuthenticationBackupCodes` unarmed |
+| /auth/otp/recovery/generate | 1 | 1 | `generateTwoFactorAuthenticationRecoveryCode` unarmed |
+| /auth/workspace | 30 | 10 | no root and no `STUB_ROOTS` shape at all |
+| /auth/workspace/activate | 2 | 1 | `activateWorkspace` unarmed |
+| /auth/impersonate | 8 | 3 | `impersonate` unarmed |
+| /auth/impersonation/tokens | 2 | 2 | maps to an armed root, but parks the founder session via cookies |
+| /auth/stop-impersonation | 4 | 2 | `stopImpersonation` unarmed |
+| **18 rows** | **145** | **41** | **DROP 0 / CARRY-COOKIE 5 / CARRY 23 across all 28 scored paths** |

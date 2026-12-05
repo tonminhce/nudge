@@ -1,0 +1,47 @@
+== BASELINE rc=0 result=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2703 filtered out; finished in 0.01s failed=0
+FLIP /auth/api-keys
+== FLIP_authapi-keys rc=101 result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2703 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame ... FAILED
+RESTORE_FLIP_authapi-keys cmp=byte_identical
+FLIP /auth/api-keys/token
+== FLIP_authapi-keystoken rc=101 result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2703 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame ... FAILED
+RESTORE_FLIP_authapi-keystoken cmp=byte_identical
+FLIP /auth/api-keys/revoke
+== FLIP_authapi-keysrevoke rc=101 result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2703 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame ... FAILED
+RESTORE_FLIP_authapi-keysrevoke cmp=byte_identical
+FLIP /auth/workspace-invitations/delete
+== FLIP_authworkspace-invitationsdelete rc=101 result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2703 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame ... FAILED
+RESTORE_FLIP_authworkspace-invitationsdelete cmp=byte_identical
+FLIP /auth/otp/backup-codes/status
+== FLIP_authotpbackup-codesstatus rc=101 result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2703 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame ... FAILED
+RESTORE_FLIP_authotpbackup-codesstatus cmp=byte_identical
+FLIP /auth/otp/method/delete
+== FLIP_authotpmethoddelete rc=101 result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2703 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame ... FAILED
+RESTORE_FLIP_authotpmethoddelete cmp=byte_identical
+FLIP /auth/otp/provision-user
+== FLIP_authotpprovision-user rc=101 result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2703 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame ... FAILED
+RESTORE_FLIP_authotpprovision-user cmp=byte_identical
+FLIP /auth/check-user
+== FLIP_authcheck-user rc=101 result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2703 filtered out; finished in 0.01s failed=1
+   FAILED_PIN test auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame ... FAILED
+RESTORE_FLIP_authcheck-user cmp=byte_identical
+FLIP /auth/login-token
+== FLIP_authlogin-token rc=101 result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2703 filtered out; finished in 0.00s failed=1
+   FAILED_PIN test auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame ... FAILED
+RESTORE_FLIP_authlogin-token cmp=byte_identical
+FLIP /auth/me
+== FLIP_authme rc=101 result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2703 filtered out; finished in 0.01s failed=1
+   FAILED_PIN test auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame ... FAILED
+RESTORE_FLIP_authme cmp=byte_identical
+FLIP /auth/roles
+== FLIP_authroles rc=101 result=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2703 filtered out; finished in 0.01s failed=1
+   FAILED_PIN test auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame ... FAILED
+RESTORE_FLIP_authroles cmp=byte_identical
+== RESTORED_AFTER_ALL rc=0 result=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2703 filtered out; finished in 0.00s failed=0
+FLIP_DONE sso_dirty=0
