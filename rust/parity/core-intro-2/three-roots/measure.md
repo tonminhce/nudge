@@ -239,13 +239,32 @@ pre-merge table above is 6 lines earlier in `graphql.rs` because the merge shift
 Each leg was followed by a byte-compare against the pre-edit copy: `RESTORED byte_identical=True` for all
 nine, and the phase ended `S6_RESTORE_CHECK dirty=[]`.
 
-**C, G and G2 are not proven on this tree.** Their target pins are the two db legs, and the second one is
-red *before* any edit (the signing-key event above), so an rc 101 after the flip would prove nothing.
-Stage 7 (`/tmp/ci-three-roots-verify/stage7.py`) re-establishes a green baseline by adopting the value the
-parity database is actually signed with — through `nudge_app_secret_env` / `nudge_env_value` from
-`rust/tools/pg-shared.sh`, the same adoption the ledger instrument performs, with the secret never printed
-or committed — then re-runs the two pins, the three db flips and a full `--lib`, and measures the core root
-counts. Results are appended below that section when the run lands.
+**C, G and G2 were not proven on `2046456e`.** Their target pins are the two db legs, and the second one is
+red *before* any edit in this lane's environment (the signing-key event above), so an rc 101 after the flip
+would prove nothing.
+
+The fold settled the baseline half. Batch BJ gated a tree that already contains this branch (folded as
+`b81ad194` "Fold core into main for batch BJ", tip `c4fffba9`, which carries
+`CORE_ROOT_FIELDS: [&str; 3]`), and its canonical harness log `/tmp/gate-BJ-harness.log` — stamped
+`13:43:11Z harness leg rc=0 passed=3588 failed=0 db_state=reachable db_loss_lines=0 redis_refusals=0
+transitions=0` — executes both db pins:
+
+```
+test query::entry::graphql::tests::direct_file_upload_graphql_mutations_deny_without_permission_and_create_no_rows ... ok
+test query::entry::graphql::tests::the_app_tarball_upload_denies_a_scoped_calling_application ... ok
+test metadata::api::service::db_tests::the_app_tarball_upload_denies_a_scoped_calling_application_on_the_metadata_plane ... ok
+```
+
+That is the green the coordinator asked to see: the leg ran under the harness's own
+`NUDGE_TEST_DATABASE_URL` against a reachable `infra-db-1` with `redis_refusals=0`, so the `... ok` is not
+the early-return pass. It confirms the red in my sandbox was the missing `APP_SECRET`, not the code, and
+that the removal passes the full suite at 3,588 / 0.
+
+Stage 7 (`/tmp/ci-three-roots-verify/stage7.py`) re-establishes the same baseline in this lane by adopting
+the value the parity database is actually signed with — through `nudge_app_secret_env` / `nudge_env_value`
+from `rust/tools/pg-shared.sh`, the same adoption the ledger instrument performs, with the secret never
+printed or committed — then re-runs the two pins, the three db flips and a full `--lib`, and reads the core
+surface out of the `schema_type_specs` tables.
 
 ### The "13 failures" read as an environment class, not this block
 
@@ -254,10 +273,10 @@ All thirteen name storage, signing, export-fixture or auth-token behaviour
 `query::record_export::tests::*`, `…_on_the_metadata_plane`, `sign_in_and_login_token_exchange_round_trip…`,
 `the_auth_root_generate_api_key_token_mints…`, `the_renew_token_root_rotates…`). **None of them reads a core
 root catalog, a core type table, the SDL surface or the root classifier** — the four surfaces this block
-edits. The canonical gate that produced `69a836f7` measured 3,459 pass / 0 fail on a tree containing the
-same two files, so the difference is the environment this lane assembled (an `APP_SECRET` that does not
-match `core.signingKey`, plus a shared `nudge_ui_parity` another lane is seeding), not the code. Recorded as
-an open item for the fold: the gate runs the canonical harness and is the authority here.
+edits. The canonical batch-BJ harness measured 3,588 pass / 0 fail on a tree that **does** contain this
+branch's two files, so the difference is the environment this lane assembled (an `APP_SECRET` that does not
+match `core.signingKey`, plus a shared `nudge_ui_parity` another lane is seeding), not the code. The
+authority for these legs is that gate, and it is green.
 
 ### The published baseline re-read on current main (`cac6b5e3`)
 
