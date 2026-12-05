@@ -966,4 +966,70 @@ mid-leg, its chain log stops at `harness leg start` with no `HARNESS_RC=`, and t
 So this tip carries the verification and the census only, and the two capture legs stay open with their
 anchors named.
 
+### CC-11..CC-15 from the coverage census — two are stale-bundle artifacts, one has a wrong anchor set
+
+The census block (`rust/parity/coverage-census-2026-12-05/ledger-rows.md`, committed on the census lane's
+`d93cee68`, which my branch does not carry) raised five more frontend rows. Each was checked against this
+tip and against the census's own saved captures before touching anything.
+
+**CC-12 and CC-7 are the same instrument failure, and it is measurable.** The census read the port's toast
+viewport at `z = "2147483647"` and its input caret at `caret: rgb(0, 0, 0)`
+(`app-behavior/toast/port.json`, `app-behavior/focus-cursor/port.json`). Both source rules exist on this
+branch: `front-app/assets/style.css:158` is
+`.t-toast-viewport { --toaster-offset: 40px; position: fixed; z-index: 10002; …}`, which is the reference's
+own measured value, and `:58` is `input, textarea { caret-color: var(--t-font-color-primary); }`. The
+explanation is the served bundle, not the code:
+
+| tree | `assets/style.css` | served `dist/style-*.css` | toast z in the served bundle | `caret-color` in the served bundle |
+| --- | --- | --- | --- | --- |
+| main checkout (`bd22c09e`) | 2026-12-05 20:34:35 | **2026-12-04 21:47:34** | `z-index: var(--t-last-layer-z-index)` | **0 occurrences** |
+| this branch | 2026-12-05 18:58 | 2026-12-05 19:53:19 | `z-index: 10002` | 1 occurrence |
+
+`--t-last-layer-z-index` resolves to `2147483647` (`front-ui/src/tokens/generated.rs:80`), so a page served
+from the main checkout's bundle reports exactly the two numbers the census recorded. The census lane's own
+worktree has no `dist/style-*.css` at all, so its port could not have served its own CSS — the numbers came
+from a bundle built before the rules landed. This is the failure class my UI tier already refuses
+(`d129a46c` "Make the UI tier refuse a diff measured on an unrendered page", and the
+`UI_SKIP_FRONTEND_BUILD` / `dist_scan` guard at `rust/tools/measure-ui-parity.sh:132-152`): **the census
+must rebuild the port bundle from the tree it is measuring, or point at this branch's `dist`.** Neither row
+needs a product change, and both are pinned here: `main.rs:394` asserts the `10002` declaration and
+`main.rs:397` asserts the last-layer variant is ABSENT; `main.rs:202` asserts the caret rule and `:209` the
+`color(display-p3 ` token value.
+
+**CC-13 cannot be closed from the artifact because the two sides matched different elements.** The saved
+pair is `out.button = {cursor, outline, tabindex}` on both sides but
+`out.row = {cursor: 'auto', tabindex: '0'}` appears **only** in `focus-cursor/port.json` — the reference
+capture has no `row` key at all. The row text itself says as much ("a row node takes the port's
+`tabindex=0` instead"), so `tabindex=null` vs `tabindex=0` compares the port's row handle against the
+reference's button. The runner that produced these objects is not in the repo (grepping `negativeTabindex`
+finds only `ledger-rows.md` and the two JSON files), so the selector is unrecoverable and the comparison is
+not like-for-like. The counts (121/61 vs 35/5) are a DOM-state difference, not a tabindex policy: this
+branch's own record of the same surface is `record_index.rs:1983` and `:2046`, which implement roving
+`tabindex` (`"0"` for the focused index, `"-1"` for the rest) — that is the source of a large
+`negativeTabindex` and it is the correct ARIA grid pattern. What the port has **no** explicit
+`tabindex` for is the command-menu `<button>` at `command_menu.rs:1124-1131`; whether the reference's
+`tabindex=0` button is that same control is exactly what the missing selector would have told us.
+
+**CC-11 is real, but the proposed fix breaks row dragging as measured.** Anchor set on this tip: the four
+column handles are `record_index.rs:1832` (`add-new` row), `:2380` (head), `:2554` (row), `:2641`
+(skeleton) — not `:1808/:2356/:2524/:2610` (`:1808` is inside the rating-star view). The reference's
+`record-index-container-gater-for-drag-scroll` node greps 0 times in this file, so that half of the row
+stands. But `cell-drag` is not decoration on this branch: `begin_pointer` gates the whole row-drag flow on
+`target.closest(".cell-drag")` (`record_index.rs:1226`), `record-table.css` styles
+`.record-table-head > .cell-drag` as the sticky handle (pinned at `:6699`), and two pins name the class
+(`:6107`, `:7568`). Dropping it as the row suggests would disable row reorder. And the census sample cannot
+say what the reference's replacement handle class is, because `handleSample` truncates every `cls` to 40
+characters (`'record-index-container-gater-for-drag-se'`, `'header-cell record-table-column-drag-and'`).
+The count delta is also partly a different cause: 6 of the port's 14 nodes are `t-menu-separator`
+`role=separator` at 0×0, against the reference's single `_separator_wvat8_43` — menu DOM state, not column
+handles. **CC-11 needs one more reference probe with untruncated class lists and the row-drag handle named
+before any class is removed.**
+
+Reproduced with `sh rust/parity/frontui/check-served-bundle.sh` (added this block, run from each tree root):
+main checkout prints `SERVED_BUNDLE_STALE=1`, `skew_min=1367`, `PROBE[caret-color] sources=1 served=0
+DIVERGED`, `PROBE[toast-z-10002] sources=1 served=0 DIVERGED`, `PROBE[toast-z-lastlayer] sources=0 served=1
+DIVERGED`; this branch prints `SERVED_BUNDLE_STALE=0`, `skew_min=0` and `MATCH` on all three probes. Any
+future UI row measured on a port whose served bundle is stale is now stampable in one command.
+
+
 <!-- END GENERATED ui-parity-diff -->
