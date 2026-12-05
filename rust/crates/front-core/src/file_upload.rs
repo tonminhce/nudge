@@ -12,8 +12,6 @@ pub const DEFAULT_FILES_FIELD_MAX_VALUES: usize = 10;
 
 const CREATE_FILE_UPLOAD_MUTATION: &str = r#"mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: String!, $fieldMetadataId: String!) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }"#;
 const COMPLETE_FILE_UPLOAD_MUTATION: &str = r#"mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }"#;
-const ABORT_FILE_UPLOAD_MUTATION: &str =
-    r#"mutation AbortFileUpload($fileId: String!) { abortFileUpload(fileId: $fileId) }"#;
 
 #[derive(Clone, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -261,13 +259,6 @@ pub fn complete_upload_request_options(file_id: &str, bearer_token: &str) -> Req
         .bearer_token(bearer_token.to_string())
 }
 
-pub fn abort_upload_request_options(file_id: &str, bearer_token: &str) -> RequestOptions {
-    RequestOptions::new(Endpoint::Core)
-        .operation_name("AbortFileUpload")
-        .variables(json!({"fileId": file_id}))
-        .bearer_token(bearer_token.to_string())
-}
-
 pub async fn create_file_upload<C: GraphQLClient + ?Sized>(
     client: &C,
     base_url: &str,
@@ -300,23 +291,6 @@ pub async fn complete_file_upload<C: GraphQLClient + ?Sized>(
         )
         .await?;
     serde_json::from_value(response["completeFileUpload"].clone()).map_err(ClientError::Json)
-}
-
-pub async fn abort_file_upload<C: GraphQLClient + ?Sized>(
-    client: &C,
-    base_url: &str,
-    file_id: &str,
-    bearer_token: &str,
-) -> Result<bool, ClientError> {
-    let response = client
-        .execute_data(
-            base_url,
-            ABORT_FILE_UPLOAD_MUTATION,
-            abort_upload_request_options(file_id, bearer_token),
-        )
-        .await?;
-
-    Ok(response["abortFileUpload"].as_bool().unwrap_or(false))
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -399,24 +373,10 @@ where
     .await?;
     on_created(&target.file_id);
     if signal.aborted() {
-        let _ = abort_file_upload(client, base_url, &target.file_id, bearer_token).await;
         return Err(ClientError::Cancelled);
     }
-    if let Err(error) = put_file(&target, file, signal, on_progress).await {
-        if matches!(&error, ClientError::Cancelled) {
-            let _ = abort_file_upload(client, base_url, &target.file_id, bearer_token).await;
-        }
-        return Err(error);
-    }
-    match complete_file_upload_with_signal(client, base_url, &target.file_id, bearer_token, signal)
-        .await
-    {
-        Err(error) if matches!(&error, ClientError::Cancelled) => {
-            let _ = abort_file_upload(client, base_url, &target.file_id, bearer_token).await;
-            Err(ClientError::Cancelled)
-        }
-        other => other,
-    }
+    put_file(&target, file, signal, on_progress).await?;
+    complete_file_upload_with_signal(client, base_url, &target.file_id, bearer_token, signal).await
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -638,8 +598,6 @@ impl Drop for XhrUploadGuard {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::client::GraphQlError;
-    use crate::client::GraphQlResponse;
 
     #[test]
     fn create_upload_uses_the_existing_graphql_mutation_payload() {
@@ -666,82 +624,6 @@ mod tests {
             Some("CompleteFileUpload")
         );
         assert_eq!(options.variables.unwrap(), json!({"fileId": "file-id"}));
-    }
-
-    #[test]
-    fn cancellation_uses_a_dedicated_abort_mutation_payload() {
-        let options = abort_upload_request_options("file-id", "token");
-        assert_eq!(options.endpoint, Endpoint::Core);
-        assert_eq!(options.operation_name.as_deref(), Some("AbortFileUpload"));
-        assert_eq!(options.variables.unwrap(), json!({"fileId": "file-id"}));
-        assert_eq!(options.bearer_token.as_deref(), Some("token"));
-    }
-
-    #[derive(Clone)]
-    struct AbortRecorder {
-        seen: std::rc::Rc<std::cell::RefCell<Vec<(String, RequestOptions)>>>,
-        reply: GraphQlResponse,
-    }
-
-    #[async_trait::async_trait(?Send)]
-    impl GraphQLClient for AbortRecorder {
-        async fn execute(
-            &self,
-            _base_url: &str,
-            query: &str,
-            options: RequestOptions,
-        ) -> Result<GraphQlResponse, ClientError> {
-            self.seen.borrow_mut().push((query.to_string(), options));
-            Ok(self.reply.clone())
-        }
-    }
-
-    #[tokio::test]
-    async fn cancelling_an_upload_sends_the_abort_mutation_and_reports_the_server_answer() {
-        let seen = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
-        let client = AbortRecorder {
-            seen: seen.clone(),
-            reply: GraphQlResponse {
-                data: Some(json!({ "abortFileUpload": true })),
-                errors: None,
-                extensions: None,
-            },
-        };
-
-        let cancelled = abort_file_upload(&client, "http://localhost:3000", "file-id", "token")
-            .await
-            .expect("the abort request completes");
-
-        assert!(cancelled);
-        let requests = seen.borrow();
-        let (query, options) = &requests[0];
-        assert_eq!(
-            query,
-            r#"mutation AbortFileUpload($fileId: String!) { abortFileUpload(fileId: $fileId) }"#
-        );
-        assert_eq!(options.operation_name.as_deref(), Some("AbortFileUpload"));
-    }
-
-    #[tokio::test]
-    async fn a_refused_abort_surfaces_the_graphql_error_instead_of_a_silent_success() {
-        let client = AbortRecorder {
-            seen: std::rc::Rc::new(std::cell::RefCell::new(Vec::new())),
-            reply: GraphQlResponse {
-                data: None,
-                errors: Some(vec![GraphQlError {
-                    message: String::from("This file is already attached to a record"),
-                    locations: Vec::new(),
-                    extensions: Some(json!({ "subCode": "BAD_REQUEST" })),
-                }]),
-                extensions: None,
-            },
-        };
-
-        let error = abort_file_upload(&client, "http://localhost:3000", "file-id", "token")
-            .await
-            .expect_err("an attached file cannot be cancelled");
-
-        assert!(matches!(error, ClientError::GraphQl(_)));
     }
 
     #[test]

@@ -1,0 +1,1845 @@
+{
+ "capturedAt": 1796437277,
+ "target": "http://127.0.0.1:3001",
+ "host": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "planes": {
+  "metadata": {
+   "mutationRootCount": 299,
+   "queryRootNames": [
+    "accessGroupPropagationProgress",
+    "agentChatChannelRoles",
+    "agentChatChannelSummaries",
+    "agentChatChannelThreadIds",
+    "agentChatChannels",
+    "agentChatOpenThreadsSummary",
+    "agentRunInsights",
+    "agentRunSummaries",
+    "agentRuns",
+    "aiChatUsage",
+    "aiChatUserCreditsUsage",
+    "apiKey",
+    "apiKeys",
+    "appConnection",
+    "appConnections",
+    "appKeyValue",
+    "appMessageChannels",
+    "appMessageFolders",
+    "applicationConnectedAccounts",
+    "applicationConnectionProviders",
+    "applicationCoreGraphqlSchema",
+    "applicationRegistrationTarballUrl",
+    "applicationSdkClientChecksums",
+    "barChartData",
+    "billingPartnerCode",
+    "billingPlans",
+    "billingPortalSession",
+    "calendarChannels",
+    "callRecordingIdForCalendarEvent",
+    "chatMessages",
+    "chatStreamCatchupChunks",
+    "chatThread",
+    "checkUserExists",
+    "checkWorkspaceInviteHashIsValid",
+    "checkWorkspaceSubdomainAvailability",
+    "commandMenuItem",
+    "commandMenuItems",
+    "currentUser",
+    "currentUserApplicationAuthorizations",
+    "currentUserSessions",
+    "currentWorkspace",
+    "enterpriseCheckoutSession",
+    "enterprisePortalSession",
+    "enterpriseSubscriptionStatus",
+    "eventLogs",
+    "exportApplication",
+    "field",
+    "fields",
+    "findApplicationRegistrationByClientId",
+    "findApplicationRegistrationByUniversalIdentifier",
+    "findApplicationRegistrationMonitoring",
+    "findApplicationRegistrationStats",
+    "findApplicationRegistrationVariables",
+    "findClaimableApplicationRegistration",
+    "findInstallApplicationJobStatus",
+    "findManyAgents",
+    "findManyApplicationRegistrations",
+    "findManyApplications",
+    "findManyLogicFunctions",
+    "findManyMarketplaceApps",
+    "findManyPublicDomains",
+    "findMarketplaceAppDetail",
+    "findOneAgent",
+    "findOneApplication",
+    "findOneApplicationRegistration",
+    "findOneLogicFunction",
+    "findUninstallApplicationJobStatus",
+    "findUpgradeApplicationJobStatus",
+    "findWorkspaceAiStats",
+    "findWorkspaceFromInviteHash",
+    "findWorkspaceInvitations",
+    "frontComponent",
+    "frontComponents",
+    "getAddressDetails",
+    "getAiSystemPromptPreview",
+    "getApiKeyRoles",
+    "getApprovedAccessDomains",
+    "getAutoCompleteAddress",
+    "getAvailablePackages",
+    "getConnectedImapSmtpCaldavAccount",
+    "getEmailingDomains",
+    "getInviteSuggestions",
+    "getJobs",
+    "getLogicFunctionSourceCode",
+    "getPageLayout",
+    "getPageLayoutTab",
+    "getPageLayoutTabs",
+    "getPageLayoutWidget",
+    "getPageLayoutWidgets",
+    "getPageLayouts",
+    "getPermissionFlags",
+    "getPublicWorkspaceDataByDomain",
+    "getPublicWorkspaceDataById",
+    "getResourceCreditUsage",
+    "getRole",
+    "getRoles",
+    "getSSOIdentityProviders",
+    "getToolIndex",
+    "getToolInputSchema",
+    "getUsageAnalytics",
+    "getView",
+    "getViewField",
+    "getViewFieldGroup",
+    "getViewFieldGroups",
+    "getViewFields",
+    "getViewFilter",
+    "getViewFilterGroup",
+    "getViewFilterGroups",
+    "getViewFilters",
+    "getViewGroup",
+    "getViewGroups",
+    "getViewSort",
+    "getViewSorts",
+    "getViews",
+    "getWorkspaceCreationDefaults",
+    "gettingStartedProgress",
+    "gettingStartedWorkflowPreviews",
+    "githubClaimAuthorizationUrl",
+    "isApplicationStopped",
+    "lineChartData",
+    "mcpServer",
+    "mcpServers",
+    "messageSuppressions",
+    "metadataTranslations",
+    "minimalMetadata",
+    "mostlyEmptyFieldMetadataIds",
+    "myApplicationPreferences",
+    "myCalendarChannels",
+    "myConnectedAccounts",
+    "myMessageChannels",
+    "myMessageFolders",
+    "myUserApplicationVariables",
+    "navigationMenuItem",
+    "navigationMenuItems",
+    "object",
+    "objectRecordCounts",
+    "objects",
+    "pieChartData",
+    "previewMessageCampaignAudience",
+    "previewMessageCampaignSend",
+    "publicMarketplaceAppDetail",
+    "publicMarketplaceApps",
+    "recordPermissions",
+    "recordSharing",
+    "relatedRecordPaths",
+    "skill",
+    "skills",
+    "timelineActivityTypes",
+    "twoFactorAuthenticationBackupCodeStatus",
+    "twoFactorAuthenticationRecoveryStatus",
+    "unsubscribeTopics",
+    "usageLimits",
+    "usageQuotaDefinitions",
+    "usageQuotaScopeConsumption",
+    "usageQuotasWithConsumption",
+    "validatePasswordResetToken",
+    "validationRules",
+    "validationRulesReadingField",
+    "webhook",
+    "webhooks",
+    "workspaceApplicationAuthorizations",
+    "workspaceApplicationConnectedMemberCounts"
+   ],
+   "mutationRootNames": [
+    "activateSkill",
+    "activateWorkspace",
+    "addAgentChatMessageReaction",
+    "addQueryToEventStream",
+    "approveApplicationIframeMediaPermissions",
+    "archiveInboxThread",
+    "assignAgentChatThread",
+    "assignRoleToAgent",
+    "assignRoleToApiKey",
+    "attachRecordToInboxThread",
+    "authorizeApp",
+    "cancelMessageCampaign",
+    "cancelSwitchBillingInterval",
+    "cancelSwitchBillingPlan",
+    "cancelSwitchResourceCreditPrice",
+    "checkCustomDomainValidRecords",
+    "checkPublicDomainValidRecords",
+    "checkoutSession",
+    "claimApplicationRegistrationOwnership",
+    "completeAppTarballUpload",
+    "completeApplicationFileUploads",
+    "completeBookCallOnboardingStep",
+    "completeFileUpload",
+    "completeNewWorkspaceLogoUpload",
+    "completeWorkspaceLogoUpload",
+    "completeWorkspaceMemberProfilePictureUpload",
+    "connectApplicationWithApiKey",
+    "createAgentChatChannel",
+    "createApiKey",
+    "createAppMessageChannel",
+    "createApplicationFileUploads",
+    "createApplicationRegistration",
+    "createApprovedAccessDomain",
+    "createBillingPaymentMethodSetupIntent",
+    "createCalendarEvent",
+    "createChatThread",
+    "createCommandMenuItem",
+    "createDevelopmentApplication",
+    "createEmailGroupChannel",
+    "createEmailingDomain",
+    "createFileUpload",
+    "createFrontComponent",
+    "createManyNavigationMenuItems",
+    "createManyViewFieldGroups",
+    "createManyViewFields",
+    "createManyViewGroups",
+    "createMcpServer",
+    "createMessageSuppression",
+    "createNavigationMenuItem",
+    "createNewWorkspaceLogoUpload",
+    "createOIDCIdentityProvider",
+    "createObjectEvent",
+    "createOneAgent",
+    "createOneField",
+    "createOneIndex",
+    "createOneLogicFunction",
+    "createOneObject",
+    "createOneRole",
+    "createPageLayout",
+    "createPageLayoutTab",
+    "createPageLayoutWidget",
+    "createPublicDomain",
+    "createRelatedRecordPath",
+    "createSAMLIdentityProvider",
+    "createSkill",
+    "createSubscriptionPaymentIntent",
+    "createUnsubscribeTopic",
+    "createUsageLimit",
+    "createValidationRule",
+    "createView",
+    "createViewField",
+    "createViewFieldGroup",
+    "createViewFilter",
+    "createViewFilterGroup",
+    "createViewGroup",
+    "createViewSort",
+    "createWebhook",
+    "deactivateSkill",
+    "deleteAgentChatChannel",
+    "deleteAppKeyValue",
+    "deleteAppMessageChannel",
+    "deleteApplicationRegistration",
+    "deleteApprovedAccessDomain",
+    "deleteCommandMenuItem",
+    "deleteConnectedAccount",
+    "deleteCurrentWorkspace",
+    "deleteEmailGroupChannel",
+    "deleteEmailingDomain",
+    "deleteFrontComponent",
+    "deleteManyNavigationMenuItems",
+    "deleteMcpServer",
+    "deleteMessageSuppression",
+    "deleteNavigationMenuItem",
+    "deleteOneAgent",
+    "deleteOneField",
+    "deleteOneIndex",
+    "deleteOneLogicFunction",
+    "deleteOneObject",
+    "deleteOneRole",
+    "deletePublicDomain",
+    "deleteQueuedChatMessage",
+    "deleteRelatedRecordPath",
+    "deleteSSOIdentityProvider",
+    "deleteSkill",
+    "deleteTwoFactorAuthenticationMethod",
+    "deleteUnsubscribeTopic",
+    "deleteUsageLimit",
+    "deleteUser",
+    "deleteUserFromWorkspace",
+    "deleteValidationRule",
+    "deleteView",
+    "deleteViewField",
+    "deleteViewFieldGroup",
+    "deleteViewFilter",
+    "deleteViewFilterGroup",
+    "deleteViewGroup",
+    "deleteViewSort",
+    "deleteWebhook",
+    "deleteWorkspaceInvitation",
+    "destroyPageLayout",
+    "destroyPageLayoutTab",
+    "destroyPageLayoutWidget",
+    "destroyView",
+    "destroyViewField",
+    "destroyViewFieldGroup",
+    "destroyViewFilter",
+    "destroyViewFilterGroup",
+    "destroyViewGroup",
+    "destroyViewSort",
+    "detachRecordFromInboxThread",
+    "disconnectConnectedAccount",
+    "duplicateDashboard",
+    "duplicateMessageList",
+    "editSSOIdentityProvider",
+    "emailPasswordResetLink",
+    "endSubscriptionTrialPeriod",
+    "enqueueJobs",
+    "enrichWorkspaceCompany",
+    "executeOneLogicFunction",
+    "generate",
+    "generateApiKeyToken",
+    "generateFrontComponentApplicationTokenPair",
+    "generatePlaygroundToken",
+    "generateTransientToken",
+    "generateTwoFactorAuthenticationBackupCodes",
+    "generateTwoFactorAuthenticationRecoveryCode",
+    "getAuthTokensFromLoginToken",
+    "getAuthTokensFromOTP",
+    "getAuthTokensFromSSOExchangeToken",
+    "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
+    "getAuthorizationUrlForSSO",
+    "getLoginTokenFromCredentials",
+    "goBackToPreviousOnboardingStep",
+    "grantApplicationCapabilities",
+    "impersonate",
+    "ingestAppMessages",
+    "initiateOTPProvisioning",
+    "initiateOTPProvisioningForAuthenticatedUser",
+    "installApplication",
+    "markAgentChatThreadAsDoneInChannel",
+    "markAppChannelThreadAsRead",
+    "moveAgentChatThreadToChannel",
+    "openDirectMessage",
+    "prepareGettingStartedWorkflow",
+    "refreshEnterpriseValidityToken",
+    "releaseEnterpriseServerBinding",
+    "removeAgentChatMessageReaction",
+    "removeQueryFromEventStream",
+    "removeRecordShare",
+    "removeRoleFromAgent",
+    "renewApplicationToken",
+    "renewToken",
+    "reopenAgentChatThreadInChannel",
+    "reportAppConnectionAuthFailure",
+    "resendEmailVerificationToken",
+    "resendWorkspaceInvitation",
+    "resetAiChatAssistantProfile",
+    "resetCommandMenuItem",
+    "resetPageLayoutTabToDefault",
+    "resetPageLayoutToDefault",
+    "resetPageLayoutWidgetToDefault",
+    "resetTimelineActivityType",
+    "retryChatMessage",
+    "revokeAllOtherUserSessions",
+    "revokeApiKey",
+    "revokeApplicationAuthorization",
+    "revokeTwoFactorAuthenticationRecoveryCode",
+    "revokeUserSession",
+    "revokeWorkspaceApplicationAuthorization",
+    "rotateApplicationRegistrationClientSecret",
+    "runAgent",
+    "runApplicationHealthCheck",
+    "runMyApplicationHealthCheck",
+    "saveImapSmtpCaldavAccount",
+    "sendAppChannelMessage",
+    "sendChatMessage",
+    "sendEmail",
+    "sendInboxMessage",
+    "sendInvitations",
+    "sendMessageCampaign",
+    "sendMessageCampaignTest",
+    "setAppKeyValue",
+    "setBillingPartnerCode",
+    "setEnterpriseKey",
+    "setRecordPrivate",
+    "setRecordShare",
+    "setResourceCreditSubscriptionPrice",
+    "signIn",
+    "signOut",
+    "signUp",
+    "signUpInNewWorkspace",
+    "signUpInWorkspace",
+    "skipSyncEmailOnboardingStep",
+    "snoozeAgentChatThreadInChannel",
+    "startChannelSync",
+    "startWorkspaceSetupChat",
+    "stopAgentChatStream",
+    "stopGenerate",
+    "stopImpersonation",
+    "switchBillingPlan",
+    "switchSubscriptionInterval",
+    "syncAppMessageFolders",
+    "syncApplication",
+    "syncMarketplaceCatalog",
+    "syncMcpServerTools",
+    "trackAnalytics",
+    "transferApplicationRegistrationOwnership",
+    "triggerAddPeopleToMessageListJob",
+    "triggerInstallApplication",
+    "triggerUninstallApplication",
+    "triggerUpgradeApplication",
+    "uninstallApplication",
+    "updateAgentChatChannel",
+    "updateAgentChatThreadInboxState",
+    "updateApiKey",
+    "updateAppMessageChannel",
+    "updateApplication",
+    "updateApplicationRegistration",
+    "updateApplicationRegistrationVariable",
+    "updateCalendarChannel",
+    "updateCommandMenuItem",
+    "updateEmailGroupChannel",
+    "updateFocusedTab",
+    "updateFrontComponent",
+    "updateGettingStarted",
+    "updateInboxNotificationSettings",
+    "updateLabPublicFeatureFlag",
+    "updateManyNavigationMenuItems",
+    "updateManyObjects",
+    "updateManyViewGroups",
+    "updateMcpServer",
+    "updateMessageChannel",
+    "updateMessageFolder",
+    "updateMessageFolders",
+    "updateMyUserApplicationVariable",
+    "updateNavigationMenuItem",
+    "updateOneAgent",
+    "updateOneApplicationVariable",
+    "updateOneField",
+    "updateOneLogicFunction",
+    "updateOneObject",
+    "updateOneRole",
+    "updatePageLayout",
+    "updatePageLayoutTab",
+    "updatePageLayoutWidget",
+    "updatePageLayoutWithTabsAndWidgets",
+    "updatePasswordViaResetToken",
+    "updateSkill",
+    "updateTimelineActivityType",
+    "updateUnsubscribeTopic",
+    "updateUsageLimit",
+    "updateUserCreditsFallback",
+    "updateUserEmail",
+    "updateValidationRule",
+    "updateView",
+    "updateViewField",
+    "updateViewFieldGroup",
+    "updateViewFilter",
+    "updateViewFilterGroup",
+    "updateViewGroup",
+    "updateViewSort",
+    "updateWebhook",
+    "updateWorkspace",
+    "updateWorkspaceAllowedEmbeddingOrigins",
+    "updateWorkspaceIframeMediaPermissions",
+    "updateWorkspaceMemberRole",
+    "updateWorkspaceMemberSettings",
+    "upsertFieldPermissions",
+    "upsertFieldsWidget",
+    "upsertObjectPermissions",
+    "upsertPermissionFlags",
+    "upsertRowLevelPermissionRules",
+    "upsertViewWidget",
+    "upsertWebPushSubscription",
+    "validateApprovedAccessDomain",
+    "verifyEmailAndGetLoginToken",
+    "verifyEmailAndGetWorkspaceAgnosticToken",
+    "verifyEmailingDomain",
+    "verifyTwoFactorAuthenticationMethodForAuthenticatedUser"
+   ],
+   "uploadNearRoots": [
+    {
+     "name": "assignRoleToApiKey",
+     "args": [
+      {
+       "name": "apiKeyId",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "UUID"
+        }
+       }
+      },
+      {
+       "name": "roleId",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "UUID"
+        }
+       }
+      }
+     ],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "SCALAR",
+       "name": "Boolean",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "cancelSwitchBillingPlan",
+     "args": [],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "OBJECT",
+       "name": "BillingUpdate",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "cancelSwitchBillingInterval",
+     "args": [],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "OBJECT",
+       "name": "BillingUpdate",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "cancelSwitchResourceCreditPrice",
+     "args": [],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "OBJECT",
+       "name": "BillingUpdate",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "createFileUpload",
+     "args": [
+      {
+       "name": "filename",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "String"
+        }
+       }
+      },
+      {
+       "name": "size",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "Float"
+        }
+       }
+      },
+      {
+       "name": "fileFolder",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "ENUM",
+         "name": "FileFolder"
+        }
+       }
+      },
+      {
+       "name": "fieldMetadataId",
+       "type": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+       }
+      },
+      {
+       "name": "fieldMetadataUniversalIdentifier",
+       "type": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "OBJECT",
+       "name": "FileUploadTarget",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "completeFileUpload",
+     "args": [
+      {
+       "name": "fileId",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "String"
+        }
+       }
+      }
+     ],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "OBJECT",
+       "name": "FileWithSignedUrl",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "completeWorkspaceLogoUpload",
+     "args": [
+      {
+       "name": "fileId",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "String"
+        }
+       }
+      }
+     ],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "OBJECT",
+       "name": "FileWithSignedUrl",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "completeWorkspaceMemberProfilePictureUpload",
+     "args": [
+      {
+       "name": "fileId",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "String"
+        }
+       }
+      }
+     ],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "OBJECT",
+       "name": "FileWithSignedUrl",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "completeAppTarballUpload",
+     "args": [
+      {
+       "name": "fileId",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "UUID"
+        }
+       }
+      }
+     ],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "OBJECT",
+       "name": "ApplicationRegistration",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "cancelMessageCampaign",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "INPUT_OBJECT",
+         "name": "CancelMessageCampaignInput"
+        }
+       }
+      }
+     ],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "OBJECT",
+       "name": "CancelMessageCampaignOutputDTO",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "assignRoleToAgent",
+     "args": [
+      {
+       "name": "agentId",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "UUID"
+        }
+       }
+      },
+      {
+       "name": "roleId",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "UUID"
+        }
+       }
+      }
+     ],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "SCALAR",
+       "name": "Boolean",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "assignAgentChatThread",
+     "args": [
+      {
+       "name": "threadId",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "UUID"
+        }
+       }
+      },
+      {
+       "name": "assigneeWorkspaceMemberId",
+       "type": {
+        "kind": "SCALAR",
+        "name": "UUID",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "SCALAR",
+       "name": "Boolean",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "detachRecordFromInboxThread",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "INPUT_OBJECT",
+         "name": "InboxThreadRecordInput"
+        }
+       }
+      }
+     ],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "SCALAR",
+       "name": "Boolean",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "getAuthorizationUrlForSSO",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "INPUT_OBJECT",
+         "name": "GetAuthorizationUrlForSSOInput"
+        }
+       }
+      }
+     ],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "OBJECT",
+       "name": "GetAuthorizationUrlForSSO",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "signIn",
+     "args": [
+      {
+       "name": "email",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "String"
+        }
+       }
+      },
+      {
+       "name": "password",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "String"
+        }
+       }
+      },
+      {
+       "name": "captchaToken",
+       "type": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+       }
+      },
+      {
+       "name": "locale",
+       "type": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+       }
+      },
+      {
+       "name": "verifyEmailRedirectPath",
+       "type": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "OBJECT",
+       "name": "AvailableWorkspacesAndAccessTokens",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "signUp",
+     "args": [
+      {
+       "name": "email",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "String"
+        }
+       }
+      },
+      {
+       "name": "password",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "String"
+        }
+       }
+      },
+      {
+       "name": "captchaToken",
+       "type": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+       }
+      },
+      {
+       "name": "locale",
+       "type": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+       }
+      },
+      {
+       "name": "verifyEmailRedirectPath",
+       "type": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+       }
+      },
+      {
+       "name": "affiliatePartnerName",
+       "type": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "OBJECT",
+       "name": "AvailableWorkspacesAndAccessTokens",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "signUpInWorkspace",
+     "args": [
+      {
+       "name": "email",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "String"
+        }
+       }
+      },
+      {
+       "name": "password",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "String"
+        }
+       }
+      },
+      {
+       "name": "workspaceId",
+       "type": {
+        "kind": "SCALAR",
+        "name": "UUID",
+        "ofType": null
+       }
+      },
+      {
+       "name": "workspaceInviteHash",
+       "type": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+       }
+      },
+      {
+       "name": "workspacePersonalInviteToken",
+       "type": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+       }
+      },
+      {
+       "name": "captchaToken",
+       "type": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+       }
+      },
+      {
+       "name": "locale",
+       "type": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+       }
+      },
+      {
+       "name": "verifyEmailRedirectPath",
+       "type": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "OBJECT",
+       "name": "SignUp",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "signUpInNewWorkspace",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "kind": "INPUT_OBJECT",
+        "name": "SignUpInNewWorkspaceInput",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "OBJECT",
+       "name": "SignUp",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "createNewWorkspaceLogoUpload",
+     "args": [
+      {
+       "name": "workspaceId",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "String"
+        }
+       }
+      },
+      {
+       "name": "filename",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "String"
+        }
+       }
+      },
+      {
+       "name": "size",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "Float"
+        }
+       }
+      }
+     ],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "OBJECT",
+       "name": "FileUploadTarget",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "completeNewWorkspaceLogoUpload",
+     "args": [
+      {
+       "name": "workspaceId",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "String"
+        }
+       }
+      },
+      {
+       "name": "fileId",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "String"
+        }
+       }
+      }
+     ],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "OBJECT",
+       "name": "FileWithSignedUrl",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "signOut",
+     "args": [
+      {
+       "name": "refreshToken",
+       "type": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "SCALAR",
+       "name": "Boolean",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "resetAiChatAssistantProfile",
+     "args": [],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "OBJECT",
+       "name": "AiChatAssistantProfile",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "createApplicationFileUploads",
+     "args": [
+      {
+       "name": "applicationUniversalIdentifier",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "String"
+        }
+       }
+      },
+      {
+       "name": "files",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "LIST",
+         "name": null
+        }
+       }
+      }
+     ],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "OBJECT",
+       "name": "CreateApplicationFileUploadsResult",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "completeApplicationFileUploads",
+     "args": [
+      {
+       "name": "applicationUniversalIdentifier",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "String"
+        }
+       }
+      },
+      {
+       "name": "fileIds",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "LIST",
+         "name": null
+        }
+       }
+      }
+     ],
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "OBJECT",
+       "name": "CompleteApplicationFileUploadsResult",
+       "ofType": null
+      }
+     }
+    }
+   ],
+   "probeLegs": {
+    "": {
+     "http": 200,
+     "verdict": "ABSENT",
+     "messages": [
+      "Cannot query field \"uploadFile\" on type \"Mutation\"."
+     ]
+    }
+   },
+   "introspectionErrors": []
+  },
+  "core": {
+   "mutationRootCount": 418,
+   "queryRootNames": [
+    "agentChatThread",
+    "agentChatThreadParticipant",
+    "agentChatThreadParticipants",
+    "agentChatThreadParticipantsGroupBy",
+    "agentChatThreadTarget",
+    "agentChatThreadTargets",
+    "agentChatThreadTargetsGroupBy",
+    "agentChatThreads",
+    "agentChatThreadsGroupBy",
+    "agentMessage",
+    "agentMessagePart",
+    "agentMessageParts",
+    "agentMessagePartsGroupBy",
+    "agentMessageReaction",
+    "agentMessageReactions",
+    "agentMessageReactionsGroupBy",
+    "agentMessages",
+    "agentMessagesGroupBy",
+    "agentTurn",
+    "agentTurns",
+    "agentTurnsGroupBy",
+    "attachment",
+    "attachments",
+    "attachmentsGroupBy",
+    "blocklist",
+    "blocklists",
+    "blocklistsGroupBy",
+    "calendarChannelEventAssociation",
+    "calendarChannelEventAssociations",
+    "calendarChannelEventAssociationsGroupBy",
+    "calendarEvent",
+    "calendarEventParticipant",
+    "calendarEventParticipants",
+    "calendarEventParticipantsGroupBy",
+    "calendarEventTarget",
+    "calendarEventTargets",
+    "calendarEventTargetsGroupBy",
+    "calendarEvents",
+    "calendarEventsGroupBy",
+    "callRecording",
+    "callRecordings",
+    "callRecordingsGroupBy",
+    "campaignDeliveries",
+    "campaignDeliveriesGroupBy",
+    "campaignDelivery",
+    "companies",
+    "companiesGroupBy",
+    "company",
+    "companyDuplicates",
+    "dashboard",
+    "dashboards",
+    "dashboardsGroupBy",
+    "message",
+    "messageCampaign",
+    "messageCampaigns",
+    "messageCampaignsGroupBy",
+    "messageChannelMessageAssociation",
+    "messageChannelMessageAssociationMessageFolder",
+    "messageChannelMessageAssociationMessageFolders",
+    "messageChannelMessageAssociationMessageFoldersGroupBy",
+    "messageChannelMessageAssociations",
+    "messageChannelMessageAssociationsGroupBy",
+    "messageList",
+    "messageListMember",
+    "messageListMembers",
+    "messageListMembersGroupBy",
+    "messageLists",
+    "messageListsGroupBy",
+    "messageParticipant",
+    "messageParticipants",
+    "messageParticipantsGroupBy",
+    "messageSuppression",
+    "messageSuppressions",
+    "messageSuppressionsGroupBy",
+    "messageThread",
+    "messageThreadTarget",
+    "messageThreadTargets",
+    "messageThreadTargetsGroupBy",
+    "messageThreads",
+    "messageThreadsGroupBy",
+    "messages",
+    "messagesGroupBy",
+    "note",
+    "noteTarget",
+    "noteTargets",
+    "noteTargetsGroupBy",
+    "notes",
+    "notesGroupBy",
+    "opportunities",
+    "opportunitiesGroupBy",
+    "opportunity",
+    "people",
+    "peopleGroupBy",
+    "person",
+    "personDuplicates",
+    "probe",
+    "probes",
+    "probesGroupBy",
+    "shortLink",
+    "shortLinks",
+    "shortLinksGroupBy",
+    "task",
+    "taskTarget",
+    "taskTargets",
+    "taskTargetsGroupBy",
+    "tasks",
+    "tasksGroupBy",
+    "timelineActivities",
+    "timelineActivitiesGroupBy",
+    "timelineActivity",
+    "workflowRun",
+    "workflowRuns",
+    "workflowRunsGroupBy",
+    "workspaceMember",
+    "workspaceMembers",
+    "workspaceMembersGroupBy"
+   ],
+   "mutationRootNames": [
+    "createAgentChatThread",
+    "createAgentChatThreadParticipant",
+    "createAgentChatThreadParticipants",
+    "createAgentChatThreadTarget",
+    "createAgentChatThreadTargets",
+    "createAgentChatThreads",
+    "createAgentMessage",
+    "createAgentMessagePart",
+    "createAgentMessageParts",
+    "createAgentMessageReaction",
+    "createAgentMessageReactions",
+    "createAgentMessages",
+    "createAgentTurn",
+    "createAgentTurns",
+    "createAttachment",
+    "createAttachments",
+    "createBlocklist",
+    "createBlocklists",
+    "createCalendarChannelEventAssociation",
+    "createCalendarChannelEventAssociations",
+    "createCalendarEvent",
+    "createCalendarEventParticipant",
+    "createCalendarEventParticipants",
+    "createCalendarEventTarget",
+    "createCalendarEventTargets",
+    "createCalendarEvents",
+    "createCallRecording",
+    "createCallRecordings",
+    "createCampaignDeliveries",
+    "createCampaignDelivery",
+    "createCompanies",
+    "createCompany",
+    "createDashboard",
+    "createDashboards",
+    "createMessage",
+    "createMessageCampaign",
+    "createMessageCampaigns",
+    "createMessageChannelMessageAssociation",
+    "createMessageChannelMessageAssociationMessageFolder",
+    "createMessageChannelMessageAssociationMessageFolders",
+    "createMessageChannelMessageAssociations",
+    "createMessageList",
+    "createMessageListMember",
+    "createMessageListMembers",
+    "createMessageLists",
+    "createMessageParticipant",
+    "createMessageParticipants",
+    "createMessageSuppression",
+    "createMessageSuppressions",
+    "createMessageThread",
+    "createMessageThreadTarget",
+    "createMessageThreadTargets",
+    "createMessageThreads",
+    "createMessages",
+    "createNote",
+    "createNoteTarget",
+    "createNoteTargets",
+    "createNotes",
+    "createOpportunities",
+    "createOpportunity",
+    "createPeople",
+    "createPerson",
+    "createProbe",
+    "createProbes",
+    "createShortLink",
+    "createShortLinks",
+    "createTask",
+    "createTaskTarget",
+    "createTaskTargets",
+    "createTasks",
+    "createTimelineActivities",
+    "createTimelineActivity",
+    "createWorkflowRun",
+    "createWorkflowRuns",
+    "createWorkspaceMember",
+    "createWorkspaceMembers",
+    "deleteAgentChatThread",
+    "deleteAgentChatThreadParticipant",
+    "deleteAgentChatThreadParticipants",
+    "deleteAgentChatThreadTarget",
+    "deleteAgentChatThreadTargets",
+    "deleteAgentChatThreads",
+    "deleteAgentMessage",
+    "deleteAgentMessagePart",
+    "deleteAgentMessageParts",
+    "deleteAgentMessageReaction",
+    "deleteAgentMessageReactions",
+    "deleteAgentMessages",
+    "deleteAgentTurn",
+    "deleteAgentTurns",
+    "deleteAttachment",
+    "deleteAttachments",
+    "deleteBlocklist",
+    "deleteBlocklists",
+    "deleteCalendarChannelEventAssociation",
+    "deleteCalendarChannelEventAssociations",
+    "deleteCalendarEvent",
+    "deleteCalendarEventParticipant",
+    "deleteCalendarEventParticipants",
+    "deleteCalendarEventTarget",
+    "deleteCalendarEventTargets",
+    "deleteCalendarEvents",
+    "deleteCallRecording",
+    "deleteCallRecordings",
+    "deleteCampaignDeliveries",
+    "deleteCampaignDelivery",
+    "deleteCompanies",
+    "deleteCompany",
+    "deleteDashboard",
+    "deleteDashboards",
+    "deleteMessage",
+    "deleteMessageCampaign",
+    "deleteMessageCampaigns",
+    "deleteMessageChannelMessageAssociation",
+    "deleteMessageChannelMessageAssociationMessageFolder",
+    "deleteMessageChannelMessageAssociationMessageFolders",
+    "deleteMessageChannelMessageAssociations",
+    "deleteMessageList",
+    "deleteMessageListMember",
+    "deleteMessageListMembers",
+    "deleteMessageLists",
+    "deleteMessageParticipant",
+    "deleteMessageParticipants",
+    "deleteMessageSuppression",
+    "deleteMessageSuppressions",
+    "deleteMessageThread",
+    "deleteMessageThreadTarget",
+    "deleteMessageThreadTargets",
+    "deleteMessageThreads",
+    "deleteMessages",
+    "deleteNote",
+    "deleteNoteTarget",
+    "deleteNoteTargets",
+    "deleteNotes",
+    "deleteOpportunities",
+    "deleteOpportunity",
+    "deletePeople",
+    "deletePerson",
+    "deleteProbe",
+    "deleteProbes",
+    "deleteShortLink",
+    "deleteShortLinks",
+    "deleteTask",
+    "deleteTaskTarget",
+    "deleteTaskTargets",
+    "deleteTasks",
+    "deleteTimelineActivities",
+    "deleteTimelineActivity",
+    "deleteWorkflowRun",
+    "deleteWorkflowRuns",
+    "deleteWorkspaceMember",
+    "deleteWorkspaceMembers",
+    "destroyAgentChatThread",
+    "destroyAgentChatThreadParticipant",
+    "destroyAgentChatThreadParticipants",
+    "destroyAgentChatThreadTarget",
+    "destroyAgentChatThreadTargets",
+    "destroyAgentChatThreads",
+    "destroyAgentMessage",
+    "destroyAgentMessagePart",
+    "destroyAgentMessageParts",
+    "destroyAgentMessageReaction",
+    "destroyAgentMessageReactions",
+    "destroyAgentMessages",
+    "destroyAgentTurn",
+    "destroyAgentTurns",
+    "destroyAttachment",
+    "destroyAttachments",
+    "destroyBlocklist",
+    "destroyBlocklists",
+    "destroyCalendarChannelEventAssociation",
+    "destroyCalendarChannelEventAssociations",
+    "destroyCalendarEvent",
+    "destroyCalendarEventParticipant",
+    "destroyCalendarEventParticipants",
+    "destroyCalendarEventTarget",
+    "destroyCalendarEventTargets",
+    "destroyCalendarEvents",
+    "destroyCallRecording",
+    "destroyCallRecordings",
+    "destroyCampaignDeliveries",
+    "destroyCampaignDelivery",
+    "destroyCompanies",
+    "destroyCompany",
+    "destroyDashboard",
+    "destroyDashboards",
+    "destroyMessage",
+    "destroyMessageCampaign",
+    "destroyMessageCampaigns",
+    "destroyMessageChannelMessageAssociation",
+    "destroyMessageChannelMessageAssociationMessageFolder",
+    "destroyMessageChannelMessageAssociationMessageFolders",
+    "destroyMessageChannelMessageAssociations",
+    "destroyMessageList",
+    "destroyMessageListMember",
+    "destroyMessageListMembers",
+    "destroyMessageLists",
+    "destroyMessageParticipant",
+    "destroyMessageParticipants",
+    "destroyMessageSuppression",
+    "destroyMessageSuppressions",
+    "destroyMessageThread",
+    "destroyMessageThreadTarget",
+    "destroyMessageThreadTargets",
+    "destroyMessageThreads",
+    "destroyMessages",
+    "destroyNote",
+    "destroyNoteTarget",
+    "destroyNoteTargets",
+    "destroyNotes",
+    "destroyOpportunities",
+    "destroyOpportunity",
+    "destroyPeople",
+    "destroyPerson",
+    "destroyProbe",
+    "destroyProbes",
+    "destroyShortLink",
+    "destroyShortLinks",
+    "destroyTask",
+    "destroyTaskTarget",
+    "destroyTaskTargets",
+    "destroyTasks",
+    "destroyTimelineActivities",
+    "destroyTimelineActivity",
+    "destroyWorkflowRun",
+    "destroyWorkflowRuns",
+    "destroyWorkspaceMember",
+    "destroyWorkspaceMembers",
+    "mergeAgentChatThreadParticipants",
+    "mergeAgentChatThreadTargets",
+    "mergeAgentChatThreads",
+    "mergeAgentMessageParts",
+    "mergeAgentMessageReactions",
+    "mergeAgentMessages",
+    "mergeAgentTurns",
+    "mergeAttachments",
+    "mergeBlocklists",
+    "mergeCalendarChannelEventAssociations",
+    "mergeCalendarEventParticipants",
+    "mergeCalendarEventTargets",
+    "mergeCalendarEvents",
+    "mergeCallRecordings",
+    "mergeCampaignDeliveries",
+    "mergeCompanies",
+    "mergeDashboards",
+    "mergeMessageCampaigns",
+    "mergeMessageChannelMessageAssociationMessageFolders",
+    "mergeMessageChannelMessageAssociations",
+    "mergeMessageListMembers",
+    "mergeMessageLists",
+    "mergeMessageParticipants",
+    "mergeMessageSuppressions",
+    "mergeMessageThreadTargets",
+    "mergeMessageThreads",
+    "mergeMessages",
+    "mergeNoteTargets",
+    "mergeNotes",
+    "mergeOpportunities",
+    "mergePeople",
+    "mergeProbes",
+    "mergeShortLinks",
+    "mergeTaskTargets",
+    "mergeTasks",
+    "mergeTimelineActivities",
+    "mergeWorkflowRuns",
+    "mergeWorkspaceMembers",
+    "restoreAgentChatThread",
+    "restoreAgentChatThreadParticipant",
+    "restoreAgentChatThreadParticipants",
+    "restoreAgentChatThreadTarget",
+    "restoreAgentChatThreadTargets",
+    "restoreAgentChatThreads",
+    "restoreAgentMessage",
+    "restoreAgentMessagePart",
+    "restoreAgentMessageParts",
+    "restoreAgentMessageReaction",
+    "restoreAgentMessageReactions",
+    "restoreAgentMessages",
+    "restoreAgentTurn",
+    "restoreAgentTurns",
+    "restoreAttachment",
+    "restoreAttachments",
+    "restoreBlocklist",
+    "restoreBlocklists",
+    "restoreCalendarChannelEventAssociation",
+    "restoreCalendarChannelEventAssociations",
+    "restoreCalendarEvent",
+    "restoreCalendarEventParticipant",
+    "restoreCalendarEventParticipants",
+    "restoreCalendarEventTarget",
+    "restoreCalendarEventTargets",
+    "restoreCalendarEvents",
+    "restoreCallRecording",
+    "restoreCallRecordings",
+    "restoreCampaignDeliveries",
+    "restoreCampaignDelivery",
+    "restoreCompanies",
+    "restoreCompany",
+    "restoreDashboard",
+    "restoreDashboards",
+    "restoreMessage",
+    "restoreMessageCampaign",
+    "restoreMessageCampaigns",
+    "restoreMessageChannelMessageAssociation",
+    "restoreMessageChannelMessageAssociationMessageFolder",
+    "restoreMessageChannelMessageAssociationMessageFolders",
+    "restoreMessageChannelMessageAssociations",
+    "restoreMessageList",
+    "restoreMessageListMember",
+    "restoreMessageListMembers",
+    "restoreMessageLists",
+    "restoreMessageParticipant",
+    "restoreMessageParticipants",
+    "restoreMessageSuppression",
+    "restoreMessageSuppressions",
+    "restoreMessageThread",
+    "restoreMessageThreadTarget",
+    "restoreMessageThreadTargets",
+    "restoreMessageThreads",
+    "restoreMessages",
+    "restoreNote",
+    "restoreNoteTarget",
+    "restoreNoteTargets",
+    "restoreNotes",
+    "restoreOpportunities",
+    "restoreOpportunity",
+    "restorePeople",
+    "restorePerson",
+    "restoreProbe",
+    "restoreProbes",
+    "restoreShortLink",
+    "restoreShortLinks",
+    "restoreTask",
+    "restoreTaskTarget",
+    "restoreTaskTargets",
+    "restoreTasks",
+    "restoreTimelineActivities",
+    "restoreTimelineActivity",
+    "restoreWorkflowRun",
+    "restoreWorkflowRuns",
+    "restoreWorkspaceMember",
+    "restoreWorkspaceMembers",
+    "updateAgentChatThread",
+    "updateAgentChatThreadParticipant",
+    "updateAgentChatThreadParticipants",
+    "updateAgentChatThreadTarget",
+    "updateAgentChatThreadTargets",
+    "updateAgentChatThreads",
+    "updateAgentMessage",
+    "updateAgentMessagePart",
+    "updateAgentMessageParts",
+    "updateAgentMessageReaction",
+    "updateAgentMessageReactions",
+    "updateAgentMessages",
+    "updateAgentTurn",
+    "updateAgentTurns",
+    "updateAttachment",
+    "updateAttachments",
+    "updateBlocklist",
+    "updateBlocklists",
+    "updateCalendarChannelEventAssociation",
+    "updateCalendarChannelEventAssociations",
+    "updateCalendarEvent",
+    "updateCalendarEventParticipant",
+    "updateCalendarEventParticipants",
+    "updateCalendarEventTarget",
+    "updateCalendarEventTargets",
+    "updateCalendarEvents",
+    "updateCallRecording",
+    "updateCallRecordings",
+    "updateCampaignDeliveries",
+    "updateCampaignDelivery",
+    "updateCompanies",
+    "updateCompany",
+    "updateDashboard",
+    "updateDashboards",
+    "updateMessage",
+    "updateMessageCampaign",
+    "updateMessageCampaigns",
+    "updateMessageChannelMessageAssociation",
+    "updateMessageChannelMessageAssociationMessageFolder",
+    "updateMessageChannelMessageAssociationMessageFolders",
+    "updateMessageChannelMessageAssociations",
+    "updateMessageList",
+    "updateMessageListMember",
+    "updateMessageListMembers",
+    "updateMessageLists",
+    "updateMessageParticipant",
+    "updateMessageParticipants",
+    "updateMessageSuppression",
+    "updateMessageSuppressions",
+    "updateMessageThread",
+    "updateMessageThreadTarget",
+    "updateMessageThreadTargets",
+    "updateMessageThreads",
+    "updateMessages",
+    "updateNote",
+    "updateNoteTarget",
+    "updateNoteTargets",
+    "updateNotes",
+    "updateOpportunities",
+    "updateOpportunity",
+    "updatePeople",
+    "updatePerson",
+    "updateProbe",
+    "updateProbes",
+    "updateShortLink",
+    "updateShortLinks",
+    "updateTask",
+    "updateTaskTarget",
+    "updateTaskTargets",
+    "updateTasks",
+    "updateTimelineActivities",
+    "updateTimelineActivity",
+    "updateWorkflowRun",
+    "updateWorkflowRuns",
+    "updateWorkspaceMember",
+    "updateWorkspaceMembers"
+   ],
+   "uploadNearRoots": [],
+   "probeLegs": {
+    "": {
+     "http": 200,
+     "verdict": "ABSENT",
+     "messages": [
+      "Cannot query field \"uploadFile\" on type \"Mutation\"."
+     ]
+    }
+   },
+   "introspectionErrors": []
+  }
+ }
+}

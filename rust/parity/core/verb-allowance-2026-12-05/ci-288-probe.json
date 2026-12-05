@@ -1,0 +1,178 @@
+{
+  "core-first-float": {
+    "query": "query { people(first: 1.5) { totalCount } }",
+    "result": {
+      "http": 200,
+      "status": "error",
+      "messages": [
+        "invalid input syntax for type bigint: \"2.5\""
+      ],
+      "codes": [
+        "BAD_USER_INPUT"
+      ],
+      "locations": [
+        null
+      ]
+    }
+  },
+  "core-first-float-225": {
+    "query": "query { people(first: 2.25) { totalCount } }",
+    "result": {
+      "http": 200,
+      "status": "error",
+      "messages": [
+        "invalid input syntax for type bigint: \"3.25\""
+      ],
+      "codes": [
+        "BAD_USER_INPUT"
+      ],
+      "locations": [
+        null
+      ]
+    }
+  },
+  "core-first-string": {
+    "query": "query { people(first: \"60\") { totalCount } }",
+    "result": {
+      "http": 200,
+      "status": "error",
+      "messages": [
+        "Invalid argument: \"first\" must be a number"
+      ],
+      "codes": [
+        "BAD_USER_INPUT"
+      ],
+      "locations": [
+        null
+      ]
+    }
+  },
+  "core-first-bool": {
+    "query": "query { people(first: true) { totalCount } }",
+    "result": {
+      "http": 200,
+      "status": "error",
+      "messages": [
+        "Invalid argument: \"first\" must be a number"
+      ],
+      "codes": [
+        "BAD_USER_INPUT"
+      ],
+      "locations": [
+        null
+      ]
+    }
+  },
+  "core-first-neg": {
+    "query": "query { people(first: -1) { totalCount } }",
+    "result": {
+      "http": 200,
+      "status": "error",
+      "messages": [
+        "First argument must be non-negative"
+      ],
+      "codes": [
+        "BAD_USER_INPUT"
+      ],
+      "locations": [
+        null
+      ]
+    }
+  },
+  "core-first-float-10": {
+    "query": "query { people(first: 1.0) { totalCount } }",
+    "result": {
+      "http": 200,
+      "status": "ok",
+      "data": {
+        "people": {
+          "totalCount": 1
+        }
+      }
+    }
+  },
+  "core-first-array": {
+    "query": "query { people(first: [1]) { totalCount } }",
+    "result": {
+      "http": 200,
+      "status": "error",
+      "messages": [
+        "Invalid argument: \"first\" must be a number"
+      ],
+      "codes": [
+        "BAD_USER_INPUT"
+      ],
+      "locations": [
+        null
+      ]
+    }
+  },
+  "core-limit-float": {
+    "query": "query { people(first: 1) { edges { node { id } } } }",
+    "result": {
+      "http": 200,
+      "status": "ok",
+      "data": {
+        "people": {
+          "edges": [
+            {
+              "node": {
+                "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "meta-first-float": {
+    "query": "query { people(first: 1.5) { totalCount } }",
+    "result": {
+      "http": 200,
+      "status": "error",
+      "messages": [
+        "Cannot query field \"people\" on type \"Query\"."
+      ],
+      "codes": [
+        "GRAPHQL_VALIDATION_FAILED"
+      ],
+      "locations": [
+        [
+          {
+            "line": 1,
+            "column": 9
+          }
+        ]
+      ]
+    }
+  },
+  "meta-schema-float": {
+    "query": "query { objects(paging: {first: 1.5}) { totalCount } }",
+    "result": {
+      "http": 200,
+      "status": "error",
+      "messages": [
+        "Int cannot represent non-integer value: 1.5",
+        "Cannot query field \"totalCount\" on type \"ObjectConnection\"."
+      ],
+      "codes": [
+        "GRAPHQL_VALIDATION_FAILED",
+        "GRAPHQL_VALIDATION_FAILED"
+      ],
+      "locations": [
+        [
+          {
+            "line": 1,
+            "column": 33
+          }
+        ],
+        [
+          {
+            "line": 1,
+            "column": 41
+          }
+        ]
+      ]
+    }
+  }
+}

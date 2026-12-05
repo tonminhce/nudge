@@ -1,0 +1,156 @@
+{
+ "core": {
+  "mutationRootCount": 418,
+  "queryRootCount": 116,
+  "roots": {
+   "completeFileUpload": {
+    "mutation": false,
+    "query": false
+   },
+   "coreWorkflows": {
+    "mutation": false,
+    "query": false
+   },
+   "createFileUpload": {
+    "mutation": false,
+    "query": false
+   },
+   "currentWorkspace": {
+    "mutation": false,
+    "query": false
+   },
+   "recordPermissions": {
+    "mutation": false,
+    "query": false
+   },
+   "search": {
+    "mutation": false,
+    "query": false
+   }
+  },
+  "typeCount": 664,
+  "wanted": {
+   "CoreWorkflow": {
+    "kind": null,
+    "published": false
+   },
+   "CoreWorkflowConnection": {
+    "kind": null,
+    "published": false
+   },
+   "FileUploadTarget": {
+    "kind": null,
+    "published": false
+   },
+   "FileWithSignedUrl": {
+    "kind": null,
+    "published": false
+   },
+   "ObjectRecordFilterInput": {
+    "kind": null,
+    "published": false
+   },
+   "RecordPermissionsResult": {
+    "kind": null,
+    "published": false
+   },
+   "RecordTargetInput": {
+    "kind": null,
+    "published": false
+   },
+   "SearchResultConnection": {
+    "kind": null,
+    "published": false
+   },
+   "SearchResultEdge": {
+    "kind": null,
+    "published": false
+   },
+   "SearchResultPageInfo": {
+    "kind": null,
+    "published": false
+   },
+   "Workspace": {
+    "kind": null,
+    "published": false
+   }
+  }
+ },
+ "metadata": {
+  "mutationRootCount": 299,
+  "queryRootCount": 162,
+  "roots": {
+   "completeFileUpload": {
+    "mutation": true,
+    "query": false
+   },
+   "coreWorkflows": {
+    "mutation": false,
+    "query": false
+   },
+   "createFileUpload": {
+    "mutation": true,
+    "query": false
+   },
+   "currentWorkspace": {
+    "mutation": false,
+    "query": true
+   },
+   "recordPermissions": {
+    "mutation": false,
+    "query": true
+   },
+   "search": {
+    "mutation": false,
+    "query": false
+   }
+  },
+  "typeCount": 730,
+  "wanted": {
+   "CoreWorkflow": {
+    "kind": null,
+    "published": false
+   },
+   "CoreWorkflowConnection": {
+    "kind": null,
+    "published": false
+   },
+   "FileUploadTarget": {
+    "kind": "OBJECT",
+    "published": true
+   },
+   "FileWithSignedUrl": {
+    "kind": "OBJECT",
+    "published": true
+   },
+   "ObjectRecordFilterInput": {
+    "kind": null,
+    "published": false
+   },
+   "RecordPermissionsResult": {
+    "kind": "OBJECT",
+    "published": true
+   },
+   "RecordTargetInput": {
+    "kind": "INPUT_OBJECT",
+    "published": true
+   },
+   "SearchResultConnection": {
+    "kind": null,
+    "published": false
+   },
+   "SearchResultEdge": {
+    "kind": null,
+    "published": false
+   },
+   "SearchResultPageInfo": {
+    "kind": null,
+    "published": false
+   },
+   "Workspace": {
+    "kind": "OBJECT",
+    "published": true
+   }
+  }
+ }
+}

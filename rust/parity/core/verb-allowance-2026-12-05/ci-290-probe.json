@@ -1,0 +1,397 @@
+{
+  "discover": {
+    "companies": [
+      [
+        "first",
+        {
+          "kind": "SCALAR",
+          "name": "Int",
+          "ofType": null
+        }
+      ],
+      [
+        "last",
+        {
+          "kind": "SCALAR",
+          "name": "Int",
+          "ofType": null
+        }
+      ],
+      [
+        "offset",
+        {
+          "kind": "SCALAR",
+          "name": "Int",
+          "ofType": null
+        }
+      ],
+      [
+        "before",
+        {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+        }
+      ],
+      [
+        "after",
+        {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+        }
+      ],
+      [
+        "filter",
+        {
+          "kind": "INPUT_OBJECT",
+          "name": "CompanyFilterInput",
+          "ofType": null
+        }
+      ],
+      [
+        "orderBy",
+        {
+          "kind": "LIST",
+          "name": null,
+          "ofType": {
+            "kind": "INPUT_OBJECT",
+            "name": "CompanyOrderByInput"
+          }
+        }
+      ]
+    ],
+    "notes": [
+      [
+        "first",
+        {
+          "kind": "SCALAR",
+          "name": "Int",
+          "ofType": null
+        }
+      ],
+      [
+        "last",
+        {
+          "kind": "SCALAR",
+          "name": "Int",
+          "ofType": null
+        }
+      ],
+      [
+        "offset",
+        {
+          "kind": "SCALAR",
+          "name": "Int",
+          "ofType": null
+        }
+      ],
+      [
+        "before",
+        {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+        }
+      ],
+      [
+        "after",
+        {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+        }
+      ],
+      [
+        "filter",
+        {
+          "kind": "INPUT_OBJECT",
+          "name": "NoteFilterInput",
+          "ofType": null
+        }
+      ],
+      [
+        "orderBy",
+        {
+          "kind": "LIST",
+          "name": null,
+          "ofType": {
+            "kind": "INPUT_OBJECT",
+            "name": "NoteOrderByInput"
+          }
+        }
+      ]
+    ],
+    "people": [
+      [
+        "first",
+        {
+          "kind": "SCALAR",
+          "name": "Int",
+          "ofType": null
+        }
+      ],
+      [
+        "last",
+        {
+          "kind": "SCALAR",
+          "name": "Int",
+          "ofType": null
+        }
+      ],
+      [
+        "offset",
+        {
+          "kind": "SCALAR",
+          "name": "Int",
+          "ofType": null
+        }
+      ],
+      [
+        "before",
+        {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+        }
+      ],
+      [
+        "after",
+        {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+        }
+      ],
+      [
+        "filter",
+        {
+          "kind": "INPUT_OBJECT",
+          "name": "PersonFilterInput",
+          "ofType": null
+        }
+      ],
+      [
+        "orderBy",
+        {
+          "kind": "LIST",
+          "name": null,
+          "ofType": {
+            "kind": "INPUT_OBJECT",
+            "name": "PersonOrderByInput"
+          }
+        }
+      ]
+    ]
+  },
+  "cases": {
+    "address-scalar": {
+      "query": "query { people(filter: {address: \"x\"}) { totalCount } }",
+      "http": 200,
+      "result": {
+        "status": "error",
+        "messages": [
+          "Object person doesn't have any \"address\" field. Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }."
+        ],
+        "codes": [
+          "BAD_USER_INPUT"
+        ],
+        "paths": [
+          null
+        ]
+      }
+    },
+    "address-eq": {
+      "query": "query { people(filter: {address: {eq: \"x\"}}) { totalCount } }",
+      "http": 200,
+      "result": {
+        "status": "error",
+        "messages": [
+          "Object person doesn't have any \"address\" field. Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }."
+        ],
+        "codes": [
+          "BAD_USER_INPUT"
+        ],
+        "paths": [
+          null
+        ]
+      }
+    },
+    "address-city-scalar": {
+      "query": "query { people(filter: {address: {addressCity: \"x\"}}) { totalCount } }",
+      "http": 200,
+      "result": {
+        "status": "error",
+        "messages": [
+          "Object person doesn't have any \"address\" field. Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }."
+        ],
+        "codes": [
+          "BAD_USER_INPUT"
+        ],
+        "paths": [
+          null
+        ]
+      }
+    },
+    "fullName-scalar": {
+      "query": "query { people(filter: {fullName: \"x\"}) { totalCount } }",
+      "http": 200,
+      "result": {
+        "status": "error",
+        "messages": [
+          "Object person doesn't have any \"fullName\" field. Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }."
+        ],
+        "codes": [
+          "BAD_USER_INPUT"
+        ],
+        "paths": [
+          null
+        ]
+      }
+    },
+    "links-scalar": {
+      "query": "query { people(filter: {links: \"x\"}) { totalCount } }",
+      "http": 200,
+      "result": {
+        "status": "error",
+        "messages": [
+          "Object person doesn't have any \"links\" field. Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }."
+        ],
+        "codes": [
+          "BAD_USER_INPUT"
+        ],
+        "paths": [
+          null
+        ]
+      }
+    },
+    "company-scalar": {
+      "query": "query { people(filter: {company: \"x\"}) { totalCount } }",
+      "http": 200,
+      "result": {
+        "status": "error",
+        "messages": [
+          "Cannot filter by relation field \"company\": use \"companyId\" instead"
+        ],
+        "codes": [
+          "BAD_USER_INPUT"
+        ],
+        "paths": [
+          null
+        ]
+      }
+    },
+    "name-scalar": {
+      "query": "query { people(filter: {name: \"x\"}) { totalCount } }",
+      "http": 200,
+      "result": {
+        "status": "error",
+        "messages": [
+          "Sub field \"0\" not found for composite type: FULL_NAME. Available sub fields: firstName, lastName."
+        ],
+        "codes": [
+          "BAD_USER_INPUT"
+        ],
+        "paths": [
+          null
+        ]
+      }
+    },
+    "id-scalar": {
+      "query": "query { people(filter: {id: \"x\"}) { totalCount } }",
+      "http": 200,
+      "result": {
+        "status": "error",
+        "messages": [
+          "Filter value for field \"id\" must be an object"
+        ],
+        "codes": [
+          "BAD_USER_INPUT"
+        ],
+        "paths": [
+          null
+        ]
+      }
+    },
+    "createdAt-scalar": {
+      "query": "query { people(filter: {createdAt: \"x\"}) { totalCount } }",
+      "http": 200,
+      "result": {
+        "status": "error",
+        "messages": [
+          "Filter value for field \"createdAt\" must be an object"
+        ],
+        "codes": [
+          "BAD_USER_INPUT"
+        ],
+        "paths": [
+          null
+        ]
+      }
+    },
+    "bogus-scalar": {
+      "query": "query { people(filter: {bogusZz: \"x\"}) { totalCount } }",
+      "http": 200,
+      "result": {
+        "status": "error",
+        "messages": [
+          "Object person doesn't have any \"bogusZz\" field. Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }."
+        ],
+        "codes": [
+          "BAD_USER_INPUT"
+        ],
+        "paths": [
+          null
+        ]
+      }
+    },
+    "address-nested-scalar": {
+      "query": "query { people(filter: {address: \"x\"}, orderBy: [{name: \"ASC\"}]) { totalCount } }",
+      "http": 200,
+      "result": {
+        "status": "error",
+        "messages": [
+          "Object person doesn't have any \"address\" field. Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }."
+        ],
+        "codes": [
+          "BAD_USER_INPUT"
+        ],
+        "paths": [
+          null
+        ]
+      }
+    },
+    "and-address-scalar": {
+      "query": "query { people(filter: {and: [{address: \"x\"}]}) { totalCount } }",
+      "http": 200,
+      "result": {
+        "status": "error",
+        "messages": [
+          "Object person doesn't have any \"address\" field. Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }."
+        ],
+        "codes": [
+          "BAD_USER_INPUT"
+        ],
+        "paths": [
+          null
+        ]
+      }
+    },
+    "companies-domain-scalar": {
+      "query": "query { companies(filter: {domainConfig: \"x\"}) { totalCount } }",
+      "http": 200,
+      "result": {
+        "status": "error",
+        "messages": [
+          "Object company doesn't have any \"domainConfig\" field. Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }."
+        ],
+        "codes": [
+          "BAD_USER_INPUT"
+        ],
+        "paths": [
+          null
+        ]
+      }
+    }
+  }
+}

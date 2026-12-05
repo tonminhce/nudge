@@ -1,0 +1,1091 @@
+{
+ "capturedAt": 1796437437,
+ "target": "http://127.0.0.1:3001",
+ "passes": {
+  "pass1": {
+   "PUT/json-good": {
+    "status": 200,
+    "bytes": 36,
+    "ct": "application/json",
+    "allow": null,
+    "te": "chunked",
+    "cl": null,
+    "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+   },
+   "PUT/json-empty-object": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PUT/json-empty-query": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PUT/json-space-query": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PUT/json-short-query": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PUT/json-operation-only": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PUT/json-array": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PUT/json-unknown-key": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PUT/json-bad": {
+    "status": 400,
+    "bytes": 81,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "81",
+    "body": "{\"message\":\"Unexpected end of JSON input\",\"error\":\"Bad Request\",\"statusCode\":400}"
+   },
+   "PUT/graphql-media": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PUT/form-body": {
+    "status": 200,
+    "bytes": 36,
+    "ct": "application/json",
+    "allow": null,
+    "te": "chunked",
+    "cl": null,
+    "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+   },
+   "PUT/no-body": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PATCH/json-good": {
+    "status": 200,
+    "bytes": 36,
+    "ct": "application/json",
+    "allow": null,
+    "te": "chunked",
+    "cl": null,
+    "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+   },
+   "PATCH/json-empty-object": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PATCH/json-empty-query": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PATCH/json-space-query": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PATCH/json-short-query": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PATCH/json-operation-only": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PATCH/json-array": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PATCH/json-unknown-key": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PATCH/json-bad": {
+    "status": 400,
+    "bytes": 81,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "81",
+    "body": "{\"message\":\"Unexpected end of JSON input\",\"error\":\"Bad Request\",\"statusCode\":400}"
+   },
+   "PATCH/graphql-media": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PATCH/form-body": {
+    "status": 200,
+    "bytes": 36,
+    "ct": "application/json",
+    "allow": null,
+    "te": "chunked",
+    "cl": null,
+    "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+   },
+   "PATCH/no-body": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "DELETE/json-good": {
+    "status": 200,
+    "bytes": 36,
+    "ct": "application/json",
+    "allow": null,
+    "te": "chunked",
+    "cl": null,
+    "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+   },
+   "DELETE/json-empty-object": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "DELETE/json-empty-query": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "DELETE/json-space-query": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "DELETE/json-short-query": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "DELETE/json-operation-only": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "DELETE/json-array": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "DELETE/json-unknown-key": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "DELETE/json-bad": {
+    "status": 400,
+    "bytes": 81,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "81",
+    "body": "{\"message\":\"Unexpected end of JSON input\",\"error\":\"Bad Request\",\"statusCode\":400}"
+   },
+   "DELETE/graphql-media": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "DELETE/form-body": {
+    "status": 200,
+    "bytes": 36,
+    "ct": "application/json",
+    "allow": null,
+    "te": "chunked",
+    "cl": null,
+    "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+   },
+   "DELETE/no-body": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "POST/json-good": {
+    "status": 200,
+    "bytes": 36,
+    "ct": "application/json",
+    "allow": null,
+    "te": "chunked",
+    "cl": null,
+    "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+   },
+   "POST/json-empty-object": {
+    "status": 400,
+    "bytes": 195,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "195",
+    "body": "{\"errors\":[{\"message\":\"POST body sent invalid JSON.\",\"extensions\":{\"code\":\"BAD_REQUEST\",\"originalError\":{\"name\":\"SyntaxE"
+   },
+   "POST/json-empty-query": {
+    "status": 200,
+    "bytes": 139,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "139",
+    "body": "{\"errors\":[{\"message\":\"Syntax Error: Unexpected <EOF>.\",\"locations\":[{\"line\":1,\"column\":1}],\"extensions\":{\"code\":\"GRAPHQ"
+   },
+   "POST/json-space-query": {
+    "status": 200,
+    "bytes": 139,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "139",
+    "body": "{\"errors\":[{\"message\":\"Syntax Error: Unexpected <EOF>.\",\"locations\":[{\"line\":1,\"column\":4}],\"extensions\":{\"code\":\"GRAPHQ"
+   },
+   "POST/json-short-query": {
+    "status": 200,
+    "bytes": 31,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "31",
+    "body": "{\"data\":{\"__typename\":\"Query\"}}"
+   },
+   "POST/json-operation-only": {
+    "status": 200,
+    "bytes": 89,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "89",
+    "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "POST/json-array": {
+    "status": 400,
+    "bytes": 195,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "195",
+    "body": "{\"errors\":[{\"message\":\"POST body sent invalid JSON.\",\"extensions\":{\"code\":\"BAD_REQUEST\",\"originalError\":{\"name\":\"SyntaxE"
+   },
+   "POST/json-unknown-key": {
+    "status": 400,
+    "bytes": 112,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "112",
+    "body": "{\"errors\":[{\"message\":\"Unexpected parameter \\\"zzz\\\" in the request body.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "POST/json-bad": {
+    "status": 400,
+    "bytes": 81,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "81",
+    "body": "{\"message\":\"Unexpected end of JSON input\",\"error\":\"Bad Request\",\"statusCode\":400}"
+   },
+   "POST/graphql-media": {
+    "status": 200,
+    "bytes": 161,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "161",
+    "body": "{\"errors\":[{\"message\":\"Cannot query field \\\"people\\\" on type \\\"Query\\\".\",\"locations\":[{\"line\":1,\"column\":8}],\"extensions"
+   },
+   "POST/form-body": {
+    "status": 200,
+    "bytes": 36,
+    "ct": "application/json",
+    "allow": null,
+    "te": "chunked",
+    "cl": null,
+    "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+   },
+   "POST/no-body": {
+    "status": 400,
+    "bytes": 195,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "195",
+    "body": "{\"errors\":[{\"message\":\"POST body sent invalid JSON.\",\"extensions\":{\"code\":\"BAD_REQUEST\",\"originalError\":{\"name\":\"SyntaxE"
+   },
+   "GET/json-good": {
+    "status": 200,
+    "bytes": 36,
+    "ct": "application/json",
+    "allow": null,
+    "te": "chunked",
+    "cl": null,
+    "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+   },
+   "GET/json-empty-object": {
+    "status": 200,
+    "bytes": 89,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "89",
+    "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "GET/json-empty-query": {
+    "status": 200,
+    "bytes": 89,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "89",
+    "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "GET/json-space-query": {
+    "status": 200,
+    "bytes": 89,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "89",
+    "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "GET/json-short-query": {
+    "status": 200,
+    "bytes": 89,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "89",
+    "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "GET/json-operation-only": {
+    "status": 200,
+    "bytes": 89,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "89",
+    "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "GET/json-array": {
+    "status": 200,
+    "bytes": 89,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "89",
+    "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "GET/json-unknown-key": {
+    "status": 200,
+    "bytes": 89,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "89",
+    "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "GET/json-bad": {
+    "status": 400,
+    "bytes": 81,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "81",
+    "body": "{\"message\":\"Unexpected end of JSON input\",\"error\":\"Bad Request\",\"statusCode\":400}"
+   },
+   "GET/graphql-media": {
+    "status": 200,
+    "bytes": 89,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "89",
+    "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "GET/form-body": {
+    "status": 200,
+    "bytes": 36,
+    "ct": "application/json",
+    "allow": null,
+    "te": "chunked",
+    "cl": null,
+    "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+   },
+   "GET/no-body": {
+    "status": 200,
+    "bytes": 89,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "89",
+    "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   }
+  },
+  "pass2": {
+   "PUT/no-body": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PUT/form-body": {
+    "status": 200,
+    "bytes": 36,
+    "ct": "application/json",
+    "allow": null,
+    "te": "chunked",
+    "cl": null,
+    "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+   },
+   "PUT/graphql-media": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PUT/json-bad": {
+    "status": 400,
+    "bytes": 81,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "81",
+    "body": "{\"message\":\"Unexpected end of JSON input\",\"error\":\"Bad Request\",\"statusCode\":400}"
+   },
+   "PUT/json-unknown-key": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PUT/json-array": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PUT/json-operation-only": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PUT/json-short-query": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PUT/json-space-query": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PUT/json-empty-query": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PUT/json-empty-object": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PUT/json-good": {
+    "status": 200,
+    "bytes": 36,
+    "ct": "application/json",
+    "allow": null,
+    "te": "chunked",
+    "cl": null,
+    "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+   },
+   "PATCH/no-body": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PATCH/form-body": {
+    "status": 200,
+    "bytes": 36,
+    "ct": "application/json",
+    "allow": null,
+    "te": "chunked",
+    "cl": null,
+    "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+   },
+   "PATCH/graphql-media": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PATCH/json-bad": {
+    "status": 400,
+    "bytes": 81,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "81",
+    "body": "{\"message\":\"Unexpected end of JSON input\",\"error\":\"Bad Request\",\"statusCode\":400}"
+   },
+   "PATCH/json-unknown-key": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PATCH/json-array": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PATCH/json-operation-only": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PATCH/json-short-query": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PATCH/json-space-query": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PATCH/json-empty-query": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PATCH/json-empty-object": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "PATCH/json-good": {
+    "status": 200,
+    "bytes": 36,
+    "ct": "application/json",
+    "allow": null,
+    "te": "chunked",
+    "cl": null,
+    "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+   },
+   "DELETE/no-body": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "DELETE/form-body": {
+    "status": 200,
+    "bytes": 36,
+    "ct": "application/json",
+    "allow": null,
+    "te": "chunked",
+    "cl": null,
+    "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+   },
+   "DELETE/graphql-media": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "DELETE/json-bad": {
+    "status": 400,
+    "bytes": 81,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "81",
+    "body": "{\"message\":\"Unexpected end of JSON input\",\"error\":\"Bad Request\",\"statusCode\":400}"
+   },
+   "DELETE/json-unknown-key": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "DELETE/json-array": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "DELETE/json-operation-only": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "DELETE/json-short-query": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "DELETE/json-space-query": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "DELETE/json-empty-query": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "DELETE/json-empty-object": {
+    "status": 405,
+    "bytes": 107,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "107",
+    "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "DELETE/json-good": {
+    "status": 200,
+    "bytes": 36,
+    "ct": "application/json",
+    "allow": null,
+    "te": "chunked",
+    "cl": null,
+    "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+   },
+   "POST/no-body": {
+    "status": 400,
+    "bytes": 195,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "195",
+    "body": "{\"errors\":[{\"message\":\"POST body sent invalid JSON.\",\"extensions\":{\"code\":\"BAD_REQUEST\",\"originalError\":{\"name\":\"SyntaxE"
+   },
+   "POST/form-body": {
+    "status": 200,
+    "bytes": 36,
+    "ct": "application/json",
+    "allow": null,
+    "te": "chunked",
+    "cl": null,
+    "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+   },
+   "POST/graphql-media": {
+    "status": 200,
+    "bytes": 161,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "161",
+    "body": "{\"errors\":[{\"message\":\"Cannot query field \\\"people\\\" on type \\\"Query\\\".\",\"locations\":[{\"line\":1,\"column\":8}],\"extensions"
+   },
+   "POST/json-bad": {
+    "status": 400,
+    "bytes": 81,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "81",
+    "body": "{\"message\":\"Unexpected end of JSON input\",\"error\":\"Bad Request\",\"statusCode\":400}"
+   },
+   "POST/json-unknown-key": {
+    "status": 400,
+    "bytes": 112,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "112",
+    "body": "{\"errors\":[{\"message\":\"Unexpected parameter \\\"zzz\\\" in the request body.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "POST/json-array": {
+    "status": 400,
+    "bytes": 195,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "195",
+    "body": "{\"errors\":[{\"message\":\"POST body sent invalid JSON.\",\"extensions\":{\"code\":\"BAD_REQUEST\",\"originalError\":{\"name\":\"SyntaxE"
+   },
+   "POST/json-operation-only": {
+    "status": 200,
+    "bytes": 89,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "89",
+    "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "POST/json-short-query": {
+    "status": 200,
+    "bytes": 31,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "31",
+    "body": "{\"data\":{\"__typename\":\"Query\"}}"
+   },
+   "POST/json-space-query": {
+    "status": 200,
+    "bytes": 139,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "139",
+    "body": "{\"errors\":[{\"message\":\"Syntax Error: Unexpected <EOF>.\",\"locations\":[{\"line\":1,\"column\":4}],\"extensions\":{\"code\":\"GRAPHQ"
+   },
+   "POST/json-empty-query": {
+    "status": 200,
+    "bytes": 139,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "139",
+    "body": "{\"errors\":[{\"message\":\"Syntax Error: Unexpected <EOF>.\",\"locations\":[{\"line\":1,\"column\":1}],\"extensions\":{\"code\":\"GRAPHQ"
+   },
+   "POST/json-empty-object": {
+    "status": 400,
+    "bytes": 195,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "195",
+    "body": "{\"errors\":[{\"message\":\"POST body sent invalid JSON.\",\"extensions\":{\"code\":\"BAD_REQUEST\",\"originalError\":{\"name\":\"SyntaxE"
+   },
+   "POST/json-good": {
+    "status": 200,
+    "bytes": 36,
+    "ct": "application/json",
+    "allow": null,
+    "te": "chunked",
+    "cl": null,
+    "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+   },
+   "GET/no-body": {
+    "status": 200,
+    "bytes": 89,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "89",
+    "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "GET/form-body": {
+    "status": 200,
+    "bytes": 36,
+    "ct": "application/json",
+    "allow": null,
+    "te": "chunked",
+    "cl": null,
+    "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+   },
+   "GET/graphql-media": {
+    "status": 200,
+    "bytes": 89,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "89",
+    "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "GET/json-bad": {
+    "status": 400,
+    "bytes": 81,
+    "ct": "application/json; charset=utf-8",
+    "allow": null,
+    "te": null,
+    "cl": "81",
+    "body": "{\"message\":\"Unexpected end of JSON input\",\"error\":\"Bad Request\",\"statusCode\":400}"
+   },
+   "GET/json-unknown-key": {
+    "status": 200,
+    "bytes": 89,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "89",
+    "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "GET/json-array": {
+    "status": 200,
+    "bytes": 89,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "89",
+    "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "GET/json-operation-only": {
+    "status": 200,
+    "bytes": 89,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "89",
+    "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "GET/json-short-query": {
+    "status": 200,
+    "bytes": 89,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "89",
+    "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "GET/json-space-query": {
+    "status": 200,
+    "bytes": 89,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "89",
+    "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "GET/json-empty-query": {
+    "status": 200,
+    "bytes": 89,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "89",
+    "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "GET/json-empty-object": {
+    "status": 200,
+    "bytes": 89,
+    "ct": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "te": null,
+    "cl": "89",
+    "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+   },
+   "GET/json-good": {
+    "status": 200,
+    "bytes": 36,
+    "ct": "application/json",
+    "allow": null,
+    "te": "chunked",
+    "cl": null,
+    "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+   }
+  }
+ },
+ "passDisagreements": []
+}

@@ -1,0 +1,260 @@
+{
+ "search-execute": {
+  "status": 200,
+  "content_type": null,
+  "body": {
+   "data": {
+    "search": {
+     "edges": []
+    }
+   }
+  }
+ },
+ "search-total": {
+  "status": 200,
+  "content_type": null,
+  "body": {
+   "data": {
+    "search": {
+     "pageInfo": {
+      "hasNextPage": false
+     }
+    }
+   }
+  }
+ },
+ "coreWorkflows-execute": {
+  "status": 200,
+  "content_type": null,
+  "body": {
+   "data": {
+    "coreWorkflows": {
+     "edges": []
+    }
+   }
+  }
+ },
+ "readback-people": {
+  "status": 200,
+  "content_type": "application/json",
+  "body": {
+   "data": {
+    "people": {
+     "totalCount": 1
+    }
+   }
+  }
+ },
+ "readback-companies": {
+  "status": 200,
+  "content_type": "application/json",
+  "body": {
+   "data": {
+    "companies": {
+     "totalCount": 2
+    }
+   }
+  }
+ },
+ "_exec": [
+  {
+   "leg": "search",
+   "doc": "{ search { totalCount } }",
+   "body": {
+    "errors": [
+     {
+      "message": "Cannot query field \"totalCount\" on type \"SearchResultConnection\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "Field \"search\" argument \"searchInput\" of type \"String!\" is required, but it was not provided.",
+      "locations": [
+       {
+        "line": 1,
+        "column": 3
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "Field \"search\" argument \"limit\" of type \"Int!\" is required, but it was not provided.",
+      "locations": [
+       {
+        "line": 1,
+        "column": 3
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "leg": "search-args",
+   "doc": "{ search(filter: {ilike: \"zz-never\"}, first: 1) { totalCount } }",
+   "body": {
+    "errors": [
+     {
+      "message": "Field \"ilike\" is not defined by type \"ObjectRecordFilterInput\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 19
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "Unknown argument \"first\" on field \"Query.search\". Did you mean \"limit\"?",
+      "locations": [
+       {
+        "line": 1,
+        "column": 39
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "Cannot query field \"totalCount\" on type \"SearchResultConnection\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 51
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "Field \"search\" argument \"searchInput\" of type \"String!\" is required, but it was not provided.",
+      "locations": [
+       {
+        "line": 1,
+        "column": 3
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "Field \"search\" argument \"limit\" of type \"Int!\" is required, but it was not provided.",
+      "locations": [
+       {
+        "line": 1,
+        "column": 3
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "leg": "search-term",
+   "doc": "{ search(term: \"zz-never\") { totalCount } }",
+   "body": {
+    "errors": [
+     {
+      "message": "Unknown argument \"term\" on field \"Query.search\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 10
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "Cannot query field \"totalCount\" on type \"SearchResultConnection\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 30
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "Field \"search\" argument \"searchInput\" of type \"String!\" is required, but it was not provided.",
+      "locations": [
+       {
+        "line": 1,
+        "column": 3
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "Field \"search\" argument \"limit\" of type \"Int!\" is required, but it was not provided.",
+      "locations": [
+       {
+        "line": 1,
+        "column": 3
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "leg": "coreWorkflows",
+   "doc": "{ coreWorkflows(first: 1) { totalCount } }",
+   "body": {
+    "data": {
+     "coreWorkflows": {
+      "totalCount": 0
+     }
+    }
+   }
+  },
+  {
+   "leg": "answerToolCall",
+   "doc": "mutation { answerToolCall { __typename } }",
+   "body": {
+    "errors": [
+     {
+      "message": "Field \"answerToolCall\" argument \"input\" of type \"AnswerToolCallInput!\" is required, but it was not provided.",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

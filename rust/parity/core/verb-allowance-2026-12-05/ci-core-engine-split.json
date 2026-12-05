@@ -1,0 +1,822 @@
+{
+ "capturedAt": 1796437518,
+ "target": "http://127.0.0.1:3001",
+ "legs": {
+  "core/record-root": {
+   "doc": "query{ people { totalCount } }",
+   "sentLen": 43,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 36,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+    },
+    "PUT": {
+     "status": 200,
+     "bytes": 36,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+    },
+    "PATCH": {
+     "status": 200,
+     "bytes": 36,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+    },
+    "DELETE": {
+     "status": 200,
+     "bytes": 36,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+    }
+   }
+  },
+  "core/record-root-other": {
+   "doc": "query{ companies { totalCount } }",
+   "sentLen": 46,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 39,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"companies\":{\"totalCount\":2}}}"
+    },
+    "PUT": {
+     "status": 200,
+     "bytes": 39,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"companies\":{\"totalCount\":2}}}"
+    },
+    "PATCH": {
+     "status": 200,
+     "bytes": 39,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"companies\":{\"totalCount\":2}}}"
+    },
+    "DELETE": {
+     "status": 200,
+     "bytes": 39,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"companies\":{\"totalCount\":2}}}"
+    }
+   }
+  },
+  "core/record-root-args": {
+   "doc": "query{ people(first:1){ totalCount } }",
+   "sentLen": 51,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 36,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+    },
+    "PUT": {
+     "status": 200,
+     "bytes": 36,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+    },
+    "PATCH": {
+     "status": 200,
+     "bytes": 36,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+    },
+    "DELETE": {
+     "status": 200,
+     "bytes": 36,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+    }
+   }
+  },
+  "core/typename-only": {
+   "doc": "query{ __typename }",
+   "sentLen": 32,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 31,
+     "writer": "framework",
+     "allow": null,
+     "body": "{\"data\":{\"__typename\":\"Query\"}}"
+    },
+    "PUT": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "PATCH": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "DELETE": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    }
+   }
+  },
+  "core/unknown-root": {
+   "doc": "query{ zzzUnknownRoot { id } }",
+   "sentLen": 43,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 169,
+     "writer": "framework",
+     "allow": null,
+     "body": "{\"errors\":[{\"message\":\"Cannot query field \\\"zzzUnknownRoot\\\" on type \\\"Query\\\".\",\"locations\":[{\"line\":1,\"colum"
+    },
+    "PUT": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "PATCH": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "DELETE": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    }
+   }
+  },
+  "core/record-plus-typename": {
+   "doc": "query{ __typename people { totalCount } }",
+   "sentLen": 54,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 155,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"errors\":[{\"message\":\"This query cannot be executed as a single request. Please split it into separate querie"
+    },
+    "PUT": {
+     "status": 200,
+     "bytes": 155,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"errors\":[{\"message\":\"This query cannot be executed as a single request. Please split it into separate querie"
+    },
+    "PATCH": {
+     "status": 200,
+     "bytes": 155,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"errors\":[{\"message\":\"This query cannot be executed as a single request. Please split it into separate querie"
+    },
+    "DELETE": {
+     "status": 200,
+     "bytes": 155,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"errors\":[{\"message\":\"This query cannot be executed as a single request. Please split it into separate querie"
+    }
+   }
+  },
+  "core/typename-then-record": {
+   "doc": "query{ people { totalCount } __typename }",
+   "sentLen": 54,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 155,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"errors\":[{\"message\":\"This query cannot be executed as a single request. Please split it into separate querie"
+    },
+    "PUT": {
+     "status": 200,
+     "bytes": 155,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"errors\":[{\"message\":\"This query cannot be executed as a single request. Please split it into separate querie"
+    },
+    "PATCH": {
+     "status": 200,
+     "bytes": 155,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"errors\":[{\"message\":\"This query cannot be executed as a single request. Please split it into separate querie"
+    },
+    "DELETE": {
+     "status": 200,
+     "bytes": 155,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"errors\":[{\"message\":\"This query cannot be executed as a single request. Please split it into separate querie"
+    }
+   }
+  },
+  "core/record-bad-arg-type": {
+   "doc": "query{ people(first:\"x\"){ totalCount } }",
+   "sentLen": 55,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 208,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"first\\\" must be a number\",\"extensions\":{\"sub"
+    },
+    "PUT": {
+     "status": 200,
+     "bytes": 208,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"first\\\" must be a number\",\"extensions\":{\"sub"
+    },
+    "PATCH": {
+     "status": 200,
+     "bytes": 208,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"first\\\" must be a number\",\"extensions\":{\"sub"
+    },
+    "DELETE": {
+     "status": 200,
+     "bytes": 208,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"first\\\" must be a number\",\"extensions\":{\"sub"
+    }
+   }
+  },
+  "core/record-missing-arg": {
+   "doc": "query{ findManyCompanies { id } }",
+   "sentLen": 46,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 172,
+     "writer": "framework",
+     "allow": null,
+     "body": "{\"errors\":[{\"message\":\"Cannot query field \\\"findManyCompanies\\\" on type \\\"Query\\\".\",\"locations\":[{\"line\":1,\"co"
+    },
+    "PUT": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "PATCH": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "DELETE": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    }
+   }
+  },
+  "core/mutation-missing-args": {
+   "doc": "mutation{ destroyPerson }",
+   "sentLen": 38,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 211,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"destroyPerson\":null},\"errors\":[{\"message\":\"Missing required argument: \\\"id\\\" (UUID)\",\"extensions\":{\""
+    },
+    "PUT": {
+     "status": 200,
+     "bytes": 211,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"destroyPerson\":null},\"errors\":[{\"message\":\"Missing required argument: \\\"id\\\" (UUID)\",\"extensions\":{\""
+    },
+    "PATCH": {
+     "status": 200,
+     "bytes": 211,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"destroyPerson\":null},\"errors\":[{\"message\":\"Missing required argument: \\\"id\\\" (UUID)\",\"extensions\":{\""
+    },
+    "DELETE": {
+     "status": 200,
+     "bytes": 211,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"destroyPerson\":null},\"errors\":[{\"message\":\"Missing required argument: \\\"id\\\" (UUID)\",\"extensions\":{\""
+    }
+   }
+  },
+  "core/metadata-root-on-core": {
+   "doc": "query{ objects(paging:{first:1}){ edges{ node{ id } } } }",
+   "sentLen": 70,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 162,
+     "writer": "framework",
+     "allow": null,
+     "body": "{\"errors\":[{\"message\":\"Cannot query field \\\"objects\\\" on type \\\"Query\\\".\",\"locations\":[{\"line\":1,\"column\":8}],"
+    },
+    "PUT": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "PATCH": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "DELETE": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    }
+   }
+  },
+  "core/introspection-on-core": {
+   "doc": "query{ __schema { queryType { name } } }",
+   "sentLen": 53,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 52,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"__schema\":{\"queryType\":{\"name\":\"Query\"}}}}"
+    },
+    "PUT": {
+     "status": 200,
+     "bytes": 52,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"__schema\":{\"queryType\":{\"name\":\"Query\"}}}}"
+    },
+    "PATCH": {
+     "status": 200,
+     "bytes": 52,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"__schema\":{\"queryType\":{\"name\":\"Query\"}}}}"
+    },
+    "DELETE": {
+     "status": 200,
+     "bytes": 52,
+     "writer": "engine",
+     "allow": null,
+     "body": "{\"data\":{\"__schema\":{\"queryType\":{\"name\":\"Query\"}}}}"
+    }
+   }
+  },
+  "metadata/record-root": {
+   "doc": "query{ people { totalCount } }",
+   "sentLen": 43,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 161,
+     "writer": "framework",
+     "allow": null,
+     "body": "{\"errors\":[{\"message\":\"Cannot query field \\\"people\\\" on type \\\"Query\\\".\",\"locations\":[{\"line\":1,\"column\":8}],\""
+    },
+    "PUT": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "PATCH": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "DELETE": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    }
+   }
+  },
+  "metadata/record-root-other": {
+   "doc": "query{ companies { totalCount } }",
+   "sentLen": 46,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 164,
+     "writer": "framework",
+     "allow": null,
+     "body": "{\"errors\":[{\"message\":\"Cannot query field \\\"companies\\\" on type \\\"Query\\\".\",\"locations\":[{\"line\":1,\"column\":8}"
+    },
+    "PUT": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "PATCH": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "DELETE": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    }
+   }
+  },
+  "metadata/record-root-args": {
+   "doc": "query{ people(first:1){ totalCount } }",
+   "sentLen": 51,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 161,
+     "writer": "framework",
+     "allow": null,
+     "body": "{\"errors\":[{\"message\":\"Cannot query field \\\"people\\\" on type \\\"Query\\\".\",\"locations\":[{\"line\":1,\"column\":8}],\""
+    },
+    "PUT": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "PATCH": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "DELETE": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    }
+   }
+  },
+  "metadata/typename-only": {
+   "doc": "query{ __typename }",
+   "sentLen": 32,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 31,
+     "writer": "framework",
+     "allow": null,
+     "body": "{\"data\":{\"__typename\":\"Query\"}}"
+    },
+    "PUT": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "PATCH": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "DELETE": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    }
+   }
+  },
+  "metadata/unknown-root": {
+   "doc": "query{ zzzUnknownRoot { id } }",
+   "sentLen": 43,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 169,
+     "writer": "framework",
+     "allow": null,
+     "body": "{\"errors\":[{\"message\":\"Cannot query field \\\"zzzUnknownRoot\\\" on type \\\"Query\\\".\",\"locations\":[{\"line\":1,\"colum"
+    },
+    "PUT": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "PATCH": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "DELETE": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    }
+   }
+  },
+  "metadata/record-plus-typename": {
+   "doc": "query{ __typename people { totalCount } }",
+   "sentLen": 54,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 162,
+     "writer": "framework",
+     "allow": null,
+     "body": "{\"errors\":[{\"message\":\"Cannot query field \\\"people\\\" on type \\\"Query\\\".\",\"locations\":[{\"line\":1,\"column\":19}],"
+    },
+    "PUT": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "PATCH": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "DELETE": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    }
+   }
+  },
+  "metadata/typename-then-record": {
+   "doc": "query{ people { totalCount } __typename }",
+   "sentLen": 54,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 161,
+     "writer": "framework",
+     "allow": null,
+     "body": "{\"errors\":[{\"message\":\"Cannot query field \\\"people\\\" on type \\\"Query\\\".\",\"locations\":[{\"line\":1,\"column\":8}],\""
+    },
+    "PUT": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "PATCH": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "DELETE": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    }
+   }
+  },
+  "metadata/record-bad-arg-type": {
+   "doc": "query{ people(first:\"x\"){ totalCount } }",
+   "sentLen": 55,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 161,
+     "writer": "framework",
+     "allow": null,
+     "body": "{\"errors\":[{\"message\":\"Cannot query field \\\"people\\\" on type \\\"Query\\\".\",\"locations\":[{\"line\":1,\"column\":8}],\""
+    },
+    "PUT": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "PATCH": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "DELETE": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    }
+   }
+  },
+  "metadata/record-missing-arg": {
+   "doc": "query{ findManyCompanies { id } }",
+   "sentLen": 46,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 205,
+     "writer": "framework",
+     "allow": null,
+     "body": "{\"errors\":[{\"message\":\"Cannot query field \\\"findManyCompanies\\\" on type \\\"Query\\\". Did you mean \\\"findManyAgen"
+    },
+    "PUT": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "PATCH": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "DELETE": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    }
+   }
+  },
+  "metadata/mutation-missing-args": {
+   "doc": "mutation{ destroyPerson }",
+   "sentLen": 38,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 225,
+     "writer": "framework",
+     "allow": null,
+     "body": "{\"errors\":[{\"message\":\"Cannot query field \\\"destroyPerson\\\" on type \\\"Mutation\\\". Did you mean \\\"destroyViewSo"
+    },
+    "PUT": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "PATCH": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "DELETE": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    }
+   }
+  },
+  "metadata/metadata-root-on-core": {
+   "doc": "query{ objects(paging:{first:1}){ edges{ node{ id } } } }",
+   "sentLen": 70,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 87,
+     "writer": "framework",
+     "allow": null,
+     "body": "{\"data\":{\"objects\":{\"edges\":[{\"node\":{\"id\":\"fd6d81f2-32a9-4684-894d-e61e3293a37b\"}}]}}}"
+    },
+    "PUT": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "PATCH": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "DELETE": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    }
+   }
+  },
+  "metadata/introspection-on-core": {
+   "doc": "query{ __schema { queryType { name } } }",
+   "sentLen": 53,
+   "verbs": {
+    "POST": {
+     "status": 200,
+     "bytes": 52,
+     "writer": "framework",
+     "allow": null,
+     "body": "{\"data\":{\"__schema\":{\"queryType\":{\"name\":\"Query\"}}}}"
+    },
+    "PUT": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "PATCH": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    },
+    "DELETE": {
+     "status": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+    }
+   }
+  }
+ }
+}

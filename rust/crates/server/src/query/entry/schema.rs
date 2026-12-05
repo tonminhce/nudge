@@ -529,7 +529,6 @@ impl WorkspaceSchema {
         sdl.push_str("}\n\ntype Mutation {\n");
         sdl.push_str("  createFileUpload(filename: String!, size: Float!, fileFolder: String!, fieldMetadataId: String, fieldMetadataUniversalIdentifier: String): FileUploadTarget!\n");
         sdl.push_str("  completeFileUpload(fileId: String!): FileWithSignedUrl!\n");
-        sdl.push_str("  abortFileUpload(fileId: String!): Boolean!\n");
 
         for object in &self.objects {
             let type_name = pascal_case(&object.name_singular);
@@ -1816,9 +1815,8 @@ fn graphql_scalar(field_type: crate::metadata::flat::FieldMetadataType) -> &'sta
 
 pub const INTROSPECTION_FIELDS: [&str; 2] = ["__schema", "__type"];
 
-pub const CORE_FIELDS: [&str; 12] = [
+pub const CORE_FIELDS: [&str; 11] = [
     "currentUser",
-    "currentWorkspace",
     "workspaceMember",
     "workspaceMembers",
     "user",
@@ -1967,7 +1965,8 @@ mod tests {
         assert!(sdl.contains(
             "type FileWithSignedUrl {\n  id: UUID!\n  path: String!\n  size: Float!\n  createdAt: DateTime!\n  url: String!\n}"
         ));
-        assert!(sdl.contains("type Mutation {\n  createFileUpload(filename: String!, size: Float!, fileFolder: String!, fieldMetadataId: String, fieldMetadataUniversalIdentifier: String): FileUploadTarget!\n  completeFileUpload(fileId: String!): FileWithSignedUrl!\n  abortFileUpload(fileId: String!): Boolean!\n"));
+        assert!(sdl.contains("type Mutation {\n  createFileUpload(filename: String!, size: Float!, fileFolder: String!, fieldMetadataId: String, fieldMetadataUniversalIdentifier: String): FileUploadTarget!\n  completeFileUpload(fileId: String!): FileWithSignedUrl!\n"));
+        assert!(!sdl.contains("abortFileUpload"));
     }
 
     #[test]

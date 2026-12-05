@@ -1,0 +1,294 @@
+{
+ "capturedAt": 1796437370,
+ "target": "http://127.0.0.1:3001",
+ "document": "query{ people { totalCount } }",
+ "legs": {
+  "metadata GET": {
+   "status": 200,
+   "contentType": "application/json; charset=utf-8",
+   "contentLength": "89",
+   "transferEncoding": null,
+   "allow": "GET, POST",
+   "bytes": 89,
+   "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+  },
+  "metadata POST": {
+   "status": 200,
+   "contentType": "application/json; charset=utf-8",
+   "contentLength": "161",
+   "transferEncoding": null,
+   "allow": null,
+   "bytes": 161,
+   "body": "{\"errors\":[{\"message\":\"Cannot query field \\\"people\\\" on type \\\"Query\\\".\",\"locations\":[{\"line\":1,\"column\":8}],\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+  },
+  "metadata PUT": {
+   "status": 405,
+   "contentType": "application/json; charset=utf-8",
+   "contentLength": "107",
+   "transferEncoding": null,
+   "allow": "GET, POST",
+   "bytes": 107,
+   "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+  },
+  "metadata PATCH": {
+   "status": 405,
+   "contentType": "application/json; charset=utf-8",
+   "contentLength": "107",
+   "transferEncoding": null,
+   "allow": "GET, POST",
+   "bytes": 107,
+   "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+  },
+  "metadata DELETE": {
+   "status": 405,
+   "contentType": "application/json; charset=utf-8",
+   "contentLength": "107",
+   "transferEncoding": null,
+   "allow": "GET, POST",
+   "bytes": 107,
+   "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+  },
+  "metadata OPTIONS": {
+   "status": 204,
+   "contentType": null,
+   "contentLength": "0",
+   "transferEncoding": null,
+   "allow": null,
+   "bytes": 0,
+   "body": ""
+  },
+  "core GET": {
+   "status": 200,
+   "contentType": "application/json; charset=utf-8",
+   "contentLength": "89",
+   "transferEncoding": null,
+   "allow": "GET, POST",
+   "bytes": 89,
+   "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+  },
+  "core POST": {
+   "status": 200,
+   "contentType": "application/json",
+   "contentLength": null,
+   "transferEncoding": "chunked",
+   "allow": null,
+   "bytes": 36,
+   "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+  },
+  "core PUT": {
+   "status": 200,
+   "contentType": "application/json",
+   "contentLength": null,
+   "transferEncoding": "chunked",
+   "allow": null,
+   "bytes": 36,
+   "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+  },
+  "core PATCH": {
+   "status": 200,
+   "contentType": "application/json",
+   "contentLength": null,
+   "transferEncoding": "chunked",
+   "allow": null,
+   "bytes": 36,
+   "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+  },
+  "core DELETE": {
+   "status": 200,
+   "contentType": "application/json",
+   "contentLength": null,
+   "transferEncoding": "chunked",
+   "allow": null,
+   "bytes": 36,
+   "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+  },
+  "core OPTIONS": {
+   "status": 204,
+   "contentType": null,
+   "contentLength": "0",
+   "transferEncoding": null,
+   "allow": null,
+   "bytes": 0,
+   "body": ""
+  }
+ },
+ "verbLegs": {
+  "metadata verb-HEAD": {
+   "method": "HEAD",
+   "status": 405,
+   "contentType": "application/json; charset=utf-8",
+   "contentLength": "107",
+   "transferEncoding": null,
+   "allow": "GET, POST",
+   "etag": null,
+   "bytes": 0,
+   "body": ""
+  },
+  "metadata verb-TRACE": {
+   "method": "TRACE",
+   "status": 405,
+   "contentType": "application/json; charset=utf-8",
+   "contentLength": "107",
+   "transferEncoding": null,
+   "allow": "GET, POST",
+   "etag": null,
+   "bytes": 107,
+   "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+  },
+  "metadata verb-FROB": {
+   "method": "FROBNICATE",
+   "status": 400,
+   "contentType": null,
+   "contentLength": null,
+   "transferEncoding": null,
+   "allow": null,
+   "etag": null,
+   "bytes": 0,
+   "body": ""
+  },
+  "metadata PUT-no-body": {
+   "method": "PUT",
+   "status": 405,
+   "contentType": "application/json; charset=utf-8",
+   "contentLength": "107",
+   "transferEncoding": null,
+   "allow": "GET, POST",
+   "etag": null,
+   "bytes": 107,
+   "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+  },
+  "metadata PUT-empty-json": {
+   "method": "PUT",
+   "status": 405,
+   "contentType": "application/json; charset=utf-8",
+   "contentLength": "107",
+   "transferEncoding": null,
+   "allow": "GET, POST",
+   "etag": null,
+   "bytes": 107,
+   "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+  },
+  "metadata PUT-graphql-media": {
+   "method": "PUT",
+   "status": 405,
+   "contentType": "application/json; charset=utf-8",
+   "contentLength": "107",
+   "transferEncoding": null,
+   "allow": "GET, POST",
+   "etag": null,
+   "bytes": 107,
+   "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+  },
+  "metadata PUT-form-body": {
+   "method": "PUT",
+   "status": 405,
+   "contentType": "application/json; charset=utf-8",
+   "contentLength": "107",
+   "transferEncoding": null,
+   "allow": "GET, POST",
+   "etag": null,
+   "bytes": 107,
+   "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+  },
+  "metadata PATCH-mutation-shaped": {
+   "method": "PATCH",
+   "status": 405,
+   "contentType": "application/json; charset=utf-8",
+   "contentLength": "107",
+   "transferEncoding": null,
+   "allow": "GET, POST",
+   "etag": null,
+   "bytes": 107,
+   "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+  },
+  "core verb-HEAD": {
+   "method": "HEAD",
+   "status": 405,
+   "contentType": "application/json; charset=utf-8",
+   "contentLength": "107",
+   "transferEncoding": null,
+   "allow": "GET, POST",
+   "etag": null,
+   "bytes": 0,
+   "body": ""
+  },
+  "core verb-TRACE": {
+   "method": "TRACE",
+   "status": 405,
+   "contentType": "application/json; charset=utf-8",
+   "contentLength": "107",
+   "transferEncoding": null,
+   "allow": "GET, POST",
+   "etag": null,
+   "bytes": 107,
+   "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+  },
+  "core verb-FROB": {
+   "method": "FROBNICATE",
+   "status": 400,
+   "contentType": null,
+   "contentLength": null,
+   "transferEncoding": null,
+   "allow": null,
+   "etag": null,
+   "bytes": 0,
+   "body": ""
+  },
+  "core PUT-no-body": {
+   "method": "PUT",
+   "status": 405,
+   "contentType": "application/json; charset=utf-8",
+   "contentLength": "107",
+   "transferEncoding": null,
+   "allow": "GET, POST",
+   "etag": null,
+   "bytes": 107,
+   "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+  },
+  "core PUT-empty-json": {
+   "method": "PUT",
+   "status": 405,
+   "contentType": "application/json; charset=utf-8",
+   "contentLength": "107",
+   "transferEncoding": null,
+   "allow": "GET, POST",
+   "etag": null,
+   "bytes": 107,
+   "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+  },
+  "core PUT-graphql-media": {
+   "method": "PUT",
+   "status": 405,
+   "contentType": "application/json; charset=utf-8",
+   "contentLength": "107",
+   "transferEncoding": null,
+   "allow": "GET, POST",
+   "etag": null,
+   "bytes": 107,
+   "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+  },
+  "core PUT-form-body": {
+   "method": "PUT",
+   "status": 200,
+   "contentType": "application/json",
+   "contentLength": null,
+   "transferEncoding": "chunked",
+   "allow": null,
+   "etag": null,
+   "bytes": 36,
+   "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+  },
+  "core PATCH-mutation-shaped": {
+   "method": "PATCH",
+   "status": 200,
+   "contentType": "application/json",
+   "contentLength": null,
+   "transferEncoding": "chunked",
+   "allow": null,
+   "etag": null,
+   "bytes": 36,
+   "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+  }
+ },
+ "capturedAt2": 1796437388
+}
