@@ -1,0 +1,5 @@
+SEL AuthToken=[token expiresAt] WorkspaceUrlsAndId=[id] SendInvitations=[success errors]
+FRAME impersonate_nil_user keys=['code', 'subCode', 'userFriendlyMessage'] code=UNAUTHENTICATED subCode=USER_WORKSPACE_NOT_FOUND
+      message='User not found in workspace or impersonation not enabled'
+FRAME resendWorkspaceInvitation_nil keys=['code', 'userFriendlyMessage'] code=INTERNAL_SERVER_ERROR subCode=None
+      message='Invalid appToken'

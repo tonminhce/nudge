@@ -105,11 +105,13 @@ def roots_by_type(text):
     reading only the first makes a tabled type look unreachable when the schema really serves it.
     """
     out = {}
-    for marker in ("ROOT_FIELDS", "ROOT_TYPE_TEXTS"):
+    for marker, tag in (("ROOT_FIELDS", "validated"), ("ROOT_TYPE_TEXTS", "typed")):
         for root, ty in re.findall(
             r'\(\s*"([A-Za-z_][A-Za-z0-9_]*)"\s*,\s*"([^"]*)"\s*,?\s*\)', block(text, marker)
         ):
-            out.setdefault(unwrap(ty), []).append(f"{root}[{marker[0]}]")
+            # Both const names start with "ROOT_", so a marker[0] tag printed the same letter for
+            # both tables and the list read like twelve roots where there are six roots in two tables.
+            out.setdefault(unwrap(ty), []).append(f"{root}[{tag}]")
     return out
 
 

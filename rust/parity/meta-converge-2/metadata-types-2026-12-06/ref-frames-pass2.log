@@ -1,0 +1,10 @@
+SIG[resendWorkspaceInvitation] args={'appTokenId': 'String!'}
+SIG[impersonate] args={'userId': 'UUID!', 'workspaceId': 'UUID!'}
+SIG[stopImpersonation] args={}
+RET[Impersonate] fields= [('loginToken', 'AuthToken!'), ('workspace', 'WorkspaceUrlsAndId!')]
+PROBE mutation{ impersonate(userId: "00000000-0000-0000-0000-000000000000", workspaceId: "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2") { loginToken workspace } }
+FRAME impersonate keys=['code'] code=GRAPHQL_VALIDATION_FAILED subCode=None
+      message='Field "loginToken" of type "AuthToken!" must have a selection of subfields. Did you mean "loginToken { ... }"?'
+      raw= {"errors": [{"message": "Field \"loginToken\" of type \"AuthToken!\" must have a selection of subfields. Did you mean \"loginToken { ... }\"?", "locations": [{"line": 1, "column": 126}], "extensions": {"code": "GRAPHQL_VALIDATION_FAILED"}}, {"message": "Field \"workspace\" of type \"WorkspaceUrlsAnd
+PROBE2 mutation{ resendWorkspaceInvitation(appTokenId: "nobody@example.invalid") { id } }
+FRAME resend keys=['code'] code=GRAPHQL_VALIDATION_FAILED subCode=None message='Cannot query field "id" on type "SendInvitations".'

@@ -1195,3 +1195,132 @@ Carrier gap re-measured against the reference capture (`carrier-gap-after.txt`):
 `MISSING_REF_CARRIER_SLOTS` **13 -> 3**, with the residue named in section (j) — the two
 `MarketplaceAppRole.*` slots that need two more type declarations, and `Query.webhook` whose reference
 type is nullable and therefore couples to `root_declares_nullable_data`.
+
+## 2026-12-06 (l) the first real run of the carrier leg, and the four reference frames that settled CO-1
+
+`/tmp/mc-bm7-legs.log` was the first time `the_seven_auth_carriers_reach_the_rest_services_instead_of_the_stub_defaults`
+ever ran against a database: `RECREATE_RC=0`, `DBLEG_RC=101`, `FMT_CHECK_RC=0`, `CLIPPY_RC=0`, `PURE_RC=0`,
+`ERROR_LINES=0`. The red is a code verdict, not an environment event: no gate was live when the leg started
+(`GATE_AT_START_harness=0`), the failure line is `handlers.rs:9741`, and `GATE_AT_END_harness=2` records that BM7
+took the harness while the leg set was still running.
+
+The failing assert was my own:
+
+```
+assertion `left == right` failed: the reference names the refusal by its subCode:
+{"message":"User not found in workspace or impersonation not enabled",
+ "extensions":{"userFriendlyMessage":"User workspace not found.","code":"INTERNAL_SERVER_ERROR"}}
+  left: Null   right: "USER_WORKSPACE_NOT_FOUND"
+```
+
+That expected value was copied from the port's error constructor (`auth/workspace_lifecycle.rs:491`
+`AuthError::new(500, "USER_WORKSPACE_NOT_FOUND", …)`), i.e. it was **source-derived, not a reference frame** —
+the exact thing CO-1 was about. So the frame was measured instead of argued, read-only, on the reference's
+flat plane (`/tmp/mc-ref-impersonate{,2,3}.py`, `/tmp/mc-ref-frames.log`, `/tmp/mc-ref-frames2.log`).
+
+### The eight reference frames behind every carrier pin now in the test
+
+| document (payload invalid by construction) | `extensions` keys | `code` | `subCode` | `userFriendlyMessage` |
+| --- | --- | --- | --- | --- |
+| `impersonate(userId: nil)` | code, subCode, ufm | `UNAUTHENTICATED` | `USER_WORKSPACE_NOT_FOUND` | string `"User workspace not found."` |
+| `stopImpersonation` | code, subCode, ufm | `FORBIDDEN` | `FORBIDDEN_EXCEPTION` | string `"You do not have permission to perform this action."` |
+| `resendWorkspaceInvitation(appTokenId: nil)` | code, ufm | `INTERNAL_SERVER_ERROR` | **absent** | string `"There is an issue with your invitation. Please try again."` |
+| expired-token guard | code, subCode, ufm | `UNAUTHENTICATED` | `UNAUTHENTICATED` | **object** `{id: "z+7x/s", message: "You must be authenticated to perform this action."}` |
+| `verifyTwoFactorAuthenticationMethodForAuthenticatedUser(otp:"000000")` | code, subCode, ufm | `BAD_USER_INPUT` | `INVALID_OTP` | string `"Invalid verification code. Please try again."` |
+| `generateTwoFactorAuthenticationBackupCodes(otp:"000000")` | code, subCode, ufm | `BAD_USER_INPUT` | `STEP_UP_AUTHENTICATION_REQUIRED` | string `"Set up two-factor authentication before generating backup codes."` |
+| `generateTwoFactorAuthenticationRecoveryCode(userId: nil, otp:"000000")` | code, subCode, ufm | `BAD_USER_INPUT` | `STEP_UP_AUTHENTICATION_REQUIRED` | string `"Set up two-factor authentication on your own account before generating a recovery code."` |
+| `findWorkspaceInvitations` | — (no error) | — | — | `data` is a **list** of invitation rows |
+
+This is the per-frame rule stated with frames rather than adjectives: `subCode` is present for a named class
+and **absent** for `INTERNAL_SERVER_ERROR`; `userFriendlyMessage` is a string everywhere except the
+authentication guard, where it is an object with an `id`. Two of the eight frames carry no `subCode` and one
+carries the object form, so neither "always stamp it" nor "never stamp it" reproduces the reference — which
+is why the writer keeps `with_sub_code` per class.
+
+The reference was not written to. Row census around every probe, identical before and after:
+`users=76 user.updatedAt_max=2026-11-30 13:58:34.076169+00 userWorkspace=69
+userWorkspace.updatedAt_max=2026-11-30 13:58:34.095841+00 workspaces=67 appTokens=2634`.
+`activateWorkspace` was deliberately **not** re-probed on the reference: its payload
+(`displayName: "Carrier Test"`) is not invalid by construction, so firing it would be a violation even if it
+turned out to refuse.
+
+### The port side, measured on a lane server rather than through a db_test
+
+BM7 held the harness, so the port frames came from this lane's own server booted against `nudge_ui_parity`
+on `:3097` (`/tmp/mc-boot-port.sh`, `/tmp/mc-port-frames.log`) — never `nudge_workspace_test`, never
+`test-workspace.sh`. Booting needed the tracked secret picker: `nudge_app_secret_env` in `pg-shared.sh`
+returned `/tmp/acs-lane.env`; signing in with the secret in this lane's own env file answers
+`no encryption key matches the envelope key id`, which reads as a product bug and is not one.
+
+Before the fix, three of the eight frames diverged:
+
+| document | reference | port | delta |
+| --- | --- | --- | --- |
+| `impersonate` | `UNAUTHENTICATED` + `subCode=USER_WORKSPACE_NOT_FOUND` | `INTERNAL_SERVER_ERROR`, no `subCode` | class name dropped by `from_auth_error`'s catch-all |
+| the three 2FA frames | `BAD_USER_INPUT` + `subCode=INVALID_OTP`/`STEP_UP_AUTHENTICATION_REQUIRED` | `INTERNAL_SERVER_ERROR`, no `subCode`, ufm `"An error occurred."` | same catch-all |
+| `findWorkspaceInvitations` | a list of rows | `{"id":null,"email":null,"roleId":null,"expiresAt":null}` | the carrier returned the REST **envelope** |
+| `stopImpersonation`, `resendWorkspaceInvitation`, expired-token | — | — | already byte-identical |
+
+`from_auth_error` had arms for `UNAUTHENTICATED`, `FORBIDDEN_EXCEPTION|USER_ALREADY_EXISTS`,
+`USER_NOT_FOUND|WORKSPACE_NOT_FOUND`, `INVALID_INPUT` and the two `TWO_FACTOR_*` codes, so
+`USER_WORKSPACE_NOT_FOUND`, `INVALID_OTP` and `STEP_UP_AUTHENTICATION_REQUIRED` fell through to
+`_ => Self::internal(message)` and lost their names — `grep -c with_sub_code` still reads 7 in `api.rs`
+because the fix **adds classes to that table**, it does not strip the stamping. The coordinator's count was
+right and the reading of it was not: the seven sites are per-class arms, and the bug was three missing arms,
+not one blanket stamp.
+
+### Live type census on the served schema, not the source tables
+
+`PORT_TYPE_CENSUS introspectable=12/12` — every one of the eleven plus `McpServerTool`, read back with
+`query{ __type(name: "X"){ name kind fields { name } } }` against `:3097`:
+`EnqueuedJob` 2 fields, `EventLogPageInfo` 2, `MarketplaceAppRoleFieldPermission` 5,
+`MarketplaceAppRoleObjectPermission` 6, `MetadataEvent` 5, `ObjectRecordEvent` 6,
+`ObjectRecordEventProperties` 4, `ObjectRecordEventWithQueryIds` 2, `PermissionFlag` 10,
+`UpsertRowLevelPermissionRulesResult` 3, `Webhook` 10, `McpServerTool` 4
+(`annotations, description, inputSchema, name`), and `PORT_FIELD McpServer.tools -> [McpServerTool!]!`.
+
+### The same eight documents after the fix, and a correction to section (h)
+
+`/tmp/mc-after-measure.log`: `BUILD_RC=0`, `CLIPPY_RC=0`, boot on the new binary (`LISTENING_after=2s`),
+`TOKEN_RC=0`, `AFTER_RC=0`. Re-measured on `:3097` (`port-frames-after.log` tracked here as
+`/tmp/mc-port-frames-after.log` → `rust/parity/.../metadata-types-2026-12-06/`), then diffed row for row
+against the tracked capture by `mc-frames-two-sided.py` → `frames-two-sided.txt`:
+
+```
+impersonate_nil_user: MATCH keys=['code','subCode','userFriendlyMessage'] code=UNAUTHENTICATED
+stopImpersonation_not_impersonating: MATCH ... code=FORBIDDEN
+resendWorkspaceInvitation_nil_appToken: MATCH keys=['code','userFriendlyMessage'] code=INTERNAL_SERVER_ERROR
+verify2fa_bad_otp: MATCH ... code=BAD_USER_INPUT
+generate2fa_backup_codes_bad_otp: MATCH ... code=BAD_USER_INPUT
+generate2fa_recovery_code_nil_user: MATCH ... code=BAD_USER_INPUT
+findWorkspaceInvitations: MATCH keys=[] code=None        # data = {"findWorkspaceInvitations": []}
+TWO_SIDED_FRAME_FAILS=0
+```
+
+Product changes, each one anchored to a frame in the table above:
+- `metadata/api.rs`: `USER_WORKSPACE_NOT_FOUND` joins the `USER_NOT_FOUND | WORKSPACE_NOT_FOUND` arm, and
+  `INVALID_OTP | STEP_UP_AUTHENTICATION_REQUIRED` join the `INVALID_INPUT` arm. Both were falling to
+  `_ => Self::internal(message)`, which is why the frames carried no `subCode` at all.
+- `metadata/api/handlers.rs`: `auth_friendly_message` gains `INVALID_OTP`; a new `step_up_refusal(error,
+  friendly)` (the same shape as the existing `sso_exchange_refusal`) overrides the step-up text per calling
+  root, because the reference stamps two different friendly messages under one class; and
+  `find_workspace_invitations_root` / `activate_workspace_root` unwrap their REST envelopes.
+
+Correction to section (h): it recorded that "two frames carry `userFriendlyMessage` as an OBJECT
+(`z+7x/s`, `t7SpQO`) where the port ships a STRING". Measured on the served plane, that is only true of the
+**resolver-level** `auth_graphql_error` re-render. A request that arrives with an unverifiable bearer takes
+the guard path and the port emits the object, byte-for-byte the reference's frame:
+
+```
+port  : top_keys=['errors'] message="Token invalid."
+        extensions={"code":"UNAUTHENTICATED","subCode":"UNAUTHENTICATED",
+                    "userFriendlyMessage":{"id":"z+7x/s","message":"You must be authenticated to perform this action."}}
+ref   : identical
+```
+
+`metadata/api.rs:1671 a_rejected_bearer_token_keeps_the_descriptor_shaped_friendly_message` and
+`:1688 an_unverifiable_jwt_shape_carries_the_reference_error_occurred_descriptor` already pin that object,
+so the residual is the string rendering inside a carrier, not the served envelope. Leg 8's comment in the DB
+test was reworded for the same reason: the port's *no bearer at all* frame
+(`message: "Missing authentication token"`, string friendly message) has no reference counterpart, because
+the reference's middleware refuses before any resolver runs — it is a port-internal frame, not a divergence.
