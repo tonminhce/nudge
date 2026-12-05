@@ -201,12 +201,25 @@ two child-text legs. That is why the family is worth fixing before anything else
   reference's table container, so its text leg contains CSS source. A port without runtime style
   injection cannot match that text, and matching it would mean shipping a fake stylesheet element.
   Filed as a mechanism divergence.
-- **created-by-cell-value** — belongs to the fixture owner (`rust/tools/seed-parity-fixture.py`): the
-  seeded person carried a created-by actor on the port and none on the reference. Batch BA (`d4dcf37d`)
-  changed that seed to the reference's shape (`createdByName = ''` with an `on conflict do update`), so
-  this row is expected to close on the merged tree; it stays listed until the post-merge capture shows
-  what the port's cell actually reads (an empty creator may render as nothing rather than the
-  reference's "-").
+- **created-by-cell-value** — belongs to the fixture owner (`rust/tools/seed-parity-fixture.py`). Read-only
+  census on the two live databases today (port `nudge_ui_parity` / `workspace_arolhryth7zrh8shtzk5jhv0w`,
+  reference `twenty_ref` / `workspace_17jjf9u2w16ju9hkk0noxopgi`, one person row each): the port carries
+  `createdByName='System'` with `createdByWorkspaceMemberId` NULL, the reference carries
+  `createdByName IS NULL` (not the empty string) with the member SET, both `source=MANUAL`. So the value
+  this family measures is data, and the port's database has not been re-seeded since the fixture patch —
+  the row survives until a seed runs against `nudge_ui_parity`.
+  Mechanism, read from source and testable before the run: the port's ACTOR cell takes
+  `non_empty_string(value["name"])` (`rust/crates/front-core/src/record_fields.rs:448`, and
+  `non_empty_string` at `:673` filters `""` to `None`), so an empty name and a NULL name are the same
+  input to the renderer, and the empty chip is pinned to the reference's dash at
+  `rust/crates/front-app/src/record_index.rs:6915` (`>-</span>`). Prediction, stated before measuring: a
+  re-seed with the patched fixture closes this family to 0 legs whether it writes `''` or `NULL`. If the
+  post-seed capture still shows anything but the dash, the renderer is the divergence and it moves into
+  this lane's file, not the fixture.
+  The instrument could not have measured this on its own: `measure-ui-parity.sh` never seeded
+  `nudge_ui_parity` (only `measure-batch-ledger.sh:199` did), so the run now carries a
+  `UI_PRE_RUN_CMD` hook that executes between the port boot and the first scenario with
+  `NUDGE_PORT_ORIGIN` pointed at this lane's port.
 
 <!-- END GENERATED ui-parity-diff -->
 

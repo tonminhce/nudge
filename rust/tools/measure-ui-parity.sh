@@ -261,6 +261,16 @@ esac
 
 mkdir -p "$OUT"
 
+# A re-seed has to land between the boot and the first scenario: seed-parity-fixture.py speaks GraphQL
+# to the live origin, and the row legs only score whatever person rows exist at capture time. Without
+# this hook a fixture change cannot be measured by this instrument at all — it only reads a database
+# somebody else seeded.
+if [ -n "${UI_PRE_RUN_CMD:-}" ]; then
+  say "UI_PRE_RUN_BEGIN"
+  NUDGE_PORT_ORIGIN="http://127.0.0.1:$PORT" sh -c "$UI_PRE_RUN_CMD" >> "$LOG" 2>&1
+  say "UI_PRE_RUN_RC=$?"
+fi
+
 # One node process per scenario: ui-parity-scenarios.mjs:335 runs its list in a bare loop, so a
 # scenario whose prepare step throws kills every scenario after it. The first trial lost `objects`
 # that way — `toast` threw on the port side and the run reported 3/5 with no reason attached. Separate
