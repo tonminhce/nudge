@@ -1,0 +1,62 @@
+# Ledger rows proposed by the coverage census — 2026-12-05
+
+These follow the ledger open-task convention. One row per divergence, with the port
+`file:line` anchor and BOTH capture paths (reference + port) under
+`rust/parity/coverage-census-2026-12-05/`. The coordinator splices these into
+`rust/UI_PARITY.md` — the census does not edit that file.
+
+State legend: `OPEN` = a measured two-sided difference that needs product work to close;
+`OPEN-EVIDENCE` = a measured difference whose fix may be a fixture/seed or a client-side
+decision rather than a wire change.
+
+| # | state | measured divergence | anchor | who can close it |
+| --- | --- | --- | --- | --- |
+| CC-1 | OPEN | MCP_TOOL step dispatch — port returns its own `MCP_TOOL_DISABLED_MESSAGE` through the `run_mcp_tool` early-return; the reference falls through the action factory to a `INVALID_STEP_TYPE` throw for a disabled step | `rust/crates/server/src/workflow/actions/live.rs:1116` → `:368-410` (pin `:1741`) | meta-workflow (engine) lane — decide whether a disabled MCP_TOOL step should throw like the reference factory or keep the disabled-message |
+| CC-2 | OPEN | `McpServerTool` GraphQL type is present on the reference metadata plane and **absent** on the port metadata plane | `rust/crates/server/src/metadata/api/selection.rs` (no `McpServerTool` type spec) | meta-workflow (AI/MCP) lane — add the `McpServerTool` object to the metadata schema |
+| CC-3 | OPEN | `mcpServers` query when the AI feature is OFF: reference answers `FORBIDDEN`, port answers `[]` (empty list, field resolved) | `rust/crates/server/src/metadata/api/selection.rs:4222` (`mcpServers`), service gate `:4810` | meta-workflow (AI/MCP) lane — gate `mcpServers` with a forbidden error when the flag is off, not an empty list |
+| CC-4 | OPEN | Command-menu results listbox semantics — port emits `role=listbox` on `#command-menu-results` and `role=option` rows with label "Commands and records"; the reference emits plain buttons with no listbox/option roles | `rust/crates/front-app/src/command_menu.rs:1243` (`aria-label="Commands and records"`, role listbox/option) | frontend/UI (command-menu) lane — either drop the roles to match the reference or record them as an intentional a11y improvement |
+| CC-5 | OPEN | Record side-panel interaction — port opens an in-page `aside[role=dialog][aria-label="Record details"]` on a row click; the reference navigates to the full record page | `rust/crates/front-app/src/side_panel.rs:1041` (`aside.record-side-panel[role=dialog]`, resizer `:1083`) | frontend/UI (records) lane — confirm the intended UX; if the reference is the contract, row click should navigate instead of opening the side panel |
+| CC-6 | OPEN | Create-record affordance — port renders a `.record-table-add-new` toolbar button that opens a `record-create-panel[role=dialog]`; the reference has no toolbar Add-New button (creates inline/via command menu) | `rust/crates/front-app/src/record_index.rs:1812` (button), `:5236` (dialog), form `:5290` | frontend/UI (records) lane — decide whether the explicit Add-New button is a required feature or should match the reference |
+| CC-7 | OPEN | Text caret color — port caret resolves `rgb(0,0,0)`; the reference caret resolves `color(display-p3 0.2 0.2 0.2)` | `rust/crates/front-app/src/command_menu.rs` input caret color (computed style) | frontend/design-token lane — align the caret color token to the reference |
+| CC-8 | OPEN-EVIDENCE | `/home` shell — port renders the home page with an **empty document title**; the reference sets a title on the same route | `rust/crates/front-app/src/app.rs` (`/home` route), `views/mod.rs:682` | frontend/UI (shell) lane — set a home page title to match the reference |
+| CC-9 | OPEN | Settings route resolution — `/settings/communications` is in the port `SettingsSection` enum but its content falls through to the first allowed section (Profile); the reference serves this surface at `/settings/emails` | `rust/crates/front-app/src/settings.rs:110-115` (`resolve_settings_section` fallback), slug list `rust/crates/front-core/src/access_context.rs` | frontend/UI (settings) lane — fix the `communications` section resolver (or rename the slug to `emails`) so the route renders its own content |
+
+## Newly measured this block (reach-expansion) — NOT divergences, closures
+
+- **`WorkflowRunStatusEnum` now measured-equal**: reference core plane (live `/graphql`)
+  = ENUM with 7 values `NOT_STARTED, RUNNING, COMPLETED, FAILED, ENQUEUED, STOPPING, STOPPED`
+  (`workflow/reach-final.json`, `workflow/reach-deep.json`); port core = same 7
+  (`rust/crates/server/src/query/entry/graphql.rs:8105-8112` + pin `:8756-8766`; filter
+  `schema.rs:1425`). Settles the run-status NOT-MEASURED row without product work.
+- **Reference action types actually exposed = 23**, matching the port registry exactly
+  (`workflow/reach-actiontypes-ref.json`). The `WorkflowActionType` enum is a **metadata-plane**
+  type (core `/graphql` __type returns null; `/metadata` returns the 23).
+- **Skill roots parity**: reference metadata skill roots =
+  `activateSkill, createSkill, deactivateSkill, deleteSkill, skill, skills, updateSkill` — same
+  set the port registers (`mcp-ai/ref-roots-full.json`). Measured-equal.
+- **Agent ORM family present on the port**: the reference core plane exposes 21 agent roots
+  (`agentChatThread(s)`, `agentMessage(s)`, `agentMessagePart(s)`, `agentMessageReaction(s)`,
+  `agentTurn(s)`, `agentChatThreadParticipant(s)`, `agentChatThreadTarget(s)` + GroupBy);
+  the port declares the same entities as standard objects
+  (`rust/crates/server/src/standard_objects/definitions.rs`), which the core plane turns into the
+  equivalent ORM roots. Not a divergence.
+- **Settings have no server-side surface**: `settings`/`settingsByWorkspace`/`SettingsSection`
+  do not appear in either reference plane (`workflow/reach-final.json`). The port `SettingsSection`
+  enum is a pure frontend construct, so there is no additional reference settings screen to census
+  beyond the client routes already covered in Tier 4.
+
+## Classification of the remaining not-measured items (ask #2)
+
+| item | settles without product change? | non-mutating measurement path |
+| --- | --- | --- |
+| Per-step Handlebars/variable resolution | **No — needs the dry-run-endpoint decision.** Both sides are dotted-path brace resolvers (`template.rs:96` vs twenty-shared `resolveInput`); per-step output only exists inside a real run, which the read-only reference cannot produce. | A port-side dry-run endpoint whose rendered step output is compared against the reference's already-captured behaviour — OR publish the port resolver contract as source-derived (clearly labelled, not a wire parity). |
+| MCP_TOOL step execution semantics | **No — needs the same product decision.** Executing an MCP_TOOL step opens an outbound client to a real MCP server; triggering it mutates external state and the reference is read-only. | Dry-run endpoint that reports the resolved tool call without dispatch, compared to a captured reference trace; otherwise keep as source-derived contract. |
+| Pixel / screenshot comparison (all Tier 3) | **Yes — tooling gap, not product.** | Re-attempt with the in-app Browser panel attached (`NATIVE_BROWSER_VIEWPORT_UNAVAILABLE` blocked capture); DOM + computed-style + bounding rects are already two-sided. No code change needed. |
+| `/home` empty title (CC-8) | **Yes — client-side decision.** | Already captured two-sided; closing it is a title-set edit, not a measurement. |
+| Toast item DOM / reference live snackbar | **Yes — non-mutating trigger exists.** | Fire a clipboard-only action (e.g. copy-record-link) that shows a toast without writing a row, then capture the item node on both sides; region contract is already measured-equal. |
+| Port dashboard id (Tier 4) | **Yes — fixture seed, not product.** | Read an existing dashboard record id via a non-mutating query and navigate to it; the dashboard route renders once a valid id is supplied. |
+
+Net: of the original 5 not-measured, **run-status now settles (measured-equal)**; **2 remain
+blocked on the dry-run-endpoint product decision** (Handlebars per-step, MCP_TOOL execution);
+**2 are non-mutating measurement gaps** (pixel capture via an attached viewport, dashboard id via an
+existing-record read) that need no product change.
