@@ -1,7 +1,8 @@
 {
-  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
-  "capturedAt": "2026-12-05T05:45:02.365Z",
+  "origin": "http://127.0.0.1:3001",
+  "capturedAt": "2026-12-05T11:57:21.434Z",
   "url": "/objects/people",
+  "bodyText": "You need to enable JavaScript to run this app. MMy WorkspaceHomeSettingsOpenedPeopleWorkspaceProbesPeopleAll People· 1 FilterSortOptions[id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-0 { width: var(--record-table-column-field-0); min-width: var(--record-table-column-field-0); max-width: var(--record-table-column-field-0); } [id=\"record-table-people-53",
   "headerLabels": [
     "",
     "",
@@ -38,13 +39,16 @@
       "fontFamily": "Inter, sans-serif",
       "fontSize": "13px",
       "fontWeight": "400",
-      "color": "color(display-p3 0.2 0.2 0.2)",
-      "background": "color(display-p3 1 1 1)",
+      "color": "color(display-p3 0.922 0.922 0.922)",
+      "background": "color(display-p3 0.09 0.09 0.09)",
       "whiteSpace": "normal",
       "textAlign": "left",
       "padding": "0px"
     },
-    "html": "<div class=\"table-cell record-table-column-field-2 s1e51d2w\"><div class=\"record-table-cell-content s1w973iz\" data-read-only=\"true\" id=\"record-table-cell-people-538996b0-c9a9-5aa3-984b-d089e618e53e-2-bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\" data-record-table-col=\"2\" data-record-table-record-id=\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\" style=\"--s1w973iz-0: default; --s1w973iz-1: color(display-p3 .988 .988 .988); --s1w973iz-2: 0px; --s1w973iz-3: color(display-p3 .4 .4 .4); --s1w973iz-4: 1px solid color(display-p3 .922 .922 .922);\"><div class=\"record-table-cell-display s1efidhj\" data-testid=\"editable-ce"
+    "html": "<div class=\"table-cell record-table-column-field-2 s1e51d2w\"><div class=\"record-table-cell-content s1w973iz\" data-read-only=\"true\" id=\"record-table-cell-people-538996b0-c9a9-5aa3-984b-d089e618e53e-2-bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\" data-record-table-col=\"2\" data-record-table-record-id=\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\" style=\"--s1w973iz-0: default; --s1w973iz-1: color(display-p3 .106 .106 .106); --s1w973iz-2: 0px; --s1w973iz-3: color(display-p3 .702 .702 .702); --s1w973iz-4: 1px solid color(display-p3 .133 .133 .133);\"><div class=\"record-table-cell-display s1efidhj\" data-testid=\"editable-cell-display-mode\"><div class=\"sx4wx53\"><div data-size=\"sm\" data-variant=\"plain\" data-color=\"primary\" data-shape=\"square\" data-weight=\"regular\" data-truncate=\"\" class=\"_chip_i928o_1\"><span data-size=\"sm\" data-shape=\"circle\" class=\"_root_1bbob_1\" style=\"--tw-avatar-color: color(display-p3 .506 .506 .506); --tw-avatar-background: color(display-p3 1 1 1/.059); --tw-avatar-border: none;\"><span aria-hidden=\"true\" class=\"_fallback_1bbob_107\">-</span></span><span dir=\"auto\" class=\"_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24 _label_i928o_29\"> </span></div></div></div></div></div>",
+    "labelText": null,
+    "labelCount": 0,
+    "avatarFallback": null
   },
   "rowCells": [
     {
@@ -140,12 +144,44 @@
       "fontFamily": "Inter, sans-serif",
       "fontSize": "13px",
       "fontWeight": "400",
-      "color": "color(display-p3 0.2 0.2 0.2)",
-      "background": "color(display-p3 1 1 1)",
+      "color": "color(display-p3 0.922 0.922 0.922)",
+      "background": "color(display-p3 0.09 0.09 0.09)",
       "whiteSpace": "normal",
       "textAlign": "left",
       "padding": "0px"
     },
-    "html": "<div class=\"table-cell-0-0 record-table-column-field-0 s1bg8n06\" style=\"--s1bg8n06-0: color(display-p3 1 1 1); --s1bg8n06-1: color(display-p3 .945 .945 .945); --s1bg8n06-2: 1px solid color(display-p3 .945 .945 .945); --s1bg8n06-3: color(display-p3 .2 .2 .2); --s1bg8n06-4: 8;\"><div class=\"record-table-cell-content s1w973iz\" id=\"record-table-cell-people-538996b0-c9a9-5aa3-984b-d089e618e53e-0-bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\" data-record-table-col=\"0\" data-record-table-record-id=\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\" data-click-outside-id=\"record-chip-click-outside-id\" style=\"--s1w973iz-0: po"
-  }
+    "html": "<div class=\"table-cell-0-0 record-table-column-field-0 s1bg8n06\" style=\"--s1bg8n06-0: color(display-p3 .09 .09 .09); --s1bg8n06-1: color(display-p3 .114 .114 .114); --s1bg8n06-2: 1px solid color(display-p3 .114 .114 .114); --s1bg8n06-3: color(display-p3 .922 .922 .922); --s1bg8n06-4: 8;\"><div class=\"record-table-cell-content s1w973iz\" id=\"record-table-cell-people-538996b0-c9a9-5aa3-984b-d089e618e53e-0-bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\" data-record-table-col=\"0\" data-record-table-record-id=\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\" data-click-outside-id=\"record-chip-click-outside-id\" style=\"--s1w973iz-0: pointer; --s1w973iz-1: unset; --s1w973iz-2: unset; --s1w973iz-3: unset; --s1w973iz-4: unset;\"><div class=\"record-table-cell-display s1efidhj\" data-testid=\"editable-cell-display-mode\"><div class=\"sx4wx53\"><span class=\"l1ms3w10\"><a href=\"/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed?viewId=538996b0-c9a9-5aa3-984b-d089e618e53e\" data-click-outside-id=\"link-chip-click-outside-id\" data-size=\"sm\" data-variant=\"soft\" data-color=\"primary\" data-shape=\"square\" data-weight=\"regular\" data-clickable=\"\" data-truncate=\"\" class=\"_chip_i928o_1\" style=\"--tw-chip-max-width: 210px;\"><span data-size=\"sm\" data-shape=\"circle\" class=\"_root_1bbob_1\" style=\"--tw-avatar-color: color(display-p3 .757 .919 .962); --tw-avatar-background: color(display-p3 .063 .216 .277); --tw-avatar-border: none;\"><span aria-hidden=\"true\" class=\"_fallback_1bbob_107\">B</span></span><span dir=\"auto\" class=\"_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24 _label_i928o_29\">Bob Diaz</span></a></span></div><",
+    "labelText": null,
+    "labelCount": 0,
+    "avatarFallback": null
+  },
+  "inputs": [
+    {
+      "tag": "INPUT",
+      "type": "checkbox",
+      "className": "",
+      "placeholder": null,
+      "color": "rgb(255, 255, 255)",
+      "caretColor": "rgb(255, 255, 255)",
+      "visible": true
+    },
+    {
+      "tag": "INPUT",
+      "type": "checkbox",
+      "className": "",
+      "placeholder": null,
+      "color": "rgb(255, 255, 255)",
+      "caretColor": "rgb(255, 255, 255)",
+      "visible": true
+    },
+    {
+      "tag": "INPUT",
+      "type": "file",
+      "className": "scmhdsd",
+      "placeholder": null,
+      "color": "color(display-p3 0.922 0.922 0.922)",
+      "caretColor": "color(display-p3 0.922 0.922 0.922)",
+      "visible": false
+    }
+  ]
 }

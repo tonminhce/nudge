@@ -196,6 +196,21 @@ mod tests {
     }
 
     #[test]
+    fn the_caret_draws_in_the_reference_primary_font_colour() {
+        let shared = include_str!("../assets/style.css");
+        assert!(
+            shared.contains("input, textarea { caret-color: var(--t-font-color-primary); }"),
+            "the reference caret reads color(display-p3 0.2 0.2 0.2), the primary font colour: {shared}"
+        );
+        for tokens in [
+            include_str!("../assets/tokens-light.css"),
+            include_str!("../assets/tokens-dark.css"),
+        ] {
+            assert!(tokens.contains("--t-font-color-primary: color(display-p3 "));
+        }
+    }
+
+    #[test]
     fn the_boot_shell_paints_the_body_with_the_tertiary_token_of_each_scheme() {
         fn declaration(css: &str, name: &str) -> String {
             css.split(name)

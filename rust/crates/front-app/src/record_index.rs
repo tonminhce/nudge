@@ -5598,6 +5598,34 @@ mod tests {
         }
     }
 
+    fn rendered_text(html: &str) -> String {
+        let characters: Vec<char> = html.chars().collect();
+        let mut text = String::new();
+        let mut index = 0;
+        while index < characters.len() {
+            if characters[index] != '<' {
+                text.push(characters[index]);
+                index += 1;
+                continue;
+            }
+            if characters[index..].starts_with(&['<', '!', '-', '-']) {
+                index = match characters[index..]
+                    .iter()
+                    .position(|character| *character == '>')
+                {
+                    Some(offset) => index + offset + 1,
+                    None => characters.len(),
+                };
+                continue;
+            }
+            while index < characters.len() && characters[index] != '>' {
+                index += 1;
+            }
+            index += 1;
+        }
+        text
+    }
+
     #[test]
     fn preferred_view_uses_selected_then_stored_then_index_and_rejects_foreign_ids() {
         let object = ObjectMetadata {
@@ -6917,7 +6945,7 @@ mod tests {
     }
 
     #[test]
-    fn a_whitespace_only_actor_name_falls_to_the_dash_like_an_absent_one() {
+    fn a_created_by_cell_keeps_a_whitespace_only_actor_name_raw() {
         let owner = Owner::default();
         let html = owner.with(|| {
             let blank = serde_json::json!({
@@ -6938,7 +6966,11 @@ mod tests {
             )
         });
         assert!(html.1.contains(">Ada Byron<"), "{}", html.1);
-        assert!(!html.0.contains(">  <"), "{}", html.0);
+        assert!(
+            html.0.contains(">  <"),
+            "the reference keeps the actor name raw: {}",
+            html.0
+        );
         assert!(html.0.contains(">-</span>"), "{}", html.0);
         assert!(
             html.0.contains("var(--t-font-color-tertiary)")
@@ -6949,9 +6981,9 @@ mod tests {
     }
 
     #[test]
-    fn a_created_by_cell_renders_the_dash_without_a_blank_actor_name() {
+    fn a_created_by_cell_renders_the_dash_and_the_raw_actor_name() {
         let owner = Owner::default();
-        owner.with(|| {
+        let html = owner.with(|| {
             let blank = record_table_cell(
                 metadata_field("createdBy", "ACTOR"),
                 serde_json::json!({
@@ -6962,10 +6994,6 @@ mod tests {
             )
             .into_view()
             .to_html();
-            assert!(
-                blank.contains(">-</span>"),
-                "a blank actor renders the dash: {blank}"
-            );
             let named = record_table_cell(
                 metadata_field("createdBy", "ACTOR"),
                 serde_json::json!({
@@ -6976,11 +7004,19 @@ mod tests {
             )
             .into_view()
             .to_html();
-            assert!(
-                named.contains("> Parity Probe <"),
-                "the reference renders the actor name raw, spaces included: {named}"
-            );
+            (blank, named)
         });
+        assert_eq!(
+            rendered_text(&html.0),
+            "- ",
+            "the reference's cell is the dash plus the raw actor name: {}",
+            html.0
+        );
+        assert!(
+            html.1.contains("> Parity Probe <"),
+            "the reference renders the actor name raw, spaces included: {}",
+            html.1
+        );
     }
 
     #[test]

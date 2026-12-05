@@ -7000,7 +7000,6 @@ tag, text, attributes, `getBoundingClientRect`, a computed-style map, first-leve
 svg, and `document.getAnimations()`.
 
 
-
 > Splice **this file's** marked region into `rust/UI_PARITY.md`. Each capture dir also carries a raw
 > instrument-written `ui-parity-block.md` with the same marker pair: the per-scenario table with the
 > landed route, the DOM/screenshot fingerprints and the verdict the detector reached for that single run.
@@ -7270,7 +7269,6 @@ That sums to 20, which is the artifact's `differenceCount`, and the `password` (
   `NUDGE_PORT_ORIGIN` pointed at this lane's port.
 
 
-
 ## Actor re-measurement on `87b286d0` (`parity/ui-tier/2026-12-05-87b286d0-actor`)
 
 Same instrument, one scenario (`objects`), plus the two actor legs the r2 capture never had. Stamps from
@@ -7301,9 +7299,10 @@ row already read `My Workspace` and the runner wrote nothing, so the identity-no
 | reference | `.record-table-column-field-2 .record-table-cell-display` | `-` | `record-table-cell-display s1efidhj` |
 | port | `.record-table-row > .record-table-cell:nth-child(5) .record-table-cell-display` | `-` | `record-table-cell-display` |
 
-The two cells read the same string at `tolerance: 0`, so the created-by contract is closed by a **renderer**
-change in this lane's file, not by a seed: `record_index.rs:1698` computes `let label = name.trim().to_owned();`
-and `:1722` renders `{label}` as the chip's text child. Before the wiring the chip child was `{name}`, so the
+The two cells read the same string at `tolerance: 0`, so the created-by contract was closed by a **renderer**
+change in this lane's file, not by a seed: `record_index.rs:1698` computed `let label = name.trim().to_owned();`
+and `:1722` renders `{label}` as the chip's text child. That trim was the wrong direction — the byte-for-byte
+section below measures the reference's cell as `- ` and puts the raw name back. Before the wiring the chip child was `{name}`, so the
 seeded `createdByName = ' '` (one space) survived into the DOM as a whitespace text node next to the avatar's
 own dash. `non_empty_string` (`front-core/src/record_fields.rs:673`) filters `!text.is_empty()`, so `' '` is
 *not* filtered and reaches `CellChip.name` intact — that is why the fix had to be in the renderer and not in
@@ -7329,6 +7328,34 @@ unit flip below rather than claimed from a capture. `objects` held at 20 differe
 actor cell was already equal in the empty-string case, and the only actor-family legs left are the two
 `headerActor` label-box legs inside the 6-leg `header-label-box-height` family above.
 
+### The created-by cell, byte for byte (front-ui lane, 2026-12-05, after the merge)
+
+The two legs above read `.record-table-cell-display`, whose text is the **innerText** of the display node —
+that reading drops the whitespace-only label, so it cannot see the reference's space. The byte contract needs
+the cell's `textContent`, and it says the opposite of what the trimmed renderer produced:
+
+| side | cell text (`textContent`) | codepoints | length |
+| --- | --- | --- | --- |
+| reference | `- ` (the dash plus the raw name) | `[45, 32]` | 2 |
+| port, with the trimmed label | `-` | `[45]` | 1 |
+| port, with the raw label | `- ` | `[45, 32]` | 2 |
+
+Capture: `rust/parity/frontui/created-by/capture-created-by.mjs` (the same probe, the reference read-only at
+`:3001`, the port on `:3093`), artifacts `created-by-{reference,port}.json` beside their PNGs.
+
+**The renderer is wrong with the trim.** The reference renders the actor name **raw**; the dash in front of it
+is the avatar's empty-initials fallback (`front-ui/src/components/avatar.rs:199`, `initial.is_empty()` renders
+`"-"`), and the space is the chip's label. The port's renderer keeps the raw name again
+(`record_index.rs`, the `CellContent::Chip` arm: `let label = name.clone();`), and the fixture half is the
+published one (`rust/tools/seed-parity-fixture.py` writes `createdByName = ' '` and
+`createdByWorkspaceMemberId` on both the insert and the `on conflict do update` branch).
+
+Pins: `a_created_by_cell_renders_the_dash_and_the_raw_actor_name` asserts the cell's exact text
+(`rendered_text(html) == "- "`), and `a_created_by_cell_keeps_a_whitespace_only_actor_name_raw` pins the raw
+name for a whitespace-only actor. The SSR renders an empty label as nothing, so the trimmed label produces
+`-` and the pin bites — that is the byte contract, not a "no trailing space" assertion. Flip proof:
+`rust/parity/frontui/created-by/flip-created-by.sh` (C1 = the trim → `rc 101`; restore → `rc 0`).
+
 The 68 → 20 headline is **not** a like-for-like leg count, and the set arithmetic is exact: every one of the
 16 paths the current tree scores with the pre-actor map (`parity/ui-tier/2026-12-05-87b286d0-{before,after}`)
 is also a path of the r2 artifact — **0 after-only, 52 r2-only** — and `headerName` is now at 0 paths where r2
@@ -7339,16 +7366,51 @@ since), which the same tree no longer reproduces. The actor map then adds exactl
 
 
 
-Pin: `record_index::tests::a_whitespace_only_actor_name_falls_to_the_dash_like_an_absent_one`
-(`record_index.rs:6921`). Green leg — `cargo test -j 2 -p nudge-front-app --bins actor` printed
-`running 5 tests` and `test result: ok. 5 passed; 0 failed; … 528 filtered out`. Flip leg — the same command
-after replacing the view's `{label}` with `{name}` (`FLIP_label_in_view=1`, the anchor count proves the flip
-landed) printed `FLIP_RC=101` with
-`record_index::tests::a_whitespace_only_actor_name_falls_to_the_dash_like_an_absent_one ... FAILED` at
-`record_index.rs:6941`, and the panic dump contains the `>  <` text node, i.e. the whitespace assertion is what
-bites, not an ordering pin. Restored leg — `RESTORE_label_in_view=2` and the whole bin suite
-`test result: ok. 532 passed; 0 failed; 1 ignored`. The test renders a named actor (`>Ada Byron<`) alongside
-the blank one so the blank-cell assertion cannot pass by the renderer emitting no text at all.
+Pin: `record_index::tests::a_created_by_cell_renders_the_dash_and_the_raw_actor_name` and
+`record_index::tests::a_created_by_cell_keeps_a_whitespace_only_actor_name_raw` (the byte-for-byte section
+above supersedes the earlier `a_whitespace_only_actor_name_falls_to_the_dash_like_an_absent_one`, whose
+assertion was that a whitespace-only name falls to the dash — the reference renders the dash **and** the raw
+name, so that expectation was wrong and the pin now asserts the raw rendering). Green leg —
+`cargo test -j 2 -p nudge-front-app -- --test-threads=1 created_by_cell` printed `test result: ok. 2 passed;
+0 failed; … 532 filtered out`. Flip leg — `rust/parity/frontui/created-by/flip-created-by.sh` replaces the
+label with the trim (the anchor count proves the flip landed), prints `C1_RC=101` with
+`record_index::tests::a_created_by_cell_renders_the_dash_and_the_raw_actor_name ... FAILED` on the exact-text
+assertion, and restores byte-exact (`cmp`) to `C1_RESTORE_RC=0`. The pin renders a named actor
+(`> Parity Probe <`) alongside the blank one so the blank-cell assertion cannot pass by the renderer emitting
+no text at all.
+
+### The caret colour (front-ui lane, 2026-12-05) — the Tier 3 census row, closed on a two-sided capture
+
+The census (`rust/parity/coverage-census-2026-12-05/app-behavior/focus-cursor/`) measured the
+reference's caret as `color(display-p3 0.2 0.2 0.2)` and the port's as `rgb(0, 0, 0)`: the port
+shipped no `caret-colour` declaration at all, so the browser fell back to black. One declaration in
+`rust/crates/front-app/assets/style.css` (`input, textarea { caret-color: var(--t-font-color-primary); }`)
+puts the caret on the reference's token — `--t-font-color-primary` is `color(display-p3 0.2 0.2 0.2)` in
+the light scheme and `color(display-p3 0.922 0.922 0.922)` in the dark one. The port's re-capture
+reads `color(display-p3 0.2 0.2 0.2)` in light mode: the reference's value.
+
+| side | element the probe picked | `color` | `caretColor` | scheme |
+| --- | --- | --- | --- | --- |
+| reference | its first text input | `rgb(255, 255, 255)` | `rgb(255, 255, 255)` | dark (the reference's own theme) |
+| reference | its third input (a popover search) | `color(display-p3 0.922 0.922 0.922)` | `color(display-p3 0.922 0.922 0.922)` | dark |
+| reference (census, light) | its first text input | — | `color(display-p3 0.2 0.2 0.2)` | light |
+| port | its first input (a class-less checkbox) | `rgb(0, 0, 0)` | `color(display-p3 0.2 0.2 0.2)` | light (the capture sets `nudge.theme`) |
+
+Two facts bound that row, and both belong in the ledger: the reference's caret follows **its own
+input's colour** (`currentColor` — the fresh capture reads `caret == color` on all three of its
+inputs), and the two census probes picked different elements (the reference's first input is a text
+input, the port's first is a class-less checkbox). The port's `.t-input` inputs already carried the
+primary colour (`style.css:53`), so their caret was already the primary before this change; the
+declaration covers the port's caret-bearing text inputs (the add-column and sort popover searches),
+which are not mounted while their popovers are closed and could therefore not be measured on the
+closed page. What stays open after this row is the port's raw popover search **text** colour
+(`rgb(0, 0, 0)` where the reference's equivalent reads the scheme's primary).
+
+Evidence: `rust/parity/frontui/caret/caret-{reference,port}.json` (the input arrays of the same
+two-sided capture). Pin `the_caret_draws_in_the_reference_primary_font_colour`
+(`rust/crates/front-app/src/main.rs`); flip proof `rust/parity/frontui/caret/flip-caret.sh` — C1 drops
+the declaration and the pin goes `rc 101` (`test result: FAILED. 0 passed; 1 failed`), the restore is
+byte-exact (`cmp`) and green again.
 
 What this run did **not** close, and what it newly measures:
 
@@ -7365,10 +7427,18 @@ What this run did **not** close, and what it newly measures:
 ## Motion tier (animation / transition / duration / easing)
 
 Instrument: `rust/tools/capture-motion-tokens.mjs` (CDP, `getComputedStyle` over every element, plus the three
-`--t-animation-duration-*` custom properties) and `rust/parity/frontui/motion-diff.py`. The port capture ran
-inside the same boot as the actor re-measurement through `UI_PRE_RUN_CMD` (`MOTION_PORT_RC=0`), against
-`http://127.0.0.1:3091`; the reference capture is `http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`, page
-reads and UI sign-in only, no mutation.
+`--t-animation-duration-*` custom properties) and `rust/parity/frontui/motion-diff.py`. The port capture is
+`http://127.0.0.1:3093` (reference `http://127.0.0.1:3001`, page reads and UI sign-in only, no mutation),
+taken on the bundle rebuilt after the `.t-menu-item` declaration changed: reference
+`2026-12-05T11:59:43Z`, port `2026-12-05T12:02:09Z`.
+
+One trap the port leg walks into, because it costs a whole capture when it bites: the tool takes the API
+origin from the **seeded token file's** `origin` (`seeded.serverUrl ?? seeded.origin ?? origin`), not from
+`--origin`. The ledger's token file carries `origin: http://localhost:3027`, so the port's app called a
+server that was not there and the grid rendered its error state (`record-grid-empty`, "Something went
+wrong") — a capture that looks like a port-side divergence but is a misdirected request. The token file
+for this lane carries the lane's own origin (`http://127.0.0.1:3093`) and the port leg then measured all
+seven surfaces.
 
 Integrity rule, the same one the UI tier uses: a surface with zero measured differences is a pass **only** when
 its fingerprint is unique among its own side's captures, and a surface one side never produced is written as
@@ -7510,11 +7580,13 @@ Three things the block below cannot claim, stated before the rows rather than af
 3. Live-probe the add-column icon chain on the port (`popover` -> `trigger` -> `span` -> `svg`) to
    find what shrinks the svg to 0, then either a `flex: none`-class rule on the icon or a re-filed row.
    Still open: the r2 legs (`width 0` at `x 1537`, svg `right -105` vs `-97`) reproduce on the current tree.
-4. Done for the created-by cell, and the answer was the renderer, not the seed: the port's cell now reads
-   `-` exactly as the reference's does, pinned and flip-proven. The remaining standing deviations are
-   `container-runtime-style-text`, `row-test-hooks`, `row-positioning`, `container-min-width`,
-   `header-label-box-height`, `row-text-cell-separator`, `body-cell-column-class`,
-   `input-value-reflection` and `submit-disabled-attribute`.
+4. Done for the created-by cell, and the answer was the renderer, not the seed — but the *direction* was
+   wrong the first time: the reference renders the actor name **raw**, so the port's cell reads `- `
+   (`[45, 32]`) exactly as the reference's does, pinned byte-for-byte and flip-proven (the byte-for-byte
+   section above). The remaining standing deviations are `container-runtime-style-text`,
+   `row-test-hooks`, `row-positioning`, `container-min-width`, `header-label-box-height`,
+   `row-text-cell-separator`, `body-cell-column-class`, `input-value-reflection` and
+   `submit-disabled-attribute`.
 5. Breadth (the tier has no coverage past auth and the people index): add `settings` and
    `record-detail` scenarios to `rust/tools/ui-parity-scenarios.mjs`, using the existing
    `prepare(tab, context)` hook. Reference contracts get probed from the live reference first, never
@@ -7523,8 +7595,10 @@ Three things the block below cannot claim, stated before the rows rather than af
    (a) make the port's four people surfaces actually distinct — drive the palette with the port's own
    control instead of ⌘K, and re-hover a row whose `background` transition the port does carry, or
    downgrade those surfaces to `NOT_MEASURED` permanently;
-   (b) the eight `0.1s` vs `0.075s` column-header durations are one writer (`--t-animation-duration-instant`
-   applied where the reference applies `fast`), so one token choice moves 8 rows across 4 surfaces;
+   (b) **done** — the eight `0.1s` vs `0.075s` column-header durations were one writer
+   (`--t-animation-duration-instant` applied where the reference applies `background 0.1s ease`); the
+   declaration is changed, the bundle rebuilt, the port leg re-captured and the family is at 0 rows
+   across the four people surfaces;
    (c) capture the filter popover on both sides — it is absent from both artifacts today;
    (d) the `animated-element-set` row (reference 23 labels, port 48) needs a per-element audit before it
    is treated as 25 divergences: some of those labels are the same control at a different nesting depth.
@@ -7536,13 +7610,15 @@ Three things the block below cannot claim, stated before the rows rather than af
 
 ### The motion tier, classified per family (front-ui lane, 2026-12-05)
 
-The two-sided capture (`rust/parity/frontui/motion-2026-12-05/frontui-motion-{ref,port}-2026-12-05.json`)
-and the differ's `GENERATED motion-parity-diff` block give 45 divergence rows across 13 captures.
-Each family, with what it actually is:
+The two-sided capture (`rust/parity/frontui/motion-2026-12-05/frontui-motion-{ref,port}-2026-12-05.json`
+— reference `2026-12-05T11:59:43Z`, port `2026-12-05T12:02:09Z`, both after the bundle rebuild) and the
+differ's `GENERATED motion-parity-diff` block give **27 divergence rows across 13 captures**, down
+from 45: the `motion-transitionDuration` family (28 rows) is closed by one declaration and the
+re-captured port leg. Each family, with what it actually is:
 
 | family | rows | what it is | port site |
 |---|---|---|---|
-| `motion-transitionDuration` | 28 | the menu item's **background** transition: the reference `0.1s`, the port `0.075s` (`--t-animation-duration-instant`) — **one declaration**; the port's own `--t-clickable-element-background-transition` is `background 0.1s ease`, i.e. the reference's value was already in the token set | `crates/front-app/assets/primitives.css:394` (`.t-menu-item`) — changed to `transition: var(--t-clickable-element-background-transition)` |
+| `motion-transitionDuration` | 0 (was 28) | **closed**: the menu item's **background** transition is the reference's `0.1s` on both sides. The port's shared `.t-menu-item` rule used `--t-animation-duration-instant` (0.075s) where the port's own `--t-clickable-element-background-transition` (`background 0.1s ease`) already carried the reference's value — one declaration, one writer | `crates/front-app/assets/primitives.css:394` (`.t-menu-item`) — now `transition: var(--t-clickable-element-background-transition)`; the re-captured port rows read `0.1s` on the `Company`, `Created by`, `Creation date`, `Emails`, `Job Title`, `Linkedin` and `Phones` menu items |
 | `motion-animated-node-tag` | 4 | the reference renders the column menu item as a `div`, the port as a `button` (the grip-focusability change) — a DOM-shape difference, not a style one | `crates/crates/front-app/assets/primitives.css:394` (the same `.t-menu-item` button) |
 | `motion-animated-element-set` | 4 + 1 | the port renders animated nodes the reference does not (`All People`, `All PeoplePerson Record Page`, `Attachments`, `Avatar`, …; `Change Password`, `Companies`, `Dashboards`, `Delete account`, …) — the port's shell carries more animated surfaces than the reference's | the port's own node set |
 | `motion-transitionProperty` | 8 | the documented `Probes` **label collision** (the reference's record-detail panel `transition: height, opacity 0.3s` vs the port's drawer nav item `background, color, gap`) — excluded from the count by the differ's `COLLISION_LABELS` | unlocated by design |
@@ -7550,8 +7626,10 @@ Each family, with what it actually is:
 | transitionProperty/timingFunction/delay, animationName/duration/timingFunction/iterationCount, tokenFast/Normal/Instant | 1 each | the **same** `Options` element appears once on the reference and twice on the port, so every one of its props is compared twice — a DOM-shape difference (a duplicated control), not a style delta | unlocated |
 | `motion-surface-missing` | 1 | **NOT_MEASURED**: only the port capture produced the surface (the tooltip) — the reference never showed one, so no parity may be claimed for it | unmeasured |
 
-The `:side-panel` surface's 21 rows decompose as: 7 transition rows (one declaration), 8 duplicate-`Options`
-rows, 2 collision rows, 1 node-tag row, 1 element-set row and 1 cosmetic row.
+The `:side-panel` surface's 14 rows decompose as: 8 duplicate-`Options` rows, 2 collision rows, 1
+node-tag row, 1 element-set row, 1 cosmetic row and the 1 remaining `motion-transitionDuration` row
+(the reference's `Options` element appears once and the port's twice, so its props are compared
+twice).
 
 ### The objects family, split (front-ui lane, 2026-12-05)
 
@@ -7704,37 +7782,59 @@ and the reference's the other one.
 
 
 <!-- BEGIN GENERATED motion-parity-diff -->
-## Icon colour + behavioural-state divergence (measured 2026-12-01, evidence `rust/parity/icons/`)
+Reference capture: `frontui-motion-ref-2026-12-05.json` mode=reference origin=http://127.0.0.1:3001 at=2026-12-05T11:59:43.793Z
+Port capture: `frontui-motion-port-2026-12-05.json` mode=nudge origin=http://127.0.0.1:3093 at=2026-12-05T12:02:09.629Z
+Surface fingerprints: 13 captures, intra-side repeats=['port:/objects/people,/objects/people:row-hover,/objects/people:command-menu,/objects/people:tooltip'] (a zero-difference surface only PASSes when its fingerprint is unique among its own side's captures)
 
-Method: live CDP sweep of the AUTHENTICATED reference (`ws-….localhost:3001`, `capture-icon-states.mjs`, mouse and
-keyboard dispatched so Chrome applies `:hover` / `:focus-visible`) cross-checked against the upstream styled source
-(`Button.module.scss`, `IconButton.module.scss`, `NavigationDrawerItem.tsx`, `_mixins.scss#focus-ring`), with the
-port swept live on `:3000` before and after injecting `crates/front-app/assets/icon-states.css`. Evidence:
-`reference-states-2026-12-01.json`, `reference-nav-hover-2026-12-01.json`, `port-states-before-2026-12-01.json`,
-`port-states-after-2026-12-01.json` (+ PNGs). Reference and upstream facts only; the port column is the measured one.
+| surface | scenario | kind | family | reference | port | port file:line |
+| --- | --- | --- | --- | --- | --- | --- |
+| /objects/people | animated-element set (label-paired) | measured | motion-animated-element-set | 23 labels, 7 unmatched | 48 labels, 32 unmatched | port-only: All People, All PeoplePerson Record Page, Attachments, Avatar, ... |
+| /objects/people | 8 animated nodes change tag | measured | motion-animated-node-tag | Company: div; Created by: div; Creation date: div | Company: button; Created by: button; Creation date: button | crates/front-app/assets/primitives.css:394 (.t-menu-item) |
+| /objects/people | Probes | collision | motion-transitionProperty | height, opacity | absent | unlocated |
+| /objects/people | Probes [background, color, gap] | collision | motion-transitionProperty | absent | background, color, gap (x1) | unlocated |
+| /objects/people | 45 token reads | cosmetic | motion-token-format | tokenFast: .15 vs 0.15, tokenInstant: .075 vs 0.075, tokenNormal: .3 vs 0.3 | same seconds, different literal | crates/front-app/assets/drawer-tabs.css:213 (.drawer-header-button) |
+| /objects/people:command-menu | animated-element set (label-paired) | measured | motion-animated-element-set | 31 labels, 15 unmatched | 48 labels, 32 unmatched | port-only: All People, All PeoplePerson Record Page, Attachments, Avatar, ... |
+| /objects/people:command-menu | 8 animated nodes change tag | measured | motion-animated-node-tag | Company: div; Created by: div; Creation date: div | Company: button; Created by: button; Creation date: button | crates/front-app/assets/primitives.css:394 (.t-menu-item) |
+| /objects/people:command-menu | Probes | collision | motion-transitionProperty | height, opacity | absent | unlocated |
+| /objects/people:command-menu | Probes [background, color, gap] | collision | motion-transitionProperty | absent | background, color, gap (x1) | unlocated |
+| /objects/people:command-menu | 45 token reads | cosmetic | motion-token-format | tokenFast: .15 vs 0.15, tokenInstant: .075 vs 0.075, tokenNormal: .3 vs 0.3 | same seconds, different literal | crates/front-app/assets/drawer-tabs.css:213 (.drawer-header-button) |
+| /objects/people:row-hover | animated-element set (label-paired) | measured | motion-animated-element-set | 25 labels, 9 unmatched | 48 labels, 32 unmatched | port-only: All People, All PeoplePerson Record Page, Attachments, Avatar, ... |
+| /objects/people:row-hover | 8 animated nodes change tag | measured | motion-animated-node-tag | Company: div; Created by: div; Creation date: div | Company: button; Created by: button; Creation date: button | crates/front-app/assets/primitives.css:394 (.t-menu-item) |
+| /objects/people:row-hover | Probes | collision | motion-transitionProperty | height, opacity | absent | unlocated |
+| /objects/people:row-hover | Probes [background, color, gap] | collision | motion-transitionProperty | absent | background, color, gap (x1) | unlocated |
+| /objects/people:row-hover | 45 token reads | cosmetic | motion-token-format | tokenFast: .15 vs 0.15, tokenInstant: .075 vs 0.075, tokenNormal: .3 vs 0.3 | same seconds, different literal | crates/front-app/assets/drawer-tabs.css:213 (.drawer-header-button) |
+| /objects/people:side-panel | animated-element set (label-paired) | measured | motion-animated-element-set | 29 labels, 13 unmatched | 51 labels, 35 unmatched | port-only: All People, All PeoplePerson Record Page, Attachments, Avatar, ... |
+| /objects/people:side-panel | 8 animated nodes change tag | measured | motion-animated-node-tag | Company: div; Created by: div; Creation date: div | Company: button; Created by: button; Creation date: button | crates/front-app/assets/primitives.css:394 (.t-menu-item) |
+| /objects/people:side-panel | Options [background] | measured | motion-transitionDuration | 0.1s (x1) | 0.1s (x2) | unlocated |
+| /objects/people:side-panel | Options [background] | measured | motion-transitionTimingFunction | ease (x1) | ease (x2) | unlocated |
+| /objects/people:side-panel | Options [background] | measured | motion-transitionDelay | 0s (x1) | 0s (x2) | unlocated |
+| /objects/people:side-panel | Options [background] | measured | motion-animationName | none (x1) | none (x2) | unlocated |
+| /objects/people:side-panel | Options [background] | measured | motion-animationDuration | 0s (x1) | 0s (x2) | unlocated |
+| /objects/people:side-panel | Options [background] | measured | motion-animationTimingFunction | ease (x1) | ease (x2) | unlocated |
+| /objects/people:side-panel | Options [background] | measured | motion-animationIterationCount | 1 (x1) | 1 (x2) | unlocated |
+| /objects/people:side-panel | Options [background] | measured | motion-tokenFast | .15 | 0.15, 0.15 | unlocated |
+| /objects/people:side-panel | Options [background] | measured | motion-tokenNormal | .3 | 0.3, 0.3 | unlocated |
+| /objects/people:side-panel | Options [background] | measured | motion-tokenInstant | .075 | 0.075, 0.075 | unlocated |
+| /objects/people:side-panel | Probes | collision | motion-transitionProperty | height, opacity | absent | unlocated |
+| /objects/people:side-panel | Probes [background, color, gap] | collision | motion-transitionProperty | absent | background, color, gap (x1) | unlocated |
+| /objects/people:side-panel | 42 token reads | cosmetic | motion-token-format | tokenFast: .15 vs 0.15, tokenInstant: .075 vs 0.075, tokenNormal: .3 vs 0.3 | same seconds, different literal | crates/front-app/assets/drawer-tabs.css:213 (.drawer-header-button) |
+| /objects/people:tooltip | motion-scan | NOT_MEASURED | motion-surface-missing | — | present | unmeasured: only the port capture produced this surface |
+| /settings | animated-element set (label-paired) | measured | motion-animated-element-set | 12 labels, 8 unmatched | 19 labels, 15 unmatched | port-only: Change Password, Companies, Dashboards, Delete account, ... |
+| /settings | 12 token reads | cosmetic | motion-token-format | tokenFast: .15 vs 0.15, tokenInstant: .075 vs 0.075, tokenNormal: .3 vs 0.3 | same seconds, different literal | crates/front-app/assets/drawer-tabs.css:213 (.drawer-header-button) |
+| welcome | 9 token reads | cosmetic | motion-token-format | tokenFast: .15 vs 0.15, tokenInstant: .075 vs 0.075, tokenNormal: .3 vs 0.3 | same seconds, different literal | crates/front-app/assets/create-form.css:212 (.record-create-actions .t-button) |
+| welcome | motion-scan | PASS_DISTINCT | motion-all-props | 3 shared elements x 11 props equal | same | ref fingerprint faccdf25b841, port fingerprint faccdf25b841, unique within each side |
 
-**Focus-ring residual (element count rendering the reference's 2px `--t-color-blue` focus ring):** reference **19**,
-port before the fix **8**, port after **16** — three elements still do not render the reference's ring.
+| surface | verdict | divergences |
+| --- | --- | --- |
+| /objects/people | DIFF | 4 |
+| /objects/people:command-menu | DIFF | 4 |
+| /objects/people:row-hover | DIFF | 4 |
+| /objects/people:side-panel | DIFF | 14 |
+| /objects/people:tooltip | NOT_MEASURED | 0 |
+| /settings | DIFF | 1 |
+| welcome | PASS | 0 |
 
-| surface | reference / upstream | port | port file:line | status |
-| --- | --- | --- | --- | --- |
-| drawer UTILITY nav icon | `currentColor`, inheriting the `StyledItem` secondary -> primary hover cascade (`NavigationDrawerItem.tsx` `StyledItem:hover`) | bakes the object-hue token, so non-object items do not inherit the cascade | `rust/crates/front-app/src/layout.rs:39` (`navigation_icon` -> `object_icon_color`) | open |
-| drawer `.drawer-item` colour cascade | secondary -> primary on hover | matched | `rust/crates/front-app/assets/style.css:316-318` | measured equal |
-| coloured solid IconButton glyph | forced `color(display-p3 1 1 1)` | `--t-font-color-inverted` (white in light, `p3 0.09` in dark); no coloured-solid button renders on the audited routes, so the value was recorded rather than faked | `rust/crates/front-ui/src/icons/color.rs` (`FONT_INVERTED`) | open |
-| IconButton `:hover` media gate | `@media (hover: hover)` (`_mixins.scss#hover-capable`) | `:hover` applied unconditionally — no difference with a pointer (verified live), touch devices only | `rust/crates/front-app/assets/icon-states.css` | open |
-| record chip / object hue | `person -> blue -> --t-color-blue10`, matching the reference's People nav icon | consistent, re-checked and left unchanged | `rust/crates/front-ui/src/icons/color.rs` | measured equal |
-
-Closed by that sweep (port after the change matches the reference): IconButton `:focus-visible` 2px solid
-`--t-color-blue`, danger non-solid `:hover`/`:active`, success non-solid `:hover`/`:active`, solid
-accent/danger/success background ramp, round solid accent `:disabled`, ghost/soft `:hover`/`:active` backgrounds —
-pinned by `icon_button_foreground_matches_the_state_matrix` and `icon_button_states_never_shift_the_glyph_foreground`.
-
-**Not published here yet:** the transition/duration/easing rows. The inventory exists
-(`rust/parity/ui/animation-browser-checklist-2.61.0.md`, `animation-inventory-2.61.0.md`,
-`animations-token-inventory-2026-12-01.md`, `animations-{reference,port-before-control,port-after-fixes}-2026-12-01.json`,
-`anim-residuals-port3-2026-12-01.json`) but it was measured on the 2026-12-01 tree, so it is NOT a row about the
-current tree until it is re-measured. The next owner re-measures the animation, icon and interaction tiers against the
-live reference on the current tree and replaces this block.
+CAPTURE_TOTALS reference_surfaces=6 port_surfaces=7 shared=6
 <!-- END GENERATED motion-parity-diff -->
 
 <!-- BEGIN GENERATED coverage-census -->
@@ -14087,7 +14187,7 @@ in `pin-framing-pair-probe.log`.
   with the charset writer and a declared length. The rule that fits all 48 legs is the payload the
   client receives, not the phase the answer came from.
 
-### The created-by cell (front-ui lane, 2026-12-05) — the actor name is trimmed; the two-sided bytes are measured
+### The created-by cell (front-ui lane, 2026-12-05) — the actor name is rendered raw; the two-sided bytes are equal
 
 Two-sided capture under `rust/parity/frontui/created-by/` (`capture-created-by.mjs`; the reference is
 read-only at `:3001`, the port on its own instance on `:3093`):
@@ -14095,20 +14195,49 @@ read-only at `:3001`, the port on its own instance on `:3093`):
 | | created-by cell text | codepoints | length |
 |---|---|---|---|
 | reference | `- ` (the dash plus the raw name) | `[45, 32]` | 2 |
-| port, before this change | `-` (the dash only) | `[45]` | 1 |
-| port, after this change | `-` (the dash; the chip label is now the **trimmed** name) | `[45]` | 1 |
+| port, before this change | `-` (the dash only, the fixture wrote `createdByName = ''`) | `[45]` | 1 |
+| port, after this change | `- ` (the dash plus the raw name) | `[45, 32]` | 2 |
 
-The renderer change is in `rust/crates/front-app/src/record_index.rs`: the chip's label is
-`name.trim()` instead of the raw name, so a whitespace-only actor name never leaves a stray space
-next to the dash. Pin `a_created_by_cell_renders_the_dash_without_a_blank_actor_name` — it asserts
-the dash for a blank actor and the trimmed name for a named one; the SSR renders an empty label as
-a space, so the blank case can only be asserted on the dash. Flip-proven by
-`rust/parity/frontui/created-by/flip-created-by.sh` (C1 the trim removed → `rc 101`, restore `rc 0`).
+The contract is the **raw** name, and both halves of it are in the port's own files: the dash is the
+avatar's empty-initials fallback (`rust/crates/front-ui/src/components/avatar.rs:199`) and the space
+is the chip's label, the actor name exactly as the field carries it (the `CellContent::Chip` arm of
+`rust/crates/front-app/src/record_index.rs`). `non_empty_string`
+(`rust/crates/front-core/src/record_fields.rs:673`) filters `""` but not `' '`, so the seeded
+one-space name survives into the DOM.
 
-**Residual (one byte, and it is the fixture rather than the renderer):** the reference's seeded
-`createdByName` is a single space `' '` and the port's parity fixture writes an empty string, so
-the reference's cell carries the raw space next to the dash and the port's does not. Given the same
-value on both sides the two renderers agree.
+The fixture half is the published one: `rust/tools/seed-parity-fixture.py` writes
+`createdByName = ' '` **and** `createdByWorkspaceMemberId` on both the insert and the
+`on conflict do update` branch (the ledger's `db4cd007`), and both workspace schemas in
+`nudge_ui_parity` carry it before this capture. The two cells now read the same two bytes.
+
+Pins: `a_created_by_cell_renders_the_dash_and_the_raw_actor_name` asserts the cell's **exact** text
+(`rendered_text(html) == "- "` — the byte contract, not "no trailing space"), and
+`a_created_by_cell_keeps_a_whitespace_only_actor_name_raw` pins the raw name for a whitespace-only
+actor. Both bite on the trim; the flip proof is `rust/parity/frontui/created-by/flip-created-by.sh`
+(C1 = the trim → `rc 101`; restore → `rc 0`).
+
+### The caret colour (front-ui lane, 2026-12-05) — the Tier 3 census row
+
+The census (`rust/parity/coverage-census-2026-12-05/app-behavior/focus-cursor/`) measured the
+reference's caret as `color(display-p3 0.2 0.2 0.2)` and the port's as `rgb(0, 0, 0)`: the port
+shipped no `caret-colour` declaration at all. One declaration in
+`rust/crates/front-app/assets/style.css` (`input, textarea { caret-color: var(--t-font-color-primary); }`)
+puts the caret on the reference's token (`--t-font-color-primary` is `color(display-p3 0.2 0.2 0.2)` in
+the light scheme, `color(display-p3 0.922 0.922 0.922)` in the dark one), and the port's re-capture
+reads `color(display-p3 0.2 0.2 0.2)` in light mode — the reference's value. Evidence:
+`rust/parity/frontui/caret/caret-{reference,port}.json` (the input arrays of the same two-sided
+capture). Pin `the_caret_draws_in_the_reference_primary_font_colour`
+(`rust/crates/front-app/src/main.rs`); flip proof `rust/parity/frontui/caret/flip-caret.sh` (C1 = the
+declaration dropped → `rc 101`; restore → `rc 0`).
+
+Two facts to keep with that row, because they bound it: the reference's caret follows its own
+input's colour (`currentColor` — the fresh reference capture reads `caret == color` on all three of
+its inputs), and the two census probes picked different elements (the reference's first input is a
+text input, the port's first is a class-less checkbox). The port's own `.t-input` inputs already
+carried the primary colour (`style.css:53`), so their caret was already the primary; the caret
+declaration covers the port's caret-bearing text inputs (the add-column and sort popover searches),
+which are not mounted while their popovers are closed and therefore could not be measured on the
+closed page.
 
 ### The motion tier — `GENERATED motion-parity-diff` (front-ui lane, 2026-12-05)
 
@@ -14117,29 +14246,39 @@ The block is generated by `rust/parity/frontui/motion-diff.py` from the two-side
 `rust/tools/capture-motion-tokens.mjs`) and lands in
 `rust/parity/frontui/motion-2026-12-05/motion-parity-diff.md`.
 
-| surface | verdict | divergences |
-|---|---|---|
-| `welcome` | **PASS** | 0 |
-| `/objects/people` | DIFF | 11 |
-| `/objects/people:command-menu` | DIFF | 11 |
-| `/objects/people:row-hover` | DIFF | 11 |
-| `/objects/people:side-panel` | DIFF | 21 |
-| `/settings` | DIFF | 1 |
-| `/objects/people:tooltip` | NOT_MEASURED | the port capture never produced that surface |
+| surface | verdict | divergences | before the fix |
+|---|---|---|---|
+| `welcome` | **PASS** | 0 | 0 |
+| `/objects/people` | DIFF | 4 | 11 |
+| `/objects/people:command-menu` | DIFF | 4 | 11 |
+| `/objects/people:row-hover` | DIFF | 4 | 11 |
+| `/objects/people:side-panel` | DIFF | 14 | 21 |
+| `/settings` | DIFF | 1 | 1 |
+| `/objects/people:tooltip` | NOT_MEASURED | the port capture never produced that surface | NOT_MEASURED |
 
-The largest single family: the column-header buttons' **background transition is `0.075s` on the
-port and `0.1s` on the reference** — the port's header cells are `.t-menu-item`s and inherit
-`--t-animation-duration-instant` (`crates/front-app/assets/primitives.css:394`). The 45 token reads
-are **cosmetic** (`.15` against `0.15`: the same seconds, a different literal — the reference's
-stylesheet is minified without leading zeros).
+**The largest family is closed.** The column-header buttons' **background transition** was `0.075s`
+on the port against `0.1s` on the reference, and it was one writer: the shared `.t-menu-item` rule at
+`rust/crates/front-app/assets/primitives.css:394` used `--t-animation-duration-instant` where the
+port's own token `--t-clickable-element-background-transition` (`background 0.1s ease`) already
+carried the reference's value. That declaration is changed, the bundle rebuilt and the port leg
+re-captured: the port's `.t-menu-item` rows now read `0.1s` — the `Company`, `Created by`,
+`Creation date`, `Emails`, `Job Title`, `Linkedin` and `Phones` menu items included — and the
+28-row `motion-transitionDuration` family is gone from all four people surfaces.
 
-**Open (the fix needs a rebuilt bundle, and the build window was closed: usable RAM 3.5 GiB below
-the 6 GiB floor and swap used 5.8 GiB above the 3 GiB ceiling, so no trunk build was started
-rather than OOM the machine):** give `.record-header-cell` its own
-`transition: background 0.1s ease` in `rust/crates/front-app/assets/record-table.css`, then re-take
-the port leg. The animated-node-tag family (the reference's header cells are `div`s, the port's
-are `button`s after the grip-focusability change) and the 21 side-panel divergences are recorded,
-not fixed.
+What the remaining rows are, unchanged by that fix:
+
+- `motion-animated-element-set` — the port renders animated nodes the reference does not (`All People`,
+  `All PeoplePerson Record Page`, `Attachments`, `Avatar`, …; `Change Password`, `Companies`,
+  `Dashboards`, `Delete account`, …): a DOM-shape difference.
+- `motion-animated-node-tag` — 8 nodes change tag: the reference renders the column menu item as a
+  `div`, the port as a `button` (the grip-focusability change).
+- `motion-transitionProperty` (2 rows per surface) — the documented `Probes` **label collision** (the
+  reference's record-detail panel `transition: height, opacity 0.3s` against the port's drawer nav item
+  `background, color, gap`), excluded from the count by the differ's `COLLISION_LABELS`.
+- the side panel's 11 `Options [background]` rows — the reference's `Options` element appears once and
+  the port's twice, so each of its props is compared twice: a duplicated control, not a style delta.
+- `motion-token-format` — **cosmetic**: `.15` against `0.15`, the same seconds; the reference's
+  stylesheet is minified without leading zeros.
 
 ### The objects family (front-ui lane, 2026-12-05) — still open
 
