@@ -7346,23 +7346,25 @@ mod tests {
             add_column.contains("record-column-resize-leading"),
             "the add-column cell opens with the handle that resolves against the table box: {add_column}"
         );
-        let grip: String = html[html.find("record-row-grip").expect("row grip")..]
-            .chars()
-            .take(320)
-            .collect();
-        assert!(
-            grip.starts_with(
-                "record-row-grip\" tabindex=\"0\" role=\"button\" aria-roledescription=\"draggable\""
-            ),
-            "the grip is the reference's focusable handle: {grip}"
-        );
-        assert!(
-            grip.contains("aria-describedby=\"dnd-kit-description-2\"")
-                && grip.contains("aria-pressed=\"false\"")
-                && grip.contains("aria-grabbed=\"false\"")
-                && grip.contains("aria-disabled=\"false\""),
-            "the grip carries the dnd-kit aria state the reference exposes: {grip}"
-        );
+        let grip_at = html.find("record-row-grip\"").expect("row grip");
+        let tag_start = html[..grip_at].rfind('<').expect("grip tag");
+        let tag_end = tag_start + html[tag_start..].find('>').expect("grip tag end") + 1;
+        let grip: String = html[tag_start..tag_end].chars().collect();
+        for measured in [
+            "class=\"record-row-grip\"",
+            "tabindex=\"0\"",
+            "role=\"button\"",
+            "aria-roledescription=\"draggable\"",
+            "aria-describedby=\"dnd-kit-description-2\"",
+            "aria-pressed=\"false\"",
+            "aria-grabbed=\"false\"",
+            "aria-disabled=\"false\"",
+        ] {
+            assert!(
+                grip.contains(measured),
+                "the grip tag is missing {measured}: {grip}"
+            );
+        }
         let svg: String = html[html.find("record-row-grip-icon").expect("grip icon")..]
             .chars()
             .take(420)
