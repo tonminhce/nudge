@@ -1,0 +1,1516 @@
+{
+  "AgentChatChannelAssignmentFilter": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "ANY",
+      "ASSIGNED",
+      "UNASSIGNED",
+      "ASSIGNED_TO_ME"
+    ],
+    "present": true
+  },
+  "AgentChatChannelThreadFilter": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "ANY",
+      "NEEDS_INPUT",
+      "MENTIONED"
+    ],
+    "present": true
+  },
+  "AgentChatChannelThreadStatus": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "OPEN",
+      "SNOOZED",
+      "DONE"
+    ],
+    "present": true
+  },
+  "AgentChatInboxAction": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "READ",
+      "UNREAD",
+      "ARCHIVE",
+      "SNOOZE",
+      "MOVE_TO_INBOX",
+      "SUBSCRIBE",
+      "UNSUBSCRIBE"
+    ],
+    "present": true
+  },
+  "AgentTurnStatus": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "RUNNING",
+      "WAITING_FOR_INPUT",
+      "COMPLETED",
+      "CANCELLED",
+      "FAILED"
+    ],
+    "present": true
+  },
+  "AggregateOperations": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "MIN",
+      "MAX",
+      "AVG",
+      "SUM",
+      "COUNT",
+      "COUNT_UNIQUE_VALUES",
+      "COUNT_EMPTY",
+      "COUNT_NOT_EMPTY",
+      "COUNT_TRUE",
+      "COUNT_FALSE",
+      "PERCENTAGE_EMPTY",
+      "PERCENTAGE_NOT_EMPTY"
+    ],
+    "present": true
+  },
+  "AiChatAssistantMode": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "NEVER",
+      "MENTION_ONLY",
+      "AUTOMATIC"
+    ],
+    "present": true
+  },
+  "AiModelTier": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "extraFast",
+      "fast",
+      "balanced",
+      "smart",
+      "extraSmart"
+    ],
+    "present": true
+  },
+  "AllMetadataName": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "fieldMetadata",
+      "fieldMetadataOption",
+      "objectMetadata",
+      "view",
+      "viewField",
+      "viewFieldGroup",
+      "viewGroup",
+      "viewSort",
+      "rowLevelPermissionPredicate",
+      "rowLevelPermissionPredicateGroup",
+      "rowLevelPermissionRule",
+      "viewFilterGroup",
+      "index",
+      "logicFunction",
+      "viewFilter",
+      "role",
+      "roleTarget",
+      "agent",
+      "skill",
+      "pageLayout",
+      "pageLayoutWidget",
+      "pageLayoutTab",
+      "commandMenuItem",
+      "navigationMenuItem",
+      "rolePermissionFlag",
+      "permissionFlag",
+      "objectPermission",
+      "fieldPermission",
+      "frontComponent",
+      "webhook",
+      "applicationVariable",
+      "connectionProvider",
+      "messagingProvider",
+      "mcpServer",
+      "searchFieldMetadata",
+      "timelineActivityType",
+      "settingsMenuItem",
+      "relatedRecordPath",
+      "validationRule",
+      "workflow",
+      "workflowVersion",
+      "agentChatChannel",
+      "agentChatChannelRole"
+    ],
+    "present": true
+  },
+  "AnalyticsType": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "PAGEVIEW",
+      "TRACK"
+    ],
+    "present": true
+  },
+  "AppKeyValueScope": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "WORKSPACE",
+      "SERVER"
+    ],
+    "present": true
+  },
+  "ApplicationExportCoverageStatus": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "EXPORTED",
+      "ENGINE_DERIVED",
+      "EXCLUDED",
+      "UNSUPPORTED",
+      "FOREIGN_OWNED"
+    ],
+    "present": true
+  },
+  "ApplicationHealthStatus": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "OK",
+      "SUCCESS",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "NEUTRAL",
+      "UNKNOWN"
+    ],
+    "present": true
+  },
+  "ApplicationRegistrationSourceType": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "NPM",
+      "TARBALL",
+      "LOCAL",
+      "OAUTH_ONLY",
+      "BUNDLED"
+    ],
+    "present": true
+  },
+  "ApplicationVariableScope": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "WORKSPACE",
+      "USER"
+    ],
+    "present": true
+  },
+  "AxisNameDisplay": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "NONE",
+      "X",
+      "Y",
+      "BOTH"
+    ],
+    "present": true
+  },
+  "BarChartGroupMode": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "STACKED",
+      "GROUPED"
+    ],
+    "present": true
+  },
+  "BarChartLayout": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "VERTICAL",
+      "HORIZONTAL"
+    ],
+    "present": true
+  },
+  "BillingEntitlementKey": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "SSO",
+      "CUSTOM_DOMAIN",
+      "RLS",
+      "RECORD_SHARING",
+      "AUDIT_LOGS",
+      "USAGE_LIMIT",
+      "VALIDATION_RULES",
+      "CUSTOM_ROLES"
+    ],
+    "present": true
+  },
+  "BillingPlanKey": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "PRO",
+      "ENTERPRISE",
+      "PRO_V2",
+      "ORGANIZATION_V2"
+    ],
+    "present": true
+  },
+  "BillingProductKey": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "BASE_PRODUCT",
+      "RESOURCE_CREDIT",
+      "APPLICATION"
+    ],
+    "present": true
+  },
+  "BillingSubscriptionCollectionMethod": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "CHARGE_AUTOMATICALLY",
+      "SEND_INVOICE"
+    ],
+    "present": true
+  },
+  "CalendarChannelContactAutoCreationPolicy": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "AS_PARTICIPANT_AND_ORGANIZER",
+      "AS_PARTICIPANT",
+      "AS_ORGANIZER",
+      "NONE"
+    ],
+    "present": true
+  },
+  "CalendarChannelSyncStage": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "PENDING_CONFIGURATION",
+      "CALENDAR_EVENT_LIST_FETCH_PENDING",
+      "CALENDAR_EVENT_LIST_FETCH_SCHEDULED",
+      "CALENDAR_EVENT_LIST_FETCH_ONGOING",
+      "CALENDAR_EVENTS_IMPORT_PENDING",
+      "CALENDAR_EVENTS_IMPORT_SCHEDULED",
+      "CALENDAR_EVENTS_IMPORT_ONGOING",
+      "FAILED"
+    ],
+    "present": true
+  },
+  "CalendarChannelSyncStatus": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "NOT_SYNCED",
+      "ONGOING",
+      "ACTIVE",
+      "FAILED_INSUFFICIENT_PERMISSIONS",
+      "FAILED_UNKNOWN"
+    ],
+    "present": true
+  },
+  "CalendarChannelVisibility": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "METADATA",
+      "SHARE_EVERYTHING"
+    ],
+    "present": true
+  },
+  "CaptchaDriverType": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "GOOGLE_RECAPTCHA",
+      "TURNSTILE"
+    ],
+    "present": true
+  },
+  "ChartNumberFormat": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "SHORT",
+      "FULL"
+    ],
+    "present": true
+  },
+  "CommandMenuItemAvailabilityType": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "GLOBAL",
+      "GLOBAL_OBJECT_CONTEXT",
+      "RECORD_SELECTION",
+      "FALLBACK"
+    ],
+    "present": true
+  },
+  "ConnectedAccountScope": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "USER",
+      "WORKSPACE"
+    ],
+    "present": true
+  },
+  "ConnectionProviderScope": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "WORKSPACE",
+      "USER"
+    ],
+    "present": true
+  },
+  "DatabaseEventAction": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "CREATED",
+      "UPDATED",
+      "DELETED",
+      "DESTROYED",
+      "RESTORED",
+      "UPSERTED"
+    ],
+    "present": true
+  },
+  "EmailConnectionSecurity": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "NONE",
+      "STARTTLS",
+      "SSL_TLS"
+    ],
+    "present": true
+  },
+  "EmailingDomainStatus": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "PENDING",
+      "VERIFIED",
+      "FAILED",
+      "TEMPORARY_FAILURE"
+    ],
+    "present": true
+  },
+  "EmailingDomainTenantStatus": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "ACTIVE",
+      "PAUSED",
+      "SANDBOX"
+    ],
+    "present": true
+  },
+  "EngineComponentKey": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "NAVIGATE_TO_NEXT_RECORD",
+      "NAVIGATE_TO_PREVIOUS_RECORD",
+      "CREATE_NEW_RECORD",
+      "DELETE_RECORDS",
+      "RESTORE_RECORDS",
+      "DESTROY_RECORDS",
+      "ADD_TO_FAVORITES",
+      "REMOVE_FROM_FAVORITES",
+      "EXPORT_RECORDS",
+      "UPDATE_MULTIPLE_RECORDS",
+      "MERGE_MULTIPLE_RECORDS",
+      "MERGE_WITH_RECORD",
+      "IMPORT_RECORDS",
+      "EXPORT_VIEW",
+      "SEE_DELETED_RECORDS",
+      "CREATE_NEW_VIEW",
+      "HIDE_DELETED_RECORDS",
+      "EDIT_RECORD_PAGE_LAYOUT",
+      "EDIT_DASHBOARD_LAYOUT",
+      "SAVE_DASHBOARD_LAYOUT",
+      "CANCEL_DASHBOARD_LAYOUT",
+      "DUPLICATE_DASHBOARD",
+      "DUPLICATE_MESSAGE_LIST",
+      "ADD_TO_MESSAGE_LIST",
+      "ADD_VIEW_TO_MESSAGE_LIST",
+      "ACTIVATE_WORKFLOW",
+      "DEACTIVATE_WORKFLOW",
+      "DISCARD_DRAFT_WORKFLOW",
+      "TEST_WORKFLOW",
+      "SEE_ACTIVE_VERSION_WORKFLOW",
+      "SEE_RUNS_WORKFLOW",
+      "SEE_VERSIONS_WORKFLOW",
+      "ADD_NODE_WORKFLOW",
+      "TIDY_UP_WORKFLOW",
+      "DUPLICATE_WORKFLOW",
+      "TOGGLE_WORKFLOW_VISIBILITY",
+      "SEE_WORKFLOW_WORKFLOW_RUN",
+      "STOP_WORKFLOW_RUN",
+      "RETRY_WORKFLOW_RUN",
+      "SEE_RUNS_WORKFLOW_VERSION",
+      "SEE_WORKFLOW_WORKFLOW_VERSION",
+      "USE_AS_DRAFT_WORKFLOW_VERSION",
+      "SEE_VERSIONS_WORKFLOW_VERSION",
+      "SEARCH_RECORDS",
+      "SEARCH_RECORDS_FALLBACK",
+      "ASK_AI",
+      "VIEW_PREVIOUS_AI_CHATS",
+      "NEW_AI_CHAT",
+      "SHARE_RECORD",
+      "MARK_AI_CHAT_AS_READ",
+      "MARK_AI_CHAT_AS_UNREAD",
+      "MARK_AI_CHAT_AS_DONE",
+      "REOPEN_AI_CHAT",
+      "SNOOZE_AI_CHAT",
+      "SUBSCRIBE_TO_AI_CHAT",
+      "UNSUBSCRIBE_FROM_AI_CHAT",
+      "ASSIGN_AI_CHAT",
+      "NAVIGATION",
+      "TRIGGER_WORKFLOW_VERSION",
+      "FRONT_COMPONENT_RENDERER",
+      "REPLY_TO_EMAIL_THREAD",
+      "COMPOSE_EMAIL",
+      "COMPOSE_CAMPAIGN",
+      "SEND_MESSAGE_CAMPAIGN",
+      "SEND_MESSAGE_CAMPAIGN_TEST",
+      "CANCEL_MESSAGE_CAMPAIGN",
+      "DUPLICATE_MESSAGE_CAMPAIGN",
+      "EMAIL_BLOCK_SETTINGS",
+      "EMAIL_PAGE_STYLE",
+      "GO_TO_PEOPLE",
+      "GO_TO_COMPANIES",
+      "GO_TO_DASHBOARDS",
+      "GO_TO_OPPORTUNITIES",
+      "GO_TO_SETTINGS",
+      "GO_TO_TASKS",
+      "GO_TO_NOTES",
+      "GO_TO_WORKFLOWS",
+      "GO_TO_RUNS",
+      "DELETE_SINGLE_RECORD",
+      "DELETE_MULTIPLE_RECORDS",
+      "RESTORE_SINGLE_RECORD",
+      "RESTORE_MULTIPLE_RECORDS",
+      "DESTROY_SINGLE_RECORD",
+      "DESTROY_MULTIPLE_RECORDS",
+      "EXPORT_FROM_RECORD_INDEX",
+      "EXPORT_FROM_RECORD_SHOW",
+      "EXPORT_MULTIPLE_RECORDS"
+    ],
+    "present": true
+  },
+  "EventLogFilterOperand": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "IS",
+      "IS_NOT"
+    ],
+    "present": true
+  },
+  "EventLogTable": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "WORKSPACE_EVENT",
+      "PAGEVIEW",
+      "OBJECT_EVENT",
+      "USAGE_EVENT",
+      "APPLICATION_LOG"
+    ],
+    "present": true
+  },
+  "FeatureFlagKey": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "IS_AI_CHAT_COMPONENT_BUILDER_ENABLED",
+      "IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED",
+      "IS_REST_METADATA_API_NEW_FORMAT_DIRECT",
+      "IS_RECORD_LEVEL_SHARING_ENABLED",
+      "IS_CALENDAR_EVENT_SHARED_ACROSS_CHANNELS_ENABLED",
+      "IS_AI_CHAT_INBOX_ENABLED",
+      "IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED",
+      "IS_MCP_SERVERS_ENABLED",
+      "IS_RELATED_RECORD_PATHS_ENABLED",
+      "IS_ROW_LEVEL_PERMISSION_RELATION_HOP_ENABLED",
+      "IS_CHANNEL_VISIBILITY_RLS_ENABLED",
+      "IS_GETTING_STARTED_ENABLED",
+      "IS_MESSAGE_ATTACHMENT_ENABLED",
+      "IS_AI_DATA_POLICY_ENABLED",
+      "IS_CREATE_RECORDS_PERMISSION_ENABLED",
+      "IS_ACCESS_GROUPS_ENABLED",
+      "IS_PRIVATE_RECORDS_ENABLED",
+      "IS_RECORD_GROUP_TABS_ENABLED",
+      "IS_CALENDAR_INTERNAL_EVENTS_FILTER_ENABLED",
+      "IS_LOOKUP_COLUMNS_ENABLED",
+      "IS_INTERNAL_IMPORT_COLUMN_ENABLED",
+      "IS_CALENDAR_RECURRING_EVENT_HORIZON_ENABLED",
+      "IS_CUSTOMIZABLE_SIDEBAR_ENABLED",
+      "IS_APPLICATION_PRICE_BILLING_ENABLED"
+    ],
+    "present": true
+  },
+  "FieldDisplayMode": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "CARD",
+      "EDITOR",
+      "FIELD",
+      "VIEW",
+      "TABLE"
+    ],
+    "present": true
+  },
+  "FieldMetadataType": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "ACTOR",
+      "ADDRESS",
+      "ARRAY",
+      "BOOLEAN",
+      "CURRENCY",
+      "DATE",
+      "DATE_TIME",
+      "EMAILS",
+      "FILES",
+      "FULL_NAME",
+      "LINKS",
+      "MORPH_RELATION",
+      "MULTI_SELECT",
+      "NUMBER",
+      "NUMERIC",
+      "PHONES",
+      "POSITION",
+      "RATING",
+      "RAW_JSON",
+      "RELATION",
+      "RICH_TEXT",
+      "SELECT",
+      "TEXT",
+      "TS_VECTOR",
+      "UUID"
+    ],
+    "present": true
+  },
+  "FileFolder": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "RecordExport",
+      "CorePicture",
+      "AgentChat",
+      "BuiltLogicFunction",
+      "BuiltFrontComponent",
+      "PublicAsset",
+      "Source",
+      "FilesField",
+      "Dependencies",
+      "Workflow",
+      "EmailAttachment",
+      "EmailImage",
+      "AppTarball",
+      "GeneratedSdkClient",
+      "Dpa",
+      "WorkspaceDataExport"
+    ],
+    "present": true
+  },
+  "GettingStartedStepActionKey": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "CONNECT_MAILBOX",
+      "IMPORT_DATA",
+      "CUSTOMIZE_DATA_MODEL",
+      "INSTALL_APP",
+      "INVITE_TEAM",
+      "BOOK_CALL",
+      "HANDOVER_DEALS",
+      "FOLLOW_UP_DEALS"
+    ],
+    "present": true
+  },
+  "GettingStartedStepKind": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "CUSTOM",
+      "PROMPT",
+      "WORKFLOW"
+    ],
+    "present": true
+  },
+  "GraphOrderBy": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "FIELD_ASC",
+      "FIELD_DESC",
+      "FIELD_POSITION_ASC",
+      "FIELD_POSITION_DESC",
+      "VALUE_ASC",
+      "VALUE_DESC",
+      "MANUAL"
+    ],
+    "present": true
+  },
+  "IdentityProviderType": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "OIDC",
+      "SAML"
+    ],
+    "present": true
+  },
+  "IndexType": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "BTREE",
+      "GIN"
+    ],
+    "present": true
+  },
+  "JobState": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "COMPLETED",
+      "FAILED",
+      "ACTIVE",
+      "WAITING",
+      "DELAYED",
+      "PRIORITIZED",
+      "WAITING_CHILDREN"
+    ],
+    "present": true
+  },
+  "LogicFunctionExecutionMode": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "LIVE",
+      "PREBUILT"
+    ],
+    "present": true
+  },
+  "LogicFunctionExecutionStatus": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "IDLE",
+      "SUCCESS",
+      "ERROR"
+    ],
+    "present": true
+  },
+  "MessageChannelContactAutoCreationPolicy": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "SENT_AND_RECEIVED",
+      "SENT",
+      "NONE"
+    ],
+    "present": true
+  },
+  "MessageChannelPendingGroupEmailsAction": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "GROUP_EMAILS_DELETION",
+      "GROUP_EMAILS_IMPORT",
+      "NONE"
+    ],
+    "present": true
+  },
+  "MessageChannelSyncStage": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "PENDING_CONFIGURATION",
+      "MESSAGE_LIST_FETCH_PENDING",
+      "MESSAGE_LIST_FETCH_SCHEDULED",
+      "MESSAGE_LIST_FETCH_ONGOING",
+      "MESSAGES_IMPORT_PENDING",
+      "MESSAGES_IMPORT_SCHEDULED",
+      "MESSAGES_IMPORT_ONGOING",
+      "FAILED"
+    ],
+    "present": true
+  },
+  "MessageChannelSyncStatus": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "NOT_SYNCED",
+      "ONGOING",
+      "ACTIVE",
+      "FAILED_INSUFFICIENT_PERMISSIONS",
+      "FAILED_UNKNOWN"
+    ],
+    "present": true
+  },
+  "MessageChannelType": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "EMAIL",
+      "SMS",
+      "EMAIL_GROUP",
+      "APP"
+    ],
+    "present": true
+  },
+  "MessageChannelVisibility": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "METADATA",
+      "SUBJECT",
+      "SHARE_EVERYTHING"
+    ],
+    "present": true
+  },
+  "MessageFolderImportPolicy": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "ALL_FOLDERS",
+      "SELECTED_FOLDERS"
+    ],
+    "present": true
+  },
+  "MessageFolderPendingSyncAction": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "FOLDER_DELETION",
+      "FOLDER_IMPORT",
+      "NONE"
+    ],
+    "present": true
+  },
+  "MessageParticipantRole": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "FROM",
+      "TO",
+      "CC",
+      "BCC",
+      "REPLY_TO"
+    ],
+    "present": true
+  },
+  "MessageSuppressionReason": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "BOUNCE",
+      "COMPLAINT",
+      "UNSUBSCRIBE",
+      "TRACKING"
+    ],
+    "present": true
+  },
+  "MessageSuppressionSource": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "WEBHOOK",
+      "SYSTEM"
+    ],
+    "present": true
+  },
+  "MetadataEventAction": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "CREATED",
+      "UPDATED",
+      "DELETED"
+    ],
+    "present": true
+  },
+  "MetadataTranslationProvenance": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "WORKSPACE",
+      "SHIPPED",
+      "INHERITED"
+    ],
+    "present": true
+  },
+  "ModelFamily": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "GPT",
+      "CLAUDE",
+      "GEMINI",
+      "MISTRAL",
+      "GROK"
+    ],
+    "present": true
+  },
+  "NavigationMenuItemType": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "VIEW",
+      "FOLDER",
+      "LINK",
+      "OBJECT",
+      "RECORD",
+      "PAGE_LAYOUT",
+      "AGENT_CHAT_CHANNEL",
+      "NATIVE_PAGE",
+      "WORKFLOW",
+      "AGENT",
+      "TAB",
+      "SECTION"
+    ],
+    "present": true
+  },
+  "ObjectOpenRecordIn": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "SIDE_PANEL",
+      "RECORD_PAGE",
+      "USER_CHOICE"
+    ],
+    "present": true
+  },
+  "ObjectRecordGroupByDateGranularity": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "DAY",
+      "MONTH",
+      "QUARTER",
+      "YEAR",
+      "WEEK",
+      "DAY_OF_THE_WEEK",
+      "MONTH_OF_THE_YEAR",
+      "QUARTER_OF_THE_YEAR",
+      "NONE"
+    ],
+    "present": true
+  },
+  "OnboardingStatus": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "PLAN_REQUIRED",
+      "WORKSPACE_ACTIVATION",
+      "PROFILE_CREATION",
+      "SYNC_EMAIL",
+      "INVITE_TEAM",
+      "BOOK_CALL",
+      "COMPLETED"
+    ],
+    "present": true
+  },
+  "OpenRecordIn": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "SIDE_PANEL",
+      "RECORD_PAGE"
+    ],
+    "present": true
+  },
+  "PageLayoutTabLayoutMode": {
+    "deprecations": {
+      "CANVAS": "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior."
+    },
+    "kind": "ENUM",
+    "labels": [
+      "GRID",
+      "VERTICAL_LIST",
+      "CANVAS"
+    ],
+    "present": true
+  },
+  "PageLayoutType": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "RECORD_INDEX",
+      "RECORD_PAGE",
+      "DASHBOARD",
+      "STANDALONE_PAGE",
+      "RECORD_FORM"
+    ],
+    "present": true
+  },
+  "PageLayoutWidgetVerticalListHeightBehavior": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "FIT_CONTENT",
+      "TAB_VIEWPORT"
+    ],
+    "present": true
+  },
+  "PermissionFlagType": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "API_KEYS_AND_WEBHOOKS",
+      "WORKSPACE",
+      "WORKSPACE_MEMBERS",
+      "ROLES",
+      "DATA_MODEL",
+      "SECURITY",
+      "WORKFLOWS",
+      "IMPERSONATE",
+      "SSO_BYPASS",
+      "APPLICATIONS",
+      "MARKETPLACE_APPS",
+      "LAYOUTS",
+      "BILLING",
+      "AI_SETTINGS",
+      "AI",
+      "VIEWS",
+      "UPLOAD_FILE",
+      "DOWNLOAD_FILE",
+      "SEND_EMAIL_TOOL",
+      "CREATE_CALENDAR_EVENT_TOOL",
+      "HTTP_REQUEST_TOOL",
+      "CODE_INTERPRETER_TOOL",
+      "IMPORT_CSV",
+      "EXPORT_CSV",
+      "CONNECTED_ACCOUNTS",
+      "PROFILE_INFORMATION",
+      "READ_PRIVATE_CHANNELS"
+    ],
+    "present": true
+  },
+  "RecordShareAccessLevel": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "NONE",
+      "READ",
+      "READ_WRITE",
+      "FULL"
+    ],
+    "present": true
+  },
+  "RecordSharePrincipalType": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "EVERYONE",
+      "WORKSPACE_MEMBER",
+      "ROLE"
+    ],
+    "present": true
+  },
+  "RecordShareRowCause": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "OWNER",
+      "MANUAL",
+      "RULE",
+      "APPLICATION"
+    ],
+    "present": true
+  },
+  "RelationType": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "ONE_TO_MANY",
+      "MANY_TO_ONE"
+    ],
+    "present": true
+  },
+  "RowLevelPermissionPredicateGroupLogicalOperator": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "AND",
+      "OR"
+    ],
+    "present": true
+  },
+  "RowLevelPermissionPredicateOperand": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "IS",
+      "IS_NOT_NULL",
+      "IS_NOT",
+      "LESS_THAN_OR_EQUAL",
+      "GREATER_THAN_OR_EQUAL",
+      "IS_BEFORE",
+      "IS_AFTER",
+      "CONTAINS",
+      "DOES_NOT_CONTAIN",
+      "IS_EMPTY",
+      "IS_NOT_EMPTY",
+      "IS_RELATIVE",
+      "IS_IN_PAST",
+      "IS_IN_FUTURE",
+      "IS_TODAY",
+      "VECTOR_SEARCH"
+    ],
+    "present": true
+  },
+  "RunAgentMessageRole": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "user",
+      "assistant"
+    ],
+    "present": true
+  },
+  "SSOIdentityProviderStatus": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "Active",
+      "Inactive",
+      "Error"
+    ],
+    "present": true
+  },
+  "SettingsMenuItemScope": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "WORKSPACE",
+      "USER"
+    ],
+    "present": true
+  },
+  "SubscriptionInterval": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "Month",
+      "Year"
+    ],
+    "present": true
+  },
+  "SubscriptionStatus": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "Active",
+      "Canceled",
+      "Incomplete",
+      "IncompleteExpired",
+      "PastDue",
+      "Paused",
+      "Trialing",
+      "Unpaid"
+    ],
+    "present": true
+  },
+  "SupportDriver": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "NONE",
+      "FRONT"
+    ],
+    "present": true
+  },
+  "UnsubscribeHostnameStatus": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "PENDING",
+      "ACTIVE",
+      "FAILED"
+    ],
+    "present": true
+  },
+  "UnsubscribeTopicVisibility": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "PUBLIC",
+      "PRIVATE"
+    ],
+    "present": true
+  },
+  "UsageOperationType": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "ALL",
+      "AI_CHAT_TOKEN",
+      "AI_WORKFLOW_TOKEN",
+      "WORKFLOW_EXECUTION",
+      "CODE_EXECUTION",
+      "WEB_SEARCH",
+      "AI_WORKFLOW_WEB_SEARCH",
+      "CALL_RECORDING",
+      "EMAIL_SEND",
+      "MESSAGE_CAMPAIGN_SEND",
+      "APP_OPERATION",
+      "API_REQUEST",
+      "WEBHOOK_CALL",
+      "STORAGE_FILE",
+      "RECORD_WRITE",
+      "SUBSCRIPTION"
+    ],
+    "present": true
+  },
+  "UsageResourceType": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "ALL",
+      "AI",
+      "WORKFLOW",
+      "APP",
+      "STORAGE",
+      "API",
+      "LOGIC_FUNCTION",
+      "EMAIL",
+      "WEBHOOK",
+      "RECORD"
+    ],
+    "present": true
+  },
+  "UsageUnit": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "CREDIT",
+      "USER_CREDIT",
+      "TOKEN",
+      "INVOCATION",
+      "MINUTE",
+      "MILLISECOND",
+      "BYTE",
+      "FILE",
+      "REQUEST",
+      "SEAT",
+      "RECORD",
+      "COMPLEXITY"
+    ],
+    "present": true
+  },
+  "UserCreditsFallback": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "WORKSPACE_CREDITS",
+      "STOP"
+    ],
+    "present": true
+  },
+  "ViewCalendarLayout": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "DAY",
+      "WEEK",
+      "MONTH"
+    ],
+    "present": true
+  },
+  "ViewFilterGroupLogicalOperator": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "AND",
+      "OR",
+      "NOT"
+    ],
+    "present": true
+  },
+  "ViewFilterOperand": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "IS",
+      "IS_NOT_NULL",
+      "IS_NOT",
+      "LESS_THAN_OR_EQUAL",
+      "GREATER_THAN_OR_EQUAL",
+      "IS_BEFORE",
+      "IS_AFTER",
+      "CONTAINS",
+      "DOES_NOT_CONTAIN",
+      "IS_EMPTY",
+      "IS_NOT_EMPTY",
+      "IS_RELATIVE",
+      "IS_IN_PAST",
+      "IS_IN_FUTURE",
+      "IS_TODAY",
+      "VECTOR_SEARCH"
+    ],
+    "present": true
+  },
+  "ViewKey": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "INDEX"
+    ],
+    "present": true
+  },
+  "ViewOpenRecordIn": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "SIDE_PANEL",
+      "RECORD_PAGE"
+    ],
+    "present": true
+  },
+  "ViewSortDirection": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "ASC",
+      "DESC"
+    ],
+    "present": true
+  },
+  "ViewType": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "TABLE",
+      "KANBAN",
+      "CALENDAR",
+      "LIST",
+      "FIELDS_WIDGET",
+      "TABLE_WIDGET",
+      "KANBAN_WIDGET",
+      "LIST_WIDGET",
+      "CALENDAR_WIDGET"
+    ],
+    "present": true
+  },
+  "ViewVisibility": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "WORKSPACE",
+      "UNLISTED"
+    ],
+    "present": true
+  },
+  "WidgetConfigurationType": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "AGGREGATE_CHART",
+      "PIE_CHART",
+      "BAR_CHART",
+      "LINE_CHART",
+      "IFRAME",
+      "STANDALONE_RICH_TEXT",
+      "VIEW",
+      "FIELD",
+      "FIELDS",
+      "TIMELINE",
+      "TASKS",
+      "NOTES",
+      "FILES",
+      "EMAILS",
+      "CALENDAR",
+      "FIELD_RICH_TEXT",
+      "WORKFLOW",
+      "WORKFLOW_VERSION",
+      "WORKFLOW_RUN",
+      "FRONT_COMPONENT",
+      "RECORD_TABLE",
+      "EMAIL_THREAD",
+      "CALL_RECORDING_SUMMARY",
+      "CALL_RECORDING_TRANSCRIPT",
+      "MESSAGE_CAMPAIGN_BODY",
+      "MESSAGE_CAMPAIGN_DETAILS",
+      "FORM_FIELD",
+      "CHAT_THREADS",
+      "CHAT"
+    ],
+    "present": true
+  },
+  "WidgetType": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "VIEW",
+      "IFRAME",
+      "FIELD",
+      "FIELDS",
+      "GRAPH",
+      "STANDALONE_RICH_TEXT",
+      "TIMELINE",
+      "TASKS",
+      "NOTES",
+      "FILES",
+      "EMAILS",
+      "CALENDAR",
+      "FIELD_RICH_TEXT",
+      "WORKFLOW",
+      "WORKFLOW_VERSION",
+      "WORKFLOW_RUN",
+      "FRONT_COMPONENT",
+      "RECORD_TABLE",
+      "EMAIL_THREAD",
+      "CALL_RECORDING_SUMMARY",
+      "CALL_RECORDING_TRANSCRIPT",
+      "MESSAGE_CAMPAIGN_BODY",
+      "MESSAGE_CAMPAIGN_DETAILS",
+      "FORM_FIELD",
+      "CHAT_THREADS",
+      "CHAT"
+    ],
+    "present": true
+  },
+  "WorkflowActionType": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "CODE",
+      "LOGIC_FUNCTION",
+      "MCP_TOOL",
+      "SEND_EMAIL",
+      "SEND_CHAT_MESSAGE",
+      "DRAFT_EMAIL",
+      "CREATE_CALENDAR_EVENT",
+      "CREATE_RECORD",
+      "UPDATE_RECORD",
+      "DELETE_RECORD",
+      "UPSERT_RECORD",
+      "FIND_RECORDS",
+      "PICK_RECORD",
+      "FORM",
+      "FILTER",
+      "IF_ELSE",
+      "HTTP_REQUEST",
+      "AI_AGENT",
+      "CLASSIFY",
+      "ITERATOR",
+      "EMPTY",
+      "DELAY",
+      "WAIT_FOR_EVENT"
+    ],
+    "present": true
+  },
+  "WorkspaceActivationStatus": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "ONGOING_CREATION",
+      "PENDING_CREATION",
+      "CREATED",
+      "ACTIVE",
+      "INACTIVE",
+      "SUSPENDED"
+    ],
+    "present": true
+  },
+  "WorkspaceCompanyEnrichmentOutcome": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "matched",
+      "unavailable",
+      "transientError"
+    ],
+    "present": true
+  },
+  "WorkspaceDiscoverability": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "PUBLIC",
+      "MEMBERS_AND_INVITEES",
+      "HIDDEN"
+    ],
+    "present": true
+  },
+  "WorkspaceMemberDateFormatEnum": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "SYSTEM",
+      "MONTH_FIRST",
+      "DAY_FIRST",
+      "YEAR_FIRST"
+    ],
+    "present": true
+  },
+  "WorkspaceMemberNumberFormatEnum": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "SYSTEM",
+      "COMMAS_AND_DOT",
+      "SPACES_AND_COMMA",
+      "DOTS_AND_COMMA",
+      "APOSTROPHE_AND_DOT"
+    ],
+    "present": true
+  },
+  "WorkspaceMemberTimeFormatEnum": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "SYSTEM",
+      "HOUR_12",
+      "HOUR_24"
+    ],
+    "present": true
+  },
+  "WorkspacePersonEnrichmentOutcome": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "matched",
+      "unavailable",
+      "transientError"
+    ],
+    "present": true
+  },
+  "WorkspaceSetupChatOutcome": {
+    "deprecations": {},
+    "kind": "ENUM",
+    "labels": [
+      "STARTED",
+      "ALREADY_STARTED",
+      "UNAVAILABLE"
+    ],
+    "present": true
+  }
+}

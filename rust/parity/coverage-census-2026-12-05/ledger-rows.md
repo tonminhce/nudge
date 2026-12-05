@@ -348,3 +348,39 @@ input types and the response wrappers — but not several of the OBJECT return t
 five event payload types, `EnqueuedJob`, `PermissionFlag` and three siblings). That is why
 `__type(name:"Webhook")` returns null while `createWebhook` is listed as a root: the root references a
 type name that is not in the port's type registry.
+
+
+## TIER 10 — GraphQL `/metadata` enum LABEL census (2026-12-05, this pass) — CLOSED measured-equal
+
+The 129-name gap in CC-23 is a NAME-level diff; it says nothing about whether the enums that
+**are** shared carry the same labels. Re-instrumented both planes with
+`__type(name:X){ enumValues(includeDeprecated:true){name deprecationReason} }` for every ENUM name
+in the union of the two `__schema.types` walks.
+
+- reference `/metadata` enum names: **112** (`backend/cc-23-ref-types-kinds.json` re-walk)
+- port `/metadata` enum names: **110** (`backend/cc-23-port-types-kinds.json`)
+- shared names: **110** — every port enum is also on the reference
+- ref-only names: **2** — `__DirectiveLocation`, `__TypeKind` (GraphQL spec meta, already bucketed as
+  family (c) in `cc-23-family-census.md`)
+- port-only names: **0**
+- **shared enums whose label list differs (either content or order): 0 / 110**
+- sum of labels across the 112 ref enums: **770**; across the 110 port enums: **742**; the 28-label
+  gap is exactly `__DirectiveLocation` (20) + `__TypeKind` (8)
+- instrument: single-root query loop (the port's parser rejects multi-root); captures at
+  `backend/cc-enum-labels-ref.json`, `backend/cc-enum-labels-port.json`,
+  `backend/cc-enum-divergences.json`, `backend/cc-enum-divergences.md`
+- sanity controls (see `cc-enum-divergences.md`): 0 null `__type()` responses, 0 zero-label
+  entries, shared-enum label-count histogram spans 1..87 (so the capture is not truncated), and the
+  diff is order-sensitive (an ORDER-only divergence would have surfaced with `order_only_diff=true`)
+- seed cross-check: for the coordinator's 11 missing-object types and the 4 element types
+  (`Role`, `RowLevelPermissionRule`, `RowLevelPermissionPredicate`,
+  `RowLevelPermissionPredicateGroup`), every enum-typed field the reference lists resolves on the
+  port with a byte-identical label set — `DatabaseEventAction` 6==6, `MetadataEventAction` 3==3,
+  `RowLevelPermissionPredicateOperand` 16==16, `RowLevelPermissionPredicateGroupLogicalOperator`
+  2==2. So CC-19..CC-22 remain object-shape gaps (the port still fails to declare the OBJECT
+  types), but their enum dependencies are NOT a hidden divergence.
+
+### CC row
+
+| # | state | measured divergence | anchor | who can close it |
+| CC-26 | CLOSED measured-equal | GraphQL `/metadata` ENUM LABEL layer across 110 shared enum names: 0 label divergences, 0 order divergences. The 2-name gap in the ref-only bucket is GraphQL spec meta (`__DirectiveLocation`, `__TypeKind`) and closes as intentional absence (already bucketed as CC-23 family (c)). Enum-typed fields on the CC-19..CC-22 seed types and on `Role` / `RowLevelPermissionRule` / `RowLevelPermissionPredicate` / `RowLevelPermissionPredicateGroup` resolve on the port and match reference labels byte-for-byte | instrument: `/tmp/cc-enum-census.py` (extends the pattern in `rust/tools/capture-missing-type-shapes.py` — walks the whole `__schema.types` list, not a fixed `TYPES = [...]` array). No `.rs` anchor: the census confirms the port's enum declarations in `rust/crates/server/src/metadata/api/selection.rs` `schema_type_specs()` already match. **Captures**: `backend/cc-enum-labels-ref.json` (112 entries), `backend/cc-enum-labels-port.json` (110 entries), `backend/cc-enum-divergences.json` (`shared=110, divergent=0`), `backend/cc-enum-divergences.md` (narrative + sanity + seed cross-check). Reference measured: sum of ref labels 770 vs port 742; the 28 gap is spec meta. | nobody — closure row; no code change required |

@@ -1,0 +1,10 @@
+{
+  "divergent": 0,
+  "entries": [],
+  "port_only": [],
+  "ref_only": [
+    "__DirectiveLocation",
+    "__TypeKind"
+  ],
+  "shared": 110
+}

@@ -49,3 +49,9 @@ lengths, DB ids, timestamps) recorded in `../ledger-rows.md` and `../report.md`.
 - `cc-16-evidence.md` the "port-only table list vs live reference = empty" measurement, with the exact `pg_class` query used, the fresh reference-side capture, and the closure framing (tracked-baseline staleness, NOT a port-only product table)
 - `cc-17-evidence.md` per-table exact column lists for the 4 port-only core tables (`queueJob` 30, `databaseEvent` 18, `messageView` 6, `shortLinkClick` 7) and each one's reference-side counterpart (BullMQ keyspaces measured live on `infra-redis-1`: 48 `bull:*` keys total, including `bull:entity-events-to-db-queue:*`; `messageView` and `shortLinkClick` have no Redis keyspace — ceiling)
 - `cc-17-port-only-tables-cols.txt` full column-shape dump (from `information_schema.columns` on `nudge_ui_parity.core`) for the four port-only tables
+
+## Enum-label census (2026-12-05, this pass)
+- `cc-enum-labels-ref.json` reference `/metadata` per-enum label dump: `__type(name:X){ enumValues(includeDeprecated:true){name deprecationReason} }` for all 112 ENUM names from the earlier `cc-23-ref-types-kinds.json` walk
+- `cc-enum-labels-port.json` port `/metadata` equivalent, 110 names (port booted on :3061 against `nudge_ui_parity`, `SKIP_MIGRATIONS=true`, single-root query loop because the port's parser rejects multi-root)
+- `cc-enum-divergences.json` machine diff over the 110 shared names — 0 divergences; the 28-label gap is entirely in the 2 ref-only GraphQL spec-meta enums (`__DirectiveLocation` 20, `__TypeKind` 8)
+- `cc-enum-divergences.md` narrative with instrument recipe, histogram sanity control, and cross-check against the coordinator's 11-type seed (its enum-typed fields resolve on the port and match label-for-label)
