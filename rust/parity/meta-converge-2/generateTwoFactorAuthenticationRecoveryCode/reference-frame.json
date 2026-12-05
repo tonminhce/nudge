@@ -1,0 +1,19 @@
+{
+  "status": 200,
+  "setCookie": null,
+  "body": {
+    "errors": [
+      {
+        "message": "Missing authentication token",
+        "extensions": {
+          "subCode": "UNAUTHENTICATED",
+          "userFriendlyMessage": "You must be authenticated to perform this action.",
+          "code": "UNAUTHENTICATED"
+        }
+      }
+    ],
+    "data": null
+  },
+  "kind": "mutation",
+  "document": "mutation { generateTwoFactorAuthenticationRecoveryCode(userId: \"00000000-0000-0000-0000-000000000000\") { recoveryCode } }"
+}

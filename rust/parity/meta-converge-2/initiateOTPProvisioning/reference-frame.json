@@ -1,0 +1,19 @@
+{
+  "status": 200,
+  "setCookie": null,
+  "body": {
+    "errors": [
+      {
+        "message": "Token invalid.",
+        "extensions": {
+          "userFriendlyMessage": "You must be authenticated to perform this action.",
+          "subCode": "UNAUTHENTICATED",
+          "code": "UNAUTHENTICATED"
+        }
+      }
+    ],
+    "data": null
+  },
+  "kind": "mutation",
+  "document": "mutation { initiateOTPProvisioning(loginToken: \"bogus-unsigned\", origin: \"http://localhost:3001\") { uri } }"
+}

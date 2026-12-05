@@ -1,0 +1,19 @@
+{
+  "status": 200,
+  "setCookie": null,
+  "body": {
+    "errors": [
+      {
+        "message": "Invalid SSO exchange token",
+        "extensions": {
+          "subCode": "INVALID_INPUT",
+          "userFriendlyMessage": "Authentication failed, please sign in again.",
+          "code": "BAD_USER_INPUT"
+        }
+      }
+    ],
+    "data": null
+  },
+  "kind": "mutation",
+  "document": "mutation { getAuthTokensFromSSOExchangeToken(ssoExchangeToken: \"bogus\") { tokens { accessOrWorkspaceAgnosticToken { token } } } }"
+}

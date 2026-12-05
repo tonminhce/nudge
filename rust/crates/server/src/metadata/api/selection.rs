@@ -18198,6 +18198,81 @@ mod tests {
     }
 
     #[test]
+    fn the_over_served_metadata_roots_publish_the_reference_type_text_on_their_plane() {
+        let (query_op, _) = selected_operation(
+            "query T { __type(name: \"Query\") { fields { name type { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } } }",
+        );
+        let query_answer =
+            introspection_type_answer(query_op.argument("name"), &query_op.selection);
+        assert_eq!(
+            member_entry(&query_answer, "fields", "recordPermissions")["type"],
+            json!({"kind": "NON_NULL", "name": null, "ofType": {
+                "kind": "LIST", "name": null, "ofType": {
+                    "kind": "NON_NULL", "name": null, "ofType": {
+                        "kind": "OBJECT", "name": "RecordPermissionsResult"
+                    }
+                }
+            }}),
+            "the live reference declares recordPermissions as [RecordPermissionsResult!]! on /metadata, so the metadata Query type must carry that wrapper"
+        );
+
+        let (mutation_op, _) = selected_operation(
+            "query T { __type(name: \"Mutation\") { fields { name type { kind name ofType { kind name } } } } }",
+        );
+        let mutation_answer =
+            introspection_type_answer(mutation_op.argument("name"), &mutation_op.selection);
+        assert_eq!(
+            member_entry(&mutation_answer, "fields", "createFileUpload")["type"],
+            json!({"kind": "NON_NULL", "name": null, "ofType": {
+                "kind": "OBJECT", "name": "FileUploadTarget"
+            }}),
+            "the live reference declares createFileUpload as FileUploadTarget! on /metadata"
+        );
+        assert_eq!(
+            member_entry(&mutation_answer, "fields", "completeFileUpload")["type"],
+            json!({"kind": "NON_NULL", "name": null, "ofType": {
+                "kind": "OBJECT", "name": "FileWithSignedUrl"
+            }}),
+            "the live reference declares completeFileUpload as FileWithSignedUrl! on /metadata"
+        );
+    }
+
+    #[test]
+    fn search_is_absent_from_the_metadata_query_the_way_the_reference_places_it() {
+        let (query_op, _) =
+            selected_operation("query T { __type(name: \"Query\") { fields { name } } }");
+        let query_answer =
+            introspection_type_answer(query_op.argument("name"), &query_op.selection);
+        assert_eq!(
+            member_entry(&query_answer, "fields", "search"),
+            Value::Null,
+            "the reference serves search on /graphql and omits it from /metadata, so the metadata Query type must not declare it"
+        );
+    }
+
+    #[test]
+    fn find_workspace_invitations_publishes_the_measured_list_shape_not_a_relay_connection() {
+        let (query_op, _) = selected_operation(
+            "query T { __type(name: \"Query\") { fields { name type { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } } }",
+        );
+        let query_answer =
+            introspection_type_answer(query_op.argument("name"), &query_op.selection);
+        assert_eq!(
+            member_entry(&query_answer, "fields", "findWorkspaceInvitations")["type"],
+            json!({"kind": "NON_NULL", "name": null, "ofType": {
+                "kind": "LIST", "name": null, "ofType": {
+                    "kind": "NON_NULL", "name": null, "ofType": {
+                        "kind": "OBJECT", "name": "WorkspaceInvitation"
+                    }
+                }
+            }}),
+            "the reference rejects `edges` on WorkspaceInvitation with GRAPHQL_VALIDATION_FAILED \
+             because findWorkspaceInvitations is [WorkspaceInvitation!]!, so the metadata plane must \
+             publish the list shape rather than a relay connection"
+        );
+    }
+
+    #[test]
     fn an_introspected_member_publishes_the_reference_type_reference_on_metadata() {
         let (object, _) = selected_operation(
             "query T { __type(name: \"CheckUserExist\") { fields { name type { kind name ofType { kind name ofType { kind name } } } } } }",
