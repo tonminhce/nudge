@@ -160,6 +160,22 @@ branch's drops landed: its anchors `routes.rs:23-25` (api-keys), `account_tokens
 `rest-route-extra` 25 → 18 and the ledger total 29 → 22, with the 18 survivors exactly the blocker
 table above. If the re-measure lands elsewhere, the difference is the finding.
 
+### Measured, after the batch-BE publish
+
+The BE fold `d43dc97c` has `parents = 9303c932 + fc17c2a5`, so it carried the six-drop commit and not
+this branch's later three: `7af9b5d9`, `d20c3fea` and `c5635c3e` are `NOT_IN_MAIN` under
+`git merge-base --is-ancestor`, and the tip's `two_factor.rs` still registers
+`.route("/auth/otp/provision-user", post(provision_for_user))`. The fold's own delta against
+`fc17c2a5` is `rust/tools/api-surface-diff.py` (+12/−3) only, so nothing of the six was re-worded.
+
+The published ledger (`433bf1ff`, label `2026-12-05-d43dc97c-seeded`, `rows=23 apiDivergences=23
+dataDerived=0 gaps=0`, 23 groups) therefore already absorbs six of the seven: `rest-route-extra`
+**25 → 19**, of which **19 name `/auth/`** — that is the eighteen survivors plus the still-charged
+`/auth/otp/provision-user` (`grep 'rest-route-extra' rust/UI_PARITY.md | grep -c '/auth/otp/provision-user'`
+= 1). Re-measured after this branch folds, expectation stated before measuring: **19 → 18
+`rest-route-extra`, ledger total 23 → 22.** The `a_dropped_auth_path_answers_the_reference_cannot_route_frame`
+pin and `mount-flip-2026-12-05.sh` are likewise still branch-only.
+
 
 ## Part C — the remaining `/auth/*` registrations and exactly what blocks each
 
