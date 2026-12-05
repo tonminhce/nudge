@@ -1,0 +1,254 @@
+{
+  "completeFileUpload": {
+    "/graphql": {
+      "classification": "ABSENT",
+      "detail": "Cannot query field \"completeFileUpload\" on type \"Mutation\".",
+      "raw": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 12,
+                "line": 1
+              }
+            ],
+            "message": "Cannot query field \"completeFileUpload\" on type \"Mutation\"."
+          }
+        ]
+      }
+    },
+    "/metadata": {
+      "classification": "PRESENT",
+      "detail": "Field \"completeFileUpload\" of type \"FileWithSignedUrl!\" must have a selection of subfields. Did you mean \"completeFileUpload { ... }\"? | Field \"completeFileUpload\" argument \"fileId\" of type \"String!\" is required, but it was not provided.",
+      "raw": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 12,
+                "line": 1
+              }
+            ],
+            "message": "Field \"completeFileUpload\" of type \"FileWithSignedUrl!\" must have a selection of subfields. Did you mean \"completeFileUpload { ... }\"?"
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 12,
+                "line": 1
+              }
+            ],
+            "message": "Field \"completeFileUpload\" argument \"fileId\" of type \"String!\" is required, but it was not provided."
+          }
+        ]
+      }
+    }
+  },
+  "createFileUpload": {
+    "/graphql": {
+      "classification": "ABSENT",
+      "detail": "Cannot query field \"createFileUpload\" on type \"Mutation\".",
+      "raw": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 12,
+                "line": 1
+              }
+            ],
+            "message": "Cannot query field \"createFileUpload\" on type \"Mutation\"."
+          }
+        ]
+      }
+    },
+    "/metadata": {
+      "classification": "PRESENT",
+      "detail": "Field \"createFileUpload\" of type \"FileUploadTarget!\" must have a selection of subfields. Did you mean \"createFileUpload { ... }\"? | Field \"createFileUpload\" argument \"filename\" of type \"String!\" is required, but it was not provided. | Field \"createFileUpload\" argument \"size\" of type \"Float!\" is required, but it was not provided. | Field \"createFileUpload\" argument \"fileFolder\" of type \"FileFolder!\" is required, but it was not provided.",
+      "raw": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 12,
+                "line": 1
+              }
+            ],
+            "message": "Field \"createFileUpload\" of type \"FileUploadTarget!\" must have a selection of subfields. Did you mean \"createFileUpload { ... }\"?"
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 12,
+                "line": 1
+              }
+            ],
+            "message": "Field \"createFileUpload\" argument \"filename\" of type \"String!\" is required, but it was not provided."
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 12,
+                "line": 1
+              }
+            ],
+            "message": "Field \"createFileUpload\" argument \"size\" of type \"Float!\" is required, but it was not provided."
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 12,
+                "line": 1
+              }
+            ],
+            "message": "Field \"createFileUpload\" argument \"fileFolder\" of type \"FileFolder!\" is required, but it was not provided."
+          }
+        ]
+      }
+    }
+  },
+  "recordPermissions": {
+    "/graphql": {
+      "classification": "ABSENT",
+      "detail": "Cannot query field \"recordPermissions\" on type \"Query\".",
+      "raw": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 9,
+                "line": 1
+              }
+            ],
+            "message": "Cannot query field \"recordPermissions\" on type \"Query\"."
+          }
+        ]
+      }
+    },
+    "/metadata": {
+      "classification": "PRESENT",
+      "detail": "Field \"recordPermissions\" of type \"[RecordPermissionsResult!]!\" must have a selection of subfields. Did you mean \"recordPermissions { ... }\"? | Field \"recordPermissions\" argument \"targets\" of type \"[RecordTargetInput!]!\" is required, but it was not provided.",
+      "raw": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 9,
+                "line": 1
+              }
+            ],
+            "message": "Field \"recordPermissions\" of type \"[RecordPermissionsResult!]!\" must have a selection of subfields. Did you mean \"recordPermissions { ... }\"?"
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 9,
+                "line": 1
+              }
+            ],
+            "message": "Field \"recordPermissions\" argument \"targets\" of type \"[RecordTargetInput!]!\" is required, but it was not provided."
+          }
+        ]
+      }
+    }
+  },
+  "search": {
+    "/graphql": {
+      "classification": "PRESENT",
+      "detail": "Field \"search\" of type \"SearchResultConnection!\" must have a selection of subfields. Did you mean \"search { ... }\"? | Field \"search\" argument \"searchInput\" of type \"String!\" is required, but it was not provided. | Field \"search\" argument \"limit\" of type \"Int!\" is required, but it was not provided.",
+      "raw": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 9,
+                "line": 1
+              }
+            ],
+            "message": "Field \"search\" of type \"SearchResultConnection!\" must have a selection of subfields. Did you mean \"search { ... }\"?"
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 9,
+                "line": 1
+              }
+            ],
+            "message": "Field \"search\" argument \"searchInput\" of type \"String!\" is required, but it was not provided."
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 9,
+                "line": 1
+              }
+            ],
+            "message": "Field \"search\" argument \"limit\" of type \"Int!\" is required, but it was not provided."
+          }
+        ]
+      }
+    },
+    "/metadata": {
+      "classification": "ABSENT",
+      "detail": "Cannot query field \"search\" on type \"Query\".",
+      "raw": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 9,
+                "line": 1
+              }
+            ],
+            "message": "Cannot query field \"search\" on type \"Query\"."
+          }
+        ]
+      }
+    }
+  }
+}
