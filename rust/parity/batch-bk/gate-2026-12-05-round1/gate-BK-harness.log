@@ -1,12 +1,12 @@
 Reusing the metadata redis already answering on 6401
 Running workspace tests against the shared database nudge_workspace_test on 127.0.0.1:5432 (recreated by the next run), redis 6386 and metadata redis redis://127.0.0.1:6401/15
    Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/server)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.61s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.51s
    Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/server)
    Compiling nudge-front-core v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-core)
    Compiling nudge-front-ui v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-ui)
    Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-app)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.97s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.53s
      Running unittests src/lib.rs (target/debug/deps/nudge_core-00f8b03e3db2d58f)
 
 running 5 tests
@@ -913,7 +913,7 @@ test tokens::tests::squircle_blocks_are_byte_equal_to_fixture ... ok
 test tokens::tests::squircle_radii_double ... ok
 test tokens::tests::token_counts_match_upstream ... ok
 
-test result: ok. 173 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 173 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
 
      Running unittests src/bin/gen-tokens.rs (target/debug/deps/gen_tokens-d97eb8007f69004f)
 
@@ -3638,7 +3638,7 @@ test workspace_migrations::tsvector::tests::uuid_columns_cast_to_text ... ok
 test workspace_migrations::worker::tests::backoff_gate_blocks_only_until_the_delay_elapses ... ok
 test workspace_migrations::worker::tests::poll_constants_match_the_upstream_cadence_scale ... ok
 
-test result: ok. 2713 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 423.20s
+test result: ok. 2713 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 404.98s
 
      Running unittests src/main.rs (target/debug/deps/nudge_server-68d2afb443daf286)
 
