@@ -42,12 +42,12 @@ Reference premise re-measured (read-only, `../carrier-scan-2026-12-05/ref-roots-
 | `/auth/roles` | `getRoles` | **arm** `:226` | arm | none | **closed here** |
 | `/auth/workspace-invitations/resend` | `resendWorkspaceInvitation` | **arm** `:267` | arm | none | **closed here** |
 | `/auth/me` | `currentUser` | **arm** `:250` | arm | none | closed on `12f724b7` |
-| `/auth/api-keys` | `createApiKey(input: CreateApiKeyInput!) → ApiKey!` | stub | **arm** `:280` | none | drop ready, waits for the MC fold |
-| `/auth/api-keys/token` | `generateApiKeyToken(apiKeyId: UUID!, expiresAt: String!) → ApiKeyToken!` | stub | **arm** `:272` | none | drop ready, waits for MC |
-| `/auth/api-keys/revoke` | `revokeApiKey(input: RevokeApiKeyInput!) → ApiKey` | stub | **arm** `:271` | none | drop ready, waits for MC |
-| `/auth/workspace-invitations/delete` | `deleteWorkspaceInvitation(appTokenId: String!) → String!` | stub | **arm** `:279` | none | drop ready, waits for MC |
-| `/auth/otp/backup-codes/status` | `twoFactorAuthenticationBackupCodeStatus → TwoFactorAuthenticationBackupCodeStatus!` | stub | **arm** `:276` | none | drop ready, waits for MC |
-| `/auth/otp/method/delete` | `deleteTwoFactorAuthenticationMethod(twoFactorAuthenticationMethodId: UUID!)` | stub | **arm** `:268` | none | drop ready, waits for MC |
+| `/auth/api-keys` | `createApiKey(input: CreateApiKeyInput!) → ApiKey!` | stub | **arm** `:280` | none | drop ready after the MC fold, **plus** the `createApiKey` error contract (reference: `NOT_FOUND` / "Could not find flat entity in maps") |
+| `/auth/api-keys/token` | `generateApiKeyToken(apiKeyId: UUID!, expiresAt: String!) → ApiKeyToken!` | stub | **arm** `:272` | none | drop ready after the MC fold, **plus** `generateApiKeyToken` must answer `INTERNAL_SERVER_ERROR` |
+| `/auth/api-keys/revoke` | `revokeApiKey(input: RevokeApiKeyInput!) → ApiKey` | stub | **arm** `:271` | none | drop ready after the MC fold, **plus** the reference answers `null` with **no** `errors` entry for a dead id |
+| `/auth/workspace-invitations/delete` | `deleteWorkspaceInvitation(appTokenId: String!) → String!` | stub | **arm** `:279` | none | drop ready after the MC fold, **plus** `appTokenId` must stay a `String` to the query (the reference fails in Postgres, not in serde) |
+| `/auth/otp/backup-codes/status` | `twoFactorAuthenticationBackupCodeStatus → TwoFactorAuthenticationBackupCodeStatus!` | stub | **arm** `:276` | none | **clean** — field name and shape agree with the reference; drops with the MC fold |
+| `/auth/otp/method/delete` | `deleteTwoFactorAuthenticationMethod(twoFactorAuthenticationMethodId: UUID!)` | stub | **arm** `:268` | none | drop ready after the MC fold, **plus** `BAD_USER_INPUT` is the reference code for a dead method |
 | `/auth/sign-up` | `signUp` | arm | arm | **issues** | metadata `Set-Cookie`; `front-app/src/auth.rs:387` also posts the REST path (front-ui lane) |
 | `/auth/tokens` | `getAuthTokensFromLoginToken` | arm | arm | **issues** | metadata `Set-Cookie` |
 | `/auth/token` | `renewToken` | arm | arm | **issues** | metadata `Set-Cookie` |
@@ -68,8 +68,8 @@ Reference premise re-measured (read-only, `../carrier-scan-2026-12-05/ref-roots-
 | `/auth/impersonation/tokens` | same `impersonate` root returns the pair; the port splits issue/exchange | stub | **stub** | issues | MC arming **and** `Set-Cookie`, plus collapsing the two-step |
 | `/auth/stop-impersonation` | `stopImpersonation() → StopImpersonation!` | stub | **stub** | clears | MC arming **and** `Set-Cookie` |
 
-Counts from the two states above: **4 closed**, **6 ready to drop the moment `74614cfd` reaches
-main**, **9 blocked on metadata `Set-Cookie` alone or on cookie + arming**, **9 blocked on arming a
+Counts from the two states above: **4 closed**, **1 of the 6 ready rows is contract-clean and 5 need
+an error-contract fix on top of the fold** (measured in `../ready-six-2026-12-05/NOTE.md`), **9 blocked on metadata `Set-Cookie` alone or on cookie + arming**, **9 blocked on arming a
 declared stub root**, **1 blocked on one verb of a shared registration**
 (`/auth/workspace-invitations` GET `findWorkspaceInvitations`), and **2 with no carrier to match**
 (`/auth/otp/provision-user`, `/auth/workspace`).
