@@ -137,6 +137,7 @@ const scenarios = {
       password: 'input[type="password"]',
       submit: 'button[type="submit"]',
       forgot: '.scp97ch > button',
+      focused: ':focus',
     },
     nudge: {
       layout: '.auth-layout',
@@ -147,6 +148,7 @@ const scenarios = {
       password: 'input[type="password"]',
       submit: '.auth-submit',
       forgot: '.auth-forgot',
+      focused: ':focus',
     },
   },
   toast: {

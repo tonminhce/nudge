@@ -199,6 +199,10 @@ two child-text legs. That is why the family is worth fixing before anything else
   created-by actor is), as is `seed-parity-fixture.py` (batch BA `d4dcf37d` seeds `createdByName = ''` at
   `:369`-`:372`). The confirmation therefore has to come from a re-run against the merged backend, not
   from the empty frontend diff.
+- Instrument change after that capture: the `password` scenario gained a `focused: ':focus'` selector on
+  both sides, so the focused node is reported instead of inferred from its border. The next run's
+  `password` count is therefore not leg-for-leg comparable with the 4 recorded above — expect the new
+  selector's legs in addition. Nothing about the port's behaviour changed between the two runs.
 - `twenty-ref` was only ever read: page loads and sign-in, no mutation, no write to `twenty_ref`.
 
 ## Next block (ordered, contracts proven where stated)
@@ -210,10 +214,11 @@ two child-text legs. That is why the family is worth fixing before anything else
    eleven-family minus-two shape. If `objects` lands near 68 instead, the `Show` gate did not reach the
    served bundle and the fix is not in the tier yet; if it lands below 12, the merge removed more than the
    menu and the difference needs attributing before any row is closed.
-2. Live-probe the reference's password step `document.activeElement`, then move focus with the
-   `auth.rs:184` idiom so `step-focus-transfer` closes on evidence rather than on a border colour.
-   Add a `:focus` selector leg to the `password` scenario so the instrument reports the focused node
-   instead of inferring it from its border.
+2. Read the `focused` leg the next capture now produces (the `:focus` selector is added to the
+   `password` scenario on both sides) to learn where the reference actually moves focus when the step
+   advances, then apply the `auth.rs:184` idiom to that target — a password-input ref focus, or focus
+   leaving the form, whichever the leg shows. `step-focus-transfer` closes on that evidence, not on the
+   border colour.
 3. Live-probe the add-column icon chain on the port (`popover` -> `trigger` -> `span` -> `svg`) to
    find what shrinks the svg to 0, then either a `flex: none`-class rule on the icon or a re-filed row.
 4. Re-measure `created-by-cell-value` on the merged tree instead of handing it over: batch BA already
