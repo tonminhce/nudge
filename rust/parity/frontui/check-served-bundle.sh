@@ -6,6 +6,9 @@
 #
 # usage: sh rust/parity/frontui/check-served-bundle.sh [port-origin]
 set -eu
+# Repo-rooted, because a caller that runs this from rust/ used to print SRC_MISSING for a file that exists.
+REPO=$(cd "$(dirname "$0")/../../.." && pwd)
+cd "$REPO"
 ORIGIN="${1:-}"
 # grep -c prints the count and exits 1 when it is 0, so the count is captured, never chained with ||.
 count() { n=$(grep -c "$2" "$1" 2>/dev/null || true); [ -n "$n" ] || n=0; printf '%s' "$n"; }

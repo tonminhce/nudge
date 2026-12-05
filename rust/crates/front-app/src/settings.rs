@@ -33,6 +33,7 @@ use crate::app::system_prefers_dark;
 use crate::app::write_storage;
 use crate::app::AuthState;
 use crate::app::WorkspaceAccess;
+use crate::pages::NotFoundPage;
 use crate::records::WorkspaceMetadata;
 
 const CURRENT_USER_QUERY: &str = "query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }";
@@ -104,15 +105,13 @@ fn resolve_settings_section(
     rest: &str,
     permissions: Option<&PermissionContext>,
     config: &ClientConfig,
-) -> SettingsSection {
-    parse_settings_section(rest)
-        .filter(|section| section_allowed(*section, permissions, config))
-        .unwrap_or_else(|| {
-            allowed_settings_sections(permissions, config)
-                .first()
-                .copied()
-                .unwrap_or(SettingsSection::Experience)
-        })
+) -> Option<SettingsSection> {
+    if rest.trim_matches('/').is_empty() {
+        return allowed_settings_sections(permissions, config)
+            .first()
+            .copied();
+    }
+    parse_settings_section(rest).filter(|section| section_allowed(*section, permissions, config))
 }
 
 fn settings_crumb(
@@ -323,10 +322,12 @@ pub fn SettingsPage() -> impl IntoView {
             return;
         }
         let rest = params.get().get("rest").unwrap_or_default();
-        let requested = parse_settings_section(&rest);
         let config = access.config.get();
-        let resolved = resolve_settings_section(&rest, permissions.get().as_ref(), &config);
-        if requested != Some(resolved) {
+        let Some(resolved) = resolve_settings_section(&rest, permissions.get().as_ref(), &config)
+        else {
+            return;
+        };
+        if parse_settings_section(&rest) != Some(resolved) {
             navigate_for_effect(resolved.route(), Default::default());
         }
     });
@@ -342,10 +343,17 @@ pub fn SettingsPage() -> impl IntoView {
 
     let current_section = move || {
         let rest = params.get().get("rest").unwrap_or_default();
-        let requested = parse_settings_section(&rest);
         let config = access.config.get();
-        let resolved = resolve_settings_section(&rest, permissions.get().as_ref(), &config);
-        (requested == Some(resolved)).then_some(resolved)
+        resolve_settings_section(&rest, permissions.get().as_ref(), &config)
+    };
+
+    let unresolvable_leaf = move || {
+        let rest = params.get().get("rest").unwrap_or_default();
+        if rest.trim_matches('/').is_empty() {
+            return false;
+        }
+        let config = access.config.get();
+        resolve_settings_section(&rest, permissions.get().as_ref(), &config).is_none()
     };
 
     let auth_state = expect_context::<AuthState>();
@@ -493,6 +501,8 @@ pub fn SettingsPage() -> impl IntoView {
                                 }
                                 _ => view! { <UnavailableSettings /> }.into_any(),
                             }
+                        } else if unresolvable_leaf() {
+                            NotFoundPage().into_any()
                         } else {
                             view! {
                                 <div class="record-loading" role="status">"Opening settings..."</div>
@@ -3760,29 +3770,56 @@ mod tests {
     }
 
     #[test]
-    fn invalid_and_denied_leaves_fall_back_to_the_first_allowed_section() {
+    fn a_denied_or_unknown_leaf_resolves_to_no_section_and_bare_settings_to_the_first_allowed() {
         let config = ClientConfig::default();
         let access = permissions(&["PROFILE_INFORMATION", "ROLES", "API_KEYS_AND_WEBHOOKS"]);
         assert_eq!(
             resolve_settings_section("missing", Some(&access), &config),
-            SettingsSection::Profile
+            None,
+            "the reference answers an unknown settings slug with its not-found card, not another section"
         );
         assert_eq!(
             resolve_settings_section("members", Some(&access), &config),
-            SettingsSection::Profile
+            None
         );
         assert_eq!(
             resolve_settings_section("developers", Some(&access), &config),
-            SettingsSection::Developers
+            Some(SettingsSection::Developers)
         );
-        assert_eq!(
-            resolve_settings_section("members", None, &config),
-            SettingsSection::Profile
-        );
+        assert_eq!(resolve_settings_section("members", None, &config), None);
         assert_eq!(
             resolve_settings_section("", Some(&permissions(&["PROFILE_INFORMATION"])), &config),
-            SettingsSection::Profile
+            Some(SettingsSection::Profile)
         );
+        assert_eq!(
+            resolve_settings_section("/", Some(&access), &config),
+            Some(SettingsSection::Profile)
+        );
+        assert_eq!(
+            resolve_settings_section(
+                "roles",
+                Some(&permissions(&["PROFILE_INFORMATION", "ROLES"])),
+                &config
+            ),
+            Some(SettingsSection::Roles)
+        );
+    }
+
+    #[test]
+    fn an_unresolved_settings_leaf_renders_the_not_found_card() {
+        let source = include_str!("settings.rs");
+        let product = source.split("#[cfg(test)]").next().unwrap_or(source);
+        assert_eq!(
+            product.matches("} else if unresolvable_leaf() {").count(),
+            1,
+            "the settings content must branch to the not-found card, not only to a loading state"
+        );
+        assert_eq!(product.matches("NotFoundPage().into_any()").count(), 1);
+        assert_eq!(
+            product.matches("let unresolvable_leaf = move || {").count(),
+            1
+        );
+        assert!(!product.contains("unwrap_or(SettingsSection::Experience)"));
     }
 
     #[test]

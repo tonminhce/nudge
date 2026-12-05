@@ -1,0 +1,57 @@
+debug {"probeTag":"span","probeText":"Settings","probeRect":{"x":64,"y":60,"w":51,"h":16},"panelTag":"body","panelCls":"","panelRect":{"x":0,"y":0,"w":1440,"h":900},"rowCount":0}
+reference wrote /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/settings-sections/ref2-settings-profile.json found=true nodes=n/a clicked=false
+M
+My Workspace
+Home
+Settings
+User
+Profile
+Experience
+Workspace
+General
+Data model
+Layout
+Members
+Developers
+Apps
+AI
+Communication
+Other
+Community
+Documentation
+Logout
+Logs
+User
+/
+Profile
+Profile
+Picture
+Upload
+Remove
+We support your square PNGs, JPEGs and GIFs under 10MB
+Name
+Your name as it will be displayed
+First Name
+Last Name
+Email
+The email associated to your account
+Two Factor Authentication
+Enhances security by requiring a code along with your password
+Authenticator App
+Deactivated
+Change Password
+Receive an email containing password update link
+Change Password
+Devices
+Devices with an active session on your account
+Chrome on macOS
+Last active now · ::ffff:192.168.65.1
+This device
+Chrome on macOS
+Last active now · ::ffff:192.168.65.1
+Chrome on macOS
+Last active 2 minutes ago · ::ffff:192.168.65.1
+Chrome on macOS
+Last active 3 minutes ago · ::ffff:192.168.65.1
+Chrome on macOS
+Last a

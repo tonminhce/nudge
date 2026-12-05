@@ -76,10 +76,50 @@ const SHAPE = `(() => {
     role: node.getAttribute('role'),
   }));
   const tokenTally = {};
-  for (const node of explicitTabindex) {
-    const key = node.tag + '[tabindex=' + node.tabindex + ']' + (node.role ? '[role=' + node.role + ']' : '');
+  // Tallied over EVERY [tabindex] node, not the 60-node sample below: the sample exists to name nodes, and a
+  // tally built from it silently stops at 60 — the port has 61 negative tabindex nodes, so a sampled tally
+  // would have under-counted the exact number the CC-13 row turns on.
+  const allTabindex = [...document.querySelectorAll('[tabindex]')];
+  for (const node of allTabindex) {
+    const key = node.tagName.toLowerCase() + '[tabindex=' + (node.getAttribute('tabindex') ?? '') + ']'
+      + (node.getAttribute('role') ? '[role=' + node.getAttribute('role') + ']' : '');
     tokenTally[key] = (tokenTally[key] ?? 0) + 1;
   }
+  const searchButtons = [...document.querySelectorAll('button, [role="button"]')]
+    .filter((node) => /search|command/i.test(node.getAttribute('aria-label') ?? '')
+      || /search|command/i.test(cls(node)))
+    .slice(0, 8)
+    .map((node) => ({
+      tag: node.tagName.toLowerCase(),
+      aria: node.getAttribute('aria-label'),
+      cls: cls(node).slice(0, 90),
+      tabindex: node.getAttribute('tabindex'),
+      cursor: getComputedStyle(node).cursor,
+    }));
+  const motionNodes = [...document.querySelectorAll(
+    '.record-header-cell, [class*="header-cell"], th, [class*="column-title"]',
+  )].slice(0, 8).map((node) => {
+    const style = getComputedStyle(node);
+    return {
+      tag: node.tagName.toLowerCase(),
+      cls: cls(node).slice(0, 120),
+      sortable: node.getAttribute('data-dnd-sortable-handle'),
+      transition: style.transition,
+      transitionDuration: style.transitionDuration,
+      transitionProperty: style.transitionProperty,
+      cursor: style.cursor,
+    };
+  });
+  const gaterNode = document.querySelector('[class*="gater-for-drag-select"], [class*="gater-for-drag-scroll"]');
+  const toastNode = document.querySelector('.t-toast-viewport, [class*="toast-viewport"]');
+  const toastStyle = toastNode
+    ? (({ zIndex, position, bottom, right, top, pointerEvents }) =>
+        ({ zIndex, position, bottom, right, top, pointerEvents }))(getComputedStyle(toastNode))
+    : null;
+  const gaterStyle = gaterNode
+    ? (({ userSelect, cursor, position, overflow, touchAction, pointerEvents }) =>
+        ({ userSelect, cursor, position, overflow, touchAction, pointerEvents }))(getComputedStyle(gaterNode))
+    : null;
   const rowTestids = [...document.querySelectorAll('[data-testid]')]
     .map((node) => node.getAttribute('data-testid'))
     .filter((id) => /^row-id-/.test(id ?? ''));
@@ -98,6 +138,14 @@ const SHAPE = `(() => {
     },
     dragTokens: byToken,
     tabindexTally: tokenTally,
+    searchButtons,
+    motion: motionNodes,
+    toast: toastNode
+      ? { tag: toastNode.tagName.toLowerCase(), cls: cls(toastNode).slice(0, 120), children: toastNode.children.length, style: toastStyle }
+      : null,
+    gater: gaterNode
+      ? { cls: cls(gaterNode).slice(0, 160), tag: gaterNode.tagName.toLowerCase(), children: gaterNode.children.length, style: gaterStyle }
+      : null,
     firstDrag: drag.slice(0, 6),
     dragSample: drag.slice(0, 40),
     focusSample: focusables.slice(0, 40).map((node) => node.tagName.toLowerCase() + '|' + cls(node).slice(0, 60) + '|' + (node.getAttribute('tabindex') ?? '')),

@@ -1261,4 +1261,223 @@ five commits after `9b0c5ca1` are evidence-only (`7b1867da` adds captures, `b712
 capture, `a3beba77` the created-by/command-menu capture, `6d7612e6` a two-line clippy fix that removes two
 `Copy` callback clones with no markup change); the suite has **not** been re-run on `7b1867da`, so the
 recorded rc belongs to `9b0c5ca1` and is labelled as such.
+### CC-14/CC-15 closed on the port side: an unlisted `/settings/<slug>` now renders the not-found card instead of rewriting the URL
+
+The two blocks above settle the reference half (the reference ships no workflows / ai-templates / roles
+screen — every one of those slugs answers the same 1142-node / 589-tag / 2256-character not-found page, no
+headings, and keeps the requested URL) and name the surviving row (the port rewrote the URL to the first
+permitted section instead). This block is that row being closed, with the port measured on the same probe in
+the same round.
+
+`settings-sections/run-port-settings-slugs.sh` boots the lane's own server on :3093, mints a token with
+`rust/tools/mint-port-token.py`, and captures every slug on **both** sides inside one round — the reference
+re-captured rather than reused, because the fallback shape embeds a record index and a row-count drift
+between two capture times would show up as a fake divergence. `score-slugs.py` then prints one aligned table.
+Probe identical to the reference half: `CAPTURE_MODE=html`, `CAPTURE_ROOT_EXPR=document.body`,
+`CAPTURE_SKIP_CLICK=1`, `/settings/profile` kept as the working control.
+
+| route | side | href after settle | `<` | `<[a-z]` | innerText | not-found copy | h1/h2/h3 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `/settings/workflows` | reference | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `/settings/ai-templates` | reference | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `/settings/emails` | reference | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `/settings/roles` | reference | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `/settings/zz-not-a-section` | reference | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `/settings` | reference | unchanged | 518 | 260 | 171 | no | 0 |
+| `/settings/profile` (**control**) | reference | unchanged | 1197 | 613 | 4000 (cap) | no | 6 |
+| `/settings/workflows` | port, **before** the fix | **`/settings/profile`** | 738 | 337 | 825 | no | 8 |
+| `/settings/workflows` | port, after | unchanged | 539 | 245 | 335 | yes | 0 |
+| `/settings/ai-templates` | port, after | unchanged | 539 | 245 | 335 | yes | 0 |
+| `/settings/emails` | port, after | unchanged | 539 | 245 | 335 | yes | 0 |
+| `/settings/zz-not-a-section` | port, after | unchanged | 539 | 245 | 344 | yes | 0 |
+| `/settings/roles` | port, after | unchanged | 716 | 325 | 380 | no | 2 (`Roles`, `All roles`) |
+| `/settings` | port, after | **`/settings/profile`** | 738 | 337 | 825 | no | 8 |
+| `/settings/profile` (**control**) | port, after | unchanged | 738 | 337 | 825 | no | 8 |
+
+Served-bundle stamps for that round: `DIST=rust/crates/front-app/dist/style-bd62a87801a1bff9.css
+skew_min=0 src=2026-12-05 23:30:40 dist=2026-12-05 23:43:10`, `SERVED_BUNDLE_STALE=0`.
+
+What changed in the product, and where:
+
+- `resolve_settings_section` (`front-app/src/settings.rs:104`) returns `Option<SettingsSection>`: an empty
+  rest still yields the first permitted section, a non-empty rest yields `parse_settings_section(rest)`
+  filtered by `section_allowed` with **no substitute**.
+- the redirect effect (`settings.rs:326-331`) navigates only when a section actually resolved, so a cold
+  visit to `/settings/workflows` keeps its URL.
+- `current_section` is the resolver (`settings.rs:344-348`); the new `unresolvable_leaf` closure sits at
+  `settings.rs:350`; the content branch `} else if unresolvable_leaf() { NotFoundPage().into_any() }` is at
+  `settings.rs:504-505`, between the permitted-section render and the `Opening settings...` loading state, so
+  the nav stays and only the content area becomes the card. `use crate::pages::NotFoundPage;` is the import.
+
+Two pins, one contract and one shape:
+`a_denied_or_unknown_leaf_resolves_to_no_section_and_bare_settings_to_the_first_allowed` replaces
+`invalid_and_denied_leaves_fall_back_to_the_first_allowed_section` (which asserted `missing` → `Profile`) with
+seven legs — `missing` → `None`, denied `members` → `None`, permitted `developers` → `Some(Developers)`,
+`permissions=None` + `members` → `None`, `""` → `Some(Profile)`, `"/"` → `Some(Profile)`, permitted `roles` →
+`Some(Roles)`. `an_unresolved_settings_leaf_renders_the_not_found_card` is a source-shape pin over the product
+half of the file (`include_str!` sliced at `#[cfg(test)]`): the branch appears once, `NotFoundPage().into_any()`
+once, the closure definition once, and the old `unwrap_or(SettingsSection::Experience)` substitution is gone.
+
+```
+TIP=4c3fda93 SRC_MTIME=2026-12-05 23:43:04
+baseline  rc=0   running=1 results=1 passed=35 failed=0
+FLIP1_LANDED   or_else_now=1
+flip1     rc=101 running=1 results=1 passed=0  failed=1
+   settings::tests::a_denied_or_unknown_leaf_resolves_to_no_section_and_bare_settings_to_the_first_allowed ... FAILED
+RESTORE1_BYTE_IDENTICAL=1
+FLIP2_LANDED   branch_now=1
+flip2     rc=101 running=1 results=1 passed=0  failed=1
+   settings::tests::an_unresolved_settings_leaf_renders_the_not_found_card ... FAILED
+RESTORE2_BYTE_IDENTICAL=1
+restored  rc=0   running=1 results=1 passed=35 failed=0
+```
+
+`cargo fmt --all --check` and `cargo clippy -j 1 -p nudge-front-app --all-targets -- -D warnings` both read 0
+on the tip with these edits in the tree
+(`/tmp/fui-bm2-clippy.log`).
+
+The first flip run of `flip-settings-leaf.sh` recorded `flip2 rc=0` and that leg was **not** a proof: the
+flip asserted `s.count(old) == 1` on a literal that occurs twice in the file (once in the branch, once inside
+the pin that reads it), the assert threw before writing, and the leg went green on an untouched file. The
+driver now partitions at `#[cfg(test)]` and asserts on the product half only. A non-landing edit is an
+instrument event, not a result.
+
+The wording matters for the ledger: the 2256-character page is **not** a 404 status page and **not** the
+people table. It is the reference's in-app not-found card (`Off the beaten path` / `The page you're seeking is
+either gone or never was. Let's get you back on track` / `Back to content`) mounted over a second
+`<div data-page-surface="main">` holding the **Companies** index (`All Companies · 599`). `[role=row]` reads 0
+on every route on both sides, so that index is not expressed in the row-role markup the record-index pins use.
+
+`/settings/roles` is a separate row, and it is data rather than routing. Both sides were queried read-only on
+`infra-db-1`: the reference's capture account resolves to the **Admin** role with **zero** rows in
+`core."rolePermissionFlag"` across the whole database (its `core."permissionFlag"` has 27 distinct keys
+including one `ROLES`), while the port's `nudge_ui_parity` carries 148 role-grant rows and 131 `ROLES` flag
+rows, so the port's parity-workspace role is granted `ROLES` and `SettingsSection::Roles =>
+Some(PermissionFlag::Roles)` (`front-core/src/access_context.rs:315`) lets the leaf resolve. That is why the
+port renders `Roles` / `All roles` where the reference falls back. The port's *code* path for a denied leaf is
+now the reference's (the `denied members → None` leg of the contract test), so nothing here needs a
+`SettingsSection` variant; closing the roles row itself needs the two `currentUser.permissions` payloads
+compared, which is a metadata read, not a DOM measurement.
+
+Caveats: `html` is sliced at 60000 characters by the capture harness and `innerText` capped at 4000
+(`rust/tools/capture-show-page.mjs:243-244`), so `nodes<` / `nodes<[a-z]` are counts within the slice and the
+reference's profile row is capped while the port's is not. The two sides' settings screens are not
+node-for-node comparable — the port's Profile renders 738 nodes where the reference renders 1197 — and that
+profile-shape gap is its own open item, not something this row closes.
+
+The scored artifacts for that round are the `port-settings-<slug>.json` / `.log` files and the `ref2-` pair for
+each slug. Seven screenshots in that directory were byte-identical duplicates of another slug's capture and
+were removed rather than committed — four of the five `ref2-` shots all hashed to `23b3f6d9` (the reference
+renders one page for every slug, which is the finding), and the port's `ai-templates` / `emails` shots hashed to
+the `workflows` one while `root` hashed to `profile` (the bare route renders the section it redirects to). The
+four retained port shots and the three retained `ref2-` shots are those distinct bytes.
+### CC-13's command-menu/search tabindex leg, closed on the attribute the instrument reads (front-ui lane, 2026-12-05)
+
+`drag-handle/run-dragfocus2.sh` ran twice: once on the 23:43 bundle (the round that found the delta) and once
+after the source fix and `sh rust/tools/build-frontend.sh` (bundle `style-bd62a87801a1bff9.css`,
+`skew_min=0 src=2026-12-05 23:30:40 dist=2026-12-05 23:58:34`, `SERVED_BUNDLE_STALE=0`). One navigation per
+side, the same selectors, `/objects/people`.
+
+| round | side | drag hits | grips | focusables | `[tabindex]` | `tabindex=-1` | `button[tabindex=0]` | header cells' computed transition |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| before the fix | port | 11 | 8 | 71 | 45 | 30 | **3** | `duration 0s`, `property all` |
+| before the fix | reference | 12 | 8 | 52 | 47 | 3 | 7 | `duration 0s`, `property all` |
+| after the fix | port | 11 | 8 | 71 | 49 | 30 | **7** | `duration 0s`, `property all` |
+| after the fix | reference | 12 | 8 | 52 | 47 | 3 | 7 | `duration 0s`, `property all` |
+
+Three things come out of that row set, and none of them is the census's claim.
+
+**The motion column-header duration is not a divergence.** Both sides report `transition-duration: 0s` /
+`transition-property: all` on every header cell, in both rounds, and `grep -c 0.075s
+rust/crates/front-app/dist/*.css` is 0 across the whole served bundle (the only `0.075` left is the unitless
+`--t-animation-duration-instant` token). The census's `0.075s vs 0.1s` pair was a stale-bundle read, the same
+class as the CC-12 and caret rows.
+
+**The gater wrapper exists and is inert.** The reference carries
+`record-index-container-gater-for-drag-select` with computed `userSelect: auto`, `cursor: auto`,
+`position: static`, `overflow: visible`, `touchAction: auto`; the port has no node with either `gater`
+spelling. Every one of those values is the initial value for a `<div>`, so the wrapper changes nothing the
+instrument can observe — the port's chain computes the same thing without it. CC-11 therefore stays what the
+earlier untruncated probe made it: one attribute delta (`data-dnd-sortable-handle` on the row cell, now
+removed in source and proven by the row pin's flip), not a missing container.
+
+**`tabindex` on the search and command controls was a real attribute delta, and the after-round bytes close
+it.** Before the fix the port rendered the same controls with no attribute at all:
+
+```
+reference: {"tag":"button","aria":"Search","tabindex":"0"}
+reference: {"tag":"button","aria":"Command Menu","tabindex":"0"}
+port     : {"tag":"button","aria":"Search","cls":"drawer-header-button","tabindex":null}
+port     : {"tag":"button","aria":"Command Menu","cls":"record-title-kebab","tabindex":null}
+```
+
+After it, the port's own capture returns the attribute on every trigger it exposes, and the tally column
+matches the reference exactly (`button[tabindex=0]` 7 vs 7):
+
+```
+port: {"cls":"global-search","tabindex":"0","cursor":"pointer"}
+port: {"aria":"Search","cls":"drawer-header-button","tabindex":"0","cursor":"pointer"}
+port: {"aria":"Command Menu","cls":"record-title-kebab","tabindex":"0","cursor":"pointer"}
+port: {"aria":"Search","cls":"mobile-nav-button","tabindex":"0","cursor":"pointer"}   (settings round)
+ref : {"aria":"Search","cls":"_button_1tycy_1 …","tabindex":"0","cursor":"pointer"}
+ref : {"aria":"Command Menu","cls":"_button_1tycy_1 …","tabindex":"0","cursor":"pointer"}
+```
+
+Both are `<button>` elements, so the tab order did not change either way — this closes the attribute the
+capture compares, nothing more, and the ledger wording should say that. `layout.rs` now carries `tabindex="0"`
+on all three search triggers (`:1050` header band, `:1065` drawer, `:1185` mobile nav — the port renders one
+control in three responsive shapes, so all three are made tab stops the way the reference's is) and
+`record_index.rs:1857` on the row's `record-title-kebab`. The port exposes a third search trigger the
+reference does not (`global-search` in the header band, plus the mobile copy); that is the responsive-shape
+count, not a tabindex question, and it is listed below as still open.
+
+Two pins, both proven to bite with `drag-handle/flip-tabindex.sh`:
+
+- `layout::tests::every_search_trigger_is_an_explicit_tab_stop` walks the product half of `layout.rs`,
+  collects every `<button>` opening tag that mentions `global-search` or `aria-label="Search"`, requires
+  three of them, and requires `tabindex="0"` inside each. It asserts the property per element rather than a
+  literal attribute sequence, so rustfmt re-wrapping the tag cannot redden it.
+- `record_index::tests::the_command_menu_kebab_is_an_explicit_tab_stop` renders `record_index_title` through
+  the lane's `rendered_dom` reader and asserts the kebab node's `tabindex` and `aria-label`.
+
+```
+TIP=4c3fda93  2026-12-05T17:03:01Z   CARGO_TARGET_DIR=/tmp/nudge-target-front-ui, -j 1
+baseline  rc=0    running=1 results=1 failed=0   1 passed; 0 failed; 541 filtered out
+FLIP1_LANDED      search_tabindex_now=0
+flip1     rc=101  running=1 results=1 failed=1
+   layout::tests::every_search_trigger_is_an_explicit_tab_stop ... FAILED
+RESTORE1_BYTE_IDENTICAL=1
+FLIP2_LANDED      value_flip_only
+flip2     rc=101  running=1 results=1 failed=1
+   record_index::tests::the_command_menu_kebab_is_an_explicit_tab_stop ... FAILED
+   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 541 filtered out
+RESTORE2_BYTE_IDENTICAL=1
+restored  rc=0    running=1 results=1 failed=0   541 passed; 0 failed
+```
+
+`541 filtered out` on both flipped legs is the point: the flipped binary has the same module census as the
+baseline, so each red can only have come from the named pin.
+
+The first flip run's `flip2 rc=0` was **not** a proof, and the reason is an instrument lesson worth keeping:
+that flip deleted the `tabindex="0"` line, and the flipped build then emitted three dead-code warnings for
+`record_index.rs` items the tests use and compiled 456 tests where the unflipped binary has 542. The leg
+printed `ok. 0 passed; 0 failed; 455 filtered out` — the pin was not in the binary, so no assertion ran. The
+driver now flips the **value** (`"0"` → `"-1"`, line count unchanged) and `leg()` stamps the test census and
+the selected pass/fail pair next to the rc, so a shrunken census is visible in the same line as the verdict.
+
+**What did not close.** The focusable counts (`71` vs `52`) and the `tabindex=-1` counts (`30` vs `3`) are
+still open, unchanged by the fix. The port's 30 negatives are menu DOM mounted closed (24
+`button[tabindex=-1][role=menuitem]` plus 6 `[role=menuitemradio]`) while the reference's menu DOM is not in
+the document at all — the divergence is that the port mounts its menus eagerly, not that it sets tabindex.
+The `/settings/profile` leg from the same round is **not usable as evidence**: the port reads 43 focusables
+where the reference reads 1298 (1273 of them `button[tabindex=0]`), which is the people table still mounted in
+that browser session rather than a settings page — the cold per-route captures in `settings-sections/`
+(reference 1197 nodes / 6 headings, port 738 / 8) are the like-for-like numbers, and that profile-shape gap
+stays open on its own terms.
+
+Served-bundle side effects proven in the same round: `.t-toast-viewport` resolves to `zIndex: 10002` in the
+live port page (`position: fixed`, `bottom: 12px`, `right: 12px`, `pointerEvents: none`), so CC-12 is measured
+on the served bundle rather than only in source. The reference's toast viewport is not in the DOM at all
+(`toast=null` on every reference leg), which is why CC-12 was always a port-side token-value row and not a
+two-sided comparison.
 <!-- END GENERATED ui-parity-diff -->

@@ -1854,6 +1854,7 @@ fn record_index_title(
             type="button"
             class="record-title-kebab"
             aria-label="Command Menu"
+            tabindex="0"
             on:click=move |_| on_command_menu.run(())
         >
             <IconDotsVertical size=16 />
@@ -2552,7 +2553,6 @@ fn record_table_row(
         >
             <div
                 class="cell-drag table-cell record-table-column-drag-and-drop"
-                data-dnd-sortable-handle="true"
                 data-dragging=move || if clone { Some("true") } else { None }
                 on:pointerdown=move |event| {
                     let Some(target) = event
@@ -6097,19 +6097,49 @@ mod tests {
     }
 
     #[test]
-    fn the_record_row_handle_carries_the_sortable_marker() {
+    fn the_record_row_drag_cell_stays_bare_and_its_grip_is_the_handle() {
         let html = rendered_record_table();
         let nodes = rendered_nodes(&html);
 
-        let handle = nodes
+        let cell = nodes
             .iter()
-            .find(|node| {
-                node.has_class("cell-drag")
-                    && node.has_class("table-cell")
-                    && node.attribute("data-dnd-sortable-handle").is_some()
-            })
-            .expect("row drag handle carries the sortable marker");
-        assert_eq!(handle.attribute("data-dnd-sortable-handle"), Some("true"));
+            .find(|node| node.has_class("cell-drag") && node.has_class("table-cell"))
+            .expect("row drag cell");
+        assert_eq!(
+            cell.attribute("data-dnd-sortable-handle"),
+            None,
+            "the reference marks only header titles as sortable handles: {html}"
+        );
+        let grip = nodes
+            .iter()
+            .find(|node| node.has_class("record-row-grip"))
+            .expect("row grip");
+        assert_eq!(grip.attribute("role"), Some("button"));
+        assert_eq!(grip.attribute("tabindex"), Some("0"));
+        assert_eq!(grip.attribute("aria-roledescription"), Some("draggable"));
+    }
+
+    #[test]
+    fn the_command_menu_kebab_is_an_explicit_tab_stop() {
+        let owner = Owner::default();
+        let html = owner.with(|| {
+            let on_menu = UnsyncCallback::new(|_: ()| {});
+            let icon = view! { <span class="record-title-icon"></span> }.into_any();
+            record_index_title(icon, "People".to_string(), on_menu)
+                .into_view()
+                .to_html()
+        });
+        let nodes = crate::rendered_dom::rendered_nodes(&html);
+        let kebab = nodes
+            .iter()
+            .find(|node| node.has_class("record-title-kebab"))
+            .expect("row command menu button");
+        assert_eq!(kebab.attribute("tabindex"), Some("0"), "{html}");
+        assert_eq!(
+            kebab.attribute("aria-label"),
+            Some("Command Menu"),
+            "{html}"
+        );
     }
 
     fn column_drag_fixture(columns: RwSignal<Vec<FieldMetadata>>) -> ColumnDragState {
