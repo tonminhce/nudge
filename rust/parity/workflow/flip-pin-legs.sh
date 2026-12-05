@@ -60,6 +60,13 @@ flip() {
   replacement=$4
   legs=$5
 
+  # WF_FLIP_ONLY lets one flip be re-measured after a peer edits the same file under this script and
+  # steals its anchor mid-run; a full table costs one rebuild per flip.
+  if [ -n "${WF_FLIP_ONLY:-}" ] && ! printf '%s' ",$WF_FLIP_ONLY," | grep -q ",$label,"; then
+    echo "FLIP=$label SKIPPED=WF_FLIP_ONLY"
+    return
+  fi
+
   original=$(cksum "$file" | awk '{print $1"/"$2}')
   cp "$BACKUP_DIR/$(basename "$file")" "$BACKUP_DIR/$(basename "$file").pre"
   apply "$file" "$needle" "$replacement" || {
@@ -138,7 +145,7 @@ flip f5-operand-switch "$FILTER" \
 
 flip f7-null-undefined-collapse "$FILTER" \
   'let resolved_value = resolved.unwrap_or_null();' \
-  'let resolved_value = resolved.clone().unwrap_or(Value::Null);' \
+  'let resolved_value = resolved.as_json().cloned().unwrap_or_else(|| value.clone());' \
   "matrix"
 
 flip f6-is-reference "$RESOLVE" \

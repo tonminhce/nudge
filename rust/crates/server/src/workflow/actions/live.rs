@@ -1153,14 +1153,12 @@ mod live_step_db_tests {
     use uuid::Uuid;
 
     use crate::query::runner::test_support::DB_TEST_LOCK;
-    use crate::workflow::actions::action_type::WorkflowActionType;
     use crate::workflow::actions::exec::{
-        action_type_not_enabled_message, ai_agent_no_prompt_message,
-        calendar_account_not_found_message, calendar_missing_channel_message,
-        calendar_missing_scopes_message, calendar_provider_unsupported_message, chat_thread_id,
-        classify_duplicate_option_message, classify_duplicate_question_message,
-        classify_missing_instructions_message, classify_no_options_message,
-        classify_question_type_message, classify_score_levels_message,
+        ai_agent_no_prompt_message, calendar_account_not_found_message,
+        calendar_missing_channel_message, calendar_missing_scopes_message,
+        calendar_provider_unsupported_message, chat_thread_id, classify_duplicate_option_message,
+        classify_duplicate_question_message, classify_missing_instructions_message,
+        classify_no_options_message, classify_question_type_message, classify_score_levels_message,
         AI_AGENT_GENERATE_CONVERSATION_MESSAGE, AI_AGENT_INLINE_CONFIG_MESSAGE,
         AI_AGENT_RECIPIENT_MESSAGE, AI_AGENT_RUN_UNAVAILABLE, AI_AGENT_SCOPE_REPEATED_MESSAGE,
         CALENDAR_ACCOUNT_WRITE_UNAVAILABLE, CALENDAR_NO_SYNCED_ACCOUNT_MESSAGE,
@@ -1740,7 +1738,7 @@ mod live_step_db_tests {
 
         assert_eq!(
             output.error.as_deref(),
-            Some(action_type_not_enabled_message(WorkflowActionType::McpTool).as_str()),
+            Some("WorkflowActionType 'MCP_TOOL' is not enabled"),
             "the reference raises WorkflowActionType 'MCP_TOOL' is not enabled as INVALID_STEP_TYPE"
         );
         assert_eq!(output.result, None);
@@ -1783,10 +1781,7 @@ mod live_step_db_tests {
 
         assert_eq!(
             output.error.as_deref(),
-            Some(
-                action_type_not_enabled_message(WorkflowActionType::SendChatMessage)
-                    .as_str()
-            ),
+            Some("WorkflowActionType 'SEND_CHAT_MESSAGE' is not enabled"),
             "the reference gates every flagged action type, so the chat step is refused by its own name"
         );
         assert_eq!(output.result, None);
@@ -1835,7 +1830,7 @@ mod live_step_db_tests {
 
         assert_eq!(
             output.error.as_deref(),
-            Some(action_type_not_enabled_message(WorkflowActionType::McpTool).as_str()),
+            Some("WorkflowActionType 'MCP_TOOL' is not enabled"),
             "the reference checks the action type before it resolves the server, so a ready server is never contacted"
         );
         assert_eq!(output.result, None);
