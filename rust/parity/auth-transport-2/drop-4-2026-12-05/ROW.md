@@ -1520,3 +1520,25 @@ restored after the measurement (`git checkout -- rust/crates/server/src/auth/rou
 rust/crates/server/src/auth/service.rs`; verified: five `/auth` registrations, fourteen frame pins and both DTOs
 back, `git status --porcelain` clean apart from this patch file). Nothing shipped from this pass changes routing;
 the patch and the verdicts above are the deliverable.
+
+## 2026-12-06 reference input-field oracle (read-only, no row written)
+
+`rust/parity/auth-transport-2/fifteen-2026-12-06/ref-input-fields-2026-12-06.txt` (rc=0, 34 lines, no token sent,
+so every accepted field stopped at the auth guard). Measured accepted sets:
+
+- `Mutation.signUpInNewWorkspace(input: SignUpInNewWorkspaceInput!)`: `displayName`, `captchaToken`,
+  `affiliatePartnerName`.
+- `Mutation.updateWorkspace(data: UpdateWorkspaceInput!)`: `displayName`, `inviteHash`, `customDomain`.
+- `Mutation.signUpInWorkspace` has **no `input` argument at all** - every candidate answered
+  `Unknown argument "input" on field "Mutation.signUpInWorkspace"`, so its signature is flat arguments. This
+  corrects the assumption that the invite-signup root mirrors the input-object shape.
+
+Limitation, stated so the next reader does not over-read it: the script stamps the fields a type accepts; for the
+two input types above it emitted no row for the candidates a type rejects (the `ABSENT` branch produced only its
+legend line), so "not listed" is not a measured absence. `subdomain` was never in the candidate list, so the
+port-only `subdomain` field on `SignUpInput` remains unmeasured against the reference.
+
+Consequence for the blocker plan: the carrier can express workspace naming through `signUpInNewWorkspace(input:
+{displayName})` or `updateWorkspace(data: {displayName})`, both of which the reference defines - but on the port
+both roots are `STUB_ROOTS` entries (`metadata/api/service.rs:14529` and `:14784`), so the battery's eleven
+`workspaceDisplayName` fixtures can only move after one of those two roots is implemented for real.
