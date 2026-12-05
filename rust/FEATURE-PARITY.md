@@ -7325,3 +7325,24 @@ attributable to the tool as much as to the port, and must not be reported as pro
 either (a) re-running the previous instrument over the same two artifacts, or (b) quoting the new
 leg's own row kinds. Same rule already learned for `--mode` changes: replay the old instrument in the
 same mode before crediting a delta to code.
+
+### Falsifiable prediction for the next measurement (recorded 19:20Z, before any re-measure)
+
+`rust/tools/api-surface-diff.py` changed by +275/−16 in the pending fold, so the next ledger run is
+also a test of the tool. Counting the 15 published `rest-route-extra` rows against the registrations
+actually present on this tree (`grep -rhF '.route("<path>"' rust/crates/server/src/auth/*.rs`, one
+path per line, so this is a count of registrations, not of commit messages):
+
+- **still registered (13):** `/auth/sign-up`, `/auth/tokens`, `/auth/token`, `/auth/sign-out`,
+  `/auth/otp/provision`, `/auth/otp/verify`, `/auth/otp/backup-codes`, `/auth/otp/recovery/generate`,
+  `/auth/workspace`, `/auth/workspace/activate`, `/auth/impersonate`, `/auth/impersonation/tokens`,
+  `/auth/stop-impersonation`
+- **no longer registered (2 rows, closed by `7c753778`):** `/auth/workspace-invitations` (that row
+  covers get+post as one entry) and `/auth/workspace-invitations/accept`
+
+Prediction: the next seeded measurement reports **`Rows: 13`, all `rest | route-extra`**. If it reports
+15, the instrument stopped seeing the removal (a tool regression from the +275-line change, not a
+product one). If it reports fewer than 13, extra surface was cleared without a ledger row being
+written for it — find which rows vanished and confirm each cleared on a live reference 404 frame, not
+on a missing registration. Earlier in this session I stated "3 of 15 closed" by reading the commit
+subject; the registration count says 2 rows. Counts come from counting.
