@@ -96,12 +96,33 @@ def pgrep(pattern):
 
 
 def main():
+    mode = sys.argv[1] if len(sys.argv) > 1 else "full"
+    if mode not in ("full", "anchors"):
+        print("BAD_FLAG=%s accepted=anchors|full" % mode)
+        return 2
+    if mode == "anchors":
+        for name, path, old, new, filters in FLIPS:
+            hits = path.read_text().count(old) if path.exists() else -1
+            print("FLIP=%s ANCHOR_HITS=%d LEGS=%d" % (name, hits, len(filters.split())))
+        return 0
+
     sys.path.insert(0, str(REPO / "rust/tools"))
-    env_probe = run("sh -c '. tools/pg-shared.sh && nudge_pg_url nudge_ui_parity && nudge_redis_url_live'", 60)
-    lines = env_probe.stdout.strip().splitlines()
-    if len(lines) < 2:
-        print("ENV_FAIL", env_probe.stdout, env_probe.stderr)
+    # Both helpers print without a trailing newline, so the probe labels each value: an unnamed
+    # two-line read here is unsatisfiable and would abort a healthy environment forever.
+    probe = 'cd "%s" && . ./pg-shared.sh && echo "DB=$(nudge_pg_url nudge_ui_parity)" && echo "REDIS=$(nudge_redis_url_live)"' % (REPO / "rust/tools")
+    env_probe = run("bash -c '%s'" % probe, 60)
+    db_url = ""
+    redis_url = ""
+    for line in env_probe.stdout.splitlines():
+        if line.startswith("DB="):
+            db_url = line[3:].strip()
+        elif line.startswith("REDIS="):
+            redis_url = line[6:].strip()
+    if not db_url.startswith("postgres://") or not redis_url.startswith("redis://"):
+        print("ENV_FAIL DB=%s REDIS=%s STDERR=%s" % (db_url, redis_url, env_probe.stderr.strip()[:200]))
         return 3
+    print("ENV_OK DB=%s REDIS=%s" % (db_url, redis_url))
+    lines = [db_url, redis_url]
 
     import os
 
