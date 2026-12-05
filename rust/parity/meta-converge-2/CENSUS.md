@@ -265,3 +265,39 @@ Refreshed pin anchors (line numbers shifted after fmt — use THESE, not the pre
 
 Flip-prove (bỏ guard/cổng → FAILED gọi tên pin → restore → ghi rc) và build-prove SSO arm
 vẫn **PENDING** — cửa sổ build đóng (fleet cargo/rustc còn sống). Không đo, không bịa rc.
+
+## Window-v2 pass (2026-12-05, coordinator relaxed rule)
+
+Merged `origin/main` `a7c30417` → merge commit `c74a84d5`. merge-tree rc=0, zero CONFLICT;
+`git grep` proves my 7 pins + `carrier_origin_rejection` + 2 differ fns survive in the merged
+tree (the earlier "0" was the zsh `$VAR:rust` `:r`-modifier bug, not dropped work).
+
+**BUILD PROVEN (offline-measurable rc):** `cargo clippy -p nudge-server --all-targets -- -D warnings`
+→ `CLIPPY_RC=0`, 0 errors, 0 warnings, 52.92s. Compiles+lints the merged tree incl. all pin tests.
+(Ran from `rust/`, `CARGO_TARGET_DIR=/tmp/nudge-target-meta-converge`. The very first launch hit
+`CLIPPY_RC=101` = `could not find Cargo.toml` because I ran from the worktree ROOT — an env event,
+not a code verdict.)
+
+**6 pure pins — baseline:** `cargo test -p nudge-server --lib -- <6 names>` → `running 6 tests`
+(multi-filter OR works), **4 passed / 2 failed**. The 2 failures are NOT a product regression and
+NOT a flip: my `json!` expected literals carried a leaf `"ofType": null` the introspection query
+never selects (`{ kind name }` at the terminal node), so `left`==correct list shape, `right` had a
+spurious key. Fixed all 4 leaf OBJECTs (recordPermissions/createFileUpload/completeFileUpload/
+WorkspaceInvitation) → commit `7ffb0fa7`. Constraint NON_NULL→LIST→NON_NULL→OBJECT unchanged.
+
+**7311 (async OTP/recovery/provisioning "Token invalid.") is DB+redis-gated:** early-returns without
+`NUDGE_TEST_DATABASE_URL`, else `migrate_core` + `AppState::connect`. Local red-then-green needs
+infra-db-1 + core migrate (+ redis the AppState dials). Plan: run against a recreated
+`nudge_workspace_test` with the env exported (no harness alive), else defer its runtime flip to the
+canonical batch gate which exports `NUDGE_TEST_DATABASE_URL`+`TEST_REDIS_URL`. It COMPILES green now.
+
+**DIFFER (merged tree) — all rc=0, offline:** introspection / differ-fidelity / route / batch-route /
+enum / dispatch-clear. `line_for(...,op-extra|op-missing,"core")` → `ANCHORS["core_sdl"]`; the
+introspection selftest asserts `"builders.rs" not in search_anchor`. So item-3 (search row off
+`metadata/builders.rs:96`) is PROVEN offline.
+
+**WINDOW NOW:** usable fine (3001–4302 MiB) but swap rose to 8462 MiB (>7000 cap) → closed on swap;
+no cargo while over-cap (OOM rc=143 risk + headroom). Waiter `b8ahxvz69` re-armed on the v2 rule.
+When it fires: confirm 6/6 green (post-literal-fix) → product flips (set-cookie on
+`graphql_json_response`; `carrier_origin_rejection`→None; rename `"getAuthTokensFromOTP"` in the
+public list value-side, length held) → revert→green → 7311 DB run → push ONE proven tip.
