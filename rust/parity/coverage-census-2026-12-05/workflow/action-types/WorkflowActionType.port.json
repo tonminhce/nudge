@@ -1,0 +1,79 @@
+{
+ "data": {
+  "__type": {
+   "name": "WorkflowActionType",
+   "kind": "ENUM",
+   "enumValues": [
+    {
+     "name": "CODE"
+    },
+    {
+     "name": "LOGIC_FUNCTION"
+    },
+    {
+     "name": "MCP_TOOL"
+    },
+    {
+     "name": "SEND_EMAIL"
+    },
+    {
+     "name": "SEND_CHAT_MESSAGE"
+    },
+    {
+     "name": "DRAFT_EMAIL"
+    },
+    {
+     "name": "CREATE_CALENDAR_EVENT"
+    },
+    {
+     "name": "CREATE_RECORD"
+    },
+    {
+     "name": "UPDATE_RECORD"
+    },
+    {
+     "name": "DELETE_RECORD"
+    },
+    {
+     "name": "UPSERT_RECORD"
+    },
+    {
+     "name": "FIND_RECORDS"
+    },
+    {
+     "name": "PICK_RECORD"
+    },
+    {
+     "name": "FORM"
+    },
+    {
+     "name": "FILTER"
+    },
+    {
+     "name": "IF_ELSE"
+    },
+    {
+     "name": "HTTP_REQUEST"
+    },
+    {
+     "name": "AI_AGENT"
+    },
+    {
+     "name": "CLASSIFY"
+    },
+    {
+     "name": "ITERATOR"
+    },
+    {
+     "name": "EMPTY"
+    },
+    {
+     "name": "DELAY"
+    },
+    {
+     "name": "WAIT_FOR_EVENT"
+    }
+   ]
+  }
+ }
+}

@@ -1637,32 +1637,6 @@ async fn provision(
     Ok(Json(json!({ "uri": uri })))
 }
 
-async fn provision_for_user(
-    State(state): State<AppState>,
-    context: AuthContext,
-) -> AuthResult<Json<serde_json::Value>> {
-    let user_id = authenticated_user_id(&context)?;
-    let workspace_id = super::api_keys::workspace_id_from(&context)?;
-
-    assert_enrollment_not_reserved_for_recovery(&state, user_id, workspace_id).await?;
-
-    let email_row: Option<(String,)> =
-        sqlx::query_as("SELECT email::text FROM core.\"user\" WHERE id = $1")
-            .bind(user_id)
-            .fetch_optional(&state.core_pool)
-            .await?;
-
-    let email = email_row
-        .map(|(email,)| email)
-        .ok_or_else(|| AuthError::user_not_found("User not found"))?;
-
-    let uri = initiate_provisioning(&state, user_id, &email, workspace_id).await?;
-
-    assert_enrollment_not_reserved_for_recovery(&state, user_id, workspace_id).await?;
-
-    Ok(Json(json!({ "uri": uri })))
-}
-
 async fn verify_method(
     State(state): State<AppState>,
     context: AuthContext,
@@ -1806,7 +1780,6 @@ async fn recovery_generate(
 pub fn router() -> Router<AppState> {
     Router::new()
         .route("/auth/otp/provision", post(provision))
-        .route("/auth/otp/provision-user", post(provision_for_user))
         .route("/auth/otp/verify", post(verify_method))
         .route("/auth/otp/tokens", post(otp_tokens))
         .route("/auth/otp/recovery/tokens", post(recovery_tokens))
@@ -2176,6 +2149,33 @@ mod tests {
         );
         assert!(
             product.contains("fn delete_method("),
+            "the shared implementation the metadata carrier calls must survive the REST drop"
+        );
+    }
+
+    #[test]
+    fn the_authenticated_provisioning_flow_is_routed_on_the_metadata_plane_only() {
+        let source = include_str!("two_factor.rs");
+        let product = source.split("#[cfg(test)]").next().expect("product region");
+        let start = product.find("pub fn router()").expect("router");
+        let router = &product[start..start + product[start..].find("\n}").expect("router end")];
+        let dispatcher = include_str!("../metadata/api/handlers.rs");
+
+        assert!(
+            !router.contains("/auth/otp/provision-user"),
+            "the REST authenticated-provisioning route must stay dropped: metadata initiateOTPProvisioningForAuthenticatedUser carries it"
+        );
+        assert!(
+            !product.contains("async fn provision_for_user("),
+            "the dropped route's handler must not be revived behind the carrier"
+        );
+        assert!(
+            dispatcher
+                .contains("\"initiateOTPProvisioningForAuthenticatedUser\" if !ctx.is_query =>"),
+            "the provisioning root loses its dispatch arm while the REST route is gone"
+        );
+        assert!(
+            product.contains("pub async fn initiate_provisioning("),
             "the shared implementation the metadata carrier calls must survive the REST drop"
         );
     }

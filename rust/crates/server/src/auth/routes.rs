@@ -386,4 +386,67 @@ mod tests {
             "the api-key body DTOs existed only to deserialize the dropped routes"
         );
     }
+
+    #[test]
+    fn a_dropped_auth_path_answers_the_reference_cannot_route_frame() {
+        let auth_routers = [
+            include_str!("routes.rs"),
+            include_str!("account_tokens.rs"),
+            include_str!("two_factor.rs"),
+            include_str!("sso.rs"),
+            include_str!("workspace_lifecycle.rs"),
+        ];
+        let mount = include_str!("../routes/mod.rs");
+
+        for dropped in [
+            "/auth/api-keys",
+            "/auth/api-keys/token",
+            "/auth/api-keys/revoke",
+            "/auth/workspace-invitations/delete",
+            "/auth/otp/backup-codes/status",
+            "/auth/otp/method/delete",
+            "/auth/otp/provision-user",
+            "/auth/check-user",
+            "/auth/login-token",
+            "/auth/me",
+            "/auth/roles",
+        ] {
+            let registration = format!(".route(\"{dropped}\"");
+            for router in &auth_routers {
+                let product = router.split("#[cfg(test)]").next().expect("product region");
+                assert!(
+                    !product.contains(&registration),
+                    "{dropped} is registered again on the REST plane; the reference 404s it with \
+                     {{\"message\":\"Cannot POST {dropped}\",\"error\":\"Not Found\",\"statusCode\":404}} \
+                     (rust/parity/auth-transport-2/drop-4-2026-12-05/ref-drop-paths-2026-12-05.txt, \
+                     ref-already-dropped-paths-2026-12-05.txt)"
+                );
+            }
+        }
+
+        assert!(
+            mount.contains("\"/auth\","),
+            "/auth stopped being an owned api path, so a dropped route would serve the SPA shell \
+             instead of the reference 404"
+        );
+        assert!(
+            mount.contains("\"message\": format!(\"Cannot {} {}\", method, path),"),
+            "the fallback stopped carrying the reference's cannot-route message"
+        );
+        assert!(
+            mount.contains("\"error\": \"Not Found\",") && mount.contains("\"statusCode\": 404,"),
+            "the fallback frame lost the reference's error and statusCode keys"
+        );
+        assert!(
+            mount.contains(
+                "if !owns_api_path(uri.path()) && matches!(method, Method::GET | Method::HEAD)"
+            ),
+            "a GET on a dropped /auth path can reach the SPA shell again"
+        );
+        assert!(
+            mount.contains("cannot_route_response(&method, &path)"),
+            "a method mismatch no longer becomes the reference 404, so POST on a dropped GET-only \
+             path answers a bodyless 405"
+        );
+    }
 }

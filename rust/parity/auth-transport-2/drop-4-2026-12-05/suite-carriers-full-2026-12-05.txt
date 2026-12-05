@@ -1,0 +1,9 @@
+ENV_APP_SECRET_ADOPTED=/tmp/nudge-server-ui-parity.env
+BIN=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/auth-transport/rust/target/debug/nudge-server BIN_MTIME=2026-12-05T11:11:31
+BOOT_READY=1 BOOT_PID=79215
+SUITE_RC=1
+
+378 checks, 62 failures
+fail_lines= 62
+BOOT_STOPPED=1
+SUITE_RUN_DONE

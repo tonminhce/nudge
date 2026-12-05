@@ -1,0 +1,151 @@
+{
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "capturedAt": "2026-12-05T05:45:02.365Z",
+  "url": "/objects/people",
+  "headerLabels": [
+    "",
+    "",
+    "NameContact's name",
+    "EmailsContact's Emails",
+    "Created byThe creator of the record",
+    "CompanyContact's company",
+    "PhonesContact's phone numbers",
+    "Creation dateCreation date",
+    "Job TitleContact's job title",
+    "LinkedinContact's Linkedin account",
+    "",
+    ""
+  ],
+  "createdIndex": 4,
+  "rowCount": 1,
+  "createdCell": {
+    "tag": "DIV",
+    "className": "table-cell record-table-column-field-2 s1e51d2w",
+    "text": "- ",
+    "codepoints": [
+      45,
+      32
+    ],
+    "length": 2,
+    "trimmedLength": 1,
+    "rect": {
+      "x": 621,
+      "y": 121,
+      "w": 150,
+      "h": 33
+    },
+    "style": {
+      "fontFamily": "Inter, sans-serif",
+      "fontSize": "13px",
+      "fontWeight": "400",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "background": "color(display-p3 1 1 1)",
+      "whiteSpace": "normal",
+      "textAlign": "left",
+      "padding": "0px"
+    },
+    "html": "<div class=\"table-cell record-table-column-field-2 s1e51d2w\"><div class=\"record-table-cell-content s1w973iz\" data-read-only=\"true\" id=\"record-table-cell-people-538996b0-c9a9-5aa3-984b-d089e618e53e-2-bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\" data-record-table-col=\"2\" data-record-table-record-id=\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\" style=\"--s1w973iz-0: default; --s1w973iz-1: color(display-p3 .988 .988 .988); --s1w973iz-2: 0px; --s1w973iz-3: color(display-p3 .4 .4 .4); --s1w973iz-4: 1px solid color(display-p3 .922 .922 .922);\"><div class=\"record-table-cell-display s1efidhj\" data-testid=\"editable-ce"
+  },
+  "rowCells": [
+    {
+      "index": 0,
+      "text": "",
+      "className": "table-cell record-table-column-drag-and-drop s1e51d2w"
+    },
+    {
+      "index": 1,
+      "text": "",
+      "className": "table-cell record-table-column-checkbox s1e51d2w"
+    },
+    {
+      "index": 2,
+      "text": "BBob Diaz",
+      "className": "table-cell-0-0 record-table-column-field-0 s1bg8n06"
+    },
+    {
+      "index": 3,
+      "text": "",
+      "className": "table-cell record-table-column-field-1 s1e51d2w"
+    },
+    {
+      "index": 4,
+      "text": "- ",
+      "className": "table-cell record-table-column-field-2 s1e51d2w"
+    },
+    {
+      "index": 5,
+      "text": "",
+      "className": "table-cell record-table-column-field-3 s1e51d2w"
+    },
+    {
+      "index": 6,
+      "text": "",
+      "className": "table-cell record-table-column-field-4 s1e51d2w"
+    },
+    {
+      "index": 7,
+      "text": "7 days ago",
+      "className": "table-cell record-table-column-field-5 s1e51d2w"
+    },
+    {
+      "index": 8,
+      "text": "",
+      "className": "table-cell record-table-column-field-6 s1e51d2w"
+    },
+    {
+      "index": 9,
+      "text": "",
+      "className": "table-cell record-table-column-field-7 s1e51d2w"
+    },
+    {
+      "index": 10,
+      "text": "",
+      "className": "table-cell record-table-column-add-column-button s1e51d2w"
+    },
+    {
+      "index": 11,
+      "text": "",
+      "className": "table-cell record-table-column-last-empty-column s1e51d2w"
+    },
+    {
+      "index": 12,
+      "text": "",
+      "className": "so5h021"
+    }
+  ],
+  "nameCell": {
+    "tag": "DIV",
+    "className": "table-cell-0-0 record-table-column-field-0 s1bg8n06",
+    "text": "BBob Diaz",
+    "codepoints": [
+      66,
+      66,
+      111,
+      98,
+      32,
+      68,
+      105,
+      97,
+      122
+    ],
+    "length": 9,
+    "trimmedLength": 9,
+    "rect": {
+      "x": 261,
+      "y": 121,
+      "w": 210,
+      "h": 33
+    },
+    "style": {
+      "fontFamily": "Inter, sans-serif",
+      "fontSize": "13px",
+      "fontWeight": "400",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "background": "color(display-p3 1 1 1)",
+      "whiteSpace": "normal",
+      "textAlign": "left",
+      "padding": "0px"
+    },
+    "html": "<div class=\"table-cell-0-0 record-table-column-field-0 s1bg8n06\" style=\"--s1bg8n06-0: color(display-p3 1 1 1); --s1bg8n06-1: color(display-p3 .945 .945 .945); --s1bg8n06-2: 1px solid color(display-p3 .945 .945 .945); --s1bg8n06-3: color(display-p3 .2 .2 .2); --s1bg8n06-4: 8;\"><div class=\"record-table-cell-content s1w973iz\" id=\"record-table-cell-people-538996b0-c9a9-5aa3-984b-d089e618e53e-0-bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\" data-record-table-col=\"0\" data-record-table-record-id=\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\" data-click-outside-id=\"record-chip-click-outside-id\" style=\"--s1w973iz-0: po"
+  }
+}

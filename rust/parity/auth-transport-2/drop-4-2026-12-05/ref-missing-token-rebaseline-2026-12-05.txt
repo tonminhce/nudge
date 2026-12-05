@@ -1,0 +1,16 @@
+=== REFERENCE http://127.0.0.1:3001 ===
+GET  /auth/me                                 http=404  ct=application/json; charset=utf-8    raw={"message":"Cannot GET /auth/me","error":"Not Found","statusCode":404}
+POST /auth/me                                 http=404  ct=application/json; charset=utf-8    raw={"message":"Cannot POST /auth/me","error":"Not Found","statusCode":404}
+GET  /auth/roles                              http=404  ct=application/json; charset=utf-8    raw={"message":"Cannot GET /auth/roles","error":"Not Found","statusCode":404}
+POST /auth/login-token                        http=404  ct=application/json; charset=utf-8    raw={"message":"Cannot POST /auth/login-token","error":"Not Found","statusCode":404}
+POST /auth/api-keys                           http=404  ct=application/json; charset=utf-8    raw={"message":"Cannot POST /auth/api-keys","error":"Not Found","statusCode":404}
+POST /auth/api-keys/token                     http=404  ct=application/json; charset=utf-8    raw={"message":"Cannot POST /auth/api-keys/token","error":"Not Found","statusCode":404}
+POST /auth/api-keys/revoke                    http=404  ct=application/json; charset=utf-8    raw={"message":"Cannot POST /auth/api-keys/revoke","error":"Not Found","statusCode":404}
+POST /auth/workspace-invitations/delete       http=404  ct=application/json; charset=utf-8    raw={"message":"Cannot POST /auth/workspace-invitations/delete","error":"Not Found","statusCode":404}
+GET  /auth/otp/backup-codes/status            http=404  ct=application/json; charset=utf-8    raw={"message":"Cannot GET /auth/otp/backup-codes/status","error":"Not Found","statusCode":404}
+POST /auth/otp/method/delete                  http=404  ct=application/json; charset=utf-8    raw={"message":"Cannot POST /auth/otp/method/delete","error":"Not Found","statusCode":404}
+POST /auth/sign-out                           http=404  ct=application/json; charset=utf-8    raw={"message":"Cannot POST /auth/sign-out","error":"Not Found","statusCode":404}
+GET  /rest/people                             http=403  ct=application/json                   raw={"statusCode":403,"messages":["Missing authentication token"],"error":"FORBIDDEN_EXCEPTION"}
+
+=== PORT http://127.0.0.1:3000 ===
+GET  /auth/me                                 http=ERR  ct=                                   raw=<urlopen error [Errno 61] Connection refused>

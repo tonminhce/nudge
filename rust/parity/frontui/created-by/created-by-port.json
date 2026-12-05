@@ -1,0 +1,151 @@
+{
+  "origin": "http://127.0.0.1:3093",
+  "capturedAt": "2026-12-05T05:49:27.579Z",
+  "url": "/objects/people",
+  "bodyText": "You need to enable JavaScript to run this app. Nudge Search⌘ KMMy WorkspaceHomeSettingsOpenedPeopleWorkspaceCompaniesDashboardsNotesOpportunitiesPeopleProbesTasksPeopleAll People· 1All PeoplePerson Record Page FieldsList Members TableTableKanbanCalendarListFilterSortOptionsCreate PersonCreation dateEmailsListsEventsCompanyLinkedinTasksAvatarUpdated byMessage ParticipantsOpportunitiesDeleted atAtta",
+  "headerLabels": [
+    "",
+    "",
+    "NameContact's name",
+    "EmailsContact's Emails",
+    "Created byThe creator of the record",
+    "CompanyContact's company",
+    "PhonesContact's phone numbers",
+    "Creation dateCreation date",
+    "Job TitleContact's job title",
+    "LinkedinContact's Linkedin account",
+    "",
+    ""
+  ],
+  "createdIndex": 4,
+  "rowCount": 1,
+  "createdCell": {
+    "tag": "DIV",
+    "className": "record-table-cell table-cell",
+    "text": "-",
+    "codepoints": [
+      45
+    ],
+    "length": 1,
+    "trimmedLength": 1,
+    "rect": {
+      "x": 621,
+      "y": 121,
+      "w": 150,
+      "h": 33
+    },
+    "style": {
+      "fontFamily": "Inter, sans-serif",
+      "fontSize": "13px",
+      "fontWeight": "400",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "background": "color(display-p3 1 1 1)",
+      "whiteSpace": "normal",
+      "textAlign": "left",
+      "padding": "0px"
+    },
+    "html": "<div style=\"min-width: var(--record-field-width-createdBy); max-width: var(--record-field-width-createdBy); width: var(--record-field-width-createdBy)\" class=\"record-table-cell table-cell\"><div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><div class=\"t-chip\" data-variant=\"plain\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-weight=\"regular\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; block-size: 14px; inline-siz"
+  },
+  "rowCells": [
+    {
+      "index": 0,
+      "text": "",
+      "className": "cell-drag table-cell record-table-column-drag-and-drop"
+    },
+    {
+      "index": 1,
+      "text": "",
+      "className": "cell-checkbox table-cell record-table-column-checkbox"
+    },
+    {
+      "index": 2,
+      "text": "BBob Diaz",
+      "className": "record-table-cell table-cell table-cell-0-0 record-table-column-field-0"
+    },
+    {
+      "index": 3,
+      "text": "",
+      "className": "record-table-cell table-cell"
+    },
+    {
+      "index": 4,
+      "text": "-",
+      "className": "record-table-cell table-cell"
+    },
+    {
+      "index": 5,
+      "text": "",
+      "className": "record-table-cell table-cell"
+    },
+    {
+      "index": 6,
+      "text": "",
+      "className": "record-table-cell table-cell"
+    },
+    {
+      "index": 7,
+      "text": "7 days ago",
+      "className": "record-table-cell table-cell"
+    },
+    {
+      "index": 8,
+      "text": "",
+      "className": "record-table-cell table-cell"
+    },
+    {
+      "index": 9,
+      "text": "",
+      "className": "record-table-cell table-cell"
+    },
+    {
+      "index": 10,
+      "text": "",
+      "className": "table-cell record-table-column-add-column-button"
+    },
+    {
+      "index": 11,
+      "text": "",
+      "className": "table-cell record-table-column-last-empty-column"
+    },
+    {
+      "index": 12,
+      "text": "",
+      "className": "record-row-seam"
+    }
+  ],
+  "nameCell": {
+    "tag": "DIV",
+    "className": "record-table-cell table-cell table-cell-0-0 record-table-column-field-0",
+    "text": "BBob Diaz",
+    "codepoints": [
+      66,
+      66,
+      111,
+      98,
+      32,
+      68,
+      105,
+      97,
+      122
+    ],
+    "length": 9,
+    "trimmedLength": 9,
+    "rect": {
+      "x": 261,
+      "y": 121,
+      "w": 210,
+      "h": 33
+    },
+    "style": {
+      "fontFamily": "Inter, sans-serif",
+      "fontSize": "13px",
+      "fontWeight": "400",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "background": "color(display-p3 1 1 1)",
+      "whiteSpace": "normal",
+      "textAlign": "left",
+      "padding": "0px"
+    },
+    "html": "<div style=\"min-width: var(--record-field-width-name); max-width: var(--record-field-width-name); width: var(--record-field-width-name)\" class=\"record-table-cell table-cell table-cell-0-0 record-table-column-field-0\"><div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><div class=\"t-chip\" data-variant=\"soft\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-weight=\"regular\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; b"
+  }
+}

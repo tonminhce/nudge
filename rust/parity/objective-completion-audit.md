@@ -357,3 +357,20 @@ lane names a closure count, subtract it before writing the band.
 toast 5 / password 4 / objects 68 plus 2 honest `NOT_MEASURED` rows, and four objective tiers still
 have no measurement at all (workflow engine, AI agents/skills/MCP, app behaviour, the remaining
 pages and settings screens).
+
+## Refresh 11:44:57Z — batch BF published: the API ledger is 21 rows
+
+`origin/main` = **`7ef16b00`** (fold `50f971c0` + the publish verdict). Gate on the fold tip:
+`FMT_RC=0`, `CLIPPY_RC=0`, three wasm clippy legs 0, `HARNESS_RC=0`, `HARNESS_RESULT_LINES=11`,
+`GATE_DONE` present, `GATE_RED` absent. Instrument: `BUILD_RC=0`, `BIN_FRESH=1`, `SEED_RC=0`,
+`MEASURE_RC=0`.
+
+**API-surface ledger: 23 -> ? rows / ? groups** (label
+`2026-12-05-50f971c0-seeded`). Two rows closed, and both were predicted before the measurement:
+core-introspection hid the `search` root from the core `__schema` while still serving it
+(`op-extra` 4 -> 3; port `Query` 118 -> 117; port core types 672 -> 667 against the reference's 656
+unchanged), and the auth lane dropped its seventh REST registration
+(`/auth/otp/provision-user` -> the `initiateOTPProvisioningForAuthenticatedUser` carrier).
+
+Remaining: 18 `rest-route-extra` rows (all in `rust/crates/server/src/auth/**`), 3 `root-op-extra`
+rows (MC's plane-placement pins: `metadata/api/selection.rs` x2 + `metadata/builders.rs:96`).

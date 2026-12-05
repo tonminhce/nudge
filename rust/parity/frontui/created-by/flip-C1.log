@@ -1,0 +1,22 @@
+   Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/crates/front-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.43s
+     Running unittests src/main.rs (/tmp/nudge-target-front-ui/debug/deps/nudge_front_app-1784108bb922ffa0)
+
+running 1 test
+test record_index::tests::a_created_by_cell_renders_the_dash_without_a_blank_actor_name ... FAILED
+
+failures:
+
+---- record_index::tests::a_created_by_cell_renders_the_dash_without_a_blank_actor_name stdout ----
+
+thread 'record_index::tests::a_created_by_cell_renders_the_dash_without_a_blank_actor_name' (49453410) panicked at crates/front-app/src/record_index.rs:6983:13:
+the actor name must be trimmed: <div class="record-table-cell table-cell" style="min-width: var(--record-field-width-createdBy); max-width: var(--record-field-width-createdBy); width: var(--record-field-width-createdBy);"><div class="record-table-cell-content"><div data-testid="editable-cell-display-mode" class="record-table-cell-display"><div class="record-table-cell-inner"><div data-variant="plain" data-shape="square" data-size="sm" data-color="primary" data-weight="regular" class="t-chip"><span data-size="sm" data-shape="square" class="t-avatar-root" style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; block-size: 14px; inline-size: 14px; font-size: 10px; --tw-avatar-color: var(--t-color-green12); --tw-avatar-background: var(--t-color-green4); --tw-avatar-border: none;;"><!><span aria-hidden="true" class="t-avatar-fallback" style="display: flex; font-weight: var(--t-font-weight-medium);">P</span></span><span class="t-chip-label"> Parity Probe </span><!><!></div></div></div></div></div>
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    record_index::tests::a_created_by_cell_renders_the_dash_without_a_blank_actor_name
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 533 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-front-app --bin nudge-front-app`
