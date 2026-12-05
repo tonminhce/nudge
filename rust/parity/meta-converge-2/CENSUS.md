@@ -301,3 +301,84 @@ no cargo while over-cap (OOM rc=143 risk + headroom). Waiter `b8ahxvz69` re-arme
 When it fires: confirm 6/6 green (post-literal-fix) → product flips (set-cookie on
 `graphql_json_response`; `carrier_origin_rejection`→None; rename `"getAuthTokensFromOTP"` in the
 public list value-side, length held) → revert→green → 7311 DB run → push ONE proven tip.
+
+## Final pass (2026-12-05, build window removed by the user)
+
+**Flip suite on tip `e0780bc3`** (`origin/main` `4a5271da` merged) —
+`cargo test -p nudge-server --lib -- --test-threads 4 <ors>`,
+11 targeted flips between two baselines (log `/tmp/mc-flip-suite2.log`, one `test result:` line and
+exactly one `---- <pin>` name per case, so no case is a compile event):
+
+| case | perturbation | rc | pin that went RED |
+| --- | --- | --- | --- |
+| baseline | none | 0 | — (8 passed) |
+| f1_uploadtarget | `FileUploadTarget` → `…Probe` in the product row | 101 | `the_over_served_metadata_roots_publish_the_reference_type_text_on_their_plane` |
+| f2_signedurl | `FileWithSignedUrl` → `…Probe` | 101 | same pin |
+| f3_list_otp | `"getAuthTokensFromOTP"` → `…Probe` in `PUBLIC_AUTH_ROOT_FIELDS` | 101 | `the_login_token_auth_roots_are_public_listed_so_the_reference_resolver_runs_for_an_anonymous_caller` |
+| f4_list_sso | `"getAuthTokensFromSSOExchangeToken"` → `…Probe` | 101 | same pin |
+| f5_api | set-cookie on the success carrier **and** `carrier_origin_rejection` → `None` | 101 | both Block-B pins (`…carries_the_token_in_the_body_and_no_session_cookie`, `the_sign_in_carrier_refuses_a_disallowed_origin_with_the_reference_forbidden_frame`) |
+| f7_arm_otp | arm-side rename, list value untouched, length held | 101 | `the_anonymous_otp_and_recovery_and_provisioning_roots_answer_the_reference_token_invalid_frame` |
+| f8_arm_recovery | arm-side rename | 101 | same pin |
+| f9_arm_provisioning | arm-side rename | 101 | same pin |
+| f10_arm_sso | arm-side rename | 101 | `sso_exchange_root_reaches_its_arm_and_carries_the_reference_refusal_frame` |
+| f11_search | `"search"` dropped from `CORE_QUERY_ROOT_NAMES` | 101 | `search_is_absent_from_the_metadata_query_the_way_the_reference_places_it` |
+| f12_invite | list→relay Connection shape in the product | 101 | `find_workspace_invitations_publishes_the_measured_list_shape_not_a_relay_connection` |
+| final | restored | 0 | — (8 passed) |
+
+The arm cases are the non-vacuity proof the coordinator asked for: the DB-gated pin early-returns
+without the harness env, so it cannot go red from a fixture edit — renaming the arm it dispatches
+through is what shows the pin is wired to `dispatch_public`.
+
+**The 7311 pin's own string flip** (`/tmp/mc-attr.log`): `FLIP_FRIENDLY_RC=101` naming
+`the_anonymous_otp_and_recovery_and_provisioning_roots_answer_the_reference_token_invalid_frame`,
+then `RESTORED const_clean=0`.
+
+**Attribution of the 5 `metadata::api` module failures** (run with my fix present: 400 passed / 5
+failed against `nudge_ui_parity`). On a clean `HEAD` copy (`has_fix=0`, 2 dirty paths) the **same 5**
+fail (`HEAD5_RC=101`, 2705 filtered), and every panic reads
+`no encryption key matches the envelope key id` — signIn at `handlers.rs:7235`, renewToken at
+`:7424`, generateApiKeyToken at `:8727`, the app-tarball upload at `service.rs:9972`, and the public
+roots shape at `collections.rs:712` (which asserts the reference `["Token invalid."]` frame the guard
+refusal replaces). The metadata-plane parity seed never provisions an `auth_config` signing key, so
+the roots 500 before reaching the assertions my pins exist to protect. `metadata::api::tests` alone:
+**27 passed / 0 failed**. Not weakened, not mine — resolved or reproduced by the canonical harness.
+
+**Differ (7/7 selftests rc=0 on the tightened instrument).** New in this pass, from today's live
+probe: the op-extra behaviour leg had a blind spot. An unauthenticated request to the reference core
+plane answers `Authentication required` / `UNAUTHENTICATED` for **every** root, and the old probe read
+any non-`Cannot query field` body as "served" — an expired ledger token would have silently cleared
+`recordPermissions`, `createFileUpload`, `completeFileUpload` and `search` in one run. Extracted
+`core_root_probe_verdict(op, body)`: only `Cannot query field "<op>"` is absence, a body made entirely
+of guard/server codes is `None` (row survives), a selection- or argument-level complaint plus any
+populated `data` is "served". The document now uses the loop's own operation keyword, so a Mutation
+root is probed as `mutation { … }` instead of a query that could never route. Six pure-verdict cases
+(including guard+absence in one body) joined `--introspection-selftest`, and the three metadata-
+registered roots are asserted to anchor at `ANCHORS["core_sdl"]` rather than a `selection.rs` row.
+
+**Ledger measurement (published artifact `rust/parity/backend/api-surface-diff-2026-12-05-d4539425-seeded-ledger.md`,
+21 rows / 21 groups / 0 gaps): route-extra 18, root-op-extra 3.** The three remaining op-extra rows are
+`core/Query recordPermissions` (`selection.rs:4245`), `core/Mutation completeFileUpload` (`:4300`),
+`core/Mutation createFileUpload` (`:4329`). Measured today against the live reference: all three are
+refused on `/graphql` (`Cannot query field … on type "Query"/"Mutation"`, authenticated) and all three
+are recognised on `/metadata` — exactly the type text my pins assert. So **my pins close 0 of the 3 on
+their own**; they are the metadata-home evidence, and the rows fall only when the core lane drops the
+registrations at `query/entry/graphql.rs:3940/:3988/:5177`, `:3942/:3994/:5359`, `:3943/:4014/:5369`.
+Expected movement after both folds: **21 → 18** rows, route-extra untouched at 18, gaps 0. The
+`search` row that the carve-out targeted is already gone — the published 21-row ledger carries op-extra 3
+(the 4 → 3 movement the coordinator asked to see), and the re-anchor keeps it off
+`metadata/builders.rs:96`.
+
+**Merged-tree final leg** (tip `9d50666c`, `origin/main` `7f8e79fc` folded; batch BI's harness was
+alive, so this is the last cargo this lane starts): `cargo fmt --all --check` **rc 0**;
+`cargo clippy -j 2 -p nudge-server --all-targets -- -D warnings` **rc 0** (zero `error` lines).
+
+**The strengthened SSO pin needs the test env or it is a vacuous green.** Run plain, it reads
+`1 passed … finished in 0.00s` because `handlers.rs:7759` early-returns without
+`NUDGE_TEST_DATABASE_URL`. With `NUDGE_TEST_DATABASE_URL=…/nudge_ui_parity` +
+`TEST_REDIS_URL`/`TEST_METADATA_REDIS_URL` exported (`/tmp/mc-ssoenv.log`): green **rc 0** (1 passed,
+0.19s), then the product-side flip — the friendly const's CONTENT only — **rc 101**, `1 failed`, the
+FAILED name is exactly this pin, panic `handlers.rs:7788:9` with
+`left: "Authentication failed, please sign in again now."` vs
+`right: "Authentication failed, please sign in again."`; restore → green **rc 0** again. An earlier
+attempt at this flip dropped the statement's `;` and returned rc 101 with **no `test result:` line** —
+a compile event, not a bite; it is not counted.

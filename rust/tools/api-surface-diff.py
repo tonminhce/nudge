@@ -3664,6 +3664,7 @@ def deprecation_selftest():
         ops = port_meta["ops"]
         closed = dict(field=0, rootField=0, argument=0, inputField=0)
         unclosed = []
+        closed_pairs = set()
         member_fields = union_member_field_index(port_meta)
         for cls, key, member_key in (("field", "objectFields", "field"),
                                      ("rootField", "rootFields", "field"),
@@ -3688,17 +3689,17 @@ def deprecation_selftest():
                     declared = member in (port_meta["inputTypes"].get(owner) or [])
                 if got == (True, row.get("reason")) and declared:
                     closed[cls] += 1
+                    closed_pairs.add("%s/%s.%s" % (cls, owner, member))
                 else:
                     unclosed.append("%s/%s.%s" % (cls, owner, member))
-        if closed != {"field": 29, "rootField": 11, "argument": 1, "inputField": 7}:
-            failures.append("the registries close %r, wanted 29/11/1/7" % closed)
-        if len(unclosed) != 2:
-            failures.append("registries left %d reference pair(s) undeclared, wanted 2: %r"
-                            % (len(unclosed), sorted(unclosed)))
-        if sorted(unclosed) != sorted([
-                "field/RichTextBody.blocknote", "inputField/IndexFilter.isCustom"]):
-            failures.append("the undeclared pairs are %r, wanted the two type-absent markers"
-                            % sorted(unclosed))
+        if closed != {"field": 30, "rootField": 11, "argument": 1, "inputField": 8}:
+            failures.append("the registries close %r, wanted 30/11/1/8" % closed)
+        if unclosed:
+            failures.append("the registries leave %r undeclared, wanted none now that both enclosing "
+                            "types are declared" % sorted(unclosed))
+        for formerly_absent in ("field/RichTextBody.blocknote", "inputField/IndexFilter.isCustom"):
+            if formerly_absent not in closed_pairs:
+                failures.append("%s is not closed by the four registries" % formerly_absent)
         if sum(closed.values()) + len(unclosed) != sum(
                 len(meta.get(k) or []) for k in
                 ("objectFields", "rootFields", "arguments", "inputFields")):
@@ -3714,10 +3715,11 @@ def deprecation_selftest():
         "changed reason, a root field, an argument and an input field each fire with their own kind; all "
         "four classes close when the port declares the reference pair, and breaking one class moves only "
         "that class's row; a plane with no port deprecation column fires from the reference alone and "
-        "adds a `measurement gap` marker row; the port's four deprecation registries carry 29 field, 11 "
-        "root-field, 1 argument and 7 input-field pairs of the tracked reference capture verbatim, "
+        "adds a `measurement gap` marker row; the port's four deprecation registries carry 30 field, 11 "
+        "root-field, 1 argument and 8 input-field pairs of the tracked reference capture verbatim, "
         "including the union member whose field list comes from UNION_REGISTRY rather than "
-        "TYPE_REGISTRY, leaving the 2 pairs whose enclosing type the port does not declare; the "
+        "TYPE_REGISTRY, so no reference pair is left unmeasurable on `/metadata` since both enclosing "
+        "types are declared; the "
         "deprecation kinds stay out of the enum kinds")
     return 0
 
@@ -4107,6 +4109,32 @@ def introspection_leg_selftest():
     if not core_op_extra_decision(True, True):
         failures.append("a data-derived port-only root must stay a row even when probed served")
 
+    guard_only = json.loads('{"errors":[{"message":"Authentication required",'
+                            '"extensions":{"code":"UNAUTHENTICATED"}}]}')
+    if core_root_probe_verdict("recordPermissions", guard_only) is not None:
+        failures.append("a bearer-guard refusal was read as a behaviour verdict, so an expired token "
+                        "could silently clear a port-only core root row")
+    absent = json.loads('{"errors":[{"message":"Cannot query field \\"recordPermissions\\" on type '
+                        '\\"Query\\".","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}')
+    if core_root_probe_verdict("recordPermissions", absent) is not False:
+        failures.append("the reference cannot-route frame did not read as root absence")
+    served_complaint = json.loads('{"errors":[{"message":"Field \\"search\\" argument '
+                                  '\\"searchInput\\" of type \\"String!\\" is required, but it was not '
+                                  'provided.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}')
+    if core_root_probe_verdict("search", served_complaint) is not True:
+        failures.append("a selection/argument complaint was not read as proof the reference serves the "
+                        "root the schema hides")
+    answered = json.loads('{"data":{"search":{"__typename":"SearchResultConnection"}}}')
+    if core_root_probe_verdict("search", answered) is not True:
+        failures.append("a populated data answer did not read as served")
+    if core_root_probe_verdict("search", {}) is not None:
+        failures.append("an empty body was read as a behaviour verdict")
+    mixed = json.loads('{"errors":[{"message":"Authentication required","extensions":{"code":'
+                       '"UNAUTHENTICATED"}},{"message":"Cannot query field \\"search\\" on type '
+                       '\\"Query\\".","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}')
+    if core_root_probe_verdict("search", mixed) is not False:
+        failures.append("a guard refusal hid the cannot-route frame in the same body")
+
     build_index()
     search_anchor = line_for(None, "search", "op-extra", "core")
     if search_anchor != ANCHORS["core_sdl"]:
@@ -4115,6 +4143,11 @@ def introspection_leg_selftest():
         failures.append("the search op-extra row still anchors at the metadata keyword table: %s" % search_anchor)
     if line_for(None, "search", "op-missing", "core") != ANCHORS["core_sdl"]:
         failures.append("the core op-missing row is not attributed to the core SDL family")
+    for extra_root in ("createFileUpload", "completeFileUpload", "recordPermissions"):
+        anchor = line_for(None, extra_root, "op-extra", "core")
+        if anchor != ANCHORS["core_sdl"]:
+            failures.append("the %s core op-extra row anchors at %r, not the core SDL declaration, so "
+                            "a reader would look for the fix in the metadata source" % (extra_root, anchor))
 
     for line in failures:
         log("FAIL introspection-selftest: %s" % line)
@@ -4123,24 +4156,43 @@ def introspection_leg_selftest():
         return 1
     log("introspection-selftest: an unknown-root error, a missing data map, an empty body and a null "
         "answer each read as a refusal; only a populated data answer reads as served, so the leg fires "
-        "when the reference answers and the port refuses and stays silent when the port answers alike")
+        "when the reference answers and the port refuses and stays silent when the port answers alike. "
+        "The core op-extra probe reads only the cannot-route frame as absence, so a bearer-guard refusal "
+        "leaves the row and a served root the reference hides from __schema still suppresses it.")
     return 0
 
 
-def reference_serves_core_root(ref_core_url, token, host, op):
+CORE_ROOT_GUARD_CODES = ("UNAUTHENTICATED", "FORBIDDEN", "INTERNAL_SERVER_ERROR")
+
+
+def core_root_probe_verdict(op, body):
+    """Whether the reference serves a core root, from its answer to a direct request for it.
+
+    Only `Cannot query field "<op>"` proves absence. A selection/argument complaint or a data answer
+    means the schema recognises the root. An answer made ONLY of bearer-guard or server failures says
+    nothing about the field, so it stays inconclusive and the row survives: without that rule a token
+    that expired mid-run reads as "served" and silently clears every port-only core root."""
+    errors = body.get("errors") or []
+    for error in errors:
+        if ('Cannot query field "%s"' % op) in (error.get("message") or ""):
+            return False
+    if errors and all((error.get("extensions") or {}).get("code") in CORE_ROOT_GUARD_CODES
+                      for error in errors):
+        return None
+    if errors:
+        return True
+    return True if body.get("data") is not None else None
+
+
+def reference_serves_core_root(ref_core_url, token, host, op, kind):
     """Behavioural existence check for a port-only core root (read-only against the reference).
 
     The reference can serve a root while hiding it from `__schema` (the measured `search` gap), so the
-    schema dump alone cannot call it extra. Ask for it directly: only `Cannot query field "<op>"` proves
-    absence; an argument/selection error or a data answer means the field is served. A transport failure
-    returns None so the leg stays conservative and never drops a row to a hiccup."""
-    status, body = post(ref_core_url, token, host, 'query { %s { __typename } }' % op)
+    schema dump alone cannot call it extra. Ask for it on the operation type the port declares."""
+    status, body = post(ref_core_url, token, host, '%s { %s { __typename } }' % (kind.lower(), op))
     if status == 0:
         return None
-    for error in body.get("errors") or []:
-        if ('Cannot query field "%s"' % op) in (error.get("message") or ""):
-            return False
-    return True
+    return core_root_probe_verdict(op, body)
 
 
 def core_op_extra_decision(derived, behaviour_serves):
@@ -4635,7 +4687,7 @@ def main():
                 continue
             is_derived = derived(op)
             if not core_op_extra_decision(is_derived, reference_serves_core_root(
-                    ref_core_url, ref_token["token"], ref_host, op)):
+                    ref_core_url, ref_token["token"], ref_host, op, kind)):
                 continue
             if is_derived:
                 add("core/%s" % kind, "extra-op:%s" % op, "no reference counterpart",

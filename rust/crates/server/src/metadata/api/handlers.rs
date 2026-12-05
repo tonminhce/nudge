@@ -2167,6 +2167,16 @@ fn auth_graphql_error(error: &AuthError) -> GraphQlError {
     mapped
 }
 
+const SSO_EXCHANGE_REFUSAL_FRIENDLY_MESSAGE: &str = "Authentication failed, please sign in again.";
+
+fn sso_exchange_refusal(error: &AuthError) -> GraphQlError {
+    let mapped = auth_graphql_error(error);
+    if mapped.extensions.get("subCode").and_then(Value::as_str) == Some("INVALID_INPUT") {
+        return mapped.with_user_friendly_message(SSO_EXCHANGE_REFUSAL_FRIENDLY_MESSAGE);
+    }
+    mapped
+}
+
 fn auth_token_node(token: String, expires_in_secs: u64) -> Value {
     json!({
         "token": token,
@@ -2362,7 +2372,7 @@ async fn get_auth_tokens_from_sso_exchange_token_root(
 
     let consumed = crate::auth::sso::flow::consume_sso_exchange_token(state, &plain_token)
         .await
-        .map_err(|error| auth_graphql_error(&error))?;
+        .map_err(|error| sso_exchange_refusal(&error))?;
 
     let access_token = crate::auth::tokens::issue_workspace_agnostic_token(
         state,
@@ -7775,6 +7785,11 @@ mod tests {
         assert_eq!(error.code, "BAD_USER_INPUT");
         assert_eq!(error.message, "Invalid SSO exchange token");
         assert_eq!(error.extensions["subCode"], json!("INVALID_INPUT"));
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("Authentication failed, please sign in again."),
+            "the reference carries its own friendly text with the exchange-token refusal"
+        );
     }
 
     #[tokio::test]
