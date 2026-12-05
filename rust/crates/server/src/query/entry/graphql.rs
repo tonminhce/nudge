@@ -3936,8 +3936,7 @@ fn single_entry(key: &str, value: Value) -> Map<String, Value> {
     Map::from_iter([(key.to_string(), value)])
 }
 
-const CORE_ROOT_FIELDS: [&str; 7] = [
-    "currentWorkspace",
+const CORE_ROOT_FIELDS: [&str; 6] = [
     "recordPermissions",
     "coreWorkflows",
     "createFileUpload",
@@ -3986,7 +3985,6 @@ pub(crate) async fn core_operation(
     };
 
     match field.name.as_str() {
-        "currentWorkspace" => current_workspace(state, auth, &field.selection).await,
         "recordPermissions" => {
             record_permissions(state, workspace_id, schema, maps, auth, field).await
         }
@@ -4338,39 +4336,6 @@ async fn current_user(
         &record,
         selection,
         "User",
-        &RecordTypeNames::default(),
-    ))
-}
-
-async fn current_workspace(
-    state: &AppState,
-    auth: &AuthContext,
-    selection: &[FieldSelection],
-) -> Result<Value, GraphQlError> {
-    let workspace_id = auth.workspace_id.ok_or_else(|| {
-        GraphQlError::unauthenticated("Authentication required").with_sub_code("UNAUTHENTICATED")
-    })?;
-    let row = sqlx::query_as::<_, (Uuid, String, String)>(
-        "SELECT id, \"displayName\", subdomain FROM core.\"workspace\" WHERE id = $1",
-    )
-    .bind(workspace_id)
-    .fetch_optional(&state.core_pool)
-    .await
-    .map_err(|error| GraphQlError::internal(error.to_string()))?
-    .ok_or_else(|| {
-        GraphQlError::not_found("Workspace was not found").with_sub_code("WORKSPACE_NOT_FOUND")
-    })?;
-    let record = json!({
-        "id": row.0,
-        "displayName": row.1,
-        "subdomain": row.2,
-        "__typename": "Workspace",
-    });
-
-    Ok(project_record(
-        &record,
-        selection,
-        "Workspace",
         &RecordTypeNames::default(),
     ))
 }
@@ -5219,11 +5184,7 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
             "RecordTargetInput",
         )))),
     )]);
-    let mut query_fields = vec![
-        field_entry("currentWorkspace", non_null(named_type("Workspace"))),
-        search_field,
-        record_permissions_field,
-    ];
+    let mut query_fields = vec![search_field, record_permissions_field];
     let mut mutation_fields = Vec::new();
 
     for object in schema.objects() {
@@ -7644,6 +7605,33 @@ mod tests {
                 RootClassification::Core,
             ),
             ["Cannot query field \"abortFileUpload\" on type \"Mutation\"."]
+        );
+    }
+
+    /// The reference declares `currentWorkspace` on its metadata plane only: core `__schema` lists 116
+    /// Query roots without it, a core document answers
+    /// `Cannot query field "currentWorkspace" on type "Query".`, and the same document on `/metadata`
+    /// returns the workspace. No shipped front caller reads it off the core plane.
+    #[test]
+    fn the_core_plane_refuses_current_workspace_because_the_reference_declares_it_on_metadata() {
+        let specs = schema_type_specs(&WorkspaceSchema::build(&FlatWorkspaceMaps::default()));
+        let query = specs
+            .iter()
+            .find(|spec| spec["name"] == "Query")
+            .expect("Query type");
+
+        assert!(
+            !query["fields"]
+                .as_array()
+                .expect("query fields")
+                .iter()
+                .any(|entry| entry["name"] == "currentWorkspace"),
+            "the core plane still publishes a root the reference declares only on metadata"
+        );
+        assert!(!core_root_field("currentWorkspace"));
+        assert_eq!(
+            core_messages("query{ currentWorkspace { id } }", RootClassification::Core),
+            ["Cannot query field \"currentWorkspace\" on type \"Query\"."]
         );
     }
 
@@ -13463,7 +13451,6 @@ mod tests {
         assert_eq!(
             CORE_ROOT_FIELDS,
             [
-                "currentWorkspace",
                 "recordPermissions",
                 "coreWorkflows",
                 "createFileUpload",
@@ -13472,7 +13459,7 @@ mod tests {
                 "__typename",
             ]
         );
-        assert!(core_root_field("currentWorkspace"));
+        assert!(!core_root_field("currentWorkspace"));
         assert!(core_root_field("answerToolCall"));
         assert!(!core_root_field("abortFileUpload"));
         assert!(!core_root_field("findManyPeople"));

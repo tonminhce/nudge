@@ -1815,9 +1815,8 @@ fn graphql_scalar(field_type: crate::metadata::flat::FieldMetadataType) -> &'sta
 
 pub const INTROSPECTION_FIELDS: [&str; 2] = ["__schema", "__type"];
 
-pub const CORE_FIELDS: [&str; 12] = [
+pub const CORE_FIELDS: [&str; 11] = [
     "currentUser",
-    "currentWorkspace",
     "workspaceMember",
     "workspaceMembers",
     "user",

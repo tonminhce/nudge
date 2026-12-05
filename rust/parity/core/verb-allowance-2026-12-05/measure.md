@@ -529,3 +529,74 @@ Two consequences worth stating plainly, because they change the queue:
 Not verified and deliberately not claimed: whether arming a stub reproduces the reference's argument
 shape (`createFileUpload` on reference metadata rejected the probe's `input:` argument, so its real
 signature still needs capturing before any caller moves).
+
+## `currentWorkspace` dropped from the core plane (same method, one more row)
+
+Row identity in the published block: `| core/Query | op-extra | root-op-extra | no reference counterpart |
+port serves Workspace! | …/metadata/api/handlers.rs:251 | 1 |` — the differ maps the port's **core**
+published root to the metadata handler that also implements it, which is the tell: the port answers the root
+on two planes and the reference answers it on one.
+
+Two-sided evidence, all from `ci-type-inventory.py` / `ci-type-inventory.json` (run with a freshly minted
+reference token, `Host:` derived from `/tmp/nudge-ref-creds.json`, `GET`-free POSTs of `__schema` only —
+nothing writes) plus the earlier `ci-hidden-roots.json` / `ci-ghost-roots.json`:
+
+| fact | measurement |
+| --- | --- |
+| reference core publishes 116 Query + 418 Mutation roots over **664 types**; `currentWorkspace` is not among the roots and `Workspace` is not among the types | `ci-type-inventory.json` → `core.queryRootCount=116`, `core.mutationRootCount=418`, `core.typeCount=664`, `core.roots` = none of the six, `core.wanted.Workspace.published=false` |
+| reference core **refuses** the document | `Cannot query field "currentWorkspace" on type "Query".` (`ci-hidden-roots.json`, `ci-ghost-roots.json` `executable:false`) |
+| reference metadata **serves** it | metadata roots include `currentWorkspace` (query) and the metadata type list contains `Workspace` (`ci-type-inventory.json`); the document returns `data.currentWorkspace` (`ci-hidden-roots.json`) |
+| the port serves it on **both** planes | metadata arm `metadata/api/handlers.rs:251` (`current_workspace_dto`, real, not in `STUB_ROOTS`) and the core plane at `graphql.rs` (published field + dispatch arm, both now removed) |
+| no shipped caller reads it off core | `grep -rn currentWorkspace rust/crates/front-core/src/ rust/crates/front-app/src/ rust/crates/front-ui/src/` = **0 hits** |
+
+### Change
+
+| site | after |
+| --- | --- |
+| `rust/crates/server/src/query/entry/graphql.rs:3939` | `const CORE_ROOT_FIELDS: [&str; 6]` — `currentWorkspace` gone, so `core_validation_errors` (`:459`) now returns the field rejection for it |
+| `…/graphql.rs:3988` | the `"currentWorkspace" => current_workspace(…)` arm is deleted; `recordPermissions` is now the first arm |
+| `…/graphql.rs` (old `4343`-`4374`) | the private `async fn current_workspace` is deleted with the only arm that reached it (it used nothing that the removal orphaned: `project_record`, `RecordTypeNames`, `sqlx` all have other callers) |
+| `…/graphql.rs:5187` | `let mut query_fields = vec![search_field, record_permissions_field];` — the published `Workspace!` root is gone, so `__schema` no longer counts it |
+| `…/graphql.rs:7616` | new pin `the_core_plane_refuses_current_workspace_because_the_reference_declares_it_on_metadata`: absent from published `Query`, `!core_root_field(…)`, and `core_messages("query{ currentWorkspace { id } }", Core)` = the reference's refusal string |
+| `…/graphql.rs:13410` | `a_served_core_root_reports_only_the_variable_rule` now drives `query($n:Int!){ coreWorkflows { id } }` — a root the core plane still serves, so the leg keeps testing the variable rule instead of accidentally testing the field rejection |
+| `…/graphql.rs:13450` | catalog pin literal is the six-name list; `assert!(core_root_field("currentWorkspace"))` became `assert!(… == false)` |
+| `…/query/entry/schema.rs:1818` | `pub const CORE_FIELDS: [&str; 11]` (workspace-scoped list no longer names a root the core plane serves) |
+
+The verb-allowance pin (`:12345`, legs at `:12248` / `:12335`) needed no change: it asserts the **verb**
+answer of each document class, never a data payload, and `currentWorkspace` was already labelled
+`core-extra-*` — a root the engine does not claim, which is exactly what it now is on both sides.
+
+### Expected ledger move, stated before measuring
+
+The published block on `adf718e4` reads **36 rows / 36 groups**, `op-extra` 6. Two removals are in this
+branch (`abortFileUpload` in `f25f92b2`, `currentWorkspace` here), so the expectation is **36 → 34 rows /
+34 groups, `op-extra` 6 → 4**, with the surviving four being `SearchResultConnection!` (ghost-root
+instrument artifact), `FileWithSignedUrl!`, `FileUploadTarget!`, `[RecordPermissionsResult!]!` (all three
+blocked on meta-converge arming their metadata stub). No `op-missing` row may appear (the reference
+declares neither root on core, and both remain declared/served where the reference declares them:
+metadata for `currentWorkspace`, nowhere for `abortFileUpload`), and no `type-missing` row (`Boolean` and
+`Workspace` stay in the published type lists; `Workspace` is still needed by the metadata plane). Any other
+number is the finding.
+
+## Correction: what the `search` row actually costs
+
+The section above ("Next block: the `search` root …") said execution "never depended on those lines" and
+listed `schema.rs:215` as a publication site. Reading the code closer: `schema.rs:215` is inside
+`WorkspaceSchema::query_root_fields()`, whose only non-test consumer is `unused_schema_helpers`
+(`graphql.rs:6082`) — it is not a publication site. And root-name gating is not the whole story: the
+**argument contract** for `search` exists only on the published field entry (`graphql.rs:5193`-`5210`,
+`searchInput` / `limit` / `after` / `includedObjectNameSingulars` / `filter` /
+`excludedObjectNameSingulars`), which is what
+`search_introspection_exposes_the_upstream_filter_contract` (`graphql.rs:8704`) pins. So unpublishing
+`search` is not a free two-line deletion: it has to show that a real `search` document still validates its
+arguments, otherwise the port trades one divergence for a broken search flow. That leg is what gates the
+change, and it is why this batch ships `currentWorkspace` (no arguments, no caller, refused on both
+reference planes' cores) and leaves `search` alone.
+
+Also measured here for the first time, and worth an instrument note: the reference's core plane publishes
+**664 types** and none of `Workspace`, `SearchResultConnection`, `RecordPermissionsResult`,
+`FileUploadTarget`, `FileWithSignedUrl`, `CoreWorkflow(Connection)`, `ObjectRecordFilterInput` are among
+them, while the port publishes all of them on core. The differ's core type leg is one-directional
+(reference declares → port must declare), so this whole family of port-only core **types** is invisible in
+the ledger — 0 rows for it today. That is a coverage statement, not a divergence claim: nothing in the
+ledger depends on it, and the shipped instrument would need a second family to score it.
