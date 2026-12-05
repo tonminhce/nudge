@@ -1,0 +1,89 @@
+fifteen rest-route-extra paths, caller census on the merged tree (HEAD 316c2363)
+
+path                               client tooling srv_own  srv_oth carrier arm
+/auth/sign-up                      1      25      2        0      
+/auth/tokens                       0      11      2        0      
+/auth/token                        0      16      2        0      
+/auth/sign-out                     0      2       2        0      
+/auth/otp/provision                0      5       1        1      
+/auth/otp/verify                   0      3       1        1      
+/auth/otp/backup-codes             0      5       1        1      
+/auth/otp/recovery/generate        0      2       1        1      
+/auth/workspace-invitations        0      26      1        2      
+/auth/workspace-invitations/accept 0      7       1        1      
+/auth/workspace                    0      40      1        1      
+/auth/workspace/activate           0      3       1        1      
+/auth/impersonate                  0      11      1        1      
+/auth/impersonation/tokens         0      4       1        1      
+/auth/stop-impersonation           0      6       1        1      
+
+per-path detail (first 3 tooling hits and every client hit):
+  /auth/sign-up
+      client : rust/crates/front-app/src/auth.rs:396:            "/auth/sign-up",
+      battery: 7 legs  instruments: 18 files-lines
+         assword\":\"$PASSWORD\",\"workspaceDisplayName\":\"WL HQ\",\"subdomain\":\"$WL_SUBDOMAIN\"}"
+         :\"$PASSWORD\",\"workspaceDisplayName\":\"WL Other\",\"subdomain\":\"$WL_OTHER_SUBDOMAIN\"}"
+         DisplayName\":\"WL Cookie\",\"subdomain\":\"$WL_COOKIE_SUBDOMAIN\"}" -H "origin: $WL_ORIGIN"
+         \"$PASSWORD\",\"workspaceDisplayName\":\"Token HQ\",\"subdomain\":\"nudge-tokens-$SUFFIX\"}"
+  /auth/tokens
+      battery: 2 legs  instruments: 9 files-lines
+         _COOKIE_WORKSPACE\"}" -H "cookie: twenty-session=$WL_SESSION_COOKIE" -H "origin: $WL_ORIGIN"
+         post /auth/tokens "{\"loginToken\":\"$IMP_LOGIN\",\"workspaceId\":\"$IMP_ADMIN_WORKSPACE\"}"
+  /auth/token
+      battery: 2 legs  instruments: 14 files-lines
+         _COOKIE_WORKSPACE\"}" -H "cookie: twenty-session=$WL_SESSION_COOKIE" -H "origin: $WL_ORIGIN"
+         post /auth/tokens "{\"loginToken\":\"$IMP_LOGIN\",\"workspaceId\":\"$IMP_ADMIN_WORKSPACE\"}"
+  /auth/sign-out
+      battery: 0 legs  instruments: 2 files-lines
+  /auth/otp/provision
+      battery: 2 legs  instruments: 3 files-lines
+         uth/otp/provision "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"workspaceId\":\"$TFA_WORKSPACE\"}"
+         uth/otp/provision "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"workspaceId\":\"$TFA_WORKSPACE\"}"
+  /auth/otp/verify
+      battery: 2 legs  instruments: 1 files-lines
+         .sh:69:post /auth/otp/verify "{\"otp\":\"$TFA_OTP\"}" -H "authorization: Bearer $TFA_ACCESS"
+         169:post /auth/otp/verify "{\"otp\":\"000000\"}" -H "authorization: Bearer $RECOVERY_ACCESS"
+  /auth/otp/backup-codes
+      battery: 1 legs  instruments: 4 files-lines
+          /auth/otp/backup-codes "{\"otp\":\"$TFA_OTP\"}" -H "authorization: Bearer $RECOVERY_ACCESS"
+  /auth/otp/recovery/generate
+      battery: 1 legs  instruments: 1 files-lines
+         userId\":\"$TFA_USER_ID\",\"otp\":\"$TFA_OTP\"}" -H "authorization: Bearer $RECOVERY_ACCESS"
+  /auth/workspace-invitations
+      battery: 18 legs  instruments: 8 files-lines
+         2e/account-tokens.inc.sh:173:post /auth/workspace-invitations "{\"emails\":[\"$AT_EMAIL\"]}"
+         rust/tools/e2e/account-tokens.inc.sh:176:get /auth/workspace-invitations
+         pace-invitations "{\"emails\":[\"$AT_EMAIL\"]}" -H "authorization: Bearer $AT_INVITER_TOKEN"
+         kens.inc.sh:187:get /auth/workspace-invitations -H "authorization: Bearer $AT_INVITER_TOKEN"
+  /auth/workspace-invitations/accept
+      battery: 6 legs  instruments: 1 files-lines
+         tations/accept "{\"invitationToken\":\"$(printf 'e%.0s' {1..64})\",\"email\":\"$AT_EMAIL\"}"
+         s/accept "{\"invitationToken\":\"$AT_INVITE_TOKEN\",\"email\":\"other-$SUFFIX@nudge.test\"}"
+         pace-invitations/accept "{\"invitationToken\":\"$AT_INVITE_TOKEN\",\"email\":\"$AT_EMAIL\"}"
+         pace-invitations/accept "{\"invitationToken\":\"$AT_INVITE_TOKEN\",\"email\":\"$AT_EMAIL\"}"
+  /auth/workspace
+      battery: 26 legs  instruments: 14 files-lines
+         ame\":\"WL Second\",\"subdomain\":\"$WL_SUBDOMAIN-2\"}" -H "authorization: Bearer $WL_TOKEN"
+         ame\":\"WL Second\",\"subdomain\":\"$WL_SUBDOMAIN-2\"}" -H "authorization: Bearer $WL_TOKEN"
+         splayName\":\"WL Bad\",\"subdomain\":\"api-reserved\"}" -H "authorization: Bearer $WL_TOKEN"
+         t /auth/workspace "{\"subdomain\":\"$WL_SUBDOMAIN-3\"}" -H "authorization: Bearer $WL_TOKEN"
+  /auth/workspace/activate
+      battery: 2 legs  instruments: 1 files-lines
+         cle.inc.sh:50:post /auth/workspace/activate "{}" -H "authorization: Bearer $WL_SECOND_TOKEN"
+         cle.inc.sh:54:post /auth/workspace/activate "{}" -H "authorization: Bearer $WL_SECOND_TOKEN"
+  /auth/impersonate
+      battery: 8 legs  instruments: 3 files-lines
+         /auth/impersonate "{\"workspaceId\":\"$WL_SECOND_WORKSPACE\",\"userId\":\"$WL_OTHER_USER\"}"
+         "$WL_SECOND_WORKSPACE\",\"userId\":\"$WL_OTHER_USER\"}" -H "authorization: Bearer $WL_TOKEN"
+         L_SECOND_WORKSPACE\",\"userId\":\"$(uuidgen)\"}" -H "authorization: Bearer $WL_SECOND_TOKEN"
+         _SECOND_WORKSPACE\",\"userId\":\"$WL_USER_ID\"}" -H "authorization: Bearer $WL_SECOND_TOKEN"
+  /auth/impersonation/tokens
+      battery: 2 legs  instruments: 2 files-lines
+         impersonation/tokens "{\"loginToken\":\"garbage\",\"workspaceId\":\"$WL_SECOND_WORKSPACE\"}"
+         n/tokens "{\"loginToken\":\"$IMP_LOGIN_TOKEN\",\"workspaceId\":\"$IMP_TARGET_WORKSPACE\"}" \
+  /auth/stop-impersonation
+      battery: 4 legs  instruments: 2 files-lines
+         rust/tools/e2e/workspace-lifecycle.inc.sh:96:post /auth/stop-impersonation "{}"
+         cle.inc.sh:99:post /auth/stop-impersonation "{}" -H "authorization: Bearer $WL_SECOND_TOKEN"
+         mpersonation "{}" -H "cookie: twenty-session=$WL_COOKIE_NEW_SESSION" -H "origin: $WL_ORIGIN"
+         NSE="$(curl -s -D "$IMP_HDRS" -w $'\n%{http_code}' -X POST "$BASE/auth/stop-impersonation" \
