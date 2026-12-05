@@ -449,4 +449,71 @@ mod tests {
              path answers a bodyless 405"
         );
     }
+
+    #[tokio::test]
+    async fn every_dropped_auth_path_answers_the_cannot_route_frame_over_the_wire() {
+        use axum::body::Body;
+        use axum::extract::Request;
+        use axum::http::header::CONTENT_TYPE;
+        use axum::http::Method;
+        use axum::http::StatusCode;
+        use tower::ServiceExt;
+
+        let app = crate::routes::router(crate::app_billing::test_support::redis_only_state(
+            "redis://127.0.0.1:6399",
+        ));
+
+        for path in [
+            "/auth/api-keys",
+            "/auth/api-keys/token",
+            "/auth/api-keys/revoke",
+            "/auth/workspace-invitations/delete",
+            "/auth/otp/backup-codes/status",
+            "/auth/otp/method/delete",
+            "/auth/otp/provision-user",
+            "/auth/check-user",
+            "/auth/login-token",
+            "/auth/me",
+            "/auth/roles",
+        ] {
+            for method in [Method::GET, Method::POST] {
+                let response = app
+                    .clone()
+                    .oneshot(
+                        Request::builder()
+                            .method(method.clone())
+                            .uri(path)
+                            .body(Body::empty())
+                            .expect("request builds"),
+                    )
+                    .await
+                    .expect("serving the request");
+
+                assert_eq!(
+                    response.status(),
+                    StatusCode::NOT_FOUND,
+                    "{method} {path} with no credential leaves the reference's 404, which is what it \
+                     answers because no controller serves the path \
+                     (ref-missing-token-rebaseline-2026-12-05.txt)"
+                );
+                assert_eq!(
+                    response.headers()[CONTENT_TYPE],
+                    "application/json; charset=utf-8",
+                    "{method} {path} lost the content type the reference sends for this refusal"
+                );
+
+                let bytes = axum::body::to_bytes(response.into_body(), 512)
+                    .await
+                    .expect("readable body");
+                assert_eq!(
+                    String::from_utf8_lossy(&bytes),
+                    format!(
+                        "{{\"message\":\"Cannot {method} {path}\",\"error\":\"Not Found\",\
+                         \"statusCode\":404}}"
+                    ),
+                    "{method} {path} answered a frame other than the reference's cannot-route body"
+                );
+            }
+        }
+    }
 }

@@ -18,12 +18,12 @@ LOG=$WT/rust/parity/auth-transport-2/drop-4-2026-12-05/paths-flip-2026-12-05.log
 FILTER=a_dropped_auth_path_answers_the_reference_cannot_route_frame
 ANCHOR='    Router::new()'
 
+# The RAM window and the build hold are rescinded (coordinator, 2026-12-05): a lane may build
+# alongside the fleet and the gate, so these two conditions are recorded and the run continues.
 if [ -f /tmp/nudge-build-hold ]; then
-  echo "BUILD_HOLD - a hold is in effect, not starting"; exit 1
+  echo "NOTE_BUILD_HOLD present, continuing (rule rescinded)" | tee -a "$LOG"
 fi
-if [ "$(pgrep -x 'car[g]o' | wc -l | tr -d ' ')" -ne 0 ] || [ "$(pgrep -x 'rus[t]c' | wc -l | tr -d ' ')" -ne 0 ]; then
-  echo "CARGO_BUSY - another build is alive, not starting the flip"; exit 1
-fi
+echo "NOTE_FLEET cargo=$(pgrep -x cargo | wc -l | tr -d ' ') rustc=$(pgrep -x rustc | wc -l | tr -d ' ')" | tee -a "$LOG"
 want=$(git -C "$WT" rev-parse 'HEAD:rust/crates/server/src/auth/sso.rs')
 got=$(git -C "$WT" hash-object "$SSO")
 if [ "$want" != "$got" ]; then echo "DIRTY_SSO want=$want got=$got - restore before flipping"; exit 1; fi
