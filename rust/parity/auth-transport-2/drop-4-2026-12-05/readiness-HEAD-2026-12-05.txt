@@ -1,0 +1,41 @@
+rev=HEAD open rows at origin/main=19
+  /auth/impersonate                    impersonate                                          arm=n regs=1 tool_legs=8  NO_ARM
+      legs: impersonation-success.inc.sh:58, workspace-lifecycle.inc.sh:73, workspace-lifecycle.inc.sh:76, workspace-lifecycle.inc.sh:80, workspace-lifecycle.inc.sh:84 ...
+  /auth/impersonation/tokens           getAuthTokensFromLoginToken                          arm=n regs=1 tool_legs=2  NO_ARM
+      legs: impersonation-success.inc.sh:63, workspace-lifecycle.inc.sh:103
+  /auth/otp/backup-codes               generateTwoFactorAuthenticationBackupCodes           arm=n regs=1 tool_legs=1  NO_ARM
+      legs: two-factor.inc.sh:133
+  /auth/otp/provision                  initiateOTPProvisioning                              arm=n regs=1 tool_legs=2  NO_ARM
+      legs: two-factor.inc.sh:51, two-factor.inc.sh:59
+  /auth/otp/provision-user             initiateOTPProvisioningForAuthenticatedUser          arm=y regs=0 tool_legs=0  READY
+  /auth/otp/recovery/generate          generateTwoFactorAuthenticationRecoveryCode          arm=n regs=1 tool_legs=1  NO_ARM
+      legs: two-factor.inc.sh:127
+  /auth/otp/recovery/tokens            getAuthTokensFromTwoFactorAuthenticationRecoveryCode arm=n regs=1 tool_legs=4  NO_ARM
+      legs: two-factor.inc.sh:113, two-factor.inc.sh:122, two-factor.inc.sh:144, two-factor.inc.sh:147
+  /auth/otp/tokens                     getAuthTokensFromOTP                                 arm=n regs=1 tool_legs=4  NO_ARM
+      legs: two-factor.inc.sh:93, two-factor.inc.sh:98, two-factor.inc.sh:102, two-factor.inc.sh:106
+  /auth/otp/verify                     verifyTwoFactorAuthenticationMethodForAuthenticatedUser arm=n regs=1 tool_legs=2  NO_ARM
+      legs: two-factor.inc.sh:69, two-factor.inc.sh:165
+  /auth/sign-out                       signOut                                              arm=n regs=1 tool_legs=1  NO_ARM
+      legs: auth-e2e.sh:435
+  /auth/sign-up                        signUp                                               arm=n regs=1 tool_legs=17  NO_ARM
+      legs: access-group-parity.py:160, auth-e2e.sh:257, auth-e2e.sh:276, auth-e2e.sh:358, capture-event-bus-two-process.sh:95 ...
+  /auth/sso/exchange-token             getAuthTokensFromSSOExchangeToken                    arm=n regs=1 tool_legs=3  NO_ARM
+      legs: sso.inc.sh:97, sso.inc.sh:104, sso.inc.sh:108
+  /auth/stop-impersonation             stopImpersonation                                    arm=n regs=1 tool_legs=4  NO_ARM
+      legs: impersonation-success.inc.sh:81, workspace-lifecycle.inc.sh:96, workspace-lifecycle.inc.sh:99, workspace-lifecycle.inc.sh:148
+  /auth/token                          renewToken                                           arm=n regs=1 tool_legs=14  NO_ARM
+      legs: access-group-parity.py:146, auth-e2e.sh:376, auth-e2e.sh:381, auth-e2e.sh:395, auth-e2e.sh:417 ...
+  /auth/tokens                         getAuthTokensFromLoginToken                          arm=n regs=1 tool_legs=10  NO_ARM
+      legs: access-group-parity.py:146, auth-e2e.sh:395, auth-e2e.sh:417, impersonation-success.inc.sh:52, workspace-lifecycle.inc.sh:139 ...
+  /auth/workspace                      None                                                 arm=n regs=1 tool_legs=27  NO_ARM
+      legs: account-tokens.inc.sh:173, account-tokens.inc.sh:176, account-tokens.inc.sh:179, account-tokens.inc.sh:187, account-tokens.inc.sh:192 ...
+  /auth/workspace-invitations          sendInvitations                                      arm=y regs=1 tool_legs=19  HAS_CALLERS
+      legs: account-tokens.inc.sh:173, account-tokens.inc.sh:176, account-tokens.inc.sh:179, account-tokens.inc.sh:187, account-tokens.inc.sh:192 ...
+  /auth/workspace-invitations/accept   signUpInWorkspace                                    arm=n regs=1 tool_legs=6  NO_ARM
+      legs: account-tokens.inc.sh:210, account-tokens.inc.sh:213, account-tokens.inc.sh:217, account-tokens.inc.sh:221, account-tokens.inc.sh:242 ...
+  /auth/workspace/activate             activateWorkspace                                    arm=n regs=1 tool_legs=2  NO_ARM
+      legs: workspace-lifecycle.inc.sh:50, workspace-lifecycle.inc.sh:54
+READY=1 ['/auth/otp/provision-user']
+HAS_CALLERS=1 ['/auth/workspace-invitations']
+NO_ARM=17 ['/auth/impersonate', '/auth/impersonation/tokens', '/auth/otp/backup-codes', '/auth/otp/provision', '/auth/otp/recovery/generate', '/auth/otp/recovery/tokens', '/auth/otp/tokens', '/auth/otp/verify', '/auth/sign-out', '/auth/sign-up', '/auth/sso/exchange-token', '/auth/stop-impersonation', '/auth/token', '/auth/tokens', '/auth/workspace', '/auth/workspace-invitations/accept', '/auth/workspace/activate']

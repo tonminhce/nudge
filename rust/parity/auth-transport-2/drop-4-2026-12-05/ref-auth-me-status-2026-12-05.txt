@@ -1,0 +1,14 @@
+reference_reachable=True port_3000_listening=False
+creds_keys_present=3 token_loaded=False
+ref HTTP 200
+
+REF  GET  /auth/me  no bearer     -> 404 application/json {"message":"Cannot GET /auth/me","error":"Not Found","statusCode":404}
+REF  GET  /auth/me  invalid bearer -> 404 application/json {"message":"Cannot GET /auth/me","error":"Not Found","statusCode":404}
+REF  GET  /auth/me  parity token  -> skipped, no stored token
+REF  POST /auth/me  no bearer     -> 404 application/json {"message":"Cannot POST /auth/me","error":"Not Found","statusCode":404}
+REF  POST /auth/me  invalid bearer -> 404 application/json {"message":"Cannot POST /auth/me","error":"Not Found","statusCode":404}
+REF  POST /auth/me  parity token  -> skipped, no stored token
+
+REF  GET  /auth/roles          no bearer -> 404 {"message":"Cannot GET /auth/roles","error":"Not Found","statusCode":404}
+REF  GET  /rest/people         no bearer -> 403 {"statusCode":403,"messages":["Missing authentication token"],"error":"FORBIDDEN
+REF  GET  /auth/login-token    no bearer -> 404 {"message":"Cannot GET /auth/login-token","error":"Not Found","statusCode":404}

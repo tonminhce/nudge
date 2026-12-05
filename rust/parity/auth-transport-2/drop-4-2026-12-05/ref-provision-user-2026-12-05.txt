@@ -1,0 +1,15 @@
+anonymous provision-user         http=200 code=UNAUTHENTICATED subCode=UNAUTHENTICATED message=Missing authentication token
+                                 raw={"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+
+unknown selection field          http=200 code=GRAPHQL_VALIDATION_FAILED subCode=None message=Cannot query field "zzzNotAField" on type "InitiateTwoFactorAuthenticationProvisioning".
+                                 raw={"errors":[{"message":"Cannot query field \"zzzNotAField\" on type \"InitiateTwoFactorAuthenticationProvisioning\".","locations":[{"line":1,"column":58}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+
+selection with no fields         http=200 code=GRAPHQL_VALIDATION_FAILED subCode=None message=Field "initiateOTPProvisioningForAuthenticatedUser" of type "InitiateTwoFactorAuthenticationProvisioning!" must have a selection of subfields.
+                                 raw={"errors":[{"message":"Field \"initiateOTPProvisioningForAuthenticatedUser\" of type \"InitiateTwoFactorAuthenticationProvisioning!\" must have a selection of subfields.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+
+control: unknown root            http=200 code=GRAPHQL_VALIDATION_FAILED subCode=None message=Cannot query field "zzzDefinitelyNotARootField" on type "Mutation".
+                                 raw={"errors":[{"message":"Cannot query field \"zzzDefinitelyNotARootField\" on type \"Mutation\".","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+
+control: unknown arg on a writing sibling http=200 code=GRAPHQL_VALIDATION_FAILED subCode=None message=Unknown argument "zzzNotAnArg" on field "Mutation.initiateOTPProvisioning". | http=200 code=GRAPHQL_VALIDATION_FAILED subCode=None message=Field "initiateOTPProvisioning" argument "loginToken" of type "String!" is required, but it was not provided. | http=200 code=GRAPHQL_VALIDATION_FAILED subCode=None message=Field "initiateOTPProvisioning" argument "origin" of type "String!" is required, but it was not provided.
+                                 raw={"errors":[{"message":"Unknown argument \"zzzNotAnArg\" on field \"Mutation.initiateOTPProvisioning\".","locations":[{"line":1,"column":36}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Field \"initiateOTPProvisioning\" argument \"loginToken\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_F
+

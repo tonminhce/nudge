@@ -1,0 +1,29 @@
+=== REFERENCE http://127.0.0.1:3001: the answer for every path the port registers on its REST auth plane ===
+=== anonymous, read-only; no body that could be accepted by a handler ===
+
+GET   /auth/sign-up                          http=404 ct=application/json; charset=utf-8  body={"message":"Cannot GET /auth/sign-up","error":"Not Found","statusCode":404}
+GET   /auth/tokens                           http=404 ct=application/json; charset=utf-8  body={"message":"Cannot GET /auth/tokens","error":"Not Found","statusCode":404}
+GET   /auth/token                            http=404 ct=application/json; charset=utf-8  body={"message":"Cannot GET /auth/token","error":"Not Found","statusCode":404}
+GET   /auth/apps/client-metadata.json        http=200 ct=application/json; charset=utf-8  body={"client_id":"http://localhost:3001/auth/apps/client-metadata.json","client_name":"Twenty","client_uri":"https://twenty.com","logo_uri":"http://localhost:3001/i
+GET   /auth/workspace-invitations            http=404 ct=application/json; charset=utf-8  body={"message":"Cannot GET /auth/workspace-invitations","error":"Not Found","statusCode":404}
+POST  /auth/workspace-invitations/accept     http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/workspace-invitations/accept","error":"Not Found","statusCode":404}
+POST  /auth/workspace-invitations/resend     http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/workspace-invitations/resend","error":"Not Found","statusCode":404}
+POST  /auth/workspace-invitations/delete     http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/workspace-invitations/delete","error":"Not Found","statusCode":404}
+GET   /auth/otp/provision                    http=404 ct=application/json; charset=utf-8  body={"message":"Cannot GET /auth/otp/provision","error":"Not Found","statusCode":404}
+POST  /auth/otp/provision                    http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/otp/provision","error":"Not Found","statusCode":404}
+POST  /auth/otp/provision-user               http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/otp/provision-user","error":"Not Found","statusCode":404}
+POST  /auth/otp/verify                       http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/otp/verify","error":"Not Found","statusCode":404}
+POST  /auth/otp/tokens                       http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/otp/tokens","error":"Not Found","statusCode":404}
+POST  /auth/otp/recovery/tokens              http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/otp/recovery/tokens","error":"Not Found","statusCode":404}
+POST  /auth/otp/backup-codes                 http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/otp/backup-codes","error":"Not Found","statusCode":404}
+GET   /auth/otp/backup-codes/status          http=404 ct=application/json; charset=utf-8  body={"message":"Cannot GET /auth/otp/backup-codes/status","error":"Not Found","statusCode":404}
+POST  /auth/otp/method/delete                http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/otp/method/delete","error":"Not Found","statusCode":404}
+POST  /auth/otp/recovery/generate            http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/otp/recovery/generate","error":"Not Found","statusCode":404}
+POST  /auth/sso/exchange-token               http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/sso/exchange-token","error":"Not Found","statusCode":404}
+POST  /auth/workspace                        http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/workspace","error":"Not Found","statusCode":404}
+POST  /auth/workspace/activate               http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/workspace/activate","error":"Not Found","statusCode":404}
+POST  /auth/impersonate                      http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/impersonate","error":"Not Found","statusCode":404}
+POST  /auth/impersonation/tokens             http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/impersonation/tokens","error":"Not Found","statusCode":404}
+POST  /auth/stop-impersonation               http=404 ct=application/json; charset=utf-8  body={"message":"Cannot POST /auth/stop-impersonation","error":"Not Found","statusCode":404}
+GET   /auth/me                               http=404 ct=application/json; charset=utf-8  body={"message":"Cannot GET /auth/me","error":"Not Found","statusCode":404}
+GET   /auth/roles                            http=404 ct=application/json; charset=utf-8  body={"message":"Cannot GET /auth/roles","error":"Not Found","statusCode":404}

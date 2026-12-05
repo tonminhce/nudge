@@ -4,6 +4,8 @@ createApiKey-typed                         http=400 outcome={"errors":[{"message
 generateApiKeyToken                        http=200 GRAPHQL_VALIDATION_FAILED/None :: Field "generateApiKeyToken" argument "apiKeyId" of type "UUID!" is required, but it was not provided.
 generateApiKeyToken                        http=200 GRAPHQL_VALIDATION_FAILED/None :: Field "generateApiKeyToken" argument "expiresAt" of type "String!" is required, but it was not provided.
 deleteWorkspaceInvitation                  http=200 GRAPHQL_VALIDATION_FAILED/None :: Field "deleteWorkspaceInvitation" argument "appTokenId" of type "String!" is required, but it was not provided.
+revokeApiKey                               http=200 GRAPHQL_VALIDATION_FAILED/None :: Field "revokeApiKey" argument "input" of type "RevokeApiKeyInput!" is required, but it was not provided.
+revokeApiKey-typed                         http=400 outcome={"errors":[{"message":"Variable \"$i\" of required type \"RevokeApiKeyInput!\" was not provided.","extensions":{"http":{"status":400},"code"
 twoFactorAuthenticationBackupCodeStatus    http=200 UNAUTHENTICATED/UNAUTHENTICATED :: Missing authentication token
 deleteTwoFactorAuthenticationMethod        http=200 GRAPHQL_VALIDATION_FAILED/None :: Field "deleteTwoFactorAuthenticationMethod" argument "twoFactorAuthenticationMethodId" of type "UUID!" is required, but it was not provided.
 
@@ -11,5 +13,18 @@ deleteTwoFactorAuthenticationMethod        http=200 GRAPHQL_VALIDATION_FAILED/No
 createApiKey                 http=200 UNAUTHENTICATED/UNAUTHENTICATED :: Missing authentication token
 generateApiKeyToken          http=200 UNAUTHENTICATED/UNAUTHENTICATED :: Missing authentication token
 deleteWorkspaceInvitation    http=200 UNAUTHENTICATED/UNAUTHENTICATED :: Missing authentication token
+revokeApiKey                 http=200 UNAUTHENTICATED/UNAUTHENTICATED :: Missing authentication token
 backupCodeStatus             http=200 UNAUTHENTICATED/UNAUTHENTICATED :: Missing authentication token
 deleteTfaMethod              http=200 UNAUTHENTICATED/UNAUTHENTICATED :: Missing authentication token
+
+=== selection-set shapes vs a control field that cannot exist ===
+createApiKey{id,name,expiresAt}                shape=UNAUTHENTICATED/UNAUTHENTICATED :: Missing authentication token
+                                               control=GRAPHQL_VALIDATION_FAILED :: Cannot query field "noSuchApiKeyField" on type "ApiKey".
+revokeApiKey{id,name,revokedAt}                shape=UNAUTHENTICATED/UNAUTHENTICATED :: Missing authentication token
+                                               control=GRAPHQL_VALIDATION_FAILED :: Cannot query field "noSuchApiKeyField" on type "ApiKey".
+generateApiKeyToken{token}                     shape=UNAUTHENTICATED/UNAUTHENTICATED :: Missing authentication token
+                                               control=GRAPHQL_VALIDATION_FAILED :: Cannot query field "noSuchTokenField" on type "ApiKeyToken".
+backupCodeStatus{remainingBackupCodeCount}     shape=UNAUTHENTICATED/UNAUTHENTICATED :: Missing authentication token
+                                               control=GRAPHQL_VALIDATION_FAILED :: Cannot query field "noSuchStatusField" on type "TwoFactorAuthenticationBackupCodeStatus".
+deleteTfaMethod{success}                       shape=UNAUTHENTICATED/UNAUTHENTICATED :: Missing authentication token
+                                               control=GRAPHQL_VALIDATION_FAILED :: Cannot query field "noSuchOut" on type "DeleteTwoFactorAuthenticationMethod".

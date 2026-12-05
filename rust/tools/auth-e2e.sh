@@ -100,6 +100,7 @@ REVOKE_API_KEY_QUERY='{"query":"mutation($input: RevokeApiKeyInput!) { revokeApi
 DELETE_INVITATION_QUERY='{"query":"mutation($appTokenId: String!) { deleteWorkspaceInvitation(appTokenId: $appTokenId) }","variables":{"appTokenId":"%s"}}'
 BACKUP_CODE_STATUS_QUERY='{"query":"query { twoFactorAuthenticationBackupCodeStatus { remainingBackupCodeCount } }"}'
 DELETE_TFA_METHOD_QUERY='{"query":"mutation($twoFactorAuthenticationMethodId: UUID!) { deleteTwoFactorAuthenticationMethod(twoFactorAuthenticationMethodId: $twoFactorAuthenticationMethodId) { success } }","variables":{"twoFactorAuthenticationMethodId":"%s"}}'
+PROVISION_USER_QUERY='{"query":"mutation { initiateOTPProvisioningForAuthenticatedUser { uri } }"}'
 
 md_reset_link() {
   meta_post "$(printf "$RESET_LINK_QUERY" "$1")"
@@ -202,6 +203,12 @@ md_backup_code_status() {
 # The metadata carrier of the dropped REST /auth/otp/method/delete route.
 md_delete_tfa_method() {
   meta_post "$(printf "$DELETE_TFA_METHOD_QUERY" "$1")" "${@:2}"
+}
+
+# The metadata carrier of the dropped REST /auth/otp/provision-user route. The root takes no argument
+# and reads the user off the credential, so the body is constant.
+md_provision_user() {
+  meta_post "$PROVISION_USER_QUERY" "$@"
 }
 
 error_sub_code() {
@@ -479,21 +486,28 @@ check_value "  revoked message" "$(printf '%s' "$BODY" | grep -c 'This API Key i
 md_create_api_key "expired key" "2020-01-01T00:00:00Z" "$ADMIN_ROLE_ID" \
   -H "authorization: Bearer $ACCESS_TOKEN"
 check "expired key created" 200 "$STATUS"
+check_value "  expired key answered without error" "$([ -z "$(graphql_error_code)" ] && echo 1 || echo 0)"
 EXPIRED_KEY_ID="$(printf '%s' "$BODY" | grep -o '"createApiKey":{[^}]*}' | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)"
+check_value "  expired key id present" "$([ -n "$EXPIRED_KEY_ID" ] && echo 1 || echo 0)"
 
 md_api_key_token "$EXPIRED_KEY_ID" "$plus_one_year" -H "authorization: Bearer $ACCESS_TOKEN"
 check "minting for expired key rejected" 200 "$STATUS"
+check_value "  mint refusal frame" "$([ "$(graphql_error_code)" = "INTERNAL_SERVER_ERROR" ] && echo 1 || echo 0)"
+check_value "  mint refused the expired key" "$([ "$(error_sub_code)" = "API_KEY_EXPIRED" ] && echo 1 || echo 0)"
 check_value "  expired message" "$(printf '%s' "$BODY" | grep -c 'This API Key has expired')"
 
 in_two_seconds="$(date -u -v+2S "+%Y-%m-%dT%H:%M:%SZ" 2>/dev/null || date -u -d "+2 seconds" "+%Y-%m-%dT%H:%M:%SZ")"
 md_create_api_key "short lived key" "$in_two_seconds" "$ADMIN_ROLE_ID" \
   -H "authorization: Bearer $ACCESS_TOKEN"
 check "short lived key created" 200 "$STATUS"
+check_value "  short lived key answered without error" "$([ -z "$(graphql_error_code)" ] && echo 1 || echo 0)"
 SHORT_KEY_ID="$(printf '%s' "$BODY" | grep -o '"createApiKey":{[^}]*}' | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)"
+check_value "  short lived key id present" "$([ -n "$SHORT_KEY_ID" ] && echo 1 || echo 0)"
 
 md_api_key_token "$SHORT_KEY_ID" "$in_two_seconds" -H "authorization: Bearer $ACCESS_TOKEN"
 check "short lived token minted" 200 "$STATUS"
 SHORT_TOKEN="$(md_token_field generateApiKeyToken)"
+check_value "  short lived token present" "$([ -n "$SHORT_TOKEN" ] && echo 1 || echo 0)"
 
 md_get_roles -H "authorization: Bearer $SHORT_TOKEN"
 check "short lived token works" 200 "$STATUS"
@@ -508,6 +522,7 @@ check_value "  expired message" "$(printf '%s' "$BODY" | grep -c 'This API Key i
 md_create_api_key "bad role key" "$plus_one_year" "$(uuidgen)" \
   -H "authorization: Bearer $ACCESS_TOKEN"
 check "api key with unknown role rejected" 200 "$STATUS"
+check_value "  unknown role code" "$([ "$(graphql_error_code)" = "NOT_FOUND" ] && echo 1 || echo 0)"
 check_value "  unknown role frame" "$(printf '%s' "$BODY" | grep -c 'Could not find flat entity in maps')"
 
 md_create_api_key "e2e key" "$plus_one_year" "$ADMIN_ROLE_ID"

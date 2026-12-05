@@ -1,0 +1,46 @@
+=== REFERENCE http://127.0.0.1:3001 — the anonymous frames on each plane (read-only, 2026-12-05)
+=== captured with probe-ref-metadata-anon-frames; no credential presented, so no row can be written
+
+metadata currentUser     http=200 ct=application/json; charset=utf-8 set-cookie=None
+    body={"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+graphql currentUser      http=200 ct=application/json set-cookie=None
+    body={"errors":[{"message":"Authentication required","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":{"id":"z+7x/s","message":"You must be authenticated to perform this action."},"code":"UNAUTHENTICATED"}}]}
+rest people              http=403 ct=application/json set-cookie=None
+    body={"statusCode":403,"messages":["Missing authentication token"],"error":"FORBIDDEN_EXCEPTION"}
+
+=== the two planes carry different frames for the same condition
+
+/metadata : message "Missing authentication token", userFriendlyMessage a plain STRING.
+/graphql  : message "Authentication required",      userFriendlyMessage an OBJECT {id:"z+7x/s", message}.
+Both at HTTP 200 with code/subCode UNAUTHENTICATED — the "401" in the ledger is the extension code, not
+the transport status.
+
+=== the port already answers this pair, and it is pinned
+
+`metadata/api.rs:812` computes `credential_less = error.is_missing_authentication_token()` inside
+`credential_rejection` (defined `:810`, reached from the two product dispatch sites `:532` and `:671`),
+and `metadata/api.rs:89-94` maps `AuthError::missing_authentication_token()` to exactly the /metadata
+frame above; the byte-equality is asserted by
+`the_credential_less_metadata_error_matches_the_reference_guard_payload` (`metadata/api.rs:1615-1631`)
+and the object shape by `a_rejected_bearer_token_keeps_the_descriptor_shaped_friendly_message`
+(`:1634-1648`). `current_user`'s own `unauthenticated("Authentication required")`
+(`metadata/api/handlers.rs`, the arm) is only reached behind a bearer that names no user, which is the
+reference's "Token invalid." case, not the anonymous one.
+
+=== who bypasses the guard: PUBLIC_AUTH_ROOT_FIELDS (metadata/api/handlers.rs:1415-1434)
+
+Already public: checkUserExists, checkWorkspaceInviteHashIsValid, emailPasswordResetLink,
+findWorkspaceFromInviteHash, getAuthTokensFromLoginToken, getAuthTokensFromSSOExchangeToken,
+getAuthorizationUrlForSSO, getLoginTokenFromCredentials, renewToken, resendEmailVerificationToken,
+signIn, signOut, signUp, signUpInWorkspace, updatePasswordViaResetToken, validatePasswordResetToken,
+verifyEmailAndGetLoginToken, verifyEmailAndGetWorkspaceAgnosticToken (+ getPublicWorkspaceDataByDomain,
+trackAnalytics).
+
+NOT public on this tree, which is what the coordinator's family A needs: `getAuthTokensFromOTP`,
+`getAuthTokensFromTwoFactorAuthenticationRecoveryCode`, `initiateOTPProvisioning`. Meta-converge owns
+that move; this lane does not touch `metadata/api/**`.
+
+Correctly private (family B, the reference requires a bearer): generateTwoFactorAuthenticationRecoveryCode,
+generateTwoFactorAuthenticationBackupCodes, impersonate, stopImpersonation, activateWorkspace — all
+absent from the list, so a credential-less call already reaches `credential_rejection` and answers
+"Missing authentication token".
