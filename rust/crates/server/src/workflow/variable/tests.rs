@@ -640,7 +640,13 @@ fn pattern_scanning_matches_the_reference_regex_on_nested_braces() {
     );
     assert_eq!(
         find_malformed_template_variable("Hi {{{trigger.name | there}}}"),
-        Some(String::from("{{trigger.name | there}}"))
+        Some(String::from("{{{trigger.name | there}}")),
+        "the reference keeps an unparsable token and slices from the OUTER brace: handlebars/malformed-template-variable.ref-2026-12-05.json"
+    );
+    assert_eq!(
+        find_malformed_template_variable("Hi {{a}} {{{b}}}"),
+        None,
+        "the reference replaces both parsable tokens, so the leftover braces are not malformed"
     );
 }
 

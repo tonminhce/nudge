@@ -12,6 +12,11 @@ RUST_DIR=$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd)
 SRC="$RUST_DIR/crates/server/src"
 BACKUP_DIR=/tmp/wf-tier-flip-backup
 mkdir -p "$BACKUP_DIR"
+# cargo resolves the workspace from the current directory: the lane's Cargo.toml lives in rust/, so a
+# flip run started from the worktree root exits 101 with "could not find Cargo.toml" and every leg is
+# then mis-read as a compile error rather than a flip that never executed.
+cd "$RUST_DIR" || exit 3
+[ -f Cargo.toml ] || { echo "FLIP_PRECHECK=nocargo dir=$PWD"; exit 3; }
 command -v cargo >/dev/null 2>&1 || { echo "cargo missing from PATH"; exit 3; }
 command -v python3 >/dev/null 2>&1 || { echo "python3 missing"; exit 3; }
 
@@ -28,6 +33,11 @@ EXEC="$SRC/workflow/actions/exec.rs"
 RESOLVE="$SRC/workflow/variable/resolve.rs"
 TEMPLATE="$SRC/workflow/variable/template.rs"
 FILTER="$SRC/workflow/filter.rs"
+
+for src_file in "$LIVE" "$EXEC" "$RESOLVE" "$TEMPLATE" "$FILTER"; do
+  cp "$src_file" "$BACKUP_DIR/$(basename "$src_file")"
+done
+echo "FLIP_PRECHECK=dir=$PWD tip=$(git -C "$RUST_DIR/.." rev-parse --short HEAD) dirty=$(git -C "$RUST_DIR/.." status --porcelain | wc -l | tr -d ' ') cap=${WF_FLIP_CAP:-900}"
 
 apply() {
   python3 - "$@" <<'PY'
@@ -72,13 +82,20 @@ flip() {
     failed=$(grep -cE '^test [^ ]+ \.\.\. FAILED$' "/tmp/wf-tier-flip-$label-$leg.log")
     names=$(grep -E '^test [^ ]+ \.\.\. FAILED$' "/tmp/wf-tier-flip-$label-$leg.log" | sed 's/^test //; s/ \.\.\. FAILED$//' | tr '\n' ',' | sed 's/,$//')
     if [ -z "$result" ]; then
-      kind=COMPILE
+      if grep -q "could not find \`Cargo.toml\`" "/tmp/wf-tier-flip-$label-$leg.log"; then
+        kind=NOCARGO
+      elif grep -q "Blocking waiting for file lock" "/tmp/wf-tier-flip-$label-$leg.log"; then
+        kind=LOCKED
+      else
+        kind=COMPILE
+      fi
     elif [ "$rc" = "101" ] && [ "$failed" != "0" ]; then
       kind=BITE
     else
       kind=NO-BITE
     fi
     echo "FLIP=$label LEG=$leg RC=$rc FAILED=$failed KIND=$kind NAMES=$names"
+    [ "$kind" = "COMPILE" ] && grep -E "^error" "/tmp/wf-tier-flip-$label-$leg.log" | head -3 | sed 's/^/  /'
   done
 
   # Restore by reversing the one substitution rather than copying the whole file back: a peer lane is
@@ -147,5 +164,6 @@ fn resolve_filter_value_and_operand(' \
 
 fn resolve_filter_value_and_operand(' \
   "matrix"
-echo "SANITY=$(grep -c 'search_from = start + 1;' "$RESOLVE" "$TEMPLATE")"
+echo "SANITY_FILES_WITH_TOKEN_SCAN=$(grep -l 'search_from = start + 1;' "$RESOLVE" "$TEMPLATE" | wc -l | tr -d ' ')/2"
+echo "SANITY_FLIP_RESIDUE=$(grep -c 'search_from = start + 2;' "$RESOLVE" "$TEMPLATE" | tr '\n' ' ')"
 git -C "$RUST_DIR/.." diff --stat | tail -3

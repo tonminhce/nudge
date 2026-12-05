@@ -979,4 +979,295 @@ mod tests {
             .expect_err("the filter is refused");
         assert!(error.message.contains("group-missing"));
     }
+
+    fn reference_definitions() -> Value {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../parity/workflow/definitions/ref-workflowVersion-2026-12-05.json"
+        );
+        let raw = std::fs::read_to_string(path)
+            .unwrap_or_else(|error| panic!("reference definitions at {path}: {error}"));
+
+        serde_json::from_str(&raw).expect("the reference definitions capture is json")
+    }
+
+    fn reference_steps() -> Vec<Value> {
+        let versions = reference_definitions()
+            .get("versions")
+            .and_then(Value::as_array)
+            .expect("the definitions capture carries versions")
+            .clone();
+
+        assert!(
+            versions.len() > 1,
+            "the reference capture holds {} workflowVersion rows, so the definition legs would not be two-authored",
+            versions.len()
+        );
+
+        let steps = versions
+            .iter()
+            .flat_map(|version| {
+                version
+                    .get("steps")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default()
+            })
+            .collect::<Vec<_>>();
+
+        assert!(
+            !steps.is_empty(),
+            "the reference capture carries no authored steps, so the definition legs would be vacuous"
+        );
+
+        steps
+    }
+
+    fn tokens_inside(value: &Value) -> Vec<String> {
+        let mut found = Vec::new();
+
+        match value {
+            Value::String(text) => {
+                for (_, _, token) in variable::resolve::find_variable_tokens(text) {
+                    found.push(
+                        token
+                            .trim_start_matches("{{")
+                            .trim_end_matches("}}")
+                            .trim()
+                            .to_string(),
+                    );
+                }
+            }
+            Value::Array(items) => {
+                for item in items {
+                    found.extend(tokens_inside(item));
+                }
+            }
+            Value::Object(fields) => {
+                for item in fields.values() {
+                    found.extend(tokens_inside(item));
+                }
+            }
+            _ => {}
+        }
+
+        found
+    }
+
+    fn planted(segs: &[&str]) -> String {
+        format!("resolved-{}", segs.join("-"))
+    }
+
+    #[test]
+    fn the_port_accepts_the_step_definitions_the_reference_ships() {
+        use crate::workflow::actions::settings::{
+            validate_steps_params, WORKFLOW_ACTION_TYPE_NAMES,
+        };
+        use std::collections::BTreeSet;
+
+        let steps = reference_steps();
+        let step_ids = steps
+            .iter()
+            .filter_map(|step| step.get("id").and_then(Value::as_str))
+            .collect::<BTreeSet<_>>();
+
+        let mut unknown_types = Vec::new();
+        for step in &steps {
+            match step.get("type").and_then(Value::as_str) {
+                Some(name) if WORKFLOW_ACTION_TYPE_NAMES.contains(&name) => {}
+                other => unknown_types.push(format!("{other:?}")),
+            }
+        }
+        assert!(
+            unknown_types.is_empty(),
+            "the reference authors step types the port does not know: {unknown_types:?}"
+        );
+
+        let mut roots: BTreeSet<String> = BTreeSet::new();
+        for step in &steps {
+            for token in tokens_inside(step) {
+                roots.insert(token.split('.').next().unwrap_or_default().to_string());
+            }
+        }
+        let unbacked = roots
+            .iter()
+            .filter(|root| **root != TRIGGER_STEP_ID && !step_ids.contains(root.as_str()))
+            .cloned()
+            .collect::<Vec<_>>();
+        assert!(
+            unbacked.is_empty(),
+            "a reference template root addresses no step of its own version: {unbacked:?}"
+        );
+
+        let issues = validate_steps_params(&Value::Array(steps.clone()));
+        let shown = issues
+            .iter()
+            .take(5)
+            .map(|issue| {
+                format!(
+                    "{}@{}: {}",
+                    issue.code,
+                    issue.step_id.clone().unwrap_or_default(),
+                    issue.message
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(" | ");
+        assert!(
+            issues.is_empty(),
+            "the port rejects the reference's own authored definitions ({} issues): {shown}",
+            issues.len()
+        );
+    }
+
+    #[test]
+    fn the_reference_shipped_templates_resolve_through_the_run_context_seam() {
+        use crate::workflow::actions::exec::{resolve_step_input, run_context};
+        use crate::workflow::runner::machine::RunMachine;
+        use serde_json::Map;
+        use std::collections::BTreeSet;
+
+        let steps = reference_steps();
+        let mut tokens = BTreeSet::new();
+        for step in &steps {
+            tokens.extend(tokens_inside(step));
+        }
+        assert!(
+            tokens.len() > 5,
+            "the reference definitions carry only {} template paths",
+            tokens.len()
+        );
+
+        let mut infos = Map::new();
+        for token in &tokens {
+            let segs = token.split('.').collect::<Vec<_>>();
+            let root = segs[0].to_string();
+            let entry = infos
+                .entry(root)
+                .or_insert_with(|| json!({ "status": "success", "result": {} }));
+            let mut node = entry
+                .get_mut("result")
+                .and_then(Value::as_object_mut)
+                .expect("a step info carries a result object");
+            for seg in &segs[1..segs.len() - 1] {
+                node = node
+                    .entry((*seg).to_string())
+                    .or_insert_with(|| json!({}))
+                    .as_object_mut()
+                    .expect("an intermediate path segment is an object");
+            }
+            node.insert(
+                (*segs.last().expect("a template path has a leaf")).to_string(),
+                json!(planted(&segs)),
+            );
+        }
+
+        let machine = RunMachine::new(
+            "run-ref-definitions",
+            "RUNNING",
+            json!({ "steps": steps, "stepInfos": infos }),
+        );
+        let context = run_context(&machine);
+
+        let roots = tokens
+            .iter()
+            .map(|token| token.split('.').next().unwrap_or_default())
+            .collect::<BTreeSet<_>>();
+        for root in &roots {
+            assert!(
+                context.get(*root).is_some(),
+                "the run context does not key the reference's template root {root}, so the \
+                 reference's own bare-uuid templates cannot resolve"
+            );
+        }
+
+        let order = steps
+            .iter()
+            .filter_map(|step| step.get("id").and_then(Value::as_str))
+            .collect::<Vec<_>>();
+        let mut forward = Vec::new();
+        for step in &steps {
+            let Some(here) = step.get("id").and_then(Value::as_str) else {
+                continue;
+            };
+            for token in tokens_inside(&step.get("settings").cloned().unwrap_or(Value::Null)) {
+                let root = token.split('.').next().unwrap_or_default();
+                if let Some(there) = order.iter().position(|id| *id == root) {
+                    let index = order.iter().position(|id| *id == here).unwrap_or(0);
+                    if there > index {
+                        forward.push(format!("{here} -> {token}"));
+                    }
+                }
+            }
+        }
+        assert!(
+            forward.is_empty(),
+            "the reference templates address a step that has not run yet, which the port's \
+             context cannot carry: {forward:?}"
+        );
+
+        let mut checked = 0_usize;
+        for token in &tokens {
+            let segs = token.split('.').collect::<Vec<_>>();
+            let answer = planted(&segs);
+            let template = format!("{{{{{token}}}}}");
+
+            assert_eq!(
+                resolve_input(&json!(template), &context),
+                json!(answer),
+                "the reference path {token} does not resolve through the port's run context"
+            );
+            assert_eq!(
+                resolve_input(&json!(format!("ref-{template}-end")), &context),
+                json!(format!("ref-{answer}-end")),
+                "the reference path {token} does not render inside surrounding text"
+            );
+            checked += 1;
+        }
+        assert_eq!(
+            checked,
+            tokens.len(),
+            "a reference template was skipped by the resolution legs"
+        );
+
+        let mut inputs_checked = 0_usize;
+        let mut leftovers = Vec::new();
+        for step in &steps {
+            let raw = step
+                .get("settings")
+                .and_then(|settings| settings.get("input"))
+                .cloned()
+                .unwrap_or(Value::Null);
+            if tokens_inside(&raw).is_empty() {
+                continue;
+            }
+            inputs_checked += 1;
+            let unresolved = tokens_inside(&resolve_step_input(step, &context));
+            if !unresolved.is_empty() {
+                leftovers.push(format!(
+                    "{}:{}",
+                    step.get("id").and_then(Value::as_str).unwrap_or_default(),
+                    unresolved.join(",")
+                ));
+            }
+        }
+        assert!(
+            inputs_checked > 0,
+            "no reference step carries a template inside settings.input, so the resolution legs \
+             never reached a real step payload"
+        );
+        assert!(
+            leftovers.is_empty(),
+            "the port leaves an unresolved reference in the reference's own step input: {leftovers:?}"
+        );
+
+        assert_eq!(
+            resolve_input(
+                &json!("{{00000000-0000-0000-0000-000000000000.field}}"),
+                &context
+            ),
+            json!(null),
+            "a step root that never produced a result must not resolve"
+        );
+    }
 }
