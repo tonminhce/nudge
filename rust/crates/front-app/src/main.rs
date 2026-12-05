@@ -196,18 +196,20 @@ mod tests {
     }
 
     #[test]
-    fn the_caret_draws_in_the_reference_primary_font_colour() {
+    fn the_caret_follows_the_text_colour_the_reference_computes() {
+        // Measured two-sided on the same labelled input (/settings/profile "First Name"), both surfaces in the
+        // dark scheme: the reference caret is color(display-p3 0.506 0.506 0.506) and its text colour is the
+        // SAME value, while the port caret was display-p3 0.922 — its primary token — against the same 0.506
+        // text colour. So the reference caret follows the element colour rather than a font-colour token.
         let shared = include_str!("../assets/style.css");
         assert!(
-            shared.contains("input, textarea { caret-color: var(--t-font-color-primary); }"),
-            "the reference caret reads color(display-p3 0.2 0.2 0.2), the primary font colour: {shared}"
+            shared.contains("input, textarea { caret-color: currentColor; }"),
+            "the caret must follow the text colour it already paints with: {shared}"
         );
-        for tokens in [
-            include_str!("../assets/tokens-light.css"),
-            include_str!("../assets/tokens-dark.css"),
-        ] {
-            assert!(tokens.contains("--t-font-color-primary: color(display-p3 "));
-        }
+        assert!(
+            !shared.contains("caret-color: var(--t-font-color-primary)"),
+            "pinning the caret to the primary token is what made the port caret diverge from its own text colour"
+        );
     }
 
     #[test]
@@ -228,6 +230,29 @@ mod tests {
         assert!(
             !source.contains("aria-label=\"Commands and records\""),
             "the reference's result set carries no commands label"
+        );
+        // Measured on the reference's own input (parity/frontui/cc4-9/menu-owners-reference.json and
+        // sem-reference.json): its attribute set is aria-label, class, data-focus-ring, data-testid,
+        // data-variant, id, placeholder, value. The combobox relationship attributes are not there.
+        assert!(
+            !source.contains("aria-autocomplete"),
+            "the reference's search input declares no autocomplete relationship"
+        );
+        assert!(
+            !source.contains("aria-controls"),
+            "the reference's search input controls no results region"
+        );
+        assert!(
+            !source.contains("aria-activedescendant"),
+            "the reference's search input tracks no active descendant"
+        );
+        // The reference's result sections are plain containers: its menu aside
+        // (parity/frontui/cc4-9/sem2-reference.json, root `aside`) exposes
+        // button/input/span/path/svg only - no `role=group` anywhere, while the port
+        // wrapped each section in one and named it after the section label.
+        assert!(
+            !source.contains("command-menu-section\" role=\"group\""),
+            "the reference's result sections carry no group role"
         );
     }
 
