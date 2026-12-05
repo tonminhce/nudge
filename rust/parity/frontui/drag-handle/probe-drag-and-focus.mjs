@@ -1,0 +1,174 @@
+// Two-sided row-drag + focus census, written for CC-11 and CC-13.
+//
+// Both census rows were scored from artifacts that could not support the claim: the motion tier's saved
+// `*-rows.json` truncates every class attribute at 40 characters, so the only drag name it can show is
+// "react-dnd-han…", and the focus pair matched a different element per side (its `out.row` key exists only in
+// the port artifact). This probe names what it reads: for each route it lists every drag/handle element with
+// its FULL class string and its aria/tabindex attributes, tallies the drag class tokens, and counts the
+// tabbable set. Same expression, both surfaces, so a difference is a shape difference and not a selector
+// difference.
+//
+//   node .../probe-drag-and-focus.mjs --creds /tmp/nudge-ref-creds.json --out ref.json --port 9551
+//   node .../probe-drag-and-focus.mjs --creds /tmp/nudge-parity-creds.json --out port.json --port 9552
+//
+// Sign-in follows capture-createdby-cell.mjs so the two lanes' instruments stay identical. No credential
+// value is printed; only the email's presence is used to log in.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+
+import { openSession } from '../../../tools/ui-parity-cdp.mjs';
+
+const args = Object.fromEntries(
+  process.argv.slice(2).reduce((pairs, token, index, list) => {
+    if (token.startsWith('--')) pairs.push([token.slice(2), list[index + 1]]);
+    return pairs;
+  }, []),
+);
+
+const credsPath = args.creds;
+const origin = args.origin ?? (credsPath ? JSON.parse(readFileSync(credsPath, 'utf8')).origin : null);
+const out = args.out;
+if (!origin || !out) throw new Error('--origin (or --creds with an origin) and --out are required');
+mkdirSync(dirname(out), { recursive: true });
+
+const ROUTES = (args.routes ?? '/objects/people,/settings').split(',');
+const DRAG_SELECTOR = '[class*="drag"], [class*="handle"], [data-dnd-sortable-handle], [aria-roledescription]';
+
+const SHAPE = `(() => {
+  const cls = (node) => {
+    const raw = node.getAttribute && node.getAttribute('class');
+    return String(raw ?? '').replace(/\\s+/g, ' ').trim();
+  };
+  const dragNodes = [...document.querySelectorAll(${JSON.stringify(DRAG_SELECTOR)})];
+  const drag = dragNodes.slice(0, 90).map((node) => ({
+    tag: node.tagName.toLowerCase(),
+    cls: cls(node).slice(0, 170),
+    role: node.getAttribute('role'),
+    tabindex: node.getAttribute('tabindex'),
+    roledescription: node.getAttribute('aria-roledescription'),
+    pressed: node.getAttribute('aria-pressed'),
+    grabbed: node.getAttribute('aria-grabbed'),
+    disabled: node.getAttribute('aria-disabled'),
+    testid: node.getAttribute('data-testid'),
+    sortable: node.getAttribute('data-dnd-sortable-handle'),
+    children: node.children.length,
+    depth: (() => {
+      let hops = 0;
+      let cursor = node.parentElement;
+      while (cursor && hops < 24) { cursor = cursor.parentElement; hops += 1; }
+      return hops;
+    })(),
+  }));
+  const byToken = {};
+  for (const entry of drag) {
+    for (const token of entry.cls.split(' ')) {
+      if (/drag|handle|grip/i.test(token)) byToken[token] = (byToken[token] ?? 0) + 1;
+    }
+    if (entry.roledescription) byToken['aria-roledescription=' + entry.roledescription] = (byToken['aria-roledescription=' + entry.roledescription] ?? 0) + 1;
+  }
+  const focusables = [...document.querySelectorAll(
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+  )];
+  const explicitTabindex = [...document.querySelectorAll('[tabindex]')].slice(0, 60).map((node) => ({
+    tag: node.tagName.toLowerCase(),
+    cls: cls(node).slice(0, 90),
+    tabindex: node.getAttribute('tabindex'),
+    role: node.getAttribute('role'),
+  }));
+  const tokenTally = {};
+  for (const node of explicitTabindex) {
+    const key = node.tag + '[tabindex=' + node.tabindex + ']' + (node.role ? '[role=' + node.role + ']' : '');
+    tokenTally[key] = (tokenTally[key] ?? 0) + 1;
+  }
+  const rowTestids = [...document.querySelectorAll('[data-testid]')]
+    .map((node) => node.getAttribute('data-testid'))
+    .filter((id) => /^row-id-/.test(id ?? ''));
+  return JSON.stringify({
+    path: location.pathname + location.search,
+    counts: {
+      dragSelectorHits: dragNodes.length,
+      grips: document.querySelectorAll('[aria-roledescription="draggable"]').length,
+      rowTestids: rowTestids.length,
+      recordTableRowClass: document.querySelectorAll('.record-table-row').length,
+      roleRows: document.querySelectorAll('[role=row]').length,
+      tableCells: document.querySelectorAll('[class*="table-cell"]').length,
+      focusables: focusables.length,
+      explicitTabindex: document.querySelectorAll('[tabindex]').length,
+      negativeTabindex: document.querySelectorAll('[tabindex="-1"]').length,
+    },
+    dragTokens: byToken,
+    tabindexTally: tokenTally,
+    firstDrag: drag.slice(0, 6),
+    dragSample: drag.slice(0, 40),
+    focusSample: focusables.slice(0, 40).map((node) => node.tagName.toLowerCase() + '|' + cls(node).slice(0, 60) + '|' + (node.getAttribute('tabindex') ?? '')),
+  });
+})();`;
+
+const session = await openSession({ port: Number(args.port ?? 9551), width: 1440, height: 900 });
+const wait = (cond, ms = 30000) => session.wait(cond, ms);
+
+if (args.token) {
+  const seeded = JSON.parse(readFileSync(args.token, 'utf8'));
+  await session.goto(`${origin}/welcome`);
+  await session.settle(1500);
+  await session.evaluate(`(() => {
+    localStorage.setItem('nudge.token', ${JSON.stringify(seeded.token)});
+    localStorage.setItem('nudge.workspaceId', ${JSON.stringify(seeded.workspaceId)});
+    localStorage.setItem('nudge.serverUrl', ${JSON.stringify(origin)});
+    localStorage.setItem('nudge.theme', 'light');
+    return true;
+  })();`);
+} else {
+  const creds = JSON.parse(readFileSync(credsPath, 'utf8'));
+  await session.goto(`${origin}/welcome`);
+  await wait('Boolean(document.querySelector("input"))');
+  await session.fill('input[type="email"], input[autocomplete="email"], input', creds.email);
+  await session.settle(400);
+  await session.evaluate(`(() => {
+    const button = document.querySelector('button[type="submit"]')
+      ?? [...document.querySelectorAll('button')].find((node) => /sign in|continue|next/i.test(node.textContent ?? ''));
+    button?.click();
+    return Boolean(button);
+  })();`);
+  await wait('Boolean(document.querySelector("input[type=\\"password\\"]"))');
+  await session.fill('input[type="password"]', creds.password);
+  await session.settle(400);
+  await session.evaluate(`(() => {
+    const button = document.querySelector('button[type="submit"]')
+      ?? [...document.querySelectorAll('button')].find((node) => /sign in|continue|next/i.test(node.textContent ?? ''));
+    button?.click();
+    return Boolean(button);
+  })();`);
+  await wait('!location.pathname.startsWith("/welcome")');
+}
+
+const surfaces = {};
+for (const route of ROUTES) {
+  await session.goto(`${origin}${route}`);
+  const ready = await wait(
+    'Boolean(document.querySelector(\'[class*="table-cell"], .settings-content, [class*="settings"]\'))',
+    25000,
+  ).catch(() => false);
+  await session.settle(1800);
+  surfaces[route.replace(/^\//, '').replace(/\//g, '-')] = {
+    ready,
+    ...JSON.parse(await session.evaluate(SHAPE)),
+  };
+  const seen = surfaces[route.replace(/^\//, '').replace(/\//g, '-')];
+  console.log(
+    `${route.padEnd(18)} ready=${ready} path=${seen.path} dragHits=${seen.counts.dragSelectorHits} grips=${seen.counts.grips} ` +
+      `rows(testid/class/role)=${seen.counts.rowTestids}/${seen.counts.recordTableRowClass}/${seen.counts.roleRows} ` +
+      `focusables=${seen.counts.focusables} tabindex=${seen.counts.explicitTabindex} neg=${seen.counts.negativeTabindex}`,
+  );
+  console.log(`  dragTokens=${JSON.stringify(seen.dragTokens)}`);
+  console.log(`  tabindexTally=${JSON.stringify(seen.tabindexTally)}`);
+}
+
+writeFileSync(
+  out,
+  JSON.stringify({ origin, capturedAt: new Date().toISOString(), selector: DRAG_SELECTOR, surfaces }, null, 2),
+);
+writeFileSync(out.replace(/\.json$/, '.png'), await session.tab.screenshot());
+console.log('wrote', out);
+await session.close();
+process.exit(0);
