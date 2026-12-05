@@ -1,0 +1,80 @@
+CARET_PARSE=ok
+BUTTONS_PARSE=ok
+PANELS_PARSE=ok
+ROW_POS_PARSE=ok
+/settings/profile caretInputs=3 bodyCaret=color(display-p3 0.922 0.922 0.922) primary=color(display-p3 .922 .922 .922) buttons=28
+  caret label='First Name' type=null id=_r_5k_ caret=color(display-p3 0.506 0.506 0.506) color=color(display-p3 0.506 0.506 0.506) size=340x32
+  caret label='Last Name' type=null id=_r_5n_ caret=color(display-p3 0.506 0.506 0.506) color=color(display-p3 0.506 0.506 0.506) size=340x32
+  caret label='(unlabelled)' type=email id=_r_5t_ caret=color(display-p3 0.506 0.506 0.506) color=color(display-p3 0.506 0.506 0.506) size=656x32
+  btn[0] <div> text='MMy Workspace' cls='s1jucczu' testid=null y=10
+  btn[1] <button> text='Search' cls='_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1' testid=null y=12
+  btn[2] <button> text='Collapse sidebar' cls='_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1' testid=null y=12
+  btn[3] <button> text='Home' cls='s1uu8zwp' testid=null y=54
+  btn[4] <button> text='Settings' cls='s1uu8zwp' testid=null y=54
+  btn[5] <a> text='Profile' cls='navigation-drawer-item ssah544' testid=null y=126
+  btn[6] <a> text='Experience' cls='navigation-drawer-item ssah544' testid=null y=156
+  btn[7] <a> text='General' cls='navigation-drawer-item ssah544' testid=null y=226
+  btn[8] <a> text='Data model' cls='navigation-drawer-item ssah544' testid=null y=256
+  btn[9] <a> text='Layout' cls='navigation-drawer-item ssah544' testid=null y=286
+  btn[10] <a> text='Members' cls='navigation-drawer-item ssah544' testid=null y=316
+  btn[11] <a> text='Developers' cls='navigation-drawer-item ssah544' testid=null y=346
+  btn[12] <a> text='Apps' cls='navigation-drawer-item ssah544' testid=null y=376
+  btn[13] <a> text='AI' cls='navigation-drawer-item ssah544' testid=null y=406
+  btn[14] <a> text='Communication' cls='navigation-drawer-item ssah544' testid=null y=436
+  btn[15] <a> text='Community' cls='navigation-drawer-item ssah544' testid=null y=506
+  btn[16] <button> text='Documentation' cls='navigation-drawer-item ssah544' testid=null y=536
+  btn[17] <button> text='Logout' cls='navigation-drawer-item ssah544' testid=null y=566
+  btn[18] <a> text='User' cls='_content_1iwl8_36' testid=null y=16
+  btn[19] <button> text='Upload' cls='_preview_u3myi_6' testid=null y=104
+  btn[20] <button> text='Upload' cls='_button_1tycy_1' testid=null y=104
+  btn[21] <button> text='Remove' cls='_button_1tycy_1' testid=null y=104
+  btn[22] <button> text='Edit' cls='_button_1tycy_1' testid=null y=405
+  btn[23] <a> text='Authenticator AppDeactivated' cls='_cardContent_8htri_1 s1igzxsc' testid=null y=530
+  btn[24] <button> text='Change Password' cls='_button_1tycy_1' testid=null y=662
+  btn[25] <button> text='More options' cls='_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1' testid=null y=834
+  btn[26] <button> text='Log out all other devices' cls='_button_1tycy_1' testid=null y=52316
+  btn[27] <button> text='Delete account' cls='_button_1tycy_1' testid=null y=52431
+click .record-table-cell-display: target=div.record-table-cell-display s1efidhj urlChanged=true dialogs=0 freshPanels=0 rows=1
+  after=http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed
+click [data-testid^="row-id-"]: target=div.slojy2m urlChanged=false dialogs=0 freshPanels=0 rows=1
+  after=http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people
+/objects/people caretInputs=0 bodyCaret=color(display-p3 0.922 0.922 0.922) primary=color(display-p3 .922 .922 .922) buttons=38
+  btn[0] <div> text='MMy Workspace' cls='s1jucczu' testid=null y=10
+  btn[1] <button> text='Search' cls='_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1' testid=null y=12
+  btn[2] <button> text='Collapse sidebar' cls='_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1' testid=null y=12
+  btn[3] <button> text='Home' cls='s1uu8zwp' testid=null y=54
+  btn[4] <button> text='Settings' cls='s1uu8zwp' testid=null y=54
+  btn[5] <a> text='People' cls='navigation-drawer-item ssah544' testid=null y=126
+  btn[6] <button> text='Edit navigation' cls='_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1' testid=null y=168
+  btn[7] <a> text='Probes' cls='navigation-drawer-item ssah544' testid=null y=196
+  btn[8] <button> text='Command Menu' cls='_button_1tycy_1 _button_1qwl0_1' testid=page-header-side-panel-button y=12
+  btn[9] <div> text='All People· 1' cls='s1cjc50x' testid=null y=56
+  btn[10] <div> text='Filter' cls='s1cjc50x' testid=null y=56
+  btn[11] <button> text='Filter' cls='_button_1tycy_1 _button_k3e4y_1' testid=null y=56
+  btn[12] <button> text='Sort' cls='_button_1tycy_1 _button_k3e4y_1' testid=null y=56
+  btn[13] <div> text='Options' cls='s1cjc50x' testid=null y=56
+  btn[14] <button> text='Options' cls='_button_1tycy_1 _button_k3e4y_1' testid=null y=56
+  btn[15] <div> text='NameContact's name' cls='' testid=null y=88
+  btn[16] <div> text='EmailsContact's Emails' cls='s15hjodz' testid=null y=88
+  btn[17] <div> text='EmailsContact's Emails' cls='' testid=null y=88
+  btn[18] <div> text='Created byThe creator of the record' cls='s15hjodz' testid=null y=88
+  btn[19] <div> text='Created byThe creator of the record' cls='' testid=null y=88
+  btn[20] <div> text='CompanyContact's company' cls='s15hjodz' testid=null y=88
+  btn[21] <div> text='CompanyContact's company' cls='' testid=null y=88
+  btn[22] <div> text='PhonesContact's phone numbers' cls='s15hjodz' testid=null y=88
+  btn[23] <div> text='PhonesContact's phone numbers' cls='' testid=null y=88
+  btn[24] <div> text='Creation dateCreation date' cls='s15hjodz' testid=null y=88
+  btn[25] <div> text='Creation dateCreation date' cls='' testid=null y=88
+  btn[26] <div> text='Job TitleContact's job title' cls='s15hjodz' testid=null y=88
+  btn[27] <div> text='Job TitleContact's job title' cls='' testid=null y=88
+  btn[28] <div> text='LinkedinContact's Linkedin account' cls='s15hjodz' testid=null y=88
+  btn[29] <div> text='LinkedinContact's Linkedin account' cls='' testid=null y=88
+  btn[30] <div> text='Add column' cls='s153snif' testid=null y=88
+  btn[31] <div> text='' cls='s1f5mhhy' testid=null y=121
+  btn[32] <a> text='BBob Diaz' cls='_chip_i928o_1' testid=null y=127
+  btn[33] <div> text='Calculate' cls='' testid=null y=186
+  btn[34] <div> text='Unique of Emails0' cls='' testid=null y=186
+  btn[35] <div> text='' cls='' testid=null y=186
+  btn[36] <div> text='Empty of Phones100%' cls='' testid=null y=186
+  btn[37] <div> text='Earliest of Creation date8 days ago' cls='' testid=null y=186
+wrote /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/cc4-9/pair-reference.json

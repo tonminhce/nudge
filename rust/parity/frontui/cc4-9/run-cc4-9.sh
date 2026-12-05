@@ -17,6 +17,11 @@ ENV_FILE=${NUDGE_MEASURE_ENV:-/tmp/nudge-server-ui-parity.env}
 PORT=${UI_PARITY_PORT:-3093}
 DB=nudge_ui_parity
 SIDE=${SIDE:-both}
+# PROBE/PREFIX let one boot/token/skew harness drive a second, narrower instrument (the CC-7 caret pairing)
+# without duplicating the server plumbing.
+PROBE=${PROBE:-$DIR/probe-cc4-9.mjs}
+PREFIX=${PREFIX:-cc49}
+EXTRA=${EXTRA:-}
 STARTED_PID=""
 
 cleanup() {
@@ -73,15 +78,17 @@ if [ "$SIDE" = "both" ] || [ "$SIDE" = "port" ]; then
   # Streamed (tee) rather than redirected: a background task whose child is silent for a whole browser round
   # gets reaped, which is how the previous two-sided round lost its reference half. The rc is stamped to a
   # side file because a pipeline reports tee's status, not node's.
-  sh -c "node '$DIR/probe-cc4-9.mjs' --token '$TOKEN_FILE' --origin 'http://127.0.0.1:$PORT' --port '${CDP_PORT_PORT:-9581}' --out '$DIR/cc49-port.json' 2>&1; echo RC=\$? > /tmp/fui-cc49-port.rc" | tee "$DIR/cc49-port.log"
-  echo "port_probe_rc=$(sed -n 's/^RC=//p' /tmp/fui-cc49-port.rc | tail -1)"
+  sh -c "node '$PROBE' --token '$TOKEN_FILE' --origin 'http://127.0.0.1:$PORT' --port '${CDP_PORT_PORT:-9581}' --out '$DIR/$PREFIX-port.json' $EXTRA 2>&1; echo RC=\$? > /tmp/fui-$PREFIX-port.rc" | tee "$DIR/$PREFIX-port.log"
+  echo "port_probe_rc=$(sed -n 's/^RC=//p' /tmp/fui-$PREFIX-port.rc | tail -1)"
 fi
 
 if [ "$SIDE" = "both" ] || [ "$SIDE" = "reference" ]; then
   REF_ORIGIN=$(python3 -c "import json;print(json.load(open('/tmp/nudge-ref-creds.json'))['origin'])")
   echo "REF_ORIGIN=$REF_ORIGIN ref_health=$(curl -s -o /dev/null -w '%{http_code}' --max-time 8 -H "Host: ${REF_ORIGIN#http://}" http://127.0.0.1:3001/)"
-  sh -c "node '$DIR/probe-cc4-9.mjs' --creds /tmp/nudge-ref-creds.json --origin '$REF_ORIGIN' --port '${CDP_PORT_REF:-9582}' --out '$DIR/cc49-reference.json' 2>&1; echo RC=\$? > /tmp/fui-cc49-ref.rc" | tee "$DIR/cc49-reference.log"
-  echo "ref_probe_rc=$(sed -n 's/^RC=//p' /tmp/fui-cc49-ref.rc | tail -1)"
+  sh -c "node '$PROBE' --creds /tmp/nudge-ref-creds.json --origin '$REF_ORIGIN' --port '${CDP_PORT_REF:-9582}' --out '$DIR/$PREFIX-reference.json' $EXTRA 2>&1; echo RC=\$? > /tmp/fui-$PREFIX-ref.rc" | tee "$DIR/$PREFIX-reference.log"
+  echo "ref_probe_rc=$(sed -n 's/^RC=//p' /tmp/fui-$PREFIX-ref.rc | tail -1)"
 fi
 
-python3 "$DIR/score-cc4-9.py" "$DIR"
+if [ "$PREFIX" = "cc49" ]; then
+  python3 "$DIR/score-cc4-9.py" "$DIR"
+fi
