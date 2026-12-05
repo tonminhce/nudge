@@ -6,7 +6,10 @@ Reads the two halves captured by rust/tools/dto-field-parity-capture.py, replays
 current rule adds to the denominator, and classifies each one against the port's own registries.
 
     python3 rust/tools/dto-field-parity.py            # replay + classify + write artifacts
-    python3 rust/tools/dto-field-parity.py --selftest  # rule replay is pinned, no network
+    python3 rust/tools/dto-field-parity.py --live     # settle each miss against the running port
+
+`--live` needs rust/parity/dto-field-parity/dto-port-live-metadata-<RUN_DATE>.json, written by
+rust/tools/dto-field-parity-capture.py --side port-live against a lane-owned server.
 """
 
 import glob
@@ -253,6 +256,133 @@ def row_leg_asymmetry():
     return out
 
 
+def live_half():
+    return load("dto-port-live-metadata-%s.json" % RUN_DATE)
+
+
+def live_verdicts(ref, port, live):
+    """Ask the running port, per pair the current rule files as a miss, whether it actually serves it.
+
+    The source-half replay can only see what `selection.rs` declares. The live half carries the
+    field lists, the `!`/`[]` wrappers and the root return types the server actually answers, so it
+    separates a port that does not serve the surface from an instrument that cannot read it.
+    """
+    live_reg = {name: entry for name, entry in live["types"].items() if entry["kind"] in RICH_KINDS}
+    out = []
+    for pair in divergent_pairs(ref, port):
+        ref_type = ref["types"][pair["refType"]]
+        ref_fields = sorted(ref_type["fields"])
+        live_root = (live["roots"].get(pair["kind"]) or {}).get(pair["root"])
+        live_named = (live_root or {}).get("returnNamedType")
+        # Compare against the port's live type UNDER THE REFERENCE NAME as well: the root->type edge
+        # is what the port fails to report, so the link alone cannot tell an undeclared type from a
+        # declared one whose edge is missing.
+        by_link = live_reg.get(live_named or "")
+        by_name = live_reg.get(pair["refType"])
+        entry = by_name or {}
+        port_field_map = entry.get("fields") or {}
+        port_fields = sorted(port_field_map)
+        missing = [f for f in ref_fields if f not in port_fields]
+        extra = [f for f in port_fields if f not in ref_fields]
+        nullability = []
+        type_diff = []
+        for fname in ref_fields:
+            if fname not in port_field_map:
+                continue
+            ref_t = ref_type["fields"][fname]["type"] or ""
+            port_t = port_field_map[fname]["type"] or ""
+            if _plain(ref_t) != _plain(port_t):
+                type_diff.append("%s: %s vs %s" % (fname, ref_t, port_t))
+            elif ref_t != port_t:
+                nullability.append("%s: %s vs %s" % (fname, ref_t, port_t))
+        out.append({
+            "kind": pair["kind"],
+            "root": pair["root"],
+            "refType": pair["refType"],
+            "refFieldCount": len(ref_fields),
+            "sourceClass": _class(pair, classify(pair, port)["declaredIn"]),
+            "sourceRegistryLine": pair["registryLine"],
+            "rootDeclaredLine": pair["rootDeclaredLine"],
+            "liveRootServed": live_root is not None,
+            "liveReturnNamedType": live_named,
+            "liveReturnResolved": bool(live_named),
+            "liveTypeNameMatchesRef": live_named == pair["refType"],
+            "liveTypeDeclaredUnderRefName": by_name is not None,
+            "liveTypeKind": (by_name or {}).get("kind"),
+            "liveFieldCount": len(port_fields),
+            "missingFields": missing,
+            "extraFields": extra,
+            "nullabilityDiffs": nullability,
+            "typeDiffs": type_diff,
+            "verdict": _verdict(live_root, live_named, by_name, port_fields, ref_fields),
+        })
+    return out
+
+
+def _verdict(live_root, live_named, by_name, port_fields, ref_fields):
+    if live_root is None:
+        return "1-root-absent-from-the-port-schema"
+    if by_name is None:
+        return "2-type-absent-from-the-port-schema"
+    if not port_fields:
+        return "3-type-present-live-with-no-fields"
+    if set(ref_fields) == set(port_fields):
+        return ("4-fields-identical-root-link-unresolved" if not live_named
+                else "5-fields-identical")
+    return "6-field-names-differ"
+
+
+def type_rollup(verdicts):
+    """One entry per reference type, with the field names the port's own live schema lacks."""
+    out = {}
+    for row in verdicts:
+        e = out.setdefault(row["refType"], {
+            "pairs": 0, "roots": [], "refFields": row["refFieldCount"],
+            "liveFields": row["liveFieldCount"], "liveDeclared": row["liveTypeDeclaredUnderRefName"],
+            "liveKind": row["liveTypeKind"], "rootLinkResolved": row["liveReturnResolved"],
+            "missing": [], "extra": [], "verdict": row["verdict"],
+        })
+        e["pairs"] += 1
+        e["roots"].append("%s/%s" % (row["kind"], row["root"]))
+        e["missing"] = sorted(set(e["missing"]) | set(row["missingFields"]))
+        e["extra"] = sorted(set(e["extra"]) | set(row["extraFields"]))
+    return dict(sorted(out.items()))
+
+
+def live_coverage(ref, live, mod):
+    """The differ's own function over the LIVE port half instead of the source parse."""
+    roots = {kind: ops for kind, ops in live["roots"].items()}
+    reg = {name: entry for name, entry in live["types"].items()}
+    out = mod.compute_coverage(ref, roots, registry_types=reg)
+    return {"dtoFields": out["dtoFields"], "dtoTypes": out["dtoTypes"]}
+
+
+def reconcile_live_roots(ref, port, live):
+    """Source type registry, live root membership: does the published 4562/3802 come back?"""
+    reg = port["typeRegistry"]
+    live_ops = {op for kind in live["roots"] for op in live["roots"][kind]}
+    t = {"types": 0, "fields": 0}
+    h = {"types": 0, "fields": 0}
+    for kind, ref_ops in ref["roots"].items():
+        for op, meta in ref_ops.items():
+            if op not in live_ops:
+                continue
+            src = port["ops"].get(op)
+            if not src:
+                continue
+            ref_named = meta.get("returnNamedType")
+            ref_type = ref["types"].get(ref_named or "")
+            if not ref_type or ref_type["kind"] not in RICH_KINDS:
+                continue
+            t["types"] += 1
+            t["fields"] += len(ref_type["fields"])
+            port_fields = (reg.get(src.get("returnNamedType") or "") or {}).get("fields") or {}
+            if port_fields:
+                h["types"] += 1
+                h["fields"] += sum(1 for f in ref_type["fields"] if f in port_fields)
+    return {"types": dict(t, hits=h["types"]), "fields": dict(t, hits=h["fields"])}
+
+
 def main():
     ref, port = halves()
     mod = differ()
@@ -296,11 +426,98 @@ def main():
             name for name, block in artifacts.items()
             if block["dtoFields"].endswith("/4562")),
     }
+    if "--live" in sys.argv:
+        live_report(ref, port, mod, rows)
+        return
     with open(os.path.join(DIR, "dto-rule-replay-%s.json" % RUN_DATE), "w", encoding="utf-8") as f:
         json.dump({"summary": summary, "pairs": rows, "distinct": distinct,
                    "fieldTypeDivergences": unmeasured["fieldTypeDivergences"]}, f, indent=1)
     for line in _report(summary, rows, distinct):
         print(line)
+
+
+def live_report(ref, port, mod, source_rows):
+    """Settle each source-half miss against the running port, then write the verdict artifact."""
+    lp = live_half()
+    verdicts = live_verdicts(ref, port, lp)
+    rollup = type_rollup(verdicts)
+    cov = live_coverage(ref, lp, mod)
+    rec = reconcile_live_roots(ref, port, lp)
+    census = {}
+    for row in verdicts:
+        census[row["verdict"].split(":")[0]] = census.get(row["verdict"].split(":")[0], 0) + 1
+    over_pairs = sum(len(r["missingFields"]) for r in verdicts)
+    summary = {
+        "measuredAt": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "runDate": RUN_DATE,
+        "referenceCapturedAt": ref["capturedAt"],
+        "portSourceCapturedAt": port["capturedAt"],
+        "portLiveCapturedAt": lp["capturedAt"],
+        "portLiveBinary": lp.get("binary"),
+        "portLiveWorkspace": lp.get("workspaceId"),
+        "portLiveTypeCount": len(lp["types"]),
+        "portLiveRootCount": {k: len(v) for k, v in lp["roots"].items()},
+        "publishedLedgerRow": PUBLISHED,
+        "sourceHalfCoverage": {
+            "dtoFields": mod.compute_coverage(ref, port_roots(port),
+                                              registry_types=port["typeRegistry"])["dtoFields"],
+            "dtoTypes": mod.compute_coverage(ref, port_roots(port),
+                                             registry_types=port["typeRegistry"])["dtoTypes"]},
+        "liveHalfCoverage": cov,
+        "sourceRegistryLiveRootMembership": rec,
+        "pairCount": len(verdicts),
+        "distinctTypes": len(rollup),
+        "verdictCensus": dict(sorted(census.items())),
+        "missingFieldNamesOverPairs": over_pairs,
+        "liveOnlyExtraFieldNamesOverPairs": sum(len(r["extraFields"]) for r in verdicts),
+        "nullabilityLegsOverPairs": sum(len(r["nullabilityDiffs"]) for r in verdicts),
+        "typeLegsOverPairs": sum(len(r["typeDiffs"]) for r in verdicts),
+    }
+    with open(os.path.join(DIR, "dto-live-verdicts-%s.json" % RUN_DATE), "w",
+              encoding="utf-8") as f:
+        json.dump({"summary": summary, "pairs": verdicts, "types": rollup}, f, indent=1)
+    print("=== live port half ===")
+    print("  types %d, roots %s, captured %s, binary %s" % (
+        summary["portLiveTypeCount"], summary["portLiveRootCount"],
+        summary["portLiveCapturedAt"], (summary["portLiveBinary"] or "")[:70]))
+    print("  differ over the SOURCE half: fields %d/%d, types %d/%d" % (
+        summary["sourceHalfCoverage"]["dtoFields"]["portMatches"],
+        summary["sourceHalfCoverage"]["dtoFields"]["referenceDeclared"],
+        summary["sourceHalfCoverage"]["dtoTypes"]["portMatches"],
+        summary["sourceHalfCoverage"]["dtoTypes"]["referenceDeclared"]))
+    print("  differ over the LIVE half:   fields %d/%d (%s%%), types %d/%d (%s%%)" % (
+        cov["dtoFields"]["portMatches"], cov["dtoFields"]["referenceDeclared"],
+        cov["dtoFields"]["pct"], cov["dtoTypes"]["portMatches"],
+        cov["dtoTypes"]["referenceDeclared"], cov["dtoTypes"]["pct"]))
+    print("  source registry + live root membership: fields %d/%d, types %d/%d" % (
+        rec["fields"]["hits"], rec["fields"]["fields"], rec["types"]["hits"], rec["types"]["types"]))
+    print("=== verdicts over the %d pairs the published rule files as misses ===" % len(verdicts))
+    print("  %s" % json.dumps(summary["verdictCensus"]))
+    print("  missing field names over pairs=%d, live-only extra=%d, nullability=%d, type=%d" % (
+        summary["missingFieldNamesOverPairs"], summary["liveOnlyExtraFieldNamesOverPairs"],
+        summary["nullabilityLegsOverPairs"], summary["typeLegsOverPairs"]))
+    print("  %-28s %-24s %5s %5s %-5s %-5s %-5s %-5s %-5s %s" % (
+        "reference type", "live return type", "refF", "portF", "root", "link", "type", "miss",
+        "extra", "verdict"))
+    for row in sorted(verdicts, key=lambda r: (r["verdict"], -r["refFieldCount"], r["root"])):
+        print("  %-28s %-24s %5d %5d %-5s %-5s %-5s %-5d %-5d %s" % (
+            row["refType"], str(row["liveReturnNamedType"])[:24], row["refFieldCount"],
+            row["liveFieldCount"], "yes" if row["liveRootServed"] else "NO",
+            "yes" if row["liveReturnResolved"] else "no",
+            "yes" if row["liveTypeDeclaredUnderRefName"] else "NO",
+            len(row["missingFields"]), len(row["extraFields"]), row["verdict"]))
+    print("=== per reference type, against the port's own live schema ===")
+    print("  %-28s %-8s %-13s %4s %5s %5s %5s %6s %s" % (
+        "reference type", "kind", "declared?", "refF", "liveF", "miss", "extra", "rootLink", "pairs"))
+    for name, e in rollup.items():
+        print("  %-28s %-8s %-13s %4d %5d %5d %5d %6s %5d" % (
+            name, str(e["liveKind"]), "yes" if e["liveDeclared"] else "NO",
+            e["refFields"], e["liveFields"], len(e["missing"]), len(e["extra"]),
+            "yes" if e["rootLinkResolved"] else "no", e["pairs"]))
+        if e["missing"]:
+            print("      missing: %s" % ", ".join(e["missing"]))
+        if e["extra"]:
+            print("      live-only: %s" % ", ".join(e["extra"]))
 
 
 def _census(rows):
