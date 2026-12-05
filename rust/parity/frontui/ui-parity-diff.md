@@ -1112,4 +1112,51 @@ Note the census's own ledger already retracted two invented slugs the same way (
 `/settings/data-model` and `/settings/apps` were wrong test slugs, not divergences). CC-14, CC-15 and the
 `emails` half of CC-9 are the same class that the retraction caught, one row later.
 
+#### The unknown-slug follow-up: the reference cannot tell an unlisted section from garbage, and it shows the port's own not-found copy in place
+
+`sh rust/parity/frontui/settings-sections/run-ref-unknown-slugs.sh`, scored with
+`sh rust/parity/frontui/settings-sections/score-unknown.sh`, asked one question: is `/settings/roles`
+(a section name the reference's own nav does not list for this account) rendered differently from
+`/settings/zz-not-a-section` (a slug that exists nowhere)? If they differed, the port would need to split
+"unparseable" from "unpermitted" in `resolve_settings_section` (`front-app/src/settings.rs:103`). They do not.
+All six captures, with one consistent metric applied to every file:
+
+| route | `<` in outerHTML | tags | innerText | reference not-found copy? | `<h1>`/`<h2>` |
+| --- | --- | --- | --- | --- | --- |
+| `/settings/profile` | 1197 | 613 | 4000 (harness cap) | no | 6 |
+| `/settings/workflows` | 1142 | 589 | 2256 | yes | 0 |
+| `/settings/ai-templates` | 1142 | 589 | 2256 | yes | 0 |
+| `/settings/emails` | 1142 | 589 | 2256 | yes | 0 |
+| `/settings/roles` | 1142 | 589 | 2256 | yes | 0 |
+| `/settings/zz-not-a-section` | 1142 | 589 | 2256 | yes | 0 |
+
+The five non-rendering routes are indistinguishable: same tag count, same 2256 characters, the same sentence —
+"Off the beaten path / The page you're seeking is either gone or never was. Let's get you back on track / Back
+to content" — and no section heading. `roles` behaves exactly like garbage, so there is no observable
+"unpermitted" page for the port to reconcile. Two notes on the numbers, because both bit me while reading
+them: the first table's `1197` is a `html.count("<")` metric while the follow-up's scorer counted `<[a-z]`
+tags, which reads `613` on the same file — the table states both so no row is compared across metrics; and the
+`4000` on profile is the harness's own `innerText.slice(0, 4000)` cap
+(`rust/tools/capture-show-page.mjs:244`), not the page's real length.
+
+The sentence the reference shows is **the port's own string**, character for character:
+`front-app/src/pages.rs:765-770` renders "Off the beaten path", "The page you're seeking is either gone or
+never was. Let's get you back on track" and "Back to content", pinned at `pages.rs:976` and `pages.rs:978`, and
+`app.rs:331`/`app.rs:333` wire `NotFoundPage` as the `*rest` fallback. So the surface already exists. What
+differs is that the port never lets it show on the settings path: the effect at `settings.rs:321-331` compares
+the requested slug with `resolve_settings_section` and calls `navigate_for_effect(resolved.route(), …)` the
+moment they differ, and the unit test `invalid_and_denied_leaves_fall_back_to_the_first_allowed_section`
+(`settings.rs:3762`) pins that outcome — `resolve_settings_section("missing", …)` is asserted to be
+`SettingsSection::Profile` at `settings.rs:3766-3768`. The reference leaves the URL where it is (every
+capture's `href` still ends in the requested slug) and renders the not-found copy in place.
+
+So the surviving row is not "the port lacks two settings screens" — it has neither because the reference ships
+neither — but "for an unlisted `/settings/<slug>` the port moves the URL to the first permitted section where
+the reference stays and shows the not-found page". Closing it means editing the effect at
+`settings.rs:329-330` to leave an unparseable slug alone so `NotFoundPage` renders, and changing the assert at
+`settings.rs:3766-3768` accordingly. That is a deliberate contract change to a pinned behavior, and it needs a
+two-sided capture of the port's own served route before the pin moves, so it is reported rather than
+implemented here. `grep -c not-found rust/crates/front-app/src/settings.rs` reads 0 on this branch — there is no
+settings-specific not-found view to fall back to, only the routed `NotFoundPage`.
+
 <!-- END GENERATED ui-parity-diff -->
