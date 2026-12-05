@@ -1749,7 +1749,7 @@ fn record_table_cell_with_show(
                     <div
                         class="record-table-cell-inner"
                         on:click=move |event| {
-                            if let Some(show) = show.clone() {
+                            if let Some(show) = show {
                                 event.stop_propagation();
                                 show.run(());
                             }
@@ -2613,7 +2613,7 @@ fn record_table_row(
                     field.clone(),
                     record.clone(),
                     state.label_field_id.get().as_deref() == Some(field.id.as_str()),
-                    Some(on_show_cell.clone()),
+                    Some(on_show_cell),
                 )}
             </For>
             <div class="table-cell record-table-column-add-column-button"></div>
