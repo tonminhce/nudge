@@ -14255,7 +14255,7 @@ mod tests {
             ("query{getPageLayout(id:\"not-a-uuid\"){bogusField}}", 1, 38),
             ("query{currentUser}", 1, 7),
             ("query{currentUser{id{x}}}", 1, 21),
-            ("mutation{trackAnalytics(type:5)}", 1, 30),
+            ("mutation{trackAnalytics(type:5){success}}", 1, 30),
         ];
 
         for (document, line, column) in cases {
