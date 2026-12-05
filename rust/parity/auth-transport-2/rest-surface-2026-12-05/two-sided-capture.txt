@@ -1,0 +1,44 @@
+path                               verb  optin  ref       port      ref cookie       port cookie      verdict
+/auth/impersonate                  POST  no     404       401       -                -                DIVERGES
+/auth/impersonate                  POST  yes    404       401       -                -                DIVERGES
+/auth/impersonation/tokens         POST  no     404       422       -                -                DIVERGES
+/auth/impersonation/tokens         POST  yes    404       422       -                -                DIVERGES
+/auth/otp/backup-codes             POST  no     404       401       -                -                DIVERGES
+/auth/otp/backup-codes             POST  yes    404       401       -                -                DIVERGES
+/auth/otp/provision                POST  no     404       422       -                -                DIVERGES
+/auth/otp/provision                POST  yes    404       422       -                -                DIVERGES
+/auth/otp/recovery/generate        POST  no     404       401       -                -                DIVERGES
+/auth/otp/recovery/generate        POST  yes    404       401       -                -                DIVERGES
+/auth/otp/recovery/tokens          POST  no     404       422       -                -                DIVERGES
+/auth/otp/recovery/tokens          POST  yes    404       422       -                -                DIVERGES
+/auth/otp/tokens                   POST  no     404       422       -                -                DIVERGES
+/auth/otp/tokens                   POST  yes    404       422       -                -                DIVERGES
+/auth/otp/verify                   POST  no     404       401       -                -                DIVERGES
+/auth/otp/verify                   POST  yes    404       401       -                -                DIVERGES
+/auth/sign-out                     POST  no     404       200       -                -                DIVERGES
+/auth/sign-out                     POST  yes    404       200       -                -                DIVERGES
+/auth/sign-up                      POST  no     404       422       -                -                DIVERGES
+/auth/sign-up                      POST  yes    404       422       -                -                DIVERGES
+/auth/sso/exchange-token           POST  no     404       400       -                -                DIVERGES
+/auth/sso/exchange-token           POST  yes    404       400       -                -                DIVERGES
+/auth/stop-impersonation           POST  no     404       401       -                -                DIVERGES
+/auth/stop-impersonation           POST  yes    404       401       -                -                DIVERGES
+/auth/token                        POST  no     404       422       -                -                DIVERGES
+/auth/token                        POST  yes    404       422       -                -                DIVERGES
+/auth/tokens                       POST  no     404       422       -                -                DIVERGES
+/auth/tokens                       POST  yes    404       422       -                -                DIVERGES
+/auth/workspace                    POST  no     404       401       -                -                DIVERGES
+/auth/workspace                    POST  yes    404       401       -                -                DIVERGES
+/auth/workspace-invitations        POST  no     404       401       -                -                DIVERGES
+/auth/workspace-invitations        POST  yes    404       401       -                -                DIVERGES
+/auth/workspace-invitations        GET   no     404       401       -                -                DIVERGES
+/auth/workspace-invitations        GET   yes    404       401       -                -                DIVERGES
+/auth/workspace-invitations/accept POST  no     404       422       -                -                DIVERGES
+/auth/workspace-invitations/accept POST  yes    404       422       -                -                DIVERGES
+/auth/workspace/activate           POST  no     404       401       -                -                DIVERGES
+/auth/workspace/activate           POST  yes    404       401       -                -                DIVERGES
+
+legs=38 equal=0 diverges=38
+paths where every leg already matches the reference: 0 -> 
+paths where the PORT sets a cookie on any leg: 0 -> 
+paths where the REFERENCE sets a cookie on any leg: 0 -> 

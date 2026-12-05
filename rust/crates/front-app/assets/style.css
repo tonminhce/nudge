@@ -334,7 +334,7 @@ body:has(.auth-layout) > #root {
 .view-tab.active { color: var(--t-font-color-primary); background: var(--t-background-tertiary); font-weight: 500; }
 .record-table { display: flex; flex-direction: column; width: 100%; }
 .record-table-head, .record-table-row, .record-table-add-new, .record-table-aggregates { display: grid; height: 32px; grid-template-columns: var(--record-columns, 32px 210px 150px 32px); align-items: center; }
-.record-index .record-table { width: fit-content; }
+.record-index .record-table { width: 100%; }
 .record-index .record-table:not(.record-table-skeleton) > .record-table-head, .record-index .record-table:not(.record-table-skeleton) > .record-table-body > .record-table-row, .record-index .record-table-aggregates { display: flex; flex-direction: row; grid-template-columns: none; align-items: normal; }
 .record-table-row, .record-table-add-new, .record-table-aggregates { border-bottom: 1px solid var(--t-border-color-light); }
 .record-table-head { align-items: normal; box-shadow: 0 -1px 0 var(--t-background-primary); }

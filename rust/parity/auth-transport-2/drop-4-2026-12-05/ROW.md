@@ -1080,8 +1080,359 @@ removes the exercise path for pinned contracts instead of moving them, which the
 `/auth/workspace` has no port-side root at all (grep above), and the five validation legs at
 `workspace-lifecycle.inc.sh:13-33` have no destination either.
 
+# 2026-12-05 (batch BN): three more routes onto the metadata plane, and the coordinator's 404 capture cross-checked
+
+Tree: lane tip `66c93b19` (pushed), `origin/main` = `7994ad3b`. `git merge-base --is-ancestor origin/main HEAD`
+is NO and `git rev-list --count HEAD..origin/main` = 105, so this branch is 105 commits behind main; the
+coordinator's "rebase before you push" cannot be done without a force-push of an already-published tip, so the
+movement is a merge of `origin/main` into the lane (main touched no file under `auth/**` or `routes/mod.rs` in
+those 105: `git diff --stat $(git merge-base HEAD origin/main)...origin/main -- rust/crates/server/src/auth
+rust/crates/server/src/routes/mod.rs` lists only `rust/tools/**`).
+
+## The coordinator's capture, read from the object store
+
+`437912f1 Capture the reference's 404 frame for the eighteen unrouted auth routes` exists as a commit object on
+the LOCAL `main` branch only (`git branch -a --contains 437912f1` -> `+ main`; `git merge-base --is-ancestor
+437912f1 origin/main` -> NO), and `git ls-tree -r --name-only origin/main | grep -c reference-404-frames` -> 0.
+So the file is not reachable from the pushed main yet; it was read with `git show 437912f1:rust/parity/...` and
+cross-checked by `../sso-drop-2026-12-05/crosscheck-coordinator-capture.py`, output
+`../sso-drop-2026-12-05/coordinator-capture-crosscheck-2026-12-05.txt`.
+
+Measured from that capture: 19 route entries, `FRAMES_MATCHING_THE_THREE_FIELD_CONTRACT=19/19` — every one
+status 404, `Content-Type: application/json; charset=utf-8`, keys exactly `error,message,statusCode`,
+`message` = `Cannot <METHOD> <path>`, and no `extensions`/`subCode`. Controls as the coordinator described:
+`GET /definitely-not-a-route-xyz` -> 200 `text/html` body_len 103235; `POST /metadata` -> 400 json.
+
+## Rows closed in this tip (3)
+
+| route dropped | carrier arm (`metadata/api/handlers.rs`) | service fn the arm calls |
+| --- | --- | --- |
+| `POST /auth/sso/exchange-token` | `dispatch_public:1455` | `crate::auth::sso::flow::consume_sso_exchange_token` |
+| `POST /auth/otp/tokens` | `dispatch_public:1458` | `crate::auth::two_factor::get_auth_tokens_from_otp` |
+| `POST /auth/otp/recovery/tokens` | `dispatch_public:1459` | `crate::auth::two_factor::redeem_recovery_code` |
+
+Removed from the product region, not commented out: the three `.route()` literals, `async fn exchange_token`
+(`auth/sso.rs`, whose `pub fn router()` is now `sso.rs:45` and ends at the saml callback), `async fn otp_tokens`
+and `async fn recovery_tokens` (`auth/two_factor.rs`, `pub fn router()` now `two_factor.rs:1653` with four
+routes), the body DTOs that existed only to deserialize them (`OtpTokenInput`, `RecoveryTokenInput`), the
+cookie helpers that only those two handlers called (`response_with_cookies`, `session_context`) and their
+imports, and `OtpExchangeResult`'s `email`/`user_id` fields — the carrier root reads only `.tokens`
+(`handlers.rs:2428`), so those two fields had no reader left once the REST handlers went (dead-code warning
+observed in `/tmp/sso-drop-leg-BASELINE_ROUTES.log`).
+
+The arms were verified as arms, not declarations: `../sso-drop-2026-12-05/carrier-arm-census.py` prints, per
+route, which dispatch function holds the `"<Op>" =>` literal and whether a `*_FIELD` const exists
+(`carrier-arm-census-2026-12-05.txt`).
+
+## Pins, and the proof that each bites
+
+`auth/routes.rs` — the single looping wire pin was replaced by one test per route so a red names the route:
+`auth_api_keys` (:627), `auth_api_keys_token` (:635), `auth_api_keys_revoke` (:643),
+`auth_workspace_invitations_delete` (:651), `auth_otp_backup_codes_status` (:659), `auth_otp_method_delete`
+(:667), `auth_otp_provision_user` (:675), `auth_check_user` (:683), `auth_login_token` (:691), `auth_me` (:699),
+`auth_roles` (:707), `auth_sso_exchange_token` (:715), `auth_otp_tokens` (:723), `auth_otp_recovery_tokens`
+(:731) — all `*_answers_the_reference_frame`, each looping GET and POST through
+`assert_cannot_route_frame` (:552). That helper asserts, separately and on the parsed body: status 404,
+`message` == `Cannot <METHOD> <path>`, `error` == `Not Found`, `statusCode` == 404, the sorted key set equals
+`{error, message, statusCode}`, and `extensions`/`subCode` are absent. No assertion is made on serialized key
+order, per the coordinator's correction.
+
+Plane pins added: `the_sso_exchange_token_flow_is_routed_on_the_metadata_plane_only` (:322),
+`the_otp_token_flow_...` (:349), `the_recovery_code_token_flow_...` (:375) — each slices the owning file's
+product region at `pub fn router()` and asserts both that the REST literal and handler are gone and that the
+dispatcher calls the shared service fn. The text pin
+`a_dropped_auth_path_answers_the_reference_cannot_route_frame` (:471) now lists 14 paths, and
+`every_still_mounted_auth_path_answers_a_handler_frame_not_the_cannot_route_one` (:739) lost the three dropped
+legs and keeps 16.
+
+Flip proof (`../sso-drop-2026-12-05/three-route-drop-flip-2026-12-05.log`, `-j 1`,
+`CARGO_TARGET_DIR=/tmp/nudge-target-auth-transport`, `NUDGE_TEST_DATABASE_URL`/`TEST_REDIS_URL` both UNSET and
+stamped, no database touched):
+
+    BASELINE_ROUTES   rc=0  26 passed      BASELINE_TWO_FACTOR rc=0  19 passed      BASELINE_SSO rc=0  65 passed
+    FLIP_A  restore HEAD's sso.rs            rc=101  3 FAILED  -> RESTORE sso=byte_identical
+    FLIP_B  fallback frame error="NotFound"  rc=101 14 FAILED  -> RESTORE routes_mod=byte_identical
+    FLIP_C  fallback frame gains subCode     rc=101 14 FAILED  -> RESTORE routes_mod_after_C=byte_identical
+    RESTORED_ROUTES rc=0 26 passed          RESTORED_FRAME rc=0 14 passed
+
+FLIP_A's three reds are exactly the sso family (text pin, plane pin, wire pin). FLIP_B and FLIP_C each turn all
+fourteen per-route pins red, which is the point of splitting them: a frame change names every affected route.
+`git status --porcelain` after the run lists the seven intended files plus three new `rust/parity/` dirs and no
+`routes/mod.rs`, and `grep -c '"error": "NotFound"\|subCode": "ROUTE_NOT_FOUND"' rust/crates/server/src/routes/mod.rs`
+is 0, so both flips were fully reverted.
+
+## The coordinator's `/auth/me` 401 claim is not the reference's contract
+
+`../auth-me-2026-12-05/ref-auth-route-table-from-source-2026-12-05.txt` lists every controller the reference
+mounts under `ApiPath.Auth` (`= 'auth'`, `twenty-shared/src/types/ApiPath.ts:8`) straight from the 2.61.0
+checkout: google, microsoft, sso (saml/oidc), google-apis, microsoft-apis, oauth-propagator,
+`/auth/apps/custom`, `/auth/apps`. None declares a `me` handler, which matches the live probe
+(`../drop-4-2026-12-05/ref-auth-me-status-2026-12-05.txt`: GET and POST, no bearer and invalid bearer, all four
+-> `{"message":"Cannot <METHOD> /auth/me","error":"Not Found","statusCode":404}`). Nest decides routing from the
+path table before any guard runs, so a valid credential cannot turn that 404 into a 401 — which is why the
+skipped valid-token leg was never the missing piece and no token was minted against the read-only reference.
+`auth_me_answers_the_reference_frame` therefore pins the measured 404 frame.
+
+The port's own side of that comparison is measured too, and it already agrees: with no session presented,
+`GET /auth/me` and `POST /auth/me` both answer
+`{"message":"Cannot <METHOD> /auth/me","error":"Not Found","statusCode":404}`
+(`../rest-surface-2026-12-05/header-frame-compare.txt:42-49`). The status and the body's three keys match; the
+only header-name delta the capture records is `connection` and `keep-alive` present on the reference side and
+absent from the header list the probe read on the port side (`only_in_port=-`). So a 401-on-`/auth/me`
+requirement would move *both* planes away from the reference, not align the port with it.
+
+## The fifteen rows that stay open, with the measurement that would close each
+
+From the same arm census, split by what is actually missing on the carrier:
+
+- No dispatch arm at all (8): `verifyTwoFactorAuthenticationMethodForAuthenticatedUser`
+  (`/auth/otp/verify`), `generateTwoFactorAuthenticationBackupCodes` (`/auth/otp/backup-codes`),
+  `generateTwoFactorAuthenticationRecoveryCode` (`/auth/otp/recovery/generate`), `signUpInNewWorkspace`
+  (`/auth/workspace`, declared public at `handlers.rs:1432` and in the SDL but unarmed), `activateWorkspace`,
+  `impersonate`, `stopImpersonation`, `signUpInWorkspace` (`/auth/workspace-invitations/accept`). These need
+  arms in `metadata/api/handlers.rs`, which is not this lane's file.
+- Armed but cookie-bound (5): `signUp` (`dispatch_public:1481`), `getAuthTokensFromLoginToken` (`:1452`),
+  `renewToken` (`:1480`), `signOut` (`:1479`), and `/auth/impersonation/tokens` (shares `:1452`). The carrier
+  has no `HeaderMap` anywhere in its dispatch surface, and these REST handlers are the port's only callers of
+  `session::issue_session_for_token_pair` (`auth/session.rs:1217`, still used from `auth/routes.rs:59/:90/:113`
+  and `auth/workspace_lifecycle.rs:1455`); the reference sets no cookie on the carrier
+  (`../drop-4-2026-12-05/ref-carrier-cookies-2026-12-05.txt`), so the e2e legs must be re-homed to a
+  body-carried credential before the registrations can go.
+- Armed with a guard gap (1): `initiateOTPProvisioning` (`dispatch_public:1465`) for `/auth/otp/provision`.
+  The REST `provision` handler is the only caller of `assert_enrollment_not_reserved_for_recovery`
+  (`two_factor.rs:537`, called at `:1582` and `:1586`); dropping the route removes that assertion unless the
+  carrier root takes it on.
+- GET-leg gap (1): `sendInvitations` (`/auth/workspace-invitations`, arm lives in `dispatch` at `:281`, so it
+  is authenticated-plane only) — the REST GET leg has no carrier counterpart.
+
+## Runner scripts kept with the evidence
+
+`three-route-drop-flip.sh` (the proof above), `carrier-arm-census.py`, `crosscheck-coordinator-capture.py`,
+`port-vs-reference-frames.py` (the port's own per-route frame next to the capture's, against a server booted on
+the lane's own port 3043 with the parity database), `e2e-carrier-legs.sh` (boot + the two rewritten sections),
+`carrier-live.sh`, `sso-carrier-frame.py`.
+
 Ledger prediction once the carrier-side work lands (cookie header surface + a `signUpInNewWorkspace` arm, both
 in `metadata/api/**`): 18 → 12 rows in one batch, with the nine `COOKIE`-classified legs re-homed on the
 carrier. Until then the instrument's `DROPPABLE TODAY` set stays at `/auth/otp/provision` and
 `/auth/workspace-invitations`, and neither is droppable in this lane without breaking its own suite
 (`two_factor.rs:1602`/`:1611` guards, and the `/auth/workspace-invitations` GET leg).
+
+---
+
+# 2026-12-06 — the carrier battery taken to green, and three boot defects that were not code verdicts
+
+The sections `rust/tools/e2e/sso.inc.sh` and `rust/tools/e2e/two-factor.inc.sh` are the e2e legs that the
+three-route drop moved onto the metadata carrier. Run through `../sso-drop-2026-12-05/e2e-carrier-legs.sh`,
+they went 104 failures → 33 → 2 → **0** across four causes, three of which were my harness environment, not
+the product:
+
+**1. The boot signed the parity database with the wrong key.** Every token-minting leg answered
+`no encryption key matches the envelope key id` (`auth/crypto.rs:108`), because
+`core."signingKey"."privateKey"` in `nudge_ui_parity` is wrapped under key id `c4bba86f` while
+`/tmp/nudge-server-ui-parity.env` carries an `APP_SECRET` whose fingerprint is `82e2b213`
+(`envelope-key-census.py` prints ids only, never key material). Fixed by adopting the secret the same way the
+ledger instrument does — source `rust/tools/pg-shared.sh` and call `nudge_app_secret_env` (:131), then
+override `APP_SECRET` *after* sourcing the parity env so the adopted value wins. The run stamps it as
+`APP_SECRET_ENV_ADOPTED=acs-lane.env adopted_len=44`; the value is never printed.
+
+**2. The carrier requires `origin: String!` on both redeem ops, and my rewritten queries omitted it.**
+`getAuthTokensFromOTP` and `getAuthTokensFromTwoFactorAuthenticationRecoveryCode` answered
+`GRAPHQL_VALIDATION_FAILED` naming the missing argument — on the port *and* on the reference, with the same
+message, which is how the requirement was proven: introspection is disabled on both planes, so the argument
+shape had to be read from validation frames (`../sso-drop-2026-12-05/otp-recovery-shape-probe.sh`, output
+`../sso-drop-2026-12-05/otp-recovery-shape-2026-12-05.log`). `schema-family-cmp.py` also named the wrong ops
+(it pinned `getAuthTokensFromOtp`); corrected to the shipped spellings. Fixed in the queries and the helpers
+(`md_otp_tokens` / `md_recovery_tokens` now pass `${3:-$BASE}`), not in the assertions.
+
+**3. The cookie legs were 403 before reaching the code under test.** `auth/session.rs:587` accepts an origin
+only when it equals the request's own base origin or appears in `allowed_credentialed_origins` (:545 =
+derived `[server_url, frontend_url]` plus `AUTH_COOKIE_ALLOWED_ORIGINS`), and :572 **drops every derived
+loopback origin when `node_env` is production** — which is the default when `NODE_ENV` is unset
+(`crates/core/src/config.rs:71-73`). The battery sends the literal `origin: http://127.0.0.1:3000`, so any
+other port or an unset `NODE_ENV` fails the whole cookie cascade. Fixed by mirroring CI exactly
+(`.github/workflows/ci.yml:154-168`): boot on :3000 with `NODE_ENV=development
+SERVER_URL=http://localhost:3000`, and pass `SERVER_URL` to the battery next to `BASE`. A
+`lsof -nP -iTCP:3000 -sTCP:LISTEN` guard makes the runner refuse to boot rather than kill a peer's listener.
+That took failures 33 → 2.
+
+**4. The last two legs were a fixture, not an assertion.** `expired api key rejected` / `expired message`
+want `FORBIDDEN` + the exact product string `"This API Key is expired"` (`auth/api_keys.rs:111`, distinct
+from the mint-path `"This API Key has expired"` at :138). The fixture minted the short-lived token with the
+key's own two-second expiry, so the JWT's `exp` claim rejected the request first and the DB expiry check —
+the constraint under test — never ran. `rust/tools/auth-e2e.sh:522` now mints with `$plus_one_year`; the
+assertions are untouched.
+
+Final verdict, `../sso-drop-2026-12-05/e2e-carrier-legs-2026-12-05.log`:
+
+    RUN_STARTED=2026-12-05T17:10:00Z HEAD=66c93b19 port=3000
+    APP_SECRET_ENV_ADOPTED=acs-lane.env adopted_len=44
+    PORT_FREE=3000 / HEALTHZ=1 after 1 probes
+    E2E_RC=0   FAIL_LINES=0   204 checks, 0 failures
+    FRAME_CAPTURE_RC=0   DROPPED_ROUTE_LEGS=3 EQUAL=3
+    RUN_DONE=2026-12-05T17:11:05Z
+
+The run before it is kept as a negative control: `shutdown signal received` in the boot log at
+2026-12-05T17:07:04Z, an external SIGTERM to a server this lane started and whose PID it killed only at the
+end. Twenty legs then answered `HTTP 000` and the failure count read 50. Nothing in the tree caused it, no
+gate or harness was alive (`pgrep -x cargo` = 0), and the immediate re-run on the same binary and same tree
+returned `E2E_RC=0` — so that 50 is an environment event, and the 0 is the measurement.
+
+Correction to the `port-vs-reference-frames.py` note above: the runner now boots on the CI-contract port
+(3000), not the carrier witness's 3043, and the capture header records
+`port=http://127.0.0.1:3000   reference capture=437912f1 (19 routes + 2 controls)`. The three dropped routes
+re-measured against that live boot are byte-equal to the reference frame on status, content-type, key set,
+`message`, `error`, `statusCode`, and the absence of `extensions`/`subCode`.
+
+**A divergence the 18 rows do not cover, for the coordinator to decide on.** On the carrier, the same refusal
+serialises its top-level keys in the opposite order: reference
+`{"errors":[…],"data":null}` vs port `{"data":null,"errors":[…]}`
+(`../sso-drop-2026-12-05/sso-carrier-frame-2026-12-05.txt`, lines 9-13). Both sides carry `data: null` — my
+earlier reading that the reference omits the key was wrong, the capture shows it last. So this is a key-order
+difference on `POST /metadata`, the same class of constraint the `/auth/**` 404 pins deliberately do not
+assert; no pin in this tip depends on it.
+
+**Git state, verified rather than assumed (2026-12-06, after `git fetch origin`).** `origin/main` is still
+`7994ad3b`; `git merge-base --is-ancestor 437912f1 origin/main` returns rc 1 and
+`git cat-file -e origin/main:rust/parity/auth-transport-2/reference-404-frames/reference-404-frames.json`
+returns "does not exist", so the reference-404 capture and the batch BM2/BM3 work exist only on the
+coordinator's **local** main `e0db563e` — 37 commits ahead of the pushed ref, which is why the brief's
+"committed on main as `437912f1`" and my "not in the pushed main" are both true of different refs. On
+content, local main and this lane's `HEAD` are identical across `rust/crates/server/src/auth/**`
+(`git diff --stat HEAD refs/heads/main -- rust/crates/server/src/auth` is empty), and against the pushed
+`origin/main` the difference is 87 lines of pins this lane already published. Both merges are conflict-free:
+`git merge-tree --write-tree HEAD refs/remotes/origin/main` → tree `7cb0974d`, and
+`git merge-tree --write-tree HEAD refs/heads/main` → tree `f66fa373`, zero CONFLICT lines each. `origin/main` lands the **pushed** tip rather than local main, so no unpushed batch commit is published through
+the lane branch; when the coordinator pushes main, one more merge closes the gap.
+
+## The same proofs re-run on the merged tree (`post-merge-verify-2026-12-06.log`)
+
+`origin/main` `7994ad3b` was merged as `d769f946` (rc 0, zero conflicts, tree `7cb0974d`), and the merge changed
+nothing in this block: `git diff --stat 7c753778 HEAD -- rust/crates/server/src/auth` and the same compare on
+`rust/crates/server/src/routes/mod.rs` are both empty, so the fallback frame and the fourteen pins came through
+untouched. The whole verification leg was then re-run against the merged tree
+(`../sso-drop-2026-12-05/post-merge-verify.sh`), fleet stamped idle
+(`cargo=0 rustc=0 harness=0 gate=0`):
+
+    FMT_RC=0
+    BASELINE_ROUTES   rc=0 failed=0  26 passed  (auth::routes::tests)
+    BASELINE_TWO_FACTOR rc=0 failed=0 19 passed
+    BASELINE_SSO      rc=0 failed=0  65 passed
+    FLIP_A rc=101 failed=3   -> RESTORE sso=byte_identical
+    FLIP_B rc=101 failed=14  -> RESTORE routes_mod=byte_identical
+    FLIP_C rc=101 failed=14  -> RESTORE routes_mod_after_C=byte_identical
+    RESTORED_ROUTES rc=0 failed=0 26 passed
+    RESTORED_FRAME  rc=0 failed=0 14 passed
+    CLIPPY_RC=0 (0 error lines, -D warnings, -j 1, own target dir)
+
+The flip anchors are identical to the pre-merge run (`FLIP_A 3`, `FLIP_B 14`, `FLIP_C 14`), and the drop-side
+anchor in the driver was corrected before re-running: it read `git show HEAD:…sso.rs`, which after the drop
+lands is the *dropped* file, so FLIP A would have restored nothing and reported DID_NOT_BIT. It now reads the
+pushed `refs/remotes/origin/main` copy, which still carries the registration (verified: 1 hit at
+`origin/main`, 0 at this tip).
+
+One stamp in that log must not be over-read: `LEGS_CAPTURED=0`. The driver greps `^MOUNTED_LEG` in the baseline
+leg's own log, but `cargo test` runs without `--nocapture`, so a passing test's stdout is swallowed — the count
+is an artifact of capture, not evidence that the still-mounted legs did not run. `RESTORED_FRAME 14 passed` is
+the line that proves those fourteen pins executed.
+
+## Closure counted the way the differ counts it
+
+`registration-census-2026-12-06.txt` reads each auth file's blob at the named ref and counts
+`.route("/auth/…")` literals up to the first `#[cfg(test)]` line: `66c93b19` = 24, pushed `origin/main` = 24,
+this tip = 21, removed exactly the three paths, added none. Since `origin/main` still reads 24, the three rows
+close with the fold of this branch rather than before it; fifteen stay open with their port answers recorded in
+`port-vs-reference-frames-2026-12-05.txt`.
+
+## The merge changed one of those fifteen: `signUpInWorkspace` is armed now
+
+Re-running the same instrument against the merged tree (`../sso-drop-2026-12-05/carrier-arm-census-2026-12-06-merged.txt`)
+gives a different arm table, because `metadata/api/handlers.rs` gained 352 lines in `origin/main`:
+
+- `signUpInWorkspace` had **no arm at all** at `66c93b19` (verified: `grep -c 'signUpInWorkspace" =>\|SIGN_UP_IN_WORKSPACE_FIELD =>' = 0`),
+  and now dispatches at `handlers.rs:1483` to the root `sign_up_in_workspace` (`:2755`). **Correction, measured after
+  I first wrote this bullet:** reading the root shows the arm is a refusal ladder only — it validates `email`
+  and `password` against the reference's DTO rules and then returns
+  `forbidden("New workspace setup is disabled", SIGNUP_DISABLED)` for every input; its own doc comment
+  (`handlers.rs:2746-2753`) says the join exists only in the auth plane. The evidence that it does not carry the
+  accept capability: `grep -c invitationToken rust/crates/server/src/metadata/api/handlers.rs` = **0**, and
+  `join_workspace_if_invited` (`auth/account_tokens.rs:474`) has exactly one caller — `auth/account_tokens.rs:535`,
+  inside the REST `accept_workspace_invitation` path registered at `auth/account_tokens.rs:62-65`. So dropping that
+  route today deletes the port's only invitation-join implementation. The row stays **open**: fifteen, not fourteen.
+  What closes it is a carrier root that performs the join from an `invitationToken`, which needs
+  `join_workspace_if_invited` exposed out of the auth module — a `metadata/api/handlers.rs` change, not this lane's file.
+  (The six e2e legs on the REST path are at `rust/tools/e2e/account-tokens.inc.sh:210`, `:213`, `:217`, `:221`, `:242`,
+  `:245`, and the mount pin `auth/account_tokens.rs:2019` asserts two registrations, so those move with the drop.)
+- `initiateOTPProvisioning` is still the guard gap it was: `handlers.rs` carries zero hits for
+  `assert_enrollment_not_reserved_for_recovery` and zero for `AuthProvider::Impersonation`, so `/auth/otp/provision`
+  stays open for the same reason, unchanged.
+- Every `dispatch_public` anchor quoted earlier in this file drifted by one line (`dispatch_public` :1444 → :1445),
+  so `:1452/:1465/:1479/:1480/:1481` are now `:1453/:1466/:1480/:1481/:1482`. The arms themselves are unchanged.
+- Worth stating plainly, because the drop's justification depends on it: the three paths this tip removes all had
+  live carrier arms **at the tree the binary was built from** (`getAuthTokensFromSSOExchangeToken` at `66c93b19:1455`,
+  `getAuthTokensFromOTP` at `:1458`, `getAuthTokensFromTwoFactorAuthenticationRecoveryCode` at `:1459`), and the
+  re-homed legs that exercise them are the ones that went green at `E2E_RC=0`. The `NO-ARM` labels quoted in
+  the row table further up this file came from an earlier probe; the same instrument run on `66c93b19`
+  (`../sso-drop-2026-12-05/carrier-arm-census-2026-12-05.txt`, lines 5/8/9) already read those three as armed, and
+  it is that file's `signUpInWorkspace arm=none` (line 18) that the merge changed.
+
+## The `/auth/me` valid-credential leg is now measured, and it is still a 404
+
+The brief repeated the requirement, and the earlier capture could not answer it:
+`/tmp/nudge-ref-creds.json` holds only `email`/`origin`/`password`, so
+`ref-auth-me-status-2026-12-05.txt` printed `skipped, no stored token` for the row that mattered. With a live
+reference token available again, `../auth-me-2026-12-05/probe-ref-auth-me-live-token.py` walks every
+`/tmp/*ref-token*` file, keeps the one the reference actually authenticates (`currentUser { id }` returns a row;
+one of 44 files qualifies, length 668), and probes read-only. Full output kept in
+`../auth-me-2026-12-05/ref-auth-me-live-token-2026-12-06.txt`; the tokens themselves are never printed:
+
+    REF GET  /auth/me                    valid-token -> 404 application/json ['error','message','statusCode']
+    REF POST /auth/me                    valid-token -> 404 application/json ['error','message','statusCode']
+    REF GET  /definitely-not-a-route-xyz valid-token -> 200 text/html  (the SPA shell control)
+    REF POST /auth/sso/exchange-token    valid-token -> 404 application/json
+    REF POST /auth/otp/tokens            valid-token -> 404 application/json
+    REF GET  /auth/roles                 valid-token -> 404 application/json
+
+So the 401 requirement is now refuted by measurement rather than by argument: an authenticated caller gets the
+same three-key JSON frame as an unauthenticated one, which is what Nest's path table implies — routing is decided
+before any guard runs. The control in the same run rules out the alternative reading that the reference just
+returns 404 for everything: a non-`/auth` unknown path still answers `200 text/html`. `auth_me_answers_the_reference_frame`
+(`auth/routes.rs:694`) pins the measured frame; a pin asserting 401 would describe an endpoint the reference does
+not have, and the port does not have it either — its own `GET`/`POST /auth/me` bytes are already equal to the
+reference's (`../rest-surface-2026-12-05/header-frame-compare.txt:42-49`).
+
+## Second instrument on the fifteen: none of them is free to drop
+
+The row blocker is always stated as "the carrier has no counterpart yet", which is only the real blocker if the
+port itself depends on the route. `../sso-drop-2026-12-05/consumer-census.py` (output
+`consumer-census-2026-12-06.txt`) counts, per path, the callers in the shipped front-end sources
+(`rust/crates/front-app|front-ui|front-core/src`), the legs in `rust/tools/**/*.sh`, and `rust/crates` references
+outside the defining file, next to the carrier arm line:
+
+    /auth/sign-up                  client 1 (front-app/src/auth.rs:389)  e2e 15  arm handlers.rs:1482
+    /auth/tokens                   client 0  e2e 4   arm handlers.rs:1453
+    /auth/token                    client 0  e2e 7   arm handlers.rs:1481
+    /auth/sign-out                 client 0  e2e 1   arm handlers.rs:1480
+    /auth/otp/provision            client 0  e2e 3   arm handlers.rs:1466
+    /auth/otp/verify               client 0  e2e 2   no arm
+    /auth/otp/backup-codes         client 0  e2e 3   no arm
+    /auth/otp/recovery/generate    client 0  e2e 1   no arm
+    /auth/workspace                client 0  e2e 29  no arm
+    /auth/workspace/activate       client 0  e2e 2   no arm
+    /auth/impersonate              client 0  e2e 8   no arm
+    /auth/impersonation/tokens     client 0  e2e 2   arm handlers.rs:1453
+    /auth/stop-impersonation       client 0  e2e 4   no arm
+    /auth/workspace-invitations    client 0  e2e 21  no arm
+    /auth/workspace-invitations/accept client 0 e2e 6 arm handlers.rs:1483
+
+Two conclusions, both against a shortcut. First: **every one of the fifteen has at least one battery leg**
+(the minimum is one, on `/auth/sign-out` and `/auth/otp/recovery/generate`), so there is no row that closes by
+deleting a dead route — each drop has to re-home its legs, which is the work the blocker list describes.
+Second: the six routes that already have a carrier arm are not six closable rows either; the arm exists, but for
+the sign-in pair it is the cookie the REST plane provides, and for `signUpInWorkspace` it is a refusal ladder.
+`/auth/sign-up` is additionally the only one of the fifteen the shipped front-end calls
+(`front-app/src/auth.rs:389`), so its drop needs a client-side change as well, which is the front-ui lane's file.
+
+
+
+

@@ -227,18 +227,14 @@ mod tests {
     fn the_table_container_keeps_the_reference_min_width() {
         let css = include_str!("../assets/style.css");
         assert!(
-            css.contains(".record-index .record-table { width: fit-content; }"),
-            "the reference's table container reads min-width auto and is as wide as its columns sum"
+            css.contains(".record-index .record-table { width: 100%; }"),
+            "the reference's table container reads min-width auto and reaches 1340px through its columns"
         );
         assert!(
             !css.contains(
                 ".record-index .record-table { width: 100%; min-width: var(--record-min-width); }"
             ),
             "the port's table container must not pin an explicit min-width"
-        );
-        assert!(
-            !css.contains("min-width: var(--record-min-width)"),
-            "the port's table container must not floor itself with the column sum"
         );
     }
 

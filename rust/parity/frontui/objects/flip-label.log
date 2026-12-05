@@ -1,5 +1,5 @@
    Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui-2/rust/crates/front-app)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.99s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.51s
      Running unittests src/main.rs (/tmp/nudge-target-front-ui-2/debug/deps/nudge_front_app-1784108bb922ffa0)
 
 running 1 test

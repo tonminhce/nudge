@@ -1,0 +1,29 @@
+APP_SECRET_ENV_ADOPTED=acs-lane.env
+BOOT_PID=83542
+HEALTHZ=1 after 0 probes
+=== literals the suite posts ===
+   {"query":"mutation($loginToken: String!, $otp: String!) { getAuthTokensFromOTP(loginToken: $loginToken, otp: $otp) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } } }","variables":{"loginToke
+   {"query":"mutation($loginToken: String!, $recoveryCode: String!) { getAuthTokensFromTwoFactorAuthenticationRecoveryCode(loginToken: $loginToken, recoveryCode: $recoveryCode) { tokens { accessOrWorkspaceAgnosticToken { to
+   {"query":"mutation($ssoExchangeToken: String!) { getAuthTokensFromSSOExchangeToken(ssoExchangeToken: $ssoExchangeToken) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } } }","variables":{"ssoE
+=== port ===
+  getAuthTokensFromOTP  http=200 errcode=GRAPHQL_VALIDATION_FAILED subcode=
+     {"errors":[{"message":"Field \"getAuthTokensFromOTP\" argument \"origin\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":49}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+
+  recoveryCode tokens   http=200 errcode=GRAPHQL_VALIDATION_FAILED subcode=
+     {"errors":[{"message":"Field \"getAuthTokensFromTwoFactorAuthenticationRecoveryCode\" argument \"origin\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":58}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+
+  ssoExchangeToken      http=200 errcode=BAD_USER_INPUT subcode=INVALID_INPUT
+     {"data":null,"errors":[{"message":"Invalid SSO exchange token","extensions":{"subCode":"INVALID_INPUT","userFriendlyMessage":"Authentication failed, please sign in again.","code":"BAD_USER_INPUT"}}]}
+
+=== reference ===
+  getAuthTokensFromOTP  http=200 errcode=GRAPHQL_VALIDATION_FAILED subcode=
+     {"errors":[{"message":"Field \"getAuthTokensFromOTP\" argument \"origin\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":49}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+
+  recoveryCode tokens   http=200 errcode=GRAPHQL_VALIDATION_FAILED subcode=
+     {"errors":[{"message":"Field \"getAuthTokensFromTwoFactorAuthenticationRecoveryCode\" argument \"origin\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":58}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+
+  ssoExchangeToken      http=200 errcode=BAD_USER_INPUT subcode=INVALID_INPUT
+     {"errors":[{"message":"Invalid SSO exchange token","extensions":{"subCode":"INVALID_INPUT","userFriendlyMessage":"Authentication failed, please sign in again.","code":"BAD_USER_INPUT"}}],"data":null}
+
+KILLED_BOOT_PID=83542
+RUN_DONE=2026-12-05T17:01:51Z

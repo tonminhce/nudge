@@ -6920,12 +6920,12 @@ recorded in the batch AS verdict (`rust/parity/batch-as/gate-2026-12-04-round1/G
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-05-cec5f26e-seeded, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-05-18c504d4-seeded, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **18** (18 API divergences, 0 data-derived), collapsed into **18 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-cec5f26e-seeded.json`.
+Rows: **15** (15 API divergences, 0 data-derived), collapsed into **15 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-18c504d4-seeded.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6942,7 +6942,7 @@ Enum declarations: `metadata` 110/110 compared enums identical (0 row(s)), `core
 Enum deprecation: each reference `ENUM` value is also introspected for `isDeprecated`/`deprecationReason`, and a deprecated value is its own row pair (`enum-value-deprecated`, `enum-value-deprecation-reason`) rather than being folded into the name-set diff - so an `enum-value-missing` on a value the reference hides from the default (non-deprecated) view no longer reads as a live-value gap on its own. `metadata` plane: 1 deprecated reference value(s), 0 row(s), `core` plane: 0 deprecated reference value(s), 0 row(s). Both planes now supply a port half: the `/metadata` leg reads `ENUM_VALUE_DEPRECATIONS` (`&[(&str, &str, &str)]`, rust/crates/server/src/metadata/api/selection.rs:7796) as a source declaration because the plane serves no introspection, and the core leg introspects the running port; a value both sides mark deprecated with the same reason is parity and emits nothing, so the rows that survive name a divergence (port omits it / declares it live / different reason). Residual: that registry has no production caller - `enum_values_view`/`enum_value_projection` are reached only from the `selection.rs` tests, and the `/metadata` responder still projects `enum_values_of`, so nothing about deprecation is served on the wire yet.
 Deprecation contract beyond ENUM values: the same `isDeprecated`/`deprecationReason` pair is now scored on the four other member classes, one row per divergent (type, member) pair - `field-deprecated`, `root-field-deprecated`, `argument-deprecated`, `input-field-deprecated`. Divergent means the flags differ, or both sides mark it deprecated with different reasons. A member present on only one side gets no deprecation row here, because a name-set leg files that gap already; the measured exception is a deprecated member whose enclosing type appears in no row of the run at all, which would otherwise pass silently, so it gets a `deprecation-unmeasurable` marker naming the type. 0 deprecation row(s) plus 0 `deprecation-unmeasurable` marker row(s) survive this run. `metadata` plane: field 30/30 scored (0 row(s)), rootField 11/11 scored (0 row(s)), argument 1/1 scored (0 row(s)), inputField 8/8 scored (0 row(s)), 50 reference-deprecated member(s) over the four classes, 0 row(s), 0 unmeasurable marker row(s) of which 0 name a type no other leg filed; both halves introspected, `core` plane: field 1/1 scored (0 row(s)), rootField 0/0 scored (0 row(s)), argument 0/0 scored (0 row(s)), inputField 3/3 scored (0 row(s)), 4 reference-deprecated member(s) over the four classes, 0 row(s), 0 unmeasurable marker row(s) of which 0 name a type no other leg filed; both halves introspected. The reference publishes 51 deprecations on `/metadata` and 4 on core `/graphql` (the live capture is rust/parity/deprecation/reference-live-2026-12-03.json); the single `/metadata` enum value among them belongs to the enum leg, so these four classes cover the other 50 there. On core all 4 are in scope: `RichText.blocknote` and `RichTextFilterInput.blocknote` exist only on the reference and the two port input fields carry the reference's reason verbatim, so core emits 0 deprecation rows and only its 2 type-absent markers.
 
-REST surface: 101 routes parsed from the pinned upstream controllers (36 of them take a path parameter), 89 routes the port registers (20 templated), 51 paths probed. Both legs are behaviour-based, not declaration diffs: a port-only path is re-probed on the reference with every HTTP method the port registers (a Nest `@Post` controller answers 404 to GET, so GET alone is not evidence of absence) and drops out as soon as a method reaches a handler; a reference-declared path is probed live on the port and resolved when a specific handler answers it. 30 `/rest/metadata/*` paths the server builds with `format!` over entities::SPECS (`rust/crates/server/src/rest_metadata/mod.rs:55`) — invisible to a literal `.route("...")` scan — are matched statically and confirmed by the live probe. Axum `{param}` and Nest `:param` spellings compare as the same segment, so 19 templated pairs count as parity without a probe; a GET probe on a templated path would have to invent identifiers, so those rows stay declaration-only. Upstream `*` wildcard mounts are not named paths, so they stay out of the paired diff but are recorded (17 mounts under `/files/application-registrations`, `/public-assets`, `/rest`, `/rest/batch`, `/s`) because the reference serves any path below them. A verb decorator listing several paths is now read in full: 7 alias path(s) the first-literal reader dropped are back in the reference denominator, including `/webhooks/cloudflare`, which was previously mis-paired as a port extra. After resolution 18 `route-extra` and 0 `route-missing` rows survive as genuine divergence; 0 extras cleared because a reference handler answered the port's own method, and 32 paths cleared as dispatcher/live-served, i.e. instrument artifacts rather than gaps.
+REST surface: 101 routes parsed from the pinned upstream controllers (36 of them take a path parameter), 86 routes the port registers (20 templated), 48 paths probed. Both legs are behaviour-based, not declaration diffs: a port-only path is re-probed on the reference with every HTTP method the port registers (a Nest `@Post` controller answers 404 to GET, so GET alone is not evidence of absence) and drops out as soon as a method reaches a handler; a reference-declared path is probed live on the port and resolved when a specific handler answers it. 30 `/rest/metadata/*` paths the server builds with `format!` over entities::SPECS (`rust/crates/server/src/rest_metadata/mod.rs:55`) — invisible to a literal `.route("...")` scan — are matched statically and confirmed by the live probe. Axum `{param}` and Nest `:param` spellings compare as the same segment, so 19 templated pairs count as parity without a probe; a GET probe on a templated path would have to invent identifiers, so those rows stay declaration-only. Upstream `*` wildcard mounts are not named paths, so they stay out of the paired diff but are recorded (17 mounts under `/files/application-registrations`, `/public-assets`, `/rest`, `/rest/batch`, `/s`) because the reference serves any path below them. A verb decorator listing several paths is now read in full: 7 alias path(s) the first-literal reader dropped are back in the reference denominator, including `/webhooks/cloudflare`, which was previously mis-paired as a port extra. After resolution 15 `route-extra` and 0 `route-missing` rows survive as genuine divergence; 0 extras cleared because a reference handler answered the port's own method, and 32 paths cleared as dispatcher/live-served, i.e. instrument artifacts rather than gaps.
 
 How far the route counts can be trusted: the reference denominator is a scan of controller decorators, and this run recovered 7 paths that scan missed by reading only the first decorator literal plus 0 paths (-) that no decorator declares at all but the reference demonstrably serves, so a `route-extra` row means "no upstream controller declares this AND the running reference cannot route it with any method the port registers", which is a claim about behaviour. A `route-missing` row is weaker: 19 reference paths already live under the reference's own wildcard mounts, and both sides' record dispatchers answer unregistered paths, so those rows say the port's handler refused the probe, not that the route is unreachable. 0 path(s) answered with no body on every method and are counted as inconclusive instead of divergence, because a 204 preflight and an unroutable HEAD both carry zero bytes and prove nothing either way.
 
@@ -6960,13 +6960,10 @@ Error battery: 47 cases executed across both planes, 0 differ. Every mutation ca
 | rest | route-extra | rest-route-extra | reference cannot route /auth/tokens for any method the port  | port registers /auth/tokens (post) | `rust/crates/server/src/auth/routes.rs:19` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/token for any method the port r | port registers /auth/token (post) | `rust/crates/server/src/auth/routes.rs:20` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/sign-out for any method the por | port registers /auth/sign-out (post) | `rust/crates/server/src/auth/routes.rs:21` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/sso/exchange-token for any meth | port registers /auth/sso/exchange-token (post) | `rust/crates/server/src/auth/sso.rs:135` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/provision for any method th | port registers /auth/otp/provision (post) | `rust/crates/server/src/auth/two_factor.rs:1782` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/verify for any method the p | port registers /auth/otp/verify (post) | `rust/crates/server/src/auth/two_factor.rs:1783` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/tokens for any method the p | port registers /auth/otp/tokens (post) | `rust/crates/server/src/auth/two_factor.rs:1784` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/recovery/tokens for any met | port registers /auth/otp/recovery/tokens (post) | `rust/crates/server/src/auth/two_factor.rs:1785` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/backup-codes for any method | port registers /auth/otp/backup-codes (post) | `rust/crates/server/src/auth/two_factor.rs:1786` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
-| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/recovery/generate for any m | port registers /auth/otp/recovery/generate (post) | `rust/crates/server/src/auth/two_factor.rs:1787` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/provision for any method th | port registers /auth/otp/provision (post) | `rust/crates/server/src/auth/two_factor.rs:1655` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/verify for any method the p | port registers /auth/otp/verify (post) | `rust/crates/server/src/auth/two_factor.rs:1656` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/backup-codes for any method | port registers /auth/otp/backup-codes (post) | `rust/crates/server/src/auth/two_factor.rs:1657` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/recovery/generate for any m | port registers /auth/otp/recovery/generate (post) | `rust/crates/server/src/auth/two_factor.rs:1658` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/workspace for any method the po | port registers /auth/workspace (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1577` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/workspace/activate for any meth | port registers /auth/workspace/activate (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1578` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/impersonate for any method the  | port registers /auth/impersonate (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1579` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
@@ -6977,7 +6974,7 @@ Known rows carried from earlier lanes, now measured:
 
 - **flat preference aliases** (0 rows):  are served on the port's `User` where the reference serves them on `workspaceMember`; emitted at `-`. The front-end still reads the flat shape, so they are admitted rather than deleted.
 - **chart-data error envelope** (0 rows): the HTTP status matches on both planes, so the earlier "400 vs 200" row is measured differently now — the port answers - where the reference answers -, and returns a payload where the reference returns none.
-- **port-only REST routes** (18 rows): `/auth/impersonate`, `/auth/impersonation/tokens`, `/auth/otp/backup-codes`, `/auth/otp/provision`, `/auth/otp/recovery/generate`, `/auth/otp/recovery/tokens` (+12 more) have no upstream controller and stay un-routed by the reference for every method the port registers (`cannot route` on each), anchored per row at its own registration. The extra-route leg now probes with the port's own methods, so the 0 path(s) previously claimed as extras did resolve to a live reference handler (e.g. a POST-only webhook controller that 404s to GET) and are no longer emitted.
+- **port-only REST routes** (15 rows): `/auth/impersonate`, `/auth/impersonation/tokens`, `/auth/otp/backup-codes`, `/auth/otp/provision`, `/auth/otp/recovery/generate`, `/auth/otp/verify` (+9 more) have no upstream controller and stay un-routed by the reference for every method the port registers (`cannot route` on each), anchored per row at its own registration. The extra-route leg now probes with the port's own methods, so the 0 path(s) previously claimed as extras did resolve to a live reference handler (e.g. a POST-only webhook controller that 404s to GET) and are no longer emitted.
 - **route-missing resolved by the port's own behaviour** (32 rows): the reference declares these paths and the port serves them, but a literal `.route("...")` scan missed them because they are built at run time — 30 via the `/rest/metadata` dispatcher (`rust/crates/server/src/rest_metadata/mod.rs:55`, format!-registered over entities::SPECS) and the rest by a live handler answering the probe. A path clears only when its answer matches the reference's on status (exact for an error pair, 2xx-class for a success pair) and on the top-level envelope keys visible in the probed head, and only while the neutral sibling control agrees: control `/rest/companies` agrees (json[data,pageInfo,totalCount]). Presence of a port answer alone proves nothing, because the `/rest/{*path}` record dispatcher answers any path.
 - **dispatch answers that did not clear** (0 rows): none on this run. These paths are back in the `route-missing` count: the port's handler ran, but its status or envelope is not the reference's, which is the signature of the record dispatcher swallowing a path the reference declares as its own route (#251 for the last-segment identifier rule). A diverging control also lands here, since the fixture cannot prove agreement either way.
 - **reference paths the reference refuses** (0 rows): none on this run. A harvested decorator whose live answer is the framework's cannot-route or the SPA shell cannot support a `route-missing` claim about the port, so the row is filed against the collector at `rust/tools/api-surface-diff.py:7279` as a measurement gap instead. This is the shape the #253 phantom took: the scan filed `/file` while the reference answered `Cannot GET /file`.
@@ -8247,6 +8244,225 @@ five commits after `9b0c5ca1` are evidence-only (`7b1867da` adds captures, `b712
 capture, `a3beba77` the created-by/command-menu capture, `6d7612e6` a two-line clippy fix that removes two
 `Copy` callback clones with no markup change); the suite has **not** been re-run on `7b1867da`, so the
 recorded rc belongs to `9b0c5ca1` and is labelled as such.
+### CC-14/CC-15 closed on the port side: an unlisted `/settings/<slug>` now renders the not-found card instead of rewriting the URL
+
+The two blocks above settle the reference half (the reference ships no workflows / ai-templates / roles
+screen — every one of those slugs answers the same 1142-node / 589-tag / 2256-character not-found page, no
+headings, and keeps the requested URL) and name the surviving row (the port rewrote the URL to the first
+permitted section instead). This block is that row being closed, with the port measured on the same probe in
+the same round.
+
+`settings-sections/run-port-settings-slugs.sh` boots the lane's own server on :3093, mints a token with
+`rust/tools/mint-port-token.py`, and captures every slug on **both** sides inside one round — the reference
+re-captured rather than reused, because the fallback shape embeds a record index and a row-count drift
+between two capture times would show up as a fake divergence. `score-slugs.py` then prints one aligned table.
+Probe identical to the reference half: `CAPTURE_MODE=html`, `CAPTURE_ROOT_EXPR=document.body`,
+`CAPTURE_SKIP_CLICK=1`, `/settings/profile` kept as the working control.
+
+| route | side | href after settle | `<` | `<[a-z]` | innerText | not-found copy | h1/h2/h3 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `/settings/workflows` | reference | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `/settings/ai-templates` | reference | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `/settings/emails` | reference | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `/settings/roles` | reference | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `/settings/zz-not-a-section` | reference | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `/settings` | reference | unchanged | 518 | 260 | 171 | no | 0 |
+| `/settings/profile` (**control**) | reference | unchanged | 1197 | 613 | 4000 (cap) | no | 6 |
+| `/settings/workflows` | port, **before** the fix | **`/settings/profile`** | 738 | 337 | 825 | no | 8 |
+| `/settings/workflows` | port, after | unchanged | 539 | 245 | 335 | yes | 0 |
+| `/settings/ai-templates` | port, after | unchanged | 539 | 245 | 335 | yes | 0 |
+| `/settings/emails` | port, after | unchanged | 539 | 245 | 335 | yes | 0 |
+| `/settings/zz-not-a-section` | port, after | unchanged | 539 | 245 | 344 | yes | 0 |
+| `/settings/roles` | port, after | unchanged | 716 | 325 | 380 | no | 2 (`Roles`, `All roles`) |
+| `/settings` | port, after | **`/settings/profile`** | 738 | 337 | 825 | no | 8 |
+| `/settings/profile` (**control**) | port, after | unchanged | 738 | 337 | 825 | no | 8 |
+
+Served-bundle stamps for that round: `DIST=rust/crates/front-app/dist/style-bd62a87801a1bff9.css
+skew_min=0 src=2026-12-05 23:30:40 dist=2026-12-05 23:43:10`, `SERVED_BUNDLE_STALE=0`.
+
+What changed in the product, and where:
+
+- `resolve_settings_section` (`front-app/src/settings.rs:104`) returns `Option<SettingsSection>`: an empty
+  rest still yields the first permitted section, a non-empty rest yields `parse_settings_section(rest)`
+  filtered by `section_allowed` with **no substitute**.
+- the redirect effect (`settings.rs:326-331`) navigates only when a section actually resolved, so a cold
+  visit to `/settings/workflows` keeps its URL.
+- `current_section` is the resolver (`settings.rs:344-348`); the new `unresolvable_leaf` closure sits at
+  `settings.rs:350`; the content branch `} else if unresolvable_leaf() { NotFoundPage().into_any() }` is at
+  `settings.rs:504-505`, between the permitted-section render and the `Opening settings...` loading state, so
+  the nav stays and only the content area becomes the card. `use crate::pages::NotFoundPage;` is the import.
+
+Two pins, one contract and one shape:
+`a_denied_or_unknown_leaf_resolves_to_no_section_and_bare_settings_to_the_first_allowed` replaces
+`invalid_and_denied_leaves_fall_back_to_the_first_allowed_section` (which asserted `missing` → `Profile`) with
+seven legs — `missing` → `None`, denied `members` → `None`, permitted `developers` → `Some(Developers)`,
+`permissions=None` + `members` → `None`, `""` → `Some(Profile)`, `"/"` → `Some(Profile)`, permitted `roles` →
+`Some(Roles)`. `an_unresolved_settings_leaf_renders_the_not_found_card` is a source-shape pin over the product
+half of the file (`include_str!` sliced at `#[cfg(test)]`): the branch appears once, `NotFoundPage().into_any()`
+once, the closure definition once, and the old `unwrap_or(SettingsSection::Experience)` substitution is gone.
+
+```
+TIP=4c3fda93 SRC_MTIME=2026-12-05 23:43:04
+baseline  rc=0   running=1 results=1 passed=35 failed=0
+FLIP1_LANDED   or_else_now=1
+flip1     rc=101 running=1 results=1 passed=0  failed=1
+   settings::tests::a_denied_or_unknown_leaf_resolves_to_no_section_and_bare_settings_to_the_first_allowed ... FAILED
+RESTORE1_BYTE_IDENTICAL=1
+FLIP2_LANDED   branch_now=1
+flip2     rc=101 running=1 results=1 passed=0  failed=1
+   settings::tests::an_unresolved_settings_leaf_renders_the_not_found_card ... FAILED
+RESTORE2_BYTE_IDENTICAL=1
+restored  rc=0   running=1 results=1 passed=35 failed=0
+```
+
+`cargo fmt --all --check` and `cargo clippy -j 1 -p nudge-front-app --all-targets -- -D warnings` both read 0
+on the tip with these edits in the tree
+(`/tmp/fui-bm2-clippy.log`).
+
+The first flip run of `flip-settings-leaf.sh` recorded `flip2 rc=0` and that leg was **not** a proof: the
+flip asserted `s.count(old) == 1` on a literal that occurs twice in the file (once in the branch, once inside
+the pin that reads it), the assert threw before writing, and the leg went green on an untouched file. The
+driver now partitions at `#[cfg(test)]` and asserts on the product half only. A non-landing edit is an
+instrument event, not a result.
+
+The wording matters for the ledger: the 2256-character page is **not** a 404 status page and **not** the
+people table. It is the reference's in-app not-found card (`Off the beaten path` / `The page you're seeking is
+either gone or never was. Let's get you back on track` / `Back to content`) mounted over a second
+`<div data-page-surface="main">` holding the **Companies** index (`All Companies · 599`). `[role=row]` reads 0
+on every route on both sides, so that index is not expressed in the row-role markup the record-index pins use.
+
+`/settings/roles` is a separate row, and it is data rather than routing. Both sides were queried read-only on
+`infra-db-1`: the reference's capture account resolves to the **Admin** role with **zero** rows in
+`core."rolePermissionFlag"` across the whole database (its `core."permissionFlag"` has 27 distinct keys
+including one `ROLES`), while the port's `nudge_ui_parity` carries 148 role-grant rows and 131 `ROLES` flag
+rows, so the port's parity-workspace role is granted `ROLES` and `SettingsSection::Roles =>
+Some(PermissionFlag::Roles)` (`front-core/src/access_context.rs:315`) lets the leaf resolve. That is why the
+port renders `Roles` / `All roles` where the reference falls back. The port's *code* path for a denied leaf is
+now the reference's (the `denied members → None` leg of the contract test), so nothing here needs a
+`SettingsSection` variant; closing the roles row itself needs the two `currentUser.permissions` payloads
+compared, which is a metadata read, not a DOM measurement.
+
+Caveats: `html` is sliced at 60000 characters by the capture harness and `innerText` capped at 4000
+(`rust/tools/capture-show-page.mjs:243-244`), so `nodes<` / `nodes<[a-z]` are counts within the slice and the
+reference's profile row is capped while the port's is not. The two sides' settings screens are not
+node-for-node comparable — the port's Profile renders 738 nodes where the reference renders 1197 — and that
+profile-shape gap is its own open item, not something this row closes.
+
+The scored artifacts for that round are the `port-settings-<slug>.json` / `.log` files and the `ref2-` pair for
+each slug. Seven screenshots in that directory were byte-identical duplicates of another slug's capture and
+were removed rather than committed — four of the five `ref2-` shots all hashed to `23b3f6d9` (the reference
+renders one page for every slug, which is the finding), and the port's `ai-templates` / `emails` shots hashed to
+the `workflows` one while `root` hashed to `profile` (the bare route renders the section it redirects to). The
+four retained port shots and the three retained `ref2-` shots are those distinct bytes.
+### CC-13's command-menu/search tabindex leg, closed on the attribute the instrument reads (front-ui lane, 2026-12-05)
+
+`drag-handle/run-dragfocus2.sh` ran twice: once on the 23:43 bundle (the round that found the delta) and once
+after the source fix and `sh rust/tools/build-frontend.sh` (bundle `style-bd62a87801a1bff9.css`,
+`skew_min=0 src=2026-12-05 23:30:40 dist=2026-12-05 23:58:34`, `SERVED_BUNDLE_STALE=0`). One navigation per
+side, the same selectors, `/objects/people`.
+
+| round | side | drag hits | grips | focusables | `[tabindex]` | `tabindex=-1` | `button[tabindex=0]` | header cells' computed transition |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| before the fix | port | 11 | 8 | 71 | 45 | 30 | **3** | `duration 0s`, `property all` |
+| before the fix | reference | 12 | 8 | 52 | 47 | 3 | 7 | `duration 0s`, `property all` |
+| after the fix | port | 11 | 8 | 71 | 49 | 30 | **7** | `duration 0s`, `property all` |
+| after the fix | reference | 12 | 8 | 52 | 47 | 3 | 7 | `duration 0s`, `property all` |
+
+Three things come out of that row set, and none of them is the census's claim.
+
+**The motion column-header duration is not a divergence.** Both sides report `transition-duration: 0s` /
+`transition-property: all` on every header cell, in both rounds, and `grep -c 0.075s
+rust/crates/front-app/dist/*.css` is 0 across the whole served bundle (the only `0.075` left is the unitless
+`--t-animation-duration-instant` token). The census's `0.075s vs 0.1s` pair was a stale-bundle read, the same
+class as the CC-12 and caret rows.
+
+**The gater wrapper exists and is inert.** The reference carries
+`record-index-container-gater-for-drag-select` with computed `userSelect: auto`, `cursor: auto`,
+`position: static`, `overflow: visible`, `touchAction: auto`; the port has no node with either `gater`
+spelling. Every one of those values is the initial value for a `<div>`, so the wrapper changes nothing the
+instrument can observe — the port's chain computes the same thing without it. CC-11 therefore stays what the
+earlier untruncated probe made it: one attribute delta (`data-dnd-sortable-handle` on the row cell, now
+removed in source and proven by the row pin's flip), not a missing container.
+
+**`tabindex` on the search and command controls was a real attribute delta, and the after-round bytes close
+it.** Before the fix the port rendered the same controls with no attribute at all:
+
+```
+reference: {"tag":"button","aria":"Search","tabindex":"0"}
+reference: {"tag":"button","aria":"Command Menu","tabindex":"0"}
+port     : {"tag":"button","aria":"Search","cls":"drawer-header-button","tabindex":null}
+port     : {"tag":"button","aria":"Command Menu","cls":"record-title-kebab","tabindex":null}
+```
+
+After it, the port's own capture returns the attribute on every trigger it exposes, and the tally column
+matches the reference exactly (`button[tabindex=0]` 7 vs 7):
+
+```
+port: {"cls":"global-search","tabindex":"0","cursor":"pointer"}
+port: {"aria":"Search","cls":"drawer-header-button","tabindex":"0","cursor":"pointer"}
+port: {"aria":"Command Menu","cls":"record-title-kebab","tabindex":"0","cursor":"pointer"}
+port: {"aria":"Search","cls":"mobile-nav-button","tabindex":"0","cursor":"pointer"}   (settings round)
+ref : {"aria":"Search","cls":"_button_1tycy_1 …","tabindex":"0","cursor":"pointer"}
+ref : {"aria":"Command Menu","cls":"_button_1tycy_1 …","tabindex":"0","cursor":"pointer"}
+```
+
+Both are `<button>` elements, so the tab order did not change either way — this closes the attribute the
+capture compares, nothing more, and the ledger wording should say that. `layout.rs` now carries `tabindex="0"`
+on all three search triggers (`:1050` header band, `:1065` drawer, `:1185` mobile nav — the port renders one
+control in three responsive shapes, so all three are made tab stops the way the reference's is) and
+`record_index.rs:1857` on the row's `record-title-kebab`. The port exposes a third search trigger the
+reference does not (`global-search` in the header band, plus the mobile copy); that is the responsive-shape
+count, not a tabindex question, and it is listed below as still open.
+
+Two pins, both proven to bite with `drag-handle/flip-tabindex.sh`:
+
+- `layout::tests::every_search_trigger_is_an_explicit_tab_stop` walks the product half of `layout.rs`,
+  collects every `<button>` opening tag that mentions `global-search` or `aria-label="Search"`, requires
+  three of them, and requires `tabindex="0"` inside each. It asserts the property per element rather than a
+  literal attribute sequence, so rustfmt re-wrapping the tag cannot redden it.
+- `record_index::tests::the_command_menu_kebab_is_an_explicit_tab_stop` renders `record_index_title` through
+  the lane's `rendered_dom` reader and asserts the kebab node's `tabindex` and `aria-label`.
+
+```
+TIP=4c3fda93  2026-12-05T17:03:01Z   CARGO_TARGET_DIR=/tmp/nudge-target-front-ui, -j 1
+baseline  rc=0    running=1 results=1 failed=0   1 passed; 0 failed; 541 filtered out
+FLIP1_LANDED      search_tabindex_now=0
+flip1     rc=101  running=1 results=1 failed=1
+   layout::tests::every_search_trigger_is_an_explicit_tab_stop ... FAILED
+RESTORE1_BYTE_IDENTICAL=1
+FLIP2_LANDED      value_flip_only
+flip2     rc=101  running=1 results=1 failed=1
+   record_index::tests::the_command_menu_kebab_is_an_explicit_tab_stop ... FAILED
+   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 541 filtered out
+RESTORE2_BYTE_IDENTICAL=1
+restored  rc=0    running=1 results=1 failed=0   541 passed; 0 failed
+```
+
+`541 filtered out` on both flipped legs is the point: the flipped binary has the same module census as the
+baseline, so each red can only have come from the named pin.
+
+The first flip run's `flip2 rc=0` was **not** a proof, and the reason is an instrument lesson worth keeping:
+that flip deleted the `tabindex="0"` line, and the flipped build then emitted three dead-code warnings for
+`record_index.rs` items the tests use and compiled 456 tests where the unflipped binary has 542. The leg
+printed `ok. 0 passed; 0 failed; 455 filtered out` — the pin was not in the binary, so no assertion ran. The
+driver now flips the **value** (`"0"` → `"-1"`, line count unchanged) and `leg()` stamps the test census and
+the selected pass/fail pair next to the rc, so a shrunken census is visible in the same line as the verdict.
+
+**What did not close.** The focusable counts (`71` vs `52`) and the `tabindex=-1` counts (`30` vs `3`) are
+still open, unchanged by the fix. The port's 30 negatives are menu DOM mounted closed (24
+`button[tabindex=-1][role=menuitem]` plus 6 `[role=menuitemradio]`) while the reference's menu DOM is not in
+the document at all — the divergence is that the port mounts its menus eagerly, not that it sets tabindex.
+The `/settings/profile` leg from the same round is **not usable as evidence**: the port reads 43 focusables
+where the reference reads 1298 (1273 of them `button[tabindex=0]`), which is the people table still mounted in
+that browser session rather than a settings page — the cold per-route captures in `settings-sections/`
+(reference 1197 nodes / 6 headings, port 738 / 8) are the like-for-like numbers, and that profile-shape gap
+stays open on its own terms.
+
+Served-bundle side effects proven in the same round: `.t-toast-viewport` resolves to `zIndex: 10002` in the
+live port page (`position: fixed`, `bottom: 12px`, `right: 12px`, `pointerEvents: none`), so CC-12 is measured
+on the served bundle rather than only in source. The reference's toast viewport is not in the DOM at all
+(`toast=null` on every reference leg), which is why CC-12 was always a port-side token-value row and not a
+two-sided comparison.
 <!-- END GENERATED ui-parity-diff -->
 ## Provenance and what is NOT claimed
 
@@ -8740,7 +8956,7 @@ BOTH — not a real Twenty table, excluded from the "real" count). Baseline arti
 | Workspace columns (full signature: type + nullability + varchar length) | **880** columns | **880** columns, `diff` of `table.col | type | null | len` = **0 lines** | **measured-equal** | DB dump |
 | Core shared tables (81 tables both sides) | 81 core tables | 81 shared, **0** per-table column differences | **measured-equal** on the shared set | DB dump |
 | Core tables absent on port | `_typeorm_migrations`, `_typeorm_generated_columns_and_materialized_views` | port is Rust, no TypeORM — uses its own migration mechanism | **diverges (architectural)** — ORM bookkeeping tables, NOT object-model divergence | `queue MIG-1` |
-| Core tables extra on port | (absent) | `queueJob` (30 cols), `databaseEvent` (18 cols), `messageView`, `shortLinkClick` | **diverges** — port SQL-backed queue/event persistence the reference keeps elsewhere (Redis/BullMQ, no core table) | `queue MIG-2` |
+| Core tables extra on port | (absent) | `queueJob` (29 cols), `databaseEvent` (18 cols), `messageView` (6), `shortLinkClick` (7) | **diverges** — port SQL-backed queue/event persistence the reference keeps elsewhere (Redis/BullMQ, no core table) | `queue MIG-2` |
 | Baseline-vs-live fidelity | reference live parity workspace `workspace_17jjf9u2` = **41** tables (40 real + `_probe`), carries `accessGroupState` | tracked `workspace-schema-2.61.0.sql` (Debian pg_dump of `twenty_ref.workspace_6n57znb4w89f8r7xudebmf0`, still 39 tables on the live ref, no `accessGroupState`) | **diverges** — the tracked baseline is 1 product table behind BOTH live sides (port live = 41, ref live parity = 41, both `+accessGroupState`). Live-vs-live workspace set is measured-equal; only the tracked artifact drifted | `backend/cc-{port,ref}-ws-tables.txt`, `backend/cc-ref-ws-pgclass-live.txt`, `backend/cc-baseline-tables.txt`, `backend/cc-agstate-cols.txt`, `backend/cc-agstate-constraints.txt` → **CC-16** |
 
 The workspace object schema (the part that matters for record parity) is a clean **measured-equal**:
@@ -8780,7 +8996,7 @@ Reference roots (live): `getJobs`, `enqueueJobs`, `TriggerAddPeopleToMessageList
 attemptsMade, failedReason, progress, enqueuedAt, startedAt, finishedAt`; **`JobState`** ENUM
 `COMPLETED, FAILED, ACTIVE, WAITING, DELAYED, PRIORITIZED, WAITING_CHILDREN`; **`EnqueueJobsResult`**
 fields `enqueued, logicFunctionUniversalIdentifier, enqueuedJobsCount, jobIds, jobs, availableBytes`.
-Port side live + `core.queueJob` table (30 cols, listed above).
+Port side live + `core.queueJob` table (29 cols, listed above).
 
 ## TIER 9 — PERMISSION RULES (metadata plane, live two-sided)
 
@@ -8800,8 +9016,8 @@ Port side live.
 
 | # | state | measured divergence | anchor | who can close it |
 | --- | --- | --- | --- | --- |
-| CC-16 | OPEN | **Live-vs-live workspace table SET is measured-equal (0 port-only, 0 ref-only, 41==41 rows incl. `_probe` = 40 real each)**. The DIVERGENCE is between the tracked baseline artifact and BOTH live sides: `workspace-schema-2.61.0.sql` (Debian-postgres 16.16 pg_dump of the ref's workspace `6n57znb4w89f8r7xudebmf0`, 39 CREATE TABLE) is **1 product table behind** the CURRENT live reference parity workspace (`17jjf9u2…`, 41 with `_probe`) and the live port parity workspace (`51n8pnn…`, 41 with `_probe`) — the missing table is `accessGroupState` (`id smallint NOT NULL`, `generation bigint NOT NULL`, `materializedGeneration integer NOT NULL`, `accessGroupState_pkey`, `accessGroupState_id_check`, 0 materialized views on either side). This is NOT a port-only divergence and NOT the same class as CC-17 | `rust/baseline/workspace-schema-2.61.0.sql` (39 CREATE TABLE; header `Dumped from database version 16.16 (Debian 16.16-1.pgdg13+1)` → dumped from a workspace on the `twenty-ref` container's shared `infra-db-1` Postgres, database `twenty_ref`). Port live schema: `nudge_ui_parity.workspace_51n8pnntqxxbuzejsyqz4ltnn`. Ref live schema: `twenty_ref.workspace_17jjf9u2w16ju9hkk0noxopgi`. Ref source-of-baseline schema (still exists, still 39 tables, still no `accessGroupState`): `twenty_ref.workspace_6n57znb4w89f8r7xudebmf0`. Captures: `backend/cc-{port,ref}-ws-tables.txt` (41 rows each), `backend/cc-ref-ws-pgclass-live.txt` (41, fresh), `backend/cc-{port,ref}-baseline-tables.txt` (39), `backend/cc-agstate-cols.txt` (port + ref, identical), `backend/cc-agstate-constraints.txt` (port + ref, identical pkey+check), `backend/cc-{port,ref}-sig.txt` (880 cols each, diff 0). Reference measured: 40 real workspace tables (excluding our `_probe`); the port matches at 40 real | migrations/baseline owner — re-dump the tracked baseline from a reference workspace that has run 2.61.0's `accessGroupState` migration (e.g. `workspace_17jjf9u2…`) so the artifact matches what BOTH live sides currently carry. Do NOT add the table to the port (it already has it) and do NOT drop it (the reference has it too) |
-| CC-17 | OPEN-EVIDENCE | **Core-plane set divergence, both directions measured.** Port-only core tables: `queueJob` (30 cols), `databaseEvent` (18 cols), `messageView`, `shortLinkClick` — SQL-backed queue/event persistence the reference keeps in Redis/BullMQ + no core table. Reference-only core tables: `_typeorm_migrations`, `_typeorm_generated_columns_and_materialized_views` — TypeORM bookkeeping (port is Rust, uses its own migration mechanism). Shared core set (81 tables) has 0 column-shape differences | No single `.rs` — schema built across `rust/crates/server/src/query/**` migration + `queue/**` + `webhook/queue.rs` + `events/**`. Port captures: `backend/cc-port-core-tables.txt`, `backend/cc-port-core-cols.txt`. Reference captures: `backend/cc-ref-core-tables.txt`, `backend/cc-ref-core-cols.txt`. Reference measured: **0** port-only tables in core (queue/event/messageView/shortLinkClick absent from `twenty_ref.core`); **2** ref-only tables (`_typeorm_migrations`, `_typeorm_generated_columns_and_materialized_views`) | architecture owner — decide whether the port's SQL-backed queue/event tables are intentional storage choices (then document as a known non-parity divergence, not a bug) or must move to Redis like the reference |
+| CC-16 | OPEN | **Live-vs-live workspace table SET is measured-equal (0 port-only, 0 ref-only, 41==41 rows incl. `_probe` = 40 real each)**. The DIVERGENCE is between the tracked baseline artifact and BOTH live sides: `workspace-schema-2.61.0.sql` (Debian-postgres 16.16 pg_dump of the ref's workspace `6n57znb4w89f8r7xudebmf0`, 39 CREATE TABLE) is **1 product table behind** the CURRENT live reference parity workspace (`17jjf9u2…`, 41 with `_probe`) and the live port parity workspace (`51n8pnn…`, 41 with `_probe`) — the missing table is `accessGroupState` (`id smallint NOT NULL`, `generation bigint NOT NULL`, `materializedGeneration integer NOT NULL`, `accessGroupState_pkey`, `accessGroupState_id_check`, 0 materialized views on either side). This is NOT a port-only divergence and NOT the same class as CC-17. Fresh `pg_class` re-count `2026-12-05T17:47:34Z`: port `workspace_51n8pnntqxxbuzejsyqz4ltnn`=41 rows, ref `workspace_17jjf9u2w16ju9hkk0noxopgi`=41 rows, `comm -3` diff empty | `rust/baseline/workspace-schema-2.61.0.sql` (39 CREATE TABLE; header `Dumped from database version 16.16 (Debian 16.16-1.pgdg13+1)` → dumped from a workspace on the `twenty-ref` container's shared `infra-db-1` Postgres, database `twenty_ref`). Port live schema: `nudge_ui_parity.workspace_51n8pnntqxxbuzejsyqz4ltnn`. Ref live schema: `twenty_ref.workspace_17jjf9u2w16ju9hkk0noxopgi`. Ref source-of-baseline schema (still exists, still 39 tables, still no `accessGroupState`): `twenty_ref.workspace_6n57znb4w89f8r7xudebmf0`. Captures: `backend/cc-{port,ref}-ws-tables.txt` (41 rows each), `backend/cc-ref-ws-pgclass-live.txt` (41, fresh), `backend/cc-{port,ref}-baseline-tables.txt` (39), `backend/cc-agstate-cols.txt` (port + ref, identical), `backend/cc-agstate-constraints.txt` (port + ref, identical pkey+check), `backend/cc-{port,ref}-sig.txt` (880 cols each, diff 0). **Timestamped re-capture 2026-12-05 17:47:34 UTC**: `backend/cc-1617-timestamped/port_ws_tables.txt` (41) and `ref_ws_tables.txt` (41), plus `port_now.txt` / `ref_now.txt` for the `now()::text` stamps. Reference measured: 40 real workspace tables (excluding our `_probe`); the port matches at 40 real | migrations/baseline owner — re-dump the tracked baseline from a reference workspace that has run 2.61.0's `accessGroupState` migration (e.g. `workspace_17jjf9u2…`) so the artifact matches what BOTH live sides currently carry. Do NOT add the table to the port (it already has it) and do NOT drop it (the reference has it too) |
+| CC-17 | OPEN-EVIDENCE | **Core-plane set divergence, both directions measured.** Port-only core tables: `queueJob` (29 cols), `databaseEvent` (18 cols), `messageView` (6), `shortLinkClick` (7) — SQL-backed queue/event persistence the reference keeps in Redis/BullMQ + no core table. Reference-only core tables: `_typeorm_migrations`, `_typeorm_generated_columns_and_materialized_views` — TypeORM bookkeeping (port is Rust, uses its own migration mechanism). Shared core set (81 tables) has 0 column-shape differences. Live `information_schema.columns` re-count `2026-12-05T17:47:44.746969+00` (port `nudge_ui_parity.core`): `databaseEvent`=18, `messageView`=6, `queueJob`=29, `shortLinkClick`=7; core table counts at `2026-12-05T17:47:34.922707+00` / `+14.937909+00` port=84 ref=82 | No single `.rs` — schema built across `rust/crates/server/src/query/**` migration + `queue/**` + `webhook/queue.rs` + `events/**`. Port captures: `backend/cc-port-core-tables.txt`, `backend/cc-port-core-cols.txt`. Reference captures: `backend/cc-ref-core-tables.txt`, `backend/cc-ref-core-cols.txt`. Reference measured: **0** port-only tables in core (queue/event/messageView/shortLinkClick absent from `twenty_ref.core`); **2** ref-only tables (`_typeorm_migrations`, `_typeorm_generated_columns_and_materialized_views`) | architecture owner — decide whether the port's SQL-backed queue/event tables are intentional storage choices (then document as a known non-parity divergence, not a bug) or must move to Redis like the reference |
 
 ### Backend CEILING — webhook delivery wire contract
 
@@ -8913,6 +9129,8 @@ in the union of the two `__schema.types` walks.
 
 | # | state | measured divergence | anchor | who can close it |
 | CC-26 | CLOSED measured-equal | GraphQL `/metadata` ENUM LABEL layer across 110 shared enum names: 0 label divergences, 0 order divergences. The 2-name gap in the ref-only bucket is GraphQL spec meta (`__DirectiveLocation`, `__TypeKind`) and closes as intentional absence (already bucketed as CC-23 family (c)). Enum-typed fields on the CC-19..CC-22 seed types and on `Role` / `RowLevelPermissionRule` / `RowLevelPermissionPredicate` / `RowLevelPermissionPredicateGroup` resolve on the port and match reference labels byte-for-byte | instrument: `/tmp/cc-enum-census.py` (extends the pattern in `rust/tools/capture-missing-type-shapes.py` — walks the whole `__schema.types` list, not a fixed `TYPES = [...]` array). No `.rs` anchor: the census confirms the port's enum declarations in `rust/crates/server/src/metadata/api/selection.rs` `schema_type_specs()` already match. **Captures**: `backend/cc-enum-labels-ref.json` (112 entries), `backend/cc-enum-labels-port.json` (110 entries), `backend/cc-enum-divergences.json` (`shared=110, divergent=0`), `backend/cc-enum-divergences.md` (narrative + sanity + seed cross-check). Reference measured: sum of ref labels 770 vs port 742; the 28 gap is spec meta. | nobody — closure row; no code change required |
+| CC-27 | OPEN-EVIDENCE | GraphQL `/metadata` FIELD-SHAPE layer across 480 shared types (249 shared OBJECT field-bearing types): **160 types** have every field's `type` resolve to null on the port (`{"kind":"NON_NULL","name":null,"ofType":null}` — the wrapper is emitted, the element type is missing) and **40 more** are partial-null. **Zero-null field shapes: 49/249.** Reference resolves 249/249 (0 null-type fields). Top rows by field count: `Mutation` 43/309 null (the CC-23 family (a) mutation-return bucket — `createCommandMenuItem`, `updateCommandMenuItem`, `createViewFieldGroup`, `upsertRowLevelPermissionRules`, `trackAnalytics`, `deleteViewFilter`, `resetCommandMenuItem` … full list in `cc-field-enum-divergences.json → buckets.mutation_null_returns`, 43 rows with per-field `ret_name` and `selection_rs_lines`), `MarketplaceAppDetail` 29/29, `MessageChannel` 25/25, `ApplicationConnectedAccountDTO` 20/20, `AgentRun` 18/18, `ApplicationRegistration` 17/17, `CalendarChannel` 16/16, `ApplicationMonitoring` 15/15, `AgentMessage` 14/14, `AppConnection` 14/14. **Real name-level divergences after factoring nulls out: 0 field names, 2 arg names ref-only (`Object.indexMetadatas(filter, paging)`), 11 arg names port-only (Application/Field/CommandMenuItem/GenerateResult/MarketplaceAppDetail add `filter`/`paging`/`id` args the reference doesn't declare), 4 input-field names port-only (`CreateViewInput.isPrivate/isSystemSideEffect/universalIdentifier`, `UpdateViewInput.isPrivate`). Real type-divergence on a fully-resolved field/input: 0.** Reference-measured sum: 480 shared names, all present. **Both sides have the same field NAMES per shared OBJECT type; the divergence is exclusively in the port's field-TYPE resolver, not in the field/arg/input lists themselves — that is what distinguishes CC-27 from CC-19..CC-23** | Root cause: `rust/crates/server/src/metadata/api/selection.rs::schema_type_specs()` returns `None` for type names the field references but the specs do not register. The `/metadata` resolver emits the outer `NON_NULL` wrapper and drops the inner type on the floor instead of erroring. Port-side anchors for the 43 `Mutation` null returns are already in `cc-23-family-a-null-anchors.txt` (per-name selection.rs line numbers). For the other 157 all-null types, the specific unregistered names must be extracted per-type (each row's `field_count` is in `cc-field-enum-divergences.json`; the raw chain is in `cc-field-shapes-port.json`). **Captures**: `backend/cc-field-shapes-ref.json` (480 entries, 0 nulls), `backend/cc-field-shapes-port.json` (480 entries, 921/2140 fields with type=null), `backend/cc-field-enum-divergences.json` (buckets + counts), `backend/cc-field-enum-divergences.md` (narrative), `backend/cc-ref-measured-at.json` / `cc-port-measured-at.json` (separate `2026-12-05T17:55:50Z` stamps). Instrument: `/tmp/cc-ref-halves.py` + `/tmp/cc-port-halves.py` + `/tmp/cc-diff-reframed.py` (curl per type, single-root, 4-level `ofType` walk, `Connection: close` to avoid urllib CLOSE_WAIT hang) | meta-converge lane (MC owns `selection.rs`) — the 43-name `Mutation` list is directly actionable; the other 157 all-null types need their per-field referenced-name extracted and declared. The 11 port-only arg-name additions and 4 port-only input-name additions are separate code-level parity gaps (the port declares args/inputs the reference does not) |
+| CC-28 | OPEN | Six GraphQL spec meta OBJECT types present in the port's aggregate `__schema.types` walk (`__Directive`, `__EnumValue`, `__Field`, `__InputValue`, `__Schema`, `__Type`) return `{"data":{"__type":null}}` on the port's per-type probe. Reference resolves all 6 fully (field lists captured: `__Directive` 7 fields, `__EnumValue` 4, `__Field` 7, `__InputValue` 6, `__Schema` 6, `__Type` 11). **This is the introspection-meta layer itself — the port cannot be introspected about its own schema directives, enum values, fields, inputs, or types via per-name `__type(name:"__X")`.** Not to be confused with the CC-26 closure: `__DirectiveLocation` and `__TypeKind` (the ENUMS) are the only spec-meta entries the aggregate name-set already bucketed as family (c); their OBJECT containers are the new gap | Port anchor: `rust/crates/server/src/metadata/api/selection.rs` (the aggregate `__schema.types` walk lists them; the per-type `__type(name:)` resolver for the `__X` names is not wired — likely the resolver only consults `schema_type_specs()` which is the app types, not the GraphQL meta types). **Captures**: `backend/cc-field-shapes-port.json` → each entry is `{present: false, errors: null, kind: null, fields: null, inputFields: null}` for the six names; `backend/cc-field-shapes-ref.json` → the same six entries resolve with full field lists (row-level field counts in the divergence table). Instrument: same two-sided pass as CC-27 (`referenceMeasuredAt = portMeasuredAt = 2026-12-05T17:55:50Z`) | meta-converge lane — either register the 6 GraphQL spec meta OBJECTs in `schema_type_specs()` so per-type introspection works, or explain in code why the aggregate path is the intended one (some GraphQL servers treat spec meta as aggregate-only). Not closeable from the port side without an architectural decision on whether `/metadata` per-type introspection is required to resolve spec meta |
 <!-- END GENERATED coverage-census-rows -->
 <!-- BEGIN GENERATED front-ui-rows -->
 ## How to splice this file into `rust/UI_PARITY.md`

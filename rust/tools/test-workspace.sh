@@ -185,11 +185,7 @@ if ! port_is_open 3040; then
   exit 1
 fi
 
-TEST_METADATA_REDIS_URL="$metadata_redis_url" \
-  TEST_REDIS_URL="redis://127.0.0.1:${redis_port}" \
-  NUDGE_REQUIRE_REDIS_TESTS=1 \
-  NUDGE_TEST_DATABASE_URL="$database_url" \
-  # The leg prints one line per test, so a quiet leg is a blocked leg. This watcher prints the
+# The leg prints one line per test, so a quiet leg is a blocked leg. This watcher prints the
 # waiter/holder pairs of the harness database while cargo test runs; a green run prints nothing
 # at all, and a stalled run leaves the blocked query, its holder, and the holder's last query in
 # the same log the verdict is read from.
@@ -217,7 +213,11 @@ SQL
   lock_watch_pid=$!
 }
 
-cargo test --workspace -- --test-threads=1 &
+TEST_METADATA_REDIS_URL="$metadata_redis_url" \
+  TEST_REDIS_URL="redis://127.0.0.1:${redis_port}" \
+  NUDGE_REQUIRE_REDIS_TESTS=1 \
+  NUDGE_TEST_DATABASE_URL="$database_url" \
+  cargo test --workspace -- --test-threads=1 &
 cargo_pid=$!
 lock_wait_watch "$database_url" "$cargo_pid"
 harness_rc=0
