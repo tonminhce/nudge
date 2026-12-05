@@ -1,0 +1,68 @@
+{
+  "origin": "http://127.0.0.1:3000",
+  "capturedAt": "2026-12-05T16:20:35.357Z",
+  "url": "/objects/people",
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "container": {
+    "cls": "record-table",
+    "minWidth": "auto",
+    "width": "1219px",
+    "x": 221,
+    "y": 88,
+    "w": 1219,
+    "h": 130,
+    "bottom": 218,
+    "right": 1440,
+    "minWidthRules": [],
+    "inlineStyle": "--record-columns: 12px 28px 210px 150px 150px 150px 150px 150px 150px 150px 32px minmax(0, 1fr); --record-field-tracks: 210px 150px 150px 150px 150px 150px 150px 150px; --record-add-new-width: 210px; --record-min-width: 1340px; --record-field-widths-rest: 150px 150px 150px 150px 150px 150px 150px; --record-fields-sum: 1050px; --record-field-width-name: 210px; --record-field-width-emails: 150px; --record-field-width-createdBy: 150px; --record-field-width-company: 150px; --record-field-width-phones: 150px; --record-field-width-createdAt: 150px; --record-field-width-jobTitle: 150px; --record-field-width-linkedinLink: 150px;"
+  },
+  "header": {
+    "cls": "record-header-cell header-cell record-table-column-field-0",
+    "x": 261,
+    "y": 88,
+    "w": 210,
+    "h": 32,
+    "bottom": 120,
+    "right": 471,
+    "children": [
+      {
+        "tag": "DIV",
+        "cls": "record-header-title",
+        "x": 261,
+        "y": 88,
+        "w": 209,
+        "h": 31,
+        "bottom": 119,
+        "right": 470
+      },
+      {
+        "tag": "DIV",
+        "cls": "record-column-resize record-column-resize-trailing",
+        "x": 461,
+        "y": 88,
+        "w": 10,
+        "h": 31,
+        "bottom": 119,
+        "right": 471
+      }
+    ]
+  },
+  "row": {
+    "cls": "record-table-row record-row-link",
+    "text": "BBob Diaz- 7 days ago",
+    "position": "absolute",
+    "inset": "0px -113px 17px 0px",
+    "dataRecordId": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+    "dataRowIndex": "0",
+    "tabindex": "0",
+    "x": 221,
+    "y": 121,
+    "w": 1332,
+    "h": 33,
+    "bottom": 154,
+    "right": 1553
+  }
+}
