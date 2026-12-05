@@ -238,6 +238,7 @@ pub fn AuthPage() -> impl IntoView {
                                             class="t-input auth-input"
                                             type=move || if password_visible.get() { "text" } else { "password" }
                                             autocomplete="off"
+                                            tabindex="0"
                                             aria-describedby=move || (!user_exists.get()).then_some("auth-password-hint")
                                             placeholder="Password"
                                             bind:value=password

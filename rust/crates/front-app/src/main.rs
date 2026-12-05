@@ -315,8 +315,14 @@ mod tests {
         assert!(markup
             .contains("<div class=\"auth-heading-text auth-animated\" data-duration=\"normal\">"));
         assert!(shared.contains(".auth-password { width: 100%; height: 44px; }"));
+        assert!(shared.contains(
+            ".auth-password-field { position: relative; display: flex; width: 100%; height: 32px; }"
+        ));
         assert!(shared
-            .contains(".auth-password-field { position: relative; width: 100%; height: 32px; }"));
+            .contains("body:has(.auth-layout) > #root { display: flex; flex-direction: column; }"));
+        assert!(markup.contains(
+            "autocomplete=\"off\"\n                                            tabindex=\"0\""
+        ));
         assert!(
             !shared.contains(".auth-password .auth-input { padding-right: 36px;"),
             "the password input reserves padding for the reveal control the reference overlays"

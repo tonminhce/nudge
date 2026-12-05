@@ -6559,9 +6559,18 @@ mod tests {
                 "head checkbox rule missing {measured}"
             );
         }
+        let head_cell = rule("\n.record-table-head > .record-header-cell {");
+        for measured in ["display: block", "min-height: 0"] {
+            assert!(
+                head_cell.contains(measured),
+                "head cell rule missing {measured}"
+            );
+        }
         let head_first_field = rule("\n.record-table-head > .record-table-column-field-0 {");
         for measured in [
             "inset-inline-start: var(--record-table-first-column-left)",
+            "inset-inline-end: 0px",
+            "min-height: auto",
             "position: sticky",
             "z-index: 14",
         ] {
@@ -6570,10 +6579,6 @@ mod tests {
                 "head first column rule missing {measured}"
             );
         }
-        assert!(
-            !head_first_field.contains("inset-inline-end"),
-            "the reference leaves the first head column inset open: {head_first_field}"
-        );
         let row_cell = rule("\n.record-table-row > .table-cell-0-0 {");
         for measured in [
             "inset-inline-start: var(--record-table-first-column-left)",

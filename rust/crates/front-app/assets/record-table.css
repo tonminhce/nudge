@@ -842,11 +842,14 @@ html.dark {
 .record-table-head > .record-header-cell {
   color: var(--t-font-color-tertiary);
   display: block;
+  min-height: 0;
 }
 
 .record-table-head > .record-table-column-field-0 {
   background-color: var(--t-background-primary);
+  inset-inline-end: 0px;
   inset-inline-start: var(--record-table-first-column-left);
+  min-height: auto;
   position: sticky;
   z-index: 14;
 }
