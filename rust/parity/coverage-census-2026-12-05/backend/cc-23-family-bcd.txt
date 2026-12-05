@@ -1,0 +1,6 @@
+BigInt	SCALAR
+ConnectionCursor	SCALAR
+JSONObject	SCALAR
+Upload	SCALAR
+__DirectiveLocation	ENUM
+__TypeKind	ENUM

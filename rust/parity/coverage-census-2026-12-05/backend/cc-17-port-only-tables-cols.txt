@@ -1,0 +1,64 @@
+=== queueJob ===
+id|uuid|NO
+queue|character varying|NO
+name|character varying|NO
+payload|jsonb|NO
+status|character varying|NO
+attempts|integer|NO
+maxAttempts|integer|NO
+priority|integer|NO
+backoffType|character varying|YES
+backoffDelayMilliseconds|bigint|YES
+backoffJitter|double precision|YES
+dedupeKey|character varying|YES
+isSystemJob|boolean|NO
+workspaceId|uuid|YES
+applicationUniversalIdentifier|uuid|YES
+broadcastTo|jsonb|YES
+groupKey|character varying|YES
+leaseToken|character varying|YES
+workerId|character varying|YES
+stalledCount|integer|NO
+progress|double precision|YES
+failedReason|text|YES
+returnValue|text|YES
+runAt|timestamp with time zone|NO
+lockedAt|timestamp with time zone|YES
+startedAt|timestamp with time zone|YES
+finishedAt|timestamp with time zone|YES
+createdAt|timestamp with time zone|NO
+updatedAt|timestamp with time zone|NO
+=== databaseEvent ===
+id|uuid|NO
+workspaceId|uuid|NO
+batchId|uuid|NO
+eventName|character varying|NO
+metadataName|character varying|YES
+objectNameSingular|character varying|YES
+objectMetadataId|uuid|YES
+action|character varying|NO
+userId|uuid|YES
+userWorkspaceId|uuid|YES
+workspaceMemberId|uuid|YES
+payload|jsonb|NO
+status|character varying|NO
+attempts|integer|NO
+availableAt|timestamp with time zone|NO
+dispatchedAt|timestamp with time zone|YES
+createdAt|timestamp with time zone|NO
+actorSource|character varying|YES
+=== messageView ===
+workspaceId|uuid|NO
+messageCampaignId|uuid|NO
+deliveryId|uuid|NO
+eventId|uuid|NO
+occurredAt|timestamp with time zone|NO
+activityClass|character varying|NO
+=== shortLinkClick ===
+workspaceId|uuid|NO
+messageCampaignId|uuid|NO
+shortLinkId|uuid|NO
+deliveryId|uuid|NO
+eventId|uuid|NO
+occurredAt|timestamp with time zone|NO
+activityClass|character varying|NO

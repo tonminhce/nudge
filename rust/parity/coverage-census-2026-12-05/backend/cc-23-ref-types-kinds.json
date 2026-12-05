@@ -1,0 +1,2928 @@
+{
+  "data": {
+    "__schema": {
+      "types": [
+        {
+          "name": "ApiKey",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "UUID",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "String",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "DateTime",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "ApplicationContentItem",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "Int",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "Float",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "ApplicationContent",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationRegistrationSummary",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationRegistrationSourceType",
+          "kind": "ENUM"
+        },
+        {
+          "name": "ApplicationVariable",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "Boolean",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "JSON",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "ApplicationVariableScope",
+          "kind": "ENUM"
+        },
+        {
+          "name": "Agent",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AuthToken",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationTokenPair",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "FrontComponentWidgetAvailability",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "PageLayoutType",
+          "kind": "ENUM"
+        },
+        {
+          "name": "FrontComponent",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "CommandMenuItem",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "EngineComponentKey",
+          "kind": "ENUM"
+        },
+        {
+          "name": "CommandMenuItemAvailabilityType",
+          "kind": "ENUM"
+        },
+        {
+          "name": "CommandMenuItemPayload",
+          "kind": "UNION"
+        },
+        {
+          "name": "PathCommandMenuItemPayload",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ObjectMetadataCommandMenuItemPayload",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "SettingsMenuItem",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "SettingsMenuItemScope",
+          "kind": "ENUM"
+        },
+        {
+          "name": "LogicFunction",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "LogicFunctionExecutionMode",
+          "kind": "ENUM"
+        },
+        {
+          "name": "Object",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ObjectOpenRecordIn",
+          "kind": "ENUM"
+        },
+        {
+          "name": "CursorPaging",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "ConnectionCursor",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "FieldFilter",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UUIDFilterComparison",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "BooleanFieldComparison",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "IndexFilter",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "FullName",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "WorkspaceMember",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "OpenRecordIn",
+          "kind": "ENUM"
+        },
+        {
+          "name": "WorkspaceMemberDateFormatEnum",
+          "kind": "ENUM"
+        },
+        {
+          "name": "WorkspaceMemberTimeFormatEnum",
+          "kind": "ENUM"
+        },
+        {
+          "name": "WorkspaceMemberNumberFormatEnum",
+          "kind": "ENUM"
+        },
+        {
+          "name": "FieldPermission",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "RowLevelPermissionPredicateGroup",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "RowLevelPermissionPredicateGroupLogicalOperator",
+          "kind": "ENUM"
+        },
+        {
+          "name": "RowLevelPermissionPredicate",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "RowLevelPermissionPredicateOperand",
+          "kind": "ENUM"
+        },
+        {
+          "name": "ObjectPermission",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "RolePermissionFlag",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "RowLevelPermissionRule",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApiKeyForRole",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "Role",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "IframeMediaPermission",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "Application",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "TwoFactorAuthenticationMethodSummary",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "RowLevelRecordsPermissions",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ObjectRecordsPermissions",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "UserWorkspace",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "PermissionFlagType",
+          "kind": "ENUM"
+        },
+        {
+          "name": "AiChatAssistantProfile",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ViewField",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AggregateOperations",
+          "kind": "ENUM"
+        },
+        {
+          "name": "ViewFilterGroup",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ViewFilterGroupLogicalOperator",
+          "kind": "ENUM"
+        },
+        {
+          "name": "ViewFilter",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ViewFilterOperand",
+          "kind": "ENUM"
+        },
+        {
+          "name": "ViewGroup",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ViewSort",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ViewSortDirection",
+          "kind": "ENUM"
+        },
+        {
+          "name": "ViewFieldGroup",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "View",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ViewType",
+          "kind": "ENUM"
+        },
+        {
+          "name": "ViewKey",
+          "kind": "ENUM"
+        },
+        {
+          "name": "ViewOpenRecordIn",
+          "kind": "ENUM"
+        },
+        {
+          "name": "ViewCalendarLayout",
+          "kind": "ENUM"
+        },
+        {
+          "name": "ViewVisibility",
+          "kind": "ENUM"
+        },
+        {
+          "name": "Workspace",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "WorkspaceDiscoverability",
+          "kind": "ENUM"
+        },
+        {
+          "name": "WorkspaceActivationStatus",
+          "kind": "ENUM"
+        },
+        {
+          "name": "AiModelTier",
+          "kind": "ENUM"
+        },
+        {
+          "name": "AiChatAssistantMode",
+          "kind": "ENUM"
+        },
+        {
+          "name": "User",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "OnboardingStatus",
+          "kind": "ENUM"
+        },
+        {
+          "name": "JSONObject",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "ApplicationRegistration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BillingSubscriptionSchedulePhaseItem",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BillingSubscriptionSchedulePhase",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BillingProductMetadata",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BillingPlanKey",
+          "kind": "ENUM"
+        },
+        {
+          "name": "BillingProductKey",
+          "kind": "ENUM"
+        },
+        {
+          "name": "BillingPriceLicensed",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "SubscriptionInterval",
+          "kind": "ENUM"
+        },
+        {
+          "name": "BillingProduct",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BillingLicensedProduct",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BillingSubscriptionItem",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BillingSubscription",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "SubscriptionStatus",
+          "kind": "ENUM"
+        },
+        {
+          "name": "BillingSubscriptionCollectionMethod",
+          "kind": "ENUM"
+        },
+        {
+          "name": "BillingCustomer",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "UserCreditsFallback",
+          "kind": "ENUM"
+        },
+        {
+          "name": "RecordPermissionsDTO",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "RecordSharingGrantDTO",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ID",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "RecordSharePrincipalType",
+          "kind": "ENUM"
+        },
+        {
+          "name": "RecordShareAccessLevel",
+          "kind": "ENUM"
+        },
+        {
+          "name": "RecordShareRowCause",
+          "kind": "ENUM"
+        },
+        {
+          "name": "RecordSharingRoleDTO",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "RecordSharingDTO",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "EnterpriseLicenseInfoDTO",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "EnterpriseSubscriptionStatusDTO",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApprovedAccessDomain",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "FileWithSignedUrl",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "FileUploadTarget",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationAuthorization",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationConnectedMemberCount",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "UserSession",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BillingEndTrialPeriod",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BillingResourceCreditUsage",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BillingPlan",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BillingPartnerCode",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BillingPaymentIntent",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BillingSession",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BillingUpdate",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "InviteSuggestion",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "OnboardingStepNavigation",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "OnboardingStepSuccess",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationConnectionProviderOAuthConfig",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationConnectionProvider",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ConnectionProviderScope",
+          "kind": "ENUM"
+        },
+        {
+          "name": "LogicFunctionExecutionResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "LogicFunctionExecutionStatus",
+          "kind": "ENUM"
+        },
+        {
+          "name": "SdkClientChecksums",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "CreditUsedItem",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "UsageResourceType",
+          "kind": "ENUM"
+        },
+        {
+          "name": "UsageOperationType",
+          "kind": "ENUM"
+        },
+        {
+          "name": "VersionDistributionEntry",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationRegistrationStats",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ClaimableApplicationRegistration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "CreateApplicationRegistration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "RotateClientSecret",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationRegistrationVariable",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "MarketplaceApp",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "MarketplaceAppObject",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "MarketplaceAppRoleObjectPermission",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "MarketplaceAppRoleFieldPermission",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "MarketplaceAppRole",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "MarketplaceAppDetail",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "GettingStartedStepDefinition",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "GettingStartedStepActionKey",
+          "kind": "ENUM"
+        },
+        {
+          "name": "GettingStartedStepKind",
+          "kind": "ENUM"
+        },
+        {
+          "name": "GettingStartedProgress",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "PublicConnectionParametersOutput",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "EmailConnectionSecurity",
+          "kind": "ENUM"
+        },
+        {
+          "name": "PublicImapSmtpCaldavConnectionParameters",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ConnectedAccountPublicDTO",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ConnectedAccountScope",
+          "kind": "ENUM"
+        },
+        {
+          "name": "ApplicationConnectedAccountDTO",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "WorkspaceInvitation",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "SendInvitations",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "UsageBreakdownItem",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "UsageTimeSeries",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "UsageUserDaily",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "UsageAnalytics",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "UsageLimitOperationDefinition",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "UsageUnit",
+          "kind": "ENUM"
+        },
+        {
+          "name": "UsageQuotaOperatorOnlyScope",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "UsageQuotaDefinition",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "UsageQuotaDefinitions",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "UsageQuotaWithConsumption",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BigInt",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "UsageQuotaScopeConsumption",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "UsageLimit",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "FeatureFlag",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "FeatureFlagKey",
+          "kind": "ENUM"
+        },
+        {
+          "name": "WorkspaceUrls",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BillingTrialPeriod",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "SSOIdentityProvider",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "IdentityProviderType",
+          "kind": "ENUM"
+        },
+        {
+          "name": "SSOIdentityProviderStatus",
+          "kind": "ENUM"
+        },
+        {
+          "name": "AuthProviders",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AuthBypassProviders",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "PublicWorkspaceData",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "PublicWorkspaceDataSummary",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "NativeModelCapabilities",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ClientAiModelConfig",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ModelFamily",
+          "kind": "ENUM"
+        },
+        {
+          "name": "ClientAiEvaluationModelConfig",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ClientAiModelTierConfig",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "Billing",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "Support",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "SupportDriver",
+          "kind": "ENUM"
+        },
+        {
+          "name": "Sentry",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "Captcha",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "CaptchaDriverType",
+          "kind": "ENUM"
+        },
+        {
+          "name": "ApiConfig",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "PublicFeatureFlagMetadata",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "PublicFeatureFlag",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ClientConfigMaintenanceMode",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ClientConfig",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "TwoFactorAuthenticationRecoveryCode",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ResendEmailVerificationToken",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "SSOConnection",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AvailableWorkspace",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AvailableWorkspaces",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "DeletedWorkspaceMember",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationHealthCheckAction",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationHealthCheckResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationHealthStatus",
+          "kind": "ENUM"
+        },
+        {
+          "name": "TriggerInstallApplicationJobResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "TriggerInstallApplicationResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "TriggerUninstallApplicationJobResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "TriggerUninstallApplicationResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "JobStatus",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "JobState",
+          "kind": "ENUM"
+        },
+        {
+          "name": "ApplicationCapabilityGrant",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "WorkspaceCompanyEnrichmentResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "WorkspaceCompanyEnrichmentOutcome",
+          "kind": "ENUM"
+        },
+        {
+          "name": "WorkspacePersonEnrichmentOutcome",
+          "kind": "ENUM"
+        },
+        {
+          "name": "Field",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "FieldMetadataType",
+          "kind": "ENUM"
+        },
+        {
+          "name": "PageInfo",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "FieldEdge",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "FieldConnection",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "Relation",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "RelationType",
+          "kind": "ENUM"
+        },
+        {
+          "name": "TriggerUpgradeApplicationResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "UpsertRowLevelPermissionRulesResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AccessGroupPropagationProgress",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "IndexField",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "Index",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "IndexType",
+          "kind": "ENUM"
+        },
+        {
+          "name": "IndexEdge",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ObjectEdge",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ObjectConnection",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ObjectFieldsConnection",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ObjectIndexMetadatasConnection",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ObjectRecordCount",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "SearchField",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BillingEntitlement",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BillingEntitlementKey",
+          "kind": "ENUM"
+        },
+        {
+          "name": "DomainRecord",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "DomainValidRecords",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AiDataPolicy",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "UserApplicationVariableValue",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "WorkspaceMemberApplicationVariables",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "DeleteTwoFactorAuthenticationMethod",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "InitiateTwoFactorAuthenticationProvisioning",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "VerifyTwoFactorAuthenticationMethod",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "TwoFactorAuthenticationBackupCodeStatus",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "TwoFactorAuthenticationBackupCodes",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "TwoFactorAuthenticationRecoveryStatus",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "RecordExport",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "File",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationFileCompletionError",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "CompleteApplicationFileUploadsResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationFileUploadTarget",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "FileFolder",
+          "kind": "ENUM"
+        },
+        {
+          "name": "ApplicationFileUploadError",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "CreateApplicationFileUploadsResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "DevelopmentApplication",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "WorkspaceMigration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationExportApplication",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationExportCoverageEntry",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationExportCoverageStatus",
+          "kind": "ENUM"
+        },
+        {
+          "name": "ApplicationExportFile",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationExport",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationMonitoringActivityBucket",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationMonitoringLifecycleBucket",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationMonitoringCreditBucket",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationMonitoringIssue",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationMonitoringVersion",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationMonitoringFunction",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApplicationMonitoring",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "PublicApplicationRegistration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AppConnection",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "DeleteSso",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "EditSso",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "WorkspaceNameAndId",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "FindAvailableSSOIDP",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "SetupSso",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AuthorizeApp",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AuthTokenPair",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AvailableWorkspacesAndAccessTokens",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "EmailPasswordResetLink",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "GetAuthorizationUrlForSSO",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "InvalidatePassword",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "WorkspaceUrlsAndId",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "SignUp",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "TransientToken",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ValidatePasswordResetToken",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "VerifyEmailAndGetLoginToken",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "SubdomainAvailabilityDTO",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "WorkspaceCreationDefaultsDTO",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "TwoFactorAuthenticationRecoveryCodeRedemption",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ApiKeyToken",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AuthTokens",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "LoginToken",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "CheckUserExist",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "WorkspaceFromInviteHash",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "WorkspaceInviteHashValid",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "PublicDomain",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "VerificationRecord",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "EmailingDomain",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "EmailingDomainStatus",
+          "kind": "ENUM"
+        },
+        {
+          "name": "EmailingDomainTenantStatus",
+          "kind": "ENUM"
+        },
+        {
+          "name": "UnsubscribeHostnameStatus",
+          "kind": "ENUM"
+        },
+        {
+          "name": "AutocompleteResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "Location",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "PlaceDetailsResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "GettingStartedWorkflowPreviewAction",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "WorkflowActionType",
+          "kind": "ENUM"
+        },
+        {
+          "name": "GettingStartedWorkflowPreviewTrigger",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "GettingStartedWorkflowPreview",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "GettingStartedWorkflow",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "MessageChannel",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "MessageChannelVisibility",
+          "kind": "ENUM"
+        },
+        {
+          "name": "MessageChannelType",
+          "kind": "ENUM"
+        },
+        {
+          "name": "MessageChannelContactAutoCreationPolicy",
+          "kind": "ENUM"
+        },
+        {
+          "name": "MessageFolderImportPolicy",
+          "kind": "ENUM"
+        },
+        {
+          "name": "MessageChannelPendingGroupEmailsAction",
+          "kind": "ENUM"
+        },
+        {
+          "name": "MessageChannelSyncStatus",
+          "kind": "ENUM"
+        },
+        {
+          "name": "MessageChannelSyncStage",
+          "kind": "ENUM"
+        },
+        {
+          "name": "MessageFolder",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "MessageFolderPendingSyncAction",
+          "kind": "ENUM"
+        },
+        {
+          "name": "IngestedAppMessage",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "IngestAppMessagesOutput",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "SendAppChannelMessageOutput",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "CreateEmailGroupChannelOutput",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "CampaignAudiencePreviewDTO",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "CancelMessageCampaignOutputDTO",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "MessageCampaignSendBlockerDTO",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "PreviewMessageCampaignSendOutputDTO",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "SendEmailViaDomainOutput",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "SendMessageCampaignOutputDTO",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "DuplicatedMessageList",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "TriggerAddPeopleToMessageListJobResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "MessageSuppression",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "MessageSuppressionReason",
+          "kind": "ENUM"
+        },
+        {
+          "name": "MessageSuppressionSource",
+          "kind": "ENUM"
+        },
+        {
+          "name": "MessageSuppressionList",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "UnsubscribeTopic",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "UnsubscribeTopicVisibility",
+          "kind": "ENUM"
+        },
+        {
+          "name": "RecordIdentifier",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "NavigationMenuItem",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "NavigationMenuItemType",
+          "kind": "ENUM"
+        },
+        {
+          "name": "ValidationRule",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "Webhook",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ToolIndexEntry",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AgentMessagePart",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AgentMessageReactionSummary",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AgentMessage",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AiRunUsage",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "GenerateResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "RunAgentResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "Skill",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "LogicFunctionLogs",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ImapSmtpCaldavPublicConnectionParams",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ImapSmtpCaldavPublicConnectionParameters",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ConnectedImapSmtpCaldavAccount",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ImapSmtpCaldavConnectionSuccess",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "Impersonate",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "StopImpersonation",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "RatioAggregateConfig",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "RichTextBody",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "GridPosition",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "PageLayoutWidget",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "WidgetType",
+          "kind": "ENUM"
+        },
+        {
+          "name": "PageLayoutWidgetPosition",
+          "kind": "UNION"
+        },
+        {
+          "name": "PageLayoutWidgetGridPosition",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "PageLayoutTabLayoutMode",
+          "kind": "ENUM"
+        },
+        {
+          "name": "PageLayoutWidgetVerticalListPosition",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "PageLayoutWidgetVerticalListHeightBehavior",
+          "kind": "ENUM"
+        },
+        {
+          "name": "PageLayoutWidgetCanvasPosition",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "WidgetConfiguration",
+          "kind": "UNION"
+        },
+        {
+          "name": "AggregateChartConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "WidgetConfigurationType",
+          "kind": "ENUM"
+        },
+        {
+          "name": "ChartNumberFormat",
+          "kind": "ENUM"
+        },
+        {
+          "name": "StandaloneRichTextConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "PieChartConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ObjectRecordGroupByDateGranularity",
+          "kind": "ENUM"
+        },
+        {
+          "name": "GraphOrderBy",
+          "kind": "ENUM"
+        },
+        {
+          "name": "LineChartConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AxisNameDisplay",
+          "kind": "ENUM"
+        },
+        {
+          "name": "IframeConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BarChartConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BarChartGroupMode",
+          "kind": "ENUM"
+        },
+        {
+          "name": "BarChartLayout",
+          "kind": "ENUM"
+        },
+        {
+          "name": "CalendarConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "FrontComponentConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "EmailsConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "EmailThreadConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "CallRecordingSummaryConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "CallRecordingTranscriptConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ChatThreadsConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ChatConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "MessageCampaignBodyConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "MessageCampaignDetailsConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "FieldConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "FieldDisplayMode",
+          "kind": "ENUM"
+        },
+        {
+          "name": "FieldRichTextConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "FieldsConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "FormFieldConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "FilesConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "NotesConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "TasksConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "TimelineConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ViewConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "RecordTableConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "WorkflowConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "WorkflowRunConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "WorkflowVersionConfiguration",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "PageLayoutTab",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "PageLayout",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ObjectRecordEventProperties",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "MetadataEvent",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "MetadataEventAction",
+          "kind": "ENUM"
+        },
+        {
+          "name": "ObjectRecordEvent",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "DatabaseEventAction",
+          "kind": "ENUM"
+        },
+        {
+          "name": "ObjectRecordEventWithQueryIds",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "EventSubscription",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AiChatUsage",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AiChatUserCreditsUsage",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AgentChatThread",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AiSystemPromptSection",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AiSystemPromptPreview",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "SendChatMessageResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AgentChatChannel",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AgentChatChannelRole",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AgentChatChannelSummary",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AgentChatChannelThreadIds",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AgentChatOpenThreadsSummary",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AgentChatThreadParticipant",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ChatStreamError",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ChatStreamCatchupChunks",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AgentChatEvent",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "SendInboxMessageResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "StartWorkspaceSetupChatResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "WorkspaceSetupChatOutcome",
+          "kind": "ENUM"
+        },
+        {
+          "name": "Analytics",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "EventLogRecord",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "EventLogPageInfo",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "EventLogQueryResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "ChannelSyncSuccess",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "CreateCalendarEventOutput",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BarChartSeries",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "BarChartData",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "LineChartDataPoint",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "LineChartSeries",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "LineChartData",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "PieChartDataItem",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "PieChartData",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "DuplicatedDashboard",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "SendEmailOutput",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "RecordPermissionsResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AgentRun",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AgentTurnStatus",
+          "kind": "ENUM"
+        },
+        {
+          "name": "AgentDailyRunCount",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AgentRunInsights",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AgentRecentRun",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AgentRunSummary",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "WorkspaceAiStats",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "EnqueueJobResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "EnqueuedJob",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "EnqueueJobsResult",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AppKeyValue",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AppKeyValueScope",
+          "kind": "ENUM"
+        },
+        {
+          "name": "ApplicationPreferences",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "CalendarChannel",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "CalendarChannelSyncStatus",
+          "kind": "ENUM"
+        },
+        {
+          "name": "CalendarChannelSyncStage",
+          "kind": "ENUM"
+        },
+        {
+          "name": "CalendarChannelVisibility",
+          "kind": "ENUM"
+        },
+        {
+          "name": "CalendarChannelContactAutoCreationPolicy",
+          "kind": "ENUM"
+        },
+        {
+          "name": "PublicCalendarChannel",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "MetadataTranslation",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "MetadataTranslationProvenance",
+          "kind": "ENUM"
+        },
+        {
+          "name": "TimelineActivityTypeEmitThrough",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "TimelineActivityTypeEmit",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "TimelineActivityType",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "RelatedRecordPath",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "PermissionFlag",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "CollectionHash",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AllMetadataName",
+          "kind": "ENUM"
+        },
+        {
+          "name": "MinimalObjectMetadata",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "MinimalView",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "MinimalMetadata",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "McpServerTool",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "McpServer",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "Query",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "RecordTargetInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "GetApiKeyInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UsageAnalyticsInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UsageQuotaScopeInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "AgentIdInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "PreviewMessageCampaignAudienceInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "PreviewMessageCampaignSendInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "FindMessageSuppressionsInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "ListAppMessageChannelsInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "ListAppMessageFoldersInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "ObjectFilter",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "LogicFunctionIdInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "ListAppConnectionsInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "AgentChatChannelThreadStatus",
+          "kind": "ENUM"
+        },
+        {
+          "name": "AgentChatChannelAssignmentFilter",
+          "kind": "ENUM"
+        },
+        {
+          "name": "AgentChatChannelThreadFilter",
+          "kind": "ENUM"
+        },
+        {
+          "name": "MetadataTranslationsInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "EventLogQueryInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "EventLogTable",
+          "kind": "ENUM"
+        },
+        {
+          "name": "EventLogFiltersInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "EventLogDateRangeInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "EventLogFieldFilterInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "EventLogFilterOperand",
+          "kind": "ENUM"
+        },
+        {
+          "name": "PieChartDataInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "LineChartDataInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "BarChartDataInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "Mutation",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "AddQuerySubscriptionInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "RemoveQueryFromEventStreamInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreatePageLayoutWidgetInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdatePageLayoutWidgetInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreatePageLayoutTabInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdatePageLayoutTabInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreatePageLayoutInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdatePageLayoutInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdatePageLayoutWithTabsInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdatePageLayoutTabWithWidgetsInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdatePageLayoutWidgetWithIdInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateViewInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateViewInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "MetadataTranslationOverrideInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpsertViewWidgetInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpsertViewWidgetViewSettingsInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpsertViewWidgetViewFieldInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpsertViewWidgetViewFilterInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpsertViewWidgetViewFilterGroupInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpsertViewWidgetViewSortInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateViewFieldInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateViewFieldInputUpdates",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateViewFieldInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "DeleteViewFieldInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "DestroyViewFieldInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateViewFieldGroupInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateViewFieldGroupInputUpdates",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateViewFieldGroupInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "DeleteViewFieldGroupInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "DestroyViewFieldGroupInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpsertFieldsWidgetInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpsertFieldsWidgetGroupInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpsertFieldsWidgetFieldInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "RecordSharePrincipalInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateApiKeyInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateApiKeyInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "RevokeApiKeyInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateUsageLimitInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateUsageLimitInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateViewFilterGroupInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateViewFilterGroupInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateViewFilterInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateViewFilterInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateViewFilterInputUpdates",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "DeleteViewFilterInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "DestroyViewFilterInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "Upload",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "ConnectApplicationWithApiKeyInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateGettingStartedInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateApplicationRegistrationInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateApplicationRegistrationInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateApplicationRegistrationPayload",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateApplicationRegistrationVariableInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateApplicationRegistrationVariablePayload",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateApprovedAccessDomainInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "DeleteApprovedAccessDomainInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "ValidateApprovedAccessDomainInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateFrontComponentInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateFrontComponentInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateFrontComponentInputUpdates",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateNavigationMenuItemInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateOneNavigationMenuItemInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateNavigationMenuItemInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateAgentInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateAgentInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "RunAgentInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "RunAgentMessageInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "RunAgentMessageRole",
+          "kind": "ENUM"
+        },
+        {
+          "name": "RunAgentMessageAttachmentInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "RunAgentThreadInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "GenerateInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "StopGenerateInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "SendMessageCampaignInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CancelMessageCampaignInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "SendMessageCampaignTestInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "TriggerAddPeopleToMessageListJobInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateMessageSuppressionInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateUnsubscribeTopicInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateUnsubscribeTopicInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateMessageChannelInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateMessageChannelInputUpdates",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateEmailGroupChannelInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateEmailGroupChannelInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateAppMessageChannelInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateAppMessageChannelInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "SyncAppMessageFoldersInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "AppMessageFolderInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "IngestAppMessagesInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "AppMessageInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "AppMessageParticipantInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "MessageParticipantRole",
+          "kind": "ENUM"
+        },
+        {
+          "name": "AppMessageAttachmentInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "MarkAppChannelThreadAsReadInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "SendAppChannelMessageInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "SendAppChannelMessageEmailInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "SendAppChannelMessageAttachmentInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateEmailingDomainInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateValidationRuleInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateValidationRuleInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateValidationRuleInputUpdates",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateOneFieldMetadataInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateFieldInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateOneFieldMetadataInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateFieldInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "DeleteOneFieldInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateViewGroupInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateViewGroupInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateViewGroupInputUpdates",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "DeleteViewGroupInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "DestroyViewGroupInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateOneObjectInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateObjectInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "DeleteOneObjectInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateOneObjectInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateObjectPayload",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateOneIndexInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateIndexInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateIndexFieldInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "DeleteOneIndexInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateRoleInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateRoleInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateRolePayload",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpsertObjectPermissionsInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "ObjectPermissionInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpsertPermissionFlagsInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpsertFieldPermissionsInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "FieldPermissionInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpsertRowLevelPermissionRulesInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "RowLevelPermissionRuleInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "RowLevelPermissionRulePredicateInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "RowLevelPermissionRulePredicateGroupInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateWebhookInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateWebhookInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateWebhookInputUpdates",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateViewSortInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateViewSortInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateViewSortInputUpdates",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "DeleteViewSortInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "DestroyViewSortInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateSkillInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateSkillInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateLogicFunctionFromSourceInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "ExecuteOneLogicFunctionInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateLogicFunctionFromSourceInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateLogicFunctionFromSourceInputUpdates",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateCommandMenuItemInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateCommandMenuItemInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateMessageFolderInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateMessageFolderInputUpdates",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateMessageFoldersInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateCalendarChannelInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateCalendarChannelInputUpdates",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateMcpServerInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateMcpServerInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateMcpServerInputUpdates",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "SetAppKeyValueInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "EnqueueJobInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "EnqueueJobsInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "EnqueueJobItemInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "ReportAppConnectionAuthFailureInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "FileAttachmentInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateAgentChatChannelInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateAgentChatChannelInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "AgentChatInboxAction",
+          "kind": "ENUM"
+        },
+        {
+          "name": "SendInboxMessageInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "ArchiveInboxThreadInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "InboxThreadRecordInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpsertWebPushSubscriptionInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateFocusedTabInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateInboxNotificationSettingsInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateRelatedRecordPathInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateTimelineActivityTypeInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "GetAuthorizationUrlForSSOInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "SignUpInNewWorkspaceInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateWorkspaceMemberSettingsInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "ActivateWorkspaceInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateWorkspaceInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "AiChatAssistantProfileInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "AiDataPolicyInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateWorkspaceAllowedEmbeddingOriginsInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateWorkspaceIframeMediaPermissionsInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "TriggerUpgradeApplicationInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "GrantApplicationCapabilitiesInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "IframeMediaPermissionInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "TriggerInstallApplicationInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "TriggerUninstallApplicationInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "TriggerInstallApplicationJobInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "TriggerUninstallApplicationJobInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateApplicationInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "SetupOIDCSsoInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "SetupSAMLSsoInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "DeleteSsoInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "EditSsoInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "AnalyticsType",
+          "kind": "ENUM"
+        },
+        {
+          "name": "EmailAccountConnectionParameters",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "ConnectionParametersInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "UpdateLabPublicFeatureFlagInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "ApplicationFileUploadRequestInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "SendEmailInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "SendEmailAttachmentInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "SendEmailTargetRecordInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateCalendarEventInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "Subscription",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "LogicFunctionLogsInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "CreateRecordExportInput",
+          "kind": "INPUT_OBJECT"
+        },
+        {
+          "name": "__Schema",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "__Type",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "__TypeKind",
+          "kind": "ENUM"
+        },
+        {
+          "name": "__Field",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "__InputValue",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "__EnumValue",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "__Directive",
+          "kind": "OBJECT"
+        },
+        {
+          "name": "__DirectiveLocation",
+          "kind": "ENUM"
+        }
+      ]
+    }
+  }
+}
