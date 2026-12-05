@@ -104,13 +104,72 @@ The `revoked api key rejected` (`:476`) and `expired api key rejected` (`:511`) 
 `code = FORBIDDEN`; that holds because `AuthError::forbidden` sets `code = "FORBIDDEN_EXCEPTION"`
 (`auth/error.rs:75-77`), which `from_auth_error` maps to `Self::forbidden` → FORBIDDEN.
 
+## Block B, measured rather than asserted
+
+The rebrief says "`/auth/me` without a token must answer 401, not 403". Both halves of that need a
+correction, and the correction changes what the fix is:
+
+- `/auth/me` is not a route on either side. The reference answers
+  `404 {"message":"Cannot GET /auth/me","error":"Not Found","statusCode":404}` for GET and the POST
+  variant for POST (`ref-missing-token-rebaseline-2026-12-05.txt`, 12 legs), and the port does not
+  register it at all — `routes.rs:18-22` is the whole credential router and
+  `the_current_user_flow_is_routed_on_the_metadata_plane_only` (`routes.rs:280`) pins its absence. So
+  there is no 401-vs-403 question for that path; a 401 there would be a regression.
+- The 401-vs-403 rule is real, but it is about a **registered** `/auth/*` route reached without a
+  credential. That already holds and is pinned byte-exactly: `AuthError::missing_credential` branches
+  on `AUTH_SURFACE_PREFIX` (`auth/error.rs:39-45`) and
+  `a_credential_less_auth_surface_request_answers_the_unauthenticated_leg` (`auth/error.rs:168`)
+  asserts `401` + `{"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}`,
+  while the two sibling tests keep `403`/`FORBIDDEN_EXCEPTION` for the non-`/auth` planes
+  (`/rest/people`, `/metadata`). The suite legs agree: `/auth/workspace`, `/auth/impersonate` and
+  `/auth/stop-impersonation` without a token answer 401 (`workspace-lifecycle.inc.sh:33, :74, :97`).
+  Nothing in this batch changes that behaviour, so nothing here weakens it either.
+
+## The reference's-answer pin for a dropped path (rebrief item c)
+
+`routes/mod.rs` already produces the reference's frame for any unregistered or method-mismatched API
+path: `cannot_route_response` writes
+`{"message":"Cannot {METHOD} {path}","error":"Not Found","statusCode":404}` with
+`application/json; charset=utf-8` and an ETag, `not_found_fallback` skips the SPA shell for
+`owns_api_path` (`/app /application-registration-claim /auth /file /graphql /metadata /rest`), and
+`method_mismatch_as_not_found` turns the bodyless 405 into the same 404 — which is why `POST /auth/me`
+and `GET /auth/me` both read like Nest on the port too.
+
+`a_dropped_auth_path_answers_the_reference_cannot_route_frame` (`auth/routes.rs`, new in this batch)
+pins both halves: none of the seven dropped paths is registered anywhere under `auth/**` (it reads all
+five router files, so a route revived in `sso.rs` or `workspace_lifecycle.rs` is caught too), and the
+mount file still carries the `/auth` prefix, the `Cannot {} {}` message and the `error`/`statusCode`
+keys. Its flip is `mount-flip-2026-12-05.sh`: remove `    "/auth",` from `API_PREFIXES` (anchor count
+verified 1) and require this pin to go red, then restore byte-identically. `routes/mod.rs` is not this
+lane's file, so it is edited only inside that run, exactly like `handlers.rs`.
+
+The measured half needs a boot: the port side of the 404 pairs is still `Connection refused` in
+`ref-missing-token-rebaseline-2026-12-05.txt` because nothing listens on 3000 while the gate holds the
+window. That capture is owed, not skipped.
+
+## Base and row-count expectation
+
+Merged `origin/main` `9303c932` (batch BB publish + splice repair + audit refresh; the two commits past
+the briefed `882ee302`) — clean, no `auth/**` overlap: the merge touched `rust/UI_PARITY.md`,
+`rust/parity/objective-completion-audit.md` and `rust/tools/api-surface-diff.py` only.
+
+The rebrief's 25-row inventory is measured at label `2026-12-05-31cf5e7f-seeded`, i.e. before this
+branch's drops landed: its anchors `routes.rs:23-25` (api-keys), `account_tokens.rs:62`
+(invitations/delete), `two_factor.rs:1851/1852` (backup-codes/status, method/delete) and `:1846`
+(provision-user) name routes that are gone on this branch. Expectation stated **before** measuring:
+`rest-route-extra` 25 → 18 and the ledger total 29 → 22, with the 18 survivors exactly the blocker
+table above. If the re-measure lands elsewhere, the difference is the finding.
+
+
 ## Part C — the remaining `/auth/*` registrations and exactly what blocks each
 
-Seventeen registrations remain (the six dropped here plus `provision-user` make seven, and
-`/auth/apps/client-metadata.json` is a public document route, not a credential flow). No frontend
-caller exists for any of them: `grep -rn "/auth/<path>" front-app front-core front-design` returns 0
-for all fifteen probed paths, so the only consumers are `rust/tools/**` legs — which is why the routes
-are droppable at all once a carrier answers.
+Eighteen of the ledger's `rest-route-extra` rows survive this branch (the 25 minus the seven dropped
+here). The `sso.rs:120-132` GET redirects and SAML/OIDC callbacks are not rows — the upstream
+controllers declare them, so they are parity-retained and stay — and `/auth/apps/client-metadata.json`
+is a public document route, not a credential flow. No frontend caller exists for any of the eighteen:
+`grep -rn "/auth/<path>" front-app front-core front-design` returns 0 for all fifteen probed paths, so
+the only consumers are `rust/tools/**` legs — which is why the routes are droppable at all once a
+carrier answers.
 
 | registration | carrier (state on this merged tree) | blocker class |
 | --- | --- | --- |
