@@ -9265,8 +9265,8 @@ mod tests {
              REST route's guard: {:?}",
             payload.errors
         );
-        let uri = payload.data.expect("the control leg returns data")["initiateOTPProvisioning"]
-            ["uri"]
+        let data = payload.data.expect("the control leg returns data");
+        let uri = data["initiateOTPProvisioning"]["uri"]
             .as_str()
             .expect("the control leg answers a uri");
         assert!(
@@ -9299,7 +9299,7 @@ mod tests {
             .first()
             .expect("the carrier refuses an impersonation login token, not silently succeeds");
         assert_eq!(
-            (error.code.as_str(), error.message.as_str()),
+            (error.code, error.message.as_str()),
             (
                 "FORBIDDEN",
                 "This operation cannot be performed with an impersonation login token"
@@ -9310,12 +9310,12 @@ mod tests {
         );
         assert_eq!(
             (
-                error.extensions["subCode"],
-                error.extensions["userFriendlyMessage"]
+                &error.extensions["subCode"],
+                &error.extensions["userFriendlyMessage"]
             ),
             (
-                json!("FORBIDDEN_EXCEPTION"),
-                json!("You do not have permission to perform this action.")
+                &json!("FORBIDDEN_EXCEPTION"),
+                &json!("You do not have permission to perform this action.")
             ),
             "the refusal stays identifiable as the impersonation case (`handlers.rs:2111`): {:?}",
             error.extensions
@@ -9368,7 +9368,7 @@ mod tests {
             .first()
             .expect("a recovery-held enrollment refuses a fresh authenticator");
         assert_eq!(
-            (error.code.as_str(), error.message.as_str()),
+            (error.code, error.message.as_str()),
             (
                 "INTERNAL_SERVER_ERROR",
                 "Enrollment after a recovery must use the authenticator issued with the recovery code"
