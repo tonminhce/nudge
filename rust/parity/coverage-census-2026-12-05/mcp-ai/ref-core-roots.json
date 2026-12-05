@@ -1,0 +1,28 @@
+{
+  "core_query_count": 116,
+  "core_skill_roots": [],
+  "core_mcp_roots": [],
+  "core_agent_roots": [
+    "agentChatThread",
+    "agentChatThreadParticipant",
+    "agentChatThreadParticipants",
+    "agentChatThreadParticipantsGroupBy",
+    "agentChatThreadTarget",
+    "agentChatThreadTargets",
+    "agentChatThreadTargetsGroupBy",
+    "agentChatThreads",
+    "agentChatThreadsGroupBy",
+    "agentMessage",
+    "agentMessagePart",
+    "agentMessageParts",
+    "agentMessagePartsGroupBy",
+    "agentMessageReaction",
+    "agentMessageReactions",
+    "agentMessageReactionsGroupBy",
+    "agentMessages",
+    "agentMessagesGroupBy",
+    "agentTurn",
+    "agentTurns",
+    "agentTurnsGroupBy"
+  ]
+}

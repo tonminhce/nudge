@@ -5,12 +5,12 @@ fix**: every row carries what the reference does, what the port does, the port `
 verdict, and the saved two-sided capture. No product code was changed.
 
 Method: reference = running Twenty 2.61.0 at `http://127.0.0.1:3001` (strictly read-only, never
-written) probed live; port = the canonical prebuilt binary booted on private port **3055**
-(database `nudge_ui_parity`, never `:3040`, never `test-workspace.sh`). Wire facts came from
-GraphQL introspection against both planes; DOM facts from an authenticated headless page on each
-side. **Pixel/screenshot captures are NOT_MEASURED** — the in-app browser viewport would not
-attach (`NATIVE_BROWSER_VIEWPORT_UNAVAILABLE`); DOM + computed-style + bounding rects were used
-instead, which the brief allows.
+written) probed live; port = the census-built binary (`CARGO_TARGET_DIR=/tmp/nudge-target-coverage-census`)
+booted on private ports **3057/3058** (database `nudge_ui_parity`, never `:3040`, never
+`test-workspace.sh`). Wire facts came from GraphQL introspection against both planes; DOM facts from
+an authenticated headless page on each side. **Pixel/screenshot captures are NOT_MEASURED** — the
+in-app browser viewport would not attach (`NATIVE_BROWSER_VIEWPORT_UNAVAILABLE`); DOM +
+computed-style + bounding rects were used instead, which the brief allows.
 
 Verdicts: `measured-equal` = two-sided live capture agrees; `diverges` = a concrete difference was
 measured on both sides; `not-measured` = could not be put on a wire/DOM on either side (with reason).
@@ -27,7 +27,7 @@ measured on both sides; `not-measured` = could not be put on a wire/DOM on eithe
 | Feature-flag registry | `FeatureFlagKey.refmetadata.json` | metadata `FeatureFlagKey` enum | **measured-equal** | `FeatureFlagKey.portmetadata.json` |
 | MCP_TOOL dispatch channel | throws `INVALID_STEP_TYPE` at factory default | `workflow/actions/live.rs:1116` early-return → `run_mcp_tool:368-410` | **diverges** — port answers a disabled MCP step through its own `MCP_TOOL_DISABLED_MESSAGE` early-return, not the reference's factory `INVALID_STEP_TYPE` throw | `action-types/`, pin at `live.rs:1741-1742` |
 | Per-step Handlebars/variable resolution | `resolveInput(toolInput, context)` (twenty-shared, dotted-path) — `ref-source.json` | `workflow/variable/template.rs:96` `parse_template_variable_with_fallback`, `{{name}}` `:100/:150`, `{{name \| default: "v"}}` `:146` | **not-measured** (dynamic) — no dry-run endpoint on either side + reference read-only; both are brace resolvers, neither is literal Handlebars | `handlebars/verdict.json` |
-| Workflow run-status enum | `WorkflowRunStatusEnum` = 7 values `NOT_STARTED/RUNNING/COMPLETED/FAILED/ENQUEUED/STOPPING/STOPPED` (live `/graphql` __type) — `workflow/reach-final.json`, `workflow/reach-deep.json` | `query/entry/graphql.rs:8105-8112` (Select options → enum), filter `schema.rs:1425`, pin `:8756-8766` | **measured-equal** (7/7, same order) — settled this block, no product change | `workflow/reach-final.json` |
+| Workflow run-status enum | `WorkflowRunStatusEnum` = 7 values `NOT_STARTED/RUNNING/COMPLETED/FAILED/ENQUEUED/STOPPING/STOPPED` (live `/graphql` __type) — `workflow/reach-final.json` | same 7, **live port boot** `mcp-ai/port-core-roots.json` (`graphql.rs:8105-8112`+pin `:8756-8766` are `#[cfg(test)]`, superseded) | **measured-equal** (7/7, live both sides) | `mcp-ai/port-core-roots.json` |
 
 Tier 1: 7 items, 1 not-measured.
 
@@ -104,21 +104,27 @@ Tier 4: 15 rows, 1 not-measured (dashboard needs a seeded id).
 
 ## Reach-expansion (2026-12-05 next block) — surfaces the first pass could not reach
 
-Measured two-sided via live reference introspection + port source (no build):
+Measured two-sided via live reference introspection + a **live boot of the census-built port**
+(`CARGO_TARGET_DIR=/tmp/nudge-target-coverage-census`, private port 3058 against `nudge_ui_parity`,
+never `:3040`, never `test-workspace.sh`):
 
+- **Agent core-plane ORM family = measured-equal, live both sides**: reference `/graphql` core
+  exposes 21 agent roots (7 entities × findMany/findOne + 7 GroupBy); the booted port exposes the
+  **identical 21** (`sorted==sorted`, empty diff). The generator `query/entry/schema.rs:71` emits a
+  root per workspace object with **no `is_system` filter**, and the 7 agent entities are seeded
+  `STANDARD_OBJECTS`. `mcp-ai/port-core-roots.json`, `mcp-ai/ref-core-roots.json`. **Not a
+  divergence.**
+- **Core skill/mcp roots = 0 on both sides (live)** — the skill/MCP surface is metadata-plane only.
+  `mcp-ai/port-core-roots.json`.
 - **Reference action types actually exposed = 23**, identical to the port registry — the
   `WorkflowActionType` enum is a **metadata-plane** type (core `/graphql` __type = null;
   `/metadata` = the 23). `workflow/reach-actiontypes-ref.json`.
-- **`WorkflowRunStatusEnum` = 7/7 measured-equal** (was not-measured): reference live values match
-  the port fixture + pin exactly. `workflow/reach-final.json`.
+- **`WorkflowRunStatusEnum` = 7/7 measured-equal, live both sides**: the booted port emits the enum
+  (`NOT_STARTED, RUNNING, COMPLETED, FAILED, ENQUEUED, STOPPING, STOPPED`) identical to the reference;
+  the earlier `#[cfg(test)]` fixture/pin is superseded by this live capture. `mcp-ai/port-core-roots.json`.
 - **Skill roots parity**: reference metadata skill roots =
   `activateSkill, createSkill, deactivateSkill, deleteSkill, skill, skills, updateSkill` = the port
   set. `mcp-ai/ref-roots-full.json`.
-- **Agent ORM family present on the port**: reference core exposes 21 agent roots
-  (`agentChatThread(s)`, `agentMessage(s)`, `agentMessagePart(s)`, `agentMessageReaction(s)`,
-  `agentTurn(s)`, `agentChatThreadParticipant(s)`, `agentChatThreadTarget(s)` + GroupBy); the port
-  declares the same entities as standard objects (`standard_objects/definitions.rs:14883+`), which
-  the core plane turns into the equivalent ORM roots. **Not a divergence.** `workflow/reach-final.json`.
 - **Settings have no server-side surface**: `settings` / `settingsByWorkspace` / `SettingsSection`
   appear in neither reference plane; the port `SettingsSection` enum is pure frontend, so Tier 4's
   client-route coverage already bounds the settings screens.

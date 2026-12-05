@@ -1,0 +1,216 @@
+{
+  "refHost": "ws-17jjf9u2w16ju9hkk0noxopgi",
+  "url": "http://127.0.0.1:3001/metadata",
+  "note": "read-only, invalid-by-construction payloads",
+  "getAuthTokensFromOTP": {
+    "status": 200,
+    "setCookie": null,
+    "body": {
+      "errors": [
+        {
+          "message": "Token invalid.",
+          "extensions": {
+            "userFriendlyMessage": "You must be authenticated to perform this action.",
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ],
+      "data": null
+    },
+    "kind": "mutation",
+    "document": "mutation { getAuthTokensFromOTP(otp: \"000000\", loginToken: \"bogus-unsigned\", origin: \"http://localhost:3001\") { tokens { accessOrWorkspaceAgnosticToken { token } } } }"
+  },
+  "getAuthTokensFromSSOExchangeToken": {
+    "status": 200,
+    "setCookie": null,
+    "body": {
+      "errors": [
+        {
+          "message": "Invalid SSO exchange token",
+          "extensions": {
+            "subCode": "INVALID_INPUT",
+            "userFriendlyMessage": "Authentication failed, please sign in again.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ],
+      "data": null
+    },
+    "kind": "mutation",
+    "document": "mutation { getAuthTokensFromSSOExchangeToken(ssoExchangeToken: \"bogus\") { tokens { accessOrWorkspaceAgnosticToken { token } } } }"
+  },
+  "getAuthTokensFromTwoFactorAuthenticationRecoveryCode": {
+    "status": 200,
+    "setCookie": null,
+    "body": {
+      "errors": [
+        {
+          "message": "Token invalid.",
+          "extensions": {
+            "userFriendlyMessage": "You must be authenticated to perform this action.",
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ],
+      "data": null
+    },
+    "kind": "mutation",
+    "document": "mutation { getAuthTokensFromTwoFactorAuthenticationRecoveryCode(recoveryCode: \"bogus\", loginToken: \"bogus-unsigned\", origin: \"http://localhost:3001\") { isTwoFactorAuthenticationReset } }"
+  },
+  "signUpInWorkspace": {
+    "status": 200,
+    "setCookie": null,
+    "body": {
+      "errors": [
+        {
+          "message": "email must be an email",
+          "extensions": {
+            "code": "BAD_USER_INPUT",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ],
+      "data": null
+    },
+    "kind": "mutation",
+    "document": "mutation { signUpInWorkspace(email: \"not-an-email\", password: \"x\") { loginToken { token } } }"
+  },
+  "initiateOTPProvisioning": {
+    "status": 200,
+    "setCookie": null,
+    "body": {
+      "errors": [
+        {
+          "message": "Token invalid.",
+          "extensions": {
+            "userFriendlyMessage": "You must be authenticated to perform this action.",
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ],
+      "data": null
+    },
+    "kind": "mutation",
+    "document": "mutation { initiateOTPProvisioning(loginToken: \"bogus-unsigned\", origin: \"http://localhost:3001\") { uri } }"
+  },
+  "generateTwoFactorAuthenticationRecoveryCode": {
+    "status": 200,
+    "setCookie": null,
+    "body": {
+      "errors": [
+        {
+          "message": "Missing authentication token",
+          "extensions": {
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action.",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ],
+      "data": null
+    },
+    "kind": "mutation",
+    "document": "mutation { generateTwoFactorAuthenticationRecoveryCode(userId: \"00000000-0000-0000-0000-000000000000\") { recoveryCode } }"
+  },
+  "generateTwoFactorAuthenticationBackupCodes": {
+    "status": 200,
+    "setCookie": null,
+    "body": {
+      "errors": [
+        {
+          "message": "Missing authentication token",
+          "extensions": {
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action.",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ],
+      "data": null
+    },
+    "kind": "mutation",
+    "document": "mutation { generateTwoFactorAuthenticationBackupCodes { backupCodes } }"
+  },
+  "impersonate": {
+    "status": 200,
+    "setCookie": null,
+    "body": {
+      "errors": [
+        {
+          "message": "Missing authentication token",
+          "extensions": {
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action.",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ],
+      "data": null
+    },
+    "kind": "mutation",
+    "document": "mutation { impersonate(userId: \"00000000-0000-0000-0000-000000000000\", workspaceId: \"00000000-0000-0000-0000-000000000000\") { loginToken { token } } }"
+  },
+  "stopImpersonation": {
+    "status": 200,
+    "setCookie": null,
+    "body": {
+      "errors": [
+        {
+          "message": "Missing authentication token",
+          "extensions": {
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action.",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ],
+      "data": null
+    },
+    "kind": "mutation",
+    "document": "mutation { stopImpersonation { canRestoreImpersonatorSession } }"
+  },
+  "findWorkspaceInvitations": {
+    "status": 200,
+    "setCookie": null,
+    "body": {
+      "errors": [
+        {
+          "message": "Cannot query field \"edges\" on type \"WorkspaceInvitation\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 36
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        }
+      ]
+    },
+    "kind": "query",
+    "document": "query { findWorkspaceInvitations { edges { node { id email status } } } }"
+  },
+  "activateWorkspace": {
+    "status": 200,
+    "setCookie": null,
+    "body": {
+      "errors": [
+        {
+          "message": "Missing authentication token",
+          "extensions": {
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action.",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ],
+      "data": null
+    },
+    "kind": "mutation",
+    "document": "mutation { activateWorkspace(data: {}) { id activationStatus } }"
+  }
+}
