@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Two-sided shape diff for the eleven object types the reference declares and the port may not.
 
-Left side: ref-type-shapes.json, a byte copy of the coordinator's capture at
-rust/parity/metadata-missing-types/ref-type-shapes.json (reference __type introspection against
-http://127.0.0.1:3001/metadata, 2026-12-05). That path is not on origin/main yet, so the copy
-rides with this lane's evidence.
+Left side: the coordinator's capture at rust/parity/metadata-missing-types/ref-type-shapes.json
+(reference __type introspection against http://127.0.0.1:3001/metadata, 2026-12-05), read through the
+tracked path now that BM6 folded it onto main — a private copy in this directory is free to drift from
+the file the ledger cites.
 Right side: the tables the port actually ships, parsed out of metadata/api/selection.rs, so the
 comparison reads the same literals the validator uses rather than a second hand-written copy that
 could drift from them.
@@ -29,7 +29,9 @@ SELECTION = os.environ.get("MC_SELECTION_RS") or os.path.normpath(
         HERE, "..", "..", "..", "crates", "server", "src", "metadata", "api", "selection.rs"
     )
 )
-SPEC = os.path.join(HERE, "ref-type-shapes.json")
+SPEC = os.environ.get("MC_SPEC_JSON") or os.path.normpath(
+    os.path.join(HERE, "..", "..", "metadata-missing-types", "ref-type-shapes.json")
+)
 
 # rustfmt keeps a trailing comma in the multi-line tuple form, so each slot terminator is optional:
 # without it only the compact one-line entries match and the rest read as "not declared".
