@@ -7481,3 +7481,38 @@ subCode; `metadata/api/handlers.rs:2151` holds the friendly text); what was miss
 the service only reaches the TOTP comparison once a method row exists, so the fixture now provisions a
 PENDING method first (`two_factor.rs:608`), which is what the reference's own enrollment does. The
 assertion was not weakened: it still names the reference's frame.
+
+### Two cross-run state leaks found by the BM9 red legs, and what each one looked like
+
+The clean BM9 run on the folded tree failed 13 legs, and every one of them had been GREEN in the
+published BM6 log (`rust/parity/batch-bm6/gate-2026-12-05-round1/gate-BM6-harness.log` contains each
+name with a passing result). Only one of them is a fold regression; the rest are state leaks between
+runs, and the folds are what made them visible.
+
+Leak 1 — the adopted metadata redis. `rust/tools/test-workspace.sh` REUSES a metadata redis when one
+already answers on a candidate port ("Reusing the metadata redis already answering on 6380") and never
+clears it, so the run inherits the previous run's state. Measured on the BM9 run:
+`redis-cli -p 6380 -n 15 dbsize` = 1, holding
+`nudge:webhook:delivery:v1:receipt:eeddbe4beebe691ff410e929b5d2bb868dddb11fdc41fa607a6ca7b6b1cb69c9`
+— a webhook delivery receipt left behind by the run that was killed mid-leg. The webhook legs read that
+instance directly (`rust/crates/server/src/webhook/queue.rs:1177` reads `TEST_METADATA_REDIS_URL`), and
+eleven one leftover receipt is a dedupe fence a fresh leg must not inherit. The harness now flushes
+database 15 of an ADOPTED instance (never the whole instance, and never the instance it starts itself).
+
+Leak 2 — the unbounded schema drop. `rust/crates/server/src/query/runner/test_support.rs:236` still ran
+`DROP SCHEMA "<schema>" CASCADE` with no bound, while the workflow lane's copy of that cleanup was
+already fixed (`workflow/test_support.rs:648-710`: 3s `lock_timeout`, 3 attempts, an 8s deadline per
+attempt, and a WARN naming the blocking sessions). The unbounded drop needs ACCESS EXCLUSIVE while
+another session's claim connections hold ACCESS SHARE, so the leg waits with no verdict line. The query
+runner's copy now follows the same bounded pattern.
+
+Both are hygiene fixes that remove a class of false reds; neither weakens an assertion. What is still
+open from the same run: `workflow::actions::live::live_step_db_tests::a_live_round_robin_pick_walks_the_candidates_in_id_order`
+fails at `live.rs:1293` ("the pick step should return the record it chose") with
+`result = None`, i.e. `run_pick_record` (`live.rs:694`) answered a refusal instead of a record. The
+dispatch is intact (`step_type_of` parses `PICK_RECORD`), so the failure is inside the candidate
+query — `find_many` with `filter: {id: {in: record_ids}}` — or in the plan the workflow lane moved
+(`PICK_FAILED_TO_COUNT_MESSAGE` and `PICK_MISSING_LOAD_BALANCE_MESSAGE` now live in
+`workflow/actions/exec.rs:1797-1799`). That belongs to the workflow lane's own refactor of
+`workflow/actions/live.rs` (+115/-13) and `workflow/filter.rs` (+583/-139); it is not a coordinator
+edit.
