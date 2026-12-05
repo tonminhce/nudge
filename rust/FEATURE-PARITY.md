@@ -7627,3 +7627,34 @@ For the record, the numbers this stretch moved: 48 -> 3 failures on the same tre
 container count 2 -> 1, `TOTAL_STATE_MARKERS` 48 -> 88, and the ledger's counted rows
 `coverage-census-rows` OPEN 23 -> 31 / CLOSED 9 -> 20, `front-ui-rows` OPEN 0 -> 3, and the new
 `dto-field-rows` OPEN 11 / CLOSED 6.
+
+### A browser leg that returns rc=0 can still be a fake measurement (front-ui lane, 20:35Z)
+
+The front-ui lane reported that its port leg "failed" at 20:35Z and corrected its own earlier
+attribution: the parity database was NOT lost. The workspace
+`24b38e00-7cb8-4c6b-95d8-59bb8f29bf98` was still in `core.workspace` and its schema
+`workspace_267ynv75amhlr15gh2jv3wqzc` still held the fixture row `bc41a498-...`. The real cause was
+an EXPIRED TOKEN: minted at 20:04Z, the leg ran at 20:35:52Z, i.e. ~31 minutes later, past the ~30
+minute TTL.
+
+The shape of that failure is worth stating precisely, because it is the most dangerous kind of red:
+the browser still answered, the shell still rendered (`elCount=250`), the run still exited 0, and
+every row selector reported `matches=0` with a `div.record-error[role=alert]` in the page. A leg that
+asserts only "the page loaded" or only the exit code records a PASS over an empty application. The
+lane's instrument now refuses to open the browser unless a preflight row check passes
+(`GET /rest/people?limit=1` with the same token must return a row), and stamps
+`PREFLIGHT|port|rows=<n>` before it starts. The leg that ran after the fix printed
+`PREFLIGHT|port|rows=1`.
+
+Rules that follow, and that apply to every browser leg in this project:
+- a port token minted more than ~25 minutes ago must be re-minted, and the token's own TTL must be
+  checked before the leg, not inferred after it;
+- a leg must assert that the application rendered DATA (a row count), never that it rendered a shell
+  or exited 0;
+- the preflight row check is the cheap guard: one request before the browser, not a screenshot after.
+
+Also measured by that lane for the record: the reference's token sheet carries `--t-last-layer-z-index:
+2147480000` in exactly one of its 123 stylesheets, and the `2147483647` occurrences in that capture
+are the repeated FIELD name `count_2147483647`, not the value - reading the JSON path instead of
+grepping the file is what separates the two. The port now agrees: the token is 2147480000 in both
+sheets, and the int32 ceiling survives in exactly one place (`crates/front-app/assets/record-table.css`).
