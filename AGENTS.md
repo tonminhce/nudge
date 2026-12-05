@@ -66,7 +66,20 @@
   `cargo test -p nudge-server` db_test, `pgrep -f test-workspace.sh` must return nothing: a flip script
   that seeds or drops that database while a harness leg is running produces a red leg that is not a
   code verdict.
-- Never hardcode a redis port in a test.
+- Never hardcode a redis port in a test. The harness exports `TEST_REDIS_URL` for the port it
+  actually started and `query/runner/test_support.rs::test_config` honours it. An ambient
+  `redis-server` left on some other port is not part of the environment contract - that is how 16
+  redis legs went red on a healthy gate. `Connection refused (os error 61)` in a harness log is the
+  test redis, not the code; `HARNESS_REDIS_REFUSALS=` stamps it, and it reads `0` on every green run.
+- **One Postgres AND one shared Redis for the whole fleet.** The shared Redis is the docker
+  `infra-redis-1` on `127.0.0.1:6379`; the shared Postgres is `infra-db-1` on `127.0.0.1:5432`.
+  The canonical harness may start a PRIVATE redis for the duration of a run and exports
+  `TEST_REDIS_URL` / `TEST_METADATA_REDIS_URL` for the ports it actually started - and it MUST reap
+  those containers when the run ends, because a leftover container gets adopted by the next run and
+  the fleet silently accumulates redis instances. A LANE must never start a redis of its own and
+  must never hardcode a port: read the exported names, or use the shared one through
+  `rust/tools/pg-shared.sh`'s `nudge_redis_url_live`. Measured 2026-12-05: four stray native
+  redis-servers (6377, 6389, 6400, 6411) plus two three-hour-old harness containers were running at
   once; the strays are stopped and the rule is recorded here. The harness exports `TEST_REDIS_URL` for the port it actually
   started and `query/runner/test_support.rs::test_config` honours it. An ambient `redis-server` left on
   some other port is not part of the environment contract — that is how 16 redis legs went red on a
