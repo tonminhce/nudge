@@ -664,3 +664,29 @@ same framework layer, pinned at `graphql.rs:7604`-`7607` — while the port no l
 What the ledger moves to is measured, not asserted; the pending legs are the `nudge-server` clippy leg, the
 ten pins with their flips, and the redirected differ run behind `WINDOW_STABLE` in
 `/tmp/ci-pin-verify4-2026-12-05.log`.
+
+## Re-measured on the folded tree: the leg is green for `nudge-server`, and `currentWorkspace` is now genuinely metadata-served
+
+The coordinator re-folded with my fix and re-ran the canonical clippy leg on `ec51e3a2` (which contains
+`83551dfa` — proven with `git merge-base --is-ancestor`). That log settles my leg with the compiler, not with
+an argument: line 1 is `Checking nudge-server v0.1.0`, and the crate produces **no** error — the only failure
+is `crates/front-app/src/record_index.rs:1595` `error[E0525]` (the front-ui lane's `view!` closure capturing
+`select_field` by move), reported as `could not compile nudge-front-app (bin "nudge-front-app" test) due to 1
+previous error`. The `could not compile nudge-server (lib) due to 10 previous errors` line from the first
+batch-BB run is gone. `chain.log` stamps `clippy leg rc=101 (1 error tags, 1 nudge-server checking lines)`.
+
+Two consequences recorded here so the ledger rows stay honest:
+
+1. **The gate died before the harness leg**, so none of this batch's pins have executed yet — including the
+   four pins this batch adds (`graphql.rs:7586`, `graphql.rs:7616`, `graphql.rs:13450`, `schema.rs:1960`).
+   Compilation is proven; behaviour is not. The pin/flip pass runs in the lane job as soon as the memory
+   window is real, and until it reports, those pins are unverified rather than green.
+2. `currentWorkspace` is now a **real metadata arm**, not a stub, on the merged tip:
+   `metadata/api/handlers.rs:251` routes `"currentWorkspace" if ctx.is_query` to
+   `super::workspace::current_workspace_dto(ctx)`, and the same DTO is reached again through the
+   user-record projection at `handlers.rs:2775`-`2777`. A count of the name inside
+   `metadata/api/service.rs` reads **0** `STUB_ROOTS` entries, against 19 for `createFileUpload`, 12 for
+   `completeFileUpload` and 1 for `recordPermissions` — the three that stay blocked-on-arming. So dropping
+   `currentWorkspace` from the core plane removes a duplicate declaration without removing the capability,
+   which is the condition the row needs. That also matches the auth lane's counter-evidence that the seven
+   roots earlier listed as armed are not: the file itself says so for exactly those three.
