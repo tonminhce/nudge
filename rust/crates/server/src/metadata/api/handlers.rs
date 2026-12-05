@@ -7047,7 +7047,11 @@ mod tests {
             redis_cache_prefix: String::new(),
             app_secret: "integration-test-secret".to_string(),
             encryption_key: None,
-            fallback_encryption_key: None,
+            // A pre-provisioned parity database carries a current `core."signingKey"` row wrapped by
+            // whichever APP_SECRET booted it first, and `load_or_create_current_key` refuses rather
+            // than rotating. The ledger tool adopts that secret; the tests take it as a fallback key so
+            // the same row decrypts here without re-wrapping it under a secret the server no longer has.
+            fallback_encryption_key: std::env::var("APP_SECRET").ok(),
             access_token_expires_in_secs: 1800,
             refresh_token_expires_in_secs: 60 * 24 * 60 * 60,
             login_token_expires_in_secs: 900,

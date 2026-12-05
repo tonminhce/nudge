@@ -382,3 +382,104 @@ FAILED name is exactly this pin, panic `handlers.rs:7788:9` with
 `right: "Authentication failed, please sign in again."`; restore → green **rc 0** again. An earlier
 attempt at this flip dropped the statement's `;` and returned rc 101 with **no `test result:` line** —
 a compile event, not a bite; it is not counted.
+
+### Env fingerprints for the DB-gated rows (coordinator's auditability rule)
+
+Every case in the table above ran under the exported test env, so a reader can tell an executed body
+from an early return:
+
+- `NUDGE_TEST_DATABASE_URL=postgres://postgres:…@127.0.0.1:5432/nudge_ui_parity`
+- `TEST_REDIS_URL=TEST_METADATA_REDIS_URL=redis://127.0.0.1:6379/1`
+- `CARGO_TARGET_DIR=/tmp/nudge-target-meta-converge` (never the canonical `rust/target`)
+
+The rows whose pins are gated on that env, with the `---- <pin>` line that proves the BODY ran
+(a vacuous early-return prints no FAILED line and finishes in `0.00s`):
+
+| row | pin | gate | FAILED line recorded | run time |
+| --- | --- | --- | --- | --- |
+| f7/f8/f9 | `the_anonymous_otp_and_recovery_and_provisioning_roots_answer_the_reference_token_invalid_frame` (`handlers.rs:7311`) | `NUDGE_TEST_DATABASE_URL` + redis | yes, one per case (`/tmp/mc-flip-suite2.log` lines 13/15/17) | 0.12–0.15s |
+| f10 | `sso_exchange_root_reaches_its_arm_and_carries_the_reference_refusal_frame` (`handlers.rs:7758`) | `NUDGE_TEST_DATABASE_URL` + redis | yes (line 19) | 0.08s |
+| final-leg SSO flip | same pin, product friendly const | same env, `/tmp/mc-ssoenv.log` | yes, `handlers.rs:7788:9` with left/right quoted | 0.18s |
+
+The same pin run **without** the env prints `1 passed … finished in 0.00s` — a FALSE GREEN, and it is
+the reason the merged-tree leg was re-measured with the exports above rather than reported from the
+first pass.
+
+### Parity signing-key adoption (2026-12-05, after batch BH published)
+
+Five `metadata::api` db legs read `nudge_ui_parity`, whose current `core."signingKey"` row (key id `c4bba86f`, `1` rows in the table) was wrapped by whichever `APP_SECRET` booted the ledger server first. `auth/signing_keys.rs::load_or_create_current_key` decrypts that row and *refuses* rather than rotating, so any test process whose config cannot name that secret dies inside `AppState::connect`. `rust/tools/pg-shared.sh::nudge_app_secret_env` already adopts that secret for the ledger instrument; the test configs now adopt it the same way instead of re-wrapping the row. **No assertion changed, and `rust/tools/seed-parity-fixture.py` was not touched** — the carve-out for that file was withdrawn.
+
+| leg | file | config helper it boots | without `APP_SECRET` | with the adopted secret |
+| --- | --- | --- | --- | --- |
+| `sign_in_and_login_token_exchange_round_trip_…` | metadata/api/handlers.rs:7226 | handlers.rs:7037 `auth_config` (mine) | 101 (red) | 0 (green) |
+| `the_renew_token_root_rotates_the_pair_and_re…` | metadata/api/handlers.rs:7393 | handlers.rs:7037 `auth_config` (mine) | 101 (red) | 0 (green) |
+| `the_auth_root_generate_api_key_token_mints_a…` | metadata/api/handlers.rs:8697 | handlers.rs:7037 `auth_config` (mine) | 101 (red) | 0 (green) |
+| `the_app_tarball_upload_denies_a_scoped_calli…` | metadata/api/service.rs:9839 | service.rs:3970 `test_config` (mine) | 101 (red) | 0 (green) |
+| `public_auth_and_analytics_roots_answer_the_r…` | metadata/api/collections.rs:630 | `metadata/api/test_support.rs:29` -> `query/runner/test_support.rs:27` (NOT mine) | 101 (red) | 101 (red) |
+
+Env: `NUDGE_TEST_DATABASE_URL=…/nudge_ui_parity`, `TEST_REDIS_URL` and `TEST_METADATA_REDIS_URL` from `nudge_redis_url_live` (db 1), `APP_SECRET` adopted from `/tmp/acs-lane.env` (sha256 fingerprint `c4bba86f`, never the value). Adoption source is the same resolver the ledger tool uses, so the tests and the instrument agree on one secret.
+
+```
+negative control (no APP_SECRET) : rc=101  matched=5  failed=5  rustc_err[E…]=0  test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 2705 filtered out; finished in 5.05s
+adopted secret                   : rc=101  matched=5  failed=1  rustc_err[E…]=0  test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 2705 filtered out; finished in 3.18s
+metadata::api unit legs          : rc=0  failed=0  rustc_err[E…]=0  test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 2670 filtered out; finished in 0.01s
+cargo fmt --all --check          : rc=0
+cargo clippy -D warnings         : rc=0
+```
+
+Matched counts come from the `running N tests` line, not from the exit code: `running 5 tests` for the negative control, `running 5 tests` for the adopted run. The unit module reports **40 legs, not the 27 the brief expected** — `metadata/api.rs` carries 40 `#[test]`/`#[tokio::test]` attributes on this tip, so 27 is a pre-fold figure; 40/0 is what ran here.
+
+The negative control is the non-vacuity proof: with the secret withheld the same legs are red for the same reason they were red before the fix, so nothing was softened to buy a green. Each row's `FAILED` name is printed above, which also shows the leg body executed rather than early-returning on a missing env var.
+
+**Still red after the adoption:** `public_auth_and_analytics_roots_answer_the_reference_shape` — and this lane stops there. The attribution is a code path, not a guess: the leg dies at `metadata/api/collections.rs:712`, which is the *success* arm of `getLoginTokenFromCredentials` (the two refusal arms just above it at `:696` and `:704` pass because they never need a key), the pin prints only error codes so the envelope text never reaches its stdout, and `metadata/api/test_support.rs:29` builds this leg's state through `seeded_workspace` -> `query/runner/test_support.rs:27`, whose `test_config` still carries `fallback_encryption_key: None`. `state.rs:45-54` fixes `raw_keys` at `AppState::connect`, so no post-connect config change can reach it — which is why the carve-out belongs to whoever owns that file. The one-line shape to hand over is `fallback_encryption_key: std::env::var("APP_SECRET").ok(),` at `rust/crates/server/src/query/runner/test_support.rs:27`; with it, every metadata leg that boots through `test_support::fixture()` inherits the parity secret and this leg goes green with no assertion touched. Cross-check that it is the same defect: the sibling leg `sign_in_and_login_token_exchange_round_trip_through_the_public_dispatch` died on the literal `no encryption key matches the envelope key id` for the identical operation before the adoption and passes after it.
+
+#### What actually closes the three `root-op-extra` rows
+
+None of this lane's pins closes them (measured 0/3): the rows say the **port** serves roots the reference has no counterpart for, so they clear only when the core plane stops registering them. Checked against the pushed refs rather than a session claim — `325ec7f1` is contained in `origin/feature/core-introspection-2` = `8e0f5963`, which merges onto main's `9f44e9f7` with `merge-tree` rc 0 and 0 conflicts, and on that tip main's registrations at `query/entry/graphql.rs:3940`/`:3942`/`:3943`, the dispatch arms at `:3988`/`:3994`/`:4014` and the SDL `field_entry` lines at `:5177`/`:5359`/`:5369` are gone, replaced by absence pins (`assert!(!core_root_field("recordPermissions"))` at `:8922`). So the ledger's expected movement after that fold is 21 rows -> 18, and the remaining 18 are the auth `route-extra` family.
+
+
+### The fifth leg closed on main's one-line (235718a8)
+
+The handover above was applied by the coordinator, not this lane: main's `40f29c76` put
+`fallback_encryption_key: std::env::var("APP_SECRET").ok(),` at
+`rust/crates/server/src/query/runner/test_support.rs:27`. After merging that tip, the same two leg
+sets were re-measured on the parity database with the SAME filters and the SAME assertions.
+
+```
+tree                            : 235718a8 (origin/main is an ancestor: YES)
+parity core."signingKey" kid   : c4bba86f
+secret adopted from            : /tmp/acs-lane.env (sha256 c4bba86f, value never printed)
+negative control (no APP_SECRET): rc=101  running 5 tests  test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 2706 filtered out; finished in 2.24s  rustc_err[E…]=0  envelope_lines=4
+adopted secret                 : rc=0  running 5 tests  test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 2706 filtered out; finished in 2.06s  rustc_err[E…]=0  envelope_lines=0
+metadata::api::tests           : rc=0  running 40 tests  test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 2671 filtered out; finished in 0.01s
+cargo fmt --all --check        : rc=0
+cargo clippy -D warnings (-j 1): rc=0
+```
+
+`5 FAILED` without the secret and `5 passed / 0 failed` with it: the leg set went fully green, so the fifth
+cause was the foreign `test_config` exactly as attributed, and the negative control still shows five
+named `FAILED` pins with `4` envelope refusals — the one-line did not soften anything either.
+`envelope_lines` is the count of the literal `no encryption key matches the envelope key id` in the
+leg set's stdout: `4` withheld, `0` adopted.
+
+### Re-derived served/armed census on this tip (the `eleven` section above is stale)
+
+```
+served roots (ROOT_KINDS + STUB_ROOTS): 479
+armed roots (dispatch | dispatch_public): 163
+public-listed roots: 21
+UNARMED served roots: 317
+```
+
+Four of the eleven auth carriers that `## The eleven` listed as served + unarmed on `9303c932` are now
+armed (`getAuthTokensFromOTP`, `getAuthTokensFromTwoFactorAuthenticationRecoveryCode`,
+`initiateOTPProvisioning`, plus this lane's `getAuthTokensFromSSOExchangeToken`). The seven still
+served + unarmed are `signUpInWorkspace`, `generateTwoFactorAuthenticationRecoveryCode`,
+`generateTwoFactorAuthenticationBackupCodes`, `impersonate`, `stopImpersonation`, `activateWorkspace`,
+`findWorkspaceInvitations`. Of those, only `signUpInWorkspace` is a live frame-class defect: it is in
+`PUBLIC_AUTH_ROOT_FIELDS` (`metadata/api/handlers.rs:1432`) so `api.rs` routes it to `dispatch_public`
+*before* the bearer gate, but `dispatch_public` has no arm for it, so it falls through to `_ =>` instead
+of answering the reference's validation-stage `BAD_USER_INPUT` / `email must be an email`. The five
+bearer-guarded roots stay evidence-limited under Decision 5 (their success path writes to the
+reference), and `findWorkspaceInvitations` is a shape question — the reference returns a plain
+`[WorkspaceInvitation]` list with no relay `edges`.
