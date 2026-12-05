@@ -769,6 +769,21 @@ it rode a 74-minute-old token, the port's index rendered `div#record-grid-empty`
 `PORT_INDEX_HEALTH`, and exits 3 on the error page; that guard is what turned a silent contamination into
 a named cause. `nudge_ui_parity` itself was ruled out as the cause by a direct census (`workspace_*`
 schemas present).
+
+**Caveat measured after the fact: that tooltip leg rode a stale bundle.** `dist/index.html` and
+`dist/nudge-front-app-b165e01f2eadc026_bg.wasm` are stamped `19:54:52`, while the last commit touching
+lane front sources is `6d7612e6` at `20:33:38` — the bundle is ~39 minutes older than the tree it was
+supposed to represent. `run-tooltip-leg.sh` deliberately starts no cargo and no trunk build (its header
+says so), so it serves whatever `dist` is on disk and, unlike `measure-ui-parity.sh`, that path emits no
+`DIST_STALE` stamp. The `shared=6 / zero animated nodes` finding is unaffected — the tooltip leg reads
+`document.getAnimations()` on hover, and nothing between `19:54` and `6d7612e6` changed a transition
+declaration — but any leg that reads the name cell's `href` on that bundle describes the **pre-route-fix**
+markup, so the `record_index.rs` changes in `a3beba77`/`78da9fe0`/`6d7612e6` are not represented there.
+Re-capturing after a trunk rebuild is the next thing this lane runs when the build window is safe, and the
+`motion-surface-missing` row at *The motion tier, classified per family* stays `NOT_MEASURED` until then.
+The window is not safe right now: `usable_GiB` reads **4.0** and a `cargo test -j 1 -p nudge-server --lib`
+belonging to another session was live when measured, so a full trunk rebuild would be the third heavy job
+on the box. The lane ships no measurement taken from a bundle it cannot date.
 ### Re-measured after the reference was re-seeded (same day)
 
 The cell probe was run again on both sides (`/tmp/fui-cell2/cell2-{reference,port}.json`,
