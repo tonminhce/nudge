@@ -494,3 +494,18 @@ exist.
 
 Batch BK is already folding (tip `078b5de1` = the census's backend census + the second front-ui
 branch's add-column-icon fix), gate started 15:45:04Z.
+
+## Refresh 15:47:34Z — the live state of the requirement map
+
+| requirement | state now |
+| --- | --- |
+| API surface (endpoints / GraphQL / REST) | **18 rows, all `rest-route-extra`** (auth's 18 paths). The `root-op-extra` (3) and `op-extra` (2) families are CLOSED. The auth lane has published its carrier-readiness scoring for all 18 (`79c4a468`); meta-converge published the carrier-gap commit (`24b71ff4`); both are in the next fold's set. |
+| error contract | one OPEN row now filed as `CO-1` in the ledger's coordinator block: `resendWorkspaceInvitation` carries `extensions.subCode` on the port where the reference carries none (`metadata/api.rs:112`, origin `auth/account_tokens.rs:1553`/`:1556`, forwarded `handlers.rs:2073`, and the existing pin never asserts the ABSENCE of the slot). Owned by the meta-converge lane, together with a new `error-subCode` leg in the differ so the class is SCORED. |
+| permission rule / migration / webhook / event / job queue | MEASURED two-sided and live by the census lane (24k lines of captures); the concrete OPEN rows are the missing OBJECT types (`Webhook` CC-19, five event payload types CC-20, `EnqueuedJob` CC-21, four permission types CC-22 - all in `metadata/api/selection.rs`, owned by meta-converge), the port-only `accessGroupState` table (CC-16, reframed from "the baseline is short" to "the port has a table the reference does not") and the port-only core tables (CC-17, an architecture decision). CEILINGS with proof: CC-18 webhook delivery, CC-24 live event emission, CC-25 live job-queue shapes. |
+| workflow engine | 23 action types and 4 trigger kinds MEASURED EQUAL; the two OPEN rows (MCP_TOOL dispatch channel, Handlebars resolution) are with the workflow lane, whose PRIORITY 0 was just CORRECTED: the recovery leg that hung batch BH's predecessor PASSES on a recreated harness database, so the hang was STALE STATE in the retained DB, not a product bug. The lane is now making the leg deterministic on a retained database. |
+| AI agents / skills / MCP | agent family 21/21, skill roots 7/7, `McpServer` and `runAgent` shapes, metadata surface 27/27 + 14/14 all EQUAL; OPEN: `McpServerTool` absent, the `mcpServers` FORBIDDEN gate, plus the ceiling on MCP_TOOL execution. |
+| frontend / UI / animation / app behaviour | the UI ledger carries 11 families with the port's `file:line` (3 password, 7 objects, 1 toast) and the census adds CC-11..CC-15 (column-drag handle, toast stacking z-index, focus/tabindex set, two unserved settings screens); the motion tier's one open family is the column-header duration 0.075s vs 0.1s; the created-by cell is CLOSED two-sided (the pin asserts `"- "`, flip rc 101). |
+
+The objective is still not achieved: 18 measured API rows are open, the UI/motion families are open, nine
+census divergences are measured but not closed, and six items are ceilings whose success frames need a
+product decision (a port-side dry-run endpoint) or are unobservable by construction.
