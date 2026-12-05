@@ -281,6 +281,21 @@ variable. The port's friendly-message text lives at
 `rust/crates/server/src/metadata/api/handlers.rs:2079`.
 
 
+## Derived from the writer, not guessed (re-checked on the merged tree)
+
+The three reads this batch changed were re-derived from the code that writes them, which is the strongest
+proof available while the build window is closed:
+
+| leg | writer chain |
+| --- | --- |
+| `auth-e2e.sh:495` `mint refusal frame` = `INTERNAL_SERVER_ERROR` and `:496` `mint refused the expired key` = `API_KEY_EXPIRED` | `api_keys.rs:134-139` raises `AuthError::new(403, "API_KEY_EXPIRED", "This API Key has expired")`; `"API_KEY_EXPIRED"` appears in exactly one file repo-wide, so `metadata/api.rs:96-110` matches no arm and takes `_ => Self::internal(message)`, then `:112 mapped.with_sub_code(error.code)` puts the reason in `extensions.subCode`. The plane answers HTTP 200, so `check "minting for expired key rejected" 200` is the writer's status, not a relaxed one. |
+| `two-factor.inc.sh:169` asserts the body carries `"uri":"otpauth://totp/` | the carrier `initiate_otp_provisioning_for_authenticated_user_root` returns `json!({"__typename": "InitiateTwoFactorAuthenticationProvisioning", "uri": uri})`, and `uri` comes from `crate::auth::two_factor::initiate_provisioning`, whose format string is `otpauth://totp/{issuer}:{email}?…` (`two_factor.rs:170-172`). |
+| the same leg's `provisioning answered without error` | `graphql_error_code()` (`auth-e2e.sh:60`) reads the first `"code":"`, which in a refusal is `extensions.code`; a success payload has no `errors` array, so the field is empty. |
+
+The provisioning root is also covered inside the metadata plane's own harness test
+(`handlers.rs:8710`, `:8747`, `:8821` — anonymous refused, node carries an `otpauth` uri, a repeat call
+answers a uri), so the carrier's response shape is already pinned by a leg the canonical gate runs.
+
 ## Pin note
 
 Four new absence-plus-carrier pins (`routes.rs`, `two_factor.rs` ×2, `account_tokens.rs`) follow the
