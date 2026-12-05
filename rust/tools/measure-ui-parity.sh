@@ -69,7 +69,54 @@ else
   say "BUILD_RC=$?"
 fi
 [ -x "$BIN" ] || { say "BIN_MISSING=$BIN"; exit 1; }
-stale=$(find "$WORKTREE/rust/crates" -name '*.rs' -newer "$BIN" 2>/dev/null | head -3)
+# Freshness has to be judged against the crates that actually reach each artifact. Scanning every
+# crate under rust/crates made a frontend-only commit unmeasurable: nudge-server recompiles to the
+# same bytes (cargo leaves the 22:04 binary alone), so the mtime scan sees the newer front-ui .rs
+# files and exits BIN_STALE before the browser ever starts — while the bundle the browser renders is
+# exactly what did change. cargo metadata gives the real dependency closure of each artifact.
+crate_dirs=$(python3 - "$WORKTREE" <<'PY' 2>>"$LOG"
+import json, os, subprocess, sys
+
+wt = sys.argv[1]
+try:
+    meta = json.loads(subprocess.check_output(
+        ["cargo", "metadata", "--no-deps", "--offline", "--format-version", "1",
+         "--manifest-path", os.path.join(wt, "rust", "Cargo.toml")],
+        text=True, stderr=subprocess.DEVNULL))
+except Exception as exc:
+    sys.stderr.write("CRATE_METADATA_FAILED=%s\n" % type(exc).__name__)
+    raise SystemExit(3)
+
+roots = {p["name"]: os.path.dirname(p["manifest_path"]) for p in meta["packages"]}
+edges = {p["name"]: [d["name"] for d in p["dependencies"]
+                    if d["name"] in roots and d.get("kind") is None]
+         for p in meta["packages"]}
+
+
+def closure(root):
+    seen, stack = [], [root]
+    while stack:
+        name = stack.pop()
+        if name in seen:
+            continue
+        seen.append(name)
+        stack.extend(edges.get(name, []))
+    return [roots[n] for n in seen if n in roots]
+
+
+print(" ".join(closure("nudge-server")))
+print(" ".join(closure("nudge-front-app")))
+PY
+)
+if [ $? -ne 0 ]; then
+  say "CRATE_CLOSURE_FAILED=no cargo metadata closure for nudge-server/nudge-front-app. Not a code verdict."
+  exit 3
+fi
+server_dirs=$(printf '%s\n' "$crate_dirs" | sed -n 1p)
+wasm_dirs=$(printf '%s\n' "$crate_dirs" | sed -n 2p)
+[ -n "$server_dirs" ] && [ -n "$wasm_dirs" ] || { say "CRATE_CLOSURE_EMPTY=server=[$server_dirs] wasm=[$wasm_dirs]"; exit 3; }
+say "CRATE_CLOSURE server=$(echo "$server_dirs" | wc -w | tr -d ' ') wasm=$(echo "$wasm_dirs" | wc -w | tr -d ' ')"
+stale=$(for d in $server_dirs; do find "$d" -type f -name '*.rs' -newer "$BIN" 2>/dev/null; done | head -3)
 if [ -n "$stale" ]; then
   say "BIN_STALE=1$(printf '%s' "$stale" | tr '\n' ' ')"
   exit 1
@@ -82,10 +129,14 @@ say "BIN_FRESH=1"
 # rust/crates/server/src/auth/routes.rs:424 pins as removed, and 10 front-app .rs files (including the
 # whole ui-parity fold) were newer than dist/index.html. Without this guard the diff counts are a
 # verdict on an old build, which is worse than no number.
+dist_scan() {
+  for d in $wasm_dirs "$WORKTREE/rust/crates/front-app/assets"; do
+    find "$d" -type f \( -name '*.rs' -o -name '*.css' -o -name '*.html' \) -newer "$1" 2>/dev/null
+  done | grep -v '/dist/' | head -3
+}
 dist_anchor=$(ls -t "$DIST"/*_bg.wasm "$DIST/index.html" 2>/dev/null | head -1)
 [ -n "$dist_anchor" ] || { say "DIST_MISSING=$DIST: rebuild with sh rust/tools/build-frontend.sh"; exit 3; }
-stale_dist=$(find "$WORKTREE/rust/crates/front-app/src" "$WORKTREE/rust/crates/front-app/assets" \
-  -type f \( -name '*.rs' -o -name '*.css' \) -newer "$dist_anchor" 2>/dev/null | head -3)
+stale_dist=$(dist_scan "$dist_anchor")
 if [ -n "$stale_dist" ]; then
   say "DIST_STALE=1$(printf '%s' "$stale_dist" | tr '\n' ' ')"
   if [ "${UI_SKIP_FRONTEND_BUILD:-0}" = 1 ]; then
@@ -96,8 +147,7 @@ if [ -n "$stale_dist" ]; then
   ( cd "$WORKTREE/rust" && sh tools/build-frontend.sh ) >> "$LOG" 2>&1
   say "FRONTEND_BUILD_RC=$?"
   dist_anchor=$(ls -t "$DIST"/*_bg.wasm "$DIST/index.html" 2>/dev/null | head -1)
-  stale_dist=$(find "$WORKTREE/rust/crates/front-app/src" "$WORKTREE/rust/crates/front-app/assets" \
-    -type f \( -name '*.rs' -o -name '*.css' \) -newer "$dist_anchor" 2>/dev/null | head -3)
+  stale_dist=$(dist_scan "$dist_anchor")
   [ -z "$stale_dist" ] || { say "DIST_STILL_STALE=1$(printf '%s' "$stale_dist" | tr '\n' ' '): the rebuild did not land. Not a code verdict."; exit 3; }
 fi
 say "DIST_FRESH=1 anchor=$(basename "$dist_anchor")"

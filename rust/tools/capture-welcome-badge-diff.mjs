@@ -13,7 +13,7 @@ const IGNORE_SELECTORS = [...ATTR_IGNORES, 'selectors.*.svg.markup.innerHTML'];
 const TEXT_SELECTORS = ['badgeFallback', 'headingText'];
 
 const NUDGE_SELECTORS = {
-  layout: '.auth-card',
+  layout: '.auth-layout',
   brand: '.auth-brand',
   logo: '.auth-logo',
   badgeWrap: '.auth-workspace-badge-wrap',
