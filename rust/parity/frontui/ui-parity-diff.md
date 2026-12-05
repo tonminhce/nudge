@@ -1599,7 +1599,9 @@ nothing else: the same counts on the same bundle shape, only the token differs. 
 
 **What CC-12 closes and what it does not.** The token row closes two-sided. Still open, with this round's
 numbers: the `.cell-drag` class hook (3 port / 0 reference) and the inert `gater-for-drag-select` wrapper
-(0 / 1) as CC-11 residue; `draggableAttr` 0 port / 2 reference on the people route; the port's eagerly-mounted
+(0 / 1) as CC-11 residue; `draggableAttr` 0 port / 2 reference — and those two reference nodes are both
+`navigation-drawer-item  ssah544`, so that is **nav-drawer reordering**, not the table (the reference's column
+handles carry no `draggable` attribute either); the port's eagerly-mounted
 menu DOM behind `focusables 71 / 52`, `negativeTabindex 30 / 3`, `zeroTabindex 19 / 44`; and a new sub-row this
 measurement created — the port's `.record-column-drag-clone` at the int32 ceiling has **no measured reference
 counterpart** (the reference's only ceiling is its datepicker portal), so the clone's stack level is an

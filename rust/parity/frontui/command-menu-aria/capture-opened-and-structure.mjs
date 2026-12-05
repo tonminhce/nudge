@@ -22,27 +22,42 @@ const session = await openSession({ port: Number(args.port ?? 9561) });
 const wait = (cond, ms = 30000) => session.wait(cond, ms);
 const CELL_PRESENT = 'Boolean(document.querySelector(\'[data-testid="editable-cell-display-mode"], .record-table-cell-display\'))';
 
-const creds = JSON.parse(readFileSync(credsPath, 'utf8'));
-await session.goto(`${origin}/welcome`);
-await wait('Boolean(document.querySelector("input"))');
-await session.fill('input[type="email"], input[autocomplete="email"], input', creds.email);
-await session.settle(400);
-await session.evaluate(`(() => {
-  const button = document.querySelector('button[type="submit"]')
-    ?? [...document.querySelectorAll('button')].find((node) => /sign in|continue|next/i.test(node.textContent ?? ''));
-  button?.click();
+// The port half can be driven from a minted token instead of the sign-in form, which keeps the two surfaces
+// on the same navigation path (the form is the only way the reference is entered).
+if (args.token) {
+  const seeded = JSON.parse(readFileSync(args.token, 'utf8'));
+  await session.goto(`${origin}/welcome`);
+  await session.settle(1500);
+  await session.evaluate(`(() => {
+    localStorage.setItem('nudge.token', ${JSON.stringify(seeded.token)});
+    localStorage.setItem('nudge.workspaceId', ${JSON.stringify(seeded.workspaceId)});
+    localStorage.setItem('nudge.serverUrl', ${JSON.stringify(origin)});
+    localStorage.setItem('nudge.theme', 'light');
+    return true;
+  })();`);
+} else {
+  const creds = JSON.parse(readFileSync(credsPath, 'utf8'));
+  await session.goto(`${origin}/welcome`);
+  await wait('Boolean(document.querySelector("input"))');
+  await session.fill('input[type="email"], input[autocomplete="email"], input', creds.email);
+  await session.settle(400);
+  await session.evaluate(`(() => {
+    const button = document.querySelector('button[type="submit"]')
+      ?? [...document.querySelectorAll('button')].find((node) => /sign in|continue|next/i.test(node.textContent ?? ''));
+    button?.click();
+    return Boolean(button);
+  })();`);
+  await wait('Boolean(document.querySelector("input[type=\\"password\\"]"))');
+  await session.fill('input[type="password"]', creds.password);
+  await session.settle(400);
+  await session.evaluate(`(() => {
+    const button = document.querySelector('button[type="submit"]')
+      ?? [...document.querySelectorAll('button')].find((node) => /sign in|continue|next/i.test(node.textContent ?? ''));
+    button?.click();
   return Boolean(button);
 })();`);
-await wait('Boolean(document.querySelector("input[type=\\"password\\"]"))');
-await session.fill('input[type="password"]', creds.password);
-await session.settle(400);
-await session.evaluate(`(() => {
-  const button = document.querySelector('button[type="submit"]')
-    ?? [...document.querySelectorAll('button')].find((node) => /sign in|continue|next/i.test(node.textContent ?? ''));
-  button?.click();
-  return Boolean(button);
-})();`);
-await wait('!location.pathname.startsWith("/welcome")');
+  await wait('!location.pathname.startsWith("/welcome")');
+}
 
 await session.goto(`${origin}/objects/people`);
 await wait(CELL_PRESENT, 20000).catch(() => {});

@@ -1,0 +1,14 @@
+DUMP_PARSE=ok
+POS_PARSE=ok
+home                   path=/objects/people title="People" titleTag="People" inputs=2 dialogs=0 rows=1 cells=8 classHits=5 textHits=2 settingsLinks=0
+  caret[0]={"cls":"","caretColor":"color(display-p3 0.2 0.2 0.2)","color":"rgb(0, 0, 0)"}
+people-before-click    path=/objects/people title="People" titleTag="People" inputs=2 dialogs=0 rows=1 cells=8 classHits=5 textHits=2 settingsLinks=0
+  caret[0]={"cls":"","caretColor":"color(display-p3 0.2 0.2 0.2)","color":"rgb(0, 0, 0)"}
+rowClick               clicked=true before=http://127.0.0.1:3093/objects/people after=http://127.0.0.1:3093/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed target={"tag":"div","cls":"record-table-cell-display"}
+people-after-click     path=/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed title="Bob Diaz - Person" titleTag="Bob Diaz - Person" inputs=0 dialogs=0 rows=0 cells=0 classHits=0 textHits=0 settingsLinks=0
+settings-communications path=/settings/communications title="Page Not Found | Nudge" titleTag="Page Not Found | Nudge" inputs=0 dialogs=0 rows=0 cells=0 classHits=0 textHits=0 settingsLinks=10
+settings-emails        path=/settings/emails title="Page Not Found | Nudge" titleTag="Page Not Found | Nudge" inputs=0 dialogs=0 rows=0 cells=0 classHits=0 textHits=0 settingsLinks=10
+settings-zz-not-a-section path=/settings/zz-not-a-section title="Page Not Found | Nudge" titleTag="Page Not Found | Nudge" inputs=0 dialogs=0 rows=0 cells=0 classHits=0 textHits=0 settingsLinks=10
+settings-profile       path=/settings/profile title="Profile - Settings" titleTag="Profile - Settings" inputs=3 dialogs=0 rows=0 cells=0 classHits=0 textHits=0 settingsLinks=12
+  caret[0]={"cls":"t-input","caretColor":"color(display-p3 0.2 0.2 0.2)","color":"color(display-p3 0.6 0.6 0.6)"}
+wrote /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/cc4-9/cc49-port.json
