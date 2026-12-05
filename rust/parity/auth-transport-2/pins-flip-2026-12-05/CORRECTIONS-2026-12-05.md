@@ -43,3 +43,51 @@ trace upstream of this branch: the `signIn` root not carrying an admin login tok
 plus the known `rest: unauthenticated list` 403-vs-401 and the `mix subCode` leg. The 18th,
 `no roles yet` (`rust/tools/e2e/workspace-lifecycle.inc.sh:48`), is a `getRoles` expectation this lane
 owns and has not yet settled. No pin was weakened or ignored to get any of these numbers.
+
+## A claim of mine that the raw read reversed
+
+`PAIRS-2026-12-05.md` originally said the 404 bodies matched on the fields but not byte-for-byte,
+because the port appeared to write `{"message": "Cannot GET /auth/roles", ...}` with a space and the
+reference wrote it without one. That was **my instrument**, not the server: the AFTER capture renders
+the response through `json.dumps`, whose default separators add a space after every colon. Re-reading
+the same five legs without parsing them (`../after-capture-2026-12-05/raw-404-2026-12-05.txt:2-12`)
+gives byte-identical bodies and identical `content-type` on both planes. The three route rows close on
+an exact match.
+
+Lesson worth keeping: any capture that prints a parsed body is printing its own serializer. The repo's
+`routes/mod.rs:281` pin already asserted the compact form for `/healthz`, so the compactness was never
+in question — the spaced text was an artifact of reading it through Python.
+
+## Why the four surviving neighbours were not dropped in this block
+
+They are the cheapest remaining rows: the reference 404s all four
+(`../carrier-scan-2026-12-05/ref-roots-2026-12-05.txt:90`, `:94`, `:97`, `:114`) and every carrier is
+already armed (`signOut` `metadata/api/handlers.rs:1463`, `createApiKey` `:280`,
+`deleteWorkspaceInvitation` `:279`, `twoFactorAuthenticationBackupCodeStatus` `:276`). No frontend crate
+references the paths — a `grep -rn` across `rust/crates` returns only the three server files that
+register them.
+
+What blocks it is that the **canonical suite drives them over REST**:
+
+- `rust/tools/auth-e2e.sh:384` posts `/auth/sign-out`
+- `rust/tools/e2e/workspace-lifecycle.inc.sh:110` and `:114` post `/auth/api-keys` and
+  `/auth/api-keys/token`
+- `rust/tools/e2e/account-tokens.inc.sh:257` and `:261` post `/auth/workspace-invitations/delete`
+- `rust/tools/e2e/two-factor.inc.sh:78`, `:138`, `:155` get `/auth/otp/backup-codes/status`
+- `rust/tools/build-rest-route-artifact.py:46-76` maps all four paths to their root names, which is
+  what the differ's REST surface reads
+
+Dropping the registrations would turn those legs red, and the only honest fix is to move them onto the
+`md_*` carriers the way the four dropped routes were moved. `rust/tools/**` is not this lane's file —
+the same rule that keeps `UI_PARITY.md` with the coordinator. So this is handed over as a scoped ask
+rather than done here.
+
+## Corrections list, restated
+
+1. `21 GET /auth/*` → 25, and none of the four dropped paths were among them.
+2. the "leg 3 is on hold" hedge → leg 3 ran, `me` and `login-token` 404s are measured.
+3. `BAD_USER_INPUT` for a malformed `appTokenId` → wrong, the reference leaks the Postgres cast itself.
+4. the `subCode` divergence → confirmed and narrowed to one slot, `metadata/api.rs:112`.
+5. the "bodies are not byte-equal" hedge → wrong, caused by printing a parsed body.
+6. the four surviving neighbours → carriers armed, reference 404s them, blocked on `rust/tools/**`
+   ownership, not on arming.
