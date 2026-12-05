@@ -1,0 +1,433 @@
+{
+  "matched": false,
+  "tolerance": 0,
+  "visualOnly": false,
+  "ignored": [
+    "document.bodyBackground",
+    "document.bodyFont",
+    "document.title",
+    "document.url",
+    "selectors.container.attributes.class",
+    "selectors.container.attributes.for",
+    "selectors.container.attributes.id",
+    "selectors.container.attributes.style",
+    "selectors.container.svg.markup.innerHTML",
+    "selectors.headerAddColumn.attributes.class",
+    "selectors.headerAddColumn.attributes.for",
+    "selectors.headerAddColumn.attributes.id",
+    "selectors.headerAddColumn.attributes.style",
+    "selectors.headerAddColumn.svg.markup.innerHTML",
+    "selectors.headerCreated.attributes.class",
+    "selectors.headerCreated.attributes.for",
+    "selectors.headerCreated.attributes.id",
+    "selectors.headerCreated.attributes.style",
+    "selectors.headerCreated.svg.markup.innerHTML",
+    "selectors.headerEmails.attributes.class",
+    "selectors.headerEmails.attributes.for",
+    "selectors.headerEmails.attributes.id",
+    "selectors.headerEmails.attributes.style",
+    "selectors.headerEmails.svg.markup.innerHTML",
+    "selectors.headerName.attributes.class",
+    "selectors.headerName.attributes.for",
+    "selectors.headerName.attributes.id",
+    "selectors.headerName.attributes.style",
+    "selectors.headerName.svg.markup.innerHTML",
+    "selectors.rowCreated.attributes.class",
+    "selectors.rowCreated.attributes.for",
+    "selectors.rowCreated.attributes.id",
+    "selectors.rowCreated.attributes.style",
+    "selectors.rowCreated.svg.markup.innerHTML",
+    "selectors.rowEmails.attributes.class",
+    "selectors.rowEmails.attributes.for",
+    "selectors.rowEmails.attributes.id",
+    "selectors.rowEmails.attributes.style",
+    "selectors.rowEmails.svg.markup.innerHTML",
+    "selectors.rowFirst.attributes.class",
+    "selectors.rowFirst.attributes.for",
+    "selectors.rowFirst.attributes.id",
+    "selectors.rowFirst.attributes.style",
+    "selectors.rowFirst.svg.markup.innerHTML",
+    "selectors.rowName.attributes.class",
+    "selectors.rowName.attributes.for",
+    "selectors.rowName.attributes.id",
+    "selectors.rowName.attributes.style",
+    "selectors.rowName.svg.markup.innerHTML"
+  ],
+  "capture": {
+    "reference": {
+      "selectors": {
+        "container": "[id^=\"record-table-people\"]",
+        "headerName": ".header-cell.record-table-column-field-0",
+        "headerEmails": ".header-cell.record-table-column-field-1",
+        "headerCreated": ".header-cell.record-table-column-field-5",
+        "headerAddColumn": ".header-cell.record-table-column-add-column-button",
+        "rowFirst": "div:has(> .table-cell-0-0)",
+        "rowName": ".record-table-column-field-0 .record-table-cell-display",
+        "rowEmails": ".record-table-column-field-1 .record-table-cell-display",
+        "rowCreated": ".record-table-column-field-5 .record-table-cell-display"
+      },
+      "settleMs": 900,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false
+    },
+    "nudge": {
+      "selectors": {
+        "container": ".record-table",
+        "headerName": ".header-cell.record-table-column-field-0",
+        "headerEmails": ".header-cell.record-table-column-field-1",
+        "headerCreated": ".header-cell.record-table-column-field-5",
+        "headerAddColumn": ".header-cell.record-table-column-add-column-button",
+        "rowFirst": ".record-table-row",
+        "rowName": ".record-table-row > .record-table-cell:nth-child(3) .record-table-cell-display",
+        "rowEmails": ".record-table-row > .record-table-cell:nth-child(4) .record-table-cell-display",
+        "rowCreated": ".record-table-row > .record-table-cell:nth-child(8) .record-table-cell-display"
+      },
+      "settleMs": 900,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false
+    }
+  },
+  "differenceCount": 68,
+  "differences": [
+    {
+      "path": "selectors.container.children[0].text",
+      "reference": "NameContact's nameEmailsContact's EmailsCreated byThe creator of the recordCompanyContact's companyPhonesContact's phone numbersCreation dateCreation dateJob Ti",
+      "nudge": "NameContact's nameFilterSortEmailsContact's EmailsFilterSortMove rightHideCreated byThe creator of the recordFilterSortMove leftMove rightHideCompanyContact's c"
+    },
+    {
+      "path": "selectors.container.children[1].text",
+      "reference": "BBob Diaz- 7 days agoAdd New",
+      "nudge": "BBob DiazSSystem7 days agoAdd New"
+    },
+    {
+      "path": "selectors.container.style.minWidth",
+      "reference": "auto",
+      "nudge": "1340px"
+    },
+    {
+      "path": "selectors.container.text",
+      "reference": "[id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-0 { width: var(--record-table-column-field-0); min-width: var(--record-table-column-field-0); max-width: var(--record-table-column-field-0); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-1 { width: var(--record-table-column-field-1); min-width: var(--record-table-column-field-1); max-width: var(--record-table-column-field-1); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-2 { width: var(--record-table-column-field-2); min-width: var(--record-table-column-field-2); max-width: var(--record-table-column-field-2); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-3 { width: var(--record-table-column-field-3); min-width: var(--record-table-column-field-3); max-width: var(--record-table-column-field-3); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-4 { width: var(--record-table-column-field-4); min-width: var(--record-table-column-field-4); max-width: var(--record-table-column-field-4); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-5 { width: var(--record-table-column-field-5); min-width: var(--record-table-column-field-5); max-width: var(--record-table-column-field-5); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-6 { width: var(--record-table-column-field-6); min-width: var(--record-table-column-field-6); max-width: var(--record-table-column-field-6); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-7 { width: var(--record-table-column-field-7); min-width: var(--record-table-column-field-7); max-width: var(--record-table-column-field-7); }NameContact's nameEmailsContact's EmailsCreated byThe creator of the recordCompanyContact's companyPhonesContact's phone numbersCreation dateCreation dateJob TitleContact's job titleLinkedinContact's Linkedin accountBBob Diaz- 7 days agoAdd NewCalculateUnique of Emails0Empty of Phones100%Earliest of Creation date7 days ago",
+      "nudge": "NameContact's nameFilterSortEmailsContact's EmailsFilterSortMove rightHideCreated byThe creator of the recordFilterSortMove leftMove rightHideCompanyContact's companyFilterSortMove leftMove rightHidePhonesContact's phone numbersFilterSortMove leftMove rightHideCreation dateCreation dateFilterSortMove leftMove rightHideJob TitleContact's job titleFilterSortMove leftMove rightHideLinkedinContact's Linkedin accountFilterSortMove leftHideTo pick up a draggable item, press the space bar. While dragging, use the arrow keys to move the item in a given direction. Press space again to drop the item in its new position, or press escape to cancel.BBob DiazSSystem7 days agoAdd NewCalculateUnique of Emails0Empty of Phones100%Earliest of Creation date7 days ago"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.rect.right",
+      "reference": -105,
+      "nudge": -97,
+      "delta": 8
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.rect.width",
+      "reference": 16,
+      "nudge": 0,
+      "delta": -16
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.rect.x",
+      "reference": 1529,
+      "nudge": 1537,
+      "delta": 8
+    },
+    {
+      "path": "selectors.headerCreated.children[1].rect.bottom",
+      "reference": 781,
+      "nudge": 780,
+      "delta": -1
+    },
+    {
+      "path": "selectors.headerCreated.children[1].rect.height",
+      "reference": 31,
+      "nudge": 32,
+      "delta": 1
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.bottom",
+      "reference": 781,
+      "nudge": 900,
+      "delta": 119
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.height",
+      "reference": 31,
+      "nudge": 0,
+      "delta": -31
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.right",
+      "reference": 219,
+      "nudge": 1440,
+      "delta": 1221
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.width",
+      "reference": 10,
+      "nudge": 0,
+      "delta": -10
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.x",
+      "reference": 1211,
+      "nudge": 0,
+      "delta": -1211
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.y",
+      "reference": 88,
+      "nudge": 0,
+      "delta": -88
+    },
+    {
+      "path": "selectors.headerCreated.children[2].text",
+      "reference": "",
+      "nudge": "FilterSortMove leftMove rightHide"
+    },
+    {
+      "path": "selectors.headerCreated.children[3].rect.bottom",
+      "nudge": 781
+    },
+    {
+      "path": "selectors.headerCreated.children[3].rect.height",
+      "nudge": 31
+    },
+    {
+      "path": "selectors.headerCreated.children[3].rect.right",
+      "nudge": 219
+    },
+    {
+      "path": "selectors.headerCreated.children[3].rect.width",
+      "nudge": 10
+    },
+    {
+      "path": "selectors.headerCreated.children[3].rect.x",
+      "nudge": 1211
+    },
+    {
+      "path": "selectors.headerCreated.children[3].rect.y",
+      "nudge": 88
+    },
+    {
+      "path": "selectors.headerCreated.children[3].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.headerCreated.children[3].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.headerCreated.text",
+      "reference": "Creation dateCreation date",
+      "nudge": "Creation dateCreation dateFilterSortMove leftMove rightHide"
+    },
+    {
+      "path": "selectors.headerEmails.children[1].rect.bottom",
+      "reference": 781,
+      "nudge": 780,
+      "delta": -1
+    },
+    {
+      "path": "selectors.headerEmails.children[1].rect.height",
+      "reference": 31,
+      "nudge": 32,
+      "delta": 1
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.bottom",
+      "reference": 781,
+      "nudge": 900,
+      "delta": 119
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.height",
+      "reference": 31,
+      "nudge": 0,
+      "delta": -31
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.right",
+      "reference": 819,
+      "nudge": 1440,
+      "delta": 621
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.width",
+      "reference": 10,
+      "nudge": 0,
+      "delta": -10
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.x",
+      "reference": 611,
+      "nudge": 0,
+      "delta": -611
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.y",
+      "reference": 88,
+      "nudge": 0,
+      "delta": -88
+    },
+    {
+      "path": "selectors.headerEmails.children[2].text",
+      "reference": "",
+      "nudge": "FilterSortMove rightHide"
+    },
+    {
+      "path": "selectors.headerEmails.children[3].rect.bottom",
+      "nudge": 781
+    },
+    {
+      "path": "selectors.headerEmails.children[3].rect.height",
+      "nudge": 31
+    },
+    {
+      "path": "selectors.headerEmails.children[3].rect.right",
+      "nudge": 819
+    },
+    {
+      "path": "selectors.headerEmails.children[3].rect.width",
+      "nudge": 10
+    },
+    {
+      "path": "selectors.headerEmails.children[3].rect.x",
+      "nudge": 611
+    },
+    {
+      "path": "selectors.headerEmails.children[3].rect.y",
+      "nudge": 88
+    },
+    {
+      "path": "selectors.headerEmails.children[3].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.headerEmails.children[3].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.headerEmails.text",
+      "reference": "EmailsContact's Emails",
+      "nudge": "EmailsContact's EmailsFilterSortMove rightHide"
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.bottom",
+      "reference": 781,
+      "nudge": 900,
+      "delta": 119
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.height",
+      "reference": 31,
+      "nudge": 0,
+      "delta": -31
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.right",
+      "reference": 969,
+      "nudge": 1440,
+      "delta": 471
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.width",
+      "reference": 10,
+      "nudge": 0,
+      "delta": -10
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.x",
+      "reference": 461,
+      "nudge": 0,
+      "delta": -461
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.y",
+      "reference": 88,
+      "nudge": 0,
+      "delta": -88
+    },
+    {
+      "path": "selectors.headerName.children[1].text",
+      "reference": "",
+      "nudge": "FilterSort"
+    },
+    {
+      "path": "selectors.headerName.children[2].rect.bottom",
+      "nudge": 781
+    },
+    {
+      "path": "selectors.headerName.children[2].rect.height",
+      "nudge": 31
+    },
+    {
+      "path": "selectors.headerName.children[2].rect.right",
+      "nudge": 969
+    },
+    {
+      "path": "selectors.headerName.children[2].rect.width",
+      "nudge": 10
+    },
+    {
+      "path": "selectors.headerName.children[2].rect.x",
+      "nudge": 461
+    },
+    {
+      "path": "selectors.headerName.children[2].rect.y",
+      "nudge": 88
+    },
+    {
+      "path": "selectors.headerName.children[2].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.headerName.children[2].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.headerName.text",
+      "reference": "NameContact's name",
+      "nudge": "NameContact's nameFilterSort"
+    },
+    {
+      "path": "selectors.rowFirst.attributes.data-record-id",
+      "nudge": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+    },
+    {
+      "path": "selectors.rowFirst.attributes.data-row-index",
+      "nudge": "0"
+    },
+    {
+      "path": "selectors.rowFirst.attributes.tabindex",
+      "nudge": "0"
+    },
+    {
+      "path": "selectors.rowFirst.children[4].text",
+      "reference": "-",
+      "nudge": "SSystem"
+    },
+    {
+      "path": "selectors.rowFirst.style.bottom",
+      "reference": "0px",
+      "nudge": "32px"
+    },
+    {
+      "path": "selectors.rowFirst.style.inset",
+      "reference": "0px",
+      "nudge": "0px 8px 32px 0px"
+    },
+    {
+      "path": "selectors.rowFirst.style.position",
+      "reference": "relative",
+      "nudge": "absolute"
+    },
+    {
+      "path": "selectors.rowFirst.style.right",
+      "reference": "0px",
+      "nudge": "8px"
+    },
+    {
+      "path": "selectors.rowFirst.text",
+      "reference": "BBob Diaz- 7 days ago",
+      "nudge": "BBob DiazSSystem7 days ago"
+    }
+  ]
+}

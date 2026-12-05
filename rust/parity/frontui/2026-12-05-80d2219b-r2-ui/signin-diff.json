@@ -1,0 +1,68 @@
+{
+  "matched": true,
+  "tolerance": 0,
+  "visualOnly": false,
+  "ignored": [
+    "document.bodyBackground",
+    "document.bodyFont",
+    "document.title",
+    "document.url",
+    "selectors.badgeFallback.text",
+    "selectors.field.attributes.class",
+    "selectors.field.attributes.for",
+    "selectors.field.attributes.id",
+    "selectors.field.attributes.style",
+    "selectors.field.svg.markup.innerHTML",
+    "selectors.headingText.attributes.class",
+    "selectors.headingText.attributes.for",
+    "selectors.headingText.attributes.id",
+    "selectors.headingText.attributes.style",
+    "selectors.headingText.svg.markup.innerHTML",
+    "selectors.headingText.text",
+    "selectors.input.attributes.class",
+    "selectors.input.attributes.for",
+    "selectors.input.attributes.id",
+    "selectors.input.attributes.style",
+    "selectors.input.svg.markup.innerHTML",
+    "selectors.layout.attributes.class",
+    "selectors.layout.attributes.for",
+    "selectors.layout.attributes.id",
+    "selectors.layout.attributes.style",
+    "selectors.layout.svg.markup.innerHTML",
+    "selectors.submit.attributes.class",
+    "selectors.submit.attributes.for",
+    "selectors.submit.attributes.id",
+    "selectors.submit.attributes.style",
+    "selectors.submit.svg.markup.innerHTML"
+  ],
+  "capture": {
+    "reference": {
+      "selectors": {
+        "layout": ".swdi819",
+        "headingText": ".sfyinng > div > div",
+        "field": ".svbhmn0",
+        "input": "input[autocomplete=\"email\"]",
+        "submit": "button[type=\"submit\"]"
+      },
+      "settleMs": 900,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false
+    },
+    "nudge": {
+      "selectors": {
+        "layout": ".auth-layout",
+        "headingText": ".auth-heading-text",
+        "field": ".auth-field",
+        "input": ".auth-input",
+        "submit": ".auth-submit"
+      },
+      "settleMs": 900,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false
+    }
+  },
+  "differenceCount": 0,
+  "differences": []
+}
