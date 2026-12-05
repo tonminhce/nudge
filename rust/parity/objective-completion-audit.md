@@ -473,3 +473,24 @@ surfaces no tier covered: webhooks, events, the job queue, migrations and permis
 
 The objective is NOT achieved: 21 measured API rows are open, the UI tier has open families, the motion
 tier has one family, nine census divergences are measured but not closed, and five items are ceilings.
+
+## Refresh 15:45:30Z — batch BH published: the API ledger is 18 rows, ALL of them auth route-extra
+
+`origin/main` = `da427d60` (batch BH). Gate: `FMT_RC=0`, `CLIPPY_RC=0`, `HARNESS_RC=0`,
+`HARNESS_RESULT_LINES=11`, `HARNESS_DB_STATE=reachable`, `HARNESS_DB_LOSS_LINES=0`,
+`HARNESS_REDIS_REFUSALS=0`. Instrument: `BUILD_RC=0`, `BIN_FRESH=1`, `SEED_RC=0`, `MEASURE_RC=0`.
+
+**The API-surface ledger is now 18 rows and every one is `rest-route-extra`** - the `root-op-extra` family
+(3) and the `op-extra` family (2) are CLOSED. All six generated blocks carry exactly one whole-line
+marker pair (api-surface, ui-parity, motion, census, census-rows, front-ui-rows), verified by
+`rust/tools/batch/verify-batch.sh`.
+
+Also settled this batch: the workflow RECOVERY leg that hung batch BL PASSES on a recreated harness
+database (11 result lines, 0 FAILED) - so the hang was STALE STATE in the retained harness DB, not a
+missing wake-up consumer. The coordinator recreated the database through the sanctioned helper
+(`nudge_pg_recreate nudge_workspace_test`) and told the workflow lane to make the leg deterministic on a
+RETAINED database (twice in a row, no recreate between) instead of chasing a product bug that does not
+exist.
+
+Batch BK is already folding (tip `078b5de1` = the census's backend census + the second front-ui
+branch's add-column-icon fix), gate started 15:45:04Z.
