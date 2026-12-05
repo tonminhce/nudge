@@ -18202,7 +18202,8 @@ mod tests {
         let (query_op, _) = selected_operation(
             "query T { __type(name: \"Query\") { fields { name type { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } } }",
         );
-        let query_answer = introspection_type_answer(query_op.argument("name"), &query_op.selection);
+        let query_answer =
+            introspection_type_answer(query_op.argument("name"), &query_op.selection);
         assert_eq!(
             member_entry(&query_answer, "fields", "recordPermissions")["type"],
             json!({"kind": "NON_NULL", "name": null, "ofType": {
@@ -18238,8 +18239,10 @@ mod tests {
 
     #[test]
     fn search_is_absent_from_the_metadata_query_the_way_the_reference_places_it() {
-        let (query_op, _) = selected_operation("query T { __type(name: \"Query\") { fields { name } } }");
-        let query_answer = introspection_type_answer(query_op.argument("name"), &query_op.selection);
+        let (query_op, _) =
+            selected_operation("query T { __type(name: \"Query\") { fields { name } } }");
+        let query_answer =
+            introspection_type_answer(query_op.argument("name"), &query_op.selection);
         assert_eq!(
             member_entry(&query_answer, "fields", "search"),
             Value::Null,
@@ -18252,7 +18255,8 @@ mod tests {
         let (query_op, _) = selected_operation(
             "query T { __type(name: \"Query\") { fields { name type { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } } }",
         );
-        let query_answer = introspection_type_answer(query_op.argument("name"), &query_op.selection);
+        let query_answer =
+            introspection_type_answer(query_op.argument("name"), &query_op.selection);
         assert_eq!(
             member_entry(&query_answer, "fields", "findWorkspaceInvitations")["type"],
             json!({"kind": "NON_NULL", "name": null, "ofType": {

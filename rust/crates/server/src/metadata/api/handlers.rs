@@ -1458,9 +1458,7 @@ pub async fn dispatch_public(
         "getAuthTokensFromOTP" => get_auth_tokens_from_otp_root(state, selection, variables).await,
         "getAuthTokensFromTwoFactorAuthenticationRecoveryCode" => {
             get_auth_tokens_from_two_factor_authentication_recovery_code_root(
-                state,
-                selection,
-                variables,
+                state, selection, variables,
             )
             .await
         }
@@ -6294,7 +6292,8 @@ mod tests {
     }
 
     #[test]
-    fn the_login_token_auth_roots_are_public_listed_so_the_reference_resolver_runs_for_an_anonymous_caller() {
+    fn the_login_token_auth_roots_are_public_listed_so_the_reference_resolver_runs_for_an_anonymous_caller(
+    ) {
         for root in [
             "getAuthTokensFromOTP",
             "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
@@ -7309,7 +7308,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn the_anonymous_otp_and_recovery_and_provisioning_roots_answer_the_reference_token_invalid_frame() {
+    async fn the_anonymous_otp_and_recovery_and_provisioning_roots_answer_the_reference_token_invalid_frame(
+    ) {
         let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             return;
         };

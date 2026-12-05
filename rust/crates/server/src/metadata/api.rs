@@ -1820,7 +1820,10 @@ mod tests {
 
         assert_eq!(rejection["data"], Value::Null);
         let error = &rejection["errors"][0];
-        assert_eq!(error["message"], json!(SESSION_COOKIE_ISSUE_FORBIDDEN_MESSAGE));
+        assert_eq!(
+            error["message"],
+            json!(SESSION_COOKIE_ISSUE_FORBIDDEN_MESSAGE)
+        );
         assert_eq!(error["extensions"]["code"], json!("FORBIDDEN"));
         assert_eq!(error["extensions"]["subCode"], json!("FORBIDDEN_EXCEPTION"));
         assert_eq!(
