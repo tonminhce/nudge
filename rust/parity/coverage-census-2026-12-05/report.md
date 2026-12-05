@@ -27,9 +27,9 @@ measured on both sides; `not-measured` = could not be put on a wire/DOM on eithe
 | Feature-flag registry | `FeatureFlagKey.refmetadata.json` | metadata `FeatureFlagKey` enum | **measured-equal** | `FeatureFlagKey.portmetadata.json` |
 | MCP_TOOL dispatch channel | throws `INVALID_STEP_TYPE` at factory default | `workflow/actions/live.rs:1116` early-return → `run_mcp_tool:368-410` | **diverges** — port answers a disabled MCP step through its own `MCP_TOOL_DISABLED_MESSAGE` early-return, not the reference's factory `INVALID_STEP_TYPE` throw | `action-types/`, pin at `live.rs:1741-1742` |
 | Per-step Handlebars/variable resolution | `resolveInput(toolInput, context)` (twenty-shared, dotted-path) — `ref-source.json` | `workflow/variable/template.rs:96` `parse_template_variable_with_fallback`, `{{name}}` `:100/:150`, `{{name \| default: "v"}}` `:146` | **not-measured** (dynamic) — no dry-run endpoint on either side + reference read-only; both are brace resolvers, neither is literal Handlebars | `handlebars/verdict.json` |
-| Workflow run-status enum | — (no live run triggered) | folded into the action-type registry introspection | **not-measured** — not independently exercised | — |
+| Workflow run-status enum | `WorkflowRunStatusEnum` = 7 values `NOT_STARTED/RUNNING/COMPLETED/FAILED/ENQUEUED/STOPPING/STOPPED` (live `/graphql` __type) — `workflow/reach-final.json`, `workflow/reach-deep.json` | `query/entry/graphql.rs:8105-8112` (Select options → enum), filter `schema.rs:1425`, pin `:8756-8766` | **measured-equal** (7/7, same order) — settled this block, no product change | `workflow/reach-final.json` |
 
-Tier 1: 7 items, 2 not-measured.
+Tier 1: 7 items, 1 not-measured.
 
 ---
 
@@ -96,11 +96,32 @@ Tier 4: 15 rows, 1 not-measured (dashboard needs a seeded id).
 
 | tier | items | measured-equal | diverges | not-measured |
 | --- | --- | --- | --- | --- |
-| 1 Workflow engine | 7 | 4 | 1 | 2 |
+| 1 Workflow engine | 7 | 5 | 1 | 1 |
 | 2 AI / MCP | 7 | 4 | 2 | 1 |
 | 3 App behavior (DOM) | 8 | 3 | 4 | 1 |
 | 4 Frontend pages | 15 | 12 | 2 | 1 |
-| **Total** | **37** | **23** | **9** | **5** |
+| **Total** | **37** | **24** | **9** | **4** |
+
+## Reach-expansion (2026-12-05 next block) — surfaces the first pass could not reach
+
+Measured two-sided via live reference introspection + port source (no build):
+
+- **Reference action types actually exposed = 23**, identical to the port registry — the
+  `WorkflowActionType` enum is a **metadata-plane** type (core `/graphql` __type = null;
+  `/metadata` = the 23). `workflow/reach-actiontypes-ref.json`.
+- **`WorkflowRunStatusEnum` = 7/7 measured-equal** (was not-measured): reference live values match
+  the port fixture + pin exactly. `workflow/reach-final.json`.
+- **Skill roots parity**: reference metadata skill roots =
+  `activateSkill, createSkill, deactivateSkill, deleteSkill, skill, skills, updateSkill` = the port
+  set. `mcp-ai/ref-roots-full.json`.
+- **Agent ORM family present on the port**: reference core exposes 21 agent roots
+  (`agentChatThread(s)`, `agentMessage(s)`, `agentMessagePart(s)`, `agentMessageReaction(s)`,
+  `agentTurn(s)`, `agentChatThreadParticipant(s)`, `agentChatThreadTarget(s)` + GroupBy); the port
+  declares the same entities as standard objects (`standard_objects/definitions.rs:14883+`), which
+  the core plane turns into the equivalent ORM roots. **Not a divergence.** `workflow/reach-final.json`.
+- **Settings have no server-side surface**: `settings` / `settingsByWorkspace` / `SettingsSection`
+  appear in neither reference plane; the port `SettingsSection` enum is pure frontend, so Tier 4's
+  client-route coverage already bounds the settings screens.
 
 ## Concrete divergences worth a follow-up (each has both captures)
 
@@ -114,9 +135,27 @@ Tier 4: 15 rows, 1 not-measured (dashboard needs a seeded id).
 8. **`/home` empty title** on the port. [Tier 4]
 9. **`/settings/communications`** route falls through to Profile instead of rendering the section (slug/permission resolution at `settings.rs:110-115`); reference uses `/settings/emails`. [Tier 4]
 
-## Not-measured (with reason)
+## Not-measured (with reason) — reclassified this block
 
-- Handlebars per-step resolution, MCP_TOOL execution, workflow run-status: no dry-run endpoint and the reference is read-only, so a real run cannot be observed on either side (Tier 1/2).
-- Pixel/screenshot comparisons across Tier 3: the in-app browser viewport would not attach — DOM + computed-style + bounding rects captured instead.
-- Port dashboard page: needs a seeded dashboard id absent from the parity fixture.
-- Port toast item DOM + reference live snackbar item: no reachable UI trigger without mutating state; region-level contract measured, item shape source-derived from `toast.rs`.
+`WorkflowRunStatusEnum` moved out of not-measured to measured-equal (see Reach-expansion). The
+remaining not-measured items, classified by whether they settle without a product change
+(full table in `ledger-rows.md`):
+
+- **Needs the dry-run-endpoint product decision** (cannot settle from source, reference is
+  read-only): **Handlebars per-step resolution** and **MCP_TOOL step execution** — both only produce
+  an observable value inside a real run; the honest options are a port-side dry-run endpoint whose
+  answer is compared to the captured reference behaviour, or publishing the port resolver as a
+  clearly-labelled source-derived contract.
+- **Non-mutating measurement gaps** (no product decision required): **pixel/screenshot comparison**
+  across Tier 3 (re-attempt with the in-app Browser panel attached — `NATIVE_BROWSER_VIEWPORT_UNAVAILABLE`
+  blocked it; DOM + computed-style + rects are already two-sided); **port dashboard id** (read an
+  existing dashboard record id and navigate); **toast item DOM / reference snackbar item** (fire a
+  clipboard-only action that raises a toast without writing a row — region contract is measured-equal,
+  item shape is currently source-derived from `toast.rs`).
+
+## Ledger rows
+
+The 9 divergences are written as open-task rows in `ledger-rows.md` (same
+`| # | state | measured divergence | anchor | who can close it |` convention), each with the port
+`file:line` and both capture paths. The coordinator splices those into `rust/UI_PARITY.md`; the
+census does not edit that file.
