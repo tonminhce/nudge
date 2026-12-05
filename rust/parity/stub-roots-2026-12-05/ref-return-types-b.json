@@ -1,0 +1,122 @@
+{
+ "ActivateWorkspaceInput": {
+  "enumValues": [],
+  "fields": {},
+  "kind": null
+ },
+ "ApiKey": {
+  "enumValues": [],
+  "fields": {
+   "createdAt": {
+    "argOrder": [],
+    "args": {},
+    "type": "DateTime!"
+   },
+   "expiresAt": {
+    "argOrder": [],
+    "args": {},
+    "type": "DateTime!"
+   },
+   "id": {
+    "argOrder": [],
+    "args": {},
+    "type": "UUID!"
+   },
+   "name": {
+    "argOrder": [],
+    "args": {},
+    "type": "String!"
+   },
+   "revokedAt": {
+    "argOrder": [],
+    "args": {},
+    "type": "DateTime"
+   },
+   "role": {
+    "argOrder": [],
+    "args": {},
+    "type": "Role!"
+   },
+   "updatedAt": {
+    "argOrder": [],
+    "args": {},
+    "type": "DateTime!"
+   }
+  },
+  "kind": null
+ },
+ "ApiKeyToken": {
+  "enumValues": [],
+  "fields": {
+   "token": {
+    "argOrder": [],
+    "args": {},
+    "type": "String!"
+   }
+  },
+  "kind": null
+ },
+ "AuthToken": {
+  "enumValues": [],
+  "fields": {
+   "expiresAt": {
+    "argOrder": [],
+    "args": {},
+    "type": "DateTime!"
+   },
+   "token": {
+    "argOrder": [],
+    "args": {},
+    "type": "String!"
+   }
+  },
+  "kind": null
+ },
+ "AuthTokenPair": {
+  "enumValues": [],
+  "fields": {
+   "accessOrWorkspaceAgnosticToken": {
+    "argOrder": [],
+    "args": {},
+    "type": "AuthToken!"
+   },
+   "refreshToken": {
+    "argOrder": [],
+    "args": {},
+    "type": "AuthToken!"
+   }
+  },
+  "kind": null
+ },
+ "CreateApiKeyInput": {
+  "enumValues": [],
+  "fields": {},
+  "kind": null
+ },
+ "GetAuthorizationUrlForSSOInput": {
+  "enumValues": [],
+  "fields": {},
+  "kind": null
+ },
+ "RevokeApiKeyInput": {
+  "enumValues": [],
+  "fields": {},
+  "kind": null
+ },
+ "WorkspaceUrlsAndId": {
+  "enumValues": [],
+  "fields": {
+   "id": {
+    "argOrder": [],
+    "args": {},
+    "type": "UUID!"
+   },
+   "workspaceUrls": {
+    "argOrder": [],
+    "args": {},
+    "type": "WorkspaceUrls!"
+   }
+  },
+  "kind": null
+ }
+}

@@ -6916,40 +6916,14 @@ recorded in the batch AS verdict (`rust/parity/batch-as/gate-2026-12-04-round1/G
 5. Fold evidence for `1b3b4a1d`: `git merge-tree --write-tree` against `fa5df581` returned rc 0 with 0
    CONFLICT, and the written tree `d2ccec4f` was censused rather than trusted - the fixture line from
    component 3 survives at `handlers.rs:6324`, the `AGENTS.md` bullet survives, `rust/UI_PARITY.md` still has
-   exactly one `<!-- BEGIN GENERATED api-surface-diff -->` and one `<!-- END ... -->` marker line (the count
-   of 3 for a substring search comes from prose mentions at `:9346` and `:11966`), the lane's 66 new
-   `UI_PARITY.md` lines land at ~12289 which is outside the generated block so the next differ run cannot
-   clobber them, and `rust/tools/gate-batch.sh` in the merged tree is byte-identical to HEAD - the lane did
-   not modify the gate.
+   exactly one `<!-- BEGIN GENERATED api-surface-diff -->
 
-## Open after this batch
-
-- The 35 `route-extra` rows are unblocked by component 1 and are the next work: with six real roots in place,
-  `auth-transport-2` (`origin` tip `4d3b73a4`, local `5c570f71` 18 ahead) drops the REST registrations in
-  `rust/crates/server/src/auth/routes.rs:21-32` behind them and owes a two-sided capture of the port's answer
-  against the reference's 404 before the rows can close.
-- `verifyWorkspaceInvitation`/`resendWorkspaceInvitation` are still in `STUB_ROOTS` (measured: the name still
-  has one `service.rs` reference and no handler const). `rust/parity/auth-transport-2/REGISTER-DROP-CENSUS-2026-12-04.md`
-  carries the per-root real/STUB status for the rest.
-- Measured but not yet decided against the reference: on this tip a metadata-redis outage makes
-  `getAuthTokensFromLoginToken` answer `INTERNAL_SERVER_ERROR` / `"An error occurred."` from the rate-limit
-  bucket instead of serving the exchange (the panic text and payload are in `/tmp/at5-verify.out`). Whether the
-  reference degrades open when its redis is down is an uncaptured question, so this is an open task, not a
-  parity claim: it needs a two-sided capture with the reference's redis stopped before the behaviour is called
-  right or wrong.
-- The `ui-parity` fold is held. Its local branch tip `50716153` is not on `origin` (`git ls-remote
-  refs/heads/feature/ui-parity` returns nothing) and its worktree carries 37 uncommitted paths including
-  `rust/crates/front-app/src/side_panel.rs`; that tip would delete main's side-panel overlay helpers and their
-  pin, so it cannot be folded until the lane commits the restore.
-
-<!-- BEGIN GENERATED api-surface-diff -->
-
-## API surface divergence (measured 2026-12-04-06c7ec40-seeded, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-05-7ee834ef-seeded, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **36** (36 API divergences, 0 data-derived), collapsed into **36 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-04-06c7ec40-seeded.json`.
+Rows: **36** (36 API divergences, 0 data-derived), collapsed into **36 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-7ee834ef-seeded.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
