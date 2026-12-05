@@ -272,6 +272,42 @@ two child-text legs. That is why the family is worth fixing before anything else
   both sides, so the focused node is reported instead of inferred from its border. The next run's
   `password` count is therefore not leg-for-leg comparable with the 4 recorded above — expect the new
   selector's legs in addition. Nothing about the port's behaviour changed between the two runs.
+- The `welcome` row of the current capture is trustworthy for one reason that has to be stated: its
+  runner log `/tmp/measure-ui-80d2219b-r2.log` carries `BIN_FRESH=1`, then `DIST_STALE=1` over
+  `record-table.css`, `style.css`, `record_index.rs`, then `FRONTEND_BUILD_RC=0` and `DIST_FRESH=1
+  anchor=index.html`. The instrument rebuilt the bundle before scoring instead of measuring an old one.
+  It also carries `UI_IDENTITY target=My Workspace served_id=2fa2200d-b39d-4e7e-886a-c38295317691
+  served_name=My Workspace normalized=1 update_rc=0` — `normalized=1` means the port's own workspace row
+  did *not* read `My Workspace` at boot and the runner updated `core.workspace."displayName"` in
+  `nudge_ui_parity` to the reference's demo name before the first scenario. That write is what removes the
+  heading/badge class (the 43-row `workspace-identity-seed` family in the published ledger) from this
+  tier's counts; it is a fixture normalization, not a port improvement.
+- Three things the current capture could NOT have measured, because of what its tip contains:
+  `0430f9dc` (the fingerprint fields and the collision rule), `4eb93c1c` (`data-disabled` on the blocked
+  submit) and `ef4fb55b` (`UI_PRE_RUN_CMD`, the seeding hook) are all *after* `80d2219b`
+  (`git merge-base --is-ancestor` returns false for each). So the two duplicate rows above were classified
+  by hand from screenshot checksums, the `submit-disabled-attribute` leg was scored against a bundle that
+  never carried the attribute, and the `created-by-cell-value` legs were scored against the un-patched
+  row. None of those three families may be closed from this capture.
+- Created-by census, read-only, both databases on `infra-db-1`, at the time of writing. Port
+  `workspace_arolhryth7zrh8shtzk5jhv0w`: 1 person, `"createdByName" = 'System'`, member NULL. Reference
+  `workspace_17jjf9u2w16ju9hkk0noxopgi`: 1 person, `"createdByName" IS NULL` (not the empty string the
+  batch note describes), member SET. `nudge_ui_parity` therefore has not been re-seeded since `d4dcf37d`
+  aligned the fixture. The patched fixture writes `''` on insert and `on conflict (id) do update set
+  "createdByName" = ''` (`seed-parity-fixture.py:369`-`:372`) and never touches
+  `createdByWorkspaceMemberId` (0 hits for `WorkspaceMember` in that file), so the port keeps a NULL member
+  after the re-seed while the reference has one. That is only visible if a leg reads the member; every
+  created-by leg in the current artifact reads the name, which `record_fields.rs:448` passes through
+  `non_empty_string` (`:673`), making `''` and NULL the same input and the dash at `record_index.rs:6915`
+  the same output. Prediction stated before measuring: after the seeded re-run the family closes as a
+  fixture change; if the cell still renders the creator label, the renderer is the divergence.
+- Instrument state relative to `origin/main` `d4dcf37d`: mine is a strict superset — `UI_ROUTE_DRIFT`,
+  `UI_NOT_SIGNED_IN`, `DIST_STALE`/`DIST_FRESH` are on both, while `UI_DUPLICATE_SURFACE`,
+  `UI_TARGET_MISSING` and `UI_PRE_RUN_CMD` exist only on `feature/front-ui` (+155/−9 on
+  `measure-ui-parity.sh`, +50/−3 on `ui-parity-harness.mjs`, +40/−5 on `ui-parity-scenarios.mjs` against
+  the merge-base, and the two-dot numbers are the same, so main has not touched those three files since).
+  A lane that
+  captures from main without folding my instrument loses the vacuity rules and the seeding hook.
 - `twenty-ref` was only ever read: page loads and sign-in, no mutation, no write to `twenty_ref`.
 
 ## Next block (ordered, contracts proven where stated)
