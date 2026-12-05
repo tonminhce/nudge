@@ -23,7 +23,18 @@ pub const WORKFLOW_STEP_EXECUTOR_ERROR_CODES: [WorkflowStepExecutorErrorCode; 6]
     WorkflowStepExecutorErrorCode::InternalError,
 ];
 
+pub const USER_FACING_WORKFLOW_STEP_EXECUTOR_ERROR_CODES: [WorkflowStepExecutorErrorCode; 4] = [
+    WorkflowStepExecutorErrorCode::InvalidStepType,
+    WorkflowStepExecutorErrorCode::InvalidStepInput,
+    WorkflowStepExecutorErrorCode::StepNotFound,
+    WorkflowStepExecutorErrorCode::Forbidden,
+];
+
 impl WorkflowStepExecutorErrorCode {
+    pub fn is_user_facing(self) -> bool {
+        USER_FACING_WORKFLOW_STEP_EXECUTOR_ERROR_CODES.contains(&self)
+    }
+
     pub fn as_str(self) -> &'static str {
         match self {
             Self::ScopedWorkspaceNotFound => "SCOPED_WORKSPACE_NOT_FOUND",
