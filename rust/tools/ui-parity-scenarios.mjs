@@ -12,6 +12,19 @@ const BRAND_PATTERN = /nudge|twenty|my workspace/i;
 
 const ATTR_IGNORES = ['attributes.class', 'attributes.id', 'attributes.style', 'attributes.for'];
 
+const CREDS = {
+  reference: process.env.REFERENCE_PARITY_CREDS ?? '/tmp/nudge-ref-creds.json',
+  nudge: process.env.NUDGE_PARITY_CREDS ?? '/tmp/nudge-parity-creds.json',
+};
+
+function credsEmail(surface) {
+  try {
+    return JSON.parse(readFileSync(CREDS[surface], 'utf8')).email ?? null;
+  } catch {
+    return null;
+  }
+}
+
 const EMAIL_INPUT = 'input[autocomplete="email"], input[type="email"], input';
 
 const clickSubmit = (session) => session.evaluate(`(() => {
@@ -45,6 +58,7 @@ async function signIn(session, credsPath, base) {
 const scenarios = {
   welcome: {
     route: '/welcome',
+    requires: ['form', 'input'],
     ignoreSelectors: [...ATTR_IGNORES, 'selectors.*.svg.markup.innerHTML'],
     textSelectors: ['badgeFallback', 'headingText'],
     reference: {
@@ -86,7 +100,12 @@ const scenarios = {
   },
   signin: {
     route: '/welcome',
-    prepare: (tab) => tab.focus('input[autocomplete="email"]'),
+    requires: ['input', 'submit'],
+    // A focus does not change the page, so the old prepare captured the welcome screen twice. Typing a
+    // valid address moves this form into its filled state (submit enabled, value shown) on both sides
+    // without submitting, so no account state is created on the read-only reference.
+    prepare: (tab, context) => tab.fill('input[autocomplete="email"]', context.email),
+    email: 'parity-1795757388@nudge.test',
     ignoreSelectors: [...ATTR_IGNORES, 'selectors.*.svg.markup.innerHTML'],
     textSelectors: ['badgeFallback', 'headingText'],
     reference: {
@@ -106,6 +125,7 @@ const scenarios = {
   },
   password: {
     route: '/welcome',
+    requires: ['password', 'forgot'],
     email: 'parity-1795757388@nudge.test',
     prepare: async (tab, context) => {
       await tab.fill('input[autocomplete="email"]', context.email);
@@ -124,6 +144,7 @@ const scenarios = {
       password: 'input[type="password"]',
       submit: 'button[type="submit"]',
       forgot: '.scp97ch > button',
+      focused: ':focus',
     },
     nudge: {
       layout: '.auth-layout',
@@ -134,10 +155,12 @@ const scenarios = {
       password: 'input[type="password"]',
       submit: '.auth-submit',
       forgot: '.auth-forgot',
+      focused: ':focus',
     },
   },
   toast: {
     route: '/welcome',
+    requires: ['toast', 'countdown'],
     email: 'parity-1795757388@nudge.test',
     prepare: async (tab, context) => {
       await tab.fill('input[autocomplete="email"]', context.email);
@@ -189,6 +212,7 @@ const scenarios = {
   },
   'welcome-common': {
     route: '/welcome',
+    requires: ['form', 'input'],
     visualOnly: true,
     ignoreSelectors: [...ATTR_IGNORES],
     textSelectors: [],
@@ -211,11 +235,12 @@ const scenarios = {
   },
   objects: {
     route: '/objects/people',
+    requires: ['container', 'rowFirst'],
     signedIn: true,
     ready: 'Boolean(document.querySelector(".record-table-row, .table-cell"))',
     signIn: {
-      reference: process.env.REFERENCE_PARITY_CREDS ?? '/tmp/nudge-ref-creds.json',
-      nudge: process.env.NUDGE_PARITY_CREDS ?? '/tmp/nudge-parity-creds.json',
+      reference: CREDS.reference,
+      nudge: CREDS.nudge,
     },
     ignoreSelectors: [...ATTR_IGNORES, 'selectors.*.svg.markup.innerHTML'],
     textSelectors: [],
@@ -305,14 +330,24 @@ async function runScenario(name, scenario, options) {
         console.log(`READY ${name} ${surface}=${ready}`);
       }
       if (scenario.prepare) {
-        await scenario.prepare(session, scenario);
+        const side = credsEmail(surface);
+        console.log(
+          `PREPARE_EMAIL ${name} ${surface} source=${side ? 'creds' : 'literal'} exists=${Boolean(side)}`,
+        );
+        await scenario.prepare(session, { ...scenario, email: side ?? scenario.email });
       }
       if (options.outline) {
         console.log(`\n===== ${name} / ${surface} outline =====`);
         console.log(await session.evaluate(outlineScript));
         continue;
       }
-      const capture = await captureSurface(session.tab, selectors, { settleMs: options.settleMs ?? 900 });
+      const capture = await captureSurface(session.tab, selectors, {
+        settleMs: options.settleMs ?? 900,
+        svgChain: process.env.UI_PARITY_SVG_CHAIN === '1',
+        origin: base,
+        declaredRoute: scenario.route ?? null,
+        requires: scenario.requires ?? [],
+      });
       capture.ready = ready;
       capture.declaredRoute = scenario.route ?? null;
       surfaces[surface] = capture;

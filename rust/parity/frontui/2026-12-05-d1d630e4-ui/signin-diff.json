@@ -1,0 +1,135 @@
+{
+  "matched": false,
+  "tolerance": 0,
+  "visualOnly": false,
+  "ignored": [
+    "document.bodyBackground",
+    "document.bodyFont",
+    "document.title",
+    "document.url",
+    "selectors.badgeFallback.text",
+    "selectors.field.attributes.class",
+    "selectors.field.attributes.for",
+    "selectors.field.attributes.id",
+    "selectors.field.attributes.style",
+    "selectors.field.svg.markup.innerHTML",
+    "selectors.headingText.attributes.class",
+    "selectors.headingText.attributes.for",
+    "selectors.headingText.attributes.id",
+    "selectors.headingText.attributes.style",
+    "selectors.headingText.svg.markup.innerHTML",
+    "selectors.headingText.text",
+    "selectors.input.attributes.class",
+    "selectors.input.attributes.for",
+    "selectors.input.attributes.id",
+    "selectors.input.attributes.style",
+    "selectors.input.svg.markup.innerHTML",
+    "selectors.layout.attributes.class",
+    "selectors.layout.attributes.for",
+    "selectors.layout.attributes.id",
+    "selectors.layout.attributes.style",
+    "selectors.layout.svg.markup.innerHTML",
+    "selectors.submit.attributes.class",
+    "selectors.submit.attributes.for",
+    "selectors.submit.attributes.id",
+    "selectors.submit.attributes.style",
+    "selectors.submit.svg.markup.innerHTML"
+  ],
+  "capture": {
+    "reference": {
+      "selectors": {
+        "layout": ".swdi819",
+        "headingText": ".sfyinng > div > div",
+        "field": ".svbhmn0",
+        "input": "input[autocomplete=\"email\"]",
+        "submit": "button[type=\"submit\"]"
+      },
+      "settleMs": 900,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false
+    },
+    "nudge": {
+      "selectors": {
+        "layout": ".auth-layout",
+        "headingText": ".auth-heading-text",
+        "field": ".auth-field",
+        "input": ".auth-input",
+        "submit": ".auth-submit"
+      },
+      "settleMs": 900,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false
+    }
+  },
+  "differenceCount": 12,
+  "differences": [
+    {
+      "path": "selectors.headingText.rect.right",
+      "reference": 593.5,
+      "nudge": 574.71875,
+      "delta": -18.78125
+    },
+    {
+      "path": "selectors.headingText.rect.width",
+      "reference": 253.015625,
+      "nudge": 290.5625,
+      "delta": 37.546875
+    },
+    {
+      "path": "selectors.headingText.rect.x",
+      "reference": 593.484375,
+      "nudge": 574.71875,
+      "delta": -18.765625
+    },
+    {
+      "path": "selectors.headingText.style.width",
+      "reference": "253.016px",
+      "nudge": "290.562px"
+    },
+    {
+      "path": "selectors.layout.children[0].text",
+      "reference": "M",
+      "nudge": "L"
+    },
+    {
+      "path": "selectors.layout.children[1].rect.right",
+      "reference": 593.5,
+      "nudge": 574.71875,
+      "delta": -18.78125
+    },
+    {
+      "path": "selectors.layout.children[1].rect.width",
+      "reference": 253.015625,
+      "nudge": 290.5625,
+      "delta": 37.546875
+    },
+    {
+      "path": "selectors.layout.children[1].rect.x",
+      "reference": 593.484375,
+      "nudge": 574.71875,
+      "delta": -18.765625
+    },
+    {
+      "path": "selectors.layout.children[1].text",
+      "reference": "Welcome, My Workspace.",
+      "nudge": "Welcome, Ledger Workspace."
+    },
+    {
+      "path": "selectors.layout.style.minHeight",
+      "reference": "auto",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.layout.style.minWidth",
+      "reference": "auto",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.layout.text",
+      "reference": "MWelcome, My Workspace.ContinuePrivacy Policy•Terms of Service",
+      "nudge": "LWelcome, Ledger Workspace.ContinuePrivacy Policy•Terms of Service"
+    }
+  ]
+}

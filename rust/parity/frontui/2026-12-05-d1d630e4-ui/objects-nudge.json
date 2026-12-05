@@ -1,0 +1,1191 @@
+{
+  "capture": {
+    "selectors": {
+      "container": ".record-table",
+      "headerName": ".header-cell.record-table-column-field-0",
+      "headerEmails": ".header-cell.record-table-column-field-1",
+      "headerCreated": ".header-cell.record-table-column-field-5",
+      "headerAddColumn": ".header-cell.record-table-column-add-column-button",
+      "rowFirst": ".record-table-row",
+      "rowName": ".record-table-row > .record-table-cell:nth-child(3) .record-table-cell-display",
+      "rowEmails": ".record-table-row > .record-table-cell:nth-child(4) .record-table-cell-display",
+      "rowCreated": ".record-table-row > .record-table-cell:nth-child(8) .record-table-cell-display"
+    },
+    "settleMs": 900,
+    "screenshot": true,
+    "format": "png",
+    "fullPage": false
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 2
+  },
+  "document": {
+    "title": "People",
+    "url": "http://127.0.0.1:3023/objects/people",
+    "scrollWidth": 1440,
+    "scrollHeight": 900,
+    "bodyBackground": "color(display-p3 0.945 0.945 0.945)",
+    "bodyFont": "Inter, sans-serif"
+  },
+  "selectors": {
+    "container": {
+      "found": true,
+      "matchCount": 1,
+      "tag": "DIV",
+      "text": "NameContact's nameFilterSortEmailsContact's EmailsFilterSortMove rightHideCreated byThe creator of the recordFilterSortMove leftMove rightHideCompanyContact's companyFilterSortMove leftMove rightHidePhonesContact's phone numbersFilterSortMove leftMove rightHideCreation dateCreation dateFilterSortMove leftMove rightHideJob TitleContact's job titleFilterSortMove leftMove rightHideLinkedinContact's Linkedin accountFilterSortMove leftHideTo pick up a draggable item, press the space bar. While dragging, use the arrow keys to move the item in a given direction. Press space again to drop the item in its new position, or press escape to cancel.BBob DiazSSystem7 days agoAdd NewCalculateUnique of Emails0Empty of Phones100%Earliest of Creation date7 days ago",
+      "attributes": {
+        "style": "--record-columns: 12px 28px 210px 150px 150px 150px 150px 150px 150px 150px 32px minmax(0, 1fr); --record-field-tracks: 210px 150px 150px 150px 150px 150px 150px 150px; --record-add-new-width: 210px; --record-min-width: 1340px; --record-field-widths-rest: 150px 150px 150px 150px 150px 150px 150px; --record-fields-sum: 1050px; --record-field-width-name: 210px; --record-field-width-emails: 150px; --record-field-width-createdBy: 150px; --record-field-width-company: 150px; --record-field-width-phones: 150px; --record-field-width-createdAt: 150px; --record-field-width-jobTitle: 150px; --record-field-width-linkedinLink: 150px;",
+        "class": "record-table"
+      },
+      "rect": {
+        "x": 221,
+        "y": 88,
+        "width": 1340,
+        "height": 130,
+        "right": -121,
+        "bottom": 682
+      },
+      "style": {
+        "display": "flex",
+        "position": "relative",
+        "inset": "0px",
+        "top": "0px",
+        "right": "0px",
+        "bottom": "0px",
+        "left": "0px",
+        "zIndex": "auto",
+        "flexDirection": "column",
+        "flexWrap": "nowrap",
+        "alignItems": "normal",
+        "alignSelf": "auto",
+        "justifyContent": "normal",
+        "gap": "normal",
+        "gridTemplateColumns": "none",
+        "gridTemplateRows": "none",
+        "width": "1340px",
+        "height": "130px",
+        "minWidth": "1340px",
+        "minHeight": "auto",
+        "maxWidth": "none",
+        "maxHeight": "none",
+        "margin": "0px",
+        "padding": "0px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "borderRadius": "0px",
+        "outline": "color(display-p3 0.2 0.2 0.2) none 3px",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontFamily": "Inter, sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "letterSpacing": "normal",
+        "textAlign": "start",
+        "textDecoration": "none",
+        "textTransform": "none",
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "overflowX": "visible",
+        "overflowY": "visible",
+        "transform": "none",
+        "transition": "all",
+        "animationName": "none",
+        "animationDuration": "0s",
+        "animationTimingFunction": "ease",
+        "animationDelay": "0s",
+        "animationFillMode": "none",
+        "animationPlayState": "running"
+      },
+      "children": [
+        {
+          "tag": "DIV",
+          "text": "NameContact's nameFilterSortEmailsContact's EmailsFilterSortMove rightHideCreated byThe creator of the recordFilterSortMove leftMove rightHideCompanyContact's c",
+          "rect": {
+            "x": 221,
+            "y": 88,
+            "width": 1340,
+            "height": 33,
+            "right": -121,
+            "bottom": 779
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "BBob DiazSSystem7 days ago",
+          "rect": {
+            "x": 221,
+            "y": 121,
+            "width": 1340,
+            "height": 33,
+            "right": -121,
+            "bottom": 746
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "Add New",
+          "rect": {
+            "x": 221,
+            "y": 154,
+            "width": 1340,
+            "height": 32,
+            "right": -121,
+            "bottom": 714
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "CalculateUnique of Emails0Empty of Phones100%Earliest of Creation date7 days ago",
+          "rect": {
+            "x": 221,
+            "y": 186,
+            "width": 1340,
+            "height": 32,
+            "right": -121,
+            "bottom": 682
+          }
+        }
+      ],
+      "svg": {
+        "markup": {
+          "attributes": {
+            "class": "tabler-icon tabler-icon-user ",
+            "fill": "none",
+            "height": "16",
+            "stroke": "currentColor",
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            "stroke-width": "2",
+            "viewBox": "0 0 24 24",
+            "width": "16",
+            "xmlns": "http://www.w3.org/2000/svg"
+          },
+          "innerHTML": "<path d=\"M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0\"></path><path d=\"M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2\"></path>"
+        },
+        "stroke": "currentColor",
+        "width": "16",
+        "height": "16",
+        "rect": {
+          "x": 269,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "right": 1155,
+          "bottom": 788
+        }
+      },
+      "animations": []
+    },
+    "headerName": {
+      "found": true,
+      "matchCount": 1,
+      "tag": "DIV",
+      "text": "NameContact's nameFilterSort",
+      "attributes": {
+        "style": "min-width: var(--record-field-width-name); max-width: var(--record-field-width-name); width: var(--record-field-width-name)",
+        "class": "record-header-cell header-cell record-table-column-field-0"
+      },
+      "rect": {
+        "x": 261,
+        "y": 88,
+        "width": 210,
+        "height": 32,
+        "right": 969,
+        "bottom": 780
+      },
+      "style": {
+        "display": "block",
+        "position": "sticky",
+        "inset": "auto auto auto 40px",
+        "top": "auto",
+        "right": "auto",
+        "bottom": "auto",
+        "left": "40px",
+        "zIndex": "14",
+        "flexDirection": "row",
+        "flexWrap": "nowrap",
+        "alignItems": "normal",
+        "alignSelf": "auto",
+        "justifyContent": "normal",
+        "gap": "normal",
+        "gridTemplateColumns": "none",
+        "gridTemplateRows": "none",
+        "width": "210px",
+        "height": "32px",
+        "minWidth": "210px",
+        "minHeight": "auto",
+        "maxWidth": "210px",
+        "maxHeight": "32px",
+        "margin": "0px",
+        "padding": "0px",
+        "border": "",
+        "borderRadius": "0px",
+        "outline": "color(display-p3 0.6 0.6 0.6) none 3px",
+        "color": "color(display-p3 0.6 0.6 0.6)",
+        "background": "color(display-p3 1 1 1) none repeat scroll 0% 0% / auto padding-box border-box",
+        "backgroundColor": "color(display-p3 1 1 1)",
+        "backgroundImage": "none",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontFamily": "Inter, sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "letterSpacing": "normal",
+        "textAlign": "left",
+        "textDecoration": "none",
+        "textTransform": "none",
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "overflowX": "visible",
+        "overflowY": "visible",
+        "transform": "none",
+        "transition": "all",
+        "animationName": "none",
+        "animationDuration": "0s",
+        "animationTimingFunction": "ease",
+        "animationDelay": "0s",
+        "animationFillMode": "none",
+        "animationPlayState": "running"
+      },
+      "children": [
+        {
+          "tag": "DIV",
+          "text": "NameContact's name",
+          "rect": {
+            "x": 261,
+            "y": 88,
+            "width": 209,
+            "height": 32,
+            "right": 970,
+            "bottom": 780
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "FilterSort",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 1440,
+            "bottom": 900
+          }
+        }
+      ],
+      "svg": {
+        "markup": {
+          "attributes": {
+            "class": "tabler-icon tabler-icon-user ",
+            "fill": "none",
+            "height": "16",
+            "stroke": "currentColor",
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            "stroke-width": "2",
+            "viewBox": "0 0 24 24",
+            "width": "16",
+            "xmlns": "http://www.w3.org/2000/svg"
+          },
+          "innerHTML": "<path d=\"M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0\"></path><path d=\"M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2\"></path>"
+        },
+        "stroke": "currentColor",
+        "width": "16",
+        "height": "16",
+        "rect": {
+          "x": 269,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "right": 1155,
+          "bottom": 788
+        }
+      },
+      "animations": []
+    },
+    "headerEmails": {
+      "found": true,
+      "matchCount": 1,
+      "tag": "DIV",
+      "text": "EmailsContact's EmailsFilterSortMove rightHide",
+      "attributes": {
+        "style": "min-width: var(--record-field-width-emails); max-width: var(--record-field-width-emails); width: var(--record-field-width-emails)",
+        "class": "record-header-cell header-cell record-table-column-field-1"
+      },
+      "rect": {
+        "x": 471,
+        "y": 88,
+        "width": 150,
+        "height": 32,
+        "right": 819,
+        "bottom": 780
+      },
+      "style": {
+        "display": "block",
+        "position": "relative",
+        "inset": "0px",
+        "top": "0px",
+        "right": "0px",
+        "bottom": "0px",
+        "left": "0px",
+        "zIndex": "10",
+        "flexDirection": "row",
+        "flexWrap": "nowrap",
+        "alignItems": "normal",
+        "alignSelf": "auto",
+        "justifyContent": "normal",
+        "gap": "normal",
+        "gridTemplateColumns": "none",
+        "gridTemplateRows": "none",
+        "width": "150px",
+        "height": "32px",
+        "minWidth": "150px",
+        "minHeight": "auto",
+        "maxWidth": "150px",
+        "maxHeight": "32px",
+        "margin": "0px",
+        "padding": "0px",
+        "border": "",
+        "borderRadius": "0px",
+        "outline": "color(display-p3 0.6 0.6 0.6) none 3px",
+        "color": "color(display-p3 0.6 0.6 0.6)",
+        "background": "color(display-p3 1 1 1) none repeat scroll 0% 0% / auto padding-box border-box",
+        "backgroundColor": "color(display-p3 1 1 1)",
+        "backgroundImage": "none",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontFamily": "Inter, sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "letterSpacing": "normal",
+        "textAlign": "left",
+        "textDecoration": "none",
+        "textTransform": "none",
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "overflowX": "visible",
+        "overflowY": "visible",
+        "transform": "none",
+        "transition": "all",
+        "animationName": "none",
+        "animationDuration": "0s",
+        "animationTimingFunction": "ease",
+        "animationDelay": "0s",
+        "animationFillMode": "none",
+        "animationPlayState": "running"
+      },
+      "children": [
+        {
+          "tag": "DIV",
+          "text": "EmailsContact's Emails",
+          "rect": {
+            "x": 471,
+            "y": 88,
+            "width": 149,
+            "height": 32,
+            "right": 820,
+            "bottom": 780
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "FilterSortMove rightHide",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 1440,
+            "bottom": 900
+          }
+        }
+      ],
+      "svg": {
+        "markup": {
+          "attributes": {
+            "class": "tabler-icon tabler-icon-mail ",
+            "fill": "none",
+            "height": "16",
+            "stroke": "currentColor",
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            "stroke-width": "2",
+            "viewBox": "0 0 24 24",
+            "width": "16",
+            "xmlns": "http://www.w3.org/2000/svg"
+          },
+          "innerHTML": "<path d=\"M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10\"></path><path d=\"M3 7l9 6l9 -6\"></path>"
+        },
+        "stroke": "currentColor",
+        "width": "16",
+        "height": "16",
+        "rect": {
+          "x": 479,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "right": 945,
+          "bottom": 788
+        }
+      },
+      "animations": []
+    },
+    "headerCreated": {
+      "found": true,
+      "matchCount": 1,
+      "tag": "DIV",
+      "text": "Creation dateCreation dateFilterSortMove leftMove rightHide",
+      "attributes": {
+        "style": "min-width: var(--record-field-width-createdAt); max-width: var(--record-field-width-createdAt); width: var(--record-field-width-createdAt)",
+        "class": "record-header-cell header-cell record-table-column-field-5"
+      },
+      "rect": {
+        "x": 1071,
+        "y": 88,
+        "width": 150,
+        "height": 32,
+        "right": 219,
+        "bottom": 780
+      },
+      "style": {
+        "display": "block",
+        "position": "relative",
+        "inset": "0px",
+        "top": "0px",
+        "right": "0px",
+        "bottom": "0px",
+        "left": "0px",
+        "zIndex": "10",
+        "flexDirection": "row",
+        "flexWrap": "nowrap",
+        "alignItems": "normal",
+        "alignSelf": "auto",
+        "justifyContent": "normal",
+        "gap": "normal",
+        "gridTemplateColumns": "none",
+        "gridTemplateRows": "none",
+        "width": "150px",
+        "height": "32px",
+        "minWidth": "150px",
+        "minHeight": "auto",
+        "maxWidth": "150px",
+        "maxHeight": "32px",
+        "margin": "0px",
+        "padding": "0px",
+        "border": "",
+        "borderRadius": "0px",
+        "outline": "color(display-p3 0.6 0.6 0.6) none 3px",
+        "color": "color(display-p3 0.6 0.6 0.6)",
+        "background": "color(display-p3 1 1 1) none repeat scroll 0% 0% / auto padding-box border-box",
+        "backgroundColor": "color(display-p3 1 1 1)",
+        "backgroundImage": "none",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontFamily": "Inter, sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "letterSpacing": "normal",
+        "textAlign": "left",
+        "textDecoration": "none",
+        "textTransform": "none",
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "overflowX": "visible",
+        "overflowY": "visible",
+        "transform": "none",
+        "transition": "all",
+        "animationName": "none",
+        "animationDuration": "0s",
+        "animationTimingFunction": "ease",
+        "animationDelay": "0s",
+        "animationFillMode": "none",
+        "animationPlayState": "running"
+      },
+      "children": [
+        {
+          "tag": "DIV",
+          "text": "Creation dateCreation date",
+          "rect": {
+            "x": 1071,
+            "y": 88,
+            "width": 149,
+            "height": 32,
+            "right": 220,
+            "bottom": 780
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "FilterSortMove leftMove rightHide",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 1440,
+            "bottom": 900
+          }
+        }
+      ],
+      "svg": {
+        "markup": {
+          "attributes": {
+            "class": "tabler-icon tabler-icon-calendar ",
+            "fill": "none",
+            "height": "16",
+            "stroke": "currentColor",
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            "stroke-width": "2",
+            "viewBox": "0 0 24 24",
+            "width": "16",
+            "xmlns": "http://www.w3.org/2000/svg"
+          },
+          "innerHTML": "<path d=\"M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12\"></path><path d=\"M16 3v4\"></path><path d=\"M8 3v4\"></path><path d=\"M4 11h16\"></path><path d=\"M11 15h1\"></path><path d=\"M12 15v3\"></path>"
+        },
+        "stroke": "currentColor",
+        "width": "16",
+        "height": "16",
+        "rect": {
+          "x": 1079,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "right": 345,
+          "bottom": 788
+        }
+      },
+      "animations": []
+    },
+    "headerAddColumn": {
+      "found": true,
+      "matchCount": 1,
+      "tag": "DIV",
+      "text": "",
+      "attributes": {
+        "class": "header-cell record-table-column-add-column-button"
+      },
+      "rect": {
+        "x": 1521,
+        "y": 88,
+        "width": 32,
+        "height": 32,
+        "right": -113,
+        "bottom": 780
+      },
+      "style": {
+        "display": "block",
+        "position": "static",
+        "inset": "auto",
+        "top": "auto",
+        "right": "auto",
+        "bottom": "auto",
+        "left": "auto",
+        "zIndex": "10",
+        "flexDirection": "row",
+        "flexWrap": "nowrap",
+        "alignItems": "normal",
+        "alignSelf": "auto",
+        "justifyContent": "normal",
+        "gap": "normal",
+        "gridTemplateColumns": "none",
+        "gridTemplateRows": "none",
+        "width": "32px",
+        "height": "32px",
+        "minWidth": "32px",
+        "minHeight": "auto",
+        "maxWidth": "32px",
+        "maxHeight": "32px",
+        "margin": "0px",
+        "padding": "0px",
+        "border": "",
+        "borderRadius": "0px",
+        "outline": "color(display-p3 0.6 0.6 0.6) none 3px",
+        "color": "color(display-p3 0.6 0.6 0.6)",
+        "background": "color(display-p3 1 1 1) none repeat scroll 0% 0% / auto padding-box border-box",
+        "backgroundColor": "color(display-p3 1 1 1)",
+        "backgroundImage": "none",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontFamily": "Inter, sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "letterSpacing": "normal",
+        "textAlign": "start",
+        "textDecoration": "none",
+        "textTransform": "none",
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "overflowX": "visible",
+        "overflowY": "visible",
+        "transform": "none",
+        "transition": "all",
+        "animationName": "none",
+        "animationDuration": "0s",
+        "animationTimingFunction": "ease",
+        "animationDelay": "0s",
+        "animationFillMode": "none",
+        "animationPlayState": "running"
+      },
+      "children": [
+        {
+          "tag": "DIV",
+          "text": "",
+          "rect": {
+            "x": 1521,
+            "y": 88,
+            "width": 32,
+            "height": 31,
+            "right": -113,
+            "bottom": 781
+          }
+        }
+      ],
+      "svg": {
+        "markup": {
+          "attributes": {
+            "class": "tabler-icon tabler-icon-plus ",
+            "fill": "none",
+            "height": "16",
+            "stroke": "currentColor",
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            "stroke-width": "2",
+            "viewBox": "0 0 24 24",
+            "width": "16",
+            "xmlns": "http://www.w3.org/2000/svg"
+          },
+          "innerHTML": "<path d=\"M12 5l0 14\"></path><path d=\"M5 12l14 0\"></path>"
+        },
+        "stroke": "currentColor",
+        "width": "16",
+        "height": "16",
+        "rect": {
+          "x": 1537,
+          "y": 95.5,
+          "width": 0,
+          "height": 16,
+          "right": -97,
+          "bottom": 788.5
+        }
+      },
+      "animations": []
+    },
+    "rowFirst": {
+      "found": true,
+      "matchCount": 1,
+      "tag": "DIV",
+      "text": "BBob DiazSSystem7 days ago",
+      "attributes": {
+        "style": "top: 0px",
+        "class": "record-table-row record-row-link",
+        "tabindex": "0",
+        "data-testid": "row-id-bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "data-selectable-id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "data-active": "false",
+        "data-focused": "false",
+        "data-record-id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "data-row-index": "0"
+      },
+      "rect": {
+        "x": 221,
+        "y": 121,
+        "width": 1332,
+        "height": 33,
+        "right": -113,
+        "bottom": 746
+      },
+      "style": {
+        "display": "flex",
+        "position": "absolute",
+        "inset": "0px 8px 0px 0px",
+        "top": "0px",
+        "right": "8px",
+        "bottom": "0px",
+        "left": "0px",
+        "zIndex": "auto",
+        "flexDirection": "row",
+        "flexWrap": "nowrap",
+        "alignItems": "normal",
+        "alignSelf": "auto",
+        "justifyContent": "normal",
+        "gap": "normal",
+        "gridTemplateColumns": "none",
+        "gridTemplateRows": "none",
+        "width": "1332px",
+        "height": "33px",
+        "minWidth": "0px",
+        "minHeight": "0px",
+        "maxWidth": "none",
+        "maxHeight": "none",
+        "margin": "0px",
+        "padding": "0px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "borderRadius": "0px",
+        "outline": "color(display-p3 0.2 0.2 0.2) none 3px",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontFamily": "Inter, sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "letterSpacing": "normal",
+        "textAlign": "start",
+        "textDecoration": "none",
+        "textTransform": "none",
+        "whiteSpace": "normal",
+        "overflow": "visible",
+        "overflowX": "visible",
+        "overflowY": "visible",
+        "transform": "none",
+        "transition": "all",
+        "animationName": "none",
+        "animationDuration": "0s",
+        "animationTimingFunction": "ease",
+        "animationDelay": "0s",
+        "animationFillMode": "none",
+        "animationPlayState": "running"
+      },
+      "children": [
+        {
+          "tag": "DIV",
+          "text": "",
+          "rect": {
+            "x": 221,
+            "y": 121,
+            "width": 12,
+            "height": 33,
+            "right": 1207,
+            "bottom": 746
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "",
+          "rect": {
+            "x": 233,
+            "y": 121,
+            "width": 28,
+            "height": 33,
+            "right": 1179,
+            "bottom": 746
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "BBob Diaz",
+          "rect": {
+            "x": 261,
+            "y": 121,
+            "width": 210,
+            "height": 33,
+            "right": 969,
+            "bottom": 746
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "",
+          "rect": {
+            "x": 471,
+            "y": 121,
+            "width": 150,
+            "height": 33,
+            "right": 819,
+            "bottom": 746
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "SSystem",
+          "rect": {
+            "x": 621,
+            "y": 121,
+            "width": 150,
+            "height": 33,
+            "right": 669,
+            "bottom": 746
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "",
+          "rect": {
+            "x": 771,
+            "y": 121,
+            "width": 150,
+            "height": 33,
+            "right": 519,
+            "bottom": 746
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "",
+          "rect": {
+            "x": 921,
+            "y": 121,
+            "width": 150,
+            "height": 33,
+            "right": 369,
+            "bottom": 746
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "7 days ago",
+          "rect": {
+            "x": 1071,
+            "y": 121,
+            "width": 150,
+            "height": 33,
+            "right": 219,
+            "bottom": 746
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "",
+          "rect": {
+            "x": 1221,
+            "y": 121,
+            "width": 150,
+            "height": 33,
+            "right": 69,
+            "bottom": 746
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "",
+          "rect": {
+            "x": 1371,
+            "y": 121,
+            "width": 150,
+            "height": 33,
+            "right": -81,
+            "bottom": 746
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "",
+          "rect": {
+            "x": 1521,
+            "y": 121,
+            "width": 32,
+            "height": 33,
+            "right": -113,
+            "bottom": 746
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "",
+          "rect": {
+            "x": 1553,
+            "y": 121,
+            "width": 0,
+            "height": 33,
+            "right": -113,
+            "bottom": 746
+          }
+        }
+      ],
+      "svg": null,
+      "animations": []
+    },
+    "rowName": {
+      "found": true,
+      "matchCount": 1,
+      "tag": "DIV",
+      "text": "BBob Diaz",
+      "attributes": {
+        "class": "record-table-cell-display",
+        "data-testid": "editable-cell-display-mode"
+      },
+      "rect": {
+        "x": 261,
+        "y": 121,
+        "width": 209,
+        "height": 32,
+        "right": 970,
+        "bottom": 747
+      },
+      "style": {
+        "display": "flex",
+        "position": "static",
+        "inset": "auto",
+        "top": "auto",
+        "right": "auto",
+        "bottom": "auto",
+        "left": "auto",
+        "zIndex": "auto",
+        "flexDirection": "row",
+        "flexWrap": "nowrap",
+        "alignItems": "center",
+        "alignSelf": "auto",
+        "justifyContent": "normal",
+        "gap": "normal",
+        "gridTemplateColumns": "none",
+        "gridTemplateRows": "none",
+        "width": "209px",
+        "height": "32px",
+        "minWidth": "auto",
+        "minHeight": "auto",
+        "maxWidth": "none",
+        "maxHeight": "none",
+        "margin": "0px",
+        "padding": "0px 0px 0px 8px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "borderRadius": "0px",
+        "outline": "color(display-p3 0.2 0.2 0.2) none 3px",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontFamily": "Inter, sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "letterSpacing": "normal",
+        "textAlign": "left",
+        "textDecoration": "none",
+        "textTransform": "none",
+        "whiteSpace": "normal",
+        "overflow": "hidden",
+        "overflowX": "hidden",
+        "overflowY": "hidden",
+        "transform": "none",
+        "transition": "all",
+        "animationName": "none",
+        "animationDuration": "0s",
+        "animationTimingFunction": "ease",
+        "animationDelay": "0s",
+        "animationFillMode": "none",
+        "animationPlayState": "running"
+      },
+      "children": [
+        {
+          "tag": "DIV",
+          "text": "BBob Diaz",
+          "rect": {
+            "x": 269,
+            "y": 121,
+            "width": 201,
+            "height": 32,
+            "right": 970,
+            "bottom": 747
+          }
+        }
+      ],
+      "svg": null,
+      "animations": []
+    },
+    "rowEmails": {
+      "found": true,
+      "matchCount": 1,
+      "tag": "DIV",
+      "text": "",
+      "attributes": {
+        "class": "record-table-cell-display",
+        "data-testid": "editable-cell-display-mode"
+      },
+      "rect": {
+        "x": 471,
+        "y": 121,
+        "width": 149,
+        "height": 32,
+        "right": 820,
+        "bottom": 747
+      },
+      "style": {
+        "display": "flex",
+        "position": "static",
+        "inset": "auto",
+        "top": "auto",
+        "right": "auto",
+        "bottom": "auto",
+        "left": "auto",
+        "zIndex": "auto",
+        "flexDirection": "row",
+        "flexWrap": "nowrap",
+        "alignItems": "center",
+        "alignSelf": "auto",
+        "justifyContent": "normal",
+        "gap": "normal",
+        "gridTemplateColumns": "none",
+        "gridTemplateRows": "none",
+        "width": "149px",
+        "height": "32px",
+        "minWidth": "auto",
+        "minHeight": "auto",
+        "maxWidth": "none",
+        "maxHeight": "none",
+        "margin": "0px",
+        "padding": "0px 0px 0px 8px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "borderRadius": "0px",
+        "outline": "color(display-p3 0.2 0.2 0.2) none 3px",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontFamily": "Inter, sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "letterSpacing": "normal",
+        "textAlign": "left",
+        "textDecoration": "none",
+        "textTransform": "none",
+        "whiteSpace": "normal",
+        "overflow": "hidden",
+        "overflowX": "hidden",
+        "overflowY": "hidden",
+        "transform": "none",
+        "transition": "all",
+        "animationName": "none",
+        "animationDuration": "0s",
+        "animationTimingFunction": "ease",
+        "animationDelay": "0s",
+        "animationFillMode": "none",
+        "animationPlayState": "running"
+      },
+      "children": [
+        {
+          "tag": "DIV",
+          "text": "",
+          "rect": {
+            "x": 479,
+            "y": 121,
+            "width": 141,
+            "height": 32,
+            "right": 820,
+            "bottom": 747
+          }
+        }
+      ],
+      "svg": null,
+      "animations": []
+    },
+    "rowCreated": {
+      "found": true,
+      "matchCount": 1,
+      "tag": "DIV",
+      "text": "7 days ago",
+      "attributes": {
+        "class": "record-table-cell-display",
+        "data-testid": "editable-cell-display-mode"
+      },
+      "rect": {
+        "x": 1071,
+        "y": 121,
+        "width": 149,
+        "height": 32,
+        "right": 220,
+        "bottom": 747
+      },
+      "style": {
+        "display": "flex",
+        "position": "static",
+        "inset": "auto",
+        "top": "auto",
+        "right": "auto",
+        "bottom": "auto",
+        "left": "auto",
+        "zIndex": "auto",
+        "flexDirection": "row",
+        "flexWrap": "nowrap",
+        "alignItems": "center",
+        "alignSelf": "auto",
+        "justifyContent": "normal",
+        "gap": "normal",
+        "gridTemplateColumns": "none",
+        "gridTemplateRows": "none",
+        "width": "149px",
+        "height": "32px",
+        "minWidth": "auto",
+        "minHeight": "auto",
+        "maxWidth": "none",
+        "maxHeight": "none",
+        "margin": "0px",
+        "padding": "0px 0px 0px 8px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "borderRadius": "0px",
+        "outline": "color(display-p3 0.2 0.2 0.2) none 3px",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontFamily": "Inter, sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "letterSpacing": "normal",
+        "textAlign": "left",
+        "textDecoration": "none",
+        "textTransform": "none",
+        "whiteSpace": "normal",
+        "overflow": "hidden",
+        "overflowX": "hidden",
+        "overflowY": "hidden",
+        "transform": "none",
+        "transition": "all",
+        "animationName": "none",
+        "animationDuration": "0s",
+        "animationTimingFunction": "ease",
+        "animationDelay": "0s",
+        "animationFillMode": "none",
+        "animationPlayState": "running"
+      },
+      "children": [
+        {
+          "tag": "DIV",
+          "text": "7 days ago",
+          "rect": {
+            "x": 1079,
+            "y": 121,
+            "width": 141,
+            "height": 32,
+            "right": 220,
+            "bottom": 747
+          }
+        }
+      ],
+      "svg": null,
+      "animations": []
+    }
+  },
+  "ready": "ready",
+  "declaredRoute": "/objects/people"
+}

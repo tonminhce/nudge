@@ -168,6 +168,8 @@ struct LoadedRecordPage {
 }
 
 pub const ROW_HEIGHT: usize = 33;
+/// The reference's Add New band is one pixel shorter than a data row and flows inside the body.
+pub const ADD_NEW_ROW_HEIGHT: usize = 32;
 pub const RECORD_TABLE_SKELETON_ROW_COUNT: usize = 20;
 pub const CREATE_RECORD_MENU_VALUE: &str = "__create_record__";
 pub const CREATE_ANOTHER_MENU_VALUE: &str = "__create_another__";
@@ -1541,6 +1543,30 @@ pub(crate) fn column_field_style(field: &FieldMetadata) -> String {
     format!("min-width: {width}; max-width: {width}; width: {width}")
 }
 
+pub(crate) fn column_resize_handle(leading: bool) -> AnyView {
+    let class = if leading {
+        "record-column-resize record-column-resize-leading"
+    } else {
+        "record-column-resize record-column-resize-trailing"
+    };
+    view! {
+        <div
+            class=class
+            role="separator"
+            aria-orientation="vertical"
+            data-dnd-drag-disable="true"
+        />
+    }
+    .into_any()
+}
+
+/// Quoted from the reference row's grip cell: three pills stacked in an 8x32 box, no stroke.
+const ROW_GRIP_PATHS: &str = concat!(
+    "<path stroke=\"null\" fill=\"#D6D6D6\" d=\"m0,7.5l4.5,0c0.82843,0 1.5,0.67157 1.5,1.5c0,0.82843 -0.67157,1.5 -1.5,1.5l-4.5,0l0,-3z\"></path>",
+    "<path fill=\"#D6D6D6\" d=\"m0,14.5l4.5,0c0.82843,0 1.5,0.6716 1.5,1.5c0,0.8284 -0.67157,1.5 -1.5,1.5l-4.5,0l0,-3z\"></path>",
+    "<path fill=\"#D6D6D6\" d=\"m0,21.5l4.5,0c0.82843,0 1.5,0.6716 1.5,1.5c0,0.8284 -0.67157,1.5 -1.5,1.5l-4.5,0l0,-3z\"></path>",
+);
+
 fn record_table_header_cell(
     field: FieldMetadata,
     index: usize,
@@ -1561,12 +1587,17 @@ fn record_table_header_cell(
         Signal::derive(move || menu_open.get().as_deref() == Some(open_field_id.as_str()));
     let click_field_id = field.id.clone();
     let items_field = field.clone();
-    let select_field = field.clone();
+    let menu_items = Signal::derive(move || {
+        let columns = menu_columns.get();
+        vec![column_menu_items(&items_field, index, &columns, sortable)]
+    });
+    let on_select = column_menu_select(menu, field.clone());
     view! {
         <div
             class=format!("record-header-cell header-cell record-table-column-field-{index}")
             style=column_field_style(&field)
         >
+            {(index != 0).then(|| column_resize_handle(true))}
             <div
                 class="record-header-title"
                 data-dnd-sortable-handle=move || if sortable { Some("true") } else { None }
@@ -1613,20 +1644,23 @@ fn record_table_header_cell(
                 {field_icon(&field).map(|icon| view! { <span class="record-column-icon" inner_html=icon /> })}
                 {field_description_tooltip(label, description)}
             </div>
-            <For
-                each=move || [column_menu_items(&items_field, index, &menu_columns.get(), sortable)]
-                key=|items| format!("{items:?}")
-                let(items)
-            >
-                <Menu
-                    open=is_open
-                    class="record-column-menu"
-                    aria_label=COLUMN_MENU_ARIA_LABEL
-                    items=items
-                    on_close=move |_| menu.open.set(None)
-                    on_select=column_menu_select(menu, select_field.clone())
-                />
-            </For>
+            <Show when=move || is_open.get()>
+                <For
+                    each=move || menu_items.get()
+                    key=|items| format!("{items:?}")
+                    let(items)
+                >
+                    <Menu
+                        open=is_open
+                        class="record-column-menu"
+                        aria_label=COLUMN_MENU_ARIA_LABEL
+                        items=items
+                        on_close=move |_| menu.open.set(None)
+                        on_select=on_select
+                    />
+                </For>
+            </Show>
+            {column_resize_handle(false)}
         </div>
     }
     .into_any()
@@ -2343,6 +2377,7 @@ fn record_table_head(
                 {record_table_header_cell(field, index, drag, menu)}
             </For>
             <div class="header-cell record-table-column-add-column-button">
+                {column_resize_handle(true)}
                 <Popover
                     class="record-column-add-popover"
                     placement=PopoverPlacement::BottomEnd
@@ -2498,7 +2533,28 @@ fn record_table_row(
                     event.prevent_default();
                     row_drag.begin_pointer(index, event.client_y() as f64, &target);
                 }
-            ></div>
+            >
+                <div
+                    class="record-row-grip"
+                    tabindex="0"
+                    role="button"
+                    aria-roledescription="draggable"
+                    aria-describedby="dnd-kit-description-2"
+                    aria-pressed="false"
+                    aria-grabbed="false"
+                    aria-disabled="false"
+                >
+                    <div class="record-row-grip-icon">
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="8"
+                            height="32"
+                            fill="none"
+                            inner_html=ROW_GRIP_PATHS
+                        />
+                    </div>
+                </div>
+            </div>
             <div class="cell-checkbox table-cell record-table-column-checkbox">
                 <Show when=move || state.can_merge.get() fallback=|| view! { <span /> }>
                     <input
@@ -2530,6 +2586,14 @@ fn record_table_row(
             </For>
             <div class="table-cell record-table-column-add-column-button"></div>
             <div class="table-cell record-table-column-last-empty-column"></div>
+            <div class="record-row-seam">
+                <div
+                    data-orientation="horizontal"
+                    data-leading="true"
+                    class="record-row-seam-track"
+                >
+                </div>
+            </div>
         </div>
     }
     .into_any()
@@ -5102,7 +5166,11 @@ pub fn RecordIndexPage() -> impl IntoView {
                     {move || record_table_head(table_state, all_visible_selected, on_select_all, column_drag_state, column_menu, add_column)}
                     <div class="record-table-body"
                         node_ref=row_drag_body
-                        style=move || format!("height: {}px", records.with(|records| records.len()) * ROW_HEIGHT)
+                        style=move || format!(
+                            "height: {}px",
+                            records.with(|records| records.len()) * ROW_HEIGHT
+                                + ADD_NEW_ROW_HEIGHT
+                        )
                         on:scroll=move |event| {
                             let Some(target) = event.target().and_then(|target| target.dyn_into::<web_sys::Element>().ok()) else {
                                 return;
@@ -5130,14 +5198,15 @@ pub fn RecordIndexPage() -> impl IntoView {
                             let row_plural = plural();
                             record_table_row(drag.source, record, row_plural, table_state, row_drag_state, on_row_activate, on_row_toggle, true)
                         }}
+                        {record_table_add_new_row(add_new)}
                     </div>
-                    {record_table_add_new_row(add_new)}
                     {record_table_aggregates(AggregateFooterState {
                         columns,
                         operations: column_aggregates,
                         records,
                         total_count,
                     })}
+                    <div class="record-table-tail-band"></div>
                 </div>
                 <Show when=move || shows_record_table_footer(records.with(|records| records.len()), total_count.get()) fallback=|| view! { <span /> }>
                     <div class="record-pagination">
@@ -6559,9 +6628,18 @@ mod tests {
                 "head checkbox rule missing {measured}"
             );
         }
+        let head_cell = rule("\n.record-table-head > .record-header-cell {");
+        for measured in ["display: block", "min-height: 0"] {
+            assert!(
+                head_cell.contains(measured),
+                "head cell rule missing {measured}"
+            );
+        }
         let head_first_field = rule("\n.record-table-head > .record-table-column-field-0 {");
         for measured in [
             "inset-inline-start: var(--record-table-first-column-left)",
+            "inset-inline-end: 0px",
+            "min-height: auto",
             "position: sticky",
             "z-index: 14",
         ] {
@@ -6570,10 +6648,6 @@ mod tests {
                 "head first column rule missing {measured}"
             );
         }
-        assert!(
-            !head_first_field.contains("inset-inline-end"),
-            "the reference leaves the first head column inset open: {head_first_field}"
-        );
         let row_cell = rule("\n.record-table-row > .table-cell-0-0 {");
         for measured in [
             "inset-inline-start: var(--record-table-first-column-left)",
@@ -7216,7 +7290,126 @@ mod tests {
     }
 
     #[test]
-    fn the_column_header_exposes_a_closed_options_menu() {
+    fn the_record_table_emits_the_measured_handles_row_grip_and_seam() {
+        fn cell_markup(html: &str, index: usize) -> String {
+            let open = format!(
+                r#"class="record-header-cell header-cell record-table-column-field-{index}""#
+            );
+            let start = html.find(&open).expect("rendered header cell");
+            let boundary = if index == 0 {
+                "record-table-column-field-1"
+            } else {
+                "record-table-column-add-column-button"
+            };
+            let rest = &html[start..];
+            let end = rest[open.len()..]
+                .find(boundary)
+                .map(|offset| offset + open.len())
+                .expect("next header cell boundary");
+            rest[..end].chars().collect()
+        }
+
+        let html = rendered_record_table();
+        let frozen = cell_markup(&html, 0);
+        assert!(
+            !frozen.contains("record-column-resize-leading")
+                && frozen.contains("record-column-resize-trailing"),
+            "the frozen column carries only the handle on its trailing edge: {frozen}"
+        );
+        let next = cell_markup(&html, 1);
+        for measured in [
+            "record-column-resize record-column-resize-leading",
+            "role=\"separator\"",
+            "aria-orientation=\"vertical\"",
+            "data-dnd-drag-disable=\"true\"",
+        ] {
+            assert!(
+                next.contains(measured),
+                "the scrolling column handle is missing {measured}: {next}"
+            );
+        }
+        assert!(
+            next.find("record-column-resize-leading") < next.find("record-header-title"),
+            "the leading handle precedes the label: {next}"
+        );
+        assert!(
+            next.find("record-header-title") < next.find("record-column-resize-trailing"),
+            "the trailing handle follows the label: {next}"
+        );
+        let add_column: String = html[html
+            .find("record-table-column-add-column-button")
+            .expect("add column cell")..]
+            .chars()
+            .take(700)
+            .collect();
+        assert!(
+            add_column.contains("record-column-resize-leading"),
+            "the add-column cell opens with the handle that resolves against the table box: {add_column}"
+        );
+        let grip_at = html.find("record-row-grip\"").expect("row grip");
+        let tag_start = html[..grip_at].rfind('<').expect("grip tag");
+        let tag_end = tag_start + html[tag_start..].find('>').expect("grip tag end") + 1;
+        let grip: String = html[tag_start..tag_end].chars().collect();
+        for measured in [
+            "class=\"record-row-grip\"",
+            "tabindex=\"0\"",
+            "role=\"button\"",
+            "aria-roledescription=\"draggable\"",
+            "aria-describedby=\"dnd-kit-description-2\"",
+            "aria-pressed=\"false\"",
+            "aria-grabbed=\"false\"",
+            "aria-disabled=\"false\"",
+        ] {
+            assert!(
+                grip.contains(measured),
+                "the grip tag is missing {measured}: {grip}"
+            );
+        }
+        let svg: String = html[html.find("record-row-grip-icon").expect("grip icon")..]
+            .chars()
+            .take(420)
+            .collect();
+        for measured in [
+            "width=\"8\"",
+            "height=\"32\"",
+            "fill=\"none\"",
+            "xmlns=\"http://www.w3.org/2000/svg\"",
+        ] {
+            assert!(
+                svg.contains(measured),
+                "the grip svg is missing {measured}: {svg}"
+            );
+        }
+        assert!(
+            html.find("cell-drag table-cell record-table-column-drag-and-drop")
+                < html.find("record-row-grip"),
+            "the grip lives inside the row's drag cell"
+        );
+        let seam: String = html[html.find("record-row-seam").expect("row seam layer")..]
+            .chars()
+            .take(240)
+            .collect();
+        assert!(
+            seam.contains("data-orientation=\"horizontal\"")
+                && seam.contains("data-leading=\"true\""),
+            "the seam track carries the reference's orientation hooks: {seam}"
+        );
+        let css = include_str!("../assets/record-table.css");
+        for measured in [
+            ".record-column-resize-leading {\n  left: -1px;\n}",
+            ".record-column-resize-trailing {\n  right: -1px;\n}",
+            ".record-row-seam {\n  height: 0;\n  left: 0;\n  position: absolute;\n  right: 0;\n  top: -1px;\n  z-index: 9;\n}",
+            ".record-row-grip-icon {\n  display: block;\n  height: 32px;\n  width: 8px;\n}",
+        ] {
+            assert!(
+                css.contains(measured),
+                "the rule the capture measured is not in the bundle: {measured}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_closed_column_menu_unmounts_and_the_open_one_mounts_in_its_cell() {
         let html = rendered_record_table();
         let nodes = rendered_nodes(&html);
         let titles = nodes
@@ -7235,10 +7428,70 @@ mod tests {
             Some("true")
         );
         assert!(
-            nodes.iter().any(|node| node.has_class("record-column-menu")
-                && node.attribute("aria-label") == Some(COLUMN_MENU_ARIA_LABEL)),
-            "{html}"
+            !nodes
+                .iter()
+                .any(|node| node.has_class("record-column-menu")),
+            "the reference renders no menu node while the column menu is closed: {html}"
         );
+        let open = rendered_record_head_with_menu("name");
+        let open_nodes = rendered_nodes(&open);
+        let menus = open_nodes
+            .iter()
+            .filter(|node| {
+                node.has_class("record-column-menu")
+                    && node.attribute("aria-label") == Some(COLUMN_MENU_ARIA_LABEL)
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(menus.len(), 1, "{open}");
+        assert!(
+            menus[0].has_ancestor_class("record-table-column-field-0"),
+            "the open menu must stay anchored inside its own header cell"
+        );
+        let cell = open_nodes
+            .iter()
+            .find(|node| {
+                node.has_class("record-header-title")
+                    && node.has_ancestor_class("record-table-column-field-0")
+            })
+            .expect("open column header title");
+        assert_eq!(cell.attribute("aria-expanded"), Some("true"));
+    }
+
+    fn rendered_record_head_with_menu(open_field: &str) -> String {
+        let owner = Owner::default();
+        let open_field = open_field.to_string();
+        owner.with(|| {
+            let columns = RwSignal::new(vec![
+                metadata_field("name", "FULL_NAME"),
+                metadata_field("company", "RELATION"),
+            ]);
+            let can_merge = Memo::new(|_| true);
+            let all_visible_selected = Memo::new(|_| false);
+            let on_select_all = UnsyncCallback::new(|_: bool| {});
+            let state = RecordTableState {
+                columns,
+                can_merge,
+                selected_records: RwSignal::new(Vec::<Value>::new()),
+                label_field_id: RwSignal::new(Some(String::from("name"))),
+                focused_row: RwSignal::new(None),
+            };
+            Memo::new(move |_| {
+                let drag = column_drag_fixture(columns);
+                let (column_menu, add_column) = column_controls_fixture(columns);
+                column_menu.open.set(Some(open_field.clone()));
+                record_table_head(
+                    state,
+                    all_visible_selected,
+                    on_select_all,
+                    drag,
+                    column_menu,
+                    add_column,
+                )
+                .into_view()
+                .to_html()
+            })
+            .get_untracked()
+        })
     }
 
     #[test]

@@ -1,0 +1,116 @@
+{
+ "rowChildren": [],
+ "rowGripCell": null,
+ "headerCellChildren": [
+  {
+   "tag": "DIV",
+   "cls": "cursor-col-resize s16amq26",
+   "attrs": "class=cursor-col-resize s16amq role=separator aria-orientation=vertical data-dnd-drag-disable=true style=--s16amq26-0: auto; --s1",
+   "rect": "470,88,10,31",
+   "cursor": "col-resize",
+   "pos": "absolute",
+   "top": "0px",
+   "bottom": "0px",
+   "left": "-1px",
+   "right": "140px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "zIndex": "1",
+   "pointer": "auto",
+   "html": "<div class=\"cursor-col-resize s16amq26\" role=\"separator\" aria-orientation=\"vertical\" data-dnd-drag-disable=\"true\" style=\"--s16amq26-0: auto; --s16amq26-1: -1px; --s16amq26-2: none;\"></div>"
+  },
+  {
+   "tag": "DIV",
+   "cls": "s15hjodz",
+   "attrs": "data-dnd-sortable-handle=true class=s15hjodz style=--s15hjodz-0: grab; --s1 tabindex=0 role=button aria-roledescription=draggable aria-describedby=dnd-kit-description-1 aria-pressed=false aria-grabbed=false aria-disabled=false",
+   "rect": "471,88,149,31",
+   "cursor": "grab",
+   "pos": "static",
+   "top": "auto",
+   "bottom": "auto",
+   "left": "auto",
+   "right": "auto",
+   "bg": "rgba(0, 0, 0, 0)",
+   "zIndex": "auto",
+   "pointer": "auto",
+   "html": "<div data-dnd-sortable-handle=\"true\" class=\"s15hjodz\" style=\"--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;\" tabindex=\"0\" role=\"button\" aria-roledescription=\"draggable\" aria-describedby=\"dnd-kit-description"
+  },
+  {
+   "tag": "DIV",
+   "cls": "cursor-col-resize s16amq26",
+   "attrs": "class=cursor-col-resize s16amq role=separator aria-orientation=vertical data-dnd-drag-disable=true style=--s16amq26-0: -1px; --s1",
+   "rect": "611,88,10,31",
+   "cursor": "col-resize",
+   "pos": "absolute",
+   "top": "0px",
+   "bottom": "0px",
+   "left": "140px",
+   "right": "-1px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "zIndex": "1",
+   "pointer": "auto",
+   "html": "<div class=\"cursor-col-resize s16amq26\" role=\"separator\" aria-orientation=\"vertical\" data-dnd-drag-disable=\"true\" style=\"--s16amq26-0: -1px; --s16amq26-1: auto; --s16amq26-2: none;\"></div>"
+  }
+ ],
+ "headerCellSelf": {
+  "tag": "DIV",
+  "cls": "header-cell record-table-column-field-1 s1jglerr",
+  "attrs": "class=header-cell record-table style=--s1jglerr-0: 1px solid ",
+  "rect": "471,88,150,32",
+  "cursor": "pointer",
+  "pos": "relative",
+  "top": "0px",
+  "bottom": "0px",
+  "left": "0px",
+  "right": "0px",
+  "bg": "color(display-p3 1 1 1)",
+  "zIndex": "10",
+  "pointer": "auto"
+ },
+ "addColumnChildren": [
+  {
+   "tag": "DIV",
+   "cls": "cursor-col-resize s16amq26",
+   "attrs": "class=cursor-col-resize s16amq role=separator aria-orientation=vertical data-dnd-drag-disable=true style=--s16amq26-0: auto; --s1",
+   "rect": "220,88,10,33",
+   "cursor": "col-resize",
+   "pos": "absolute",
+   "top": "0px",
+   "bottom": "0px",
+   "left": "-1px",
+   "right": "1331px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "zIndex": "1",
+   "pointer": "auto",
+   "html": "<div class=\"cursor-col-resize s16amq26\" role=\"separator\" aria-orientation=\"vertical\" data-dnd-drag-disable=\"true\" style=\"--s16amq26-0: auto; --s16amq26-1: -1px; --s16amq26-2: none;\"></div>"
+  },
+  {
+   "tag": "DIV",
+   "cls": "sd8bg2s",
+   "attrs": "class=sd8bg2s",
+   "rect": "1521,88,32,32",
+   "cursor": "pointer",
+   "pos": "static",
+   "top": "auto",
+   "bottom": "auto",
+   "left": "auto",
+   "right": "auto",
+   "bg": "rgba(0, 0, 0, 0)",
+   "zIndex": "auto",
+   "pointer": "auto",
+   "html": "<div class=\"sd8bg2s\"><div role=\"button\" tabindex=\"0\" data-base-ui-click-trigger=\"\" id=\"base-ui-_r_22_\" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-label=\"Add column\" class=\"s153snif\"><svg xmlns=\"http://www.w3.org/2"
+  }
+ ],
+ "addColumnSvg": {
+  "attrs": "xmlns=http://www.w3.org/2000/svg width=16 height=16 viewBox=0 0 24 24 fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round class=tabler-icon tabler-icon-plus ",
+  "box": {
+   "x": 1529,
+   "y": 96,
+   "width": 16,
+   "height": 16,
+   "top": 96,
+   "right": 1545,
+   "bottom": 112,
+   "left": 1529
+  }
+ }
+}

@@ -315,8 +315,15 @@ mod tests {
         assert!(markup
             .contains("<div class=\"auth-heading-text auth-animated\" data-duration=\"normal\">"));
         assert!(shared.contains(".auth-password { width: 100%; height: 44px; }"));
-        assert!(shared
-            .contains(".auth-password-field { position: relative; width: 100%; height: 32px; }"));
+        assert!(shared.contains(
+            ".auth-password-field { position: relative; display: flex; width: 100%; height: 32px; }"
+        ));
+        assert!(shared.contains(
+            "body:has(.auth-layout) > #root {\n  display: flex;\n  height: 100vh;\n  flex-direction: column;\n}"
+        ));
+        assert!(markup.contains(
+            "autocomplete=\"off\"\n                                            tabindex=\"0\""
+        ));
         assert!(
             !shared.contains(".auth-password .auth-input { padding-right: 36px;"),
             "the password input reserves padding for the reveal control the reference overlays"
@@ -383,5 +390,18 @@ mod tests {
         assert!(drawer_tabs.contains(
             "transition:\n    background calc(var(--t-animation-duration-fast) * 1s) ease,\n    color calc(var(--t-animation-duration-fast) * 1s) ease,\n    gap calc(var(--t-animation-duration-normal) * 1s) ease;"
         ));
+    }
+
+    #[test]
+    fn the_add_new_band_flows_inside_the_body_and_the_tail_band_follows_the_footer() {
+        let markup = include_str!("record_index.rs");
+        let table_css = include_str!("../assets/record-table.css");
+        assert!(markup.contains("{record_table_add_new_row(add_new)}\n                    </div>"));
+        assert!(markup
+            .contains("})}\n                    <div class=\"record-table-tail-band\"></div>"));
+        assert!(markup.contains("pub const ADD_NEW_ROW_HEIGHT: usize = 32;"));
+        assert!(markup.contains("+ ADD_NEW_ROW_HEIGHT"));
+        assert!(table_css.contains(".record-table-body > .record-table-add-new-row {\n  bottom: 0;\n  left: 0;\n  position: absolute;\n  right: 0;\n}"));
+        assert!(table_css.contains(".record-table-tail-band {\n  height: 0;\n  width: 100%;\n}"));
     }
 }

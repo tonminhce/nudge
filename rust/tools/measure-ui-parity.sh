@@ -217,7 +217,59 @@ done
 [ "$ready" = 1 ] || { say "PORT_READY=0"; tail -12 "$SERVER_LOG" >> "$LOG"; exit 1; }
 say "PORT_READY=1 PID=$SERVER_PID"
 
+# The auth plane renders the workspace the origin resolves to, and that name drives the heading text,
+# the badge glyph and the badge colour seed. A ledger re-seed adds a newer workspace, so the port can
+# answer with its own name while the reference still shows its demo one — that is a fixture event, not
+# a style verdict, and it used to arrive as ~35 divergence rows. Normalize the served row only.
+IDENTITY_TARGET=${UI_IDENTITY_TARGET:-My Workspace}
+identity_probe() {
+  curl -s --max-time 10 -X POST "http://127.0.0.1:$PORT/metadata" \
+    -H 'content-type: application/json' \
+    -d "{\"query\":\"query { getPublicWorkspaceDataByDomain(origin: \\\"http://127.0.0.1:$PORT\\\") { id displayName } }\"}" \
+    | python3 -c '
+import json, sys
+try:
+    workspace = (json.load(sys.stdin).get("data") or {}).get("getPublicWorkspaceDataByDomain") or {}
+except Exception:
+    print("  ")
+else:
+    print(workspace.get("id") or "", workspace.get("displayName") or "")
+' 2>/dev/null
+}
+read -r served_id served_name <<EOF
+$(identity_probe)
+EOF
+case "$served_id" in
+  *[!0-9a-fA-F-]*|"") say "UI_IDENTITY=skipped served_id_shape=invalid"; normalized=0 ;;
+  *)
+    if [ "$served_name" = "$IDENTITY_TARGET" ]; then
+      normalized=0
+    else
+      safe_target=$(printf '%s' "$IDENTITY_TARGET" | tr -d "'\"\\")
+      nudge_psql "$DB" -qtA \
+        -c "update core.workspace set \"displayName\" = '$safe_target' where id = '$served_id'" \
+        >> "$LOG" 2>&1
+      identity_rc=$?
+      read -r _ served_name <<EOF
+$(identity_probe)
+EOF
+      normalized=1
+    fi
+    say "UI_IDENTITY target=$IDENTITY_TARGET served_id=$served_id served_name=$served_name normalized=$normalized update_rc=$identity_rc"
+    ;;
+esac
+
 mkdir -p "$OUT"
+
+# A re-seed has to land between the boot and the first scenario: seed-parity-fixture.py speaks GraphQL
+# to the live origin, and the row legs only score whatever person rows exist at capture time. Without
+# this hook a fixture change cannot be measured by this instrument at all — it only reads a database
+# somebody else seeded.
+if [ -n "${UI_PRE_RUN_CMD:-}" ]; then
+  say "UI_PRE_RUN_BEGIN"
+  NUDGE_PORT_ORIGIN="http://127.0.0.1:$PORT" sh -c "$UI_PRE_RUN_CMD" >> "$LOG" 2>&1
+  say "UI_PRE_RUN_RC=$?"
+fi
 
 # One node process per scenario: ui-parity-scenarios.mjs:335 runs its list in a bare loop, so a
 # scenario whose prepare step throws kills every scenario after it. The first trial lost `objects`
@@ -295,6 +347,8 @@ print("UI_INCOMPLETE=%d" % (len(names) - ran))
 from urllib.parse import urlparse  # noqa: E402
 
 invalid_surfaces = 0
+fps = {}
+missing_target = set()
 for name in names:
     paths = {}
     declared = {}
@@ -305,6 +359,8 @@ for name in names:
         sel = {}
         ready = ""
         route = ""
+        fp = {}
+        reqs = []
         if os.path.exists(cap):
             try:
                 data = json.load(open(cap))
@@ -312,6 +368,9 @@ for name in names:
                 sel = data.get("selectors") or {}
                 ready = str(data.get("ready") or "")
                 route = str(data.get("declaredRoute") or "")
+                meta = data.get("capture") or {}
+                fp = meta.get("fingerprint") or {}
+                reqs = meta.get("requires") or []
             except Exception:
                 url = "unreadable"
         paths[surface] = urlparse(url).path or "-"
@@ -331,6 +390,21 @@ for name in names:
                 print("UI_NO_SELECTOR_HIT %s %s: no selector of this surface's map resolved, so the "
                       "count for this scenario describes an unrendered page, not a style gap"
                       % (name, surface))
+        for key in reqs:
+            node = sel.get(key) if isinstance(sel, dict) else None
+            if not (isinstance(node, dict) and node.get("found")):
+                missing_target.add(name)
+                invalid_surfaces += 1
+                print("UI_TARGET_MISSING %s %s: the scenario declares %r as its target state and that "
+                      "selector did not resolve, so nothing in this capture proves the state was reached"
+                      % (name, surface, key))
+        if fp.get("domHash"):
+            fps.setdefault(name, {})[surface] = {
+                "dom": fp["domHash"],
+                "png": fp.get("pngSha256") or "-",
+                "url": fp.get("url") or "-",
+                "nodes": fp.get("nodeCount"),
+            }
     if "reference" in row_counts or "nudge" in row_counts:
         ref_rows = row_counts.get("reference", "-")
         port_rows = row_counts.get("nudge", "-")
@@ -360,6 +434,53 @@ for name in names:
             print("UI_NOT_SIGNED_IN %s %s landed=/welcome: the signed-in flow did not take, so this "
                   "row is a sign-in-page diff (check the creds files and the sign-in scenario legs)"
                   % (name, surface))
+# Two scenarios that render the same page are one measurement wearing two names. The first full run
+# proved the shape of the bug: `signin` only focused the email field on /welcome and produced pixels
+# byte-identical to `welcome`, so its count was the welcome diff counted twice. A fingerprint collision
+# is recorded as unmeasured, never as a pass, and never as "measured equal".
+collided = {}
+shared = {}
+for surface in ("reference", "nudge"):
+    seen = {}
+    for name, sides in fps.items():
+        fp = sides.get(surface)
+        if fp:
+            seen.setdefault(fp["dom"], []).append(name)
+    for dom, group in seen.items():
+        if len(group) < 2:
+            continue
+        order = [one for one in names if one in group]
+        landed = urlparse((fps[order[0]][surface].get("url") or "")).path.strip("/").split("/")[0]
+        keep = next((one for one in order if one == landed), order[0])
+        print("UI_DUPLICATE_SURFACE %s dom=%s scenarios=%s kept=%s: these captured the same rendered "
+              "page, so only the row named after it measures a surface (the rest are unmeasured)"
+              % (surface, dom, ",".join(sorted(group)), keep))
+        for one in order:
+            if one == keep:
+                shared.setdefault(keep, set()).update(x for x in order if x != keep)
+            else:
+                collided.setdefault(one, set()).add(keep)
+status = {}
+for name in names:
+    sides = fps.get(name, {})
+    if not sides:
+        state = "not_run"
+    elif name in missing_target:
+        state = "missing_target"
+    elif name in collided:
+        state = "duplicate_of:%s" % ",".join(sorted(collided[name]))
+    else:
+        state = "measured"
+    route = "-"
+    for fp in sides.values():
+        path = urlparse(fp.get("url") or "").path
+        if path and path != "/":
+            route = path
+            break
+    status[name] = {"status": state, "route": route, "sides": sides,
+                    "shares": sorted(shared.get(name, []))}
+json.dump(status, open(os.path.join(out, "surface-status.json"), "w"), indent=2, sort_keys=True)
+print("UI_SURFACE_STATUS=%s" % " ".join("%s=%s" % (n, status[n]["status"]) for n in names))
 print("UI_INVALID_SURFACES=%d" % invalid_surfaces)
 print("UI_SCREENSHOT_FILES=%d" % len([f for f in os.listdir(out) if f.endswith('.png')]))
 print("UI_ARTIFACT_DIR=%s" % out)
@@ -378,14 +499,22 @@ names = scenario_list.split()
 lines = ["<!-- BEGIN GENERATED ui-parity-diff -->",
          "UI tier, measured two-sided against the live reference with `sh rust/tools/measure-ui-parity.sh`",
          "(computed style + geometry + DOM attributes, `tolerance: 0`, branding-only text ignored).",
-         "Artifact dir: `%s`. Rows below are the per-scenario `differenceCount` from that" % out,
-         "directory's `<scenario>-diff.json`; a `-` row is an unmeasured scenario, never a parity pass.",
-         "",
-         "| scenario | differences | verdict |",
-         "| --- | --- | --- |"]
+         "Artifact dir: `%s`. `differences` is that directory's `<scenario>-diff.json` `differenceCount`;" % out,
+         "`dom` fingerprints the captured page and `png` the screenshot, so a row whose `dom` repeats",
+         "another row's is the same page measured twice and is printed as NOT_MEASURED, never as a pass.",
+         ""]
 if names != ["welcome", "signin", "password", "toast", "objects"]:
-    lines.append("")
     lines.append("**Filtered run: this table covers `%s` only.**" % " ".join(names))
+    lines.append("")
+lines += ["| scenario | route | dom | png | differences | verdict |",
+          "| --- | --- | --- | --- | --- | --- |"]
+status = {}
+status_path = os.path.join(out, "surface-status.json")
+if os.path.exists(status_path):
+    try:
+        status = json.load(open(status_path))
+    except Exception:
+        status = {}
 rows = []
 for name in names:
     diff_path = os.path.join(out, "%s-diff.json" % name)
@@ -402,9 +531,26 @@ for name in names:
         text = open(log, encoding="utf-8", errors="replace").read() if os.path.exists(log) else ""
         m = re.search(r"(MISSING_[A-Z_]+ [^\n]*)", text) or re.search(r"^Error: ([^\n]*)", text, re.M)
         why = " — %s" % (m.group(1).strip()[:90] if m else "no diff artifact written")
-    verdict = ("measured equal" if n == 0 else "open") if n is not None else "NOT_RUN%s" % why
-    lines.append("| %s | %s | %s |" % (name, n if n is not None else "-", verdict))
-    rows.append("%s %s\n" % (name, "ran" if n is not None else "NOT_RUN"))
+    entry = status.get(name) or {}
+    state = entry.get("status") or ("not_run" if n is None else "measured")
+    sides = entry.get("sides") or {}
+    dom = (sides.get("nudge") or sides.get("reference") or {}).get("dom", "-")
+    png = (sides.get("nudge") or sides.get("reference") or {}).get("png", "-")
+    route = entry.get("route") or "-"
+    if state == "measured":
+        verdict = "measured equal" if n == 0 else "open"
+        if entry.get("shares"):
+            verdict += " (same page also captured by %s)" % ", ".join(
+                "`%s`" % one for one in entry["shares"])
+    elif state == "not_run":
+        verdict = "NOT_MEASURED — scenario did not produce a diff%s" % why
+    elif state == "missing_target":
+        verdict = "NOT_MEASURED — target state never rendered"
+    else:
+        verdict = "NOT_MEASURED — same page as `%s`" % state.split(":", 1)[1]
+    lines.append("| %s | %s | %s | %s | %s | %s |"
+                 % (name, route, dom[:12], png[:12], n if n is not None else "-", verdict))
+    rows.append("%s %s %s\n" % (name, "ran" if n is not None else "NOT_RUN", state))
 lines += ["", "Generated by `rust/tools/measure-ui-parity.sh`, label `%s`." % label,
           "<!-- END GENERATED ui-parity-diff -->"]
 print("\n".join(lines))
