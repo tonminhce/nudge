@@ -1,0 +1,3726 @@
+{
+ "data": {
+  "__schema": {
+   "types": [
+    {
+     "name": "Links",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "String",
+     "kind": "SCALAR",
+     "enumValues": null
+    },
+    {
+     "name": "SecondaryLink",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "LinksCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "SecondaryLinkInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "LinksUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "LinksFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "StringFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "FilterIs",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "NULL"
+      },
+      {
+       "name": "NOT_NULL"
+      }
+     ]
+    },
+    {
+     "name": "RawJsonFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "LinksOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "OrderByDirection",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "AscNullsFirst"
+      },
+      {
+       "name": "AscNullsLast"
+      },
+      {
+       "name": "DescNullsFirst"
+      },
+      {
+       "name": "DescNullsLast"
+      }
+     ]
+    },
+    {
+     "name": "LinksGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "Boolean",
+     "kind": "SCALAR",
+     "enumValues": null
+    },
+    {
+     "name": "Currency",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "BigFloat",
+     "kind": "SCALAR",
+     "enumValues": null
+    },
+    {
+     "name": "CurrencyCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CurrencyUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CurrencyFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "BigFloatFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CurrencyOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CurrencyGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "FullName",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "FullNameCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "FullNameUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "FullNameFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "FullNameOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "FullNameGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "Address",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AddressCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AddressUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AddressFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AddressOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AddressGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ActorSourceEnum",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "EMAIL"
+      },
+      {
+       "name": "CALENDAR"
+      },
+      {
+       "name": "WORKFLOW"
+      },
+      {
+       "name": "AGENT"
+      },
+      {
+       "name": "API"
+      },
+      {
+       "name": "IMPORT"
+      },
+      {
+       "name": "MANUAL"
+      },
+      {
+       "name": "SYSTEM"
+      },
+      {
+       "name": "WEBHOOK"
+      },
+      {
+       "name": "APPLICATION"
+      }
+     ]
+    },
+    {
+     "name": "Actor",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "UUID",
+     "kind": "SCALAR",
+     "enumValues": null
+    },
+    {
+     "name": "ActorContext",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ActorCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ActorContextInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ActorUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ActorFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ActorSourceEnumFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "UUIDFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ActorOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ActorGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "Emails",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "EmailsCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "EmailsUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "EmailsFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "EmailsOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "EmailsGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "Phones",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AdditionalPhone",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "PhonesCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AdditionalPhoneInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "PhonesUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "PhonesFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "PhonesOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "PhonesGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "RichText",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "RichTextCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "RichTextUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "RichTextFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "RichTextOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "RichTextGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "DateGranularityEnum",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "DAY"
+      },
+      {
+       "name": "MONTH"
+      },
+      {
+       "name": "QUARTER"
+      },
+      {
+       "name": "YEAR"
+      },
+      {
+       "name": "WEEK"
+      },
+      {
+       "name": "DAY_OF_THE_WEEK"
+      },
+      {
+       "name": "MONTH_OF_THE_YEAR"
+      },
+      {
+       "name": "QUARTER_OF_THE_YEAR"
+      },
+      {
+       "name": "NONE"
+      }
+     ]
+    },
+    {
+     "name": "FirstDayOfTheWeek",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "MONDAY"
+      },
+      {
+       "name": "SUNDAY"
+      },
+      {
+       "name": "SATURDAY"
+      }
+     ]
+    },
+    {
+     "name": "GroupByDateGranularityInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "OrderByDateGranularityInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "Probe",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "Int",
+     "kind": "SCALAR",
+     "enumValues": null
+    },
+    {
+     "name": "DateTime",
+     "kind": "SCALAR",
+     "enumValues": null
+    },
+    {
+     "name": "TSVector",
+     "kind": "SCALAR",
+     "enumValues": null
+    },
+    {
+     "name": "Position",
+     "kind": "SCALAR",
+     "enumValues": null
+    },
+    {
+     "name": "ProbeEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "Cursor",
+     "kind": "SCALAR",
+     "enumValues": null
+    },
+    {
+     "name": "ProbeConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "Float",
+     "kind": "SCALAR",
+     "enumValues": null
+    },
+    {
+     "name": "PageInfo",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ConnectionCursor",
+     "kind": "SCALAR",
+     "enumValues": null
+    },
+    {
+     "name": "ProbeGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "JSON",
+     "kind": "SCALAR",
+     "enumValues": null
+    },
+    {
+     "name": "ProbeRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ProbeConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ProbeWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ID",
+     "kind": "SCALAR",
+     "enumValues": null
+    },
+    {
+     "name": "ProbeCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ProbeUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ProbeFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "DateTimeFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TSVectorFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "FloatFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ProbeOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ProbeOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ProbeOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ProbeGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadConversationTypeEnum",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "STANDARD"
+      },
+      {
+       "name": "DIRECT_MESSAGE"
+      }
+     ]
+    },
+    {
+     "name": "AgentChatThread",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadConversationTypeEnumFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ArrayFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "BooleanFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadParticipant",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadParticipantEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadParticipantConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadParticipantGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadParticipantRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadParticipantConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadParticipantWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadParticipantCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadParticipantUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadParticipantFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadParticipantOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadParticipantOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadParticipantOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadParticipantGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadTarget",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadTargetEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadTargetConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadTargetGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadTargetRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadTargetConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadTargetWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadTargetCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadTargetUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadTargetFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadTargetOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadTargetOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadTargetOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentChatThreadTargetGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessage",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessagePart",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessagePartEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessagePartConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessagePartGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessagePartRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessagePartConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessagePartWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessagePartCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessagePartUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessagePartFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessagePartOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessagePartOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessagePartOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessagePartGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageReaction",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageReactionEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageReactionConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageReactionGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageReactionRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageReactionConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageReactionWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageReactionCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageReactionUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageReactionFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageReactionOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageReactionOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageReactionOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentMessageReactionGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentTurn",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentTurnEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentTurnConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentTurnGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentTurnRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentTurnConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentTurnWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentTurnCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentTurnUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentTurnFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentTurnOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentTurnOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentTurnOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AgentTurnGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AttachmentFileCategoryEnum",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "ARCHIVE"
+      },
+      {
+       "name": "AUDIO"
+      },
+      {
+       "name": "IMAGE"
+      },
+      {
+       "name": "PRESENTATION"
+      },
+      {
+       "name": "SPREADSHEET"
+      },
+      {
+       "name": "TEXT_DOCUMENT"
+      },
+      {
+       "name": "VIDEO"
+      },
+      {
+       "name": "OTHER"
+      }
+     ]
+    },
+    {
+     "name": "Attachment",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "FileObject",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AttachmentEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AttachmentConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AttachmentGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AttachmentRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AttachmentConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AttachmentWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AttachmentCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "FileItemInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AttachmentUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AttachmentFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AttachmentFileCategoryEnumFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AttachmentOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AttachmentOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AttachmentOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "AttachmentGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "BlocklistScopeEnum",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "WORKSPACE_MEMBER"
+      },
+      {
+       "name": "WORKSPACE"
+      }
+     ]
+    },
+    {
+     "name": "Blocklist",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "BlocklistEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "BlocklistConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "BlocklistGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "BlocklistRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "BlocklistConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "BlocklistWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "BlocklistCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "BlocklistUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "BlocklistFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "BlocklistScopeEnumFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "BlocklistOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "BlocklistOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "BlocklistOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "BlocklistGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarChannelEventAssociation",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarChannelEventAssociationEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarChannelEventAssociationConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarChannelEventAssociationGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarChannelEventAssociationRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarChannelEventAssociationConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarChannelEventAssociationWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarChannelEventAssociationCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarChannelEventAssociationUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarChannelEventAssociationFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarChannelEventAssociationOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarChannelEventAssociationOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarChannelEventAssociationOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarChannelEventAssociationGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEvent",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventParticipantResponseStatusEnum",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "NEEDS_ACTION"
+      },
+      {
+       "name": "DECLINED"
+      },
+      {
+       "name": "TENTATIVE"
+      },
+      {
+       "name": "ACCEPTED"
+      }
+     ]
+    },
+    {
+     "name": "CalendarEventParticipant",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventParticipantEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventParticipantConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventParticipantGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventParticipantRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventParticipantConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventParticipantWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventParticipantCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventParticipantUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventParticipantFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventParticipantResponseStatusEnumFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventParticipantOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventParticipantOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventParticipantOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventParticipantGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventTarget",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventTargetEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventTargetConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventTargetGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventTargetRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventTargetConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventTargetWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventTargetCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventTargetUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventTargetFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventTargetOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventTargetOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventTargetOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CalendarEventTargetGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CallRecordingStatusEnum",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "SCHEDULED"
+      },
+      {
+       "name": "JOINING"
+      },
+      {
+       "name": "RECORDING"
+      },
+      {
+       "name": "PROCESSING"
+      },
+      {
+       "name": "COMPLETED"
+      },
+      {
+       "name": "FAILED"
+      },
+      {
+       "name": "NOT_RECORDED"
+      }
+     ]
+    },
+    {
+     "name": "CallRecordingRecordingRequestStatusEnum",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "REQUESTED"
+      },
+      {
+       "name": "CANCELED"
+      }
+     ]
+    },
+    {
+     "name": "CallRecording",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CallRecordingEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CallRecordingConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CallRecordingGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CallRecordingRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CallRecordingConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CallRecordingWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CallRecordingCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CallRecordingUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CallRecordingFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CallRecordingStatusEnumFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CallRecordingRecordingRequestStatusEnumFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CallRecordingOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CallRecordingOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CallRecordingOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CallRecordingGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CampaignDelivery",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CampaignDeliveryEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CampaignDeliveryConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CampaignDeliveryGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CampaignDeliveryRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CampaignDeliveryConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CampaignDeliveryWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CampaignDeliveryCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CampaignDeliveryUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CampaignDeliveryFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CampaignDeliveryOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CampaignDeliveryOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CampaignDeliveryOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CampaignDeliveryGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "Company",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CompanyEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CompanyConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CompanyGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CompanyRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CompanyConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CompanyWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CompanyDomainNameWhereInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CompanyCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CompanyUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CompanyFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CompanyOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CompanyOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CompanyOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "CompanyGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "Dashboard",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "DashboardEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "DashboardConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "DashboardGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "DashboardRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "DashboardConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "DashboardWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "DashboardCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "DashboardUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "DashboardFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "DashboardOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "DashboardOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "DashboardOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "DashboardGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "Message",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageCampaignStatusEnum",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "DRAFT"
+      },
+      {
+       "name": "SCHEDULED"
+      },
+      {
+       "name": "SENDING"
+      },
+      {
+       "name": "SENT"
+      },
+      {
+       "name": "SENT_WITH_ERRORS"
+      },
+      {
+       "name": "CANCELED"
+      }
+     ]
+    },
+    {
+     "name": "MessageCampaign",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageCampaignEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageCampaignConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageCampaignGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageCampaignRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageCampaignConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageCampaignWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageCampaignCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageCampaignUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageCampaignFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageCampaignStatusEnumFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageCampaignOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageCampaignOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageCampaignOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageCampaignGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationDirectionEnum",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "INCOMING"
+      },
+      {
+       "name": "OUTGOING"
+      }
+     ]
+    },
+    {
+     "name": "MessageChannelMessageAssociation",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationDirectionEnumFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationMessageFolder",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationMessageFolderEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationMessageFolderConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationMessageFolderGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationMessageFolderRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationMessageFolderConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationMessageFolderWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationMessageFolderCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationMessageFolderUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationMessageFolderFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationMessageFolderOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationMessageFolderOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationMessageFolderOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageChannelMessageAssociationMessageFolderGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageList",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListMember",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListMemberEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListMemberConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListMemberGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListMemberRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListMemberConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListMemberWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListMemberCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListMemberUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListMemberFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListMemberOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListMemberOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListMemberOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageListMemberGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageParticipantRoleEnum",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "FROM"
+      },
+      {
+       "name": "TO"
+      },
+      {
+       "name": "CC"
+      },
+      {
+       "name": "BCC"
+      },
+      {
+       "name": "REPLY_TO"
+      }
+     ]
+    },
+    {
+     "name": "MessageParticipant",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageParticipantEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageParticipantConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageParticipantGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageParticipantRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageParticipantConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageParticipantWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageParticipantCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageParticipantUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageParticipantFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageParticipantRoleEnumFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageParticipantOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageParticipantOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageParticipantOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageParticipantGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageSuppression",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageSuppressionEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageSuppressionConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageSuppressionGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageSuppressionRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageSuppressionConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageSuppressionWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageSuppressionCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageSuppressionUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageSuppressionFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageSuppressionOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageSuppressionOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageSuppressionOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageSuppressionGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThread",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadTarget",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadTargetEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadTargetConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadTargetGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadTargetRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadTargetConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadTargetWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadTargetCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadTargetUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadTargetFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadTargetOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadTargetOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadTargetOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "MessageThreadTargetGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "Note",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteTarget",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteTargetEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteTargetConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteTargetGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteTargetRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteTargetConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteTargetWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteTargetCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteTargetUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteTargetFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteTargetOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteTargetOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteTargetOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "NoteTargetGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "OpportunityStageEnum",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "NEW"
+      },
+      {
+       "name": "SCREENING"
+      },
+      {
+       "name": "MEETING"
+      },
+      {
+       "name": "PROPOSAL"
+      },
+      {
+       "name": "CUSTOMER"
+      }
+     ]
+    },
+    {
+     "name": "Opportunity",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "OpportunityEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "OpportunityConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "OpportunityGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "OpportunityRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "OpportunityConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "OpportunityWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "OpportunityCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "OpportunityUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "OpportunityFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "OpportunityStageEnumFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "OpportunityOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "OpportunityOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "OpportunityOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "OpportunityGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "Person",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "PersonEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "PersonConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "PersonGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "PersonRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "PersonConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "PersonWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "PersonEmailsWhereInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "PersonCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "PersonUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "PersonFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "PersonOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "PersonOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "PersonOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "PersonGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ShortLink",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ShortLinkEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ShortLinkConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ShortLinkGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ShortLinkRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ShortLinkConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ShortLinkWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ShortLinkCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ShortLinkUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ShortLinkFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ShortLinkOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ShortLinkOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ShortLinkOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ShortLinkGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskStatusEnum",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "TODO"
+      },
+      {
+       "name": "IN_PROGRESS"
+      },
+      {
+       "name": "DONE"
+      }
+     ]
+    },
+    {
+     "name": "Task",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskStatusEnumFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskTarget",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskTargetEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskTargetConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskTargetGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskTargetRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskTargetConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskTargetWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskTargetCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskTargetUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskTargetFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskTargetOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskTargetOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskTargetOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TaskTargetGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TimelineActivity",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TimelineActivityEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TimelineActivityConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TimelineActivityGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TimelineActivityRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TimelineActivityConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TimelineActivityWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TimelineActivityCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TimelineActivityUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TimelineActivityFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TimelineActivityOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TimelineActivityOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TimelineActivityOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "TimelineActivityGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkflowRunStatusEnum",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "NOT_STARTED"
+      },
+      {
+       "name": "RUNNING"
+      },
+      {
+       "name": "COMPLETED"
+      },
+      {
+       "name": "FAILED"
+      },
+      {
+       "name": "ENQUEUED"
+      },
+      {
+       "name": "STOPPING"
+      },
+      {
+       "name": "STOPPED"
+      }
+     ]
+    },
+    {
+     "name": "WorkflowRun",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkflowRunEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkflowRunConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkflowRunGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkflowRunRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkflowRunConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkflowRunWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkflowRunCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkflowRunUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkflowRunFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkflowRunStatusEnumFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkflowRunOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkflowRunOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkflowRunOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkflowRunGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkspaceMemberNumberFormatEnum",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "SYSTEM"
+      },
+      {
+       "name": "COMMAS_AND_DOT"
+      },
+      {
+       "name": "SPACES_AND_COMMA"
+      },
+      {
+       "name": "DOTS_AND_COMMA"
+      },
+      {
+       "name": "APOSTROPHE_AND_DOT"
+      }
+     ]
+    },
+    {
+     "name": "WorkspaceMemberTimeFormatEnum",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "SYSTEM"
+      },
+      {
+       "name": "HOUR_24"
+      },
+      {
+       "name": "HOUR_12"
+      }
+     ]
+    },
+    {
+     "name": "WorkspaceMemberDateFormatEnum",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "SYSTEM"
+      },
+      {
+       "name": "MONTH_FIRST"
+      },
+      {
+       "name": "DAY_FIRST"
+      },
+      {
+       "name": "YEAR_FIRST"
+      }
+     ]
+    },
+    {
+     "name": "WorkspaceMember",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkspaceMemberEdge",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkspaceMemberConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkspaceMemberGroupByConnection",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkspaceMemberRelationInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkspaceMemberConnectInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkspaceMemberWhereUniqueInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkspaceMemberCreateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkspaceMemberUpdateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkspaceMemberFilterInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "IntFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkspaceMemberNumberFormatEnumFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkspaceMemberTimeFormatEnumFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkspaceMemberDateFormatEnumFilter",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkspaceMemberOrderByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkspaceMemberOrderByWithGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkspaceMemberOrderByWithGroupByAggregateInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "WorkspaceMemberGroupByInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "Query",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "Mutation",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "ShareWithInput",
+     "kind": "INPUT_OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "RecordShareAccessLevel",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "NONE"
+      },
+      {
+       "name": "READ"
+      },
+      {
+       "name": "READ_WRITE"
+      },
+      {
+       "name": "FULL"
+      }
+     ]
+    },
+    {
+     "name": "__Schema",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "__Type",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "__TypeKind",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "SCALAR"
+      },
+      {
+       "name": "OBJECT"
+      },
+      {
+       "name": "INTERFACE"
+      },
+      {
+       "name": "UNION"
+      },
+      {
+       "name": "ENUM"
+      },
+      {
+       "name": "INPUT_OBJECT"
+      },
+      {
+       "name": "LIST"
+      },
+      {
+       "name": "NON_NULL"
+      }
+     ]
+    },
+    {
+     "name": "__Field",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "__InputValue",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "__EnumValue",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "__Directive",
+     "kind": "OBJECT",
+     "enumValues": null
+    },
+    {
+     "name": "__DirectiveLocation",
+     "kind": "ENUM",
+     "enumValues": [
+      {
+       "name": "QUERY"
+      },
+      {
+       "name": "MUTATION"
+      },
+      {
+       "name": "SUBSCRIPTION"
+      },
+      {
+       "name": "FIELD"
+      },
+      {
+       "name": "FRAGMENT_DEFINITION"
+      },
+      {
+       "name": "FRAGMENT_SPREAD"
+      },
+      {
+       "name": "INLINE_FRAGMENT"
+      },
+      {
+       "name": "VARIABLE_DEFINITION"
+      },
+      {
+       "name": "SCHEMA"
+      },
+      {
+       "name": "SCALAR"
+      },
+      {
+       "name": "OBJECT"
+      },
+      {
+       "name": "FIELD_DEFINITION"
+      },
+      {
+       "name": "ARGUMENT_DEFINITION"
+      },
+      {
+       "name": "INTERFACE"
+      },
+      {
+       "name": "UNION"
+      },
+      {
+       "name": "ENUM"
+      },
+      {
+       "name": "ENUM_VALUE"
+      },
+      {
+       "name": "INPUT_OBJECT"
+      },
+      {
+       "name": "INPUT_FIELD_DEFINITION"
+      },
+      {
+       "name": "DIRECTIVE_DEFINITION"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
