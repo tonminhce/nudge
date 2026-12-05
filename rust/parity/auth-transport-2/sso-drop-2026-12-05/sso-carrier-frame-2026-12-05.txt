@@ -1,0 +1,17 @@
+QUERY: mutation { getAuthTokensFromSSOExchangeToken(ssoExchangeToken: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+--- the REST path the reference never served, now dropped on the port
+reference POST /auth/sso/exchange-token http=404= code=- subCode=- setCookie=- ctype=application/json; charset=utf-8
+     body: {"message":"Cannot POST /auth/sso/exchange-token","error":"Not Found","statusCode":404}
+port POST /auth/sso/exchange-token http=404= code=- subCode=- setCookie=- ctype=application/json; charset=utf-8
+     body: {"message":"Cannot POST /auth/sso/exchange-token","error":"Not Found","statusCode":404}
+
+--- the carrier root that carries the flow now
+reference /metadata getAuthTokensFromSSOExchangeToken http=200= code=BAD_USER_INPUT subCode=INVALID_INPUT setCookie=- ctype=application/json; charset=utf-8
+     body: {"errors":[{"message":"Invalid SSO exchange token","extensions":{"subCode":"INVALID_INPUT","userFriendlyMessage":"Authentication failed, please sign in again.","code":"BAD_USER_INPUT"}}],"data":null}
+port /metadata getAuthTokensFromSSOExchangeToken http=200= code=BAD_USER_INPUT subCode=INVALID_INPUT setCookie=- ctype=application/json; charset=utf-8
+     body: {"data":null,"errors":[{"message":"Invalid SSO exchange token","extensions":{"subCode":"INVALID_INPUT","userFriendlyMessage":"Authentication failed, please sign in again.","code":"BAD_USER_INPUT"}}]}
+
+NOTE the redeem-success leg cannot be captured on the reference: minting an SSO exchange
+     token means writing a row to core."appToken" there, and twenty-ref is read-only. The
+     port-side success leg is therefore one-sided and is proved by the e2e battery instead.

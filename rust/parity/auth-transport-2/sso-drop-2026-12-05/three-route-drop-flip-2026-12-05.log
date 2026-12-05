@@ -1,0 +1,598 @@
+RUN_STARTED=2026-12-05T16:41:07Z HEAD=66c93b19
+ENV CARGO_TARGET_DIR=/tmp/nudge-target-auth-transport jobs=1
+ENV NUDGE_TEST_DATABASE_URL=UNSET TEST_REDIS_URL=UNSET
+ENV fleet harness=0 gate=0 cargo=0
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/auth-transport/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.45s
+     Running unittests src/lib.rs (/tmp/nudge-target-auth-transport/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 26 tests
+test auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame ... ok
+test auth::routes::tests::auth_otp_backup_codes_status_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_me_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_otp_provision_user_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_check_user_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_api_keys_revoke_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_otp_method_delete_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_api_keys_token_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_login_token_answers_the_reference_frame ... ok
+test auth::routes::tests::client_metadata_document_keeps_a_configured_base_without_a_trailing_slash ... ok
+test auth::routes::tests::client_metadata_document_matches_the_reference_contract ... ok
+test auth::routes::tests::the_check_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_api_key_flows_are_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_current_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::auth_api_keys_answers_the_reference_frame ... ok
+test auth::routes::tests::the_credentials_to_login_token_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_recovery_code_token_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_otp_token_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_roles_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_sso_exchange_token_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::auth_otp_recovery_tokens_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_roles_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_sso_exchange_token_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_workspace_invitations_delete_answers_the_reference_frame ... ok
+test auth::routes::tests::every_still_mounted_auth_path_answers_a_handler_frame_not_the_cannot_route_one ... ok
+test auth::routes::tests::auth_otp_tokens_answers_the_reference_frame ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 2702 filtered out; finished in 0.02s
+
+== BASELINE_ROUTES rc=0 failed=0 result=test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 2702 filtered out; finished in 0.02s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running unittests src/lib.rs (/tmp/nudge-target-auth-transport/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 19 tests
+test auth::two_factor::tests::enrollment_completes_only_from_pending ... ok
+test auth::two_factor::tests::cache_and_rate_limit_keys_match_the_upstream_formats ... ok
+test auth::two_factor::tests::backup_codes_never_expire_by_construction ... ok
+test auth::two_factor::tests::pending_method_reuse_respects_the_one_hour_window ... ok
+test auth::two_factor::tests::percent_encoding_matches_encodeuricomponent ... ok
+test auth::two_factor::tests::decode_totp_secret_accepts_padding_and_lowercase ... ok
+test auth::two_factor::tests::otpauth_uris_match_the_node_output ... ok
+test auth::two_factor::tests::recovery_codes_are_redeemable_only_inside_their_window ... ok
+test auth::two_factor::tests::generated_secrets_match_the_upstream_shape ... ok
+test auth::two_factor::tests::upstream_error_codes_and_statuses_are_used ... ok
+test auth::two_factor::tests::recovery_code_hashing_matches_the_node_contract ... ok
+test auth::two_factor::tests::used_otp_ttl_is_two_minutes_like_the_upstream_constant ... ok
+test auth::two_factor::tests::otp_check_rejects_non_numeric_and_empty_tokens ... ok
+test auth::two_factor::tests::rfc6238_eight_digit_vectors_match_appendix_b ... ok
+test auth::two_factor::tests::otp_window_accepts_one_step_each_way_and_rejects_two ... ok
+test auth::two_factor::tests::the_authenticated_provisioning_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::two_factor::tests::totp_tokens_match_the_node_cross_check_vectors ... ok
+test auth::two_factor::tests::generated_recovery_codes_have_the_upstream_shape ... ok
+test auth::two_factor::tests::the_backup_code_status_and_method_delete_flows_are_routed_on_the_metadata_plane_only ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 2709 filtered out; finished in 0.00s
+
+== BASELINE_TWO_FACTOR rc=0 failed=0 result=test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 2709 filtered out; finished in 0.00s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running unittests src/lib.rs (/tmp/nudge-target-auth-transport/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 65 tests
+test auth::sso::flow::tests::email_domains_split_at_the_last_at_sign ... ok
+test auth::sso::flow::tests::idp_errors_use_the_upstream_oauth_access_denied_code ... ok
+test auth::sso::google::tests::email_verified_rule_matches_the_upstream_truthiness ... ok
+test auth::sso::flow::tests::invalid_sso_exchange_tokens_are_a_single_opaque_error ... ok
+test auth::sso::flow::tests::return_to_paths_outside_the_site_are_dropped ... ok
+test auth::sso::flow::tests::error_redirects_encode_the_message_for_the_frontend ... ok
+test auth::sso::flow::tests::verify_redirect_carries_login_token_billing_and_return_path ... ok
+test auth::sso::flow::tests::welcome_redirect_keeps_the_token_in_the_fragment ... ok
+test auth::sso::google::tests::missing_or_empty_emails_are_rejected ... ok
+test auth::sso::google::tests::string_true_email_verified_is_accepted_like_the_passport_truthiness_check ... ok
+test auth::sso::google::tests::authorize_urls_carry_client_id_callback_scope_and_encoded_state ... ok
+test auth::sso::google::tests::unverified_emails_are_rejected_with_email_not_verified ... ok
+test auth::sso::google::tests::verified_userinfo_maps_into_the_social_profile ... ok
+test auth::sso::microsoft::tests::authorize_urls_target_the_common_tenant_with_user_read_scope ... ok
+test auth::sso::microsoft::tests::empty_user_principal_names_are_invalid_input ... ok
+test auth::sso::microsoft::tests::missing_user_principal_names_are_invalid_input ... ok
+test auth::sso::microsoft::tests::user_principal_name_becomes_the_email ... ok
+test auth::sso::oidc::tests::discovery_rejects_documents_with_missing_or_invalid_endpoints ... ok
+test auth::sso::oidc::tests::discovery_fixture_parses_into_the_endpoints_and_algorithms ... ok
+test auth::sso::oidc::tests::algorithm_resolution_prefers_rs256_and_filters_none ... ok
+test auth::sso::oidc::tests::jwks_fixture_keeps_only_rsa_signing_keys ... ok
+test auth::sso::oidc::tests::well_known_urls_follow_the_path_aware_discovery_rule ... ok
+test auth::sso::oidc::tests::rs256_rejects_oversized_jwk_moduli_before_building_the_rsa_key ... ok
+test auth::sso::saml::tests::assertions_without_an_id_are_rejected ... ok
+test auth::sso::saml::tests::assertions_without_a_bearer_confirmation_are_rejected ... ok
+test auth::sso::oidc::tests::discovery_refuses_an_issuer_on_the_loopback_interface ... ok
+test auth::sso::google::tests::token_and_userinfo_fetches_run_on_the_guarded_client ... ok
+test auth::sso::microsoft::tests::token_and_graph_fetches_run_on_the_guarded_client ... ok
+test auth::sso::oidc::tests::jwks_and_userinfo_endpoints_refuse_private_addresses ... ok
+test auth::sso::saml::tests::assertion_fixture_yields_id_bearer_window_and_email ... ok
+test auth::sso::saml::tests::email_attributes_follow_profile_email_then_mail_then_name_id ... ok
+test auth::sso::saml::tests::authn_requests_round_trip_through_the_redirect_binding ... ok
+test auth::sso::saml::tests::callback_rejects_duplicate_assertions ... ok
+test auth::sso::saml::tests::invalid_base64_responses_are_rejected ... ok
+test auth::sso::saml::tests::expired_conditions_are_rejected ... ok
+test auth::sso::saml::tests::email_falls_back_to_name_id_when_no_attributes_match ... ok
+test auth::sso::saml::tests::redis_replay_guard_consumes_an_assertion_only_once ... ok
+test auth::sso::saml::tests::future_conditions_are_rejected ... ok
+test auth::sso::saml::tests::sp_metadata_carries_the_entity_id_and_callback_locations ... ok
+test auth::sso::saml::tests::xml_parser_bounds_nested_entity_expansion ... ok
+test auth::sso::saml::tests::xml_parser_decodes_text_entities_once ... ok
+test auth::sso::saml::tests::xml_parser_never_resolves_an_external_entity ... ok
+test auth::sso::saml::tests::xml_parser_rejects_document_types_and_their_entity_declarations ... ok
+test auth::sso::saml::tests::xml_parser_rejects_duplicate_attributes ... ok
+test auth::sso::saml::tests::xml_parser_rejects_undeclared_entity_references ... ok
+test auth::sso::oidc::tests::discovery_refuses_a_hostname_resolving_into_the_blocked_ranges ... ok
+test auth::sso::state_store::tests::empty_state_fields_are_omitted_like_json_stringify ... ok
+test auth::sso::state_store::tests::microsoft_retry_count_round_trips ... ok
+test auth::sso::state_store::tests::exchange_tokens_hash_like_the_node_sha256_hex_contract ... ok
+test auth::sso::state_store::tests::missing_or_broken_state_decodes_to_the_default ... ok
+test auth::sso::state_store::tests::oidc_state_payload_round_trips ... ok
+test auth::sso::state_store::tests::pkce_challenge_matches_the_rfc_7636_appendix_b_vector ... ok
+test auth::sso::state_store::tests::pkce_verifiers_are_43_url_safe_chars ... ok
+test auth::sso::state_store::tests::plain_exchange_tokens_are_64_hex_chars ... ok
+test auth::sso::state_store::tests::saml_relay_state_payload_round_trips_with_the_upstream_token_key ... ok
+test auth::sso::state_store::tests::social_state_round_trips_with_upstream_key_names ... ok
+test auth::sso::state_store::tests::state_keys_are_hex_of_32_random_bytes ... ok
+test auth::sso::oidc::tests::rs256_rejects_jwks_with_an_invalid_rsa_exponent ... ok
+test auth::sso::oidc::tests::rs256_id_tokens_verify_against_the_jwks_and_check_iss_aud_exp ... ok
+test auth::sso::saml::tests::signed_assertion_rejects_a_different_idp_certificate ... ok
+test auth::sso::saml::tests::signed_assertion_verifies_with_its_configured_key ... ok
+test auth::sso::saml::tests::signed_assertion_rejects_changed_claims ... ok
+test auth::sso::saml::tests::signed_assertion_verifies_with_the_stored_certificate ... ok
+test auth::sso::saml::tests::callback_rejects_an_assertion_for_another_provider ... ok
+test auth::sso::saml::tests::signed_assertion_rejects_a_wrapped_duplicate_id ... ok
+
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 2663 filtered out; finished in 1.11s
+
+== BASELINE_SSO rc=0 failed=0 result=test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 2663 filtered out; finished in 1.11s
+LEGS_CAPTURED=0
+--- FLIP A: put the REST sso registration and handler back from HEAD
+   sso_registration_lines_now=1
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/auth-transport/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 38.93s
+     Running unittests src/lib.rs (/tmp/nudge-target-auth-transport/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 26 tests
+test auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame ... FAILED
+test auth::routes::tests::auth_otp_backup_codes_status_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_login_token_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_check_user_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_me_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_otp_method_delete_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_otp_provision_user_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_api_keys_revoke_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_api_keys_token_answers_the_reference_frame ... ok
+test auth::routes::tests::client_metadata_document_keeps_a_configured_base_without_a_trailing_slash ... ok
+test auth::routes::tests::client_metadata_document_matches_the_reference_contract ... ok
+test auth::routes::tests::the_check_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::auth_api_keys_answers_the_reference_frame ... ok
+test auth::routes::tests::the_api_key_flows_are_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_current_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_roles_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_credentials_to_login_token_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_sso_exchange_token_flow_is_routed_on_the_metadata_plane_only ... FAILED
+test auth::routes::tests::the_recovery_code_token_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_otp_token_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::auth_otp_recovery_tokens_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_roles_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_sso_exchange_token_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_otp_tokens_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_workspace_invitations_delete_answers_the_reference_frame ... ok
+test auth::routes::tests::every_still_mounted_auth_path_answers_a_handler_frame_not_the_cannot_route_one ... ok
+
+failures:
+
+---- auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame stdout ----
+
+thread 'auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame' (53705997) panicked at crates/server/src/auth/routes.rs:500:17:
+/auth/sso/exchange-token is registered again on the REST plane; the reference 404s it with {"message":"Cannot POST /auth/sso/exchange-token","error":"Not Found","statusCode":404} (rust/parity/auth-transport-2/drop-4-2026-12-05/ref-drop-paths-2026-12-05.txt, ref-already-dropped-paths-2026-12-05.txt)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- auth::routes::tests::the_sso_exchange_token_flow_is_routed_on_the_metadata_plane_only stdout ----
+
+thread 'auth::routes::tests::the_sso_exchange_token_flow_is_routed_on_the_metadata_plane_only' (53706022) panicked at crates/server/src/auth/routes.rs:329:9:
+the REST SSO exchange route must stay dropped: metadata getAuthTokensFromSSOExchangeToken carries the redemption
+
+---- auth::routes::tests::auth_sso_exchange_token_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_sso_exchange_token_answers_the_reference_frame' (53706010) panicked at crates/server/src/auth/routes.rs:571:9:
+assertion `left == right` failed: POST /auth/sso/exchange-token with no credential leaves the reference's 404, which is what it answers because no controller serves the path (ref-missing-token-rebaseline-2026-12-05.txt)
+  left: 500
+ right: 404
+
+
+failures:
+    auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame
+    auth::routes::tests::auth_sso_exchange_token_answers_the_reference_frame
+    auth::routes::tests::the_sso_exchange_token_flow_is_routed_on_the_metadata_plane_only
+
+test result: FAILED. 23 passed; 3 failed; 0 ignored; 0 measured; 2702 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+== FLIP_A rc=101 failed=3 result=test result: FAILED. 23 passed; 3 failed; 0 ignored; 0 measured; 2702 filtered out; finished in 0.02s
+FLIP_A_VERDICT rc_was_nonzero
+   FAILED_PIN test auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::the_sso_exchange_token_flow_is_routed_on_the_metadata_plane_only ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_sso_exchange_token_answers_the_reference_frame ... FAILED
+RESTORE sso=byte_identical
+--- FLIP B: change one field of the fallback frame (error value)
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/auth-transport/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 52.86s
+     Running unittests src/lib.rs (/tmp/nudge-target-auth-transport/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 14 tests
+test auth::routes::tests::auth_login_token_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_otp_provision_user_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_otp_backup_codes_status_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_api_keys_revoke_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_api_keys_token_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_otp_recovery_tokens_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_api_keys_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_me_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_check_user_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_otp_tokens_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_otp_method_delete_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_roles_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_workspace_invitations_delete_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_sso_exchange_token_answers_the_reference_frame ... FAILED
+
+failures:
+
+---- auth::routes::tests::auth_login_token_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_login_token_answers_the_reference_frame' (53711136) panicked at crates/server/src/auth/routes.rs:598:9:
+assertion `left == right` failed: GET /auth/login-token lost the reference's error key
+  left: String("NotFound")
+ right: String("Not Found")
+
+---- auth::routes::tests::auth_otp_provision_user_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_otp_provision_user_answers_the_reference_frame' (53711140) panicked at crates/server/src/auth/routes.rs:598:9:
+assertion `left == right` failed: GET /auth/otp/provision-user lost the reference's error key
+  left: String("NotFound")
+ right: String("Not Found")
+
+---- auth::routes::tests::auth_otp_backup_codes_status_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_otp_backup_codes_status_answers_the_reference_frame' (53711138) panicked at crates/server/src/auth/routes.rs:598:9:
+assertion `left == right` failed: GET /auth/otp/backup-codes/status lost the reference's error key
+  left: String("NotFound")
+ right: String("Not Found")
+
+---- auth::routes::tests::auth_api_keys_revoke_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_api_keys_revoke_answers_the_reference_frame' (53711133) panicked at crates/server/src/auth/routes.rs:598:9:
+assertion `left == right` failed: GET /auth/api-keys/revoke lost the reference's error key
+  left: String("NotFound")
+ right: String("Not Found")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- auth::routes::tests::auth_api_keys_token_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_api_keys_token_answers_the_reference_frame' (53711134) panicked at crates/server/src/auth/routes.rs:598:9:
+assertion `left == right` failed: GET /auth/api-keys/token lost the reference's error key
+  left: String("NotFound")
+ right: String("Not Found")
+
+---- auth::routes::tests::auth_otp_recovery_tokens_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_otp_recovery_tokens_answers_the_reference_frame' (53711141) panicked at crates/server/src/auth/routes.rs:598:9:
+assertion `left == right` failed: GET /auth/otp/recovery/tokens lost the reference's error key
+  left: String("NotFound")
+ right: String("Not Found")
+
+---- auth::routes::tests::auth_api_keys_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_api_keys_answers_the_reference_frame' (53711132) panicked at crates/server/src/auth/routes.rs:598:9:
+assertion `left == right` failed: GET /auth/api-keys lost the reference's error key
+  left: String("NotFound")
+ right: String("Not Found")
+
+---- auth::routes::tests::auth_me_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_me_answers_the_reference_frame' (53711137) panicked at crates/server/src/auth/routes.rs:598:9:
+assertion `left == right` failed: GET /auth/me lost the reference's error key
+  left: String("NotFound")
+ right: String("Not Found")
+
+---- auth::routes::tests::auth_check_user_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_check_user_answers_the_reference_frame' (53711135) panicked at crates/server/src/auth/routes.rs:598:9:
+assertion `left == right` failed: GET /auth/check-user lost the reference's error key
+  left: String("NotFound")
+ right: String("Not Found")
+
+---- auth::routes::tests::auth_otp_tokens_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_otp_tokens_answers_the_reference_frame' (53711143) panicked at crates/server/src/auth/routes.rs:598:9:
+assertion `left == right` failed: GET /auth/otp/tokens lost the reference's error key
+  left: String("NotFound")
+ right: String("Not Found")
+
+---- auth::routes::tests::auth_otp_method_delete_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_otp_method_delete_answers_the_reference_frame' (53711139) panicked at crates/server/src/auth/routes.rs:598:9:
+assertion `left == right` failed: GET /auth/otp/method/delete lost the reference's error key
+  left: String("NotFound")
+ right: String("Not Found")
+
+---- auth::routes::tests::auth_roles_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_roles_answers_the_reference_frame' (53711144) panicked at crates/server/src/auth/routes.rs:598:9:
+assertion `left == right` failed: GET /auth/roles lost the reference's error key
+  left: String("NotFound")
+ right: String("Not Found")
+
+---- auth::routes::tests::auth_workspace_invitations_delete_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_workspace_invitations_delete_answers_the_reference_frame' (53711146) panicked at crates/server/src/auth/routes.rs:598:9:
+assertion `left == right` failed: GET /auth/workspace-invitations/delete lost the reference's error key
+  left: String("NotFound")
+ right: String("Not Found")
+
+---- auth::routes::tests::auth_sso_exchange_token_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_sso_exchange_token_answers_the_reference_frame' (53711145) panicked at crates/server/src/auth/routes.rs:598:9:
+assertion `left == right` failed: GET /auth/sso/exchange-token lost the reference's error key
+  left: String("NotFound")
+ right: String("Not Found")
+
+
+failures:
+    auth::routes::tests::auth_api_keys_answers_the_reference_frame
+    auth::routes::tests::auth_api_keys_revoke_answers_the_reference_frame
+    auth::routes::tests::auth_api_keys_token_answers_the_reference_frame
+    auth::routes::tests::auth_check_user_answers_the_reference_frame
+    auth::routes::tests::auth_login_token_answers_the_reference_frame
+    auth::routes::tests::auth_me_answers_the_reference_frame
+    auth::routes::tests::auth_otp_backup_codes_status_answers_the_reference_frame
+    auth::routes::tests::auth_otp_method_delete_answers_the_reference_frame
+    auth::routes::tests::auth_otp_provision_user_answers_the_reference_frame
+    auth::routes::tests::auth_otp_recovery_tokens_answers_the_reference_frame
+    auth::routes::tests::auth_otp_tokens_answers_the_reference_frame
+    auth::routes::tests::auth_roles_answers_the_reference_frame
+    auth::routes::tests::auth_sso_exchange_token_answers_the_reference_frame
+    auth::routes::tests::auth_workspace_invitations_delete_answers_the_reference_frame
+
+test result: FAILED. 0 passed; 14 failed; 0 ignored; 0 measured; 2714 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+== FLIP_B rc=101 failed=14 result=test result: FAILED. 0 passed; 14 failed; 0 ignored; 0 measured; 2714 filtered out; finished in 0.02s
+FLIP_B_VERDICT rc_was_nonzero
+   FAILED_PIN test auth::routes::tests::auth_login_token_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_otp_provision_user_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_otp_backup_codes_status_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_api_keys_revoke_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_api_keys_token_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_otp_recovery_tokens_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_api_keys_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_me_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_check_user_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_otp_tokens_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_otp_method_delete_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_roles_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_workspace_invitations_delete_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_sso_exchange_token_answers_the_reference_frame ... FAILED
+RESTORE routes_mod=byte_identical
+--- FLIP C: add a fourth key to the fallback frame (a leaked GraphQL subCode)
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/auth-transport/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 57.91s
+     Running unittests src/lib.rs (/tmp/nudge-target-auth-transport/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 14 tests
+test auth::routes::tests::auth_otp_recovery_tokens_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_login_token_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_api_keys_revoke_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_api_keys_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_me_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_otp_method_delete_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_otp_backup_codes_status_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_otp_provision_user_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_check_user_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_api_keys_token_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_roles_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_otp_tokens_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_workspace_invitations_delete_answers_the_reference_frame ... FAILED
+test auth::routes::tests::auth_sso_exchange_token_answers_the_reference_frame ... FAILED
+
+failures:
+
+---- auth::routes::tests::auth_otp_recovery_tokens_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_otp_recovery_tokens_answers_the_reference_frame' (53714439) panicked at crates/server/src/auth/routes.rs:611:9:
+assertion `left == right` failed: GET /auth/otp/recovery/tokens answered a body whose key set is not the reference's three keys
+  left: ["error", "message", "statusCode", "subCode"]
+ right: ["error", "message", "statusCode"]
+
+---- auth::routes::tests::auth_login_token_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_login_token_answers_the_reference_frame' (53714434) panicked at crates/server/src/auth/routes.rs:611:9:
+assertion `left == right` failed: GET /auth/login-token answered a body whose key set is not the reference's three keys
+  left: ["error", "message", "statusCode", "subCode"]
+ right: ["error", "message", "statusCode"]
+
+---- auth::routes::tests::auth_api_keys_revoke_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_api_keys_revoke_answers_the_reference_frame' (53714431) panicked at crates/server/src/auth/routes.rs:611:9:
+assertion `left == right` failed: GET /auth/api-keys/revoke answered a body whose key set is not the reference's three keys
+  left: ["error", "message", "statusCode", "subCode"]
+ right: ["error", "message", "statusCode"]
+
+---- auth::routes::tests::auth_api_keys_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_api_keys_answers_the_reference_frame' (53714430) panicked at crates/server/src/auth/routes.rs:611:9:
+assertion `left == right` failed: GET /auth/api-keys answered a body whose key set is not the reference's three keys
+  left: ["error", "message", "statusCode", "subCode"]
+ right: ["error", "message", "statusCode"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- auth::routes::tests::auth_me_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_me_answers_the_reference_frame' (53714435) panicked at crates/server/src/auth/routes.rs:611:9:
+assertion `left == right` failed: GET /auth/me answered a body whose key set is not the reference's three keys
+  left: ["error", "message", "statusCode", "subCode"]
+ right: ["error", "message", "statusCode"]
+
+---- auth::routes::tests::auth_otp_method_delete_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_otp_method_delete_answers_the_reference_frame' (53714437) panicked at crates/server/src/auth/routes.rs:611:9:
+assertion `left == right` failed: GET /auth/otp/method/delete answered a body whose key set is not the reference's three keys
+  left: ["error", "message", "statusCode", "subCode"]
+ right: ["error", "message", "statusCode"]
+
+---- auth::routes::tests::auth_otp_backup_codes_status_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_otp_backup_codes_status_answers_the_reference_frame' (53714436) panicked at crates/server/src/auth/routes.rs:611:9:
+assertion `left == right` failed: GET /auth/otp/backup-codes/status answered a body whose key set is not the reference's three keys
+  left: ["error", "message", "statusCode", "subCode"]
+ right: ["error", "message", "statusCode"]
+
+---- auth::routes::tests::auth_otp_provision_user_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_otp_provision_user_answers_the_reference_frame' (53714438) panicked at crates/server/src/auth/routes.rs:611:9:
+assertion `left == right` failed: GET /auth/otp/provision-user answered a body whose key set is not the reference's three keys
+  left: ["error", "message", "statusCode", "subCode"]
+ right: ["error", "message", "statusCode"]
+
+---- auth::routes::tests::auth_check_user_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_check_user_answers_the_reference_frame' (53714433) panicked at crates/server/src/auth/routes.rs:611:9:
+assertion `left == right` failed: GET /auth/check-user answered a body whose key set is not the reference's three keys
+  left: ["error", "message", "statusCode", "subCode"]
+ right: ["error", "message", "statusCode"]
+
+---- auth::routes::tests::auth_api_keys_token_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_api_keys_token_answers_the_reference_frame' (53714432) panicked at crates/server/src/auth/routes.rs:611:9:
+assertion `left == right` failed: GET /auth/api-keys/token answered a body whose key set is not the reference's three keys
+  left: ["error", "message", "statusCode", "subCode"]
+ right: ["error", "message", "statusCode"]
+
+---- auth::routes::tests::auth_roles_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_roles_answers_the_reference_frame' (53714441) panicked at crates/server/src/auth/routes.rs:611:9:
+assertion `left == right` failed: GET /auth/roles answered a body whose key set is not the reference's three keys
+  left: ["error", "message", "statusCode", "subCode"]
+ right: ["error", "message", "statusCode"]
+
+---- auth::routes::tests::auth_otp_tokens_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_otp_tokens_answers_the_reference_frame' (53714440) panicked at crates/server/src/auth/routes.rs:611:9:
+assertion `left == right` failed: GET /auth/otp/tokens answered a body whose key set is not the reference's three keys
+  left: ["error", "message", "statusCode", "subCode"]
+ right: ["error", "message", "statusCode"]
+
+---- auth::routes::tests::auth_workspace_invitations_delete_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_workspace_invitations_delete_answers_the_reference_frame' (53714443) panicked at crates/server/src/auth/routes.rs:611:9:
+assertion `left == right` failed: GET /auth/workspace-invitations/delete answered a body whose key set is not the reference's three keys
+  left: ["error", "message", "statusCode", "subCode"]
+ right: ["error", "message", "statusCode"]
+
+---- auth::routes::tests::auth_sso_exchange_token_answers_the_reference_frame stdout ----
+
+thread 'auth::routes::tests::auth_sso_exchange_token_answers_the_reference_frame' (53714442) panicked at crates/server/src/auth/routes.rs:611:9:
+assertion `left == right` failed: GET /auth/sso/exchange-token answered a body whose key set is not the reference's three keys
+  left: ["error", "message", "statusCode", "subCode"]
+ right: ["error", "message", "statusCode"]
+
+
+failures:
+    auth::routes::tests::auth_api_keys_answers_the_reference_frame
+    auth::routes::tests::auth_api_keys_revoke_answers_the_reference_frame
+    auth::routes::tests::auth_api_keys_token_answers_the_reference_frame
+    auth::routes::tests::auth_check_user_answers_the_reference_frame
+    auth::routes::tests::auth_login_token_answers_the_reference_frame
+    auth::routes::tests::auth_me_answers_the_reference_frame
+    auth::routes::tests::auth_otp_backup_codes_status_answers_the_reference_frame
+    auth::routes::tests::auth_otp_method_delete_answers_the_reference_frame
+    auth::routes::tests::auth_otp_provision_user_answers_the_reference_frame
+    auth::routes::tests::auth_otp_recovery_tokens_answers_the_reference_frame
+    auth::routes::tests::auth_otp_tokens_answers_the_reference_frame
+    auth::routes::tests::auth_roles_answers_the_reference_frame
+    auth::routes::tests::auth_sso_exchange_token_answers_the_reference_frame
+    auth::routes::tests::auth_workspace_invitations_delete_answers_the_reference_frame
+
+test result: FAILED. 0 passed; 14 failed; 0 ignored; 0 measured; 2714 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+== FLIP_C rc=101 failed=14 result=test result: FAILED. 0 passed; 14 failed; 0 ignored; 0 measured; 2714 filtered out; finished in 0.02s
+FLIP_C_VERDICT rc_was_nonzero
+   FAILED_PIN test auth::routes::tests::auth_otp_recovery_tokens_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_login_token_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_api_keys_revoke_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_api_keys_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_me_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_otp_method_delete_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_otp_backup_codes_status_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_otp_provision_user_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_check_user_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_api_keys_token_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_roles_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_otp_tokens_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_workspace_invitations_delete_answers_the_reference_frame ... FAILED
+   FAILED_PIN test auth::routes::tests::auth_sso_exchange_token_answers_the_reference_frame ... FAILED
+   REASON assertion `left == right` failed: GET /auth/otp/recovery/tokens answered a body whose key set is not the reference's three keys
+   REASON   left: ["error", "message", "statusCode", "subCode"]
+RESTORE routes_mod_after_C=byte_identical
+--- restored tree, all three families re-run
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/auth-transport/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 57.87s
+     Running unittests src/lib.rs (/tmp/nudge-target-auth-transport/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 26 tests
+test auth::routes::tests::a_dropped_auth_path_answers_the_reference_cannot_route_frame ... ok
+test auth::routes::tests::auth_login_token_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_api_keys_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_api_keys_revoke_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_check_user_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_me_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_otp_method_delete_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_otp_backup_codes_status_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_api_keys_token_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_otp_provision_user_answers_the_reference_frame ... ok
+test auth::routes::tests::client_metadata_document_keeps_a_configured_base_without_a_trailing_slash ... ok
+test auth::routes::tests::client_metadata_document_matches_the_reference_contract ... ok
+test auth::routes::tests::the_check_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_api_key_flows_are_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_current_user_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_credentials_to_login_token_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_recovery_code_token_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_otp_token_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_sso_exchange_token_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::the_roles_flow_is_routed_on_the_metadata_plane_only ... ok
+test auth::routes::tests::auth_sso_exchange_token_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_otp_recovery_tokens_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_otp_tokens_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_workspace_invitations_delete_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_roles_answers_the_reference_frame ... ok
+test auth::routes::tests::every_still_mounted_auth_path_answers_a_handler_frame_not_the_cannot_route_one ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 2702 filtered out; finished in 0.02s
+
+== RESTORED_ROUTES rc=0 failed=0 result=test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 2702 filtered out; finished in 0.02s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.43s
+     Running unittests src/lib.rs (/tmp/nudge-target-auth-transport/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 14 tests
+test auth::routes::tests::auth_api_keys_token_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_otp_backup_codes_status_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_check_user_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_otp_recovery_tokens_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_api_keys_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_login_token_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_me_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_otp_provision_user_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_api_keys_revoke_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_otp_method_delete_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_sso_exchange_token_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_workspace_invitations_delete_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_otp_tokens_answers_the_reference_frame ... ok
+test auth::routes::tests::auth_roles_answers_the_reference_frame ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 2714 filtered out; finished in 0.01s
+
+== RESTORED_FRAME rc=0 failed=0 result=test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 2714 filtered out; finished in 0.01s
+DIFF_STAT:
+    rust/crates/server/src/auth/routes.rs     | 338 ++++++++++++++++++++++++------
+    rust/crates/server/src/auth/sso.rs        |  76 +------
+    rust/crates/server/src/auth/two_factor.rs | 133 +-----------
+    rust/tools/auth-e2e.sh                    |  15 ++
+    rust/tools/build-rest-route-artifact.py   |   3 +
+    rust/tools/e2e/sso.inc.sh                 |  22 +-
+    rust/tools/e2e/two-factor.inc.sh          |  44 ++--
+    7 files changed, 332 insertions(+), 299 deletions(-)
+DIRTY=10
+RUN_DONE=2026-12-05T16:45:19Z

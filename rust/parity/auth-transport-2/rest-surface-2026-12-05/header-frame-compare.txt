@@ -1,0 +1,76 @@
+=== already dropped ===
+/auth/api-keys     GET
+   ref  404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,keep-alive,vary,x-powered-by
+   port 404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,content-length,content-type,date,etag,vary,x-powered-by
+   only_in_ref=connection,keep-alive only_in_port=-
+   ref_body={"message":"Cannot GET /auth/api-keys","error":"Not Found","statusCode":404}
+   port_body={"message":"Cannot GET /auth/api-keys","error":"Not Found","statusCode":404}
+/auth/api-keys     POST
+   ref  404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,keep-alive,vary,x-powered-by
+   port 404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,content-length,content-type,date,etag,vary,x-powered-by
+   only_in_ref=connection,keep-alive only_in_port=-
+   ref_body={"message":"Cannot POST /auth/api-keys","error":"Not Found","statusCode":404}
+   port_body={"message":"Cannot POST /auth/api-keys","error":"Not Found","statusCode":404}
+/auth/session      GET
+   ref  404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,keep-alive,vary,x-powered-by
+   port 404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,content-length,content-type,date,etag,vary,x-powered-by
+   only_in_ref=connection,keep-alive only_in_port=-
+   ref_body={"message":"Cannot GET /auth/session","error":"Not Found","statusCode":404}
+   port_body={"message":"Cannot GET /auth/session","error":"Not Found","statusCode":404}
+/auth/session      POST
+   ref  404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,keep-alive,vary,x-powered-by
+   port 404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,content-length,content-type,date,etag,vary,x-powered-by
+   only_in_ref=connection,keep-alive only_in_port=-
+   ref_body={"message":"Cannot POST /auth/session","error":"Not Found","statusCode":404}
+   port_body={"message":"Cannot POST /auth/session","error":"Not Found","statusCode":404}
+/auth/check-user   GET
+   ref  404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,keep-alive,vary,x-powered-by
+   port 404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,content-length,content-type,date,etag,vary,x-powered-by
+   only_in_ref=connection,keep-alive only_in_port=-
+   ref_body={"message":"Cannot GET /auth/check-user","error":"Not Found","statusCode":404}
+   port_body={"message":"Cannot GET /auth/check-user","error":"Not Found","statusCode":404}
+/auth/check-user   POST
+   ref  404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,keep-alive,vary,x-powered-by
+   port 404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,content-length,content-type,date,etag,vary,x-powered-by
+   only_in_ref=connection,keep-alive only_in_port=-
+   ref_body={"message":"Cannot POST /auth/check-user","error":"Not Found","statusCode":404}
+   port_body={"message":"Cannot POST /auth/check-user","error":"Not Found","statusCode":404}
+/auth/me           GET
+   ref  404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,keep-alive,vary,x-powered-by
+   port 404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,content-length,content-type,date,etag,vary,x-powered-by
+   only_in_ref=connection,keep-alive only_in_port=-
+   ref_body={"message":"Cannot GET /auth/me","error":"Not Found","statusCode":404}
+   port_body={"message":"Cannot GET /auth/me","error":"Not Found","statusCode":404}
+/auth/me           POST
+   ref  404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,keep-alive,vary,x-powered-by
+   port 404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,content-length,content-type,date,etag,vary,x-powered-by
+   only_in_ref=connection,keep-alive only_in_port=-
+   ref_body={"message":"Cannot POST /auth/me","error":"Not Found","statusCode":404}
+   port_body={"message":"Cannot POST /auth/me","error":"Not Found","statusCode":404}
+
+=== still mounted ===
+/auth/sign-out     GET
+   ref  404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,keep-alive,vary,x-powered-by
+   port 404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,content-length,content-type,date,etag,vary,x-powered-by
+   only_in_ref=connection,keep-alive only_in_port=-
+   ref_body={"message":"Cannot GET /auth/sign-out","error":"Not Found","statusCode":404}
+   port_body={"message":"Cannot GET /auth/sign-out","error":"Not Found","statusCode":404}
+/auth/sign-out     POST
+   ref  404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,keep-alive,vary,x-powered-by
+   port 200 OK names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,content-length,content-type,date,etag,vary,x-powered-by
+   only_in_ref=connection,keep-alive only_in_port=-
+   ref_body={"message":"Cannot POST /auth/sign-out","error":"Not Found","statusCode":404}
+   port_body={"success":true}
+/auth/workspace    GET
+   ref  404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,keep-alive,vary,x-powered-by
+   port 404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,content-length,content-type,date,etag,vary,x-powered-by
+   only_in_ref=connection,keep-alive only_in_port=-
+   ref_body={"message":"Cannot GET /auth/workspace","error":"Not Found","statusCode":404}
+   port_body={"message":"Cannot GET /auth/workspace","error":"Not Found","statusCode":404}
+/auth/workspace    POST
+   ref  404 Not Foun names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,keep-alive,vary,x-powered-by
+   port 401 Unauthor names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,content-length,content-type,date,etag,vary,x-powered-by
+   only_in_ref=connection,keep-alive only_in_port=-
+   ref_body={"message":"Cannot POST /auth/workspace","error":"Not Found","statusCode":404}
+   port_body={"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+

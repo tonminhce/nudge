@@ -1,0 +1,18 @@
+RUN_STARTED=2026-12-05T16:50:04Z HEAD=66c93b19 port=3043
+BOOT_PID=69230
+HEALTHZ=200 after 1 probes
+--- leg A: POST /auth/sign-up (the leg that answered 500) ---
+  sign_up_status=500
+  body {"error": "INTERNAL_SERVER_ERROR", "messages": ["no encryption key matches the envelope key id"], "statusCode": 500}
+--- leg B: the carrier SSO redeem (the leg whose no-error assert failed) ---
+INSERT 0 1
+INSERT 0 1
+  seeded_user=5DA62BBD-EAA6-4C2E-BE5A-3377F2008BC0
+  carrier {"data": null, "errors": [{"extensions": {"code": "INTERNAL_SERVER_ERROR", "subCode": "INTERNAL_SERVER_ERROR", "userFriendlyMessage": "An error occurred."}, "message": "no encryption key matches the envelope key id"}]}
+  tokens_present=0
+DELETE 0
+DELETE 1
+  probe_user_rows_left=0
+--- server-side errors around these legs ---
+KILLED_BOOT_PID=69230
+RUN_DONE=2026-12-05T16:50:08Z

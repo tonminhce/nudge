@@ -1,0 +1,49 @@
+# Does the reference route /auth/me? Measured two ways: live wire and reference source.
+
+Live probe (read-only, invalid-by-construction credential):
+`../drop-4-2026-12-05/ref-auth-me-status-2026-12-05.txt`
+
+    REF GET  /auth/me  no bearer      -> 404 application/json {"message":"Cannot GET /auth/me","error":"Not Found","statusCode":404}
+    REF GET  /auth/me  invalid bearer -> 404 application/json {"message":"Cannot GET /auth/me","error":"Not Found","statusCode":404}
+    REF POST /auth/me  no bearer      -> 404 application/json {"message":"Cannot POST /auth/me","error":"Not Found","statusCode":404}
+    REF POST /auth/me  invalid bearer -> 404 application/json {"message":"Cannot POST /auth/me","error":"Not Found","statusCode":404}
+
+Source census of the running reference version (Twenty 2.61.0 checkout at
+`/Users/tonminh-mac/Documents/GitHub/twenty-2610`, `ApiPath.Auth = 'auth'` at
+`packages/twenty-shared/src/types/ApiPath.ts:8`):
+
+    cd packages/twenty-server/src
+    grep -rn "ApiPath.Auth" --include="*.ts" . | grep "@Controller"      # -> 8 controllers
+    grep -rn '@Get(\|@Post(\|@Delete(' --include="*.ts" \
+        engine/core-modules/auth/controllers engine/core-modules/application/connection-provider
+
+Every controller mounted on the `/auth` prefix and the handler paths it declares:
+
+    engine/core-modules/auth/controllers/google-auth.controller.ts:23          @Controller(`${ApiPath.Auth}/google`)
+      GET "", GET "redirect"
+    engine/core-modules/auth/controllers/sso-auth.controller.ts:53             @Controller(ApiPath.Auth)
+      GET "saml/metadata/:identityProviderId", GET "oidc/login/:identityProviderId",
+      GET "saml/login/:identityProviderId", GET "oidc/callback",
+      POST "saml/callback/:identityProviderId"
+    engine/core-modules/auth/controllers/microsoft-auth.controller.ts:22       @Controller(`${ApiPath.Auth}/microsoft`)
+      GET "", GET "redirect"
+    engine/core-modules/auth/controllers/google-apis-auth.controller.ts:36     @Controller(`${ApiPath.Auth}/google-apis`)
+      GET "", GET "get-access-token"
+    engine/core-modules/auth/controllers/microsoft-apis-auth.controller.ts:36  @Controller(`${ApiPath.Auth}/microsoft-apis`)
+      GET "", GET "get-access-token"
+    engine/core-modules/auth/controllers/oauth-propagator.controller.ts:25     @Controller(`${ApiPath.Auth}/oauth-propagator`)
+      GET "callback"
+    engine/core-modules/application/connection-provider/connection-provider-custom.controller.ts:36  @Controller(`${ApiPath.Auth}/apps/custom`)
+      GET "callback", POST "callback"
+    engine/core-modules/application/connection-provider/connection-provider-oauth.controller.ts:40   @Controller(`${ApiPath.Auth}/apps`)
+      GET "client-metadata.json", GET "authorize", GET "callback"
+
+`me` appears in none of them, and Nest's exception filter emits the cannot-route 404 before any
+guard runs, so an authenticated request cannot turn that 404 into a 401 — routing is decided by the
+path table, not by the credential.
+
+Verdict: the reference does NOT route `/auth/me`. A `/auth/me` pin that asserts 401 would encode a
+contract the reference does not have. The port's pin
+`auth_me_answers_the_reference_frame` (`rust/crates/server/src/auth/routes.rs`) asserts the measured
+frame instead: status 404, `message` = `Cannot <METHOD> /auth/me`, `error` = `Not Found`,
+`statusCode` = 404, exactly those three keys, and no `extensions`/`subCode`.
