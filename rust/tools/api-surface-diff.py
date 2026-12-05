@@ -112,6 +112,19 @@ def post_ct(url, token, host, query, variables=None):
         return 0, {"_transport": str(exc)[:200]}, None
 
 
+def meta_field_refused(body, field):
+    """True when a /metadata answer refuses the introspection `field`.
+
+    An unknown-root error, a missing data map, or a null value under the field all count as a refusal;
+    only a populated data answer counts as served. The introspection leg and its selftest share this
+    so the scored rule lives in one place.
+    """
+    for error in body.get("errors") or []:
+        if "Cannot query field" in (error.get("message") or ""):
+            return True
+    return not (body.get("data") or {}).get(field)
+
+
 # One body window for both halves of a dispatch comparison. The reference half used to cut at 200 and
 # the port half at 240, so a byte-identical error body between those lengths (the record dispatcher's
 # 228-byte refusal behind #251's `/rest/dashboards/{}/duplicate`) reported refPartial=true and
@@ -4051,6 +4064,49 @@ def dispatch_clear_selftest():
     return 0
 
 
+def introspection_leg_selftest():
+    """Server-free check of the metadata introspection leg.
+
+    The leg fires only when the reference serves an introspection field and the port refuses it, so the
+    scored rule has to reject an unknown-root error, a missing data map and a null answer, and accept a
+    populated data answer. If the leg were left unconditional the row would survive a real port fix;
+    if `meta_field_refused` were loosened the row would vanish without the port answering.
+    """
+    failures = []
+    served_schema = {"data": {"__schema": {"queryType": {"name": "Query"}}}}
+    served_type = {"data": {"__type": {"name": "Query"}}}
+    unknown_root = {
+        "errors": [
+            {
+                "message": 'Cannot query field "__schema" on type "Query".',
+                "extensions": {"code": "GRAPHQL_VALIDATION_FAILED"},
+            }
+        ]
+    }
+    if not meta_field_refused(unknown_root, "__schema"):
+        failures.append("an unknown-root rejection did not read as a refusal")
+    if meta_field_refused(served_schema, "__schema"):
+        failures.append("a populated __schema data answer read as a refusal")
+    if meta_field_refused(served_type, "__type"):
+        failures.append("a populated __type data answer read as a refusal")
+    if not meta_field_refused({"data": {"__schema": None}}, "__schema"):
+        failures.append("a null __schema answer did not read as a refusal")
+    if not meta_field_refused({"_transport": "unreachable"}, "__schema"):
+        failures.append("a transport failure did not read as a refusal")
+    if not meta_field_refused({}, "__type"):
+        failures.append("an empty body did not read as a refusal")
+
+    for line in failures:
+        log("FAIL introspection-selftest: %s" % line)
+    if failures:
+        log("introspection-selftest: %d check(s) failed" % len(failures))
+        return 1
+    log("introspection-selftest: an unknown-root error, a missing data map, an empty body and a null "
+        "answer each read as a refusal; only a populated data answer reads as served, so the leg fires "
+        "when the reference answers and the port refuses and stays silent when the port answers alike")
+    return 0
+
+
 def main():
     if "--ledger-only" in sys.argv:
         return ledger_only()
@@ -4068,6 +4124,8 @@ def main():
         return batch_route_selftest()
     if "--dispatch-clear-selftest" in sys.argv:
         return dispatch_clear_selftest()
+    if "--introspection-selftest" in sys.argv:
+        return introspection_leg_selftest()
     rows = []
 
     def add(surface, case, ref, port, line, kind="op-surface", note=None, known=None):
@@ -4172,13 +4230,26 @@ def main():
         low = name.lower()
         return any(re.search(r"(^|[^a-z0-9_])%s(rest)?$|(%s)$" % (w, w), low) for w in derived_words)
 
-    add("port/metadata", "introspection-surface",
-        "__schema + __type available to an authenticated caller",
-        "__schema and __type rejected as unknown root fields",
-        "%s:%d" % (rel(SELECTION_RS), text_line(SELECTION_RS, "const SCHEMA_FIELD")),
-        "introspection",
-        note="the port models META_TYPES for validation only and never serves an introspection result",
-        )
+    refused = []
+    for meta_field, probe in (
+        ("__schema", "{ __schema { queryType { name } } }"),
+        ("__type", '{ __type(name: "Query") { name } }'),
+    ):
+        _ref_status, ref_body = post(ref_meta_url, ref_token["token"], ref_host, probe)
+        _port_status, port_body = post(port_meta_url, port_token["token"], None, probe)
+        if meta_field_refused(ref_body, meta_field):
+            continue
+        if meta_field_refused(port_body, meta_field):
+            refused.append(meta_field)
+    if refused:
+        add("port/metadata", "introspection-surface",
+            "__schema + __type available to an authenticated caller",
+            "%s rejected as unknown root fields" % " and ".join(refused),
+            "%s:%d" % (rel(SELECTION_RS), text_line(SELECTION_RS, "const SCHEMA_FIELD")),
+            "introspection",
+            note="scored live: the port's /metadata plane refuses the introspection field(s) named "
+                 "here to an authenticated caller, while the reference answers the same probe",
+            )
 
     log("diffing metadata operation surface ...")
     # ---- 1. operation surface: metadata plane --------------------------------
