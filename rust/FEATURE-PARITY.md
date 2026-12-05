@@ -7203,3 +7203,53 @@ Still open at this checkpoint: 15 `rest-route-extra` rows (auth-transport); 23 r
 re-scoped: the reference DOES write `extensions.subCode` on the expired-token frame, so the contract
 is per-frame, not "absent"); CC-18/CC-24/CC-25 ceilings, now with measured reasons (`core.webhook`
 0 rows; 63 `workflowRun` tables and 0 rows in `twenty_ref`; no dry-run root among 995 roots).
+
+### BM7 fold scope audit (19:10Z, measured with `git merge-base --is-ancestor`)
+
+`c9b229d4` "Fold workflow-tier into main for batch BM7" has parents `d59dc227` + `3d4011fa`. The
+folded commit is a MID-BRANCH merge, not the lane tip:
+
+- `cc8d9e32` is NOT an ancestor of main — "Carry the step executor error code in memory so
+  `is_user_error` comes from the code": `workflow/actions/error.rs` +11, `actions/exec.rs` +6,
+  `actions/live.rs` +128, `runner/machine.rs` +18, `runner/tests.rs` +94.
+- `origin/feature/workflow-tier` at `38ce72a0` is NOT an ancestor of main either, and the lane
+  worktree has since moved to `5eb30b0b`, which edits `rust/tools/test-workspace.sh` (28 lines).
+- `main`'s harness is intact: `dfecbedc` (the env-export fix) is an ancestor of main and the real
+  prefix still reads `test-workspace.sh:216-220` (`TEST_METADATA_REDIS_URL`, `TEST_REDIS_URL`,
+  `NUDGE_REQUIRE_REDIS_TESTS`, `NUDGE_TEST_DATABASE_URL` before `cargo test --workspace`).
+
+OPEN TASK WF-ERR-CODE: land `cc8d9e32`'s step-executor error-code work in a later batch fold once
+the lane pushes it; its pins live in `rust/crates/server/src/workflow/runner/tests.rs`.
+OPEN TASK HARNESS-STAMP: review `5eb30b0b` before folding — a commit that changes the shared gate
+instrument needs a green canonical harness leg on its own tip, and must not drop `dfecbedc`'s
+export prefix.
+
+### DT-1: the `/metadata` DTO gap is one registration table, not 760 field lists
+
+Published `dtoFields 3802/4562 (83.3%)`, `dtoTypes 357/409 (87.3%)` decompose to `703 + 57` field
+units and `46 + 6` type units (`rust/parity/dto-field-parity/ledger-rows.md`, artifacts
+`root-return-type-two-sided-2026-12-06.json`, `root-type-texts-2026-12-06.txt`,
+`counting-rule-2026-12-06.md`). One mechanism: 46 roots have no `ROOT_TYPE_TEXTS` edge in
+`rust/crates/server/src/metadata/api/selection.rs`, so the differ falls back to an empty return type
+at `rust/tools/api-surface-diff.py:863-864` and charges the reference type's entire field list at
+`:5138-5144`. Over linkable roots, field-name parity is `3802/3802` = 100% on both halves. The
+port's live plane names a return type for 0/52 roots, so this is client-visible schema absence.
+The 14 types behind the 647 units are listed in `ledger-rows.md` DT-1. Owner: meta-converge.
+
+### The 15 remaining API rows are port-EXTRA REST surface, with two measured blockers to deletion
+
+All 15 `rest | route-extra` rows say the port registers a route the reference cannot route; the
+reference's frame is captured at
+`rust/parity/auth-transport-2/reference-404-frames/reference-404-frames.json` (404 +
+`Cannot <METHOD> <path>`). Registrations: `auth/routes.rs:18-21`, `auth/account_tokens.rs:58,62`,
+`auth/two_factor.rs:1655-1658`, `auth/workspace_lifecycle.rs:1577-1581`. Two facts make this a
+migration, not a delete:
+
+1. `rust/crates/front-app/src/auth.rs:396` — the port's own frontend calls `/auth/sign-up`.
+2. `rust/crates/server/src/auth/routes.rs:749-764` — a pin asserts these 15 (method, path) pairs
+   are routable; the same file already carries the target-family helper
+   `assert_cannot_route_frame` at `:649-729`.
+
+Required order: caller census → migrate the caller to the GraphQL mutation the reference itself uses
+→ remove the registrations → re-anchor `:749-764` to the measured 404 frame → delete handlers that
+go dead (clippy runs `-D warnings`). Owner: auth-transport.
