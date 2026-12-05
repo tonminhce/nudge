@@ -911,4 +911,59 @@ were replaced with `<redacted-jwt>`, and the post-redaction scan reads 0 bearer,
 shape — it rewrites `requests[].postData` / `selectionSet` / `variables`, while this tool writes
 `url`/`method`/`query`/`summary` — so the redaction was done against the JWT pattern directly.
 
+### The coordinator's five CC items, re-checked against this tip (`ae9096b4`) — three are already closed
+
+The CC-4..CC-9 rows were quoted to me as open. Each was re-verified against the source on this branch
+before writing anything, because a ledger row naming a line that does not contain the claimed code sends
+the next reader after a phantom. Measured with `grep -n` on `ae9096b4`, no build:
+
+| item | quoted anchor | what the tip actually has | verdict |
+| --- | --- | --- | --- |
+| CC-4 command-menu ARIA | `front-app/src/command_menu.rs:1243` carries `role=listbox`/`role=option` + "Commands and records" | `:1243` is `<div id="command-menu-results">`; `role="listbox"`, `role="option"` and `"Commands and records"` each grep **0** times in `command_menu.rs` | **CLOSED** — the port emits neither, which is the stated reference contract |
+| CC-6 create-record button | `record_index.rs:1812`, `:5236`, `record-create-panel[role=dialog]` | `:1812` is `.collect::<Vec<_>>();` and `:5236` is a `record_table_row(...)` call. The real surface is `record_index.rs:1831`/`:1833`/`:1836`/`:1837` (`<button type="button" class="record-table-add-new" on:click=move |_| on_add.run(())>`) | anchor **WRONG**, surface **REAL** — stays a divergence row, but the fix is a product decision (delete a user-facing button), not a parity slip |
+| CC-7 caret colour | port computed `rgb(0, 0, 0)` vs reference `color(display-p3 0.2 0.2 0.2)` | `front-app/assets/style.css:58` `input, textarea { caret-color: var(--t-font-color-primary); }` and `front-app/assets/tokens-light.css:164` `--t-font-color-primary: color(display-p3 0.2 0.2 0.2)` — the reference's stated value. Pinned at `front-app/src/main.rs:202` and `:209` | source **MATCHES**; the `rgb(0, 0, 0)` reading is not reproducible from the shipped token, so it needs a fresh two-sided capture before it can be filed |
+| CC-8 `/home` empty title | `/home` document title empty | `front-app/src/head.rs:28` seeds `route_title` to `page_title::APP_NAME`, `:40` `document_title()` = `resolve_document_title(route_title, page_titles)`, and `front-core/src/page_title.rs:60-65` falls back to `route_title` when the stack is empty — so an empty title is only reachable if a route writes an empty string | **NOT SUPPORTED** as stated; needs the capture that shows which of the two signals is empty |
+| CC-9 `/settings/communications` → Profile | slug/permission resolution `settings.rs:110-115` | `communications` **is** a registered slug: `front-core/src/access_context.rs:214` (`as_str`) and `:248` (`route()`), so `parse_settings_section` (`settings.rs:48-53`) resolves it. `:110-115` is the *permission* fallback: `allowed_settings_sections(...).first()` | mechanism **REASSIGNED** — the fall-through is `section_allowed` (`settings.rs:55-65`) rejecting the account, not an unknown route. The separate real divergence is the slug name: the port says `communications` where the reference says `emails` |
+
+CC-4's pin is non-vacuous, proven by its flip pair rather than by the grep alone:
+`rust/parity/frontui/C1-menu.log` ends `test result: ok. 1 passed; 0 failed` and
+`rust/parity/frontui/C2-menu.log` ends `test tests::the_command_menu_carries_no_listbox_or_option_roles ... FAILED`
+with `0 passed; 1 failed` after the roles were re-added — pin at `front-app/src/main.rs:214`, restored
+afterwards. The core pair shows the inverse: the flipped leg (`C1-core.log`) fails two `file_upload::tests`
+and the unflipped leg (`C2-core.log`) reads `10 passed; 0 failed`.
+
+### Created-by, settled by row census: the named case is unobservable on the reference, so no pin may assert it
+
+The ask was "the renderer must render the NAME ALONE for a non-blank actor, with the pin asserting exactly
+that". `rust/parity/frontui/created-by/census-ref-creator.sh` (read-only, `twenty_ref` only) answers whether
+the reference even has a row to test that against:
+
+| schema | table | rows | NULL | len 1 | blank after btrim | non-blank |
+| --- | --- | --- | --- | --- | --- | --- |
+| `workspace_17jjf9u2w16ju9hkk0noxopgi` (the capture origin's) | person | 1 | 0 | 1 | 1 | **0** |
+| | company | 10 | 8 | 2 | 10 | **0** |
+| | task / note / opportunity | 0 | — | — | — | **0** |
+| `workspace_bs1q9gshl7viwnh7q29z7gi5q` (8 people) | person | 8 | 0 | 8 | 8 | **0** |
+| | company | 9 | 1 | 8 | 9 | **0** |
+
+Distinct non-null names across both schemas: `[ ]` — one space, nothing else. So there is **no non-blank
+creator row anywhere the parity account can read**, and the "name alone, no leading dash" half of the
+contract has no comparator on the reference side. The measured half stays the measured half: with the
+corrected fixture (`db4cd007` seeds one space plus this workspace's member) both sides render the created-by
+cell as `'- '` = codepoints [45, 32] and the chip as initial + RAW name (`'BBob Diaz'`, `'IInitech'`) — byte
+identical. Writing a brief's contradicted contract into a pin would pin an unmeasured claim; if the named
+case must be closed, the cheap route is a **port-side** seeded row with a non-blank `createdByName` in
+`nudge_ui_parity` (a permitted name), which needs no reference sign-in and no mutation of the read-only host.
+
+### What is blocked, and why nothing was pushed to answer it
+
+Two of the remaining asks need a served bundle, not a source edit: the re-captured column-header duration leg
+and the `/home` + caret captures. The machine says otherwise right now — a canonical harness is live
+(`pgrep` finds `test-workspace.sh` pid 51147 and `gate-batch.sh` pid 50991, holding port 3040), usable RAM is
+**3.0 GiB** by the `vm_stat` rule ((free+inactive+speculative)×16384), and `cargo` is already running. A
+`trunk build` under those conditions is the exact failure recorded for batch BI: the harness gets OOM-killed
+mid-leg, its chain log stops at `harness leg start` with no `HARNESS_RC=`, and the batch publishes nothing.
+So this tip carries the verification and the census only, and the two capture legs stay open with their
+anchors named.
+
 <!-- END GENERATED ui-parity-diff -->
