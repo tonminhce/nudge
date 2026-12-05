@@ -75,34 +75,57 @@ reference side is evidence-limited to the refusal + the shape. findWorkspaceInvi
 returns a plain `[WorkspaceInvitation]` list (no relay `edges`): the port's
 selection.rs shape for it must be checked against that in the window.
 
-## Conflict with my own committed tests (must be resolved, flagged not silently shipped)
+**Decision 5 (confirmed):** the successful path of the five Family-B roots WRITES to
+the reference (enroll / generate-codes / impersonate / activate), so no success frame
+is capturable read-only. A Family-B pin may therefore assert ONLY the refusal frame
+(`UNAUTHENTICATED "Missing authentication token"` + `subCode` + friendly text), and
+those ports already answer it via the bearer gate at api.rs:669, so they stay guarded
+and their existing pins are already correct — no rewrite.
 
-`handlers.rs::the_six_unarmed_public_auth_roots_split_as_the_reference_guards_them`
-and `a_root_the_reference_guards_is_refused_anonymously_not_answered_with_a_stub`
-assert OTP + recovery-code are **not public** and that the port's anonymous
-refusal is `Missing authentication token`. The live reference proves the frame is
-`Token invalid.` — the resolver is reached without a bearer. A reference-matched
-arm therefore makes those three Family-A roots public + `dispatch_public` arms
-(mirroring `getAuthTokensFromLoginToken`) **and** corrects those two tests to the
-measured frame. That is a reversal of last session's guarded design, and under the
-active BUILD HOLD the corrected pins cannot be flip-proven. Banked decision
-requested before rewriting committed tests blind.
+## Pin rewrites (per coordinator decision 1–2) — flip-prove pending window
+
+Resolved by public-listing + arming the three Family-A roots on `dispatch_public`
+(mirroring `getAuthTokensFromLoginToken`) and rewriting BOTH committed tests to the
+MEASURED reference frame. Not deleted, not weakened to a substring, no root dropped.
+Old → new pin names (for the ledger's pin-list re-anchor):
+
+- `the_six_unarmed_public_auth_roots_split_as_the_reference_guards_them`
+  → `the_login_token_auth_roots_are_public_listed_so_the_reference_resolver_runs_for_an_anonymous_caller`
+  (handlers.rs:6296) — now asserts all seven auth roots are `is_public_metadata_root_field`,
+  with the OTP/recovery/provisioning group justified by the live `Token invalid.` frame.
+- `a_root_the_reference_guards_is_refused_anonymously_not_answered_with_a_stub`
+  → `the_anonymous_otp_and_recovery_and_provisioning_roots_answer_the_reference_token_invalid_frame`
+  (handlers.rs:7311) — probes the three Family-A roots through `dispatch_public` and
+  asserts the port reaches `UNAUTHENTICATED "Token invalid."` (not the header guard's
+  `Missing authentication token`), plus the captured `subCode`/`userFriendlyMessage`.
+
+Arming lives in `handlers.rs`: `PUBLIC_AUTH_ROOT_FIELDS` (+getAuthTokensFromOTP,
++getAuthTokensFromTwoFactorAuthenticationRecoveryCode, +initiateOTPProvisioning), three
+`dispatch_public` arms, and three resolvers that delegate `two_factor::get_auth_tokens_from_otp`,
+`two_factor::redeem_recovery_code`, and `two_factor::initiate_provisioning` — the login-token
+verify in every one is `workspace_id_from_login_token`, which yields `Token invalid.` for a
+bogus token, so the anonymous probe refuses at the resolver exactly like the reference.
+
+Under the active BUILD HOLD these pins are committed but NOT yet compiled/flip-proven;
+the flip (temporarily re-guard one root → see the FAILED line name the pin → restore, record
+its rc) runs in the window before the batch folds.
+
 
 ## Per-root status
 
 | root | status | blocker / plan |
 | --- | --- | --- |
 | getAuthTokensFromSSOExchangeToken | ARMED ee6fa577 | verify + flip-prove in window |
-| getAuthTokensFromOTP | Family A | needs public conversion + test correction (decision) |
-| getAuthTokensFromTwoFactorAuthenticationRecoveryCode | Family A | same |
-| initiateOTPProvisioning | Family A | same (delegates `two_factor::initiate_provisioning`, but that is authenticated user_id — check reachability) |
-| signUpInWorkspace | Family A | `join_workspace_if_invited` is PRIVATE in auth/account_tokens.rs (outside my ownership) → needs a pub wrapper or cross-owner ask |
+| getAuthTokensFromOTP | ARMED (public + dispatch arm, this session) | delegates `two_factor::get_auth_tokens_from_otp`; flip-prove in window |
+| getAuthTokensFromTwoFactorAuthenticationRecoveryCode | ARMED (public + dispatch arm, this session) | delegates `two_factor::redeem_recovery_code`; flip-prove in window |
+| initiateOTPProvisioning | ARMED (public + dispatch arm, this session) | login-token verify → decode `sub` → `two_factor::initiate_provisioning`; flip-prove in window |
+| signUpInWorkspace | NOT armed — reported blocker | wrapper insufficient: `auth/service::sign_up` always CREATES a new workspace (service.rs:115/145), there is no path that signs a new user into an EXISTING invited workspace, so a `pub(crate)` wrapper on `join_workspace_if_invited` cannot complete it. Stopped per decision 3 rather than widening into the auth lane's sign-up ownership. Still public-listed. |
 | generateTwoFactorAuthenticationRecoveryCode | Family B | bearer arm; success writes reference; port-only pin |
 | generateTwoFactorAuthenticationBackupCodes | Family B | same |
 | impersonate | Family B | adapter over workspace_lifecycle::impersonate (pub(crate), returns Json<Value>) |
 | stopImpersonation | Family B | REST handler returns a cookie-bearing Response → needs reimpl + cookie threading (overlaps BLOCK B) |
 | activateWorkspace | Family B | happy frame needs a workspace-seed fixture |
-| findWorkspaceInvitations | Family B | shape is a list, not a connection; check selection.rs then adapter over account_tokens::find_workspace_invitations (pub(crate)) |
+| findWorkspaceInvitations | PINNED (list shape) | selection.rs:4774 already declares `[WorkspaceInvitation!]!`; added `find_workspace_invitations_publishes_the_measured_list_shape_not_a_relay_connection` (selection.rs) asserting NON_NULL→LIST→NON_NULL→OBJECT `WorkspaceInvitation` on `__type("Query")`, matching the reference's `edges`-rejection. Flip-prove in window. |
 
 ## BLOCK B — session cookie (prep)
 

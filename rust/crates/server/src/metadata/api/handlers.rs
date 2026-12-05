@@ -1418,8 +1418,11 @@ pub const PUBLIC_AUTH_ROOT_FIELDS: &[&str] = &[
     EMAIL_PASSWORD_RESET_LINK_FIELD,
     FIND_WORKSPACE_FROM_INVITE_HASH_FIELD,
     GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD,
+    "getAuthTokensFromOTP",
     "getAuthTokensFromSSOExchangeToken",
+    "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
     "getAuthorizationUrlForSSO",
+    "initiateOTPProvisioning",
     GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD,
     RENEW_TOKEN_FIELD,
     RESEND_EMAIL_VERIFICATION_TOKEN_FIELD,
@@ -1451,6 +1454,18 @@ pub async fn dispatch_public(
         }
         "getAuthTokensFromSSOExchangeToken" => {
             get_auth_tokens_from_sso_exchange_token_root(state, selection, variables).await
+        }
+        "getAuthTokensFromOTP" => get_auth_tokens_from_otp_root(state, selection, variables).await,
+        "getAuthTokensFromTwoFactorAuthenticationRecoveryCode" => {
+            get_auth_tokens_from_two_factor_authentication_recovery_code_root(
+                state,
+                selection,
+                variables,
+            )
+            .await
+        }
+        "initiateOTPProvisioning" => {
+            initiate_otp_provisioning_root(state, selection, variables).await
         }
         CHECK_USER_EXISTS_FIELD => check_user_exists(state, selection, variables).await,
         GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD => {
@@ -2376,6 +2391,126 @@ async fn get_auth_tokens_from_sso_exchange_token_root(
             state.config.workspace_agnostic_token_expires_in_secs,
             state.config.refresh_token_expires_in_secs,
         ),
+    }))
+}
+
+async fn get_auth_tokens_from_otp_root(
+    state: &AppState,
+    selection: &FieldSelection,
+    variables: &Value,
+) -> Result<Value, GraphQlError> {
+    let login_token = public_argument_text(selection, variables, "loginToken")
+        .filter(|value| !value.trim().is_empty())
+        .ok_or_else(|| GraphQlError::user_input("loginToken is required"))?;
+    let workspace_id = workspace_id_from_login_token(state, &login_token)
+        .await
+        .map_err(|error| auth_graphql_error(&error))?;
+    let origin = public_argument_text(selection, variables, "origin").unwrap_or_default();
+    assert_origin_serves_workspace(state, &origin, workspace_id)
+        .await
+        .map_err(|error| auth_graphql_error(&error))?;
+    let otp = public_argument_text(selection, variables, "otp").unwrap_or_default();
+
+    let exchanged =
+        crate::auth::two_factor::get_auth_tokens_from_otp(state, &login_token, &otp, workspace_id)
+            .await
+            .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(json!({
+        "tokens": token_pair_node(
+            exchanged.tokens.access_token,
+            exchanged.tokens.refresh_token,
+            state.config.access_token_expires_in_secs,
+            state.config.refresh_token_expires_in_secs,
+        ),
+    }))
+}
+
+async fn get_auth_tokens_from_two_factor_authentication_recovery_code_root(
+    state: &AppState,
+    selection: &FieldSelection,
+    variables: &Value,
+) -> Result<Value, GraphQlError> {
+    let login_token = public_argument_text(selection, variables, "loginToken")
+        .filter(|value| !value.trim().is_empty())
+        .ok_or_else(|| GraphQlError::user_input("loginToken is required"))?;
+    let workspace_id = workspace_id_from_login_token(state, &login_token)
+        .await
+        .map_err(|error| auth_graphql_error(&error))?;
+    let origin = public_argument_text(selection, variables, "origin").unwrap_or_default();
+    assert_origin_serves_workspace(state, &origin, workspace_id)
+        .await
+        .map_err(|error| auth_graphql_error(&error))?;
+    let recovery_code =
+        public_argument_text(selection, variables, "recoveryCode").unwrap_or_default();
+
+    let redeemed = crate::auth::two_factor::redeem_recovery_code(
+        state,
+        &login_token,
+        &recovery_code,
+        workspace_id,
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?;
+
+    let tokens = redeemed.tokens.map(|pair| {
+        token_pair_node(
+            pair.access_token,
+            pair.refresh_token,
+            state.config.access_token_expires_in_secs,
+            state.config.refresh_token_expires_in_secs,
+        )
+    });
+
+    Ok(json!({
+        "tokens": tokens,
+        "provisioningUri": redeemed.provisioning_uri,
+        "isTwoFactorAuthenticationReset": redeemed.is_two_factor_authentication_reset,
+    }))
+}
+
+async fn initiate_otp_provisioning_root(
+    state: &AppState,
+    selection: &FieldSelection,
+    variables: &Value,
+) -> Result<Value, GraphQlError> {
+    let login_token = public_argument_text(selection, variables, "loginToken")
+        .filter(|value| !value.trim().is_empty())
+        .ok_or_else(|| GraphQlError::user_input("loginToken is required"))?;
+    let workspace_id = workspace_id_from_login_token(state, &login_token)
+        .await
+        .map_err(|error| auth_graphql_error(&error))?;
+    let origin = public_argument_text(selection, variables, "origin").unwrap_or_default();
+    assert_origin_serves_workspace(state, &origin, workspace_id)
+        .await
+        .map_err(|error| auth_graphql_error(&error))?;
+
+    let email = crate::auth::jwt_service::JwtService::decode_payload(&login_token)
+        .and_then(|payload| {
+            payload
+                .get("sub")
+                .and_then(Value::as_str)
+                .map(str::to_string)
+        })
+        .ok_or_else(|| GraphQlError::unauthenticated("Token invalid."))?;
+
+    let row: Option<(Uuid,)> =
+        sqlx::query_as("SELECT id FROM core.\"user\" WHERE email = $1 AND \"deletedAt\" IS NULL")
+            .bind(&email)
+            .fetch_optional(&state.core_pool)
+            .await
+            .map_err(|error| auth_graphql_error(&AuthError::internal(error.to_string())))?;
+
+    let (user_id,) =
+        row.ok_or_else(|| auth_graphql_error(&AuthError::user_not_found("User not found")))?;
+
+    let uri = crate::auth::two_factor::initiate_provisioning(state, user_id, &email, workspace_id)
+        .await
+        .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(json!({
+        "__typename": "InitiateTwoFactorAuthenticationProvisioning",
+        "uri": uri,
     }))
 }
 
@@ -6159,17 +6294,18 @@ mod tests {
     }
 
     #[test]
-    fn the_six_unarmed_public_auth_roots_split_as_the_reference_guards_them() {
+    fn the_login_token_auth_roots_are_public_listed_so_the_reference_resolver_runs_for_an_anonymous_caller() {
         for root in [
             "getAuthTokensFromOTP",
             "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
+            "initiateOTPProvisioning",
         ] {
             assert!(
-                !is_public_metadata_root_field(root),
-                "{root} answers an unauthenticated caller with \
-                 {{\"code\":\"UNAUTHENTICATED\",\"subCode\":\"UNAUTHENTICATED\",\"message\":\
-                 \"Token invalid.\"}} on the reference's /metadata plane, so it is guarded there \
-                 and must not bypass the credential check here"
+                is_public_metadata_root_field(root),
+                "{root} runs its resolver on the reference with no bearer and answers an anonymous \
+                 caller UNAUTHENTICATED \"Token invalid.\" because its guard reads the loginToken \
+                 argument, so the port must public-list and arm it on dispatch_public instead of \
+                 falling through to the header guard's \"Missing authentication token\""
             );
         }
 
@@ -7173,7 +7309,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_root_the_reference_guards_is_refused_anonymously_not_answered_with_a_stub() {
+    async fn the_anonymous_otp_and_recovery_and_provisioning_roots_answer_the_reference_token_invalid_frame() {
         let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             return;
         };
@@ -7196,6 +7332,10 @@ mod tests {
                 r#"mutation recovery { getAuthTokensFromTwoFactorAuthenticationRecoveryCode(recoveryCode: "AAAAAA", loginToken: "not-a-real-login-token", origin: "http://127.0.0.1:3001") { tokens { accessOrWorkspaceAgnosticToken { token } } } }"#,
                 "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
             ),
+            (
+                r#"mutation provisioning { initiateOTPProvisioning(loginToken: "not-a-real-login-token", origin: "http://127.0.0.1:3001") { uri } }"#,
+                "initiateOTPProvisioning",
+            ),
         ] {
             let selected = selected_root(document);
             let payload = dispatch_public(&state, &selected.field, &json!({})).await;
@@ -7204,28 +7344,26 @@ mod tests {
             assert_eq!(
                 rendered["data"],
                 Value::Null,
-                "the public dispatch may not answer `{root}` with the stub node any more: the \
-                 reference refuses it, so the port carries a null data node like the reference's \
-                 own refusal frame: {rendered}"
+                "the armed `{root}` resolver may not answer the stub node: the reference refuses a \
+                 bogus loginToken with a null data node, so the port carries the same: {rendered}"
             );
             let error = payload
                 .errors
                 .first()
-                .expect("a guarded root answered anonymously is refused, not empty");
+                .expect("an armed login-token root is refused by its resolver, not empty");
 
             assert_eq!(
                 (error.code, error.message.as_str()),
-                ("UNAUTHENTICATED", "Missing authentication token",),
-                "the reference's credential-less /metadata refusal is UNAUTHENTICATED \
-                 \"Token invalid.\" because its guard reads the loginToken argument; the port's \
-                 refusal for the same guarded root carries the missing-token text the reference \
-                 uses for a header-less caller: {:?}",
+                ("UNAUTHENTICATED", "Token invalid."),
+                "the reference runs the {root} resolver with no bearer and its loginToken guard \
+                 answers UNAUTHENTICATED \"Token invalid.\"; the armed port root must reach that \
+                 same resolver frame, not the header guard's \"Missing authentication token\": {:?}",
                 error
             );
             assert_eq!(
                 error.extensions["subCode"],
                 json!("UNAUTHENTICATED"),
-                "the refusal stays identifiable as the credential-less case: {:?}",
+                "the refusal stays identifiable as the invalid-login-token case: {:?}",
                 error.extensions
             );
             assert_eq!(
