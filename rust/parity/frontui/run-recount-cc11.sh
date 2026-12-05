@@ -73,15 +73,24 @@ OUT=${OUT:-$DIR/drag-handle}
 node "$DIR/drag-handle/probe-drag-and-focus.mjs" --token "$TOKEN_FILE" --origin "http://127.0.0.1:$PORT" \
   --routes "$ROUTES" --port "${CDP_PORT_PORT:-9571}" --out "$OUT/recount-cc11-port.json" \
   > "$OUT/recount-cc11-port.log" 2>&1 || echo "port_probe_rc=$?"
+# SKIP_REFERENCE=1 runs the port half only, for a re-measure of a port-side fix. Both browser sessions at once
+# is what the OOM killer took this round down on before, and a reference token value cannot move: it ships in a
+# static bundle, so the earlier capture stays the reference half.
+if [ "${SKIP_REFERENCE:-0}" = 1 ]; then
+  echo "REFERENCE_LEG=skipped (reference half from $(basename "${REF_ARTIFACT:-recount-cc11-reference.json}"))"
+else
 node "$DIR/drag-handle/probe-drag-and-focus.mjs" --creds /tmp/nudge-ref-creds.json --origin "$REF_ORIGIN" \
   --routes "$ROUTES" --port "${CDP_PORT_REF:-9572}" --out "$OUT/recount-cc11-reference.json" \
   > "$OUT/recount-cc11-reference.log" 2>&1 || echo "ref_probe_rc=$?"
+fi
 
 echo "--- css tokens, port ---"
 python3 "$DIR/css-token-probe.py" "http://127.0.0.1:$PORT" "" "$OUT/recount-cc11-css-port.json" \
   || echo "css_probe_port_rc=$?"
+if [ "${SKIP_REFERENCE:-0}" != 1 ]; then
 echo "--- css tokens, reference ---"
 python3 "$DIR/css-token-probe.py" "$REF_ORIGIN" "" "$OUT/recount-cc11-css-reference.json" \
   || echo "css_probe_ref_rc=$?"
+fi
 
 python3 "$DIR/drag-handle/score-recount.py" "$OUT"
