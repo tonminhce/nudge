@@ -9622,6 +9622,34 @@ heading in 1483 lines becomes a counted row, and wire the result into the ledger
 coordinator for the grammar and the tally, front-ui and front-ui-2 to convert their own headings into
 scored rows inside their `ledger-rows.md` sources (never in the spliced block, which the next splice
 overwrites).
+
+### PR-1 | OPEN — row-level permission rules have shapes measured but no behavioural leg
+
+Objective item (1) names "permission rule" explicitly. What exists today:
+
+- the type plane is measured and recorded in this ledger: `RowLevelPermissionPredicate`,
+  `RowLevelPermissionPredicateGroup`, `RowLevelPermissionRule`, `ObjectPermission`, `FieldPermission`
+  with their field lists (`upsertRowLevelPermissionRules`, `rowLevelPermissionPredicates`,
+  `rowLevelPermissionPredicateGroups` at the `coverage-census-rows` region), and the four permission
+  object types only became port-decodable with the `selection.rs +915` fold;
+- UI-side evidence from 2026-12-01 only: `rust/parity/ui/view-permission-gate-evidence.json`,
+  `empty-state-nudge-permission-denied-2026-12-01{,-after}.{json,png}`;
+- port implementation anchors `permissions/kernel.rs`, `permissions/loader.rs`,
+  `permissions/access_group.rs`.
+
+What is missing: `grep -oE '"(permission|rls|row-level)[a-z-]*"' rust/tools/api-surface-diff.py`
+returns nothing, so **no scored row anywhere in the batch measures what a rule does**. Whether the
+same predicate hides the same rows, the same field values, and the same related-object reads on both
+sides is untested as a contract — the existing dispatcher pins exercise it inside the port only, and
+the reference-side comparison never runs in a batch. A regression in predicate evaluation would pass
+every gate.
+
+Required to close: a two-sided behavioural leg that seeds one identical rule set into the parity
+workspace and the reference's own workspace (read-only on the reference: use a rule the reference
+already has, or measure against its existing data, never write to it), runs the same record query on
+both, and emits `permission-rls-<predicate>` rows with the returned row-id sets. Owner:
+coverage-census for the capture, coordinator for wiring a leg into the batch measurement (shared
+instrument, so its own batch).
 <!-- END GENERATED coordinator-rows -->
 
 The managed block is the batch U pre-merge snapshot (2026-12-03, artifact
