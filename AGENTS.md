@@ -80,17 +80,7 @@
   must never hardcode a port: read the exported names, or use the shared one through
   `rust/tools/pg-shared.sh`'s `nudge_redis_url_live`. Measured 2026-12-05: four stray native
   redis-servers (6377, 6389, 6400, 6411) plus two three-hour-old harness containers were running at
-  once; the strays are stopped and the rule is recorded here. 
-
-- **One Postgres AND one shared Redis for the whole fleet.** The shared Redis is the docker
-  `infra-redis-1` on `127.0.0.1:6379`; the shared Postgres is `infra-db-1` on `127.0.0.1:5432`.
-  The canonical harness may start a PRIVATE redis for the duration of a run and exports
-  `TEST_REDIS_URL` / `TEST_METADATA_REDIS_URL` for the ports it actually started - and it MUST reap
-  those containers when the run ends, because a leftover container gets adopted by the next run and
-  the fleet silently accumulates redis instances. A LANE must never start a redis of its own and
-  must never hardcode a port: read the exported names, or use the shared one through
-  `rust/tools/pg-shared.sh`'s `nudge_redis_url_live`. Measured 2026-12-05: four stray native
-  redis-servers (6377, 6389, 6400, 6411) plus two three-hour-old harness containers were running at
+  once; the strays are stopped and the rule is recorded here.
 - Reading a variable the harness never exports is the same bug as hardcoding the port. The harness
   exports exactly `TEST_REDIS_URL`, `TEST_METADATA_REDIS_URL`, `NUDGE_TEST_DATABASE_URL` and
   `NUDGE_REQUIRE_REDIS_TESTS` (`rust/tools/test-workspace.sh`); `NUDGE_TEST_REDIS_URL` is not one of them,
