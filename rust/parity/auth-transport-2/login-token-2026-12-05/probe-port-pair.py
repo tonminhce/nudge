@@ -71,13 +71,15 @@ def boot():
     sys.exit(3)
 
 
-def gql(query, variables=None, token=None):
+def gql(query, variables=None, token=None, host=None):
     payload = {"query": query}
     if variables:
         payload["variables"] = variables
     headers = {"content-type": "application/json"}
     if token:
         headers["authorization"] = "Bearer " + token
+    if host:
+        headers["host"] = host
     req = urllib.request.Request(BASE + "/metadata", data=json.dumps(payload).encode(), headers=headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=40) as r:
@@ -157,6 +159,25 @@ def seed():
     return res.returncode
 
 
+def mint_via_tool(origin):
+    """Mint through the origin semantics the repo already owns: rust/tools/mint-port-token.py performs
+    the same signIn -> getAuthTokensFromLoginToken exchange the rest of the parity suite uses, so an
+    origin problem is the server's answer, not a hand-rolled curl of mine. Writes a 0600 token file."""
+    out = "/tmp/at-pair-mint.json"
+    res = subprocess.run(
+        [sys.executable, os.environ["WT"] + "/rust/tools/mint-port-token.py", origin, out],
+        capture_output=True,
+        text=True,
+    )
+    tok = ""
+    try:
+        tok = json.load(open(out)).get("token", "")
+    except Exception:  # noqa: BLE001
+        pass
+    note = ((res.stdout or "") + (res.stderr or "")).strip().splitlines()[-1:]
+    return res.returncode, tok, note
+
+
 def main():
     proc, info = boot()
     print("BOOT=ok pg=%s secret_env=%s" % (info["pg"].rsplit("/", 1)[-1], info["secret_env"]))
@@ -172,21 +193,23 @@ def main():
         if not ws:
             print("MINT_FAILED body=%s" % str(body)[:220])
             return
-        st2, tok_body = gql(
-            "mutation($loginToken:String!,$origin:String!){ getAuthTokensFromLoginToken(loginToken:$loginToken,origin:$origin)"
-            "{ tokens{ accessOrWorkspaceAgnosticToken{ token } refreshToken{ token } } } }",
-            {"loginToken": ws[0]["loginToken"], "origin": ORIGIN},
-        )
-        acc = ""
-        if isinstance(tok_body, dict):
+        rc_m, acc, note = mint_via_tool(ORIGIN)
+        print("REF-MINT tools/mint-port-token.py origin=%s rc=%s %s" % (ORIGIN, rc_m, note))
+        if not acc:
+            st2, tok_body = gql(
+                "mutation($loginToken:String!,$origin:String!){ getAuthTokensFromLoginToken(loginToken:$loginToken,origin:$origin)"
+                "{ tokens{ accessOrWorkspaceAgnosticToken{ token } refreshToken{ token } } } }",
+                {"loginToken": ws[0]["loginToken"], "origin": ORIGIN},
+            )
             acc = ((tok_body.get("data") or {}).get("getAuthTokensFromLoginToken") or {}).get("tokens", {}).get(
                 "accessOrWorkspaceAgnosticToken", {}
-            ).get("token", "")
-        print("REF-MINT getAuthTokensFromLoginToken http=%s PORT_TOKEN_len=%d type=%s workspaceId_claim=%s"
-              % (st2, len(acc), claims(acc).get("type") if acc.count(".") == 2 else "-",
+            ).get("token", "") if isinstance(tok_body, dict) else ""
+            print("REF-MINT direct getAuthTokensFromLoginToken http=%s" % st2)
+        print("PORT_TOKEN_len=%d type=%s workspaceId_claim=%s"
+              % (len(acc), claims(acc).get("type") if acc.count(".") == 2 else "-",
                  "workspaceId" in claims(acc) if acc.count(".") == 2 else "-"))
         if not acc:
-            print("NO_ACCESS_TOKEN %s" % str(tok_body)[:200])
+            print("NO_ACCESS_TOKEN")
             return
         workspace_id = claims(acc)["workspaceId"]
         # handlers.rs:workspace_labels_from_origin reads a workspace only from a first host label that
@@ -201,6 +224,9 @@ def main():
         )
         subdomain = (lookup.stdout or "").strip() or os.environ.get("WS_SUBDOMAIN", "")
         ws_origin = "http://%s.localhost:%d" % (subdomain, PORT)
+        # The socket stays on 127.0.0.1; only the Host label carries the workspace, which is the
+        # convention rust/parity/skill/mint-ref-token.py::metadata_url uses against the reference.
+        ws_host = "%s.localhost:%d" % (subdomain, PORT)
         print("PORT workspace %s subdomain=%s origin_for_root=%s lookup_err=%s"
               % (workspace_id, subdomain, ws_origin, (lookup.stderr or "").strip()[:60]))
         if not subdomain.startswith("ws-"):
@@ -241,6 +267,21 @@ def main():
               % (st_r2, str(body_r2)[:70].replace("\n", " "),
                  st_g2, codes(body_g2)[0], codes(body_g2)[1],
                  (body_g2.get("errors") or [{}])[0].get("message", "-")[:40] if isinstance(body_g2, dict) else "-"))
+
+        loop_u, body_loop_u = gql(LT, {"email": "nobody-not-seeded@nudge.test", "password": "wrong-by-construction", "origin": ORIGIN})
+        print("PAIR unknown-email + loopback origin: GRAPHQL http=%s code=%s sub=%s msg=%s"
+              % (loop_u, codes(body_loop_u)[0], codes(body_loop_u)[1],
+                 (body_loop_u.get("errors") or [{}])[0].get("message", "-")[:40] if isinstance(body_loop_u, dict) else "-"))
+
+        bad_u, body_bad_u = gql(LT, {"email": "nobody-not-seeded@nudge.test", "password": "wrong-by-construction", "origin": "not a url"})
+        print("PAIR unknown-email + unparseable origin: GRAPHQL http=%s code=%s sub=%s msg=%s"
+              % (bad_u, codes(body_bad_u)[0], codes(body_bad_u)[1],
+                 (body_bad_u.get("errors") or [{}])[0].get("message", "-")[:40] if isinstance(body_bad_u, dict) else "-"))
+
+        empty_u, body_empty_u = gql(LT, {"email": "nobody-not-seeded@nudge.test", "password": "wrong-by-construction", "origin": ""})
+        print("PAIR unknown-email + empty origin: GRAPHQL http=%s code=%s sub=%s msg=%s"
+              % (empty_u, codes(body_empty_u)[0], codes(body_empty_u)[1],
+                 (body_empty_u.get("errors") or [{}])[0].get("message", "-")[:40] if isinstance(body_empty_u, dict) else "-"))
 
         st_g4, body_g4 = gql(LT, {"email": "nobody-not-seeded@nudge.test", "password": "wrong-by-construction", "origin": ws_origin})
         print("PAIR unknown-email (anonymous root): GRAPHQL http=%s code=%s sub=%s msg=%s"

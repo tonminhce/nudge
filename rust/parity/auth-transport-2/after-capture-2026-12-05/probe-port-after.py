@@ -49,13 +49,20 @@ def main():
         if not ws:
             print("MINT_FAILED signIn http=%s %s" % (st, str(body)[:180]))
             return
-        st2, tok = lt.gql(
-            "mutation($loginToken:String!,$origin:String!){ getAuthTokensFromLoginToken(loginToken:$loginToken,origin:$origin)"
-            "{ tokens{ accessOrWorkspaceAgnosticToken{ token } } } }",
-            {"loginToken": ws[0]["loginToken"], "origin": lt.ORIGIN})
-        acc = (((tok.get("data") or {}).get("getAuthTokensFromLoginToken") or {}).get("tokens") or {}) \
-            .get("accessOrWorkspaceAgnosticToken", {}).get("token", "")
-        print("MINT http=%s token_len=%d" % (st2, len(acc)))
+        # Mint through the origin semantics the repo already owns rather than a hand-rolled exchange:
+        # rust/tools/mint-port-token.py is what the rest of the parity suite uses, so an origin
+        # refusal here is the server's answer and not an artifact of my probe.
+        rc_m, acc, note = lt.mint_via_tool(lt.ORIGIN)
+        print("MINT_VIA=tools/mint-port-token.py rc=%s %s" % (rc_m, note))
+        if not acc:
+            st2, tok = lt.gql(
+                "mutation($loginToken:String!,$origin:String!){ getAuthTokensFromLoginToken(loginToken:$loginToken,origin:$origin)"
+                "{ tokens{ accessOrWorkspaceAgnosticToken{ token } } } }",
+                {"loginToken": ws[0]["loginToken"], "origin": lt.ORIGIN})
+            acc = (((tok.get("data") or {}).get("getAuthTokensFromLoginToken") or {}).get("tokens") or {}) \
+                .get("accessOrWorkspaceAgnosticToken", {}).get("token", "") if isinstance(tok, dict) else ""
+            print("MINT_VIA=direct-exchange http=%s" % st2)
+        print("MINT token_len=%d" % len(acc))
         if not acc:
             print("NO_ACCESS_TOKEN")
             return
@@ -83,6 +90,27 @@ def main():
               % (st_r, lt.codes(body_r)[0], lt.codes(body_r)[1],
                  (body_r.get("errors") or [{}])[0].get("message", "-")[:70]
                  if isinstance(body_r, dict) else "-"))
+
+        st_c, body_c = lt.gql("query { currentUser { id email } }", None, acc)
+        cu = (body_c.get("data") or {}).get("currentUser") if isinstance(body_c, dict) else None
+        print("PORT { currentUser { id email } } http=%s shaped=%s codes=%s"
+              % (st_c, bool(isinstance(cu, dict) and cu.get("id")), lt.codes(body_c)[0]))
+
+        st_c2, body_c2 = lt.gql("query { currentUser { id email } }")
+        print("PORT { currentUser } anonymous http=%s codes=%s sub=%s"
+              % (st_c2, lt.codes(body_c2)[0], lt.codes(body_c2)[1]))
+
+        ltq = ('mutation($e:String!,$p:String!,$o:String!){ getLoginTokenFromCredentials(email:$e,password:$p,origin:$o)'
+               '{ loginToken{ token expiresAt } } }')
+        st_l, body_l = lt.gql(ltq, {"e": lt.CREDS["email"], "p": lt.CREDS["password"], "o": lt.ORIGIN})
+        node_l = (body_l.get("data") or {}).get("getLoginTokenFromCredentials") if isinstance(body_l, dict) else None
+        print("PORT { getLoginTokenFromCredentials } anonymous http=%s loginToken_keys=%s codes=%s"
+              % (st_l, sorted((node_l or {}).get("loginToken", {}).keys()) if isinstance(node_l, dict) else "-",
+                 lt.codes(body_l)[0]))
+
+        st_l2, body_l2 = lt.gql(ltq, {"e": lt.CREDS["email"], "p": "wrong-by-construction", "o": lt.ORIGIN})
+        print("PORT { getLoginTokenFromCredentials } wrong password http=%s codes=%s sub=%s"
+              % (st_l2, lt.codes(body_l2)[0], lt.codes(body_l2)[1]))
 
         st_u, body_u = lt.gql(ROLES, None, acc[:-6] + "aaaaaa")
         print("CONTROL { getRoles } with a corrupted token http=%s codes=%s" % (st_u, lt.codes(body_u)[0]))
