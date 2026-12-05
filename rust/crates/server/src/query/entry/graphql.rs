@@ -5711,6 +5711,51 @@ fn graphql_scalar_name(field_type: FieldMetadataType) -> &'static str {
     }
 }
 
+/// The reference answers `search` on core while publishing neither the root nor its types
+/// (`__schema.queryType.fields` has no `search`, `__type(name: "SearchResultConnection")` is null)
+/// and still validating its arguments, so this is a publication boundary, not a capability.
+const CORE_HIDDEN_INTROSPECTION_FIELDS: [&str; 1] = ["search"];
+
+const CORE_HIDDEN_INTROSPECTION_TYPES: [&str; 5] = [
+    "ObjectRecordFilterInput",
+    "SearchRecord",
+    "SearchResultConnection",
+    "SearchResultEdge",
+    "SearchResultPageInfo",
+];
+
+fn core_hidden_introspection_field(name: &str) -> bool {
+    CORE_HIDDEN_INTROSPECTION_FIELDS.contains(&name)
+}
+
+fn core_hidden_introspection_type(name: &str) -> bool {
+    CORE_HIDDEN_INTROSPECTION_TYPES.contains(&name)
+}
+
+fn spec_name(spec: &Value) -> &str {
+    spec.get("name").and_then(Value::as_str).unwrap_or_default()
+}
+
+fn visible_introspection_spec(spec: &Value) -> Option<Value> {
+    if core_hidden_introspection_type(spec_name(spec)) {
+        return None;
+    }
+    if spec_name(spec) != "Query" {
+        return Some(spec.clone());
+    }
+    let mut visible = spec.clone();
+    if let Some(fields) = spec.get("fields").and_then(Value::as_array) {
+        visible["fields"] = Value::Array(
+            fields
+                .iter()
+                .filter(|field| !core_hidden_introspection_field(spec_name(field)))
+                .cloned()
+                .collect(),
+        );
+    }
+    Some(visible)
+}
+
 fn introspection_value(field: &FieldSelection, schema: &WorkspaceSchema) -> Value {
     match field.name.as_str() {
         "__schema" => introspect_schema(&field.selection, schema),
@@ -5721,8 +5766,9 @@ fn introspection_value(field: &FieldSelection, schema: &WorkspaceSchema) -> Valu
                 .unwrap_or_default();
             introspect_type(
                 schema_type_specs(schema)
-                    .into_iter()
-                    .find(|spec| spec.get("name").and_then(Value::as_str) == Some(name))
+                    .iter()
+                    .filter(|spec| spec_name(spec) == name)
+                    .find_map(visible_introspection_spec)
                     .as_ref(),
                 &field.selection,
             )
@@ -5732,7 +5778,10 @@ fn introspection_value(field: &FieldSelection, schema: &WorkspaceSchema) -> Valu
 }
 
 fn introspect_schema(selections: &[FieldSelection], schema: &WorkspaceSchema) -> Value {
-    let specs = schema_type_specs(schema);
+    let specs: Vec<Value> = schema_type_specs(schema)
+        .iter()
+        .filter_map(visible_introspection_spec)
+        .collect();
     let mut output = Map::new();
 
     for selection in selections {
@@ -8218,13 +8267,7 @@ mod tests {
             !entries.iter().any(|(_, kind)| kind.is_empty()),
             "the __schema.types answer carries entries with no kind: {entries:?}"
         );
-        for required in [
-            "Query",
-            "Mutation",
-            "PageInfo",
-            "User",
-            "ObjectRecordFilterInput",
-        ] {
+        for required in ["Query", "Mutation", "PageInfo", "User", "FilterIs"] {
             assert!(
                 entries.iter().any(|(name, _)| name == required),
                 "{required} dropped out of the __schema.types answer: {entries:?}"
@@ -13494,6 +13537,111 @@ mod tests {
             assert!(
                 !core_root_field(sibling),
                 "{sibling} is a metadata-plane root and the reference rejects it on core"
+            );
+        }
+    }
+
+    #[test]
+    fn the_core_schema_hides_the_search_family_because_the_reference_publishes_neither_the_root_nor_the_types(
+    ) {
+        let schema = WorkspaceSchema::build(&FlatWorkspaceMaps::default());
+        let answer = core_introspect(
+            &schema,
+            "query { __schema { queryType { fields { name } } } }",
+        );
+        let names = answer["queryType"]["fields"]
+            .as_array()
+            .expect("queryType.fields array")
+            .iter()
+            .map(|field| field["name"].as_str().unwrap_or_default())
+            .collect::<Vec<_>>();
+        assert!(
+            !names.contains(&"search"),
+            "the reference publishes 116 core Query roots and none of them is `search`: {names:?}"
+        );
+        assert!(
+            names.contains(&"recordPermissions"),
+            "a root the reference only refuses at validation must stay published: {names:?}"
+        );
+
+        let declared = answer_type_names(&schema);
+        for hidden in CORE_HIDDEN_INTROSPECTION_TYPES {
+            assert!(
+                declared.iter().all(|(name, _)| name.as_str() != hidden),
+                "`{hidden}` is published in __schema.types although the reference answers \
+                 __type(name: \"{hidden}\") as null"
+            );
+            let direct = core_introspect(
+                &schema,
+                &format!("query {{ __type(name: \"{hidden}\") {{ kind name }} }}"),
+            );
+            assert!(
+                direct.is_null(),
+                "`{hidden}` resolved through __type although the reference answers null: {direct}"
+            );
+        }
+
+        assert!(
+            declared
+                .iter()
+                .any(|(name, kind)| name == "FilterIs" && kind == "ENUM"),
+            "the reference does publish FilterIs, so the hide list may not widen past search"
+        );
+
+        let query_type = core_introspect(
+            &schema,
+            "query { __type(name: \"Query\") { fields { name } } }",
+        );
+        assert!(
+            query_type["fields"]
+                .as_array()
+                .expect("__type(name:\"Query\").fields array")
+                .iter()
+                .all(|field| field["name"] != "search"),
+            "the reference's own __type(name: \"Query\") carries no `search`: {query_type}"
+        );
+    }
+
+    #[test]
+    fn the_search_root_stays_served_and_validator_visible_although_the_core_schema_hides_it() {
+        let schema = WorkspaceSchema::build(&FlatWorkspaceMaps::default());
+
+        assert_eq!(
+            classify_root("search", &schema),
+            RootClassification::Workspace,
+            "search is served by the workspace resolver, which is a different gate from publication"
+        );
+        assert!(
+            !core_root_field("search"),
+            "search stays out of the hand-dispatched core catalog the way the reference leaves it"
+        );
+
+        let specs = schema_type_specs(&schema);
+        let search = specs
+            .iter()
+            .find(|spec| spec_name(spec) == "Query")
+            .expect("Query")
+            .get("fields")
+            .and_then(Value::as_array)
+            .expect("query fields")
+            .iter()
+            .find(|field| spec_name(field) == "search")
+            .expect("the hidden root must stay in the validator's spec table, not be dropped");
+        assert_eq!(
+            search["type"]["ofType"]["name"], "SearchResultConnection",
+            "the published-away root still names the type the reference validates against"
+        );
+        assert!(
+            search["args"]
+                .as_array()
+                .is_some_and(|args| !args.is_empty()),
+            "the reference still enforces search's arguments, so the arg contract may not be dropped"
+        );
+        for hidden in CORE_HIDDEN_INTROSPECTION_TYPES {
+            assert!(
+                specs.iter().any(|spec| spec_name(spec) == hidden),
+                "`{hidden}` left the spec table, so the validator would lose the contract the \
+                 reference still enforces on a root it hides from introspection"
             );
         }
     }

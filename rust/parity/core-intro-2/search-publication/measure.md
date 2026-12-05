@@ -1,0 +1,135 @@
+# core-intro-2 / search-publication (2026-12-05)
+
+Block A of the core-plane operation contract. Every number here came from a probe against the live
+reference (`http://127.0.0.1:3001`, read-only) or from the published instrument; nothing is derived
+from what the diff adds.
+
+## The measured contract, before the change
+
+From `rust/parity/batch-ba/measure-ledger-ba.log` (tip `31cf5e7f`, `MEASURE_RC=0`):
+
+| leg | value |
+| --- | --- |
+| reference core published roots | `{'Query': 116, 'Mutation': 418}` = 534 |
+| port core published roots | `{'Query': 118, 'Mutation': 420}` = 538 |
+| core coverage | ops 534/534, args 1296/1296, argOrder 268/268, dtoFields 15226/15226, dtoTypes 534/534 |
+| core rows emitted | 4, all `op-extra` (`rows so far 4` before the type-name leg added 0) |
+| `op-missing` on core | 0 |
+| ledger | 29 rows / 29 groups / 0 gaps |
+
+So the brief's ask "every reference core operation the port refuses is a row" measures as an **empty
+set**: the port already publishes a superset of the reference's 534 core operations, and the two
+removals this lane made (`abortFileUpload`, `currentWorkspace`) are what took `op-extra` 6 -> 4.
+The `introspection` family is also absent from the published block now (it closed from the
+behaviour-scored instrument leg, not from a product change).
+
+## The two shapes inside those 4 rows
+
+`probe.py` and `probe-hidden.py` (both in this directory, outputs in `ref-core-search.json` and
+`ref-hidden-set.json`) separate roots the reference **hides but serves** from roots it **refuses**:
+
+| reference core, `POST /graphql` | answer |
+| --- | --- |
+| `search(searchInput: "zz-never-seeded", limit: 1) { edges { node { __typename } } pageInfo { hasNextPage } }` | `{"data":{"search":{"edges":[],"pageInfo":{"hasNextPage":false}}}}` HTTP 200 |
+| `search(searchInput: "x") { totalCount }` | `Cannot query field "totalCount" on type "SearchResultConnection".` |
+| `search(term: "x") { __typename }` | `Unknown argument "term" on field "Query.search".` |
+| `recordPermissions(targets: []) { canUpdate }` | `Cannot query field "recordPermissions" on type "Query".` |
+| `createFileUpload(filename:"x", size:1, fileFolder:"IMAGES") { id }` | `Cannot query field "createFileUpload" on type "Mutation".` |
+| `/metadata` with the valid search document | `Cannot query field "search" on type "Query".` |
+
+And the publication side, same token:
+
+| name | in `__schema.types` | `__type(name:)` | reference |
+| --- | --- | --- | --- |
+| `search` root (of 116 Query fields) | - | - | not published, still executed and validated |
+| `SearchResultConnection` | no | null | hidden |
+| `SearchResultEdge` | no | null | hidden |
+| `SearchResultPageInfo` | no | null | hidden |
+| `SearchRecord` | no | null | hidden |
+| `ObjectRecordFilterInput` | no | null | hidden |
+| `FilterIs` | **yes** (ENUM) | ENUM | published, must stay |
+| `PageInfo` / `DateTime` / `Query` / `Mutation` | yes | - | published |
+| `User` | **no** | - | the reference core publishes no `User` type |
+
+`ObjectRecordFilterInput` unpublished on the reference core is also recorded independently in
+`rust/parity/core/verb-allowance-2026-12-05/ci-type-inventory.json` (`/core/wanted`,
+`published: false`).
+
+The probe enumerated eleven hidden names on the reference core, not six. Six belong to the search
+family; the sixth is `SearchResultType`, and
+`grep -rn SearchResultType rust/crates/server/src/query/entry/` returns **0** lines - the port never
+declared it, so there is nothing to hide and the const stays at the five names the port publishes.
+The other five
+(`FileUploadTarget`, `FileWithSignedUrl`, `RecordPermissionsInput`, `RecordPermissionsResult`,
+`RecordTargetInput`) are hidden on the reference because their roots are refused there. This lane
+still publishes those three roots, so hiding their types would leave a published field naming types
+the schema says do not exist - they move with the root, in the front-repoint batch.
+
+No published reference root uses `ObjectRecordFilterInput`: the record roots take per-object inputs
+(`companies.filter: CompanyFilterInput`, `people.filter: PersonFilterInput`,
+`notes.filter: NoteFilterInput`), which is what the port already emits
+(`query/entry/graphql.rs:5208` uses `format!("{type_name}FilterInput")`). So hiding it strands no
+published field.
+
+## The change
+
+`query/entry/graphql.rs` only (this lane's file):
+
+- `CORE_HIDDEN_INTROSPECTION_FIELDS` = `["search"]`, `CORE_HIDDEN_INTROSPECTION_TYPES` = the 5
+  hidden names, applied in `visible_introspection_spec`, which now feeds all three publication
+  paths: `__schema.queryType.fields`, `__schema.types`, and `__type(name:)`.
+- `schema_type_specs()` is untouched, so the arg/filter contract the reference still enforces stays
+  validator-visible and the dispatch is untouched: `classify_root` keeps its guarded string form
+  `root_field == "search"` (`query/entry/schema.rs:1844`) and the resolver keeps
+  `if field.name == "search"` (`query/entry/graphql.rs:1038`). Both spellings the arm census checks
+  are therefore still present for a root that is now unpublished, exactly like the reference's
+  `coreWorkflows` / `answerToolCall` pair in `CORE_ROOT_FIELDS`.
+- Pins: `the_core_schema_hides_the_search_family_because_the_reference_publishes_neither_the_root_nor_the_types`
+  and `the_search_root_stays_served_and_validator_visible_although_the_core_schema_hides_it`
+  (`query/entry/graphql.rs`, after `the_core_root_catalog_matches_the_roots_the_handler_serves`).
+
+## Premise corrected in an existing pin
+
+`core_schema_types_answer_carries_no_schema_field_names` required `ObjectRecordFilterInput` in the
+port's `__schema.types` answer. That requirement is contradicted by the live reference (row above),
+so the entry became `FilterIs`, a type the reference does publish on core. No assertion was removed:
+the leg still requires five named types and still refuses `__Schema` field-name leakage.
+
+Still open, measured, not fixed here: that same list requires `User`, which the reference core does
+**not** publish. There is no `type-extra` leg in `rust/tools/api-surface-diff.py` (the type-name leg
+only scores reference types the port lacks: 32 `type-missing` rows closed in batches AK/AL), so the
+port's extra core types are invisible to the ledger. Adding that leg is a `rust/tools/**` change,
+owned by the auth lane under this brief, so it is reported rather than done.
+
+## The 3 rows this lane cannot close, and why
+
+`recordPermissions`, `createFileUpload`, `completeFileUpload` are refused by the reference core at
+validation, so port parity means refusing them on core too. The port's own shipped front reads all
+three from the core endpoint:
+
+- `front-app/src/record_merge.rs:30` (`RECORD_PERMISSIONS_QUERY`)
+- `front-core/src/file_upload.rs:13` and `:14` (`CREATE_FILE_UPLOAD_MUTATION`,
+  `COMPLETE_FILE_UPLOAD_MUTATION`), consumed at `:277`, `:293`, `:317`, `:339`
+- `front-core/src/query_builder.rs:298` (`search`), sent with `Endpoint::Core` at
+  `front-core/src/search.rs:57`
+
+Dropping the root before those callers move to `/metadata` is the regression the brief forbids. The
+three roots are already armed on the port's metadata plane (`metadata/api/service.rs:2364` matches
+`createFileUpload`/`completeFileUpload`), and the reference declares all three on metadata
+(`metadata/Query` 163 roots has `recordPermissions`, `metadata/Mutation` 309 has
+`createFileUpload` + `completeFileUpload`), so the closure path is a front repoint plus removing the
+`field_entry` publication, which needs `front-app/**` and the rest of `front-core/src/file_upload.rs`
+- neither is this lane's file.
+
+## Expectation stated before measuring
+
+For the folded tip, with `SYNC_UI_PARITY=0` and a redirected `OUT_DIR` on this lane's own port:
+
+- `op-extra` 4 -> **3** (the `SearchResultConnection!` row disappears; the other three stay).
+- ledger **29 -> 28 rows / 28 groups**, `measurementGaps` stays **0**, `dataDerived` stays **0**.
+- reference denominators unchanged: ops 534/534, args 1296/1296, dtoTypes 534/534.
+- port published roots `{'Query': 118, 'Mutation': 420}` -> `{'Query': 117, 'Mutation': 420}`.
+- **no** new `op-missing`, `op-unpublished`, `type-missing`, `arg-*` or `rest-*` row. The reference
+  publishes neither the root nor the types, so hiding them cannot open a `missing` leg, and
+  `op-unpublished` requires the reference to declare the root.
+- if the measurement lands anywhere else, that difference is the finding.
