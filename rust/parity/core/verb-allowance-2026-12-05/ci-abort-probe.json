@@ -1,0 +1,264 @@
+{
+ "capturedAt": 1796438491,
+ "target": "http://127.0.0.1:3001",
+ "legs": {
+  "core/abortFileUpload": {
+   "shape": "errors",
+   "topKeys": [
+    "errors"
+   ],
+   "dataKeys": [],
+   "messages": [
+    "Cannot query field \"abortFileUpload\" on type \"Mutation\"."
+   ],
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "http": 200,
+   "bytes": 174,
+   "query": "mutation { abortFileUpload(fileId: \"no-such-id\") }"
+  },
+  "core/abortFileUpload-argless": {
+   "shape": "errors",
+   "topKeys": [
+    "errors"
+   ],
+   "dataKeys": [],
+   "messages": [
+    "Cannot query field \"abortFileUpload\" on type \"Mutation\"."
+   ],
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "http": 200,
+   "bytes": 174,
+   "query": "mutation { abortFileUpload }"
+  },
+  "core/createFileUpload": {
+   "shape": "errors",
+   "topKeys": [
+    "errors"
+   ],
+   "dataKeys": [],
+   "messages": [
+    "Cannot query field \"createFileUpload\" on type \"Mutation\"."
+   ],
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "http": 200,
+   "bytes": 175,
+   "query": "mutation { createFileUpload(filename: \"x\", size: 1, fileFolder: ATTACHMENTS) }"
+  },
+  "core/completeFileUpload": {
+   "shape": "errors",
+   "topKeys": [
+    "errors"
+   ],
+   "dataKeys": [],
+   "messages": [
+    "Cannot query field \"completeFileUpload\" on type \"Mutation\"."
+   ],
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "http": 200,
+   "bytes": 177,
+   "query": "mutation { completeFileUpload(fileId: \"no-such-id\") }"
+  },
+  "core/deleteFileUpload": {
+   "shape": "errors",
+   "topKeys": [
+    "errors"
+   ],
+   "dataKeys": [],
+   "messages": [
+    "Cannot query field \"deleteFileUpload\" on type \"Mutation\"."
+   ],
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "http": 200,
+   "bytes": 175,
+   "query": "mutation { deleteFileUpload(fileId: \"no-such-id\") }"
+  },
+  "core/uploadFile": {
+   "shape": "errors",
+   "topKeys": [
+    "errors"
+   ],
+   "dataKeys": [],
+   "messages": [
+    "Cannot query field \"uploadFile\" on type \"Mutation\"."
+   ],
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "http": 200,
+   "bytes": 169,
+   "query": "mutation { uploadFile }"
+  },
+  "core/fileUploadRoot": {
+   "shape": "errors",
+   "topKeys": [
+    "errors"
+   ],
+   "dataKeys": [],
+   "messages": [
+    "Cannot query field \"fileUploads\" on type \"Query\"."
+   ],
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "http": 200,
+   "bytes": 166,
+   "query": "query { fileUploads { __typename } }"
+  },
+  "core/abortFileUpload-select": {
+   "shape": "errors",
+   "topKeys": [
+    "errors"
+   ],
+   "dataKeys": [],
+   "messages": [
+    "Cannot query field \"abortFileUpload\" on type \"Mutation\"."
+   ],
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "http": 200,
+   "bytes": 174,
+   "query": "mutation { abortFileUpload(fileId: \"x\") { __typename } }"
+  },
+  "metadata/abortFileUpload": {
+   "shape": "errors",
+   "topKeys": [
+    "errors"
+   ],
+   "dataKeys": [],
+   "messages": [
+    "Cannot query field \"abortFileUpload\" on type \"Mutation\". Did you mean \"createFileUpload\" or \"completeFileUpload\"?"
+   ],
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "http": 200,
+   "bytes": 235,
+   "query": "mutation { abortFileUpload(fileId: \"no-such-id\") }"
+  },
+  "metadata/abortFileUpload-argless": {
+   "shape": "errors",
+   "topKeys": [
+    "errors"
+   ],
+   "dataKeys": [],
+   "messages": [
+    "Cannot query field \"abortFileUpload\" on type \"Mutation\". Did you mean \"createFileUpload\" or \"completeFileUpload\"?"
+   ],
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "http": 200,
+   "bytes": 235,
+   "query": "mutation { abortFileUpload }"
+  },
+  "metadata/createFileUpload": {
+   "shape": "errors",
+   "topKeys": [
+    "errors"
+   ],
+   "dataKeys": [],
+   "messages": [
+    "Field \"createFileUpload\" of type \"FileUploadTarget!\" must have a selection of subfields. Did you mean \"createFileUpload { ... }\"?",
+    "Value \"ATTACHMENTS\" does not exist in \"FileFolder\" enum."
+   ],
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED",
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "http": 200,
+   "bytes": 411,
+   "query": "mutation { createFileUpload(filename: \"x\", size: 1, fileFolder: ATTACHMENTS) }"
+  },
+  "metadata/completeFileUpload": {
+   "shape": "errors",
+   "topKeys": [
+    "errors"
+   ],
+   "dataKeys": [],
+   "messages": [
+    "Field \"completeFileUpload\" of type \"FileWithSignedUrl!\" must have a selection of subfields. Did you mean \"completeFileUpload { ... }\"?"
+   ],
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "http": 200,
+   "bytes": 254,
+   "query": "mutation { completeFileUpload(fileId: \"no-such-id\") }"
+  },
+  "metadata/deleteFileUpload": {
+   "shape": "errors",
+   "topKeys": [
+    "errors"
+   ],
+   "dataKeys": [],
+   "messages": [
+    "Cannot query field \"deleteFileUpload\" on type \"Mutation\". Did you mean \"completeFileUpload\", \"createFileUpload\", \"deleteViewField\", \"deleteViewGroup\", or \"deleteViewSort\"?"
+   ],
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "http": 200,
+   "bytes": 299,
+   "query": "mutation { deleteFileUpload(fileId: \"no-such-id\") }"
+  },
+  "metadata/uploadFile": {
+   "shape": "errors",
+   "topKeys": [
+    "errors"
+   ],
+   "dataKeys": [],
+   "messages": [
+    "Cannot query field \"uploadFile\" on type \"Mutation\"."
+   ],
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "http": 200,
+   "bytes": 169,
+   "query": "mutation { uploadFile }"
+  },
+  "metadata/fileUploadRoot": {
+   "shape": "errors",
+   "topKeys": [
+    "errors"
+   ],
+   "dataKeys": [],
+   "messages": [
+    "Cannot query field \"fileUploads\" on type \"Query\". Did you mean \"fields\"?"
+   ],
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "http": 200,
+   "bytes": 191,
+   "query": "query { fileUploads { __typename } }"
+  },
+  "metadata/abortFileUpload-select": {
+   "shape": "errors",
+   "topKeys": [
+    "errors"
+   ],
+   "dataKeys": [],
+   "messages": [
+    "Cannot query field \"abortFileUpload\" on type \"Mutation\". Did you mean \"createFileUpload\" or \"completeFileUpload\"?"
+   ],
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "http": 200,
+   "bytes": 235,
+   "query": "mutation { abortFileUpload(fileId: \"x\") { __typename } }"
+  }
+ }
+}

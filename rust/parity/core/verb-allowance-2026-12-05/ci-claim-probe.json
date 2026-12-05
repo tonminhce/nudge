@@ -1,0 +1,252 @@
+{
+ "capturedAt": 1796438687,
+ "legs": {
+  "destroy-person-noargs": {
+   "query": "mutation{ destroyPerson }",
+   "verbs": {
+    "POST": {
+     "http": 200,
+     "bytes": 211,
+     "writer": "engine",
+     "allow": null,
+     "message": "Missing required argument: \"id\" (UUID)"
+    },
+    "PUT": {
+     "http": 200,
+     "bytes": 211,
+     "writer": "engine",
+     "allow": null,
+     "message": "Missing required argument: \"id\" (UUID)"
+    }
+   }
+  },
+  "update-person-noargs": {
+   "query": "mutation{ updateOnePerson { id } }",
+   "verbs": {
+    "POST": {
+     "http": 200,
+     "bytes": 174,
+     "writer": "framework",
+     "allow": null,
+     "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+    },
+    "PUT": {
+     "http": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "message": "GraphQL only supports GET and POST requests."
+    }
+   }
+  },
+  "update-person-empty-data": {
+   "query": "mutation{ updateOnePerson(data:{}){ id } }",
+   "verbs": {
+    "POST": {
+     "http": 200,
+     "bytes": 174,
+     "writer": "framework",
+     "allow": null,
+     "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+    },
+    "PUT": {
+     "http": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "message": "GraphQL only supports GET and POST requests."
+    }
+   }
+  },
+  "create-person-noargs": {
+   "query": "mutation{ createOnePerson { id } }",
+   "verbs": {
+    "POST": {
+     "http": 200,
+     "bytes": 174,
+     "writer": "framework",
+     "allow": null,
+     "message": "Cannot query field \"createOnePerson\" on type \"Mutation\"."
+    },
+    "PUT": {
+     "http": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "message": "GraphQL only supports GET and POST requests."
+    }
+   }
+  },
+  "create-person-empty-input": {
+   "query": "mutation{ createOnePerson(input:{}){ id } }",
+   "verbs": {
+    "POST": {
+     "http": 200,
+     "bytes": 174,
+     "writer": "framework",
+     "allow": null,
+     "message": "Cannot query field \"createOnePerson\" on type \"Mutation\"."
+    },
+    "PUT": {
+     "http": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "message": "GraphQL only supports GET and POST requests."
+    }
+   }
+  },
+  "person-one": {
+   "query": "query{ person(id:\"00000000-0000-0000-0000-000000000000\"){ id } }",
+   "verbs": {
+    "POST": {
+     "http": 200,
+     "bytes": 188,
+     "writer": "engine",
+     "allow": null,
+     "message": "Argument not allowed: id"
+    },
+    "PUT": {
+     "http": 200,
+     "bytes": 188,
+     "writer": "engine",
+     "allow": null,
+     "message": "Argument not allowed: id"
+    }
+   }
+  },
+  "search-root": {
+   "query": "query{ search { id } }",
+   "verbs": {
+    "POST": {
+     "http": 200,
+     "bytes": 566,
+     "writer": "framework",
+     "allow": null,
+     "message": "Cannot query field \"id\" on type \"SearchResultConnection\"."
+    },
+    "PUT": {
+     "http": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "message": "GraphQL only supports GET and POST requests."
+    }
+   }
+  },
+  "type-introspection": {
+   "query": "query{ __type(name:\"Query\"){ name } }",
+   "verbs": {
+    "POST": {
+     "http": 200,
+     "bytes": 36,
+     "writer": "engine",
+     "allow": null,
+     "message": "{\"data\": {\"__type\": {\"name\": \"Query\"}}}"
+    },
+    "PUT": {
+     "http": 200,
+     "bytes": 36,
+     "writer": "engine",
+     "allow": null,
+     "message": "{\"data\": {\"__type\": {\"name\": \"Query\"}}}"
+    }
+   }
+  },
+  "schema-introspection": {
+   "query": "query{ __schema { mutationType { name } } }",
+   "verbs": {
+    "POST": {
+     "http": 200,
+     "bytes": 58,
+     "writer": "engine",
+     "allow": null,
+     "message": "{\"data\": {\"__schema\": {\"mutationType\": {\"name\": \"Mutation\"}}}}"
+    },
+    "PUT": {
+     "http": 200,
+     "bytes": 58,
+     "writer": "engine",
+     "allow": null,
+     "message": "{\"data\": {\"__schema\": {\"mutationType\": {\"name\": \"Mutation\"}}}}"
+    }
+   }
+  },
+  "record-and-extra": {
+   "query": "query{ people { totalCount } currentWorkspace { id } }",
+   "verbs": {
+    "POST": {
+     "http": 200,
+     "bytes": 155,
+     "writer": "engine",
+     "allow": null,
+     "message": "This query cannot be executed as a single request. Please split it into separate queries."
+    },
+    "PUT": {
+     "http": 200,
+     "bytes": 155,
+     "writer": "engine",
+     "allow": null,
+     "message": "This query cannot be executed as a single request. Please split it into separate queries."
+    }
+   }
+  },
+  "record-and-unknown": {
+   "query": "query{ people { totalCount } zzzUnknown { id } }",
+   "verbs": {
+    "POST": {
+     "http": 200,
+     "bytes": 155,
+     "writer": "engine",
+     "allow": null,
+     "message": "This query cannot be executed as a single request. Please split it into separate queries."
+    },
+    "PUT": {
+     "http": 200,
+     "bytes": 155,
+     "writer": "engine",
+     "allow": null,
+     "message": "This query cannot be executed as a single request. Please split it into separate queries."
+    }
+   }
+  },
+  "typename-in-alias": {
+   "query": "query{ t: __typename }",
+   "verbs": {
+    "POST": {
+     "http": 200,
+     "bytes": 22,
+     "writer": "framework",
+     "allow": null,
+     "message": "{\"data\": {\"t\": \"Query\"}}"
+    },
+    "PUT": {
+     "http": 405,
+     "bytes": 107,
+     "writer": "framework",
+     "allow": "GET, POST",
+     "message": "GraphQL only supports GET and POST requests."
+    }
+   }
+  },
+  "alias-record": {
+   "query": "query{ p: people { totalCount } }",
+   "verbs": {
+    "POST": {
+     "http": 200,
+     "bytes": 31,
+     "writer": "engine",
+     "allow": null,
+     "message": "{\"data\": {\"p\": {\"totalCount\": 1}}}"
+    },
+    "PUT": {
+     "http": 200,
+     "bytes": 31,
+     "writer": "engine",
+     "allow": null,
+     "message": "{\"data\": {\"p\": {\"totalCount\": 1}}}"
+    }
+   }
+  }
+ }
+}

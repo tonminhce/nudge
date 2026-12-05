@@ -1,0 +1,946 @@
+{
+ "capturedAt": 1796438606,
+ "target": "http://127.0.0.1:3001",
+ "legs": {
+  "core/currentWorkspace": {
+   "POST": {
+    "http": 200,
+    "bytes": 171,
+    "contentType": "application/json; charset=utf-8",
+    "allow": null,
+    "contentLength": "171",
+    "etag": null,
+    "message": "Cannot query field \"currentWorkspace\" on type \"Query\"."
+   },
+   "PUT": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "PATCH": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "DELETE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "TRACE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   }
+  },
+  "core/recordPermissions": {
+   "POST": {
+    "http": 200,
+    "bytes": 172,
+    "contentType": "application/json; charset=utf-8",
+    "allow": null,
+    "contentLength": "172",
+    "etag": null,
+    "message": "Cannot query field \"recordPermissions\" on type \"Query\"."
+   },
+   "PUT": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "PATCH": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "DELETE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "TRACE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   }
+  },
+  "core/coreWorkflows": {
+   "POST": {
+    "http": 200,
+    "bytes": 175,
+    "contentType": "application/json; charset=utf-8",
+    "allow": null,
+    "contentLength": "175",
+    "etag": null,
+    "message": "Cannot query field \"id\" on type \"CoreWorkflowConnection\"."
+   },
+   "PUT": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "PATCH": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "DELETE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "TRACE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   }
+  },
+  "core/answerToolCall": {
+   "POST": {
+    "http": 200,
+    "bytes": 803,
+    "contentType": "application/json; charset=utf-8",
+    "allow": null,
+    "contentLength": "803",
+    "etag": null,
+    "message": "Field \"answerToolCall\" of type \"AnswerToolCallResult!\" must have a selection of subfields. Did you mean \"answerToolCall { ... }\"?"
+   },
+   "PUT": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "PATCH": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "DELETE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "TRACE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   }
+  },
+  "core/createFileUpload": {
+   "POST": {
+    "http": 200,
+    "bytes": 175,
+    "contentType": "application/json; charset=utf-8",
+    "allow": null,
+    "contentLength": "175",
+    "etag": null,
+    "message": "Cannot query field \"createFileUpload\" on type \"Mutation\"."
+   },
+   "PUT": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "PATCH": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "DELETE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "TRACE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   }
+  },
+  "core/completeFileUpload": {
+   "POST": {
+    "http": 200,
+    "bytes": 177,
+    "contentType": "application/json; charset=utf-8",
+    "allow": null,
+    "contentLength": "177",
+    "etag": null,
+    "message": "Cannot query field \"completeFileUpload\" on type \"Mutation\"."
+   },
+   "PUT": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "PATCH": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "DELETE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "TRACE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   }
+  },
+  "core/abortFileUpload": {
+   "POST": {
+    "http": 200,
+    "bytes": 174,
+    "contentType": "application/json; charset=utf-8",
+    "allow": null,
+    "contentLength": "174",
+    "etag": null,
+    "message": "Cannot query field \"abortFileUpload\" on type \"Mutation\"."
+   },
+   "PUT": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "PATCH": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "DELETE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "TRACE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   }
+  },
+  "core/typename-only": {
+   "POST": {
+    "http": 200,
+    "bytes": 31,
+    "contentType": "application/json; charset=utf-8",
+    "allow": null,
+    "contentLength": "31",
+    "etag": null,
+    "message": "{\"data\": {\"__typename\": \"Query\"}}"
+   },
+   "PUT": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "PATCH": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "DELETE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "TRACE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   }
+  },
+  "core/unknown-root": {
+   "POST": {
+    "http": 200,
+    "bytes": 169,
+    "contentType": "application/json; charset=utf-8",
+    "allow": null,
+    "contentLength": "169",
+    "etag": null,
+    "message": "Cannot query field \"zzzUnknownRoot\" on type \"Query\"."
+   },
+   "PUT": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "PATCH": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "DELETE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "TRACE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   }
+  },
+  "core/record-root": {
+   "POST": {
+    "http": 200,
+    "bytes": 36,
+    "contentType": "application/json",
+    "allow": null,
+    "contentLength": null,
+    "etag": null,
+    "message": "{\"data\": {\"people\": {\"totalCount\": 1}}}"
+   },
+   "PUT": {
+    "http": 200,
+    "bytes": 36,
+    "contentType": "application/json",
+    "allow": null,
+    "contentLength": null,
+    "etag": null,
+    "message": "{\"data\": {\"people\": {\"totalCount\": 1}}}"
+   },
+   "PATCH": {
+    "http": 200,
+    "bytes": 36,
+    "contentType": "application/json",
+    "allow": null,
+    "contentLength": null,
+    "etag": null,
+    "message": "{\"data\": {\"people\": {\"totalCount\": 1}}}"
+   },
+   "DELETE": {
+    "http": 200,
+    "bytes": 36,
+    "contentType": "application/json",
+    "allow": null,
+    "contentLength": null,
+    "etag": null,
+    "message": "{\"data\": {\"people\": {\"totalCount\": 1}}}"
+   },
+   "TRACE": {
+    "http": 200,
+    "bytes": 36,
+    "contentType": "application/json",
+    "allow": null,
+    "contentLength": null,
+    "etag": null,
+    "message": "{\"data\": {\"people\": {\"totalCount\": 1}}}"
+   }
+  },
+  "metadata/currentWorkspace": {
+   "POST": {
+    "http": 200,
+    "bytes": 75,
+    "contentType": "application/json; charset=utf-8",
+    "allow": null,
+    "contentLength": "75",
+    "etag": null,
+    "message": "{\"data\": {\"currentWorkspace\": {\"id\": \"146e25fe-b7ca-4e0d-8e59-2c51e63d"
+   },
+   "PUT": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "PATCH": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "DELETE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "TRACE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   }
+  },
+  "metadata/recordPermissions": {
+   "POST": {
+    "http": 200,
+    "bytes": 397,
+    "contentType": "application/json; charset=utf-8",
+    "allow": null,
+    "contentLength": "397",
+    "etag": null,
+    "message": "Cannot query field \"id\" on type \"RecordPermissionsResult\"."
+   },
+   "PUT": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "PATCH": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "DELETE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "TRACE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   }
+  },
+  "metadata/coreWorkflows": {
+   "POST": {
+    "http": 200,
+    "bytes": 168,
+    "contentType": "application/json; charset=utf-8",
+    "allow": null,
+    "contentLength": "168",
+    "etag": null,
+    "message": "Cannot query field \"coreWorkflows\" on type \"Query\"."
+   },
+   "PUT": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "PATCH": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "DELETE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "TRACE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   }
+  },
+  "metadata/answerToolCall": {
+   "POST": {
+    "http": 200,
+    "bytes": 173,
+    "contentType": "application/json; charset=utf-8",
+    "allow": null,
+    "contentLength": "173",
+    "etag": null,
+    "message": "Cannot query field \"answerToolCall\" on type \"Mutation\"."
+   },
+   "PUT": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "PATCH": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "DELETE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "TRACE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   }
+  },
+  "metadata/createFileUpload": {
+   "POST": {
+    "http": 200,
+    "bytes": 337,
+    "contentType": "application/json; charset=utf-8",
+    "allow": null,
+    "contentLength": "337",
+    "etag": null,
+    "message": "Value \"ATTACHMENTS\" does not exist in \"FileFolder\" enum."
+   },
+   "PUT": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "PATCH": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "DELETE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "TRACE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   }
+  },
+  "metadata/completeFileUpload": {
+   "POST": {
+    "http": 200,
+    "bytes": 212,
+    "contentType": "application/json; charset=utf-8",
+    "allow": null,
+    "contentLength": "212",
+    "etag": null,
+    "message": "Entity performing the request does not have permission"
+   },
+   "PUT": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "PATCH": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "DELETE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "TRACE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   }
+  },
+  "metadata/abortFileUpload": {
+   "POST": {
+    "http": 200,
+    "bytes": 235,
+    "contentType": "application/json; charset=utf-8",
+    "allow": null,
+    "contentLength": "235",
+    "etag": null,
+    "message": "Cannot query field \"abortFileUpload\" on type \"Mutation\". Did you mean \"createFileUpload\" or \"completeFileUpload\"?"
+   },
+   "PUT": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "PATCH": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "DELETE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "TRACE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   }
+  },
+  "metadata/typename-only": {
+   "POST": {
+    "http": 200,
+    "bytes": 31,
+    "contentType": "application/json; charset=utf-8",
+    "allow": null,
+    "contentLength": "31",
+    "etag": null,
+    "message": "{\"data\": {\"__typename\": \"Query\"}}"
+   },
+   "PUT": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "PATCH": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "DELETE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "TRACE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   }
+  },
+  "metadata/unknown-root": {
+   "POST": {
+    "http": 200,
+    "bytes": 169,
+    "contentType": "application/json; charset=utf-8",
+    "allow": null,
+    "contentLength": "169",
+    "etag": null,
+    "message": "Cannot query field \"zzzUnknownRoot\" on type \"Query\"."
+   },
+   "PUT": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "PATCH": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "DELETE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "TRACE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   }
+  },
+  "metadata/record-root": {
+   "POST": {
+    "http": 200,
+    "bytes": 161,
+    "contentType": "application/json; charset=utf-8",
+    "allow": null,
+    "contentLength": "161",
+    "etag": null,
+    "message": "Cannot query field \"people\" on type \"Query\"."
+   },
+   "PUT": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "PATCH": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "DELETE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   },
+   "TRACE": {
+    "http": 405,
+    "bytes": 107,
+    "contentType": "application/json; charset=utf-8",
+    "allow": "GET, POST",
+    "contentLength": "107",
+    "etag": null,
+    "message": "GraphQL only supports GET and POST requests."
+   }
+  }
+ }
+}

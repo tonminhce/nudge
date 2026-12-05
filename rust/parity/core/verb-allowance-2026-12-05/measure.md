@@ -1,0 +1,293 @@
+# Core-plane verb allowance and the assigned core rows (lane `83964a70…`, 2026-12-05)
+
+All legs were run against the running reference `http://127.0.0.1:3001` (container `twenty-ref`,
+`Host` rewritten by the differ's `loopback()` rule). Nothing was written to the reference and
+`twenty_ref` was never mutated: every leg is either a read document or a mutation the reference refuses
+before it executes — on core the upload and One-style mutation names do not exist
+(`Cannot query field …`), and on metadata they fail their own validation, as the captured messages show
+(`Value "ATTACHMENTS" does not exist in "FileFolder" enum.`,
+`Field "createFileUpload" of type "FileUploadTarget!" must have a selection of subfields`,
+`Entity performing the request does not have permission` for `completeFileUpload`). The row counts in
+the captured bodies confirm it: `people.totalCount` reads `1` and `companies.totalCount` reads `2` in
+every one of the twelve artifacts, from the first capture to the last. The lane token in
+`/tmp/ci-ref-token.json` was minted by this lane from `/tmp/ref-token-creds.json` so the ledger
+instrument's aged token stayed untouched.
+
+Instruments in this directory, each writing a `*.json` artifact of the same name (`python3 <script>.py`,
+the verb probes take an optional port argument): `ci-method-matrix.py` (verb/frame matrix),
+`ci-method-sweep.py` (two-pass determinism), `ci-engine-split.py` (the 12-document verb table),
+`ci-method-threshold.py` (body-size discriminator), `ci-verb-extra.py` (empty/no/bad body,
+HEAD/OPTIONS/TRACE/FROB), `ci-verb-order.py` (guard ordering against auth, media type, parse),
+`ci-extras-verbs.py` (the seven port-only core roots across five verbs on both planes),
+`ci-claim-probe.py` (which roots the reference engine claims), `ci-abort-probe.py` (upload-family root
+existence per plane), `ci-probe-abort.py` (`ci-ref-census.json`, the two-plane root census),
+`ci-288-probe.py`, `ci-290-probe.py`.
+
+## The verb contract the reference actually implements
+
+`query/entry/graphql.rs::graphql_any_endpoint` used to refuse any verb other than GET/POST before it
+looked at the document. The reference does not do that: on the core plane the refusal lives in the
+framework handler that answers schema-level refusals, so a document the core engine serves runs on
+PUT, PATCH, DELETE and TRACE exactly as it does on POST, and only a framework-answered leg gets
+`405 / 107 bytes / allow: GET, POST`.
+
+```
+### A. reference core /graphql - 12 documents x 4 verbs, signed
+leg                        bytes  POST          PUT           PATCH         DELETE
+core/record-root           43     200/36/e      200/36/e      200/36/e      200/36/e
+core/record-root-other     46     200/39/e      200/39/e      200/39/e      200/39/e
+core/record-root-args      51     200/36/e      200/36/e      200/36/e      200/36/e
+core/typename-only         32     200/31/f      405/107/f     405/107/f     405/107/f
+core/unknown-root          43     200/169/f     405/107/f     405/107/f     405/107/f
+core/record-plus-typename  54     200/155/e     200/155/e     200/155/e     200/155/e
+core/typename-then-record  54     200/155/e     200/155/e     200/155/e     200/155/e
+core/record-bad-arg-type   55     200/208/e     200/208/e     200/208/e     200/208/e
+core/record-missing-arg    46     200/172/f     405/107/f     405/107/f     405/107/f
+core/mutation-missing-args 38     200/211/e     200/211/e     200/211/e     200/211/e
+core/metadata-root-on-core 70     200/162/f     405/107/f     405/107/f     405/107/f
+core/introspection-on-core 53     200/52/e      200/52/e      200/52/e      200/52/e
+```
+
+`/metadata` is the opposite: all twelve documents are framework-answered there (`…/f`), so every
+non-GET/POST verb reads `405 / 107` unconditionally — the plane the port already matches.
+
+The discriminator is not body size, not the media type, not the operation kind: `ci-method-threshold.py`
+shows a 135-byte `__typename` body still answering `405` while a 38-byte `people` body executes, and
+`ci-method-sweep.py` captured the whole 25-leg matrix twice in opposite order with
+`passDisagreements: []`, so the split is deterministic. The split is which handler answers: the core
+engine route (it ignores the HTTP method) versus the GraphQL framework handler (it enforces it).
+
+`ci-claim-probe.py` pins down what the engine route claims, one root at a time:
+
+```
+destroy-person-noargs     POST 200/211 engine   Missing required argument: "id" (UUID)
+destroy-person-noargs     PUT  200/211 engine
+person-one                POST 200/188 engine   Argument not allowed: id
+person-one                PUT  200/188 engine
+alias-record              POST 200/31  engine   {"data": {"p": {"totalCount": 1}}}
+alias-record              PUT  200/31  engine
+type-introspection        POST 200/36  engine   {"data": {"__type": {"name": "Query"}}}
+type-introspection        PUT  200/36  engine
+schema-introspection      POST 200/58  engine   {"data": {"__schema": {"mutationType": {"name": "Mutation"}}}}
+schema-introspection      PUT  200/58  engine
+record-and-extra          POST 200/155 engine   This query cannot be executed as a single request…
+record-and-extra          PUT  200/155 engine
+record-and-unknown        POST 200/155 engine   This query cannot be executed as a single request…
+record-and-unknown        PUT  200/155 engine
+update-person-noargs      POST 200/174 framework Cannot query field "updateOnePerson" on type "Mutation".
+update-person-noargs      PUT  405/107 framework allow=GET, POST
+update-person-empty-data  POST 200/174 framework Cannot query field "updateOnePerson" on type "Mutation".
+create-person-noargs      POST 200/174 framework Cannot query field "createOnePerson" on type "Mutation".
+search-root               POST 200/566 framework Cannot query field "id" on type "SearchResultConnection".
+search-root               PUT  405/107 framework allow=GET, POST
+typename-in-alias         POST 200/22  framework {"data": {"t": "Query"}}
+typename-in-alias         PUT  405/107 framework allow=GET, POST
+```
+
+So the engine claims a record resolver root (`people`, `person`, `destroyPerson`, aliased or not) and
+the `__schema`/`__type` introspection roots, and it claims them even when it then raises an argument
+error. `search` is a real root on the reference core plane but the framework serves it, so it carries
+the allowance; so does the aliased `__typename`; so do the One-style mutation names, which the
+reference does not declare at all (its record mutations are `destroyPerson`/`person`/`people`, matching
+the port's own resolver names at `query/entry/schema.rs:1885`-`:1901`, where the One-style names are
+already pinned as refused roots at `query/entry/graphql.rs:13725`).
+
+`ci-extras-verbs.py` covers the seven roots the port serves on its core plane but the reference does
+not declare there, all signed, on five verbs:
+
+```
+currentWorkspace    POST 200/171 f   PUT/PATCH/DELETE/TRACE 405/107 f allow=GET, POST
+recordPermissions   POST 200/172 f   PUT/PATCH/DELETE/TRACE 405/107 f allow=GET, POST
+coreWorkflows       POST 200/175 f   PUT/PATCH/DELETE/TRACE 405/107 f allow=GET, POST
+answerToolCall      POST 200/803 f   PUT/PATCH/DELETE/TRACE 405/107 f allow=GET, POST
+createFileUpload    POST 200/175 f   PUT/PATCH/DELETE/TRACE 405/107 f allow=GET, POST
+completeFileUpload  POST 200/177 f   PUT/PATCH/DELETE/TRACE 405/107 f allow=GET, POST
+abortFileUpload     POST 200/174 f   PUT/PATCH/DELETE/TRACE 405/107 f allow=GET, POST
+typename-only       POST 200/31  f   PUT/PATCH/DELETE/TRACE 405/107 f allow=GET, POST
+unknown-root        POST 200/169 f   PUT/PATCH/DELETE/TRACE 405/107 f allow=GET, POST
+record-root         POST 200/36  e   PUT/PATCH/DELETE/TRACE 200/36  e (identical body)
+```
+
+The same roots on `/metadata`, where `currentWorkspace`, `createFileUpload`, `completeFileUpload`,
+`coreWorkflows`-adjacent and `recordPermissions` do exist, are framework-answered too: every verb but
+GET/POST reads `405 / 107 / allow: GET, POST` there. `ci-abort-probe.py` adds the root-existence
+legs: on core every upload-family name answers `Cannot query field "…" on type "Mutation"`, while on
+metadata `createFileUpload` and `completeFileUpload` exist (they answer `Field "…" of type
+"FileUploadTarget!" must have a selection of subfields`) and `abortFileUpload` does not
+(`Did you mean "createFileUpload" or "c…`).
+
+```
+### C. reference guard ordering, core first then metadata
+core-PUT-empty-json        PUT     405  application/json; charset=utf-8    allow=GET, POST  GraphQL only supports GET and POST requests.
+core-PUT-no-body           PUT     405  application/json; charset=utf-8    allow=GET, POST  GraphQL only supports GET and POST requests.
+core-PUT-bad-json          PUT     400  application/json; charset=utf-8    allow=None       {"message":"Unexpected token 'n', \"not-json\" is not valid JSON"…}
+core-PUT-typename          PUT     405  application/json; charset=utf-8    allow=GET, POST
+core-PUT-record            PUT     200  application/json                   allow=None       {"data":{"people":{"totalCount":1}}}
+core-PUT-search-string     PUT     405  application/json; charset=utf-8    allow=GET, POST
+core-PUT-anon-record       PUT     200  application/json                   allow=None       {"errors":[{"message":"Authentication required"…
+core-HEAD-record           HEAD    200  application/json                   allow=None       (body stripped)
+core-TRACE-record          TRACE   200  application/json                   allow=None       {"data":{"people":{"totalCount":1}}}
+core-OPTIONS-record        OPTIONS 204  -                                  allow=None       (no content type)
+core-FROB-record           FROB    400  -                                  allow=None
+core-PUT-variables-shape   PUT     200  application/json                   allow=None       {"data":{"people":{"totalCount":1}}}
+core-PUT-subscription      PUT     405  application/json; charset=utf-8    allow=GET, POST
+core-PUT-typename-anon     PUT     200  application/json                   allow=None       Authentication required
+core-PUT-unknown-root-anon PUT     200  application/json                   allow=None       Authentication required
+core-PUT-empty-json-anon   PUT     200  application/json                   allow=None       Authentication required
+core-PUT-media-type        PUT     405  application/json; charset=utf-8    allow=GET, POST
+core-PATCH-record          PATCH   200  application/json                   allow=None       {"data":{"people":{"totalCount":1}}}
+core-PUT-mutation-shape    PUT     405  application/json; charset=utf-8    allow=GET, POST
+meta-PUT-empty-json        PUT     405  application/json; charset=utf-8    allow=GET, POST
+meta-HEAD-record           HEAD    405  application/json; charset=utf-8    allow=GET, POST
+```
+
+Ordering that follows from table C:
+
+1. authentication runs first and answers with the engine writer — an anonymous `PUT` of a `__typename`
+   or `{}` document gets `200 / Authentication required`, never `405`.
+2. the JSON body parse runs next — `PUT` with malformed `application/json` gets the transport's `400`
+   exception document, not the GraphQL `405`. An empty body passes the parse (it yields `{}`), which is
+   why `core-PUT-no-body` and `core-PUT-empty-json` land in the framework leg.
+3. the framework handler applies the verb allowance, which therefore beats its own media-type check
+   (`PUT` + `text/plain` is `405`, while `POST` + `text/plain` is `415`) and beats document parsing
+   (`PUT` with `{"query":"{"}` is `405`).
+4. a document the core engine recognises is executed regardless of verb, including `TRACE`; `HEAD`
+   reaches it too and the transport strips the body, and `OPTIONS` never reaches the plane at all
+   (`204`, no content type — the CORS layer, owned by `routes/**`).
+5. the reference parses an `application/x-www-form-urlencoded` body and executes it on any verb
+   (`PUT form-media` → `200/36` engine, byte-identical to POST), but a form body that the framework
+   refuses (`bogus=1`, empty, `query{__typename}`) is a framework leg → `405`.
+   `application/graphql` is not supported by the reference at all: even on POST it answers
+   `Cannot query field "people" on type "Query"`, so its non-POST legs are framework → `405`.
+
+## Port change
+
+`query/entry/graphql.rs` now decides the refusal per answering layer instead of per route.
+`graphql_any_endpoint` stopped refusing verbs, and `execute_graphql` carries
+`verb_guarded = method != POST && method != GET` into the framework-answer sites only — the
+`application/graphql` leg, the empty-`application/json`-body leg, the form-parse refusal, the
+unsupported media type, the query-less refusal, the string-parameter refusal, the document parse
+failure, the operation-selection failure, the subscription leg, the `GRAPHQL_VALIDATION_FAILED` family
+inside `core_validation_errors`, and the three dispatch arms:
+
+- `RootClassification::Core` refuses after the multi-root `has_workspace_field` refusal, because the
+  reference's framework answers every root in that class on its core plane — the seven extras of
+  `CORE_ROOT_FIELDS` (`graphql.rs:3930`-`:3939`) included, each measured above.
+- `RootClassification::Workspace` refuses unless `engine_served`, which keeps `search` on the
+  framework side: the reference serves `search` from its framework handler, so the root carries the
+  allowance even though the port routes it through `execute_workspace`.
+- `RootClassification::Introspection` refuses unless `engine_served`, so a bare or aliased
+  `__typename` leg keeps the allowance while `__schema`/`__type` execute.
+
+`engine_root` (next to `has_workspace_field`) is the predicate behind `engine_served`: an engine root
+is a `Workspace` root other than `search`, or `__schema`/`__type`; a `Core` root is never engine-served.
+The engine sites themselves — `execute_workspace`, `core_operation`, the multi-root refusal — keep
+answering on every verb, so PUT/PATCH/DELETE/TRACE return exactly what POST returns for the documents
+of table A, and POST/GET behaviour is unchanged on every site except that an empty
+`application/json` body on a non-POST verb now answers `405` instead of falling into the body-parse
+refusal.
+
+Pin: `the_core_plane_applies_the_verb_allowance_only_where_the_reference_framework_answers`
+(`query/entry/graphql.rs:12597`). Its legs are the documents of table A, table C and the two probes
+above verbatim: 14 engine legs assert that PUT/PATCH/DELETE/TRACE answer byte-for-byte what POST
+answers and declare no allowance, and 25 framework legs assert
+`(405, "GET, POST", the 107-byte allowance document)`; three more legs cover a record document served
+from the URI query string with an empty body.
+
+**Status of that pin at capture time: not yet executed.** `memory_pressure` read 43-44% free with
+111 MiB unused and 3.9 GiB of swap already committed, and the brief says to defer the compile below
+45%; `cargo fmt --all --check` is rc 0 (rustfmt parsed the file) and no `cargo`/gate process was
+alive. Verification legs to run when the machine has headroom, in this order:
+
+```sh
+export CARGO_TARGET_DIR=/tmp/nudge-target-core-introspection
+cargo test -p nudge-server --lib -- query::entry::graphql::tests::the_core_plane_applies_the_verb_allowance_only_where_the_reference_framework_answers -- --exact
+cargo test -p nudge-server --lib -- query::entry::graphql::tests::a_refused_core_request_keeps_the_reference_frame_for_its_leg -- --exact
+cargo clippy -j 2 -p nudge-server --all-targets -- -D warnings
+```
+
+Each leg is judged by its `running 1 test` / `test result:` line, never by the exit code.
+
+## Assigned rows, measured today
+
+**Target 1 — the `Boolean!` op-extra row the ledger anchors at `query/entry/graphql.rs:3870` on
+`233d080c` (`abortFileUpload`, which sits at `:3936`/`:4012`/`:5419` after this lane's edit).**
+The reference has no counterpart on either plane, measured directly rather than from a root list:
+`abortFileUpload` answers `Cannot query field "abortFileUpload" on type "Mutation"` on core
+(`200/174`, framework writer) and the same refusal with suggestions on metadata, and so do
+`createFileUpload`, `completeFileUpload`, `deleteFileUpload` and `uploadFile` on core. Metadata is the
+plane that declares the family — `createFileUpload` (`FileUploadTarget!`) and `completeFileUpload`
+(`FileWithSignedUrl!`) exist there and answer `must have a selection of subfields`, alongside the other
+seven upload names in `ci-ref-census.json`: `completeAppTarballUpload`,
+`completeApplicationFileUploads`, `completeNewWorkspaceLogoUpload`, `completeWorkspaceLogoUpload`,
+`completeWorkspaceMemberProfilePictureUpload`, `createApplicationFileUploads`,
+`createNewWorkspaceLogoUpload`. No plane declares a root matching `abort`.
+So the root is genuinely port-only and cannot be closed by matching a reference shape. Dropping it
+breaks a shipped caller in another lane's file: `front-core/src/file_upload.rs:16` sends
+`mutation AbortFileUpload($fileId: String!) { abortFileUpload(fileId: $fileId) }`, and the file already
+carries three pins (`graphql.rs:7972`, `:9820`, plus `:6948`/`:7138` for the resolver semantics).
+Not closable inside `query/entry/**`; needs either the front caller removed or the row kept as
+port-only-by-decision.
+
+Caveat for anyone reusing `ci-ref-census.json`: its `queryRootNames`/`mutationRootNames` lists
+(core 116/418, metadata 162/299) under-count the reference's real roots. On core, `search` answers
+`Cannot query field "id" on type "SearchResultConnection"`, `coreWorkflows` answers
+`Cannot query field "id" on type "CoreWorkflowConnection"` and `answerToolCall` answers
+`Field "answerToolCall" of type "AnswerToolCallResult!" must have a selection of subfields` — all three
+are absent from the census lists, and `person`/`destroyPerson` execute on the engine route. Every
+absence claim in this document therefore rests on the live refusal legs of `ci-abort-probe.py` and
+`ci-claim-probe.py`, not on the census.
+
+**#288 — an Int argument position.** Two families, both already pinned on this tip, and both
+re-measured against the live reference today:
+
+```
+### E. reference today
+core-first-float       200 ['BAD_USER_INPUT']              invalid input syntax for type bigint: "2.5"
+core-first-float-225   200 ['BAD_USER_INPUT']              invalid input syntax for type bigint: "3.25"
+core-first-string      200 ['BAD_USER_INPUT']              Invalid argument: "first" must be a number
+core-first-bool        200 ['BAD_USER_INPUT']              Invalid argument: "first" must be a number
+core-first-neg         200 ['BAD_USER_INPUT']              First argument must be non-negative
+core-first-float-10    200 ok
+core-first-array       200 ['BAD_USER_INPUT']              Invalid argument: "first" must be a number
+meta-schema-float      200 ['GRAPHQL_VALIDATION_FAILED']   Int cannot represent non-integer value: 1.5
+```
+
+The core plane does not coerce: `first: 1.5` reaches SQL as `first + 1` and the reference leaks
+`invalid input syntax for type bigint: "2.5"`, which the port already models at
+`graphql.rs:1848` with the `+1` rule pinned at `graphql.rs:9663`. The scalar-coercion message
+`Int cannot represent non-integer value: 1.5` is the metadata-plane/`paging` contract, pinned for the
+core argument positions at `graphql.rs:9747` over `non_integer_argument` at `graphql.rs:3813`.
+Both families are therefore measured two-sided today; no code change is pending for #288.
+
+**#289 — `createFileUpload` on core.** Same census: the reference declares it on `/metadata` returning
+`FileUploadTarget!`, never on `/graphql` (measured above). The port declares it in `CORE_ROOT_FIELDS`
+(`graphql.rs:3930`-`:3939`) and keeps it because `rust/crates/front-core/src/file_upload.rs:13/:14/:16`
+send the three mutations and `:286/:302/:319` read the three response keys;
+`the_file_upload_core_roots_stay_served_because_the_shipped_front_caller_reads_them`
+(`graphql.rs:9899`) pins that decision. Closing the row means moving the three roots to the metadata
+plane, which is `metadata/api/**` (meta-converge lane) plus the front caller — outside this lane.
+
+**#290 — a scalar operand on a composite filter field.** Closed and pinned, but in
+`query/filter/model.rs`, not in the entry file. The reference answers the composite sub-field message
+today, and the port pins the identical literal:
+
+```
+### F. reference core, today
+name-scalar                Sub field "0" not found for composite type: FULL_NAME. Available sub fields: firstName, lastName.
+company-scalar             Cannot filter by relation field "company": use "companyId" instead
+id-scalar                  Filter value for field "id" must be an object
+createdAt-scalar           Filter value for field "createdAt" must be an object
+bogus-scalar               Object person doesn't have any "bogusZz" field. Filter keys must be field names or and/or/not…
+```
+
+Port side: `query/filter/model.rs:275` builds the composite message, `:265` the unknown-field message,
+`:285` the relation message, and `filter_tree_walk_reports_the_captured_errors` (`:1304`) pins
+`composite_scalar_operand`, `composite_multi_char_scalar` and `composite_list_operand` against the
+literal strings above. The fix the row describes is present; a lane that wants it re-attributed needs
+`query/filter/**`, which is outside this lane's ownership.
+
+**#283 — remaining core-schema shape divergences.** The published ledger on `233d080c` carries one
+`introspection` row anchored at `metadata/api/selection.rs:12697`, i.e. the metadata plane
+(meta-converge lane). Core coverage legs read 100%, and `feature/meta-converge-2` is at `74614cfd`
+actively measuring `__schema`, so this lane stays out of those files.

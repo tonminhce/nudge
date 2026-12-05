@@ -110,9 +110,6 @@ async fn graphql_any_endpoint(state: State<AppState>, request: Request) -> Respo
     if request.method() == Method::GET {
         return graphql_read_request(state, request).await;
     }
-    if request.method() != Method::POST {
-        return method_refusal_response();
-    }
     graphql_endpoint(state, request).await
 }
 
@@ -189,6 +186,8 @@ async fn execute_graphql(
     body_kind: RequestBodyKind,
 ) -> Response {
     let (mut parts, body) = request.into_parts();
+    let verb_guarded = parts.method != Method::POST && parts.method != Method::GET;
+    let verb_refusal = || verb_guarded.then(method_refusal_response);
     let auth = match AuthContext::from_request_parts(&mut parts, &state).await {
         Ok(context) => context,
         Err(error) => return transport_refusal_response(&[auth_error(&error)]),
@@ -242,6 +241,9 @@ async fn execute_graphql(
         };
 
         if content_type == GRAPHQL_MEDIA_TYPE {
+            if let Some(refusal) = verb_refusal() {
+                return refusal;
+            }
             query_parameters.query = Some(String::from_utf8_lossy(&bytes).to_string());
         } else if content_type == JSON_MEDIA_TYPE {
             let parsed: Result<GraphqlRequestBody, _> = serde_json::from_slice(&bytes);
@@ -249,20 +251,33 @@ async fn execute_graphql(
             match parsed {
                 Ok(parsed) => query_parameters = parsed,
                 Err(_) => {
+                    if bytes.is_empty() {
+                        if let Some(refusal) = verb_refusal() {
+                            return refusal;
+                        }
+                    }
                     return error_response(
                         &parts.headers,
                         &[GraphQlError::validation(
                             "POST body missing, invalid, or not JSON.",
                         )],
-                    )
+                    );
                 }
             }
         } else if content_type == FORM_MEDIA_TYPE || content_type.is_empty() {
             match form_body_parameters(&bytes) {
                 Ok(parameters) => query_parameters = parameters,
-                Err(refusal) => return *refusal,
+                Err(response) => {
+                    if let Some(refusal) = verb_refusal() {
+                        return refusal;
+                    }
+                    return *response;
+                }
             }
         } else {
+            if let Some(refusal) = verb_refusal() {
+                return refusal;
+            }
             return unsupported_media_response();
         }
     }
@@ -272,16 +287,27 @@ async fn execute_graphql(
         .as_deref()
         .is_some_and(|query| !query.is_empty())
     {
+        if let Some(refusal) = verb_refusal() {
+            return refusal;
+        }
         return query_less_refusal_response();
     }
 
     if let Some(name) = string_parameter_name(&query_parameters) {
+        if let Some(refusal) = verb_refusal() {
+            return refusal;
+        }
         return form_parameter_type_refusal_response(name);
     }
 
     let execution_request = match parse_request_lenient(query_parameters) {
         Ok(request) => request,
-        Err(error) => return error_response(&parts.headers, &[error]),
+        Err(error) => {
+            if let Some(refusal) = verb_refusal() {
+                return refusal;
+            }
+            return error_response(&parts.headers, &[error]);
+        }
     };
 
     let cached = match workspace_cache::cached_workspace(&state, workspace_id).await {
@@ -290,6 +316,18 @@ async fn execute_graphql(
     };
     let maps = cached.maps();
     let schema = cached.schema();
+
+    let engine_served = execution_request
+        .document
+        .as_ref()
+        .map(|document| {
+            document
+                .operations
+                .iter()
+                .flat_map(|operation| operation.fields.iter())
+                .any(|field| engine_root(&field.name, schema))
+        })
+        .unwrap_or(false);
 
     if let Some(document) = execution_request.document.as_ref() {
         let fields = document
@@ -316,10 +354,18 @@ async fn execute_graphql(
 
     let selected = match select_operation(&execution_request) {
         Ok(selected) => selected,
-        Err(error) => return error_response(&parts.headers, &[error]),
+        Err(error) => {
+            if let Some(refusal) = verb_refusal() {
+                return refusal;
+            }
+            return error_response(&parts.headers, &[error]);
+        }
     };
 
     if selected.kind == OperationKind::Subscription {
+        if let Some(refusal) = verb_refusal() {
+            return refusal;
+        }
         return subscription_not_configured_response(&parts.headers);
     }
 
@@ -327,6 +373,13 @@ async fn execute_graphql(
     let variable_errors = core_validation_errors(&selected, &execution_request, classification);
 
     if !variable_errors.is_empty() {
+        if verb_guarded
+            && variable_errors
+                .iter()
+                .any(|error| error.code == crate::metadata::api::errors::GRAPHQL_VALIDATION_FAILED)
+        {
+            return method_refusal_response();
+        }
         return error_response_for_key(
             &parts.headers,
             Some(selected.field.response_key()),
@@ -336,10 +389,17 @@ async fn execute_graphql(
 
     match classification {
         RootClassification::Introspection => {
+            if !engine_served && verb_guarded {
+                return method_refusal_response();
+            }
             let value = introspection_value(&selected.field, schema);
             data_response(&parts.headers, selected.field.response_key(), value)
         }
         RootClassification::Workspace => {
+            if !engine_served && verb_guarded {
+                return method_refusal_response();
+            }
+
             match execute_workspace(
                 &state,
                 workspace_id,
@@ -368,6 +428,10 @@ async fn execute_graphql(
                         "This query cannot be executed as a single request. Please split it into separate queries.",
                     )],
                 );
+            }
+
+            if let Some(refusal) = verb_refusal() {
+                return refusal;
             }
 
             match core_operation(
@@ -422,6 +486,17 @@ fn has_workspace_field(request: &ExecutionRequest, schema: &WorkspaceSchema) -> 
                 .any(|field| classify_root(&field.name, schema) == RootClassification::Workspace)
         })
         .unwrap_or(false)
+}
+
+/// The reference executes a document on any verb only where its engine route claims it, which is not
+/// every root the port serves: `search` and the roots in `CORE_ROOT_FIELDS` come from its framework
+/// handler, so they carry the verb allowance.
+fn engine_root(name: &str, schema: &WorkspaceSchema) -> bool {
+    match classify_root(name, schema) {
+        RootClassification::Introspection => name != "__typename",
+        RootClassification::Workspace => name != "search",
+        RootClassification::Core => false,
+    }
 }
 
 fn auth_error(error: &AuthError) -> GraphQlError {
@@ -12522,6 +12597,258 @@ mod tests {
                 text.len(),
                 want.2.len(),
                 "the {label} leg declares the payload it carries"
+            );
+        }
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn the_core_plane_applies_the_verb_allowance_only_where_the_reference_framework_answers()
+    {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!("skipping, NUDGE_TEST_DATABASE_URL is not set");
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeded verb-allowance workspace");
+        let auth = seeded_connection_auth(&seeded).await;
+
+        let json = Some("application/json");
+        let form = Some("application/x-www-form-urlencoded");
+        let only_get_post = "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}".to_string();
+        let verbs = [Method::PUT, Method::PATCH, Method::DELETE, Method::TRACE];
+
+        for (label, content_type, body) in [
+            (
+                "record-root",
+                json,
+                r#"{"query":"query{ people { totalCount } }"}"#,
+            ),
+            (
+                "record-root-other",
+                json,
+                r#"{"query":"query{ companies { totalCount } }"}"#,
+            ),
+            (
+                "record-root-args",
+                json,
+                r#"{"query":"query{ people(first:1){ totalCount } }"}"#,
+            ),
+            (
+                "record-bad-arg-type",
+                json,
+                r#"{"query":"query{ people(first:\"x\"){ totalCount } }"}"#,
+            ),
+            (
+                "record-plus-typename",
+                json,
+                r#"{"query":"query{ __typename people { totalCount } }"}"#,
+            ),
+            (
+                "typename-then-record",
+                json,
+                r#"{"query":"query{ people { totalCount } __typename }"}"#,
+            ),
+            (
+                "mutation-missing-args",
+                json,
+                r#"{"query":"mutation{ destroyPerson }"}"#,
+            ),
+            (
+                "introspection-on-core",
+                json,
+                r#"{"query":"query{ __schema { queryType { name } } }"}"#,
+            ),
+            (
+                "type-introspection",
+                json,
+                r#"{"query":"query{ __type(name: \"Query\") { name } }"}"#,
+            ),
+            (
+                "record-root-one",
+                json,
+                r#"{"query":"query{ person(id: \"00000000-0000-0000-0000-000000000000\") { id } }"}"#,
+            ),
+            (
+                "record-root-alias",
+                json,
+                r#"{"query":"query{ p: people { totalCount } }"}"#,
+            ),
+            (
+                "record-plus-core-extra",
+                json,
+                r#"{"query":"query{ people { totalCount } currentWorkspace { id } }"}"#,
+            ),
+            (
+                "record-plus-unknown",
+                json,
+                r#"{"query":"query{ people { totalCount } zzzUnknownRoot { id } }"}"#,
+            ),
+            (
+                "form-record",
+                form,
+                "query=query%7Bpeople%7BtotalCount%7D%7D",
+            ),
+        ] {
+            let post =
+                core_frame_leg(&seeded.state, &auth, Method::POST, "/", content_type, body).await;
+            assert_eq!(
+                post.1, "",
+                "the {label} POST leg should not declare an allowance"
+            );
+            for method in verbs.iter() {
+                let leg = core_frame_leg(
+                    &seeded.state,
+                    &auth,
+                    method.clone(),
+                    "/",
+                    content_type,
+                    body,
+                )
+                .await;
+                assert_eq!(
+                    (leg.0, leg.1.as_str(), leg.2.as_str()),
+                    (post.0, post.1.as_str(), post.2.as_str()),
+                    "the {label} leg answered {method:?} differently from POST: {} allow={:?} body={:?}",
+                    leg.0,
+                    leg.1,
+                    leg.2
+                );
+            }
+        }
+
+        for (label, content_type, body) in [
+            ("typename-only", json, r#"{"query":"query{ __typename }"}"#),
+            (
+                "unknown-root",
+                json,
+                r#"{"query":"query{ zzzUnknownRoot { id } }"}"#,
+            ),
+            (
+                "metadata-root-on-core",
+                json,
+                r#"{"query":"query{ objects(paging:{first:1}){ edges{ node{ id } } } }"}"#,
+            ),
+            ("query-less", json, "{}"),
+            ("empty-body", json, ""),
+            ("syntax-error", json, r#"{"query":"{"}"#),
+            (
+                "subscription",
+                json,
+                r#"{"query":"subscription{ __typename }"}"#,
+            ),
+            (
+                "graphql-media",
+                Some("application/graphql"),
+                "query{ people { totalCount } }",
+            ),
+            ("form-bogus-parameter", form, "bogus=1"),
+            ("form-empty", form, ""),
+            ("form-typename", form, "query=query%7B__typename%7D"),
+            (
+                "no-content-type",
+                None,
+                r#"{"query":"query{ people { totalCount } }"}"#,
+            ),
+            (
+                "text-plain",
+                Some("text/plain"),
+                r#"{"query":"query{ people { totalCount } }"}"#,
+            ),
+            ("search-root", json, r#"{"query":"query{ search { id } }"}"#),
+            (
+                "typename-alias",
+                json,
+                r#"{"query":"query{ t: __typename }"}"#,
+            ),
+            (
+                "core-extra-current-workspace",
+                json,
+                r#"{"query":"query{ currentWorkspace { id } }"}"#,
+            ),
+            (
+                "core-extra-record-permissions",
+                json,
+                r#"{"query":"query{ recordPermissions { id } }"}"#,
+            ),
+            (
+                "core-extra-core-workflows",
+                json,
+                r#"{"query":"query{ coreWorkflows { id } }"}"#,
+            ),
+            (
+                "core-extra-answer-tool-call",
+                json,
+                r#"{"query":"mutation{ answerToolCall(toolCallId: \"x\", answer: \"y\") }"}"#,
+            ),
+            (
+                "core-extra-create-file-upload",
+                json,
+                r#"{"query":"mutation{ createFileUpload(filename: \"x\", size: 1, fileFolder: ATTACHMENTS) { mimeType } }"}"#,
+            ),
+            (
+                "core-extra-complete-file-upload",
+                json,
+                r#"{"query":"mutation{ completeFileUpload(fileId: \"no-such-file\") { id } }"}"#,
+            ),
+            (
+                "core-extra-abort-file-upload",
+                json,
+                r#"{"query":"mutation{ abortFileUpload(fileId: \"no-such-file\") }"}"#,
+            ),
+            (
+                "one-style-mutation",
+                json,
+                r#"{"query":"mutation{ updateOnePerson { id } }"}"#,
+            ),
+            (
+                "one-style-mutation-with-data",
+                json,
+                r#"{"query":"mutation{ updateOnePerson(data:{}){ id } }"}"#,
+            ),
+            (
+                "one-style-create",
+                json,
+                r#"{"query":"mutation{ createOnePerson(input:{}){ id } }"}"#,
+            ),
+        ] {
+            for method in verbs.iter() {
+                let (status, allow, text) = core_frame_leg(
+                    &seeded.state,
+                    &auth,
+                    method.clone(),
+                    "/",
+                    content_type,
+                    body,
+                )
+                .await;
+                assert_eq!(
+                    (status, allow.as_str(), text.as_str()),
+                    (405, "GET, POST", only_get_post.as_str()),
+                    "the {label} leg on {method:?} did not answer the framework allowance: {status} allow={allow:?} body={text:?}"
+                );
+            }
+        }
+
+        for method in verbs.iter() {
+            let (status, allow, text) = core_frame_leg(
+                &seeded.state,
+                &auth,
+                method.clone(),
+                "/?query=query%7Bpeople%7BtotalCount%7D%7D",
+                json,
+                "",
+            )
+            .await;
+            assert_eq!(
+                (status, allow.as_str(), text.as_str()),
+                (405, "GET, POST", only_get_post.as_str()),
+                "a search string served with {method:?} reached the engine"
             );
         }
 

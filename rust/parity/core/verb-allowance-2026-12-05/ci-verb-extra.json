@@ -1,0 +1,187 @@
+{
+  "capturedAt": "2026-12-05T02:31:40Z",
+  "legs": {
+    "core-PUT-empty-json": {
+      "method": "PUT",
+      "path": "/graphql",
+      "body": "{}",
+      "signed": true,
+      "first": {
+        "status": 405,
+        "bytes": 107,
+        "contentType": "application/json; charset=utf-8",
+        "allow": "GET, POST",
+        "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+      },
+      "stable": true
+    },
+    "core-PUT-no-body": {
+      "method": "PUT",
+      "path": "/graphql",
+      "body": "",
+      "signed": true,
+      "first": {
+        "status": 405,
+        "bytes": 107,
+        "contentType": "application/json; charset=utf-8",
+        "allow": "GET, POST",
+        "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+      },
+      "stable": true
+    },
+    "core-PUT-bad-json": {
+      "method": "PUT",
+      "path": "/graphql",
+      "body": "not-json",
+      "signed": true,
+      "first": {
+        "status": 400,
+        "bytes": 105,
+        "contentType": "application/json; charset=utf-8",
+        "allow": null,
+        "body": "{\"message\":\"Unexpected token 'n', \\\"not-json\\\" is not valid JSON\",\"error\":\"Bad Request\",\"statusCode\":400}"
+      },
+      "stable": true
+    },
+    "core-PUT-typename": {
+      "method": "PUT",
+      "path": "/graphql",
+      "body": "{\"query\":\"query{ __typename }\"}",
+      "signed": true,
+      "first": {
+        "status": 405,
+        "bytes": 107,
+        "contentType": "application/json; charset=utf-8",
+        "allow": "GET, POST",
+        "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+      },
+      "stable": true
+    },
+    "core-PUT-record": {
+      "method": "PUT",
+      "path": "/graphql",
+      "body": "{\"query\":\"query{ people { totalCount } }\"}",
+      "signed": true,
+      "first": {
+        "status": 200,
+        "bytes": 36,
+        "contentType": "application/json",
+        "allow": null,
+        "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+      },
+      "stable": true
+    },
+    "core-PUT-search-string": {
+      "method": "PUT",
+      "path": "/graphql?query=query{+people+{+totalCount++}}",
+      "body": "",
+      "signed": true,
+      "first": {
+        "status": 405,
+        "bytes": 107,
+        "contentType": "application/json; charset=utf-8",
+        "allow": "GET, POST",
+        "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+      },
+      "stable": true
+    },
+    "core-PUT-anon-record": {
+      "method": "PUT",
+      "path": "/graphql",
+      "body": "{\"query\":\"query{ people { totalCount } }\"}",
+      "signed": false,
+      "first": {
+        "status": 200,
+        "bytes": 218,
+        "contentType": "application/json",
+        "allow": null,
+        "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}"
+      },
+      "stable": true
+    },
+    "core-HEAD-record": {
+      "method": "HEAD",
+      "path": "/graphql",
+      "body": "{\"query\":\"query{ people { totalCount } }\"}",
+      "signed": true,
+      "first": {
+        "status": 200,
+        "bytes": 0,
+        "contentType": "application/json",
+        "allow": null,
+        "body": ""
+      },
+      "stable": true
+    },
+    "core-OPTIONS-record": {
+      "method": "OPTIONS",
+      "path": "/graphql",
+      "body": "{\"query\":\"query{ people { totalCount } }\"}",
+      "signed": true,
+      "first": {
+        "status": 204,
+        "bytes": 0,
+        "contentType": null,
+        "allow": null,
+        "body": ""
+      },
+      "stable": true
+    },
+    "core-TRACE-record": {
+      "method": "TRACE",
+      "path": "/graphql",
+      "body": "{\"query\":\"query{ people { totalCount } }\"}",
+      "signed": true,
+      "first": {
+        "status": 200,
+        "bytes": 36,
+        "contentType": "application/json",
+        "allow": null,
+        "body": "{\"data\":{\"people\":{\"totalCount\":1}}}"
+      },
+      "stable": true
+    },
+    "core-FROB-record": {
+      "method": "FROB",
+      "path": "/graphql",
+      "body": "{\"query\":\"query{ people { totalCount } }\"}",
+      "signed": true,
+      "first": {
+        "status": 400,
+        "bytes": 0,
+        "contentType": null,
+        "allow": null,
+        "body": ""
+      },
+      "stable": true
+    },
+    "meta-PUT-empty-json": {
+      "method": "PUT",
+      "path": "/metadata",
+      "body": "{}",
+      "signed": true,
+      "first": {
+        "status": 405,
+        "bytes": 107,
+        "contentType": "application/json; charset=utf-8",
+        "allow": "GET, POST",
+        "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+      },
+      "stable": true
+    },
+    "meta-HEAD-record": {
+      "method": "HEAD",
+      "path": "/metadata",
+      "body": "{\"query\":\"query{ people { totalCount } }\"}",
+      "signed": true,
+      "first": {
+        "status": 405,
+        "bytes": 0,
+        "contentType": "application/json; charset=utf-8",
+        "allow": "GET, POST",
+        "body": ""
+      },
+      "stable": true
+    }
+  }
+}
