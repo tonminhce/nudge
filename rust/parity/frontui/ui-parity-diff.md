@@ -36,11 +36,11 @@ families marked below.
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | front-app/auth | geometry | auth-card-vertical-centering | y 528.5 / 339.5 | y 300.015625 / 567.984375 | `rust/crates/front-app/assets/style.css:218` | 145 | closed by `80d2219b` (`body:has(.auth-layout) > #root` now owns `height: 100vh`); every node in the card inherits the same shift, which is why one root rule moves 145 legs [password=50 signin=31 welcome=64] |
-| front-app/record-index | structure | header-cell-handles-and-inline-menu | header cell = label + two 10x31 handle DIVs | header cell = label + one 0x0 Menu DIV | `rust/crates/front-app/src/record_index.rs:1623` | 65 | the reference portals the column menu out of the cell, so the cell's own text reads "Name / Contact's name"; the port renders `<Menu class="record-column-menu">` inline and its "FilterSortMove rightHide" leaks into every header text leg. The add-column cell additionally carries a 10x33 handle the port never renders |
+| front-app/record-index | structure | header-cell-handles-and-inline-menu | header cell = `div[role=separator][aria-orientation=vertical][data-dnd-drag-disable]` (absolute, top/bottom 0, 10x31, `cursor: col-resize`, z-index 1) + label + the same separator at `right: -1px`; menu portalled out | header cell = label + one inline 0x0 Menu DIV, no separator | `rust/crates/front-app/src/record_index.rs:1623` | 65 | the reference portals the column menu out of the cell, so the cell's own text reads "Name / Contact's name"; the port renders `<Menu class="record-column-menu">` inline and its "FilterSortMove rightHide" leaks into every header text leg. The add-column cell additionally carries a 10x33 handle whose absolute origin resolves to the table container (x=220 = container left − 1), which the port never renders |
 | front-app/auth | style+geometry+text | workspace-identity-seed | "Welcome, My Workspace." / badge "M" | "Welcome, Ledger Workspace." / badge "L" | `rust/crates/front-app/src/auth.rs:219` | 43 | fixture, not product code: `/metadata getPublicWorkspaceDataByDomain(origin)` resolves this origin to the newest CREATED workspace, and the ledger re-seed added "Ledger Workspace". `80d2219b` normalizes the served workspace displayName to the capture target and stamps `UI_IDENTITY ... served_name= My Workspace update_rc=` |
-| front-app/record-index | structure | row-drag-grip | `<svg width="8" height="32" fill="none" xmlns="...">` inside the 12px drag cell | no svg, `.cell-drag` is empty | `rust/crates/front-app/src/record_index.rs:2488` | 14 | the port has the 12px cell geometry and the drag handlers, only the grip glyph is missing |
+| front-app/record-index | structure | row-drag-grip | 12px drag cell (`position: sticky`, `z-index: 8`, `data-select-disable`) wraps `div[tabindex=0][role=button][aria-roledescription=draggable]` > `div.icon` > `<svg width="8" height="32" fill="none" xmlns="...">` | `.cell-drag` has `data-dnd-sortable-handle` and no inner grip node | `rust/crates/front-app/src/record_index.rs:2488` | 14 | the port has the cell geometry and the pointer handlers, only the focusable grip wrapper and its 8x32 svg are missing |
 | front-app/record-index | structure | add-new-row-outside-body | body height 65 (data row + Add New), container ends with a 0-height band | body height 33, Add New is a sibling band | `rust/crates/front-app/src/record_index.rs:5134` | 11 | `record_table_add_new_row` is emitted after the `.record-table-body` close at `:5133`; the reference also keeps an empty 1340x0 band after the footer |
-| front-app/record-index | structure | row-overlay-band | row has a 13th child: DIV 1332x0 at y=row-1 | row has 12 children | `rust/crates/front-app/src/record_index.rs:2488` | 8 | semantics not yet proven — needs a read-only outerHTML probe of one reference row before the port copies it |
+| front-app/record-index | structure | row-overlay-band | row child[12] = DIV 1332x0 at y=row−1, `position: absolute`, `z-index: 9`, wrapping `<div data-orientation="horizontal" data-leading="true">` | row has 12 children, no seam layer | `rust/crates/front-app/src/record_index.rs:2488` | 8 | proven by a read-only outerHTML probe of the reference row (`/tmp/probe-ref-row.out`): this is the row drag-over seam, empty and 0-height while idle, so it is invisible but the port never emits it |
 | front-app/record-index | geometry | add-column-icon-size | svg 16x16 | svg width 0 | `rust/crates/front-app/src/record_index.rs:2345` | 5 | the port's add-column icon collapses instead of taking the reference's 16px box |
 | front-app/auth | attribute | input-value-reflection | `attributes.value` = the typed email | `attributes.value` absent/None | `rust/crates/front-app/src/auth.rs:219` | 2 | React writes the value ATTRIBUTE on its controlled input, Leptos binds the PROPERTY. Not a visual difference; changing it would mean fighting the framework, so it stays filed as a known mechanism gap |
 | front-app/record-index | attribute | row-test-hooks | no such attributes | `data-record-id`, `data-row-index`, `tabindex="0"` | `rust/crates/front-app/src/record_index.rs:2436` | 3 | deliberate port-side addition: the row focus/keyboard contract and this instrument both address rows through them |
@@ -72,15 +72,29 @@ the publishable number is the record-index set (~112) plus the four mechanism/fi
   closed earlier in the head-cell rules (`record-table.css:848`) but is re-listed here as a family to
   watch: reference `auto` means the node is a flex item, so any new wrapper must keep that.
 
-## Next block (exact targets)
+## Next block (exact targets, contracts proven)
 
-1. Portal the column menu out of the header cell (`record_index.rs:1623`; `leptos::portal::Portal`
-   is already the idiom at `command_menu.rs:1075`) and render the two 10x31 resize handles per field
-   cell plus the 10x33 handle in the add-column cell → 65 + 13 legs.
+The reference contracts below came from two read-only DOM probes of the running reference
+(`/tmp/probe-ref-rows.out`, `/tmp/probe-ref-row.out`) plus the capture artifacts; no mutation was
+sent to it.
+
+1. Column-resize separators: one `<div role="separator" aria-orientation="vertical"
+   data-dnd-drag-disable="">` per cell edge — absolute, `top: 0; bottom: 0`, 10px wide,
+   `cursor: col-resize`, `z-index: 1`, transparent, `left: -1px` on the leading edge and
+   `right: -1px` on the trailing edge. The frozen first field gets only the trailing one; the
+   add-column cell gets a leading one that resolves against the table container. Then portal the
+   column menu out of the cell (`record_index.rs:1623`; `leptos::portal::Portal` is already the
+   idiom at `command_menu.rs:1075`) → 65 + 13 legs.
 2. Move `record_table_add_new_row` (`record_index.rs:5134`) inside the `.record-table-body` that
    closes at `:5133` and add the trailing 1340x0 band → 11 legs.
-3. Read one reference row's `outerHTML` (read-only) to identify the 13th child and the 8x32 grip svg,
-   then render the grip in `.cell-drag` (`:2488`) → 23 legs.
-4. Size the add-column icon svg to the measured 16x16 box → 5 legs.
+3. Row grip: inside `.cell-drag` (`:2488`) render the focusable wrapper
+   (`tabindex="0" role="button" aria-roledescription="draggable"`) and its `<svg width="8"
+   height="32" fill="none" xmlns="http://www.w3.org/2000/svg">`; plus the row's seam layer as a 13th
+   child (absolute, `top: -1px`, full width, 0 height, `z-index: 9`, containing
+   `div[data-orientation="horizontal"][data-leading="true"]`) → 22 legs.
+4. Size the add-column icon svg to the measured 16x16 box (the reference renders the 24-viewBox plus
+   icon at 16px, `record_index.rs:2345`) → 5 legs.
 5. Decide the three standing deviations (`row-test-hooks`, `row-positioning`,
    `input-value-reflection`) — keep with the note above, or align and delete the row.
+6. Hand to the fixture owner: `created-by-cell-value` (2 legs) — the seeded person carries a
+   created-by actor on the port and none on the reference.
