@@ -612,10 +612,14 @@ Three things the block below cannot claim, stated before the rows rather than af
    `row-test-hooks`, `row-positioning`, `container-min-width`, `header-label-box-height`,
    `row-text-cell-separator`, `body-cell-column-class`, `input-value-reflection` and
    `submit-disabled-attribute`.
-5. Breadth (the tier has no coverage past auth and the people index): add `settings` and
-   `record-detail` scenarios to `rust/tools/ui-parity-scenarios.mjs`, using the existing
-   `prepare(tab, context)` hook. Reference contracts get probed from the live reference first, never
-   guessed from the port's markup.
+5. Breadth, corrected against the artifacts: `settings` is **already measured on both sides** —
+   `rust/parity/frontui/motion-2026-12-05/{frontui-motion-ref,frontui-motion-port}-2026-12-05.json` both
+   carry a `/settings` surface, classified at `motion-parity-diff.md:40`-`:41` — so what remains is
+   `record-detail`, which no capture has navigated (the only record ids in any `href` are percent-encoded
+   inside the port's `panel=` query parameter; see the *`/settings` surface* section). Add it to
+   `rust/tools/ui-parity-scenarios.mjs`
+   through the existing `prepare(tab, context)` hook, with the reference contract probed from the live
+   reference first, never guessed from the port's markup.
 6. Motion tier, in the order the first block makes them decidable:
    (a) make the port's four people surfaces actually distinct — drive the palette with the port's own
    control instead of ⌘K, and re-hover a row whose `background` transition the port does carry, or
@@ -831,3 +835,41 @@ rebuilding nothing (`gate-batch.sh:65`-`:68` turns that into rc 99). So the lane
 on `14850b8a` is: fmt 0 with 0 diffs, host clippy 0, all three wasm legs 0, five pin legs green.
 
 <!-- END GENERATED ui-parity-diff -->
+
+### The `/settings` surface was already captured — and the two scans are not the same page
+
+Item 5 used to say the tier "has no coverage past auth and the people index". That is wrong on the
+artifacts this lane already ships: `rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json`
+and `…-port-…json` both carry a `/settings` surface, and `motion-parity-diff.md:40`-`:41` already classify
+it (`motion-animated-element-set` 12 labels/8 unmatched vs 19/15, and a cosmetic `motion-token-format`
+row — `tokenFast .15` vs `0.15`, `tokenInstant .075` vs `0.075`, `tokenNormal .3` vs `0.3`, same seconds,
+different literal). The surface verdict is `DIFF` with 1 divergence.
+
+Reading the two row lists side by side explains why that element-set row must not be booked as a motion
+parity: **the port scanned a different URL than the reference.** Reference `href=http://127.0.0.1:3001/settings`
+(12 rows); port `href=http://127.0.0.1:3093/settings/profile` (19 rows). The rewrite is the port's own:
+the route table declares `/settings/*rest` (`app.rs:319`) and the settings page's effect resolves the
+section and navigates when the requested one differs from the resolved one
+(`settings.rs:321`-`:331`, `if requested != Some(resolved) { navigate_for_effect(resolved.route(), …) }`)
+— a bare `/settings` has `rest=""`, so it lands on the profile route. The reference answered `/settings`
+without touching the path.
+
+The label sets differ by more than the tab: the port's settings surface carries eight `a#drawer-item`
+rows (Companies, Dashboards, Notes, Opportunities, People, Probes, Tasks), plus `drawer-header-button`
+Search/Collapse, `app-icon-button` Notifications/theme-toggle and the profile `t-button`s (Upload, Remove,
+Change Password, Delete account). The reference's settings surface carries **no `drawer-item` at all** and
+instead shows its own panels: three `div#_panel…` rows on `height, opacity` at `0.3s`, a `span#_thumb…`
+on `inset-inline-start` at `0.3s` (a switch thumb), a `span…#sw…` on `background-color`, and two width
+transitions. So part of the 19-vs-12 gap is which drawer is expanded and which panel set is mounted, not
+a duration or easing difference. The cause stays open until a controlled re-capture — both sides, one
+bundle, same landing path — decides whether the reference simply renders its objects drawer collapsed on
+its settings route. Until then this row is **NOT a claimed parity divergence**; it is located and
+re-checkable at `app.rs:319` and `settings.rs:321`.
+
+What the tier genuinely still lacks is the **record-detail route**, not settings. A scan of all 83 JSON
+artifacts under `rust/parity/frontui/` finds a record id in exactly **2** surface `href`s, and both are
+the port's own `:side-panel`, where the id sits percent-encoded inside a query parameter
+(`/objects/people?panel=%2Fobjects%2Fpeople%2Fbc41a498-…`) rather than in the pathname; the reference's
+`:side-panel` `href` stays `/objects/people`. No capture has ever navigated a record route. `/objects/:plural/:id`
+and `/object/:singular/:id` both exist as routes (`app.rs:316`, `:318`), so the full-record page
+`RecordShowPage` renders is unmeasured on both sides.
