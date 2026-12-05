@@ -9596,6 +9596,32 @@ same `OPEN`/`CLOSED` row grammar as the api-surface block, so families such as
 `animated-element-set`, `animated-node-tag`, `transitionProperty`, `token-format` carry state across
 batches instead of living in a lane log. Owner: front-ui-2 for the family verdicts, coordinator for
 the measurement wiring (it touches the shared instrument, so it lands in its own batch).
+
+### UI-1 | OPEN — the frontend tiers carry narrative, not state, so the open-row count understates them
+
+A state-density count over every generated block, measured on this file:
+
+| block | lines | OPEN | CLOSED |
+| --- | --- | --- | --- |
+| `ui-parity-diff` | 1483 | 0 | 1 |
+| `front-ui-rows` | 356 | 0 | 0 |
+| `coverage-census-rows` | 444 | 23 | 9 |
+| `coordinator-rows` | 52 (now more) | 6 | 5 |
+| `api-surface-diff` | 61 | 0 | 0 (15 table rows carry state by presence) |
+
+Consequence, stated plainly: the "21 open rows" figure is drawn almost entirely from
+`coverage-census-rows` and `coordinator-rows`. Objective item (2) (every page, panel, settings screen,
+empty state, cell renderer, filter/sort UI, keyboard shortcut, focus flow) and item (3) (full
+animation parity) live in `ui-parity-diff` and `front-ui-rows`, which together hold **1839 lines with
+zero `OPEN` markers** and 29 headings whose status is only readable by a human. A fold cannot tell
+which of those are still divergent, and a regression inside them is invisible to the batch.
+
+Required to close: give `ui-parity-diff` and `front-ui-rows` the same row grammar the census uses —
+one `ID | state | divergence | reference | port | file:line | rows` line per finding — so every
+heading in 1483 lines becomes a counted row, and wire the result into the ledger tally. Owner:
+coordinator for the grammar and the tally, front-ui and front-ui-2 to convert their own headings into
+scored rows inside their `ledger-rows.md` sources (never in the spliced block, which the next splice
+overwrites).
 <!-- END GENERATED coordinator-rows -->
 
 The managed block is the batch U pre-merge snapshot (2026-12-03, artifact
