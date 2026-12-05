@@ -5496,10 +5496,6 @@ const ROOT_TYPE_TEXTS: &[(&str, &str)] = &[
     ("upsertFieldPermissions", "[FieldPermission!]!"),
     ("upsertObjectPermissions", "[ObjectPermission!]!"),
     ("upsertPermissionFlags", "[RolePermissionFlag!]!"),
-    (
-        "upsertRowLevelPermissionRules",
-        "UpsertRowLevelPermissionRulesResult!",
-    ),
     ("validationRules", "[ValidationRule!]!"),
     ("validationRulesReadingField", "[ValidationRule!]!"),
     ("webhook", "Webhook"),
