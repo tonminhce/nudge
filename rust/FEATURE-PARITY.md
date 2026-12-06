@@ -8130,3 +8130,20 @@ Motion and row-level permission are the two tiers with the most open rows and th
 behind them: 15 rows resting on 2 artifacts, and 36 rows on 5. A row is only as good as the capture
 behind it, so those two tiers need their captures REFRESHED as part of the work, not after it - the
 same rule that caught the hotkey baseline (captured 18:54 against a `hotkeys.rs` last changed 12-04).
+
+### The honest tally after the front-ui tier became countable
+
+`rust/tools/ledger-open-rows.py` did not recognise the `FU` id prefix, so the front-ui tier scored
+ZERO rows: its rows printed in the ledger but never entered the count. With `FU` added to the id
+pattern the instrument now reports **scored_rows=341, open_rows=180** (it read 310/163 while the
+tier was invisible — the count was understated, not the work).
+
+Two more corrections landed in the same pass:
+
+- the front-ui region's rows now carry ONE bare token in the state cell, and the nine `CC-` copies of
+  the census rows were re-keyed into front-ui's own `FU-` family, so no id lives in two regions any
+  more (`check-ledger-grammar.py`: `violations=0`);
+- `rust/Cargo.toml` builds the dev and test profiles with `debug = "line-tables-only"` for the
+  workspace crates and `debug = 0` for the dependencies, and `rust/tools/reclaim-build-cache.sh`
+  (called at the end of every publish) reclaims a folded lane's cache only when no process holds it
+  and nothing was written into it for 180 minutes.

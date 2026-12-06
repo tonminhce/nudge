@@ -1877,3 +1877,40 @@ shape as an environment event, since every sign-up legitimately adds a workspace
    `:18/19/20`. The api-surface rows regenerate on the next measure, so nothing needs hand-editing - and
    the sign-up row disappears on its own because the port stops answering the path.
 
+
+## 2026-12-06 (i) - step (2) done: the /auth/otp trio is off the REST plane (`a7921c83`)
+
+Full measurement: `otp-trio-two-sided-2026-12-06.md` in this directory.
+
+**What left the product.** `two_factor.rs:1545-1547` registrations, the three handlers
+(`verify_method`, `backup_codes_generate`, `recovery_generate`), the two body DTOs
+(`VerifyMethodInput`, `RecoveryTargetInput`), `authenticated_user_id`, and the five imports they alone
+needed (`axum::extract::State`, `axum::routing::post`, `axum::Json`, `serde::Deserialize`,
+`super::middleware::AuthContext`). `router()` now returns `Router::new()` and stays merged at
+`routes.rs:22` - the three earlier plane-only pins slice `pub fn router()`, so the function must survive.
+
+**Pins moved, not deleted.** The three paths left the still-mounted list (`routes.rs:792-794`) and
+joined the `dropped` array of `a_dropped_auth_path_answers_the_reference_cannot_route_frame`; three new
+live `assert_cannot_route_frame` legs over GET and POST; one new source pin
+`the_otp_verify_backup_code_and_recovery_flows_are_routed_on_the_metadata_plane_only` (`two_factor.rs:1888`).
+
+**Battery, and why the extra failures are not this step's.** Drop run 441/26, control run on the merged
+tree without the drop 439/26, identical FAIL label sets, `ENV_EVENT=0` on both. The pre-merge 447/18
+baseline predates `origin/main` (18:36 vs a 18:42 merge), so seven `error_sub_code()` labels
+(`invalid recovery code` x2, `revoked code refusal`, `limit reached code`,
+`replay reports already verified`, `already verified code`, `supersede reason named`,
+`mint refused the expired key`) arrived with main and are reported, not fixed here - `metadata/api/*`
+is meta-converge's region.
+
+**Steps 3-5, re-censused on the merged tree.** Carrier arms now live for `findWorkspaceInvitations`,
+`activateWorkspace`, `impersonate`, `stopImpersonation` (`handlers.rs:294-297`) and
+`signUpInWorkspace` (`handlers.rs:1512`), which is the reference's own accept flow
+(`legs-reference-shapes.txt:41`), so `/auth/workspace-invitations` (GET+POST),
+`/auth/workspace-invitations/accept`, `/auth/workspace/activate`, `/auth/impersonate` and
+`/auth/stop-impersonation` are all closable. `handlers.rs` still contains zero `SET_COOKIE`, so the
+three cookie-issuing paths (`/auth/tokens`, `/auth/impersonation/tokens`, plus `/auth/token` renewal)
+and `signOut`'s `None` session token stay blocked. `/auth/workspace` has no reference route and no root
+(`build-rest-route-artifact.py:86`), so its closure is a plain deletion with no migration target.
+Battery callers to move: `account-tokens.inc.sh:179-216` carries the invitation pair (~16 legs),
+`/auth/impersonate` 8, `/auth/stop-impersonation` 4, `/auth/impersonation/tokens` 2, `/auth/tokens` 11,
+`/auth/sign-out` 1.
