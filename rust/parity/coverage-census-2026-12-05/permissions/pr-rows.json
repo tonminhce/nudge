@@ -799,6 +799,51 @@
       "port": "not queried",
       "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
       "id": "PR-90"
+    },
+    {
+      "key": "live|field-behaviour|field-read-mask",
+      "state": "CEILING",
+      "note": "the field-level permission leg did not answer this batch: --live was not passed, so no port was asked",
+      "reference": "unaskable without a permission write to twenty_ref (read-only)",
+      "port": "not queried",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
+      "id": "PR-91"
+    },
+    {
+      "key": "live|field-behaviour|field-explicit-reject",
+      "state": "CEILING",
+      "note": "the field-level permission leg did not answer this batch: --live was not passed, so no port was asked",
+      "reference": "unaskable without a permission write to twenty_ref (read-only)",
+      "port": "not queried",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
+      "id": "PR-92"
+    },
+    {
+      "key": "live|field-behaviour|field-write-mask",
+      "state": "CEILING",
+      "note": "the field-level permission leg did not answer this batch: --live was not passed, so no port was asked",
+      "reference": "unaskable without a permission write to twenty_ref (read-only)",
+      "port": "not queried",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
+      "id": "PR-93"
+    },
+    {
+      "key": "live|field-behaviour|field-label-identifier",
+      "state": "CEILING",
+      "note": "the field-level permission leg did not answer this batch: --live was not passed, so no port was asked",
+      "reference": "unaskable without a permission write to twenty_ref (read-only)",
+      "port": "not queried",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
+      "id": "PR-94"
+    },
+    {
+      "key": "live|field-behaviour|field-restore",
+      "state": "CEILING",
+      "note": "the field-level permission leg did not answer this batch: --live was not passed, so no port was asked",
+      "reference": "unaskable without a permission write to twenty_ref (read-only)",
+      "port": "not queried",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
+      "id": "PR-95"
     }
   ]
 }

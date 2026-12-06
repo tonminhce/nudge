@@ -345,13 +345,17 @@ def roots_rows():
 
 
 def live_legs(asked_live):
-    """The legs no tracked capture covers: the port's role/permission root surface, and RLS behaviour.
+    """The legs no tracked capture covers: the port's role/permission root surface, RLS behaviour, and
+    field-level read/write masks.
 
     Reads the port origin and token from the environment the batch already exports; never writes to the
-    reference. The RLS behaviour rows come from `rls_legs()` below, which drives the enforcement round-trip
-    against the seeded port and restores everything it wrote.
+    reference. `rls_legs()` below drives the row-level enforcement round-trip against the seeded port and
+    restores everything it wrote, and it refuses to run while a canonical leg is live because that leg needs
+    `nudge_ui_parity` - a lane taking that database away mid-gate is an environment event, not a verdict.
+    `field_legs()` adds the same round-trip for the per-field permissions.
 
-    The KEY SET IS CONSTANT: 15 mutations + 7 queries + the five RLS legs, whether or not a port answered.
+    The KEY SET IS CONSTANT: 15 mutations + 7 queries + the five RLS legs + the five field-permission legs,
+    whether or not a port answered.
     A row whose answer is unavailable is `CEILING` with the reason, never a missing row. This is deliberate
     (batch rule 5 - assert a property, not a snapshot): an earlier shape returned the two `live|schema`
     placeholders when no origin was set and 22 per-name rows when one was, so the region would grow and
@@ -407,6 +411,7 @@ def live_legs(asked_live):
                         "reference": "declared", "port": "declared" if has else "absent",
                         "anchor": "live __schema{%sType{fields{name}}}" % kind})
     out.extend(rls_legs(asked_live, origin, token_file))
+    out.extend(field_legs(asked_live, origin, token_file))
     return out
 
 
@@ -739,6 +744,304 @@ def rls_legs(asked_live, origin, token_file):
         out.append({"key": f"live|rls-behaviour|{key}", "state": chosen["state"], "note": chosen["note"],
                     "reference": "unaskable without a permission write to twenty_ref (read-only)",
                     "port": chosen["port"], "anchor": RLS_ANCHOR})
+    return out
+
+
+FIELD_LEGS = ("field-read-mask", "field-explicit-reject", "field-write-mask", "field-label-identifier",
+              "field-restore")
+FIELD_ANCHOR = RLS_ANCHOR
+
+
+def _field_run(origin, token):
+    """The per-field permission round-trip: hide one field for the acting role, read it four ways, undo it.
+
+    Same safety contract as `_rls_run`: the leg writes only rows it can name afterwards (field-permission rows
+    carrying its own role/object/field triple with both flags false, plus one marker person), it refuses to
+    flip on top of permission state it did not write, and every patch targets that marker record so no fixture
+    row is ever written.
+
+    What the legs learned the first time they were driven (probe v2/v3, 2026-12-06): the record list is masked
+    rather than denied (the hidden KEY disappears, its siblings and the row count stay), the explicit
+    `?fields=` path answers 400 with the unreadable field named, `PATCH` answers 403 PERMISSION_DENIED with
+    `no permission to write field "jobTitle" on "person"`, and the read flag and the write flag are
+    independent - a field with read back on and write off is still refused for writing.
+    """
+    import base64
+    env = __import__("os").environ
+    db = env.get("NUDGE_PARITY_DB", "nudge_ui_parity")
+    claims = json.loads(base64.b64decode(token.split(".")[1] + "=="))
+    ws = claims["workspaceId"]
+    schema, err = _pg(db, f'select "databaseSchema" from core.workspace where id::text=\'{ws}\';')
+    if not schema:
+        raise RuntimeError(f"the token's workspace {ws} has no schema row ({err}) - the leg cannot census")
+    uw, _ = _pg(db, f'select id from core."userWorkspace" where "workspaceId"::text=\'{ws}\' limit 1;')
+    role, _ = _pg(db, f'select r.id from core.role r where r."workspaceId"::text=\'{ws}\' and exists (select 1 '
+                      f'from core."roleTarget" t where t."roleId"=r.id and t."userWorkspaceId"::text=\'{uw}\');')
+    line, _ = _pg(db, f'select id||\'|\'||coalesce("labelIdentifierFieldMetadataId"::text,\'-\')'
+                      f' from core."objectMetadata" where "workspaceId"::text=\'{ws}\' and "nameSingular"=\'person\';')
+    obj, label_id = (line.split("|") + ["-"])[:2]
+    job, _ = _pg(db, f'select id from core."fieldMetadata" where "objectMetadataId"::text=\'{obj}\''
+                     f' and "name"=\'jobTitle\';')
+    label_name, _ = _pg(db, f'select "name" from core."fieldMetadata" where id::text=\'{label_id}\';')
+    if not (uw and role and obj and job and label_name):
+        raise RuntimeError(f"incomplete identity: userWorkspace={uw} role={role} personObject={obj}"
+                           f" jobField={job} labelField={label_id}/{label_name}")
+
+    def read(query="?limit=200"):
+        st, body = _http(origin, "/rest/people" + query, token, method="GET")
+        data = body.get("data") if isinstance(body, dict) else None
+        recs = data if isinstance(data, list) else (
+            next(iter(data.values())) if isinstance(data, dict) and data else [])
+        recs = [r for r in recs if isinstance(r, dict)] if isinstance(recs, list) else []
+        msgs = (body or {}).get("messages") or []
+        frame = str((msgs[0] if msgs else (body or {}).get("code") or ""))[:120]
+        return {"st": st, "rows": len(recs), "keys": len(recs[0]) if recs else 0,
+                "job_n": sum(1 for r in recs if "jobTitle" in r),
+                "label_n": sum(1 for r in recs if label_name in r), "frame": frame}
+
+    def patch(rec_id, data):
+        st, body = _http(origin, "/rest/people/" + rec_id, token, method="PATCH", payload={"data": data})
+        msgs = (body or {}).get("messages") or []
+        errs = (body or {}).get("errors") or []
+        code = str((body or {}).get("code") or "")
+        if not code and errs:
+            code = str(((errs[0] or {}).get("extensions") or {}).get("code") or "")
+        return {"st": st, "code": code or (errs[0].get("message", "") if errs else ""),
+                "frame": str((msgs[0] if msgs else code))[:120]}
+
+    def flip(field_id, can_read, can_write):
+        st, body = _http(origin, "/metadata", token, payload={
+            "query": "mutation($i:UpsertFieldPermissionsInput!){ upsertFieldPermissions"
+                     "(upsertFieldPermissionsInput:$i){ id canReadFieldValue canUpdateFieldValue } }",
+            "variables": {"i": {"roleId": role, "fieldPermissions": [{
+                "objectMetadataId": obj, "fieldMetadataId": field_id,
+                "canReadFieldValue": can_read, "canUpdateFieldValue": can_write}]}}})
+        ids = [p.get("id") for p in ((body or {}).get("data") or {}).get("upsertFieldPermissions") or []
+               if p.get("id")]
+        errs = (body or {}).get("errors") or []
+        return {"http": st, "ids": ids, "err": (errs[0].get("message", "") if errs else "")[:110]}
+
+    # Residue with the legs' own signature only. The marker person is swept by its jobTitle because a run that
+    # died after the create would otherwise leave a row every later baseline census counts.
+    swept_rows, _ = _pg(db, f'delete from core."fieldPermission" where "roleId"::text=\'{role}\' and'
+                            f' "objectMetadataId"::text=\'{obj}\' and "fieldMetadataId"::text in'
+                            f' (\'{job}\',\'{label_id}\') and "canReadFieldValue"=false and'
+                            f' "canUpdateFieldValue"=false returning id||\'@\'||coalesce("updatedAt"::text,\'-\');')
+    swept_persons, _ = _pg(db, f'delete from "{schema}".person where "jobTitle"=\'{RLS_MARK}\' returning id;')
+    foreign, _ = _pg(db, f'select count(*) from core."fieldPermission" where "roleId"::text=\'{role}\' and'
+                         f' "objectMetadataId"::text=\'{obj}\';')
+    tgt_before, _ = _pg(db, f'select count(*) from core."roleTarget" where "userWorkspaceId"::text=\'{uw}\';')
+    base = read()
+    res = {"schema": schema, "role": role, "base": base, "label_name": label_name,
+           "swept_perms": len(_rows(swept_rows)), "swept_persons": len(_rows(swept_persons)),
+           "swept_detail": "perms=[%s]" % (",".join(_rows(swept_rows)) or "-"),
+           "target": f"{tgt_before}->{tgt_before}"}
+    if foreign != "0":
+        res["aborted"] = (f"the acting role already carries {foreign} field-permission row(s) on the person"
+                          " object that this leg did not write - masking on top of them would hide a real"
+                          " setting and the restore census would not be the leg's own, so the tier stays"
+                          " unjudged until that state is accounted for")
+        return res
+
+    st, body = _http(origin, "/rest/people", token,
+                     payload={"jobTitle": RLS_MARK, "name": {"firstName": "Leg", "lastName": "Field"}})
+    marker = ((body or {}).get("data") or {}).get("createPerson", {}).get("id")
+    seeded = read()
+    res["seeded"] = seeded
+    if not marker or seeded["job_n"] < 1:
+        res["aborted"] = f"the port did not create the marker record the write legs patch (id={marker})"
+        return res
+    res["ask_before"] = read("?limit=200&fields=id,jobTitle,position")
+    res["patch_before"] = patch(marker, {"jobTitle": RLS_MARK})
+
+    f1 = flip(job, False, False)
+    res["flip"] = f1
+    if f1["http"] != 200 or not f1["ids"]:
+        res["aborted"] = f"upsertFieldPermissions did not answer ({f1['http']} {f1['err'] or 'no ids'})"
+        return res
+    res["mask"] = read()
+    res["ask_hidden"] = read("?limit=200&fields=id,jobTitle,position")
+    res["ask_clean"] = read("?limit=200&fields=id,position")
+    res["w_hidden"] = patch(marker, {"jobTitle": RLS_MARK})
+    res["w_sibling"] = patch(marker, {"position": 3})
+
+    # Read back ON, write still OFF: if the field reappears while the patch stays refused, the two flags are
+    # genuinely separate controls rather than one mask wearing two hats.
+    f2 = flip(job, True, False)
+    res["flip_read_on"] = f2
+    res["read_on"] = read()
+    res["w_read_on"] = patch(marker, {"jobTitle": RLS_MARK})
+
+    f3 = flip(label_id, False, False)
+    res["flip_label"] = f3
+    res["label"] = read()
+    res["label_ask"] = read("?limit=200&fields=id," + label_name)
+    res["w_label"] = patch(marker, {"name": {"firstName": "Leg", "lastName": "Field"}})
+
+    # Undo through the MUTATION, not SQL: the permission cache is version-keyed and a bare row delete does not
+    # bump it, so a SQL-only restore leaves the mask answering for the rest of the run (measured on probe v1).
+    f4 = flip(job, True, True)
+    f5 = flip(label_id, True, True)
+    ids = []
+    for f in (f1, f2, f3, f4, f5):
+        ids += [i for i in f["ids"] if i not in ids]
+    for pid in ids:
+        _pg(db, f'delete from core."fieldPermission" where id::text=\'{pid}\' and "roleId"::text=\'{role}\';')
+    _http(origin, "/rest/people/" + marker, token, method="DELETE")
+    _pg(db, f'delete from "{schema}".person where "jobTitle"=\'{RLS_MARK}\';')
+    left_perm, _ = _pg(db, f'select count(*) from core."fieldPermission" where "roleId"::text=\'{role}\' and'
+                           f' "objectMetadataId"::text=\'{obj}\';')
+    tgt_after, _ = _pg(db, f'select count(*) from core."roleTarget" where "userWorkspaceId"::text=\'{uw}\';')
+    done = read()
+    res.update({"restored": done, "left_perm": left_perm, "perm_ids": ids,
+                "target": f"{tgt_before}->{tgt_after}"})
+    return res
+
+
+def field_legs(asked_live, origin, token_file):
+    """The five field-level permission behaviour rows.
+
+      field-read-mask      one `canReadFieldValue=false` row removes the KEY from every served record while
+                           the row count and all siblings stay - so it is a field mask, not an object denial.
+      field-explicit-reject naming the hidden field in `?fields=` answers 400 with the field named in the
+                           message, and the same request without it answers 200 - the mask is enforced at
+                           selection time too, and the message separates "unreadable" from "unknown".
+      field-write-mask     `canUpdateFieldValue=false` makes PATCH of that field a 403 PERMISSION_DENIED that
+                           names the field, while PATCH of a sibling on the same record succeeds; with read
+                           back on and write off the field is served again and STILL refused for writing, which
+                           is what makes this a separate control rather than a side effect of the read mask.
+      field-label-identifier a read-off on the object's labelIdentifierFieldMetadataId does NOT hide it - the
+                           port converts it into an update restriction (restrict.rs:67-71), measured as the
+                           label key still served and PATCH of it refused.
+      field-restore        every field-permission row and the marker person the legs wrote are gone, verified
+                           by census, and the field is served again - the property that makes this safe to run
+                           inside a gate.
+
+    All five score on the PORT alone; the reference half needs a permission WRITE to the read-only
+    `twenty_ref`, which AGENTS.md forbids.
+    """
+    def ceiling(key, why):
+        return {"key": f"live|field-behaviour|{key}", "state": "CEILING",
+                "note": f"the field-level permission leg did not answer this batch: {why}",
+                "reference": "unaskable without a permission write to twenty_ref (read-only)",
+                "port": "not queried", "anchor": FIELD_ANCHOR}
+
+    if not origin:
+        why = ("--live was not passed, so no port was asked" if not asked_live else
+               "NUDGE_PORT_ORIGIN is unset - the field-mask pass runs inside the seeded window, and outside it"
+               " there is no port to drive the round-trip through")
+        return [ceiling(k, why) for k in FIELD_LEGS]
+    try:
+        token = json.load(open(token_file, encoding="utf8")).get("token")
+        res = _field_run(origin, token)
+    except Exception as exc:  # noqa: BLE001
+        print(f"PR_FIELD_RUN_FAILED={exc!r}", file=sys.stderr)
+        return [ceiling(k, f"the leg raised {exc!r}") for k in FIELD_LEGS]
+    if res.get("aborted"):
+        print(f"PR_FIELD_ABORTED={res['aborted']}", file=sys.stderr)
+        return [ceiling(k, res["aborted"]) for k in FIELD_LEGS]
+
+    base, seeded, mask = res["base"], res["seeded"], res["mask"]
+    ask0, ask1, clean1 = res["ask_before"], res["ask_hidden"], res["ask_clean"]
+    wh, wsib, ron, wre, done = (res["w_hidden"], res["w_sibling"], res["read_on"], res["w_read_on"],
+                                res["restored"])
+    lab, lab_ask, wlab = res["label"], res["label_ask"], res["w_label"]
+    mask_ok = (mask["st"] == 200 and mask["job_n"] == 0 and mask["rows"] == seeded["rows"]
+               and mask["label_n"] == seeded["label_n"] and mask["keys"] + 1 == seeded["keys"]
+               and base["job_n"] == base["rows"])
+    ask_ok = (ask0["st"] == 200 and ask1["st"] == 400 and "jobTitle" in ask1["frame"]
+              and "unreadable" in ask1["frame"] and clean1["st"] == 200 and clean1["rows"] == seeded["rows"])
+    write_ok = (wh["st"] == 403 and "jobTitle" in wh["frame"] and wsib["st"] == 200
+                and ron["job_n"] == ron["rows"] and ron["rows"] == seeded["rows"] and wre["st"] == 403)
+    label_ok = (lab["st"] == 200 and lab["rows"] == seeded["rows"] and lab["label_n"] == lab["rows"]
+                and lab_ask["st"] == 200 and wlab["st"] == 403 and res["label_name"] in wlab["frame"])
+    restore_ok = (done["st"] == 200 and done["job_n"] == done["rows"] and done["rows"] == base["rows"]
+                  and done["keys"] == base["keys"] and res["left_perm"] == "0"
+                  and len(set(res["target"].split("->"))) == 1)
+    print("PR_FIELD legs=5 base=%s/%s mask=%s/%s ask=%s(%s) clean=%s write=%s(%s) sibling=%s"
+          " read_on=%s/%s write_after_read_on=%s label=%s/%s label_ask=%s label_write=%s restore=%s/%s"
+          " left_perm=%s swept_perms=%s swept_persons=%s target=%s verdicts=mask:%s reject:%s write:%s"
+          " label:%s restore:%s"
+          % (base["rows"], base["job_n"], mask["rows"], mask["job_n"], ask1["st"],
+             (ask1["frame"] or "-")[:46], clean1["st"], wh["st"], (wh["code"] or "-"), wsib["st"],
+             ron["rows"], ron["job_n"], wre["st"], lab["label_n"], lab["rows"], lab_ask["st"], wlab["st"],
+             done["rows"], done["job_n"], res["left_perm"], res["swept_perms"], res["swept_persons"],
+             res["target"], "PASS" if mask_ok else "FAIL", "PASS" if ask_ok else "FAIL",
+             "PASS" if write_ok else "FAIL", "PASS" if label_ok else "FAIL",
+             "PASS" if restore_ok else "FAIL"), file=sys.stderr)
+    if res.get("swept_detail"):
+        print(f"PR_FIELD_SWEPT {res['swept_detail']}", file=sys.stderr)
+    measured = {
+        "field-read-mask": (
+            {"state": "CLOSED" if mask_ok else "OPEN",
+             "port": f"{mask['rows']} records served with jobTitle on {mask['job_n']} of them (baseline"
+                     f" {base['job_n']}/{base['rows']}), keys/record {mask['keys']} vs {seeded['keys']},"
+                     f" label still on {mask['label_n']}",
+             "note": "one canReadFieldValue=false row removes the field from the record list rather than"
+                     " denying the list: every sibling key and the row count survive, so the mask is applied"
+                     " per column at selection time"},
+            {"state": "OPEN", "port": f"{mask['rows']} rows, jobTitle on {mask['job_n']}, keys={mask['keys']}",
+             "note": "REGRESSION: the field permission no longer removes the column from a masked record read"
+                     " (or the mask now takes the whole record with it), so canReadFieldValue is not reaching"
+                     " the select path"}),
+        "field-explicit-reject": (
+            {"state": "CLOSED" if ask_ok else "OPEN",
+             "port": f"?fields=id,jobTitle,position -> http={ask1['st']} \"{ask1['frame'][:70]}\" while"
+                     f" ?fields=id,position -> {clean1['st']} ({clean1['rows']} rows); before the flip the"
+                     f" hidden selection answered {ask0['st']}",
+             "note": "asking for the hidden field by name is refused and the refusal NAMES the field: the port"
+                     " folds unreadable into the same 400 as unknown, so a caller cannot tell a masked field"
+                     " from a misspelled one - the shape the ledger has no row for until now"},
+            {"state": "OPEN", "port": f"http={ask1['st']} frame=\"{ask1['frame'][:70]}\"",
+             "note": "REGRESSION: an explicit selection of a field the role cannot read is no longer refused"
+                     " by name, so the fields= path stopped consulting the mask"}),
+        "field-write-mask": (
+            {"state": "CLOSED" if write_ok else "OPEN",
+             "port": f"PATCH jobTitle -> {wh['st']} {wh['code']} \"{wh['frame'][:70]}\", PATCH position on the"
+                     f" same record -> {wsib['st']}; with read back ON and write OFF the field is served again"
+                     f" ({ron['job_n']}/{ron['rows']}) and PATCH still -> {wre['st']}",
+             "note": "canUpdateFieldValue=false is enforced per field on the write path, independently of the"
+                     " read flag: the hidden write is refused with the field named, a sibling write on the same"
+                     " record succeeds, and the read/write flags do not substitute for each other"},
+            {"state": "OPEN", "port": f"PATCH hidden -> {wh['st']} {wh['code']}, sibling -> {wsib['st']},"
+                                      f" read-on hidden write -> {wre['st']}",
+             "note": "REGRESSION: the write mask no longer refuses a patch to the field whose"
+                     " canUpdateFieldValue is false, so the flag is decorative on the update path"}),
+        "field-label-identifier": (
+            {"state": "CLOSED" if label_ok else "OPEN",
+             "port": f"read-off on the label field {res['label_name']}: still served on"
+                     f" {lab['label_n']}/{lab['rows']} records, ?fields=id,{res['label_name']} ->"
+                     f" {lab_ask['st']}, PATCH {res['label_name']} -> {wlab['st']}",
+             "note": "the object's label identifier field cannot be hidden from reads: the port turns a"
+                     " read-off on it into an update restriction (restrict.rs:67-71), measured as the label"
+                     " still served while the write to it is refused with the field named"},
+            {"state": "OPEN", "port": f"label served on {lab['label_n']}/{lab['rows']}, ask -> {lab_ask['st']},"
+                                      f" patch -> {wlab['st']} {wlab['code']}",
+             "note": "REGRESSION: the label-identifier exemption no longer holds - either the label went"
+                     " unreadable (records lose their display name) or the read-off stopped becoming a write"
+                     " restriction"}),
+        "field-restore": (
+            {"state": "CLOSED" if restore_ok else "OPEN",
+             "port": f"{done['rows']} records back to the {base['rows']}-row baseline with jobTitle on"
+                     f" {done['job_n']}, fieldPermission rows for this role+object={res['left_perm']},"
+                     f" roleTarget={res['target']}, swept at entry: {res['swept_perms']} perm(s),"
+                     f" {res['swept_persons']} marker person(s)",
+             "note": "the field legs undo themselves: the mask is lifted through the mutation (the permission"
+                     " cache is version-keyed, so a bare row delete would leave the mask answering), the rows"
+                     " are removed, and the census proves the workspace is back to what it was"},
+            {"state": "OPEN", "port": f"{done['rows']}/{base['rows']} rows, jobTitle on {done['job_n']},"
+                                      f" left_perm={res['left_perm']}, roleTarget={res['target']}",
+             "note": "DIRTY: a field-permission row outlived its leg, so the next batch measures a workspace"
+                     " with a field hidden"}),
+    }
+    out = []
+    passed = {"field-read-mask": mask_ok, "field-explicit-reject": ask_ok, "field-write-mask": write_ok,
+              "field-label-identifier": label_ok, "field-restore": restore_ok}
+    for key in FIELD_LEGS:
+        chosen = measured[key][0 if passed[key] else 1]
+        out.append({"key": f"live|field-behaviour|{key}", "state": chosen["state"], "note": chosen["note"],
+                    "reference": "unaskable without a permission write to twenty_ref (read-only)",
+                    "port": chosen["port"], "anchor": FIELD_ANCHOR})
     return out
 
 
