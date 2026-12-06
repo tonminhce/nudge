@@ -199,3 +199,33 @@ reading, and the 13 `OPEN-PLANE` rows are exactly the family my `.rs` fix target
 re-render it; `pr-rows.json` was never committed, so the live artifact has to be produced from the
 re-captured window rather than reused.
 
+## What actually accounts for the 22 open rows (read off the scored json, not guessed)
+
+Eighteen of them are ONE root cause — the missing `Unknown type "<T>".` diagnostic:
+
+* `PR-103`..`PR-107` state it directly (reference 2 validation errors, port 1, and the missing message is
+  named);
+* the thirteen `OPEN-PLANE` rows (`PR-3`, `-5`, `-7`, `-9`, `-11`, `-13`, `-15`, `-23`, `-25`, `-27`, `-29`,
+  `-31`, `-33`) carry the identical signature on the CORE plane: reference `errors=2` vs port `errors=1`, and
+  where the quoted words survived the 420-char slice the extra reference word is exactly `RecordTargetInput`
+  (`PR-23`/`PR-25`: ref `words=['Query','RecordTargetInput','recordPermissions']`, port
+  `words=['Query','recordPermissions']`). Their note text calls it "the stub-root plane split, not a behaviour
+  gap" — that attribution was written while the stub was the suspect and is now wrong: the plane pairing is
+  fixed, the residue is the validator.
+
+The other four are a different family and no capture closes them: `PR-98` (a root accepting an undeclared
+payload subfield), `PR-100` (66 roots missing from `ROOT_FIELDS`), `PR-101` (`fields: null` on all 272
+introspected OBJECT types), `PR-102` (`objectRecordCounts` return type declared by name only). Those need
+product work in `metadata/api/selection.rs`, which is not this block's file.
+
+Expected live reading after the fix, stated in advance so it can be falsified rather than narrated: the 13
+`OPEN-PLANE` and `PR-103`/`104`/`105`/`107` go CLOSED (17), `PR-106` goes OPEN-WORDING at best — re-verified
+on this tip: `grep -rn WorkspaceNameAndId rust/crates --include='*.rs'` is **0 hits**, so the port can match
+the envelope and the quoted type name but not the reference's `Did you mean "WorkspaceNameAndId"?` clause. If
+the live pass leaves any `OPEN-PLANE` row still at `errors=1`, the fix did not reach that plane and that is a
+code verdict, not a capture miss.
+
+Spot-checked the published file's anchors rather than trusting them: `selection.rs:4330` is
+`const ROOT_FIELDS: &[(&str, &str)] = &[` and `:13795` is `pub fn is_validated_root(field: &str)` — both
+correct on this tip, and no row still cites the stale `:4323`.
+
