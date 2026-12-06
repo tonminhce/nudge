@@ -8290,3 +8290,39 @@ closed.
 
 The published ledger carries the row as OPEN with that reason, so nothing claims a parity that the
 port does not have. It closes when the product fails closed and the live leg measures it again.
+
+### BM064 was RED on clippy: a code verdict on the newly folded permission code
+
+Batch BM064 folded `mc`, `mo` and `pr` (101 files, +54494/-32, three server files from the
+permissions lane) and then the gate stopped BEFORE the harness:
+
+    gate RED before harness: clippy
+
+The clippy error:
+
+    error: redundant closure
+    error: could not compile `nudge-server` (lib) due to 1 previous error
+    error[E0277]: can't compare `serde_json::Value` with `std::vec::Vec<({integer}, usize)>`
+    error: could not compile `nudge-server` (lib test) due to 1 previous error
+
+At: crates/server/src/query/entry/graphql.rs:504:14, crates/server/src/metadata/api/graphql.rs:2364:9
+
+This is a CODE VERDICT, not an environment event: the gate refused before the harness, so
+nothing was published and the published tree still reads 344 scored / 162 open. The failing
+files are the permissions lane's own (`metadata/api/graphql.rs`, `metadata/api/selection.rs`,
+`query/entry/graphql.rs`), so the fix belongs to that lane (`8dc3da27`) — it must be applied
+and gated in the next batch. The fix is a lint, never a weakened assertion, and the batch
+must not publish until clippy is green again.
+
+### The publish/fold race is closed in the supervisor
+
+The fix is tracked as `rust/tools/batch/supervisor-v7.sh` (the coordinator's supervisor; the running
+copy is `/tmp/supervisor-v7.sh`). Three changes over v6:
+- the publish is only believed when it finished AND `PUSH_RC=0`, and the flag is only cleared then;
+- a fold does not run while a publish is in flight (`pgrep -f 'batch/publish[.]sh'`), because a
+  publish pushes `main` and would otherwise push the NEXT batch's fold - code no gate compiled;
+- the cycle counter resumes at 66 so the batch letters continue instead of overwriting the older
+  batches' evidence directories.
+
+The rule this encodes: a push carries exactly the tree the gate compiled. If a publish ever lands
+code that no gate compiled, the published tree is not evidence.

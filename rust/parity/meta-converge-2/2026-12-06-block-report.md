@@ -202,3 +202,136 @@ publish; (2) no reference half can be re-captured; (3) my `metadata::` module re
 single failure being `redis_collection_tokens_are_opaque_scoped_and_rotate_on_mutation` at
 `events.rs:825` (`NotPresent`), which is the env-gated leg, not code. Recovery is a Docker Desktop
 restart, which kills the in-flight batch's containers, so it is the coordinator's call rather than mine.
+
+---
+
+## 2026-12-06 (bb) - CC-31 closed including its order half, CC-28 six-for-six, CC-3 closed, CC-27 residue counted
+
+**Supersedes the environment paragraph at the end of the previous section: the Docker daemon is back.**
+`infra-db-1` :5432, `infra-redis-1` :6379 and `twenty-ref` :3001 all answer again. A canonical harness leg was
+live while this pass ran (`pgrep -f 'test-workspac[e].sh'` non-empty at the time; empty again by the time this
+was committed), so the legs below were run as filtered non-db tests only - no `test-workspace.sh`, no
+`cargo test -p nudge-server` db_test, `-j 1` into `CARGO_TARGET_DIR=/tmp/nudge-target-meta-converge`. Every
+reference half was captured against the live reference with a token I minted myself.
+
+### CC-31 - CLOSED, both halves
+
+The census row asked for two things. Half one, the duplicate union entry: `__schema{types}` list length vs
+unique name count. Before my change the port answered **620 names / 618 unique** (the three declared unions
+were registered twice, once as `__TypeKind.UNION` and once as a parallel OBJECT entry); after removing the
+parallel registration it answers **618 / 618**, duplicate-free. The reference is **730 / 730** on both sides of
+the comparison, so the property "list length == unique count" now holds on both planes - the counts differ
+because the port does not carry the reference's 112 non-metadata type names, which is a separate tier and not
+what this row asserted.
+
+Half two, which the row did not spell out and which I only found by re-reading the reference frames after the
+counts matched: the **order** of `possibleTypes`. My registry had the 29 `WidgetConfiguration` members
+alphabetized, so a name-set comparison passed while the served array was not the reference's array. I
+re-authored all three member lists in the reference's declaration order (34 names moved, `+78/-78` in
+`UNION_REGISTRY` at `selection.rs:2770`) and pinned it:
+
+| union | ref | port | same names, same order |
+| --- | --- | --- | --- |
+| `CommandMenuItemPayload` | 2 | 2 | yes |
+| `PageLayoutWidgetPosition` | 3 | 3 | yes |
+| `WidgetConfiguration` | 29 | 29 | yes |
+
+The pin is `a_declared_union_answers_possible_types_and_is_listed_once_in_the_schema_universe`
+(`selection.rs:19426`) and it now walks all three unions in a loop with a `unions_compared == 3` counter, so a
+union dropping out of the comparison fails the test instead of shrinking it. Six flips, each exactly one test,
+each `rc=101`, base restored green: union removed / member removed / member added / order swapped / registry
+alphabetized against the reference-order expectation / **registry and expectation alphabetized together**
+(the anti-sort leg - see the vacuity story in CENSUS §(bb)). Live re-probe after the reorder:
+`equal_members_order_and_count=True` on all three. Captures:
+`rust/parity/meta-converge-2/cc31-28-2026-12-06/` (both planes, stamped before and after).
+
+### CC-28 - CLOSED, six-for-six, and the `__Field` figure in the row was wrong
+
+The row (census `ledger-rows.md:454`) asked for a decision: register the six spec-meta OBJECTs so per-type
+introspection works, or state in code that the aggregate path is the intended one and say which. **The answer is
+"registered", and the code that does it is my lane's `3477c952` ("Let a `__type(name:)` probe resolve the six
+spec meta types it already lists"), which is already an ancestor of `origin/main`** - so the product half of this
+row landed in an earlier fold and what this pass adds is the closure evidence plus the pin. The authored table is
+`META_TYPES` at `selection.rs:13166` (the `__Schema`/`__Type`/`__Field`/`__InputValue`/`__EnumValue`/`__Directive`
+field lists with their `[__X!]` type strings), and the pin is
+`every_spec_meta_type_resolves_as_an_object_and_answers_its_own_field_list` (`selection.rs:19641`), which is
+flip-proven: three legs, each `rc=101` with exactly one test, base restored green (anchors in CENSUS §(aa),
+re-measured and corrected in §(bb)).
+
+Live two-sided re-probe, one token, both planes in one process (`cc31-28-2026-12-06/{ref,port}-probe.json`, both
+stamped `2026-12-06T13:33:01Z`):
+
+| type | row says (ref) | live ref | live port | field lists identical, same order |
+| --- | --- | --- | --- | --- |
+| `__Directive` | 7 | 7 | 7 | yes |
+| `__EnumValue` | 4 | 4 | 4 | yes |
+| `__Field` | **7** | **6** | 6 | yes |
+| `__InputValue` | 6 | 6 | 6 | yes |
+| `__Schema` | 6 | 6 | 6 | yes |
+| `__Type` | 11 | 11 | 11 | yes |
+
+Two things to fix in that row. First, its central claim is stale: the port no longer answers
+`{"data":{"__type":null}}` for any of the six - each returns `kind: OBJECT` with its field list. Second, the
+prose says the reference gives `__Field` **7**, which contradicts the row's *own* artifact:
+`backend/cc-field-shapes-ref.json` records `__Field` with 6 fields, and the live reference agrees (the six are
+`name, description, args, type, isDeprecated, deprecationReason` - the port authors exactly these). So the 7 is a
+transcription slip in the description cell, not a tenth divergence. The row's stored port half
+(`backend/cc-field-shapes-port.json`, 480 types) does show all six `present: false`, so the divergence was real
+when it was filed - it is `3477c952` that closed it, and the ledger row simply never got re-measured.
+
+### CC-3 - CLOSED two-sided
+
+Four documents (the un-gated query, the flag-off query, and the same two as mutations) walked on both planes
+across 7 compared fields each: `data`, the two error code/paths, and the shape of the nulls. **`mismatch=none`
+with a live token**, and the negative control - the same documents with a dead token - returns the reference's
+`UNAUTHENTICATED` frame, which proves the walk was reading the server and not an empty shell. Port anchors
+verified as still-live lines: `IS_MCP_SERVERS_ENABLED` at `service.rs:2456`, the stub root at `:2464`, the
+denial message at `:2473`. `core."featureFlag"` LIKE `%MCP%` = 0 rows on the reference DB, so the gate is env-
+driven on both sides and there is no row to seed. Evidence: `rust/parity/meta-converge-2/cc3-mcp-gate-2026-12-06/`.
+
+### CC-27 residue - counted, not closed, and now it is a bounded job
+
+The union mechanism itself is fine; what is left is authored edges. The port answers `type: null` for a field
+whose owning OBJECT is registered but whose field-type mapping was never written: **873 unresolved edges across
+873 (name, field) pairs** - 156 types with every field type null (782 edges), 43 types with some null (91), and
+8 of the 49 Mutation returns (`deleteOneRole`, `deleteView`, `deleteViewFilterGroup`, `deleteViewSort`,
+`destroyView`, `destroyViewFilterGroup`, `destroyViewSort`, `updateWorkspaceMemberSettings`). The mechanism
+works where an edge exists - `Webhook` 9/10 typed, `PermissionFlag` 10/10, `ObjectRecordEvent` 6/6 - and is
+silent where it does not - `McpServer` 13/0, `AgentChatChannel` 9/0, `TimelineConfiguration` 1/0. Full
+inventory with the per-type list: `rust/parity/meta-converge-2/cc27-residue-2026-12-06/`. This is authoring
+work against the reference's own field types, not an instrument gap; I did not start it because it is a large
+mechanical table edit and the three closures above were the ordered items.
+
+### Two rows filed, and a premise the census had backwards
+
+`rust/parity/meta-converge-2/2026-12-06-rows.md`: **FO-19 CLOSED** (union member order, the CC-31 order half). Filed as FO-19, not FO-17: `origin/main` already has an FO-17 belonging to the coverage-census lane, and my first copy of the id range was read from a worktree ledger that was behind main
+and **FO-18 OPEN** (the field-order instrument cannot score `possibleTypes`:
+`capture-field-order.py:32`/`:40` select only `fields`/`inputFields`, and
+`emit-field-order-rows.py:167` buckets only `OBJECT,fields` and `INPUT_OBJECT,inputFields`). That is why the
+order half of CC-31 was invisible to the tally. Grammar: 2 rows, `bad_state=0 bad_cells=0`, ids from the
+existing `FO-` family.
+
+**Premise correction that affects the other API rows, please read before the next batch**: the reference's
+`__schema{mutationType{fields{name}}}` returns **299**, and the metadata plane's mutation root has always
+returned 299, because the default field list excludes deprecated fields. With `includeDeprecated:true` the same
+reference returns **309**, and the reference's own stored capture stamps exactly that pair. Any row built on a
+10-mutation gap was comparing a `withDeprecated` reference half against a bare port half. No divergence to fix
+there.
+
+### Decisions owed by the coordinator
+
+1. **The ledger's own shape is broken on main**: `check-ledger-grammar.py` on `rust/UI_PARITY.md` reports
+   `bad_state=6 dups=6` for `CC-4..CC-9` - prose in the state cell and ids owned by two lanes. A prose state
+   cell counts as neither open nor closed, so those six rows are currently invisible to the tally. They are in
+   the coordinator's splice region, so it is your fix, not a lane's.
+1b. **`CC-28` is occupied by two different rows, and the spec-meta divergence has a second id.** In the published
+   `rust/UI_PARITY.md`: line 8834 is `- **CC-28** — record-name anchor: ...` (a UI-tier row) and line 9575 is
+   `| CC-28 | OPEN | Six GraphQL spec meta OBJECT types ...` (the coverage-census row). Separately, line 11369
+   `| DB-10 | OPEN |` states the same spec-meta divergence with the same six names under a different id. So my
+   closure clears one of three places: whichever id survives, the record-anchor row needs a new id (it is not
+   mine to renumber), and `DB-10` should be closed or merged by the same evidence rather than left open.
+2. FO-18: do you want the field-order instrument to grow a `possibleTypes` leg, or does the CC-31 pin stay the
+   only guard on union order? I would not edit another lane's tracked tool without you saying so.
+3. CC-27's 873 edges are worth a lane-budgeted authoring pass (they are all mechanical reference reads). I can
+   take it next if it is the priority; it needs a live reference token for the whole run, so it should not
+   overlap a batch that might lose Docker.

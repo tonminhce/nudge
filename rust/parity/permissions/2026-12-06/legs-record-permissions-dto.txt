@@ -1,0 +1,5 @@
+# re-capture 2026-12-06T13:35:26Z by rust/parity/permissions/2026-12-06/capture-all.sh: minted ref token, lane port on 3112 against nudge_ui_parity, queries only, random unresolvable ids, the read-only reference was not written
+TYPE RecordPermissionsResult kind=OBJECT fields=[objectMetadataId:UUID recordId:UUID permissions:RecordPermissionsDTO] inputFields=[] enumValues=[]
+TYPE RecordPermissionsDTO kind=OBJECT fields=[canRead:Boolean canUpdate:Boolean canDelete:Boolean canSoftDelete:Boolean] inputFields=[] enumValues=[]
+TYPE RecordPermissionsObjectDTO absent {"data": {"__type": null}}
+TYPE RecordTargetInput kind=INPUT_OBJECT fields=[] inputFields=[objectMetadataId:UUID recordId:UUID] enumValues=[]

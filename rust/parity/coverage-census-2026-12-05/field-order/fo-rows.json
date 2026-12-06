@@ -14,7 +14,7 @@
       "note": "294 of 474 type/plane field lists come back in a different ORDER than the reference (293 of them are the port answering alphabetically), and the TYPE emission path carries 0 runtime sort(s) - so a type's order is the order the registry arrays are written in (the ROOT lists are separate: 1 runtime sort at `operation_kind:194`)",
       "reference": "474 shared names walked, [id, firstName, lastName, email, isEmailVerified, disabled, ...]",
       "port": "474 of 480 names resolve on the port, [availableWorkspaces, canAccessFullAdminPanel, canImpersonate, createdAt, currentUserWorkspace, currentWorkspace, ...]",
-      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13619 `type_fields_answer` emits `fields.to_vec()` (registry array order), 12 `.sort` sites elsewhere in the file"
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13619 `type_fields_answer` emits `fields.to_vec()` (registry array order), 13 `.sort` sites elsewhere in the file"
     },
     {
       "id": "FO-2",

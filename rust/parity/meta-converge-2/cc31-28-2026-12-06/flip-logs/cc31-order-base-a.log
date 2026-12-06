@@ -1,0 +1,5 @@
+# source: /tmp/mc-cc31o-base.log  (verdict-bearing lines only)
+# leg: snapshot restored, suite 1
+# expected: 2 passed; 0 failed; 2769 filtered out
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2769 filtered out; finished in 0.01s

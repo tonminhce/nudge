@@ -1,0 +1,2510 @@
+{
+ "allNullTypes": 156,
+ "bucketDefinitions": "same FIELD_Q selector and null rule as coverage-census cc-field-enum-divergences.json",
+ "cleanTypes": 1,
+ "edgesRequiredForAllNull": 782,
+ "edgesRequiredForPartial": 91,
+ "measuredAt": "2026-12-06T13:34:02Z",
+ "partialNullTypes": 43,
+ "plane": "port (lane tip, :3077, nudge_ui_parity)",
+ "rows": [
+  {
+   "fieldCount": 20,
+   "kind": "OBJECT",
+   "name": "Agent",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "isCustom"
+   ]
+  },
+  {
+   "fieldCount": 9,
+   "kind": "OBJECT",
+   "name": "AgentChatChannel",
+   "unresolvedCount": 9,
+   "unresolvedFields": [
+    "id",
+    "name",
+    "icon",
+    "color",
+    "position",
+    "roleIds",
+    "applicationId",
+    "isAccessible",
+    "isCustom"
+   ]
+  },
+  {
+   "fieldCount": 4,
+   "kind": "OBJECT",
+   "name": "AgentChatChannelRole",
+   "unresolvedCount": 4,
+   "unresolvedFields": [
+    "id",
+    "label",
+    "icon",
+    "canAccessAllAgentChatChannels"
+   ]
+  },
+  {
+   "fieldCount": 11,
+   "kind": "OBJECT",
+   "name": "AgentChatChannelSummary",
+   "unresolvedCount": 11,
+   "unresolvedFields": [
+    "channelId",
+    "openCount",
+    "needsInputCount",
+    "mentionedCount",
+    "assignedToMeCount",
+    "assignedCount",
+    "unassignedCount",
+    "snoozedCount",
+    "doneCount",
+    "hasUnreadOpen",
+    "hasUnreadAssignedToMe"
+   ]
+  },
+  {
+   "fieldCount": 3,
+   "kind": "OBJECT",
+   "name": "AgentChatChannelThreadIds",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "threadIds",
+    "hasNextPage",
+    "endCursor"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "AgentChatEvent",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "threadId",
+    "event"
+   ]
+  },
+  {
+   "fieldCount": 10,
+   "kind": "OBJECT",
+   "name": "AgentChatOpenThreadsSummary",
+   "unresolvedCount": 10,
+   "unresolvedFields": [
+    "openThreadCount",
+    "unreadOpenThreadCount",
+    "needsInputThreadCount",
+    "mentionThreadCount",
+    "assignedToMeThreadCount",
+    "assignedThreadCount",
+    "unassignedThreadCount",
+    "hasUnreadOpenThread",
+    "hasUnreadMentionThread",
+    "hasUnreadAssignedThread"
+   ]
+  },
+  {
+   "fieldCount": 13,
+   "kind": "OBJECT",
+   "name": "AgentChatThread",
+   "unresolvedCount": 13,
+   "unresolvedFields": [
+    "id",
+    "title",
+    "isAssistantParticipant",
+    "totalCacheReadTokens",
+    "totalInputTokens",
+    "totalOutputTokens",
+    "contextWindowTokens",
+    "conversationSize",
+    "totalInputCredits",
+    "totalOutputCredits",
+    "createdAt",
+    "updatedAt",
+    "deletedAt"
+   ]
+  },
+  {
+   "fieldCount": 9,
+   "kind": "OBJECT",
+   "name": "AgentChatThreadParticipant",
+   "unresolvedCount": 9,
+   "unresolvedFields": [
+    "id",
+    "threadId",
+    "lastReadAt",
+    "archivedAt",
+    "snoozedUntil",
+    "isSubscribed",
+    "lastMentionedAt",
+    "mentionsResolvedAt",
+    "updatedAt"
+   ]
+  },
+  {
+   "fieldCount": 14,
+   "kind": "OBJECT",
+   "name": "AgentMessage",
+   "unresolvedCount": 14,
+   "unresolvedFields": [
+    "id",
+    "threadId",
+    "turnId",
+    "agentId",
+    "isBuiltInAssistant",
+    "senderApplicationId",
+    "senderUserWorkspaceId",
+    "senderWorkspaceMemberId",
+    "role",
+    "status",
+    "parts",
+    "reactions",
+    "processedAt",
+    "createdAt"
+   ]
+  },
+  {
+   "fieldCount": 4,
+   "kind": "OBJECT",
+   "name": "AgentMessageReactionSummary",
+   "unresolvedCount": 4,
+   "unresolvedFields": [
+    "emoji",
+    "workspaceMemberIds",
+    "agentIds",
+    "hasAssistantReacted"
+   ]
+  },
+  {
+   "fieldCount": 18,
+   "kind": "OBJECT",
+   "name": "AgentRun",
+   "unresolvedCount": 18,
+   "unresolvedFields": [
+    "id",
+    "threadId",
+    "threadTitle",
+    "canReadThread",
+    "status",
+    "errorMessage",
+    "createdAt",
+    "startedAt",
+    "endedAt",
+    "modelId",
+    "inputTokens",
+    "outputTokens",
+    "credits",
+    "creatorSource",
+    "creatorName",
+    "input",
+    "reply",
+    "toolNames"
+   ]
+  },
+  {
+   "fieldCount": 6,
+   "kind": "OBJECT",
+   "name": "AgentRunInsights",
+   "unresolvedCount": 6,
+   "unresolvedFields": [
+    "agentId",
+    "runCount",
+    "tokenCount",
+    "credits",
+    "averageDurationInMs",
+    "dailyRunCounts"
+   ]
+  },
+  {
+   "fieldCount": 3,
+   "kind": "OBJECT",
+   "name": "AgentRunSummary",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "agentId",
+    "runCountLast14Days",
+    "recentRuns"
+   ]
+  },
+  {
+   "fieldCount": 4,
+   "kind": "OBJECT",
+   "name": "AiChatUsage",
+   "unresolvedCount": 4,
+   "unresolvedFields": [
+    "limitValue",
+    "consumedValue",
+    "periodEnd",
+    "kind"
+   ]
+  },
+  {
+   "fieldCount": 3,
+   "kind": "OBJECT",
+   "name": "AiChatUserCreditsUsage",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "limitValue",
+    "consumedValue",
+    "periodEnd"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "AiSystemPromptPreview",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "sections",
+    "estimatedTokenCount"
+   ]
+  },
+  {
+   "fieldCount": 7,
+   "kind": "OBJECT",
+   "name": "ApiKey",
+   "unresolvedCount": 7,
+   "unresolvedFields": [
+    "id",
+    "name",
+    "expiresAt",
+    "revokedAt",
+    "createdAt",
+    "updatedAt",
+    "role"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "ApiKeyToken",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "token"
+   ]
+  },
+  {
+   "fieldCount": 14,
+   "kind": "OBJECT",
+   "name": "AppConnection",
+   "unresolvedCount": 14,
+   "unresolvedFields": [
+    "id",
+    "providerName",
+    "name",
+    "handle",
+    "externalAccountId",
+    "scope",
+    "visibility",
+    "userWorkspaceId",
+    "workspaceMemberId",
+    "providerType",
+    "accessToken",
+    "scopes",
+    "authFailedAt",
+    "authFailedReason"
+   ]
+  },
+  {
+   "fieldCount": 3,
+   "kind": "OBJECT",
+   "name": "AppKeyValue",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "key",
+    "value",
+    "scope"
+   ]
+  },
+  {
+   "fieldCount": 35,
+   "kind": "OBJECT",
+   "name": "Application",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "defaultRoleId"
+   ]
+  },
+  {
+   "fieldCount": 11,
+   "kind": "OBJECT",
+   "name": "ApplicationAuthorization",
+   "unresolvedCount": 11,
+   "unresolvedFields": [
+    "id",
+    "applicationId",
+    "workspaceId",
+    "userId",
+    "applicationName",
+    "applicationUniversalIdentifier",
+    "marketplaceAppUniversalIdentifier",
+    "scopes",
+    "lastAuthorizedAt",
+    "lastUsedAt",
+    "createdAt"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "ApplicationCapabilityGrant",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "id",
+    "grantedCapabilities"
+   ]
+  },
+  {
+   "fieldCount": 20,
+   "kind": "OBJECT",
+   "name": "ApplicationConnectedAccountDTO",
+   "unresolvedCount": 20,
+   "unresolvedFields": [
+    "id",
+    "handle",
+    "provider",
+    "lastCredentialsRefreshedAt",
+    "authFailedAt",
+    "authFailedReason",
+    "archivedAt",
+    "handleAliases",
+    "scopes",
+    "lastSignedInAt",
+    "userWorkspaceId",
+    "connectionProviderId",
+    "applicationId",
+    "name",
+    "scope",
+    "visibility",
+    "createdAt",
+    "updatedAt",
+    "connectionParameters",
+    "isOwnedByCurrentUser"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "ApplicationConnectedMemberCount",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "applicationId",
+    "connectedMemberCount"
+   ]
+  },
+  {
+   "fieldCount": 8,
+   "kind": "OBJECT",
+   "name": "ApplicationConnectionProvider",
+   "unresolvedCount": 8,
+   "unresolvedFields": [
+    "id",
+    "applicationId",
+    "type",
+    "name",
+    "displayName",
+    "scope",
+    "oauth",
+    "logoUrl"
+   ]
+  },
+  {
+   "fieldCount": 4,
+   "kind": "OBJECT",
+   "name": "ApplicationExport",
+   "unresolvedCount": 4,
+   "unresolvedFields": [
+    "application",
+    "manifest",
+    "coverage",
+    "files"
+   ]
+  },
+  {
+   "fieldCount": 4,
+   "kind": "OBJECT",
+   "name": "ApplicationHealthCheckResult",
+   "unresolvedCount": 4,
+   "unresolvedFields": [
+    "status",
+    "title",
+    "description",
+    "action"
+   ]
+  },
+  {
+   "fieldCount": 15,
+   "kind": "OBJECT",
+   "name": "ApplicationMonitoring",
+   "unresolvedCount": 15,
+   "unresolvedFields": [
+    "periodStart",
+    "periodEnd",
+    "bucketSizeInSeconds",
+    "lookbackInHours",
+    "runCount",
+    "failedRunCount",
+    "lifecycleFailureCount",
+    "rateLimitEventCount",
+    "creditsUsed",
+    "activity",
+    "lifecycle",
+    "creditUsage",
+    "issues",
+    "versions",
+    "functions"
+   ]
+  },
+  {
+   "fieldCount": 4,
+   "kind": "OBJECT",
+   "name": "ApplicationPreferences",
+   "unresolvedCount": 4,
+   "unresolvedFields": [
+    "applicationId",
+    "settingsMenuItems",
+    "variables",
+    "connectionProviders"
+   ]
+  },
+  {
+   "fieldCount": 17,
+   "kind": "OBJECT",
+   "name": "ApplicationRegistration",
+   "unresolvedCount": 17,
+   "unresolvedFields": [
+    "id",
+    "universalIdentifier",
+    "name",
+    "oAuthClientId",
+    "oAuthRedirectUris",
+    "oAuthScopes",
+    "ownerWorkspaceId",
+    "sourceType",
+    "sourcePackage",
+    "latestAvailableVersion",
+    "isListed",
+    "isPreInstalled",
+    "createdAt",
+    "updatedAt",
+    "isConfigured",
+    "logoUrl",
+    "galleryImagesUrls"
+   ]
+  },
+  {
+   "fieldCount": 7,
+   "kind": "OBJECT",
+   "name": "ApplicationRegistrationStats",
+   "unresolvedCount": 7,
+   "unresolvedFields": [
+    "totalCreditsUsed",
+    "creditsUsedBreakdown",
+    "activeInstalls",
+    "autoUpdateEnabled",
+    "suspendedInstalls",
+    "mostInstalledVersion",
+    "versionDistribution"
+   ]
+  },
+  {
+   "fieldCount": 4,
+   "kind": "OBJECT",
+   "name": "ApplicationRegistrationSummary",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "sourceType"
+   ]
+  },
+  {
+   "fieldCount": 12,
+   "kind": "OBJECT",
+   "name": "ApplicationRegistrationVariable",
+   "unresolvedCount": 12,
+   "unresolvedFields": [
+    "id",
+    "key",
+    "value",
+    "description",
+    "isSecret",
+    "isRequired",
+    "isDeprecated",
+    "isFilled",
+    "type",
+    "options",
+    "createdAt",
+    "updatedAt"
+   ]
+  },
+  {
+   "fieldCount": 11,
+   "kind": "OBJECT",
+   "name": "ApplicationVariable",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "scope"
+   ]
+  },
+  {
+   "fieldCount": 4,
+   "kind": "OBJECT",
+   "name": "ApprovedAccessDomain",
+   "unresolvedCount": 4,
+   "unresolvedFields": [
+    "id",
+    "domain",
+    "isValidated",
+    "createdAt"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "AuthTokens",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "tokens"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "AuthorizeApp",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "redirectUrl"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "AutocompleteResult",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "text",
+    "placeId"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "AvailableWorkspacesAndAccessTokens",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "tokens",
+    "availableWorkspaces"
+   ]
+  },
+  {
+   "fieldCount": 12,
+   "kind": "OBJECT",
+   "name": "BarChartData",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "layout",
+    "groupMode"
+   ]
+  },
+  {
+   "fieldCount": 5,
+   "kind": "OBJECT",
+   "name": "BillingEndTrialPeriod",
+   "unresolvedCount": 5,
+   "unresolvedFields": [
+    "status",
+    "hasPaymentMethod",
+    "billingPortalUrl",
+    "currentBillingSubscription",
+    "billingSubscriptions"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "BillingPartnerCode",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "partnerCode",
+    "isEditable"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "BillingPaymentIntent",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "clientSecret",
+    "paymentIntentType"
+   ]
+  },
+  {
+   "fieldCount": 7,
+   "kind": "OBJECT",
+   "name": "BillingPlan",
+   "unresolvedCount": 7,
+   "unresolvedFields": [
+    "planKey",
+    "isSellable",
+    "isCheckoutDefault",
+    "upgradePlanKeys",
+    "downgradePlanKeys",
+    "baseProducts",
+    "resourceCreditProducts"
+   ]
+  },
+  {
+   "fieldCount": 11,
+   "kind": "OBJECT",
+   "name": "BillingResourceCreditUsage",
+   "unresolvedCount": 11,
+   "unresolvedFields": [
+    "productKey",
+    "periodStart",
+    "periodEnd",
+    "workspaceCreditsUsed",
+    "userCreditsUsed",
+    "workspaceCreditsGranted",
+    "workspaceCreditsGrantedForSeats",
+    "workspaceCreditsSeats",
+    "workspaceCreditsExtraGranted",
+    "workspaceCreditsTotalGranted",
+    "unitPriceCents"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "BillingSession",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "url"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "BillingUpdate",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "currentBillingSubscription",
+    "billingSubscriptions"
+   ]
+  },
+  {
+   "fieldCount": 16,
+   "kind": "OBJECT",
+   "name": "CalendarChannel",
+   "unresolvedCount": 16,
+   "unresolvedFields": [
+    "id",
+    "handle",
+    "syncStatus",
+    "syncStage",
+    "visibility",
+    "isContactAutoCreationEnabled",
+    "contactAutoCreationPolicy",
+    "excludePrivateEvents",
+    "isSyncEnabled",
+    "syncedAt",
+    "syncStageStartedAt",
+    "throttleFailureCount",
+    "connectedAccountId",
+    "createdAt",
+    "updatedAt",
+    "connectedAccount"
+   ]
+  },
+  {
+   "fieldCount": 8,
+   "kind": "OBJECT",
+   "name": "CampaignAudiencePreviewDTO",
+   "unresolvedCount": 8,
+   "unresolvedFields": [
+    "totalMembers",
+    "withoutEmail",
+    "duplicateEmails",
+    "hardSuppressed",
+    "globallyUnsubscribed",
+    "topicUnsubscribed",
+    "trackingRefused",
+    "sendable"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "CancelMessageCampaignOutputDTO",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "campaignId",
+    "canceledMessageCount"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "ChannelSyncSuccess",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "success"
+   ]
+  },
+  {
+   "fieldCount": 3,
+   "kind": "OBJECT",
+   "name": "ChatStreamCatchupChunks",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "chunks",
+    "maxSeq",
+    "error"
+   ]
+  },
+  {
+   "fieldCount": 8,
+   "kind": "OBJECT",
+   "name": "ClaimableApplicationRegistration",
+   "unresolvedCount": 8,
+   "unresolvedFields": [
+    "id",
+    "universalIdentifier",
+    "name",
+    "sourcePackage",
+    "logoUrl",
+    "description",
+    "author",
+    "isOwned"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "CollectionHash",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "collectionName"
+   ]
+  },
+  {
+   "fieldCount": 25,
+   "kind": "OBJECT",
+   "name": "CommandMenuItem",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "engineComponentKey",
+    "availabilityType"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "CompleteApplicationFileUploadsResult",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "files",
+    "errors"
+   ]
+  },
+  {
+   "fieldCount": 19,
+   "kind": "OBJECT",
+   "name": "ConnectedAccountPublicDTO",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "scope",
+    "visibility"
+   ]
+  },
+  {
+   "fieldCount": 5,
+   "kind": "OBJECT",
+   "name": "ConnectedImapSmtpCaldavAccount",
+   "unresolvedCount": 5,
+   "unresolvedFields": [
+    "id",
+    "handle",
+    "provider",
+    "userWorkspaceId",
+    "connectionParameters"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "CreateApplicationFileUploadsResult",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "targets",
+    "errors"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "CreateApplicationRegistration",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "applicationRegistration",
+    "clientSecret"
+   ]
+  },
+  {
+   "fieldCount": 5,
+   "kind": "OBJECT",
+   "name": "CreateCalendarEventOutput",
+   "unresolvedCount": 5,
+   "unresolvedFields": [
+    "success",
+    "iCalUid",
+    "calendarEventId",
+    "conferenceLink",
+    "error"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "CreateEmailGroupChannelOutput",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "messageChannel",
+    "forwardingAddress"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "DeleteSso",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "identityProviderId"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "DeleteTwoFactorAuthenticationMethod",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "success"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "DevelopmentApplication",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "id",
+    "universalIdentifier"
+   ]
+  },
+  {
+   "fieldCount": 4,
+   "kind": "OBJECT",
+   "name": "DomainValidRecords",
+   "unresolvedCount": 4,
+   "unresolvedFields": [
+    "id",
+    "domain",
+    "records",
+    "isCustomDomainEnabled"
+   ]
+  },
+  {
+   "fieldCount": 6,
+   "kind": "OBJECT",
+   "name": "DuplicatedDashboard",
+   "unresolvedCount": 6,
+   "unresolvedFields": [
+    "id",
+    "title",
+    "pageLayoutId",
+    "position",
+    "createdAt",
+    "updatedAt"
+   ]
+  },
+  {
+   "fieldCount": 7,
+   "kind": "OBJECT",
+   "name": "DuplicatedMessageList",
+   "unresolvedCount": 7,
+   "unresolvedFields": [
+    "id",
+    "name",
+    "description",
+    "position",
+    "memberCount",
+    "createdAt",
+    "updatedAt"
+   ]
+  },
+  {
+   "fieldCount": 5,
+   "kind": "OBJECT",
+   "name": "EditSso",
+   "unresolvedCount": 5,
+   "unresolvedFields": [
+    "id",
+    "type",
+    "issuer",
+    "name",
+    "status"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "EmailPasswordResetLink",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "success"
+   ]
+  },
+  {
+   "fieldCount": 9,
+   "kind": "OBJECT",
+   "name": "EmailingDomain",
+   "unresolvedCount": 9,
+   "unresolvedFields": [
+    "id",
+    "createdAt",
+    "updatedAt",
+    "domain",
+    "status",
+    "tenantStatus",
+    "unsubscribeHostnameStatus",
+    "verificationRecords",
+    "verifiedAt"
+   ]
+  },
+  {
+   "fieldCount": 3,
+   "kind": "OBJECT",
+   "name": "EnqueueJobResult",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "enqueued",
+    "logicFunctionUniversalIdentifier",
+    "jobId"
+   ]
+  },
+  {
+   "fieldCount": 6,
+   "kind": "OBJECT",
+   "name": "EnqueueJobsResult",
+   "unresolvedCount": 5,
+   "unresolvedFields": [
+    "enqueued",
+    "logicFunctionUniversalIdentifier",
+    "enqueuedJobsCount",
+    "jobIds",
+    "availableBytes"
+   ]
+  },
+  {
+   "fieldCount": 4,
+   "kind": "OBJECT",
+   "name": "EnterpriseLicenseInfoDTO",
+   "unresolvedCount": 4,
+   "unresolvedFields": [
+    "isValid",
+    "licensee",
+    "expiresAt",
+    "subscriptionId"
+   ]
+  },
+  {
+   "fieldCount": 6,
+   "kind": "OBJECT",
+   "name": "EnterpriseSubscriptionStatusDTO",
+   "unresolvedCount": 6,
+   "unresolvedFields": [
+    "status",
+    "licensee",
+    "expiresAt",
+    "cancelAt",
+    "currentPeriodEnd",
+    "isCancellationScheduled"
+   ]
+  },
+  {
+   "fieldCount": 3,
+   "kind": "OBJECT",
+   "name": "EventLogQueryResult",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "records",
+    "totalCount"
+   ]
+  },
+  {
+   "fieldCount": 7,
+   "kind": "OBJECT",
+   "name": "EventLogRecord",
+   "unresolvedCount": 7,
+   "unresolvedFields": [
+    "event",
+    "timestamp",
+    "userId",
+    "properties",
+    "recordId",
+    "objectMetadataId",
+    "isCustom"
+   ]
+  },
+  {
+   "fieldCount": 4,
+   "kind": "OBJECT",
+   "name": "EventSubscription",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "eventStreamId",
+    "queueJobEvents"
+   ]
+  },
+  {
+   "fieldCount": 29,
+   "kind": "OBJECT",
+   "name": "Field",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "type",
+    "isUIReadOnly"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "FieldEdge",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "cursor"
+   ]
+  },
+  {
+   "fieldCount": 4,
+   "kind": "OBJECT",
+   "name": "File",
+   "unresolvedCount": 4,
+   "unresolvedFields": [
+    "id",
+    "path",
+    "size",
+    "createdAt"
+   ]
+  },
+  {
+   "fieldCount": 4,
+   "kind": "OBJECT",
+   "name": "FileUploadTarget",
+   "unresolvedCount": 4,
+   "unresolvedFields": [
+    "fileId",
+    "uploadUrl",
+    "contentType",
+    "expiresAt"
+   ]
+  },
+  {
+   "fieldCount": 5,
+   "kind": "OBJECT",
+   "name": "FileWithSignedUrl",
+   "unresolvedCount": 5,
+   "unresolvedFields": [
+    "id",
+    "path",
+    "size",
+    "createdAt",
+    "url"
+   ]
+  },
+  {
+   "fieldCount": 6,
+   "kind": "OBJECT",
+   "name": "FindAvailableSSOIDP",
+   "unresolvedCount": 6,
+   "unresolvedFields": [
+    "type",
+    "id",
+    "issuer",
+    "name",
+    "status",
+    "workspace"
+   ]
+  },
+  {
+   "fieldCount": 20,
+   "kind": "OBJECT",
+   "name": "FrontComponent",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "applicationTokenPair"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "FrontComponentWidgetAvailability",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "pageLayoutType"
+   ]
+  },
+  {
+   "fieldCount": 6,
+   "kind": "OBJECT",
+   "name": "GenerateResult",
+   "unresolvedCount": 6,
+   "unresolvedFields": [
+    "success",
+    "text",
+    "object",
+    "error",
+    "runId",
+    "usage"
+   ]
+  },
+  {
+   "fieldCount": 3,
+   "kind": "OBJECT",
+   "name": "GetAuthorizationUrlForSSO",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "authorizationURL",
+    "type",
+    "id"
+   ]
+  },
+  {
+   "fieldCount": 5,
+   "kind": "OBJECT",
+   "name": "GettingStartedProgress",
+   "unresolvedCount": 5,
+   "unresolvedFields": [
+    "steps",
+    "completedStepActionKeys",
+    "selectedStepActionKey",
+    "snoozedUntil",
+    "isHidden"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "GettingStartedWorkflow",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "workflowId",
+    "versionId"
+   ]
+  },
+  {
+   "fieldCount": 3,
+   "kind": "OBJECT",
+   "name": "GettingStartedWorkflowPreview",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "stepActionKey",
+    "trigger",
+    "actions"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "ImapSmtpCaldavConnectionSuccess",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "success",
+    "connectedAccountId"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "Impersonate",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "loginToken",
+    "workspace"
+   ]
+  },
+  {
+   "fieldCount": 11,
+   "kind": "OBJECT",
+   "name": "Index",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "indexType",
+    "isCustom"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "IndexEdge",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "cursor"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "IngestAppMessagesOutput",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "messages"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "InitiateTwoFactorAuthenticationProvisioning",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "uri"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "InvalidatePassword",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "success"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "InviteSuggestion",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "email",
+    "displayName"
+   ]
+  },
+  {
+   "fieldCount": 8,
+   "kind": "OBJECT",
+   "name": "JobStatus",
+   "unresolvedCount": 8,
+   "unresolvedFields": [
+    "jobId",
+    "state",
+    "attemptsMade",
+    "failedReason",
+    "progress",
+    "enqueuedAt",
+    "startedAt",
+    "finishedAt"
+   ]
+  },
+  {
+   "fieldCount": 18,
+   "kind": "OBJECT",
+   "name": "LogicFunction",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "executionMode"
+   ]
+  },
+  {
+   "fieldCount": 5,
+   "kind": "OBJECT",
+   "name": "LogicFunctionExecutionResult",
+   "unresolvedCount": 5,
+   "unresolvedFields": [
+    "data",
+    "logs",
+    "duration",
+    "status",
+    "error"
+   ]
+  },
+  {
+   "fieldCount": 3,
+   "kind": "OBJECT",
+   "name": "LogicFunctionLogs",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "logs",
+    "name",
+    "universalIdentifier"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "LoginToken",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "loginToken"
+   ]
+  },
+  {
+   "fieldCount": 10,
+   "kind": "OBJECT",
+   "name": "MarketplaceApp",
+   "unresolvedCount": 10,
+   "unresolvedFields": [
+    "id",
+    "name",
+    "description",
+    "author",
+    "category",
+    "logoUrl",
+    "sourcePackage",
+    "connectUrl",
+    "isListed",
+    "hasMcpServers"
+   ]
+  },
+  {
+   "fieldCount": 29,
+   "kind": "OBJECT",
+   "name": "MarketplaceAppDetail",
+   "unresolvedCount": 29,
+   "unresolvedFields": [
+    "universalIdentifier",
+    "id",
+    "name",
+    "sourceType",
+    "sourcePackage",
+    "latestAvailableVersion",
+    "isListed",
+    "description",
+    "author",
+    "category",
+    "logoUrl",
+    "websiteUrl",
+    "connectUrl",
+    "aboutDescription",
+    "pricingDescription",
+    "termsUrl",
+    "emailSupport",
+    "issueReportUrl",
+    "screenshots",
+    "galleryImages",
+    "installCount",
+    "defaultRoleUniversalIdentifier",
+    "roles",
+    "objects",
+    "requestedCapabilities",
+    "requestedIframeMediaPermissions",
+    "billsCredits",
+    "content",
+    "manifest"
+   ]
+  },
+  {
+   "fieldCount": 13,
+   "kind": "OBJECT",
+   "name": "McpServer",
+   "unresolvedCount": 12,
+   "unresolvedFields": [
+    "id",
+    "name",
+    "label",
+    "url",
+    "connectionProviderId",
+    "signInScope",
+    "isActive",
+    "toolsSyncedAt",
+    "toolsSyncError",
+    "applicationId",
+    "createdAt",
+    "updatedAt"
+   ]
+  },
+  {
+   "fieldCount": 25,
+   "kind": "OBJECT",
+   "name": "MessageChannel",
+   "unresolvedCount": 25,
+   "unresolvedFields": [
+    "id",
+    "visibility",
+    "handle",
+    "displayName",
+    "type",
+    "participantHandleFieldUniversalIdentifier",
+    "isContactAutoCreationEnabled",
+    "contactAutoCreationPolicy",
+    "messageFolderImportPolicy",
+    "excludeNonProfessionalEmails",
+    "excludeGroupEmails",
+    "pendingGroupEmailsAction",
+    "isSyncEnabled",
+    "syncedAt",
+    "syncStatus",
+    "syncStage",
+    "syncStageStartedAt",
+    "throttleFailureCount",
+    "throttleRetryAfter",
+    "connectedAccountId",
+    "messagingProviderUniversalIdentifier",
+    "createdAt",
+    "updatedAt",
+    "importProgress",
+    "connectedAccount"
+   ]
+  },
+  {
+   "fieldCount": 10,
+   "kind": "OBJECT",
+   "name": "MessageFolder",
+   "unresolvedCount": 10,
+   "unresolvedFields": [
+    "id",
+    "name",
+    "isSentFolder",
+    "isSynced",
+    "parentFolderId",
+    "externalId",
+    "pendingSyncAction",
+    "messageChannelId",
+    "createdAt",
+    "updatedAt"
+   ]
+  },
+  {
+   "fieldCount": 6,
+   "kind": "OBJECT",
+   "name": "MessageSuppression",
+   "unresolvedCount": 6,
+   "unresolvedFields": [
+    "id",
+    "createdAt",
+    "emailAddress",
+    "reason",
+    "source",
+    "unsubscribeTopicId"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "MessageSuppressionList",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "records",
+    "totalCount"
+   ]
+  },
+  {
+   "fieldCount": 9,
+   "kind": "OBJECT",
+   "name": "MetadataTranslation",
+   "unresolvedCount": 9,
+   "unresolvedFields": [
+    "metadataName",
+    "recordId",
+    "objectMetadataId",
+    "property",
+    "locale",
+    "sourceValue",
+    "canonicalValue",
+    "value",
+    "provenance"
+   ]
+  },
+  {
+   "fieldCount": 4,
+   "kind": "OBJECT",
+   "name": "MinimalView",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "type",
+    "key"
+   ]
+  },
+  {
+   "fieldCount": 309,
+   "kind": "OBJECT",
+   "name": "Mutation",
+   "unresolvedCount": 8,
+   "unresolvedFields": [
+    "deleteView",
+    "destroyView",
+    "deleteViewFilterGroup",
+    "destroyViewFilterGroup",
+    "deleteOneRole",
+    "deleteViewSort",
+    "destroyViewSort",
+    "updateWorkspaceMemberSettings"
+   ]
+  },
+  {
+   "fieldCount": 24,
+   "kind": "OBJECT",
+   "name": "NavigationMenuItem",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "type",
+    "folderId"
+   ]
+  },
+  {
+   "fieldCount": 32,
+   "kind": "OBJECT",
+   "name": "Object",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "isUIReadOnly",
+    "openRecordIn",
+    "duplicateCriteria"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "ObjectEdge",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "cursor"
+   ]
+  },
+  {
+   "fieldCount": 10,
+   "kind": "OBJECT",
+   "name": "ObjectPermission",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "restrictedFields"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "ObjectRecordCount",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "objectNamePlural",
+    "totalCount"
+   ]
+  },
+  {
+   "fieldCount": 11,
+   "kind": "OBJECT",
+   "name": "ObjectRecordsPermissions",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "restrictedFields"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "OnboardingStepNavigation",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "onboardingStatus",
+    "previousOnboardingStatus"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "OnboardingStepSuccess",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "success"
+   ]
+  },
+  {
+   "fieldCount": 4,
+   "kind": "OBJECT",
+   "name": "PageInfo",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "startCursor",
+    "endCursor"
+   ]
+  },
+  {
+   "fieldCount": 13,
+   "kind": "OBJECT",
+   "name": "PageLayout",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "type"
+   ]
+  },
+  {
+   "fieldCount": 15,
+   "kind": "OBJECT",
+   "name": "PageLayoutTab",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "layoutMode",
+    "isOverridden"
+   ]
+  },
+  {
+   "fieldCount": 20,
+   "kind": "OBJECT",
+   "name": "PageLayoutWidget",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "type",
+    "gridPosition",
+    "isOverridden"
+   ]
+  },
+  {
+   "fieldCount": 6,
+   "kind": "OBJECT",
+   "name": "PlaceDetailsResult",
+   "unresolvedCount": 6,
+   "unresolvedFields": [
+    "street",
+    "state",
+    "postcode",
+    "city",
+    "country",
+    "location"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "PreviewMessageCampaignSendOutputDTO",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "audience",
+    "blockers"
+   ]
+  },
+  {
+   "fieldCount": 7,
+   "kind": "OBJECT",
+   "name": "PublicApplicationRegistration",
+   "unresolvedCount": 7,
+   "unresolvedFields": [
+    "id",
+    "name",
+    "logoUrl",
+    "websiteUrl",
+    "oAuthScopes",
+    "isVerified",
+    "isClaimingVerifiedClientName"
+   ]
+  },
+  {
+   "fieldCount": 5,
+   "kind": "OBJECT",
+   "name": "PublicCalendarChannel",
+   "unresolvedCount": 5,
+   "unresolvedFields": [
+    "id",
+    "handle",
+    "visibility",
+    "connectedAccountId",
+    "connectedAccount"
+   ]
+  },
+  {
+   "fieldCount": 4,
+   "kind": "OBJECT",
+   "name": "PublicConnectionParametersOutput",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "connectionSecurity"
+   ]
+  },
+  {
+   "fieldCount": 5,
+   "kind": "OBJECT",
+   "name": "PublicDomain",
+   "unresolvedCount": 5,
+   "unresolvedFields": [
+    "id",
+    "domain",
+    "isValidated",
+    "applicationId",
+    "createdAt"
+   ]
+  },
+  {
+   "fieldCount": 6,
+   "kind": "OBJECT",
+   "name": "PublicWorkspaceData",
+   "unresolvedCount": 6,
+   "unresolvedFields": [
+    "id",
+    "authProviders",
+    "authBypassProviders",
+    "logo",
+    "displayName",
+    "workspaceUrls"
+   ]
+  },
+  {
+   "fieldCount": 3,
+   "kind": "OBJECT",
+   "name": "PublicWorkspaceDataSummary",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "id",
+    "logo",
+    "displayName"
+   ]
+  },
+  {
+   "fieldCount": 163,
+   "kind": "OBJECT",
+   "name": "Query",
+   "unresolvedCount": 0,
+   "unresolvedFields": []
+  },
+  {
+   "fieldCount": 5,
+   "kind": "OBJECT",
+   "name": "RecordExport",
+   "unresolvedCount": 5,
+   "unresolvedFields": [
+    "id",
+    "filename",
+    "progress",
+    "errorMessage",
+    "downloadPath"
+   ]
+  },
+  {
+   "fieldCount": 7,
+   "kind": "OBJECT",
+   "name": "RecordSharingDTO",
+   "unresolvedCount": 7,
+   "unresolvedFields": [
+    "isShareable",
+    "isPrivate",
+    "canManageSharing",
+    "permissions",
+    "hasManagedGeneralAccess",
+    "roles",
+    "shares"
+   ]
+  },
+  {
+   "fieldCount": 6,
+   "kind": "OBJECT",
+   "name": "RelatedRecordPath",
+   "unresolvedCount": 6,
+   "unresolvedFields": [
+    "id",
+    "objectMetadataId",
+    "firstFieldMetadataId",
+    "secondFieldMetadataId",
+    "thirdFieldMetadataId",
+    "isInherent"
+   ]
+  },
+  {
+   "fieldCount": 5,
+   "kind": "OBJECT",
+   "name": "Relation",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "type"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "ResendEmailVerificationToken",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "success"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "RotateClientSecret",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "clientSecret"
+   ]
+  },
+  {
+   "fieldCount": 14,
+   "kind": "OBJECT",
+   "name": "RowLevelPermissionPredicate",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "operand"
+   ]
+  },
+  {
+   "fieldCount": 11,
+   "kind": "OBJECT",
+   "name": "RowLevelPermissionPredicateGroup",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "logicalOperator"
+   ]
+  },
+  {
+   "fieldCount": 6,
+   "kind": "OBJECT",
+   "name": "RunAgentResult",
+   "unresolvedCount": 6,
+   "unresolvedFields": [
+    "threadId",
+    "runId",
+    "status",
+    "result",
+    "error",
+    "success"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "SdkClientChecksums",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "core",
+    "metadata"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "SendAppChannelMessageOutput",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "messageId",
+    "messageThreadId"
+   ]
+  },
+  {
+   "fieldCount": 5,
+   "kind": "OBJECT",
+   "name": "SendChatMessageResult",
+   "unresolvedCount": 5,
+   "unresolvedFields": [
+    "messageId",
+    "queued",
+    "streamId",
+    "mentionedParticipantWorkspaceMemberIds",
+    "recipientParticipantWorkspaceMemberIds"
+   ]
+  },
+  {
+   "fieldCount": 3,
+   "kind": "OBJECT",
+   "name": "SendEmailOutput",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "success",
+    "error",
+    "messageThreadId"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "SendEmailViaDomainOutput",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "messageId"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "SendInboxMessageResult",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "threadId"
+   ]
+  },
+  {
+   "fieldCount": 3,
+   "kind": "OBJECT",
+   "name": "SendInvitations",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "success",
+    "errors",
+    "result"
+   ]
+  },
+  {
+   "fieldCount": 3,
+   "kind": "OBJECT",
+   "name": "SendMessageCampaignOutputDTO",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "campaignId",
+    "queuedCount",
+    "audience"
+   ]
+  },
+  {
+   "fieldCount": 11,
+   "kind": "OBJECT",
+   "name": "SettingsMenuItem",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "scope"
+   ]
+  },
+  {
+   "fieldCount": 5,
+   "kind": "OBJECT",
+   "name": "SetupSso",
+   "unresolvedCount": 5,
+   "unresolvedFields": [
+    "id",
+    "type",
+    "issuer",
+    "name",
+    "status"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "SignUp",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "loginToken",
+    "workspace"
+   ]
+  },
+  {
+   "fieldCount": 12,
+   "kind": "OBJECT",
+   "name": "Skill",
+   "unresolvedCount": 12,
+   "unresolvedFields": [
+    "id",
+    "name",
+    "label",
+    "icon",
+    "description",
+    "content",
+    "isSystem",
+    "isActive",
+    "applicationId",
+    "createdAt",
+    "updatedAt",
+    "isCustom"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "StartWorkspaceSetupChatResult",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "outcome",
+    "thread"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "StopImpersonation",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "canRestoreImpersonatorSession"
+   ]
+  },
+  {
+   "fieldCount": 4,
+   "kind": "OBJECT",
+   "name": "SubdomainAvailabilityDTO",
+   "unresolvedCount": 4,
+   "unresolvedFields": [
+    "isValid",
+    "available",
+    "suggestedSubdomain",
+    "suggestedSubdomains"
+   ]
+  },
+  {
+   "fieldCount": 14,
+   "kind": "OBJECT",
+   "name": "TimelineActivityType",
+   "unresolvedCount": 14,
+   "unresolvedFields": [
+    "id",
+    "universalIdentifier",
+    "name",
+    "label",
+    "emit",
+    "action",
+    "icon",
+    "frontComponentUniversalIdentifier",
+    "objectUniversalIdentifier",
+    "replacesTimelineActivityTypeUniversalIdentifier",
+    "isActive",
+    "applicationId",
+    "createdAt",
+    "updatedAt"
+   ]
+  },
+  {
+   "fieldCount": 9,
+   "kind": "OBJECT",
+   "name": "ToolIndexEntry",
+   "unresolvedCount": 9,
+   "unresolvedFields": [
+    "name",
+    "label",
+    "description",
+    "category",
+    "objectName",
+    "icon",
+    "widgetName",
+    "frontComponentId",
+    "inputSchema"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "TransientToken",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "transientToken"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "TriggerAddPeopleToMessageListJobResult",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "jobId"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "TriggerInstallApplicationJobResult",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "jobId"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "TriggerInstallApplicationResult",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "jobId"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "TriggerUninstallApplicationJobResult",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "jobId"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "TriggerUninstallApplicationResult",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "jobId"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "TriggerUpgradeApplicationResult",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "jobId"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "TwoFactorAuthenticationBackupCodeStatus",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "remainingBackupCodeCount"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "TwoFactorAuthenticationBackupCodes",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "backupCodes"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "TwoFactorAuthenticationRecoveryCode",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "recoveryCode",
+    "expiresAt"
+   ]
+  },
+  {
+   "fieldCount": 3,
+   "kind": "OBJECT",
+   "name": "TwoFactorAuthenticationRecoveryCodeRedemption",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "tokens",
+    "provisioningUri",
+    "isTwoFactorAuthenticationReset"
+   ]
+  },
+  {
+   "fieldCount": 3,
+   "kind": "OBJECT",
+   "name": "TwoFactorAuthenticationRecoveryStatus",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "hasVerifiedTwoFactorAuthenticationMethod",
+    "isAwaitingRecoveryEnrollment",
+    "pendingRecoveryCodeExpiresAt"
+   ]
+  },
+  {
+   "fieldCount": 6,
+   "kind": "OBJECT",
+   "name": "UnsubscribeTopic",
+   "unresolvedCount": 6,
+   "unresolvedFields": [
+    "id",
+    "createdAt",
+    "updatedAt",
+    "name",
+    "description",
+    "visibility"
+   ]
+  },
+  {
+   "fieldCount": 8,
+   "kind": "OBJECT",
+   "name": "UsageAnalytics",
+   "unresolvedCount": 8,
+   "unresolvedFields": [
+    "usageByUser",
+    "usageByOperationType",
+    "usageByApplication",
+    "usageByModel",
+    "timeSeries",
+    "periodStart",
+    "periodEnd",
+    "userDailyUsage"
+   ]
+  },
+  {
+   "fieldCount": 13,
+   "kind": "OBJECT",
+   "name": "UsageLimit",
+   "unresolvedCount": 13,
+   "unresolvedFields": [
+    "id",
+    "resourceType",
+    "operationType",
+    "spenderType",
+    "spenderId",
+    "limitKind",
+    "periodCount",
+    "periodUnit",
+    "unit",
+    "limitValue",
+    "burstValue",
+    "createdAt",
+    "updatedAt"
+   ]
+  },
+  {
+   "fieldCount": 3,
+   "kind": "OBJECT",
+   "name": "UsageQuotaDefinitions",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "definitions",
+    "isIntraWorkspaceLimitEntitled",
+    "hasAllowancePeriod"
+   ]
+  },
+  {
+   "fieldCount": 3,
+   "kind": "OBJECT",
+   "name": "UsageQuotaScopeConsumption",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "consumedValue",
+    "periodStart",
+    "periodEnd"
+   ]
+  },
+  {
+   "fieldCount": 14,
+   "kind": "OBJECT",
+   "name": "UsageQuotaWithConsumption",
+   "unresolvedCount": 14,
+   "unresolvedFields": [
+    "id",
+    "resourceType",
+    "operationType",
+    "spenderType",
+    "spenderId",
+    "spenderLabel",
+    "periodUnit",
+    "unit",
+    "limitValue",
+    "isEnforced",
+    "consumedValue",
+    "remainingValue",
+    "periodStart",
+    "periodEnd"
+   ]
+  },
+  {
+   "fieldCount": 26,
+   "kind": "OBJECT",
+   "name": "User",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "onboardingStatus",
+    "previousOnboardingStatus",
+    "userVars"
+   ]
+  },
+  {
+   "fieldCount": 13,
+   "kind": "OBJECT",
+   "name": "UserWorkspace",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "permissionFlags"
+   ]
+  },
+  {
+   "fieldCount": 3,
+   "kind": "OBJECT",
+   "name": "ValidatePasswordResetToken",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "id",
+    "email",
+    "hasPassword"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "VerifyEmailAndGetLoginToken",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "loginToken",
+    "workspaceUrls"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "VerifyTwoFactorAuthenticationMethod",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "success",
+    "backupCodes"
+   ]
+  },
+  {
+   "fieldCount": 37,
+   "kind": "OBJECT",
+   "name": "View",
+   "unresolvedCount": 7,
+   "unresolvedFields": [
+    "type",
+    "key",
+    "openRecordIn",
+    "kanbanAggregateOperation",
+    "calendarLayout",
+    "visibility",
+    "isCustom"
+   ]
+  },
+  {
+   "fieldCount": 12,
+   "kind": "OBJECT",
+   "name": "ViewFieldGroup",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "isOverridden"
+   ]
+  },
+  {
+   "fieldCount": 13,
+   "kind": "OBJECT",
+   "name": "ViewFilter",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "operand"
+   ]
+  },
+  {
+   "fieldCount": 9,
+   "kind": "OBJECT",
+   "name": "ViewFilterGroup",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "logicalOperator"
+   ]
+  },
+  {
+   "fieldCount": 10,
+   "kind": "OBJECT",
+   "name": "ViewSort",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "direction"
+   ]
+  },
+  {
+   "fieldCount": 3,
+   "kind": "OBJECT",
+   "name": "WorkspaceAiStats",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "conversationsCount",
+    "skillsCount",
+    "toolsCount"
+   ]
+  },
+  {
+   "fieldCount": 5,
+   "kind": "OBJECT",
+   "name": "WorkspaceCompanyEnrichmentResult",
+   "unresolvedCount": 5,
+   "unresolvedFields": [
+    "outcome",
+    "enrichment",
+    "personOutcome",
+    "personEnrichment",
+    "isBookCallOnboardingStepPending"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "WorkspaceCreationDefaultsDTO",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "displayName",
+    "subdomain"
+   ]
+  },
+  {
+   "fieldCount": 4,
+   "kind": "OBJECT",
+   "name": "WorkspaceFromInviteHash",
+   "unresolvedCount": 4,
+   "unresolvedFields": [
+    "id",
+    "displayName",
+    "logo",
+    "allowImpersonation"
+   ]
+  },
+  {
+   "fieldCount": 4,
+   "kind": "OBJECT",
+   "name": "WorkspaceInvitation",
+   "unresolvedCount": 4,
+   "unresolvedFields": [
+    "id",
+    "email",
+    "roleId",
+    "expiresAt"
+   ]
+  },
+  {
+   "fieldCount": 1,
+   "kind": "OBJECT",
+   "name": "WorkspaceInviteHashValid",
+   "unresolvedCount": 1,
+   "unresolvedFields": [
+    "isValid"
+   ]
+  },
+  {
+   "fieldCount": 16,
+   "kind": "OBJECT",
+   "name": "WorkspaceMember",
+   "unresolvedCount": 4,
+   "unresolvedFields": [
+    "openRecordIn",
+    "dateFormat",
+    "timeFormat",
+    "numberFormat"
+   ]
+  },
+  {
+   "fieldCount": 3,
+   "kind": "OBJECT",
+   "name": "WorkspaceMemberApplicationVariables",
+   "unresolvedCount": 3,
+   "unresolvedFields": [
+    "userWorkspaceId",
+    "workspaceMemberId",
+    "variables"
+   ]
+  },
+  {
+   "fieldCount": 2,
+   "kind": "OBJECT",
+   "name": "WorkspaceMigration",
+   "unresolvedCount": 2,
+   "unresolvedFields": [
+    "applicationUniversalIdentifier",
+    "actions"
+   ]
+  }
+ ],
+ "sampleAllNull": [
+  "AgentChatChannel",
+  "AgentChatChannelRole",
+  "AgentChatChannelSummary",
+  "AgentChatChannelThreadIds",
+  "AgentChatEvent",
+  "AgentChatOpenThreadsSummary",
+  "AgentChatThread",
+  "AgentChatThreadParticipant",
+  "AgentMessage",
+  "AgentMessageReactionSummary",
+  "AgentRun",
+  "AgentRunInsights",
+  "AgentRunSummary",
+  "AiChatUsage",
+  "AiChatUserCreditsUsage",
+  "AiSystemPromptPreview",
+  "ApiKey",
+  "ApiKeyToken",
+  "AppConnection",
+  "AppKeyValue"
+ ],
+ "sampleNotResolved": [],
+ "typeDoesNotResolve": 0,
+ "unresolvedEdgesTotal": 873,
+ "walked": 200
+}

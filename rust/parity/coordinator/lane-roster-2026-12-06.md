@@ -56,3 +56,33 @@ lane tip that is not yet an ancestor of main, re-splices the five ledger blocks 
 runs ONE canonical gate, publishes it, and loops. A batch that comes back RED leaves
 `/tmp/needs-gate` behind, so the next cycle gates the tree even when no lane tip arrived — a batch
 that was never gated must not sit unpublished forever.
+
+### Is a lane's work foldable? Check the REMOTE, not the worktree
+
+A lane's commits are only foldable when they are on the REMOTE branch the supervisor watches. The
+fold step merges `origin/feature/<lane>`; a tip that exists only in the lane's worktree is invisible,
+and the supervisor logs
+
+    <lane> merge failed: merge: origin/feature/<lane> - not something we can merge - skipped
+
+every cycle — with no error, no red, and no batch. On 2026-12-06 two lanes (the motion and the
+permissions takeover) had been working for hours with NO remote branch, so 15 MO rows and 39 PR rows
+— the two largest blocks — could not reach the published ledger at all.
+
+So, when the ledger does not move while a lane says it is working, measure the foldability first:
+
+    git ls-remote --heads origin feature/<lane> | cut -c1-8        # empty means NOT foldable
+
+and the lane's own tip against the remote:
+
+    git rev-parse --short feature/<lane>                          # what it has locally
+    git ls-remote --heads origin feature/<lane> | cut -c1-8        # what the batch can see
+
+The lane's rule: commit and push a fast-forward after each measured step, not at the end of the
+block. `git push origin feature/<lane>` — never a force-push; if the push is rejected as
+non-fast-forward, `git fetch` + `git merge origin/main` into the lane branch, then push again.
+
+Two related stalls worth recognising by their symptom: a lane that pushes only at the end of its
+block (its rows are invisible until then), and a lane whose branch conflicts in a `.rs` file (the
+supervisor aborts that lane's merge and the batch continues without it — the lane's work is then
+simply not in the batch, and the lane's report must say so).

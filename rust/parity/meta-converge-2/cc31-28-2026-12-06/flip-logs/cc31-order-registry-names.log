@@ -1,0 +1,8 @@
+# source: /tmp/mc-cc31o-order-registry-names.log  (verdict-bearing lines only)
+# leg: same swap, read by the registry-order pin
+# expected: 0 passed; 1 failed at the registry assert
+
+thread 'metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing' (58812885) panicked at crates/server/src/metadata/api/selection.rs:19370:9:
+assertion `left == right` failed: CommandMenuItemPayload keeps both members in the reference's declaration order
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2770 filtered out; finished in 0.00s
+error: test failed, to rerun pass `-p nudge-server --lib`
