@@ -135,7 +135,15 @@ def pair_group(ref_rows, port_rows):
     paired = []
     ambiguous = []
     for chain in sorted(set(ref_by_chain) & set(port_by_chain)):
-        for ref_row, port_row in zip(ref_by_chain[chain], port_by_chain[chain]):
+        ref_group, port_group = ref_by_chain[chain], port_by_chain[chain]
+        if not ref_rows[0].get("label"):
+            # An UNLABELLED component cannot be paired: two icon-only buttons in the same
+            # container are interchangeable by name, so zipping them pairs whichever two the
+            # DOM happened to list first. That is the old defect - a pair that matched different
+            # components - in a different hat, so the group is reported as undecided instead.
+            ambiguous.append(("both", chain, ref_group))
+            continue
+        for ref_row, port_row in zip(ref_group, port_group):
             paired.append((ref_row, port_row, ref_row, port_row))
     for chain in sorted(set(ref_by_chain) ^ set(port_by_chain)):
         side = "reference" if chain in ref_by_chain else "port"
