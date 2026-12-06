@@ -254,10 +254,16 @@ def main():
             r, p = names(ref, n, plane), names(port, n, plane)
             if not r or not p:
                 continue
-            b = by_plane.setdefault(f"{kind}|{plane}", {"total": 0, "div": 0})
+            b = by_plane.setdefault(f"{kind}|{plane}", {"total": 0, "div": 0, "order": 0, "members": 0})
             b["total"] += 1
             if r != p:
                 b["div"] += 1
+                # A list that disagrees because a name is missing is NOT an order divergence, and counting
+                # it as one makes the plane row say "different order" while the tier row says zero.
+                if sorted(r) == sorted(p):
+                    b["order"] += 1
+                else:
+                    b["members"] += 1
 
     rows = []
     compared = sum(b["total"] for b in by_plane.values())
@@ -278,13 +284,15 @@ def main():
     })
     for bucket in ("OBJECT|fields", "INPUT_OBJECT|inputFields"):
         kind, plane = bucket.split("|")
-        b = by_plane.get(bucket, {"total": 0, "div": 0})
+        b = by_plane.get(bucket, {"total": 0, "div": 0, "order": 0, "members": 0})
         rows.append({
             "id": rid(f"plane:{bucket}"), "key": f"plane:{bucket}",
             "state": "CLOSED" if b["div"] == 0 else "OPEN",
-            "note": f"every {kind} `{plane}` list that both planes resolve",
+            "note": f"every {kind} `{plane}` list that both planes resolve agrees with the reference, in "
+                    f"members and in order (a member-set disagreement counts here too and is pinned "
+                    f"individually by its own id below, so it is never reported as an order gap)",
             "reference": f"{b['total']} {kind} types resolvable on both sides",
-            "port": f"{b['div']} of {b['total']} return a different order",
+            "port": f"{b['order']} of {b['total']} differ by ORDER, {b['members']} by MEMBERS",
             "anchor": f"{SELECTION}:{anchors['type_fields']} `type_fields_answer` / "
                     f":{anchors['input_fields']} `input_fields_answer`",
         })
