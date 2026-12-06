@@ -140,10 +140,11 @@ Correction after the fold: the two shas this draft first named, `4d745c1c` and `
 
 ## f) The server half of `PR-MERGE-GATE` is pushed — what the census instrument will now read differently
 
-`origin/feature/meta-converge-2 = cbf9a83f` (`9b53137e` product, `cbf9a83f` the flip write-up). The
-row itself lives in the census lane's region (`rust/parity/coverage-census-2026-12-05/ledger-rows.md`),
-so nothing here edits it — this is only the note of which port answers moved, because those rows are
-instrument-scored and need a re-run rather than a hand-edit:
+The fix is `9b53137e` (product) with `cbf9a83f` (the flip write-up) on `feature/meta-converge-2`, both
+pushed. The row itself lives in the census lane's region
+(`rust/parity/coverage-census-2026-12-05/ledger-rows.md`), so nothing here edits it — this is only the
+note of which port answers moved, because those rows are instrument-scored and need a re-run rather
+than a hand-edit:
 
 - `:1274` "the port's `/metadata` `recordPermissions` resolver … answers
   `{"data":{"recordPermissions":[]}}` (`http=200 bytes=33`)" no longer describes the tip. The root is
