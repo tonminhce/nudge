@@ -33,6 +33,7 @@ Exit (see ../parity_row_contract.py): 0 = no CLOSED -> OPEN movement against the
 1 = such a regression, 2 = the ledger could not be read. `--check` only suppresses writing the id map and
 never changes the verdict.
 """
+import datetime
 import json
 import re
 import subprocess
@@ -454,7 +455,7 @@ def main():
 
     # The declared-shape legs, from one tracked two-sided `__type` capture: they settle PR-90's premise and score
     # the mutation-payload validation gap the same window exposed. Offline on purpose - no token, no port.
-    rows.extend(rls_schema_legs())
+    rows.extend(rls_schema_legs(check))
 
     # Shape artifacts: the reference halves were captured alone (`capture-record-permissions-dto.py:15` pins
     # one REF base url, no port leg). The port halves now sit beside them as `*-port.txt`, produced by
@@ -621,7 +622,19 @@ RLS_SCHEMA_ANCHOR = "rust/parity/coverage-census-2026-12-05/permissions/rls-sche
 # root population. Both are offline inputs: the count of unvalidated roots is reproducible with no port and no token.
 ROOT_FIELDS_TABLE = "rust/crates/server/src/metadata/api/selection.rs"
 REF_SCHEMA_ARTIFACT = REPO / "rust/parity/coverage-census-2026-12-05/backend/cc-ref-schema-metadata.json"
-ROOT_FIELDS_MIN_ENTRIES = 300  # a rename or re-shape must read as CEILING, never as "0 unvalidated roots"
+# The 66-name fix list PR-100 sizes, published so the owning lane reads it instead of re-deriving it.
+UNVALIDATED_ARTIFACT = HERE / "unvalidated-roots.json"
+ROOT_FIELDS_MIN_ENTRIES = 300
+
+
+def line_in(relpath, needle):
+    """The CURRENT line of `needle`, or "?" - a machine-written row must never publish a number that rotted."""
+    try:
+        src = (REPO / relpath).read_text(encoding="utf8", errors="replace")
+    except OSError:
+        return "?"
+    pos = src.find(needle)
+    return str(src.count("\n", 0, pos) + 1) if pos != -1 else "?"  # a rename or re-shape must read as CEILING, never as "0 unvalidated roots"
 
 
 def unvalidated_roots():
@@ -666,6 +679,11 @@ def unvalidated_roots():
             return None
         out[kind] = {"total": len(roots), "absent": [r for r in roots if r not in names]}
     out["parsedRootFields"] = len(names)
+    # Both numbers the row quotes are resolved, not remembered: `selection.rs` shifts by tens of lines between
+    # folds, and a machine-written region carrying a stale `:4323` is the class of defect the CC leg exists to catch.
+    for key, needle in (("rootFieldsLine", "const ROOT_FIELDS:"), ("validatedRootLine", "pub fn is_validated_root(")):
+        pos = src.find(needle)
+        out[key] = src.count("\n", 0, pos) + 1 if pos != -1 else 0
     return out
 
 PORT_PAYLOAD_VALIDATOR = "rust/crates/server/src/metadata/api.rs:1100 (`unknown_root_rejection` - root fields only)"
@@ -719,7 +737,7 @@ def walk_projection_gap():
     }
 
 
-def rls_schema_legs():
+def rls_schema_legs(check=False):
     """PR-90's premise, settled two-sided, plus the divergence the same window exposed and the class it belongs to.
 
     PR-90 was filed CEILING because no tracked artifact said whether the REFERENCE nests predicates under a
@@ -827,7 +845,8 @@ def rls_schema_legs():
                             "refuse against",
                     "reference": f"http={ref_bogus[0]} {ref_bogus[1]}",
                     "port": f"http={port_bogus[0]} {port_bogus[1]} (control: __type subfield refused on both)",
-                    "anchor": "rust/crates/server/src/metadata/api/selection.rs:4323 (`ROOT_FIELDS` - the entry "
+                    "anchor": f"{ROOT_FIELDS_TABLE}:{line_in(ROOT_FIELDS_TABLE, 'const ROOT_FIELDS:')} "
+                              "(`ROOT_FIELDS` - the entry "
                               f"`upsertRowLevelPermissionRules` lacks); {RLS_SCHEMA_ANCHOR}"})
     else:
         out.append({"key": "rls-schema|payload-subfield-validation", "state": "CEILING",
@@ -869,24 +888,40 @@ def rls_schema_legs():
     else:
         mut_absent, qry_absent = cov["mutationType"]["absent"], cov["queryType"]["absent"]
         unwalked = len(mut_absent) + len(qry_absent)
+        # The row publishes the SIZE of the gap; the owning lane needs the NAMES. Writing them here keeps the list
+        # a measurement (regenerated from `ROOT_FIELDS` + the tracked reference introspection on every pass) rather
+        # than a hand-copied table that silently rots when a root is added.
+        if not check:
+            json.dump({"derivedAt": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+                       "rootFieldsTable": ROOT_FIELDS_TABLE, "parsedEntries": cov["parsedRootFields"],
+                       "query": {"declared": cov["queryType"]["total"], "absent": qry_absent},
+                       "mutation": {"declared": cov["mutationType"]["total"], "absent": mut_absent},
+                       "rootFieldsLine": cov["rootFieldsLine"], "validatedRootLine": cov["validatedRootLine"]},
+                      open(UNVALIDATED_ARTIFACT, "w", encoding="utf8"), indent=2)
+        print(f"PR_FIELDS names={unwalked} query_absent={len(qry_absent)} mutation_absent={len(mut_absent)} "
+              f"parsed_root_fields={cov['parsedRootFields']} root_fields_line={cov['rootFieldsLine']} "
+              f"artifact={UNVALIDATED_ARTIFACT.relative_to(REPO)}")
         out.append({"key": "rls-schema|payload-walk-coverage",
                     "state": "CLOSED" if len(port_yes) == len(probes) else "OPEN",
                     "note": f"the port's declared-field walk descends through `ROOT_FIELDS` "
-                            f"(selection.rs:4323), and {unwalked} roots the reference declares are not in it "
+                            f"(selection.rs:{cov['rootFieldsLine']}), and {unwalked} roots the reference declares are not in it "
                             f"({len(mut_absent)} of {cov['mutationType']['total']} mutations, "
                             f"{len(qry_absent)} of {cov['queryType']['total']} queries). `is_validated_root` "
-                            f"(selection.rs:13709) also accepts ARG_SPECS names, but that only feeds the argument "
+                            f"(selection.rs:{cov['validatedRootLine']}) also accepts ARG_SPECS names, but that only feeds the argument "
                             f"rules - with no (root, type) entry the walk has no parent type to refuse against, so "
                             f"an undeclared subfield reaches execution. Live witness from one window: the reference "
                             f"refuses the bogus subfield on {len(ref_yes)}/{len(probes)} probes, the port on "
                             f"{len(port_yes)}/{len(probes)}, and the one the port does refuse is getViews - the "
                             f"only probed root in ROOT_FIELDS, which is what makes this a coverage gap rather than "
-                            f"a missing validator. Absent roots include {', '.join((qry_absent + mut_absent)[:6])}",
+                            f"a missing validator. The names are published in "
+                            f"`permissions/unvalidated-roots.json` (regenerated by this leg); the first six are "
+                            f"{', '.join((qry_absent + mut_absent)[:6])}",
                     "reference": f"declares {cov['queryType']['total']} query + {cov['mutationType']['total']} "
                                  f"mutation roots; refuses {len(ref_yes)}/{len(probes)} probes",
                     "port": f"refuses {len(port_yes)}/{len(probes)} probes; {unwalked} roots absent from "
                             f"ROOT_FIELDS",
-                    "anchor": f"{ROOT_FIELDS_TABLE}:4323 (`ROOT_FIELDS`)"})
+                    "anchor": f"{ROOT_FIELDS_TABLE}:{cov['rootFieldsLine']} (`ROOT_FIELDS`), "
+                            f":{cov['validatedRootLine']} (`is_validated_root`)"})
 
     # Two introspection projections on the same plane, from the same window. They are separate rows because they
     # have separate fix sites: the `__schema.types` walk builds its own node map and answers only `name`/`kind`,
