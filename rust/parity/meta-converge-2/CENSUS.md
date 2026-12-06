@@ -1873,3 +1873,98 @@ name multiset does not match the reference's either, so the reorder skipped it. 
 lists, 17 object and 25 input lists are alphabetical because the reference's own declaration order IS
 alphabetical there - those carry no obligation, which is why the pin floors on non-alphabetical
 witnesses rather than on the list count.
+
+## (y) The three root lists: an authored order in `operation_kind`, and the sort that no longer runs
+
+**Why the registry fix could not reach them.** `selection.rs` owns the field order for everything in
+`TYPE_REGISTRY`, and section (x) made that emission preserve authoring order. The three roots are not in
+that table at all: `type_fields_answer` (`selection.rs:13559`) branches on the name and hands
+`Query`/`Mutation`/`Subscription` to `operation_kind::roots_of_type_name`. So the first re-capture after
+the six-input fix left exactly three divergent pairs and reported `FO-2` unchanged at 3 of 249 - the
+residue was never a registry problem. `roots_of_kind` built its list by filtering `ROOT_KINDS` plus
+`service::STUB_ROOTS`, then ending in `names.sort_unstable(); names.dedup();`, which is the only place in
+the metadata plane that still invented an order at request time.
+
+**The authored table.** `operation_kind::ROOT_DECLARATION_ORDER` is a `&[(&str, &[&str])]` of **477
+names** - 163 `Query`, 309 `Mutation`, 5 `Subscription` - generated from the reference capture and left
+in rustfmt's expanded form so a future re-flow is a diff, not a re-wrap. `roots_of_kind` now keeps the
+serve set exactly as it was (a table name the port does not serve is skipped; a served name missing from
+the table falls to the tail in its old alphabetical order), and emits the intersection in table order
+first. The table was checked against the capture it came from: `Query` 163, `Mutation` 309, `Subscription` 5
+names, **order-equal and set-equal on all three** (477 total, both halves reporting the same lengths). So
+the alphabetical tail contributes nothing for any root, and an untabled served name would have shown up as
+an ordering mismatch rather than hiding.
+
+**The pin, and the guard that makes the deleted sort a claim.** One test now compares all three root
+lists against the capture: each must be non-empty, member-set equal, and byte-for-byte in the captured
+order, and each carries `assert_ne!(alphabetical, served)` so the `sort_unstable` returning would go red
+on its own rather than quietly re-aligning the first three assertions.
+
+**What the flip showed (Suite 6, `field-order-2026-12-06/FLIPS.md`).** Swapping two adjacent names inside
+the `Query` row produced `rc=101` with `0 passed; 1 failed; 2768 filtered out`, panicking at
+`selection.rs:17355` - the root leg, not one of the registry legs the earlier suites already witnessed.
+The restored base is green on the same pin, so the red is the authored value and nothing else.
+
+**The measured walk after the change** (third re-capture, both halves in one run):
+`FO_TALLY rows=15 CLOSED=11 OPEN=4 pairs_divergent=0 pairs_walked=474 member_set_diffs=2
+non_alphabetical=0`, `FO_XCHECK shared=474 ref_only=6 port_only=0 window_delta_s=7 anchors_missing=(none)`,
+`FO_MOVEMENT closed_to_open=0 open_to_closed=9 untracked_new=0 tracked_absent=1 closed_to_ceiling=0`.
+The order metric across the three walks: **294 -> 9 -> 3 -> 0** divergent pairs, on the same 474 shared
+pairs and the same instrument, with each step attributable to one authored edit.
+
+**What the zero does and does not cover, for the coordinator's CC-30 row.** `pairs_divergent` is the
+field-order comparison the FO instrument makes between the two planes' `/metadata` answers for every
+shared type name - object `fields` and input `inputFields`, roots included. It is 0 with
+`non_alphabetical=0` and `selection_sort_sites=12` (the remaining sort sites are in the projection and
+field-path code paths, which the same walk scores through `field_path_sort_sites=0`). It does **not**
+cover the two `member_set_diffs`, which are `CreateViewInput`/`UpdateViewInput` carrying different
+members (`FO-3`, `FO-12`, `FO-13`) and the record-aggregate path (`FO-14`) - those stay OPEN by mechanism,
+not by residue of this unit. The tradeoff accepted here: the table is a snapshot of a reference capture,
+so a reference upgrade that reorders root names surfaces as a red pin in this test instead of a silent
+divergence, which is the behaviour the tier was created to get.
+
+## (z) CC-31: unions answer `possibleTypes`, and the schema list stopped double-bookkeeping two names
+
+**What the row claimed and what the code actually did.** The census lane filed CC-31 as two failures of
+one subsystem: the port answered `possibleTypes` with zero members for all three declared unions, and two
+of the three names appeared twice in `__schema{types}`. Both read straight off the source.
+`introspection_type_answer` had branches for `kind`/`name`/`enumValues`/`fields`/`inputFields` and fell
+through to `Value::Null` for everything else, so a `possibleTypes` selection on a union answered null -
+the list existed only behind `union_member_types`, which no answer path called. And `schema_type_universe`
+pushed a `UNION` row for every `UNION_REGISTRY` entry and an `OBJECT` row for every `TYPE_REGISTRY` entry
+with no cross-check, while `WidgetConfiguration` and `PageLayoutWidgetPosition` are in both tables. That
+is the whole of the 620-over-618 the row counted: 618 unique names plus those two.
+
+**The change.** `possibleTypes` now answers from `union_member_types` for `kind == "UNION"`, each member
+as its own `{name, kind:"OBJECT"}` node, in registry order; a non-union selection of the field still
+answers null. The universe loop skips a `TYPE_REGISTRY` name that is a declared union, so the list agrees
+with what the single-type lookup already resolves (`resolve_introspected_type` has always preferred
+`UNION_REGISTRY` over `TYPE_REGISTRY`, which is why only the LIST was wrong, not the lookup).
+
+**The pin** (`a_declared_union_answers_possible_types_and_is_listed_once_in_the_schema_universe`) walks
+all three unions through the answer path and asserts the reference's own captured member counts -
+`CommandMenuItemPayload` 2, `PageLayoutWidgetPosition` 3, `WidgetConfiguration` 29, values the census lane
+measured on the reference at 01:44:21Z and recorded in its CC-31 row, so the expectation is the other
+side's answer rather than a copy of my table. It also asserts an OBJECT (`PageLayoutWidget`) carries the
+`possibleTypes` KEY with a null value - indexing a `Value` answers null for a missing key, so presence is
+the part that discriminates - and that `__schema.types` lists no name twice while each union appears once
+with `kind=UNION`.
+
+**Flips, both biting, one test each.**
+
+| flip | authored value changed | leg that went red | panic anchor |
+| --- | --- | --- | --- |
+| f1 | the `possibleTypes` answer branch deleted | the union list leg | `selection.rs:19422` "a union answers a possibleTypes list" |
+| f2 | the universe `union_names.contains(name) { continue }` skip deleted | the duplicate-name leg | `selection.rs:19499` `left: 620` vs `right: 618` |
+| base | none (restored from snapshot) | - | `1 passed; 0 failed` |
+
+f2 is the measurement of the row's own number: the port's list is **618 rows over 618 unique names** after
+the skip, and 620 without it. f1 and f2 fail different assertions, so the two halves of the row are each
+witnessed by a leg rather than by the same one twice.
+
+**What this unit does NOT claim yet.** The port side is now pinned against the reference's captured
+counts, but a fresh live two-sided walk has not been taken since the change: the docker daemon went down
+at 19:38 local (reference :3001, `infra-db-1` :5432 and `infra-redis-1` :6379 all closed, `docker info` =
+"Docker Desktop is unable to start"), so no re-capture exists and CC-31 stays OPEN in the ledger until the
+instrument reads both halves. The numbers above are what the coordinator needs to flip it once the
+reference answers again.

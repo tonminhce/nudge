@@ -168,3 +168,37 @@ Still open, honestly labelled: leg 7 of the carrier test (`activateWorkspace`'s 
 executed against a database since the unwrap landed, and the `TWO_SIDED` evidence above comes from a live
 server rather than from that test. The two db legs run the first moment the harness releases
 `nudge_workspace_test`, and the tip is pushed only after they report.
+
+## 2026-12-06 ~13:00Z - the FO tier closed, CC-31 landed, and the docker daemon is down
+
+**Pushed on this branch (fast-forward, `5afe299a..f2df4b8a`):** `1b2de294` authored root declaration
+order, `faa77d50` the clippy `explicit_auto_deref` fix that leg needed, `f2df4b8a` CC-31.
+
+**CC-30 is now measured at zero on both planes.** The FO instrument's own metric over the same 474
+shared type pairs: `pairs_divergent` **294 -> 9 -> 3 -> 0** across three walks, one authored change per
+step (six input arrays, then `ROOT_DECLARATION_ORDER` for the three roots). Ledger side: **15 rows,**
+**CLOSED 11, OPEN 4** with `open_to_closed=9` and `closed_to_open=0`, `window_delta_s=7`. The four that
+stay open are not order: `FO-3`/`FO-12`/`FO-13` diverge by MEMBERS (`CreateViewInput` +3,
+ `UpdateViewInput` +1) and `FO-14` is the record-aggregate path. Flip witnesses: the root order at
+`selection.rs:17355`, the input order at :17328, the projection at :17271.
+
+**CC-31 is landed on the port side with the row's own number measured twice.** `possibleTypes` now
+answers from `union_member_types` for all three unions at the reference's captured counts (2 / 3 / 29),
+and `schema_type_universe` no longer lists a union name as an OBJECT: the list is **618 rows over 618
+unique names**, and removing the skip puts it back to 620 - that delta is the flip anchor
+(`selection.rs:19499`), with the answer branch's own anchor at :19422. What the row still needs from the
+instrument is a live two-sided re-walk, which is blocked below; the row stays OPEN until then.
+
+**The two owed `ROOT_TYPE_TEXTS` edges were already in on this tip** - `upsertRowLevelPermissionRules` ->
+`UpsertRowLevelPermissionRulesResult!` at `selection.rs:4927` and `accessGroupPropagationProgress` ->
+`AccessGroupPropagationProgress!` at :5514. Nothing outstanding there.
+
+**ENVIRONMENT, for whoever owns the batch: the Docker daemon is down.** Since ~19:38 local
+(`com.docker.backend.log` mtime, tail = `Connection refused` / `could not open event channel`) `docker
+info` answers "Docker Desktop is unable to start", and the ports are closed: `infra-db-1` :5432,
+`infra-redis-1` :6379 and `twenty-ref` :3001 all refuse. Consequences: (1) the live `gate-BM040` harness
+cannot pass its db legs - any red there is an environment event, not a code verdict, and it must not
+publish; (2) no reference half can be re-captured; (3) my `metadata::` module reads 516 passed with the
+single failure being `redis_collection_tokens_are_opaque_scoped_and_rotate_on_mutation` at
+`events.rs:825` (`NotPresent`), which is the env-gated leg, not code. Recovery is a Docker Desktop
+restart, which kills the in-flight batch's containers, so it is the coordinator's call rather than mine.
