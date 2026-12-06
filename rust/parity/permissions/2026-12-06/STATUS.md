@@ -1,0 +1,115 @@
+# Permission block — takeover status, 2026-12-06T12:55Z
+
+Lane: `.worktrees/permissions-parity`, branch `feature/permissions-parity`.
+Backup ref (NOT foldable, unverified code): `origin/feature/permissions-parity-wip` = `58b2b5e8`.
+The named branch itself has no remote tip yet — nothing here has been published for a fold.
+
+## Premise corrections, measured
+
+1. **The resolver defect in the brief is stale.** The brief and
+   `rust/parity/coordinator/briefs-2026-12-06-b.md` §Brief PR say the port's `recordPermissions` resolver
+   "answers ONE EMPTY LIST for every target". That was true of the tracked legs under
+   `rust/parity/metadata-op-extra-2026-12-04/` (header `# re-capture 2026-12-06T04:41Z`), which predate
+   `9b53137e` ("Route the recordPermissions root past the stub and prove its two refusal frames", 18:15 local).
+   Measured 2026-12-06T12:29:43Z, reference token minted in the same run (`REF_PROBE_OBJECTS=38`, port
+   `PORT_PROBE_OBJECTS=38`): the port's `/metadata` plane answers `rcount=1, 2, 3, 100` for 1/2/3/100 targets
+   with `pkeys=canDelete,canRead,canSoftDelete,canUpdate`, and the refusal legs match the reference envelope
+   (400 `BAD_USER_INPUT`, 400 `GRAPHQL_VALIDATION_FAILED`, 200 `data:null`). Captures:
+   `rust/parity/permissions/2026-12-06/legs-record-permissions-contract.txt`, `...-raw.txt`.
+   Consequence: 10 PR rows moved OPEN→CLOSED from that re-capture alone (PR-2, 4, 8, 10, 12, 14, 24, 26, 32, 34),
+   `closed_to_open=0`, and PR-36 moved CEILING→CLOSED. None of these are published yet.
+
+2. **`rust/crates/server/src/query/entry/selection.rs` does not exist.**
+   `git ls-files 'rust/crates/server/src/query/entry/selection*'` and `git log -- <path>` both return empty.
+   The file being reordered by meta-converge is `rust/crates/server/src/metadata/api/selection.rs`, which this
+   lane also had to edit (+26 lines, see below). That is an ownership collision the coordinator has to rule on.
+
+## The defect that is real: one validation error where the reference emits two
+
+Two-sided, same run, both planes (`rust/parity/permissions/2026-12-06/legs-core-validation-breadth.txt`):
+
+| leg | reference | port |
+| --- | --- | --- |
+| `query RP($targets: [RecordTargetInput!]!) { recordPermissions… }` on `/graphql` | 2 errors: `Unknown type "RecordTargetInput".` (col 21) + `Cannot query field "recordPermissions" on type "Query".` (col 45) | 1 error: the `Cannot query field` half only |
+| `query Q($x: DefinitelyNotAType123!) { __typename }` on either plane | 2 errors: `Unknown type "DefinitelyNotAType123".` (col 13) + `Variable "$x" is never used in operation "Q".` | 1 error: the never-used half only |
+| `__type(name:"RecordTargetInput")` | core `null`, metadata `present` | core `null`, metadata `present` (universes already agree) |
+
+Root cause: `variable_validation_errors` in `rust/crates/server/src/metadata/api/graphql.rs:468` walks
+`document.unresolved_variables` and `operation.variables` for the not-defined and never-used rules and never
+looks at `definition.type_ref`. The builder for the message already exists
+(`metadata/api/selection.rs:12006 unknown_type_error`) but was reachable only from fragment type conditions.
+
+The port's type universes are already correct per plane — the gap is validation breadth, not a stale
+registration. So the fix resolves the type against the plane answering the request:
+
+* metadata plane: `selection.rs::known_type` / `known_type_names` (made `pub(super)`),
+* core plane: the same expression that backs the core `__type` lookup at `query/entry/graphql.rs:5580-5583`,
+  i.e. `schema_type_specs(schema)` names minus `CORE_HIDDEN_INTROSPECTION_TYPES`. Self-consistent by
+  construction: a name the core plane introspects as `null` is a name the core plane refuses as a variable type.
+
+Order is the measured one (`Unknown type` before the unserved root, root before the variable-use checks), and
+the type error carries the named token's position, not the `$` position.
+
+## Committed here, NOT YET RUN
+
+* `c93bb917` — the fix. `metadata/api/graphql.rs` (split into `unknown_variable_type_errors` +
+  `variable_use_errors`, `VariableDefinition` gained `type_line`/`type_column`, `parse_type` returns the
+  named-token offset), `metadata/api/selection.rs` (+26), `query/entry/graphql.rs` (`core_validation_errors`
+  takes `schema`, `core_type_names` behind a `OnceCell` so a request with no unknown type never builds the table).
+* `58b2b5e8` — formatting only. `c93bb917` was committed rustfmt-DIRTY
+  (`rust/crates/server/src/metadata/api/selection.rs:4566`, the `upsertRowLevelPermissionRules` ROOT_FIELDS
+  tuple), which on its own turns the gate's `cargo fmt --all --check` leg red. Control measured: the pre-fix
+  revision of all three files was clean (0 hunks), so this commit touches only these regions.
+
+Pins added (not yet executed): `query/entry/graphql.rs` —
+`the_core_plane_names_the_unknown_variable_type_before_the_unserved_root`,
+`the_core_unknown_type_error_points_at_the_type_token_rather_than_the_variable`,
+`the_core_type_universe_covers_declared_input_types_not_only_scalars`;
+`metadata/api/graphql.rs` — `an_undeclared_variable_type_is_named_before_the_unused_variable`,
+`the_metadata_plane_still_declares_the_input_type_its_own_root_takes` (this last one is the guard that keeps
+the 6 already-CLOSED metadata legs from re-opening). The existing `$n:Int!` pins are the scalar-acceptance net.
+
+## Blocked: the database plane is down, fleet-wide
+
+Measured 12:47–12:50Z, and this is why nothing above is verified:
+
+* `docker info` exits 1 — `Error response from daemon: Docker Desktop is unable to start`;
+* `lsof -nP -iTCP:5432 -sTCP:LISTEN -t` → empty, `:6379` → empty, so `infra-db-1` and `infra-redis-1` are both
+  unreachable;
+* nothing listens on `:3001`, so the reference app is down and no two-sided capture is possible
+  (`mint-reference-token.py` dies with `[Errno 61] Connection refused`, log at `/tmp/pr-lane/ref-token-rls.log`);
+* the lane's port 3074 (pid in `/tmp/pr-lane/port.pid`) still listens, but its pool points at a dead host, so
+  any reading taken through it now is garbage and was not used.
+
+Re-arming a batch before the daemon answers reproduces BM040's `DB_TRANSITION=down@2026-12-06T12:42:39Z`.
+With the daemon itself refusing, every consumer of 5432 loses the database at once — that is consistent with an
+environment event and does not by itself single out a lane's db test.
+
+## What is left, in order
+
+1. Wait for Docker + `infra-db-1` + `infra-redis-1` + the reference on `:3001`, then `pgrep -f
+   'test-workspac[e].sh'` must print nothing.
+2. `CARGO_TARGET_DIR=/tmp/nudge-target-permissions-parity cargo build -j 1 -p nudge-server` (never `rust/target`),
+   then run ONLY the five new pins plus the neighbouring validation pins by exact name — never the whole
+   `cargo test -p nudge-server`, and never while a canonical leg is live.
+3. Prove the flip bites (delete the `is_known_type` continue, expect the two core pins red), restore.
+4. `bash rust/parity/permissions/2026-12-06/boot-port.sh` (mints its own ref token, probes both sides),
+   then `sh rust/parity/permissions/2026-12-06/capture-all.sh`.
+5. `python3 rust/parity/permissions/emit-permission-rows.py --live --json rust/parity/permissions/pr-rows.json`
+   → this is what recovers the 37 rows an offline pass can only score CEILING (`live|…` root-surface rows, PR-90)
+   and what writes `rust/parity/permissions/ledger-rows.md`.
+6. Re-run `capture-rls-schema-contract.py --out rust/parity/permissions/rls-schema-contract.json`
+   (PR-98..102), and the reflection-eligibility capture (PR-115).
+7. `python3 rust/tools/check-ledger-grammar.py rust/parity/permissions/ledger-rows.md rust/UI_PARITY.md`.
+8. Push `feature/permissions-parity`, then report the row inventory.
+
+## Rows this lane cannot close by capturing
+
+* PR-99 is emitted as CEILING unconditionally: it needs the reference engine's RLS feature-gate state, which a
+  read-only reference never exposes. Reason is named in the row.
+* PR-106's suggestion wording: the reference's metadata plane answers `Unknown type "WorkspaceWhereInput". Did
+  you mean "WorkspaceNameAndId"?` and `WorkspaceNameAndId` exists in the port only inside
+  `routes/rest_app/assets/twenty-client-sdk-metadata.mjs:6388` — it is not in any Rust registry
+  (`TYPE_REGISTRY`/`INPUT_TYPES`/`ENUM_VALUES`). So the port can match the envelope and the quoted type name but
+  not the suggestion, which is OPEN-WORDING rather than CLOSED. The type-absence half belongs to the
+  `type-absent-310-2026-12-04` family, not to this block.
