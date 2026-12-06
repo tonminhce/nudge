@@ -77,6 +77,17 @@ below). The four rows parse at 6 cells with bare `OPEN`, and the two indented pr
 `rc=1` is main's pre-existing state, not this fold's — the checker was already failing on `origin/main 87518394`
 before I touched a file.
 
+**Re-measured after the commit that drops the retired driver**, against `origin/main 87518394` and with main's
+copy of the checker (`rust/tools/check-ledger-grammar.py` is **not** in my tip — the branch is 197 behind, so the
+call has to use the absolute path in the primary checkout): `MERGE_TREE_RC=0`, `CONFLICT_LINES=0`, `DIRTY=0`,
+`RS_IN_COMMIT=0`. The merged tree keeps `LEDGER-ROWS-workflow-tier-2026-12-06.md`,
+`ref-source/ref-run-workflow.job.js`, `ref-source/wf-mcp-tool-call.service.js` and
+`definitions/mcp-execution-2026-12-06.md`, and leaves `flip-carrier-legs.py` deleted — which is the intent. The
+same synthetic splice gives `inside_rows 359 → 363`, `bad_state=26`, `bad_cells=3`, `dups=9` unmoved, and
+`counted_matches=4` for `WF-19..WF-22` against `0` on the unspliced ledger. One trap in the stamp itself: passing
+two files to the checker reports `violations=58 files=2`, which is my invocation doubling the scan, not 29 new
+violations — per file it is still 29.
+
 ### Where these rows actually land, measured in the tools (this corrects the brief's premise)
 
 The synthetic splice above proves the four rows *would* count if they reached the ledger. It does not prove
