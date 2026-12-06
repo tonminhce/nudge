@@ -773,3 +773,36 @@ under it, including `:172` and the `"PR:permissions:emit-permission-rows.py"` sp
 the PR rows into this lane's region, the census copy is an emitter with no region to write - so a batch keeps running
 the copy without `setup_landed` and without the token probe. Either point the PR spec at `rust/parity/permissions/`, or
 tell me to port the three edits into the census copy and I will.
+
+## 22:05Z local - the tip is on the remote and contains main; the published PR tier reads 8 non-closed
+
+The supervisor reported `origin/feature/permissions-parity - not something we can merge`, which was true of no state
+this lane saw: `git ls-remote --heads origin feature/permissions-parity` returned `19cc5d9a` before the merge and
+`f2d6f753` after it. `f2d6f753` is `19cc5d9a` plus `git merge origin/main`, and it CONTAINS main (`BEHIND=0`,
+`merge-base --is-ancestor origin/main HEAD` = yes, `AHEAD_MAIN=2`), so the fold step can resolve the ref. The merge
+brought no `.rs` change against my first parent (`git diff --name-only HEAD^1 HEAD -- '*.rs'` is empty): main's
+`4ad57990` rustfmt collapsed the same `assert!` my commit did, so both sides converged on identical text and there
+was no region to keep. `merge-tree` vs `origin/main`: rc 0, 0 CONFLICT.
+
+Re-ran the row-level legs on the merged tree: 6 legs matched the `row_level` filter and `MERGED_RC=101`, but the one
+FAILED leg is NOT this lane's - `permissions::access_group::db_tests::relation_filters_fold_the_target_objects_row_level_permissions`
+panicked at `access_group.rs:3309` with `access group database tests require the isolated workspace test database:
+NotPresent`. That leg panics instead of skipping when `NUDGE_TEST_DATABASE_URL` is unset, and this lane unsets it on
+purpose (a lane must not touch `nudge_workspace_test` while a canonical leg is live), so the red is an environment
+reading, not a code verdict. That panic is deliberate - a db_test that silently skipped without its database would
+turn a gate leg into a false green - so this lane leaves it and simply refuses to read an env-stripped filtered
+`--lib` run as a verdict on that leg. My legs came back ok: the rls SQL pin, the events snapshot pin, the `webhook::dispatch`
+row-level leg, and both `workflow::dispatcher` legs (those two return immediately without the env - `dispatcher.rs:1789`).
+
+What the published ledger says on this tip - measured, not inherited from the brief:
+
+```
+rust/UI_PARITY.md  PR_ROWS=120  CLOSED=112 OPEN=5 OPEN-WORDING=1 CEILING=2
+rust/UI_PARITY.md  ALL_ROWS=410 CLOSED=259 CEILING=32 open-family=119
+census ledger-rows.md PR_ROWS=0   (9ce8a789 moved the region; the census emitter has nothing left to write)
+PR-88 row: | PR-88 | CLOSED | a rule matching no row serves nothing, ...
+```
+
+So the "39 PR open rows" the coordinator is working against is a pre-fold figure: the PR tier is 120 rows with 8
+non-closed, and PR-88's CLOSED is already in the published file. `check-ledger-grammar.py` on the merged tree reports
+`violations=0 files=2`, and the lane region reads `inside_rows=120 bad_state=0 bad_cells=0 dups=0`.
