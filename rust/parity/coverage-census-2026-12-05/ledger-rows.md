@@ -1937,3 +1937,69 @@ What remains open in this tier after the correction is the part the mispairing n
 and `MO-11` (CEILING, the tooltip pair has no reference half for that surface). Closing the five `OPEN-VIS` rows
 needs a capture that opens the port's field picker so both sides contribute a record-table cell — that is a
 capture-protocol change, not a product fix, and no row here claims the product is correct.
+
+## The published census block disagrees with its own source — measured, id by id (2026-12-06)
+
+`batch/fold.sh:89` splices **the whole of this file** into `rust/UI_PARITY.md`'s
+`GENERATED coverage-census-rows` block, so any row the published copy holds that this file no longer produces is
+a verdict the batch is publishing from a lag, not from the code. Scanned both artifacts by id and state cell
+(`id` + first state token of the row, source = `ledger-rows.md`, published = the block only):
+
+`SRCVS_PUB src_ids=246 pub_ids=41 stale=20 unpublished=205 derelict=0 published_multi=1`
+
+The 20 stale ids split into two different problems, and only one of them is mine.
+
+**Fourteen are prose in the state cell.** `CC-2`, `CC-12`, `CC-13`, `CC-14`, `CC-15`, `CC-19`, `CC-20`, `CC-21`,
+`CC-22`, `CC-23`, `CC-26`, `CC-27`, `CC-29`, `CC-30` read e.g. `ORDER-DIVERGENT → see BM8 post-fold pass`,
+`CLOSED — premise correction (stale bundle…`, `SPLIT: tabindex leg **CLOSED**, focusabl…`, `CLOSED by BM8`. Those
+cells are not in the state grammar, so the census tally counts them as neither open nor closed — this is the
+`bad_state=17` the grammar checker reports against `rust/UI_PARITY.md` and it is the reason the published open
+count and the source open count are not the same number. This file already carries the normalized cells
+(`OPEN-ORDER`, `CLOSED`, `OPEN-DOM`, `OPEN-EVIDENCE`), so the correction is a re-splice, not an edit: the next
+fold moves all fourteen.
+
+**Six are state-direction lags, and they under-report closures.** `CC-4`, `CC-5`, `CC-7`, `CC-9` publish `OPEN`
+against source `CLOSED`; `CC-8` publishes `OPEN-EVIDENCE` against `CLOSED`; `CC-6` publishes `OPEN` against
+`CEILING`. So the published census shows four closed rows as open (`CC-4`, `CC-5`, `CC-7`, `CC-9`), one closed row
+as an evidence gap (`CC-8`), and one row as open that the source deliberately refuses to decide (`CC-6`).
+`derelict=0`
+says the reverse never happens: no published row is a verdict this file has retired, which is the direction that
+would actually mislead (a stale `CLOSED` the source no longer supports).
+
+**`unpublished=205` is not a defect and should not be read as one.** The published block was captured from an
+earlier, smaller file (41 ids); the five generated regions (`census-ks-rows`, `census-mo-rows`,
+`census-pr-rows`, `census-fo-rows`, `census-ui-rows`) plus the normalized CC prose rows all land in the block on
+the next fold. `published_multi=1` is `CC-18`, which appears twice in the block because the published copy still
+holds the pre-rename id: this file split that claim into `CC-18` (the delivery wire contract, :387) and
+`CC-18a` (the superseded framing kept for its source anchors, :337), so the collision is already resolved at
+source and only the splice lags. `dups=0` for this file confirms it.
+
+**The collision a re-splice cannot fix is a cross-file one.** `CC-11`, `CC-12`, `CC-13` exist as row lines in
+BOTH `GENERATED coverage-census-rows` (`rust/UI_PARITY.md:8901`, `:8902`, `:8903`) and `GENERATED front-ui-rows`
+(`:9894`, `:9893`, `:9895`), and `fold.sh:89` splices those blocks from two different files
+(this one, and `.worktrees/front-ui/rust/parity/frontui/2026-12-05-ledger-rows.md`), so no re-run reconciles them.
+Measured at both sources, the two sets are the SAME claims in two shapes, not two verdicts:
+
+- `CC-11` — census: `OPEN`, 5 cells, "narrowed to 2 nodes by the two-sided re-measure". front-ui: 4 cells with
+  the divergence in the state slot ("port attaches `cell-drag` to 4 handles; reference lacks
+  `…-gater-for-drag-scroll`") and "handles are **equal in population** (`columnDragDropClass 3 == 3`, …)" in the
+  claim slot.
+- `CC-12` — census: `CLOSED`, 5 cells, "premise correction (stale bundle + token/component conflation)".
+  front-ui: 4 cells, state slot "port toast `z-index 2147483647` vs reference `10002`", claim slot "the toaster is
+  **equal** — both compute `10002` (`style.css:158` sheet)".
+- `CC-13` — census: `OPEN-DOM`, 5 cells, "re-measured with a reachability split; the direction in my own row was
+  wrong". front-ui: 4 cells, state slot "port `121 focusable / 61 negative` vs reference `35 / 5`", claim slot
+  "magnitudes refuted: `71 / 30 / 19(zero)` vs `52 / 3 / 44(zero)`".
+
+(The comparison is deliberately a bullet list, not a markdown table: a `| CC-11 | …` line in this file is copied
+verbatim into the published block by `fold.sh`, so a comparison table would itself create three published
+duplicates — the exact offender this section reports.)
+
+So two things follow, and neither is a product finding. (a) The published census **double-counts three surfaces**
+while both blocks ship, which is why `check-ledger-grammar.py` reports `dups=4[CC-11 CC-12 CC-13 CC-18]` against
+`rust/UI_PARITY.md` but `dups=0` against this file. (b) The front-ui copies put divergence text where the state
+cell belongs, which is a `bad_cells`/`bad_state` offender, not a counted verdict — that lane already carries its
+own re-measures under `FU-` ids (measured: 30 rows `FU-1`..`FU-28`, plus `FU-3b` and `FU-20b`, in that same file,
+and this file cites `FU-17` and `FU-3b` by name in `CC-6`/`CC-8`), so the three `CC-` rows there are the residue
+of the pre-`FU` numbering. Re-keying or dropping them is front-ui's edit in front-ui's file; it is recorded here
+because the batch is what publishes the collision, and this lane does not write `rust/UI_PARITY.md`.
