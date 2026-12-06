@@ -8384,3 +8384,29 @@ The workflow tier's rows, as the lane measured them: 12 `WF-` rows → **5 CLOSE
   operands) → sweep:RAW_JSON **60/0** (was 8 divergent), and 276/390 cases throw identically.
 - WF-26 still OPEN: exactly three `S-DATE_TIME-IS_RELATIVE-*` cases remain, and the matrix holds no
   relative-date string it can parse yet — it must not be closed "by luck".
+
+### The fleet is down to ONE code defect, and it is the permission tree's shape
+
+Batch BM091: `FMT_RC=0`, `CLIPPY_RC=0`, and the harness red on exactly one test:
+
+    metadata::api::selection::tests::the_permission_tree_rejects_fields_the_reference_does_not_expose
+    ["Field \"operand\" of type \"RowLevelPermissionPredicateOperand!\" must have a selection of
+      subfields. Did you mean \"operand { ... }\"?"]
+
+The port declares `RowLevelPermissionPredicateOperand` as a LEAF in its permission tree, so a field of
+that type cannot be selected without a subfield selection; the reference exposes it as an OBJECT with
+subfields. That is a product shape divergence in `rust/crates/server/src/metadata/api/selection.rs`
+— the permission tree's own file, which the permissions lane (`8dc3da27`) owns — and it is also what
+makes the enforcement family unmeasurable: the leg writes its rules through that field, the write
+returns 0 rows (`rule_sql=0`), the setup never lands, and PR-86/87/88 run out of material.
+
+The reference cannot be re-asked for this shape (a permission WRITE to twenty_ref is forbidden), so
+the shape comes from the captured artifact, and the fix must make the port's introspection match it.
+The owner has the spec; the pin stays exactly as it is.
+
+Everything else in the fleet is green: `fmt` and `clippy` pass, the guard fixes hold, the two new
+ledger regions are spliced, and the published tally is honest for the first time — **367 scored rows,
+121 open** (`CC` 19 · `CO` 1 · `DT` 8 · `FO` 4 · `FU` 31 · `KS` 13 · `MO` 5 · `PR` 8 · `UI` 15 ·
+`WF` 17), with `dups=0` after the census lane removed the 131 duplicate MO/PR rows that had been
+inflating every count. The 28 permission rows the leg could not re-ask are listed by the audit as
+LOST READINGS: their CLOSED state is an earlier capture, not a fresh verification.
