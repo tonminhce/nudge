@@ -7805,3 +7805,34 @@ Two process lessons worth keeping, both paid for in rewrites:
 - a "fix" that only ADDS to a file whose content I had just mis-measured is a fix to my own
   mis-measurement. The tell was that the resulting count did not move: 406 + 2 was supposed to be 408
   and stayed 471/469 unique.
+
+### CORRECTION: the KS / MO / PR / FO legs DID exist - in an unmerged branch (folded at 02:0xZ)
+
+I filed `KS-1`, `MO-1`, `PR-1` and `UI-1` on the grounds that no instrument existed for those tiers
+and the batch never ran one. The first half was wrong: the coverage-census lane had already BUILT the
+instrument - `ROW_FAMILY_LEGS` and `LEDGER_GRAMMAR` in `rust/tools/measure-batch-ledger.sh`, plus four
+spliced row families and their marker spans. The second half was the real defect: **their 17 commits
+were never folded**, so no published batch had ever run those legs. The proof was structural, not a
+timestamp: on `origin/main` the measure script was 255 lines against their 470, `ROW_FAMILY_LEGS` and
+`LEDGER_GRAMMAR` both counted 0, and `rust/UI_PARITY.md` carried none of the four
+`census-{ks,mo,pr,fo}-rows` marker pairs.
+
+Folded now: `origin/feature/coverage-census` at `f810f143` was a plain fast-forward onto `e56a4c3e`
+(`git merge-base --is-ancestor` confirmed), and the four empty marker spans were added to
+`rust/UI_PARITY.md` so the instrument has somewhere to splice. The next gate therefore RUNS the four
+family legs for the first time, and the ledger gains scored rows for hotkeys, motion, row-level
+permissions and app behaviour instead of narrative.
+
+Region counts the lane reports for those legs: **KS 30 / MO 17 / PR 98 / FO 16**, with PR OPEN
+22 -> 23 and PR-100 filed (the no-payload validation claim pruned to its measured class).
+
+Ownership notes that were wrong on my side and are corrected here:
+- the coverage-census lane is `feature/coverage-census` in `.worktrees/coverage-census`; front-ui is a
+  separate live session with its own worktree;
+- `CC-19`, `CC-20`, `CC-21`, `CC-22` and `CC-30` carry `meta-converge lane` in the published owner
+  column, so the type cluster is not blocked on the census lane and nothing needs handing back;
+- **PR-96** (`objectRecordCounts` registered as a StubRoot, so `stub_root_value` answers `json!([])`
+  for any list-typed stub root and the port reports a clean empty workspace while it holds records -
+  `selection.rs:6318` registration, `service.rs:13977-13981`, `api.rs:951` validation pass) is
+  granted to the coverage-census lane: implementing it for real needs a file set no other lane named,
+  and the lane has asked for it explicitly.
