@@ -4294,6 +4294,12 @@ def introspection_leg_selftest():
 
 CORE_ROOT_GUARD_CODES = ("UNAUTHENTICATED", "FORBIDDEN", "INTERNAL_SERVER_ERROR")
 
+# What the port root-membership probe actually decided, published so a DTO denominator can be traced to
+# the probe that produced it. `undecidedGuardFrames` > 0 means the token or the server was not healthy
+# for part of the probe, so the membership set - and every ratio keyed on it - is not comparable to a
+# healthy run.
+PORT_PROBE_CENSUS = {}
+
 
 def core_root_probe_verdict(op, body):
     """Whether the reference serves a core root, from its answer to a direct request for it.
@@ -4412,6 +4418,16 @@ def main():
     live_port_ops = probe_port_metadata_ops(port_meta, port_meta_url, port_token["token"],
                                             ref_meta_root_names)
     log("  accepted by the running port: %d/%d" % (len(live_port_ops), len(port_meta["ops"])))
+    # Built once, here, so the DTO row leg and `compute_coverage` pair over the same membership. The
+    # probe census is logged with it because every DTO denominator below is keyed on that membership.
+    port_meta_roots = {
+        kind: {
+            op: {"returnNamedType": m.get("returnNamedType"), "args": m.get("args") or {}}
+            for op, m in live_port_ops.items() if kind in m["kindsLive"]
+        }
+        for kind in ("Query", "Mutation", "Subscription")
+    }
+    log("  membership census: %s" % json.dumps(PORT_PROBE_CENSUS, sort_keys=True))
 
     object_words = {}
     user_object_words = {}
@@ -4563,41 +4579,63 @@ def main():
         if (ref_meta_op["returnType"] or "").replace("!", "") != (port_op.get("returnType") or "").replace("!", ""):
             ref_named = ref_meta_op["returnNamedType"]
             port_named = port_op.get("returnNamedType")
-            if ref_named and port_named and ref_named != port_named:
+            if ref_named and not port_named:
+                # A root the reference types and the port leaves with no type used to fall through this
+                # guard, so the whole class cost field units in the coverage ratio and never appeared as
+                # a row the ledger could name (DT-21).
+                add("metadata/%s" % kind, "%s/returnType" % op, ref_meta_op["returnType"],
+                    "the port publishes no return type for this root",
+                    line_for(port_meta["rootTypeLines"].get(op), op, "return-type", "metadata"),
+                    "root-return-type")
+            elif ref_named and port_named and ref_named != port_named:
                 add("metadata/%s" % kind, "%s/returnType" % op, ref_meta_op["returnType"],
                     port_op.get("returnType"),
                     line_for(port_meta["rootTypeLines"].get(op), op, "return-type", "metadata"), "return-type")
 
     log("  rows so far %d; diffing metadata DTO field sets ..." % len(rows))
     # ---- 2. DTO field sets on the metadata plane ----------------------------
-    shared = [
-        op for kind in ("Query", "Mutation") for op in ref_meta["roots"].get(kind, {})
-        if op in live_port_ops
-    ]
-    checked_pairs = set()
-    for op in sorted(set(shared)):
-        ref_named = ref_meta["roots"]["Query"].get(op, {}).get("returnNamedType") or \
-            ref_meta["roots"]["Mutation"].get(op, {}).get("returnNamedType")
-        port_named = live_port_ops[op].get("returnNamedType")
-        if not ref_named or not port_named:
-            continue
+    # This leg used to build its own Query/Mutation pairing with a `checked_pairs` dedup while
+    # `compute_coverage` summed the same surface per root, so one artifact published two DTO
+    # denominators (1,464 pair units vs 4,562 per-root units) and the five Subscription roots entered
+    # neither. Both legs now call `dto_pair_units`, so a row and a ratio can be audited against the
+    # same set of pairs.
+    dto_pairs, dto_per_root, dto_skipped = dto_pair_units(
+        ref_meta, port_meta_roots,
+        lambda name: (port_meta["typeRegistry"].get(name or {}) or {}).get("fields") or {})
+    log("  dto pairing: %d pair units, %d per-root field units over %d roots, skipped %s"
+        % (len(dto_pairs), dto_per_root["fields"], dto_per_root["roots"], dto_skipped))
+    for key in sorted(dto_pairs):
+        pair = dto_pairs[key]
+        ref_named, port_named = key
         ref_type = ref_meta["types"].get(ref_named)
-        entry = port_meta["typeRegistry"].get(port_named)
-        if not ref_type or not entry or (ref_named, port_named) in checked_pairs:
+        port_fields = pair["portFields"]
+        if not port_named or not pair["portFields"]:
+            # The port names the root's return type (or names nothing) but TYPE_REGISTRY has no field
+            # list for it, so every reference field under it is uncheckable. Say so per type instead of
+            # leaving the coverage hole out of the ledger entirely (DT-15).
+            add("metadata/dto", "%s/-" % ref_named,
+                "reference field-lists %d fields" % len(ref_type["fields"]),
+                "%s publishes no field list%s"
+                % (port_named or "the port's root", "" if port_named else " (no return type)"),
+                line_for(port_meta["registryLines"].get(port_named), port_named or ref_named,
+                         "dto", "metadata"),
+                "dto-type-hollow",
+                note="measurement gap: unmeasurable, reached by %s; the port has no field list for %s so "
+                     "no reference field under it can be compared"
+                     % (",".join(pair["roots"]), port_named or "its return type"))
             continue
-        checked_pairs.add((ref_named, port_named))
         line = line_for(port_meta["registryLines"].get(port_named), port_named, "dto", "metadata")
         for fname, fmeta in sorted(ref_type["fields"].items()):
-            if fname not in entry["fields"]:
+            if fname not in port_fields:
                 add("metadata/dto", "%s.%s" % (ref_named, fname),
                     "reference declares %s" % fmeta["type"], "absent from TYPE_REGISTRY",
                     line, "dto-field-missing")
-            elif entry["fields"][fname].get("namedType") and fmeta["namedType"] \
-                    and entry["fields"][fname]["namedType"] != fmeta["namedType"]:
+            elif port_fields[fname].get("namedType") and fmeta["namedType"] \
+                    and port_fields[fname]["namedType"] != fmeta["namedType"]:
                 add("metadata/dto", "%s.%s/type" % (ref_named, fname),
-                    fmeta["namedType"], entry["fields"][fname]["namedType"],
+                    fmeta["namedType"], port_fields[fname]["namedType"],
                     line_for(None, fname, "dto-field-type", "metadata"), "dto-field-type")
-        for fname in sorted(set(entry["fields"]) - set(ref_type["fields"])):
+        for fname in sorted(set(port_fields) - set(ref_type["fields"])):
             alias_of = None
             for unionless in ("WorkspaceMember",):
                 ref_alias_type = ref_meta["types"].get(unionless)
@@ -4994,13 +5032,6 @@ def main():
            coercion_leg["source"], coercion_leg["control"]["usable"],
            coercion_leg["rowsEmitted"], len(coercion_leg["payloadMismatch"])))
 
-    port_meta_roots = {
-        kind: {
-            op: {"returnNamedType": m.get("returnNamedType"), "args": m.get("args") or {}}
-            for op, m in live_port_ops.items() if kind in m["kindsLive"]
-        }
-        for kind in ("Query", "Mutation", "Subscription")
-    }
     coverage = {
         "metadata": compute_coverage(ref_meta, port_meta_roots,
                                      registry_types=port_meta["typeRegistry"]),
@@ -5214,6 +5245,55 @@ def sync_ui_parity(ledger_path):
 
 
 
+def dto_pair_units(ref_surface, port_roots, port_fields_of):
+    """The one pairing contract both DTO legs consume.
+
+    A unit is a (reference type, port type) pair reached through a root the port serves on the same
+    operation kind, restricted to reference types the reference field-lists (OBJECT/INTERFACE). Before
+    this function existed the two legs of this instrument paired the same surface differently: the row
+    leg (was `:4573-4588`) deduped by pair over Query/Mutation and the coverage leg (`:5223-5281`)
+    summed per root over Query/Mutation, so one read of the same tree published 1,464 field units in
+    one place and 4,562 in the other, and the five Subscription roots entered neither. Measured on the
+    2026-12-06 live artifacts: 208 distinct pairs, 72 of them reached by more than one root (View x6,
+    PageLayout x6, PageLayoutWidget x5), which is the whole 3,098-unit gap.
+
+    `perRoot` keeps the published per-root sum so an already-published cell stays comparable, and
+    `pairs` is the auditable denominator both legs now share. Each pair carries the root names that
+    reached it, so `perRoot == sum(len(pair["roots"]) for pair in pairs.values())` by construction.
+    """
+    pairs = OrderedDict()
+    per_root = {"types": 0, "fields": 0, "roots": 0}
+    skipped = {"scalarOrMissingRefType": 0, "portWithoutNamedType": 0}
+    for kind in ("Query", "Mutation", "Subscription"):
+        for op, meta in sorted((ref_surface["roots"].get(kind) or {}).items()):
+            port_op = (port_roots.get(kind) or {}).get(op)
+            if port_op is None:
+                continue
+            ref_named = meta.get("returnNamedType")
+            ref_type = (ref_surface["types"] or {}).get(ref_named or "")
+            if not ref_type or ref_type["kind"] not in ("OBJECT", "INTERFACE"):
+                skipped["scalarOrMissingRefType"] += 1
+                continue
+            port_named = port_op.get("returnNamedType")
+            if not port_named:
+                skipped["portWithoutNamedType"] += 1
+            per_root["roots"] += 1
+            per_root["types"] += 1
+            per_root["fields"] += len(ref_type["fields"])
+            key = (ref_named, port_named or "")
+            entry = pairs.get(key)
+            if entry is None:
+                entry = pairs[key] = {
+                    "refNamed": ref_named,
+                    "portNamed": port_named or "",
+                    "refFields": ref_type["fields"],
+                    "portFields": port_fields_of(port_named),
+                    "roots": [],
+                }
+            entry["roots"].append("%s/%s" % (kind, op))
+    return pairs, per_root, skipped
+
+
 def compute_coverage(ref_surface, port_roots, port_types_by_name=None, registry=None,
                      registry_types=None):
     """Ratio of the reference surface the port reproduces exactly."""
@@ -5254,6 +5334,10 @@ def compute_coverage(ref_surface, port_roots, port_types_by_name=None, registry=
             ref_type = ref_surface["types"].get(ref_named)
             if not ref_type or ref_type["kind"] not in ("OBJECT", "INTERFACE"):
                 continue
+            # The unit list is the shared pairing contract (`dto_pair_units`), so this leg and the row
+            # leg can no longer disagree about which (reference type, port type) pairs exist. The sums
+            # below stay per-root so the published `dtoFields`/`dtoTypes` cells keep their meaning; the
+            # per-pair view is reported alongside them, with the multiplicity that relates the two.
             port_type_name = port_op.get("returnNamedType")
             port_fields = {}
             if registry_types is not None:
@@ -5279,6 +5363,22 @@ def compute_coverage(ref_surface, port_roots, port_types_by_name=None, registry=
                     hit["dtoFields"] += 1
                 else:
                     mismatched["dtoFields"] += 1
+    pairs, per_root, _skipped = dto_pair_units(
+        ref_surface, port_roots,
+        lambda name: (registry_types or port_types_by_name or {}).get(name or {}, {}).get("fields") or {})
+    dto_pairs = {"units": len(pairs), "fields": 0, "fieldsMatched": 0, "typesWithPortFields": 0}
+    hollow = {"types": 0, "fields": 0}
+    for (_ref_name, port_name), pair in pairs.items():
+        dto_pairs["fields"] += len(pair["refFields"])
+        if not pair["portFields"]:
+            continue
+        dto_pairs["typesWithPortFields"] += 1
+        dto_pairs["fieldsMatched"] += sum(1 for f in pair["refFields"] if f in pair["portFields"])
+        hollow["fields"] += sum(1 for f in pair["refFields"]
+                                if f in pair["portFields"] and not pair["portFields"][f].get("namedType"))
+        if any(f in pair["portFields"] and not pair["portFields"][f].get("namedType")
+               for f in pair["refFields"]):
+            hollow["types"] += 1
     ratios = {}
     for key in total:
         ratios[key] = {
@@ -5287,6 +5387,23 @@ def compute_coverage(ref_surface, port_roots, port_types_by_name=None, registry=
             "pct": round(100.0 * hit[key] / total[key], 1) if total[key] else None,
         }
     ratios["mismatched"] = mismatched
+    ratios["dtoPairs"] = {
+        "units": dto_pairs["units"],
+        "fieldUnits": dto_pairs["fields"],
+        "fieldUnitsMatched": dto_pairs["fieldsMatched"],
+        "typesWithPortFields": dto_pairs["typesWithPortFields"],
+        "perRootTypeUnits": per_root["types"],
+        "perRootFieldUnits": per_root["fields"],
+        # The two views of ONE pairing. `perRootAgrees` false means the instrument disagrees with
+        # itself (the loop above and `dto_pair_units` diverged), which is a tooling defect rather than
+        # a port divergence - the condition DT-13 was filed for.
+        "perRootAgrees": per_root["types"] == total["dtoTypes"]
+                         and per_root["fields"] == total["dtoFields"],
+        # Where the port names a field but publishes no type for it: the `dto-field-type` comparison
+        # cannot run there, so the layer is unproven rather than equal (DT-15, DT-10).
+        "typeLayerHollow": hollow,
+        "membership": dict(PORT_PROBE_CENSUS) if registry_types is not None else {},
+    }
     return ratios
 
 
@@ -5295,23 +5412,48 @@ def probe_port_metadata_ops(port_meta, url, token, extra_names=()):
     the source registry. The candidate set is the union of every root name the reference introspects
     (extra_names) and every op the source registries declare, so a root the port serves live but the
     parser missed surfaces, and a table entry the port does not actually serve does not. The port
-    plane serves no introspection, so a per-name probe is the only behavioural source of truth."""
+    plane serves no introspection, so a per-name probe is the only behavioural source of truth.
+
+    A guard frame (expired bearer, forbidden, server error) decides nothing about a root: it is not a
+    `Cannot query field`, so treating "not rejected" as "served" let a token that died mid-run accept
+    every candidate and GROW the DTO denominator. Those candidates are counted in
+    `PORT_PROBE_CENSUS["undecidedGuardFrames"]` and left out, so the run reads as a shrunken
+    membership plus a non-zero stamp instead of a healthy 100%."""
     ops = OrderedDict()
-    for op in sorted(set(port_meta["ops"]) | set(extra_names)):
+    candidates = sorted(set(port_meta["ops"]) | set(extra_names))
+    undecided = 0
+    for op in candidates:
         kinds = []
+        guarded = False
         for kind in ("Query", "Mutation", "Subscription"):
             query = "%s { %s { __typename } }" % (kind.lower(), op)
             status, body = post(url, token, None, query)
-            msg = ((body.get("errors") or [{}])[0].get("message") or "")
+            errors = body.get("errors") or []
+            if errors and all(
+                (error.get("extensions") or {}).get("code") in CORE_ROOT_GUARD_CODES
+                for error in errors
+            ):
+                guarded = True
+                break
+            msg = ((errors[0] if errors else {}).get("message") or "")
             if 'Cannot query field "%s"' % op in msg:
                 continue
             kinds.append(kind)
+        if guarded:
+            undecided += 1
+            continue
         if not kinds:
             continue
         entry = dict(port_meta["ops"].get(op, {}))
         entry["kindsLive"] = kinds
         entry.setdefault("declared", None)
         ops[op] = entry
+    PORT_PROBE_CENSUS.clear()
+    PORT_PROBE_CENSUS.update({
+        "candidates": len(candidates),
+        "served": len(ops),
+        "undecidedGuardFrames": undecided,
+    })
     return ops
 
 
