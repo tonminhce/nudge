@@ -543,3 +543,23 @@ which reports the damage rather than preventing it.
 
 Run #5 (pid 5557) is still in its wait predicate at 14:10Z - `HARNESS=4878,5891 GATE=3924,4873`, log 5 lines,
 no BASE marker - so batch BM's harness leg is live and this lane is correctly not building against it.
+
+## 14:15Z - the window was unreadable, and run #5 was replaced by run #6
+
+Killed the parked driver (pid 5557, 11 poll lines, no BASE) before editing its script, because bash re-reads a
+running file. Three things were wrong in `verify-fix.sh` and are fixed in `89ea8077`: the RAM floor measured
+`df -k` (DISK - it printed 85 on a machine whose usable memory is ~4 GiB at 16 KiB pages, so the guard could
+never fire); the window required `gate=0`, i.e. the whole batch, when only the harness leg owns 3040 and
+`nudge_workspace_test`; and the row pass ran `--check` without `--live` in a driver that boots a port, then
+rendered that offline reading over the tracked `ledger-rows.md` - the CEILING-inflation path this block is
+supposed to avoid. A live pass is now gated on a request to the port (`000` = offline) rather than on `lsof`.
+
+Run #6 (pid 19503) is polling with the corrected predicate: `gate=2 harness=2 canonical_binary=1
+live_marker=present usable_gib=4 page_bytes=16384 disk_gib=85` - it will open on the harness leg ending, not
+on the batch ending, and it builds `-j 1` while gate legs are live. It also runs
+`capture-universe-legs.sh` inside its own window, so `legs-universe.txt` becomes the post-fix artifact and
+PR-119 gets a real verdict.
+
+Tree state: `944ab847` (evidence, 0 `.rs`) is pushed to `feature/permissions-parity`; the `.rs` universe fix
+is `89895694` and the driver fix `89ea8077`, both pushed only to the neutral
+`feature/permissions-parity-wip` ref until run #6 prints a green BASE and four biting flips.
