@@ -534,6 +534,7 @@ def main():
     for run_dir in sorted(p for p in TIERS.iterdir() if p.is_dir()):
         c_named = c_total = c_applied = 0
         c_pairs = Counter()
+        c_deg = []
         for scen in SCEN:
             for side in ("reference", "nudge"):
                 art = load(run_dir / f"{scen}-{side}.json")
@@ -547,15 +548,30 @@ def main():
                     c_pairs[f"{aw['postNavigationSettleMs']}/{aw['readyPollCeilingMs']}"] += 1
                     if aw.get("readyPollApplied"):
                         c_applied += 1
+                    # A stamped half whose selectors ALL missed proves the wait budget ran against a page that
+                    # never rendered. That satisfies this row and voids any selector verdict taken from the same
+                    # file, so the run names the half instead of presenting a clean stamped family.
+                    sel = art.get("selectors") or {}
+                    found = sum(1 for v in sel.values() if isinstance(v, dict) and v.get("found"))
+                    if sel and (found == 0 or art.get("ready") == "TIMEOUT"):
+                        c_deg.append(f"{scen}-{side} ready={art.get('ready') or 'unstamped'} "
+                                     f"matched {found}/{len(sel)}")
         if c_named and (cand is None or c_named > cand[1]):
-            cand = (run_dir.name, c_named, c_total, c_pairs, c_applied)
+            cand = (run_dir.name, c_named, c_total, c_pairs, c_applied, c_deg)
     wait_closed = bool(cand) and cand[1] == family and cand[2] == family
-    stamp_txt = (
-        f"the stamped run `{cand[0]}` names both waits on {cand[1]}/{cand[2]} sides, {cand[4]} of them a "
-        "declared readiness poll, applied pairs " + ", ".join(f"{k} x{v}" for k, v in cand[3].most_common())
-        if cand else
-        f"no run under rust/parity/ui-tier carries an `appliedWaits` stamp - the tracked "
-        f"{wait_total} sides read {wait_named}/{wait_total}")
+    if cand:
+        deg_txt = f"; degraded sides {len(cand[5])}"
+        if cand[5]:
+            deg_txt += (": " + "; ".join(cand[5]) + " - the wait is named on those halves but nothing under them "
+                        "matched, so this run supports the wait-stamp claim only and no selector verdict is "
+                        "taken from the named halves")
+        stamp_txt = (
+            f"the stamped run `{cand[0]}` names both waits on {cand[1]}/{cand[2]} sides, {cand[4]} of them a "
+            "declared readiness poll, applied pairs "
+            + ", ".join(f"{k} x{v}" for k, v in cand[3].most_common()) + deg_txt)
+    else:
+        stamp_txt = (f"no run under rust/parity/ui-tier carries an `appliedWaits` stamp - the tracked "
+                     f"{wait_total} sides read {wait_named}/{wait_total}")
     rows.append(dict(
         key="tier|settle-stamp", state="CLOSED" if wait_closed else "OPEN-EVIDENCE",
         note="one of the four candidate causes for the non-determinism - a missing wait for the app to settle - "
@@ -578,6 +594,9 @@ def main():
                  + ". The state follows the artifact, not the source: it closes only when one run names both "
                    f"waits on all {family} sides of the family and stays open while any side predates the stamp, "
                    "because a capture whose wait budget is unknown cannot support the verdicts taken from it. "
+                   "A stamped half that rendered nothing is NAMED in the measurement instead of letting the "
+                   "family read clean: the wait claim survives such a half (the poll ran and the artifact says "
+                   "so) but no selector verdict does, so the scenario rows keep their own evidence. "
                    "The 2026-12-05 captures also report the body/head census as `null` because they predate "
                    "those fields.",
         reference="toast declares settleMs 250; every artifact stamps settle "
@@ -587,7 +606,8 @@ def main():
         port=f"{sum(settle.values())} side-stamps, {len(settle)} distinct settle value(s), "
              f"{len(readies)} readiness outcome(s)"
              + (f", {unstamped} with no settle stamp" if unstamped else "")
-             + f", waits {', '.join(f'{k} x{v}' for k, v in (cand[3].most_common() if cand else [])) or 'UNSTAMPED'}",
+             + f", waits {', '.join(f'{k} x{v}' for k, v in (cand[3].most_common() if cand else [])) or 'UNSTAMPED'}"
+             + (f", degraded sides {len(cand[5])}" if cand else ""),
         anchor="rust/tools/measure-ui-parity.sh:410-416; "
                "rust/tools/ui-parity-scenarios.mjs:13-14,188,335,337-340,354,363-367,369,393-400"))
 
