@@ -1,0 +1,43 @@
+token_probe http=200 fields=162 errors=false
+sign_in attempt=1 emailSet=true click1=Continue password=true click2=Sign in left=true path=/ alerts=[]
+census rows=1 dialogs=0 groups=1
+initial url=/objects/people rows=1 checked=0 focused=-1 dialog=0
+chord_filter=off selected=32 of 32
+LEG j raw consumed=true delta=focusedRow
+LEG j primed consumed=true delta=none
+LEG j gridfocus consumed=true delta=none
+LEG k raw consumed=true delta=none
+LEG k primed consumed=true delta=none
+LEG k gridfocus consumed=true delta=none
+LEG ArrowDown raw consumed=true delta=none
+LEG ArrowDown primed consumed=true delta=none
+LEG ArrowDown gridfocus consumed=true delta=none
+LEG ArrowUp raw consumed=true delta=none
+LEG ArrowUp primed consumed=true delta=none
+LEG ArrowUp gridfocus consumed=true delta=none
+LEG ArrowLeft raw consumed=false delta=none
+LEG ArrowLeft primed consumed=false delta=none
+LEG ArrowRight raw consumed=false delta=none
+LEG ArrowRight primed consumed=false delta=none
+LEG x raw consumed=true delta=checkedRows,pageChecked,selectedLabel,bodyLen
+RESET x escape
+LEG x primed consumed=true delta=checkedRows,pageChecked,selectedLabel,bodyLen
+RESET x escape
+LEG x gridfocus consumed=false delta=none
+LEG shift+x raw consumed=false delta=none
+LEG shift+x primed consumed=true delta=checkedRows,pageChecked,selectedLabel,bodyLen
+RESET shift+x escape
+LEG shift+x gridfocus consumed=false delta=none
+LEG ctrl+a raw consumed=true delta=checkedRows,pageChecked,selectedLabel,bodyLen
+RESET ctrl+a escape
+LEG ctrl+a primed consumed=true delta=checkedRows,pageChecked,selectedLabel,bodyLen
+RESET ctrl+a escape
+LEG ctrl+a gridfocus consumed=true delta=checkedRows,pageChecked,selectedLabel,bodyLen
+RESET ctrl+a escape
+LEG meta+a raw consumed=true delta=checkedRows,pageChecked,selectedLabel,bodyLen
+RESET meta+a escape
+LEG meta+a primed consumed=true delta=checkedRows,pageChecked,selectedLabel,bodyLen
+RESET meta+a escape
+LEG meta+a gridfocus consumed=true delta=checkedRows,pageChecked,selectedLabel,bodyLen
+RESET meta+a escape
+LEG Enter raw consumed=false delta=none

@@ -737,3 +737,68 @@ Once the resolver emits per-target entries, the empty-map path stops being reach
 response, and `PR-2`/`PR-4`/`PR-8`/`PR-10`/`PR-12`/`PR-14`/`PR-24`/`PR-26` close on the census lane's
 re-measure — not here. `FU-29` is this lane's half and is scored separately.
 
+## Keyboard-shortcut tier: behavioural chords (2026-12-06, `FU-70`+)
+
+`FU-40`..`FU-62` scored this tier from declarations: the reference's bundle registry, the reference
+dialog's rendered glyphs, and the port's `HotkeySpec::parse` / raw `keydown` / `aria-keyshortcuts` sites.
+Those rows say a listener exists. They cannot say whether the chord fires on the surface its own help row
+names, which is the question the tier rests on, and they were measured against a registry artifact
+committed ~16 h before the last commit touching the port's front-end sources (the instrument's own
+`stale_artifact=1`, filed as `KS-38 CEILING`).
+
+`rust/parity/hotkeys/` adds the behavioural half: a CDP `keyDown`/`keyUp` pair per chord, a
+capture-phase observer that records whether the page saw the chord and whether the app consumed it, and a
+counted DOM-delta family on both sides in the same run. Provenance, the fixture census and the two
+discarded capture attempts are in `rust/parity/hotkeys/MANIFEST.md`; the verdict glossary is in
+`rust/parity/hotkeys/README.md`.
+
+Counted reading of the published block on this tip, from
+`python3 rust/parity/coverage-census-2026-12-05/hotkeys/emit-hotkey-rows.py --check` (stored before and
+after in `rust/parity/hotkeys/static-rescore-2026-12-06.txt`):
+
+```
+KS_TALLY rows=39 combos=30 CLOSED=26 OPEN=9 OPEN-PORT=1 OPEN-SCOPE=1 CEILING=2 raw_listener_files=3 aria_tokens=11
+KS_XCHECK dialog_groups=3 dialog_tokens=10 modal_groups=3 modal_rows=8 dialog_only=1 aria_unbound=2 stale_artifact=1 legs_broken=0
+KS_MOVEMENT closed_to_open=0 open_to_closed=18 untracked_new=1 tracked_absent=1
+```
+
+`open_to_closed=18` is not a fix - it is `674a87e6` registering chords the old baseline could not count.
+
+## The behavioural pair (people-table, port `13:50:02Z` / reference `13:52:16Z`)
+
+Stamped in `rust/parity/hotkeys/people-table/2026-12-06/score.txt`: `PAIR_MISMATCH=0 skew_s=134
+settle=1100/1100 cleanStart=True/True`, `PROBE side=port legs=60 keydown_seen=60 dirty_start=0
+PROBE_BLIND=0` against `PROBE side=ref legs=59 keydown_seen=59 dirty_start=0 PROBE_BLIND=0`,
+`WRITES port=0 ref=0`, `TOKEN_PROBE http=200 fields=162 errors=False`, `FIXTURE rows_port=2
+rows_ref=1`, and
+`TALLY MATCH=8 MATCH-PARTIAL=7 PORT-ONLY=2 QUIET-CONSUME-PORT=1 REF-QUIET-CONSUME=7 SILENT-BOTH=20 SKIPPED-READ-ONLY=1 SWALLOWED-BOTH=7 UNBOUND-PORT=7`.
+Each chord was pressed three ways - document focus (`raw`), after one ArrowDown (`primed`), and after a
+row click (`gridfocus`) - so a chord that only works from one precondition is visible as a divergence
+instead of hiding behind a MATCH.
+
+The raw `port.json` of this pair is not in the directory: the `14:01Z` attempt, made after the Fix-A
+edit, died when the batch recreated `nudge_ui_parity` under it and its failure stub overwrote the file
+(`CAPTURE_FAILED NO_ROWS on nudge /objects/people bodyLen=335`, and on the command-menu screen
+`sign_in attempt=1 emailSet=false path=/`). Both stubs are banked outside the repo, listed in
+`rust/parity/hotkeys/MANIFEST.md` as a DB casualty. The reference half (`ref.json`, `13:52:16Z`) is the
+intact one from this pair, and `score.txt` carries both sides' per-leg delta families, so every verdict
+below is traceable to a measured two-sided run - `FU-83` is the re-capture that restores the raw port
+artifact.
+
+| ID | state | divergence | reference | port | file:line | rows |
+| --- | --- | --- | --- | --- | --- | --- |
+| FU-70 | OPEN | **Ctrl/Cmd+A needs a row subject.** `KS-9`, `KS-20` (bound in code) become behavioural: the binding exists but answers from the wrong precondition. | `ctrl+a` and `meta+a` each move the selection family from all three preconditions - checked 0 to 1, page-total 0 to 2, selected-label 0 to 1, body 291 to 305 chars - including with document focus, where no row is current. | bound and working only from the ArrowDown-primed state (MATCH there); from document focus and from a row click the leg is UNBOUND-PORT - consumed=False, bubbled=True, no counted field moved. | `record_index.rs:3737` (parse), `:3793` (the subject gate), `:3813` (the select-all call that sits below it), board copy `record_views.rs:1038`; this lane's working copy hoists the arm above the gate - **unbuilt, un-measured**, so the row stays OPEN | 0 |
+| FU-71 | OPEN | **Enter on a clicked row does nothing on the port.** | `Enter/gridfocus` opened the record: url gained `?panel=%2Fobject%2Fperson%2Fbc41a498-…`, the panel went from empty to "Bob Diaz", inputs 3 to 4. | `Enter/gridfocus` is UNBOUND-PORT - the chord reached the page, was not consumed, no field moved. The port's activation is an element keydown on the row node, and the grid handler's Enter arm reads `focused_row`, which a mouse click never sets. | `record_index.rs:3763` (`current = focused_row.or(target_index)`), `:3793` (subject gate), row markup `:2527-2537`, element keydown activation `:2574-2587`, `row_activation_chord()` `:190-191` | 0 |
+| FU-72 | OPEN | **Cmd+Enter opens a record on the reference and is only a create-form submit on the port.** | `meta+Enter/raw` consumed the key and opened the same `?panel=` record url (focusedRow 0 to -1). Caveat recorded, not hidden: that leg's before snapshot already carried a keyboard focus left by the previous leg, so the two sides are not state-matched - the ArrowDown-primed leg is the one that makes this a contract, and it is in `FU-83`. | `meta+Enter/raw` inert (UNBOUND-PORT). The port parses `ctrl+Enter, meta+Enter` only as the inline-create submit, which requires the create row to be open, and `ctrl+Enter` scores SILENT-BOTH. | `record_index.rs:3744` (create_submit), `:5381` (its only answering site) | 0 |
+| FU-73 | OPEN | **Ctrl+J is unbound on the port and its reference effect is still unnamed.** `KS-11` from declaration to behaviour. | `ctrl+j/raw` was consumed (bubbled=False) and body text grew 291 to 427 chars with no url, dialog, panel, input or focus change - so a region rendered, and the snapshot fields do not say which. | no binding at all: the 31 `HotkeySpec::parse` sites in `front-app/src` carry no `ctrl+j`, and the leg produced no delta. | no port site (nearest registry `hotkeys.rs:164`, help note `hotkeys.rs:258-262`) | 0 |
+| FU-74 | OPEN | **`x` keys off a different focus precondition on each side.** | `x/raw` and `x/primed` both select (checked 0 to 1, page-total 0 to 2). `x/gridfocus` does nothing - the reference treats a mouse-clicked row as no selection subject. | `x/raw` MATCH. `x/primed` is QUIET-CONSUME-PORT: the chord reached the page, `preventDefault` ran, and no counted field moved. `x/gridfocus` is the mirror - PORT-ONLY, the port selects where the reference is inert. | `record_index.rs:3735` (grid_select), the click path `:2569-2573` (drag-suppress only, no focus set), gate `:3793` | 0 |
+| FU-75 | OPEN | **Space activates a row on the port and does nothing on the reference.** | inert in all three legs - consumed=False, bubbled=True, no delta on any leg. | `space/primed` is PORT-ONLY and moves eight families at once (focus-owner, row-focus, overlay, panel, route, modal-content, text) - the port routes Space through row activation. `space/raw` and `space/gridfocus` are SILENT-BOTH. | `record_index.rs:190-191` (`row_activation_chord()` = "Enter, space"), element leg `:2579` | 0 |
+| FU-76 | OPEN | **The search overlay opens without giving focus to its input.** `KS-2`, `KS-12`, `KS-23`. | `/`, `ctrl+k`, `meta+k` each move the focus owner into the palette input (activeTag BODY to INPUT, focusedIsInput true, activeCls `_input_9s89k_1 _sm_9s89k_64`) as well as rendering the panel - so the first keystroke after the chord types into the search. | the same three chords are MATCH-PARTIAL: panel, fields and text all move (body 291 to 442 on the `/` leg) and focus-owner does not, in any of the three legs. Not yet a code verdict: a one-off probe on a fresh page and across repeated Escape-then-`/` cycles shows the port's input taking focus (`PANEL_INPUT_FOCUS=FOCUS_OK`, `INERT=false`), so the battery's missing family is sequence-dependent - re-measure the isolated chords before changing the focus call. | `command_menu.rs:1027-1040` (`request_animation_frame` focus), `:1199-1212` (the `Show when=mounted` panel and its input) | 0 |
+| FU-77 | OPEN | **`@` lands on a different surface.** `KS-3`. | renders an in-page Ask AI panel - panelText "Ask AI / What can I help you with? Summarize thi…", one more input, body 291 to 430, url unchanged. | scored MATCH-PARTIAL but the change is a navigation: route moves (to `/chat`) along with table-shape and overlay, so the user leaves the table to ask. | `command_menu.rs:222` (`ASK_AI_ROUTE = "/chat"`), `:686` (`ask_ai` spec) | 0 |
+| FU-78 | OPEN-DOC | **The port's help dialog lists one General row where the reference lists two.** | dialog renders 4 groups / 11 rows, General 2: "Open search" with `⌘K` and "Mark as favourite" with `⇧F`. | renders 4 groups / 10 rows, General 1. The port's own source note (`hotkeys.rs:258-262`) already records that the reference registers `/`, `@`, `Ctrl+j`, `Ctrl+o`, `Delete` and `Shift+F` without listing them, so the missing entry is documentation; the chord's behaviour is the ceiling in `FU-81`. | `hotkeys.rs:263` (`SHORTCUT_GROUPS`), note `:258-262` | 0 |
+| FU-79 | OPEN | **The port's shortcut label repeats the chord it renders next to it.** | the row reads "Open search" with the glyph column separate. | the row's own text reads "Open search ⌘ K" because the keys column is a flex container with a gap, so innerText splits the two glyphs and the label picks the gap text up; the chip then repeats the chord in its own `aria-label`, so the accessible name is the shortcut said twice. | `hotkeys.rs:287-335` (label span plus `.t-shortcuts-keys` and the `role=img` chip), `primitives.css:616-624`, `:626-632`, `:634-638` | 0 |
+| FU-80 | CEILING | **The navigation chords cannot be scored on the shared fixture.** | 7 legs (ArrowDown, ArrowUp, `k`, shift+Enter across the raw and primed states) are REF-QUIET-CONSUME: consumed, no counted field moved. The reason is measured, not assumed - `j/raw` moves focusedRow -1 to 0 and every further move is inert, because the parity workspace this session is credentialed for has 1 person row (`FIXTURE rows_ref=1`). | the port has 2 rows in the same fixture and its legs do move row-focus, so the pairing is not comparable on these chords. The reference's 8-person workspace is not usable here: signing into it can provision membership on a read-only host. | `rust/parity/hotkeys/people-table/2026-12-06/ref.json` legs `ArrowUp`, `k`, `shift+Enter`; fixture census in `MANIFEST.md` | 0 |
+| FU-81 | CEILING | **⇧F cannot be observed on the reference.** | the leg is synthesised `SKIPPED-READ-ONLY` - favourite is a record write and the reference is read-only, so no chord-behaviour claim is made for it from either side. | the port's leg is measured: the chord reached the page, was not consumed, nothing moved - consistent with no binding. | no port site (help note `hotkeys.rs:258-262` names ⇧F as reference-only) | 0 |
+| FU-82 | CEILING | **The side-panel chords are outside the instrument's counted fields.** | `ctrl+o` and `meta+o` score SILENT-BOTH: the reference consumes neither and `asides` stays 1, so the instrument cannot distinguish "the panel closed" from "nothing is bound". | the port binds both, and the legs move nothing countable either. Closing this needs a field that records the panel's open state, not a new chord run. | `side_panel.rs:567` (parse), `capture-chords.mjs` snapshot field list | 0 |
+| FU-83 | OPEN | **The tier still rests on one screen and one pre-fix dist.** command-menu has no pair at all: the `13:54Z` reference half reached 5 legs, the port half failed sign-in because the batch recreated `nudge_ui_parity` mid-run. people-table's raw port artifact is the matching stub, and every row above was measured against the bundle served before the `FU-70` fix was built. | the reference half of the people-table pair is intact and dated; the command-menu chords (`Escape`, `Backspace`, arrows, `Enter`) have no reference behaviour recorded. | the rows above are the pre-fix port reading; a post-fix run is needed to move `FU-70` to CLOSED, and the `meta+Enter` leg needs the primed state to be state-matched. | `rust/parity/hotkeys/run-chord-pair.sh`, `people-table/2026-12-06/{ref.json,score.txt}` | 0 |
+
