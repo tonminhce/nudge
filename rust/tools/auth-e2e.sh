@@ -164,7 +164,7 @@ md_sign_up() {
 
 md_signup_workspace() {
   printf '%s' "$BODY" \
-    | grep -o '"availableWorkspacesForSignUp":\[{"id":"[^"]*"' | head -1 | cut -d'"' -f4
+    | grep -o '"availableWorkspacesForSignUp":\[{"id":"[^"]*"' | head -1 | cut -d'"' -f6
 }
 
 # The root mints a login token for the workspace it just founded (handlers.rs:issue_login_token), and
@@ -425,12 +425,16 @@ md_sign_up "$COOKIE_EMAIL" "$PASSWORD"
 check "cookie sign up" 200 "$STATUS"
 COOKIE_WORKSPACE="$(md_signup_workspace)"
 COOKIE_TOKEN="$(md_token_field accessOrWorkspaceAgnosticToken)"
+# Read off the sign-up response before the next request replaces $BODY: the login token only exists
+# in the frame the carrier root answered, so extracting it later silently yields an empty credential
+# and every cookie leg below fails on the exchange instead of naming this one.
+COOKIE_LOGIN_TOKEN="$(md_signup_login_token)"
+check_value "  carrier named a login token" "$([ -n "$COOKIE_LOGIN_TOKEN" ] && echo 1 || echo 0)"
 md_current_user -H "authorization: Bearer $COOKIE_TOKEN"
 COOKIE_SUBDOMAIN="$(md_current_workspace_subdomain)"
 COOKIE_WS_ORIGIN="http://$COOKIE_SUBDOMAIN.localhost:${BASE##*:}"
 check_value "  cookie workspace origin resolved" "$([ -n "$COOKIE_SUBDOMAIN" ] && echo 1 || echo 0)"
 
-COOKIE_LOGIN_TOKEN="$(md_signup_login_token)"
 post_cookie_flow /auth/tokens "{\"loginToken\":\"$COOKIE_LOGIN_TOKEN\",\"workspaceId\":\"$COOKIE_WORKSPACE\"}" \
   -H "$SESSION_OPT_IN" -H "origin: $BASE"
 check "cookie session established" 200 "$STATUS"

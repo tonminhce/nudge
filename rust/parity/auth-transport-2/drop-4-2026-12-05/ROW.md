@@ -1774,3 +1774,106 @@ instrument then has nothing to measure).
 
 Nothing was deleted in this section. The lane keeps `/auth/otp/provision` as the one closed row: armed
 twin, matching arguments, no cookie plane, two battery legs moved onto `md_provision`.
+
+## 2026-12-06 (h) - step (1) done: `/auth/sign-up` is off the REST plane, `b0548fe4`
+
+The coordinator's order starts with sign-up ("the frontend caller already moved to the carrier root …
+this one is a registration removal plus the pin move"), and the front-app side was already true when
+measured: `front-app/src/auth.rs:396` posts the `signUp` root with the reference's six arguments and no
+frontend file mentions `/auth/sign-up` any more. So the removal was unblocked, and section (g)'s blocker
+was the tool surface - which this commit moves with the route.
+
+### What left the product
+
+`auth/routes.rs` lost `.route("/auth/sign-up", post(sign_up))` and the `sign_up` handler; `service::SignedUp`
+lost its `user_id` field because its only reader was that handler (the carrier arm uses
+`signed_up.workspace_id` and `signed_up.tokens`, `metadata/api/handlers.rs:2743`, `:2751-2752`, `:2759`) and
+clippy runs `-D warnings`. The path joined the `dropped` array of
+`a_dropped_auth_path_answers_the_reference_cannot_route_frame` (`auth/routes.rs:440`, entry at `:466`), which
+is where the pin for a removed route lives in this file's idiom, and its `(Method::POST, "/auth/sign-up")`
+entry was taken out of `every_still_mounted_auth_path_answers_a_handler_frame_not_the_cannot_route_one`
+(pre-drop `:761`; the list now runs `:786-799` with sign-up absent). That move is the whole pin transfer: the
+path went from "asserted to answer a handler" to "asserted to answer the reference's 404 frame", which is what
+the differ keys on.
+
+### Pins moved, not deleted
+
+Sign-up had no dedicated pin before this commit - `git grep '"/auth/sign-up"' 29b3dbff -- rust/crates` returns
+the registration and the still-mounted entry and nothing else - so the two pins below are new coverage on top
+of the moved aggregate leg, not a rewrite of a named test:
+
+- `auth_sign_up_answers_the_reference_frame` (`auth/routes.rs:657`) - both verbs through
+  `assert_cannot_route_frame` (`:518`), which pins status 404, `application/json; charset=utf-8`, the sorted
+  key set, and the three cells of Nest's frame;
+- `the_sign_up_flow_is_routed_on_the_metadata_plane_only` (`:665`) - slices the source at
+  `source.split("#[cfg(test)]")` and asserts inside the PRODUCT region only, because a whole-file `contains`
+  is satisfied by this test module's own needle. Four legs: the path is not registered (`:674`), no `async fn
+  sign_up(` exists in the REST module (`:680`), the dispatcher still arms `SIGN_UP_FIELD => sign_up(` (`:684`),
+  and `metadata/api/selection.rs` still declares all six reference arguments plus `availableWorkspacesForSignUp`.
+
+`front-app/src/auth.rs:695` (`the_sign_up_call_requests_the_metadata_root_with_its_own_label`, asserting
+`!product.contains("\"/auth/sign-up\"")` at `:701`) already pins the other consumer, so both sides of the flow
+are covered on their own plane.
+
+### Consumers carried onto the metadata root
+
+`SIGN_UP_QUERY` in `tools/auth-e2e.sh:87` is the primitive now, with `md_sign_up` (`:160`),
+`md_signup_workspace` (`:165`), `md_signup_login_token` (`:173`) and `md_current_user_id` beside it. Moved:
+`tools/auth-e2e.sh` (cookie block), `tools/e2e/two-factor.inc.sh:38-46`,
+`tools/e2e/impersonation-success.inc.sh:25-32`, `tools/e2e/account-tokens.inc.sh:24-31` and `:157-164`,
+`tools/e2e/workspace-lifecycle.inc.sh:5-13`, `:68-74`, `:131-136`, `tools/seed-parity-fixture.py` (the parity
+workspace is provisioned through the carrier and parsed from JSON rather than grep), `tools/parity-compare.py:24-31`,
+`tools/email-flow-e2e.py`, `tools/access-group-parity.py`, `tools/kanban-hotkey-capture.mjs:59-67`,
+`tools/verify-kanban-pagination.mjs`, `tools/seed-show-page-port.mjs`, `tools/capture-event-bus-two-process.sh:97-104`.
+All twelve parse (`/tmp/at-syntax.log`). `parity-compare.py` signs up on `RUST_BASE` only - the reference is
+never sent a credential mutation, per the read-only rule.
+
+### Measurements
+
+Full table in `signup-drop-two-sided-2026-12-06.txt`; the short form:
+
+- reference (no token, read-only, `2026-12-06T18:37`): `GET` and `POST /auth/sign-up` both answer
+  `{"message":"Cannot <METHOD> /auth/sign-up","error":"Not Found","statusCode":404}`, 76 bytes,
+  `X-Powered-By: Express` - matching `/routes/3` of `reference-404-frames.json` and `signup-POST-new` of
+  `differ-fidelity-probe-2026-12-03.json`;
+- port, this binary live on a socket: the same two frames byte-identical, and `POST /metadata` with the
+  carrier `signUp` and a deliberately short password answers 200 with
+  `errors[0].extensions.subCode = INVALID_INPUT`, which is the transport the row migrates onto;
+- `FMT_RC=0`, `CLIPPY_RC=0`, `auth::routes::tests` `29 passed; 0 failed`, battery 447 checks / 18 failures
+  against 419 / 18 on the pre-drop capture with an identical FAIL label set (`comm` empty both ways), so the
+  drop added 28 legs and broke none;
+- four flips, each `rc=101` with a named panic: re-registering the route trips
+  `auth_sign_up_answers_the_reference_frame` at `:538` and the registration leg at `:674`; renaming the
+  carrier arm trips the dispatch leg at `:683`; and a zero-line-shift flip (rename `auth_tokens` -> `sign_up`
+  in both places, 845 lines before and after) trips the revive leg at `:679` with its own message. Every flip
+  restored to `RESTORED=same`.
+
+### Two extraction bugs this surfaced in tracked tools
+
+Both predate the drop and were latent because nothing exercised them on a live database.
+`md_signup_workspace` cut the wrong quoted field (`-f4` returned the literal `id`), which produced
+`422 workspaceId: UUID parsing failed: invalid character: found \`i\`` and 119 battery failures; the same
+`cut -d'"' -f4` bug sat in `capture-event-bus-two-process.sh:103-104`. And in the cookie block the login
+token was read after `md_current_user` had replaced `$BODY`, so the exchange got an empty credential - now
+read off the sign-up frame first, with a `carrier named a login token` check so the next time it breaks it
+names itself instead of failing twelve legs downstream. `drop4-suite-run.sh` had two fixes too: re-assert
+`PG_DATABASE_URL`/`REDIS_URL` after sourcing an adopted peer env file, and treat only a SHRINKING schema
+shape as an environment event, since every sign-up legitimately adds a workspace schema.
+
+### Fallout to carry, none of it blocking
+
+1. `front-ui`'s `tools/capture-welcome-signup-payload.mjs:10` intercepts `*/auth/sign-up*` to capture the
+   welcome payload. The route is gone, so the capture now throws `EXPECTED_ONE_SIGN_UP request, captured 0`
+   and the page sends the carrier `signUp` document instead. Its evidence contract changed; it is their file.
+2. `tools/email-flow-e2e.py` and `tools/access-group-parity.py` still carry legs against `/auth/login-token`
+   and `/auth/tokens`, and a direct `INSERT INTO core.workspace "isImpersonationEnabled"` write that a fresh
+   sign-up no longer populates. Untouched here; both fail identically before and after this commit.
+3. `tools/build-rest-route-artifact.py:45` still maps `/auth/sign-up -> signUp`. It is a one-off generator
+   with no caller, so the map is dead rather than wrong.
+4. Eleven older artifacts under `rust/parity/` captured sign-up over REST (e.g.
+   `welcome-flow-2026-11-29/sign-up.response.json` = `POST http://localhost:3000/auth/sign-up`). They are
+   history; a later re-capture will take the carrier form.
+5. Ledger anchor drift: `/auth/tokens`, `/auth/token`, `/auth/sign-out` move from `routes.rs:19/20/21` to
+   `:18/19/20`. The api-surface rows regenerate on the next measure, so nothing needs hand-editing - and
+   the sign-up row disappears on its own because the port stops answering the path.
+

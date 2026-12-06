@@ -100,8 +100,8 @@ sign_up="$(curl -s -X POST "$workspace_url/metadata" \
   -d "{\"query\":\"mutation signUp(\$email: String!, \$password: String!, \$captchaToken: String!, \$locale: String!, \$verifyEmailRedirectPath: String!, \$affiliatePartnerName: String!) { signUp(email: \$email, password: \$password, captchaToken: \$captchaToken, locale: \$locale, verifyEmailRedirectPath: \$verifyEmailRedirectPath, affiliatePartnerName: \$affiliatePartnerName) { tokens { accessOrWorkspaceAgnosticToken { token } } availableWorkspaces { availableWorkspacesForSignUp { id } } } }\",\"variables\":{\"email\":\"$email\",\"password\":\"$password\",\"captchaToken\":\"\",\"locale\":\"en\",\"verifyEmailRedirectPath\":\"/verify\",\"affiliatePartnerName\":\"\"}}")"
 record "curl -s -X POST $workspace_url/metadata -d 'signUp(email,password,captchaToken,locale,verifyEmailRedirectPath,affiliatePartnerName)' (response body kept in $secrets only)"
 printf '%s' "$sign_up" > "$secrets.signup"
-workspace_id="$(printf '%s' "$sign_up" | grep -o '"availableWorkspacesForSignUp":\[{"id":"[^"]*"' | head -1 | cut -d'"' -f4)"
-access_token="$(printf '%s' "$sign_up" | grep -o '"accessOrWorkspaceAgnosticToken":{"token":"[^"]*"' | head -1 | cut -d'"' -f4)"
+workspace_id="$(printf '%s' "$sign_up" | grep -o '"availableWorkspacesForSignUp":\[{"id":"[^"]*"' | head -1 | cut -d'"' -f6)"
+access_token="$(printf '%s' "$sign_up" | grep -o '"accessOrWorkspaceAgnosticToken":{"token":"[^"]*"' | head -1 | cut -d'"' -f6)"
 if [ -z "$workspace_id" ] || [ -z "$access_token" ]; then
   printf 'sign-up did not return a workspace id and token\n' >&2
   exit 1

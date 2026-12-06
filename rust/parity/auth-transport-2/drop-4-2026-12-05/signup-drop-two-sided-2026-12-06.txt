@@ -1,0 +1,71 @@
+# /auth/sign-up dropped from the REST plane - two-sided read, 2026-12-06
+
+Lanes' tip under test: `b0548fe4` (parent `29b3dbff`). Binary `/tmp/nudge-target-auth-transport/debug/nudge-server`,
+`BIN_MTIME=2026-12-06T18:22:54`, booted twice: ad-hoc on :3095 for the socket probes and on :3000 through
+`drop4-suite-run.sh` for the battery.
+
+## Reference side (read-only, no token, nothing writable)
+
+`/tmp/at-ref-probe-out.txt`, 2026-12-06 18:37, against `REF_ORIGIN=http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`:
+
+    REF_ORIGIN=http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001
+    REF[GET]=404 body={"message":"Cannot GET /auth/sign-up","error":"Not Found","statusCode":404} powered=X-Powered-By: Express
+    REF[POST]=404 body={"message":"Cannot POST /auth/sign-up","error":"Not Found","statusCode":404} powered=X-Powered-By: Express
+    REF_BODY_BYTES=76
+    TOKEN_USED=none
+
+A 404 frame writes no row, and no credential is presented, so this leg costs the reference nothing. The
+same two frames are the older captures in
+`rust/parity/auth-transport-2/reference-404-frames/reference-404-frames.json` (`/routes/3`, side reference) and
+`rust/parity/backend/differ-fidelity-probe-2026-12-03.json` (`signup-POST-new`), so the reading is stable across
+a day and across two instruments.
+
+## Port side (the lane's own rebuilt binary, live socket)
+
+`/tmp/at-live-proof.log` lines 92-94, server on 127.0.0.1:3095 against `nudge_ui_parity`:
+
+    PROBE[GET]=404 body={"message":"Cannot GET /auth/sign-up","error":"Not Found","statusCode":404}
+    PROBE[POST]=404 body={"message":"Cannot POST /auth/sign-up","error":"Not Found","statusCode":404}
+    PROBE[/metadata still serves signUp]=200 body_head={"data":null,"errors":[{"message":"Password must be between 8 and 50 characters","extensions":{"subCode":"INVALID_INPUT",
+
+Byte-identical to the reference for both verbs, and the carrier root still answers with HTTP 200 plus the
+refusal in `errors[].extensions` - the transport the row is being migrated onto. The password used by that
+probe (`ab`) is invalid by construction, so no account is founded on either side.
+
+## Gate-leg measurements
+
+    FMT_RC=0                       # cargo fmt --all --check
+    CLIPPY_RC=0                    # cargo clippy -j 2 --workspace --all-targets -- -D warnings (44.97s)
+    test result: ok. 29 passed; 0 failed; 2717 filtered out   # auth::routes::tests
+    all 12 migrated tool files parse (py_compile / bash -n / node --check)   # /tmp/at-syntax.log
+
+## Flip suite - every assert named by the new pins bites
+
+Reported panic lines are the FLIPPED file. The first three legs came from
+`/tmp/at-flip-signup.log` + `/tmp/at-flip-signup-2.log`; the fourth was re-run zero-shift.
+
+| flip | edit | pin | rc | panic at |
+|---|---|---|---|---|
+| control | none | both new pins | 0 | - (`1 passed`) |
+| registration restored | `+        .route("/auth/sign-up", post(sign_up))` above the router's first line | `auth_sign_up_answers_the_reference_frame` | 101 | `auth/routes.rs:538:9` |
+| registration restored | same | `the_sign_up_flow_is_routed_on_the_metadata_plane_only` | 101 | `auth/routes.rs:674:9` (HEAD 673, +1 shift) |
+| carrier arm renamed | `SIGN_UP_FIELD => sign_up(` and `async fn sign_up(` -> `..._flipped(` in `metadata/api/handlers.rs` | `the_sign_up_flow_is_routed_on_the_metadata_plane_only` | 101 | `auth/routes.rs:683:9` - "lost its dispatch arm" |
+| handler revived, no shift | `async fn auth_tokens(` -> `async fn sign_up(` and `post(auth_tokens)` -> `post(sign_up)` (845 lines before and after) | `the_sign_up_flow_is_routed_on_the_metadata_plane_only` | 101 | `auth/routes.rs:679:9` - "the dropped route's handler must not be revived behind the carrier" |
+
+`RESTORED=same` after each leg; `git status` afterwards lists only the three files this lane is editing.
+
+## Battery (tracked runner, `nudge_ui_parity`, PORT 3000)
+
+    pre-drop  2026-12-05 11:14 capture : 419 checks, 18 failures   # /tmp/at-chain5-2026-12-05.log
+    post-drop tip b0548fe4            : 447 checks, 18 failures   # /tmp/drop4-suite-guard-check-2026-12-06.log
+    FAIL label sets: 18 == 18, comm -23 empty, comm -13 empty
+    ENV_EVENT=0 CORE_TABLES=85 WS_SCHEMAS=39->49 DB_ADMIN_KILL_LINES=0
+
+The comparison run is the tracked suite captured on 2026-12-05 at 11:14, while `/auth/sign-up` was still
+registered on the REST plane, so it is a pre-drop reading rather than a re-run of the parent commit's
+binary (re-running it would mean a second cold build of `29b3dbff` inside the same lane target).
+
+28 checks were added (the carrier sign-up legs) and no label moved. The 18 residual failures are a
+pre-existing lane condition on the parent tip, not fallout from this drop; their three heads are
+`mix subCode`, `signIn carries the admin login token` (which cascades into the fifteen impersonation
+legs) and `rest: unauthenticated list` HTTP 403 vs 401.
