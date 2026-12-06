@@ -7658,3 +7658,23 @@ Also measured by that lane for the record: the reference's token sheet carries `
 are the repeated FIELD name `count_2147483647`, not the value - reading the JSON path instead of
 grepping the file is what separates the two. The port now agrees: the token is 2147480000 in both
 sheets, and the int32 ceiling survives in exactly one place (`crates/front-app/assets/record-table.css`).
+
+### CLOSED by evidence: the workflow pick leg was never a fold regression
+
+I suspected the fold broke `workflow::actions::live::live_step_db_tests::a_live_round_robin_pick_walks_the_candidates_in_id_order`
+and retracted that when the round-robin cursor turned out to live in REDIS. The retraction is now
+MEASURED, not argued: in the BM11 harness leg - `passed=3648 failed=1`, `db_state=reachable`,
+`db_loss_lines=0`, **`redis_refusals=0`**, `transitions=0` - both pick legs pass:
+
+    test workflow::actions::live::live_step_db_tests::a_live_round_robin_pick_walks_the_candidates_in_id_order ... ok
+    test workflow::actions::live::live_step_db_tests::a_live_pick_step_returns_one_of_the_candidate_people ... ok
+
+So the pick divergence was the redis outage, not the workflow lane's executor refactor
+(`workflow/actions/live.rs` +115/-13, `workflow/filter.rs` +583/-139). The single failure left in that
+leg is the two-factor carrier's recovery guard, which belongs to the meta-converge lane.
+
+And the DTO gap moved: the `ROOT_TYPE_TEXTS` table on the folded tree holds **406 entries, up from
+364** - the meta-converge tip added **42 of the 44** root-to-type edges DT-1 identified, leaving two
+(`upsertRowLevelPermissionRules -> UpsertRowLevelPermissionRulesResult`,
+`accessGroupPropagationProgress -> AccessGroupPropagationProgress`), and the port declares both type
+names. Verified artifact: `rust/parity/coordinator/root-type-edges-verified-2026-12-06.json`.
