@@ -95,3 +95,29 @@ The field-list premise behind the refused flip document is now two-sided rather 
 declares nine `ObjectPermission` fields and no `id` (`ref-object-permission-type.txt`, live introspection at
 16:06Z), and the port's registries carry the same nine - seven scalars (`selection.rs:3778-3784`) plus the two
 predicate relations (`selection.rs:3177-3186`). The port's refusal of `id` is therefore parity, not divergence.
+
+## RR2 live reading, `dt-pr-rr2.sh` on `c06cd24f` (16:17:19Z, port 3114, `nudge_ui_parity`)
+
+The window cleared after 9 polls (`CLEAR polls=9`), the lane port answered, and the stamps separated the causes
+exactly as designed:
+
+```
+PR_RLS_PERSISTED obj_perm_read_off=1 ctrl_rules=1 ctrl_preds=1 allow_rules=1 allow_preds=1 sql_err=-
+PR_RLS_EXCLUDED control=3 narrow=1 served=0/2 live=3
+PR_RLS_CAUSE=enforcement_answers
+PR_TALLY rows=120 CLOSED=112 OPEN=5 OPEN-PLANE=0 CEILING=2 leg_files=8 live=1
+```
+
+So the setup persisted every row it wrote (the read-off row plus both rule/predicate pairs) and the engine then
+excluded: the control rule excluded all three live person rows (`served=0 of live=3`), the narrow rule excluded
+one (`served=2 of live=3`, marked=2). Neither of the coordinator's two named shapes was live on this tip -
+`runtime_admits_what_the_rule_excludes` never printed, so no product edit went in, and the earlier refusal was
+the flip document asking for `id`.
+
+Row-level check, keyed by id rather than by line position (position compares the wrong pairs):
+`STATE_DIFFS=0` across all 120 ids between this live reading and the published `ledger-rows.md` region, which is
+what the refused publishes needed. Two cosmetic drifts explain why the region still reads as the old emission:
+the renderer labels its two-sided cells since `65f82177` (`emit-permission-rows.py:545-546` prints
+`reference <cell>` / `port <cell>`, present in 120/120 new rows and 0/120 file rows), and the emitter's row order
+puts `PR-38` before `PR-37` and `PR-96` after them. A simulated write of the new rows keeps the region legal:
+`regions=2|nested=1|inside_rows=120|bad_state=0|bad_cells=0|dups=0[]`, ids unique over `PR-2..PR-122`.

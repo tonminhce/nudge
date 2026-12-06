@@ -116,3 +116,21 @@ Evidence: `rule-predicates-shape.md`, `probe-rule-write-surface.sh`, `probe-pred
   `runtime_admits_what_the_rule_excludes`, the fail-closed sites are `rls.rs:364-365`/`:164` (missing object
   permission row admits when `deny_missing` is false) and the absent `operand_supported` guard in
   `compile_predicate` (`rls.rs:545+`, compare `:1028-1030`).
+
+## 2026-12-06 16:17Z - RR2 live pass closed the open question, no product edit
+
+`bash rust/parity/permissions/2026-12-06/dt-pr-rr2.sh` on `c06cd24f` (port 3114, `nudge_ui_parity`, lane target
+dir, `-j 1`) stamped `PR_RLS_PERSISTED obj_perm_read_off=1 ctrl_rules=1 ctrl_preds=1 allow_rules=1
+allow_preds=1`, `PR_RLS_EXCLUDED control=3 narrow=1 served=0/2 live=3`, `PR_RLS_CAUSE=enforcement_answers`,
+`PR_TALLY rows=120 CLOSED=112 OPEN=5 CEILING=2`. Keyed by id, the live reading and the published region agree on
+every state: `STATE_DIFFS=0`. PR-86/87/88/89/90/122 all read CLOSED with real port cells (`403 PERMISSION_DENIED`
+while 3 rows are live; `served=2 == marked=2 of live=3`; control `served=0 of live=3`).
+
+Consequence for the fleet: the `PR_REGRESSION PR-86/87/88` abort condition cannot fire on this tip, and
+`write_region` now writes this file (`measure-batch-ledger.sh:202`), so the next batch refreshes the region
+instead of leaving last run's reading published.
+
+Remaining open in the tier (unchanged by RR2, all of them shape rows, not enforcement): PR-100/101
+(`ROOT_FIELDS` descent - meta-converge's file), PR-106/PR-120/PR-121 (unknown-type message family), PR-118
+(OPEN-WORDING), plus PR-99 and PR-115 as CEILINGS. Two drifts to expect in the batch's own write, both cosmetic:
+the renderer labels the two-sided cells since `65f82177`, and its row order is not numeric.
