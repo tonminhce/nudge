@@ -280,10 +280,7 @@ pub fn selection_merge_gate(
         .all(|decision| *decision == MergePermissionDecision::Allowed)
     {
         MergeGate::Allowed
-    } else if decisions
-        .iter()
-        .any(|decision| *decision == MergePermissionDecision::Unknown)
-    {
+    } else if decisions.contains(&MergePermissionDecision::Unknown) {
         MergeGate::Unavailable
     } else {
         MergeGate::Denied
