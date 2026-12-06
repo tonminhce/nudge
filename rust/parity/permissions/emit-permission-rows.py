@@ -34,6 +34,7 @@ Exit (see ../parity_row_contract.py): 0 = no CLOSED -> OPEN movement against the
 never changes the verdict.
 """
 import datetime
+import hashlib
 import json
 import re
 import subprocess
@@ -1562,8 +1563,9 @@ def _ensure_live_token(origin, token_file):
     failed (no creds file, sign-in refused, port silent) - never an old state left standing. The caller's file is
     never overwritten; a fresh token goes to a sibling path this leg owns.
     """
-    stamp = {"initial": "absent", "minted": "no", "reused": "-"}
+    stamp = {"initial": "absent", "minted": "no", "reused": "-", "used": "handed", "verdict": "not_judged_yet"}
     mine = Path(token_file)
+    handed_alive = None
     if mine.exists():
         try:
             tok = json.load(open(mine, encoding="utf8")).get("token")
@@ -1571,14 +1573,20 @@ def _ensure_live_token(origin, token_file):
             tok = None
             stamp["initial"] = f"unreadable({e!r})"
         counts = _root_counts(origin, tok)
-        if counts[0] is not None:
-            stamp.update(initial="alive", reused=f"{counts[0]}/{counts[1]}")
-            print("PR_LIVE_TOKEN " + " ".join(f"{k}={v}" for k, v in stamp.items()), file=sys.stderr)
-            return token_file
-        stamp["initial"] = "dead"
+        # The handed file is a FALLBACK, never the answer: a batch outlives the ~30-minute token, so this leg
+        # mints its own below regardless. The probe is still stamped so a reader can tell whether the fallback
+        # would have been usable had the mint failed.
+        stamp["initial"] = "alive" if counts[0] is not None else "dead"
+        handed_alive = counts[0] is not None
+        if handed_alive:
+            stamp["reused"] = f"{counts[0]}/{counts[1]}"
     creds_path = Path(__import__("os").environ.get("NUDGE_PARITY_CREDS", "/tmp/nudge-parity-creds.json"))
     if not creds_path.exists():
-        stamp.update(minted="no", why=f"creds file {creds_path} is absent - the leg cannot sign in")
+        stamp.update(minted="no", verdict="cannot_mint_no_creds",
+                     used="handed" if handed_alive else "none",
+                     why=f"creds file {creds_path} is absent - the leg cannot sign in"
+                         + (", so it measures with the handed token, which the probe above shows is alive"
+                            if handed_alive else " and no live handed token exists to fall back on"))
         print("PR_LIVE_TOKEN " + " ".join(f"{k}={v}" for k, v in stamp.items()), file=sys.stderr)
         return token_file
     out = mine.with_name(mine.stem + "-pr" + mine.suffix)
@@ -1590,20 +1598,27 @@ def _ensure_live_token(origin, token_file):
     rc = subprocess.run([sys.executable, str(REPO / "rust" / "tools" / "mint-port-token.py"), origin, str(out)],
                         capture_output=True, text=True)
     minted = out.exists() and rc.returncode == 0
-    counts = _root_counts(origin, json.load(open(out, encoding="utf8")).get("token") if minted else None)
+    new_tok = json.load(open(out, encoding="utf8")).get("token") if minted else None
+    counts = _root_counts(origin, new_tok)
+    mint_ok = bool(minted and counts[0] is not None)
     stamp.update(minted="yes" if minted else f"no(rc={rc.returncode})",
                  reask="-" if counts[0] is None else f"{counts[0]}/{counts[1]}",
-                 token_file=str(out),
-                 **({"why": f"the leg minted a token but the port still named no root field (mint rc="
-                           f"{rc.returncode}, tail: {(rc.stdout + rc.stderr).strip()[-120:] or 'none'}) - a port "
-                           f"up without an authenticated schema is not an absence of the surface"}
+                 token_file=str(out) if mint_ok else str(mine),
+                 used="minted" if mint_ok else ("handed" if handed_alive else "none"),
+                 token_fp="-" if not new_tok else hashlib.sha256(str(new_tok).encode()).hexdigest()[:10])
+    stamp["verdict"] = ("minted_countable" if mint_ok else
+                        "minted_but_port_names_no_roots" if minted else
+                        "mint_refused_fallback_handed_alive" if handed_alive else "mint_refused_no_usable_token")
+    stamp["why"] = (f"the leg minted a token but the port still named no root field (mint rc="
+                    f"{rc.returncode}, tail: {(rc.stdout + rc.stderr).strip()[-120:] or 'none'}) - a port "
+                    "up without an authenticated schema is not an absence of the surface"
                     if minted and counts[0] is None else
-                    {"why": f"mint refused (rc={rc.returncode}, tail: {(rc.stdout + rc.stderr).strip()[-120:] or 'none'})"
-                     if not minted else ""}))
+                    f"mint refused (rc={rc.returncode}, tail: {(rc.stdout + rc.stderr).strip()[-120:] or 'none'})"
+                    if not minted else "")
     if not stamp.get("why"):
         stamp.pop("why", None)
     print("PR_LIVE_TOKEN " + " ".join(f"{k}={v}" for k, v in stamp.items()), file=sys.stderr)
-    return str(out) if (minted and counts[0] is not None) else token_file
+    return str(out) if mint_ok else token_file
 
 
 def live_legs(asked_live):
@@ -1991,6 +2006,10 @@ def rls_legs(asked_live, origin, token_file):
                "NUDGE_PORT_ORIGIN is unset - the root-surface pass runs inside the seeded window, and outside it"
                " there is no port to drive the enforcement round-trip through")
         return [ceiling(k, why) for k in RLS_LEGS]
+    # The enforcement legs mint their OWN token rather than trusting the file they were handed: a batch outlives
+    # the ~30-minute token, and a silent-dead token makes every census read as "the port serves rows". The stamp
+    # names the token the leg actually asked with (`PR_LIVE_TOKEN ... used=minted token_fp=...`).
+    token_file = _ensure_live_token(origin, token_file)
     try:
         token = json.load(open(token_file, encoding="utf8")).get("token")
         res = _rls_run(origin, token)
@@ -1999,6 +2018,15 @@ def rls_legs(asked_live, origin, token_file):
         return [ceiling(k, f"the leg raised {exc!r}") for k in RLS_LEGS]
     if res.get("aborted"):
         print(f"PR_RLS_ABORTED={res['aborted']}", file=sys.stderr)
+        # The abort is a nothing-to-measure reading, so it gets the same stamps a judged run prints: a log
+        # reader must be able to see WHY the family is unjudged without re-deriving it from the row text.
+        print("PR_RLS_MATERIAL live_rows=%s marked_rows=%s rule_rows=%s pred_rows=%s perm_rows=%s"
+              " has_material=no" % (res.get("seeded", {}).get("live", "-"),
+                                    res.get("seeded", {}).get("marked", "-"), "-", "-",
+                                    res.get("perm_landed", "-")), file=sys.stderr)
+        print("PR_RLS_LEGS planned=5 judged=0 unjudged=deny/control/narrow/restore reason=no_material",
+              file=sys.stderr)
+        print("PR_RLS_CAUSE=nothing_to_measure", file=sys.stderr)
         return [ceiling(k, res["aborted"]) for k in RLS_LEGS]
 
     base, seeded, dn, ct, al, rs = (res["base"], res["seeded"], res["denied"], res["control"],
@@ -2033,13 +2061,42 @@ def rls_legs(asked_live, origin, token_file):
                                       ("allow predicate row", res.get("pred_sql")))
                if str(val) in ("0", "", "None") or val is None]
     setup_landed = not missing
+
+    # The coordinator's rule: a leg with nothing to filter must not print a regression. The persisted counts above
+    # prove the RULE exists; this proves there are ROWS for it to act on. `swept_*` cannot carry that meaning -
+    # they are the pre-flight residue sweep taken before the fixture is written, so 0 is the clean-start reading.
+    def _n(v):
+        try:
+            return int(str(v))
+        except (TypeError, ValueError):
+            return -1
+    material = {"live_rows": _n(seeded.get("live")), "marked_rows": _n(seeded.get("marked")),
+                "rule_rows": _n(res.get("ctrl_rule_sql")) + _n(res.get("allow_rule_sql")),
+                "pred_rows": _n(res.get("ctrl_pred_sql")) + _n(res.get("pred_sql")),
+                "perm_rows": _n(res.get("perm_landed"))}
+    has_material = material["live_rows"] >= 2 and material["marked_rows"] >= 1 and material["rule_rows"] >= 1
+    no_material = (f"the fixture has no material to filter ({material['live_rows']} live person rows,"
+                   f" {material['marked_rows']} carrying the marker value, {material['rule_rows']} rule rows in SQL)"
+                   " - with no row the narrow and control censuses describe the same empty set, so neither"
+                   " assertion is testable and the leg reports nothing-to-measure instead of a verdict")
+    judged = 4 if (setup_landed and has_material) else 0
+    print("PR_RLS_MATERIAL live_rows=%s marked_rows=%s rule_rows=%s pred_rows=%s perm_rows=%s"
+          " has_material=%s" % (material["live_rows"], material["marked_rows"], material["rule_rows"],
+                                material["pred_rows"], material["perm_rows"], "yes" if has_material else "no"),
+          file=sys.stderr)
+    print("PR_RLS_LEGS planned=5 judged=%s unjudged=%s reason=%s"
+          % (judged, "none" if judged == 4 else "deny/control/narrow/restore",
+             "ok" if judged == 4 else ("setup_not_landed" if not setup_landed else "no_material")),
+          file=sys.stderr)
     refused_txt = " and ".join(
         f"{name} http={frame.get('http')} rows={frame.get('rules', frame.get('rows'))}"
         f"{' err=' + frame['err'] if frame.get('err') else ''}"
         for name, frame in (("upsertObjectPermissions", pl), ("upsertRowLevelPermissionRules", alw))
         if not frame.get("rules", frame.get("rows"))) or "both writes answered rows"
-    print("PR_RLS legs=5 live=%s/%s marked=%s/%s denied=%s(%s) control=%s narrow=%s/%s restore=%s/%s"
-          " rule_sql=%s pred_sql=%s swept_persons=%s swept_perm=%s swept_rules=%s target=%s echo=%s"
+    print("PR_RLS legs_planned=5 census_base/seeded=%s/%s marked=%s/%s denied=%s(%s) control=%s narrow=%s/%s"
+          " restore=%s/%s"
+          " rule_sql=%s pred_sql=%s preflight_swept_persons=%s preflight_swept_perm=%s preflight_swept_rules=%s"
+          " target=%s echo=%s"
           " perm_write=http=%s rows=%s err=%s rule_write=http=%s rules=%s err=%s setup_landed=%s verdicts=deny:%s"
           " control:%s narrow:%s restore:%s"
           % (base["live"], seeded["live"], seeded["marked"], al["marked"], dn["http"], dn["code"] or "-",
@@ -2058,9 +2115,10 @@ def rls_legs(asked_live, origin, token_file):
     print("PR_RLS_EXCLUDED control=%s narrow=%s served=%s/%s live=%s"
           % (excl_ctrl, excl_narrow, ct["rows"], al["rows"], al["live"]), file=sys.stderr)
     print("PR_RLS_CAUSE=%s" % ("setup_write_did_not_persist:" + ",".join(missing) if missing else
-                               ("runtime_admits_what_the_rule_excludes"
-                                if (excl_ctrl == 0 or excl_narrow == 0) and not (control_ok and narrow_ok) else
-                                "enforcement_answers")), file=sys.stderr)
+                               ("nothing_to_measure" if not has_material else
+                                ("runtime_admits_what_the_rule_excludes"
+                                 if (excl_ctrl == 0 or excl_narrow == 0) and not (control_ok and narrow_ok)
+                                 else "enforcement_answers"))), file=sys.stderr)
     if res.get("swept_detail"):
         # A clean end-state census followed by a non-empty sweep on the NEXT run is the signature of residue the
         # leg does not account for, so the ids and their timestamps are printed rather than silently removed.
@@ -2111,9 +2169,10 @@ def rls_legs(asked_live, origin, token_file):
             out.append(predicate_subfield_row(res))
             continue
         passed = {"deny": deny_ok, "control": control_ok, "narrow": narrow_ok, "restore": restore_ok}[key]
-        if not setup_landed:
-            # Including `restore`: an undo of nothing is not the property the row claims to prove.
-            out.append(ceiling(key, blocked))
+        if not setup_landed or not has_material:
+            # Including `restore`: an undo of nothing is not the property the row claims to prove. Same reasoning
+            # applies to an empty fixture - every census would describe the same zero rows.
+            out.append(ceiling(key, no_material if setup_landed else blocked))
             continue
         chosen = measured[key][0 if passed else 1]
         out.append({"key": f"live|rls-behaviour|{key}", "state": chosen["state"], "note": chosen["note"],
@@ -2134,6 +2193,8 @@ def rls_legs(asked_live, origin, token_file):
                 "port": f"rule_rows_in_sql={res['ctrl_rule_sql']}/{res['allow_rule_sql']}"
                         f" predicate_rows={res['ctrl_pred_sql']}/{res['pred_sql']}"
                         f" object_permission_read_off_rows={res.get('perm_landed')}"
+                        f" material_live_rows={material['live_rows']}"
+                        f" material_marked_rows={material['marked_rows']}"
                         f" undone={res.get('perm_undone')} | {refused_txt}",
                 "anchor": "rust/crates/server/src/metadata/api/roles.rs:1343 (upsert_row_level_permission_rules)"})
     return out
