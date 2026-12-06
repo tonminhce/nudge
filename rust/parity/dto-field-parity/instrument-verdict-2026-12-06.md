@@ -14,17 +14,17 @@ compare fields, and nothing in that family is open.
 
 ## Why the two numbers can both be true — they use different pairing rules
 
-The **coverage** leg (`compute_coverage`, `:5087`) iterates **per root** with no dedup
-(`:5093-5094`) and charges a block for an unpairable pair (`:5138-5144`).
-The **row** leg (`:4443-4483`) iterates per root too but dedups by `(refType, portType)`
-(`:4456-4458`) and **skips silently** in four places. Those skips are the answer to your question:
+The **coverage** leg (`compute_coverage`, `:5217`) iterates **per root** with no dedup
+(`:5224`) and charges a block for an unpairable pair (`:5272-5274`).
+The **row** leg (`:4573-4613`) iterates per root too but dedups by `(refType, portType)`
+(`:4586-4588`) and **skips silently** in four places. Those skips are the answer to your question:
 
 | # | skip condition | anchor | consequence |
 | --- | --- | --- | --- |
-| 1 | `for kind in ("Query", "Mutation")` — Subscription never enters | `:4444` | 5 reference subscription roots, 21 field names, never row-compared |
-| 2 | `if not ref_named or not port_named: continue`, where `port_named` is the **source** link | `:4452-4453` (link built at `:863-864`, `ROOT_TYPE_TEXTS` parsed at `:635`) | a root with no registry edge kills a type the port *does* declare |
-| 3 | `entry = port_meta["typeRegistry"].get(port_named)`; `if not entry ...: continue` | `:4455-4457` | a type the port never declared produces no row |
-| 4 | `elif entry["fields"][fname].get("namedType") and fmeta["namedType"] and ...` | `:4465-4466` | `dto-field-type` is unreachable unless **both** sides resolve a type name |
+| 1 | `for kind in ("Query", "Mutation")` — Subscription never enters | `:4574` | 5 reference subscription roots, 21 field names, never row-compared |
+| 2 | `if not ref_named or not port_named: continue`, where `port_named` is the **source** link | `:4582-4583` (link built at `:863-864`, `ROOT_TYPE_TEXTS` parsed at `:635`) | a root with no registry edge kills a type the port *does* declare |
+| 3 | `entry = port_meta["typeRegistry"].get(port_named)`; `if not entry ...: continue` | `:4585-4587` | a type the port never declared produces no row |
+| 4 | `elif entry["fields"][fname].get("namedType") and fmeta["namedType"] and ...` | `:4595-4596` | `dto-field-type` is unreachable unless **both** sides resolve a type name |
 
 Replaying that leg by hand over the tracked halves
 (`row-leg-replay-2026-12-06.json`): **193** distinct `(refType, portType)` pairs get compared and
@@ -61,19 +61,19 @@ The reason skip #2 fires for 46 of those roots is not only a registry omission: 
 schema also answers `type: null` for them. Over the 477 roots both planes name, the port publishes
 no return type for **60** while the reference names the type for all 60, and 0 go the other way
 (`null-return-type-census-2026-12-06.json`). 8 of the 60 never reach any counter because of the
-scalar guard at `:5125`. So both owners have work: MC publishes the root return type, the coordinator
+scalar guard at `:5255`. So both owners have work: MC publishes the root return type, the coordinator
 stops letting a link gap be billed as field content.
 
 ## Two instrument findings the block does not currently score
 
-1. **Subscription is outside the DTO row leg entirely** (skip #1, `:4444`). Measured today: all 5
+1. **Subscription is outside the DTO row leg entirely** (skip #1, `:4574`). Measured today: all 5
    reference subscription types are field-identical two-sided (`onEventSubscription→EventSubscription`
    4, `logicFunctionLogs→LogicFunctionLogs` 3, `onAgentChatEvent→AgentChatEvent` 2,
    `eventLogsLive→EventLogRecord` 7, `exportRecords→RecordExport` 5 — `miss=[] extra=[]` for all), so
    the hole costs 0 rows now. It is latent, not empty: a future divergence on those types would be
    invisible to the ledger while still moving `dtoFields`.
 2. **`dto-field-type` is structurally blind over most of the field pairs it reaches.** The comparison
-   at `:4465-4466` needs a resolved type name on **both** sides. On the source-parsed half the row leg
+   at `:4595-4596` needs a resolved type name on **both** sides. On the source-parsed half the row leg
    actually reads: 1,663 same-named `(type, field)` pairs, port declares a `namedType` for only **135**
    → **1,528** cannot fire. On the live-served half, over the same 193 pairs: 1,370 same-named pairs,
    **543** resolve both sides and **0 differ**, **826** fail because the port names no type, and the
@@ -90,19 +90,19 @@ stops letting a link gap be billed as field content.
 > `UpsertRowLevelPermissionRulesResult`, `FieldConnection` — declaration is the open work, owned by
 > meta-converge) and **647 units over 14 types both sides declare with byte-identical field-name
 > sets**, penalised only because 38 roots publish no return type, so `compute_coverage`'s block
-> charge at `api-surface-diff.py:5142-5143` bills their whole field list without comparing a single
+> charge at `api-surface-diff.py:5275-5281` bills their whole field list without comparing a single
 > name. Over everything the ratio can reach, field-name parity is complete: **3,802/3,802 (100.0%)**,
 > and deduplicated by type name **2,140/2,140 (100.0%)** across the 249 reference rich types the port
 > declares. No `dto-field-missing` or `dto-field-extra` row is hidden by the current rule: replaying
-> the row leg (`:4443-4483`) over the same halves emits 193 compared pairs and 0 rows, and re-pairing
+> the row leg (`:4573-4613`) over the same halves emits 193 compared pairs and 0 rows, and re-pairing
 > the 647 by type name also emits 0. What is genuinely unmeasured is the type layer — 1,528 of 1,663
 > source-side same-named field pairs cannot produce a `dto-field-type` row because the port publishes
-> no type name for them (`:4465-4466`) — and the 5 subscription roots never enter that leg at all
-> (`:4444`).
+> no type name for them (`:4595-4596`) — and the 5 subscription roots never enter that leg at all
+> (`:4574`).
 
 ## One more correction, aimed at the instrument's own prose
 
-`rust/UI_PARITY.md:6926`, `:6939`, `:6941` and the row-leg note at `api-surface-diff.py:4430-4432`
+`rust/UI_PARITY.md:6926`, `:6939`, `:6941` and the row-leg note at `api-surface-diff.py:4560-4562`
 state that the port's `/metadata` plane **serves no introspection**. That is contradicted by the
 tracked capture: `dto-port-live-metadata-2026-12-06.json` holds **597 types** read from the running
 server on :3077 (`kindCensus` = OBJECT 249, INPUT_OBJECT 225, ENUM 110, SCALAR 10, UNION 3), each with
@@ -136,7 +136,7 @@ type name on both sides and 0 of those differ** (0 kind deltas too). The remaini
 in one direction only — the reference names a type and the port's served node names none — and
 `portResolvesRefDoesNot=0`. So over everything reachable, both the field-name layer and the type layer
 are clean; the type layer is simply invisible for 826 pairs because of the `and`-guard at
-`api-surface-diff.py:4465-4466`. `liveOnlyFieldNames=0` and `referenceNamesLivePortLacks=0`: the earlier
+`api-surface-diff.py:4595-4596`. `liveOnlyFieldNames=0` and `referenceNamesLivePortLacks=0`: the earlier
 suggestion that the port serves extra DTO field names on these types does not reproduce against the
 tracked halves.
 
