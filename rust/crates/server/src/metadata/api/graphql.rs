@@ -2363,7 +2363,7 @@ mod tests {
         );
         assert_eq!(
             error_locations(&errors[0]),
-            vec![(1, "query Q($x: ".chars().count() + 1)]
+            json!([{ "line": 1, "column": "query Q($x: ".chars().count() + 1 }])
         );
     }
 
