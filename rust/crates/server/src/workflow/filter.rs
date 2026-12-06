@@ -1378,7 +1378,7 @@ mod tests {
             .expect("the verdict artifact names its mechanisms");
         for (name, bucket) in mechanisms {
             assert!(
-                allowed.contains(&name),
+                allowed.contains(&name.as_str()),
                 "the sweep found an unledgered divergence family {name} ({bucket}), so a WF row is \
                  missing or the artifact was hand-edited"
             );
