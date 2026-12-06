@@ -1,0 +1,37 @@
+TOKEN_PROVEN_ALIVE __type(name:"Webhook") -> {'name': 'Webhook', 'kind': 'OBJECT'}
+QUERY: roots=162 types_carried_here=2
+   PermissionFlag <- ['getPermissionFlags -> [PermissionFlag!]!']
+   Webhook <- ['webhooks -> [Webhook!]!', 'webhook -> Webhook']
+MUTATION: roots=299 types_carried_here=2
+   UpsertRowLevelPermissionRulesResult <- ['upsertRowLevelPermissionRules -> UpsertRowLevelPermissionRulesResult!']
+   Webhook <- ['createWebhook -> Webhook!', 'updateWebhook -> Webhook!', 'deleteWebhook -> Webhook!']
+SUBSCRIPTION: roots=5 types_carried_here=0
+
+TYPES: introspected=730 object_types_with_fields=377
+   field_parents[EnqueuedJob]=1 ['EnqueueJobsResult.jobs']
+   field_parents[EventLogPageInfo]=1 ['EventLogQueryResult.pageInfo']
+   field_parents[MarketplaceAppRoleFieldPermission]=1 ['MarketplaceAppRole.fieldPermissions']
+   field_parents[MarketplaceAppRoleObjectPermission]=1 ['MarketplaceAppRole.objectPermissions']
+   field_parents[MetadataEvent]=1 ['EventSubscription.metadataEvents']
+   field_parents[ObjectRecordEvent]=1 ['ObjectRecordEventWithQueryIds.objectRecordEvent']
+   field_parents[ObjectRecordEventProperties]=2 ['MetadataEvent.properties', 'ObjectRecordEvent.properties']
+   field_parents[ObjectRecordEventWithQueryIds]=1 ['EventSubscription.objectRecordEventsWithQueryIds']
+   field_parents[PermissionFlag]=1 ['Query.getPermissionFlags']
+   field_parents[UpsertRowLevelPermissionRulesResult]=1 ['Mutation.upsertRowLevelPermissionRules']
+   field_parents[Webhook]=5 ['Mutation.createWebhook', 'Mutation.deleteWebhook', 'Mutation.updateWebhook', 'Query.webhook']
+
+ROOT_CLOSURE: reference_types_reachable_from_a_root=419
+   REF_REACHES[EnqueuedJob]=yes
+   REF_REACHES[EventLogPageInfo]=yes
+   REF_REACHES[MarketplaceAppRoleFieldPermission]=yes
+   REF_REACHES[MarketplaceAppRoleObjectPermission]=yes
+   REF_REACHES[MetadataEvent]=yes
+   REF_REACHES[ObjectRecordEvent]=yes
+   REF_REACHES[ObjectRecordEventProperties]=yes
+   REF_REACHES[ObjectRecordEventWithQueryIds]=yes
+   REF_REACHES[PermissionFlag]=yes
+   REF_REACHES[UpsertRowLevelPermissionRulesResult]=yes
+   REF_REACHES[Webhook]=yes
+
+WROTE /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/parity/meta-converge-2/metadata-types-2026-12-06/ref-carriers.json
+CARRIERS_RC=0

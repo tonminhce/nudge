@@ -1,0 +1,1452 @@
+{
+  "origin": "http://127.0.0.1:3093",
+  "capturedAt": "2026-12-05T19:35:36.955Z",
+  "pages": {
+    "/settings/profile": {
+      "caret": {
+        "path": "/settings/profile",
+        "href": "http://127.0.0.1:3093/settings/profile",
+        "bodyCaret": "color(display-p3 0.922 0.922 0.922)",
+        "bodyColor": "color(display-p3 0.922 0.922 0.922)",
+        "tokens": {
+          "--t-font-color-primary": "color(display-p3 0.922 0.922 0.922)",
+          "--t-font-color-secondary": "color(display-p3 0.702 0.702 0.702)",
+          "--t-font-color-tertiary": "color(display-p3 0.506 0.506 0.506)",
+          "--t-font-color-placeholder": "",
+          "--t-font-color-light": "color(display-p3 0.4 0.4 0.4)"
+        },
+        "inputs": [
+          {
+            "tag": "input",
+            "type": "text",
+            "id": null,
+            "label": "First Name",
+            "cls": "t-input",
+            "caretColor": "color(display-p3 0.922 0.922 0.922)",
+            "color": "color(display-p3 0.506 0.506 0.506)",
+            "w": 340,
+            "h": 32
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "id": null,
+            "label": "Last Name",
+            "cls": "t-input",
+            "caretColor": "color(display-p3 0.922 0.922 0.922)",
+            "color": "color(display-p3 0.506 0.506 0.506)",
+            "w": 340,
+            "h": 32
+          },
+          {
+            "tag": "input",
+            "type": "email",
+            "id": null,
+            "label": "First Name",
+            "cls": "t-input",
+            "caretColor": "color(display-p3 0.922 0.922 0.922)",
+            "color": "color(display-p3 0.506 0.506 0.506)",
+            "w": 656,
+            "h": 32
+          }
+        ]
+      },
+      "buttons": {
+        "path": "/settings/profile",
+        "buttons": [
+          {
+            "tag": "div",
+            "text": "AAggregate Parity",
+            "cls": "t-popover-trigger",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 10
+          },
+          {
+            "tag": "button",
+            "text": "Search",
+            "cls": "drawer-header-button",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 12
+          },
+          {
+            "tag": "button",
+            "text": "Collapse sidebar",
+            "cls": "drawer-header-button",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 12
+          },
+          {
+            "tag": "button",
+            "text": "Home",
+            "cls": "drawer-tab",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 54
+          },
+          {
+            "tag": "button",
+            "text": "Settings",
+            "cls": "drawer-tab is-active",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 54
+          },
+          {
+            "tag": "button",
+            "text": "Edit navigation",
+            "cls": "drawer-section-action",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 98
+          },
+          {
+            "tag": "a",
+            "text": "Companies",
+            "cls": "drawer-item",
+            "href": "/objects/companies",
+            "role": null,
+            "testid": null,
+            "y": 126
+          },
+          {
+            "tag": "a",
+            "text": "Dashboards",
+            "cls": "drawer-item",
+            "href": "/objects/dashboards",
+            "role": null,
+            "testid": null,
+            "y": 156
+          },
+          {
+            "tag": "a",
+            "text": "Notes",
+            "cls": "drawer-item",
+            "href": "/objects/notes",
+            "role": null,
+            "testid": null,
+            "y": 186
+          },
+          {
+            "tag": "a",
+            "text": "Opportunities",
+            "cls": "drawer-item",
+            "href": "/objects/opportunities",
+            "role": null,
+            "testid": null,
+            "y": 216
+          },
+          {
+            "tag": "a",
+            "text": "People",
+            "cls": "drawer-item",
+            "href": "/objects/people",
+            "role": null,
+            "testid": null,
+            "y": 246
+          },
+          {
+            "tag": "a",
+            "text": "Probes",
+            "cls": "drawer-item",
+            "href": "/objects/probes",
+            "role": null,
+            "testid": null,
+            "y": 276
+          },
+          {
+            "tag": "a",
+            "text": "Tasks",
+            "cls": "drawer-item",
+            "href": "/objects/tasks",
+            "role": null,
+            "testid": null,
+            "y": 306
+          },
+          {
+            "tag": "a",
+            "text": "Profile",
+            "cls": "settings-nav-item",
+            "href": "/settings/profile",
+            "role": null,
+            "testid": null,
+            "y": 36
+          },
+          {
+            "tag": "a",
+            "text": "Experience",
+            "cls": "settings-nav-item",
+            "href": "/settings/experience",
+            "role": null,
+            "testid": null,
+            "y": 70
+          },
+          {
+            "tag": "a",
+            "text": "General",
+            "cls": "settings-nav-item",
+            "href": "/settings/general",
+            "role": null,
+            "testid": null,
+            "y": 142
+          },
+          {
+            "tag": "a",
+            "text": "Data model",
+            "cls": "settings-nav-item",
+            "href": "/settings/objects",
+            "role": null,
+            "testid": null,
+            "y": 176
+          },
+          {
+            "tag": "a",
+            "text": "Layout",
+            "cls": "settings-nav-item",
+            "href": "/settings/layout",
+            "role": null,
+            "testid": null,
+            "y": 210
+          },
+          {
+            "tag": "a",
+            "text": "Members",
+            "cls": "settings-nav-item",
+            "href": "/settings/members",
+            "role": null,
+            "testid": null,
+            "y": 244
+          },
+          {
+            "tag": "a",
+            "text": "Developers",
+            "cls": "settings-nav-item",
+            "href": "/settings/developers",
+            "role": null,
+            "testid": null,
+            "y": 278
+          },
+          {
+            "tag": "a",
+            "text": "Apps",
+            "cls": "settings-nav-item",
+            "href": "/settings/applications",
+            "role": null,
+            "testid": null,
+            "y": 312
+          },
+          {
+            "tag": "a",
+            "text": "AI",
+            "cls": "settings-nav-item",
+            "href": "/settings/ai",
+            "role": null,
+            "testid": null,
+            "y": 346
+          },
+          {
+            "tag": "a",
+            "text": "Community",
+            "cls": "settings-nav-item",
+            "href": "/settings/community",
+            "role": null,
+            "testid": null,
+            "y": 418
+          },
+          {
+            "tag": "button",
+            "text": "Logout",
+            "cls": "settings-nav-item settings-nav-logout",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 484
+          },
+          {
+            "tag": "a",
+            "text": "User",
+            "cls": "",
+            "href": "/settings/profile",
+            "role": null,
+            "testid": null,
+            "y": 16
+          },
+          {
+            "tag": "button",
+            "text": "Upload",
+            "cls": "profile-picture-preview",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 104
+          },
+          {
+            "tag": "button",
+            "text": "Upload",
+            "cls": "t-button",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 104
+          },
+          {
+            "tag": "button",
+            "text": "Remove",
+            "cls": "t-button",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 104
+          },
+          {
+            "tag": "button",
+            "text": "Edit",
+            "cls": "t-button profile-icon-button",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 405
+          },
+          {
+            "tag": "a",
+            "text": "Authenticator AppDeactivated",
+            "cls": "settings-card",
+            "href": "/settings/profile/two-factor-authentication/TOTP",
+            "role": null,
+            "testid": null,
+            "y": 530
+          },
+          {
+            "tag": "button",
+            "text": "Change Password",
+            "cls": "t-button",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 662
+          },
+          {
+            "tag": "button",
+            "text": "Delete account",
+            "cls": "t-button t-button-danger",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 919
+          }
+        ]
+      },
+      "createText": {
+        "path": "/settings/profile",
+        "bodyHasCreateWord": false,
+        "hits": []
+      }
+    },
+    "/objects/people": {
+      "caret": {
+        "path": "/objects/people",
+        "href": "http://127.0.0.1:3093/objects/people",
+        "bodyCaret": "color(display-p3 0.922 0.922 0.922)",
+        "bodyColor": "color(display-p3 0.922 0.922 0.922)",
+        "tokens": {
+          "--t-font-color-primary": "color(display-p3 0.922 0.922 0.922)",
+          "--t-font-color-secondary": "color(display-p3 0.702 0.702 0.702)",
+          "--t-font-color-tertiary": "color(display-p3 0.506 0.506 0.506)",
+          "--t-font-color-placeholder": "",
+          "--t-font-color-light": "color(display-p3 0.4 0.4 0.4)"
+        },
+        "inputs": []
+      },
+      "buttons": {
+        "path": "/objects/people",
+        "buttons": [
+          {
+            "tag": "div",
+            "text": "AAggregate Parity",
+            "cls": "t-popover-trigger",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 10
+          },
+          {
+            "tag": "button",
+            "text": "Search",
+            "cls": "drawer-header-button",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 12
+          },
+          {
+            "tag": "button",
+            "text": "Collapse sidebar",
+            "cls": "drawer-header-button",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 12
+          },
+          {
+            "tag": "button",
+            "text": "Home",
+            "cls": "drawer-tab is-active",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 54
+          },
+          {
+            "tag": "button",
+            "text": "Settings",
+            "cls": "drawer-tab",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 54
+          },
+          {
+            "tag": "a",
+            "text": "People",
+            "cls": "drawer-item is-active",
+            "href": "/objects/people",
+            "role": null,
+            "testid": null,
+            "y": 126
+          },
+          {
+            "tag": "button",
+            "text": "Edit navigation",
+            "cls": "drawer-section-action",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 168
+          },
+          {
+            "tag": "a",
+            "text": "Companies",
+            "cls": "drawer-item",
+            "href": "/objects/companies",
+            "role": null,
+            "testid": null,
+            "y": 196
+          },
+          {
+            "tag": "a",
+            "text": "Dashboards",
+            "cls": "drawer-item",
+            "href": "/objects/dashboards",
+            "role": null,
+            "testid": null,
+            "y": 226
+          },
+          {
+            "tag": "a",
+            "text": "Notes",
+            "cls": "drawer-item",
+            "href": "/objects/notes",
+            "role": null,
+            "testid": null,
+            "y": 256
+          },
+          {
+            "tag": "a",
+            "text": "Opportunities",
+            "cls": "drawer-item",
+            "href": "/objects/opportunities",
+            "role": null,
+            "testid": null,
+            "y": 286
+          },
+          {
+            "tag": "a",
+            "text": "Probes",
+            "cls": "drawer-item",
+            "href": "/objects/probes",
+            "role": null,
+            "testid": null,
+            "y": 346
+          },
+          {
+            "tag": "a",
+            "text": "Tasks",
+            "cls": "drawer-item",
+            "href": "/objects/tasks",
+            "role": null,
+            "testid": null,
+            "y": 376
+          },
+          {
+            "tag": "button",
+            "text": "Command Menu",
+            "cls": "record-title-kebab",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 12
+          },
+          {
+            "tag": "button",
+            "text": "All People· 1",
+            "cls": "view-picker-trigger",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 56
+          },
+          {
+            "tag": "button",
+            "text": "Filter",
+            "cls": "t-popover-trigger",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 56
+          },
+          {
+            "tag": "button",
+            "text": "Sort",
+            "cls": "t-popover-trigger",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 56
+          },
+          {
+            "tag": "button",
+            "text": "Options",
+            "cls": "record-index-toolbar-button",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 56
+          },
+          {
+            "tag": "div",
+            "text": "EmailsContact's Emails",
+            "cls": "record-header-title",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "Created byThe creator of the record",
+            "cls": "record-header-title",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "CompanyContact's company",
+            "cls": "record-header-title",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "PhonesContact's phone numbers",
+            "cls": "record-header-title",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "Creation dateCreation date",
+            "cls": "record-header-title",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "Job TitleContact's job title",
+            "cls": "record-header-title",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "LinkedinContact's Linkedin account",
+            "cls": "record-header-title",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "button",
+            "text": "",
+            "cls": "t-popover-trigger",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 88
+          },
+          {
+            "tag": "div",
+            "text": "",
+            "cls": "record-row-grip",
+            "href": null,
+            "role": "button",
+            "testid": null,
+            "y": 121
+          },
+          {
+            "tag": "button",
+            "text": "Add New",
+            "cls": "record-table-add-new",
+            "href": null,
+            "role": null,
+            "testid": null,
+            "y": 154
+          }
+        ]
+      },
+      "createText": {
+        "path": "/objects/people",
+        "bodyHasCreateWord": true,
+        "hits": [
+          {
+            "tag": "button",
+            "cls": "t-menu-item",
+            "text": "Create Person",
+            "visible": false,
+            "y": 0
+          },
+          {
+            "tag": "span",
+            "cls": "t-menu-itemLabel",
+            "text": "Create Person",
+            "visible": false,
+            "y": 0
+          },
+          {
+            "tag": "button",
+            "cls": "t-menu-item",
+            "text": "Created by",
+            "visible": false,
+            "y": 0
+          },
+          {
+            "tag": "span",
+            "cls": "t-menu-itemLabel",
+            "text": "Created by",
+            "visible": false,
+            "y": 0
+          },
+          {
+            "tag": "div",
+            "cls": "t-tooltip-trigger",
+            "text": "Created by",
+            "visible": true,
+            "y": 96
+          },
+          {
+            "tag": "span",
+            "cls": "record-header-label",
+            "text": "Created by",
+            "visible": true,
+            "y": 96
+          },
+          {
+            "tag": "div",
+            "cls": "record-table-add-new-cell",
+            "text": "Add New",
+            "visible": true,
+            "y": 154
+          },
+          {
+            "tag": "button",
+            "cls": "record-table-add-new",
+            "text": "Add New",
+            "visible": true,
+            "y": 154
+          },
+          {
+            "tag": "span",
+            "cls": "record-table-add-new-label",
+            "text": "Add New",
+            "visible": true,
+            "y": 162
+          }
+        ]
+      },
+      "clicks": {
+        ".record-table-cell-display": {
+          "panelClassesBefore": [
+            "navigation-drawer",
+            "drawer-header",
+            "drawer-header-actions",
+            "drawer-header-button",
+            "drawer-button-icon",
+            "drawer-tab-switcher",
+            "drawer-tab is-active",
+            "drawer-tab-icon",
+            "drawer-tab-label",
+            "drawer-tab",
+            "drawer-nav",
+            "drawer-section",
+            "drawer-section-label",
+            "drawer-item is-active",
+            "drawer-item-icon",
+            "drawer-section-action",
+            "drawer-item",
+            "tabler-icon tabler-icon-layout-sidebar-left-collapse"
+          ],
+          "target": {
+            "found": true,
+            "selector": ".record-table-cell-display",
+            "x": 365.5,
+            "y": 137,
+            "tag": "div",
+            "cls": "record-table-cell-display",
+            "testid": "editable-cell-display-mode"
+          },
+          "urlBefore": "http://127.0.0.1:3093/objects/people",
+          "urlAfter": "http://127.0.0.1:3093/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "result": {
+            "href": "http://127.0.0.1:3093/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+            "dialogs": 0,
+            "freshPanels": []
+          },
+          "tableStillMounted": 0
+        },
+        "[data-testid^=\"row-id-\"]": {
+          "panelClassesBefore": [
+            "navigation-drawer",
+            "drawer-header",
+            "drawer-header-actions",
+            "drawer-header-button",
+            "drawer-button-icon",
+            "drawer-tab-switcher",
+            "drawer-tab is-active",
+            "drawer-tab-icon",
+            "drawer-tab-label",
+            "drawer-tab",
+            "drawer-nav",
+            "drawer-section",
+            "drawer-section-label",
+            "drawer-item is-active",
+            "drawer-item-icon",
+            "drawer-section-action",
+            "drawer-item",
+            "tabler-icon tabler-icon-layout-sidebar-left-collapse"
+          ],
+          "target": {
+            "found": true,
+            "selector": "[data-testid^=\"row-id-\"]",
+            "x": 887,
+            "y": 137.5,
+            "tag": "div",
+            "cls": "record-table-row record-row-link",
+            "testid": "row-id-bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+          },
+          "urlBefore": "http://127.0.0.1:3093/objects/people",
+          "urlAfter": "http://127.0.0.1:3093/objects/people?panel=%2Fobjects%2Fpeople%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "result": {
+            "href": "http://127.0.0.1:3093/objects/people?panel=%2Fobjects%2Fpeople%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+            "dialogs": 1,
+            "freshPanels": [
+              {
+                "tag": "div",
+                "cls": "side-panel-backdrop",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 1440,
+                "x": 0
+              },
+              {
+                "tag": "div",
+                "cls": "record-side-panel-shell",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 400,
+                "x": 1040
+              },
+              {
+                "tag": "aside",
+                "cls": "record-side-panel",
+                "visible": true,
+                "role": "dialog",
+                "aria": "Record details",
+                "w": 400,
+                "x": 1040
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-modal-container",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 399,
+                "x": 1041
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-column",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 399,
+                "x": 1041
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-header-shell",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 399,
+                "x": 1041
+              },
+              {
+                "tag": "header",
+                "cls": "record-side-panel-header",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 399,
+                "x": 1041
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-title",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 311,
+                "x": 1049
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-title-container",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 311,
+                "x": 1049
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-title-portal",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 311,
+                "x": 1049
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-identifier",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 311,
+                "x": 1049
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-identity-group",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 94,
+                "x": 1049
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-avatar-slot",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 24,
+                "x": 1049
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-title-text-container",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 66,
+                "x": 1077
+              },
+              {
+                "tag": "h3",
+                "cls": "side-panel-title-text",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 66,
+                "x": 1077
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-title-label",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 66,
+                "x": 1077
+              },
+              {
+                "tag": "span",
+                "cls": "side-panel-title-value",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 56,
+                "x": 1082
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-actions",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 56,
+                "x": 1376
+              },
+              {
+                "tag": "span",
+                "cls": "side-panel-page-info",
+                "visible": false,
+                "role": null,
+                "aria": null,
+                "w": 0,
+                "x": 1376
+              },
+              {
+                "tag": "a",
+                "cls": "side-panel-icon-button",
+                "visible": true,
+                "role": null,
+                "aria": "Expand record",
+                "w": 24,
+                "x": 1380
+              },
+              {
+                "tag": "span",
+                "cls": "side-panel-icon-slot",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 16,
+                "x": 1384
+              },
+              {
+                "tag": "button",
+                "cls": "side-panel-icon-button side-panel-icon-button-outline",
+                "visible": true,
+                "role": null,
+                "aria": "Close side panel",
+                "w": 24,
+                "x": 1408
+              },
+              {
+                "tag": "span",
+                "cls": "side-panel-icon-slot",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 16,
+                "x": 1412
+              },
+              {
+                "tag": "div",
+                "cls": "record-side-panel-content",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 399,
+                "x": 1041
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-page-surface",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 399,
+                "x": 1041
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-show-body",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 399,
+                "x": 1041
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-scroll",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 399,
+                "x": 1041
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-list",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 399,
+                "x": 1041
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-row",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 367,
+                "x": 1057
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-heading",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 110,
+                "x": 1057
+              },
+              {
+                "tag": "span",
+                "cls": "side-panel-field-icon",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 16,
+                "x": 1057
+              },
+              {
+                "tag": "span",
+                "cls": "side-panel-field-label",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 90,
+                "x": 1077
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-value",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 253,
+                "x": 1171
+              },
+              {
+                "tag": "span",
+                "cls": "side-panel-field-value-text",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 68,
+                "x": 1171
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-row",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 367,
+                "x": 1057
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-heading",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 110,
+                "x": 1057
+              },
+              {
+                "tag": "span",
+                "cls": "side-panel-field-icon",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 16,
+                "x": 1057
+              },
+              {
+                "tag": "span",
+                "cls": "side-panel-field-label",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 90,
+                "x": 1077
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-value",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 253,
+                "x": 1171
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-empty",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 40,
+                "x": 1171
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-row",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 367,
+                "x": 1057
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-heading",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 110,
+                "x": 1057
+              },
+              {
+                "tag": "span",
+                "cls": "side-panel-field-icon",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 16,
+                "x": 1057
+              },
+              {
+                "tag": "span",
+                "cls": "side-panel-field-label",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 90,
+                "x": 1077
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-value",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 253,
+                "x": 1171
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-empty",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 59,
+                "x": 1171
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-row",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 367,
+                "x": 1057
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-heading",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 110,
+                "x": 1057
+              },
+              {
+                "tag": "span",
+                "cls": "side-panel-field-icon",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 16,
+                "x": 1057
+              },
+              {
+                "tag": "span",
+                "cls": "side-panel-field-label",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 90,
+                "x": 1077
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-value",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 253,
+                "x": 1171
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-empty",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 51,
+                "x": 1171
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-row",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 367,
+                "x": 1057
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-heading",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 110,
+                "x": 1057
+              },
+              {
+                "tag": "span",
+                "cls": "side-panel-field-icon",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 16,
+                "x": 1057
+              },
+              {
+                "tag": "span",
+                "cls": "side-panel-field-label",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 90,
+                "x": 1077
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-value",
+                "visible": false,
+                "role": null,
+                "aria": null,
+                "w": 253,
+                "x": 1171
+              },
+              {
+                "tag": "span",
+                "cls": "side-panel-field-value-text",
+                "visible": false,
+                "role": null,
+                "aria": null,
+                "w": 0,
+                "x": 1171
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-row",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 367,
+                "x": 1057
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-heading",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 110,
+                "x": 1057
+              },
+              {
+                "tag": "span",
+                "cls": "side-panel-field-icon",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 16,
+                "x": 1057
+              },
+              {
+                "tag": "span",
+                "cls": "side-panel-field-label",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 90,
+                "x": 1077
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-value",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 253,
+                "x": 1171
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-empty",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 53,
+                "x": 1171
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-row",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 367,
+                "x": 1057
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-heading",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 110,
+                "x": 1057
+              },
+              {
+                "tag": "span",
+                "cls": "side-panel-field-icon",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 16,
+                "x": 1057
+              },
+              {
+                "tag": "span",
+                "cls": "side-panel-field-label",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 90,
+                "x": 1077
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-value",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 253,
+                "x": 1171
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-field-empty",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 46,
+                "x": 1171
+              },
+              {
+                "tag": "footer",
+                "cls": "side-panel-footer",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 399,
+                "x": 1041
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-footer-actions",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 375,
+                "x": 1053
+              },
+              {
+                "tag": "button",
+                "cls": "side-panel-icon-button side-panel-icon-button-outline",
+                "visible": true,
+                "role": null,
+                "aria": "Options",
+                "w": 24,
+                "x": 1396
+              },
+              {
+                "tag": "span",
+                "cls": "side-panel-icon-slot",
+                "visible": true,
+                "role": null,
+                "aria": null,
+                "w": 16,
+                "x": 1400
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-resizer",
+                "visible": true,
+                "role": "separator",
+                "aria": "Resize side panel",
+                "w": 8,
+                "x": 1041
+              }
+            ]
+          },
+          "tableStillMounted": 1
+        }
+      }
+    }
+  }
+}

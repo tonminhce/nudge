@@ -1,0 +1,3 @@
+STUB_ROOTS entries:      341
+literal arms in handlers.rs:      104
+no-arm twins: findWorkspaceInvitations acceptWorkspaceInvitation createWorkspace verifyTwoFactorAuthenticationMethodForAuthenticatedUser generateTwoFactorAuthenticationBackupCodes generateTwoFactorAuthenticationRecoveryCode

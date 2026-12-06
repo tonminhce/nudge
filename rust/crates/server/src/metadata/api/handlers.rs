@@ -279,6 +279,19 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         "deleteWorkspaceInvitation" if !ctx.is_query => delete_workspace_invitation_root(ctx).await,
         "createApiKey" if !ctx.is_query => create_api_key_root(ctx).await,
         "sendInvitations" if !ctx.is_query => send_invitations_root(ctx).await,
+        "verifyTwoFactorAuthenticationMethodForAuthenticatedUser" if !ctx.is_query => {
+            verify_two_factor_method_root(ctx).await
+        }
+        "generateTwoFactorAuthenticationBackupCodes" if !ctx.is_query => {
+            generate_two_factor_backup_codes_root(ctx).await
+        }
+        "generateTwoFactorAuthenticationRecoveryCode" if !ctx.is_query => {
+            generate_two_factor_recovery_code_root(ctx).await
+        }
+        "findWorkspaceInvitations" if ctx.is_query => find_workspace_invitations_root(ctx).await,
+        "activateWorkspace" if !ctx.is_query => activate_workspace_root(ctx).await,
+        "impersonate" if !ctx.is_query => impersonate_root(ctx).await,
+        "stopImpersonation" if !ctx.is_query => stop_impersonation_root(ctx).await,
         name if super::service::upload_permission_gate_root(name) && !ctx.is_query => {
             super::service::upload_root(ctx).await
         }
@@ -326,6 +339,19 @@ async fn stub_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
             "Cannot query field \"{operation_name}\" on type."
         )));
     };
+
+    if super::service::feature_flag_gated_stub_root(operation_name)
+        && !crate::ai::flags::is_feature_enabled(
+            &ctx.state.core_pool,
+            ctx.workspace_id,
+            super::service::IS_MCP_SERVERS_ENABLED,
+        )
+        .await?
+    {
+        return Err(super::service::feature_flag_denial(
+            super::service::IS_MCP_SERVERS_ENABLED,
+        ));
+    }
 
     super::service::stub_root_outcome(root, ctx.is_query, &ctx.selection.arguments)
 }
@@ -1636,9 +1662,7 @@ async fn delete_two_factor_authentication_method_root(
         ))
         .with_user_friendly_message("An error occurred."));
     };
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?;
     let user_id = auth
         .user_id
         .ok_or_else(|| auth_graphql_error(&AuthError::unauthenticated("Token invalid.")))?;
@@ -1663,9 +1687,7 @@ async fn revoke_api_key_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQ
             "Field \"RevokeApiKeyInput.id\" of required type \"UUID!\" was not provided.",
         ));
     }
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?;
     let workspace_id = crate::auth::api_keys::workspace_id_from(auth)
         .map_err(|error| auth_graphql_error(&error))?;
     let raw_id = input
@@ -1690,9 +1712,7 @@ async fn revoke_api_key_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQ
 }
 
 async fn generate_api_key_token_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?;
     let workspace_id = crate::auth::api_keys::workspace_id_from(auth)
         .map_err(|error| auth_graphql_error(&error))?;
     let raw_id = argument_value(ctx, "apiKeyId");
@@ -1798,9 +1818,7 @@ async fn initiate_otp_provisioning_for_authenticated_user_root(
     // and a credential that names no user answers `Token invalid.` (`auth/two_factor.rs:1588`). Only
     // the first is measurable against the reference, because minting a valid userless token means
     // writing a credential into it.
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?;
     let user_id = auth
         .user_id
         .ok_or_else(|| auth_graphql_error(&AuthError::unauthenticated("Token invalid.")))?;
@@ -1845,9 +1863,7 @@ async fn initiate_otp_provisioning_for_authenticated_user_root(
 async fn two_factor_authentication_backup_code_status_root(
     ctx: &OperationContext<'_>,
 ) -> Result<Value, GraphQlError> {
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?;
     let user_id = auth
         .user_id
         .ok_or_else(|| auth_graphql_error(&AuthError::unauthenticated("Token invalid.")))?;
@@ -1885,9 +1901,7 @@ async fn delete_workspace_invitation_root(
              required, but it was not provided.",
         ));
     };
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?;
     let Ok(app_token_id) = Uuid::parse_str(app_token_id) else {
         return Err(GraphQlError::internal(format!(
             "invalid input syntax for type uuid: \"{app_token_id}\""
@@ -1936,9 +1950,7 @@ async fn create_api_key_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQ
             )));
         }
     }
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?;
     let workspace_id = crate::auth::api_keys::workspace_id_from(auth)
         .map_err(|error| auth_graphql_error(&error))?;
     let role_id = match input.get("roleId").and_then(Value::as_str) {
@@ -2036,9 +2048,7 @@ async fn send_invitations_root(ctx: &OperationContext<'_>) -> Result<Value, Grap
             })
         })
         .transpose()?;
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?;
     let axum::Json(payload) = crate::auth::account_tokens::send_invitations(
         axum::extract::State(ctx.state.clone()),
         auth.clone(),
@@ -2085,9 +2095,7 @@ async fn resend_workspace_invitation_root(
         ))
         .with_user_friendly_message("An error occurred."));
     };
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?;
     let axum::Json(payload) = crate::auth::account_tokens::resend_workspace_invitation(
         axum::extract::State(ctx.state.clone()),
         auth.clone(),
@@ -2121,6 +2129,7 @@ fn auth_friendly_message(code: &str) -> &'static str {
         "SSO_AUTH_FAILED" => "Single sign-on authentication failed.",
         "USE_SSO_AUTH" => "Please use single sign-on to authenticate.",
         "INVALID_TOKEN" => "There is an issue with your token. Please try again.",
+        "INVALID_OTP" => "Invalid verification code. Please try again.",
         "EMAIL_VERIFICATION_NOT_REQUIRED" => "Email verification not required.",
         "SIGNUP_DISABLED" => "Sign up is disabled.",
         "GOOGLE_API_AUTH_DISABLED" => "Google API authentication is disabled.",
@@ -2181,6 +2190,21 @@ fn sso_exchange_refusal(error: &AuthError) -> GraphQlError {
     let mapped = auth_graphql_error(error);
     if mapped.extensions.get("subCode").and_then(Value::as_str) == Some("INVALID_INPUT") {
         return mapped.with_user_friendly_message(SSO_EXCHANGE_REFUSAL_FRIENDLY_MESSAGE);
+    }
+    mapped
+}
+
+const STEP_UP_BACKUP_CODES_FRIENDLY_MESSAGE: &str =
+    "Set up two-factor authentication before generating backup codes.";
+const STEP_UP_RECOVERY_CODE_FRIENDLY_MESSAGE: &str =
+    "Set up two-factor authentication on your own account before generating a recovery code.";
+
+fn step_up_refusal(error: &AuthError, friendly: &'static str) -> GraphQlError {
+    let mapped = auth_graphql_error(error);
+    if mapped.extensions.get("subCode").and_then(Value::as_str)
+        == Some("STEP_UP_AUTHENTICATION_REQUIRED")
+    {
+        return mapped.with_user_friendly_message(friendly);
     }
     mapped
 }
@@ -2542,6 +2566,195 @@ async fn initiate_otp_provisioning_root(
         "__typename": "InitiateTwoFactorAuthenticationProvisioning",
         "uri": uri,
     }))
+}
+
+fn missing_token_refusal() -> GraphQlError {
+    auth_graphql_error(&AuthError::missing_authentication_token())
+}
+
+fn carrier_principal(
+    ctx: &OperationContext<'_>,
+) -> Result<(crate::auth::middleware::AuthContext, Uuid, Uuid), GraphQlError> {
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?.clone();
+    let user_id = auth
+        .user_id
+        .ok_or_else(|| GraphQlError::unauthenticated("Token invalid."))?;
+    let workspace_id = crate::auth::api_keys::workspace_id_from(&auth)
+        .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok((auth, user_id, workspace_id))
+}
+
+async fn verify_two_factor_method_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let (_, user_id, workspace_id) = carrier_principal(ctx)?;
+    let otp = public_argument_text(ctx.selection, ctx.variables, "otp").ok_or_else(|| {
+        GraphQlError::validation(
+            "Field \"verifyTwoFactorAuthenticationMethodForAuthenticatedUser\" argument \"otp\" \
+             of type \"String!\" is required, but it was not provided.",
+        )
+    })?;
+
+    let validated =
+        crate::auth::two_factor::validate_strategy(ctx.state, user_id, &otp, workspace_id)
+            .await
+            .map_err(|error| auth_graphql_error(&error))?;
+
+    let backup_codes = if validated.has_completed_enrollment {
+        Some(
+            crate::auth::two_factor::issue_backup_codes(
+                ctx.state,
+                user_id,
+                workspace_id,
+                validated.method_id,
+            )
+            .await
+            .map_err(|error| auth_graphql_error(&error))?,
+        )
+    } else {
+        None
+    };
+
+    Ok(json!({ "success": true, "backupCodes": backup_codes }))
+}
+
+async fn generate_two_factor_backup_codes_root(
+    ctx: &OperationContext<'_>,
+) -> Result<Value, GraphQlError> {
+    let (_, user_id, workspace_id) = carrier_principal(ctx)?;
+    let otp = public_argument_text(ctx.selection, ctx.variables, "otp").unwrap_or_default();
+
+    let validated =
+        crate::auth::two_factor::assert_fresh_step_up(ctx.state, user_id, workspace_id, Some(&otp))
+            .await
+            .map_err(|error| step_up_refusal(&error, STEP_UP_BACKUP_CODES_FRIENDLY_MESSAGE))?;
+
+    let backup_codes = crate::auth::two_factor::issue_backup_codes(
+        ctx.state,
+        user_id,
+        workspace_id,
+        validated.method_id,
+    )
+    .await
+    .map_err(|error| step_up_refusal(&error, STEP_UP_BACKUP_CODES_FRIENDLY_MESSAGE))?;
+
+    Ok(json!({ "backupCodes": backup_codes }))
+}
+
+async fn generate_two_factor_recovery_code_root(
+    ctx: &OperationContext<'_>,
+) -> Result<Value, GraphQlError> {
+    let (_, actor_user_id, workspace_id) = carrier_principal(ctx)?;
+    let target_user_id = Uuid::parse_str(
+        public_argument_text(ctx.selection, ctx.variables, "userId")
+            .ok_or_else(|| {
+                GraphQlError::validation(
+                    "Field \"generateTwoFactorAuthenticationRecoveryCode\" argument \"userId\" \
+                     of type \"UUID!\" is required, but it was not provided.",
+                )
+            })?
+            .as_str(),
+    )
+    .map_err(|_| GraphQlError::user_input("userId must be a UUID"))?;
+    let otp = public_argument_text(ctx.selection, ctx.variables, "otp");
+
+    let (recovery_code, expires_at) = crate::auth::two_factor::generate_recovery_code_for_target(
+        ctx.state,
+        actor_user_id,
+        workspace_id,
+        target_user_id,
+        otp.as_deref(),
+    )
+    .await
+    .map_err(|error| step_up_refusal(&error, STEP_UP_RECOVERY_CODE_FRIENDLY_MESSAGE))?;
+
+    Ok(json!({
+        "recoveryCode": recovery_code,
+        "expiresAt": expires_at.to_rfc3339(),
+    }))
+}
+
+async fn find_workspace_invitations_root(
+    ctx: &OperationContext<'_>,
+) -> Result<Value, GraphQlError> {
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?.clone();
+
+    let body = crate::auth::account_tokens::find_workspace_invitations(
+        axum::extract::State(ctx.state.clone()),
+        auth,
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(body
+        .0
+        .get("invitations")
+        .cloned()
+        .unwrap_or_else(|| Value::Array(Vec::new())))
+}
+
+async fn activate_workspace_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    if ctx.selection.argument("data").is_none() && ctx.variables.get("data").is_none() {
+        return Err(GraphQlError::validation(
+            "Field \"activateWorkspace\" argument \"data\" of type \"ActivateWorkspaceInput!\" is \
+             required, but it was not provided.",
+        ));
+    }
+
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?.clone();
+
+    let body = crate::auth::workspace_lifecycle::activate_workspace(
+        axum::extract::State(ctx.state.clone()),
+        auth,
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(body
+        .0
+        .get("workspace")
+        .cloned()
+        .unwrap_or_else(|| Value::Object(serde_json::Map::new())))
+}
+
+async fn impersonate_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?.clone();
+    let argument = |name: &str, type_ref: &str| -> Result<Uuid, GraphQlError> {
+        let raw = public_argument_text(ctx.selection, ctx.variables, name).ok_or_else(|| {
+            GraphQlError::validation(format!(
+                "Field \"impersonate\" argument \"{name}\" of type \"{type_ref}\" is required, \
+                 but it was not provided."
+            ))
+        })?;
+
+        Uuid::parse_str(&raw)
+            .map_err(|_| GraphQlError::user_input(format!("{name} must be a UUID")))
+    };
+    let input = crate::auth::workspace_lifecycle::ImpersonateInput {
+        user_id: argument("userId", "UUID!")?,
+        workspace_id: argument("workspaceId", "UUID!")?,
+    };
+
+    let body = crate::auth::workspace_lifecycle::impersonate(
+        axum::extract::State(ctx.state.clone()),
+        auth,
+        axum::extract::Json(input),
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(body.0)
+}
+
+async fn stop_impersonation_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?.clone();
+
+    if !auth.is_impersonating {
+        return Err(auth_graphql_error(
+            &crate::auth::error::AuthError::forbidden("Not currently impersonating"),
+        ));
+    }
+
+    Ok(json!({ "canRestoreImpersonatorSession": false }))
 }
 
 async fn renew_token(
@@ -7180,6 +7393,19 @@ mod tests {
         dispatch(&ctx).await
     }
 
+    fn served_validation_payload(query: &str) -> Value {
+        let selected = selected_root(query);
+        let outcome = crate::metadata::api::selection::validate(
+            &selected.field,
+            selected.kind,
+            query,
+            &json!({}),
+            &selected.arg_lits,
+        );
+
+        crate::metadata::api::error_payload(&outcome.errors)
+    }
+
     async fn seed_sign_in_workspace(pool: &sqlx::PgPool) -> (String, String, Uuid, String, Uuid) {
         let workspace_id = Uuid::new_v4();
         let subdomain = format!("ws-signin-{}", Uuid::new_v4().simple());
@@ -7803,6 +8029,14 @@ mod tests {
             "the class-validator rejection carries no subCode on the reference: {:?}",
             error.extensions
         );
+        assert_eq!(
+            measured_extension_keys(error),
+            vec!["code", "userFriendlyMessage"],
+            "the whole slot set, not just the missing key: the reference answers the same two \
+             literals with exactly these two extensions keys, measured 2026-12-06 with a live token \
+             (rust/parity/meta-converge-2/co1-envelope-2026-12-06/mc-ref-ext-frames.py): {:?}",
+            error.extensions
+        );
 
         let empty =
             selected_root(r#"query empty { findWorkspaceFromInviteHash(inviteHash: "") { id } }"#);
@@ -8290,11 +8524,44 @@ mod tests {
             json!("There is an issue with your invitation. Please try again."),
             "the invitation refusal carries its own descriptor, not the catalogue's fallback"
         );
+        let frame = mapped.to_json();
+        assert!(
+            mapped.extensions.get("subCode").is_none(),
+            "the reference's INTERNAL_SERVER_ERROR envelope for this refusal carries no subCode \
+             key at all, on any of the four uuid literals tried (rust/parity/auth-transport-2/\
+             resend-error-contract-2026-12-05/ref-extensions-2026-12-05.txt): {:?}",
+            frame["extensions"]
+        );
         assert_eq!(
-            mapped.extensions["subCode"],
-            json!("INVALID_INVITATION"),
-            "the refusal keeps the auth code as its subCode, which is the plane's own convention \
-             and the one extra key the measured reference envelope does not carry"
+            frame["extensions"]["code"],
+            json!("INTERNAL_SERVER_ERROR"),
+            "the category code survives the removal of the subCode slot"
+        );
+        let mut keys: Vec<&str> = frame["extensions"]
+            .as_object()
+            .expect("the refusal frame carries object extensions")
+            .keys()
+            .map(String::as_str)
+            .collect();
+        keys.sort_unstable();
+        assert_eq!(
+            keys,
+            vec!["code", "userFriendlyMessage"],
+            "the refusal envelope is exactly the two keys the reference stamps, in either order: {:?}",
+            frame["extensions"]
+        );
+
+        let guard = super::auth_graphql_error(&crate::auth::error::AuthError::new(
+            403,
+            "FORBIDDEN_EXCEPTION",
+            "You are not allowed to perform this action.",
+        ));
+        assert_eq!(
+            guard.extensions["subCode"],
+            json!("FORBIDDEN_EXCEPTION"),
+            "a guard code keeps its subCode, which is what the reference stamps for the same \
+             class (rust/parity/auth-transport-2/resend-error-contract-2026-12-05/port-subcode-\
+             2026-12-05.txt anonymous leg) - the rule is per code, not a blanket removal"
         );
     }
 
@@ -8362,6 +8629,26 @@ mod tests {
             "the dispatched answer reaches the auth handler, which is the only writer of the \
              invitation descriptor on this plane"
         );
+        assert!(
+            error.extensions.get("subCode").is_none(),
+            "the dead-appToken refusal is an INTERNAL_SERVER_ERROR, and the reference stamps no \
+             subCode for that category on any of the literals tried: {:?}",
+            error.extensions
+        );
+        let wire = error.to_json();
+        let mut dead_keys: Vec<&str> = wire["extensions"]
+            .as_object()
+            .expect("the refusal carries object extensions")
+            .keys()
+            .map(String::as_str)
+            .collect();
+        dead_keys.sort_unstable();
+        assert_eq!(
+            dead_keys,
+            vec!["code", "userFriendlyMessage"],
+            "the dispatched envelope holds exactly the reference's two extension keys: {:?}",
+            wire["extensions"]
+        );
 
         let malformed = selected_root(
             r#"mutation { resendWorkspaceInvitation(appTokenId: "") { result { id } errors } }"#,
@@ -8392,6 +8679,12 @@ mod tests {
             error.extensions["userFriendlyMessage"],
             json!("An error occurred."),
             "the cast refusal has no descriptor of its own"
+        );
+        assert!(
+            error.extensions.get("subCode").is_none(),
+            "the cast refusal is byte-equal to the reference on all four slots, including the \
+             absence of subCode: {:?}",
+            error.extensions
         );
 
         let absent =
@@ -9212,6 +9505,396 @@ mod tests {
     /// enrollment both have to be *written* on `twenty_ref`, which is read-only. So this pin is
     /// two-plane (the REST route's frame ⇄ the metadata carrier's frame) and is labelled
     /// source-derived, the same way the five bearer-guarded ceilings are.
+    fn measured_extension_keys(error: &super::GraphQlError) -> Vec<String> {
+        let frame = error.to_json();
+        let mut keys: Vec<String> = frame["extensions"]
+            .as_object()
+            .expect("the envelope always serializes an extensions object")
+            .keys()
+            .cloned()
+            .collect();
+        keys.sort();
+        keys
+    }
+
+    #[test]
+    fn the_auth_envelope_carries_the_extension_key_set_the_reference_stamps_per_class() {
+        let expired = super::auth_graphql_error(&crate::auth::error::AuthError::unauthenticated(
+            "Token has expired.",
+        ));
+        let frame = expired.to_json();
+        assert_eq!(
+            measured_extension_keys(&expired),
+            vec!["code", "subCode", "userFriendlyMessage"],
+            "the expired-token class keeps all three slots on both planes \
+             (rust/parity/meta-converge-2/co1-envelope-2026-12-06/ref-keysets-2026-12-06.md): {frame}"
+        );
+        assert_eq!(
+            (
+                frame["extensions"]["code"].as_str(),
+                frame["extensions"]["subCode"].as_str(),
+            ),
+            (Some("UNAUTHENTICATED"), Some("UNAUTHENTICATED")),
+            "this is the class where the reference does stamp a subCode equal to its code: {frame}"
+        );
+        assert_eq!(
+            frame["extensions"]["userFriendlyMessage"],
+            json!("You must be authenticated to perform this action."),
+            "DIVERGENCE, pinned to the measured state rather than the reference's: the reference \
+             answers the same class with an OBJECT carrying id `z+7x/s` and this exact message text \
+             (same capture, the expired-token legs), because `auth_graphql_error` renders the \
+             friendly message through the string catalogue after `metadata/api.rs:100-106` built an \
+             object - the slot is present on both planes with a different type: {frame}"
+        );
+
+        let unknown_token = super::auth_graphql_error(&crate::auth::error::AuthError::new(
+            400,
+            "INVALID_INPUT",
+            "Unknown token error.",
+        ));
+        let frame = unknown_token.to_json();
+        assert_eq!(
+            (
+                frame["extensions"]["code"].as_str(),
+                frame["extensions"]["subCode"].as_str(),
+            ),
+            (Some("BAD_USER_INPUT"), Some("INVALID_INPUT")),
+            "the reference's subCode carries the auth layer's own name, which differs from the \
+             GraphQL code here, so a blanket stamp of the graphql code would be wrong: {frame}"
+        );
+        assert_eq!(
+            measured_extension_keys(&unknown_token),
+            vec!["code", "subCode", "userFriendlyMessage"],
+            "the same three slots as the UNAUTHENTICATED class, which is the shape both auth classes \
+             have on the reference too: {frame}"
+        );
+        assert!(
+            frame["extensions"]["userFriendlyMessage"].is_string(),
+            "DIVERGENCE, pinned to the measured state rather than the reference's: the reference \
+             answers this class with an OBJECT carrying id `t7SpQO` and message `Invalid input \
+             provided.` (same capture, PROBE drop_last_char), while `handlers.rs:2198-2200` fills \
+             the slot from `auth_friendly_message(error.code)` as a string: {frame}"
+        );
+
+        let refusal = super::auth_graphql_error(&crate::auth::error::AuthError::new(
+            403,
+            "INVALID_INVITATION",
+            "Invalid appToken",
+        ));
+        let frame = refusal.to_json();
+        assert_eq!(
+            measured_extension_keys(&refusal),
+            vec!["code", "userFriendlyMessage"],
+            "the unmapped fallthrough keeps the code and the descriptor but no subCode slot, which \
+             is what the reference's `Invalid appToken` and uuid-syntax frames both show: {frame}"
+        );
+        assert!(
+            frame["extensions"]["userFriendlyMessage"].is_string(),
+            "this class carries the friendly message as a plain string where the auth classes carry \
+             an object: {frame}"
+        );
+
+        let guard = super::auth_graphql_error(&crate::auth::error::AuthError::new(
+            403,
+            "FORBIDDEN_EXCEPTION",
+            "You do not have permission to perform this action.",
+        ));
+        assert_eq!(
+            measured_extension_keys(&guard),
+            vec!["code", "subCode", "userFriendlyMessage"],
+            "a mapped guard keeps its subCode and gains the catalogue string, so within \
+             `from_auth_error` the only arm that loses the subCode slot is the unmapped fallthrough \
+             legged above: {:?}",
+            guard.to_json()
+        );
+    }
+
+    #[tokio::test]
+    async fn the_seven_auth_carriers_reach_the_rest_services_instead_of_the_stub_defaults() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the carrier-arming test state");
+
+        let (_email, _password, workspace_id, _subdomain, user_id) =
+            seed_sign_in_workspace(&state.core_pool).await;
+
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: Some(workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+
+        let bogus_user = "00000000-0000-4000-8000-000000000000";
+
+        sqlx::query("UPDATE core.\"user\" SET \"canImpersonate\" = true WHERE id = $1")
+            .bind(user_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("arming the impersonator privilege");
+
+        async fn frame(
+            state: &crate::state::AppState,
+            workspace_id: Uuid,
+            auth: Option<&crate::auth::middleware::AuthContext>,
+            query: &str,
+        ) -> (Option<Value>, Option<Value>) {
+            let payload = dispatch_auth_root(state, workspace_id, auth, query).await;
+            let error = payload.errors.first().map(|entry| entry.to_json());
+
+            (error, payload.data)
+        }
+
+        let (error, data) = frame(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { stopImpersonation { canRestoreImpersonatorSession } }",
+        )
+        .await;
+        assert_eq!(
+            error.expect("stopImpersonation refuses a caller that is not impersonating"),
+            json!({
+                "message": "Not currently impersonating",
+                "extensions": {
+                    "code": "FORBIDDEN",
+                    "subCode": "FORBIDDEN_EXCEPTION",
+                    "userFriendlyMessage": "You do not have permission to perform this action."
+                }
+            }),
+            "the stopImpersonation carrier must answer the reference's measured refusal frame"
+        );
+        assert_eq!(
+            data,
+            Some(Value::Null),
+            "a non-null carrier root carries `data: null` on a resolver refusal"
+        );
+
+        let (error, data) = frame(
+            &state,
+            workspace_id,
+            Some(&auth),
+            &format!(
+                "mutation {{ impersonate(userId: \"{bogus_user}\", workspaceId: \
+                 \"{workspace_id}\") {{ __typename }} }}"
+            ),
+        )
+        .await;
+        let error = error.expect("impersonate refuses a target that is not in the workspace");
+        assert_eq!(
+            error,
+            json!({
+                "message": "User not found in workspace or impersonation not enabled",
+                "extensions": {
+                    "code": "UNAUTHENTICATED",
+                    "subCode": "USER_WORKSPACE_NOT_FOUND",
+                    "userFriendlyMessage": "User workspace not found."
+                }
+            }),
+            "the impersonate carrier must answer the reference's measured refusal frame"
+        );
+        assert_eq!(
+            data,
+            Some(Value::Null),
+            "impersonate refuses with `data: null`"
+        );
+
+        let (error, data) = frame(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "query { findWorkspaceInvitations { id email roleId expiresAt } }",
+        )
+        .await;
+        assert!(
+            error.is_none(),
+            "a member invitation list is a readable answer, not a refusal: {error:?}"
+        );
+        assert_eq!(
+            data,
+            Some(json!({ "findWorkspaceInvitations": [] })),
+            "the seeded workspace has no invitations, and the carrier answers the list shape"
+        );
+
+        crate::auth::two_factor::initiate_provisioning(&state, user_id, &_email, workspace_id)
+            .await
+            .expect("provisioning the pending TOTP method the OTP comparison needs");
+
+        let (error, data) = frame(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { verifyTwoFactorAuthenticationMethodForAuthenticatedUser(otp: \"000000\") \
+             { success backupCodes } }",
+        )
+        .await;
+        let error = error.expect("an unverifiable OTP reaches the strategy service");
+        assert_eq!(
+            error["extensions"],
+            json!({
+                "code": "BAD_USER_INPUT",
+                "subCode": "INVALID_OTP",
+                "userFriendlyMessage": "Invalid verification code. Please try again."
+            }),
+            "the refusal is the service's own input refusal named by the reference's subCode: {error}"
+        );
+        assert_eq!(
+            data,
+            Some(Value::Null),
+            "a refused non-null carrier root is `data: null`"
+        );
+
+        let (error, data) = frame(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { generateTwoFactorAuthenticationBackupCodes(otp: \"000000\") { backupCodes } }",
+        )
+        .await;
+        let error = error.expect("backup codes reach the step-up guard");
+        assert_eq!(
+            error["extensions"],
+            json!({
+                "code": "BAD_USER_INPUT",
+                "subCode": "STEP_UP_AUTHENTICATION_REQUIRED",
+                "userFriendlyMessage": "Set up two-factor authentication before generating backup codes."
+            }),
+            "the step-up guard answers with the reference's per-frame text: {error}"
+        );
+        assert_eq!(data, Some(Value::Null));
+
+        let application_id: Uuid = sqlx::query_scalar(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $1",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("the sign-in fixture application");
+        let caller_user_workspace_id =
+            crate::auth::tokens::user_workspace_id(&state, &user_id, &workspace_id)
+                .await
+                .expect("the seeded membership");
+        let admin_role_id: Uuid = sqlx::query_scalar(
+            "INSERT INTO core.\"role\" (label, \"workspaceId\", \"universalIdentifier\", \
+             \"applicationId\", \"canUpdateAllSettings\") VALUES ('ADMIN', $1, $2, $3, true) \
+             RETURNING id",
+        )
+        .bind(workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("granting the settings role");
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \
+             \"universalIdentifier\", \"applicationId\") VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(workspace_id)
+        .bind(admin_role_id)
+        .bind(caller_user_workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("targeting the settings role at the caller");
+
+        let (error, data) = frame(
+            &state,
+            workspace_id,
+            Some(&auth),
+            &format!(
+                "mutation {{ generateTwoFactorAuthenticationRecoveryCode(userId: \
+                 \"{bogus_user}\", otp: \"000000\") {{ recoveryCode expiresAt }} }}"
+            ),
+        )
+        .await;
+        let error = error.expect("a recovery code reaches the target guard");
+        assert_eq!(
+            error["extensions"],
+            json!({
+                "code": "BAD_USER_INPUT",
+                "subCode": "STEP_UP_AUTHENTICATION_REQUIRED",
+                "userFriendlyMessage": "Set up two-factor authentication on your own account before \
+                                        generating a recovery code."
+            }),
+            "the recovery guard answers with the reference's per-frame text: {error}"
+        );
+        assert_eq!(data, Some(Value::Null));
+
+        let (error, data) = frame(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { activateWorkspace(data: { displayName: \"Carrier Test\" }) { id } }",
+        )
+        .await;
+        assert!(
+            error.is_none(),
+            "activating the principal's workspace is not a refusal: {error:?}"
+        );
+        assert_eq!(
+            data.expect("activateWorkspace answers data")["activateWorkspace"]["id"],
+            workspace_id.to_string(),
+            "the carrier activates the principal's workspace, the way REST /auth/workspace/activate does"
+        );
+
+        let (error, data) = frame(
+            &state,
+            workspace_id,
+            None,
+            "mutation { stopImpersonation { canRestoreImpersonatorSession } }",
+        )
+        .await;
+        let error = error.expect("a bearer carrier refuses an unauthenticated document");
+        assert_eq!(
+            error,
+            json!({
+                "message": "Missing authentication token",
+                "extensions": {
+                    "code": "UNAUTHENTICATED",
+                    "subCode": "UNAUTHENTICATED",
+                    "userFriendlyMessage": "You must be authenticated to perform this action."
+                }
+            }),
+            "the unauthenticated frame is the reference's measured one"
+        );
+        assert!(data.is_some(), "an auth refusal names the null `data` node");
+        assert_eq!(data, Some(Value::Null));
+
+        let payload = served_validation_payload(
+            "mutation { impersonate(input: { userId: \"x\" }) { __typename } }",
+        );
+        let error = payload["errors"]
+            .as_array()
+            .and_then(|errors| errors.first().cloned())
+            .expect("a flat-argument carrier refuses an object argument");
+        assert_eq!(
+            error["message"], "Unknown argument \"input\" on field \"Mutation.impersonate\".",
+            "the argument shape is validated before the guard, as the reference measured: {error}"
+        );
+        assert_eq!(error["extensions"]["code"], "GRAPHQL_VALIDATION_FAILED");
+        assert!(
+            payload.get("data").is_none(),
+            "a validation failure carries no `data` key"
+        );
+    }
+
     #[tokio::test]
     async fn the_initiate_otp_provisioning_carrier_refuses_an_impersonation_token_and_a_recovery_hold(
     ) {
@@ -9305,7 +9988,7 @@ mod tests {
                 "This operation cannot be performed with an impersonation login token"
             ),
             "the REST route answers exactly this pair for the same token kind \
-             (`auth/two_factor.rs:1602`, `auth/error.rs:75` -> `metadata/api.rs:106`): {:?}",
+             (`auth/two_factor.rs:1602`, `auth/error.rs:75` -> `metadata/api.rs:108`): {:?}",
             error
         );
         assert_eq!(
@@ -9375,14 +10058,17 @@ mod tests {
             ),
             "the reservation refusal is the REST route's (`auth/two_factor.rs:1631`), and \
              `AuthError::new(403, \"RECOVERY_ENROLLMENT_RESTRICTED\", ..)` reaches the plane through \
-             the fallthrough arm at `metadata/api.rs:111`: {:?}",
+             the fallthrough arm at `metadata/api.rs:119`: {:?}",
             error
         );
-        assert_eq!(
-            error.extensions["subCode"],
-            json!("RECOVERY_ENROLLMENT_RESTRICTED"),
-            "the refusal names the reservation it is enforcing: {:?}",
-            error.extensions
+        assert!(
+            error.extensions.get("subCode").is_none(),
+            "the reference never answers this refusal \
+             (`rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors-root4.txt` item 3 \
+             makes it a ceiling: reaching it requires redeeming a recovery code there), so the arm \
+             may not invent a subCode it has no capture for - the refusal is carried by `code` and \
+             the message above: {:?}",
+            error.to_json()["extensions"]
         );
         assert_eq!(
             method_rows(&state.core_pool, workspace_id).await,
@@ -9499,7 +10185,7 @@ mod tests {
             ),
             "the reference refuses the mutation plane for this root \
              (rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors-root6.txt, LEG \
-             mutation-plane); metadata/api.rs:574 is the gate that refuses it, and the arm's \
+             mutation-plane); metadata/api.rs:580 is the gate that refuses it, and the arm's \
              `if ctx.is_query` guard keeps the answer on the query side"
         );
 

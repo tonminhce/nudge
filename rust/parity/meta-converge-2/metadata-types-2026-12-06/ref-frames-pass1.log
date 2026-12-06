@@ -1,0 +1,17 @@
+CENSUS_BEFORE=[76|2026-11-30 13:58:34.076169+00|69|2026-11-30 13:58:34.095841+00|67|2634]
+TOKEN_PROVEN_ALIVE __typename=Query workspace=146e25fe-b7ca-4e0d-8e59-2c51e63d27e2
+FRAME impersonate_nil_user plane=core keys=['code'] code=GRAPHQL_VALIDATION_FAILED subCode=None ufm=absent
+      message='Cannot query field "impersonate" on type "Mutation".'
+FRAME impersonate_nil_user plane=flat keys=['code'] code=GRAPHQL_VALIDATION_FAILED subCode=None ufm=absent
+      message='Cannot query field "canRestoreImpersonatorSession" on type "Impersonate".'
+FRAME stopImpersonation plane=core keys=['code'] code=GRAPHQL_VALIDATION_FAILED subCode=None ufm=absent
+      message='Cannot query field "stopImpersonation" on type "Mutation".'
+FRAME stopImpersonation plane=flat keys=['code', 'subCode', 'userFriendlyMessage'] code=FORBIDDEN subCode=FORBIDDEN_EXCEPTION ufm=str
+      message='Not currently impersonating'
+FRAME resendWorkspaceInvitation_missing plane=core keys=['code'] code=GRAPHQL_VALIDATION_FAILED subCode=None ufm=absent
+      message='Cannot query field "resendWorkspaceInvitation" on type "Mutation".'
+FRAME resendWorkspaceInvitation_missing plane=flat keys=['code'] code=GRAPHQL_VALIDATION_FAILED subCode=None ufm=absent
+      message='Unknown argument "email" on field "Mutation.resendWorkspaceInvitation".'
+CONTROL expired_token flat keys=['code', 'subCode', 'userFriendlyMessage'] code=UNAUTHENTICATED subCode=UNAUTHENTICATED
+PROBE_RC=0
+CENSUS_AFTER=[76|2026-11-30 13:58:34.076169+00|69|2026-11-30 13:58:34.095841+00|67|2634]

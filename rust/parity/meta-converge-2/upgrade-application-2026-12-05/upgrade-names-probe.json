@@ -1,0 +1,272 @@
+{
+  "creds": {
+    "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "host": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "token_len": 668
+  },
+  "metadata_control": {
+    "http": 200,
+    "json": {
+      "data": {
+        "__typename": "Query"
+      }
+    }
+  },
+  "metadata_root_updateWorkspaceSchemaUpgradeRun": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Cannot query field \"updateWorkspaceSchemaUpgradeRun\" on type \"Mutation\". Did you mean \"updateWorkspaceMemberRole\"?",
+          "locations": [
+            {
+              "line": 1,
+              "column": 14
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        }
+      ]
+    }
+  },
+  "metadata_root_workspaceSchemaUpgradeRun": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Cannot query field \"workspaceSchemaUpgradeRun\" on type \"Mutation\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 14
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        }
+      ]
+    }
+  },
+  "metadata_root_triggerUpgradeApplication": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Unknown argument \"bogusArgument\" on field \"Mutation.triggerUpgradeApplication\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 40
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        },
+        {
+          "message": "Field \"triggerUpgradeApplication\" argument \"input\" of type \"TriggerUpgradeApplicationInput!\" is required, but it was not provided.",
+          "locations": [
+            {
+              "line": 1,
+              "column": 14
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        }
+      ]
+    }
+  },
+  "metadata_root_findUpgradeApplicationJobStatus": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Cannot query field \"findUpgradeApplicationJobStatus\" on type \"Mutation\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 14
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        }
+      ]
+    }
+  },
+  "metadata_type_WorkspaceSchemaUpgradeResult": {
+    "http": 200,
+    "json": {
+      "data": {
+        "__type": null
+      }
+    }
+  },
+  "metadata_type_WorkspaceSchemaUpgradeRun": {
+    "http": 200,
+    "json": {
+      "data": {
+        "__type": null
+      }
+    }
+  },
+  "metadata_type_TriggerUpgradeApplicationResult": {
+    "http": 200,
+    "json": {
+      "data": {
+        "__type": {
+          "kind": "OBJECT",
+          "name": "TriggerUpgradeApplicationResult",
+          "fields": [
+            {
+              "name": "jobId",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "metadata_type_TriggerUpgradeApplicationInput": {
+    "http": 200,
+    "json": {
+      "data": {
+        "__type": {
+          "kind": "INPUT_OBJECT",
+          "name": "TriggerUpgradeApplicationInput",
+          "fields": null
+        }
+      }
+    }
+  },
+  "core_control": {
+    "http": 200,
+    "json": {
+      "data": {
+        "__typename": "Query"
+      }
+    }
+  },
+  "core_root_updateWorkspaceSchemaUpgradeRun": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Cannot query field \"updateWorkspaceSchemaUpgradeRun\" on type \"Mutation\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 14
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        }
+      ]
+    }
+  },
+  "core_root_workspaceSchemaUpgradeRun": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Cannot query field \"workspaceSchemaUpgradeRun\" on type \"Mutation\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 14
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        }
+      ]
+    }
+  },
+  "core_root_triggerUpgradeApplication": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Cannot query field \"triggerUpgradeApplication\" on type \"Mutation\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 14
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        }
+      ]
+    }
+  },
+  "core_root_findUpgradeApplicationJobStatus": {
+    "http": 200,
+    "json": {
+      "errors": [
+        {
+          "message": "Cannot query field \"findUpgradeApplicationJobStatus\" on type \"Mutation\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 14
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        }
+      ]
+    }
+  },
+  "core_type_WorkspaceSchemaUpgradeResult": {
+    "http": 200,
+    "json": {
+      "data": {
+        "__type": null
+      }
+    }
+  },
+  "core_type_WorkspaceSchemaUpgradeRun": {
+    "http": 200,
+    "json": {
+      "data": {
+        "__type": null
+      }
+    }
+  },
+  "core_type_TriggerUpgradeApplicationResult": {
+    "http": 200,
+    "json": {
+      "data": {
+        "__type": null
+      }
+    }
+  },
+  "core_type_TriggerUpgradeApplicationInput": {
+    "http": 200,
+    "json": {
+      "data": {
+        "__type": null
+      }
+    }
+  }
+}

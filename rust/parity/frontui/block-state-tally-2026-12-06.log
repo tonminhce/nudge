@@ -1,0 +1,29 @@
+# tracked instrument output — do not hand-edit
+# produced by: python3 rust/parity/frontui/block-state-tally.py <rev>
+#   and: LEDGER_PATH=rust/parity/frontui/2026-12-05-ledger-rows.md python3 rust/parity/frontui/block-state-tally.py WORKTREE
+# lane tip: f7828aba   origin/main: 316c2363   captured: 2026-12-05T21:13:43Z
+
+=== REV=origin/main file=rust/UI_PARITY.md lines=15785
+BLOCK api-surface-diff lines=60 tablerows=21 STATE_ROWS=0 [none] PROSE_TOKENS=0
+BLOCK ui-parity-diff lines=1482 tablerows=186 STATE_ROWS=0 [none] PROSE_TOKENS=1
+BLOCK motion-parity-diff lines=31 tablerows=7 STATE_ROWS=0 [none] PROSE_TOKENS=0
+BLOCK coverage-census lines=122 tablerows=52 STATE_ROWS=0 [none] PROSE_TOKENS=0
+BLOCK coverage-census-rows lines=388 tablerows=79 STATE_ROWS=28 [CEILING=4 CLOSED=1 OPEN=19 OPEN-EVIDENCE=4] PROSE_TOKENS=40
+BLOCK front-ui-rows lines=355 tablerows=42 STATE_ROWS=0 [none] PROSE_TOKENS=0
+BLOCK coordinator-rows lines=7 tablerows=5 STATE_ROWS=0 [none] PROSE_TOKENS=3
+IDS_WITH_STATE=27 CC-1:OPEN CC-11:OPEN CC-12:OPEN CC-13:OPEN CC-14:OPEN CC-15:OPEN CC-16:OPEN CC-17:OPEN-EVIDENCE CC-18:CEILING CC-19:OPEN CC-2:OPEN CC-20:OPEN CC-21:OPEN CC-22:OPEN CC-23:OPEN-EVIDENCE CC-24:CEILING CC-25:CEILING CC-26:CLOSED CC-27:OPEN-EVIDENCE CC-28:OPEN CC-3:OPEN CC-4:OPEN CC-5:OPEN CC-6:OPEN CC-7:OPEN CC-8:OPEN-EVIDENCE CC-9:OPEN
+
+=== REV=28edd11f file=rust/UI_PARITY.md lines=15910
+BLOCK api-surface-diff lines=60 tablerows=21 STATE_ROWS=0 [none] PROSE_TOKENS=0
+BLOCK ui-parity-diff lines=1482 tablerows=186 STATE_ROWS=0 [none] PROSE_TOKENS=1
+BLOCK motion-parity-diff lines=31 tablerows=7 STATE_ROWS=0 [none] PROSE_TOKENS=0
+BLOCK coverage-census lines=122 tablerows=52 STATE_ROWS=0 [none] PROSE_TOKENS=0
+BLOCK coverage-census-rows lines=443 tablerows=93 STATE_ROWS=27 [CEILING=4 CLOSED=4 OPEN=16 OPEN-EVIDENCE=3] PROSE_TOKENS=44
+BLOCK front-ui-rows lines=355 tablerows=42 STATE_ROWS=0 [none] PROSE_TOKENS=0
+BLOCK coordinator-rows lines=77 tablerows=13 STATE_ROWS=0 [none] PROSE_TOKENS=15
+IDS_WITH_STATE=26 CC-1:OPEN CC-11:OPEN CC-12:CLOSED CC-14:CLOSED CC-15:CLOSED CC-16:OPEN CC-17:OPEN-EVIDENCE CC-18:CEILING CC-19:OPEN CC-2:OPEN CC-20:OPEN CC-21:OPEN CC-22:OPEN CC-23:OPEN-EVIDENCE CC-24:CEILING CC-25:CEILING CC-26:CLOSED CC-28:OPEN CC-29:OPEN CC-3:OPEN CC-4:OPEN CC-5:OPEN CC-6:OPEN CC-7:OPEN CC-8:OPEN-EVIDENCE CC-9:OPEN
+
+--- lane source (this file's FU section becomes the front-ui-rows block at splice time) ---
+=== REV=WORKTREE file=rust/parity/frontui/2026-12-05-ledger-rows.md lines=567
+BLOCK (whole file) lines=567 tablerows=107 STATE_ROWS=28 [CEILING=2 CLOSED=12 OPEN=14] PROSE_TOKENS=59
+IDS_WITH_STATE=28 FU-1:CLOSED FU-10:OPEN FU-11:OPEN FU-12:OPEN FU-13:OPEN FU-14:OPEN FU-15:OPEN FU-16:OPEN FU-17:OPEN FU-18:CLOSED FU-19:CLOSED FU-2:CLOSED FU-20:CLOSED FU-20b:OPEN FU-21:CLOSED FU-22:CLOSED FU-23:OPEN FU-24:OPEN FU-25:CLOSED FU-26:CEILING FU-3:CEILING FU-3b:OPEN FU-4:CLOSED FU-5:CLOSED FU-6:CLOSED FU-7:OPEN FU-8:CLOSED FU-9:OPEN

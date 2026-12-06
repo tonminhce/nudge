@@ -29,7 +29,7 @@ trap cleanup EXIT
 # leaves exactly one database behind instead of another numbered copy. The call below waits for the
 # port 3040 mutex so an overlapping run cannot reset a database another harness is using.
 acquire_shared_database() {
-  nudge_pg_recreate "$database_name"
+  NUDGE_HARNESS_OWNS_DB=1 nudge_pg_recreate "$database_name"
   database_url="$(nudge_pg_url "$database_name")"
   if ! psql "$database_url" -tAc 'select 1' >/dev/null 2>&1; then
     printf 'The shared database %s is not reachable at %s\n' "$database_name" "$database_url" >&2
@@ -63,7 +63,7 @@ start_local_redis() {
     redis-cli -p "$1" ping 2>/dev/null | grep -q PONG && return 0 || return 1
   fi
   REDIS_PORT="$1"
-  redis-server --port "$1" --save '' --appendonly no >/dev/null 2>&1 &
+  redis-server --port "$1" --save '' --appendonly no --tcp-backlog 1024 --maxclients 20000 >/dev/null 2>&1 &
   REDIS_PID=$!
   if ! wait_for_redis "$1"; then
     printf 'Local redis on port %s did not answer PING\n' "$1" >&2
@@ -89,7 +89,7 @@ harness_redis_port() {
 if docker info >/dev/null 2>&1 && docker image inspect redis:7 >/dev/null 2>&1; then
   use_docker_redis=1
   redis_port="$(harness_redis_port)"
-  docker run --detach --rm --name "$redis_container" --publish "127.0.0.1:${redis_port}:6379" redis:7 >/dev/null
+  docker run --detach --rm --name "$redis_container" --publish "127.0.0.1:${redis_port}:6379" redis:7 redis-server --tcp-backlog 1024 --maxclients 20000 >/dev/null
   if ! wait_for_redis "$redis_port"; then
     printf 'The isolated redis on port %s did not answer PING\n' "$redis_port" >&2
     exit 1
@@ -100,33 +100,16 @@ else
   redis_pid="$REDIS_PID"
 fi
 
-# The docker VM can keep a stale allocation for 6380 with no host listener answering, so the
-# metadata redis walks a candidate list instead of failing the whole gate on one pinned port.
-metadata_redis_port=""
-for candidate in 6380 $(seq 6401 6419); do
-  if port_is_open "$candidate"; then
-    redis-cli -p "$candidate" ping 2>/dev/null | grep -q PONG || continue
-    metadata_redis_port="$candidate"
-    printf 'Reusing the metadata redis already answering on %s\n' "$candidate"
-    break
-  fi
-  if [ "$use_docker_redis" = "1" ]; then
-    docker run --detach --rm --name "$metadata_redis_container" \
-      --publish "127.0.0.1:${candidate}:6379" redis:7 >/dev/null 2>&1 || continue
-  else
-    redis-server --port "$candidate" --save '' --appendonly no >/dev/null 2>&1 &
-    metadata_redis_pid=$!
-  fi
-  if wait_for_redis "$candidate"; then
-    metadata_redis_port="$candidate"
-    break
-  fi
-done
-if [ -z "$metadata_redis_port" ]; then
-  printf 'No candidate port could serve the metadata redis (tried 6380 and 6401-6419)\n' >&2
-  exit 1
-fi
-metadata_redis_url="redis://127.0.0.1:${metadata_redis_port}/15"
+# One private redis container serves all three roles by database index: 0 for the tests, 1 for the
+# server's own webhook delivery workers, 15 for the metadata cache. The index separation is what
+# matters - the server must not share the tests' database or its workers would claim the queue entries
+# the webhook fixtures drive themselves. One container instead of two also halves the memory the
+# harness asks of the Docker VM, and the container it starts is always fresh, so no run can adopt a
+# leftover instance and inherit its keys.
+metadata_redis_port="$redis_port"
+metadata_redis_url="redis://127.0.0.1:${redis_port}/15"
+redis-cli -p "$redis_port" -n 15 FLUSHDB >/dev/null 2>&1 \
+  || printf 'could not clear the metadata database on %s\n' "$redis_port" >&2
 
 printf "Running workspace tests against the shared database %s on %s:%s (recreated by the next run), redis %s and metadata redis %s\n" \
   "$database_name" "$nudge_pg_host" "$nudge_pg_port" "$redis_port" "$metadata_redis_url"
@@ -186,16 +169,25 @@ if ! port_is_open 3040; then
 fi
 
 # The leg prints one line per test, so a quiet leg is a blocked leg. This watcher prints the
-# waiter/holder pairs of the harness database while cargo test runs; a green run prints nothing
-# at all, and a stalled run leaves the blocked query, its holder, and the holder's last query in
-# the same log the verdict is read from.
+# waiter/holder pairs of the harness database while cargo test runs. A green leg DOES print pairs:
+# the recovery pin a_schema_held_by_another_session_answers_instead_of_blocking_the_leg creates one
+# on purpose, to prove the bounded drop answers instead of hanging, so the per-pair line is forensics
+# for a stalled run and is not a verdict by itself. The verdict is the count printed after the leg.
+# HARNESS_LOCK_WAIT_PAIRS=<n> is distinct waiter pids; on the pre-fix BM6 gate exactly one real pair
+# was printed and it belonged to that pin, so n=1 is the expected green reading and n>1 is blocker
+# traffic the pin did not authorise. HARNESS_LOCK_WAIT_POLLS=<m> counts the printed lines, so m>n
+# means one pair survived several polls, which is a long wait rather than more blockers. Both are
+# counted here rather than grepped from the log because the script's own heredoc also lands in the
+# log and inflates any grep by one.
 lock_wait_watch() {
   local db_url="$1" cargo_pid="$2"
+  lock_wait_rows="${TMPDIR:-/tmp}/nudge-harness-lock-wait-$$.txt"
+  : > "$lock_wait_rows"
 
   (
     while kill -0 "$cargo_pid" 2>/dev/null; do
       sleep "${NUDGE_HARNESS_LOCK_WATCH_INTERVAL:-20}"
-      psql "$db_url" -X -tA -F'|' <<'SQL' 2>/dev/null | grep -v '^[[:space:]]*$' | sed 's/^/HARNESS_LOCK_WAIT| /' || true
+      rows=$(psql "$db_url" -X -tA -F'|' <<'SQL' 2>/dev/null | grep -v '^[[:space:]]*$' || true
 SELECT w.pid,
        coalesce((now() - w.query_start)::interval(0)::text, '?'),
        left(regexp_replace(w.query, '\s+', ' ', 'g'), 140),
@@ -208,6 +200,10 @@ CROSS JOIN LATERAL unnest(pg_blocking_pids(w.pid)) AS holder(pid)
 JOIN pg_stat_activity b ON b.pid = holder.pid
 WHERE w.datname = current_database()
 SQL
+)
+      [ -n "$rows" ] || continue
+      printf '%s\n' "$rows" >> "$lock_wait_rows"
+      printf '%s\n' "$rows" | sed 's/^/HARNESS_LOCK_WAIT| /'
     done
   ) &
   lock_watch_pid=$!
@@ -223,4 +219,11 @@ lock_wait_watch "$database_url" "$cargo_pid"
 harness_rc=0
 wait "$cargo_pid" || harness_rc=$?
 kill "$lock_watch_pid" 2>/dev/null || true
+wait "$lock_watch_pid" 2>/dev/null || true
+lock_rows="${lock_wait_rows:-/dev/null}"
+lock_lines=$(wc -l < "$lock_rows" 2>/dev/null | tr -d ' ')
+lock_pairs=$(cut -d'|' -f1 "$lock_rows" 2>/dev/null | sort -u | grep -c '[0-9]' || true)
+echo "HARNESS_LOCK_WAIT_PAIRS=${lock_pairs:-0}"
+echo "HARNESS_LOCK_WAIT_POLLS=${lock_lines:-0}"
+rm -f "${lock_wait_rows:-}"
 exit "$harness_rc"

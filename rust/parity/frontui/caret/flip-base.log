@@ -1,8 +1,8 @@
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.29s
      Running unittests src/main.rs (/tmp/nudge-target-front-ui/debug/deps/nudge_front_app-1784108bb922ffa0)
 
 running 1 test
-test tests::the_caret_draws_in_the_reference_primary_font_colour ... ok
+test tests::the_caret_follows_the_text_colour_the_reference_computes ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 534 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 546 filtered out; finished in 0.00s
 

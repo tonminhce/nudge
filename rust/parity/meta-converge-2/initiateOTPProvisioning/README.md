@@ -24,21 +24,21 @@ Two artifacts in this directory:
 
 ## What changed in the carrier
 
-`rust/crates/server/src/metadata/api/handlers.rs`, `initiate_otp_provisioning_root` (`:2488`):
+`rust/crates/server/src/metadata/api/handlers.rs`, `initiate_otp_provisioning_root` (`:2501`):
 
-- `:2501`–`:2507` refuses an impersonation login token (`AuthProvider::Impersonation`, the message const
-  at `:1790`);
-- `:2529` / `:2537` wrap the write in the recovery reservation, reusing `enrollment_reserved_for_recovery`
-  (`:1749`) and `recovery_enrollment_refusal()` (`:1779`).
+- `:2515`–`:2521` refuses an impersonation login token (`AuthProvider::Impersonation`, the message const
+  at `:1803`);
+- `:2542` / `:2550` wrap the write in the recovery reservation, reusing `enrollment_reserved_for_recovery`
+  (`:1762`) and `recovery_enrollment_refusal()` (`:1792`).
 
 The pin is `the_initiate_otp_provisioning_carrier_refuses_an_impersonation_token_and_a_recovery_hold`
-(`:9216`). Its recovery leg seeds a hold with **no** enrollment row so the row census — not the frame,
+(`:9229`). Its recovery leg seeds a hold with **no** enrollment row so the row census — not the frame,
 which the pre- and post-write guards answer identically — decides whether the pre-write check ran.
 
 ## Still open
 
 - **Gap (c) has no code change.** The port refuses a foreign labelled origin
-  (`assert_origin_serves_workspace`, `handlers.rs:3112`) where the measured reference does not, so the
+  (`assert_origin_serves_workspace`, `handlers.rs:3125`) where the measured reference does not, so the
   divergence is an over-refusal, not a missing one. Relaxing a live auth guard is not this lane's call;
   the frames above are the evidence for whoever decides.
 - Both new refusals are **source-derived**, not reference-measured: an impersonation login token and a

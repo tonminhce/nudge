@@ -1480,4 +1480,381 @@ live port page (`position: fixed`, `bottom: 12px`, `right: 12px`, `pointerEvents
 on the served bundle rather than only in source. The reference's toast viewport is not in the DOM at all
 (`toast=null` on every reference leg), which is why CC-12 was always a port-side token-value row and not a
 two-sided comparison.
+### CC-11 / CC-12 / CC-13 re-measured with one un-cut selector; the toast row's real divergence was the token (front-ui lane, 2026-12-06)
+
+The coordinator's brief ordered all three census rows re-probed before anything was edited, "the same class as
+CC-11's `5 vs 14 handles` that was really 3==3". `drag-handle/probe-drag-and-focus.mjs` was extended to do
+exactly that: a 23-entry named selector map, every count taken over the whole document with the matched nodes'
+FULL class strings (`selectorCounts` + `selectorClasses`), plus the live `:root` token read and a served-sheet
+fetch (`css-token-probe.py`). `drag-handle/run-recount-cc11.sh` drives one navigation per side. Artifacts:
+`drag-handle/recount-cc11-{port,reference}.json` (+ `.log`, `.png`), `recount-cc11-css-port.json`,
+`recount-cc11-css-reference.json`, `recount-cc11-score.log`. Both captures are 17:47:05Z / 17:47:16Z on bundle
+`style-bd62a87801a1bff9.css` (`SERVED_BUNDLE_STALE=0`).
+
+**Every relayed number that did not reproduce.**
+
+| row | what the census said | what one un-cut selector says on this tip |
+| --- | --- | --- |
+| CC-11 handles | port attaches `cell-drag` to **4** column handles, reference has none | **3** `.cell-drag` on the port, **0** on the reference — but the reference has **3** `.record-table-column-drag-and-drop` and the port has **3** too (`columnDragDropClass 3 == 3`). The handle population is equal; the class *hook* is the delta |
+| CC-11 gater | reference has `record-index-container-gater-for-drag-scroll`, port lacks it | the spelling is **`-for-drag-select`** (`gaterDragSelect 0 vs 1`, `gaterDragScroll 0 vs 0`), and the node is inert — computed `userSelect: auto`, `cursor: auto`, `position: static`, `overflow: visible`, `touchAction: auto`, `pointerEvents: auto`, `zIndex: auto`. Every one of those is the initial value of a plain `<div>`, so the wrapper is not observable by this instrument |
+| CC-13 magnitudes | port `focusableCount 121 / negativeTabindex 61`, reference `35 / 5` | **71 / 30** on the port and **52 / 3** on the reference (`focusables`, `negativeTabindex`). The direction is right, the magnitudes were not: the relayed pair came from a sampled read — the probe now tallies `tabindex` over *every* `[tabindex]` node, not the 60-node name sample |
+| CC-12 pair | port toast `z-index 2147483647` vs reference `10002` | the **toaster already matches** (both compute `10002`); the divergent artifact is the **token** `--t-last-layer-z-index`, port `2147483647` vs reference `2147480000` |
+
+Two more rows the same round settles as equal: `[aria-roledescription="draggable"]` grips **8 == 8**, and
+`[data-dnd-sortable-handle]` **7 == 7** — the latter is the CC-11 fix already landed in this bundle, confirmed on
+the served page rather than only in source.
+
+**Why the reference's `10002` was real but for a different reason than the census thought.** The string
+`10002` occurs exactly once in the reference's shipped sheet, and it is a colour
+(`--t-color-transparent-brown1:#91110002`). A source grep for `10002` therefore lands on the wrong thing. The
+live capture is the authority: `2026-12-05-5acc3433-ui/toast-reference.json` (same-day, committed `d1d630e4`;
+the original 2026-11-28 pair is `rust/parity/ui/toast-reference.json`) records the reference's toast region as
+`class="_root_1q2cc_1"` with **`style="z-index: 10002;"`** (computed `zIndex: "10002"`,
+`position: fixed`, `inset: 834px 12px 12px 1132px`). The same component's *sheet* rule says otherwise —
+`._root_1q2cc_1{--toaster-offset:40px;pointer-events:none;z-index:var(--t-last-layer-z-index);…}` — so the
+reference sets the toaster layer with an inline override at mount time, and `10002` is what actually paints.
+The port reaches the same computed value from a sheet rule (`.t-toast-viewport { … z-index: 10002; …}`,
+`style.css:158`), which `main.rs:391-399` pins. **Equal on the attribute the instrument reads, different in
+mechanism, and the mechanism is not a divergence a browser can see.**
+
+**The token is the row worth closing, and it is not cosmetic.** The port defines `--t-last-layer-z-index:
+2147483647` (int32 max) where the reference ships `2147480000` — measured live on `:root` on both sides and in
+the served sheets: `css[port] tokens-light-0ab56bd2c4605c93.css last_layer=['2147483647']` against
+`css[ref] index-CU0Df6zP.css last_layer=['2147480000', '2147480000']` (light + dark). Eight port rules consume
+the token — `primitives.css:195` `.t-select-popup`, `:207` `.t-select-positioner`, `:229` `.t-tooltip-positioner`,
+`:251` `.t-tooltip-popup`, `:333` `.view-picker .t-menu-root`, `record-table.css:459`
+`.record-header-cell .record-column-menu`, `record-aggregate.css:65` `.record-aggregate-menu`, `style.css:511`
+`.not-found-overlay` — and the reference has the same idiom (`._positioner_1d0uo_1{z-index:var(--t-last-layer-z-index)}`,
+`._positioner_zlrze_1`, `._positioner_hijh9_42`). At `2147483647` the token **ties** the port's own
+`.record-column-drag-clone` literal (`record-table.css:395`, `z-index: 2147483647`), so a column being dragged
+and a tooltip/select/menu share one stacking level and paint order decides which covers which. The reference
+carries `2147483647` exactly once and it belongs to a third-party portal
+(`.react-datepicker__portal{z-index:2147483647;…}`), never to the last-layer token.
+
+Fix: the token table and every sheet derived from it move to the reference's value.
+
+- `front-ui/src/tokens/generated.rs` — both `LIGHT_TOKENS` (`:80`) and `DARK_TOKENS` (`:1086`) entries now
+  `" 2147480000"`.
+- `front-ui/theme/generated/tokens-{light,dark}.css:74`, `front-ui/fixtures/theme-{light,dark}.css:77`
+  (the byte-equality fixtures), `front-app/assets/tokens-{light,dark}.css:74` — all `--t-last-layer-z-index:
+  2147480000;`. The generated sheets were regenerated with
+  `cargo run -j 1 -q -p nudge-front-ui --bin gen-tokens` (`GEN_RC=0`; the tables carry 1003 light and 1028 dark
+  entries), not hand-edited.
+- `front-ui/src/tokens/tests.rs` — `the_last_layer_token_matches_the_value_the_reference_serves` asserts the
+  token per scheme in the table AND that each served asset sheet carries the new declaration exactly once AND
+  that it no longer carries the ceiling. Three requirements, no ordering assumption.
+
+`flip-last-layer-token.sh` proves the pin bites on both of its independent arms
+(`CARGO_TARGET_DIR=/tmp/nudge-target-front-ui`, `-j 1`):
+
+```
+TIP=aa8b0ceb  2026-12-05T19:10:06Z
+baseline rc=0  running=2 results=2 census=176 failed=0
+   test result: ok. 174 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+asset_ceiling_now=1                    (flip1: the served asset sheet back to 2147483647)
+flip1 rc=101 running=1 results=1 census=2 failed=1
+   test tokens::tests::the_last_layer_token_matches_the_value_the_reference_serves ... FAILED
+   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 173 filtered out
+RESTORE1_BYTE_IDENTICAL=1
+table_ceiling_now=1                    (flip2: the LIGHT table entry only, value flip)
+flip2 rc=101 running=1 results=1 census=2 failed=1
+   test tokens::tests::the_last_layer_token_matches_the_value_the_reference_serves ... FAILED
+   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 173 filtered out
+RESTORE2_BYTE_IDENTICAL=1
+restored rc=0 running=2 results=2 census=176 failed=0
+   test result: ok. 174 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+```
+
+`173 filtered out` on both flipped legs is the census stamp: the binary still contains the same 174 tests, so
+each red can only be the named pin. flip1 reddens the sheet arm, flip2 the table arm, and because the asset was
+restored before flip2 that red cannot have come from the file.
+
+The first attempt at this driver was stopped between flip1 and its restore. The flipped asset then read as
+**clean** in `git status`, because the flipped value *is* HEAD's value — a flip can hide inside the baseline.
+The driver now traps `INT`/`TERM` and restores both files, and the post-fix values are re-stamped by the
+measurement rather than by `git status`.
+
+Gate legs on the same tree (`-j 1`, lane target dir): `cargo fmt --all --check` `FMT_RC=0`;
+`cargo clippy -p nudge-front-ui --all-targets -- -D warnings` `CLIPPY_UI_RC=0`;
+`cargo clippy -p nudge-front-app --all-targets -- -D warnings` `CLIPPY_APP_RC=0`;
+`cargo test -p nudge-front-ui` 174 passed / 0 failed; `cargo test -p nudge-front-app --bins` 541 passed /
+0 failed / 1 ignored.
+
+**Post-fix, measured on the served page rather than in the tree.** `sh rust/tools/build-frontend.sh` succeeded
+and the token sheets changed hash: `tokens-light-0ab56bd2c4605c93.css` → `tokens-light-b12147e953177bfe.css`,
+`tokens-dark-181bf8dd5d6dcb26.css` → `tokens-dark-6e61fe0023f7bf69.css`, each carrying
+`--t-last-layer-z-index: 2147480000`. `run-recount-cc11.sh` with `SKIP_REFERENCE=1` (the reference token ships
+in a static bundle, so its half stays the 17:47 capture; and two browser sessions at once is what the OOM
+killer took the earlier round down on) re-ran the port leg at 19:16:23Z:
+
+| side | live `:root` `--t-last-layer-z-index` | focusables | `[tabindex]` | `tabindex=-1` | drag hits | grips |
+| --- | --- | --- | --- | --- | --- | --- |
+| port, pre-fix bundle | 2147483647 | 71 | 49 | 30 | 11 | 8 |
+| port, post-fix bundle | **2147480000** | 71 | 49 | 30 | 11 | 8 |
+| reference | 2147480000 | 52 | 47 | 3 | 12 | 8 |
+
+The token row therefore closes on the value the reference serves, and the DOM columns prove the change moved
+nothing else: the same counts on the same bundle shape, only the token differs. After the rebuild the only
+`2147483647` left anywhere in `dist/*.css` is the single `.record-column-drag-clone` rule.
+
+**What CC-12 closes and what it does not.** The token row closes two-sided. Still open, with this round's
+numbers: the `.cell-drag` class hook (3 port / 0 reference) and the inert `gater-for-drag-select` wrapper
+(0 / 1) as CC-11 residue; `draggableAttr` 0 port / 2 reference — and those two reference nodes are both
+`navigation-drawer-item  ssah544`, so that is **nav-drawer reordering**, not the table (the reference's column
+handles carry no `draggable` attribute either); the port's eagerly-mounted
+menu DOM behind `focusables 71 / 52`, `negativeTabindex 30 / 3`, `zeroTabindex 19 / 44`; and a new sub-row this
+measurement created — the port's `.record-column-drag-clone` at the int32 ceiling has **no measured reference
+counterpart** (the reference's only ceiling is its datepicker portal), so the clone's stack level is an
+unverified port choice rather than parity.
+## 2026-12-06 — CC-4..CC-9 re-measured two-sided on the current tip (front-ui lane)
+
+The six rows came from the coverage census, where each was stated as one scalar captured on one side
+("port title empty", "reference has no Add New button", "port caret `rgb(0,0,0)`"). Four of those six
+scalars do not reproduce on the current bundle. Everything below is one instrument run serially against
+both surfaces (`sh parity/frontui/cc4-9/probe-semantic-legs.sh`, log `/tmp/fui-sem.log`), with a direct selector per measurement and
+no string truncation in the artifact — the truncation is only in the printed summary.
+
+### Instruments and captures
+
+| instrument | what it reads | artifacts |
+| --- | --- | --- |
+| `parity/frontui/cc4-9/probe-semantics.mjs` | one browser session per side: `/objects/people` toolbar census, three named clicks each from a fresh load (before/after body census + URL + hit node), Cmd+K menu (input attributes, ancestor levels, candidate roots incl. the menu `aside`), then `/settings/communications`, `/settings/profile`, `/home` | `cc4-9/sem1-{port,reference}.json` = pre-fix bundle (20:20:34Z / 20:21:44Z), `cc4-9/sem2-{port,reference}.json` = intermediate (the **port half of this pair is void**, expired token — see "Measurement integrity"), `cc4-9/sem-{port,reference}.json` = the final post-fix pair used for every "after" number below (20:46:02Z / 20:47:13Z) |
+| `parity/frontui/cc4-9/probe-pair.mjs` → `paird-*.json` | the create-affordance text/class census on `/objects/people` | `cc4-9/paird-port.json`, `cc4-9/paird-reference.json` |
+| `parity/frontui/cc4-9/perm-flags-compare.py` | the reference account's `permissionFlags` vs the port fixture, which is what CC-9 actually turned on | `cc4-9/perm-flags-compare.py` |
+| `parity/frontui/cc4-9/score-semantics.py` | prints the same named fields from both artifacts side by side | `/tmp/fui-cc49-score1.txt` |
+| `parity/frontui/cc4-9/flip-cc4-9-pins.py` | one-requirement flip per pin (13 legs), with a `recompiled=` stamp so a cached binary cannot fake a verdict | `/tmp/fui-flips.log`, `/tmp/fui-flips2.log`, per-leg logs under `/tmp/fui-flip-out`, `/tmp/fui-flip2-out` |
+
+Base legs for all eight pins: green, one `test result: ok. 1 passed; 0 failed` line each
+(`flip-cc4-9-pins.py`, `BASE_LEGS_DONE|non_green=0`). After the CC-4 section-role change the whole native
+front-app suite was replayed on the same tree — `test result: ok. 546 passed; 0 failed; 1 ignored` — and
+the lane's code gate re-run gives `cargo fmt --all --check` `FMT_RC=0 files=0`,
+`cargo clippy -j 1 -p nudge-front-app --all-targets -- -D warnings` `CLIPPY_RC=0 errs=0 warns=0`,
+`sh tools/build-frontend.sh` `TRUNK_RC=0` (bundle `nudge-front-app-5a918314cdcb0e31_bg.wasm`, replacing
+`…f9432b600ef598ce…`), which is the bundle the final capture pair was taken against.
+
+### Measurement integrity: one port leg is void, and it failed silently
+
+The intermediate pair (`sem2-*`, 20:38Z) has a **reference half that is good and a port half that measures
+nothing**. Every port selector in it reads `matches=0`, `elCount=250`, the view picker count renders `· 0`,
+and the menu subtree carries a `div.record-error[role=alert]` — yet `node probe-semantics.mjs` exited `0`
+and wrote a well-formed artifact. The cause was not the code and not the database: the port's parity token
+is minted for about half an hour, and that leg ran 31 minutes after minting, so every record query came
+back `{"errors":[{"message":"Token has expired.", … "code":"UNAUTHENTICATED"}]}` and the app rendered an
+empty shell. Confirmed by reading the payload of `GET /rest/people?limit=1` with the same token, and
+contradicted by nothing in the artifact's exit status.
+
+`parity/frontui/cc4-9/probe-semantic-legs.sh` now refuses to open a browser until that same request returns
+a row (`PREFLIGHT|port|rows=<n>`, abort rc 8), and the final pair was taken with `PREFLIGHT|port|rows=1`.
+The row is intact throughout — workspace `24b38e00-7cb8-4c6b-95d8-59bb8f29bf98`, schema
+`workspace_267ynv75amhlr15gh2jv3wqzc`, fixture person `bc41a498-9c3b-44b7-a7b4-29d3b31af2ed`, which is the
+same id the reference side opens. **No "before/after" number in this section comes from the void leg.**
+
+### CC-4 — command-menu semantics: CLOSED, both deltas removed and re-measured rendered
+
+The reference's search input carries
+`aria-label class data-focus-ring data-testid data-variant id placeholder value`; the port carried
+`aria-activedescendant aria-autocomplete aria-controls aria-label class data-testid placeholder type`.
+The three combobox-relationship attributes are the divergence and none of them is in the reference, so
+they were dropped in `command_menu.rs` rather than "aligned". Flip evidence: re-adding each one
+individually turns `the_command_menu_carries_no_listbox_or_option_roles` red —
+`f5-aria-autocomplete`, `f6-aria-controls`, `f7-aria-activedescendant` all `bite=yes rc=101`.
+
+Two measured residuals came out of the first capture, and they are **not** the same row:
+
+- The port wrapped each result section in `div.command-menu-section[role=group][aria-label=<section>]`,
+  which puts four named group nodes into the accessibility tree. The post-fix capture added the `aside`
+  root to the instrument and settled it from both sides: the reference's `aside.s1kdkk32` subtree
+  (`sem2-reference.json`, n=113) exposes `{"button": 7, "div": 34, "input": 1, "path": 21, "span": 41,
+  "svg": 9}` — **no group role at all**; its ten aria children are 6 plain result buttons
+  (`button._root_fylp5_2[aria-disabled=false]`), the close button, the search input, the resize separator
+  and the `div[role=button]` filter trigger. So the group roles were dropped (`command_menu.rs`), the
+  section label stays visible text, and the pin gained a fifth arm
+  (`!source.contains("command-menu-section\" role=\"group\"")`) which leg
+  `g5-section-group-role-back` turns red.
+  The reference's per-button `aria-disabled=false` was **not** copied over: absent and `false` are the
+  same state to AT, so adding it would chase the capture without changing the tree. Recorded as measured,
+  not actioned.
+- The record-index toolbar, not the menu, is where the port invents a menu widget: `34`
+  `menu`/`menuitem`/`menuitemradio` role nodes under `div.t-menu-root` (owners
+  `div.record-index-toolbar-actions`, `div.view-picker`), against **zero** in the reference, whose toolbar
+  triggers are `div[role=button]` + `aria-haspopup=true` + `aria-controls=view-picker-people-…`. Filed as
+  its own row (`CC-26`) because closing CC-4 must not silently claim the toolbar. The same trigger-shape
+  class recurs inside the menu: the port's filter trigger is
+  `button.command-menu-filter[aria-haspopup=dialog][aria-label="Filter by object type"]` where the
+  reference has an **unnamed** `div[role=button][aria-haspopup=dialog][aria-expanded=false]`, so CC-26
+  covers both sites.
+
+Deliberately **not** touched: `command-menu.rs:1142` keeps `div.command-menu-filter-section[role=group]`.
+It lives inside the filter dialog, which this instrument never opens on either side, so there is no
+two-sided capture behind a change there — it belongs to CC-26's dialog family, not to this row.
+
+Rendered confirmation on the rebuilt bundle (`sem-port.json` 20:46:02Z vs `sem-reference.json` 20:47:13Z,
+one instrument run, both halves behind the new preflight):
+
+| measure | port pre-fix (`sem1-port.json`) | port post-fix (`sem-port.json`) | reference (`sem-reference.json`) |
+| --- | --- | --- | --- |
+| `role=group` nodes inside the menu subtree | 4 (`Results`, `Create`, `Objects`, `Workspace`) | **0** | **0** |
+| search input attribute set | `aria-activedescendant aria-autocomplete aria-controls aria-label class data-testid placeholder type` | `aria-label class data-testid placeholder type` | `aria-label class data-focus-ring data-testid data-variant id placeholder value` |
+| aria-named nodes under the menu `aside` | 8 | 4 | 10 |
+
+That last row is now fully accounted instead of "unexplained". The port's four are
+`input[aria-label=Search]`, `button.command-menu-filter[aria-haspopup=dialog][aria-label="Filter by object
+type"]`, `button.command-menu-close[aria-label="Close side panel"]` and `span.t-avatar-fallback[aria-hidden]`.
+The reference's ten are its input (with `data-focus-ring=false`), its close button, two `aria-hidden` spans
+and **six result buttons whose only aria attribute is `aria-disabled=false`** — the default state, so the
+count gap is inert and was left alone on purpose. What really differs is the trigger element type (filed as
+CC-26) and the design-system attributes on the input (`data-focus-ring`, `data-variant`, `id`, `value`),
+none of which expresses an accessibility relationship. `aria-activedescendant` and `aria-autocomplete` are
+0 hits in the shipped wasm, so no stale bundle can re-introduce them.
+
+### CC-5 — record surface: the panel protocol matches, the *trigger* does not
+
+| click on `/objects/people` | port pre-fix (`sem1-port.json`) | **port post-fix (`sem-port.json`)** | reference (`sem-reference.json`) |
+| --- | --- | --- | --- |
+| `.record-table-cell-display[0]` (name cell) | url `…/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-…`, els `658→782`, dialogs `0→1` | **same url `?panel=%2Fobject%2Fperson%2Fbc41a498-…`, els `658→782`, dialogs `0→1`** | **identical encoding**: url `…/objects?panel=%2Fobject%2Fperson%2Fbc41a498-…`, els `1667→1732`, dialogs `0→0` |
+| `[data-testid^="row-id-"][0]` (row centre) | same panel url, els `+124`, dialogs `0→1` | **url unchanged `/objects/people`, `panel=no`, els `658→658`, dialogs `0→0`** | url unchanged, els `+54`, dialogs `0→0`, `recordAria=[]` |
+| `[data-testid="editable-cell-display-mode"][2]` | same panel url, els `+124`, dialogs `0→1` | **url unchanged, `panel=no`, els `658→658`, dialogs `0→0`** | url unchanged, els `+0`, nothing mounted |
+
+Post-fix the port opens the record from the name cell only, which is exactly the reference's behaviour; the
+two non-name legs went from `dialogs 0→1` + a panel URL to **no URL change and nothing mounted** on the
+same selector. The remaining differences in those rows are shape, not behaviour: the reference mounts `+54`
+nodes on a row-centre click (hover/menu DOM) and its hit node is `div.sx4wx53` where the port hits
+`div.record-table-cell-inner`; and `recordAria` after the click still lists
+`Select record bc41a498-…` on the port and `[]` on the reference, which is CC-27's label surface.
+
+So the URL protocol is already byte-identical and was never the divergence — the port opened the record
+from **any** cell. Fixed by removing the activation from the row's click handler
+(`record_index.rs:2548`); keyboard activation still runs through `on_activate.run(keyboard_show_path…)`
+because the reference's row is reachable by keyboard too. Pin
+`a_row_click_does_not_open_the_record_panel` slices the row builder and asserts three separate
+requirements — no activation in the click, the drag-suppression read still present, keyboard activation
+still wired — and each flips red on its own (`g2`, `g3`, `g4` all `bite=yes rc=101`).
+
+The second half of the row is real and stays open: the port's record surface is
+`aside[role=dialog][aria-modal=true][aria-label="Record details"]` (`dialogs=1`) where the reference
+renders `dialogs=0` and only three labels (`Resize side panel`, `Expand record`, `Close side panel`).
+That is a semantics change to the panel component, not to the trigger, so it is filed as `CC-27`.
+
+Third: the reference's name cell is a real anchor —
+`<a href="/object/person/<id>?viewId=<uuid>" class="_chip_i928o_1">` — and the port renders
+`div.record-table-cell-inner` with a click handler and no anchor at all. Filed as `CC-28` because
+"make the name a link" changes routing, focus order and the row's own click semantics.
+
+### CC-6 — create-record affordance: premise refuted, behavioural half is a CEILING
+
+The census said the reference has no Add-New affordance. It does, in the same place, at the same y:
+
+- port `cc4-9/paird-port.json`: `button.record-table-add-new` "Add New" `y=154`,
+  `div.record-table-add-new-cell` `y=154`, `span.record-table-add-new-label` `y=162` (4 text hits)
+- reference `cc4-9/paird-reference.json`: `div.sr6iurn` / `div.s1q977n` "Add New" `y=154`,
+  `span.s1heixcv` `y=162` (4 text hits)
+
+Measured delta that survives: the port's affordance is a `<button>`; the reference's is a `div` chain
+(no `button`, no `role`), and the reference's "Add column" is `div[role=button][aria-haspopup=dialog]`
+where the port's is `span[role=img][aria-label="Add column"]`. What cannot be measured: what the
+reference's Add New *does*, because clicking it persists an empty person row and `twenty-ref` is
+read-only — the api-surface battery already wrote 4 people that way. **CC-6 = CEILING for the behaviour
+half** (`cc4-9/` has no click-result artifact for the reference side, by design, not by omission), OPEN
+for the element-type half.
+
+### CC-7 — caret colour: premise refuted twice, row CLOSED
+
+The census said port `rgb(0,0,0)` vs reference `color(display-p3 0.2 0.2 0.2)`. Those two numbers were
+never the same element, and on the current bundle the reference's rule is simply *caret follows the
+element's own text colour* — `caret == color` holds for every field on both sides:
+
+| field | port | reference |
+| --- | --- | --- |
+| command-menu input | `color(display-p3 0.922 0.922 0.922)` == text | same value == text |
+| `/settings/profile` text inputs | `color(display-p3 0.506 0.506 0.506)` == text | `0.506` == text |
+| `/settings/profile` file input | — | `0.922` == text |
+| switch checkboxes (both pages) | `rgb(255, 255, 255)` == text | `rgb(255, 255, 255)` == text |
+
+The port now expresses that rule instead of a token: `input, textarea { caret-color: currentColor }`
+(`front-app/assets/style.css:58`, was `var(--t-font-color-primary)`, which is why an input whose text
+colour came from a different rule resolved a caret the reference never shows). CLOSED — no residual
+number left to reconcile. The existing caret instrument is
+`parity/frontui/caret/flip-caret.sh`; the stale `rgb(0,0,0)` expectation at
+`2026-12-05-ledger-rows.md` is corrected below rather than deleted.
+
+### CC-8 — document title: premise refuted, real divergence found and fixed
+
+The port's `/home` title is not empty — it is `'People'`, the bare object label. The reference's rule,
+measured on two different indexes, is `{view name} - {object plural}` with the collapse case
+(`'All Probes' - 'Probes'` → shown in full, a view named exactly like the object → the bare label):
+port `'People'` vs reference `'All Probes - Probes'`. `record_index_document_title`
+(`record_index.rs:1780`) now implements that and the page pushes it
+(`record_index.rs:4879`). Pin `the_record_index_title_names_the_view_and_the_object` asserts the four
+contract cases plus the wiring — and the wiring arm is sliced to the `fn RecordIndexPage(` region,
+because the first version of it grepped the whole file and could never go red: the needle appeared twice,
+one of them inside the test's own `assert!` string (`f2` `bite=NO`), and after region-scoping the same
+flip bites (`g1 bite=yes rc=101`).
+
+Rendered: after the rebuild the port's `/home` document title is `'All People - People'`
+(`sem-port.json`, `pages['/home'].body.documentTitle`), the reference's is `'All Probes - Probes'` —
+same `{view} - {object}` rule, different default view data (CC-30). Before the fix the same field read
+`'People'` (`sem1-port.json`).
+
+Filed separately (`CC-29`): the port renders an `H1.settings-page-title` on every settings page and an
+`H1` on the record index where the reference renders **no `h1` at all** on the same routes
+(`/settings/profile`: port `['H1.settings-page-title Profile', …]` vs reference `h1=[]`, headings start
+at `H2._heading_t1hsp_1 Picture`; `/home` → record index: port `['H1. People']` vs reference `[]`).
+It is not a CC-8 sub-item because a heading element is a different contract than a document title, and
+closing CC-8 must not imply the heading census matches.
+
+### CC-9 — `/settings/communications`: CLOSED, and the census had the route wrong
+
+Two claims were in the row. Both are wrong as stated, one in a way that mattered:
+
+1. The reference does **not** serve this surface at `/settings/emails`. That path answers the reference's
+   own not-found card. The route the reference actually serves is `/settings/communications`, which is
+   what the port already had in its enum.
+2. The port fell through to Profile not because the slug was unknown but because the section was gated
+   behind `PermissionFlag::ConnectedAccounts`, which the reference account does **not** hold
+   (`cc4-9/perm-flags-compare.py`: the reference's `currentUserWorkspace.permissionFlags` carries no
+   `CONNECTED_ACCOUNTS` entry and every messaging client-config boolean is false on both surfaces).
+   Upstream gates this section on nothing at all, so the gate is gone
+   (`access_context.rs:311-316`) and the pin set now asserts the ungated shape: slug resolves,
+   no-permission-payload still renders, a `DATA_MODEL`-only account still renders, and the nav's
+   `Workspace` group carries the entry (`the_communication_section_needs_no_connected_accounts_flag`,
+   `section_gating_keeps_profile_experience_communication_and_community_open`,
+   `settings_nav_groups_render_in_reference_order`). Both flips bite: `f8-comm-flag`, `f9-comm-slug`
+   `rc=101`.
+
+Post-fix measurement (same selector, both sides, `sem-port.json` vs `sem-reference.json`): the port serves
+the route and renders the reference's five sections **in the reference's order** —
+`Channels, Sync, Blocklist, Tracking, Unsubscribe` on both sides. The title also matches as a *rule*, not
+as a string: both sides fall back to their brand title on this route (`'Nudge'` vs `'Twenty'`) while both
+set `'Profile - Settings'` on `/settings/profile`, which is the pair that proves the gate was the only
+problem. Surviving deltas that are not this row: the page `h1` (port has one, reference has none → CC-29)
+and `els 412` vs `1662` (the reference mounts its full settings shell plus its own DOM, so node count is
+not the contract). The row closes: the fall-through is gone and the section list matches two-sided.
+
+### Row operations
+
+| row | census claim | measured this round | state |
+| --- | --- | --- | --- |
+| CC-4 | port emits listbox/option roles | roles were already gone; the live delta was three combobox attributes on the input, plus an unexplained `aria 8 vs 10` at the aside level | **CLOSED for menu semantics**: input attributes dropped and the section `role=group` removed, both re-measured rendered (`sem-port.json`: 0 combobox attrs, 0 group nodes, reference 0) and flip-proven (`f5`/`f6`/`f7`/`g5` `rc=101`); the aside-level `aria 8 vs 10` is now accounted (6 default-state `aria-disabled` buttons); toolbar menu roles split out to CC-26 |
+| CC-5 | port opens an in-page dialog, reference navigates | the URL protocol is identical on both sides; the port opened from any cell; the reference's surface is not a dialog; the reference's name cell is an anchor | **CLOSED for the trigger → split**: row-centre and third-cell clicks no longer change the URL or mount a dialog (post-fix `els 658→658`, `dialogs 0→0`), flip-proven; panel semantics → CC-27; name anchor → CC-28 |
+| CC-6 | reference has no Add-New affordance | both render 4 "Add New" nodes at y 154/162; port is a `<button>`, reference a `div` chain | **CEILING (behaviour) + OPEN (element type)** — clicking the reference's affordance writes a row to a read-only host |
+| CC-7 | port caret `rgb(0,0,0)` vs reference `display-p3 0.2` | `caret == color` on every measured field on both sides; port rule was a token where the reference uses the element colour | **CLOSED** |
+| CC-8 | port `/home` title empty | port title was `'People'`; reference rule is `{view} - {object}` with a collapse case | **CLOSED** (fixed, flip-proven); heading element delta → CC-29 |
+| CC-9 | reference serves `/settings/emails`; port falls through | reference serves `/settings/communications`; port's fall-through was a permission gate the reference does not apply | **CLOSED** |
+
+### New rows opened by this measurement
+
+- **CC-26** — record-index toolbar menu roles: port emits 34 `menu`/`menuitem`/`menuitemradio` nodes under
+  `div.t-menu-root` (`front-ui/src/components/menu.rs:424`, `:469`); the reference emits `div[role=button]`
+  with `aria-haspopup=true` + `aria-controls`. Anchors `record_index.rs` toolbar, `view_picker`.
+- **CC-27** — record surface semantics: port `aside[role=dialog][aria-modal=true][aria-label="Record
+  details"]` (`side_panel.rs:704`, `:1058-1060`), `dialogs=1`; reference `dialogs=0`, labels
+  `Resize side panel` / `Expand record` / `Close side panel` only.
+- **CC-28** — record-name anchor: reference `<a href="/object/person/<id>?viewId=<uuid>">`; port has no
+  anchor for a record anywhere in the index.
+- **CC-29** — settings/index page heading structure: port renders `H1.settings-page-title` (and an `H1` on
+  the record index) where the reference renders no `h1` on the same routes.
+- **CC-30** — `/home` default view: the port resolves `/home` to `/objects/people`, the reference to
+  `/objects/probes?viewId=a95ab180-…`. Recorded, not scored: the default view is workspace data, and the
+  parity fixture's default differs from the reference workspace's, so a DOM-level fix here would be a
+  fixture change dressed as parity.
 <!-- END GENERATED ui-parity-diff -->

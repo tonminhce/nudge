@@ -176,13 +176,12 @@ fn clamp_panel_width(width: f64, viewport_width: f64) -> f64 {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct PanelEntry {
-    plural: String,
-    id: String,
+    path: String,
 }
 
 impl PanelEntry {
     fn route(&self) -> String {
-        format!("/objects/{}/{}", self.plural, self.id)
+        self.path.clone()
     }
 }
 
@@ -198,19 +197,44 @@ pub fn panel_overlay_route(list_route: &str, record_route: &str) -> String {
     format!("{list_route}?panel={}", encode_panel_path(record_route))
 }
 
-pub fn parse_panel_overlay(search: &str) -> Option<(String, String)> {
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PanelTarget {
+    pub path: String,
+    pub object_name: String,
+    pub id: String,
+}
+
+pub fn parse_panel_overlay(search: &str) -> Option<PanelTarget> {
     let value = search
         .split('&')
         .map(|part| part.trim_start_matches('?'))
         .find_map(|part| part.strip_prefix("panel="))?;
     let decoded = decode_panel_path(value);
     let mut parts = decoded.split('/').filter(|part| !part.is_empty());
-    match (parts.next(), parts.next(), parts.next(), parts.next()) {
-        (Some("objects"), Some(plural), Some(id), None) => {
-            Some((plural.to_string(), id.to_string()))
-        }
-        _ => None,
-    }
+    let route_kind = match parts.next() {
+        Some("objects") => "objects",
+        Some("object") => "object",
+        _ => return None,
+    };
+    let (Some(object_name), Some(id), None) = (parts.next(), parts.next(), parts.next()) else {
+        return None;
+    };
+    Some(PanelTarget {
+        path: format!("/{route_kind}/{object_name}/{id}"),
+        object_name: object_name.to_string(),
+        id: id.to_string(),
+    })
+}
+
+/// The panel value can spell the object with either name: the reference encodes the record route
+/// (`/object/person/<id>`) while the list route only knows the plural, so both spellings resolve.
+fn object_by_panel_name<'a>(
+    objects: &'a [ObjectMetadata],
+    name: &str,
+) -> Option<&'a ObjectMetadata> {
+    objects
+        .iter()
+        .find(|object| object.name_plural == name || object.name_singular == name)
 }
 
 pub fn list_search_without_panel(search: &str) -> String {
@@ -845,8 +869,8 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
     Effect::new(move |_| {
         let _ = metadata_cache.revision.get();
         let params = params.get();
-        let (plural, id) = match panel_overlay.get() {
-            Some((plural, id)) => (plural, id),
+        let (path, object_name, id) = match panel_overlay.get() {
+            Some(target) => (target.path, target.object_name, target.id),
             None => {
                 let plural = params.get("plural").unwrap_or_default();
                 let Some(id) = params.get("id").filter(|id| !id.is_empty()) else {
@@ -862,13 +886,10 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
                 if plural.is_empty() {
                     return;
                 }
-                (plural.to_string(), id)
+                (format!("/objects/{plural}/{id}"), plural.to_string(), id)
             }
         };
-        let entry = PanelEntry {
-            plural: plural.clone(),
-            id: id.clone(),
-        };
+        let entry = PanelEntry { path };
         let local = local_target.get_untracked();
         let from_browser = browser_navigation.get_untracked();
         history.update(|history| {
@@ -895,11 +916,9 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
         crate::app::spawn_scoped(async move {
             let result = async {
                 let metadata = metadata_cache.load(&token).await?;
-                let object = metadata
-                    .objects
-                    .into_iter()
-                    .find(|object| object.name_plural == plural)
-                    .ok_or_else(|| format!("Object '{plural}' was not found"))?;
+                let object = object_by_panel_name(&metadata.objects, &object_name)
+                    .cloned()
+                    .ok_or_else(|| format!("Object '{object_name}' was not found"))?;
                 let document = find_many_query(
                     &object,
                     FindManyArgs {
@@ -1112,12 +1131,20 @@ mod tests {
         );
         assert_eq!(
             parse_panel_overlay("?panel=%2Fobjects%2Fpeople%2Frecord-1"),
-            Some((String::from("people"), String::from("record-1"))),
+            Some(PanelTarget {
+                path: String::from("/objects/people/record-1"),
+                object_name: String::from("people"),
+                id: String::from("record-1"),
+            }),
             "the panel query must resolve back to the record target"
         );
         assert_eq!(
             parse_panel_overlay("?viewId=7&panel=%2Fobjects%2Fpeople%2Frecord-1"),
-            Some((String::from("people"), String::from("record-1"))),
+            Some(PanelTarget {
+                path: String::from("/objects/people/record-1"),
+                object_name: String::from("people"),
+                id: String::from("record-1"),
+            }),
             "the panel query must survive another query parameter"
         );
         assert_eq!(
@@ -1134,6 +1161,55 @@ mod tests {
             list_search_without_panel("?viewId=7&panel=%2Fobjects%2Fpeople%2Frecord-1"),
             String::from("?viewId=7"),
             "closing the panel must keep the other query parameters"
+        );
+    }
+
+    #[test]
+    fn the_reference_spells_the_panel_value_with_the_record_route() {
+        // Measured two-sided on /objects/people (parity/frontui/cc4-9/paird-{port,reference}.json): the
+        // reference keeps the index mounted and writes `?panel=%2Fobject%2Fperson%2F<id>` — the record's
+        // own singular show route — so that exact string is the target, not the list-shaped one.
+        let target = panel_overlay_route("/objects/people", "/object/person/record-1");
+        assert_eq!(
+            target, "/objects/people?panel=%2Fobject%2Fperson%2Frecord-1",
+            "the list route stays and the record route is percent-encoded into the panel query"
+        );
+        let search = target
+            .split_once('?')
+            .map(|(_, search)| search)
+            .unwrap_or_default();
+        assert_eq!(
+            parse_panel_overlay(search),
+            Some(PanelTarget {
+                path: String::from("/object/person/record-1"),
+                object_name: String::from("person"),
+                id: String::from("record-1"),
+            }),
+            "the singular panel value must decode back to the record route it came from"
+        );
+    }
+
+    #[test]
+    fn either_object_spelling_resolves_the_panel_record() {
+        let objects = vec![ObjectMetadata {
+            id: String::from("person"),
+            name_singular: String::from("person"),
+            name_plural: String::from("people"),
+            ..Default::default()
+        }];
+        assert_eq!(
+            object_by_panel_name(&objects, "person").map(|object| object.name_plural.clone()),
+            Some(String::from("people")),
+            "the reference's panel value names the object in its singular form"
+        );
+        assert_eq!(
+            object_by_panel_name(&objects, "people").map(|object| object.name_plural.clone()),
+            Some(String::from("people")),
+            "the list-shaped panel value the port already emits must keep resolving"
+        );
+        assert!(
+            object_by_panel_name(&objects, "companies").is_none(),
+            "an unknown object must still fail rather than open the wrong record"
         );
     }
 
@@ -1186,8 +1262,7 @@ mod tests {
 
     fn entry(id: &str) -> PanelEntry {
         PanelEntry {
-            plural: String::from("people"),
-            id: id.to_string(),
+            path: format!("/objects/people/{id}"),
         }
     }
 
@@ -1231,9 +1306,23 @@ mod tests {
     }
 
     #[test]
-    fn panel_routes_keep_plural_and_record_ids() {
-        let entry = entry("person-1");
-        assert_eq!(entry.route(), "/objects/people/person-1");
+    fn panel_history_navigates_to_the_record_route_it_was_opened_with() {
+        assert_eq!(
+            PanelEntry {
+                path: String::from("/objects/people/person-1"),
+            }
+            .route(),
+            "/objects/people/person-1",
+            "the list-shaped panel value stays a record route of the list"
+        );
+        assert_eq!(
+            PanelEntry {
+                path: String::from("/object/person/person-1"),
+            }
+            .route(),
+            "/object/person/person-1",
+            "the reference's singular panel value must not be rewritten into a plural route"
+        );
     }
 
     #[test]

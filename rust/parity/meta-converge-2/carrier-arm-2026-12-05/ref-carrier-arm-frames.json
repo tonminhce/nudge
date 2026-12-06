@@ -1,0 +1,795 @@
+{
+ "censusAfter": {
+  "loginTokenMethod": "ERR:psql: error: connection to server on socket \"/run/postgresql/.s.PGSQL.5432\" fail",
+  "user": "ERR:psql: error: connection to server on socket \"/run/postgresql/.s.PGSQL.5432\" fail",
+  "userAccountMFAEnrollments": "ERR:psql: error: connection to server on socket \"/run/postgresql/.s.PGSQL.5432\" fail",
+  "workspace": "ERR:psql: error: connection to server on socket \"/run/postgresql/.s.PGSQL.5432\" fail",
+  "workspaceMember": "ERR:psql: error: connection to server on socket \"/run/postgresql/.s.PGSQL.5432\" fail"
+ },
+ "censusBefore": {
+  "loginTokenMethod": "ERR:psql: error: connection to server on socket \"/run/postgresql/.s.PGSQL.5432\" fail",
+  "user": "ERR:psql: error: connection to server on socket \"/run/postgresql/.s.PGSQL.5432\" fail",
+  "userAccountMFAEnrollments": "ERR:psql: error: connection to server on socket \"/run/postgresql/.s.PGSQL.5432\" fail",
+  "workspace": "ERR:psql: error: connection to server on socket \"/run/postgresql/.s.PGSQL.5432\" fail",
+  "workspaceMember": "ERR:psql: error: connection to server on socket \"/run/postgresql/.s.PGSQL.5432\" fail"
+ },
+ "host": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "legs": {
+  "activateWorkspace": {
+   "argShapeProbe": {
+    "answer": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 30,
+         "line": 1
+        }
+       ],
+       "message": "Unknown argument \"bogusArgumentName\" on field \"Mutation.activateWorkspace\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 12,
+         "line": 1
+        }
+       ],
+       "message": "Field \"activateWorkspace\" argument \"data\" of type \"ActivateWorkspaceInput!\" is required, but it was not provided."
+      }
+     ]
+    },
+    "document": "mutation { activateWorkspace(bogusArgumentName: \"x\") { __typename } }",
+    "http": 200
+   },
+   "fieldShapeProbe": {
+    "answer": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 38,
+         "line": 1
+        }
+       ],
+       "message": "Field \"workspaceId\" is not defined by type \"ActivateWorkspaceInput\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 95,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"notARealField\" on type \"Workspace\"."
+      }
+     ]
+    },
+    "document": "mutation { activateWorkspace(data: { workspaceId: \"00000000-0000-4000-8000-000000000000\" }) { notARealField } }",
+    "http": 200
+   },
+   "noToken": {
+    "answer": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 38,
+         "line": 1
+        }
+       ],
+       "message": "Field \"workspaceId\" is not defined by type \"ActivateWorkspaceInput\"."
+      }
+     ]
+    },
+    "http": 200,
+    "setCookie": null
+   },
+   "token": {
+    "answer": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 38,
+         "line": 1
+        }
+       ],
+       "message": "Field \"workspaceId\" is not defined by type \"ActivateWorkspaceInput\"."
+      }
+     ]
+    },
+    "error": {
+     "data": null,
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "hasData": false,
+     "message": "Field \"workspaceId\" is not defined by type \"ActivateWorkspaceInput\"."
+    },
+    "http": 200,
+    "setCookie": null
+   }
+  },
+  "findWorkspaceInvitations": {
+   "argShapeProbe": {
+    "answer": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 34,
+         "line": 1
+        }
+       ],
+       "message": "Unknown argument \"bogusArgumentName\" on field \"Query.findWorkspaceInvitations\"."
+      }
+     ]
+    },
+    "document": "query { findWorkspaceInvitations(bogusArgumentName: \"x\") { __typename } }",
+    "http": 200
+   },
+   "fieldShapeProbe": {
+    "answer": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 36,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"notARealField\" on type \"WorkspaceInvitation\"."
+      }
+     ]
+    },
+    "document": "query { findWorkspaceInvitations { notARealField } }",
+    "http": 200
+   },
+   "noToken": {
+    "answer": {
+     "data": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "UNAUTHENTICATED",
+        "subCode": "UNAUTHENTICATED",
+        "userFriendlyMessage": "You must be authenticated to perform this action."
+       },
+       "message": "Missing authentication token"
+      }
+     ]
+    },
+    "http": 200,
+    "setCookie": null
+   },
+   "successFrame": {
+    "answer": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 45,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"status\" on type \"WorkspaceInvitation\"."
+      }
+     ]
+    },
+    "document": "query { findWorkspaceInvitations { id email status expiresAt roleId } }",
+    "http": 200,
+    "setCookie": null
+   },
+   "token": {
+    "answer": {
+     "data": {
+      "findWorkspaceInvitations": [
+       {
+        "id": "b9968e56-004c-4e75-9237-e9f8e9e5c34d"
+       }
+      ]
+     }
+    },
+    "error": null,
+    "http": 200,
+    "setCookie": null
+   }
+  },
+  "generateTwoFactorAuthenticationBackupCodes": {
+   "argShapeProbe": {
+    "answer": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 55,
+         "line": 1
+        }
+       ],
+       "message": "Unknown argument \"bogusArgumentName\" on field \"Mutation.generateTwoFactorAuthenticationBackupCodes\"."
+      }
+     ]
+    },
+    "document": "mutation { generateTwoFactorAuthenticationBackupCodes(bogusArgumentName: \"x\") { __typename } }",
+    "http": 200
+   },
+   "fieldShapeProbe": {
+    "answer": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 72,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"notARealField\" on type \"TwoFactorAuthenticationBackupCodes\"."
+      }
+     ]
+    },
+    "document": "mutation { generateTwoFactorAuthenticationBackupCodes(otp: \"000000\") { notARealField } }",
+    "http": 200
+   },
+   "noToken": {
+    "answer": {
+     "data": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "UNAUTHENTICATED",
+        "subCode": "UNAUTHENTICATED",
+        "userFriendlyMessage": "You must be authenticated to perform this action."
+       },
+       "message": "Missing authentication token"
+      }
+     ]
+    },
+    "http": 200,
+    "setCookie": null
+   },
+   "token": {
+    "answer": {
+     "data": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "BAD_USER_INPUT",
+        "subCode": "STEP_UP_AUTHENTICATION_REQUIRED",
+        "userFriendlyMessage": "Set up two-factor authentication before generating backup codes."
+       },
+       "message": "Two-factor authentication must be enabled in the current workspace for this action"
+      }
+     ]
+    },
+    "error": {
+     "data": null,
+     "extensions": {
+      "code": "BAD_USER_INPUT",
+      "subCode": "STEP_UP_AUTHENTICATION_REQUIRED",
+      "userFriendlyMessage": "Set up two-factor authentication before generating backup codes."
+     },
+     "hasData": true,
+     "message": "Two-factor authentication must be enabled in the current workspace for this action"
+    },
+    "http": 200,
+    "setCookie": null
+   }
+  },
+  "generateTwoFactorAuthenticationRecoveryCode": {
+   "argShapeProbe": {
+    "answer": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 56,
+         "line": 1
+        }
+       ],
+       "message": "Unknown argument \"bogusArgumentName\" on field \"Mutation.generateTwoFactorAuthenticationRecoveryCode\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 12,
+         "line": 1
+        }
+       ],
+       "message": "Field \"generateTwoFactorAuthenticationRecoveryCode\" argument \"userId\" of type \"UUID!\" is required, but it was not provided."
+      }
+     ]
+    },
+    "document": "mutation { generateTwoFactorAuthenticationRecoveryCode(bogusArgumentName: \"x\") { __typename } }",
+    "http": 200
+   },
+   "fieldShapeProbe": {
+    "answer": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 120,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"notARealField\" on type \"TwoFactorAuthenticationRecoveryCode\"."
+      }
+     ]
+    },
+    "document": "mutation { generateTwoFactorAuthenticationRecoveryCode(userId: \"00000000-0000-4000-8000-000000000000\" otp: \"000000\") { notARealField } }",
+    "http": 200
+   },
+   "noToken": {
+    "answer": {
+     "data": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "UNAUTHENTICATED",
+        "subCode": "UNAUTHENTICATED",
+        "userFriendlyMessage": "You must be authenticated to perform this action."
+       },
+       "message": "Missing authentication token"
+      }
+     ]
+    },
+    "http": 200,
+    "setCookie": null
+   },
+   "token": {
+    "answer": {
+     "data": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "BAD_USER_INPUT",
+        "subCode": "STEP_UP_AUTHENTICATION_REQUIRED",
+        "userFriendlyMessage": "Set up two-factor authentication on your own account before generating a recovery code."
+       },
+       "message": "Two-factor authentication must be enabled in the current workspace for this action"
+      }
+     ]
+    },
+    "error": {
+     "data": null,
+     "extensions": {
+      "code": "BAD_USER_INPUT",
+      "subCode": "STEP_UP_AUTHENTICATION_REQUIRED",
+      "userFriendlyMessage": "Set up two-factor authentication on your own account before generating a recovery code."
+     },
+     "hasData": true,
+     "message": "Two-factor authentication must be enabled in the current workspace for this action"
+    },
+    "http": 200,
+    "setCookie": null
+   }
+  },
+  "impersonate": {
+   "argShapeProbe": {
+    "answer": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 24,
+         "line": 1
+        }
+       ],
+       "message": "Unknown argument \"bogusArgumentName\" on field \"Mutation.impersonate\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 12,
+         "line": 1
+        }
+       ],
+       "message": "Field \"impersonate\" argument \"userId\" of type \"UUID!\" is required, but it was not provided."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 12,
+         "line": 1
+        }
+       ],
+       "message": "Field \"impersonate\" argument \"workspaceId\" of type \"UUID!\" is required, but it was not provided."
+      }
+     ]
+    },
+    "document": "mutation { impersonate(bogusArgumentName: \"x\") { __typename } }",
+    "http": 200
+   },
+   "fieldShapeProbe": {
+    "answer": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 24,
+         "line": 1
+        }
+       ],
+       "message": "Unknown argument \"input\" on field \"Mutation.impersonate\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 85,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"notARealField\" on type \"Impersonate\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 12,
+         "line": 1
+        }
+       ],
+       "message": "Field \"impersonate\" argument \"userId\" of type \"UUID!\" is required, but it was not provided."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 12,
+         "line": 1
+        }
+       ],
+       "message": "Field \"impersonate\" argument \"workspaceId\" of type \"UUID!\" is required, but it was not provided."
+      }
+     ]
+    },
+    "document": "mutation { impersonate(input: { userId: \"00000000-0000-4000-8000-000000000000\" }) { notARealField } }",
+    "http": 200
+   },
+   "noToken": {
+    "answer": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 24,
+         "line": 1
+        }
+       ],
+       "message": "Unknown argument \"input\" on field \"Mutation.impersonate\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 12,
+         "line": 1
+        }
+       ],
+       "message": "Field \"impersonate\" argument \"userId\" of type \"UUID!\" is required, but it was not provided."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 12,
+         "line": 1
+        }
+       ],
+       "message": "Field \"impersonate\" argument \"workspaceId\" of type \"UUID!\" is required, but it was not provided."
+      }
+     ]
+    },
+    "http": 200,
+    "setCookie": null
+   },
+   "token": {
+    "answer": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 24,
+         "line": 1
+        }
+       ],
+       "message": "Unknown argument \"input\" on field \"Mutation.impersonate\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 12,
+         "line": 1
+        }
+       ],
+       "message": "Field \"impersonate\" argument \"userId\" of type \"UUID!\" is required, but it was not provided."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 12,
+         "line": 1
+        }
+       ],
+       "message": "Field \"impersonate\" argument \"workspaceId\" of type \"UUID!\" is required, but it was not provided."
+      }
+     ]
+    },
+    "error": {
+     "data": null,
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "hasData": false,
+     "message": "Unknown argument \"input\" on field \"Mutation.impersonate\"."
+    },
+    "http": 200,
+    "setCookie": null
+   }
+  },
+  "stopImpersonation": {
+   "argShapeProbe": {
+    "answer": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 30,
+         "line": 1
+        }
+       ],
+       "message": "Unknown argument \"bogusArgumentName\" on field \"Mutation.stopImpersonation\"."
+      }
+     ]
+    },
+    "document": "mutation { stopImpersonation(bogusArgumentName: \"x\") { __typename } }",
+    "http": 200
+   },
+   "fieldShapeProbe": {
+    "answer": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 32,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"notARealField\" on type \"StopImpersonation\"."
+      }
+     ]
+    },
+    "document": "mutation { stopImpersonation { notARealField } }",
+    "http": 200
+   },
+   "noToken": {
+    "answer": {
+     "data": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "UNAUTHENTICATED",
+        "subCode": "UNAUTHENTICATED",
+        "userFriendlyMessage": "You must be authenticated to perform this action."
+       },
+       "message": "Missing authentication token"
+      }
+     ]
+    },
+    "http": 200,
+    "setCookie": null
+   },
+   "token": {
+    "answer": {
+     "data": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "FORBIDDEN",
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": "You do not have permission to perform this action."
+       },
+       "message": "Not currently impersonating"
+      }
+     ]
+    },
+    "error": {
+     "data": null,
+     "extensions": {
+      "code": "FORBIDDEN",
+      "subCode": "FORBIDDEN_EXCEPTION",
+      "userFriendlyMessage": "You do not have permission to perform this action."
+     },
+     "hasData": true,
+     "message": "Not currently impersonating"
+    },
+    "http": 200,
+    "setCookie": null
+   }
+  },
+  "verifyTwoFactorAuthenticationMethodForAuthenticatedUser": {
+   "argShapeProbe": {
+    "answer": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 68,
+         "line": 1
+        }
+       ],
+       "message": "Unknown argument \"bogusArgumentName\" on field \"Mutation.verifyTwoFactorAuthenticationMethodForAuthenticatedUser\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 12,
+         "line": 1
+        }
+       ],
+       "message": "Field \"verifyTwoFactorAuthenticationMethodForAuthenticatedUser\" argument \"otp\" of type \"String!\" is required, but it was not provided."
+      }
+     ]
+    },
+    "document": "mutation { verifyTwoFactorAuthenticationMethodForAuthenticatedUser(bogusArgumentName: \"x\") { __typename } }",
+    "http": 200
+   },
+   "fieldShapeProbe": {
+    "answer": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 85,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"notARealField\" on type \"VerifyTwoFactorAuthenticationMethod\"."
+      }
+     ]
+    },
+    "document": "mutation { verifyTwoFactorAuthenticationMethodForAuthenticatedUser(otp: \"000000\") { notARealField } }",
+    "http": 200
+   },
+   "noToken": {
+    "answer": {
+     "data": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "UNAUTHENTICATED",
+        "subCode": "UNAUTHENTICATED",
+        "userFriendlyMessage": "You must be authenticated to perform this action."
+       },
+       "message": "Missing authentication token"
+      }
+     ]
+    },
+    "http": 200,
+    "setCookie": null
+   },
+   "token": {
+    "answer": {
+     "data": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "BAD_USER_INPUT",
+        "subCode": "INVALID_OTP",
+        "userFriendlyMessage": "Invalid verification code. Please try again."
+       },
+       "message": "Invalid OTP"
+      }
+     ]
+    },
+    "error": {
+     "data": null,
+     "extensions": {
+      "code": "BAD_USER_INPUT",
+      "subCode": "INVALID_OTP",
+      "userFriendlyMessage": "Invalid verification code. Please try again."
+     },
+     "hasData": true,
+     "message": "Invalid OTP"
+    },
+    "http": 200,
+    "setCookie": null
+   }
+  }
+ },
+ "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "writesOccurred": false
+}

@@ -1,0 +1,4 @@
+wrote rust/parity/dto-field-parity/dto-port-metadata-2026-12-06.json (432252 B)
+  capturedAt = "2026-12-06T03:21:08+0700"
+  metaExcluded = {"ops": 0, "args": 0, "registryTypes": 0, "registryFields": 0}
+  registryTypes = 263, empty-field entries = 2, ops = 477

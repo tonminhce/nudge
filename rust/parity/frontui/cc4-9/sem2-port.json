@@ -1,0 +1,1122 @@
+{
+  "origin": "http://127.0.0.1:3093",
+  "capturedAt": "2026-12-05T20:35:52.342Z",
+  "theme": "dark",
+  "pages": {
+    "/settings/communications": {
+      "body": {
+        "path": "/settings/communications",
+        "href": "http://127.0.0.1:3093/settings/communications",
+        "elCount": 315,
+        "top": [
+          "noscript|0",
+          "div|263",
+          "script|0",
+          "script|0",
+          "div|1",
+          "div|1"
+        ],
+        "dialogs": 0,
+        "recordAria": [],
+        "headings": [
+          "H1.settings-page-title Communication",
+          "H2.settings-section-title Channels",
+          "H2.settings-section-title Sync",
+          "H2.settings-section-title Blocklist",
+          "H2.settings-section-title Tracking",
+          "H2.settings-section-title Unsubscribe"
+        ],
+        "layers": [],
+        "inputs": [
+          {
+            "d": "input.leaf-switch-input",
+            "attrs": "class id type",
+            "caret": "rgb(255, 255, 255)",
+            "color": "rgb(255, 255, 255)",
+            "type": "checkbox",
+            "size": "1x1"
+          },
+          {
+            "d": "input.leaf-switch-input",
+            "attrs": "class id type",
+            "caret": "rgb(255, 255, 255)",
+            "color": "rgb(255, 255, 255)",
+            "type": "checkbox",
+            "size": "1x1"
+          },
+          {
+            "d": "input.leaf-switch-input",
+            "attrs": "class id type",
+            "caret": "rgb(255, 255, 255)",
+            "color": "rgb(255, 255, 255)",
+            "type": "checkbox",
+            "size": "1x1"
+          }
+        ],
+        "labels": [
+          "Sync Internal Emails",
+          "Include emails where all parti",
+          "Track opens",
+          "Count opens with an invisible ",
+          "Track link clicks",
+          "Count clicks by routing campai"
+        ],
+        "documentTitle": "Nudge"
+      },
+      "named": {
+        "word": "Communication",
+        "path": "/settings/communications",
+        "count": 3,
+        "hits": [
+          {
+            "tag": "span",
+            "cls": "settings-nav-item-label",
+            "role": null,
+            "vis": true,
+            "x": 269,
+            "y": 151,
+            "parent": "a.settings-nav-item"
+          },
+          {
+            "tag": "span",
+            "cls": "settings-breadcrumb-current",
+            "role": null,
+            "vis": true,
+            "x": 536,
+            "y": 16,
+            "parent": "nav.settings-breadcrumb[aria-label=Breadcrumb]"
+          },
+          {
+            "tag": "h1",
+            "cls": "settings-page-title",
+            "role": null,
+            "vis": true,
+            "x": 883,
+            "y": 16,
+            "parent": "header.settings-page-header"
+          }
+        ]
+      }
+    },
+    "/settings/profile": {
+      "body": {
+        "path": "/settings/profile",
+        "href": "http://127.0.0.1:3093/settings/profile",
+        "elCount": 193,
+        "top": [
+          "noscript|0",
+          "div|141",
+          "script|0",
+          "script|0",
+          "div|1",
+          "div|1"
+        ],
+        "dialogs": 0,
+        "recordAria": [],
+        "headings": [
+          "H1.settings-page-title Profile"
+        ],
+        "layers": [],
+        "inputs": [],
+        "labels": [],
+        "documentTitle": "Profile - Settings"
+      },
+      "named": {
+        "word": "Communication",
+        "path": "/settings/profile",
+        "count": 1,
+        "hits": [
+          {
+            "tag": "span",
+            "cls": "settings-nav-item-label",
+            "role": null,
+            "vis": true,
+            "x": 269,
+            "y": 151,
+            "parent": "a.settings-nav-item"
+          }
+        ]
+      }
+    },
+    "/home": {
+      "body": {
+        "path": "/objects/people",
+        "href": "http://127.0.0.1:3093/objects/people",
+        "elCount": 250,
+        "top": [
+          "noscript|0",
+          "div|194",
+          "script|0",
+          "script|0",
+          "div|1",
+          "div|1",
+          "div|1",
+          "div|1"
+        ],
+        "dialogs": 0,
+        "recordAria": [],
+        "headings": [
+          "H1. people"
+        ],
+        "layers": [],
+        "inputs": [],
+        "labels": [],
+        "documentTitle": "Nudge"
+      },
+      "named": {
+        "word": "Communication",
+        "path": "/objects/people",
+        "count": 0,
+        "hits": []
+      }
+    }
+  },
+  "clicks": {
+    "name-cell": {
+      "before": {
+        "elCount": 250,
+        "top": [
+          "noscript|0",
+          "div|194",
+          "script|0",
+          "script|0",
+          "div|1",
+          "div|1",
+          "div|1",
+          "div|1"
+        ],
+        "dialogs": 0,
+        "path": "/objects/people",
+        "layers": []
+      },
+      "probe": {
+        "found": false,
+        "selector": ".record-table-cell-display",
+        "matches": 0
+      }
+    },
+    "row-centre": {
+      "before": {
+        "elCount": 250,
+        "top": [
+          "noscript|0",
+          "div|194",
+          "script|0",
+          "script|0",
+          "div|1",
+          "div|1",
+          "div|1",
+          "div|1"
+        ],
+        "dialogs": 0,
+        "path": "/objects/people",
+        "layers": []
+      },
+      "probe": {
+        "found": false,
+        "selector": "[data-testid^=\"row-id-\"]",
+        "matches": 0
+      }
+    },
+    "third-cell": {
+      "before": {
+        "elCount": 250,
+        "top": [
+          "noscript|0",
+          "div|194",
+          "script|0",
+          "script|0",
+          "div|1",
+          "div|1",
+          "div|1",
+          "div|1"
+        ],
+        "dialogs": 0,
+        "path": "/objects/people",
+        "layers": []
+      },
+      "probe": {
+        "found": false,
+        "selector": "[data-testid=\"editable-cell-display-mode\"]",
+        "matches": 0
+      }
+    }
+  },
+  "menu": {
+    "opened": {
+      "found": true,
+      "path": "/objects/people",
+      "levels": [
+        {
+          "depth": 1,
+          "d": "header.command-menu-search",
+          "pos": "relative",
+          "n": 9,
+          "rect": {
+            "x": 1041,
+            "y": 0,
+            "w": 399,
+            "h": 48
+          },
+          "ariaChildren": 3
+        },
+        {
+          "depth": 2,
+          "d": "aside.command-menu-panel",
+          "pos": "fixed",
+          "n": 45,
+          "rect": {
+            "x": 1040,
+            "y": 0,
+            "w": 400,
+            "h": 900
+          },
+          "ariaChildren": 5
+        },
+        {
+          "depth": 3,
+          "d": "div.command-menu-backdrop",
+          "pos": "fixed",
+          "n": 46,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "ariaChildren": 5
+        },
+        {
+          "depth": 4,
+          "d": "div",
+          "pos": "static",
+          "n": 47,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "ariaChildren": 5
+        }
+      ],
+      "roots": {
+        "parent": {
+          "root": "header.command-menu-search",
+          "attrs": "class",
+          "aria": "",
+          "n": 9,
+          "rect": {
+            "x": 1041,
+            "y": 0,
+            "w": 399,
+            "h": 48
+          },
+          "roleCounts": {
+            "input": 1,
+            "button": 2,
+            "svg": 2,
+            "path": 3,
+            "span": 1
+          },
+          "ariaNodes": [
+            {
+              "d": "input.command-menu-input[aria-label=Search]",
+              "a": "aria-label=Search",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "button.command-menu-filter[aria-label=Filter by object type]",
+              "a": "aria-expanded=false aria-haspopup=dialog aria-label=Filter by object type",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "button.app-icon-button.command-menu-close[aria-label=Close side panel]",
+              "a": "aria-label=Close side panel",
+              "t": "",
+              "vis": true
+            }
+          ]
+        },
+        "farFixed": {
+          "root": "div.command-menu-backdrop",
+          "attrs": "class data-state",
+          "aria": "",
+          "n": 46,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "roleCounts": {
+            "aside": 1,
+            "header": 1,
+            "input": 1,
+            "button": 5,
+            "svg": 5,
+            "path": 11,
+            "span": 17,
+            "div": 3,
+            "div[role=alert]": 1,
+            "div[role=group]": 1
+          },
+          "ariaNodes": [
+            {
+              "d": "input.command-menu-input[aria-label=Search]",
+              "a": "aria-label=Search",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "button.command-menu-filter[aria-label=Filter by object type]",
+              "a": "aria-expanded=false aria-haspopup=dialog aria-label=Filter by object type",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "button.app-icon-button.command-menu-close[aria-label=Close side panel]",
+              "a": "aria-label=Close side panel",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.record-error[role=alert]",
+              "a": "role=alert",
+              "t": "graphql returned 1 err",
+              "vis": true
+            },
+            {
+              "d": "div.command-menu-section[role=group][aria-label=Workspace]",
+              "a": "aria-label=Workspace role=group",
+              "t": "WorkspaceWorkflowsOpen",
+              "vis": true
+            }
+          ]
+        },
+        "portal": {
+          "root": "div",
+          "attrs": "",
+          "aria": "",
+          "n": 47,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "roleCounts": {
+            "div": 4,
+            "aside": 1,
+            "header": 1,
+            "input": 1,
+            "button": 5,
+            "svg": 5,
+            "path": 11,
+            "span": 17,
+            "div[role=alert]": 1,
+            "div[role=group]": 1
+          },
+          "ariaNodes": [
+            {
+              "d": "input.command-menu-input[aria-label=Search]",
+              "a": "aria-label=Search",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "button.command-menu-filter[aria-label=Filter by object type]",
+              "a": "aria-expanded=false aria-haspopup=dialog aria-label=Filter by object type",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "button.app-icon-button.command-menu-close[aria-label=Close side panel]",
+              "a": "aria-label=Close side panel",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.record-error[role=alert]",
+              "a": "role=alert",
+              "t": "graphql returned 1 err",
+              "vis": true
+            },
+            {
+              "d": "div.command-menu-section[role=group][aria-label=Workspace]",
+              "a": "aria-label=Workspace role=group",
+              "t": "WorkspaceWorkflowsOpen",
+              "vis": true
+            }
+          ]
+        },
+        "aside": {
+          "root": "aside.command-menu-panel",
+          "attrs": "class data-click-outside-id data-state data-testid",
+          "aria": "",
+          "n": 45,
+          "rect": {
+            "x": 1040,
+            "y": 0,
+            "w": 400,
+            "h": 900
+          },
+          "roleCounts": {
+            "header": 1,
+            "input": 1,
+            "button": 5,
+            "svg": 5,
+            "path": 11,
+            "span": 17,
+            "div": 3,
+            "div[role=alert]": 1,
+            "div[role=group]": 1
+          },
+          "ariaNodes": [
+            {
+              "d": "input.command-menu-input[aria-label=Search]",
+              "a": "aria-label=Search",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "button.command-menu-filter[aria-label=Filter by object type]",
+              "a": "aria-expanded=false aria-haspopup=dialog aria-label=Filter by object type",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "button.app-icon-button.command-menu-close[aria-label=Close side panel]",
+              "a": "aria-label=Close side panel",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.record-error[role=alert]",
+              "a": "role=alert",
+              "t": "graphql returned 1 err",
+              "vis": true
+            },
+            {
+              "d": "div.command-menu-section[role=group][aria-label=Workspace]",
+              "a": "aria-label=Workspace role=group",
+              "t": "WorkspaceWorkflowsOpen",
+              "vis": true
+            }
+          ]
+        }
+      },
+      "input": {
+        "d": "input.command-menu-input[aria-label=Search]",
+        "attrs": "aria-label class data-testid placeholder type",
+        "aria": "aria-label=Search",
+        "caret": "color(display-p3 0.922 0.922 0.922)",
+        "color": "color(display-p3 0.922 0.922 0.922)",
+        "value": "",
+        "parentId": "header.command-menu-search"
+      }
+    },
+    "typed": {
+      "found": true,
+      "path": "/objects/people",
+      "levels": [
+        {
+          "depth": 1,
+          "d": "header.command-menu-search",
+          "pos": "relative",
+          "n": 9,
+          "rect": {
+            "x": 1041,
+            "y": 0,
+            "w": 399,
+            "h": 48
+          },
+          "ariaChildren": 3
+        },
+        {
+          "depth": 2,
+          "d": "aside.command-menu-panel",
+          "pos": "fixed",
+          "n": 14,
+          "rect": {
+            "x": 1040,
+            "y": 0,
+            "w": 400,
+            "h": 900
+          },
+          "ariaChildren": 4
+        },
+        {
+          "depth": 3,
+          "d": "div.command-menu-backdrop",
+          "pos": "fixed",
+          "n": 15,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "ariaChildren": 4
+        },
+        {
+          "depth": 4,
+          "d": "div",
+          "pos": "static",
+          "n": 16,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "ariaChildren": 4
+        }
+      ],
+      "roots": {
+        "parent": {
+          "root": "header.command-menu-search",
+          "attrs": "class",
+          "aria": "",
+          "n": 9,
+          "rect": {
+            "x": 1041,
+            "y": 0,
+            "w": 399,
+            "h": 48
+          },
+          "roleCounts": {
+            "input": 1,
+            "button": 2,
+            "svg": 2,
+            "path": 3,
+            "span": 1
+          },
+          "ariaNodes": [
+            {
+              "d": "input.command-menu-input[aria-label=Search]",
+              "a": "aria-label=Search",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "button.command-menu-filter[aria-label=Filter by object type]",
+              "a": "aria-expanded=false aria-haspopup=dialog aria-label=Filter by object type",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "button.app-icon-button.command-menu-close[aria-label=Close side panel]",
+              "a": "aria-label=Close side panel",
+              "t": "",
+              "vis": true
+            }
+          ]
+        },
+        "farFixed": {
+          "root": "div.command-menu-backdrop",
+          "attrs": "class data-state",
+          "aria": "",
+          "n": 15,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "roleCounts": {
+            "aside": 1,
+            "header": 1,
+            "input": 1,
+            "button": 2,
+            "svg": 2,
+            "path": 3,
+            "span": 1,
+            "div": 3,
+            "div[role=alert]": 1
+          },
+          "ariaNodes": [
+            {
+              "d": "input.command-menu-input[aria-label=Search]",
+              "a": "aria-label=Search",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "button.command-menu-filter[aria-label=Filter by object type]",
+              "a": "aria-expanded=false aria-haspopup=dialog aria-label=Filter by object type",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "button.app-icon-button.command-menu-close[aria-label=Close side panel]",
+              "a": "aria-label=Close side panel",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.record-error[role=alert]",
+              "a": "role=alert",
+              "t": "graphql returned 1 err",
+              "vis": true
+            }
+          ]
+        },
+        "portal": {
+          "root": "div",
+          "attrs": "",
+          "aria": "",
+          "n": 16,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "roleCounts": {
+            "div": 4,
+            "aside": 1,
+            "header": 1,
+            "input": 1,
+            "button": 2,
+            "svg": 2,
+            "path": 3,
+            "span": 1,
+            "div[role=alert]": 1
+          },
+          "ariaNodes": [
+            {
+              "d": "input.command-menu-input[aria-label=Search]",
+              "a": "aria-label=Search",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "button.command-menu-filter[aria-label=Filter by object type]",
+              "a": "aria-expanded=false aria-haspopup=dialog aria-label=Filter by object type",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "button.app-icon-button.command-menu-close[aria-label=Close side panel]",
+              "a": "aria-label=Close side panel",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.record-error[role=alert]",
+              "a": "role=alert",
+              "t": "graphql returned 1 err",
+              "vis": true
+            }
+          ]
+        },
+        "aside": {
+          "root": "aside.command-menu-panel",
+          "attrs": "class data-click-outside-id data-state data-testid",
+          "aria": "",
+          "n": 14,
+          "rect": {
+            "x": 1040,
+            "y": 0,
+            "w": 400,
+            "h": 900
+          },
+          "roleCounts": {
+            "header": 1,
+            "input": 1,
+            "button": 2,
+            "svg": 2,
+            "path": 3,
+            "span": 1,
+            "div": 3,
+            "div[role=alert]": 1
+          },
+          "ariaNodes": [
+            {
+              "d": "input.command-menu-input[aria-label=Search]",
+              "a": "aria-label=Search",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "button.command-menu-filter[aria-label=Filter by object type]",
+              "a": "aria-expanded=false aria-haspopup=dialog aria-label=Filter by object type",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "button.app-icon-button.command-menu-close[aria-label=Close side panel]",
+              "a": "aria-label=Close side panel",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.record-error[role=alert]",
+              "a": "role=alert",
+              "t": "graphql returned 1 err",
+              "vis": true
+            }
+          ]
+        }
+      },
+      "input": {
+        "d": "input.command-menu-input[aria-label=Search]",
+        "attrs": "aria-label class data-testid placeholder type",
+        "aria": "aria-label=Search",
+        "caret": "color(display-p3 0.922 0.922 0.922)",
+        "color": "color(display-p3 0.922 0.922 0.922)",
+        "value": "bob",
+        "parentId": "header.command-menu-search"
+      }
+    }
+  },
+  "toolbar": {
+    "path": "/objects/people",
+    "rows": [
+      {
+        "tag": "button",
+        "role": null,
+        "text": "Home",
+        "cls": "drawer-tab.is-active",
+        "cursor": "pointer",
+        "x": 8,
+        "y": 54,
+        "aria": "aria-current=true aria-label=Home",
+        "testid": null
+      },
+      {
+        "tag": "button",
+        "role": null,
+        "text": "Settings",
+        "cls": "drawer-tab",
+        "cursor": "pointer",
+        "x": 79,
+        "y": 54,
+        "aria": "aria-label=Settings",
+        "testid": null
+      },
+      {
+        "tag": "button",
+        "role": null,
+        "text": "All people· 0",
+        "cls": "view-picker-trigger",
+        "cursor": "pointer",
+        "x": 233,
+        "y": 56,
+        "aria": "aria-expanded=false",
+        "testid": null
+      },
+      {
+        "tag": "button",
+        "role": null,
+        "text": "Filter",
+        "cls": "t-popover-trigger",
+        "cursor": "pointer",
+        "x": 1270,
+        "y": 56,
+        "aria": "aria-expanded=false aria-haspopup=dialog",
+        "testid": null
+      },
+      {
+        "tag": "button",
+        "role": null,
+        "text": "Sort",
+        "cls": "t-popover-trigger",
+        "cursor": "pointer",
+        "x": 1321,
+        "y": 56,
+        "aria": "aria-expanded=false aria-haspopup=dialog",
+        "testid": null
+      },
+      {
+        "tag": "button",
+        "role": null,
+        "text": "Options",
+        "cls": "record-index-toolbar-button",
+        "cursor": "pointer",
+        "x": 1366,
+        "y": 56,
+        "aria": "aria-expanded=false",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "",
+        "cls": "drawer-tab-icon",
+        "cursor": "pointer",
+        "x": 14,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "svg",
+        "role": null,
+        "text": "",
+        "cls": "tabler-icon.tabler-icon-home",
+        "cursor": "pointer",
+        "x": 14,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "Home",
+        "cls": "drawer-tab-label",
+        "cursor": "pointer",
+        "x": 34,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "",
+        "cls": "drawer-tab-icon",
+        "cursor": "pointer",
+        "x": 85,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "svg",
+        "role": null,
+        "text": "",
+        "cls": "tabler-icon.tabler-icon-settings",
+        "cursor": "pointer",
+        "x": 85,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "svg",
+        "role": null,
+        "text": "",
+        "cls": "tabler-icon.tabler-icon-table",
+        "cursor": "pointer",
+        "x": 237,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "All people",
+        "cls": "view-picker-name",
+        "cursor": "pointer",
+        "x": 257,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "All people",
+        "cls": "",
+        "cursor": "pointer",
+        "x": 257,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "· 0",
+        "cls": "view-picker-count",
+        "cursor": "pointer",
+        "x": 323,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "Filter",
+        "cls": "record-index-toolbar-button-label",
+        "cursor": "pointer",
+        "x": 1279,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "Sort",
+        "cls": "record-sort-trigger-label",
+        "cursor": "pointer",
+        "x": 1330,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "Options",
+        "cls": "record-index-toolbar-button-label",
+        "cursor": "pointer",
+        "x": 1375,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "svg",
+        "role": null,
+        "text": "",
+        "cls": "tabler-icon.tabler-icon-chevron-down",
+        "cursor": "pointer",
+        "x": 343,
+        "y": 61,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "path",
+        "role": null,
+        "text": "",
+        "cls": "",
+        "cursor": "pointer",
+        "x": 16,
+        "y": 62,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "path",
+        "role": null,
+        "text": "",
+        "cls": "",
+        "cursor": "pointer",
+        "x": 87,
+        "y": 62,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "path",
+        "role": null,
+        "text": "",
+        "cls": "",
+        "cursor": "pointer",
+        "x": 239,
+        "y": 62,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "path",
+        "role": null,
+        "text": "",
+        "cls": "",
+        "cursor": "pointer",
+        "x": 91,
+        "y": 66,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "path",
+        "role": null,
+        "text": "",
+        "cls": "",
+        "cursor": "pointer",
+        "x": 346,
+        "y": 66,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "path",
+        "role": null,
+        "text": "",
+        "cls": "",
+        "cursor": "pointer",
+        "x": 17,
+        "y": 68,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "path",
+        "role": null,
+        "text": "",
+        "cls": "",
+        "cursor": "pointer",
+        "x": 20,
+        "y": 68,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "button",
+        "role": null,
+        "text": "Edit navigation",
+        "cls": "drawer-section-action",
+        "cursor": "pointer",
+        "x": 186,
+        "y": 98,
+        "aria": "aria-label=Edit navigation",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "",
+        "cls": "drawer-button-icon",
+        "cursor": "pointer",
+        "x": 191,
+        "y": 103,
+        "aria": "aria-hidden=true",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "",
+        "cls": "",
+        "cursor": "pointer",
+        "x": 191,
+        "y": 103,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "svg",
+        "role": null,
+        "text": "",
+        "cls": "tabler-icon.tabler-icon-tool",
+        "cursor": "pointer",
+        "x": 191,
+        "y": 103,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "path",
+        "role": null,
+        "text": "",
+        "cls": "",
+        "cursor": "pointer",
+        "x": 193,
+        "y": 105,
+        "aria": "",
+        "testid": null
+      }
+    ]
+  }
+}

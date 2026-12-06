@@ -1,10 +1,17 @@
 {
   "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
-  "capturedAt": "2026-12-05T17:00:40.184Z",
+  "capturedAt": "2026-12-05T21:02:27.682Z",
   "selector": "[class*=\"drag\"], [class*=\"handle\"], [data-dnd-sortable-handle], [aria-roledescription]",
   "surfaces": {
     "objects-people": {
       "ready": true,
+      "cssTokens": {
+        "lastLayerZ": "2147480000",
+        "maxZ": null,
+        "styleElements": 2559,
+        "lastLayerInStyleTags": [],
+        "toastZFromStyleTags": []
+      },
       "path": "/objects/people",
       "counts": {
         "dragSelectorHits": 12,
@@ -14,8 +21,12 @@
         "roleRows": 0,
         "tableCells": 44,
         "focusables": 52,
+        "focusablesReachable": 51,
         "explicitTabindex": 47,
-        "negativeTabindex": 3
+        "negativeTabindex": 3,
+        "negativeTabindexReachable": 3,
+        "menuNodes": 0,
+        "menuNodesReachable": 0
       },
       "dragTokens": {
         "record-index-container-gater-for-drag-select": 1,
@@ -31,6 +42,17 @@
         "span[tabindex=0]": 8,
         "div[tabindex=-1]": 1
       },
+      "reachableTabindexTally": {
+        "div[tabindex=0][role=button]": 26,
+        "button[tabindex=0]": 7,
+        "div[tabindex=0][role=separator]": 1,
+        "span[tabindex=0][role=checkbox]": 2,
+        "input[tabindex=-1]": 2,
+        "span[tabindex=0]": 8,
+        "div[tabindex=-1]": 1
+      },
+      "unreachableTabindexTally": {},
+      "gateTally": {},
       "searchButtons": [
         {
           "tag": "button",
@@ -135,6 +157,198 @@
           "pointerEvents": "auto"
         }
       },
+      "selectorCounts": {
+        "cellDrag": 0,
+        "anyDragClass": 4,
+        "anyHandleClass": 0,
+        "sortableHandleAttr": 7,
+        "draggableAttr": 2,
+        "gripRoledescription": 8,
+        "columnDragDropClass": 3,
+        "gaterAny": 1,
+        "gaterDragSelect": 1,
+        "gaterDragScroll": 0,
+        "recordHeaderCell": 0,
+        "anyHeaderCell": 12,
+        "anyTableCell": 44,
+        "thElement": 0,
+        "roleRow": 0,
+        "roleSeparator": 17,
+        "recordTitleKebab": 0,
+        "searchControls": 0,
+        "toastViewport": 0,
+        "focusables": 52,
+        "anyTabindex": 47,
+        "negativeTabindex": 3,
+        "zeroTabindex": 44
+      },
+      "selectorClasses": {
+        "cellDrag": [],
+        "anyDragClass": [
+          "record-index-container-gater-for-drag-select s6ifxqw",
+          "header-cell record-table-column-drag-and-drop s107y1s8",
+          "table-cell record-table-column-drag-and-drop s1e51d2w",
+          "record-table-column-drag-and-drop s1fq0cyi"
+        ],
+        "anyHandleClass": [],
+        "sortableHandleAttr": [
+          "s15hjodz",
+          "s15hjodz",
+          "s15hjodz",
+          "s15hjodz",
+          "s15hjodz",
+          "s15hjodz",
+          "s15hjodz"
+        ],
+        "draggableAttr": [
+          "navigation-drawer-item  ssah544",
+          "navigation-drawer-item  ssah544"
+        ],
+        "gripRoledescription": [
+          "s15hjodz",
+          "s15hjodz",
+          "s15hjodz",
+          "s15hjodz",
+          "s15hjodz",
+          "s15hjodz",
+          "s15hjodz",
+          "s1f5mhhy"
+        ],
+        "columnDragDropClass": [
+          "header-cell record-table-column-drag-and-drop s107y1s8",
+          "table-cell record-table-column-drag-and-drop s1e51d2w",
+          "record-table-column-drag-and-drop s1fq0cyi"
+        ],
+        "gaterAny": [
+          "record-index-container-gater-for-drag-select s6ifxqw"
+        ],
+        "gaterDragSelect": [
+          "record-index-container-gater-for-drag-select s6ifxqw"
+        ],
+        "gaterDragScroll": [],
+        "recordHeaderCell": [],
+        "anyHeaderCell": [
+          "header-cell record-table-column-drag-and-drop s107y1s8",
+          "header-cell record-table-column-checkbox szzho71",
+          "header-cell record-table-column-field-0 s1jglerr",
+          "header-cell record-table-column-field-1 s1jglerr",
+          "header-cell record-table-column-field-2 s1jglerr",
+          "header-cell record-table-column-field-3 s1jglerr",
+          "header-cell record-table-column-field-4 s1jglerr",
+          "header-cell record-table-column-field-5 s1jglerr",
+          "header-cell record-table-column-field-6 s1jglerr",
+          "header-cell record-table-column-field-7 s1jglerr",
+          "header-cell record-table-column-add-column-button sil5uss",
+          "header-cell record-table-column-last-empty-column s7gou53"
+        ],
+        "anyTableCell": [
+          "record-table-cell-content spk8ud6",
+          "record-table-cell-content spk8ud6",
+          "record-table-cell-content spk8ud6",
+          "record-table-cell-content spk8ud6",
+          "record-table-cell-content spk8ud6",
+          "record-table-cell-content spk8ud6",
+          "record-table-cell-content spk8ud6",
+          "record-table-cell-content spk8ud6",
+          "table-cell record-table-column-drag-and-drop s1e51d2w",
+          "table-cell record-table-column-checkbox s1e51d2w",
+          "table-cell-0-0 record-table-column-field-0 s1bg8n06",
+          "record-table-cell-content s1w973iz",
+          "record-table-cell-display s1efidhj",
+          "table-cell record-table-column-field-1 s1e51d2w"
+        ],
+        "thElement": [],
+        "roleRow": [],
+        "roleSeparator": [
+          "_area_y24an_1",
+          "cursor-col-resize s16amq26",
+          "cursor-col-resize s16amq26",
+          "cursor-col-resize s16amq26",
+          "cursor-col-resize s16amq26",
+          "cursor-col-resize s16amq26",
+          "cursor-col-resize s16amq26",
+          "cursor-col-resize s16amq26",
+          "cursor-col-resize s16amq26",
+          "cursor-col-resize s16amq26",
+          "cursor-col-resize s16amq26",
+          "cursor-col-resize s16amq26",
+          "cursor-col-resize s16amq26",
+          "cursor-col-resize s16amq26"
+        ],
+        "recordTitleKebab": [],
+        "searchControls": [],
+        "toastViewport": [],
+        "focusables": [
+          "s1jucczu",
+          "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+          "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+          "s1uu8zwp",
+          "s1uu8zwp",
+          "navigation-drawer-item  ssah544",
+          "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+          "navigation-drawer-item  ssah544",
+          "_area_y24an_1",
+          "_button_1tycy_1 _button_1qwl0_1",
+          "_button_1tycy_1 _button_k3e4y_1",
+          "_button_1tycy_1 _button_k3e4y_1",
+          "_button_1tycy_1 _button_k3e4y_1",
+          "_root_xrjjl_1 _sm_xrjjl_36 _solid_xrjjl_23 _square_xrjjl_47 _accent_xrjjl_58 _hoverable_xrjjl_76"
+        ],
+        "anyTabindex": [
+          "s1jucczu",
+          "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+          "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+          "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+          "_area_y24an_1",
+          "_button_1tycy_1 _button_1qwl0_1",
+          "_button_1tycy_1 _button_k3e4y_1",
+          "_button_1tycy_1 _button_k3e4y_1",
+          "_button_1tycy_1 _button_k3e4y_1",
+          "_root_xrjjl_1 _sm_xrjjl_36 _solid_xrjjl_23 _square_xrjjl_47 _accent_xrjjl_58 _hoverable_xrjjl_76",
+          "",
+          "",
+          "s1ahrbok",
+          "s15hjodz"
+        ],
+        "negativeTabindex": [
+          "",
+          "",
+          "_root_eheyl_1"
+        ],
+        "zeroTabindex": [
+          "s1jucczu",
+          "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+          "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+          "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+          "_area_y24an_1",
+          "_button_1tycy_1 _button_1qwl0_1",
+          "_button_1tycy_1 _button_k3e4y_1",
+          "_button_1tycy_1 _button_k3e4y_1",
+          "_button_1tycy_1 _button_k3e4y_1",
+          "_root_xrjjl_1 _sm_xrjjl_36 _solid_xrjjl_23 _square_xrjjl_47 _accent_xrjjl_58 _hoverable_xrjjl_76",
+          "",
+          "s1ahrbok",
+          "s15hjodz",
+          ""
+        ]
+      },
+      "gaterDump": [
+        {
+          "tag": "div",
+          "attrs": "class=\"record-index-container-gater-for-drag-select s6ifxqw\"",
+          "parentTag": "div",
+          "parentCls": "s1tjxzq8",
+          "children": 1,
+          "userSelect": "auto",
+          "cursor": "auto",
+          "position": "static",
+          "overflow": "visible",
+          "touchAction": "auto",
+          "pointerEvents": "auto",
+          "zIndex": "auto"
+        }
+      ],
+      "toastDump": [],
       "firstDrag": [
         {
           "tag": "div",
@@ -436,6 +650,13 @@
     },
     "settings-profile": {
       "ready": true,
+      "cssTokens": {
+        "lastLayerZ": "2147480000",
+        "maxZ": null,
+        "styleElements": 664,
+        "lastLayerInStyleTags": [],
+        "toastZFromStyleTags": []
+      },
       "path": "/settings/profile",
       "counts": {
         "dragSelectorHits": 0,
@@ -444,19 +665,33 @@
         "recordTableRowClass": 0,
         "roleRows": 0,
         "tableCells": 0,
-        "focusables": 1298,
-        "explicitTabindex": 1280,
-        "negativeTabindex": 1
+        "focusables": 1333,
+        "focusablesReachable": 1332,
+        "explicitTabindex": 1315,
+        "negativeTabindex": 1,
+        "negativeTabindexReachable": 1,
+        "menuNodes": 0,
+        "menuNodesReachable": 0
       },
       "dragTokens": {},
       "tabindexTally": {
         "div[tabindex=0][role=button]": 1,
-        "button[tabindex=0]": 1273,
+        "button[tabindex=0]": 1308,
         "span[tabindex=0][role=switch]": 1,
         "input[tabindex=-1]": 1,
         "div[tabindex=0][role=separator]": 1,
         "input[tabindex=0]": 3
       },
+      "reachableTabindexTally": {
+        "div[tabindex=0][role=button]": 1,
+        "button[tabindex=0]": 1308,
+        "span[tabindex=0][role=switch]": 1,
+        "input[tabindex=-1]": 1,
+        "div[tabindex=0][role=separator]": 1,
+        "input[tabindex=0]": 3
+      },
+      "unreachableTabindexTally": {},
+      "gateTally": {},
       "searchButtons": [
         {
           "tag": "button",
@@ -469,6 +704,119 @@
       "motion": [],
       "toast": null,
       "gater": null,
+      "selectorCounts": {
+        "cellDrag": 0,
+        "anyDragClass": 0,
+        "anyHandleClass": 0,
+        "sortableHandleAttr": 0,
+        "draggableAttr": 11,
+        "gripRoledescription": 0,
+        "columnDragDropClass": 0,
+        "gaterAny": 0,
+        "gaterDragSelect": 0,
+        "gaterDragScroll": 0,
+        "recordHeaderCell": 0,
+        "anyHeaderCell": 0,
+        "anyTableCell": 0,
+        "thElement": 0,
+        "roleRow": 0,
+        "roleSeparator": 1,
+        "recordTitleKebab": 0,
+        "searchControls": 0,
+        "toastViewport": 0,
+        "focusables": 1333,
+        "anyTabindex": 1315,
+        "negativeTabindex": 1,
+        "zeroTabindex": 1314
+      },
+      "selectorClasses": {
+        "cellDrag": [],
+        "anyDragClass": [],
+        "anyHandleClass": [],
+        "sortableHandleAttr": [],
+        "draggableAttr": [
+          "navigation-drawer-item  ssah544",
+          "navigation-drawer-item  ssah544",
+          "navigation-drawer-item  ssah544",
+          "navigation-drawer-item  ssah544",
+          "navigation-drawer-item  ssah544",
+          "navigation-drawer-item  ssah544",
+          "navigation-drawer-item  ssah544",
+          "navigation-drawer-item  ssah544",
+          "navigation-drawer-item  ssah544",
+          "navigation-drawer-item  ssah544",
+          "navigation-drawer-item  ssah544"
+        ],
+        "gripRoledescription": [],
+        "columnDragDropClass": [],
+        "gaterAny": [],
+        "gaterDragSelect": [],
+        "gaterDragScroll": [],
+        "recordHeaderCell": [],
+        "anyHeaderCell": [],
+        "anyTableCell": [],
+        "thElement": [],
+        "roleRow": [],
+        "roleSeparator": [
+          "_area_y24an_1"
+        ],
+        "recordTitleKebab": [],
+        "searchControls": [],
+        "toastViewport": [],
+        "focusables": [
+          "s1jucczu",
+          "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+          "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+          "s1uu8zwp",
+          "s1uu8zwp",
+          "navigation-drawer-item  ssah544",
+          "navigation-drawer-item  ssah544",
+          "navigation-drawer-item  ssah544",
+          "navigation-drawer-item  ssah544",
+          "navigation-drawer-item  ssah544",
+          "navigation-drawer-item  ssah544",
+          "navigation-drawer-item  ssah544",
+          "navigation-drawer-item  ssah544",
+          "navigation-drawer-item  ssah544"
+        ],
+        "anyTabindex": [
+          "s1jucczu",
+          "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+          "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+          "_root_1aldp_1 _md_1aldp_38",
+          "",
+          "_area_y24an_1",
+          "_button_1tycy_1",
+          "_button_1tycy_1",
+          "s1hpd1gt",
+          "s1hpd1gt",
+          "s1hpd1gt",
+          "_button_1tycy_1",
+          "_button_1tycy_1",
+          "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+        ],
+        "negativeTabindex": [
+          ""
+        ],
+        "zeroTabindex": [
+          "s1jucczu",
+          "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+          "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+          "_root_1aldp_1 _md_1aldp_38",
+          "_area_y24an_1",
+          "_button_1tycy_1",
+          "_button_1tycy_1",
+          "s1hpd1gt",
+          "s1hpd1gt",
+          "s1hpd1gt",
+          "_button_1tycy_1",
+          "_button_1tycy_1",
+          "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+          "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+        ]
+      },
+      "gaterDump": [],
+      "toastDump": [],
       "firstDrag": [],
       "dragSample": [],
       "focusSample": [

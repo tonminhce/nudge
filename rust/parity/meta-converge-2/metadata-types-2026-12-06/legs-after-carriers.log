@@ -1,0 +1,11 @@
+FMT_WRITE_RC=0
+FMT_CHECK_RC=0
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 2722 filtered out; finished in 0.01s
+PURE_RC=0
+ERROR_LINES=0
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 2722 filtered out; finished in 0.01s
+    Checking nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.41s
+CLIPPY_RC=0
+ERROR_LINES_TOTAL=0
+LEGSET_DONE=1

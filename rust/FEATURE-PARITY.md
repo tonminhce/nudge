@@ -7158,3 +7158,523 @@ block's BEGIN; the fidelity check hardcoded a root COUNT that the port legitimat
 filter that matched no test still exited 0; and a window rule whose thresholds the machine could not
 satisfy starved the whole fleet. The batch orchestration now lives in the repo at
 `rust/tools/batch/` with those rules written down, so a restarted machine does not lose the chain.
+
+### Measured checkpoints (19:02Z, batch BM6 landed - supersedes the 18-row line above)
+
+`origin/main = 316c2363`, published by the canonical batch BM6 gate: `FMT_RC=0`, `CLIPPY_RC=0`,
+`WASM_CLIPPY_RC[nudge-front-core --lib]=0`, `[nudge-front-ui --lib]=0`, `[nudge-front-app --bins]=0`,
+`HARNESS_RC=0` with `HARNESS_RESULT_LINES=11` and **0 `FAILED`**, environment stamps
+`HARNESS_DB_STATE=reachable`, `HARNESS_DB_LOSS_LINES=0`, `HARNESS_REDIS_REFUSALS=0`, and instrument
+stamps `BUILD_RC=0 BIN_FRESH=1 SEED_RC=0 MEASURE_RC=0 LEDGER_MARKERS_OK=1 PUSH_RC=0`.
+
+**API surface: 18 -> 15 rows / 15 groups, still every row `rest-route-extra` in
+`rust/crates/server/src/auth/**`.** Three rows closed by the auth-transport lane's tip `b3fcd917`,
+which is now an ancestor of main (measured with `git merge-base --is-ancestor`). No `dto-field-*`
+or `enum-value-*` row is open, and no `root-op-extra`/`op-extra` row remains either: the API ledger
+is now a single family.
+
+Two instrument corrections that the ledger should carry, not just the commit log:
+
+1. **The harness was not exporting its test environment.** `rust/tools/test-workspace.sh` put four
+   assignments (`TEST_METADATA_REDIS_URL`, `TEST_REDIS_URL`, `NUDGE_REQUIRE_REDIS_TESTS`,
+   `NUDGE_TEST_DATABASE_URL`) in front of a COMMENT line instead of in front of `cargo test`, and
+   the `set -a` / `set +a` pair at lines 137-141 closes allexport before them - so the test process
+   saw none of them. Symptom: 39 env-gated tests panicking `NotPresent` at
+   `permissions/access_group.rs:3120`, `webhook/queue.rs:1178`, `app_billing/credits.rs:440` with
+   every environment stamp green. Fixed by making them a real command prefix; BM5 (red) and BM6
+   (green) are the same tree, so the A/B is the proof.
+2. **CO-3 withdrawn (`d59dc227`).** I claimed the enum-label and field-list classes were unmeasured
+   after reading one lane's ad-hoc capture (`cc-*-schema-metadata.json`, type entries are
+   `kind`+`name`). The instrument is not blind: `api-surface-diff.py:266` `BULK_TYPES` requests
+   `fields / inputFields / enumValues(includeDeprecated) / possibleTypes` over `type_chain(3)` and
+   emits `dto-field-missing/extra/type` and `enum-value-order/missing/extra/deprecated`. The live
+   open question is a COVERAGE denominator (`3802/4562` fields, `357/409` types): are the
+   uncounted fields uncounted because the port declares no such type (legitimate), or because the
+   differ skips a type both sides have (instrument bug). Assigned to the dto-field-parity lane.
+
+Still open at this checkpoint: 15 `rest-route-extra` rows (auth-transport); 23 rows in the
+`GENERATED coverage-census-rows` block, of which CC-19..CC-23 are the missing-declaration cluster
+(meta-converge owns `metadata/api/selection.rs`; the reference field lists it needs are tracked at
+`rust/parity/metadata-missing-types/ref-type-shapes.json`, plus `McpServerTool` =
+`name/description/inputSchema/annotations` and `McpServer.tools -> [McpServerTool!]!`); CC-11..CC-13
+(front-ui / front-ui-2, with the premise correction that the reference FALLS BACK for
+`/settings/workflows|ai-templates|emails` - 1142 nodes / 2256 chars / no headings - while
+`/settings/profile` is the real settings page at 1197 nodes + headings); CO-1 (error envelope,
+re-scoped: the reference DOES write `extensions.subCode` on the expired-token frame, so the contract
+is per-frame, not "absent"); CC-18/CC-24/CC-25 ceilings, now with measured reasons (`core.webhook`
+0 rows; 63 `workflowRun` tables and 0 rows in `twenty_ref`; no dry-run root among 995 roots).
+
+### BM7 fold scope audit (19:10Z, measured with `git merge-base --is-ancestor`)
+
+`c9b229d4` "Fold workflow-tier into main for batch BM7" has parents `d59dc227` + `3d4011fa`. The
+folded commit is a MID-BRANCH merge, not the lane tip:
+
+- `cc8d9e32` is NOT an ancestor of main — "Carry the step executor error code in memory so
+  `is_user_error` comes from the code": `workflow/actions/error.rs` +11, `actions/exec.rs` +6,
+  `actions/live.rs` +128, `runner/machine.rs` +18, `runner/tests.rs` +94.
+- `origin/feature/workflow-tier` at `38ce72a0` is NOT an ancestor of main either, and the lane
+  worktree has since moved to `5eb30b0b`, which edits `rust/tools/test-workspace.sh` (28 lines).
+- `main`'s harness is intact: `dfecbedc` (the env-export fix) is an ancestor of main and the real
+  prefix still reads `test-workspace.sh:216-220` (`TEST_METADATA_REDIS_URL`, `TEST_REDIS_URL`,
+  `NUDGE_REQUIRE_REDIS_TESTS`, `NUDGE_TEST_DATABASE_URL` before `cargo test --workspace`).
+
+OPEN TASK WF-ERR-CODE: land `cc8d9e32`'s step-executor error-code work in a later batch fold once
+the lane pushes it; its pins live in `rust/crates/server/src/workflow/runner/tests.rs`.
+OPEN TASK HARNESS-STAMP: review `5eb30b0b` before folding — a commit that changes the shared gate
+instrument needs a green canonical harness leg on its own tip, and must not drop `dfecbedc`'s
+export prefix.
+
+### DT-1: the `/metadata` DTO gap is one registration table, not 760 field lists
+
+Published `dtoFields 3802/4562 (83.3%)`, `dtoTypes 357/409 (87.3%)` decompose to `703 + 57` field
+units and `46 + 6` type units (`rust/parity/dto-field-parity/ledger-rows.md`, artifacts
+`root-return-type-two-sided-2026-12-06.json`, `root-type-texts-2026-12-06.txt`,
+`counting-rule-2026-12-06.md`). One mechanism: 46 roots have no `ROOT_TYPE_TEXTS` edge in
+`rust/crates/server/src/metadata/api/selection.rs`, so the differ falls back to an empty return type
+at `rust/tools/api-surface-diff.py:863-864` and charges the reference type's entire field list at
+`:5138-5144`. Over linkable roots, field-name parity is `3802/3802` = 100% on both halves. The
+port's live plane names a return type for 0/52 roots, so this is client-visible schema absence.
+The 14 types behind the 647 units are listed in `ledger-rows.md` DT-1. Owner: meta-converge.
+
+### The 15 remaining API rows are port-EXTRA REST surface, with two measured blockers to deletion
+
+All 15 `rest | route-extra` rows say the port registers a route the reference cannot route; the
+reference's frame is captured at
+`rust/parity/auth-transport-2/reference-404-frames/reference-404-frames.json` (404 +
+`Cannot <METHOD> <path>`). Registrations: `auth/routes.rs:18-21`, `auth/account_tokens.rs:58,62`,
+`auth/two_factor.rs:1655-1658`, `auth/workspace_lifecycle.rs:1577-1581`. Two facts make this a
+migration, not a delete:
+
+1. `rust/crates/front-app/src/auth.rs:396` — the port's own frontend calls `/auth/sign-up`.
+2. `rust/crates/server/src/auth/routes.rs:749-764` — a pin asserts these 15 (method, path) pairs
+   are routable; the same file already carries the target-family helper
+   `assert_cannot_route_frame` at `:649-729`.
+
+Required order: caller census → migrate the caller to the GraphQL mutation the reference itself uses
+→ remove the registrations → re-anchor `:749-764` to the measured 404 frame → delete handlers that
+go dead (clippy runs `-D warnings`). Owner: auth-transport.
+
+### Introspection availability is auth-gated identically on both sides (measured 19:15Z)
+
+A port server on `127.0.0.1:3076` answers `{__schema{queryType{name}}}` with
+`GraphQL introspection has been disabled, but the requested query contained the field "__schema".`
+This is NOT a divergence and must not be filed as one: the reference behaves the same way for an
+anonymous caller (same message text, same `locations` shape), and answers
+`{"data":{"__schema":{"queryType":{"name":"Query"}}}}` once a valid bearer token is presented.
+The port reproduces the reference's frame from `metadata/api/selection.rs:13058-13060`
+(`introspection_disabled`), reached through `:13116` / `:13196`, and the behavior is already pinned
+by `schema_introspection_answers_with_the_reference_disabled_message_per_meta_field`
+(`selection.rs:16649`) and `type_introspection_answers_with_the_reference_disabled_message`
+(`selection.rs:16611`). Core-plane hiding is separate and explicit:
+`query/entry/graphql.rs:5520` hides `search`, `:5522` hides five types.
+Consequence for the ledger: `CC-23`'s ref 730 / port 603 type counts were captured with tokens on a
+pre-BM8 tree and are NOT re-measured after the `+915`-line `selection.rs` fold; the next
+`measure-batch-ledger.sh` run owns that update.
+
+### REST route coverage: the zero on the `route-missing` side is earned, not a blind spot
+
+Before claiming "no reference route is missing", I checked the instrument rather than the absence of
+rows. `rust/tools/api-surface-diff.py` emits both directions (`route-extra` at `:1749` and
+`route-missing` at `:1750`, plus `op-missing`, `op-extra`, `type-missing`, `arg-missing`, `arg-extra`,
+`arg-order`, `error-shape`), and it enumerates each side independently — `collect_port_routes()` at
+`:2238` and `collect_reference_routes()` at `:2308` — with a resolver section at `:2091` that retires
+`route-missing` claims by probing what the running port actually answers.
+
+Measured state in the published `GENERATED api-surface-diff` block: **101 reference routes** parsed
+from the pinned upstream controllers (36 taking a path parameter), **86 routes the port registers**
+(20 templated), 48 paths probed live, **32 `route-missing` rows resolved by the port's own behaviour**
+(the reference declares the path and the port serves it; a literal `.route("...")` source scan misses
+them because of router nesting), and **0 `route-missing` rows surviving**. The 15 surviving rows are
+all `rest-route-extra`: surface the port registers and the reference cannot route.
+
+Consequence for the objective: on the REST plane the port is a superset, not a subset — item (1)
+needs the 15 extras removed or justified (auth-transport lane), and nothing on that plane is missing.
+The route count difference (101 vs 86) is not a coverage gap by itself: the reference denominator is
+a decorator scan, and this run recovered 7 paths that scan missed by reading the controllers.
+
+### Row ownership map for the 21 open ledger rows (dispatched 2026-12-05 ~19:17Z)
+
+A count over the ledger's headings and table rows finds **21 rows in an open or split state**:
+`CC-1 CC-2 CC-3 CC-4 CC-5 CC-6 CC-7 CC-8 CC-9 CC-11 CC-16 CC-17 CC-19 CC-20 CC-21 CC-22 CC-23 CC-28
+CC-29 CO-1 KS-1`. The ledger itself carries no `owner:` column for them — ownership has lived in
+coordinator dispatch messages, which is exactly how `CC-4..CC-9` ended up unowned in an earlier batch.
+Recorded here so a fold does not depend on a chat log surviving:
+
+| row | lane | why / what is owed |
+| --- | --- | --- |
+| CC-1 | workflow-tier | MCP_TOOL dispatch leg; the lane is also fixing `workflow/actions/live.rs:1293` from the BM7 red |
+| CC-2, CC-3, CO-1 | meta-converge | enum-label and run-status planes, plus the 7 remaining `with_sub_code` sites in `metadata/api.rs` |
+| CC-4..CC-9, CC-11 | front-ui | the app-behavior rows and the row-drag `data-dnd-sortable-handle` delta |
+| CC-16, CC-17 | coverage-census | recount under CO-4 (workspace 41==41, core ref 83 / port 85, four port-only tables) |
+| CC-19..CC-22 | coverage-census measures, meta-converge provides | re-measure per type now that main carries the 12 object types (`selection.rs +915`); live `__type` is the contract, not the source grep |
+| CC-23, CC-28, CC-29, KS-1 | coverage-census | ref-only type recount, the census anchors, and the hotkey tier that no instrument scores |
+| 15 `rest-route-extra` rows | auth-transport | single frontend caller `front-app/src/auth.rs:396` migrates to the GraphQL mutation, then 15 registrations go and the pin list at `auth/routes.rs:749-764` moves into the `assert_cannot_route_frame` family |
+
+`front-app/src/auth.rs` is granted to auth-transport for that migration only; front-ui keeps the rest
+of `front-app/src/**`. Unowned after this pass: nothing among the 21, but `CC-18 CC-24 CC-25` remain
+measurement ceilings with recorded reasons (webhook wire contract, live event emission, live queue
+contents) and are not closable by any lane without a port-side decision.
+
+### Instrument change rides in the same fold as the numbers it produces (BM8 scope audit, 19:19Z)
+
+The pending fold scope is 59 files against `316c2363`. Besides `metadata/api/selection.rs` (+915),
+`metadata/api/handlers.rs` (+685/−12) and the parity captures, it carries
+**`rust/tools/api-surface-diff.py +275 / −16`** — the differ itself changed. Therefore any movement in
+the published `operations / arguments / DTO fields / DTO types` percentages after this batch is
+attributable to the tool as much as to the port, and must not be reported as product progress without
+either (a) re-running the previous instrument over the same two artifacts, or (b) quoting the new
+leg's own row kinds. Same rule already learned for `--mode` changes: replay the old instrument in the
+same mode before crediting a delta to code.
+
+### Falsifiable prediction for the next measurement (recorded 19:20Z, before any re-measure)
+
+`rust/tools/api-surface-diff.py` changed by +275/−16 in the pending fold, so the next ledger run is
+also a test of the tool. Counting the 15 published `rest-route-extra` rows against the registrations
+actually present on this tree (`grep -rhF '.route("<path>"' rust/crates/server/src/auth/*.rs`, one
+path per line, so this is a count of registrations, not of commit messages):
+
+- **still registered (13):** `/auth/sign-up`, `/auth/tokens`, `/auth/token`, `/auth/sign-out`,
+  `/auth/otp/provision`, `/auth/otp/verify`, `/auth/otp/backup-codes`, `/auth/otp/recovery/generate`,
+  `/auth/workspace`, `/auth/workspace/activate`, `/auth/impersonate`, `/auth/impersonation/tokens`,
+  `/auth/stop-impersonation`
+- **no longer registered (2 rows, closed by `7c753778`):** `/auth/workspace-invitations` (that row
+  covers get+post as one entry) and `/auth/workspace-invitations/accept`
+
+Prediction: the next seeded measurement reports **`Rows: 13`, all `rest | route-extra`**. If it reports
+15, the instrument stopped seeing the removal (a tool regression from the +275-line change, not a
+product one). If it reports fewer than 13, extra surface was cleared without a ledger row being
+written for it — find which rows vanished and confirm each cleared on a live reference 404 frame, not
+on a missing registration. Earlier in this session I stated "3 of 15 closed" by reading the commit
+subject; the registration count says 2 rows. Counts come from counting.
+
+## RESUME (2026-12-05 19:22Z, coordinator turn budget nearly exhausted)
+
+Git state — nothing unpushed-by-accident, nothing published today
+: `origin/main = 316c2363` (batch BM6). Local `main` = the commits below, **not pushed, and it must
+not be pushed without a `GATE_DONE` + `HARNESS_RC=0` run over it**:
+`79cc86ea` docs · `c8402077` `git revert -m 1` of the BM7 workflow-tier fold (removes the
+`live.rs:1293` red) · `6f0cafd3` ledger left by that revert · `f02715a0` ROOT_TYPE_TEXTS fix list ·
+`766244e0` KS-1 · `8ff7a39a` introspection gate is parity · `afc4717a` route-missing zero is earned ·
+`8d0823b6` row ownership map · `4375f1f8` reference auth mutation contracts · `1e59abf6` MO-1 ·
+`28edd11f` UI-1 · `a95eb589`+`c1a8ba75` `rust/tools/ledger-state-audit.sh` · `7c9ff99a` differ also
+changed in this fold · `0074cc4f` the pre-registered prediction · `5a5dfdec` PR-1.
+No `.rs` was committed by the coordinator in this stretch, deliberately: a canonical leg was live.
+
+Batch verdicts
+: **BM7 `HARNESS_RC=101`** — 31 of 32 failures were `connecting the workflow queue: Connection
+refused (os error 61)` at `workflow/test_support.rs:321` (`HARNESS_REDIS_REFUSALS=31`) = environment;
+1 was real: `workflow/actions/live.rs:1293` "the pick step should return the record it chose".
+**BM8 `HARNESS_RC=101`** — `HARNESS_REDIS_REFUSALS=0`, `db_state=reachable` = pure code verdict at
+`metadata/api/handlers.rs:9741` (`assertion left == right failed: the reference names the refusal by
+its subCode`, `left: Null`) = CO-1 incomplete. Both batches published nothing.
+
+In flight — do not duplicate
+: background `b8hxd5ema` = `SYNC_UI_PARITY=0 sh rust/tools/measure-batch-ledger.sh` →
+`/tmp/ledger-remeasure2.log`. An earlier attempt (`baxjwlt3g`) **never ran**: `MEASURE_RC=127`, macOS
+has no `timeout` binary. Waiter `b8d00b4jx` = `/tmp/bm9-queue.sh` → `/tmp/bm9-queue.log`: folds
+`origin/feature/meta-converge-2` and gates as soon as that tip moves past `24b71ff4` and no leg is
+live; it skips if already an ancestor and aborts on a dirty tracked tree.
+
+Remaining, in the order that unblocks the most
+1. meta-converge: land the CO-1 `subCode` frames so BM9 goes green; push `feature/meta-converge-2`.
+2. meta-converge: the 44 `ROOT_TYPE_TEXTS` edges (`rust/parity/coordinator/root-type-edges-missing-2026-12-06.md`)
+   — 703 of the 760 missing field units; re-derive the count after BM9, and answer what the
+   `api-surface-diff.py +275/−16` change altered, especially any DENOMINATOR.
+3. workflow-tier: fix `live.rs:1293` in product code, push `feature/workflow-tier` (was `cc8d9e32`
+   local vs `38ce72a0` remote, worktree now `5eb30b0b`), and answer where the trigger kinds really
+   live — the reference DB exposes no trigger enum, so "4 trigger kinds" is currently unmeasured.
+4. auth-transport: 13 of the 15 `rest-route-extra` rows are still registered on HEAD; migrate the one
+   frontend caller `front-app/src/auth.rs:396` to `signUp(email,password,captchaToken,locale,
+   verifyEmailRedirectPath,affiliatePartnerName)`, then delete the registrations and re-anchor
+   `auth/routes.rs:749-764` into `assert_cannot_route_frame` (`:649-729`).
+5. coverage-census: re-measure CC-19..CC-22 per type and CC-23 on the post-fold tree; plus KS-1,
+   PR-1, MO-1, UI-1 row conversions in the lanes' own `ledger-rows.md`.
+
+Checks that must be honoured when reading any number above
+: the next seeded measurement is predicted to print `Rows: **13**` (`0074cc4f`) — 15 means the changed
+differ regressed, fewer than 13 means rows vanished without being closed. `bash
+rust/tools/ledger-state-audit.sh` prints which tiers still carry no state, and today it says the
+frontend, motion and app-behavior tiers (items 2-4 of the objective) are narrative, not measured.
+
+### 13-vs-15 resolved by binary provenance (19:22Z)
+The re-measure printed 15 `route-extra` rows instead of the predicted 13. Evidence: the
+measurement uses `rust/target/debug/nudge-server`, whose mtime is `2026-12-06T02:12:03`
+and the removed path string `/auth/workspace-invitations` still appears inside that binary
+(1 hits), while the working tree has 0 such `.route()`
+registrations. So the extra rows came from a STALE BINARY, not from a differ regression: the
+instrument is fine, the artifact is invalid for the current tree. Rule for the next run: read
+BUILD_RC and BIN_FRESH from the measure log before trusting any Rows count.
+
+### Prediction `Rows: 13` is FALSIFIED — the differ was right and my count was wrong
+
+The re-measure on the rebuilt binary printed **`Rows: 15`**, not the 13 I pre-registered in `0074cc4f`.
+Cause, measured: the registrations are **multi-line** — `auth/routes.rs:18` reads
+`.route(\n        "/auth/sign-up",\n ...` — so my earlier single-line pattern
+`grep -rhF '.route("/auth/sign-up"'` matched nothing and I reported "reg=0" for two paths that are in
+fact registered. A multi-line-tolerant scan (`re.finditer(r'\.route\(\s*"(/auth[^"]*)"', src)` over
+`rust/crates/server/src/**/*.rs`) counts every `/auth` registration, and all 15 penalised paths are
+present: `sign-up`, `tokens`, `token`, `sign-out`, `otp/provision`, `otp/verify`, `otp/backup-codes`,
+`otp/recovery/generate`, `workspace`, `workspace/activate`, `impersonate`, `impersonation/tokens`,
+`stop-impersonation`, `workspace-invitations`, `workspace-invitations/accept`.
+
+So: **no differ regression, no stale binary** — the 15 rows are the truth, and the ledger needs no
+correction. The lesson is about my own method, not the tool: a grep pattern that assumes the callee
+and its argument share a line silently under-counts, and I turned that into a "13" prediction without
+printing the registrations the pattern had matched. Any future route count must be produced by a
+multi-line-tolerant scan or by the differ itself.
+
+### BM9 verdict (19:3xZ): one code red, one environment red, and the guard that closes the second
+
+`FMT_RC=0`, `CLIPPY_RC=0`, the three wasm legs `0`, then `HARNESS_RC=101` with
+`HARNESS_RESULT_LINES=1`, `HARNESS_REDIS_REFUSALS=0`, `HARNESS_DB_STATE=reachable`. The leg compiled
+(`Finished dev profile in 39.64s`) and ran 2756 tests, so this is not a compile error.
+
+Failure 1 - code, `metadata/api/handlers.rs:9815`: the two-factor carrier
+`verifyTwoFactorAuthenticationMethodForAuthenticatedUser(otp: "000000")` answered
+`{"userFriendlyMessage": "An error occurred.", "code": "INTERNAL_SERVER_ERROR"}` where the reference
+answers `{"code": "BAD_USER_INPUT", "subCode": "INVALID_OTP", "userFriendlyMessage": "Invalid
+verification code. Please try again."}`. The lane's `9f00efb5` named three auth classes that carry a
+subCode; the OTP/2FA class is the one it missed (`rust/crates/server/src/auth/two_factor.rs:316` builds
+`AuthError::new(400, "INVALID_OTP", "Invalid OTP")`, and the friendly text is not the reference's).
+
+Failure 2 - environment, `workflow::wake::db_tests`: `test_support.rs:188` saw
+`EXECUTION_FAILED: error returned from database: terminating connection due to administrator command`
+and `test_support.rs:96` then saw `database "nudge_workspace_test" does not exist ... It seems to have
+just been dropped or renamed`. The process evidence names the cause: a command in
+`.worktrees/meta-converge/rust` ran `nudge_pg_recreate nudge_workspace_test` and then a `cargo test`
+against the harness database while BM9's harness leg was live. That is mechanism 1 of AGENTS.md, and it
+is now impossible rather than merely forbidden: `rust/tools/pg-shared.sh` refuses to recreate the
+harness database while a harness leg is alive (the harness passes `NUDGE_HARNESS_OWNS_DB=1`), and
+`/tmp/guard-test.sh` proves the three cases - refuse for a lane caller, allow the harness itself,
+allow when no harness is alive.
+
+### Batch BM9 scope, as folded (19:42Z, tree `fd1579d2`)
+
+Five lane tips merged into main, in this order, with the conflicts that actually happened:
+
+- `meta-converge-2` `9f00efb5` — the per-class subCode table (`USER_WORKSPACE_NOT_FOUND`, `INVALID_OTP`,
+  `STEP_UP_AUTHENTICATION_REQUIRED`) plus the two unwrapped carrier envelopes.
+- `workflow-tier` `f0ac3a51` — the BM7 pick leg closed on a clean-environment re-run, the trigger-kind row
+  measured on both sides, and the harness lock-wait stamp that now names its own cause
+  (`HARNESS_LOCK_WAIT_PAIRS` / `HARNESS_LOCK_WAIT_POLLS`).
+- `front-ui` `7e20188d` — the token regeneration and its pins.
+- `coverage-census` `bcf26216` — the hotkey registry capture and, in its commit message, the measurement
+  that closes the CC-19..CC-22 cluster: **12/12 types present, 10 order-divergent (new row CC-30), and
+  CC-23's ref-only count 129 -> 117**.
+- `dto-field-parity` `40bffd89` — the root-return-type leg and its 422-line row file.
+
+The workflow tip conflicted with main in exactly two parity paths, because the BM7 forward-revert had
+deleted them and the lane had since rewritten them. Both were resolved in the lane's favour: the lane's
+copy is the re-measured one, and the revert existed only because BM7's harness leg was red.
+
+Then `auth-transport` `1b4f5e2e` merged separately and cleanly (11 paths, one of them a `.rs`): the
+shipped sign-up caller moved off the REST `/auth/sign-up` onto the carrier root
+(`post_json("/auth/sign-up", …)` -> `execute_data(…)`, with `display_name` dropped because the
+reference's `signUp` takes no such argument), and the lane's census of all fifteen paths is at
+`rust/parity/auth-transport-2/fifteen-2026-12-06/` — one client caller (`front-app/src/auth.rs:396`),
+and every path carries live battery legs in `rust/tools/**/*.sh` that must move with it.
+
+And the two-factor carrier fix: the port refused `INTERNAL_SERVER_ERROR` where the reference refuses
+`BAD_USER_INPUT` + `subCode: INVALID_OTP` + "Invalid verification code. Please try again.". The
+mechanism was already in main (`metadata/api.rs:111` maps `INVALID_OTP` to `user_input` with a
+subCode; `metadata/api/handlers.rs:2151` holds the friendly text); what was missing was the SCENARIO —
+the service only reaches the TOTP comparison once a method row exists, so the fixture now provisions a
+PENDING method first (`two_factor.rs:608`), which is what the reference's own enrollment does. The
+assertion was not weakened: it still names the reference's frame.
+
+### Two cross-run state leaks found by the BM9 red legs, and what each one looked like
+
+The clean BM9 run on the folded tree failed 13 legs, and every one of them had been GREEN in the
+published BM6 log (`rust/parity/batch-bm6/gate-2026-12-05-round1/gate-BM6-harness.log` contains each
+name with a passing result). Only one of them is a fold regression; the rest are state leaks between
+runs, and the folds are what made them visible.
+
+Leak 1 — the adopted metadata redis. `rust/tools/test-workspace.sh` REUSES a metadata redis when one
+already answers on a candidate port ("Reusing the metadata redis already answering on 6380") and never
+clears it, so the run inherits the previous run's state. Measured on the BM9 run:
+`redis-cli -p 6380 -n 15 dbsize` = 1, holding
+`nudge:webhook:delivery:v1:receipt:eeddbe4beebe691ff410e929b5d2bb868dddb11fdc41fa607a6ca7b6b1cb69c9`
+— a webhook delivery receipt left behind by the run that was killed mid-leg. The webhook legs read that
+instance directly (`rust/crates/server/src/webhook/queue.rs:1177` reads `TEST_METADATA_REDIS_URL`), and
+eleven one leftover receipt is a dedupe fence a fresh leg must not inherit. The harness now flushes
+database 15 of an ADOPTED instance (never the whole instance, and never the instance it starts itself).
+
+Leak 2 — the unbounded schema drop. `rust/crates/server/src/query/runner/test_support.rs:236` still ran
+`DROP SCHEMA "<schema>" CASCADE` with no bound, while the workflow lane's copy of that cleanup was
+already fixed (`workflow/test_support.rs:648-710`: 3s `lock_timeout`, 3 attempts, an 8s deadline per
+attempt, and a WARN naming the blocking sessions). The unbounded drop needs ACCESS EXCLUSIVE while
+another session's claim connections hold ACCESS SHARE, so the leg waits with no verdict line. The query
+runner's copy now follows the same bounded pattern.
+
+Both are hygiene fixes that remove a class of false reds; neither weakens an assertion. What is still
+open from the same run: `workflow::actions::live::live_step_db_tests::a_live_round_robin_pick_walks_the_candidates_in_id_order`
+fails at `live.rs:1293` ("the pick step should return the record it chose") with
+`result = None`, i.e. `run_pick_record` (`live.rs:694`) answered a refusal instead of a record. The
+dispatch is intact (`step_type_of` parses `PICK_RECORD`), so the failure is inside the candidate
+query — `find_many` with `filter: {id: {in: record_ids}}` — or in the plan the workflow lane moved
+(`PICK_FAILED_TO_COUNT_MESSAGE` and `PICK_MISSING_LOAD_BALANCE_MESSAGE` now live in
+`workflow/actions/exec.rs:1797-1799`). That belongs to the workflow lane's own refactor of
+`workflow/actions/live.rs` (+115/-13) and `workflow/filter.rs` (+583/-139); it is not a coordinator
+edit.
+
+## RESUME (2026-12-05 19:53Z, coordinator turn)
+
+Published state: `origin/main` is still `316c2363` (batch BM6). Nothing has been pushed since, because no
+batch has produced a `GATE_DONE` since BM6. Local `main` is `6a598726` and carries, in order: the
+BM9 fold of five lane tips (`meta-converge-2` `9f00efb5`, `workflow-tier` `f0ac3a51`, `front-ui`
+`7e20188d`, `coverage-census` `bcf26216`, `dto-field-parity` `40bffd89`), the auth lane's tip
+(`1b4f5e2e`), the five spliced ledger row blocks, the two-factor scenario fix, the re-anchored
+welcome-plane pin, the harness-database guard, the adopted-metadata-redis flush, the bounded aggregate
+drop, and the reference carrier-root map.
+
+Ledger movement already measured and in the tree: `coverage-census-rows` OPEN 23 -> 31 and CLOSED 9 ->
+20, `front-ui-rows` OPEN 0 -> 3, `dto-field-rows` OPEN 11 / CLOSED 6 (a new block), `workflow-rows`
+spliced, `TOTAL_STATE_MARKERS` 48 -> 88. The census lane's own measurement closes the CC-19..CC-22
+cluster (12/12 types present, 10 order-divergent -> CC-30) and moves CC-23 from 129 to 117 ref-only
+type names.
+
+What is still red and why (each measured, none hypothetical):
+- the two-factor carrier pin failed because the port's provisioning call needs redis and the harness's
+  redis refused connections mid-leg (`{"message":"Connection refused (os error 61)"}` inside the
+  refusal the pin compares) - an environment event, not a frame bug;
+- the same leg's other 47 failures are the same class: metadata events with collection tokens, webhook
+  delivery waits, record-export fixtures - all of them reach redis;
+- the run's own stamps carry the verdict: read `HARNESS_REDIS_REFUSALS` from
+  `/tmp/gate-BM9-chain.log`; a non-zero value means the harness's private redis died under memory
+  pressure (usable RAM was 867 MiB, swap 4648/6144 MiB). Kill the lane servers on 3076/3077/3093/3097
+  before a gate and the redis survives;
+- `workflow::actions::live::live_step_db_tests::a_live_round_robin_pick_walks_the_candidates_in_id_order`
+  is a genuine fold regression in the workflow lane's own refactor (`workflow/actions/live.rs` +115/-13,
+  `workflow/filter.rs` +583/-139, `PICK_FAILED_TO_COUNT_MESSAGE` moved to `workflow/actions/exec.rs:1797`).
+  It belongs to that lane; do not rewrite their executor from the coordinator.
+
+Queued and automatic: `/tmp/gate-bm9-third.sh` (background id `b6vdiogn2`) waits for the machine to be
+idle, runs the canonical gate over the current tree, and publishes only if `GATE_DONE` is present.
+
+Next blocks, in the order that unblocks the most:
+1. the workflow lane fixes the pick leg and pushes `feature/workflow-tier`; the fold takes it;
+2. the meta-converge lane adds the 44 `ROOT_TYPE_TEXTS` edges from
+   `rust/parity/coordinator/root-type-edges-missing-2026-12-06.md` - 703 of the 760 missing field
+   units, and the only lever that moves `dtoFields 83.3%`;
+3. the auth lane removes the remaining route registrations using the measured carrier map at
+   `rust/parity/auth-transport-2/carrier-root-map-2026-12-06.md` (every one of the fifteen port-only
+   paths has a named reference carrier root with its argument list) and moves the battery legs in
+   `rust/tools/**/*.sh` with it;
+4. the coverage-census lane converts the motion and hotkey tiers into scored rows (MO-1, KS-1) and
+   re-measures CC-19..CC-23 on the folded tree;
+5. UI-1: `ui-parity-diff` still holds 1607 lines with no `OPEN` marker - the frontend tier needs the
+   census row grammar before any parity claim can be made about items (2) and (3).
+
+### CORRECTION to the resume note above: the pick leg is very likely the same redis refusal, not a fold regression
+
+I wrote that the pick leg is "a genuine fold regression in the workflow lane's own refactor". That was
+an inference I did not verify, and the code says otherwise: the pick action's round-robin cursor is
+kept in REDIS (`rust/crates/server/src/workflow/actions/live.rs:674-684` - `redis::cmd("INCR")` then
+`EXPIRE`), so a refused redis makes the pick answer a failure where the pin expects the chosen
+record - exactly the `result = None` the pin reports at `live.rs:1293`. The candidate COUNT that
+precedes it is a database query (`group_by(...)` at `live.rs:600-641`, failing as
+`PICK_FAILED_TO_COUNT_MESSAGE` at `:642`), so the count is not the redis-dependent part.
+
+The same leg's carrier pin carries the proof in its own message: the refusal it compares is
+`{"message":"Connection refused (os error 61)"}`, i.e. the port's own 2FA provisioning could not reach
+redis while the pin ran. So the whole failure set of that leg is the redis outage, not nine
+independent code regressions.
+
+Consequence: do NOT hand the pick leg to the workflow lane as a refactor defect. The workflow lane's
+executor change may still be sound; the leg has to be re-run on a machine where the harness's private
+redis survives, and the harness stamps (`HARNESS_REDIS_REFUSALS`) are the evidence. If the pick leg
+is still red on a leg whose refusal stamp is 0, THEN the lane's refactor is implicated.
+
+### The differ's +259 lines add subCode scoring and move no denominator
+
+I audited `rust/tools/api-surface-diff.py` between `origin/main` (7358 lines) and the folded tree
+(7617 lines), because a ledger percentage is only interpretable if the compared sets did not move:
+
+- constants: 88 -> 91, and the three additions are exactly the subCode contract -
+  `ERROR_ENVELOPE_FIELDS` (`http`, `code`, `subCode`, `extensions`, ...), `REFUSED_BEFORE_PERSISTENCE`,
+  and `SUB_CODE_RULE` (`legs`, `byReferenceCode`, `legsCompared`).
+- functions: four added - `envelope_field_diffs`, `refusal_proof_missing`, `sub_code_rule_record` and
+  `assert_excused_roots_are_exercised` (the last one makes the instrument check its own excuse list);
+  none removed.
+- row kinds: the set of emitted kinds is identical on both sides - nothing added, nothing dropped.
+- compared sets: `CORE_ROOT_FIELDS` 3 -> 3, `UNION_REGISTRY` 0 -> 0, and the other literal lists are
+  absent on both sides.
+
+So the change scores what CO-1 needed (the per-frame `subCode` and the error envelope) WITHOUT moving
+any denominator: a percentage published after this batch stays comparable with the one before it. That
+answers the question I put to the meta-converge lane, and it means the next measurement can be read
+directly - no old-instrument replay is needed for the DTO columns. It also means the instrument now
+refuses to let a root sit "excused" without exercising it, which is the self-check the ledger needed.
+
+### The last three reds are one redis accept-backlog overflow, not three defects
+
+After the harness moved to ONE private redis container (indexes 0 / 1 / 15), the leg went from 48
+failures to 3, and all three carry the same signature: `Connection refused (os error 61)` from inside
+a test that opens a redis connection - `webhook::queue::tests::redis_metadata_jobs_are_enqueued_claimed_and_delivered`
+at `webhook/queue.rs:1187` and the two-factor carrier pin, whose refusal literally reads
+`{"message":"Connection refused (os error 61)"}`. The container itself stayed up and answered PONG
+before and after, and the URL was correct (`redis://127.0.0.1:6385/15`), so the connection was
+refused in a BURST: the queue and service fixtures open many connections at once, redis' default
+accept backlog (511) overflows, and the client sees a refused connection instead of a slow answer.
+
+The harness now starts its redis with `--tcp-backlog 1024 --maxclients 20000` (both the container and
+the local fallback), and the leftover metadata-url line from the one-container edit is gone. That edit
+was mine and it is worth recording as the sharpest lesson of this stretch: a mechanical string
+replacement inside a shell script left a fragment that overrode the new value, and I only found it by
+reading the URL the harness actually printed, not by reading the diff.
+
+For the record, the numbers this stretch moved: 48 -> 3 failures on the same tree, the redis
+container count 2 -> 1, `TOTAL_STATE_MARKERS` 48 -> 88, and the ledger's counted rows
+`coverage-census-rows` OPEN 23 -> 31 / CLOSED 9 -> 20, `front-ui-rows` OPEN 0 -> 3, and the new
+`dto-field-rows` OPEN 11 / CLOSED 6.
+
+### A browser leg that returns rc=0 can still be a fake measurement (front-ui lane, 20:35Z)
+
+The front-ui lane reported that its port leg "failed" at 20:35Z and corrected its own earlier
+attribution: the parity database was NOT lost. The workspace
+`24b38e00-7cb8-4c6b-95d8-59bb8f29bf98` was still in `core.workspace` and its schema
+`workspace_267ynv75amhlr15gh2jv3wqzc` still held the fixture row `bc41a498-...`. The real cause was
+an EXPIRED TOKEN: minted at 20:04Z, the leg ran at 20:35:52Z, i.e. ~31 minutes later, past the ~30
+minute TTL.
+
+The shape of that failure is worth stating precisely, because it is the most dangerous kind of red:
+the browser still answered, the shell still rendered (`elCount=250`), the run still exited 0, and
+every row selector reported `matches=0` with a `div.record-error[role=alert]` in the page. A leg that
+asserts only "the page loaded" or only the exit code records a PASS over an empty application. The
+lane's instrument now refuses to open the browser unless a preflight row check passes
+(`GET /rest/people?limit=1` with the same token must return a row), and stamps
+`PREFLIGHT|port|rows=<n>` before it starts. The leg that ran after the fix printed
+`PREFLIGHT|port|rows=1`.
+
+Rules that follow, and that apply to every browser leg in this project:
+- a port token minted more than ~25 minutes ago must be re-minted, and the token's own TTL must be
+  checked before the leg, not inferred after it;
+- a leg must assert that the application rendered DATA (a row count), never that it rendered a shell
+  or exited 0;
+- the preflight row check is the cheap guard: one request before the browser, not a screenshot after.
+
+Also measured by that lane for the record: the reference's token sheet carries `--t-last-layer-z-index:
+2147480000` in exactly one of its 123 stylesheets, and the `2147483647` occurrences in that capture
+are the repeated FIELD name `count_2147483647`, not the value - reading the JSON path instead of
+grepping the file is what separates the two. The port now agrees: the token is 2147480000 in both
+sheets, and the int32 ceiling survives in exactly one place (`crates/front-app/assets/record-table.css`).
+
+### CLOSED by evidence: the workflow pick leg was never a fold regression
+
+I suspected the fold broke `workflow::actions::live::live_step_db_tests::a_live_round_robin_pick_walks_the_candidates_in_id_order`
+and retracted that when the round-robin cursor turned out to live in REDIS. The retraction is now
+MEASURED, not argued: in the BM11 harness leg - `passed=3648 failed=1`, `db_state=reachable`,
+`db_loss_lines=0`, **`redis_refusals=0`**, `transitions=0` - both pick legs pass:
+
+    test workflow::actions::live::live_step_db_tests::a_live_round_robin_pick_walks_the_candidates_in_id_order ... ok
+    test workflow::actions::live::live_step_db_tests::a_live_pick_step_returns_one_of_the_candidate_people ... ok
+
+So the pick divergence was the redis outage, not the workflow lane's executor refactor
+(`workflow/actions/live.rs` +115/-13, `workflow/filter.rs` +583/-139). The single failure left in that
+leg is the two-factor carrier's recovery guard, which belongs to the meta-converge lane.
+
+And the DTO gap moved: the `ROOT_TYPE_TEXTS` table on the folded tree holds **406 entries, up from
+364** - the meta-converge tip added **42 of the 44** root-to-type edges DT-1 identified, leaving two
+(`upsertRowLevelPermissionRules -> UpsertRowLevelPermissionRulesResult`,
+`accessGroupPropagationProgress -> AccessGroupPropagationProgress`), and the port declares both type
+names. Verified artifact: `rust/parity/coordinator/root-type-edges-verified-2026-12-06.json`.

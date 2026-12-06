@@ -1,16 +1,16 @@
    Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/crates/front-app)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.99s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.03s
      Running unittests src/main.rs (/tmp/nudge-target-front-ui/debug/deps/nudge_front_app-1784108bb922ffa0)
 
 running 1 test
-test tests::the_caret_draws_in_the_reference_primary_font_colour ... FAILED
+test tests::the_caret_follows_the_text_colour_the_reference_computes ... FAILED
 
 failures:
 
----- tests::the_caret_draws_in_the_reference_primary_font_colour stdout ----
+---- tests::the_caret_follows_the_text_colour_the_reference_computes stdout ----
 
-thread 'tests::the_caret_draws_in_the_reference_primary_font_colour' (51784910) panicked at crates/front-app/src/main.rs:201:9:
-the reference caret reads color(display-p3 0.2 0.2 0.2), the primary font colour: @font-face { font-family: Inter; font-style: normal; font-weight: 400; font-display: swap; src: url("./fonts/inter-400.woff2") format("woff2"); }
+thread 'tests::the_caret_follows_the_text_colour_the_reference_computes' (55332965) panicked at crates/front-app/src/main.rs:205:9:
+the caret must follow the text colour it already paints with: @font-face { font-family: Inter; font-style: normal; font-weight: 400; font-display: swap; src: url("./fonts/inter-400.woff2") format("woff2"); }
 @font-face { font-family: Inter; font-style: normal; font-weight: 500; font-display: swap; src: url("./fonts/inter-500.woff2") format("woff2"); }
 @font-face { font-family: Inter; font-style: normal; font-weight: 600; font-display: swap; src: url("./fonts/inter-600.woff2") format("woff2"); }
 @font-face { font-family: "DM Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("./fonts/dm-mono-400.woff2") format("woff2"); }
@@ -67,6 +67,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 }
 .t-input:focus { border-color: var(--t-accent-accent9); box-shadow: none; }
 .t-input::placeholder { color: var(--t-font-color-tertiary); }
+
 .t-textarea {
   width: 100%;
   min-height: 72px;
@@ -667,8 +668,8 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
 
 failures:
-    tests::the_caret_draws_in_the_reference_primary_font_colour
+    tests::the_caret_follows_the_text_colour_the_reference_computes
 
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 534 filtered out; finished in 0.00s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 546 filtered out; finished in 0.00s
 
 error: test failed, to rerun pass `-p nudge-front-app --bin nudge-front-app`

@@ -1,0 +1,253 @@
+diff --git a/rust/crates/server/src/auth/routes.rs b/rust/crates/server/src/auth/routes.rs
+index 70551d3fc..142468a1b 100644
+--- a/rust/crates/server/src/auth/routes.rs
++++ b/rust/crates/server/src/auth/routes.rs
+@@ -9,16 +9,13 @@ use serde_json::json;
+ use std::net::SocketAddr;
+ 
+ use super::error::AuthResult;
+-use super::service::{self, LoginTokenInput, SignUpInput};
++use super::service::{self, SignUpInput};
+ use super::session::{self, CreationOrigin, SessionRequestContext};
+ use crate::state::AppState;
+ 
+ pub fn router() -> Router<AppState> {
+     Router::new()
+         .route("/auth/sign-up", post(sign_up))
+-        .route("/auth/tokens", post(auth_tokens))
+-        .route("/auth/token", post(renew_token))
+-        .route("/auth/sign-out", post(sign_out))
+         .route("/auth/apps/client-metadata.json", get(apps_client_metadata))
+         .merge(super::two_factor::router())
+         .merge(super::account_tokens::router())
+@@ -77,81 +74,6 @@ async fn sign_up(
+     ))
+ }
+ 
+-async fn auth_tokens(
+-    State(state): State<AppState>,
+-    ConnectInfo(addr): ConnectInfo<SocketAddr>,
+-    headers: HeaderMap,
+-    Json(input): Json<LoginTokenInput>,
+-) -> AuthResult<Response> {
+-    let (issued, email, user_id) = service::get_auth_tokens_from_login_token(&state, input).await?;
+-
+-    let context = session_context(&headers, Some(addr));
+-    let cookies =
+-        session::issue_session_for_token_pair(&state, &context, &issued, CreationOrigin::SignIn)
+-            .await?;
+-
+-    Ok(response_with_cookies(
+-        StatusCode::OK,
+-        json!({
+-            "accessToken": issued.access_token,
+-            "refreshToken": issued.refresh_token,
+-            "user": { "id": user_id, "email": email },
+-        }),
+-        cookies,
+-    ))
+-}
+-
+-async fn renew_token(
+-    State(state): State<AppState>,
+-    ConnectInfo(addr): ConnectInfo<SocketAddr>,
+-    headers: HeaderMap,
+-    Json(input): Json<service::RenewTokenInput>,
+-) -> AuthResult<Response> {
+-    let issued = service::renew_token(&state, &input.refresh_token).await?;
+-
+-    let context = session_context(&headers, Some(addr));
+-    let cookies = session::issue_session_for_token_pair(
+-        &state,
+-        &context,
+-        &issued,
+-        CreationOrigin::RenewalBridge,
+-    )
+-    .await?;
+-
+-    Ok(response_with_cookies(
+-        StatusCode::OK,
+-        json!({
+-            "accessToken": issued.access_token,
+-            "refreshToken": issued.refresh_token,
+-        }),
+-        cookies,
+-    ))
+-}
+-
+-async fn sign_out(
+-    State(state): State<AppState>,
+-    headers: HeaderMap,
+-    body: Option<Json<service::SignOutInput>>,
+-) -> AuthResult<Response> {
+-    let session_token = session::extract_session_token(&headers, &state.config);
+-
+-    let refresh_token = body.and_then(|Json(body)| body.refresh_token);
+-
+-    session::sign_out(&state, session_token.as_deref(), refresh_token.as_deref()).await?;
+-
+-    let mut cookies = Vec::new();
+-
+-    if session::has_session_cookie(&headers) {
+-        cookies = session::session_cookie_clear_values(&state.config);
+-    }
+-
+-    Ok(response_with_cookies(
+-        StatusCode::OK,
+-        json!({ "success": true }),
+-        cookies,
+-    ))
+-}
+-
+ const CLIENT_SOFTWARE_VERSION: &str = "2.61.0";
+ const CLIENT_METADATA_CONTENT_TYPE: &str = "application/json; charset=utf-8";
+ const CLIENT_METADATA_CACHE_CONTROL: &str = "public, max-age=3600";
+@@ -345,6 +267,73 @@ mod tests {
+         );
+     }
+ 
++    #[test]
++    fn the_login_token_exchange_flow_is_routed_on_the_metadata_plane_only() {
++        let source = include_str!("routes.rs");
++        let product = source.split("#[cfg(test)]").next().expect("product region");
++        let start = product.find("pub fn router()").expect("router");
++        let router = &product[start..start + product[start..].find("\n}").expect("router end")];
++        let dispatcher = include_str!("../metadata/api/handlers.rs");
++
++        assert!(
++            !router.contains("/auth/tokens"),
++            "the REST exchange route must stay dropped: metadata getAuthTokensFromLoginToken carries it"
++        );
++        assert!(
++            !product.contains("async fn auth_tokens("),
++            "the REST exchange handler survives with no route to serve it"
++        );
++        assert!(
++            dispatcher
++                .contains("get_auth_tokens_from_login_token(state, selection, variables).await"),
++            "the metadata carrier lost the login-token exchange while the REST route is gone"
++        );
++    }
++
++    #[test]
++    fn the_token_renewal_flow_is_routed_on_the_metadata_plane_only() {
++        let source = include_str!("routes.rs");
++        let product = source.split("#[cfg(test)]").next().expect("product region");
++        let start = product.find("pub fn router()").expect("router");
++        let router = &product[start..start + product[start..].find("\n}").expect("router end")];
++        let dispatcher = include_str!("../metadata/api/handlers.rs");
++
++        assert!(
++            !router.contains("/auth/token"),
++            "the REST renewal route must stay dropped: metadata renewToken carries it"
++        );
++        assert!(
++            !product.contains("async fn renew_token("),
++            "the REST renewal handler survives with no route to serve it"
++        );
++        assert!(
++            dispatcher.contains("RENEW_TOKEN_FIELD => renew_token(state, selection, variables).await,"),
++            "the metadata carrier lost the renewal arm while the REST route is gone"
++        );
++    }
++
++    #[test]
++    fn the_sign_out_flow_is_routed_on_the_metadata_plane_only() {
++        let source = include_str!("routes.rs");
++        let product = source.split("#[cfg(test)]").next().expect("product region");
++        let start = product.find("pub fn router()").expect("router");
++        let router = &product[start..start + product[start..].find("\n}").expect("router end")];
++        let dispatcher = include_str!("../metadata/api/handlers.rs");
++
++        assert!(
++            !router.contains("/auth/sign-out"),
++            "the REST sign-out route must stay dropped: metadata signOut carries it"
++        );
++        assert!(
++            !product.contains("async fn sign_out("),
++            "the REST sign-out handler survives with no route to serve it"
++        );
++        assert!(
++            dispatcher.contains("SIGN_OUT_FIELD => sign_out(state, selection, variables).await,"),
++            "the metadata carrier lost the sign-out arm while the REST route is gone"
++        );
++    }
++
+     #[test]
+     fn the_otp_token_flow_is_routed_on_the_metadata_plane_only() {
+         let source = include_str!("two_factor.rs");
+@@ -493,6 +482,9 @@ mod tests {
+             "/auth/me",
+             "/auth/roles",
+             "/auth/sso/exchange-token",
++            "/auth/tokens",
++            "/auth/token",
++            "/auth/sign-out",
+         ] {
+             let registration = format!(".route(\"{dropped}\"");
+             for router in &auth_routers {
+@@ -730,6 +722,30 @@ mod tests {
+         }
+     }
+ 
++    #[tokio::test]
++    async fn auth_tokens_answers_the_reference_frame() {
++        let app = frame_probe_app();
++        for method in [axum::http::Method::GET, axum::http::Method::POST] {
++            assert_cannot_route_frame(&app, method, "/auth/tokens").await;
++        }
++    }
++
++    #[tokio::test]
++    async fn auth_token_answers_the_reference_frame() {
++        let app = frame_probe_app();
++        for method in [axum::http::Method::GET, axum::http::Method::POST] {
++            assert_cannot_route_frame(&app, method, "/auth/token").await;
++        }
++    }
++
++    #[tokio::test]
++    async fn auth_sign_out_answers_the_reference_frame() {
++        let app = frame_probe_app();
++        for method in [axum::http::Method::GET, axum::http::Method::POST] {
++            assert_cannot_route_frame(&app, method, "/auth/sign-out").await;
++        }
++    }
++
+     #[tokio::test]
+     async fn every_still_mounted_auth_path_answers_a_handler_frame_not_the_cannot_route_one() {
+         use axum::body::Body;
+@@ -751,9 +767,6 @@ mod tests {
+             (Method::GET, "/auth/workspace-invitations"),
+             (Method::POST, "/auth/workspace-invitations/accept"),
+             (Method::POST, "/auth/sign-up"),
+-            (Method::POST, "/auth/tokens"),
+-            (Method::POST, "/auth/token"),
+-            (Method::POST, "/auth/sign-out"),
+             (Method::POST, "/auth/otp/verify"),
+             (Method::POST, "/auth/otp/backup-codes"),
+             (Method::POST, "/auth/otp/recovery/generate"),
+diff --git a/rust/crates/server/src/auth/service.rs b/rust/crates/server/src/auth/service.rs
+index 68fb4bfd5..09be67081 100644
+--- a/rust/crates/server/src/auth/service.rs
++++ b/rust/crates/server/src/auth/service.rs
+@@ -43,19 +43,6 @@ pub struct LoginTokenInput {
+     pub workspace_id: Uuid,
+ }
+ 
+-#[derive(Deserialize)]
+-#[serde(rename_all = "camelCase")]
+-pub struct RenewTokenInput {
+-    pub refresh_token: String,
+-}
+-
+-#[derive(Deserialize, Default)]
+-#[serde(rename_all = "camelCase")]
+-pub struct SignOutInput {
+-    #[serde(default)]
+-    pub refresh_token: Option<String>,
+-}
+-
+ pub struct SignedUp {
+     pub user_id: Uuid,
+     pub workspace_id: Uuid,

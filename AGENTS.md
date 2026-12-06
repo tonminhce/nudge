@@ -91,10 +91,25 @@ only verdict, and an instrument asserts a property rather than a snapshot of the
   2. **An unbounded `DROP SCHEMA … CASCADE` in a leg's cleanup.** The schema drop needs ACCESS
      EXCLUSIVE while the process-wide `WORKFLOW_DISPATCHER`/`RELAY` pools leak `idle in transaction`
      claim connections holding ACCESS SHARE, so the leg waits with no verdict line. Fixed at
-     `workflow/test_support.rs:627-646` (3s `lock_timeout`, 3 attempts, 8s wall clock, a WARN naming
-     the blockers), stamped as `HARNESS_LOCK_WAIT` by `test-workspace.sh:192-218`; it is silent on a
-     green leg.
+     `workflow/test_support.rs:627-710` (`drop_workflow_workspace` at :646; 3s `lock_timeout` :627,
+     3 attempts :628, 8s deadline :629 used at :649, a WARN naming the blockers at :700), watched by
+     `test-workspace.sh:199-227`. **The watcher is NOT silent on a green leg and must not be read as a
+     red signal**: it prints one `HARNESS_LOCK_WAIT|` line per poll that sees a blocked waiter, and the
+     recovery pin `a_schema_held_by_another_session_answers_instead_of_blocking_the_leg` creates such a
+     pair deliberately. Read `HARNESS_LOCK_WAIT_PAIRS=<n>` (`test-workspace.sh:243`, distinct waiter
+     pids, counted in-script because the log also carries the script's own heredoc text and inflates any
+     grep by one): `n=1` is the expected green reading, `n>1` is blocker traffic the pin did not
+     authorise. `HARNESS_LOCK_WAIT_POLLS` (`:244`) is the line count, so `polls > pairs` means one pair
+     persisted across polls.
   Before blaming the product, check which of these two the log shows.
+
+- **`nudge_pg_recreate` refuses to drop the harness database while a canonical leg is live.** A lane that
+  recreates `nudge_workspace_test` during a gate takes the database away from that leg, and the leg dies
+  with `database "nudge_workspace_test" does not exist ... It seems to have just been dropped or renamed` -
+  an environment event that reads as a red. `rust/tools/pg-shared.sh` now refuses that call (the harness
+  itself passes `NUDGE_HARNESS_OWNS_DB=1`), so the lane gets the refusal message instead of killing the
+  gate. Measured: BM9 lost `workflow::wake::db_tests` to exactly this, and the check that proves the guard
+  is in `/tmp/guard-test.sh` (three cases: refuse, allow-the-harness, allow-when-idle).
 
 - Never hardcode a redis port in a test. The harness exports `TEST_REDIS_URL` for the port it
   actually started and `query/runner/test_support.rs::test_config` honours it. An ambient

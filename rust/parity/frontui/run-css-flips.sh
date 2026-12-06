@@ -28,18 +28,20 @@ cp "$CSS" "$CSS.orig"
 # baseline
 leg "" baseline
 
-# flip 1: the caret rule
+# flip 1: the caret rule — back onto the primary token, the value the two-sided capture diverged on
 python3 - "$CSS" <<'PY'
 import sys
 p = sys.argv[1]
 s = open(p, encoding='utf-8').read()
-old = "input, textarea { caret-color: var(--t-font-color-primary); }"
+old = "input, textarea { caret-color: currentColor; }"
 assert s.count(old) == 1, s.count(old)
-open(p, 'w', encoding='utf-8').write(s.replace(old, "input, textarea { }"))
+open(p, 'w', encoding='utf-8').write(
+    s.replace(old, "input, textarea { caret-color: var(--t-font-color-primary); }")
+)
 print("FLIP1_LANDED")
 PY
 grep -c "caret-color" "$CSS" | sed 's/^/caret_color_now=/' | tee -a "$LOG.txt"
-leg "the_caret_draws_in_the_reference_primary_font_colour" flip1 "the_caret_draws"
+leg "the_caret_follows_the_text_colour_the_reference_computes" flip1 "the_caret_follows"
 cp "$CSS.orig" "$CSS"
 cmp -s "$CSS" "$CSS.orig" && echo "RESTORE1_BYTE_IDENTICAL=1" | tee -a "$LOG.txt" || echo "RESTORE1_BYTE_IDENTICAL=0" | tee -a "$LOG.txt"
 

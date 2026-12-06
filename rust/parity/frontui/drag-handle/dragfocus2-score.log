@@ -1,0 +1,76 @@
+--- before dragfocus-port.json origin=http://127.0.0.1:3093
+  objects-people       hits=11 grips=8 focusables=71 reachable=None tabindex=45 neg=30 negReach=None menu=None/Nonereachable dragtoken_sum=15
+    tabindexTally={"button[tabindex=-1][role=menuitem]": 24, "button[tabindex=-1][role=menuitemradio]": 6, "button[tabindex=0]": 3, "button[tabindex=0][role=menuitem]": 1, "button[tabindex=0][role=menuitemradio]": 1, "div[tabindex=0]": 1, "div[tabindex=0][role=button]": 9}
+    reachable=null
+    unreachable=null
+    gate=null
+    searchButtons=null
+    gater=null
+    toast=null
+  settings             hits=0 grips=0 focusables=43 reachable=None tabindex=1 neg=0 negReach=None menu=None/Nonereachable dragtoken_sum=0
+    tabindexTally={"div[tabindex=0][role=button]": 1}
+    reachable=null
+    unreachable=null
+    gate=null
+    searchButtons=null
+    gater=null
+    toast=null
+--- after dragfocus2-port.json origin=http://127.0.0.1:3093
+  objects-people       hits=11 grips=8 focusables=71 reachable=32 tabindex=49 neg=30 negReach=0 menu=34/0reachable dragtoken_sum=15
+    tabindexTally={"button[tabindex=-1][role=menuitem]": 24, "button[tabindex=-1][role=menuitemradio]": 6, "button[tabindex=0]": 7, "button[tabindex=0][role=menuitem]": 1, "button[tabindex=0][role=menuitemradio]": 1, "div[tabindex=0]": 1, "div[tabindex=0][role=button]": 9}
+    reachable={"button[tabindex=0]": 5, "div[tabindex=0]": 1, "div[tabindex=0][role=button]": 9}
+    unreachable={"button[tabindex=-1][role=menuitem]": 24, "button[tabindex=-1][role=menuitemradio]": 6, "button[tabindex=0]": 2, "button[tabindex=0][role=menuitem]": 1, "button[tabindex=0][role=menuitemradio]": 1}
+    gate={"css-invisible": 2, "div[role=menu][hidden][inert]": 32}
+    searchButtons=[{"tag": "button", "aria": null, "cls": "global-search", "tabindex": "0", "cursor": "pointer"}, {"tag": "button", "aria": "Search", "cls": "drawer-header-button", "tabindex": "0", "cursor": "pointer"}, {"tag": "button", "aria": "Command Menu", "cls": "record-title-kebab", "tabindex": "0", "cursor": 
+    gater=null
+    toast={"tag": "div", "cls": "t-toast-viewport", "children": 0, "style": {"zIndex": "10002", "position": "fixed", "bottom": "12px", "right": "12px", "top": "888px", "pointerEvents": "none"}}
+    motion cell-drag header-cell record-table-column-dr dur=0s prop=all sortable=None
+    motion cell-checkbox header-cell record-table-colum dur=0s prop=all sortable=None
+    motion record-header-cell header-cell record-table- dur=0s prop=all sortable=None
+    motion record-header-cell header-cell record-table- dur=0s prop=all sortable=None
+  settings-profile     hits=0 grips=0 focusables=44 reachable=37 tabindex=4 neg=0 negReach=0 menu=0/0reachable dragtoken_sum=0
+    tabindexTally={"button[tabindex=0]": 3, "div[tabindex=0][role=button]": 1}
+    reachable={"button[tabindex=0]": 1, "div[tabindex=0][role=button]": 1}
+    unreachable={"button[tabindex=0]": 2}
+    gate={"css-invisible": 2}
+    searchButtons=[{"tag": "button", "aria": null, "cls": "global-search", "tabindex": "0", "cursor": "pointer"}, {"tag": "button", "aria": "Search", "cls": "drawer-header-button", "tabindex": "0", "cursor": "pointer"}, {"tag": "button", "aria": "Search", "cls": "mobile-nav-button", "tabindex": "0", "cursor": "pointe
+    gater=null
+    toast={"tag": "div", "cls": "t-toast-viewport", "children": 0, "style": {"zIndex": "10002", "position": "fixed", "bottom": "12px", "right": "12px", "top": "888px", "pointerEvents": "none"}}
+--- before-ref dragfocus-reference.json origin=http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001
+  objects-people       hits=12 grips=8 focusables=52 reachable=None tabindex=47 neg=3 negReach=None menu=None/Nonereachable dragtoken_sum=12
+    tabindexTally={"button[tabindex=0]": 7, "div[tabindex=-1]": 1, "div[tabindex=0][role=button]": 26, "div[tabindex=0][role=separator]": 1, "input[tabindex=-1]": 2, "span[tabindex=0]": 8, "span[tabindex=0][role=checkbox]": 2}
+    reachable=null
+    unreachable=null
+    gate=null
+    searchButtons=null
+    gater=null
+    toast=null
+  settings             hits=0 grips=0 focusables=22 reachable=None tabindex=6 neg=1 negReach=None menu=None/Nonereachable dragtoken_sum=0
+    tabindexTally={"button[tabindex=0]": 2, "div[tabindex=0][role=button]": 1, "div[tabindex=0][role=separator]": 1, "input[tabindex=-1]": 1, "span[tabindex=0][role=switch]": 1}
+    reachable=null
+    unreachable=null
+    gate=null
+    searchButtons=null
+    gater=null
+    toast=null
+--- after-ref dragfocus2-reference.json origin=http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001
+  objects-people       hits=12 grips=8 focusables=52 reachable=51 tabindex=47 neg=3 negReach=3 menu=0/0reachable dragtoken_sum=12
+    tabindexTally={"button[tabindex=0]": 7, "div[tabindex=-1]": 1, "div[tabindex=0][role=button]": 26, "div[tabindex=0][role=separator]": 1, "input[tabindex=-1]": 2, "span[tabindex=0]": 8, "span[tabindex=0][role=checkbox]": 2}
+    reachable={"button[tabindex=0]": 7, "div[tabindex=-1]": 1, "div[tabindex=0][role=button]": 26, "div[tabindex=0][role=separator]": 1, "input[tabindex=-1]": 2, "span[tabindex=0]": 8, "span[tabindex=0][role=checkbox]": 2}
+    unreachable={}
+    gate={}
+    searchButtons=[{"tag": "button", "aria": "Search", "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1", "tabindex": "0", "cursor": "pointer"}, {"tag": "button", "aria": "Command Menu", "cls": "_button_1tycy_1 _button_1qwl0_1", "tabindex": "0", "cursor": "pointer"}]
+    gater={"cls": "record-index-container-gater-for-drag-select s6ifxqw", "tag": "div", "children": 1, "style": {"userSelect": "auto", "cursor": "auto", "position": "static", "overflow": "visible", "touchAction": "auto", "pointerE
+    toast=null
+    motion header-cell record-table-column-drag-and-dro dur=0s prop=all sortable=None
+    motion header-cell record-table-column-checkbox szz dur=0s prop=all sortable=None
+    motion header-cell record-table-column-field-0 s1jg dur=0s prop=all sortable=None
+    motion header-cell record-table-column-field-1 s1jg dur=0s prop=all sortable=None
+  settings-profile     hits=0 grips=0 focusables=1333 reachable=1332 tabindex=1315 neg=1 negReach=1 menu=0/0reachable dragtoken_sum=0
+    tabindexTally={"button[tabindex=0]": 1308, "div[tabindex=0][role=button]": 1, "div[tabindex=0][role=separator]": 1, "input[tabindex=-1]": 1, "input[tabindex=0]": 3, "span[tabindex=0][role=switch]": 1}
+    reachable={"button[tabindex=0]": 1308, "div[tabindex=0][role=button]": 1, "div[tabindex=0][role=separator]": 1, "input[tabindex=-1]": 1, "input[tabindex=0]": 3, "span[tabindex=0][role=switch]": 1}
+    unreachable={}
+    gate={}
+    searchButtons=[{"tag": "button", "aria": "Search", "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1", "tabindex": "0", "cursor": "pointer"}]
+    gater=null
+    toast=null

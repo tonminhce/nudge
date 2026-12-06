@@ -1,0 +1,80 @@
+{
+ "tools_bare": {
+  "document": "query { mcpServers { tools } }",
+  "answer": {
+   "errors": [
+    {
+     "message": "Field \"tools\" of type \"[McpServerTool!]!\" must have a selection of subfields. Did you mean \"tools { ... }\"?",
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     }
+    }
+   ]
+  }
+ },
+ "tools_scalar_selection": {
+  "document": "query { mcpServers { tools { name { x } } } }",
+  "answer": {
+   "errors": [
+    {
+     "message": "Field \"name\" must not have a selection since type \"String!\" has no subfields.",
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     }
+    }
+   ]
+  }
+ },
+ "tools_near_miss": {
+  "document": "query { mcpServers { tools { nam } } }",
+  "answer": {
+   "errors": [
+    {
+     "message": "Cannot query field \"nam\" on type \"McpServerTool\". Did you mean \"name\"?",
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     }
+    }
+   ]
+  }
+ },
+ "tools_unknown_deep": {
+  "document": "query { mcpServers { tools { zzzq } } }",
+  "answer": {
+   "errors": [
+    {
+     "message": "Cannot query field \"zzzq\" on type \"McpServerTool\".",
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     }
+    }
+   ]
+  }
+ },
+ "server_near_miss": {
+  "document": "query { mcpServers { labl } }",
+  "answer": {
+   "errors": [
+    {
+     "message": "Cannot query field \"labl\" on type \"McpServer\". Did you mean \"label\"?",
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     }
+    }
+   ]
+  }
+ },
+ "tool_input_schema_deep": {
+  "document": "query { mcpServers { tools { inputSchema { x } } } }",
+  "answer": {
+   "errors": [
+    {
+     "message": "Field \"inputSchema\" must not have a selection since type \"JSON!\" has no subfields.",
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     }
+    }
+   ]
+  }
+ }
+}

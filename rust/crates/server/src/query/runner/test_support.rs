@@ -233,12 +233,84 @@ pub(crate) async fn runner_schema(seeded: &SeededWorkspace) -> crate::query::run
     .expect("build aggregate schema")
 }
 
-pub(crate) async fn drop_workspace(seeded: &SeededWorkspace) {
-    sqlx::query(sqlx::AssertSqlSafe(format!(
-        "DROP SCHEMA \"{}\" CASCADE",
-        seeded.schema_name
-    )))
-    .execute(&seeded.state.core_pool)
+pub(crate) const QUERY_DROP_LOCK_TIMEOUT: &str = "3s";
+pub(crate) const QUERY_DROP_ATTEMPTS: u8 = 3;
+pub(crate) const QUERY_DROP_ATTEMPT_DEADLINE_SECONDS: u64 = 8;
+
+async fn blocking_sessions(pool: &sqlx::PgPool) -> Vec<String> {
+    sqlx::query_scalar::<_, String>(
+        "SELECT pid || ' ' || coalesce(state, 'unknown') || ' ' || \
+                coalesce((now() - xact_start)::interval(0)::text, 'no-transaction') || ' ' || \
+                coalesce(left(query, 160), '') \
+         FROM pg_stat_activity \
+         WHERE datname = current_database() AND pid <> pg_backend_pid() \
+         AND (state = 'idle in transaction' OR wait_event_type = 'Lock') \
+         ORDER BY xact_start NULLS LAST LIMIT 5",
+    )
+    .fetch_all(pool)
     .await
-    .expect("drop aggregate schema");
+    .unwrap_or_default()
+}
+
+pub(crate) async fn drop_workspace(seeded: &SeededWorkspace) {
+    let schema = seeded.schema_name.clone();
+    let deadline = std::time::Duration::from_secs(QUERY_DROP_ATTEMPT_DEADLINE_SECONDS);
+
+    for attempt in 1..=QUERY_DROP_ATTEMPTS {
+        if attempt > 1 {
+            tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+        }
+
+        let dropped = tokio::time::timeout(deadline, async {
+            let mut transaction = match seeded.state.core_pool.begin().await {
+                Ok(transaction) => transaction,
+                Err(_) => return None,
+            };
+
+            sqlx::query(sqlx::AssertSqlSafe(format!(
+                "SET LOCAL lock_timeout = '{QUERY_DROP_LOCK_TIMEOUT}'"
+            )))
+            .execute(&mut *transaction)
+            .await
+            .ok()?;
+
+            sqlx::query(sqlx::AssertSqlSafe(format!(
+                "DROP SCHEMA IF EXISTS \"{schema}\" CASCADE"
+            )))
+            .execute(&mut *transaction)
+            .await
+            .ok()?;
+
+            let exists = sqlx::query_scalar::<_, bool>(
+                "SELECT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = $1)",
+            )
+            .bind(schema.as_str())
+            .fetch_one(&mut *transaction)
+            .await
+            .ok()?;
+
+            if exists {
+                return None;
+            }
+
+            transaction.commit().await.ok()?;
+
+            Some(true)
+        })
+        .await
+        .unwrap_or(None);
+
+        if dropped.unwrap_or_default() {
+            return;
+        }
+    }
+
+    let blockers = blocking_sessions(&seeded.state.core_pool).await;
+
+    tracing::warn!(
+        schema = schema.as_str(),
+        attempts = QUERY_DROP_ATTEMPTS,
+        blockers = ?blockers,
+        "the aggregate workspace schema could not be dropped inside the bounded lock wait"
+    );
 }

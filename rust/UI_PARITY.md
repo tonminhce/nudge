@@ -8463,6 +8463,130 @@ live port page (`position: fixed`, `bottom: 12px`, `right: 12px`, `pointerEvents
 on the served bundle rather than only in source. The reference's toast viewport is not in the DOM at all
 (`toast=null` on every reference leg), which is why CC-12 was always a port-side token-value row and not a
 two-sided comparison.
+### CC-11 / CC-12 / CC-13 re-measured with one un-cut selector; the toast row's real divergence was the token (front-ui lane, 2026-12-06)
+
+The coordinator's brief ordered all three census rows re-probed before anything was edited, "the same class as
+CC-11's `5 vs 14 handles` that was really 3==3". `drag-handle/probe-drag-and-focus.mjs` was extended to do
+exactly that: a 23-entry named selector map, every count taken over the whole document with the matched nodes'
+FULL class strings (`selectorCounts` + `selectorClasses`), plus the live `:root` token read and a served-sheet
+fetch (`css-token-probe.py`). `drag-handle/run-recount-cc11.sh` drives one navigation per side. Artifacts:
+`drag-handle/recount-cc11-{port,reference}.json` (+ `.log`, `.png`), `recount-cc11-css-port.json`,
+`recount-cc11-css-reference.json`, `recount-cc11-score.log`. Both captures are 17:47:05Z / 17:47:16Z on bundle
+`style-bd62a87801a1bff9.css` (`SERVED_BUNDLE_STALE=0`).
+
+**Every relayed number that did not reproduce.**
+
+| row | what the census said | what one un-cut selector says on this tip |
+| --- | --- | --- |
+| CC-11 handles | port attaches `cell-drag` to **4** column handles, reference has none | **3** `.cell-drag` on the port, **0** on the reference — but the reference has **3** `.record-table-column-drag-and-drop` and the port has **3** too (`columnDragDropClass 3 == 3`). The handle population is equal; the class *hook* is the delta |
+| CC-11 gater | reference has `record-index-container-gater-for-drag-scroll`, port lacks it | the spelling is **`-for-drag-select`** (`gaterDragSelect 0 vs 1`, `gaterDragScroll 0 vs 0`), and the node is inert — computed `userSelect: auto`, `cursor: auto`, `position: static`, `overflow: visible`, `touchAction: auto`, `pointerEvents: auto`, `zIndex: auto`. Every one of those is the initial value of a plain `<div>`, so the wrapper is not observable by this instrument |
+| CC-13 magnitudes | port `focusableCount 121 / negativeTabindex 61`, reference `35 / 5` | **71 / 30** on the port and **52 / 3** on the reference (`focusables`, `negativeTabindex`). The direction is right, the magnitudes were not: the relayed pair came from a sampled read — the probe now tallies `tabindex` over *every* `[tabindex]` node, not the 60-node name sample |
+| CC-12 pair | port toast `z-index 2147483647` vs reference `10002` | the **toaster already matches** (both compute `10002`); the divergent artifact is the **token** `--t-last-layer-z-index`, port `2147483647` vs reference `2147480000` |
+
+Two more rows the same round settles as equal: `[aria-roledescription="draggable"]` grips **8 == 8**, and
+`[data-dnd-sortable-handle]` **7 == 7** — the latter is the CC-11 fix already landed in this bundle, confirmed on
+the served page rather than only in source.
+
+**Why the reference's `10002` was real but for a different reason than the census thought.** The string
+`10002` occurs exactly once in the reference's shipped sheet, and it is a colour
+(`--t-color-transparent-brown1:#91110002`). A source grep for `10002` therefore lands on the wrong thing. The
+live capture is the authority: `2026-12-05-5acc3433-ui/toast-reference.json` (same-day, committed `d1d630e4`;
+the original 2026-11-28 pair is `rust/parity/ui/toast-reference.json`) records the reference's toast region as
+`class="_root_1q2cc_1"` with **`style="z-index: 10002;"`** (computed `zIndex: "10002"`,
+`position: fixed`, `inset: 834px 12px 12px 1132px`). The same component's *sheet* rule says otherwise —
+`._root_1q2cc_1{--toaster-offset:40px;pointer-events:none;z-index:var(--t-last-layer-z-index);…}` — so the
+reference sets the toaster layer with an inline override at mount time, and `10002` is what actually paints.
+The port reaches the same computed value from a sheet rule (`.t-toast-viewport { … z-index: 10002; …}`,
+`style.css:158`), which `main.rs:391-399` pins. **Equal on the attribute the instrument reads, different in
+mechanism, and the mechanism is not a divergence a browser can see.**
+
+**The token is the row worth closing, and it is not cosmetic.** The port defines `--t-last-layer-z-index:
+2147483647` (int32 max) where the reference ships `2147480000` — measured live on `:root` on both sides and in
+the served sheets: `css[port] tokens-light-0ab56bd2c4605c93.css last_layer=['2147483647']` against
+`css[ref] index-CU0Df6zP.css last_layer=['2147480000', '2147480000']` (light + dark). Eight port rules consume
+the token — `primitives.css:195` `.t-select-popup`, `:207` `.t-select-positioner`, `:229` `.t-tooltip-positioner`,
+`:251` `.t-tooltip-popup`, `:333` `.view-picker .t-menu-root`, `record-table.css:459`
+`.record-header-cell .record-column-menu`, `record-aggregate.css:65` `.record-aggregate-menu`, `style.css:511`
+`.not-found-overlay` — and the reference has the same idiom (`._positioner_1d0uo_1{z-index:var(--t-last-layer-z-index)}`,
+`._positioner_zlrze_1`, `._positioner_hijh9_42`). At `2147483647` the token **ties** the port's own
+`.record-column-drag-clone` literal (`record-table.css:395`, `z-index: 2147483647`), so a column being dragged
+and a tooltip/select/menu share one stacking level and paint order decides which covers which. The reference
+carries `2147483647` exactly once and it belongs to a third-party portal
+(`.react-datepicker__portal{z-index:2147483647;…}`), never to the last-layer token.
+
+Fix: the token table and every sheet derived from it move to the reference's value.
+
+- `front-ui/src/tokens/generated.rs` — both `LIGHT_TOKENS` (`:80`) and `DARK_TOKENS` (`:1086`) entries now
+  `" 2147480000"`.
+- `front-ui/theme/generated/tokens-{light,dark}.css:74`, `front-ui/fixtures/theme-{light,dark}.css:77`
+  (the byte-equality fixtures), `front-app/assets/tokens-{light,dark}.css:74` — all `--t-last-layer-z-index:
+  2147480000;`. The generated sheets were regenerated with
+  `cargo run -j 1 -q -p nudge-front-ui --bin gen-tokens` (`GEN_RC=0`; the tables carry 1003 light and 1028 dark
+  entries), not hand-edited.
+- `front-ui/src/tokens/tests.rs` — `the_last_layer_token_matches_the_value_the_reference_serves` asserts the
+  token per scheme in the table AND that each served asset sheet carries the new declaration exactly once AND
+  that it no longer carries the ceiling. Three requirements, no ordering assumption.
+
+`flip-last-layer-token.sh` proves the pin bites on both of its independent arms
+(`CARGO_TARGET_DIR=/tmp/nudge-target-front-ui`, `-j 1`):
+
+```
+TIP=aa8b0ceb  2026-12-05T19:10:06Z
+baseline rc=0  running=2 results=2 census=176 failed=0
+   test result: ok. 174 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+asset_ceiling_now=1                    (flip1: the served asset sheet back to 2147483647)
+flip1 rc=101 running=1 results=1 census=2 failed=1
+   test tokens::tests::the_last_layer_token_matches_the_value_the_reference_serves ... FAILED
+   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 173 filtered out
+RESTORE1_BYTE_IDENTICAL=1
+table_ceiling_now=1                    (flip2: the LIGHT table entry only, value flip)
+flip2 rc=101 running=1 results=1 census=2 failed=1
+   test tokens::tests::the_last_layer_token_matches_the_value_the_reference_serves ... FAILED
+   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 173 filtered out
+RESTORE2_BYTE_IDENTICAL=1
+restored rc=0 running=2 results=2 census=176 failed=0
+   test result: ok. 174 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+```
+
+`173 filtered out` on both flipped legs is the census stamp: the binary still contains the same 174 tests, so
+each red can only be the named pin. flip1 reddens the sheet arm, flip2 the table arm, and because the asset was
+restored before flip2 that red cannot have come from the file.
+
+The first attempt at this driver was stopped between flip1 and its restore. The flipped asset then read as
+**clean** in `git status`, because the flipped value *is* HEAD's value — a flip can hide inside the baseline.
+The driver now traps `INT`/`TERM` and restores both files, and the post-fix values are re-stamped by the
+measurement rather than by `git status`.
+
+Gate legs on the same tree (`-j 1`, lane target dir): `cargo fmt --all --check` `FMT_RC=0`;
+`cargo clippy -p nudge-front-ui --all-targets -- -D warnings` `CLIPPY_UI_RC=0`;
+`cargo clippy -p nudge-front-app --all-targets -- -D warnings` `CLIPPY_APP_RC=0`;
+`cargo test -p nudge-front-ui` 174 passed / 0 failed; `cargo test -p nudge-front-app --bins` 541 passed /
+0 failed / 1 ignored.
+
+**Post-fix, measured on the served page rather than in the tree.** `sh rust/tools/build-frontend.sh` succeeded
+and the token sheets changed hash: `tokens-light-0ab56bd2c4605c93.css` → `tokens-light-b12147e953177bfe.css`,
+`tokens-dark-181bf8dd5d6dcb26.css` → `tokens-dark-6e61fe0023f7bf69.css`, each carrying
+`--t-last-layer-z-index: 2147480000`. `run-recount-cc11.sh` with `SKIP_REFERENCE=1` (the reference token ships
+in a static bundle, so its half stays the 17:47 capture; and two browser sessions at once is what the OOM
+killer took the earlier round down on) re-ran the port leg at 19:16:23Z:
+
+| side | live `:root` `--t-last-layer-z-index` | focusables | `[tabindex]` | `tabindex=-1` | drag hits | grips |
+| --- | --- | --- | --- | --- | --- | --- |
+| port, pre-fix bundle | 2147483647 | 71 | 49 | 30 | 11 | 8 |
+| port, post-fix bundle | **2147480000** | 71 | 49 | 30 | 11 | 8 |
+| reference | 2147480000 | 52 | 47 | 3 | 12 | 8 |
+
+The token row therefore closes on the value the reference serves, and the DOM columns prove the change moved
+nothing else: the same counts on the same bundle shape, only the token differs. After the rebuild the only
+`2147483647` left anywhere in `dist/*.css` is the single `.record-column-drag-clone` rule.
+
+**What CC-12 closes and what it does not.** The token row closes two-sided. Still open, with this round's
+numbers: the `.cell-drag` class hook (3 port / 0 reference) and the inert `gater-for-drag-select` wrapper
+(0 / 1) as CC-11 residue; `draggableAttr` 0 port / 2 reference on the people route; the port's eagerly-mounted
+menu DOM behind `focusables 71 / 52`, `negativeTabindex 30 / 3`, `zeroTabindex 19 / 44`; and a new sub-row this
+measurement created — the port's `.record-column-drag-clone` at the int32 ceiling has **no measured reference
+counterpart** (the reference's only ceiling is its datepicker portal), so the clone's stack level is an
+unverified port choice rather than parity.
 <!-- END GENERATED ui-parity-diff -->
 ## Provenance and what is NOT claimed
 
@@ -8757,7 +8881,7 @@ decision rather than a wire change.
 | # | state | measured divergence | anchor | who can close it |
 | --- | --- | --- | --- | --- |
 | CC-1 | OPEN | MCP_TOOL step dispatch — port returns its own `MCP_TOOL_DISABLED_MESSAGE` through the `run_mcp_tool` early-return; the reference falls through the action factory to a `INVALID_STEP_TYPE` throw for a disabled step | `rust/crates/server/src/workflow/actions/live.rs:1116` → `:368-410` (pin `:1741`) | meta-workflow (engine) lane — decide whether a disabled MCP_TOOL step should throw like the reference factory or keep the disabled-message |
-| CC-2 | OPEN | `McpServerTool` GraphQL type is present on the reference metadata plane and **absent** on the port metadata plane | `rust/crates/server/src/metadata/api/selection.rs` (no `McpServerTool` type spec) | meta-workflow (AI/MCP) lane — add the `McpServerTool` object to the metadata schema |
+| CC-2 | ORDER-DIVERGENT → see BM8 post-fold pass | BM8 fold registered `McpServerTool` on the port (live `__type` non-null, 4 fields `annotations description inputSchema name` — alphabetical). Reference declares the same 4 in the order `name description inputSchema annotations` → set-equal, order-divergent. Merged into the CC-30 field-order family. **Pre-fold framing**: `McpServerTool` GraphQL type was present on the reference metadata plane and absent on the port metadata plane | `rust/crates/server/src/metadata/api/selection.rs` (`McpServerTool` spec added by BM8; field-list order is alphabetical, not declaration order) | meta-converge lane — reorder `McpServerTool.fields` to match reference declaration order (see CC-30 for the systematic fix) |
 | CC-3 | OPEN | `mcpServers` query when the AI feature is OFF: reference answers `FORBIDDEN`, port answers `[]` (empty list, field resolved) | `rust/crates/server/src/metadata/api/selection.rs:4222` (`mcpServers`), service gate `:4810` | meta-workflow (AI/MCP) lane — gate `mcpServers` with a forbidden error when the flag is off, not an empty list |
 | CC-4 | OPEN | Command-menu results listbox semantics — port emits `role=listbox` on `#command-menu-results` and `role=option` rows with label "Commands and records"; the reference emits plain buttons with no listbox/option roles | `rust/crates/front-app/src/command_menu.rs:1243` (`aria-label="Commands and records"`, role listbox/option) | frontend/UI (command-menu) lane — either drop the roles to match the reference or record them as an intentional a11y improvement |
 | CC-5 | OPEN | Record side-panel interaction — port opens an in-page `aside[role=dialog][aria-label="Record details"]` on a row click; the reference navigates to the full record page | `rust/crates/front-app/src/side_panel.rs:1041` (`aside.record-side-panel[role=dialog]`, resizer `:1083`) | frontend/UI (records) lane — confirm the intended UX; if the reference is the contract, row click should navigate instead of opening the side panel |
@@ -8776,15 +8900,69 @@ census's **wrong test slugs** (the real port slugs are `objects`/`applications`,
 | # | state | measured divergence | anchor | who can close it |
 | --- | --- | --- | --- | --- |
 | CC-11 | OPEN | Column-drag handle shape — the port tags its 4 column handles with a `cell-drag` class (`record_index.rs:1808`), which the reference does not; the reference has a `record-index-container-gater-for-drag-scroll` node the port lacks; drag-handle-classed nodes 5 (ref) vs 14 (port) | `rust/crates/front-app/src/record_index.rs:1808` (`cell-drag record-table-column-drag-and-drop`), also `:2356/:2524/:2610` | frontend/UI (records) lane — align the column-drag class set (add the gater / drop the extra `cell-drag`) |
-| CC-12 | OPEN | Toast stacking order — same region contract (`role=region`, `aria=Notifications`, `pos=fixed`) but the port stacks at z-index `2147483647` vs the reference `10002` | `rust/crates/front-ui/theme/generated/tokens-light.css:74` (`--t-last-layer-z-index: 2147483647`), viewport class `front-ui/src/components/toast.rs:68` | frontend/design-token lane — match the toast viewport z-index to the reference's stacking tier |
-| CC-13 | OPEN | Focus/tabindex order — port `focusableCount` 121 and `negativeTabindex` 61 vs reference 35 / 5; port's command-menu button carries `tabindex=null` while the reference button is `tabindex=0` (a row node takes the port's `tabindex=0` instead) | `rust/crates/front-app/src/command_menu.rs` (button/tabindex emission), `front-app/src/record_index.rs` (row tabindex) | frontend/UI (a11y/focus) lane — reconcile the focusable set and the button `tabindex=0` |
-| CC-14 | OPEN | Settings screen not served — the reference `/settings/workflows` renders (n2277); the port `SettingsSection` enum has **no** Workflows variant and no route, so the surface is unreachable on the port | `rust/crates/front-core/src/access_context.rs:172-185` (enum has no Workflows), generic route `front-app/src/app.rs:320` (`/settings/*rest`) | frontend/UI (settings) lane — add the workflows settings section if the reference contract is the target |
-| CC-15 | OPEN | Settings screen not served — the reference `/settings/ai-templates` renders (n2277); the port has no AiTemplates `SettingsSection` variant / route | `rust/crates/front-core/src/access_context.rs:172-185` (enum has no AI-templates) | frontend/UI (settings) lane — add the ai-templates settings section |
+| CC-12 | CLOSED — premise correction (stale bundle + token/component conflation) | My original row read `z=2147483647` for the port's `.t-toast-viewport` and told a lane to "match the toast viewport z-index to the reference's stacking tier". Both halves were wrong. **`2147483647` is the token `--t-last-layer-z-index`** (`tokens-light.css:74`, also `tokens-dark.css:74`), consumed by 8 modal rules (`grep -n 'var(--t-last-layer-z-index)' rust/crates/front-ui` on main). **The port's toast viewport rule already carries `z-index: 10002`** at `rust/crates/front-app/assets/style.css:158` and mirrored at `rust/crates/front-app/src/main.rs:435`, landed at `5acc3433` (`Sat Dec 5 00:50:49 +07`, `Port Twenty 2.61 animation transitions` → `Match Twenty auth flow and toast behavior`). My capture `app-behavior/toast/port.json` ran on a bundle baked BEFORE that source landed; the reference half of the same capture (`ref.json z="10002"`) matches what the port source now says. Front-ui's live re-measure in the same round as CC-13 (`dragfocus2`, `style-bd62a87801a1bff9.css`, `SERVED_BUNDLE_STALE=0`, 2026-12-05T17:03:01Z) also reports `.t-toast-viewport { z-index: 10002 }` on the served port page. **Do not tell any lane to change the toast viewport's z — it already matches.** | `rust/crates/front-app/assets/style.css:158` (`.t-toast-viewport { --toaster-offset: 40px; position: fixed; z-index: 10002; …}`), `rust/crates/front-app/src/main.rs:435` (same literal), `rust/crates/front-ui/theme/generated/tokens-light.css:74` (the token, NOT the toast rule). Captures: `app-behavior/toast/{port,ref}.json` (my original, port stale-bundle), `rust/parity/frontui/settings-sections/` + `rust/parity/frontui/drag-handle/dragfocus2-port.json` (front-ui's fresh round) | closed on the port source — no product work; the row itself was a mis-scoped token/component read |
+| CC-13 | SPLIT: tabindex leg **CLOSED**, focusable-count leg **OPEN with corrected direction** | **What closed.** Command-menu / Search button `tabindex="0"` is now present on the port at `front-app/src/layout.rs:1050` (global-search), `:1065` (drawer-header-button aria-label=Search), `:1185` (mobile nav), plus `record_index.rs:1857` (record-title-kebab). Front-ui's `dragfocus2` round (`style-bd62a87801a1bff9.css`, `SERVED_BUNDLE_STALE=0`, 2026-12-05T17:03:01Z, TIP `4c3fda93`) measures `button[tabindex=0]` **7 == 7** on both sides; two pins prove the fix bites — `layout::tests::every_search_trigger_is_an_explicit_tab_stop` (flip `search_tabindex_now=0` → rc 101) and `record_index::tests::the_command_menu_kebab_is_an_explicit_tab_stop` (value flip → rc 101). Census's original "port command-menu button carries `tabindex=null`" is refuted by those bytes. **What remains open.** Focusable counts diverge: port `focusableCount` 71 vs reference 52, `tabindex=-1` 30 vs 3. My original row said `121 / 61 vs 35 / 5`; the un-truncated `dragfocus2` re-measure in the same round reads `71 / 30 vs 52 / 3`. The direction is inverted too — the port has MORE tabbables than the reference (not fewer) and the port's 30 negatives are its eagerly-mounted menu DOM (`24 button[tabindex=-1][role=menuitem]` + `6 [role=menuitemradio]`), while the reference's menu DOM is not in the document at all on this route. Divergence is mount-eagerly vs mount-on-open, not a tabindex property. **Motion column-header duration is NOT a divergence**: both sides compute `transition-duration: 0s`, `property: all` on every header cell in both rounds, and `grep -c 0.075s rust/crates/front-app/dist/*.css` is 0 across the served bundle. My original `0.075s vs 0.1s` was a stale-bundle read (same class as CC-12 and the caret row). | `front-app/src/layout.rs:1050 / :1065 / :1185`, `front-app/src/record_index.rs:1857`; pins `layout.rs:1421` + `record_index.rs:6123`. Captures: `rust/parity/frontui/drag-handle/dragfocus2-{port,reference}.json` + `.log` (2026-12-05T17:03:01Z, TIP `4c3fda93`), flip suite at `rust/parity/frontui/drag-handle/flip-tabindex.sh`. My original `app-behavior/focus-cursor/{port,ref}.json` numbers are superseded by that round. | closed on the port source for the `tabindex` attribute; the focusable-mount-count divergence remains for the frontend/UI (a11y/focus) lane |
+| CC-14 | CLOSED — premise correction (reference does NOT serve this screen) | My original row said "reference `/settings/workflows` renders (n2277)" and told a frontend/UI lane to **"add the workflows settings section"** — both halves are wrong. **The reference has no Workflows screen**: re-running an un-truncated selector over front-ui's tracked `settings-sections/` captures (`ref-settings-workflows.json` and `ref2-settings-workflows.json` from the round stamped `2026-12-05T17:47Z`, `SERVED_BUNDLE_STALE=0`) returns the **same** bytes for every unlisted slug: 1142 `<` nodes, 589 `<[a-z]` tags, 2256 chars of innerText, 0 h1/h2/h3 headings, URL unchanged. Control `/settings/profile` returns 1197 / 613 / 4000 / 6 headings (a real page). The `n2277` in my original row is a truncated/derived count that does not reproduce. The port's real divergence was the **redirect** (URL rewritten to the first permitted section, `/settings/workflows → /settings/profile`), which front-ui closed at `dce62690` by adding the `unresolvable_leaf` branch at `front-app/src/settings.rs:504-505` rendering `NotFoundPage()` and returning `Option<SettingsSection>` from `resolve_settings_section` at `:104`. Two pins flip-tested: `a_denied_or_unknown_leaf_resolves_to_no_section_and_bare_settings_to_the_first_allowed` (rc 101 on flip 1) and `an_unresolved_settings_leaf_renders_the_not_found_card` (rc 101 on flip 2), both restored byte-identical (rc 0). After the fix the port renders 539 / 245 / 335 / 0 on `/settings/workflows` — not-found card, URL unchanged. Card node-count differs from the reference's 1142 because the reference's card mounts over a **Companies** index (`All Companies · 599`, `[role=row]`=0 on every route on both sides), not the people table my earlier note claimed. **Do NOT add a Workflows `SettingsSection` variant or route — the reference has none, adding one creates a divergence.** | `front-app/src/settings.rs:104` (`resolve_settings_section` returns `Option<SettingsSection>`), `:326-331` (redirect effect), `:504-505` (`} else if unresolvable_leaf() { NotFoundPage().into_any() }`); pins at `:3777+` (contract) + `:3813+` (source-shape). Captures: `rust/parity/frontui/settings-sections/{port,ref,ref2}-settings-workflows.json` (three rounds agree byte-for-byte on the ref side). | closed on the port side by `dce62690`; no product work; the row itself was mis-premised on the reference |
+| CC-15 | CLOSED — premise correction (same class as CC-14) | Reference `/settings/ai-templates` is measured-equal to `/settings/workflows`: un-truncated selector on `ref2-settings-ai-templates.json` (2026-12-05T17:47Z, same round) returns **1142 `<` / 589 `<[a-z]` / 2256 chars / 0 h1-h3 / URL unchanged** — the same not-found card, not a real screen. The census's `n2277` figure also fails to reproduce here. After `dce62690`, the port's `ref2-settings-ai-templates` measurement is 539 / 245 / 335 / 0 with URL unchanged — matching the reference's fallback contract. **Do NOT add an AiTemplates `SettingsSection` variant.** Same two pins from CC-14 cover this row (both legs flip-tested to rc 101, restored rc 0 byte-identical). | `front-app/src/settings.rs:504-505` (branch), `:104` (resolver). Captures: `rust/parity/frontui/settings-sections/{port,ref2}-settings-ai-templates.json`. `/settings/emails` is the same card (unlisted slug), measured in the same round. | closed on the port side by `dce62690`; no product work |
 
-Captures: `app-behavior/drag/{port,ref}.json` (CC-11), `app-behavior/toast/{port,ref}.json` (CC-12),
-`app-behavior/focus-cursor/{port,ref}.json` (CC-13), `frontend-pages/{port-routes,ref-workspace}.json`
-(CC-14/15). `/inbox` was checked and is **measured-equal** — both sides redirect `/inbox → /chat`
-(`ref-workspace.json` `/inbox` has `url=/chat`).
+Captures: `app-behavior/drag/{port,ref}.json` (CC-11), `app-behavior/toast/{port,ref}.json` (CC-12,
+superseded by `rust/parity/frontui/settings-sections/` + `rust/parity/frontui/drag-handle/dragfocus2-*.json`
+in front-ui's `dce62690` round — see the row for what the stale-bundle read cost),
+`app-behavior/focus-cursor/{port,ref}.json` (CC-13, superseded by the same `dragfocus2` round),
+`frontend-pages/{port-routes,ref-workspace}.json` (CC-14/15, superseded by
+`rust/parity/frontui/settings-sections/{port,ref,ref2}-settings-*.json`). `/inbox` was checked and is
+**measured-equal** — both sides redirect `/inbox → /chat` (`ref-workspace.json` `/inbox` has
+`url=/chat`).
+
+### CC-12/13/14/15 verification pass (2026-12-06, this session)
+
+The four rows above were originally filed from truncated or stale-bundle reads. Per the coordinator's
+rule ("một hàng census lấy cảm hứng từ số cắt chuỗi có thể không reproduce"), I re-scored every
+number on the un-truncated bytes in front-ui's tracked captures before flipping state. The selector
+is Python over `rust/parity/frontui/settings-sections/*.json` fields `html` (raw bytes) and `text`
+(capped innerText) — no truncation, no proxy count.
+
+| file | href after settle | `<` | `<[a-z]` | innerText | not-found copy | h1/h2/h3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `port-settings-workflows.json` (post `dce62690`) | `/settings/workflows` | 539 | 245 | 335 | yes | 0 |
+| `port-settings-ai-templates.json` | `/settings/ai-templates` | 539 | 245 | 335 | yes | 0 |
+| `port-settings-emails.json` | `/settings/emails` | 539 | 245 | 335 | yes | 0 |
+| `port-settings-zz-not-a-section.json` | `/settings/zz-not-a-section` | 539 | 245 | 344 | yes | 0 |
+| `port-settings-profile.json` (control) | `/settings/profile` | 738 | 337 | 839 | no | 8 |
+| `ref-settings-workflows.json` (round 1) | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `ref-settings-profile.json` (round 1, control) | unchanged | 1197 | 613 | 4000 (cap) | no | 6 |
+| `ref2-settings-workflows.json` (round 2, same round as port) | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `ref2-settings-ai-templates.json` | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `ref2-settings-emails.json` | unchanged | 1142 | 589 | 2256 | yes | 0 |
+| `ref2-settings-profile.json` (control) | unchanged | 1197 | 613 | 4000 (cap) | no | 6 |
+
+Two-sided equality is confirmed at the fallback CONTRACT level (URL unchanged + not-found copy + 0
+headings for the four unlisted slugs on both sides, real content for `/settings/profile` on both).
+Node-count differs (539 vs 1142) because the reference's card mounts over a Companies index — see the
+CC-14 row. My original `n2277` does not appear in any of these files (round 1 or round 2), so it
+stands refuted.
+
+**CC-12 token/component check** (from the same grep pass): `grep -rn 'z-index' rust/crates/front-ui`
+on main returns the token `--t-last-layer-z-index: 2147483647` at `tokens-light.css:74` /
+`tokens-dark.css:74` and nothing else — no `.t-toast-viewport` rule reads that token. `grep -rn 10002
+rust/crates` returns the toast rule at `front-app/assets/style.css:158` and `front-app/src/main.rs:435`
+(plus a color token `#91110002` unrelated to z-index). Reference `ref.json z="10002"` in my own capture
+matches the port's source-baked `z-index: 10002` — no divergence to close.
+
+**CC-13 flip suite evidence** (tracked at `rust/parity/frontui/drag-handle/flip-tabindex.sh`, output
+`rust/parity/frontui/ui-parity-diff.md:1443+`): baseline rc 0, `FLIP1_LANDED search_tabindex_now=0`
+rc 101 (`layout::tests::every_search_trigger_is_an_explicit_tab_stop`), `RESTORE1_BYTE_IDENTICAL=1`,
+`FLIP2_LANDED value_flip_only` rc 101 (`record_index::tests::the_command_menu_kebab_is_an_explicit_tab_stop`),
+`RESTORE2_BYTE_IDENTICAL=1`, restored rc 0. 541 filtered out on both flipped legs proves each red came
+from the named pin, not a compile error.
+
+**CC-14/15 flip suite evidence** (tracked at `rust/parity/frontui/settings-sections/flip-settings-leaf.sh`,
+output `rust/parity/frontui/ui-parity-diff.md:1321+`): baseline rc 0 running=1 passed=35, `FLIP1_LANDED
+or_else_now=1` rc 101 on `a_denied_or_unknown_leaf_…`, `RESTORE1_BYTE_IDENTICAL=1`, `FLIP2_LANDED
+branch_now=1` rc 101 on `an_unresolved_settings_leaf_renders_the_not_found_card`, `RESTORE2_BYTE_IDENTICAL=1`,
+restored rc 0 passed=35. First flip run reported `flip2 rc=0` on a non-landing edit — the driver now
+partitions at `#[cfg(test)]` and asserts on the product half only, so an un-landed edit is visible as an
+instrument event rather than a green leg.
 
 ## Reference core-plane surfaces (confirmed this block, read-only probe)
 
@@ -9063,19 +9241,19 @@ diverges — see CC-19..CC-22 below.
 
 | # | state | measured divergence | anchor | who can close it |
 | --- | --- | --- | --- | --- |
-| CC-19 | OPEN | The port's `/metadata` plane **has no `Webhook` OBJECT type** — `__type(name:"Webhook")` returns null and the port's type list does not carry the name — even though `createWebhook` / `deleteWebhook` / `updateWebhook` / `webhook` / `webhooks` roots resolve. **Reference measured**: `Webhook` object with 10 fields `id targetUrl operations description secret applicationId createdAt updatedAt deletedAt role` | `rust/crates/server/src/metadata/api/selection.rs` (`schema_type_specs` has no `"Webhook"` entry; the mutations at `:4610`/`:4616`/`:4626` declare `Webhook!` as a return type name; the query roots at `:7476` `webhook(id:UUID!)` return the same missing name). **Captures**: reference `backend/cc-ref-schema-metadata.json` (the type appears in `__schema.types`) + `backend/cc-ref-types.json` (`__type(name:"Webhook")` non-null, 10 fields listed); port `backend/cc-port-schema-metadata.json` (name absent) + `backend/cc-port-types.json` (`__type(name:"Webhook")` = null) + `backend/cc-port-typenames.txt` (full name list) | meta-converge lane — declare the `Webhook` object type in `schema_type_specs()` with the 10 reference fields so a client introspecting the mutation return shape sees it |
-| CC-20 | OPEN | Five event payload OBJECT types the reference declares are **absent** on the port's `/metadata` type list: `ObjectRecordEvent` (ref 6 fields `action objectNameSingular recordId userId workspaceMemberId properties`), `ObjectRecordEventProperties` (ref field set present), `ObjectRecordEventWithQueryIds` (ref present), `MetadataEvent` (ref 5 fields `type metadataName recordId properties updatedCollectionHash`), `EventLogPageInfo` (ref present). The `EventSubscription` field names (4) match, but the return types are not introspectable | `rust/crates/server/src/metadata/api/selection.rs` (only `MetadataEventAction` and the `EventSubscription` field names exist; the payload object types are not registered). **Captures**: reference `backend/cc-ref-schema-metadata.json` + `backend/cc-ref-types2.json` (5 `__type(name:…)` all non-null); port `backend/cc-port-schema-metadata.json` + `backend/cc-port-types2.json` (5 `__type(name:…)` all null) | meta-converge lane (event-stream sub-scope) — declare the 5 payload types so a subscription consumer can introspect the record/metadata event shape |
-| CC-21 | OPEN | `EnqueuedJob` OBJECT type **absent** on the port's `/metadata` type list. **Reference measured**: `EnqueuedJob` with 2 fields `jobId, sizeBytes` (returned inside `EnqueueJobsResult.jobs`) | `rust/crates/server/src/metadata/api/selection.rs` (no `EnqueuedJob` in the specs; `EnqueueJobsResult.jobs` field refers to a name that isn't in the type list — see `:4382`). **Captures**: reference `backend/cc-ref-schema-metadata.json` + `backend/cc-ref-job.json` (the `EnqueuedJob` `__type` non-null, 2 fields); port `backend/cc-port-schema-metadata.json` + `backend/cc-port-job.json` (`__type(name:"EnqueuedJob")` = null) | meta-converge lane (job-queue sub-scope) — declare `EnqueuedJob` in the metadata schema so `enqueueJobs{jobs{...}}` is introspectable |
-| CC-22 | OPEN | Four permission-related OBJECT types the reference declares are **absent** on the port's `/metadata` type list. **Reference measured**: `PermissionFlag` (10 fields `id universalIdentifier key label description icon permissionType applicationId createdAt updatedAt`), `MarketplaceAppRoleObjectPermission` (present in ref type list), `MarketplaceAppRoleFieldPermission` (present in ref type list), `UpsertRowLevelPermissionRulesResult` (return type of `upsertRowLevelPermissionRules`). The core CRUD permission shapes (`ObjectPermission`, `FieldPermission`, `RowLevelPermissionRule` + inputs + `RowLevelPermissionPredicate`/`Group` + `RecordPermissionsResult`/`RecordPermissionsDTO` + `PermissionFlagType` enum) all match field-for-field on the port | `rust/crates/server/src/metadata/api/selection.rs` (spec table has `PermissionFlagType`/`RolePermissionFlag` but not `PermissionFlag`; `upsertRowLevelPermissionRules` return shape at `:7616` not declared as an object). **Captures**: reference `backend/cc-ref-schema-metadata.json` + `backend/cc-ref-types2.json`; port `backend/cc-port-schema-metadata.json` + `backend/cc-port-mut-rt.json` (mutation `__type` result showing the referenced names are not in the type list) + `backend/cc-port-types2.json` | meta-converge lane (permissions sub-scope) — declare the 4 missing object types |
-| CC-23 | OPEN-EVIDENCE | Port `/metadata` plane has **603 introspectable types vs the reference's 730** (aggregate: 129 ref-only types, 2 port-only `Timestamp`/`Void`). CC-19..CC-22 name the 11 objective-required families; the wider 129 are out of scope here | **Captures**: reference `backend/cc-ref-schema-metadata.json` (`__schema.types` non-null list = 730 names), port `backend/cc-port-schema-metadata.json` (603 names), port `backend/cc-port-typenames.txt` (sorted list). The set-diff and per-family `__type(name:)` null/non-null checks that produce CC-19..CC-22 live in the same files. Port anchor: `metadata/api/selection.rs::schema_type_specs()` (aggregate) | meta-converge lane — this is the aggregate behind CC-19..CC-22; the 11 named families are the concrete objective rows, the wider 129 need their own follow-up census |
+| CC-19 | ORDER-DIVERGENT → see BM8 post-fold pass | BM8 fold registered `Webhook` on the port `/metadata` plane (live `__type(name:"Webhook")` non-null, 10 fields). Field SET matches the reference exactly, but the port emits them alphabetically (`applicationId createdAt deletedAt description id operations role secret targetUrl updatedAt`) vs the reference's declaration order (`id targetUrl operations description secret applicationId createdAt updatedAt deletedAt role`) → set-equal, order-divergent. Merged into the CC-30 field-order family. **Pre-fold framing**: the port's `/metadata` plane had no `Webhook` OBJECT type — `__type(name:"Webhook")` returned null and the port's type list did not carry the name — even though `createWebhook` / `deleteWebhook` / `updateWebhook` / `webhook` / `webhooks` roots resolved. **Reference measured**: `Webhook` object with 10 fields `id targetUrl operations description secret applicationId createdAt updatedAt deletedAt role` | `rust/crates/server/src/metadata/api/selection.rs` (`schema_type_specs` carries a `"Webhook"` entry after BM8; the field-list is alphabetical — reorder to match declaration order). **Captures**: post-fold `backend/post-fold-bm8/re-measure-2026-12-06.json → per_type.Webhook` (port 10 vs ref 10, same set, alphabetical); pre-fold reference `backend/cc-ref-schema-metadata.json` + `backend/cc-ref-types.json`; pre-fold port `backend/cc-port-schema-metadata.json` + `backend/cc-port-types.json` | meta-converge lane — reorder the `Webhook` field list to the reference's declaration order (systematic fix under CC-30) |
+| CC-20 | SPLIT (1 CLOSED + 4 ORDER-DIVERGENT) → see BM8 post-fold pass | BM8 fold registered all 5 event-payload types on the port `/metadata`. Live verdicts: `EventLogPageInfo` **CLOSED measured-equal** (2 fields, both sides `endCursor hasNextPage` in that order — coincidentally already alphabetical). `ObjectRecordEvent`, `ObjectRecordEventProperties`, `ObjectRecordEventWithQueryIds`, `MetadataEvent` — **all 4 set-equal, ORDER-DIVERGENT** (port alphabetical). Merged into the CC-30 field-order family. **Pre-fold framing**: five event payload OBJECT types the reference declared were absent on the port's `/metadata` type list | `rust/crates/server/src/metadata/api/selection.rs` (BM8 declared the 5; the 4 with >2 fields emit alphabetically). **Captures**: post-fold `backend/post-fold-bm8/re-measure-2026-12-06.json → per_type.{ObjectRecordEvent,ObjectRecordEventProperties,ObjectRecordEventWithQueryIds,MetadataEvent,EventLogPageInfo}`; pre-fold reference `backend/cc-ref-schema-metadata.json` + `backend/cc-ref-types2.json`; pre-fold port `backend/cc-port-schema-metadata.json` + `backend/cc-port-types2.json` | meta-converge lane — reorder the 4 event payload field lists to the reference's declaration order (systematic fix under CC-30) |
+| CC-21 | CLOSED measured-equal → see BM8 post-fold pass | BM8 fold registered `EnqueuedJob` on the port. Live two-sided `__type(name:"EnqueuedJob")` on port: 2 fields `jobId sizeBytes`; reference: same 2 in the same order. Name present, set equal, order equal → CLOSED. **Pre-fold framing**: `EnqueuedJob` OBJECT type absent on the port's `/metadata` type list. **Reference measured**: `EnqueuedJob` with 2 fields `jobId, sizeBytes` (returned inside `EnqueueJobsResult.jobs`) | `rust/crates/server/src/metadata/api/selection.rs` — no further work for this type. **Captures**: post-fold `backend/post-fold-bm8/re-measure-2026-12-06.json → per_type.EnqueuedJob.verdict = PORT_MATCHES` | nobody — closure row |
+| CC-22 | ORDER-DIVERGENT (all 4) → see BM8 post-fold pass | BM8 fold registered all 4 permission types on the port. Live verdicts: `PermissionFlag` (10 fields, port-alphabetical vs ref-declaration order), `MarketplaceAppRoleObjectPermission` (6 fields), `MarketplaceAppRoleFieldPermission` (5 fields), `UpsertRowLevelPermissionRulesResult` (3 fields). All 4 name+set-equal, all 4 order-divergent. Merged into the CC-30 field-order family. **Pre-fold framing**: four permission-related OBJECT types the reference declared were absent on the port's `/metadata` type list. **Reference measured**: `PermissionFlag` (10 fields `id universalIdentifier key label description icon permissionType applicationId createdAt updatedAt`), `MarketplaceAppRoleObjectPermission` (present in ref type list), `MarketplaceAppRoleFieldPermission` (present in ref type list), `UpsertRowLevelPermissionRulesResult` (return type of `upsertRowLevelPermissionRules`). The core CRUD permission shapes (`ObjectPermission`, `FieldPermission`, `RowLevelPermissionRule` + inputs + `RowLevelPermissionPredicate`/`Group` + `RecordPermissionsResult`/`RecordPermissionsDTO` + `PermissionFlagType` enum) all matched field-for-field on the port pre-fold too | `rust/crates/server/src/metadata/api/selection.rs` (all 4 registered; each field-list is alphabetical). **Captures**: post-fold `backend/post-fold-bm8/re-measure-2026-12-06.json → per_type.{PermissionFlag,MarketplaceAppRoleObjectPermission,MarketplaceAppRoleFieldPermission,UpsertRowLevelPermissionRulesResult}` | meta-converge lane — reorder the 4 field lists to match declaration order (systematic fix under CC-30) |
+| CC-23 | OPEN-EVIDENCE → SPLIT → REDUCED after BM8 fold → see BM8 post-fold pass | **Fresh post-BM8 recount (two independent runs)**: pre-fold port 605 (tracked artifact `backend/cc-23-port-types-kinds.json` recomputed live; the ledger's earlier "603" was stale prose) vs post-fold port 615. Reference 730 unchanged (re-measured this pass). **Ref-only type names: 129 → 117 (12 closed by BM8)**. Port-only 2 unchanged (`Timestamp`, `Void`). All 12 closed names are the CC-19..CC-22 + CC-2 (`McpServerTool`) cluster — the (e)-open family. The 117 remaining ref-only names break down (unchanged families) into: 4 (a-null: `Webhook` now closed, so `ValidationRule`, `BillingSubscriptionItem`, `BillingSubscriptionSchedulePhase` — but only 3 remain here; recount pending — see note) + 34 (a-unlisted) + 4 (d-scalar: `BigInt`, `ConnectionCursor`, `JSONObject`, `Upload`) + 2 (c: GraphQL spec-meta ENUM `__DirectiveLocation` + `__TypeKind`) + 2 (f: pagination wrappers `FieldConnection`, `SSOConnection`) + 73 (e-closed). Note: the pre-fold family-a-null bucket counted `Webhook`; post-fold `Webhook` is present so the 4-name a-null family reduces to 3 and the totals shift. Full recount of the 117 into families is pending (next batch owns it). **Pre-fold framing** (retained as history): 603/605 port introspectable types vs 730 ref (aggregate 129 ref-only, 2 port-only). Family split of the 129 (see `backend/cc-23-family-census.md` + `backend/cc-23-family-e-residual.md`): 52 OPEN + 77 CLOSED | Anchor: post-fold `backend/post-fold-bm8/re-measure-2026-12-06.json → summary` (`port_name_count_fresh=615`, `ref_name_count_fresh=730`, `ref_only_fresh=117`, `port_only_fresh=2`). **Captures**: pre-fold reference `backend/cc-ref-schema-metadata.json` (730) and `backend/cc-23-ref-types-kinds.json` (730); pre-fold port `backend/cc-23-port-types-kinds.json` (recomputes to 605 names, not 603 — prose correction logged here); post-fold fresh ref + port via single-root `__schema{types{name}}` queries at 19:25Z. Port anchor: `metadata/api/selection.rs::schema_type_specs()` (aggregate) | meta-converge lane — the 117 (e)-closed are done; the 4 (a-null)+34 (a-unlisted)+4 (d-scalar)+75 (c/f/e-closed) still need triage. Next batch re-splits the 117 into the same family buckets |
 
 ### Backend ceilings (with reason)
 
 | # | state | measured item | why CEILING |
 | --- | --- | --- | --- |
-| CC-18 | CEILING | Webhook DELIVERY wire contract (headers, method, signature scheme, payload body) | The reference capability required is: fire a real webhook delivery on `twenty-ref` and read its outbound HTTP request from a listener. Firing requires either (a) a `createWebhook`/`updateWebhook` **mutation** on the reference (writes to `twenty_ref.public.webhook` + schedules delivery) or (b) reaching the reference's outbound HTTP layer directly, which lives inside the `twenty-ref` container. Both mutate reference state or bypass the objective's read-only GraphQL/REST surface. The reference's `Webhook` CONFIG object fields (10, listed in the tier-6 table) are already measured two-sided. Port source-derived (`sender.rs:127` POST + `:140-150` `X-Twenty-Webhook-{Signature,Timestamp,Nonce,Delivery-Id}`, `signature.rs:5-14` HMAC-SHA256). **Not asserting `X-Magic-Secret-Key` as the ref's header — prior knowledge, not measured** |
-| CC-24 | CEILING | Live EVENTS emission shapes (`ObjectRecordEvent` / `MetadataEvent` **runtime values**) | The reference capability required is: publish a real event on `twenty-ref` and read it off `onEventSubscription`. Publishing requires either (a) a record mutation (`updateOnePerson`/`createOnePerson`/`deleteOnePerson` write to `twenty_ref.workspace_17jjf9u2.person`, which is forbidden — the reference DB is read-only) or (b) a metadata mutation (`createOneField`/`updateOneObject`) that writes to `twenty_ref.workspace_17jjf9u2` metadata tables (also forbidden). No read-only subscription-only path exists — `onEventSubscription` yields only when a real event is on the wire. The event TYPE shapes and field lists (EventSubscription 4 fields, ObjectRecordEvent 6 fields, MetadataEvent 5 fields) ARE measured two-sided via introspection (see CC-20) |
-| CC-25 | CEILING | Live JOB-QUEUE runtime message shapes (BullMQ payload bytes on the reference's queues) | The reference capability required is: enqueue a real job on `twenty-ref` and read the queue contents. Enqueuing needs an `enqueueJobs`/`TriggerAddPeopleToMessageListJob` **mutation** on the reference (writes into `infra-redis-1`'s BullMQ keyspace — mutates reference state), or a real record mutation that triggers an automatic job. Reading `infra-redis-1` directly is the shared Redis (per agents.md it's the fleet's, not the reference's private store); the reference's own queue keyspace mixes with the port's under that shared instance. Neither path is a read-only GraphQL/REST surface on the reference. The queue TYPE shapes (JobStatus 8 fields, JobState 7 enum values, EnqueueJobsResult 6 fields) ARE measured two-sided via `/metadata` introspection |
+| CC-18 | CEILING | Webhook DELIVERY wire contract (headers, method, signature scheme, payload body) | **Measured reason:** `twenty_ref.core.webhook = 0 rows` (live `SELECT count(*)` at `2026-12-05T19:02:52.464549+00`; control: `nudge_ui_parity.core.webhook = 12 rows` at `+52.488538+00`). The reference has no webhook row provisioned — no delivery to capture even if firing were allowed. Firing needs a `createWebhook`/`updateWebhook` mutation writing to `twenty_ref` (forbidden) OR a listener on the reference's outbound HTTP (not a read-only GraphQL/REST surface). The reference's `Webhook` CONFIG object fields (10) ARE measured two-sided (Tier 6). Port source-derived: `webhook/sender.rs:127` POST + `:140-150` `X-Twenty-Webhook-{Signature,Timestamp,Nonce,Delivery-Id}`, `signature.rs:5-14` HMAC-SHA256. **Not asserting `X-Magic-Secret-Key` as the ref's header — prior knowledge, not measured.** Evidence: `backend/cc-182425-ceiling-evidence.md` |
+| CC-24 | CEILING | Live EVENTS emission shapes (`ObjectRecordEvent` / `MetadataEvent` **runtime values**) | **Measured reason:** the reference exposes **995 GraphQL roots** (workflow lane's `ceiling-2026-12-05/CEILING-VERDICT.md:46` + `no-dryrun-proof.json`), and none of them is a dry-run / test / execute / simulate root that emits an event without a mutation. Publishing requires (a) a record mutation (`updateOnePerson`/`createOnePerson`/`deleteOnePerson` write to `twenty_ref.workspace_17jjf9u2.person`, forbidden — reference DB is read-only) or (b) a metadata mutation writing to `twenty_ref.workspace_17jjf9u2` metadata tables (also forbidden). `onEventSubscription` yields only when a real event is already on the wire. The event TYPE shapes and field lists (EventSubscription 4 fields, ObjectRecordEvent 6, MetadataEvent 5) ARE measured two-sided via introspection (see CC-20). Evidence: `backend/cc-182425-ceiling-evidence.md` |
+| CC-25 | CEILING | Live JOB-QUEUE runtime message shapes (BullMQ payload bytes on the reference's queues) | **Measured reason:** the reference has **0 stored workflow runs** across its 63 per-workspace `workflowRun` tables (`ceiling-2026-12-05/ref-run-census.txt`: `run_tables=63, TOTALS runs=0 with_step_logs=0 with_state=0 completed=0`; `core.workflow = 2 rows`, `core.workflowVersion = 2 rows` are definitions only). Enqueuing a job requires a mutation writing to the shared `infra-redis-1` BullMQ keyspace (mutates shared fleet state), and reading `infra-redis-1` directly cannot attribute a `bull:*` key to the reference alone. The queue TYPE shapes (JobStatus 8, JobState 7 enum values, EnqueueJobsResult 6) ARE measured two-sided via `/metadata` introspection. Evidence: `backend/cc-182425-ceiling-evidence.md` |
 
 ### Final per-tier counts
 
@@ -9129,8 +9307,224 @@ in the union of the two `__schema.types` walks.
 
 | # | state | measured divergence | anchor | who can close it |
 | CC-26 | CLOSED measured-equal | GraphQL `/metadata` ENUM LABEL layer across 110 shared enum names: 0 label divergences, 0 order divergences. The 2-name gap in the ref-only bucket is GraphQL spec meta (`__DirectiveLocation`, `__TypeKind`) and closes as intentional absence (already bucketed as CC-23 family (c)). Enum-typed fields on the CC-19..CC-22 seed types and on `Role` / `RowLevelPermissionRule` / `RowLevelPermissionPredicate` / `RowLevelPermissionPredicateGroup` resolve on the port and match reference labels byte-for-byte | instrument: `/tmp/cc-enum-census.py` (extends the pattern in `rust/tools/capture-missing-type-shapes.py` — walks the whole `__schema.types` list, not a fixed `TYPES = [...]` array). No `.rs` anchor: the census confirms the port's enum declarations in `rust/crates/server/src/metadata/api/selection.rs` `schema_type_specs()` already match. **Captures**: `backend/cc-enum-labels-ref.json` (112 entries), `backend/cc-enum-labels-port.json` (110 entries), `backend/cc-enum-divergences.json` (`shared=110, divergent=0`), `backend/cc-enum-divergences.md` (narrative + sanity + seed cross-check). Reference measured: sum of ref labels 770 vs port 742; the 28 gap is spec meta. | nobody — closure row; no code change required |
-| CC-27 | OPEN-EVIDENCE | GraphQL `/metadata` FIELD-SHAPE layer across 480 shared types (249 shared OBJECT field-bearing types): **160 types** have every field's `type` resolve to null on the port (`{"kind":"NON_NULL","name":null,"ofType":null}` — the wrapper is emitted, the element type is missing) and **40 more** are partial-null. **Zero-null field shapes: 49/249.** Reference resolves 249/249 (0 null-type fields). Top rows by field count: `Mutation` 43/309 null (the CC-23 family (a) mutation-return bucket — `createCommandMenuItem`, `updateCommandMenuItem`, `createViewFieldGroup`, `upsertRowLevelPermissionRules`, `trackAnalytics`, `deleteViewFilter`, `resetCommandMenuItem` … full list in `cc-field-enum-divergences.json → buckets.mutation_null_returns`, 43 rows with per-field `ret_name` and `selection_rs_lines`), `MarketplaceAppDetail` 29/29, `MessageChannel` 25/25, `ApplicationConnectedAccountDTO` 20/20, `AgentRun` 18/18, `ApplicationRegistration` 17/17, `CalendarChannel` 16/16, `ApplicationMonitoring` 15/15, `AgentMessage` 14/14, `AppConnection` 14/14. **Real name-level divergences after factoring nulls out: 0 field names, 2 arg names ref-only (`Object.indexMetadatas(filter, paging)`), 11 arg names port-only (Application/Field/CommandMenuItem/GenerateResult/MarketplaceAppDetail add `filter`/`paging`/`id` args the reference doesn't declare), 4 input-field names port-only (`CreateViewInput.isPrivate/isSystemSideEffect/universalIdentifier`, `UpdateViewInput.isPrivate`). Real type-divergence on a fully-resolved field/input: 0.** Reference-measured sum: 480 shared names, all present. **Both sides have the same field NAMES per shared OBJECT type; the divergence is exclusively in the port's field-TYPE resolver, not in the field/arg/input lists themselves — that is what distinguishes CC-27 from CC-19..CC-23** | Root cause: `rust/crates/server/src/metadata/api/selection.rs::schema_type_specs()` returns `None` for type names the field references but the specs do not register. The `/metadata` resolver emits the outer `NON_NULL` wrapper and drops the inner type on the floor instead of erroring. Port-side anchors for the 43 `Mutation` null returns are already in `cc-23-family-a-null-anchors.txt` (per-name selection.rs line numbers). For the other 157 all-null types, the specific unregistered names must be extracted per-type (each row's `field_count` is in `cc-field-enum-divergences.json`; the raw chain is in `cc-field-shapes-port.json`). **Captures**: `backend/cc-field-shapes-ref.json` (480 entries, 0 nulls), `backend/cc-field-shapes-port.json` (480 entries, 921/2140 fields with type=null), `backend/cc-field-enum-divergences.json` (buckets + counts), `backend/cc-field-enum-divergences.md` (narrative), `backend/cc-ref-measured-at.json` / `cc-port-measured-at.json` (separate `2026-12-05T17:55:50Z` stamps). Instrument: `/tmp/cc-ref-halves.py` + `/tmp/cc-port-halves.py` + `/tmp/cc-diff-reframed.py` (curl per type, single-root, 4-level `ofType` walk, `Connection: close` to avoid urllib CLOSE_WAIT hang) | meta-converge lane (MC owns `selection.rs`) — the 43-name `Mutation` list is directly actionable; the other 157 all-null types need their per-field referenced-name extracted and declared. The 11 port-only arg-name additions and 4 port-only input-name additions are separate code-level parity gaps (the port declares args/inputs the reference does not) |
-| CC-28 | OPEN | Six GraphQL spec meta OBJECT types present in the port's aggregate `__schema.types` walk (`__Directive`, `__EnumValue`, `__Field`, `__InputValue`, `__Schema`, `__Type`) return `{"data":{"__type":null}}` on the port's per-type probe. Reference resolves all 6 fully (field lists captured: `__Directive` 7 fields, `__EnumValue` 4, `__Field` 7, `__InputValue` 6, `__Schema` 6, `__Type` 11). **This is the introspection-meta layer itself — the port cannot be introspected about its own schema directives, enum values, fields, inputs, or types via per-name `__type(name:"__X")`.** Not to be confused with the CC-26 closure: `__DirectiveLocation` and `__TypeKind` (the ENUMS) are the only spec-meta entries the aggregate name-set already bucketed as family (c); their OBJECT containers are the new gap | Port anchor: `rust/crates/server/src/metadata/api/selection.rs` (the aggregate `__schema.types` walk lists them; the per-type `__type(name:)` resolver for the `__X` names is not wired — likely the resolver only consults `schema_type_specs()` which is the app types, not the GraphQL meta types). **Captures**: `backend/cc-field-shapes-port.json` → each entry is `{present: false, errors: null, kind: null, fields: null, inputFields: null}` for the six names; `backend/cc-field-shapes-ref.json` → the same six entries resolve with full field lists (row-level field counts in the divergence table). Instrument: same two-sided pass as CC-27 (`referenceMeasuredAt = portMeasuredAt = 2026-12-05T17:55:50Z`) | meta-converge lane — either register the 6 GraphQL spec meta OBJECTs in `schema_type_specs()` so per-type introspection works, or explain in code why the aggregate path is the intended one (some GraphQL servers treat spec meta as aggregate-only). Not closeable from the port side without an architectural decision on whether `/metadata` per-type introspection is required to resolve spec meta |
+| CC-27 | REFAMED → EVIDENCE FOR CC-19..CC-23 | **Not a new divergence class.** The original framing said the `/metadata` FIELD-SHAPE layer was unmeasured — that was CO-3 (my premise, withdrawn at `d59dc227`). The instrument `rust/tools/api-surface-diff.py:266` `BULK_TYPES` already introspects `fields/includeDeprecated/enumValues/possibleTypes` and emits `dto-field-*` / `enum-value-*` rows; today those classes are all closed in the ledger. What my field-shape pass contributes is not a new class but **the concrete actionable evidence for CC-19..CC-23** — the specific names the port references but does not register. Headline from `cc-field-enum-divergences.json`: **43 `Mutation` return types** resolve to null on the port (`{kind:"NON_NULL", name:null, ofType:null}`): `createCommandMenuItem`, `updateCommandMenuItem`, `createViewFieldGroup`, `upsertRowLevelPermissionRules`, `trackAnalytics`, `deleteViewFilter`, `resetCommandMenuItem` … each row carries `ret_name` and `selection_rs_lines` (already in `cc-23-family-a-null-anchors.txt`, now cross-verified two-sided). Beyond `Mutation`, **160 shared OBJECT types on the port** return every field's `type=null`, **40 more** are partial-null, **49/249** resolve fully — reference 249/249 (0 nulls). After factoring those nulls out: **0 field-name divergences**, 2 arg names ref-only (`Object.indexMetadatas(filter, paging)`), 11 arg names port-only, 4 input names port-only (`CreateViewInput.isPrivate/isSystemSideEffect/universalIdentifier`, `UpdateViewInput.isPrivate`), 0 real type mismatch. Real shape differences the differ may not catch under its "no introspection at /metadata" assumption are covered by **CC-29** (the (e)-open 10) and **CC-28** (6 spec meta OBJECTs), not by this row | Anchor: `rust/crates/server/src/metadata/api/selection.rs::schema_type_specs()` returns `None` for type names referenced by a field or mutation but not registered; the resolver emits the outer `NON_NULL` wrapper and drops the inner type on the floor. Per-name selection.rs lines for the 43 Mutation nulls are in `cc-23-family-a-null-anchors.txt`; the whole 43-row bucket with `ret_name` and `selection_rs_lines` is in `cc-field-enum-divergences.json → buckets.mutation_null_returns`. **Captures**: `backend/cc-field-shapes-ref.json` (480 entries, 0 nulls), `backend/cc-field-shapes-port.json` (480 entries, 921/2140 null fields), `backend/cc-field-enum-divergences.json`, `backend/cc-field-enum-divergences.md`, `backend/cc-ref-measured-at.json` / `cc-port-measured-at.json` (`referenceMeasuredAt = portMeasuredAt = 2026-12-05T17:55:50Z`). Instrument: `/tmp/cc-ref-halves.py` + `/tmp/cc-port-halves.py` + `/tmp/cc-diff-reframed.py` (curl per type, single-root, 4-level `ofType` walk, `Connection: close`) | **Not a row anyone "closes"** — this is the evidence file that supports closing CC-19, CC-20, CC-21, CC-22, CC-23 and CC-29. MC (meta-converge) does the `schema_type_specs()` work using these lists. |
+| CC-28 | OPEN | Six GraphQL spec meta OBJECT types present in the port's aggregate `__schema.types` walk (`__Directive`, `__EnumValue`, `__Field`, `__InputValue`, `__Schema`, `__Type`) return `{"data":{"__type":null}}` on the port's per-type probe. Reference resolves all 6 fully (field lists: `__Directive` 7 fields, `__EnumValue` 4, `__Field` 7, `__InputValue` 6, `__Schema` 6, `__Type` 11). **The differ excludes `__`-prefixed names on both sides** (`rust/tools/api-surface-diff.py:290` `is_meta`, `:295` `strip_meta`), so this class is genuinely outside its coverage — not another CO-3. Not to be confused with the CC-26 closure: `__DirectiveLocation` and `__TypeKind` (the ENUMS) are the spec-meta entries the aggregate name-set already bucketed as family (c); their OBJECT containers are the new gap | Port anchor: `rust/crates/server/src/metadata/api/selection.rs` (aggregate `__schema.types` walk lists the six `__X` names; per-type `__type(name:"__X")` resolver returns null — likely reads only `schema_type_specs()` which is app types, not GraphQL spec meta). **Captures**: `backend/cc-field-shapes-port.json` — six entries each `{present: false, errors: null, kind: null, fields: null, inputFields: null}`; `backend/cc-field-shapes-ref.json` — same six names resolve with full field lists. Instrument pass shares CC-27's timestamps. | meta-converge lane (or an architectural decision recorded here if the intended behavior is aggregate-only) — either register the 6 spec meta OBJECTs so per-type introspection works, or explain in code that the aggregate path is the intended one. If the port deliberately exposes only aggregate `__schema.types` and refuses per-name `__type("__X")`, that is a design decision to file here rather than a bug MC needs to fix |
+| CC-29 | CLOSED by BM8 | **Family (e) residual 10-name subset** — all 10 are now registered on the port `/metadata` plane after BM8. Live two-sided `__type(name:…)` per name at 19:25Z on the folded tree: `ObjectRecordEvent` present (6 fields), `ObjectRecordEventProperties` (4), `ObjectRecordEventWithQueryIds` (2), `MetadataEvent` (5), `EventLogPageInfo` (2), `EnqueuedJob` (2), `PermissionFlag` (10), `MarketplaceAppRoleObjectPermission` (6), `MarketplaceAppRoleFieldPermission` (5), `UpsertRowLevelPermissionRulesResult` (3). All 10 name+set-equal to the reference. **The `PermissionFlag` rename concern (port previously exposed `RolePermissionFlag` with 3 fields)**: BM8 registered `PermissionFlag` (10 fields) as the reference's name AND keeps `RolePermissionFlag` — the 2 co-exist as different types (this is what the reference does too). **Field-ORDER divergence for 8 of 10** is folded into CC-30, not this row — the type-registration contract that CC-29 asked for is met. **Pre-fold framing** (retained as history): family (e) residual 10-name subset, port declared a containing-type field that should return one of them but did not register the field-type triple or the type entry. The 10: `ObjectRecordEvent`, `ObjectRecordEventProperties`, `ObjectRecordEventWithQueryIds`, `MetadataEvent`, `EventLogPageInfo`, `EnqueuedJob`, `PermissionFlag`, `MarketplaceAppRoleObjectPermission`, `MarketplaceAppRoleFieldPermission`, `UpsertRowLevelPermissionRulesResult`. Pre-fold verification: `grep -nE '"(MetadataEvent|ObjectRecordEvent|EnqueuedJob|PermissionFlag|UpsertRowLevelPermissionRulesResult)"' rust/crates/server/src/metadata/api/selection.rs` returned 0 hits | Anchor: `rust/crates/server/src/metadata/api/selection.rs` after BM8 (`git diff --numstat origin/main..HEAD -- …` = `+915 -0`). **Captures**: post-fold `backend/post-fold-bm8/re-measure-2026-12-06.json → per_type`; pre-fold `backend/cc-23-family-e.txt` (83), `backend/cc-23-family-e-residual.md` (10-row table), `backend/cc-field-shapes-port.json` (per-type null proof), `backend/cc-field-shapes-ref.json` | nobody — closure row; field-order work is under CC-30 |
+| CC-30 | OPEN (systematic) | **Field-list ordering divergence on the port `/metadata` plane**. Across the 12 types that BM8 registered (see CC-2, CC-19, CC-20, CC-22), **10 emit fields alphabetically** while the reference emits them in **declaration order**. Only the two 2-field types (`EnqueuedJob`, `EventLogPageInfo`) that happen to be alphabetical in the reference match exactly. The divergence is a single systematic mechanism in `metadata/api/selection.rs::schema_type_specs()` — every field list is stored as a `BTreeMap` or built with a `.sort()` where the reference (Twenty TS) preserves the class-decorator order. The 10 affected types with their `port → ref` orders: **Webhook** `[applicationId, createdAt, deletedAt, description, id, operations, role, secret, targetUrl, updatedAt]` → ref `[id, targetUrl, operations, description, secret, applicationId, createdAt, updatedAt, deletedAt, role]`. **ObjectRecordEvent** `[action, objectNameSingular, properties, recordId, userId, workspaceMemberId]` → ref `[action, objectNameSingular, recordId, userId, workspaceMemberId, properties]`. **ObjectRecordEventProperties**, **ObjectRecordEventWithQueryIds**, **MetadataEvent**, **PermissionFlag**, **MarketplaceAppRoleObjectPermission**, **MarketplaceAppRoleFieldPermission**, **UpsertRowLevelPermissionRulesResult**, **McpServerTool** `[annotations, description, inputSchema, name]` → ref `[name, description, inputSchema, annotations]`. Field SETS all match — only the ORDER differs. Practical impact: introspection-driven codegen (GraphQL Code Generator, Apollo Sandbox, altair schema tree) renders port fields in a different visual order than the reference; any test that pins field order via `__type.fields.map(f => f.name).join(',')` (a common assertion pattern) fails | Anchor: `rust/crates/server/src/metadata/api/selection.rs::schema_type_specs()` field-list construction (BM8 additions in `+915` diff). The 12 names are the concrete subset visible today; the systematic fix affects every type with a field-list that is not already alphabetical. **Captures**: `backend/post-fold-bm8/re-measure-2026-12-06.json → per_type[*].port.fields` (the alphabetical list) + `per_type[*].ref_fields` (the declaration-order list); instrument `backend/post-fold-bm8/re-measure.py` | meta-converge lane — change `schema_type_specs()` field-list emission to preserve declaration order (either switch container from sorted map to insertion-order-preserving map, or emit a `Vec<(name, …)>` explicitly). Prove the fix with a `__type` re-measure on the same 10 names + a control on a pre-existing type like `Role` where the reference's field order is NOT alphabetical |
+
+
+
+## KS-1 — the hotkey tier has no instrument (2026-12-06, this pass)
+
+Coordinator filed this tier at `766244e0` (inside the `coordinator-rows` block of
+`rust/UI_PARITY.md`) — 0 rows across every `BEGIN GENERATED`/`END GENERATED` region
+mention a hotkey or shortcut. The tier survives in prose + 5-day stale captures
+(`rust/parity/ui/hotkey-capture-{port,reference}-2026-12-01.json`,
+`hotkey-parity-table-2026-11-30.md`). The evidence for this block lives in
+`hotkeys/` (`README.md`, `ref-hotkey-registry-2026-12-06.json`,
+`enum-ref-hotkeys.py`). Method + full combo list are in that README; this section
+files the divergences as scored rows.
+
+Reference-side enumeration: 31 unique combos registered across 99 sites in the
+shipped bundle (`/assets/index-D_gRoLXE.js`, `TabListHeight-CV3HImi6.js`,
+`useCombinedFindManyRecords-BcNPx0MU.js`, `SidePanelOptionsDropdown-IHXc_1jf.js`,
+`Dropdown-DcLRluPS.js`, `DropdownMenuInnerSelect-DNWoa6bM.js`,
+`FormRichTextFieldInput-DWzT56rJ.js`, `SettingsTextInput-BFUd0Mml.js`,
+`DialogInstance-BYLFSVA3.js`, `useRegisterInputEvents-zXymIwDN.js`,
+`setNestedValue-Bie6abv0.js`). Reference has a shortcut dialog rendered from
+three arrays in `index-D_gRoLXE.js`: `Lte` (2 rows: `Mod+K`, `Shift+F`),
+`kte` (4 rows: `esc`, `⌫`, `↑`/`↓`, `↵`), `Mte` (3 rows: `→`, `←`, `esc`) — 9
+rows / 3 groups.
+
+Port-side inventory (from source, no build): `SHORTCUT_GROUPS` at
+`hotkeys.rs:199-218` renders 8 rows / 3 groups (Table: `↓/j`, `↑/k`, `x`, `⌘A`,
+`esc` — Side Panel: `esc` — General: `⌘K`, `⇧/`). Eight `HotkeySpec::parse`
+call sites at `record_index.rs:3617` + `:3699-3705` and `record_views.rs:1036-1039`
+install the actual handlers. One hand-rolled keydown listener at
+`command_menu.rs:711` (`(meta||ctrl) && 'k'`) exists OUTSIDE the parser. An
+`aria-keyshortcuts` attribute on the kanban card at `record_views.rs:1309` lists
+`Space Enter Escape ArrowLeft ArrowRight ArrowUp ArrowDown x shift+x ctrl+a meta+a`.
+
+### KS-1 row family proposal (where a future batch should score these)
+
+**Shape** — one generated row per action, keyed `hotkey-<action-slug>`, columns
+`(action, port_combos, ref_combos, port_dom_delta, ref_dom_delta, verdict)`. A
+row is GREEN iff `port_dom_delta == ref_dom_delta` on a shared combo, or the
+action is intentionally absent on one side with the reason recorded here. A
+regression (port stops opening the command menu on `Cmd+K`, or a `HotkeySpec`
+parse typo) makes the delta string differ and the row goes red — same shape as
+the DT-style counting rules.
+
+**Instrument location** — sibling script `rust/tools/hotkey-surface-diff.py`.
+Reads two sides:
+- **Reference**: fetches the shell HTML from `twenty-ref:3001`, extracts
+  `/assets/*.js`, runs the enum-ref-hotkeys.py pass (bundled as a
+  subprocess/helper), and reports the 31-combo list per chunk.
+- **Port**: parses `rust/crates/front-app/src/hotkeys.rs::SHORTCUT_GROUPS`
+  (help-modal rows), `HotkeySpec::parse("…")` call sites under
+  `rust/crates/front-app/src/**.rs`, the raw keydown handler at
+  `command_menu.rs:711`, and every `attr:aria-keyshortcuts="…"` in the port
+  source. This is a static read; no build required.
+
+**DOM/state delta** — an accompanying browser leg re-runs the existing
+`rust/tools/hotkey-capture.mjs` with a steps file so each combo records
+`(focusedRowIndex, checked, pageChecked, dialogOpened, commandMenuOpen,
+sidePanelOpen, url)` before and after the key press. The instrument fails the
+row if either side's delta is missing on a shared combo.
+
+**Splice site** — a `BEGIN GENERATED hotkey-surface-diff` / `END GENERATED
+hotkey-surface-diff` marker pair inside `rust/UI_PARITY.md`, adjacent to the
+existing api-surface-diff block. Batch orchestration (`rust/tools/batch/fold.sh`)
+splices both, so a fold that regresses a hotkey fails on the same marker
+contract the API ledger already enforces.
+
+**Owner** — a future batch. The census lane produces the enumeration and the
+diff; the instrument itself is a `rust/tools/**` change and belongs to whichever
+lane is next assigned the batch harness (`auth` or `front-ui`, both of which own
+files this pass cites).
+
+### KS-1 rows
+
+| # | state | measured divergence | anchor | who can close it |
+| --- | --- | --- | --- | --- |
+| KS-1a | OPEN | The reference's shortcut dialog renders 3 groups / 9 rows with hashed Lingui ids (`d8DZWS`, `yYix7P`, `Jl31c+`, `Zbxovm`, `/QJE1J`, `+ZIxiw`, `Ubl2by`, `iSLA/r`, `FBIuPX`, headings `Weq9zb`, `uVg8dY`, `4hJhzz`). The `en-US-BoHqetsm.js` chunk is a date locale only (5 769 bytes) so the shipped bundle does NOT inline the English text — the ids resolve at runtime through a catalog fetch. **This census has the row shape and the key glyphs but not the semantic labels.** The port's help modal renders the SAME shape (3 groups) but a different row count (8 vs 9) and different groups (`Table`, `Side Panel`, `General` vs the reference's hashed ids) | Reference `chunks/index-D_gRoLXE.js` `Lte`/`kte`/`Mte` arrays (byte-quoted in `hotkeys/README.md`). Port `hotkeys.rs:199-218` (`SHORTCUT_GROUPS: [ShortcutGroup; 3]`). **Captures**: `hotkeys/ref-hotkey-registry-2026-12-06.json` (31 combos, 99 sites), `hotkeys/README.md` (extraction method + array tables) | front-ui lane — the instrument that closes this needs a browser leg that opens the dialog on the reference (`pressKey("?", {shift:true})` against the reference) and reads the visible DOM (`aria-label` + text per row). Once captured, add those labels as the pin values in `hotkeys.rs` so the port help modal matches the reference's user-visible strings |
+| KS-1b | OPEN | The reference dialog's `Lte` group renders `Shift+F` (row `{label:{id:"yYix7P"},shortcuts:[["⇧",me("F")]]}`) — but the bundle's `keys:[…]` enumeration across all 966 chunks contains NO `Shift+f` combo. Either (i) the row is a display for a handler registered outside a `keys:[…]` object (e.g. a string-literal `useHotkeys("shift+f", …)`), (ii) the display is aspirational, or (iii) my regex missed a variant form. Not closeable from static grep alone | Reference `chunks/index-D_gRoLXE.js` (`Lte` array). Enumeration script `hotkeys/enum-ref-hotkeys.py`. Registry `hotkeys/ref-hotkey-registry-2026-12-06.json` (31 combos, none is `Shift+f`) | front-ui lane — a browser leg on the reference: press Shift+F on `/objects/people` and record whether anything changes (Ask AI page, filter panel, etc.). If nothing fires, that is a reference bug and this row is CLOSED as reference-internal |
+| KS-1c | OPEN | The port's kanban card declares `attr:aria-keyshortcuts="Space Enter Escape ArrowLeft ArrowRight ArrowUp ArrowDown x shift+x ctrl+a meta+a"` at `record_views.rs:1309`, but the port installs NO handler for `Space`, `ArrowLeft`, `ArrowRight` on the board — `HotkeySpec::parse` call sites cover only `x`, `shift+x`, `ctrl+a/meta+a`, `Escape`, `ArrowUp/k`, `ArrowDown/j`, `ctrl+Enter/meta+Enter` (`record_index.rs:3699-3705`, `record_views.rs:1036-1039`). Pressing Space on a focused board card does nothing. Reference: `Space` is not in the reference bundle registry either — so this is a PORT-ONLY aria mismatch (the attribute promises keys the app does not honour) | `rust/crates/front-app/src/record_views.rs:1309` (aria attribute) vs `:1036-1039` (installed handlers). Registry `hotkeys/ref-hotkey-registry-2026-12-06.json` (no `Space`, `ArrowLeft`, `ArrowRight` on the reference board either — reference has these in `useCombinedFindManyRecords-BcNPx0MU.js` for the TABLE, not the KANBAN) | front-ui lane — either drop the uninstalled tokens from `aria-keyshortcuts` or wire them. An instrument that pins the attribute content against the `HotkeySpec::parse` set per component catches the class |
+| KS-1d | OPEN | The port help modal lists "Keyboard shortcuts `⇧/`" (`hotkeys.rs:216`) and installs `HotkeySpec::parse("shift+?, shift+/")` at `record_index.rs:3617` — but the reference dialog's group heading `Weq9zb` (with rows `Mod+K`, `Shift+F`) has NO shortcut row for opening the dialog itself. The reference registers `["shift+?","meta+?"]` (from `chunks/index-D_gRoLXE.js`, `qte=()=>{const{toggleKeyboardShortcutMenu:e}=MI(),{closeSidePanelMenu:t}=tt();return xo({keys:["shift+?","meta+?"],callback:()=>{t(),e()…`), which is **shift+? OR meta+?**, not shift+? OR shift+/**. Two different combos on either side of the same action. The port also calls the same action with `shift+/` — reference has NO `shift+/` handler | Port `hotkeys.rs:216` (help modal), `record_index.rs:3617` (installed combo). Reference `chunks/index-D_gRoLXE.js` `qte=…xo({keys:["shift+?","meta+?"]…`. Registry `hotkeys/ref-hotkey-registry-2026-12-06.json` shows `Shift+?` and `Meta+?` in the unique combos but no `Shift+/` | front-ui lane — either drop `shift+/` from the port parser (and the help modal) or add `meta+?`. The reference's help-open combo is `Shift+?` or `Meta+?`; the port's is `Shift+?` or `Shift+/` — different alternates |
+| KS-1e | OPEN | The port help modal lists "Select all `⌘A`" (`hotkeys.rs:206`) as the only alternate, but the parser accepts `HotkeySpec::parse("ctrl+a, meta+a")` at `record_index.rs:3701` — so `Ctrl+A` works but the modal does NOT list it. The reference dialog `Lte`/`kte`/`Mte` rows do not include a Select-all row at all; the reference registers `Ctrl+a` AND `Meta+a` in `useCombinedFindManyRecords-BcNPx0MU.js`. So the port modal UNDER-reports what it installs, and the reference dialog does not surface this action | Port `hotkeys.rs:206` (label), `record_index.rs:3701` (parser). Reference `useCombinedFindManyRecords-BcNPx0MU.js` (`keys:[["ctrl+a","meta+a"]]` per registry) | front-ui lane — either widen the label to `⌘/Ctrl+A` or drop one handler. A `hotkey-<action>` row keyed to "Select all" with `port_combos=["cmd+A"]` `ref_combos=["Ctrl+A","Meta+A"]` `port_dom_delta=checked=0→n` `ref_dom_delta=checked=0→n` catches both the label gap and the missing alternate |
+| KS-1f | OPEN | The reference dialog's `Mte` group has an `→` row (label id `Ubl2by`) and a `←` row (label id `iSLA/r`) — arrow-key navigation that opens/closes the side panel. Registry: `ArrowLeft` is in `TabListHeight-CV3HImi6.js` + `useCombinedFindManyRecords-BcNPx0MU.js`; `ArrowRight` in the same two chunks. Port has NO `HotkeySpec::parse` for `ArrowLeft` or `ArrowRight` (only `ArrowUp`/`ArrowDown` at `record_index.rs:3703-3704`), so pressing Left/Right on a focused row does not touch the side panel | Port `record_index.rs:3703-3704` (up/down installed, no left/right). Reference registry (both `ArrowLeft` and `ArrowRight` present) | front-ui lane — decide whether the reference's Left/Right opens/closes the side panel on the port too (would need `HotkeySpec::parse("ArrowRight")` on row focus + `HotkeySpec::parse("ArrowLeft")` on open panel). Row: `hotkey-side-panel-open-arrow-right` and `hotkey-side-panel-close-arrow-left` |
+| KS-1g | OPEN | Reference registers `Ctrl+o` / `Meta+o` in `SidePanelOptionsDropdown-IHXc_1jf.js` (opens the side panel options dropdown). Port has NO handler for `ctrl+o` or `meta+o` anywhere in `front-app/src/**` (verified by grep: `grep -rnE 'ctrl\+o|meta\+o|cmd\+o' rust/crates/front-app/src/` returns 0 hits) | Reference `chunks/SidePanelOptionsDropdown-IHXc_1jf.js` (`keys:["ctrl+o","meta+o"]`); port inventory from grep of `rust/crates/front-app/src/**` (0 matches). Registry `hotkeys/ref-hotkey-registry-2026-12-06.json` (`Ctrl+o`, `Meta+o` entries) | front-ui lane — either install the combo on the port's side-panel options trigger, or record that this is an intentional port-side UI divergence |
+| KS-1h | OPEN | Reference registers `Ctrl+j` / `Meta+j` in `chunks/index-D_gRoLXE.js`. Port has NO handler (grep: `grep -rnE 'ctrl\+j|meta\+j' rust/crates/front-app/src/` → 0 hits in `HotkeySpec::parse` sites) | Reference `chunks/index-D_gRoLXE.js` (`Ctrl+j`, `Meta+j` in registry) | front-ui lane — determine what Ctrl+J opens in the reference (likely Tasks or a jump-to view) via a browser leg, then install or file the divergence |
+| KS-1i | OPEN | Reference registers `Backspace` and `Delete` in `useCombinedFindManyRecords-BcNPx0MU.js` (row delete action). Port has neither combo. Reference dialog `kte` group also lists `⌫` as a visible row | Reference `chunks/useCombinedFindManyRecords-BcNPx0MU.js`; port inventory (no `HotkeySpec::parse("Backspace")` or `Delete` anywhere in `front-app/src/`) | front-ui lane — install a delete handler for a focused row, or record the intentional absence (deletion in the port may live behind a context menu) |
+| KS-1j | OPEN | Reference registers `/` and `@` in `chunks/index-D_gRoLXE.js` (`/` = global search focus? `@` = mentions?). Port has neither combo in `HotkeySpec::parse`, but the port's help modal lists `⇧/` (KS-1d covers the combo mismatch). Reference dialog shows neither combo in the visible `Lte`/`kte`/`Mte` rows — they are wired but not documented in the dialog. That asymmetry (bundle-registered but not shown) is itself a divergence shape the port should not replicate blindly | Reference `chunks/index-D_gRoLXE.js` (`/`, `@`); port inventory | front-ui lane — browser leg on the reference pressing `/` on `/objects/people` (does focus move to a search input? does a menu open?), then decide whether the port needs the same wiring. If the reference has these but hides them from the dialog, the port should too (parity of what is SHOWN, not what is registered) |
+| KS-1k | OPEN | Reference registers `Tab` / `Shift+Tab` in `useRegisterInputEvents-zXymIwDN.js` and `tab`/`Shift+tab` (lowercase variants) in `TabListHeight-CV3HImi6.js` + `useCombinedFindManyRecords-BcNPx0MU.js`. The port uses the browser-native Tab/Shift+Tab through DOM focus order and never installs a `HotkeySpec::parse("Tab")` handler — so pressing Tab on a focused row does not move row selection (only DOM focus). Reference's `keys:["tab","Shift+tab"]` on the record table implies row-level Tab navigation. This is a semantic difference (DOM focus vs row selection) that only a browser capture exposes — the port's row focus tracking uses `focusedRowIndex` state, not `document.activeElement` | Reference `chunks/TabListHeight-CV3HImi6.js`, `useCombinedFindManyRecords-BcNPx0MU.js`, `useRegisterInputEvents-zXymIwDN.js`; port `record_index.rs` (state model, no Tab parse) | front-ui lane — decide whether Tab/Shift+Tab should move `focusedRowIndex` (and how that interacts with keyboard-only navigation into the next field cell). Row `hotkey-tab-move-focus` with `port_dom_delta=document.activeElement moves, focusedRowIndex stays -1` vs `ref_dom_delta=focusedRowIndex: -1 → 1` (verify) |
+| KS-1l | OPEN | The port help modal lists "Open command menu `⌘K`" (`hotkeys.rs:216`) and installs it at `command_menu.rs:711` via a RAW `addEventListener("keydown", …)` outside the `HotkeySpec` parser. Two consequences: (i) the shortcut handler is invisible to a `hotkey-<action>` instrument that only greps `HotkeySpec::parse`; (ii) the reference registers `Ctrl+k`/`Meta+k` via `useGlobalHotkeys` (`chunks/index-D_gRoLXE.js`) — same combo, different wiring. A scored instrument that reads BOTH sources is required, otherwise the row silently drops | Port `command_menu.rs:711` (raw handler). Reference `chunks/index-D_gRoLXE.js` (`Ctrl+k`, `Meta+k` in registry) | whoever builds the `hotkey-surface-diff` instrument — it MUST parse both `HotkeySpec::parse(…)` AND raw `addEventListener("keydown", …)` bodies AND `aria-keyshortcuts` attributes for the port side, otherwise (c) and (d) of this census's inventory stay invisible to the batch gate |
+
+## BM8 post-fold measurement pass (2026-12-06, this session — coordinator directive at ~19:15Z)
+
+Coordinator folded the meta-converge cluster into the local main tree at `8ff7a39a` (unpushed;
+the leg is red on one auth-carrier pin, so nothing published). Measured on that tree:
+`git diff --numstat origin/main..HEAD -- rust/crates/server/src/metadata/api/selection.rs`
+= `+915 -0`, and 12 names now have declarations and real usage in `selection.rs`. The directive
+was explicit: "a declaration on disk is not a registered schema type; the live `__type` answer is
+the contract" and "Where the port answers a type but with a different field set, that is a NEW open
+row with the field diff, not a closure". So this pass measures each of the 12 live two-sided.
+
+### Method
+
+1. Waited for `pgrep -f 'test-workspac[e].sh'` to be empty (the BM8 harness leg ended at
+   `19:16:07+07 = 12:16:07Z`; the ledger was red on one auth-carrier pin per coordinator, so no
+   publish happened and no push followed — that leg is dead now, no harness running as of 19:17Z
+   when I began).
+2. Built `nudge-server` at `-j 1` into `CARGO_TARGET_DIR=/tmp/nudge-target-coverage-census`
+   (`Finished dev profile target(s) in 1m 07s`, 19:24:23Z). Never touched `rust/target`.
+3. Booted the port on my assigned `NODE_PORT=3079` against `nudge_ui_parity` (`PG_DATABASE_URL
+   = postgres://postgres:postgres@127.0.0.1:5432/nudge_ui_parity`). `APP_SECRET` came from
+   `/tmp/acs-lane.env` (the `pg-shared.sh::nudge_app_secret_env` helper locates the file whose
+   APP_SECRET's sha256 prefix `c4bba86f` matches `nudge_ui_parity.core.signingKey` active
+   envelope). `/tmp/nudge-server-ui-parity.env`'s `lane-secret-auth-legs` is stale for this DB —
+   sign-in returns `INTERNAL_SERVER_ERROR: no encryption key matches the envelope key id`.
+4. Signed in through the port's own `/metadata` (per `rust/tools/auth-e2e.sh::meta_post`) with
+   the tracked parity fixture creds (`paris@acme.localhost` / `Password123!`) →
+   `signIn{...availableWorkspacesForSignIn[0].loginToken}` → `getAuthTokensFromLoginToken(loginToken,
+   origin: "http://localhost:3079")` → bearer token (len 427).
+5. Read the reference's own bearer at `/tmp/ref-token-creds.json` (coordinator minted at 19:11Z,
+   valid to ~19:41Z — read only, did NOT mint over per directive).
+6. For each of the 12 names, issued ONE `__type(name:"X"){name kind fields(includeDeprecated:true)
+   {name}}` per side (port's `/metadata` rejects multi-root per memory rule), compared name+set+order.
+7. Also re-counted CC-23 with fresh single-root `__schema{types{name}}` on BOTH sides at 19:25Z
+   (reference still alive on the same bearer, port live on my server), so the "before/after" is
+   two runs (the tracked `cc-23-port-types-kinds.json` from ~17:xxZ pre-fold + my fresh
+   `re-measure-2026-12-06.json → summary` at 19:25Z post-fold), not arithmetic.
+
+### Per-type live verdicts (all 12)
+
+| type | ref fields | port fields | verdict |
+| --- | --- | --- | --- |
+| Webhook | 10 | 10 | ORDER-DIVERGENT (port = alphabetical) |
+| ObjectRecordEvent | 6 | 6 | ORDER-DIVERGENT |
+| ObjectRecordEventProperties | 4 | 4 | ORDER-DIVERGENT |
+| ObjectRecordEventWithQueryIds | 2 | 2 | ORDER-DIVERGENT |
+| MetadataEvent | 5 | 5 | ORDER-DIVERGENT |
+| EventLogPageInfo | 2 | 2 | **CLOSED measured-equal** (both `endCursor, hasNextPage`) |
+| EnqueuedJob | 2 | 2 | **CLOSED measured-equal** (both `jobId, sizeBytes`) |
+| PermissionFlag | 10 | 10 | ORDER-DIVERGENT |
+| MarketplaceAppRoleObjectPermission | 6 | 6 | ORDER-DIVERGENT |
+| MarketplaceAppRoleFieldPermission | 5 | 5 | ORDER-DIVERGENT |
+| UpsertRowLevelPermissionRulesResult | 3 | 3 | ORDER-DIVERGENT |
+| McpServerTool | 4 | 4 | ORDER-DIVERGENT |
+
+**All 12 names present. 0 absent. 2 fully match. 10 order-divergent with identical field SETS.**
+
+The order-divergent pattern: **port = alphabetical, reference = declaration order**. Verified
+for each of the 10 (see `re-measure-2026-12-06.json → per_type[*].port.fields == sorted(…)` —
+10/10 True). The 2 types that DO match (`EventLogPageInfo` `endCursor < hasNextPage`;
+`EnqueuedJob` `jobId < sizeBytes`) are the ones where the reference's own declaration order
+coincides with alphabetical. This is a single systematic mechanism in
+`metadata/api/selection.rs::schema_type_specs()` — not per-type bugs — filed as **CC-30**.
+
+### CC-23 fresh recount (two runs)
+
+| run | timestamp | ref count | port count | ref-only | port-only |
+| --- | --- | --- | --- | --- | --- |
+| pre-fold (tracked artifact, this lane's earlier session) | ~2026-12-05T17:xxZ | 730 | **605** | 129 | 2 (`Timestamp`, `Void`) |
+| post-fold (this pass, live) | 2026-12-06T19:25Z | 730 | **615** | **117** | 2 (`Timestamp`, `Void`) |
+
+Delta: port +10 (605→615); ref-only −12 (129→117); all 12 delta entries are the CC-19..CC-22 +
+CC-2 (`McpServerTool`) cluster now registered on the port. The two 605 vs "603" in the ledger
+prose was pre-existing stale arithmetic — my tracked artifact's `data.__schema.types` list
+recomputes to 605 on the same bytes; the ledger's 603 line is now corrected here.
+
+### Ledger edits this pass
+
+- CC-2 → `ORDER-DIVERGENT → see BM8 post-fold pass`.
+- CC-19 → `ORDER-DIVERGENT → see BM8 post-fold pass`.
+- CC-20 → `SPLIT (1 CLOSED + 4 ORDER-DIVERGENT) → see BM8 post-fold pass` (`EventLogPageInfo`
+  fully matches; the other 4 event payload types are order-divergent).
+- CC-21 → `CLOSED measured-equal → see BM8 post-fold pass`.
+- CC-22 → `ORDER-DIVERGENT (all 4) → see BM8 post-fold pass`.
+- CC-23 → `OPEN-EVIDENCE → SPLIT → REDUCED after BM8 fold`: ref-only 129 → 117; the pre-fold
+  "603" is corrected to the tracked artifact's actual 605 in this row's prose.
+- CC-29 → `CLOSED by BM8` (all 10 e-open names now registered; the field-order residual is
+  lifted into CC-30, not held here).
+- **CC-30 (new)** → systematic field-list ordering divergence on 10 of 12 BM8-registered types
+  (alphabetical vs declaration).
+
+### Counts the coordinator asked for
+
+- **How many of CC-19..CC-22 are closed**: 2 (`EnqueuedJob` fully; `EventLogPageInfo` fully).
+  The remaining 9 event/payload/permission types + CC-19's `Webhook` + CC-2's `McpServerTool`
+  = **10 are present with correct field SETS but ORDER-DIVERGENT**.
+- **How many became field-level rows**: 1 systematic row (CC-30) covering all 10, since they
+  share one mechanism in `schema_type_specs()` — not 10 individual rows.
+- **New ref-only type count**: **117** (measured fresh, down from the pre-fold artifact's 129).
+
+### Artifacts
+
+- `backend/post-fold-bm8/re-measure-2026-12-06.json` — full per-type dump (12 entries +
+  summary with fresh counts).
+- `backend/post-fold-bm8/ref-typenames-fresh.txt` — the 730-name reference list from the same
+  live bearer query.
+- `backend/post-fold-bm8/ref-mcp-shape.json` — the `McpServerTool` reference `__type` capture
+  (this name is NOT in the saved `rust/parity/metadata-missing-types/ref-type-shapes.json`
+  seed set, so it was probed live against the running reference).
+- `backend/post-fold-bm8/re-measure.py` — the instrument (batches 12 single-root `__type` +
+  two aggregate `__schema{types{name}}`).
+- `backend/post-fold-bm8/boot-and-login.sh` — the sign-in / token flow used to authenticate
+  against the port's `/metadata`.
+
+### Sanity checks
+
+- **The reference bearer was still alive at 19:25Z** (19:11 mint, 29.9-min TTL, expiry ~19:41Z):
+  the 730-name count matches the tracked `cc-23-ref-types-kinds.json` byte-for-byte, and the
+  live 12-type field-shape answers match the same file's `data.__type.fields[].name` list
+  (verified: `EventLogPageInfo` `endCursor, hasNextPage` on both runs; `EnqueuedJob` `jobId,
+  sizeBytes` on both runs). The reference side is trustworthy.
+- **The port's server is mine**: `NODE_PORT=3079`, PID captured in
+  `/tmp/cc-hk/boot-022431.log` (killed after measurement; not shared with any lane's port).
+- **No `.rs` edit was made this pass** — this is a pure measurement pass on the folded tree.
+- **`git worktree` isolation respected** — this session's writes are inside
+  `.worktrees/coverage-census/rust/parity/coverage-census-2026-12-05/` only.
 <!-- END GENERATED coverage-census-rows -->
 <!-- BEGIN GENERATED front-ui-rows -->
 ## How to splice this file into `rust/UI_PARITY.md`
@@ -9488,7 +9882,588 @@ failed`, in C2 the core/merge/show pins read green, in C3 the core/menu/merge pi
 ends `FLIP_DONE every census leg went red and restored green` with `CENSUS_FLIP_EXIT=0`, and
 `git status` after the run shows no `.rs` difference — the tree the pins pass on is the tree that gets
 pushed.
+
+### The CC-11 / CC-12 / CC-13 row operations (front-ui lane, 2026-12-06)
+
+All three rows were re-probed with one un-cut selector on both surfaces before anything was edited. The
+measurements and the refuted claims are in `ui-parity-diff.md` (section "CC-11 / CC-12 / CC-13 re-measured
+with one un-cut selector"); what the ledger itself should say:
+
+| row | census wording | measured state | ledger operation |
+|---|---|---|---|
+| CC-12 | port toast `z-index 2147483647` vs reference `10002` | the toaster is **equal** — both compute `10002` (`style.css:158` sheet rule vs `2026-12-05-5acc3433-ui/toast-reference.json` inline `style="z-index: 10002;"`). The divergence was the token: port `--t-last-layer-z-index: 2147483647` vs reference `2147480000`, live on `:root` and in both served sheets | **CLOSE as a token row, not a toast row.** The token moves to `2147480000` in `front-ui/src/tokens/generated.rs` (both schemes) and all six derived sheets; pinned by `tokens::tests::the_last_layer_token_matches_the_value_the_reference_serves`, both arms flip-proven red (`flip-last-layer-token.sh`, `rc=101` ×2, census `173 filtered out`, restores byte-identical) |
+| CC-11 | port attaches `cell-drag` to 4 handles; reference lacks `…-gater-for-drag-scroll` | handles are **equal in population** (`columnDragDropClass 3 == 3`, grips `8 == 8`, `[data-dnd-sortable-handle] 7 == 7`); the surviving deltas are the class hook (`cell-drag 3 vs 0`) and an **inert** wrapper (`gater-for-drag-select 0 vs 1`, every computed value at its initial). The census's spellings were wrong: 3 not 4, `-drag-select` not `-drag-scroll` | **KEEP OPEN, narrowed** to those two nodes. No fix is warranted for the wrapper: the instrument cannot observe it, and adding a `<div>` that changes no computed value would be a capture-shaped change, not parity |
+| CC-13 | port `121 focusable / 61 negative` vs reference `35 / 5`; kebab `tabindex=null` vs `0` | magnitudes refuted: `71 / 30 / 19(zero)` vs `52 / 3 / 44(zero)`; the tabindex-attribute leg closed earlier this session (`button[tabindex=0] 7 == 7`) | **KEEP OPEN, magnitude corrected.** The mechanism is the port's eagerly-mounted menu DOM (24 `button[tabindex=-1][role=menuitem]` + 6 `[role=menuitemradio]` present where the reference mounts none), not tabindex values |
+| new (this round) | — | `draggableAttr` `0` port vs `2` reference on `/objects/people`, and the port's `.record-column-drag-clone` (`record-table.css:395`) sits at the int32 ceiling with **no measured reference counterpart** (the reference's single `2147483647` is `.react-datepicker__portal`) | **OPEN a row** for the HTML5 `draggable` attribute (the reference marks two nodes draggable, the port marks none) and record the clone's stack level as an unverified port choice now that the token no longer ties with it |
+
+One instrument lesson belongs with these rows: after this round, `10002` must not be grepped as a z-index
+literal in the reference's CSS. It occurs there exactly once and it is a colour
+(`--t-color-transparent-brown1:#91110002`). Every stacked-surface claim needs either a mounted-node capture
+or the sheet rule plus its inline override — a substring count in a stylesheet is neither.
 <!-- END GENERATED front-ui-rows -->
+<!-- BEGIN GENERATED dto-field-rows -->
+# DTO field parity on `/metadata` — ledger rows
+
+Splice under the marker pair `GENERATED dto-field-rows`. Every number below came from the
+instruments in `rust/tools/dto-field-parity*.py` on 2026-12-06; the artifacts are in this
+directory. Port server: `/tmp/nudge-target-dto-field-parity` binary `sha=69f8c4e54427cc46`,
+`main_tip=f579f0e1`, booted on `127.0.0.1:3077` against `nudge_ui_parity` (workspace
+`553a6694-c1ef-4597-a351-e8b365ee9963`, row counts timestamped `2026-12-06T01:08:33+0700`) and
+the shared `infra-redis-1`. Reference read through `/metadata` by introspection only, plus one
+write-safe behavioural leg.
+
+The published row is `dtoFields 3802/4562 (83.3%)`, `dtoTypes 357/409 (87.3%)`. The 760 field
+units and 52 type units decompose as `703 + 57` fields and `46 + 6` types over 52 `(root, type)`
+pairs touching 20 distinct reference types. One mechanism produces all of it: the port cannot tell
+a client what 52 roots return. Over the roots it *can* link, field-name parity is
+`3802/3802 (100.0%)` on both halves independently — see DT-12, and
+`counting-rule-2026-12-06.md` for the line-by-line rule and the 52-pair inventory.
+
+---
+
+### DT-1 | OPEN
+
+divergence: 46 of the 52 penalised roots have no `ROOT_TYPE_TEXTS` edge in
+`rust/crates/server/src/metadata/api/selection.rs`, so the differ reads an empty return type
+(`api-surface-diff.py:863-864` falls back to `""`), `compute_coverage` takes the miss branch at
+`api-surface-diff.py:5138-5144` and charges the reference type's **entire field list**. That is
+703 of the 760 field units and 46 of the 52 type units. The port's own live plane publishes no
+`type` node for any of these 46 roots either, so this is not a source-parse artifact — a client
+reading the port's schema cannot tell what these roots return.
+
+anchor: `rust/parity/dto-field-parity/root-type-texts-2026-12-06.txt` (ROOT_TYPE_TEXTS window
+`:4599-5207`, 362 entries, 46 of the 52 roots absent) and
+`rust/parity/dto-field-parity/root-return-type-two-sided-2026-12-06.json` (reference names the
+return type for 52/52; port live names it for 0/52; 46/52 have no type node at all). **Re-derived after
+main moved** (tip `9ec328c4`, containing `origin/main` `316c2363`) by loading the differ's own
+`parse_port_metadata()` instead of my regex: `noEdge = 46 roots / 703 units / 20 distinct types`, and
+the whole replay still reproduces the published cells — `richRoots=409`, `paired=357`,
+`fieldUnits=nameHits=3802`, `chargedUnits=760`
+(`rust/parity/dto-field-parity/root-return-type-leg-2026-12-06.json`). BM6 changed neither count. The
+14 types behind those 38 field-count-identical pairs are `Object` 32, `Role` 27×4, `CommandMenuItem`
+25×5, `NavigationMenuItem` 24×7, `ViewField` 19, `WorkspaceMember` 16, `ViewFilter` 13×2,
+`ViewFieldGroup` 12×5, `ObjectPermission` 10, `ViewGroup` 9×6, `ViewFilterGroup` 9×2,
+`FieldPermission` 7, `RolePermissionFlag` 3, `Analytics` 1 = 647 units.
+
+owner: meta-converge (MC) — `selection.rs` is theirs; the fix is the 46 edges, not the field lists.
+
+### DT-2 | OPEN
+
+divergence: **corrected mechanism (re-derived 2026-12-06 on tip `9ec328c4` with the differ's own
+`parse_port_metadata()`).** 6 roots DO declare the edge in `ROOT_TYPE_TEXTS`
+(`selection.rs:4605` `createValidationRule`, `:4610` `createWebhook`, `:4614` `deleteValidationRule`,
+`:4616` `deleteWebhook`, `:4621` `updateValidationRule`, `:4626` `updateWebhook`) and the differ DOES
+resolve a name from it — `:5127` reads `port_op["returnNamedType"]`, built at `:862-864` from the text
+`Webhook!` / `ValidationRule!` — so these are not DT-1's missing-edge case. They are charged because the
+resolved name has **no `typeRegistry` entry**: `registry_types.get(port_type_name or "")` at `:5130`
+returns `None` for both names (verified absent from the 248 registry keys on this tip), `port_fields`
+stays empty, and the block charge at `:5137-5141` bills the reference type's whole field list —
+3×10 (`Webhook`) + 3×9 (`ValidationRule`) = **57 field units + 6 type units**.
+
+My earlier attribution of these units to the served plane answering the root's type as a bare `"!"` was
+**wrong as a cause**: that rendering loss is real (`root-return-type-two-sided-2026-12-06.json`,
+`portLiveText="!"` against `portSourceText="Webhook!"`) but the pairing never reads served type text, so
+removing it would not un-charge a single unit. Both classes meet in the same `if not port_fields:`
+branch, which is why the published ratio cannot distinguish them.
+
+anchor: `rust/parity/dto-field-parity/root-return-type-leg-2026-12-06.json` →
+`byCause.edgeNamesUndeclaredType` `{roots:6, fieldUnits:57, types:["ValidationRule","Webhook"]}` and the
+per-root `sourceEdgeLine`; `rust/parity/dto-field-parity/root-link-cause-2026-12-06.json` for the same
+split computed against `paired-vs-unpaired-2026-12-06.json`. Reference-side field counts (10 / 9) come
+from `dto-reference-metadata-2026-12-06.json`.
+
+owner: meta-converge — this is the same work as DT-3 (`Webhook`, `ValidationRule` are 2 of the 6 types
+the port has never declared in `selection.rs`), so landing those two declarations closes DT-2 without
+any differ change. The `"!"` rendering loss stays with meta-converge as a separate, smaller server-side
+item; it no longer carries a coverage number.
+
+### DT-3 | OPEN
+
+divergence: 6 reference types are absent from the port's schema entirely — missing from the live
+type list **and** from `TYPE_REGISTRY` — which is 113 of the 760 field units and 6 type units, 37
+distinct field names:
+
+| reference type | fields | charged units (pairs) | field names |
+| --- | --- | --- | --- |
+| `Webhook` | 10 | 50 (5) | applicationId, createdAt, deletedAt, description, id, operations, role, secret, targetUrl, updatedAt |
+| `PermissionFlag` | 10 | 10 (1) | applicationId, createdAt, description, icon, id, key, label, permissionType, universalIdentifier, updatedAt |
+| `ValidationRule` | 9 | 45 (5) | description, errorFieldMetadataId, expression, icon, id, isActive, message, name, objectMetadataId |
+| `AccessGroupPropagationProgress` | 3 | 3 (1) | isInProgress, remainingRecordCount, totalRecordCount |
+| `UpsertRowLevelPermissionRulesResult` | 3 | 3 (1) | predicateGroups, predicates, rules |
+| `FieldConnection` | 2 | 2 (1) | edges, pageInfo |
+
+anchor: `rust/parity/dto-field-parity/dto-live-verdicts-2026-12-06.json` (`verdictCensus`
+`2-type-absent-from-the-port-schema` = 14 pairs) cross-checked against
+`dto-port-live-metadata-2026-12-06.json` (597 types) and `dto-port-metadata-2026-12-06.json`
+(`typeRegistry`). This is a different instrument from the coverage census reaching the same set —
+CC-19 `Webhook`, CC-20 event payload types, CC-22 permission types.
+
+owner: meta-converge. 113 units are a real product gap; the other 647 are not (DT-1).
+
+### DT-4 | OPEN
+
+divergence: where a root has no type link the port does not validate the subfield selection — it
+projects whatever was asked. `query q { getRoles { id name definitelyNotAFieldXyz } }` returns
+HTTP 200 with 2 rows whose keys include `definitelyNotAFieldXyz`, and the port's own declared
+`Role` has no such field (nor `name`). The reference rejects it before execution:
+`Cannot query field "definitelyNotAFieldXyz" on type "Role"`. 9 legs answer with no error while
+selecting an unknown field; in 4 of them the bogus name lands in the payload
+(`accessGroupPropagationProgress` ×2, `getRoles` ×2); the other 5 return an empty list/object so no
+key is observable (`webhooks`, `getPermissionFlags`, `fields` → `FieldConnection`).
+
+anchor: `rust/parity/dto-field-parity/dto-behavior-probes-2026-12-06.json` +
+`dto-behavior-summary-2026-12-06.txt`, with the control that proves validation works where the link
+resolves (`projection-control-2026-12-06.txt`): `objects(limit: 2) { id labelPlural notAFieldXyz }`
+yields the identical `Cannot query field "id" on type "ObjectConnection"` on both sides. Mutation
+legs were sent only with an argument the reference does not declare, so nothing was written to either
+database.
+
+owner: meta-converge — this follows from DT-1/DT-2; it is a behavioural consequence, so the row
+should not be closed by source registration alone without re-running the behavioural leg.
+
+### DT-5 | CEILING
+
+divergence: a mutation's subfield contract cannot be proven behaviourally on either side without a
+payload that would write. 48 of the 52 mutation legs stop at
+`Unknown argument "thisArgumentDoesNotExist" on field "Mutation.<op>"` — validation fails on the
+argument before the field selection is checked, so the response never shows whether an unknown
+subfield would be projected.
+
+anchor: `rust/parity/dto-field-parity/dto-behavior-probes-2026-12-06.json` (54 errored legs, 54
+distinct error shapes, all argument-shaped) and `dto-behavior-summary-2026-12-06.txt`. Deliberately
+not bypassed: `nudge_ui_parity` is shared across lanes (every count in this directory is
+timestamped for that reason) and the reference database is read-only by fleet rule, so a valid
+mutation payload is not an option I can take unilaterally.
+
+owner: coordinator — needs a decision on a throwaway workspace or a port-side-only fixture before
+this leg becomes measurable.
+
+### DT-6 | CLOSED
+
+divergence: the 760/52 are a charge, not a discovery. `1dab0dcbd` (2026-12-04 17:17:14 +0700,
++6/−1, touching only `rust/tools/api-surface-diff.py`) moved the "port publishes no fields for this
+type" case from `continue`-with-no-count into `total`/`mismatched`, so a skipped comparison became a
+miss; before it the tracked artifact read `3802/3802 (100.0%)`.
+
+anchor: the hunk is now at `api-surface-diff.py:5137-5144` (`total["dtoTypes"] += 1` moved above the
+guard, then `total["dtoFields"] += len(ref_type["fields"])` /
+`mismatched["dtoFields"] += len(ref_type["fields"])`), introduced by `1dab0dcbd` with the commit
+message naming the reason (32 reference core types were being skipped). Confirmed with
+`git log -S 'dtoFields' -- rust/tools/api-surface-diff.py` → only `1dab0dcbd` and the differ's
+introduction `005d8ccbf`.
+
+owner: coordinator (instrument), nothing to fix in product code for this row.
+
+### DT-7 | CLOSED
+
+divergence: the published ratios are not a source-parse artifact — they reproduce against the
+running plane.
+
+anchor: `rust/parity/dto-field-parity/live-verdicts-2026-12-06.txt` — differ over the SOURCE half
+`3762/4522 (83.2%)`, `343/395 (86.8%)`; over the LIVE half `3802/4562 (83.3%)`, `357/409 (87.3%)`
+(the published row exactly); source registry + live root membership also `3802/4562` / `357/409`.
+The `+40` fields and `+14` types between the halves come from the 11 deprecated roots the default
+selection hides (DT-8), not from extra port coverage.
+
+owner: none — this is the verification record for the row.
+
+### DT-8 | CLOSED
+
+divergence: premise correction, no product gap. My live capture records root membership
+`Query 163 / Mutation 309 / Subscription 5` while the shallow probes read `162 / 299 / 5`, which
+first looked like the capture contradicting itself. Both sides hide deprecated roots unless asked.
+
+anchor: `rust/parity/dto-field-parity/deprecated-root-visibility-2026-12-06.json` — reference
+`__type(name:"Mutation") { fields { name } }` = 299, `(includeDeprecated: false)` = 299,
+`(includeDeprecated: true)` = 309; Query 162/162/163. Two-sided under the same
+`includeDeprecated: true` selection: `163==163`, `309==309`, `5==5` with **zero** set difference in
+either direction (`ref_only=[]`, `port_only=[]` for all three kinds). The capture's
+`TYPE_ONE` shape is the one that passes `includeDeprecated: true`, so the artifact's membership is
+the deprecated-inclusive one and is comparable.
+
+owner: none — supersedes `root-list-path-divergence-2026-12-06.json`, kept for the audit trail.
+
+### DT-9 | OPEN
+
+divergence: the null-root-type defect is wider than the ledger shows. Across the 477 roots both
+planes serve under the same name, the port publishes no return type for **60** while the reference
+names the type for all 60 — and none go the other way (0 port-named/reference-null, so the asymmetry
+is not a modelling difference). Only 52 are charged: the DTO leg skips a reference type that is not
+`OBJECT`/`INTERFACE` (`api-surface-diff.py:5125`), so the 8 scalar-returning offenders never reach
+the counter.
+
+anchor: `rust/parity/dto-field-parity/null-return-type-census-2026-12-06.json`
+(`sharedRoots=477, portNullRefNamed=60, portNamedRefNull=0, bothNamed=417`). The 8 uncharged:
+`deleteOneRole -> String`, `deleteView -> Boolean`, `deleteViewFilterGroup -> Boolean`,
+`deleteViewSort -> Boolean`, `destroyView -> Boolean`, `destroyViewFilterGroup -> Boolean`,
+`destroyViewSort -> Boolean`, `updateWorkspaceMemberSettings -> Boolean`.
+
+owner: meta-converge for the 60 roots; the leg that hides 8 of them is mine to propose to the
+coordinator (see `differ-leg-proposal.md`, leg `dto-root-return-type`).
+
+### DT-10 | OPEN
+
+divergence: the type/nullability sub-layer cannot be scored at all today. Over the port's live
+half, 2,140 `OBJECT`/`INTERFACE` fields exist and **all 2,140** have a same-named field on the
+reference side under the same type — the field-name layer is at parity. But 921 of them publish no
+`type` node and 12 publish a wrapper whose name never resolves (933 unresolved), so a type leg can
+score at most 1,207 fields. Reference-side types behind those fields that the port has no type for:
+64 (`AgentDailyRunCount`, `AgentMessagePart`, `AgentRecentRun`, `AiRunUsage`,
+`AiSystemPrompt`, …).
+
+anchor: `rust/parity/dto-field-parity/field-type-scan-summary-2026-12-06.txt` (source half: 2,140
+compared, 933 with no name, over 202 types) and
+`rust/parity/dto-field-parity/null-return-type-census-2026-12-06.json` (live half: 2,140 total = 921
+no node + 12 nameless wrapper + 1,207 resolved). `scalar-census-2026-12-06.txt` shows the shape:
+`Agent.id` → `{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"UUID"}}` resolves,
+`Agent.isCustom` → raw `null` does not. Port scalars are
+`Boolean, DateTime, Float, ID, Int, JSON, String, Timestamp, UUID, Void` — `BigInt`, `JSONObject`
+and `Date` do not exist on the port.
+
+owner: meta-converge (the same registry gap), with 64 reference-only types routed to MC per the
+DT-3 pattern.
+
+### DT-11 | CLOSED
+
+divergence: no nullability or type mismatch was found anywhere in the 52-pair slice — the layer is
+unproven, not divergent.
+
+anchor: `rust/parity/dto-field-parity/dto-live-verdicts-2026-12-06.json` — 41 type/nullability rows
+over the 52 pairs (24 pairs carry type rows, 1 pair `updateManyObjects` carries
+`duplicateCriteria: [[!]!] vs ""`), and all 41 have an **empty** port side: 0 rows where both sides
+resolved to different texts. Read together with DT-10 this means the only evidence about
+nullability is missing data, so no nullability divergence may be claimed in either direction until
+the type text is published.
+
+owner: none — this row exists so a later leg cannot report a nullability "win" from an empty column.
+
+### DT-12 | CLOSED
+
+divergence: **the 760 are not missing fields.** Over the roots the port can link, the port's field
+names match the reference's completely: `3802/3802 (100.0%)`. The published `83.3%` is a root
+pairing rate wearing a field-coverage label — its numerator is exactly the field volume reachable
+through the 357 pairable roots, and its denominator is the volume across all 409 reference rich
+roots. So the answer to "are the 760 (a) real fields of a type the port must declare, (b) fields of
+reference-only types, or (c) an instrument hole" is: **113 are (a), 647 are (c) in the field layer
+and (a) in the root layer** — the port declares all 14 of those types with byte-identical name
+sets, but never publishes which root returns them.
+
+anchor: `rust/parity/dto-field-parity/paired-vs-unpaired-2026-12-06.json` — computed twice, once
+pairing through the LIVE plane (`__schema`/`__type` introspection of the running server) and once
+through the SOURCE registries, giving the same four numbers on both routes:
+`referenceRichRoots=409`, `portPairedRoots=357`, `fieldUnitsOverPaired=3802`, `nameHits=3802`,
+`unpairedRoots=52`, `unpairedFieldUnits=760`, and the two unpaired root lists are identical
+(`unpairedIdenticalAcrossHalves=true`). Largest unpaired roots:
+`updateManyObjects→Object` (32), `createOneRole`/`getRole`/`getRoles`/`updateOneRole→Role` (27 each),
+`commandMenuItem→CommandMenuItem` (25). These reproduce the published row's own cells
+(409 = `dtoTypes` denominator, 357 = its numerator, 3802 = the `dtoFields` numerator), which is why
+no product field work is required by DT-1's 647 units — only the root edges.
+
+owner: coordinator for the ledger wording (83.3% must not be read as field coverage), meta-converge
+for the edges.
+
+### DT-13 | OPEN
+
+divergence: the **DTO field row leg and the coverage leg pair differently, so 647 of the 760
+uncounted field units are a pairing gap, not a field gap**. `compute_coverage` charges per
+(root, refType) pair with no dedup (`rust/tools/api-surface-diff.py:5093-5094`, block charge
+`:5138-5144`); the row leg `:4443-4483` dedups by distinct `(refType, portType)` and skips **silently,
+with no row** at `:4452-4453` when the port has no source root→type edge (`port_named` comes from
+`:863-864`, i.e. `ROOT_TYPE_TEXTS` parsed at `:635`) and at `:4455-4457` when the type has no
+`TYPE_REGISTRY` entry. Replaying the row leg by hand gives 193 distinct pairs compared and
+`missing=0 extra=0 type=0` emitted — which is why the published block shows `3802/4562 (83.3%)`
+beside **zero** open `dto-field-*` rows: both statements are true, the row leg is honest about what it
+looks at and the ratio bills field content it never looked at. For the (b) set, re-pairing the 38
+skipped roots **by type name** files 0 missing and 0 extra rows, so the ledger is not under-reporting
+a divergence — the coverage column is over-reporting one.
+
+anchor: `rust/parity/dto-field-parity/row-leg-replay-2026-12-06.json` —
+`rowLegSourceLink.pairs` (193 entries) with `wouldFileMissing=0`, `wouldFileExtra=0`,
+`wouldFileType=0`; `setB` = `{pairs:38, units:647, types:[14 names], wouldFileMissing:0,
+wouldFileExtra:0}`; `setA` = `{pairs:14, units:113, types:[6 names]}`; the skip list itself is echoed
+in `skipConditions`. Plus `rust/parity/dto-field-parity/instrument-verdict-2026-12-06.md` for the
+per-skip table.
+
+owner: coordinator — the fix lives in `api-surface-diff.py` (pair the row leg by type name so a link
+gap cannot be billed as 647 field misses); meta-converge owns the underlying link gap itself, which is
+real product work and is tracked as DT-1/DT-2.
+
+### DT-14 | OPEN
+
+divergence: **the 5 Subscription roots never enter the DTO field row leg.** `:4444` iterates
+`for kind in ("Query", "Mutation")`, so any reference subscription type is outside the row family
+even though its fields are inside the coverage denominator. Measured two-sided on 2026-12-06, all
+five are field-identical today — `onEventSubscription→EventSubscription` 4 names,
+`logicFunctionLogs→LogicFunctionLogs` 3, `onAgentChatEvent→AgentChatEvent` 2,
+`eventLogsLive→EventLogRecord` 7, `exportRecords→RecordExport` 5, each with `miss=[] extra=[]` — so
+this hole currently costs **0** ledger rows. It is latent rather than empty: a future divergence on
+those 21 field names would move `dtoFields` while emitting no row, which is exactly the class of
+silent drift the row leg exists to catch.
+
+anchor: `rust/parity/dto-field-parity/row-leg-replay-2026-12-06.json` → `subscription` (5 entries,
+each with `root`, `refType`, `refFields`, `portServes`, `portDeclaresByName`, and empty
+`missingVsLive`/`extraVsLive`); rule at `rust/tools/api-surface-diff.py:4444`.
+
+owner: coordinator (one-line widening of the kind tuple, plus a pin that a subscription-type field
+rename files a row).
+
+### DT-15 | OPEN
+
+divergence: **`dto-field-type` is structurally unreachable for 91.9% of the source half.** The row
+leg's type comparison at `:4465-4466` requires BOTH `entry["fields"][fname]["namedType"]` (port) and
+`fmeta["namedType"]` (reference) to be non-empty, else the field falls through with no row. Counted
+over the source-parsed half: 1,663 same-named `(type, field)` pairs exist, and the port declares a
+type name for only **135** of them — the other **1,528** cannot produce a row no matter how wrong the
+type is. This is a different denominator from DT-10's live-half `933/2,140` unresolved and the two
+must not be quoted as one number; both say the same thing about the type layer: it is unmeasured, not
+clean.
+
+anchor: `rust/parity/dto-field-parity/row-leg-replay-2026-12-06.json` → `typeLeg`
+(`sameNamed=1663`, `portHasNamedType=135`, `cannotFileType=1528`) for the source half the row leg reads,
+and `rust/parity/dto-field-parity/type-layer-census-2026-12-06.json` for the same 193 pairs against the
+port's **live** nodes: `sameNamedFieldPairs=1370`, `bothResolveNamedType=543`, `differingNamedTypes=0`,
+`differingKinds=0`, `refResolvesPortDoesNot=826`, `portResolvesRefDoesNot=0`. Guard at
+`rust/tools/api-surface-diff.py:4465-4466`; DT-10's `933/2,140` is a third denominator (all served roots)
+and the three must not be quoted as one number.
+
+owner: meta-converge for the missing port-side type names (`TYPE_REGISTRY` at
+`rust/crates/server/src/metadata/api/selection.rs:35-2626` emits field names without a resolved type
+for most DTOs), coordinator for making the instrument stamp how many pairs the type leg can even
+reach.
+
+### DT-16 | CLOSED
+
+divergence: **the instrument's stated premise about the port's `/metadata` plane is overstated.** The
+row-leg note at `rust/tools/api-surface-diff.py:4430-4432` and the published block at
+`rust/UI_PARITY.md:6926`, `:6939`, `:6941` assert the port serves **no** introspection, which is the
+stated reason the port half is parsed from source plus per-name acceptance probes. The tracked capture
+contradicts that: `dto-port-live-metadata-2026-12-06.json` holds **597 types** read from the running
+server on :3077 (`kindCensus` OBJECT 249 / INPUT_OBJECT 225 / ENUM 110 / SCALAR 10 / UNION 3), each
+with a real field list obtained through a per-type `__type(name:)` request. The accurate claim is
+narrower: *the plane does serve introspection, but field lists only come back per type, so the port
+half must be walked one `__type(name:)` at a time.* Two further observations from that capture session —
+that the bulk `__schema { types { fields } }` walk returns names with empty field lists, and that a
+multi-root document is rejected with `Operation "query" has more than one root field.` — were **not
+persisted into any tracked artifact**, so they are recorded here as unproven and are deliberately not
+load-bearing; the re-probe is one curl each once a RAM window opens. Closing this as a premise
+correction rather than a parity divergence: it changes no row, and it does not change DT-13, because the
+root→type link is null on the LIVE plane too (`returnNamedType` null for 60 of the 477 roots the two
+planes share, `null-return-type-census-2026-12-06.json`), so swapping introspection in for source
+parsing would not repair the pairing.
+
+anchor: `rust/parity/dto-field-parity/dto-port-live-metadata-2026-12-06.json` (597 types, roots
+163/309/5 — walked one type at a time by `rust/tools/dto-field-parity-capture.py --side port-live`) and
+`rust/parity/dto-field-parity/instrument-verdict-2026-12-06.md`.
+
+owner: coordinator — the three sentences in `rust/UI_PARITY.md` and the note at
+`api-surface-diff.py:4430-4432` are inside the generated block's explanatory prose, so they should be
+re-worded there rather than answered with product code.
+
+### DT-17 | OPEN
+
+divergence: **no ledger row names a root whose return type the port fails to resolve — the cost is
+only visible as 760 anonymous field units.** Both DT-1 and DT-2 classes reach the same branch in
+`compute_coverage`: `if not port_fields:` at `rust/tools/api-surface-diff.py:5137`, which does
+`total["dtoFields"] += len(ref_type["fields"])` and `mismatched["dtoFields"] += len(...)` then
+`continue` — no `add(...)` call, so no row is ever filed for the root itself. That is the asymmetry the
+coordinator asked me to close: `DTO fields 3802/4562` moves by 32 units when
+`Mutation/updateManyObjects` gains an edge, and nothing in the ledger says which root.
+
+Delivered as a runnable prototype rather than a request:
+`rust/tools/dto-field-parity-rootleg.py` loads the differ's **own** `parse_port_metadata()` by
+`importlib` (no copy of the rule, so it cannot drift when `:635`/`:863` change), replays the pairing at
+`:5121-5147`, and emits one row per penalised root carrying `root`, `kind`, `refType`, `refFieldUnits`,
+`portReturnNamedType`, `cause`, `typeInPortRegistry`, `sourceEdgeLine`. Measured output reproduces the
+published cells exactly — `REPLAY richRoots=409 paired=357 unpaired=52 fieldUnits=3802 nameHits=3802
+chargedUnits=760`, `CAUSE noEdge roots=46 fieldUnits=703 types=20`, `CAUSE edgeNamesUndeclaredType
+roots=6 fieldUnits=57 types=2`, `TIE_OUT_OK=true`. Suggested splice into the differ (additive, keeps the
+old cells comparable across batches): an `add(..., "dto-root-return-type")` inside the `:5137` branch
+before the `continue`, plus a `dtoRootLinks` counter beside `:5134`/`:5142` rendered as
+`DTO root links 357/409 (87.3%)`.
+
+The leg asserts a property, not a snapshot: `unpairedRoots == dtoTypesDenominator -
+dtoTypesNumerator`, `chargedUnits == dtoFieldsDenominator - dtoFieldsNumerator`,
+`sum(rows.refFieldUnits) == chargedUnits`, `fieldUnits == nameHits == dtoFieldsNumerator`; broken
+identities exit 3. Flip proof run today: `--expect-types 409/409 --expect-fields 4562/4562` →
+`FLIP_RC=3` with 4 `TIE_OUT_FAIL` lines (`unpaired=52 != 0`, `chargedUnits=760 != 0`,
+`fieldUnits=3802 nameHits=3802 != 4562`).
+
+anchor: `rust/parity/dto-field-parity/root-return-type-leg-2026-12-06.json` (`totals`, `byCause`,
+`rows[52]`, `tieOutFails=[]`), `rust/parity/dto-field-parity/root-link-cause-2026-12-06.json`
+(independent classification of the same 52 against the tip's parser: 46/703/20 + 6/57/2, both other
+buckets 0), `rust/parity/dto-field-parity/root-return-type-leg-2026-12-06.md` (the splice site and the
+three flip pins to land with it).
+
+owner: coordinator — `api-surface-diff.py` is yours; the 46 `selection.rs` edges stay MC's (ordered by
+you), and DT-2's 6 close on their own once `Webhook`/`ValidationRule` are declared.
+
+### DT-18 | OPEN
+
+divergence: **the coverage denominator depends on the live membership probe, so a source-only re-run
+silently drops 14 roots and 40 field units.** `port_meta_roots` keeps an op only `if kind in
+m["kindsLive"]` (`rust/tools/api-surface-diff.py:4870`, stamped at `:5182`). Replaying my leg with the
+source `kinds` arrays instead (`--no-live`) gives `richRoots=395 paired=343 fieldUnits=3762` while
+`unpaired=52` and `chargedUnits=760` stay **identical** — the penalty is membership-independent, the
+coverage is not. The 14 roots enter only through the probe: `checkCustomDomainValidRecords`,
+`checkPublicDomainValidRecords` (→`DomainValidRecords`), `checkoutSession` (→`BillingSession`),
+`getAuthTokensFromLoginToken`, `getAuthTokensFromOTP`, `getAuthTokensFromSSOExchangeToken`,
+`getAuthTokensFromTwoFactorAuthenticationRecoveryCode`, `getAuthorizationUrlForSSO`,
+`getLoginTokenFromCredentials`, plus all five Subscription roots. 0 roots go the other way. Direction
+matters for how this is read: `dtoFields 3802/4562` is **not** reachable by source parsing alone, so any
+future instrument that drops the probe loses those 40 units from both numerator and denominator and
+would report a *better-looking* number for less measurement.
+
+anchor: `rust/parity/dto-field-parity/root-return-type-leg-2026-12-06.json` (live-membership run) and
+`rust/parity/dto-field-parity/root-return-type-leg-source-membership-2026-12-06.json` (the `--no-live`
+run, `totals.richRoots=395`, `paired=343`, `fieldUnits=3762`, `unpaired=52`, `chargedUnits=760`,
+`tieOutFails` = 3 entries) — reproduce with `python3 rust/tools/dto-field-parity-rootleg.py --no-live`
+(rc 3 by design). Note which identity survives: **`chargedUnits` stays 760 while `fieldUnits` falls to
+3762**, which is the measured proof that the penalty is membership-independent and the coverage is not.
+Root lists re-derived from `dto-reference-metadata-2026-12-06.json` against
+`dto-port-live-metadata-2026-12-06.json` and against `parse_port_metadata()["ops"][*]["kinds"]`.
+
+owner: coordinator — keep the probe as a leg input and stamp its availability in the block; no product
+work implied.
+<!-- END GENERATED dto-field-rows -->
+<!-- BEGIN GENERATED workflow-rows -->
+# Ledger rows proposed by the workflow-tier lane — 2026-12-06
+
+These are the rows the lane wants in the parity ledger, written here rather than into
+`rust/UI_PARITY.md` (the coordinator owns the ledgers) and here rather than into
+`LEDGER-ROWS-2026-12-05.md` because that file belongs to the parallel session working in this same
+worktree and is untracked — committing it would publish their work under my name. Fold whichever of
+these you accept; each row states its own evidence class.
+
+The classes are not decorative: **port-source-derived** means I read the port's code and nothing else,
+so the row proves the port does X and says nothing about the reference. **two-sided** means I have a
+reference artifact and a port artifact measured in the same round against the same contract.
+
+## LW-1 — run-status transition map: PORT-SOURCE-DERIVED, 7 of 9 legs unwitnessable
+
+Anchors re-verified on the pushed tip `a43a35b2` (`rust/crates/server/src/workflow/runner/machine.rs`),
+not carried over from an older read:
+
+| transition | writer | guard | reference witness? |
+| --- | --- | --- | --- |
+| ENQUEUED → RUNNING | `machine.rs:332 start()` → `:354` | rejects any status that is not ENQUEUED or NOT_STARTED (`:333`) | none |
+| NOT_STARTED → RUNNING | same `start()`, same `:354` write | same `:333` guard | none |
+| RUNNING → STOPPING | `mark_stopping()` `:622` → `:633` | requires RUNNING (`:623`) | none |
+| STOPPING → STOPPED | `compute_run_status()` `:595` → `end_run` at `:601` | requires STOPPING (`:599`) | none |
+| RUNNING → FAILED | `:595` → `end_run(RUN_STATUS_FAILED, WORKFLOW_RUN_FAILED_ERROR)` at `:608` | a failed step with no safe-fail | none |
+| RUNNING → COMPLETED | `:595` → `end_run(RUN_STATUS_COMPLETED, None)` at `:617` | every terminal step reached | none |
+| any → any (forced) | `end_run()` `:638` | **unguarded** — the only writer that does not check the current status | none |
+| enum labels | `status.rs:6-22` | 7 labels | **two-sided: 7 == 7, same order** |
+| `enqueuedAt` / `startedAt` / `endedAt` | `repository.rs:248` (enqueue), `:782` (progress, COALESCE), `:324` (fail) | — | **two-sided: same three timestamp columns** |
+
+`claim_staled_workflow_runs` (`repository.rs:433`) is the one place `enqueuedAt` moves *after* the run
+exists, which is why a recovery test cannot treat that column as immutable.
+
+**Why the seven rows must not be read as parity.** The reference has run *tables* but no run *history*:
+63 `workflowRun` tables in `twenty_ref`, 0 rows in every one of them (measured SELECT-only). Nothing in
+the reference's data can witness a transition, so each of those seven is an assertion about my code. If
+the reference later refuses a transition the port allows, none of these rows would have caught it.
+
+**What would close them.** Either a reference run that actually executed (a write to the read-only host,
+declined) or a decision to treat the port's machine as canonical and demote the row to a design note.
+
+## LW-2 — INVALID_STEP_TYPE: the reference emits no extensions code (premise correction)
+
+The published CC-1/CC-2 framing said the reference surfaces `extensions.code = INVALID_STEP_TYPE` on the
+run path. Measured false, and the correction is the row. Both channels, from the shipped bundle
+(`rust/parity/workflow/ref-source/`):
+
+- **Enabled guard** — throw at `wf-workflow-executor.workspace-service.js:290` with code
+  `INVALID_STEP_TYPE`, *called from inside* the step try opened at `:424`; the catch at `:450` keeps only
+  `error.message` and the boolean `isUserError` (`:451`, `:466-469`); `processStepExecutionResult` persists
+  `{status: FAILED, error}` (`:366-370`). The code survives only as
+  `isUserFacingWorkflowExecutorError`'s membership test over exactly four codes
+  (`wf-is-user-facing-workflow-executor-error.util.js:16-19`, matched at `:34`).
+- **Unknown type** — `workflowActionFactory.get(step.type)` at `:414` is *before* that try, the factory
+  throws at `wf-workflow-action.factory.js:96`, so the step catch is skipped and
+  `wf-run-workflow.job.js:70` fails the **run**: `endWorkflowRun({status: FAILED, error: error.message,
+  isSystemError: true})` at `:74-79`, rethrow at `:81`.
+
+Port side: `ActionOutput` (`workflow/runner/machine.rs:60-72`) has no `code` field at all, so no code ever
+exists in memory; `user_failure` (`:82`) and `system_failure` (`:90`) hard-code the boolean instead of
+deriving it.
+
+**Ledger claim to publish:** the parity contract for a refused step is a `{status, error}` frame whose
+user/system split comes from the code list — *not* an extensions code. Any port change that adds a
+persisted `code` key would introduce a divergence rather than remove one.
+
+## LW-3 — unknown-type placement and message: TWO-SIDED DIVERGENCE, still open
+
+| aspect | reference | port (`57e1ac00` / `a43a35b2`) |
+| --- | --- | --- |
+| failure scope | run-level FAILED, `isSystemError: true` (`wf-run-workflow.job.js:74-79`) | step-level FAILED, run continues (`actions/live.rs:1107`) |
+| step status | never written — the throw precedes the RUNNING write (`workspace-service.js:414` vs `:415-423`) | RUNNING is written and persisted before the refusal (`runner/execute.rs:331` → `:332` write → `:334` `run_step`) |
+| message | ``Workflow step executor not found for step type '<type>'`` (`wf-workflow-action.factory.js:96`) | `"Step has no action type"` — port-invented, 1 site in `live.rs` + **9 in `actions/exec.rs`** |
+
+Message wording is fixed on the lane's working tree. The placement divergence is **not** fixed: closing it
+means reordering dispatch so an unknown type fails the run and skips the RUNNING write, which changes
+run-level outcomes and every downstream retry classification. That needs a decision, not a quiet patch.
+
+## LW-4 — routed, owned elsewhere
+
+- `McpServerTool` object type (4 fields: `name, description, inputSchema, annotations`) and
+  `McpServer.tools → [McpServerTool!]!`: absent on the port (`__type` = null), present on the reference.
+  Registration lives in `metadata/api/selection.rs` → **meta-converge**.
+- `core.skill` ref 16 vs port 2, `core.agent` ref 0 vs port 10: metadata surface, not `workflow/**` →
+  **coordinator files these**.
+
+## LW-5 — `core.skill` / `core.agent` / `core.mcpServer`: the DB shape is EQUAL, the rows are not product output
+
+Re-measured by me 2026-12-05T18:5xZ, SELECT-only on both databases, because the row as briefed
+("skill ref 16 vs port 2", "agent ref 0 vs port 10") reads like a schema divergence and is not one.
+
+| table | columns ref / port | column-name diff | ref rows | port rows | port distinct workspaces |
+| --- | --- | --- | --- | --- | --- |
+| `core.skill` | 14 / 14 | **none** | 16 | 2 | 2 |
+| `core.agent` | 23 / 23 | **none** | **0** | 10 | 8 |
+| `core.mcpServer` | 14 / 14 | **none** | **0** | 70 | **70** |
+
+The origin of each side's rows is measurable, and it disqualifies a naive row-count claim:
+
+- The reference's 16 `skill` rows all live in **one** workspace
+  (`00162a10-daa0-485a-953d-9b4fdc26883c`, the same one that owns the 2 authored `workflowVersion` rows)
+  and all carry `createdAt` on **2026-11-26** — one authored/demonstration batch, not product emission.
+- The port's 70 `mcpServer` rows sit in **70 distinct** `workspaceId` values — exactly one per workspace,
+  which is the signature of workspace provisioning in the test path, not of a user creating servers. It is
+  the same residue family as `core.workflowVersion`'s 220 rows / 201 workspaces
+  (`definitions/seed-payload-2026-12-06.md`).
+- The reference has **0** `agent` and **0** `mcpServer` rows, so there is nothing on that side to compare a
+  port row against. A "port has 10 agents the reference lacks" row asserts a fixture difference.
+
+**What the row should say instead:** parity for these three tables is at the **shape** level (14/23/14
+columns, identical names, both sides), and the only real surface gap is the GraphQL object type —
+`McpServerTool` and the skill/agent object registration — which lives in `metadata/api/selection.rs`
+(**meta-converge owns it**, LW-4). Closing a skill/agent row needs a *seeded, comparable* fixture on both
+sides (same workspace, same count) or it will keep flipping every batch as the harness writes more rows.
+
+## TR-1 — trigger kinds: 4 == 4, equal sets, not introspection-scoreable
+
+| field | value |
+| --- | --- |
+| reference anchor | `/app/packages/twenty-server/dist/modules/workflow/workflow-trigger/types/workflow-trigger.type.js` (TS string enum, 4 members) + the switch arms at `.../workflow-builder/workflow-schema/workflow-schema.workspace-service.js:45,52,63,128` |
+| port anchor | `rust/crates/server/src/workflow/trigger.rs:117-122` (variants) and `:125-133` (the wire spellings `parse` accepts); read at `workflow/repository.rs:113-116` |
+| measured set, both sides | `DATABASE_EVENT`, `MANUAL`, `CRON`, `WEBHOOK` — byte-equal strings, no side-only member |
+| storage class | jsonb `"type"` inside `core.workflowVersion."triggers"` array elements — **no `workflowTrigger` table, no pg_enum** (0 rows from `information_schema.tables where table_name ilike '%trigger%'` outside `pg_catalog`) |
+| evidence class | two-sided by artifact (reference bundle file + port source file); **not** two-sided by API surface |
+| instrument note | `WorkflowTriggerType` is not a GraphQL enum on either side (`registerEnumType` absent in the ref file; the port references the type only inside `workflow/`), so an api-surface diff cannot open or close this row. Do not score it from `__schema`. |
+| data caveat | the reference holds 2 `workflowVersion` rows exercising only `MANUAL` and `DATABASE_EVENT`; a SELECT-based count reads 2, the bundle reads 4. The 4 is the contract; the 2 is fixture sparsity. |
+
+Artifact: `rust/parity/workflow/definitions/trigger-kinds-2026-12-06.md` (verbatim enum text, the SQL
+probes and their readings, the jsonb sample).
+
+## Evidence pointers
+
+- `rust/parity/workflow/STATUS-2026-12-05.md` — full narrative, the retracted paragraph, the leg rcs.
+- `rust/parity/workflow/ref-source/wf-run-workflow.job.js` — the run-level catch (14,611 B, `docker exec
+  twenty-ref cat`, read-only).
+- `rust/parity/workflow/run-carrier-legs.sh` — the runner that stamped the carrier legs.
+- `rust/parity/workflow/flip-carrier-legs.py` — the five flips, **never executed**; until they run the
+  carrier pins are green-but-unproven and must not be folded as verified.
+<!-- END GENERATED workflow-rows -->
 <!-- BEGIN GENERATED coordinator-rows -->
 ## Open tasks the coordinator owns (measured two-sided, filed by the lane that measured them)
 
@@ -9496,7 +10471,105 @@ pushed.
 | --- | --- | --- | --- | --- |
 | CO-1 | OPEN | `resendWorkspaceInvitation` on the /metadata plane: the port's error envelope carries `extensions.subCode = "INVALID_INVITATION"` where the reference carries NO `subCode` key (same code, same message, same userFriendlyMessage) | the port writer `rust/crates/server/src/metadata/api.rs:112` (`from_auth_error` ends with an unconditional `mapped.with_sub_code(error.code)`); the subCode's origin `rust/crates/server/src/auth/account_tokens.rs:1553` and `:1556`; forwarded at `rust/crates/server/src/metadata/api/handlers.rs:2073`; the existing pin at `handlers.rs:8055` asserts only `(code, message)` and never the ABSENCE of `extensions.subCode`, so the divergence is unpinned | meta-converge lane (the envelope writer and the pin) plus a new `error-subCode` leg in `rust/tools/api-surface-diff.py` so the class is SCORED, not just pinned. Evidence: `rust/parity/auth-transport-2/resend-error-contract-2026-12-05/ROW.md` |
 | CO-2 | CLOSED | workflow-run persistence layer, port vs reference, MEASURED EQUAL: both `workflowRun` tables carry the same 25 columns in the same order with the same types; the `status` enum carries the same 7 labels (NOT_STARTED, RUNNING, COMPLETED, FAILED, ENQUEUED, STOPPING, STOPPED) and `createdBySource`/`updatedBySource` the same 10 audit labels (EMAIL, CALENDAR, WORKFLOW, AGENT, API, IMPORT, MANUAL, SYSTEM, WEBHOOK, APPLICATION); `core.workflow` matches column-for-column (15 columns) | port `workspace_51n8pnntqxxbuzejsyqz4ltnn.workflowRun` vs reference `workspace_17jjf9u2w16ju9hkk0noxopgi.workflowRun`, read through `pg_attribute`/`pg_enum` joined ON THE OID — a name-only join multiplies across the ~330 workspace schemas and invents 11 status labels (DRAFT, ACTIVE, DEACTIVATED, ARCHIVED), which is a QUERY artifact, not a divergence. The reference's `workflowRun` holds 0 rows in every workspace, so no stored `stepLogs` exist to read. Evidence: `rust/parity/workflow-run-persistence/enum-labels.txt` | closed, no action; the only remaining workflow-run question is the RUNTIME transition values (a live run's status over time), which is a behaviour question for the workflow lane, not a schema one |
-| CO-3 | OPEN-EVIDENCE | the GraphQL-plane ENUM-LABEL and FIELD-LIST classes are UNMEASURED: the census's two-sided captures hold per type ONLY `kind` and `name` (reference 730 types, port 605), so a type present on BOTH sides with different enum labels, or with a different field/nullability list, still scores a 0 diff — the 129-type name gap says nothing about the 581 shared types' interiors | the captures `rust/parity/coverage-census-2026-12-05/backend/cc-ref-schema-metadata.json` and `cc-port-schema-metadata.json` (a type entry's keys are exactly `kind` and `name`); the port declares its enums and object types in `rust/crates/server/src/metadata/api/selection.rs`; the reference side's per-type shapes are now captured by the tracked tool `rust/tools/capture-missing-type-shapes.py` (`rust/parity/metadata-missing-types/ref-type-shapes.json`, eleven types with their full field lists) | coverage-census lane: re-introspect BOTH sides with `enumValues(includeDeprecated:true)` plus the field list (one `__type(name:...)` per type — the port's /metadata parser rejects a multi-root document), diff the label sets and the field lists of the shared types, and file every divergent type with the port's declaration anchor. MC implements the port side; the census lane must NOT edit `selection.rs` |
+| CO-3 | WITHDRAWN | my claim that "the GraphQL enum-label and field-list classes are UNMEASURED because the captures hold only `kind` and `name`" was WRONG. I generalized from the census lane's ad-hoc capture files (`rust/parity/coverage-census-2026-12-05/backend/cc-ref-schema-metadata.json` / `cc-port-schema-metadata.json`, whose type entries really are only `kind`+`name`) onto the INSTRUMENT. The instrument is not blind: `rust/tools/api-surface-diff.py:266` `BULK_TYPES` asks for `fields(includeDeprecated)`, `inputFields(includeDeprecated)`, `enumValues(includeDeprecated){name isDeprecated deprecationReason}` and `possibleTypes{name}` over a 3-level `type_chain`, and it emits the row classes `dto-field-missing`, `dto-field-extra`, `dto-field-type`, `enum-value-order`, `enum-value-missing`, `enum-value-extra`, `enum-value-deprecated`, `enum-value-deprecation-reason` (grep of the same file). Those classes are also already closed in the ledger — every row open today is `rest \| route-extra`, so no `dto-field-*`/`enum-value-*` row is currently pending | `rust/tools/api-surface-diff.py:266` (`BULK_TYPES`), `:411-416` (the `enumValues` list plus its deprecation-aware form); the earlier closures are tracked as #137/#139/#229 | nothing to build. What IS still open is a COVERAGE question, not a blind spot: the table reads `3802/4562 (83.3%)` fields and `357/409 (87.3%)` types, i.e. **which types/fields the denominator leaves out and whether the omission is legitimate** — handed to the dto-field-parity lane as a counting-rule audit, and the 129 reference-only type NAMES (CC-23) stay open with the census lane |
+| CO-4 | CLOSED (premise corrected) | schema-plane divergence recount, measured live on both databases. **Workspace plane is 41 == 41 tables** (reference `workspace_17jjf9u2w16ju9hkk0noxopgi`, port `workspace_51n8pnntqxxbuzejsyqz4ltnn`), so CC-16 is NOT a port-vs-reference divergence: the tracked `rust/baseline/workspace-schema-2.61.0.sql` declares **39** CREATE TABLE while BOTH live sides provision 41, which is an upstream dump lagging its own runtime on both sides, not a port extra. **Core plane: reference 83 tables, port 85.** The set difference is exact and one-directional: port-only `databaseEvent`, `messageView`, `queueJob`, `shortLinkClick`; reference-only `_typeorm_migrations`, `_typeorm_generated_columns_and_materialized_views`. The two reference-only tables are TypeORM bookkeeping from the reference stack - no application surface, nothing for the port to reproduce - recorded as INTENTIONAL. The four port-only tables are the port's SQL-backed carriers for job queue / event outbox / message view / short-link click, i.e. storage choices; they create no additional divergence at the API surface because the surfaces they back are already tracked as the CC-18 / CC-24 / CC-25 ceilings | measured 2026-12-05 via `information_schema.tables` counts and a `comm` over the two `core` table lists (both read-only SELECTs against `infra-db-1`); baseline count `grep -c 'CREATE TABLE' rust/baseline/workspace-schema-2.61.0.sql` = 39 | no product work. CC-16 should be re-scoped to CLOSED by the census lane in its own file (it owns that block), and CC-17 narrowed to the four named port-only tables with the storage-decision label
+
+### KS-1 | OPEN — the hotkey tier has no instrument, so no batch scores it
+
+`grep` over the `GENERATED` blocks of this file returns **0** rows mentioning a hotkey or
+shortcut: the tier is asserted only in lane prose (`:1820` pins
+`aria-keyshortcuts="Space ArrowLeft ArrowRight Enter Escape"`) and in captures dated
+`rust/parity/ui/hotkey-capture-{port,reference}-2026-12-01.json`,
+`rust/parity/ui/hotkey-parity-table-2026-11-30.md`,
+`rust/parity/ui/kanban-hotkey-{capture-port,port}-2026-12-01.{json,md}` — five days and many folds
+stale, and outside every measurement the canonical batch re-runs.
+
+Port-side inventory, read from source on `main` (no build): `rust/crates/front-app/src/hotkeys.rs`
+declares a help modal with 3 groups and 8 shortcuts — Table `:201-207` ("Move down" `down / j`,
+"Move up" `up / k`, "Select row" `x`, "Select all" `cmd-A`, "Clear selection" `esc`), Side Panel
+`:211-212` ("Close panel" `esc`), General `:215-216` ("Open command menu" `cmd-K`, "Keyboard
+shortcuts" `shift-/`); the parser accepts `ctrl|control`, `meta|cmd|command|super|mod`, `shift`,
+`alt|option` and maps `" "` to `space` (`:54-78`).
+
+OPEN because the reference half is not re-measured against this tree. Required before any parity
+claim: (1) enumerate the reference's own shortcut registry from its shipped bundle, (2) drive each
+key on both sides through the browser harness and record the resulting DOM/state change, (3) add a
+scored row family (`hotkey-<action>`) to `rust/tools/api-surface-diff.py` or a sibling instrument so
+a regression fails a batch instead of a lane's prose going stale. Owner: coverage-census lane.
+
+### MO-1 | OPEN — animation parity has instruments but no batch scores them
+
+Objective item (3) requires every enter/exit/hover/focus/active/loading transition, its duration and
+easing, and icon behavioural state. The tooling exists: `rust/tools/capture-motion-tokens.mjs`,
+`measure-reference-transition.mjs`, `measure-port-css-transition.mjs`, `scan-motion-tokens.py`,
+`test-animation-browser.mjs`. It is simply not wired into the verdict:
+
+- the `GENERATED motion-parity-diff` block is **32 lines of narrative** with **0** `OPEN`/`CLOSED`
+  state markers (its first heading is the icon-colour divergence measured 2026-12-01, evidence
+  `rust/parity/icons/`), so a tally over it reports cleanliness from format, not from measurement;
+- `grep -i 'motion|anim' rust/tools/measure-batch-ledger.sh` returns **nothing** — the canonical
+  batch measurement never runs the motion instruments, so a transition regression cannot fail a gate.
+
+Required to close: extend `rust/tools/measure-batch-ledger.sh` (or a sibling tracked instrument) to
+run the two-sided transition sweep, and emit its per-family result inside a marker pair using the
+same `OPEN`/`CLOSED` row grammar as the api-surface block, so families such as
+`animated-element-set`, `animated-node-tag`, `transitionProperty`, `token-format` carry state across
+batches instead of living in a lane log. Owner: front-ui-2 for the family verdicts, coordinator for
+the measurement wiring (it touches the shared instrument, so it lands in its own batch).
+
+### UI-1 | OPEN — the frontend tiers carry narrative, not state, so the open-row count understates them
+
+A state-density count over every generated block, measured on this file:
+
+| block | lines | OPEN | CLOSED |
+| --- | --- | --- | --- |
+| `ui-parity-diff` | 1483 | 0 | 1 |
+| `front-ui-rows` | 356 | 0 | 0 |
+| `coverage-census-rows` | 444 | 23 | 9 |
+| `coordinator-rows` | 52 (now more) | 6 | 5 |
+| `api-surface-diff` | 61 | 0 | 0 (15 table rows carry state by presence) |
+
+Consequence, stated plainly: the "21 open rows" figure is drawn almost entirely from
+`coverage-census-rows` and `coordinator-rows`. Objective item (2) (every page, panel, settings screen,
+empty state, cell renderer, filter/sort UI, keyboard shortcut, focus flow) and item (3) (full
+animation parity) live in `ui-parity-diff` and `front-ui-rows`, which together hold **1839 lines with
+zero `OPEN` markers** and 29 headings whose status is only readable by a human. A fold cannot tell
+which of those are still divergent, and a regression inside them is invisible to the batch.
+
+Required to close: give `ui-parity-diff` and `front-ui-rows` the same row grammar the census uses —
+one `ID | state | divergence | reference | port | file:line | rows` line per finding — so every
+heading in 1483 lines becomes a counted row, and wire the result into the ledger tally. Owner:
+coordinator for the grammar and the tally, front-ui and front-ui-2 to convert their own headings into
+scored rows inside their `ledger-rows.md` sources (never in the spliced block, which the next splice
+overwrites).
+
+### PR-1 | OPEN — row-level permission rules have shapes measured but no behavioural leg
+
+Objective item (1) names "permission rule" explicitly. What exists today:
+
+- the type plane is measured and recorded in this ledger: `RowLevelPermissionPredicate`,
+  `RowLevelPermissionPredicateGroup`, `RowLevelPermissionRule`, `ObjectPermission`, `FieldPermission`
+  with their field lists (`upsertRowLevelPermissionRules`, `rowLevelPermissionPredicates`,
+  `rowLevelPermissionPredicateGroups` at the `coverage-census-rows` region), and the four permission
+  object types only became port-decodable with the `selection.rs +915` fold;
+- UI-side evidence from 2026-12-01 only: `rust/parity/ui/view-permission-gate-evidence.json`,
+  `empty-state-nudge-permission-denied-2026-12-01{,-after}.{json,png}`;
+- port implementation anchors `permissions/kernel.rs`, `permissions/loader.rs`,
+  `permissions/access_group.rs`.
+
+What is missing: `grep -oE '"(permission|rls|row-level)[a-z-]*"' rust/tools/api-surface-diff.py`
+returns nothing, so **no scored row anywhere in the batch measures what a rule does**. Whether the
+same predicate hides the same rows, the same field values, and the same related-object reads on both
+sides is untested as a contract — the existing dispatcher pins exercise it inside the port only, and
+the reference-side comparison never runs in a batch. A regression in predicate evaluation would pass
+every gate.
+
+Required to close: a two-sided behavioural leg that seeds one identical rule set into the parity
+workspace and the reference's own workspace (read-only on the reference: use a rule the reference
+already has, or measure against its existing data, never write to it), runs the same record query on
+both, and emits `permission-rls-<predicate>` rows with the returned row-id sets. Owner:
+coverage-census for the capture, coordinator for wiring a leg into the batch measurement (shared
+instrument, so its own batch).
 <!-- END GENERATED coordinator-rows -->
 
 The managed block is the batch U pre-merge snapshot (2026-12-03, artifact

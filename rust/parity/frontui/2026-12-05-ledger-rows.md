@@ -354,3 +354,214 @@ failed`, in C2 the core/merge/show pins read green, in C3 the core/menu/merge pi
 ends `FLIP_DONE every census leg went red and restored green` with `CENSUS_FLIP_EXIT=0`, and
 `git status` after the run shows no `.rs` difference — the tree the pins pass on is the tree that gets
 pushed.
+
+### The CC-11 / CC-12 / CC-13 row operations (front-ui lane, 2026-12-06)
+
+All three rows were re-probed with one un-cut selector on both surfaces before anything was edited. The
+measurements and the refuted claims are in `ui-parity-diff.md` (section "CC-11 / CC-12 / CC-13 re-measured
+with one un-cut selector"); what the ledger itself should say:
+
+| row | census wording | measured state | ledger operation |
+|---|---|---|---|
+| CC-12 | port toast `z-index 2147483647` vs reference `10002` | the toaster is **equal** — both compute `10002` (`style.css:158` sheet rule vs `2026-12-05-5acc3433-ui/toast-reference.json` inline `style="z-index: 10002;"`). The divergence was the token: port `--t-last-layer-z-index: 2147483647` vs reference `2147480000`, live on `:root` and in both served sheets | **CLOSE as a token row, not a toast row.** The token moves to `2147480000` in `front-ui/src/tokens/generated.rs` (both schemes) and all six derived sheets; pinned by `tokens::tests::the_last_layer_token_matches_the_value_the_reference_serves`, both arms flip-proven red (`flip-last-layer-token.sh`, `rc=101` ×2, census `173 filtered out`, restores byte-identical) |
+| CC-11 | port attaches `cell-drag` to 4 handles; reference lacks `…-gater-for-drag-scroll` | handles are **equal in population** (`columnDragDropClass 3 == 3`, grips `8 == 8`, `[data-dnd-sortable-handle] 7 == 7`); the surviving deltas are the class hook (`cell-drag 3 vs 0`) and an **inert** wrapper (`gater-for-drag-select 0 vs 1`, every computed value at its initial). The census's spellings were wrong: 3 not 4, `-drag-select` not `-drag-scroll` | **KEEP OPEN, narrowed** to those two nodes. No fix is warranted for the wrapper: the instrument cannot observe it, and adding a `<div>` that changes no computed value would be a capture-shaped change, not parity |
+| CC-13 | port `121 focusable / 61 negative` vs reference `35 / 5`; kebab `tabindex=null` vs `0` | magnitudes refuted: `71 / 30 / 19(zero)` vs `52 / 3 / 44(zero)`; the tabindex-attribute leg closed earlier this session (`button[tabindex=0] 7 == 7`) | **KEEP OPEN, magnitude corrected.** The mechanism is the port's eagerly-mounted menu DOM (24 `button[tabindex=-1][role=menuitem]` + 6 `[role=menuitemradio]` present where the reference mounts none), not tabindex values |
+| new (this round) | — | `draggableAttr` `0` port vs `2` reference on `/objects/people`, and the port's `.record-column-drag-clone` (`record-table.css:395`) sits at the int32 ceiling with **no measured reference counterpart** (the reference's single `2147483647` is `.react-datepicker__portal`) | **OPEN a row** for the HTML5 `draggable` attribute, naming its subject correctly: the reference's two draggable
+nodes are both `navigation-drawer-item  ssah544` — **nav-drawer reordering**, not the table. The reference's
+column handles carry no `draggable` at all (`header-cell record-table-column-drag-and-drop`,
+`table-cell record-table-column-drag-and-drop`, `record-table-column-drag-and-drop`), so this is not a CC-11
+sub-row. Record the clone's stack level as an unverified port choice now that the token no longer ties with it |
+
+One instrument lesson belongs with these rows: after this round, `10002` must not be grepped as a z-index
+literal in the reference's CSS. It occurs there exactly once and it is a colour
+(`--t-color-transparent-brown1:#91110002`). Every stacked-surface claim needs either a mounted-node capture
+or the sheet rule plus its inline override — a substring count in a stylesheet is neither.
+
+
+### The CC-4 … CC-9 row operations (front-ui lane, 2026-12-06)
+
+All six rows came from the coverage census, where each was one scalar read on one side. Every one was
+re-probed with the same direct selector on both surfaces before anything was edited
+(`parity/frontui/cc4-9/probe-semantic-legs.sh` → `sem-{port,reference}.json`, scored side by side by
+`parity/frontui/cc4-9/score-semantics.py`). Full measurements: `ui-parity-diff.md`, section
+"CC-4..CC-9 re-measured two-sided on the current tip".
+
+| row | census wording | measured state | ledger operation |
+|---|---|---|---|
+| CC-4 | port emits `role=listbox` / `role=option` | the roles were already gone; the live deltas were three combobox attributes on the input (`aria-activedescendant`, `aria-autocomplete`, `aria-controls`) against the reference's `aria-label class data-focus-ring data-testid data-variant id placeholder value`, and four `div.command-menu-section[role=group][aria-label=<section>]` wrappers that the reference does not have — its `aside.s1kdkk32` subtree (n=113) exposes `{"button":7,"div":34,"input":1,"path":21,"span":41,"svg":9}`, **no group role** | **CLOSED for menu semantics.** Input attributes dropped, flip-proven (`f5`/`f6`/`f7` `rc=101`); section group roles dropped and the pin's fifth arm flip-proven (`g5-section-group-role-back` `rc=101`). The reference's per-button `aria-disabled=false` (6 nodes) was measured and **not** copied: absent and `false` are the same state to AT, so adding it chases the capture, not the tree. The record-index toolbar's `34` `menu`/`menuitem`/`menuitemradio` nodes (reference: `0`), and the same trigger-shape class inside the menu (`button.command-menu-filter[aria-label=…]` vs the reference's unnamed `div[role=button][aria-haspopup=dialog]`), move out to **CC-26** |
+| CC-5 | port opens an in-page dialog, reference navigates to the record page | **the URL protocol is already identical** — both write `?panel=%2Fobject%2Fperson%2F<uuid>` on `/objects/people`; the reference opens only from the name cell (`row-centre`: url unchanged, `+54` els; `third-cell`: `+0`), the port opened from all three (`dialogs 0→1` each) | **CLOSE as a trigger row, split the rest.** Row-click activation removed (`record_index.rs:2548`), pinned by `a_row_click_does_not_open_the_record_panel`, three arms each flip-proven (`g2`/`g3`/`g4` `rc=101`). Panel `role=dialog` semantics → **CC-27**; the reference's `<a href="/object/person/<id>?viewId=…">` name cell → **CC-28**. Pin renamed with the refactor it forced: `panel_routes_keep_plural_and_record_ids` → `panel_history_navigates_to_the_record_route_it_was_opened_with` (`side_panel.rs:1309`), and `parse_panel_overlay` now returns a `PanelTarget` so a singular panel value decodes instead of falling through — both new arms (`the_reference_spells_the_panel_value_with_the_record_route`, `either_object_spelling_resolves_the_panel_record`) flip-proven (`f10`, `f11` `rc=101`) |
+| CC-6 | reference has no toolbar Add-New button | refuted: both sides render 4 "Add New" nodes at `y=154/162` (`paird-port.json` `button.record-table-add-new`, `paird-reference.json` `div.sr6iurn`/`div.s1q977n`/`span.s1heixcv`). Surviving delta is the element type, and the port's own toolbar has no Add-New either | **CEILING for the behaviour half, OPEN for the element half.** What the reference's Add New *does* is un-capturable: clicking it persists an empty person row on a read-only reference host (the api-surface battery already wrote 4 people that way). No click-result artifact exists for the reference side by design |
+| CC-7 | port caret `rgb(0,0,0)` vs reference `color(display-p3 0.2 0.2 0.2)` | those two numbers were never the same element. On the current bundle `caret == color` holds for every measured field on **both** sides: menu input `0.922==0.922`, profile text inputs `0.506==0.506`, file input `0.922`, switch checkboxes `rgb(255,255,255)` | **CLOSED, premise corrected.** The port's rule is now `input, textarea { caret-color: currentColor }` (`style.css:58`) — the previous `var(--t-font-color-primary)` made the caret diverge from the element's own text colour on disabled fields. The pin here (`the_caret_draws_in_the_reference_primary_font_colour`, `main.rs`) **supersedes**: renamed to `the_caret_follows_the_text_colour_the_reference_computes` (`main.rs:199`), asserting both the `currentColor` rule and the absence of the token rule; re-proven with `parity/frontui/caret/flip-caret.sh` (`BASE_RC=0`, `C1_RC=101` declaration dropped, `C2_RC=101` token restored, both restores `rc=0`, `FLIP_DONE`) |
+| CC-8 | `/home` renders with an empty document title | refuted — the port's title was `'People'`. The reference's rule is `{view} - {object}` with a collapse case when the view is named after the object: port `'People'` vs reference `'All People - People'` / `'All Probes - Probes'` | **CLOSED.** `record_index_document_title` (`record_index.rs:1780`) wired at the page's `PageTitle` (`:4879`); four contract cases plus the wiring arm, flip-proven `f1`/`f1b`/`g1`. The port's extra `H1.settings-page-title` / `H1 People` where the reference has **no `h1`** on the same routes moves to **CC-29** |
+| CC-9 | `/settings/communications` falls through to Profile; the reference serves this at `/settings/emails` | the reference serves `/settings/communications` (its `/settings/emails` answers the reference's own not-found card); the port fell through because the section was gated on `PermissionFlag::ConnectedAccounts`, which the reference account does not hold (`cc4-9/perm-flags-compare.py`) | **CLOSED.** Gate removed (`access_context.rs:311-316`), slug + ungated-render + nav-membership asserted in `settings::tests::the_communication_section_needs_no_connected_accounts_flag`; flips `f8` (flag restored) and `f9` (slug singular) both `rc=101` |
+
+New rows this round: **CC-26** toolbar menu roles vs the reference's `div[role=button][aria-haspopup]`;
+**CC-27** record surface `role=dialog`+`aria-modal`+`aria-label="Record details"` (`side_panel.rs:704`,
+`:1058-1060`, `dialogs=1`) vs the reference's `dialogs=0` with only `Resize side panel` / `Expand record` /
+`Close side panel`; **CC-28** no record anchor anywhere in the port index; **CC-29** settings/index `h1`
+presence; **CC-30** `/home` resolves to `/objects/people` on the port vs `/objects/probes?viewId=a95ab180-…`
+on the reference — recorded, not scored, because the default view is workspace data and the fix belongs in
+the fixture, not the client.
+
+Two instrument lessons belong with these rows. (1) An `include_str!` pin over the file it lives in cannot
+grep a whole-file `contains` literal: the needle occurred twice — once at the call site, once inside the
+test's own `assert!` — so the arm was permanently satisfied and its flip reported `bite=NO`
+(`f2-title-callsite`) while the code was actually correct. Region-slicing to the page builder made the same
+flip bite. (2) A flip must keep the needle contiguous: inserting `.clone()` between `on_activate` and
+`.run(` produced a green leg that proved nothing (`f3`), because the pin greps `on_activate.run`.
+(3) A parity leg answers `rc=0` with an empty shell when its **token** has expired — the port token lives
+about half an hour, and the leg that ran 15 minutes after minting produced `matches=0` for every row
+selector, `elCount=250`, `view-picker` count `· 0` and a `div.record-error[role=alert]`, while the artifact
+and the exit code were clean. `probe-semantic-legs.sh` now refuses to open a browser unless
+`GET /rest/people?limit=1` with that token returns a row (`PREFLIGHT|port|rows=<n>`), because the port half
+of a "no divergence" claim is worthless if the port never loaded its data.
+
+## FU- rows — this tier in census row grammar (front-ui lane, 2026-12-06)
+
+Converted from the headings above and in `ui-parity-diff.md` at the coordinator's request (UI-1), so the
+`GENERATED front-ui-rows` block becomes countable. Measured basis, from the tracked instrument
+`rust/parity/frontui/block-state-tally.py` and its output
+`rust/parity/frontui/block-state-tally-2026-12-06.log`:
+
+| block | lines | table rows | **state rows** | CLOSED | OPEN | CEILING | prose tokens |
+|---|---|---|---|---|---|---|---|
+| `ui-parity-diff` | 1482 | 186 | **0** | 0 | 0 | 0 | 1 |
+| `front-ui-rows` | 355 | 42 | **0** | 0 | 0 | 0 | 0 |
+| `motion-parity-diff` | 31 | 7 | **0** | 0 | 0 | 0 | 0 |
+| `api-surface-diff` | 60 | 21 | **0** | 0 | 0 | 0 | 0 |
+| `coverage-census-rows` | 388 | 79 | **28** | 1 | 19 +4 evidence | 4 | 40 |
+| `coordinator-rows` | 7 | 5 | **0** | 0 | 0 | 0 | 3 |
+
+Those six lines are `origin/main` = `316c2363`. The same instrument on the coordinator's **local** `main`
+tip `28edd11f` (the UI-1 filing, **not pushed** — `git merge-base --is-ancestor 28edd11f origin/main` answers
+no) reads `coverage-census-rows` 443 lines / 93 table rows / **27 state rows** (CLOSED 4, OPEN 16,
+OPEN-EVIDENCE 3, CEILING 4) and `coordinator-rows` 77 lines / **0 state rows** (15 prose tokens) — UI-1 is
+itself a heading, not a row. This section's own
+count, from the same script pointed at this file (`LEDGER_PATH=rust/parity/frontui/2026-12-05-ledger-rows.md
+python3 rust/parity/frontui/block-state-tally.py WORKTREE`, output in the log): **28 state rows** —
+CLOSED 12, OPEN 14, CEILING 2 — of which 26 are `FU-1`…`FU-26` and 2 are the halves split off their parents
+(`FU-3b`, `FU-20b`).
+
+Two rules this section follows. (a) **`rows` = how many state-marked rows in `origin/main` score the item
+today**, measured by that script, never inferred — every row below reads `0`, which is the UI-1 finding in
+numbers: this lane's tier is documented in prose and scored by nothing. (b) An anchor is written only after
+`grep`/`Read` resolved it on the lane tip `f7828aba`, with the rev named, because the census anchors lag
+merges (`record_index.rs:1808` in main's CC-11 row is the `cell-drag` tag site; on this tip that node is at
+`:1850`/`:2399`/`:2565`/`:2651`).
+
+**An instrument bug caught while producing this table, recorded so nobody files it as a finding.** The first
+version of `block-state-tally.py` compiled its row pattern without `re.MULTILINE`, so `^` matched only the
+first line of each block and every block reported `STATE_ROWS=0` — including `coverage-census-rows`, whose 28
+real state rows are the reason UI-1 says that block is the only one tracking state. The corrected regex is
+what the log above contains. The lesson is the general one: a zero from a filter is not a zero from the data.
+
+**Id collision, filed against my own earlier text.** The sections above and the spliced `ui-parity-diff`
+block split CC-5 into "CC-27" and "CC-28" and open CC-26/CC-29/CC-30. `origin/main` already carries
+**CC-26** (CLOSED — GraphQL `/metadata` enum-label layer, 0 divergences), **CC-27** (OPEN-EVIDENCE — GraphQL
+field-shape across 480 shared types) and **CC-28** (OPEN — six GraphQL spec meta types), all in the
+meta-converge tier. Those three ids are therefore **taken**; CC-29 and CC-30 do not exist on main.
+Everything this lane splits or opens is renumbered `FU-` below; the CC- numbers are kept only as
+cross-references, and the spliced prose in `ui-parity-diff.md` is corrected forward here rather than amended
+in `f7828aba`.
+
+| ID | state | divergence | reference | port | file:line | rows |
+|---|---|---|---|---|---|---|
+| FU-1 | CLOSED | CC-4 — command-menu list semantics: `role=group` section wrappers + `aria-activedescendant`/`aria-autocomplete`/`aria-controls` on the search input | `sem-reference.json`: 0 `role=group` nodes in the menu subtree, 0 combobox attributes | pre-fix 4 group nodes (`Results`/`Create`/`Objects`/`Workspace`) + 3 combobox attrs; post-fix `sem-port.json`: **0 and 0** | `rust/crates/front-app/src/command_menu.rs` (section roles + input attrs removed); pins in `rust/crates/front-app/src/main.rs`; flips `rust/parity/frontui/cc4-9/flip-cc4-9-pins.py` legs `f5`/`f6`/`f7`/`g5` all `rc=101` | 0 |
+| FU-2 | CLOSED | CC-5 (trigger half) — the port opened the record from **any** cell, not from the name cell | row-centre and third-cell clicks: url unchanged, `dialogs 0→0` | pre-fix `dialogs 0→1` + a panel url on both legs; post-fix `panel=no`, `els 658→658`, `dialogs 0→0` | `rust/crates/front-app/src/record_index.rs:2548` (activation out of the row click); pin `record_index.rs:7371` `a_row_click_does_not_open_the_record_panel` (three arms, flips `g2`/`g3`/`g4` `bite=yes rc=101`) | 0 |
+| FU-3 | CEILING | CC-6 — create-record affordance is a `<button>` on the port, a `div` chain on the reference; what the reference's affordance *does* cannot be measured. The element-type half of this row is not closed by the ceiling — it is carried as FU-3b below the table | `div.sr6iurn`/`div.s1q977n` "Add New" `y=154`, `span.s1heixcv` `y=162`, no `button`, no `role` (`cc4-9/paird-reference.json`) | `button.record-table-add-new` "Add New" `y=154`, `div.record-table-add-new-cell`, `span.record-table-add-new-label` `y=162` (`cc4-9/paird-port.json`) | `rust/crates/front-app/src/record_index.rs:1855` (the button), rule at `:6785`. **Measured reason for the ceiling:** clicking the reference's Add New persists an empty person row, and `twenty-ref` is read-only — the api-surface battery already wrote 4 people that way, so no click-result artifact exists for the reference half by design | 0 |
+| FU-4 | CLOSED | CC-7 — caret colour | `caret == color` on every measured field: `0.506` profile inputs, `0.922` command-menu input, white checkboxes | same rule after the change; was `var(--t-font-color-primary)`, which resolved a caret the reference never shows | `rust/crates/front-app/assets/style.css:58` (`input, textarea { caret-color: currentColor }`); instrument `rust/parity/frontui/caret/flip-caret.sh`, captures `caret/caret-{port,reference}.json` | 0 |
+| FU-5 | CLOSED | CC-8 — document title rule on the record index | `'All Probes - Probes'` (`{view} - {object}`, with the collapse case) | pre-fix `'People'` (`sem1-port.json`), post-fix `'All People - People'` (`sem-port.json`, `pages['/home'].body.documentTitle`) | `record_index.rs:1780` `record_index_document_title`, pushed at `:4879`; pin `the_record_index_title_names_the_view_and_the_object` (flip `f2` `bite=NO` before region-scoping → `g1 bite=yes rc=101` after) | 0 |
+| FU-6 | CLOSED | CC-9 — `/settings/communications` fell through to Profile; the census also had the route wrong | serves `/settings/communications` (NOT `/settings/emails`), ungated: the account's `currentUserWorkspace.permissionFlags` has no `CONNECTED_ACCOUNTS` entry and every messaging client-config boolean is false | post-fix: route serves, the reference's five sections render in the reference's order (`Channels, Sync, Blocklist, Tracking, Unsubscribe`) | `rust/crates/front-core/src/access_context.rs:303` (`access_rule`), ungated arm at `:317`, justification comment `:313`–`:316` — **correction:** the text published in `f7828aba` cites `:311-316`, which lands two lines early on this tip; pins `settings.rs:3655`, `:3722`; flips `f8-comm-flag`, `f9-comm-slug` `rc=101`; capture `cc4-9/perm-flags-compare.py` | 0 |
+| FU-7 | OPEN (narrowed to 2 nodes) | CC-11 — the port's `cell-drag` class hook, and the reference's drag-select gate node | `cell-drag` **0**, `record-index-container-gater-for-drag-select` **1** (`gaterDragSelect=1`, every computed value initial), `columnDragDropClass=3`, grips `8`, `[data-dnd-sortable-handle]=7` | `cell-drag` **3**, gater **0**, `columnDragDropClass=3`, grips `8`, handles `7` — population is equal, so the census's "5 vs 14 handles" is refuted | `record_index.rs:1850`/`:2399`/`:2565`/`:2651` (the four tag sites, 3 rendered on the people grid), grips `:1609`/`:2582`, pins `:6524`, `:6592`. **Why it stays open without a fix:** the gate node is a styled-components name that exists only at the reference's runtime (grep `gater` across `rust/crates` = 0 hits), and it changes no computed value, so adding a wrapper would be a capture-shaped change, not parity. The class hook is a real DOM delta and is the part a later batch can close | 0 |
+| FU-8 | CLOSED (as a token row) | CC-12 — toast stacking order | toaster `z-index 10002`; `--t-last-layer-z-index: 2147480000` | toaster `10002` (identical), token was `2147483647` → now `2147480000` | `rust/crates/front-app/assets/style.css:158`; token `rust/crates/front-ui/src/tokens/generated.rs:80` and `:1086`, sheets `front-ui/theme/generated/tokens-light.css:74` / `-dark.css:74`; pins `front-app/src/main.rs:415`–`:421` (`the_toast_layer_carries_the_reference_stack_and_icon_layout`, asserts the last-layer form is **absent** from the toaster) and `front-ui/src/tokens/tests.rs:451`/`:462`/`:467`; flips `rust/parity/frontui/flip-last-layer-token.sh` `rc=101` ×2, restores byte-identical | 0 |
+| FU-9 | OPEN (magnitude corrected, mechanism found) | CC-13 — tab-stop census on `/objects/people` | `focusables 52`, `reachable 51`, `neg 3`, `negReach 3`, menu nodes `0` | `focusables 71`, **`reachable 32`**, `neg 30`, **`negReach 0`**, menu nodes `34 → 0 reachable`; gate tally `{"div[role=menu][hidden][inert]": 32, "css-invisible": 2}` | `rust/crates/front-ui/src/components/menu.rs:206` (`mounted`), `:248`/`:262` (set/clear), `:475` (`inert`), `:476` (`hidden`); instrument `rust/parity/frontui/drag-handle/probe-drag-and-focus.mjs`, pair `dragfocus2-{port,reference}.json`, tally `dragfocus2-score.log`. **The census wording is inverted:** the port's 30 negative tabindex nodes are all unreachable, so the eagerly-mounted menu DOM is *dead DOM*, not extra tab stops — the parked refactor `PATCH /tmp/fui-cc13-unmount.patch` is therefore not applied | 0 |
+| FU-10 | OPEN | The surviving CC-13 gap is reachable tab stops: the port has **fewer** than the reference, and the cause is composition, not the menu | `reachable 51`, of which `div[tabindex=0][role=button]` **26** | `reachable 32`, of which `div[tabindex=0][role=button]` **9**; `button[tabindex=0]` 7 == 7 | same instrument; column/row composition is not normalised between the two grids yet, so the row stays open rather than being scored as a defect | 0 |
+| FU-11 | OPEN | The `/settings/profile` focus census is not comparable at all: the reference's profile page is an order of magnitude larger | `focusables 1333`, `reachable 1332`, `tabindex 1315` (`button[tabindex=0]` 1308) | `focusables 44`, `reachable 37`, `tabindex 4` | `rust/crates/front-app/src/settings.rs:427` (the port's settings page shell). Needs a per-region split before any row can be written against it | 0 |
+| FU-12 | OPEN | HTML5 `draggable` attribute is never emitted by the port | `draggableAttr` **2** on `/objects/people` (both `navigation-drawer-item`) and **11** on `/settings/profile` | **0** and **0** on the same two routes | capture `rust/parity/frontui/drag-handle/recount-cc11-{port,reference}.json` (pair captured 2026-12-05T17:47Z). Named correctly: this is **nav-drawer / profile reordering**, not the table — the reference's column handles carry no `draggable` at all | 0 |
+| FU-13 | OPEN | `.record-column-drag-clone` sits at the int32 ceiling with no measured reference counterpart | the reference's only `2147483647` is `.react-datepicker__portal` | `rust/crates/front-app/assets/record-table.css:395` clones at `2147483647` | unverified port choice, recorded so a later token change cannot silently move it | 0 |
+| FU-14 | OPEN | CC-26 — record-index toolbar menus use different semantics | toolbar trigger is `div[role=button][aria-haspopup=true][aria-controls]`, 0 menu-role nodes until opened | 34 `menu`/`menuitem`/`menuitemradio` nodes under `div.t-menu-root` while closed (unreachable, see FU-9) | `rust/crates/front-ui/src/components/menu.rs:424` (item role), `:469` (root role); `record_index.rs` toolbar + `view_picker` | 0 |
+| FU-15 | OPEN | CC-27 — record-surface semantics on a name-cell click | `dialogs 0`, labels `Resize side panel` / `Expand record` / `Close side panel` only | `aside[role=dialog][aria-modal=true][aria-label="Record details"]`, `dialogs 1`; `recordAria` still lists `Select record <uuid>` where the reference lists `[]` | `rust/crates/front-app/src/side_panel.rs:704`, `:1058`–`:1060`; capture `rust/parity/frontui/cc4-9/sem-{port,reference}.json` | 0 |
+| FU-16 | OPEN | CC-28 — the record name is not an anchor | `<a href="/object/person/<id>?viewId=<uuid>" class="_chip_i928o_1">` | `div.record-table-cell-inner` with a click handler, no anchor anywhere in the index | `record_index.rs:1767` `record_show_path`; the overlay encoder/decoder pair `side_panel.rs:197` / `:201` (the decoder rejects the singular `object/<singular>/<id>` arm, so the overlay path is not reachable from the name cell without a singular→plural helper; grep for one in `front-app`/`front-core` is empty) | 0 |
+| FU-17 | OPEN | CC-29 — heading structure: the port emits an `h1` the reference does not | `h1 = []` on `/settings/profile` (headings start at `H2 … Picture`) and on the record index | `H1.settings-page-title` on every settings page, `H1` on the record index | `rust/crates/front-app/src/settings.rs:427`; capture `cc4-9/sem-{port,reference}.json` | 0 |
+| FU-18 | CLOSED (premise correction, and the port half is already landed) | CC-14 — "the reference `/settings/workflows` renders, the port has no route": the premise was a node count, not a section, and the port's real defect was a **redirect** | **does not serve it**: `ref-settings-workflows` / `ref2-settings-workflows` read 1142 `<` nodes / 589 element tags / 2256 chars of innerText / 0 h1-h3 / URL unchanged — byte-identical to that side's own unknown-slug control `ref-settings-zz-not-a-section`; control `/settings/profile` reads 1197 / 613 / 4000 / 6 headings (a real page) | pre-fix: the URL was rewritten to the first permitted section. Post-fix (`dce62690`, an ancestor of this tip): 539 / 245 / 335 / 0 with the URL unchanged, i.e. the port's own not-found card, identical to its control apart from the workspace brand in the drawer chrome (`Diag HQ` vs `Aggregate Parity` — the two port runs signed into different parity workspaces, recorded so that 9-char text delta is not read as a divergence) | `rust/crates/front-app/src/settings.rs:104` (`resolve_settings_section` → `Option<SettingsSection>`), `:350` (`let unresolvable_leaf = move ||`), `:504` (the `unresolvable_leaf()` branch rendering `NotFoundPage()`); pins `a_denied_or_unknown_leaf_resolves_to_no_section_and_bare_settings_to_the_first_allowed` (`:3809`) and `an_unresolved_settings_leaf_renders_the_not_found_card` (`:3845`), both flip-proven `rc=101` and restored `rc=0` at `dce62690`; captures `rust/parity/frontui/settings-sections/` (`run-ref-settings-sections.sh`, `run-ref-unknown-slugs.sh`, scorer `score-slugs.py`) | 0 — main (`316c2363`) still reads `OPEN` on the `n2277` count; the coordinator's local `28edd11f` already carries this row as CLOSED with these same numbers, which this lane re-measured independently |
+| FU-19 | CLOSED (premise correction) | CC-15 — same class for `/settings/ai-templates` | `ref2-settings-ai-templates` = the reference's fallback body (1142 / 589 / 2256, 0 headings, URL unchanged) — measured-equal to FU-18's workflows leg, so the reference has no AiTemplates screen either | `port-settings-ai-templates` 539 / 245 / 335 / 0, URL unchanged — the same fallback contract as the port's unknown-slug control | same branch and pins: `settings.rs:504`, `:3809`, `:3845`; captures `settings-sections/{port,ref2}-settings-ai-templates.json`; `/settings/emails` is the same card (unlisted slug), measured in the same round. **No frontend work is implied:** adding a Workflows/AiTemplates `SettingsSection` would make the port serve a surface the reference does not | 0 — same as FU-18 (OPEN on `316c2363`, CLOSED at `28edd11f`) |
+| FU-20 | CLOSED (blank case) | CC-1 / census "created-by cell" — the actor name must render raw, not trimmed. The non-blank named case is carried as FU-20b | `'- '` = codepoints `[45, 32]` on people (n=8) and companies (n=14) | `- ` after the raw-name change; `-` before it (the fixture had written `createdByName = ''`) | `record_index.rs:7063` `a_created_by_cell_keeps_a_whitespace_only_actor_name_raw`, `:7099` `a_created_by_cell_renders_the_dash_and_the_raw_actor_name` (`rendered_text == "- "` asserted at `:7126`), avatar fallback `front-ui/src/components/avatar.rs:199`, filter `front-core/src/record_fields.rs:673`; captures `created-by/cell-{port,reference}.json`, `created-by-{port,reference}.json`; flip `created-by/flip-created-by.sh` (C1 trim → `rc 101`, restore → `rc 0`). **Open half:** the non-blank named creator is unobservable in the parity workspace (every member row returns a blank name), so the named leg is **derived**, not measured | 0 |
+| FU-21 | CLOSED | command-menu ARIA roles (`listbox`/`option`/`aria-selected`) | open menu: `[role=listbox] 0`, `[role=option] 0`, `[aria-selected] 0`, `[role=dialog] 0` | same four zeros on the rebuilt bundle | pin `the_command_menu_carries_no_listbox_or_option_roles` (`front-app/src/main.rs`); flip `rust/parity/frontui/census-flip.sh` C2 (`C2_RC=101`, restore `C2_RESTORE_RC=0`); captures `command-menu-aria/opened-{port,reference}.json` — the earlier `aria-{port,reference}.json` pair is kept as the attempt whose reference leg could not open the menu with synthetic events | 0 |
+| FU-22 | CLOSED | file-upload + record-permissions ride the wrong GraphQL plane | `createFileUpload`/`completeFileUpload`/`recordPermissions` served on `/metadata` only | both callers moved to `Endpoint::Metadata` | `rust/crates/front-core/src/file_upload.rs:244`, `:256`; `rust/crates/front-app/src/record_merge.rs:228`; flip `census-flip.sh` C1 (`C1_RC=101`, `C1_RESTORE_RC=0`, logs `C1-core.log`, `C1-merge.log`) | 0 (the plane itself is scored by `api-surface-diff` rows, which carry no state markers either) |
+| FU-23 | OPEN | name-cell URL **shape** — the census read the inner path, so the port matched that and not the reference's encoding | pathname `/objects/people` with `?panel=%2Fobject%2Fperson%2F<uuid>`, title `All People - People` | pathname `/object/person/<uuid>`, title `Bob Diaz - Person` | `record_index.rs:1767`, `:2487`; `side_panel.rs:197`/`:201`, overlay pin `side_panel.rs:1107` (legs `:1114`, `:1119`, `:1124`); captures `command-menu-aria/aria-{port,reference}.json` (`nameCell.after`). Needs a lane decision between the `?panel=` contract and the route-addressed panel | 0 |
+| FU-24 | OPEN | objects-family difference list conflates style deltas with DOM-shape deltas | the reference grid carries 1667 DOM nodes (vs the port's 658), so node-count legs dominate the diff | 658 | `rust/parity/ui-tier/2026-12-05-87b286d0-before/objects-diff.json` and `.../after/objects-diff.json` with the two-sided pairs beside them; raw-vs-trimmed leg arithmetic (20 → 18) recorded in the created-by section | 0 — the `ui-parity-diff` block's 186 table rows carry no state markers, which is UI-1 itself |
+| FU-25 | CLOSED | `/home` empty title (the Tier 3 census wording) | title set on the same route | not empty — `'People'` pre-fix, `'All People - People'` post-fix | same anchors as FU-5; `/home` itself measures as a redirect gate (`data-route-gate="home"`), and the reference's `/home` was never captured by the census, so no `/home`-specific row is claimed | 0 |
+| FU-26 | CEILING (recorded, not scored) | CC-30 — `/home` default view | resolves to `/objects/probes?viewId=a95ab180-…` | resolves to `/objects/people` | **Measured reason:** the default view is workspace data and the parity fixture's default differs from the reference workspace's, so a DOM-level "fix" here would be a fixture change dressed as parity. Belongs to the fixture owner, not this tier | 0 |
+| FU-3b | OPEN | CC-6's element-type half — the affordance's element and role contract (the behaviour half is FU-3's ceiling) | `div.sr6iurn` / `div.s1q977n` chain, no `button` and no `role`; "Add column" is `div[role=button][aria-haspopup=dialog]` | `button.record-table-add-new`; "Add column" is `span[role=img][aria-label="Add column"]` | `rust/crates/front-app/src/record_index.rs:1855`; captures `rust/parity/frontui/cc4-9/paird-{port,reference}.json` (both sides, 4 "Add New" nodes at y 154/162) | 0 |
+| FU-20b | OPEN | CC-1's named half — a **non-blank** creator name cannot be observed in the parity workspace | the reference's renderer puts the initial in front of the raw name (measured live: `'BBob Diaz'`, `'IInitech'`, `'AAcme Corp'`), but no non-blank `createdByName` row exists in the parity fixture | the port would render the same rule — **derived, not measured**: the parity workspace has no non-blank creator and the 4 other workspaces return 0 member rows | `record_index.rs:7063` (whitespace-only raw), `created-by/capture-createdby-cell.mjs` + `created-by/run-cell-probe.sh`; closes with a **port-side** seeded non-blank creator row, never by writing the reference | 0 |
+
+### How these rows count
+
+The state cell holds exactly one state word so a tally can read it; where a row has two halves the other
+half is its own `FU-nb` row rather than a second word in the cell. Counting rule, as implemented in
+`rust/parity/frontui/block-state-tally.py`: a row is state-countable only when it matches
+`^\| <ID> \| <STATE> \|`, i.e. the state sits in the second cell of an id-bearing row. That script reports
+`STATE_ROWS` (decisive) separately from `PROSE_TOKENS` (not decisive) because the words OPEN/CLOSED/CEILING
+also occur in the prose that explains a row, and a bare word count overstates coverage.
+
+### Headings in this file that are narrative, not rows
+
+So the tally can exclude them rather than read them as clean:
+
+| heading | line | character |
+|---|---|---|
+| *How to splice this file into `rust/UI_PARITY.md`* | `:2` | narrative — splice instructions (operations 1–4), no finding |
+| *The created-by cell …* | `:37` | finding, now carried as **FU-20** |
+| *The caret colour …* | `:142` | finding, now **FU-4** |
+| *The motion tier — `GENERATED motion-parity-diff`* | `:158` | mixed: the tier's instrument state is narrative; its per-token findings are the `motion-parity-diff` block's own rows (UI-1 says that block carries 0 state markers across 7 table rows) |
+| *The objects family* | `:205` | finding, now **FU-24** |
+| *The Tier 3 / Tier 4 census divergences* | `:214` | mixed: the table inside it is narrative about nine census rows; its live items are **FU-3**, **FU-6**, **FU-23**, **FU-25** |
+| *The command menu's ARIA* | `:232` | finding, now **FU-21** |
+| *The file-upload and record-permissions plane* | `:270` | finding, now **FU-22** |
+| *The name cell opens the full record page* | `:287` | finding, now **FU-23** |
+| *The flip proof for the census rows* | `:337` | narrative — the flip ledger for FU-21/FU-22/FU-23, no independent row |
+| *The CC-11 / CC-12 / CC-13 row operations* | `:358` | finding, now **FU-7**, **FU-8**, **FU-9**, **FU-12**, **FU-13** |
+| *The CC-4 … CC-9 row operations* | `:381` | finding, now **FU-1**…**FU-6** and the FU-14…FU-17 splits |
+| *FU- rows — this tier in census row grammar* | `:419` | the 28 state rows themselves |
+| *How these rows count* | `:495` | narrative — the counting rule, no finding |
+| *Headings in this file that are narrative, not rows* | `:504` | narrative — this table |
+| *For the coordinator* | `:530` | narrative — coordination text plus three measured corrections to the request; no finding, and no row of the UI ledger depends on it |
+
+The line numbers in the middle column were read off `grep -n '^#' rust/parity/frontui/2026-12-05-ledger-rows.md`
+after this section landed (the file was 417 lines before it). They name headings, not content that can move
+under a later append, and any re-count can re-derive them with that same command — the state counts, which
+are what the tally consumes, come from the instrument above rather than from a line number.
+
+### For the coordinator (this lane does not own `rust/UI_PARITY.md`)
+
+The requested `what_closes_it` line for the CC-15 row — *"Frontend owner (front-ui lane): the UI ledger now
+carries this as FU-15 with a measured state…"* — was checked against the file before writing, and three of
+its coordinates do not hold. Recorded so the correction is mine to state rather than a silent edit:
+
+1. **CC-15 is not at `rust/UI_PARITY.md:294`.** On `origin/main` (`316c2363`) the row is at `:8782`, and it
+   is still at `:8782` at `28edd11f` (that commit adds 26 lines to the `coordinator-rows` block far below).
+   Line 294 of main is inside a reference cache-cadence narrative bullet.
+2. **The id is FU-18 / FU-19, not FU-15.** In this section FU-15 is the record-surface semantics row (the
+   old CC-27). Say the word and the numbers can be reassigned, but two lanes cannot both mean "FU-15".
+3. **The line may already be unnecessary.** The UI-1 filing is at `28edd11f`, which is on your local `main`
+   and is **not** an ancestor of `origin/main`, and at that rev CC-14/CC-15 already read
+   `CLOSED — premise correction` with a "Do NOT add a Workflows/AiTemplates `SettingsSection` variant"
+   instruction — the same conclusion FU-18/FU-19 reach from the same tracked captures, re-measured here by
+   `python3 rust/parity/frontui/settings-sections/score-slugs.py .`. So the census lane's ordering to add
+   those sections is already reversed there; when `28edd11f` lands on `origin/main` the FU- ids can simply be
+   appended to those two rows' last cell as a pointer, which is a one-cell edit in the census lane's own
+   source file (`.worktrees/coverage-census/rust/parity/coverage-census-2026-12-05/ledger-rows.md`, spliced
+   by `rust/tools/batch/fold.sh`) — not something this lane may write.
+
+Text to carry over, if you still want the pointer, with the corrected ids:
+
+> Frontend owner (front-ui lane): the UI ledger now carries this row as **FU-18** (and CC-15 as **FU-19**),
+> state CLOSED — premise correction, measured two-sided in `rust/parity/frontui/settings-sections/`. Check
+> the FU- row for the current status; do not add a Workflows/AiTemplates `SettingsSection`.
+
+One consequence for your UI-1 tally, from the instrument above: `ui-parity-diff` holds 186 table rows and
+`front-ui-rows` 42, and **neither has a single id-bearing state cell** — the block counts are 0, not small.
+After this section splices, `front-ui-rows` carries 28 state rows. The `ui-parity-diff` block stays at 0
+until its narrative is converted too; that block is the coordinator's splice target but its content is this
+lane's instrument output, so the conversion of *those* headings is a separate ask — say which and this lane
+will do it in its own source file.

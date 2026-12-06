@@ -142,14 +142,13 @@ pub fn AuthPage() -> impl IntoView {
             let email_value = email.get();
             let password_value = password.get();
             let exists = user_exists.get();
-            let display_name = workspace_name.get();
             let auth = auth.clone();
             let navigate = navigate.clone();
             error.set(None);
             loading.set(true);
             crate::app::spawn_scoped(async move {
                 let result = match auth_mode(exists) {
-                    AuthMode::SignUp => sign_up(&email_value, &password_value, &display_name).await,
+                    AuthMode::SignUp => sign_up(&email_value, &password_value).await,
                     AuthMode::SignIn => sign_in(&email_value, &password_value).await,
                 };
                 match result {
@@ -389,28 +388,37 @@ async fn check_user(email: &str) -> Result<bool, String> {
         .ok_or_else(|| "Unable to check account status".to_string())
 }
 
-async fn sign_up(email: &str, password: &str, display_name: &str) -> Result<Session, String> {
+async fn sign_up(email: &str, password: &str) -> Result<Session, String> {
     let response = BrowserGraphQLClient::new()
-        .post_json(
+        .execute_data(
             &server_url(),
-            "/auth/sign-up",
-            json!({
-                "email": email,
-                "password": password,
-                "workspaceDisplayName": display_name,
-                "locale": "en"
-            }),
+            "mutation SignUp($email: String!, $password: String!, $captchaToken: String!, $locale: String!, $verifyEmailRedirectPath: String!, $affiliatePartnerName: String!) { signUp(email: $email, password: $password, captchaToken: $captchaToken, locale: $locale, verifyEmailRedirectPath: $verifyEmailRedirectPath, affiliatePartnerName: $affiliatePartnerName) { tokens { accessOrWorkspaceAgnosticToken { token } } availableWorkspaces { availableWorkspacesForSignUp { id } } } }",
+            RequestOptions::new(Endpoint::Metadata)
+                .operation_name("SignUp")
+                .variables(json!({
+                    "email": email,
+                    "password": password,
+                    "captchaToken": "",
+                    "locale": "en",
+                    "verifyEmailRedirectPath": "/verify",
+                    "affiliatePartnerName": ""
+                })),
         )
         .await
         .map_err(|error| error.to_string())?;
-    let token = response["accessToken"]
+    let signed_up = &response["signUp"];
+    let token = signed_up["tokens"]["accessOrWorkspaceAgnosticToken"]["token"]
         .as_str()
+        .filter(|value| !value.is_empty())
         .ok_or_else(|| "Sign-up response did not include an access token".to_string())?
         .to_string();
-    let workspace_id = response["workspaceId"]
+    let workspaces = &signed_up["availableWorkspaces"]["availableWorkspacesForSignUp"];
+    let workspace_id = workspaces[0]["id"]
         .as_str()
+        .filter(|value| !value.is_empty())
         .ok_or_else(|| "Sign-up response did not include a workspace".to_string())?
         .to_string();
+
     Ok(Session {
         token,
         workspace_id,
@@ -680,6 +688,81 @@ mod tests {
                 .count(),
             1,
             "the accessor reads the field the root answers under data"
+        );
+    }
+
+    #[test]
+    fn the_sign_up_call_requests_the_metadata_root_with_its_own_label() {
+        let product = {
+            let source = include_str!("auth.rs");
+            &source[..source.find("#[cfg(test)]").expect("test module boundary")]
+        };
+        assert!(
+            !product.contains("\"/auth/sign-up\""),
+            "the sign-up call must not stay on the REST transport"
+        );
+        assert_eq!(
+            product.matches("mutation SignUp(").count(),
+            1,
+            "the document declares exactly one operation named SignUp"
+        );
+        assert_eq!(
+            product.matches(".operation_name(\"SignUp\")").count(),
+            1,
+            "the label sent matches the operation the document declares"
+        );
+        for argument in [
+            "email: $email",
+            "password: $password",
+            "captchaToken: $captchaToken",
+            "locale: $locale",
+            "verifyEmailRedirectPath: $verifyEmailRedirectPath",
+            "affiliatePartnerName: $affiliatePartnerName",
+        ] {
+            assert!(
+                product.contains(argument),
+                "the root is not called with {argument}, one of the six arguments the reference \
+                 declares non-null on Mutation.signUp \
+                 (rust/parity/auth-transport-2/reference-auth-mutation-contracts.md)"
+            );
+        }
+        assert_eq!(
+            product
+                .matches(
+                    "mutation SignUp($email: String!, $password: String!, $captchaToken: String!, $locale: String!, $verifyEmailRedirectPath: String!, $affiliatePartnerName: String!)"
+                )
+                .count(),
+            1,
+            "the operation declares all six variables as non-null, which is what lets the same \
+             document run against the reference"
+        );
+        for supplied in [
+            "\"captchaToken\": \"\"",
+            "\"verifyEmailRedirectPath\": \"/verify\"",
+            "\"affiliatePartnerName\": \"\"",
+        ] {
+            assert!(
+                product.contains(supplied),
+                "the variables omit {supplied}, so the request would answer the required-argument \
+                 refusal instead of signing the account up"
+            );
+        }
+        assert_eq!(
+            product
+                .matches("signed_up[\"tokens\"][\"accessOrWorkspaceAgnosticToken\"][\"token\"]")
+                .count(),
+            1,
+            "the accessor reads the token field the node answers under data"
+        );
+        assert_eq!(
+            product.matches("workspaces[0][\"id\"]").count(),
+            1,
+            "the accessor reads the workspace the node answers under data"
+        );
+        assert_eq!(
+            product.matches("availableWorkspacesForSignUp").count(),
+            2,
+            "the document selects the sign-up workspace list and the accessor reads that one key"
         );
     }
 
