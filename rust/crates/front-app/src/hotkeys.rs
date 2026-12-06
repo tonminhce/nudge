@@ -182,6 +182,7 @@ pub fn focus_row_at(index: usize) -> bool {
     element.focus().is_ok()
 }
 
+#[cfg(target_arch = "wasm32")]
 pub fn focus_board_card(column: usize, row: usize) -> bool {
     let Some(document) = web_sys::window().and_then(|window| window.document()) else {
         return false;
