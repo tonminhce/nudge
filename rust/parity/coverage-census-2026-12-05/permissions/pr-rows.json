@@ -589,7 +589,7 @@
     {
       "key": "rls-schema|schema-walk-fields",
       "state": "OPEN",
-      "note": "a codegen that introspects through `__schema` sees an object type with NO fields: the port answers `fields: null` for all 272 OBJECT types (0 populated), where the reference populates 378/378 and names 2719 fields. This is not the registry - the same port answers `__type(name:\"ObjectRecordCount\"){fields{name}}` with both field names, and the same walk resolves `kind` and `name` for every type - it is the walk's own node map, which matches only `name` and `kind` and writes Null for anything else. Depth is not the cause either: `fields{name}`, `fields{name type{kind}}` and a four-level `ofType` chain all come back null, so no selection shape recovers them",
+      "note": "a codegen that introspects through `__schema` sees an object type with NO fields: the port answers `fields: null` for all 272 OBJECT types (0 populated), where the reference populates 378/378 and names 2719 fields. This is not the registry - the same port answers `__type(name:\"ObjectRecordCount\"){fields{name}}` with both field names, and the same walk resolves `kind` and `name` for every type - it is the walk's own node map, which matches only `name` and `kind` and writes Null for anything else. Depth is not the cause either: `fields{name}`, `fields{name type{kind}}` and a four-level `ofType` chain all come back null, so no selection shape recovers them. The same node map drops `enumValues` with them: the port's metadata walk answers labels for 0/110 ENUM types (0 labels total) where the reference answers 112/112 (769). The port's CORE-plane walk is not affected - 125 labels over 23 enums, identical to the reference's core reading of 125 over 23 - so this is the metadata node map rather than introspection as a whole, and one fix site closes both projections. Captured 2026-12-06T04:52:39Z",
       "reference": "objects=378/378 fields=2719 nullType=0",
       "port": "objects=0/272 fields=0 nullType=0",
       "anchor": "rust/crates/server/src/metadata/api/selection.rs:13392 (the walk emits name/kind only; the per-type path at selection.rs:13337 does answer fields)",
@@ -598,7 +598,7 @@
     {
       "key": "rls-schema|type-field-resolve",
       "state": "OPEN",
-      "note": "closing PR-96 put a real resolver behind `objectRecordCounts`, but the type it returns is still declared by name only: the port names both fields and resolves `type: null` for both of them (port `objectNamePlural:null totalCount:null`) where the reference resolves `objectNamePlural:NON_NULL:None->SCALAR:String totalCount:NON_NULL:None->SCALAR:Int`. The object-type table carries `(name, [fieldNames], [inputNames])` with no per-field type, so a client that builds from `__type` gets two fields it cannot type. The same failure is measured on two unrelated types in the same window - `RowLevelPermissionPredicate.operand` and four of sixteen `WorkspaceMember` fields - so this is the table, not this root",
+      "note": "closing PR-96 put a real resolver behind `objectRecordCounts`, but the type it returns is still declared by name only: the port names both fields and resolves `type: null` for both of them (port `objectNamePlural:null totalCount:null`) where the reference resolves `objectNamePlural:NON_NULL:None->SCALAR:String totalCount:NON_NULL:None->SCALAR:Int`. The object-type table carries `(name, [fieldNames], [inputNames])` with no per-field type, so a client that builds from `__type` gets two fields it cannot type. The same failure is measured on two unrelated types in the same window - `RowLevelPermissionPredicate.operand` and four of sixteen `WorkspaceMember` fields - so this is the table, not this root. The class includes the two enum leaves the rls legs answer through: RowLevelPermissionPredicate.operand:RowLevelPermissionPredicateOperand, RowLevelPermissionPredicateGroup.logicalOperator:RowLevelPermissionPredicateGroupLogicalOperator are ENUM-typed on the reference and type-null on the port, while `__type(name:)` on those same enums returns the full label set on both sides - the name is registered, the field's link to it is not",
       "reference": "objectNamePlural:NON_NULL:None->SCALAR:String totalCount:NON_NULL:None->SCALAR:Int",
       "port": "objectNamePlural:null totalCount:null",
       "anchor": "rust/crates/server/src/metadata/api/handlers.rs:144 -> the declared shape lives in the object-type table at rust/crates/server/src/metadata/api/selection.rs:2344",
@@ -972,6 +972,69 @@
       "port": "present",
       "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-core-validation-breadth.txt",
       "id": "PR-109"
+    },
+    {
+      "key": "rls-reflection|label-set-permissionflagtype",
+      "state": "CLOSED",
+      "note": "`PermissionFlagType` label sets compared per-type on the metadata plane in one window: reference 27 labels, port 27, the sets are equal. The same name's labels in the aggregate `__schema` walk are ref 27 / port 0 - the walk half is scored once, in `rls-schema|schema-walk-fields`, because both projections fail or hold at the same node map",
+      "reference": "core absent(0), metadata per-type(27)",
+      "port": "core absent(0), metadata per-type(27)",
+      "anchor": "rust/parity/coverage-census-2026-12-05/workflow/reflection-eligibility.json (`named.PermissionFlagType.labels`); walk node map rust/crates/server/src/metadata/api/selection.rs:13392",
+      "id": "PR-110"
+    },
+    {
+      "key": "rls-reflection|label-set-rowlevelpermissionpredicategrouplogicaloperator",
+      "state": "CLOSED",
+      "note": "`RowLevelPermissionPredicateGroupLogicalOperator` label sets compared per-type on the metadata plane in one window: reference 2 labels, port 2, the sets are equal. The same name's labels in the aggregate `__schema` walk are ref 2 / port 0 - the walk half is scored once, in `rls-schema|schema-walk-fields`, because both projections fail or hold at the same node map",
+      "reference": "core absent(0), metadata per-type(2)",
+      "port": "core absent(0), metadata per-type(2)",
+      "anchor": "rust/parity/coverage-census-2026-12-05/workflow/reflection-eligibility.json (`named.RowLevelPermissionPredicateGroupLogicalOperator.labels`); walk node map rust/crates/server/src/metadata/api/selection.rs:13392",
+      "id": "PR-111"
+    },
+    {
+      "key": "rls-reflection|label-set-rowlevelpermissionpredicateoperand",
+      "state": "CLOSED",
+      "note": "`RowLevelPermissionPredicateOperand` label sets compared per-type on the metadata plane in one window: reference 16 labels, port 16, the sets are equal. The same name's labels in the aggregate `__schema` walk are ref 16 / port 0 - the walk half is scored once, in `rls-schema|schema-walk-fields`, because both projections fail or hold at the same node map",
+      "reference": "core absent(0), metadata per-type(16)",
+      "port": "core absent(0), metadata per-type(16)",
+      "anchor": "rust/parity/coverage-census-2026-12-05/workflow/reflection-eligibility.json (`named.RowLevelPermissionPredicateOperand.labels`); walk node map rust/crates/server/src/metadata/api/selection.rs:13392",
+      "id": "PR-112"
+    },
+    {
+      "key": "rls-reflection|label-set-workflowactiontype",
+      "state": "CLOSED",
+      "note": "`WorkflowActionType` label sets compared per-type on the metadata plane in one window: reference 23 labels, port 23, the sets are equal. The same name's labels in the aggregate `__schema` walk are ref 23 / port 0 - the walk half is scored once, in `rls-schema|schema-walk-fields`, because both projections fail or hold at the same node map",
+      "reference": "core absent(0), metadata per-type(23)",
+      "port": "core absent(0), metadata per-type(23)",
+      "anchor": "rust/parity/coverage-census-2026-12-05/workflow/reflection-eligibility.json (`named.WorkflowActionType.labels`); walk node map rust/crates/server/src/metadata/api/selection.rs:13392",
+      "id": "PR-113"
+    },
+    {
+      "key": "rls-reflection|label-set-workflowrunstatus",
+      "state": "CLOSED",
+      "note": "`WorkflowRunStatus` label sets compared per-type on the core plane in one window: reference 7 labels, port 7, the sets are equal. The same name's labels in the aggregate `__schema` walk are ref 0 / port 0 - the walk half is scored once, in `rls-schema|schema-walk-fields`, because both projections fail or hold at the same node map",
+      "reference": "core per-type(7), metadata absent(0)",
+      "port": "core per-type(7), metadata absent(0)",
+      "anchor": "rust/parity/coverage-census-2026-12-05/workflow/reflection-eligibility.json (`named.WorkflowRunStatus.labels`); walk node map rust/crates/server/src/metadata/api/selection.rs:13392",
+      "id": "PR-114"
+    },
+    {
+      "key": "rls-reflection|label-set-workflowstepstatus",
+      "state": "CEILING",
+      "note": "`WorkflowStepStatus` answers `__type: null` with no errors on 4 of 4 sides (port/core, port/metadata, reference/core, reference/metadata) - so the label set is not public on either implementation, and parity of the VALUES is unscoreable through reflection on this window. That is the measured reason, not the earlier unprobed one; captured 2026-12-06T04:52:39Z",
+      "reference": "core absent(0), metadata absent(0)",
+      "port": "core absent(0), metadata absent(0)",
+      "anchor": "rust/parity/coverage-census-2026-12-05/workflow/reflection-eligibility.json (`named.WorkflowStepStatus`)",
+      "id": "PR-115"
+    },
+    {
+      "key": "rls-reflection|rls-type-name-sets",
+      "state": "CLOSED",
+      "note": "the field-name sets of the 5 rls types match on both sides (count ref/port, same window): ObjectRecordCount 2/2, RowLevelPermissionPredicate 14/14, RowLevelPermissionPredicateGroup 11/11, RowLevelPermissionRule 7/7, UpsertRowLevelPermissionRulesResult 3/3; no field name is side-only. `operand` and `logicalOperator` are ENUM-typed on both sides by NAME, so the label sets above and this leg together are what a client needs; the per-field TYPE still fails to resolve for 4 port fields (ObjectRecordCount.objectNamePlural, ObjectRecordCount.totalCount, RowLevelPermissionPredicate.operand, RowLevelPermissionPredicateGroup.logicalOperator), which is `rls-schema|type-field-resolve`, not a new row. Captured 2026-12-06T04:35:56Z",
+      "reference": "5 types, names ObjectRecordCount 2/2, RowLevelPermissionPredicate 14/14, RowLevelPermissionPredicateGroup 11/11, RowLevelPermissionRule 7/7, UpsertRowLevelPermissionRulesResult 3/3",
+      "port": "side-only names: none; unresolved field types 4",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/rls-schema-contract.json (`sides.*.types`)",
+      "id": "PR-116"
     }
   ]
 }

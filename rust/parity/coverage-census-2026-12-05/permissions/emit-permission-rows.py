@@ -519,14 +519,23 @@ def main():
     # Offline-safe: it scores a tracked capture, so the region grows by the same rows whether or not a port is
     # booted, and a batch that loses its port does not silently lose the breadth finding.
     rows.extend(core_breadth_legs())
+    # Offline-safe too: it scores two tracked captures (the four-side reflection window and the rls shape
+    # window), so the label-set family is present whether or not a port is booted. The captures are what need a
+    # live server, not the rows.
+    rows.extend(rls_reflection_legs())
 
     for r in rows:
         if r["key"] not in ids:
             ids[r["key"]] = nxt
             nxt += 1
         r["id"] = f"PR-{ids[r['key']]}"
-        print(f'| {r["id"]} | {r["state"]} | {r["note"]} | reference {r["reference"]} | port {r["port"]} | '
-              f'{r["anchor"]} |')
+        # A cell containing a literal `|` splits the row into seven cells and the grammar checker counts it as
+        # bad_cells, so a note that names another row by its key would quietly make the published region
+        # non-countable. Nothing here needs the character, so the emitter substitutes the separator form.
+        def cell(text):
+            return str(text).replace("|", "/")
+        print(f'| {r["id"]} | {r["state"]} | {cell(r["note"])} | reference {cell(r["reference"])} | '
+              f'port {cell(r["port"])} | {cell(r["anchor"])} |')
     opens = [r for r in rows if r["state"].startswith("OPEN")]
     print(f"PR_TALLY rows={len(rows)} CLOSED={sum(1 for r in rows if r['state'] == 'CLOSED')} "
           f"OPEN={sum(1 for r in rows if r['state'] == 'OPEN')} "
@@ -681,6 +690,33 @@ def census_root_evidence():
     if block.get("verdict") not in ("open", "closed"):
         return None
     return block
+
+
+def walk_projection_gap():
+    """Every subfield the port's aggregate `__schema` walk drops, from the same tracked window, or None.
+
+    The row this feeds was written when only `fields` was known to be missing. `enumValues` fails at the same
+    node map, and filing it as its own row would double-count one fix site, so the counts are gathered here and
+    named together: a reader of the row sees the whole size of the projection gap, and when the node map is
+    fixed one row moves rather than two.
+    """
+    if not REFLECTION_ARTIFACT.exists():
+        return None
+    art = json.load(open(REFLECTION_ARTIFACT, encoding="utf8"))
+    sides = art.get("sides") or {}
+    ref, port = sides.get("reference") or {}, sides.get("port") or {}
+    if not ref.get("walkTypes") or not port.get("walkTypes"):
+        return None
+    core_ref, core_port = sides.get("reference-core") or {}, sides.get("port-core") or {}
+    return {
+        "refEnums": ref.get("walkEnums"), "refEnumsWithLabels": ref.get("walkEnumsWithLabels"),
+        "refLabels": ref.get("walkLabels"),
+        "portEnums": port.get("walkEnums"), "portEnumsWithLabels": port.get("walkEnumsWithLabels"),
+        "portLabels": port.get("walkLabels"),
+        "coreEnums": (core_port.get("walkEnums"), core_port.get("walkLabels")),
+        "coreRefEnums": (core_ref.get("walkEnums"), core_ref.get("walkLabels")),
+        "at": art.get("at", "?"),
+    }
 
 
 def rls_schema_legs():
@@ -858,6 +894,7 @@ def rls_schema_legs():
     ti = art.get("typeIntrospection") or {}
     walk, resolve = ti.get("walk") or {}, ti.get("typeResolve") or {}
     wref, wport = walk.get("reference") or {}, walk.get("port") or {}
+    gap = walk_projection_gap()
     if walk.get("verdict") == "closed":
         out.append({"key": "rls-schema|schema-walk-fields", "state": "CLOSED",
                     "note": f"the `__schema{{types{{... fields}}}}` walk projects fields on both sides "
@@ -880,7 +917,23 @@ def rls_schema_legs():
                             "walk resolves `kind` and `name` for every type - it is the walk's own node map, which "
                             "matches only `name` and `kind` and writes Null for anything else. Depth is not the "
                             "cause either: `fields{name}`, `fields{name type{kind}}` and a four-level `ofType` "
-                            "chain all come back null, so no selection shape recovers them",
+                            "chain all come back null, so no selection shape recovers them"
+                            + (
+                                f". The same node map drops `enumValues` with them: the port's metadata walk "
+                                f"answers labels for {gap['portEnumsWithLabels']}/{gap['portEnums']} ENUM types "
+                                f"({gap['portLabels']} labels total) where the reference answers "
+                                f"{gap['refEnumsWithLabels']}/{gap['refEnums']} ({gap['refLabels']}). The port's "
+                                f"CORE-plane walk is not affected - {gap['coreEnums'][1]} labels over "
+                                f"{gap['coreEnums'][0]} enums, identical to the reference's core reading of "
+                                f"{gap['coreRefEnums'][1]} over {gap['coreRefEnums'][0]} - so this is the metadata "
+                                f"node map rather than introspection as a whole, and one fix site closes both "
+                                f"projections. Captured {gap['at']}"
+                                if gap else
+                                ". `enumValues` is dropped by the same node map; the label counts are scored by "
+                                "`rls-reflection|label-set-*` when "
+                                "permissions/capture-permission-reflection-eligibility.py has been run, and are "
+                                "not repeated here because that artifact is not in the tree this batch"
+                            ),
                     "reference": f"objects={wref.get('objectsWithFields')}/{wref.get('objectsTotal')} "
                                  f"fields={wref.get('namedFields')} nullType={wref.get('fieldsWithNullType')}",
                     "port": f"objects={wport.get('objectsWithFields')}/{wport.get('objectsTotal')} "
@@ -895,6 +948,17 @@ def rls_schema_legs():
                     "reference": "not captured", "port": "not captured", "anchor": RLS_SCHEMA_ANCHOR})
 
     rref, rport = resolve.get("reference") or {}, resolve.get("port") or {}
+    # The same failure on the two fields that matter for the label rows: `operand` and `logicalOperator` are
+    # ENUM-typed on the reference and type-null on the port, so a client sees the field name but cannot reach
+    # the enum it points at - even though `__type(name:"RowLevelPermissionPredicateOperand")` answers the label
+    # set on the same window. Naming them here keeps the class size in one row instead of filing a twin.
+    enum_leaves = []
+    for tname in ("RowLevelPermissionPredicate", "RowLevelPermissionPredicateGroup"):
+        pfields = fields(port, tname)
+        for fname, f in fields(ref, tname).items():
+            p = pfields.get(fname)
+            if f.get("leafKind") == "ENUM" and p is not None and p.get("typeNull"):
+                enum_leaves.append(f"{tname}.{fname}:{f.get('leaf')}")
     if resolve.get("verdict") == "closed":
         out.append({"key": "rls-schema|type-field-resolve", "state": "CLOSED",
                     "note": f"`__type(name:\"ObjectRecordCount\")` resolves every field type on both sides "
@@ -910,7 +974,14 @@ def rls_schema_legs():
                             "`(name, [fieldNames], [inputNames])` with no per-field type, so a client that builds "
                             "from `__type` gets two fields it cannot type. The same failure is measured on two "
                             "unrelated types in the same window - `RowLevelPermissionPredicate.operand` and four "
-                            "of sixteen `WorkspaceMember` fields - so this is the table, not this root",
+                            "of sixteen `WorkspaceMember` fields - so this is the table, not this root"
+                            + (f". The class includes the two enum leaves the rls legs answer through: "
+                               f"{', '.join(enum_leaves)} are ENUM-typed on the reference and type-null on the "
+                               "port, while `__type(name:)` on those same enums returns the full label set on "
+                               "both sides - the name is registered, the field's link to it is not"
+                               if enum_leaves else
+                               ". No enum leaf is currently affected, so the gap is confined to the scalar "
+                               "fields this root was found on"),
                     "reference": rref.get("shape"), "port": rport.get("shape"),
                     "anchor": f"{resolve.get('anchor')} -> the declared shape lives in the object-type table at "
                               "rust/crates/server/src/metadata/api/selection.rs:2344"})
@@ -921,6 +992,143 @@ def rls_schema_legs():
                             "field-type shape is unjudged",
                     "reference": rref.get("shape") or "not captured",
                     "port": rport.get("shape") or "not captured", "anchor": RLS_SCHEMA_ANCHOR})
+    return out
+
+
+REFLECTION_ARTIFACT = HERE.parent / "workflow" / "reflection-eligibility.json"
+REFLECTION_ANCHOR = "rust/parity/coverage-census-2026-12-05/workflow/reflection-eligibility.json"
+# The enum names the rls and workflow tiers need a label set for, and the plane each was found on. `Enum`-suffix
+# spellings are tried by the capture, so a name that only exists as `WorkflowRunStatusEnum` still scores.
+REFLECTION_ENUMS = ("PermissionFlagType", "RowLevelPermissionPredicateGroupLogicalOperator",
+                    "RowLevelPermissionPredicateOperand", "WorkflowActionType", "WorkflowRunStatus",
+                    "WorkflowStepStatus")
+# The five types the rls round-trip answers through. Their field-NAME sets are what makes PR-90's "no nesting
+# gap" claim regressable: if a field appears on one side only, the shape claim is false whatever the nesting does.
+REFLECTION_TYPES = ("ObjectRecordCount", "RowLevelPermissionPredicate", "RowLevelPermissionPredicateGroup",
+                    "RowLevelPermissionRule", "UpsertRowLevelPermissionRulesResult")
+
+
+def rls_reflection_legs():
+    """Whether a label set is enumerable at all, and through which projection - measured on four sides.
+
+    Three of this tier's rows (the operand label set, the group operator, the run-status value) name "enumerate
+    the labels and compare" as their closure condition and then record CEILING, with no artifact behind either
+    half. The condition was never tested; it was assumed unavailable because `measure-batch-ledger.sh` gates
+    `--live` behind a build and the differ's `__type(name:)` requests were never tracked. `capture-permission-
+    reflection-eligibility.py` closes that gap in one window on four sides (reference and port, `/metadata` and
+    `/graphql`), and each leg below reads the projection it needs:
+
+      per-type  `__type(name: "<Enum>") { enumValues { name } }` - what a codegen asks for one name,
+      walk      `__schema { types { kind name enumValues { name } } }` - what the batch measure asks for all.
+
+    A label set that matches per-type but is empty in the port's walk is NOT filed as a second divergence: the
+    walk node map at selection.rs:13392 is one fix site already scored by `rls-schema|schema-walk-fields`, so
+    these legs say which projection holds and leave the count of dropped projections in that row. A name the
+    reference also refuses (null `__type`, no errors, both planes) is CEILING with the reason being that neither
+    side publishes it, which is a different statement from "we did not ask".
+    """
+    out = []
+    if not REFLECTION_ARTIFACT.exists():
+        return [{"key": f"rls-reflection|label-set-{name.lower()}", "state": "CEILING",
+                 "note": "`workflow/reflection-eligibility.json` is not in the tree, so no side's label set was "
+                         "read this batch - regenerate it with "
+                         "permissions/capture-permission-reflection-eligibility.py",
+                 "reference": "—", "port": "—", "anchor": REFLECTION_ANCHOR}
+                for name in REFLECTION_ENUMS]
+    art = json.load(open(REFLECTION_ARTIFACT, encoding="utf8"))
+    sides = art.get("sides") or {}
+    stale = art.get("at", "")
+    for name in REFLECTION_ENUMS:
+        planes = {}
+        for side in ("reference", "port"):
+            for suffix in ("", "-core"):
+                key = side + suffix
+                entry = ((sides.get(key) or {}).get("named") or {}).get(name)
+                if entry:
+                    planes[f"{side}{'/core' if suffix else '/metadata'}"] = entry
+        ref_pt = [e for k, e in planes.items() if k.startswith("reference") and e.get("present")]
+        port_pt = [e for k, e in planes.items() if k.startswith("port") and e.get("present")]
+        ref_any = ref_pt[0] if ref_pt else None
+        port_any = port_pt[0] if port_pt else None
+        cells = {
+            "reference": ", ".join(
+                f"{k.split('/')[1]} {'per-type' if v['present'] else 'absent'}({len(v['labels'] or [])})"
+                for k, v in sorted(planes.items()) if k.startswith("reference")) or "not captured",
+            "port": ", ".join(
+                f"{k.split('/')[1]} {'per-type' if v['present'] else 'absent'}({len(v['labels'] or [])})"
+                for k, v in sorted(planes.items()) if k.startswith("port")) or "not captured",
+        }
+        if not ref_any or not port_any:
+            absent = [k for k, v in sorted(planes.items()) if not v.get("present")]
+            out.append({"key": f"rls-reflection|label-set-{name.lower()}", "state": "CEILING",
+                        "note": f"`{name}` answers `__type: null` with no errors on {len(absent)} of "
+                                f"{len(planes)} sides ({', '.join(absent)}) - so the label set is not public on "
+                                "either implementation, and parity of the VALUES is unscoreable through "
+                                "reflection on this window. That is the measured reason, not the earlier "
+                                "unprobed one; captured " + stale,
+                        "reference": cells["reference"], "port": cells["port"],
+                        "anchor": f"{REFLECTION_ANCHOR} (`named.{name}`)"})
+            continue
+        same = sorted(ref_any["labels"]) == sorted(port_any["labels"])
+        where = next(k for k, v in sorted(planes.items()) if v is port_any).split("/")[1]
+        out.append({"key": f"rls-reflection|label-set-{name.lower()}",
+                    "state": "CLOSED" if same and port_any["labels"] else "OPEN",
+                    "note": (f"`{name}` label sets compared per-type on the {where} plane in one window: "
+                             f"reference {len(ref_any['labels'])} labels, port {len(port_any['labels'])}, "
+                             + ("the sets are equal" if same else
+                                f"the sets differ (ref-only "
+                                f"{sorted(set(ref_any['labels']) - set(port_any['labels']))[:6]}, port-only "
+                                f"{sorted(set(port_any['labels']) - set(ref_any['labels']))[:6]})")
+                             + ". The same name's labels in the aggregate `__schema` walk are "
+                             f"ref {len(((sides.get('reference') or {}).get('walkEnumLabels') or {}).get(name) or [])}"
+                             f" / port {len(((sides.get('port') or {}).get('walkEnumLabels') or {}).get(name) or [])}"
+                             " - the walk half is scored once, in `rls-schema|schema-walk-fields`, because both "
+                             "projections fail or hold at the same node map"),
+                    "reference": cells["reference"], "port": cells["port"],
+                    "anchor": f"{REFLECTION_ANCHOR} (`named.{name}.labels`); walk node map "
+                              "rust/crates/server/src/metadata/api/selection.rs:13392"})
+
+    # The field-NAME sets of the five rls types. The per-field TYPE resolution is already scored by
+    # `rls-schema|type-field-resolve`; this leg is the name sets, which nothing else compares, and which is what
+    # makes PR-90's "neither side nests predicates under a rule" claim regressable rather than a reading.
+    schema = json.load(open(RLS_SCHEMA_ARTIFACT, encoding="utf8")) if RLS_SCHEMA_ARTIFACT.exists() else {}
+    tref = (schema.get("sides") or {}).get("reference", {}).get("types") or {}
+    tport = (schema.get("sides") or {}).get("port", {}).get("types") or {}
+    if not tref or not tport:
+        out.append({"key": "rls-reflection|rls-type-name-sets", "state": "CEILING",
+                    "note": "`rls-schema-contract.json` carries no `types` block for one or both sides, so the "
+                            "field-name sets of the rls types were not read this batch",
+                    "reference": "not captured", "port": "not captured", "anchor": RLS_SCHEMA_ANCHOR})
+    else:
+        ref_only, port_only, name_pairs, unresolved = [], [], [], []
+        for tname in REFLECTION_TYPES:
+            r = tref.get(tname) or {}
+            p = tport.get(tname) or {}
+            rn = {f.get("name") for f in (r.get("fields") or []) if f.get("name")}
+            pn = {f.get("name") for f in (p.get("fields") or []) if f.get("name")}
+            if not rn or not pn:
+                continue
+            name_pairs.append((tname, len(rn), len(pn)))
+            ref_only += [f"{tname}.{x}" for x in sorted(rn - pn)]
+            port_only += [f"{tname}.{x}" for x in sorted(pn - rn)]
+            unresolved += [f"{tname}.{f.get('name')}" for f in (p.get("fields") or [])
+                           if f.get("typeNull") and f.get("name") in rn]
+        summary = ", ".join(f"{t} {rc}/{pc}" for t, rc, pc in name_pairs)
+        out.append({"key": "rls-reflection|rls-type-name-sets",
+                    "state": "CLOSED" if name_pairs and not ref_only and not port_only else "OPEN",
+                    "note": (f"the field-name sets of the {len(name_pairs)} rls types match on both sides "
+                             f"(count ref/port, same window): {summary}"
+                             + ("; no field name is side-only" if not (ref_only or port_only) else
+                                f"; ref-only {ref_only[:5]} port-only {port_only[:5]}")
+                             + ". `operand` and `logicalOperator` are ENUM-typed on both sides by NAME, so the "
+                               "label sets above and this leg together are what a client needs; the per-field "
+                               f"TYPE still fails to resolve for {len(unresolved)} port fields "
+                               f"({', '.join(unresolved[:4])}), which is `rls-schema|type-field-resolve`, not a "
+                               "new row. Captured " + schema.get("capturedAt", "?")),
+                    "reference": f"{len(name_pairs)} types, names {summary}",
+                    "port": f"side-only names: {(ref_only + port_only)[:4] or 'none'}; unresolved field types "
+                            f"{len(unresolved)}",
+                    "anchor": f"{RLS_SCHEMA_ANCHOR} (`sides.*.types`)"})
     return out
 
 
