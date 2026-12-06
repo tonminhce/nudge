@@ -1,0 +1,561 @@
+{
+  "sources": [
+    "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt",
+    "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-dto.txt",
+    "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-leaf-selection.txt",
+    "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt",
+    "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-raw.txt",
+    "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-typerefs.txt"
+  ],
+  "rows": [
+    {
+      "key": "legs-record-permissions-contract.txt|at-limit-100|metadata",
+      "state": "OPEN-PLANE",
+      "note": "leg=at-limit-100: the port's METADATA plane answers {'status': '200', 'rows': 0, 'codes': [], 'errors': 0} where the reference answers {'status': '200', 'rows': 2, 'codes': [], 'errors': 0} - the other plane agrees, so this is the stub-root plane split, not a behaviour gap",
+      "reference": "{'status': '200', 'rows': 2, 'codes': [], 'errors': 0}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:13",
+      "id": "PR-2"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|at-limit-100|core",
+      "state": "CLOSED",
+      "note": "leg=at-limit-100: the port's CORE plane reproduces the reference frame (200, rows=2, codes=none)",
+      "reference": "{'status': '200', 'rows': 2, 'codes': [], 'errors': 0}",
+      "port": "{'status': '200', 'rows': 2, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:20",
+      "id": "PR-3"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|duplicate-target|metadata",
+      "state": "OPEN-PLANE",
+      "note": "leg=duplicate-target: the port's METADATA plane answers {'status': '200', 'rows': 0, 'codes': [], 'errors': 0} where the reference answers {'status': '200', 'rows': 1, 'codes': [], 'errors': 0} - the other plane agrees, so this is the stub-root plane split, not a behaviour gap",
+      "reference": "{'status': '200', 'rows': 1, 'codes': [], 'errors': 0}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:8",
+      "id": "PR-4"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|duplicate-target|core",
+      "state": "CLOSED",
+      "note": "leg=duplicate-target: the port's CORE plane reproduces the reference frame (200, rows=1, codes=none)",
+      "reference": "{'status': '200', 'rows': 1, 'codes': [], 'errors': 0}",
+      "port": "{'status': '200', 'rows': 1, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:15",
+      "id": "PR-5"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|empty-entry|metadata",
+      "state": "CLOSED",
+      "note": "leg=empty-entry: the port's METADATA plane reproduces the reference frame (400, rows=None, codes=['BAD_USER_INPUT'])",
+      "reference": "{'status': '400', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 2}",
+      "port": "{'status': '400', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 2}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:11",
+      "id": "PR-6"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|empty-entry|core",
+      "state": "OPEN-PLANE",
+      "note": "leg=empty-entry: the port's CORE plane answers {'status': '200', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1} where the reference answers {'status': '400', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 2} - the other plane agrees, so this is the stub-root plane split, not a behaviour gap",
+      "reference": "{'status': '400', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 2}",
+      "port": "{'status': '200', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:18",
+      "id": "PR-7"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|interleaved-objects|metadata",
+      "state": "OPEN-PLANE",
+      "note": "leg=interleaved-objects: the port's METADATA plane answers {'status': '200', 'rows': 0, 'codes': [], 'errors': 0} where the reference answers {'status': '200', 'rows': 2, 'codes': [], 'errors': 0} - the other plane agrees, so this is the stub-root plane split, not a behaviour gap",
+      "reference": "{'status': '200', 'rows': 2, 'codes': [], 'errors': 0}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:10",
+      "id": "PR-8"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|interleaved-objects|core",
+      "state": "CLOSED",
+      "note": "leg=interleaved-objects: the port's CORE plane reproduces the reference frame (200, rows=2, codes=none)",
+      "reference": "{'status': '200', 'rows': 2, 'codes': [], 'errors': 0}",
+      "port": "{'status': '200', 'rows': 2, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:17",
+      "id": "PR-9"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|non-uuid-string|metadata",
+      "state": "OPEN",
+      "note": "leg=non-uuid-string: no port plane reproduces the reference - ref {'status': '400', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0}",
+      "reference": "{'status': '400', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:14",
+      "id": "PR-10"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|non-uuid-string|core",
+      "state": "OPEN",
+      "note": "leg=non-uuid-string: no port plane reproduces the reference - ref {'status': '400', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1} vs core {'status': '200', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1}",
+      "reference": "{'status': '400', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1}",
+      "port": "{'status': '200', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:21",
+      "id": "PR-11"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|over-limit-101|metadata",
+      "state": "OPEN-PLANE",
+      "note": "leg=over-limit-101: the port's METADATA plane answers {'status': '200', 'rows': 0, 'codes': [], 'errors': 0} where the reference answers {'status': '200', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1} - the other plane agrees, so this is the stub-root plane split, not a behaviour gap",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:12",
+      "id": "PR-12"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|over-limit-101|core",
+      "state": "CLOSED",
+      "note": "leg=over-limit-101: the port's CORE plane reproduces the reference frame (200, rows=None, codes=['BAD_USER_INPUT'])",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1}",
+      "port": "{'status': '200', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:19",
+      "id": "PR-13"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|same-object-two-records|metadata",
+      "state": "OPEN-PLANE",
+      "note": "leg=same-object-two-records: the port's METADATA plane answers {'status': '200', 'rows': 0, 'codes': [], 'errors': 0} where the reference answers {'status': '200', 'rows': 2, 'codes': [], 'errors': 0} - the other plane agrees, so this is the stub-root plane split, not a behaviour gap",
+      "reference": "{'status': '200', 'rows': 2, 'codes': [], 'errors': 0}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:9",
+      "id": "PR-14"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|same-object-two-records|core",
+      "state": "CLOSED",
+      "note": "leg=same-object-two-records: the port's CORE plane reproduces the reference frame (200, rows=2, codes=none)",
+      "reference": "{'status': '200', 'rows': 2, 'codes': [], 'errors': 0}",
+      "port": "{'status': '200', 'rows': 2, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:16",
+      "id": "PR-15"
+    },
+    {
+      "key": "legs-record-permissions-leaf-selection.txt|dto-all-flags",
+      "state": "CEILING",
+      "note": "legs-record-permissions-leaf-selection.txt leg=dto-all-flags: reference-only capture - no port frame tracked",
+      "reference": "{'status': '200', 'rows': None, 'codes': [], 'errors': 0}",
+      "port": "\u2014",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-leaf-selection.txt:3",
+      "id": "PR-16"
+    },
+    {
+      "key": "legs-record-permissions-leaf-selection.txt|dto-leaf-with-selection",
+      "state": "CEILING",
+      "note": "legs-record-permissions-leaf-selection.txt leg=dto-leaf-with-selection: reference-only capture - no port frame tracked",
+      "reference": "{'status': '200', 'rows': None, 'codes': [], 'errors': 1}",
+      "port": "\u2014",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-leaf-selection.txt:2",
+      "id": "PR-17"
+    },
+    {
+      "key": "legs-record-permissions-leaf-selection.txt|dto-typo-suggest",
+      "state": "CEILING",
+      "note": "legs-record-permissions-leaf-selection.txt leg=dto-typo-suggest: reference-only capture - no port frame tracked",
+      "reference": "{'status': '200', 'rows': None, 'codes': [], 'errors': 1}",
+      "port": "\u2014",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-leaf-selection.txt:4",
+      "id": "PR-18"
+    },
+    {
+      "key": "legs-record-permissions-leaf-selection.txt|uuid-leaf-with-selection",
+      "state": "CEILING",
+      "note": "legs-record-permissions-leaf-selection.txt leg=uuid-leaf-with-selection: reference-only capture - no port frame tracked",
+      "reference": "{'status': '200', 'rows': None, 'codes': [], 'errors': 2}",
+      "port": "\u2014",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-leaf-selection.txt:1",
+      "id": "PR-19"
+    },
+    {
+      "key": "legs-record-permissions-nesting.txt|rp-bogus-subfield|metadata",
+      "state": "OPEN",
+      "note": "leg=rp-bogus-subfield: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0}; the CORE plane is never captured for this leg, so whether the move fixes it is unmeasured",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:13",
+      "id": "PR-20"
+    },
+    {
+      "key": "legs-record-permissions-nesting.txt|rp-empty-list-sub|metadata",
+      "state": "CLOSED",
+      "note": "leg=rp-empty-list-sub: the port's METADATA plane reproduces the reference frame (200, rows=0, codes=none)",
+      "reference": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:12",
+      "id": "PR-21"
+    },
+    {
+      "key": "legs-record-permissions-nesting.txt|rp-leaf-no-subfields|metadata",
+      "state": "OPEN",
+      "note": "leg=rp-leaf-no-subfields: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0}; the CORE plane is never captured for this leg, so whether the move fixes it is unmeasured",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:11",
+      "id": "PR-22"
+    },
+    {
+      "key": "legs-record-permissions-nesting.txt|rp-real-pair-sub|core",
+      "state": "OPEN",
+      "note": "leg=rp-real-pair-sub: no port plane reproduces the reference - ref {'status': '400', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1} vs core {'status': '200', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1}",
+      "reference": "{'status': '400', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1}",
+      "port": "{'status': '200', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:17",
+      "id": "PR-23"
+    },
+    {
+      "key": "legs-record-permissions-nesting.txt|rp-real-pair-sub|metadata",
+      "state": "OPEN",
+      "note": "leg=rp-real-pair-sub: no port plane reproduces the reference - ref {'status': '400', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0}",
+      "reference": "{'status': '400', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:15",
+      "id": "PR-24"
+    },
+    {
+      "key": "legs-record-permissions-nesting.txt|rp-unknown-pair-sub|core",
+      "state": "CLOSED",
+      "note": "leg=rp-unknown-pair-sub: the port's CORE plane reproduces the reference frame (200, rows=1, codes=none)",
+      "reference": "{'status': '200', 'rows': 1, 'codes': [], 'errors': 0}",
+      "port": "{'status': '200', 'rows': 1, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:16",
+      "id": "PR-25"
+    },
+    {
+      "key": "legs-record-permissions-nesting.txt|rp-unknown-pair-sub|metadata",
+      "state": "OPEN-PLANE",
+      "note": "leg=rp-unknown-pair-sub: the port's METADATA plane answers {'status': '200', 'rows': 0, 'codes': [], 'errors': 0} where the reference answers {'status': '200', 'rows': 1, 'codes': [], 'errors': 0} - the other plane agrees, so this is the stub-root plane split, not a behaviour gap",
+      "reference": "{'status': '200', 'rows': 1, 'codes': [], 'errors': 0}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:14",
+      "id": "PR-26"
+    },
+    {
+      "key": "legs-record-permissions-raw.txt|empty|core",
+      "state": "CLOSED",
+      "note": "leg=empty: the port's CORE plane reproduces the reference frame (200, rows=0, codes=none)",
+      "reference": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-raw.txt:8",
+      "id": "PR-27"
+    },
+    {
+      "key": "legs-record-permissions-raw.txt|empty|metadata",
+      "state": "CLOSED",
+      "note": "leg=empty: the port's METADATA plane reproduces the reference frame (200, rows=0, codes=none)",
+      "reference": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-raw.txt:12",
+      "id": "PR-28"
+    },
+    {
+      "key": "legs-record-permissions-raw.txt|null-entry|core",
+      "state": "OPEN-PLANE",
+      "note": "leg=null-entry: the port's CORE plane answers {'status': '200', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1} where the reference answers {'status': '400', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1} - the other plane agrees, so this is the stub-root plane split, not a behaviour gap",
+      "reference": "{'status': '400', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1}",
+      "port": "{'status': '200', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-raw.txt:7",
+      "id": "PR-29"
+    },
+    {
+      "key": "legs-record-permissions-raw.txt|null-entry|metadata",
+      "state": "CLOSED",
+      "note": "leg=null-entry: the port's METADATA plane reproduces the reference frame (400, rows=None, codes=['BAD_USER_INPUT'])",
+      "reference": "{'status': '400', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1}",
+      "port": "{'status': '400', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-raw.txt:11",
+      "id": "PR-30"
+    },
+    {
+      "key": "legs-record-permissions-raw.txt|one-unknown|core",
+      "state": "CLOSED",
+      "note": "leg=one-unknown: the port's CORE plane reproduces the reference frame (200, rows=1, codes=none)",
+      "reference": "{'status': '200', 'rows': 1, 'codes': [], 'errors': 0}",
+      "port": "{'status': '200', 'rows': 1, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-raw.txt:5",
+      "id": "PR-31"
+    },
+    {
+      "key": "legs-record-permissions-raw.txt|one-unknown|metadata",
+      "state": "OPEN-PLANE",
+      "note": "leg=one-unknown: the port's METADATA plane answers {'status': '200', 'rows': 0, 'codes': [], 'errors': 0} where the reference answers {'status': '200', 'rows': 1, 'codes': [], 'errors': 0} - the other plane agrees, so this is the stub-root plane split, not a behaviour gap",
+      "reference": "{'status': '200', 'rows': 1, 'codes': [], 'errors': 0}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-raw.txt:9",
+      "id": "PR-32"
+    },
+    {
+      "key": "legs-record-permissions-raw.txt|two-unknown|core",
+      "state": "CLOSED",
+      "note": "leg=two-unknown: the port's CORE plane reproduces the reference frame (200, rows=2, codes=none)",
+      "reference": "{'status': '200', 'rows': 2, 'codes': [], 'errors': 0}",
+      "port": "{'status': '200', 'rows': 2, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-raw.txt:6",
+      "id": "PR-33"
+    },
+    {
+      "key": "legs-record-permissions-raw.txt|two-unknown|metadata",
+      "state": "OPEN-PLANE",
+      "note": "leg=two-unknown: the port's METADATA plane answers {'status': '200', 'rows': 0, 'codes': [], 'errors': 0} where the reference answers {'status': '200', 'rows': 2, 'codes': [], 'errors': 0} - the other plane agrees, so this is the stub-root plane split, not a behaviour gap",
+      "reference": "{'status': '200', 'rows': 2, 'codes': [], 'errors': 0}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-raw.txt:10",
+      "id": "PR-34"
+    },
+    {
+      "key": "nesting|readonly|ref",
+      "state": "CLOSED",
+      "note": "the ref census is unchanged across the legs (objects=38 records=11 -> objects=38 records=11): the probes are read-only, which is what lets this file be re-run in a gate",
+      "reference": "objects=38 records=11",
+      "port": "objects=38 records=11",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:1",
+      "id": "PR-35"
+    },
+    {
+      "key": "nesting|readonly|port",
+      "state": "CEILING",
+      "note": "the port census reads objects=0 records=0 before and objects=0 records=0 after the legs, so the probe wrote nothing - but objects=0 means there was nothing to write either, so this is NOT evidence of write-safety on that side",
+      "reference": "objects=0 records=0",
+      "port": "objects=0 records=0",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:1",
+      "id": "PR-36"
+    },
+    {
+      "key": "nesting|resolve|ref",
+      "state": "CEILING",
+      "note": "RESOLVE_REF never found a real record (`record=unresolved`), so the `rp-real-pair-sub` leg on that side asked with the literal string 'unresolved' - it scores the UUID coercion phase split, not a real object/record pair's nesting",
+      "reference": "record=unresolved",
+      "port": "see note",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:2",
+      "id": "PR-37"
+    },
+    {
+      "key": "nesting|resolve|port",
+      "state": "CEILING",
+      "note": "RESOLVE_PORT never found a real record (`record=unresolved`), so the `rp-real-pair-sub` leg on that side asked with the literal string 'unresolved' - it scores the UUID coercion phase split, not a real object/record pair's nesting",
+      "reference": "see note",
+      "port": "record=unresolved",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:10",
+      "id": "PR-38"
+    },
+    {
+      "key": "roots|mutation|createOneRole",
+      "state": "CLOSED",
+      "note": "`createOneRole`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-39"
+    },
+    {
+      "key": "roots|mutation|deleteOneRole",
+      "state": "CLOSED",
+      "note": "`deleteOneRole`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-40"
+    },
+    {
+      "key": "roots|mutation|updateOneRole",
+      "state": "CLOSED",
+      "note": "`updateOneRole`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-41"
+    },
+    {
+      "key": "roots|mutation|updateWorkspaceMemberRole",
+      "state": "CLOSED",
+      "note": "`updateWorkspaceMemberRole`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-42"
+    },
+    {
+      "key": "roots|mutation|updateWorkspaceMemberSettings",
+      "state": "CLOSED",
+      "note": "`updateWorkspaceMemberSettings`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-43"
+    },
+    {
+      "key": "roots|mutation|upsertRowLevelPermissionRules",
+      "state": "CLOSED",
+      "note": "`upsertRowLevelPermissionRules`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-44"
+    },
+    {
+      "key": "roots|mutation|upsertObjectPermissions",
+      "state": "CLOSED",
+      "note": "`upsertObjectPermissions`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-45"
+    },
+    {
+      "key": "roots|mutation|upsertFieldPermissions",
+      "state": "CLOSED",
+      "note": "`upsertFieldPermissions`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-46"
+    },
+    {
+      "key": "roots|mutation|upsertPermissionFlags",
+      "state": "CLOSED",
+      "note": "`upsertPermissionFlags`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-47"
+    },
+    {
+      "key": "roots|mutation|assignRoleToAgent",
+      "state": "CLOSED",
+      "note": "`assignRoleToAgent`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-48"
+    },
+    {
+      "key": "roots|mutation|assignRoleToApiKey",
+      "state": "CLOSED",
+      "note": "`assignRoleToApiKey`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-49"
+    },
+    {
+      "key": "roots|mutation|removeRoleFromAgent",
+      "state": "CLOSED",
+      "note": "`removeRoleFromAgent`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-50"
+    },
+    {
+      "key": "roots|mutation|approveApplicationIframeMediaPermissions",
+      "state": "CLOSED",
+      "note": "`approveApplicationIframeMediaPermissions`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-51"
+    },
+    {
+      "key": "roots|mutation|updateWorkspaceIframeMediaPermissions",
+      "state": "CLOSED",
+      "note": "`updateWorkspaceIframeMediaPermissions`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-52"
+    },
+    {
+      "key": "roots|mutation|completeWorkspaceMemberProfilePictureUpload",
+      "state": "CLOSED",
+      "note": "`completeWorkspaceMemberProfilePictureUpload`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-53"
+    },
+    {
+      "key": "roots|query|getRole",
+      "state": "CLOSED",
+      "note": "`getRole`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-54"
+    },
+    {
+      "key": "roots|query|getRoles",
+      "state": "CLOSED",
+      "note": "`getRoles`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-55"
+    },
+    {
+      "key": "roots|query|getPermissionFlags",
+      "state": "CLOSED",
+      "note": "`getPermissionFlags`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-56"
+    },
+    {
+      "key": "roots|query|recordPermissions",
+      "state": "CLOSED",
+      "note": "`recordPermissions`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-57"
+    },
+    {
+      "key": "roots|query|agentChatChannelRoles",
+      "state": "CLOSED",
+      "note": "`agentChatChannelRoles`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-58"
+    },
+    {
+      "key": "roots|query|getApiKeyRoles",
+      "state": "CLOSED",
+      "note": "`getApiKeyRoles`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-59"
+    },
+    {
+      "key": "roots|query|workspaceApplicationConnectedMemberCounts",
+      "state": "CLOSED",
+      "note": "`workspaceApplicationConnectedMemberCounts`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-60"
+    },
+    {
+      "key": "legs-record-permissions-dto.txt|shape",
+      "state": "CEILING",
+      "note": "legs-record-permissions-dto.txt: 4 reference DTO/typeref shapes declared (RecordPermissionsObjectDTO absent on the reference), reference-only capture - the same __type legs have never been taken on the port, so nothing here scores parity yet",
+      "reference": "RecordPermissionsResult, RecordPermissionsDTO, RecordPermissionsObjectDTO, RecordTargetInput",
+      "port": "\u2014",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-dto.txt",
+      "id": "PR-61"
+    },
+    {
+      "key": "legs-record-permissions-typerefs.txt|shape",
+      "state": "CEILING",
+      "note": "legs-record-permissions-typerefs.txt: 3 reference DTO/typeref shapes declared, reference-only capture - the same __type legs have never been taken on the port, so nothing here scores parity yet",
+      "reference": "RecordPermissionsResult, RecordPermissionsDTO, RecordTargetInput",
+      "port": "\u2014",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-typerefs.txt",
+      "id": "PR-62"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+port_tree= 9307903d port_measured= 2026-12-06T01:42:55Z
+ref_measured= 2026-12-06T01:44:21Z ref_types= 730
+PORT_LIST= 620 PORT_UNIQUE= 618 DUPLICATES= ['PageLayoutWidgetPosition', 'WidgetConfiguration']
+REF_ONLY= 114 PORT_ONLY= ['Timestamp', 'Void']
+
+Webhook                              PORT_ORDER_DIFF  n=10/10 first_diff_idx=0
+    ref : ['id', 'targetUrl', 'operations', 'description', 'secret', 'applicationId', 'createdAt', 'updatedAt', 'deletedAt', 'role']
+    port: ['applicationId', 'createdAt', 'deletedAt', 'description', 'id', 'operations', 'role', 'secret', 'targetUrl', 'updatedAt']
+ObjectRecordEvent                    PORT_ORDER_DIFF  n=6/6 first_diff_idx=2
+    ref : ['action', 'objectNameSingular', 'recordId', 'userId', 'workspaceMemberId', 'properties']
+    port: ['action', 'objectNameSingular', 'properties', 'recordId', 'userId', 'workspaceMemberId']
+ObjectRecordEventProperties          PORT_ORDER_DIFF  n=4/4 first_diff_idx=0
+    ref : ['updatedFields', 'before', 'after', 'diff']
+    port: ['after', 'before', 'diff', 'updatedFields']
+ObjectRecordEventWithQueryIds        PORT_ORDER_DIFF  n=2/2 first_diff_idx=0
+    ref : ['queryIds', 'objectRecordEvent']
+    port: ['objectRecordEvent', 'queryIds']
+MetadataEvent                        PORT_ORDER_DIFF  n=5/5 first_diff_idx=0
+    ref : ['type', 'metadataName', 'recordId', 'properties', 'updatedCollectionHash']
+    port: ['metadataName', 'properties', 'recordId', 'type', 'updatedCollectionHash']
+EventLogPageInfo                     PORT_MATCHES     n=2/2 first_diff_idx=None
+EnqueuedJob                          PORT_MATCHES     n=2/2 first_diff_idx=None
+PermissionFlag                       PORT_ORDER_DIFF  n=10/10 first_diff_idx=0
+    ref : ['id', 'universalIdentifier', 'key', 'label', 'description', 'icon', 'permissionType', 'applicationId', 'createdAt', 'updatedAt']
+    port: ['applicationId', 'createdAt', 'description', 'icon', 'id', 'key', 'label', 'permissionType', 'universalIdentifier', 'updatedAt']
+MarketplaceAppRoleObjectPermission   PORT_ORDER_DIFF  n=6/6 first_diff_idx=0
+    ref : ['universalIdentifier', 'objectUniversalIdentifier', 'canReadObjectRecords', 'canUpdateObjectRecords', 'canSoftDeleteObjectRecords', 'canDestroyObjectRecords']
+    port: ['canDestroyObjectRecords', 'canReadObjectRecords', 'canSoftDeleteObjectRecords', 'canUpdateObjectRecords', 'objectUniversalIdentifier', 'universalIdentifier']
+MarketplaceAppRoleFieldPermission    PORT_ORDER_DIFF  n=5/5 first_diff_idx=0
+    ref : ['universalIdentifier', 'objectUniversalIdentifier', 'fieldUniversalIdentifier', 'canReadFieldValue', 'canUpdateFieldValue']
+    port: ['canReadFieldValue', 'canUpdateFieldValue', 'fieldUniversalIdentifier', 'objectUniversalIdentifier', 'universalIdentifier']
+UpsertRowLevelPermissionRulesResult  PORT_ORDER_DIFF  n=3/3 first_diff_idx=0
+    ref : ['rules', 'predicates', 'predicateGroups']
+    port: ['predicateGroups', 'predicates', 'rules']
+McpServerTool                        PORT_ORDER_DIFF  n=4/4 first_diff_idx=0
+    ref : ['name', 'description', 'inputSchema', 'annotations']
+    port: ['annotations', 'description', 'inputSchema', 'name']

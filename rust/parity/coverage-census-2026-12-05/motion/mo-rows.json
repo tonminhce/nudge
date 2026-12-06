@@ -1,0 +1,125 @@
+{
+  "ref_capture": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json",
+  "port_capture": "rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+  "ref_capturedAt": "2026-12-05T11:59:43.793Z",
+  "port_capturedAt": "2026-12-05T12:02:09.629Z",
+  "rows": [
+    {
+      "key": "/objects/people|tag",
+      "state": "OPEN-TAG",
+      "note": "7 animated node(s) change element kind: Company: ref div vs port button; Created by: ref div vs port button ...",
+      "reference": "23 labels (23 nodes)",
+      "port": "48 labels (51 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-2"
+    },
+    {
+      "key": "/objects/people|ref-only",
+      "state": "OPEN",
+      "note": "7 animated label(s) the reference has and the port does not: Command Menu, M My Workspace Home Settings, Opened People, icon.s19ruk3m ...",
+      "reference": "23 labels (23 nodes)",
+      "port": "48 labels (51 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-3"
+    },
+    {
+      "key": "/objects/people:command-menu|tag",
+      "state": "OPEN-TAG",
+      "note": "7 animated node(s) change element kind: Company: ref div vs port button; Created by: ref div vs port button ...",
+      "reference": "31 labels (31 nodes)",
+      "port": "48 labels (51 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-4"
+    },
+    {
+      "key": "/objects/people:command-menu|ref-only",
+      "state": "OPEN",
+      "note": "15 animated label(s) the reference has and the port does not: - Workspace Member, A Acme Corp Company, B Bob Diaz Emails Created by, B Bob Diaz Person ...",
+      "reference": "31 labels (31 nodes)",
+      "port": "48 labels (51 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-5"
+    },
+    {
+      "key": "/objects/people:row-hover|tag",
+      "state": "OPEN-TAG",
+      "note": "7 animated node(s) change element kind: Company: ref div vs port button; Created by: ref div vs port button ...",
+      "reference": "25 labels (25 nodes)",
+      "port": "48 labels (51 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-6"
+    },
+    {
+      "key": "/objects/people:row-hover|ref-only",
+      "state": "OPEN",
+      "note": "9 animated label(s) the reference has and the port does not: Command Menu, Edit field, M My Workspace Home Settings, Opened People ...",
+      "reference": "25 labels (25 nodes)",
+      "port": "48 labels (51 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-7"
+    },
+    {
+      "key": "/objects/people:side-panel|tag",
+      "state": "OPEN-TAG",
+      "note": "7 animated node(s) change element kind: Company: ref div vs port button; Created by: ref div vs port button ...",
+      "reference": "29 labels (29 nodes)",
+      "port": "51 labels (55 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-8"
+    },
+    {
+      "key": "/objects/people:side-panel|count",
+      "state": "OPEN-COUNT",
+      "note": "values equal, multiplicities differ on 11 label/prop pair(s): Options.transitionProperty: ref x1 vs port x2",
+      "reference": "29 labels (29 nodes)",
+      "port": "51 labels (55 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-9"
+    },
+    {
+      "key": "/objects/people:side-panel|ref-only",
+      "state": "OPEN",
+      "note": "13 animated label(s) the reference has and the port does not: A Acme Corp, Add New, Command Menu, Edit field ...",
+      "reference": "29 labels (29 nodes)",
+      "port": "51 labels (55 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-10"
+    },
+    {
+      "key": "/objects/people:tooltip|surface",
+      "state": "CEILING",
+      "note": "only the port capture produced this surface - the pair cannot decide",
+      "reference": "\u2014",
+      "port": "present",
+      "anchor": "unmeasured (ref mode=reference, port mode=nudge)",
+      "id": "MO-11"
+    },
+    {
+      "key": "/settings|ref-only",
+      "state": "OPEN",
+      "note": "8 animated label(s) the reference has and the port does not: Community Documentation Logo, General Data model Layout Me, Logs, M My Workspace Home Settings ...",
+      "reference": "12 labels (12 nodes)",
+      "port": "19 labels (19 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-12"
+    },
+    {
+      "key": "welcome|all",
+      "state": "CLOSED",
+      "note": "3 shared labels x 11 props equal and no animated-label loss; fingerprints unique within each side",
+      "reference": "3 labels (3 nodes)",
+      "port": "3 labels (3 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-13"
+    },
+    {
+      "key": "token-format",
+      "state": "CEILING",
+      "note": "token literals differ in format only (`.15` vs `0.15`) - same seconds, different source; the differ calls these cosmetic and they are not scored as parity",
+      "reference": ".15 / .3 / .075",
+      "port": "0.15 / 0.3 / 0.075",
+      "anchor": "crates/front-app/assets/drawer-tabs.css:213",
+      "id": "MO-14"
+    }
+  ]
+}

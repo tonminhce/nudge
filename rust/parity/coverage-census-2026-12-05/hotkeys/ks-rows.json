@@ -1,0 +1,275 @@
+{
+  "reference": "rust/parity/coverage-census-2026-12-05/hotkeys/ref-hotkey-registry-2026-12-06.json",
+  "rows": [
+    {
+      "id": "KS-2",
+      "combo": "/",
+      "state": "OPEN",
+      "note": "reference registers it, the port binds nothing",
+      "port_bind": "(none)",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "rust/crates/front-app/src/auth_pages.rs:526, rust/crates/front-app/src/command_menu.rs:773, rust/crates/front-app/src/record_index.rs:1039, rust/crates/front-app/src/record_index.rs:3788"
+    },
+    {
+      "id": "KS-3",
+      "combo": "@",
+      "state": "OPEN",
+      "note": "reference registers it, the port binds nothing",
+      "port_bind": "(none)",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "rust/crates/front-app/src/auth_pages.rs:526, rust/crates/front-app/src/command_menu.rs:773, rust/crates/front-app/src/record_index.rs:1039, rust/crates/front-app/src/record_index.rs:3788"
+    },
+    {
+      "id": "KS-4",
+      "combo": "arrowdown",
+      "state": "OPEN-DOC",
+      "note": "bound in code but the help modal does not list it",
+      "port_bind": "rust/crates/front-app/src/record_index.rs:3711",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "(n/a)"
+    },
+    {
+      "id": "KS-5",
+      "combo": "arrowleft",
+      "state": "OPEN",
+      "note": "reference registers it, the port binds nothing",
+      "port_bind": "(none)",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "rust/crates/front-app/src/auth_pages.rs:526, rust/crates/front-app/src/command_menu.rs:773, rust/crates/front-app/src/record_index.rs:1039, rust/crates/front-app/src/record_index.rs:3788"
+    },
+    {
+      "id": "KS-6",
+      "combo": "arrowright",
+      "state": "OPEN",
+      "note": "reference registers it, the port binds nothing",
+      "port_bind": "(none)",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "rust/crates/front-app/src/auth_pages.rs:526, rust/crates/front-app/src/command_menu.rs:773, rust/crates/front-app/src/record_index.rs:1039, rust/crates/front-app/src/record_index.rs:3788"
+    },
+    {
+      "id": "KS-7",
+      "combo": "arrowup",
+      "state": "OPEN-DOC",
+      "note": "bound in code but the help modal does not list it",
+      "port_bind": "rust/crates/front-app/src/record_index.rs:3710",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "(n/a)"
+    },
+    {
+      "id": "KS-8",
+      "combo": "backspace",
+      "state": "OPEN",
+      "note": "reference registers it, the port binds nothing",
+      "port_bind": "(none)",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "rust/crates/front-app/src/auth_pages.rs:526, rust/crates/front-app/src/command_menu.rs:773, rust/crates/front-app/src/record_index.rs:1039, rust/crates/front-app/src/record_index.rs:3788"
+    },
+    {
+      "id": "KS-9",
+      "combo": "ctrl+a",
+      "state": "OPEN-DOC",
+      "note": "bound in code but the help modal does not list it",
+      "port_bind": "rust/crates/front-app/src/record_index.rs:3708, rust/crates/front-app/src/record_views.rs:1038",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "(n/a)"
+    },
+    {
+      "id": "KS-10",
+      "combo": "ctrl+enter",
+      "state": "OPEN-DOC",
+      "note": "bound in code but the help modal does not list it",
+      "port_bind": "rust/crates/front-app/src/record_index.rs:3712",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "(n/a)"
+    },
+    {
+      "id": "KS-11",
+      "combo": "ctrl+j",
+      "state": "OPEN",
+      "note": "reference registers it, the port binds nothing",
+      "port_bind": "(none)",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "rust/crates/front-app/src/auth_pages.rs:526, rust/crates/front-app/src/command_menu.rs:773, rust/crates/front-app/src/record_index.rs:1039, rust/crates/front-app/src/record_index.rs:3788"
+    },
+    {
+      "id": "KS-12",
+      "combo": "ctrl+k",
+      "state": "OPEN",
+      "note": "reference registers it, the port binds nothing",
+      "port_bind": "(none)",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "rust/crates/front-app/src/auth_pages.rs:526, rust/crates/front-app/src/command_menu.rs:773, rust/crates/front-app/src/record_index.rs:1039, rust/crates/front-app/src/record_index.rs:3788"
+    },
+    {
+      "id": "KS-13",
+      "combo": "ctrl+o",
+      "state": "OPEN",
+      "note": "reference registers it, the port binds nothing",
+      "port_bind": "(none)",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "rust/crates/front-app/src/auth_pages.rs:526, rust/crates/front-app/src/command_menu.rs:773, rust/crates/front-app/src/record_index.rs:1039, rust/crates/front-app/src/record_index.rs:3788"
+    },
+    {
+      "id": "KS-14",
+      "combo": "delete",
+      "state": "OPEN",
+      "note": "reference registers it, the port binds nothing",
+      "port_bind": "(none)",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "rust/crates/front-app/src/auth_pages.rs:526, rust/crates/front-app/src/command_menu.rs:773, rust/crates/front-app/src/record_index.rs:1039, rust/crates/front-app/src/record_index.rs:3788"
+    },
+    {
+      "id": "KS-15",
+      "combo": "enter",
+      "state": "OPEN",
+      "note": "reference registers it, the port binds nothing",
+      "port_bind": "(none)",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "rust/crates/front-app/src/auth_pages.rs:526, rust/crates/front-app/src/command_menu.rs:773, rust/crates/front-app/src/record_index.rs:1039, rust/crates/front-app/src/record_index.rs:3788"
+    },
+    {
+      "id": "KS-16",
+      "combo": "escape",
+      "state": "OPEN-DOC",
+      "note": "bound in code but the help modal does not list it",
+      "port_bind": "rust/crates/front-app/src/record_index.rs:3709, rust/crates/front-app/src/record_views.rs:1039",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "(n/a)"
+    },
+    {
+      "id": "KS-17",
+      "combo": "j",
+      "state": "OPEN-DOC",
+      "note": "bound in code but the help modal does not list it",
+      "port_bind": "rust/crates/front-app/src/record_index.rs:3711",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "(n/a)"
+    },
+    {
+      "id": "KS-18",
+      "combo": "k",
+      "state": "OPEN-DOC",
+      "note": "bound in code but the help modal does not list it",
+      "port_bind": "rust/crates/front-app/src/record_index.rs:3710",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "(n/a)"
+    },
+    {
+      "id": "KS-19",
+      "combo": "meta+?",
+      "state": "OPEN",
+      "note": "reference registers it, the port binds nothing",
+      "port_bind": "(none)",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "rust/crates/front-app/src/auth_pages.rs:526, rust/crates/front-app/src/command_menu.rs:773, rust/crates/front-app/src/record_index.rs:1039, rust/crates/front-app/src/record_index.rs:3788"
+    },
+    {
+      "id": "KS-20",
+      "combo": "meta+a",
+      "state": "CLOSED",
+      "note": "bound and documented",
+      "port_bind": "rust/crates/front-app/src/record_index.rs:3708, rust/crates/front-app/src/record_views.rs:1038",
+      "documented_label": "Select all",
+      "raw_keydown_sites": "(n/a)"
+    },
+    {
+      "id": "KS-21",
+      "combo": "meta+enter",
+      "state": "OPEN-DOC",
+      "note": "bound in code but the help modal does not list it",
+      "port_bind": "rust/crates/front-app/src/record_index.rs:3712",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "(n/a)"
+    },
+    {
+      "id": "KS-22",
+      "combo": "meta+j",
+      "state": "OPEN",
+      "note": "reference registers it, the port binds nothing",
+      "port_bind": "(none)",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "rust/crates/front-app/src/auth_pages.rs:526, rust/crates/front-app/src/command_menu.rs:773, rust/crates/front-app/src/record_index.rs:1039, rust/crates/front-app/src/record_index.rs:3788"
+    },
+    {
+      "id": "KS-23",
+      "combo": "meta+k",
+      "state": "OPEN",
+      "note": "reference registers it, the port binds nothing",
+      "port_bind": "(none)",
+      "documented_label": "Open command menu",
+      "raw_keydown_sites": "rust/crates/front-app/src/auth_pages.rs:526, rust/crates/front-app/src/command_menu.rs:773, rust/crates/front-app/src/record_index.rs:1039, rust/crates/front-app/src/record_index.rs:3788"
+    },
+    {
+      "id": "KS-24",
+      "combo": "meta+o",
+      "state": "OPEN",
+      "note": "reference registers it, the port binds nothing",
+      "port_bind": "(none)",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "rust/crates/front-app/src/auth_pages.rs:526, rust/crates/front-app/src/command_menu.rs:773, rust/crates/front-app/src/record_index.rs:1039, rust/crates/front-app/src/record_index.rs:3788"
+    },
+    {
+      "id": "KS-25",
+      "combo": "shift+/",
+      "state": "OPEN-PORT",
+      "note": "port binds it, the reference registry has no such combo",
+      "port_bind": "rust/crates/front-app/src/record_index.rs:3627",
+      "documented_label": "Keyboard shortcuts",
+      "raw_keydown_sites": "(n/a)"
+    },
+    {
+      "id": "KS-26",
+      "combo": "shift+?",
+      "state": "OPEN-DOC",
+      "note": "bound in code but the help modal does not list it",
+      "port_bind": "rust/crates/front-app/src/record_index.rs:3627",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "(n/a)"
+    },
+    {
+      "id": "KS-27",
+      "combo": "shift+enter",
+      "state": "OPEN",
+      "note": "reference registers it, the port binds nothing",
+      "port_bind": "(none)",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "rust/crates/front-app/src/auth_pages.rs:526, rust/crates/front-app/src/command_menu.rs:773, rust/crates/front-app/src/record_index.rs:1039, rust/crates/front-app/src/record_index.rs:3788"
+    },
+    {
+      "id": "KS-28",
+      "combo": "shift+tab",
+      "state": "OPEN",
+      "note": "reference registers it, the port binds nothing",
+      "port_bind": "(none)",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "rust/crates/front-app/src/auth_pages.rs:526, rust/crates/front-app/src/command_menu.rs:773, rust/crates/front-app/src/record_index.rs:1039, rust/crates/front-app/src/record_index.rs:3788"
+    },
+    {
+      "id": "KS-29",
+      "combo": "shift+x",
+      "state": "OPEN-DOC",
+      "note": "bound in code but the help modal does not list it",
+      "port_bind": "rust/crates/front-app/src/record_index.rs:3707, rust/crates/front-app/src/record_views.rs:1037",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "(n/a)"
+    },
+    {
+      "id": "KS-30",
+      "combo": "tab",
+      "state": "OPEN",
+      "note": "reference registers it, the port binds nothing",
+      "port_bind": "(none)",
+      "documented_label": "(not listed)",
+      "raw_keydown_sites": "rust/crates/front-app/src/auth_pages.rs:526, rust/crates/front-app/src/command_menu.rs:773, rust/crates/front-app/src/record_index.rs:1039, rust/crates/front-app/src/record_index.rs:3788"
+    },
+    {
+      "id": "KS-31",
+      "combo": "x",
+      "state": "CLOSED",
+      "note": "bound and documented",
+      "port_bind": "rust/crates/front-app/src/record_index.rs:3706, rust/crates/front-app/src/record_views.rs:1036",
+      "documented_label": "Select row",
+      "raw_keydown_sites": "(n/a)"
+    }
+  ]
+}
