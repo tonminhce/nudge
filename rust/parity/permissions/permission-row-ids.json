@@ -115,5 +115,8 @@
   "roots|query|getRole": 54,
   "roots|query|getRoles": 55,
   "roots|query|recordPermissions": 57,
-  "roots|query|workspaceApplicationConnectedMemberCounts": 60
+  "roots|query|workspaceApplicationConnectedMemberCounts": 60,
+  "universe|core-accept-set": 119,
+  "universe|metadata-accept-set": 121,
+  "universe|noninput-rule": 120
 }

@@ -1,0 +1,75 @@
+# universe legs captured 2026-12-06T13:2xZ by probe-universe-both-sides.py (both sides, both planes,
+# port side booted against the 4-name CORE_VARIABLE_TYPE_NAMES build). PRE-FIX reading: it is the
+# witness for the regression this block argues about, and capture-universe-legs.sh replaces it with the
+# post-fix two-sided pass, which is the measurement PR-119 must see before it reads CLOSED.
+SCHEMA side=ref plane=graphql http=200 types=664 scalars=['BigFloat', 'Boolean', 'ConnectionCursor', 'Cursor', 'DateTime', 'Float', 'ID', 'Int', 'JSON', 'Position', 'String', 'TSVector', 'UUID']
+  known_probe=String,Int,Float,Boolean,ID,UUID,JSON,DateTime,BigFloat,Cursor,ConnectionCursor,Position,TSVector,Person,PersonFilterInput,CompanyFilterInput,PersonCreateInput,PageInfo,WorkspaceMember,FilterIs,WorkflowRunStatusEnum,Query,Mutation,__Type
+  not_declared=JSONObject,BigInt,Upload,Time,Decimal
+SCHEMA side=port plane=graphql http=200 types=670 scalars=['BigFloat', 'Boolean', 'ConnectionCursor', 'Cursor', 'Date', 'DateTime', 'Float', 'ID', 'Int', 'JSON', 'Position', 'RawJson', 'String', 'TSVector', 'UUID']
+  known_probe=String,Int,Float,Boolean,ID,UUID,JSON,DateTime,BigFloat,Cursor,ConnectionCursor,Position,TSVector,Person,PersonFilterInput,CompanyFilterInput,PersonCreateInput,PageInfo,WorkspaceMember,FilterIs,WorkflowRunStatusEnum,Query,Mutation,__Type
+  not_declared=JSONObject,BigInt,Upload,Time,Decimal
+LEG plane=graphql name=String                 ref=ACCEPT | port=ACCEPT -> AGREE
+LEG plane=graphql name=Int                    ref=ACCEPT | port=ACCEPT -> AGREE
+LEG plane=graphql name=Float                  ref=ACCEPT | port=ACCEPT -> AGREE
+LEG plane=graphql name=Boolean                ref=ACCEPT | port=ACCEPT -> AGREE
+LEG plane=graphql name=ID                     ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=graphql name=UUID                   ref=ACCEPT | port=UNKNOWN -> DIVERGE
+LEG plane=graphql name=JSON                   ref=ACCEPT | port=UNKNOWN -> DIVERGE
+LEG plane=graphql name=JSONObject             ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=graphql name=DateTime               ref=ACCEPT | port=UNKNOWN -> DIVERGE
+LEG plane=graphql name=BigFloat               ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=graphql name=BigInt                 ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=graphql name=Cursor                 ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=graphql name=ConnectionCursor       ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=graphql name=Position               ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=graphql name=TSVector               ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=graphql name=Upload                 ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=graphql name=Time                   ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=graphql name=Decimal                ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=graphql name=Person                 ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=graphql name=PersonFilterInput      ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=graphql name=CompanyFilterInput     ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=graphql name=PersonCreateInput      ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=graphql name=PageInfo               ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=graphql name=WorkspaceMember        ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=graphql name=FilterIs               ref=ACCEPT | port=UNKNOWN -> DIVERGE
+LEG plane=graphql name=WorkflowRunStatusEnum  ref=ACCEPT | port=UNKNOWN -> DIVERGE
+LEG plane=graphql name=Query                  ref=NON_INPUT | port=UNKNOWN -> DIVERGE
+LEG plane=graphql name=Mutation               ref=NON_INPUT | port=UNKNOWN -> DIVERGE
+LEG plane=graphql name=__Type                 ref=NON_INPUT | port=UNKNOWN -> DIVERGE
+SCHEMA side=ref plane=metadata http=200 types=730 scalars=['BigInt', 'Boolean', 'ConnectionCursor', 'DateTime', 'Float', 'ID', 'Int', 'JSON', 'JSONObject', 'String', 'UUID', 'Upload']
+  known_probe=String,Int,Float,Boolean,ID,UUID,JSON,JSONObject,DateTime,BigInt,ConnectionCursor,Upload,PageInfo,WorkspaceMember,Query,Mutation,__Type
+  not_declared=BigFloat,Cursor,Position,TSVector,Time,Decimal,Person,PersonFilterInput,CompanyFilterInput,PersonCreateInput,FilterIs,WorkflowRunStatusEnum
+SCHEMA side=port plane=metadata http=200 types=618 scalars=['Boolean', 'DateTime', 'Float', 'ID', 'Int', 'JSON', 'String', 'Timestamp', 'UUID', 'Void']
+  known_probe=String,Int,Float,Boolean,ID,UUID,JSON,DateTime,PageInfo,WorkspaceMember,Query,Mutation,__Type
+  not_declared=JSONObject,BigFloat,BigInt,Cursor,ConnectionCursor,Position,TSVector,Upload,Time,Decimal,Person,PersonFilterInput,CompanyFilterInput,PersonCreateInput,FilterIs,WorkflowRunStatusEnum
+LEG plane=metadata name=String                 ref=ACCEPT | port=ACCEPT -> AGREE
+LEG plane=metadata name=Int                    ref=ACCEPT | port=ACCEPT -> AGREE
+LEG plane=metadata name=Float                  ref=ACCEPT | port=ACCEPT -> AGREE
+LEG plane=metadata name=Boolean                ref=ACCEPT | port=ACCEPT -> AGREE
+LEG plane=metadata name=ID                     ref=ACCEPT | port=ACCEPT -> AGREE
+LEG plane=metadata name=UUID                   ref=ACCEPT | port=ACCEPT -> AGREE
+LEG plane=metadata name=JSON                   ref=ACCEPT | port=ACCEPT -> AGREE
+LEG plane=metadata name=JSONObject             ref=ACCEPT | port=UNKNOWN -> DIVERGE
+LEG plane=metadata name=DateTime               ref=ACCEPT | port=ACCEPT -> AGREE
+LEG plane=metadata name=BigFloat               ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=metadata name=BigInt                 ref=ACCEPT | port=UNKNOWN -> DIVERGE
+LEG plane=metadata name=Cursor                 ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=metadata name=ConnectionCursor       ref=ACCEPT | port=UNKNOWN -> DIVERGE
+LEG plane=metadata name=Position               ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=metadata name=TSVector               ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=metadata name=Upload                 ref=ACCEPT | port=UNKNOWN -> DIVERGE
+LEG plane=metadata name=Time                   ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=metadata name=Decimal                ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=metadata name=Person                 ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=metadata name=PersonFilterInput      ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=metadata name=CompanyFilterInput     ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=metadata name=PersonCreateInput      ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=metadata name=PageInfo               ref=NON_INPUT | port=ACCEPT -> DIVERGE
+LEG plane=metadata name=WorkspaceMember        ref=NON_INPUT | port=ACCEPT -> DIVERGE
+LEG plane=metadata name=FilterIs               ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=metadata name=WorkflowRunStatusEnum  ref=UNKNOWN | port=UNKNOWN -> AGREE
+LEG plane=metadata name=Query                  ref=NON_INPUT | port=UNKNOWN -> DIVERGE
+LEG plane=metadata name=Mutation               ref=NON_INPUT | port=UNKNOWN -> DIVERGE
+LEG plane=metadata name=__Type                 ref=NON_INPUT | port=ACCEPT -> DIVERGE
+UNIVERSE2_DONE

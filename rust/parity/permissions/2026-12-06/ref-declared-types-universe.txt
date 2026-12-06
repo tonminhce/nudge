@@ -1,0 +1,18 @@
+# reference declared-type probe, 2026-12-06T13:53:52Z, core vs metadata
+REF_PROBE_OBJECTS=38 path=/tmp/pr-lane/ref-token.json
+UNIVERSE plane=graphql name=FilterIs     http=200 n_err=2 unknown=no noninput=no suggest=no first=Cannot query field "definitelyNotARoot" on type "Query".
+UNIVERSE plane=graphql name=WorkflowRunStatusEnum http=200 n_err=2 unknown=no noninput=no suggest=no first=Cannot query field "definitelyNotARoot" on type "Query".
+UNIVERSE plane=graphql name=PersonCreateInput http=200 n_err=3 unknown=yes noninput=no suggest=no first=Unknown type "PersonCreateInput".
+UNIVERSE plane=graphql name=CompanyFilterInput http=200 n_err=3 unknown=yes noninput=no suggest=no first=Unknown type "CompanyFilterInput".
+UNIVERSE plane=graphql name=Query        http=200 n_err=3 unknown=no noninput=yes suggest=no first=Variable "$x" cannot be non-input type "Query".
+UNIVERSE plane=graphql name=Mutation     http=200 n_err=3 unknown=no noninput=yes suggest=no first=Variable "$x" cannot be non-input type "Mutation".
+UNIVERSE plane=graphql name=__Type       http=200 n_err=3 unknown=no noninput=yes suggest=no first=Variable "$x" cannot be non-input type "__Type".
+UNIVERSE plane=metadata name=FilterIs     http=200 n_err=3 unknown=yes noninput=no suggest=yes first=Unknown type "FilterIs". Did you mean "File"?
+UNIVERSE plane=metadata name=WorkflowRunStatusEnum http=200 n_err=3 unknown=yes noninput=no suggest=no first=Unknown type "WorkflowRunStatusEnum".
+UNIVERSE plane=metadata name=PersonCreateInput http=200 n_err=3 unknown=yes noninput=no suggest=yes first=Unknown type "PersonCreateInput". Did you mean "GenerateInput"?
+UNIVERSE plane=metadata name=CompanyFilterInput http=200 n_err=3 unknown=yes noninput=no suggest=no first=Unknown type "CompanyFilterInput".
+UNIVERSE plane=metadata name=Query        http=200 n_err=3 unknown=no noninput=yes suggest=no first=Variable "$x" cannot be non-input type "Query".
+UNIVERSE plane=metadata name=Mutation     http=200 n_err=3 unknown=no noninput=yes suggest=no first=Variable "$x" cannot be non-input type "Mutation".
+UNIVERSE plane=metadata name=__Type       http=200 n_err=3 unknown=no noninput=yes suggest=no first=Variable "$x" cannot be non-input type "__Type".
+UNIVERSE_DONE
+RC=0
