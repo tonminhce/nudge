@@ -192,7 +192,7 @@ fn main() -> Result<(), String> {
             "id": case["id"],
             "input": value,
             "operand": operand,
-            "resolved": encode(Some(pair_value)),
+            "resolved": encode(pair_value),
             "operandOut": encode(Some(Value::String(pair_operand))),
             "resolvedWasUndefined": was_undefined,
         }));
