@@ -141,3 +141,38 @@ still projects a subfield the reference rejects (`getRoles` answers rows carryin
 though both roots now name their type on the served plane and the port's declared `Role` matches the
 reference's 27 fields exactly. The link is not the variable, the executor's projection is. Row stays
 OPEN with the new reading in `ledger-rows.md`.
+
+## 7. The DTO-plane fix and the one-pairing replay (same day, after §6)
+
+Two product edits and four instrument edits, all on this branch:
+
+- `metadata/api/selection.rs:5561-5568` adds the eight scalar edges DT-21 named, each with the
+  reference's own `Field.type` text (`String!`, `Boolean!`), and `:13850` makes `validate()` fall back
+  to `ROOT_TYPE_TEXTS` when a root is absent from `ROOT_FIELDS`, which is the mechanism §6 found
+  missing. Two pins hold both halves with literal expected nodes (`:19761`, `:19801`), so a deleted
+  edge or a reverted descent reads red instead of agreeing with the table it tests.
+- `api-surface-diff.py` now has ONE DTO pairing: `dto_pair_units()` (`:5248`) is called by the row leg
+  (`:4602`) and by `compute_coverage` (`:5366`), and the ratio publishes both views plus the self-check
+  `dtoPairs.perRootAgrees` (`:5390`). A root the reference types and the port leaves nameless emits a
+  `root-return-type` row (`:4585-4589`) instead of dropping through the OBJECT/INTERFACE guard, and a
+  type the port names without a field list emits `dto-type-hollow` (`:4616-4625`) instead of vanishing.
+  `probe_port_metadata_ops` (`:5410`) separates an all-guard-code frame from a served root and records
+  `PORT_PROBE_CENSUS`, so a dead token shrinks the denominator with its cause printed rather than
+  inflating it.
+
+Replay of the 2026-12-06 artifacts through those functions (reference half = the live recap, port half
+= the current source parse gated by the recorded live membership - no network, nothing published):
+`477` candidate roots, all accepted, paired `163/309/5` against the reference's `163/309/5`;
+`208` pair units / `1,464` field units vs `409` per-root types / `4,562` per-root field units,
+`perRootAgrees=true`, `72` pairs reached by more than one root (the whole 3,098-unit gap that DT-13
+charged to the port); all `5` subscription roots paired; `0` hollow pairs; `1,350` of the `1,464` pair
+field units sit behind a port field with no published type, which is DT-15's hole stated as a count.
+The published cells did not move: `4562/4562` fields, `409/409` types.
+
+What a replay cannot settle, and therefore what is still owed before DT-4/DT-21 read CLOSED: the
+served plane. The source parse says the eight roots now name `String`/`Boolean`; the running server
+has to answer `__type(name:"Mutation")` with `NON_NULL` over a `SCALAR` leaf for the same eight, and
+the same invented subfield has to come back rejected on both planes with the reference's own message
+shape. `/tmp/dt-remeasure.py` does exactly that pair of reads and writes
+`rust/parity/dto-field-parity/dt4-dt21-live-2026-12-06.json`; it refuses to write when either plane
+answers an error frame.
