@@ -1,0 +1,480 @@
+{
+  "capturedAt": "2026-12-06T06:19:09Z",
+  "origin": "http://127.0.0.1:3079",
+  "artifact": "rust/parity/dto-field-parity/root-return-type-two-sided-2026-12-06.json",
+  "source": {
+    "entries": 469,
+    "blockLines": 663
+  },
+  "liveLeg": "judged",
+  "rows": [
+    {
+      "rootType": "Mutation",
+      "field": "createCommandMenuItem",
+      "refNamed": "CommandMenuItem",
+      "sourceEdge": true,
+      "liveText": "CommandMenuItem!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "createManyNavigationMenuItems",
+      "refNamed": "NavigationMenuItem",
+      "sourceEdge": true,
+      "liveText": "[NavigationMenuItem!]!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "createManyViewFieldGroups",
+      "refNamed": "ViewFieldGroup",
+      "sourceEdge": true,
+      "liveText": "[ViewFieldGroup!]!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "createManyViewGroups",
+      "refNamed": "ViewGroup",
+      "sourceEdge": true,
+      "liveText": "[ViewGroup!]!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "createNavigationMenuItem",
+      "refNamed": "NavigationMenuItem",
+      "sourceEdge": true,
+      "liveText": "NavigationMenuItem!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "createOneRole",
+      "refNamed": "Role",
+      "sourceEdge": true,
+      "liveText": "Role!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "createValidationRule",
+      "refNamed": "ValidationRule",
+      "sourceEdge": true,
+      "liveText": "ValidationRule!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "createViewFieldGroup",
+      "refNamed": "ViewFieldGroup",
+      "sourceEdge": true,
+      "liveText": "ViewFieldGroup!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "createViewFilterGroup",
+      "refNamed": "ViewFilterGroup",
+      "sourceEdge": true,
+      "liveText": "ViewFilterGroup!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "createViewGroup",
+      "refNamed": "ViewGroup",
+      "sourceEdge": true,
+      "liveText": "ViewGroup!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "createWebhook",
+      "refNamed": "Webhook",
+      "sourceEdge": true,
+      "liveText": "Webhook!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "deleteCommandMenuItem",
+      "refNamed": "CommandMenuItem",
+      "sourceEdge": true,
+      "liveText": "CommandMenuItem!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "deleteManyNavigationMenuItems",
+      "refNamed": "NavigationMenuItem",
+      "sourceEdge": true,
+      "liveText": "[NavigationMenuItem!]!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "deleteNavigationMenuItem",
+      "refNamed": "NavigationMenuItem",
+      "sourceEdge": true,
+      "liveText": "NavigationMenuItem!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "deleteValidationRule",
+      "refNamed": "ValidationRule",
+      "sourceEdge": true,
+      "liveText": "ValidationRule!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "deleteViewFieldGroup",
+      "refNamed": "ViewFieldGroup",
+      "sourceEdge": true,
+      "liveText": "ViewFieldGroup!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "deleteViewFilter",
+      "refNamed": "ViewFilter",
+      "sourceEdge": true,
+      "liveText": "ViewFilter!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "deleteViewGroup",
+      "refNamed": "ViewGroup",
+      "sourceEdge": true,
+      "liveText": "ViewGroup!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "deleteWebhook",
+      "refNamed": "Webhook",
+      "sourceEdge": true,
+      "liveText": "Webhook!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "destroyViewField",
+      "refNamed": "ViewField",
+      "sourceEdge": true,
+      "liveText": "ViewField!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "destroyViewFieldGroup",
+      "refNamed": "ViewFieldGroup",
+      "sourceEdge": true,
+      "liveText": "ViewFieldGroup!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "destroyViewFilter",
+      "refNamed": "ViewFilter",
+      "sourceEdge": true,
+      "liveText": "ViewFilter!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "destroyViewGroup",
+      "refNamed": "ViewGroup",
+      "sourceEdge": true,
+      "liveText": "ViewGroup!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "resetCommandMenuItem",
+      "refNamed": "CommandMenuItem",
+      "sourceEdge": true,
+      "liveText": "CommandMenuItem!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "trackAnalytics",
+      "refNamed": "Analytics",
+      "sourceEdge": true,
+      "liveText": "Analytics!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "updateCommandMenuItem",
+      "refNamed": "CommandMenuItem",
+      "sourceEdge": true,
+      "liveText": "CommandMenuItem!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "updateManyNavigationMenuItems",
+      "refNamed": "NavigationMenuItem",
+      "sourceEdge": true,
+      "liveText": "[NavigationMenuItem!]!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "updateManyObjects",
+      "refNamed": "Object",
+      "sourceEdge": true,
+      "liveText": "[Object!]!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "updateManyViewGroups",
+      "refNamed": "ViewGroup",
+      "sourceEdge": true,
+      "liveText": "[ViewGroup!]!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "updateNavigationMenuItem",
+      "refNamed": "NavigationMenuItem",
+      "sourceEdge": true,
+      "liveText": "NavigationMenuItem!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "updateOneRole",
+      "refNamed": "Role",
+      "sourceEdge": true,
+      "liveText": "Role!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "updateValidationRule",
+      "refNamed": "ValidationRule",
+      "sourceEdge": true,
+      "liveText": "ValidationRule!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "updateViewFieldGroup",
+      "refNamed": "ViewFieldGroup",
+      "sourceEdge": true,
+      "liveText": "ViewFieldGroup!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "updateViewFilterGroup",
+      "refNamed": "ViewFilterGroup",
+      "sourceEdge": true,
+      "liveText": "ViewFilterGroup!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "updateViewGroup",
+      "refNamed": "ViewGroup",
+      "sourceEdge": true,
+      "liveText": "ViewGroup!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "updateWebhook",
+      "refNamed": "Webhook",
+      "sourceEdge": true,
+      "liveText": "Webhook!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "updateWorkspaceMemberRole",
+      "refNamed": "WorkspaceMember",
+      "sourceEdge": true,
+      "liveText": "WorkspaceMember!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "upsertFieldPermissions",
+      "refNamed": "FieldPermission",
+      "sourceEdge": true,
+      "liveText": "[FieldPermission!]!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "upsertObjectPermissions",
+      "refNamed": "ObjectPermission",
+      "sourceEdge": true,
+      "liveText": "[ObjectPermission!]!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "upsertPermissionFlags",
+      "refNamed": "RolePermissionFlag",
+      "sourceEdge": true,
+      "liveText": "[RolePermissionFlag!]!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Mutation",
+      "field": "upsertRowLevelPermissionRules",
+      "refNamed": "UpsertRowLevelPermissionRulesResult",
+      "sourceEdge": true,
+      "liveText": "UpsertRowLevelPermissionRulesResult!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Query",
+      "field": "accessGroupPropagationProgress",
+      "refNamed": "AccessGroupPropagationProgress",
+      "sourceEdge": true,
+      "liveText": "AccessGroupPropagationProgress!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Query",
+      "field": "commandMenuItem",
+      "refNamed": "CommandMenuItem",
+      "sourceEdge": true,
+      "liveText": "CommandMenuItem",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Query",
+      "field": "fields",
+      "refNamed": "FieldConnection",
+      "sourceEdge": true,
+      "liveText": "FieldConnection!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Query",
+      "field": "getPermissionFlags",
+      "refNamed": "PermissionFlag",
+      "sourceEdge": true,
+      "liveText": "[PermissionFlag!]!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Query",
+      "field": "getRole",
+      "refNamed": "Role",
+      "sourceEdge": true,
+      "liveText": "Role!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Query",
+      "field": "getRoles",
+      "refNamed": "Role",
+      "sourceEdge": true,
+      "liveText": "[Role!]!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Query",
+      "field": "navigationMenuItem",
+      "refNamed": "NavigationMenuItem",
+      "sourceEdge": true,
+      "liveText": "NavigationMenuItem",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Query",
+      "field": "validationRules",
+      "refNamed": "ValidationRule",
+      "sourceEdge": true,
+      "liveText": "[ValidationRule!]!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Query",
+      "field": "validationRulesReadingField",
+      "refNamed": "ValidationRule",
+      "sourceEdge": true,
+      "liveText": "[ValidationRule!]!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Query",
+      "field": "webhook",
+      "refNamed": "Webhook",
+      "sourceEdge": true,
+      "liveText": "Webhook",
+      "liveEdge": true,
+      "state": "CLOSED"
+    },
+    {
+      "rootType": "Query",
+      "field": "webhooks",
+      "refNamed": "Webhook",
+      "sourceEdge": true,
+      "liveText": "[Webhook!]!",
+      "liveEdge": true,
+      "state": "CLOSED"
+    }
+  ]
+}
