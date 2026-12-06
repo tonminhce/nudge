@@ -496,13 +496,22 @@ def main():
             anchor="rust/parity/coverage-census-2026-12-05/ui/node-scope-2026-12-06.json; "
                    "rust/tools/ui-parity-harness.mjs:57-64"))
     settle = Counter()
+    readies = Counter()
+    unstamped = 0
     for run in (PRIMARY, CONTROL):
         stat = status if run == PRIMARY else cstat
         for scen in SCEN:
+            sides = (stat.get(scen) or {}).get("sides") or {}
             for side in ("reference", "nudge"):
                 cap = ((load(run / f"{scen}-{side}.json") or {}).get("capture")) or {}
-                if cap.get("settleMs") is not None:
-                    settle[cap["settleMs"]] += 1
+                stamped = (sides.get(side) or {})
+                ms = stamped.get("settleMs", cap.get("settleMs"))
+                if ms is not None:
+                    settle[ms] += 1
+                else:
+                    unstamped += 1
+                ready = stamped.get("ready") or (load(run / f"{scen}-{side}.json") or {}).get("ready")
+                readies[ready or "unstamped"] += 1
     rows.append(dict(
         key="tier|settle-stamp", state="OPEN-EVIDENCE",
         note="one of the four candidate causes for the non-determinism - a missing wait for the app to settle - "
@@ -511,20 +520,35 @@ def main():
              "`settleMs: options.settleMs ?? 900` (:349) and the parseArgs block (:383-390) declares no "
              "`settleMs` option, so neither the scenario table nor the CLI can set it. Measured across the two "
              "tracked runs: " + ", ".join(f"{k} ms x{v}" for k, v in settle.most_common())
-             + " - every capture in the family used 900 ms. The 900 ms is not the whole wait budget and this row "
-               "does not claim it is: runScenario settles an unconditional 1200 ms per surface before capturing "
-               "(:330) and polls `scenario.ready` for up to 30 s when a scenario declares one (:332-335), so the "
-               "capture sits behind 2100 ms of waiting. No verdict above is shown to be corrupted by the inert "
+             + (" - every capture in the family used the same applied settle."
+                if len(settle) == 1 else
+                f" - {len(settle)} distinct applied settles, so the family was not captured under one wait.")
+               + " That reading is not the whole wait budget and this row does not claim it is: the source "
+                 "settles a fixed 1200 ms per surface before capturing "
+                 "(:330, a source constant - the artifact cannot show it, which is the gap this row holds open) "
+                 "and polls `scenario.ready` for up to 30 s when a scenario declares one (:332-335), so a "
+                 "capture sits behind its applied settle plus at least 1200 ms of waiting. No verdict above is shown to be corrupted by the inert "
                "field (the toast geometry is pinned by pausing the animations at currentTime 1500 rather than by "
                "the settle, and the reference re-mounts its body between 400 and 700 ms after a reload so the "
-               "wait clears it), but the artifacts stamp only the final 900 ms, so a row cannot show WHICH wait "
-               "carried it and a slower host would slip under the same flat default silently. Fix: thread "
-               "`settleMs` through parseArgs or delete the inert field, and stamp the per-surface settle "
-               "alongside it, then re-capture so each row states the waiting actually done",
+               "wait clears it). What the artifacts could not show was the wait itself: neither the applied "
+               "settle nor the readiness outcome reached `surface-status.json`, so a row could only quote the "
+               "source constant. The instrument stamps both now - measure-ui-parity.sh writes `settleMs` and "
+               "`ready` per side next to `bodyNodes`/`headNodes`, proven offline by re-deriving the status from "
+               "the tracked captures (the keys appear with their real readings: "
+               + ", ".join(f"{k} ms x{v}" for k, v in settle.most_common())
+               + "; ready " + ", ".join(f"{k} x{v}" for k, v in readies.most_common()) + "). The two waits it "
+               "still cannot show are the unconditional 1200 ms pre-settle and the 30 s readiness ceiling, which "
+               "live in the shared `ui-parity-scenarios.mjs` and need an ownership ruling before they can be "
+               "stamped, and the 2026-12-05 captures report the body/head census as `null` because they predate "
+               "those fields. The row therefore stays OPEN-EVIDENCE: it closes when a capture produced by the "
+               "stamped instrument shows the wait that carried it",
         reference="toast declares settleMs 250; every artifact stamps "
                   + str(settle.most_common(1)[0][0] if settle else "unset"),
-        port=f"{sum(settle.values())} side-stamps, {len(settle)} distinct value(s)",
-        anchor="rust/tools/ui-parity-scenarios.mjs:183,330,332-335,349,383-390"))
+        port=f"{sum(settle.values())} side-stamps, {len(settle)} distinct settle value(s), "
+             f"{len(readies)} readiness outcome(s)"
+             + (f", {unstamped} with no settle stamp" if unstamped else ""),
+        anchor="rust/tools/measure-ui-parity.sh:410-416; "
+               "rust/tools/ui-parity-scenarios.mjs:183,330,332-335,349,383-390"))
 
     for r in rows:
         r["id"] = rid(r["key"])
