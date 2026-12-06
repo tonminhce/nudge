@@ -1201,7 +1201,7 @@ def core_breadth_legs():
         frames.setdefault(leg, {})[side] = {
             "http": http, "errs": int(errs), "msgs": set(msgs),
             "truncated": len(msgs) != int(errs), "typeLookup": stamped.group(1) if stamped else None,
-            "anchor": f"rust/parity/metadata-op-extra-2026-12-04/{CORE_BREADTH.name}",
+            "anchor": f"{CORE_BREADTH.relative_to(REPO)}",
         }
 
     def pair(leg, plane, claim):
@@ -1213,14 +1213,14 @@ def core_breadth_legs():
                     "note": f"leg={leg} plane={plane.upper()}: only {'/'.join(sorted(f)) or 'no'} side is in the "
                             f"tracked capture, so {claim} is undecidable",
                     "reference": str(a and sorted(a["msgs"])), "port": str(b and sorted(b["msgs"])),
-                    "anchor": f"rust/parity/metadata-op-extra-2026-12-04/{CORE_BREADTH.name}"}
+                    "anchor": f"{CORE_BREADTH.relative_to(REPO)}"}
         if a["truncated"] or b["truncated"]:
             return {"key": key, "state": "CEILING",
                     "note": f"leg={leg} plane={plane.upper()}: a frame carries {a['errs'] if a['truncated'] else b['errs']} "
                             "stamped errors but fewer quoted messages survived the printed slice, so the message set "
                             "is not the frame's - the count would be a property of the printer",
                     "reference": str(sorted(a["msgs"])), "port": str(sorted(b["msgs"])),
-                    "anchor": f"rust/parity/metadata-op-extra-2026-12-04/{CORE_BREADTH.name}"}
+                    "anchor": f"{CORE_BREADTH.relative_to(REPO)}"}
         missing = sorted(a["msgs"] - b["msgs"])
         extra = sorted(b["msgs"] - a["msgs"])
         if not missing and not extra and a["http"] == b["http"]:
@@ -1228,7 +1228,7 @@ def core_breadth_legs():
                     "note": f"leg={leg} plane={plane.upper()}: both planes emit the same "
                             f"{a['errs']} validation message(s) at http {a['http']} - no breadth gap on this pair",
                     "reference": str(sorted(a["msgs"])), "port": str(sorted(b["msgs"])),
-                    "anchor": f"rust/parity/metadata-op-extra-2026-12-04/{CORE_BREADTH.name}"}
+                    "anchor": f"{CORE_BREADTH.relative_to(REPO)}"}
         return {"key": key, "state": "OPEN",
                 "note": f"leg={leg} plane={plane.upper()}: the reference emits "
                         f"{a['errs']} validation errors and the port {b['errs']}. The message the port is missing is "
@@ -1237,7 +1237,7 @@ def core_breadth_legs():
                         + " - a name the error-count rows could not carry, and the same omission on the "
                           f"{plane.upper()} plane means it is the validator, not the stub root",
                 "reference": str(sorted(a["msgs"])), "port": str(sorted(b["msgs"])),
-                "anchor": f"rust/parity/metadata-op-extra-2026-12-04/{CORE_BREADTH.name}"}
+                "anchor": f"{CORE_BREADTH.relative_to(REPO)}"}
 
     for leg, plane in (("vartype-nonsense", "core"), ("vartype-nonsense", "metadata"),
                        ("vartype-metadata-input", "core"), ("vartype-metadata-input", "metadata"),
@@ -1257,7 +1257,7 @@ def core_breadth_legs():
                                 f"from one side of the capture (ref={a and a['typeLookup']}, "
                                 f"port={b and b['typeLookup']}), so the leaked-registration alternative is unjudged",
                         "reference": str(a and a["typeLookup"]), "port": str(b and b["typeLookup"]),
-                        "anchor": f"rust/parity/metadata-op-extra-2026-12-04/{CORE_BREADTH.name}"})
+                        "anchor": f"{CORE_BREADTH.relative_to(REPO)}"})
             continue
         same = a["typeLookup"] == b["typeLookup"]
         if not same:
@@ -1274,7 +1274,7 @@ def core_breadth_legs():
                     "note": f"plane={plane.upper()}: `__type(name:\"RecordTargetInput\")` is `{a['typeLookup']}` on "
                             f"the reference and `{b['typeLookup']}` on the port - " + why,
                     "reference": a["typeLookup"], "port": b["typeLookup"],
-                    "anchor": f"rust/parity/metadata-op-extra-2026-12-04/{CORE_BREADTH.name}"})
+                    "anchor": f"{CORE_BREADTH.relative_to(REPO)}"})
     return out
 
 

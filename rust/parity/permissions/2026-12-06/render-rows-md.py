@@ -57,10 +57,36 @@ def main(argv):
             cell(r.get("reference", "—"), counters, rid, "reference", sys.stderr),
             cell(r.get("port", "—"), counters, rid, "port", sys.stderr),
             cell(r.get("anchor", "—"), counters, rid, "anchor", sys.stderr)))
-    dst.write_text("\n".join(out) + "\n", encoding="utf8")
+    # The region markers are what make this file fold-ready: `batch/fold.sh` splices a whole lane file between a
+    # `census-<slug>-rows` pair, and `check-ledger-grammar.py` only machine-checks rows that sit inside one. Rows
+    # outside every pair count as narrative, so a prose state cell there never reaches the published tally.
+    tally = {}
+    for r in order:
+        tally[str(r.get("state", "")).upper()] = tally.get(str(r.get("state", "")).upper(), 0) + 1
+    head = [
+        "# Permission block rows (`PR-*`)",
+        "",
+        "Scored by `rust/parity/permissions/emit-permission-rows.py` from the four-sided window under",
+        "`rust/parity/permissions/2026-12-06/`, sources: %s." % (", ".join(sources) or "no tracked source listed"),
+        "Every reference frame and every port frame in that window were",
+        "taken in the same run under a freshly minted token, and each leg is judged against the reference frame",
+        "captured off the SAME plane - the rows that previously compared a reference `/metadata` answer with a port",
+        "`/graphql` answer are re-derived here and their anchors moved off",
+        "`rust/parity/metadata-op-extra-2026-12-04/`.",
+        "",
+        "This region supersedes the `census-pr-rows` block in",
+        "`rust/parity/coverage-census-2026-12-05/ledger-rows.md`, which is generated from the stale 12-04 legs by",
+        "`rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py`. One id must live in one",
+        "region, so a fold that splices both publishes every `PR-*` twice and the tally counts them in both",
+        "directions.",
+        "",
+    ]
+    body = ["<!-- BEGIN census-pr-rows -->"] + out + ["<!-- END census-pr-rows -->"]
+    dst.write_text("\n".join(head) + "\n" + "\n".join(body) + "\n", encoding="utf8")
     widths = {len(line.split("|")) for line in out[2:]}
     print("ROWS=%d PIPE_FIXUPS=%d BAD_STATE=%d WIDTHS=%s" % (
         len(out) - 2, counters["pipes"], counters["bad_state"], sorted(widths)))
+    print("TALLY %s" % " ".join("%s=%d" % kv for kv in sorted(tally.items())))
     print("WROTE=%s" % dst)
     return 0
 

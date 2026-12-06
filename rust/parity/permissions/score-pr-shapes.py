@@ -18,8 +18,28 @@ F = DOC["frames"]
 SHAPE_LEGS = (
     "type-absence", "orc-shape", "orc-root", "rls-rule-shape", "rls-pred-shape",
     "rls-input-shape", "rls-result-shape", "roles-root", "flags-root", "core-type-count",
-    "unknown-subfield-roles", "rls-payload-valid",
+    "unknown-subfield-roles", "rls-payload-valid", "rls-group-shape", "workspace-member-shape",
+    "rls-rule-predicates-sub", "workflow-step-status-type",
 )
+
+PROJ_LEGS = ("schema-fields-proj", "schema-enum-proj")
+
+
+def score_projections():
+    """The __schema walk claim is a count, not a payload, so compare the counters the capture stored."""
+    for leg in PROJ_LEGS:
+        stored = F.get(leg) or {}
+        if not stored:
+            print("MISSING leg=%s" % leg)
+            continue
+        for plane, ref, port in (("metadata", "ref/metadata", "port/metadata"),
+                                 ("core", "ref/core", "port/core")):
+            r, p = stored.get(ref) or {}, stored.get(port) or {}
+            same = all(r.get(k) == p.get(k) for k in set(r) | set(p))
+            print("PROJ plane=%s %s ref=%s port=%s" % (
+                plane, "EQUAL" if same else "DIFF",
+                json.dumps(r, sort_keys=True), json.dumps(p, sort_keys=True)))
+
 
 
 def flatten(node, path=""):
@@ -74,3 +94,5 @@ for leg in SHAPE_LEGS:
                 print("   port-only %s=%s" % (k, dict(flatten(p)).get(k)))
             for k, a, b in mismatched[:8]:
                 print("   value %s ref=%s port=%s" % (k, a, b))
+
+score_projections()

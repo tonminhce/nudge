@@ -193,11 +193,23 @@ SHAPE_LEGS = [
     ("orc-root", "query{ objectRecordCounts { objectNamePlural totalCount } }", None),
     ("rls-rule-shape", 'query{ __type(name: "RowLevelPermissionRule") { name kind fields { name type { kind name ofType { kind name ofType { kind name } } } } } }', None),
     ("rls-pred-shape", 'query{ __type(name: "RowLevelPermissionPredicate") { name kind fields { name type { kind name ofType { kind name ofType { kind name } } } } } }', None),
+    # PR-102 names two more members of the same class: an enum leaf on the predicate group and four
+    # type-null fields on an unrelated type, so the fix is scored against both and not only the root.
+    ("rls-group-shape", 'query{ __type(name: "RowLevelPermissionPredicateGroup") { name kind fields { name type { kind name ofType { kind name } } } } }', None),
+    ("workspace-member-shape", 'query{ __type(name: "WorkspaceMember") { name kind fields { name type { kind name ofType { kind name } } } } }', None),
     ("rls-input-shape", 'query{ __type(name: "UpsertRowLevelPermissionRulesInput") { name kind inputFields { name type { kind name ofType { kind name ofType { kind name } } } } } }', None),
     ("rls-result-shape", 'query{ __type(name: "UpsertRowLevelPermissionRulesResult") { name kind fields { name type { kind name ofType { kind name ofType { kind name } } } } } }', None),
     ("roles-root", "query{ getRoles { id isDisabled } }", None),
     ("flags-root", "query{ getPermissionFlags { id key } }", None),
     ("unknown-subfield-roles", "query{ getRoles { notAFieldAtAll } }", None),
+    # PR-90's exact selection: the reference declares no `predicates` inside RowLevelPermissionRule,
+    # so the question is whether the port refuses it once the payload parent is registered.
+    ("rls-rule-predicates-sub",
+     "mutation UpsertRules($input: UpsertRowLevelPermissionRulesInput!) { upsertRowLevelPermissionRules(input: $input) { rules { predicates { id } } } }",
+     RLS_VARS),
+    # PR-115: the workflow step status label set is not public on either side. One leg keeps that
+    # ceiling two-sided instead of quoting a stale window.
+    ("workflow-step-status-type", 'query{ __type(name: "WorkflowStepStatus") { name kind enumValues { name } } }', None),
     # A mutation whose roleId exists nowhere: the write is refused by construction, so the read-only
     # reference keeps its rows while the payload-subfield question is still answered.
     ("rls-payload-subfield",
@@ -218,6 +230,14 @@ SHAPE_LEGS = [
     ("unknown-subfield-type", 'query{ __type(name: "RowLevelPermissionRule") { notAFieldAtAll } }', None),
     ("core-type-count", 'query{ __schema { types { name } } }', None),
 ]
+
+# PR-101 claims the __schema WALK (not the per-type path) answers fields:null for every OBJECT type and
+# labels for no ENUM. That is only decidable by counting the projection, so it gets its own legs.
+PROJECTION_LEGS = [
+    ("schema-fields-proj", 'query{ __schema { types { name kind fields { name } } } }'),
+    ("schema-enum-proj", 'query{ __schema { types { name kind enumValues { name } } } }'),
+]
+
 
 # PR-100's claim is that a root with no (root, type) entry in ROOT_FIELDS never gets a parent type to
 # refuse a payload subfield against. These are roots taken from the published name list plus two that
@@ -334,6 +354,34 @@ def main():
 
     for root, leaf in UNVALIDATED_PROBES:
         run("unvalidated-%s" % root, "query{ %s { notAFieldAtAll %s } }" % (root, leaf), {}, plane_sides["all"])
+
+    for leg, query in PROJECTION_LEGS:
+        for label, base, path, key, origin in plane_sides["all"]:
+            token = json.load(open(key))
+            status, raw = ask(base, path, query, token, origin)
+            types = ((doc_of(raw).get("data") or {}).get("__schema") or {}).get("types") or []
+            objs = [t for t in types if t.get("kind") == "OBJECT"]
+            enums = [t for t in types if t.get("kind") == "ENUM"]
+            if "fields" in query:
+                populated = [t for t in objs if isinstance(t.get("fields"), list)]
+                total = sum(len(t.get("fields") or []) for t in objs)
+                verdict = "PROJ leg=%s side=%s http=%d types=%d objects=%d obj_with_fields=%d fields_total=%d" % (
+                    leg, label, status, len(types), len(objs), len(populated), total)
+                frames.setdefault(leg, {})[label] = {
+                    "types": len(types), "objects": len(objs),
+                    "obj_with_fields": len(populated), "fields_total": total,
+                }
+            else:
+                with_labels = [t for t in enums if isinstance(t.get("enumValues"), list)]
+                total = sum(len(t.get("enumValues") or []) for t in enums)
+                verdict = "PROJ leg=%s side=%s http=%d enums=%d enums_with_labels=%d labels_total=%d" % (
+                    leg, label, len(enums), len(with_labels), total)
+                frames.setdefault(leg, {})[label] = {
+                    "enums": len(enums), "enums_with_labels": len(with_labels),
+                    "labels_total": total,
+                }
+            log_lines.append(verdict)
+            print(verdict)
 
     census("after")
 
