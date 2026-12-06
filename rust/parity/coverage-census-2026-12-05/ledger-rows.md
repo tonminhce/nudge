@@ -2186,6 +2186,37 @@ and this file cites `FU-17` and `FU-3b` by name in `CC-6`/`CC-8`), so the three 
 of the pre-`FU` numbering. Re-keying or dropping them is front-ui's edit in front-ui's file; it is recorded here
 because the batch is what publishes the collision, and this lane does not write `rust/UI_PARITY.md`.
 
+### The re-splice hypothesis, tested rather than asserted (2026-12-06, this pass)
+
+"Fourteen move on the next fold" was a claim about a splice that had not run. It was checked by doing the splice
+in memory - take the published `rust/UI_PARITY.md`, replace the `GENERATED coverage-census-rows` span (659 lines)
+with this file's current 2548 lines, and re-count with the same rules `check-ledger-grammar.py` uses:
+
+```
+published UI_PARITY:      inside_generated_rows=49  bad_state=19  dup_ids=['CC-11','CC-12','CC-13','CC-18']
+simulated re-splice:      inside_generated_rows=321 bad_state=5   dup_ids=['CC-11','CC-12','CC-13']
+```
+
+So the fold moves 14 of the 19 bad state cells and clears the `CC-18` collision, and it raises the block's counted
+rows from 49 to 321. It does not touch the other five, and those five are not this file's: three are front-ui's
+`CC-11`/`CC-12`/`CC-13` rows (above), and two belong to a block that has **no lane source at all**.
+
+`CO-3` (`rust/UI_PARITY.md:10473`, state cell `WITHDRAWN`) and `CO-4` (`:10474`, `CLOSED (premise corrected)`) sit
+inside `GENERATED coordinator-rows`, and `grep -rl '^| CO-' rust/parity/` finds no file in the repo that produces
+them. `fold.sh` splices `coverage-census-rows` and `front-ui-rows` only, so that block was written straight into
+`rust/UI_PARITY.md` - which means it survives every fold unchanged, and it is the one region where a stale verdict
+cannot be cleared by re-measuring anything. Two edits fix it at the place it was authored: `WITHDRAWN` is not a
+state in this grammar (the vocabulary is `OPEN`, `OPEN-<UPPER>`, `CLOSED`, `CEILING`), and `CO-4`'s parenthetical
+belongs in the claim column with `CLOSED` alone in the state cell. Both are the coordinator's rows, so they are
+reported here with line anchors rather than edited from this lane.
+
+**One caution for whoever re-splices:** the simulation was run against this file on `19ce8bd0`, and the count
+`inside_generated_rows=321` is what the published block will show afterwards. If a fold lands a source file whose
+rows use ids this block already carries, the dup count moves with it - `dups` is computed across ALL generated
+regions, so a lane minting a `CC-` id for a new claim creates a published duplicate even though both source files
+are clean on their own.
+
+
 ## The DB family — the backend plane, scored offline from the tracked `backend/` captures
 
 Everything below is computed from files already in the repo (`cc-*.txt`, `cc-*.json`, `union-census.json`,
