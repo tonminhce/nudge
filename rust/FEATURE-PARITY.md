@@ -8147,3 +8147,32 @@ Two more corrections landed in the same pass:
   workspace crates and `debug = 0` for the dependencies, and `rust/tools/reclaim-build-cache.sh`
   (called at the end of every publish) reclaims a folded lane's cache only when no process holds it
   and nothing was written into it for 180 minutes.
+
+### The objective is now auditable clause by clause
+
+`rust/tools/objective-audit.py` now maps every clause the objective NAMES to the rows that score it,
+and refuses to call the objective auditable while a clause has no row at all. On the published tree:
+
+    scored rows=341  open=180
+    open per family: CC 22, CO 1, DT 10, FO 14, FU 17, KS 31, MO 15, PR 36, UI 15, WF 19
+
+    SCORED  REST routes + error contract            SCORED  cell renderers
+    SCORED  GraphQL operations                      SCORED  filter / sort UI
+    SCORED  permission rules                        SCORED  keyboard shortcuts
+    SCORED  migrations                              SCORED  focus flow
+    SCORED  webhooks / events / job queue           SCORED  animation: transition / duration / easing
+    SCORED  workflow: 23 action types               SCORED  icons: colour + behavioural state
+    SCORED  workflow: trigger kinds                 SCORED  app behaviour: modal / toast / panel / menu / drag
+    SCORED  workflow: Handlebars variables          SCORED  frontend pages / panels / settings
+    SCORED  AI agents / skills / MCP
+
+Two fixes made that table honest rather than flattering. The first version searched ONE cell of a row
+(the divergence cell) and reported "GraphQL operations" and "cell renderers" as UNSCORED — a matcher
+artefact, not a gap: those clauses ARE scored, by rows that carry the keyword in another cell. The
+matcher now searches the whole row. The second fix is the `FU` prefix in the id pattern, without which
+the front-ui tier scored ZERO rows: it printed in the ledger and never entered the count, so the open
+count was understated (310/163 instead of 341/180).
+
+The verdict is still NOT COMPLETE: 180 rows are open, and every one of them now belongs to a lane with
+one owner. The clause table is the completion audit's backbone — a clause with no row cannot be
+called done, and a row with no clause cannot be closed in isolation.
