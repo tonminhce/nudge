@@ -32,21 +32,32 @@ literal — so a `//` inside a GraphQL document string stays data.
 
 ## Measured, pre-patch script beside post-patch script
 
-Reproduce: `/tmp/dt-parser-ab.py` (control) and `/tmp/dt-parser-bite.py` (bite leg). The pre-patch
-script is `git show HEAD:rust/tools/api-surface-diff.py`, the four input trees are read through
-`PORT_SELECTION_RS`, no tracked file is edited for the flip.
+Reproduce: `rust/parity/dto-field-parity/tools/dt-parser-ab.py` (the three real trees plus a negative
+control) and `rust/parity/dto-field-parity/tools/dt-parser-bite.py` (the exact comment). Both scripts
+resolve the repo from their own location and take the pre-patch differ from
+`git show a0ab0b9d:rust/tools/api-surface-diff.py` — the lane commit before the fix, so the pair still
+runs after the fold, when `HEAD` carries the patched version. The input trees are read through
+`PORT_SELECTION_RS`; no tracked file is edited for the flip. Both were re-run from their committed
+paths at 20:08 local (13:08Z) on 2026-12-06 and reproduced the table below line for line.
 
 | input tree | old `ops` | new `ops` | old `rootFieldNames` | new `rootFieldNames` | phantom |
 | --- | --- | --- | --- | --- | --- |
 | `origin/main` selection.rs | 477 | 477 | 411 | 411 | absent both |
 | lane HEAD | 477 | 477 | 413 | 413 | absent both |
 | worktree (comment removed) | 477 | 477 | 413 | 413 | absent both |
-| worktree + the exact comment re-added | **478** | **477** | **414** | **413** | `declared … :4503` → gone |
+| worktree + a one-line comment with the same quoted text | 477 | 477 | 413 | 413 | absent both |
+| worktree + the exact comment re-added (bite leg) | **478** | **477** | **414** | **413** | `declared … :4503` → gone |
 
-`rootTypeLines` reads 477 under both versions on all four inputs, and every other table count matched
-exactly on the three comment-free trees (`argSpecNames=472`, `typeRegistry=263`, `objectFieldTypes=150`,
-`enumValues=110`, `inputTypes=225`, `dispatch=152` on `origin/main`), so the patch is not a re-baseline:
-it changes the reading only for a tree that carries the hazard.
+The fourth row is the negative control and it narrows the hazard: a `//` line inside the table is
+harmless unless the comment carries a parenthesised group at tuple depth holding two quoted literals —
+which is what the second line of the real comment did.
+
+`rootTypeLines` is unaffected by the comment — it reads 477 under both versions on the lane tree and on
+the re-commented copy (469 on `origin/main`, its own pre-fold value) — and every other table count
+matched exactly on the three comment-free trees apart from the lane's own `objectFieldTypes` additions
+(150 on `origin/main`, 152 on the lane tree; `argSpecNames=472`, `typeRegistry=263`, `enumValues=110`,
+`inputTypes=225`, `dispatch=152` identical on both), so the patch is not a re-baseline: it changes the
+reading only for a tree that carries the hazard.
 
 ## Structural count of the table, with the bite proof
 
@@ -64,6 +75,7 @@ carried the pre-fold 469, and DT-19's method row, are keyed on this reading.
 ## Rule for this lane
 
 A parsed const block is not a place for prose with quoted literals; the tables are read by an
-instrument, and the instrument is now comment-blind-corrected so it cannot be fooled again. Scratch
-copies under `/tmp/dt-selection-flip`, `/tmp/dt-ops-probe`, `/tmp/dt-parser-ab` were removed in this
-session after the numbers above were captured.
+instrument, and the instrument is now comment-blind-corrected so it cannot be fooled again. The two
+scripts above are committed under `rust/parity/dto-field-parity/tools/` so this stays reproducible;
+the scratch trees under `/tmp/dt-selection-flip`, `/tmp/dt-ops-probe` and the working copies under
+`/tmp/dt-parser-ab` were removed after their numbers were captured.

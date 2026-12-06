@@ -173,14 +173,14 @@ What a replay cannot settle, and therefore what is still owed before DT-4/DT-21 
 served plane. The source parse says the eight roots now name `String`/`Boolean`; the running server
 has to answer `__type(name:"Mutation")` with `NON_NULL` over a `SCALAR` leaf for the same eight, and
 the same invented subfield has to come back rejected on both planes with the reference's own message
-shape. `/tmp/dt-remeasure.py` does exactly that pair of reads and writes
+shape. `rust/parity/dto-field-parity/tools/dt-remeasure.py` does exactly that pair of reads and writes
 `rust/parity/dto-field-parity/dt4-dt21-live-2026-12-06.json`; it refuses to write when either plane
 answers an error frame.
 
 ## 8. The reference half, captured live (2026-12-06, 19:34Z)
 
 `rust/parity/dto-field-parity/reference-two-sided-2026-12-06.json`, written by
-`/tmp/dt-ref-capture.py` against the running `twenty-ref` with a lane-minted token
+`rust/parity/dto-field-parity/tools/dt-ref-capture.py` against the running `twenty-ref` with a lane-minted token
 (`rust/tools/mint-reference-token.py` → `/tmp/ref-token-dto.json`). The script aborts unless the
 liveness read answers countably first, because an expired token returns HTTP 200 over an
 `UNAUTHENTICATED` frame and every selector below would match nothing at rc 0. Liveness:
@@ -235,13 +235,14 @@ Coordination note: `selection.rs` gained edits at 19:37:59 from a second writer 
 than reverted, but it is recorded here so the fold does not read it as unexplained drift.
 
 Still owed after this section: the port half of the same questions (boot the rebuilt bin on 3078,
-`rust/tools/dto-field-parity-token.py`, `/tmp/dt-remeasure.py` — its `pinLegs` block now asks all six
+`rust/tools/dto-field-parity-token.py`, `rust/parity/dto-field-parity/tools/dt-remeasure.py` — its `pinLegs` block now asks all six
 reference legs above against the running port), and the filtered unit-leg verdict for the tree as it
 now stands.
 
 ## 9. The docker VM died mid-leg — what it blocks, what it does not (12:42:39Z onward)
 
-Evidence, captured in `/tmp/dt-docker-recovery.log`: `docker ps -a` answers `Error response from daemon:
+Evidence, transcribed below (the `/tmp/dt-docker-recovery.log` it was captured to is session scratch and
+is gone): `docker ps -a` answers `Error response from daemon:
 Docker Desktop is unable to start`, `docker info` gets HTTP 500 on the socket, and the listeners on
 `5432` (infra-db-1), `6379` (infra-redis-1) and `3001` (twenty-ref) are all zero while the
 `com.docker.backend` processes stay alive — the app is up, its VM is not. The AGENTS.md recovery
@@ -253,11 +254,13 @@ against that same Postgres.
 What the outage costs this lane:
 
 - every served read is dead. The lane server (`:3078`, pid 44336, this branch's binary) is still bound,
-  but `/tmp/dt-probe-3078.py` shows all six legs - including the pure `__type(name:"Mutation")`
+  but `rust/parity/dto-field-parity/tools/dt-served-legs.py` shows all six legs - including the pure
+  `__type(name:"Mutation")`
   introspection - answering `INTERNAL_SERVER_ERROR` / `pool timed out while waiting for an open
   connection`. So the port half of DT-4 and DT-21 is uncapturable, both rows stay OPEN, and DT-21's
   19:52 `DT21_EQUAL=8/8` reading stays quoted as uncaptured rather than becoming a closure.
-- a cold boot on a fresh lane port fails the same way (`/tmp/dt-server-3102.log`), so `nudge_ui_parity`
+- a cold boot on a fresh lane port fails the same way (boot script now
+  `rust/parity/dto-field-parity/tools/dt-boot-3102.sh`; its `/tmp` log is session scratch), so `nudge_ui_parity`
   is unreachable too. The port variable name is settled meanwhile: it is `NODE_PORT`, read by
   `nudge_core::Config::from_env` at `rust/crates/core/src/config.rs:75` - the server crate never sees
   that literal, which is why a server-crate grep for it comes up empty.
@@ -311,7 +314,9 @@ test result: ok. 123 passed; 0 failed; 0 ignored; 0 measured; 2656 filtered out;
 
 `touch` on `selection.rs` forced the crate to recompile, so the verdict belongs to this source and not
 to a leftover binary; `-j 1` into `CARGO_TARGET_DIR=/tmp/nudge-target-dto-field-parity`, `rust/target`
-untouched, no `test-workspace.sh`, no database touched. Log: `/tmp/dt-unit-leg-forced.log`.
+untouched, no `test-workspace.sh`, no database touched. The leg is
+`rust/parity/dto-field-parity/tools/dt-unit-leg.sh`; the `/tmp` log holding the excerpt above is session
+scratch, so the script is the durable half.
 
 What that does and does not settle: it covers the two new `ROOT_FIELDS` rows, the pin whose expected set
 went from `vec!["getRoles"]` to empty at `:19214`, and the `is_validated_root` gate pin at `:19851`. It
@@ -322,8 +327,33 @@ mine. The pin's sensitivity is therefore argued from its shape (literal expected
 through `ROOT_TYPE_TEXTS`) and recorded as unflipped in DT-21.
 
 The owed sequence once the VM is back: `docker start infra-db-1 infra-redis-1 twenty-ref` → confirm
-`5432`/`6379`/`3001` → `sh /tmp/dt-boot-3102.sh` → mint the port token
+`5432`/`6379`/`3001` → `sh rust/parity/dto-field-parity/tools/dt-boot-3102.sh` → mint the port token
 (`rust/tools/dto-field-parity-token.py --origin http://127.0.0.1:3102`) and re-mint + probe the
-reference token → `PORT_ORIGIN=http://127.0.0.1:3102 /tmp/dt-remeasure.py` → filtered
+reference token → `PORT_ORIGIN=http://127.0.0.1:3102 python3 rust/parity/dto-field-parity/tools/dt-remeasure.py` → filtered
 `cargo test -p nudge-server metadata::api::selection::tests` at `-j 1` → then DT-4 and DT-21 can be
 restated, and the reference artifact re-captured rather than transcribed.
+
+## 11. The reproducers are in the repo now, and the outage is re-verified
+
+Every script section 9 and section 10 leaned on is committed under `rust/parity/dto-field-parity/tools/`
+and resolves the repo from its own location, so it survives the worktree:
+
+| script | what it proves |
+| --- | --- |
+| `dt-parser-ab.py` | the pre/post-patch differ over four input trees (control) |
+| `dt-parser-bite.py` | the exact comment re-added: `OPS 478 -> 477`, `RF 414 -> 413`, phantom `:4503` gone |
+| `dt-unit-leg.sh` | the filtered `metadata::api::selection::tests` leg on a forced rebuild |
+| `dt-boot-3102.sh` | boots this branch's bin on a lane port against `nudge_ui_parity` |
+| `dt-served-legs.py` | the eight DT-21 roots plus the five DT-4 legs, served, one document at a time |
+| `dt-ref-capture.py` | the reference half, gated on a live countable liveness read |
+| `dt-remeasure.py` | the two-sided pair, refusing to write when either plane errors |
+
+Re-running the two parsers from those paths at 20:08 local (13:08Z) reproduced every number in
+`parser-comment-blindness-2026-12-06.md`, including `rootTypeLines=469` on `origin/main` against 477 on the
+lane tree, and the new negative control: a one-line `//` carrying the same quoted text fools neither
+version - the misread needs the parenthesised group at tuple depth.
+
+`dt-served-legs.py` re-run at 20:12 local (13:12Z) still returns
+`MUTATION_TYPE_STATUS=200 fields_returned=0` with `pool timed out while waiting for an open connection`,
+so the VM had not come back when this lane pushed. The rows stay as filed: DT-4 and DT-21 OPEN with their
+served legs owed, and nothing in either row claims a two-sided number that was not captured.
