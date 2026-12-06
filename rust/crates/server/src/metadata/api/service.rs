@@ -2421,8 +2421,23 @@ pub fn carrier_denial_carries_null_data(code: &'static str) -> bool {
     )
 }
 
+/// Every `recordPermissions` refusal the reference was observed raising propagates null to the top
+/// level, so the frame carries `"data": null` at http 200 whatever its code: `UNAUTHENTICATED` for a
+/// missing token, `BAD_USER_INPUT` for the 100-target cap and `INTERNAL_SERVER_ERROR` for an inline
+/// literal the `UUID` scalar rejects. The pre-execution variable coercions carry no `data` key, and
+/// those never reach this predicate because they short-circuit in the gate.
+///
+/// Measured frames: `rust/parity/meta-converge-2/record-permissions-2026-12-06/ref-frames.json`.
+pub fn record_permission_null_data_root(name: &str) -> bool {
+    name == "recordPermissions"
+}
+
 pub fn guard_denial_carries_null_data(operation_name: &str, code: &'static str) -> bool {
     if carrier_null_data_root(operation_name) && carrier_denial_carries_null_data(code) {
+        return true;
+    }
+
+    if record_permission_null_data_root(operation_name) {
         return true;
     }
 

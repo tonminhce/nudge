@@ -4016,6 +4016,7 @@ pub async fn record_permissions(
         return Err(GraphQlError::user_input("Too many permission targets"));
     }
     let mut target_keys = HashSet::new();
+    let mut object_rank = HashMap::<Uuid, usize>::new();
     let mut targets_by_object = BTreeMap::<Uuid, Vec<Uuid>>::new();
     let mut targets_in_order = Vec::new();
     for target in targets {
@@ -4030,6 +4031,8 @@ pub async fn record_permissions(
             .and_then(|id| Uuid::parse_str(id).ok())
             .ok_or_else(|| GraphQlError::user_input("recordId must be a UUID"))?;
         if target_keys.insert((object_metadata_id, record_id)) {
+            let rank = object_rank.len();
+            object_rank.entry(object_metadata_id).or_insert(rank);
             targets_by_object
                 .entry(object_metadata_id)
                 .or_default()
@@ -4037,6 +4040,12 @@ pub async fn record_permissions(
             targets_in_order.push((object_metadata_id, record_id));
         }
     }
+    targets_in_order.sort_by_key(|(object_metadata_id, _)| {
+        object_rank
+            .get(object_metadata_id)
+            .copied()
+            .unwrap_or_default()
+    });
     if targets_in_order.is_empty() {
         return Ok(Value::Array(Vec::new()));
     }

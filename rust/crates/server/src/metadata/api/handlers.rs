@@ -289,6 +289,7 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
             generate_two_factor_recovery_code_root(ctx).await
         }
         "findWorkspaceInvitations" if ctx.is_query => find_workspace_invitations_root(ctx).await,
+        "recordPermissions" if ctx.is_query => record_permissions_root(ctx).await,
         "activateWorkspace" if !ctx.is_query => activate_workspace_root(ctx).await,
         "impersonate" if !ctx.is_query => impersonate_root(ctx).await,
         "stopImpersonation" if !ctx.is_query => stop_impersonation_root(ctx).await,
@@ -2583,6 +2584,55 @@ fn carrier_principal(
         .map_err(|error| auth_graphql_error(&error))?;
 
     Ok((auth, user_id, workspace_id))
+}
+
+async fn record_permissions_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?.clone();
+    record_permission_target_form(ctx.selection.argument("targets"))?;
+    let maps = super::service::load_flat_maps(ctx.state, ctx.workspace_id).await?;
+    let schema = crate::query::entry::schema::WorkspaceSchema::build(&maps);
+
+    crate::query::entry::graphql::record_permissions(
+        ctx.state,
+        ctx.workspace_id,
+        &schema,
+        &maps,
+        &auth,
+        ctx.selection,
+    )
+    .await
+    .map_err(record_permission_refusal)
+}
+
+/// The reference rejects an inline `UUID` literal while the field is being resolved, so the refusal
+/// answers http 200 as `INTERNAL_SERVER_ERROR` without the `value` extension that the pre-execution
+/// variable refusal carries, and it reports only the first bad target because the scalar raises rather
+/// than accumulating.
+fn record_permission_target_form(targets: Option<&Value>) -> Result<(), GraphQlError> {
+    let Some(targets) = targets.and_then(Value::as_array) else {
+        return Ok(());
+    };
+
+    for target in targets {
+        for key in ["objectMetadataId", "recordId"] {
+            if let Some(raw) = target.get(key).and_then(Value::as_str) {
+                if !super::selection::is_canonical_uuid(raw) {
+                    return Err(GraphQlError::internal(format!("Invalid UUID: '{raw}'"))
+                        .with_user_friendly_message("An error occurred."));
+                }
+            }
+        }
+    }
+
+    Ok(())
+}
+
+fn record_permission_refusal(error: GraphQlError) -> GraphQlError {
+    if error.code == super::errors::BAD_USER_INPUT {
+        return error.with_user_friendly_message("An error occurred.");
+    }
+
+    error
 }
 
 async fn verify_two_factor_method_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -7393,6 +7443,34 @@ mod tests {
         dispatch(&ctx).await
     }
 
+    async fn dispatch_variables_root(
+        fx: &crate::metadata::api::test_support::Fixture,
+        query: &str,
+        variables: Value,
+    ) -> ResponsePayload {
+        let request = parse_request(GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: Some(variables),
+            extensions: None,
+        })
+        .expect("parsing the record-permissions operation");
+        let selected = select_operation(&request).expect("selecting the record-permissions root");
+        let ctx = OperationContext {
+            state: &fx.state,
+            workspace_id: fx.workspace_id,
+            auth: Some(&fx.auth),
+            selection: &selected.field,
+            variables: &request.variables,
+            is_query: matches!(
+                selected.kind,
+                crate::metadata::api::graphql::OperationKind::Query
+            ),
+        };
+
+        dispatch(&ctx).await
+    }
+
     fn served_validation_payload(query: &str) -> Value {
         let selected = selected_root(query);
         let outcome = crate::metadata::api::selection::validate(
@@ -11637,5 +11715,188 @@ mod tests {
             "the reference's descriptor for {document}: {:?}",
             error.extensions
         );
+    }
+
+    fn record_permission_frames(targets: Value) -> Vec<(String, String, Value, bool)> {
+        let error = super::record_permission_target_form(Some(&targets))
+            .expect_err("the target list carries a value the reference scalar refuses");
+
+        vec![(
+            error.code.to_string(),
+            error.message.clone(),
+            (*error.extensions).clone(),
+            error.locations.is_some(),
+        )]
+    }
+    #[test]
+    fn an_inline_record_permissions_target_refuses_in_the_resolver_phase() {
+        let object = "11111111-1111-4111-8111-111111111111";
+        let record = "33333333-3333-4333-8333-333333333333";
+
+        assert_eq!(
+            record_permission_frames(json!([
+                { "objectMetadataId": "not-a-uuid", "recordId": object }
+            ])),
+            vec![(
+                "INTERNAL_SERVER_ERROR".to_string(),
+                "Invalid UUID: 'not-a-uuid'".to_string(),
+                json!({ "userFriendlyMessage": "An error occurred." }),
+                false,
+            )],
+            "the reference raises inside execution, so the frame has no `value` and no location"
+        );
+        assert_eq!(
+            record_permission_frames(json!([
+                { "objectMetadataId": object, "recordId": "the-record" },
+                { "objectMetadataId": "the-object", "recordId": record }
+            ])),
+            vec![(
+                "INTERNAL_SERVER_ERROR".to_string(),
+                "Invalid UUID: 'the-record'".to_string(),
+                json!({ "userFriendlyMessage": "An error occurred." }),
+                false,
+            )],
+            "the scalar raises on the first bad value, so the second target is never reported"
+        );
+
+        for accepted in [
+            object,
+            &object.to_uppercase(),
+            "00000000-0000-0000-0000-000000000000",
+        ] {
+            super::record_permission_target_form(Some(&json!([
+                { "objectMetadataId": accepted, "recordId": record }
+            ])))
+            .unwrap_or_else(|error| {
+                panic!("{accepted} is a spelling the reference's scalar accepts, got {error:?}")
+            });
+        }
+
+        for tolerated in [
+            Value::Null,
+            json!({}),
+            json!([]),
+            json!([{ "objectMetadataId": object }]),
+            json!([{ "objectMetadataId": object, "recordId": record }]),
+        ] {
+            super::record_permission_target_form(Some(&tolerated)).unwrap_or_else(|error| {
+                panic!("{tolerated} is refused by the resolver's own guards, not here: {error:?}")
+            });
+        }
+    }
+
+    #[test]
+    fn the_record_permissions_cap_refusal_keeps_the_reference_descriptor() {
+        assert_eq!(
+            super::record_permission_refusal(super::GraphQlError::user_input(
+                "Too many permission targets",
+            ))
+            .extensions
+            .clone()
+            .to_string(),
+            json!({ "userFriendlyMessage": "An error occurred." }).to_string(),
+            "the reference adds the friendly descriptor to its BAD_USER_INPUT refusal"
+        );
+
+        let untouched = super::record_permission_refusal(super::GraphQlError::forbidden(
+            "User authentication required",
+        ));
+        assert_eq!(untouched.code, "FORBIDDEN");
+        assert_eq!(*untouched.extensions, json!({}));
+    }
+
+    #[tokio::test]
+    async fn the_metadata_record_permissions_root_resolves_each_target_the_reference_groups() {
+        let Some(fx) = crate::metadata::api::test_support::fixture().await else {
+            return;
+        };
+
+        let object_a = "11111111-1111-4111-8111-111111111111";
+        let object_b = "22222222-2222-4222-8222-222222222222";
+        let record_1 = "33333333-3333-4333-8333-333333333333";
+        let record_2 = "44444444-4444-4444-8444-444444444444";
+        let record_3 = "55555555-5555-4555-8555-555555555555";
+        let document = "query RecordPermissions($targets: [RecordTargetInput!]!) { recordPermissions(targets: $targets) { objectMetadataId recordId permissions { canRead canUpdate canDelete canSoftDelete } } }";
+        let target =
+            |object: &str, record: &str| json!({ "objectMetadataId": object, "recordId": record });
+
+        let payload = dispatch_variables_root(
+            &fx,
+            document,
+            json!({
+                "targets": [
+                    target(object_a, record_1),
+                    target(object_b, record_2),
+                    target(object_a, record_3),
+                    target(object_b, record_1),
+                    target(object_a, record_1)
+                ]
+            }),
+        )
+        .await;
+        assert!(payload.errors.is_empty(), "{:?}", payload.errors);
+        assert_eq!(
+            payload.data.expect("the reference answers a list per target")["recordPermissions"],
+            json!([
+                { "objectMetadataId": object_a, "recordId": record_1,
+                  "permissions": { "canRead": false, "canUpdate": false, "canDelete": false, "canSoftDelete": false } },
+                { "objectMetadataId": object_a, "recordId": record_3,
+                  "permissions": { "canRead": false, "canUpdate": false, "canDelete": false, "canSoftDelete": false } },
+                { "objectMetadataId": object_b, "recordId": record_2,
+                  "permissions": { "canRead": false, "canUpdate": false, "canDelete": false, "canSoftDelete": false } },
+                { "objectMetadataId": object_b, "recordId": record_1,
+                  "permissions": { "canRead": false, "canUpdate": false, "canDelete": false, "canSoftDelete": false } },
+            ]),
+            "the reference groups the entries by object in first-appearance order and answers one all-false entry per target"
+        );
+
+        let payload = dispatch_variables_root(&fx, document, json!({ "targets": [] })).await;
+        assert!(payload.errors.is_empty(), "{:?}", payload.errors);
+        assert_eq!(
+            payload
+                .data
+                .expect("an empty target list answers an empty list"),
+            json!({ "recordPermissions": [] })
+        );
+
+        let over_limit: Vec<Value> = (0..101)
+            .map(|index| {
+                target(
+                    object_a,
+                    &format!("{index:08x}-1111-4111-8111-111111111111"),
+                )
+            })
+            .collect();
+        let payload =
+            dispatch_variables_root(&fx, document, json!({ "targets": over_limit })).await;
+        assert_eq!(payload.data, Some(Value::Null));
+        let error = payload.errors.first().expect("the cap refuses");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("BAD_USER_INPUT", "Too many permission targets")
+        );
+        assert_eq!(
+            *error.extensions,
+            json!({ "userFriendlyMessage": "An error occurred." })
+        );
+
+        let inline = "query{ recordPermissions(targets: [{objectMetadataId: \"not-a-uuid\", recordId: \"not-a-uuid\"}]) { objectMetadataId recordId permissions { canRead canUpdate canDelete canSoftDelete } } }";
+        let payload = dispatch_variables_root(&fx, inline, json!({})).await;
+        assert_eq!(payload.data, Some(Value::Null));
+        let error = payload.errors.first().expect("the scalar refuses");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("INTERNAL_SERVER_ERROR", "Invalid UUID: 'not-a-uuid'"),
+            "the served inline frame must match the reference's execution-phase refusal"
+        );
+
+        let payload = dispatch_auth_root(&fx.state, fx.workspace_id, None, inline).await;
+        assert_eq!(payload.data, Some(Value::Null));
+        let error = payload
+            .errors
+            .first()
+            .expect("an anonymous call refuses the same way the reference does");
+        assert_eq!(error.code, "UNAUTHENTICATED");
+        assert_eq!(error.extensions["subCode"], json!("UNAUTHENTICATED"));
     }
 }

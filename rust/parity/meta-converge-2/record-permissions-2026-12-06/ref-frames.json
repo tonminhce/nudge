@@ -1,0 +1,1523 @@
+{
+  "captured_at": "2026-12-06",
+  "legs": {
+    "cap-and-metadata-roots": {
+      "cap-101": {
+        "frame": {
+          "data": null,
+          "errors": [
+            {
+              "extensions": {
+                "code": "BAD_USER_INPUT",
+                "userFriendlyMessage": "An error occurred."
+              },
+              "message": "Too many permission targets"
+            }
+          ]
+        },
+        "http": "200"
+      },
+      "objects-singular": {
+        "frame": {
+          "data": {
+            "objects": {
+              "edges": [
+                {
+                  "node": {
+                    "id": "fd6d81f2-32a9-4684-894d-e61e3293a37b",
+                    "nameSingular": "timelineActivity"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "e7a37dae-f54e-4418-af21-139020b5de4d",
+                    "nameSingular": "calendarEvent"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "e1ae31ba-e2df-4577-926d-b4971e27d063",
+                    "nameSingular": "messageChannelMessageAssociationMessageFolder"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "d8c7df1f-bf3a-4d21-bd2b-5147afee9260",
+                    "nameSingular": "agentMessageReaction"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "d52c1b41-dc6c-4e0c-8b46-45be78fd5c64",
+                    "nameSingular": "calendarChannelEventAssociation"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "cdfa4b92-b480-47ed-8f88-aba4427319ec",
+                    "nameSingular": "attachment"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "ccb5ffef-220a-459a-bc6e-acd1515ec8b2",
+                    "nameSingular": "agentChatThread"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "c91973d6-d0c4-4a4b-96f3-93785333cb17",
+                    "nameSingular": "messageThread"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "c84538d5-e204-4db4-8a59-87fda38b5069",
+                    "nameSingular": "agentMessagePart"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "c0247563-2502-4fd9-b755-0fdae4171c23",
+                    "nameSingular": "workflowRun"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "http": "200"
+      },
+      "query-roots": {
+        "frame": {
+          "data": {
+            "__schema": {}
+          }
+        },
+        "http": "200"
+      }
+    },
+    "inline-quoted-literal": {
+      "inline-quoted": {
+        "frame": {
+          "data": null,
+          "errors": [
+            {
+              "extensions": {
+                "code": "INTERNAL_SERVER_ERROR",
+                "userFriendlyMessage": "An error occurred."
+              },
+              "message": "Invalid UUID: 'not-a-uuid'"
+            }
+          ]
+        },
+        "http": "200"
+      }
+    },
+    "ordering-and-refusals": {
+      "anonymous": {
+        "frame": {
+          "data": null,
+          "errors": [
+            {
+              "extensions": {
+                "code": "UNAUTHENTICATED",
+                "subCode": "UNAUTHENTICATED",
+                "userFriendlyMessage": "You must be authenticated to perform this action."
+              },
+              "message": "Missing authentication token"
+            }
+          ]
+        },
+        "http": "200"
+      },
+      "at-limit-100": {
+        "frame": {
+          "data": {
+            "recordPermissions": [
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "e6fbdf5d-3d6a-4d29-a777-fde589f7efbc"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "dd8bbff5-194f-4a97-8187-2f90e273b834"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "56de5eee-e60c-4549-acd0-70faebada2ee"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "b186e847-40d3-4ba5-a02c-74c55d9522cf"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "c2d43ae5-c154-4a9e-86ac-00e847a2a58b"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "c52fbf74-63d5-4094-8843-57a2142c096b"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "3346fe6a-677f-4458-9349-0370bb41228b"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "2ea2e215-b392-47da-8cf1-e8fa930282ed"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "4c7c0e2e-3081-49f4-a417-8beedc6af53b"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "e5ab4d61-a582-4701-a93a-f36e28aeba00"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "66574a04-7ede-4ecf-b786-cee6cba3f30a"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "0d78ec99-6323-4036-8ece-eb2efd3c1004"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "746ece0d-7bb2-4d3e-b6ef-df4b8e4a018e"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "4a61987f-0fac-403d-9dda-d9295d7a90bf"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "c3cc4390-ee5c-40e5-be8f-fa16a62f74e1"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "04533076-5f36-439c-b617-fd1d7cd402ad"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "a0d5344e-0e9b-47fb-a573-00a7afad0348"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "943b25fd-d146-4438-b5cb-2040910b314b"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "5c1633f1-b1d7-400d-95d3-cf379ef900c0"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "77ab5e9e-1d96-4008-b75c-e6757313c331"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "815218fe-3f2a-4f34-84ee-06d477c088d5"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "8d64d128-b8d9-4fdf-a310-51c8db2c4a10"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "e9bfc306-228e-4544-b05e-099837a7087a"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "c28e4ab4-ab7d-4b1c-b7ae-19c8630799d7"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "c2c0ae40-d3a7-4f26-8e0e-0dad253bda0a"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "3a82e6ef-3f00-4de8-b773-c86944255588"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "71d08c3d-2dd4-42c7-84df-d30c655956c2"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "6af9e00c-bbe1-4ae2-b4ae-434d353de15b"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "56bb0c6f-9246-450a-9b23-8abafda46705"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "4b1ce680-383b-4446-86fb-9c16b728dbc2"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "474dbacf-2364-4a22-bfb9-5acb9a8285df"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "0fbf503d-cc11-44c5-8915-2095c5bd092a"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "ab070f67-ab19-46b3-a146-f39f23cba04d"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "63f65be7-3a81-4655-af22-f2ef905bfeb6"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "16e7e31f-bdd9-46da-96c8-0b0d80dd48c8"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "fdbff181-cc08-46ef-bf64-9a26bc029722"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "11d5f8f4-c35f-4652-a6b9-d89ecc9dcf0c"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "5c2e524f-8d10-4dfa-8c79-6105f03c29ed"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "d89df392-00e4-44cd-a6f3-d2dbd04a2358"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "65272484-bffa-4fa5-93ab-bb9f7e34894a"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "fe899158-b03a-40a8-9c6c-e232f91a493f"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "bf6775cf-70f2-4b5f-86ec-370fc74490a8"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "feb7a14b-1511-4c0f-a775-4b759603449c"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "37c33e60-78cc-4879-be5e-ecc0f60833dc"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "90cd51af-bd65-4e10-8c2b-120e8e56b04e"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "74dd73d2-612c-4aab-acb2-1b779f29f608"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "d72b50d7-3364-4163-988e-69640ab90360"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "6da68b4d-e46c-465d-b0c8-4547c3ed24f0"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "b6b8d066-bb84-4c29-9de9-2149aa404b98"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "1073c31f-8d0c-40b6-8e27-d2d52b5c394d"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "40774a17-c1c1-4307-8a18-e3c9a476b59a"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "5d288f7f-0198-4595-a2be-d14aa7de7319"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "1e24c9ba-d03f-4dc5-9574-8647ca53aa8c"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "e1d4e167-02ed-4101-95b6-5c1941dc3427"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "1e2d6638-58bf-400e-ae08-776835bf9677"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "7a69f3f8-4cda-403e-80bc-6b8b73ab9e07"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "98916d10-ff71-4442-8791-026a70105420"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "0f9f3f4b-df5c-48c5-82cd-0d091e7db308"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "b390da5b-978b-4238-b80e-80f6759ecf19"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "2aaa02eb-1a3e-4b45-a9a4-40dc8d69be3f"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "b3226753-b3e8-44ba-997a-bcfcd522acc5"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "72bb9312-517c-4c0b-886c-7441592a44ff"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "815c04fd-6260-4950-8ebe-37cfde4f81e9"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "325b44b1-073a-42ab-b9a4-3e88c0259b6d"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "07ea7e77-5cfb-4fb1-a831-9605d023012c"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "b9cf21b7-8725-46d3-b0e6-fedbbad103f6"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "360b97f5-ece5-4f83-993c-66222b8e0a36"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "2d663493-fc5a-4b57-8f5f-3bc32d430a53"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "6188c166-af18-4165-aff3-dc6f4286caff"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "f13228b9-ba47-47f1-831f-ce85a6534004"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "51f4529e-78f8-47b9-b7c3-3fb82554fdeb"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "7a4c393e-a8b6-472c-a49e-e903d6e19396"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "6b70079a-bd3d-47df-93a7-f9b12ea8e1a3"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "ce53d4b5-f85d-465f-a8a9-b7520fc74974"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "643eb643-0aac-4a80-88f2-79c66075ee7c"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "bc04a2f0-5550-44f3-b801-5f56e2ff1003"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "b78dd92e-c079-4bb2-8fd6-961332ef9bde"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "133fbf48-3fab-4f41-bca3-a91d65b7a96d"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "2eb553f1-5873-4ed9-be6a-48712cc5e327"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "be7652d2-f3b3-4561-820a-3e6c02bd1d68"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "628e00cc-9126-405c-a47f-cfb4c298c9ff"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "6d59a8c4-eea8-4566-9866-7bb3944aa3c4"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "73a7ee54-6cf8-4015-84ad-2813047b2dc8"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "6056bdbd-d4b3-4b20-93a1-d9fed0776ae8"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "a3e427d9-f814-4791-b63f-f3536218f297"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "dfead6c2-f27f-4110-9200-57a073a9d766"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "1ead3a0c-d247-43a3-b980-576e63a5d098"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "38da28f8-a309-4091-8830-d79df3e16fe9"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "c33024ae-1ad0-417e-9068-029b1486c717"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "a4288bc3-0349-4fbf-9250-8ac28390cf91"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "159d150c-159d-4cb5-abb6-ee2da7ea6716"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "e8789d62-de92-45bd-bd75-b0c4f42fa0e2"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "3db90136-decb-4375-af58-21774ca62299"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "7fb5a7de-87f6-4685-a8b2-16b3575df512"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "aea9582f-0bd4-4587-bff6-8a08499ed19b"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "27929921-9ae0-4510-bd23-93683236b53e"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "1dffff71-41a7-40d5-b9a9-d10fd52ef6a7"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "3afbca69-3507-43c2-8145-fdef641d0337"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "28a88fa1-4b1e-461b-9d85-742592d73a24"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "b7f74386-f131-4809-a36f-79199def79c5"
+              }
+            ]
+          }
+        },
+        "http": "200"
+      },
+      "bad-object-uuid": {
+        "frame": {
+          "errors": [
+            {
+              "extensions": {
+                "code": "GRAPHQL_VALIDATION_FAILED",
+                "http": {
+                  "status": 400
+                },
+                "userFriendlyMessage": "An error occurred.",
+                "value": "not-a-uuid"
+              },
+              "message": "Invalid UUID: 'not-a-uuid'"
+            }
+          ]
+        },
+        "http": "400"
+      },
+      "bad-record-uuid": {
+        "frame": {
+          "errors": [
+            {
+              "extensions": {
+                "code": "GRAPHQL_VALIDATION_FAILED",
+                "http": {
+                  "status": 400
+                },
+                "userFriendlyMessage": "An error occurred.",
+                "value": "not-a-uuid"
+              },
+              "message": "Invalid UUID: 'not-a-uuid'"
+            }
+          ]
+        },
+        "http": "400"
+      },
+      "cap-and-bad-uuid": {
+        "frame": {
+          "errors": [
+            {
+              "extensions": {
+                "code": "GRAPHQL_VALIDATION_FAILED",
+                "http": {
+                  "status": 400
+                },
+                "userFriendlyMessage": "An error occurred.",
+                "value": "not-a-uuid"
+              },
+              "message": "Invalid UUID: 'not-a-uuid'"
+            }
+          ]
+        },
+        "http": "400"
+      },
+      "core-ping": {
+        "frame": {
+          "data": {
+            "__typename": "Query"
+          }
+        },
+        "http": "200"
+      },
+      "duplicate-target": {
+        "frame": {
+          "data": {
+            "recordPermissions": [
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "252f2cb3-a1ca-4e25-9673-ff22d0c96cc9"
+              }
+            ]
+          }
+        },
+        "http": "200"
+      },
+      "empty-list": {
+        "frame": {
+          "data": {
+            "recordPermissions": []
+          }
+        },
+        "http": "200"
+      },
+      "find-many-companies": {
+        "frame": {
+          "errors": [
+            {
+              "extensions": {
+                "code": "GRAPHQL_VALIDATION_FAILED"
+              },
+              "locations": [
+                {
+                  "column": 8,
+                  "line": 1
+                }
+              ],
+              "message": "Cannot query field \"findManyCompanies\" on type \"Query\"."
+            }
+          ]
+        },
+        "http": "200"
+      },
+      "interleaved-4": {
+        "frame": {
+          "data": {
+            "recordPermissions": [
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "252f2cb3-a1ca-4e25-9673-ff22d0c96cc9"
+              },
+              {
+                "objectMetadataId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "8c230f58-d412-4019-99c8-64ddedb53dd0"
+              },
+              {
+                "objectMetadataId": "252f2cb3-a1ca-4e25-9673-ff22d0c96cc9",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "446e8911-d9bc-4c49-a413-5e1b1e6523d2"
+              },
+              {
+                "objectMetadataId": "252f2cb3-a1ca-4e25-9673-ff22d0c96cc9",
+                "permissions": {
+                  "canDelete": false,
+                  "canRead": false,
+                  "canSoftDelete": false,
+                  "canUpdate": false
+                },
+                "recordId": "8c230f58-d412-4019-99c8-64ddedb53dd0"
+              }
+            ]
+          }
+        },
+        "http": "200"
+      },
+      "literal-inline": {
+        "frame": {
+          "errors": [
+            {
+              "extensions": {
+                "code": "GRAPHQL_PARSE_FAILED"
+              },
+              "locations": [
+                {
+                  "column": 141,
+                  "line": 1
+                }
+              ],
+              "message": "Syntax Error: Expected Name, found \"{\"."
+            }
+          ]
+        },
+        "http": "200"
+      },
+      "objects-list": {
+        "frame": {
+          "data": {
+            "objects": {
+              "edges": [
+                {
+                  "node": {
+                    "id": "fd6d81f2-32a9-4684-894d-e61e3293a37b",
+                    "namePlural": "timelineActivities"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "e7a37dae-f54e-4418-af21-139020b5de4d",
+                    "namePlural": "calendarEvents"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "e1ae31ba-e2df-4577-926d-b4971e27d063",
+                    "namePlural": "messageChannelMessageAssociationMessageFolders"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "d8c7df1f-bf3a-4d21-bd2b-5147afee9260",
+                    "namePlural": "agentMessageReactions"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "d52c1b41-dc6c-4e0c-8b46-45be78fd5c64",
+                    "namePlural": "calendarChannelEventAssociations"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "cdfa4b92-b480-47ed-8f88-aba4427319ec",
+                    "namePlural": "attachments"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "ccb5ffef-220a-459a-bc6e-acd1515ec8b2",
+                    "namePlural": "agentChatThreads"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "c91973d6-d0c4-4a4b-96f3-93785333cb17",
+                    "namePlural": "messageThreads"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "c84538d5-e204-4db4-8a59-87fda38b5069",
+                    "namePlural": "agentMessageParts"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "c0247563-2502-4fd9-b755-0fdae4171c23",
+                    "namePlural": "workflowRuns"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "http": "200"
+      },
+      "two-bad-uuids": {
+        "frame": {
+          "errors": [
+            {
+              "extensions": {
+                "code": "GRAPHQL_VALIDATION_FAILED",
+                "http": {
+                  "status": 400
+                },
+                "userFriendlyMessage": "An error occurred.",
+                "value": "nope"
+              },
+              "message": "Invalid UUID: 'nope'"
+            },
+            {
+              "extensions": {
+                "code": "GRAPHQL_VALIDATION_FAILED",
+                "http": {
+                  "status": 400
+                },
+                "userFriendlyMessage": "An error occurred.",
+                "value": "nah"
+              },
+              "message": "Invalid UUID: 'nah'"
+            }
+          ]
+        },
+        "http": "400"
+      }
+    },
+    "uuid-coercion": {
+      "missing-both": {
+        "http": "400"
+      },
+      "null-item": {
+        "http": "400"
+      },
+      "numeric-object-id": {
+        "http": "400"
+      },
+      "unknown-field": {
+        "http": "400"
+      }
+    },
+    "uuid-form-variants": {
+      "braces": {
+        "detail": "Invalid UUID: '{00000000-0000-4000-8000-",
+        "http": "400",
+        "verdict": "REFUSED"
+      },
+      "extra-ch": {
+        "detail": "Invalid UUID: '00000000-0000-4000-8000-0",
+        "http": "400",
+        "verdict": "REFUSED"
+      },
+      "max": {
+        "detail": "Invalid UUID: 'ffffffff-ffff-ffff-bfff-f",
+        "http": "400",
+        "verdict": "REFUSED"
+      },
+      "urn": {
+        "detail": "Invalid UUID: 'urn:uuid:00000000-0000-40",
+        "http": "400",
+        "verdict": "REFUSED"
+      },
+      "variant0": {
+        "detail": "Invalid UUID: '00000000-0000-4000-0000-0",
+        "http": "400",
+        "verdict": "REFUSED"
+      },
+      "variant8": {
+        "detail": "",
+        "http": "200",
+        "verdict": "ACCEPTED"
+      },
+      "variantb": {
+        "detail": "",
+        "http": "200",
+        "verdict": "ACCEPTED"
+      },
+      "variantf": {
+        "detail": "Invalid UUID: '00000000-0000-4000-f000-0",
+        "http": "400",
+        "verdict": "REFUSED"
+      }
+    },
+    "uuid-version-variants": {
+      "empty": {
+        "http": "400",
+        "verdict": "REFUSED:Invalid UUID: ''\n"
+      },
+      "no-dashes": {
+        "http": "400",
+        "verdict": "REFUSED:Invalid UUID: 'fe42a524693945d3a5dbe801e3897\n"
+      },
+      "uppercase-v4": {
+        "http": "200",
+        "verdict": "ACCEPTED\n"
+      },
+      "v0-nil": {
+        "http": "200",
+        "verdict": "ACCEPTED\n"
+      },
+      "v1": {
+        "http": "200",
+        "verdict": "ACCEPTED\n"
+      },
+      "v4": {
+        "http": "200",
+        "verdict": "ACCEPTED\n"
+      },
+      "v6": {
+        "http": "200",
+        "verdict": "ACCEPTED\n"
+      },
+      "v7": {
+        "http": "200",
+        "verdict": "ACCEPTED\n"
+      },
+      "v8": {
+        "http": "200",
+        "verdict": "ACCEPTED\n"
+      }
+    }
+  },
+  "method": "python3 rust/tools/mint-reference-token.py then POST per leg; the token was probed with a countable query (objects list returned 10 rows) before any leg was written",
+  "plane": "metadata (/metadata) on the read-only reference",
+  "read_only_note": "every target uses random UUIDs that resolve to nothing, so no leg writes; the real object/record pair was read from a core-plane companies query, not created",
+  "reference": {
+    "credential": "a lane-minted bearer token, 668 characters, value not recorded here",
+    "endpoint": "http://127.0.0.1:3001/metadata",
+    "host_header_origin": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+  }
+}
