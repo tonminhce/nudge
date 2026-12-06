@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-06T04:10:47Z",
+  "capturedAt": "2026-12-06T04:14:23Z",
   "plane": "/metadata",
   "why": "PR-90's reference half, the two port-side schema gaps found in the same window, and the two-sided `objectRecordCounts` evidence behind PR-96.",
   "writeSafety": "queries only; the one mutation leg carries all-zero UUIDs and an empty rules array, so it cannot resolve a target, and the record census is printed before and after on both sides through three independent views (the counts root, the objects root, and the core plane's per-object totalCount) so a side whose counts root always answers `[]` cannot produce a tautological noWrite",
@@ -921,6 +921,48 @@
         ],
         "dataKeys": []
       },
+      "payloadWalk": {
+        "getPermissionFlags": {
+          "http": 200,
+          "refused": true,
+          "errors": [
+            "Cannot query field \"notAFieldAtAll\" on type \"PermissionFlag\"."
+          ],
+          "dataKeys": []
+        },
+        "getRoles": {
+          "http": 200,
+          "refused": true,
+          "errors": [
+            "Cannot query field \"notAFieldAtAll\" on type \"Role\"."
+          ],
+          "dataKeys": []
+        },
+        "webhooks": {
+          "http": 200,
+          "refused": true,
+          "errors": [
+            "Cannot query field \"notAFieldAtAll\" on type \"Webhook\"."
+          ],
+          "dataKeys": []
+        },
+        "getViews-control": {
+          "http": 200,
+          "refused": true,
+          "errors": [
+            "Cannot query field \"notAFieldAtAll\" on type \"View\"."
+          ],
+          "dataKeys": []
+        },
+        "rlsMutation": {
+          "http": 200,
+          "refused": true,
+          "errors": [
+            "Cannot query field \"notAFieldAtAll\" on type \"RowLevelPermissionRule\"."
+          ],
+          "dataKeys": []
+        }
+      },
       "censusAfter": "counts=38/11 objects=38 core=companies:2,people:1",
       "censusViewsAfter": {
         "countsRoot": {
@@ -1735,6 +1777,48 @@
           }
         ],
         "dataKeys": []
+      },
+      "payloadWalk": {
+        "getPermissionFlags": {
+          "http": 200,
+          "refused": false,
+          "errors": [],
+          "dataKeys": [
+            "getPermissionFlags"
+          ]
+        },
+        "getRoles": {
+          "http": 200,
+          "refused": false,
+          "errors": [],
+          "dataKeys": [
+            "getRoles"
+          ]
+        },
+        "webhooks": {
+          "http": 200,
+          "refused": false,
+          "errors": [],
+          "dataKeys": [
+            "webhooks"
+          ]
+        },
+        "getViews-control": {
+          "http": 200,
+          "refused": true,
+          "errors": [
+            "Cannot query field \"notAFieldAtAll\" on type \"View\"."
+          ],
+          "dataKeys": []
+        },
+        "rlsMutation": {
+          "http": 200,
+          "refused": false,
+          "errors": [
+            "Role not found"
+          ],
+          "dataKeys": []
+        }
       },
       "censusAfter": "counts=0/0 objects=38 core=companies:0,people:1",
       "censusViewsAfter": {

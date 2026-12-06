@@ -562,12 +562,64 @@ def roots_rows():
     return out
 
 
-# The three declared-shape keys, scored from one tracked two-sided capture. The key set is constant: a run
-# without the artifact or with a dead half emits the same three keys as CEILING with the reason, so the region
+# The four declared-shape keys, scored from one tracked two-sided capture. The key set is constant: a run
+# without the artifact or with a dead half emits the same four keys as CEILING with the reason, so the region
 # never grows and shrinks with the environment.
-RLS_SCHEMA_KEYS = ("result-shape", "payload-subfield-validation", "sibling-predicates-gate")
+RLS_SCHEMA_KEYS = ("result-shape", "payload-subfield-validation", "sibling-predicates-gate",
+                   "payload-walk-coverage")
 RLS_SCHEMA_ARTIFACT = HERE / "rls-schema-contract.json"
 RLS_SCHEMA_ANCHOR = "rust/parity/coverage-census-2026-12-05/permissions/rls-schema-contract.json"
+# The table the port's selection walk descends through, and the tracked reference introspection that supplies the
+# root population. Both are offline inputs: the count of unvalidated roots is reproducible with no port and no token.
+ROOT_FIELDS_TABLE = "rust/crates/server/src/metadata/api/selection.rs"
+REF_SCHEMA_ARTIFACT = REPO / "rust/parity/coverage-census-2026-12-05/backend/cc-ref-schema-metadata.json"
+ROOT_FIELDS_MIN_ENTRIES = 300  # a rename or re-shape must read as CEILING, never as "0 unvalidated roots"
+
+
+def unvalidated_roots():
+    """Port roots the declared-field walk never enters, or None when the parse is not trustworthy.
+
+    `is_validated_root` (selection.rs:13709) accepts a name from ROOT_FIELDS or ARG_SPECS, but ARG_SPECS only feeds
+    the argument rules - the subfield refusal needs the (root, type) entry in ROOT_FIELDS to know a parent type.
+    Measured against that: `getViews` (in ROOT_FIELDS) answers `Cannot query field … on type "View"` on the port,
+    while `getRoles`, `getPermissionFlags` and `webhooks` (absent) answer data, and the reference refuses all of
+    them. So ROOT_FIELDS membership is the property the row asserts, and the live probes in `payloadWalk` are what
+    tie the count to behaviour rather than to a regex.
+    """
+    try:
+        src = (REPO / ROOT_FIELDS_TABLE).read_text(encoding="utf8")
+        start = src.index("const ROOT_FIELDS:")
+        body = src[start:src.index("];", start)]
+        ref = json.load(open(REF_SCHEMA_ARTIFACT, encoding="utf8"))
+    except Exception:  # noqa: BLE001
+        return None
+    names, depth, cur, started = set(), 0, None, False
+    for match in re.finditer(r'[()]|"([^"\\]*)"', body):
+        token = match.group(0)
+        if token == "(":
+            depth += 1
+            if depth == 1:
+                started, cur = True, None
+        elif token == ")":
+            depth -= 1
+            if depth == 0 and started:
+                if cur:
+                    names.add(cur)
+                started = False
+        elif started and cur is None and depth == 1:
+            cur = match.group(1)
+    if len(names) < ROOT_FIELDS_MIN_ENTRIES:
+        return None
+    schema = ((ref.get("result") or {}).get("data") or {}).get("__schema") or {}
+    out = {}
+    for kind in ("queryType", "mutationType"):
+        roots = [f["name"] for f in (schema.get(kind) or {}).get("fields") or []]
+        if not roots:
+            return None
+        out[kind] = {"total": len(roots), "absent": [r for r in roots if r not in names]}
+    out["parsedRootFields"] = len(names)
+    return out
+
 PORT_PAYLOAD_VALIDATOR = "rust/crates/server/src/metadata/api.rs:1100 (`unknown_root_rejection` - root fields only)"
 
 
@@ -594,7 +646,7 @@ def census_root_evidence():
 
 
 def rls_schema_legs():
-    """PR-90's premise, settled two-sided, plus the one real divergence the same window exposed.
+    """PR-90's premise, settled two-sided, plus the divergence the same window exposed and the class it belongs to.
 
     PR-90 was filed CEILING because no tracked artifact said whether the REFERENCE nests predicates under a
     rule. It does not, and neither does the port: `upsertRowLevelPermissionRules` answers three SIBLING lists
@@ -603,12 +655,14 @@ def rls_schema_legs():
     reading PR-90 was built on - is not a schema gap. The shape leg below is what makes that claim regress-
     able: if either side nests predicates under a rule, or the three sibling lists stop matching, it goes OPEN.
 
-    The real divergence is one level up. The port accepts ANY subfield inside a mutation payload selection:
-    `rules{ notAFieldAtAll }` reaches execution and answers `Role not found`, where the reference answers
+    The real divergence is one level up. The port accepts an undeclared subfield inside this root's payload
+    selection: `rules{ notAFieldAtAll }` reaches execution and answers `Role not found`, where the reference answers
     `Cannot query field "notAFieldAtAll" on type "RowLevelPermissionRule"`. The capture carries the control that
     keeps this from being read as "the port validates nothing": the same unknown subfield under `__type` is
-    refused by BOTH planes with the same message, and an unknown ROOT field is refused by both. So the gap is
-    specifically the mutation-payload position, which is where `metadata/api.rs::unknown_root_rejection` stops.
+    refused by BOTH planes with the same message, and so is an unknown ROOT field. The fourth leg sizes the class:
+    the walk only descends for roots with a `ROOT_FIELDS` entry, and 66 roots the reference declares have none, so
+    this is per-root coverage rather than a missing validator - which is also why query roots (`getRoles`,
+    `webhooks`, `getPermissionFlags`) show the same acceptance and the instance is not mutation-specific.
 
     The third leg stays CEILING on purpose. The reference answers the sibling `predicates{ id }` list with
     `Row level permission predicate feature is disabled`, and a read-only census of the reference's
@@ -686,17 +740,21 @@ def rls_schema_legs():
                     "anchor": f"{RLS_SCHEMA_ANCHOR} + {PORT_PAYLOAD_VALIDATOR}"})
     elif ref_refuses and not port_refuses:
         out.append({"key": "rls-schema|payload-subfield-validation", "state": "OPEN",
-                    "note": "the port schema-validates a mutation PAYLOAD's subfields nowhere: "
+                    "note": "this root accepts an undeclared payload subfield: "
                             f"`rules{{ notAFieldAtAll }}` reaches execution and answers `{port_bogus[1]}`, while the "
                             f"reference answers `{ref_bogus[1]}`. This is not a validator that checks nothing - the "
                             f"same unknown subfield under `__type` is refused by both sides (`ref: {ref_ctrl[1]}` / "
-                            f"`port: {port_ctrl[1]}`) and so is an unknown root - it is the payload position "
-                            "specifically, which is why PR-90 could read a null echo for a field neither schema "
-                            "declares. Fix site: extend `unknown_root_rejection`'s check into the selection set the "
-                            "resolver walks, so an undeclared payload subfield is refused before execution",
+                            f"`port: {port_ctrl[1]}`) and so is an unknown root, and the port refuses "
+                            "`notAFieldAtAll` under `getViews` - so the gap is per root, and it is not mutation "
+                            "specific: `getRoles`, `getPermissionFlags` and `webhooks` (queries) answer data for "
+                            "the same bogus field. The property that predicts it is ROOT_FIELDS membership, scored "
+                            "by the `payload-walk-coverage` leg below (PR-100): `unknown_root_rejection` is only "
+                            "the root-name guard, and a root with no (root, type) entry never gets a parent type to "
+                            "refuse against",
                     "reference": f"http={ref_bogus[0]} {ref_bogus[1]}",
                     "port": f"http={port_bogus[0]} {port_bogus[1]} (control: __type subfield refused on both)",
-                    "anchor": f"{RLS_SCHEMA_ANCHOR} + {PORT_PAYLOAD_VALIDATOR}"})
+                    "anchor": "rust/crates/server/src/metadata/api/selection.rs:4323 (`ROOT_FIELDS` - the entry "
+                              f"`upsertRowLevelPermissionRules` lacks); {RLS_SCHEMA_ANCHOR}"})
     else:
         out.append({"key": "rls-schema|payload-subfield-validation", "state": "CEILING",
                     "note": f"the reference did not answer the expectation this leg asserts "
@@ -720,6 +778,41 @@ def rls_schema_legs():
                 "reference": f"http={ref_sib[0]} {ref_sib[1]}",
                 "port": f"http={port_sib[0]} {port_sib[1]}",
                 "anchor": f"{RLS_SCHEMA_ANCHOR} (`referenceFeatureFlagCensus`)"})
+    # The class the RLS instance belongs to. `payload-subfield-validation` scores one root; this scores how many
+    # roots the walk never enters, so the fix is sized rather than guessed.
+    cov = unvalidated_roots()
+    ref_pw, port_pw = ref.get("payloadWalk") or {}, port.get("payloadWalk") or {}
+    probes = [k for k in ref_pw if k in port_pw]
+    ref_yes = [k for k in probes if ref_pw[k].get("refused")]
+    port_yes = [k for k in probes if port_pw[k].get("refused")]
+    if cov is None or not probes:
+        out.append({"key": "rls-schema|payload-walk-coverage", "state": "CEILING",
+                    "note": "either the `ROOT_FIELDS` parse did not reach the tracked minimum "
+                            f"(root_fields_table={ROOT_FIELDS_TABLE}, want >= {ROOT_FIELDS_MIN_ENTRIES} entries, "
+                            "which means the table moved rather than the gap closing) or the capture has no "
+                            "`payloadWalk` block - regenerate it with capture-rls-schema-contract.py",
+                    "reference": "not parsed", "port": "not parsed", "anchor": f"{ROOT_FIELDS_TABLE}:4323"})
+    else:
+        mut_absent, qry_absent = cov["mutationType"]["absent"], cov["queryType"]["absent"]
+        unwalked = len(mut_absent) + len(qry_absent)
+        out.append({"key": "rls-schema|payload-walk-coverage",
+                    "state": "CLOSED" if len(port_yes) == len(probes) else "OPEN",
+                    "note": f"the port's declared-field walk descends through `ROOT_FIELDS` "
+                            f"(selection.rs:4323), and {unwalked} roots the reference declares are not in it "
+                            f"({len(mut_absent)} of {cov['mutationType']['total']} mutations, "
+                            f"{len(qry_absent)} of {cov['queryType']['total']} queries). `is_validated_root` "
+                            f"(selection.rs:13709) also accepts ARG_SPECS names, but that only feeds the argument "
+                            f"rules - with no (root, type) entry the walk has no parent type to refuse against, so "
+                            f"an undeclared subfield reaches execution. Live witness from one window: the reference "
+                            f"refuses the bogus subfield on {len(ref_yes)}/{len(probes)} probes, the port on "
+                            f"{len(port_yes)}/{len(probes)}, and the one the port does refuse is getViews - the "
+                            f"only probed root in ROOT_FIELDS, which is what makes this a coverage gap rather than "
+                            f"a missing validator. Absent roots include {', '.join((qry_absent + mut_absent)[:6])}",
+                    "reference": f"declares {cov['queryType']['total']} query + {cov['mutationType']['total']} "
+                                 f"mutation roots; refuses {len(ref_yes)}/{len(probes)} probes",
+                    "port": f"refuses {len(port_yes)}/{len(probes)} probes; {unwalked} roots absent from "
+                            f"ROOT_FIELDS",
+                    "anchor": f"{ROOT_FIELDS_TABLE}:4323 (`ROOT_FIELDS`)"})
     return out
 
 

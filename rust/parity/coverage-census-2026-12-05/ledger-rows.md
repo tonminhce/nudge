@@ -1313,8 +1313,9 @@ from disk would only have shown up as a shorter tier.
 | PR-59 | CLOSED | `getApiKeyRoles`: declared on the SAME plane (metadata) by both sides | reference declared on metadata | port declared on metadata | rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port) |
 | PR-60 | CLOSED | `workspaceApplicationConnectedMemberCounts`: declared on the SAME plane (metadata) by both sides | reference declared on metadata | port declared on metadata | rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port) |
 | PR-97 | CLOSED | the reference declares predicates as a SIBLING list, not under the rule, and the port declares the same three lists with the same wrapper chains (`NON_NULL->LIST->NON_NULL->OBJECT:RowLevelPermission*`), with the same seven fields on `RowLevelPermissionRule`. PR-90's premise - that a null `rules[].predicates` is a missing field - is withdrawn: neither schema carries that field, so the shape is conformant and this leg is what keeps it that way | reference 3 result lists, rule type 7 fields, nested predicates=absent | port 3 result lists, rule type 7 fields, nested predicates=absent | rust/parity/coverage-census-2026-12-05/permissions/rls-schema-contract.json |
-| PR-98 | OPEN | the port schema-validates a mutation PAYLOAD's subfields nowhere: `rules{ notAFieldAtAll }` reaches execution and answers `Role not found`, while the reference answers `Cannot query field "notAFieldAtAll" on type "RowLevelPermissionRule".`. This is not a validator that checks nothing - the same unknown subfield under `__type` is refused by both sides (`ref: Cannot query field "notAFieldAtAll" on type "__Type".` / `port: Cannot query field "notAFieldAtAll" on type "__Type".`) and so is an unknown root - it is the payload position specifically, which is why PR-90 could read a null echo for a field neither schema declares. Fix site: extend `unknown_root_rejection`'s check into the selection set the resolver walks, so an undeclared payload subfield is refused before execution | reference http=200 Cannot query field "notAFieldAtAll" on type "RowLevelPermissionRule". | port http=200 Role not found (control: __type subfield refused on both) | rust/parity/coverage-census-2026-12-05/permissions/rls-schema-contract.json + rust/crates/server/src/metadata/api.rs:1100 (`unknown_root_rejection` - root fields only) |
+| PR-98 | OPEN | this root accepts an undeclared payload subfield: `rules{ notAFieldAtAll }` reaches execution and answers `Role not found`, while the reference answers `Cannot query field "notAFieldAtAll" on type "RowLevelPermissionRule".`. This is not a validator that checks nothing - the same unknown subfield under `__type` is refused by both sides (`ref: Cannot query field "notAFieldAtAll" on type "__Type".` / `port: Cannot query field "notAFieldAtAll" on type "__Type".`) and so is an unknown root, and the port refuses `notAFieldAtAll` under `getViews` - so the gap is per root, and it is not mutation specific: `getRoles`, `getPermissionFlags` and `webhooks` (queries) answer data for the same bogus field. The property that predicts it is ROOT_FIELDS membership, scored by the `payload-walk-coverage` leg below (PR-100): `unknown_root_rejection` is only the root-name guard, and a root with no (root, type) entry never gets a parent type to refuse against | reference http=200 Cannot query field "notAFieldAtAll" on type "RowLevelPermissionRule". | port http=200 Role not found (control: __type subfield refused on both) | rust/crates/server/src/metadata/api/selection.rs:4323 (`ROOT_FIELDS` - the entry `upsertRowLevelPermissionRules` lacks); rust/parity/coverage-census-2026-12-05/permissions/rls-schema-contract.json |
 | PR-99 | CEILING | the reference refuses the list it declares: `Row level permission predicate feature is disabled` where the port answers `Role not found`. The gates differ but the difference is not scoreable as a divergence: the refusal is not workspace feature DATA - a read-only SELECT of the reference's core.featureFlag returns ? rows () and none names RLS or predicates, so the flag lives in the reference engine's code/env and cannot be read from a read-only reference. Until its state is known, `port serves predicates without the gate` and `port has the gate on` are the same observation | reference http=200 Row level permission predicate feature is disabled | port http=200 Role not found | rust/parity/coverage-census-2026-12-05/permissions/rls-schema-contract.json (`referenceFeatureFlagCensus`) |
+| PR-100 | OPEN | the port's declared-field walk descends through `ROOT_FIELDS` (selection.rs:4323), and 66 roots the reference declares are not in it (55 of 299 mutations, 11 of 162 queries). `is_validated_root` (selection.rs:13709) also accepts ARG_SPECS names, but that only feeds the argument rules - with no (root, type) entry the walk has no parent type to refuse against, so an undeclared subfield reaches execution. Live witness from one window: the reference refuses the bogus subfield on 5/5 probes, the port on 1/5, and the one the port does refuse is getViews - the only probed root in ROOT_FIELDS, which is what makes this a coverage gap rather than a missing validator. Absent roots include navigationMenuItem, validationRules, validationRulesReadingField, fields, getRoles, getRole | reference declares 162 query + 299 mutation roots; refuses 5/5 probes | port refuses 1/5 probes; 66 roots absent from ROOT_FIELDS | rust/crates/server/src/metadata/api/selection.rs:4323 (`ROOT_FIELDS`) |
 | PR-61 | CLOSED | legs-record-permissions-dto.txt: 4 reference shapes vs 4 port shapes - the port declares the same types, kinds and field types as the reference, declared in a different order on RecordPermissionsDTO/RecordPermissionsResult (same members, different introspection order - not scored as a gap); RecordPermissionsObjectDTO is absent on both sides | reference RecordPermissionsResult, RecordPermissionsDTO, RecordPermissionsObjectDTO, RecordTargetInput | port RecordPermissionsResult, RecordPermissionsDTO, RecordPermissionsObjectDTO, RecordTargetInput | rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-dto.txt |
 | PR-62 | CLOSED | legs-record-permissions-typerefs.txt: 3 reference shapes vs 3 port shapes - the port declares the same types, kinds and field types as the reference, declared in a different order on RecordPermissionsDTO/RecordPermissionsResult (same members, different introspection order - not scored as a gap) | reference RecordPermissionsResult, RecordPermissionsDTO, RecordTargetInput | port RecordPermissionsResult, RecordPermissionsDTO, RecordTargetInput | rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-typerefs.txt |
 | PR-63 | CLOSED | reference declares mutation `createOneRole`; port __schema serves it | reference declared | port declared | live __schema{mutationType{fields{name}}} |
@@ -1542,3 +1543,42 @@ reports `companies=10` while `/graphql companies{totalCount}` answers `2`, so ma
 diverges. The capture records that as `referenceCountsExceedVisibleRows`; WHY they differ (soft-deleted rows, or a
 different visibility filter) was not measured, so the target value for the port is `10`-shaped, not `2`-shaped, and
 only the reference's own bytes fix the number.
+
+## PR-100: the payload gap is per-root coverage, not a missing validator (2026-12-06)
+
+PR-98 was filed as "the port does not validate a mutation payload's subfields". Re-measured in the same window that
+block was written, that claim is too narrow in one direction and too broad in another, and both corrections are
+now in the row:
+
+- **not mutation-specific.** The port answers data for `query{ getRoles{ notAFieldAtAll } }`,
+  `getPermissionFlags{ notAFieldAtAll }` and `webhooks{ notAFieldAtAll }` - three plain reads - while the reference
+  refuses each with the right parent type (`Role`, `PermissionFlag`, `Webhook`).
+- **not "validates nothing".** The same bogus field under `getViews` IS refused by the port
+  (`Cannot query field "notAFieldAtAll" on type "View".`), and `objects` refuses at depth 2 and 3
+  (`ObjectEdge`, `Object`). So a validator exists and walks deep.
+
+What separates them is one table. `is_validated_root` (selection.rs:13709) admits a name from `ROOT_FIELDS` **or**
+`ARG_SPECS`, but `ARG_SPECS` only feeds the argument rules; the subfield refusal needs the (root, type) entry in
+`ROOT_FIELDS` (selection.rs:4323) to have a parent type to refuse against. Counted offline against the tracked
+reference introspection (`backend/cc-ref-schema-metadata.json`, 162 query + 299 mutation roots - the same counts the
+live port answers): **55 mutation roots and 11 query roots have no `ROOT_FIELDS` entry**, and those are exactly the
+roots the probes accept a bogus field on (`upsertRowLevelPermissionRules`, `getRoles`, `getPermissionFlags`,
+`webhooks`), while the only probed root that is in the table (`getViews`) refuses it. The parse is guarded by
+`ROOT_FIELDS_MIN_ENTRIES = 300`: if the table is renamed or re-shaped, the leg reads CEILING rather than "0
+unvalidated roots", so a silent false-CLOSED is not reachable from a refactor.
+
+`PR-100 OPEN` carries the class (count + the fix site), `PR-98 OPEN` stays the instance (the RLS root's frame pair,
+with the `__type` control that keeps the reading honest). One defect, two cells: the instance is what a gate can
+re-probe without a source parse, the class is what tells the implementer the work is 66 entries rather than one.
+
+Not measured, and deliberately left out of the row: whether adding a `ROOT_FIELDS` entry is sufficient for each root
+(the walk also needs the type's own children present in the registry), and whether any existing pin relies on the
+lenient behaviour. Those belong to whoever implements it, and the leg's exit condition is the live probe refusing,
+not the table growing.
+
+Measured movement (region counts from the file, not the emitter's internal buckets): the PR region goes
+`97 -> 98` rows with `untracked_new=1`, `OPEN 22 -> 23` while `CLOSED 69`, `OPEN-PLANE 3`, `CEILING 3` hold. Whole
+census source `160 -> 161` region rows, standalone grammar `bad_state=0 bad_cells=0 dups=0 violations=0`. The
+capture's `payloadWalk` block is what makes the leg re-runnable: 5 read-only probes per side, one mutation frame with
+all-zero UUIDs, and the three-view census unchanged before/after (`reference counts=38/11 objects=38
+core=companies:2,people:1`, `port counts=0/0 objects=38 core=companies:0,people:1`).

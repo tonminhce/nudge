@@ -562,10 +562,10 @@
     {
       "key": "rls-schema|payload-subfield-validation",
       "state": "OPEN",
-      "note": "the port schema-validates a mutation PAYLOAD's subfields nowhere: `rules{ notAFieldAtAll }` reaches execution and answers `Role not found`, while the reference answers `Cannot query field \"notAFieldAtAll\" on type \"RowLevelPermissionRule\".`. This is not a validator that checks nothing - the same unknown subfield under `__type` is refused by both sides (`ref: Cannot query field \"notAFieldAtAll\" on type \"__Type\".` / `port: Cannot query field \"notAFieldAtAll\" on type \"__Type\".`) and so is an unknown root - it is the payload position specifically, which is why PR-90 could read a null echo for a field neither schema declares. Fix site: extend `unknown_root_rejection`'s check into the selection set the resolver walks, so an undeclared payload subfield is refused before execution",
+      "note": "this root accepts an undeclared payload subfield: `rules{ notAFieldAtAll }` reaches execution and answers `Role not found`, while the reference answers `Cannot query field \"notAFieldAtAll\" on type \"RowLevelPermissionRule\".`. This is not a validator that checks nothing - the same unknown subfield under `__type` is refused by both sides (`ref: Cannot query field \"notAFieldAtAll\" on type \"__Type\".` / `port: Cannot query field \"notAFieldAtAll\" on type \"__Type\".`) and so is an unknown root, and the port refuses `notAFieldAtAll` under `getViews` - so the gap is per root, and it is not mutation specific: `getRoles`, `getPermissionFlags` and `webhooks` (queries) answer data for the same bogus field. The property that predicts it is ROOT_FIELDS membership, scored by the `payload-walk-coverage` leg below (PR-100): `unknown_root_rejection` is only the root-name guard, and a root with no (root, type) entry never gets a parent type to refuse against",
       "reference": "http=200 Cannot query field \"notAFieldAtAll\" on type \"RowLevelPermissionRule\".",
       "port": "http=200 Role not found (control: __type subfield refused on both)",
-      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/rls-schema-contract.json + rust/crates/server/src/metadata/api.rs:1100 (`unknown_root_rejection` - root fields only)",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:4323 (`ROOT_FIELDS` - the entry `upsertRowLevelPermissionRules` lacks); rust/parity/coverage-census-2026-12-05/permissions/rls-schema-contract.json",
       "id": "PR-98"
     },
     {
@@ -576,6 +576,15 @@
       "port": "http=200 Role not found",
       "anchor": "rust/parity/coverage-census-2026-12-05/permissions/rls-schema-contract.json (`referenceFeatureFlagCensus`)",
       "id": "PR-99"
+    },
+    {
+      "key": "rls-schema|payload-walk-coverage",
+      "state": "OPEN",
+      "note": "the port's declared-field walk descends through `ROOT_FIELDS` (selection.rs:4323), and 66 roots the reference declares are not in it (55 of 299 mutations, 11 of 162 queries). `is_validated_root` (selection.rs:13709) also accepts ARG_SPECS names, but that only feeds the argument rules - with no (root, type) entry the walk has no parent type to refuse against, so an undeclared subfield reaches execution. Live witness from one window: the reference refuses the bogus subfield on 5/5 probes, the port on 1/5, and the one the port does refuse is getViews - the only probed root in ROOT_FIELDS, which is what makes this a coverage gap rather than a missing validator. Absent roots include navigationMenuItem, validationRules, validationRulesReadingField, fields, getRoles, getRole",
+      "reference": "declares 162 query + 299 mutation roots; refuses 5/5 probes",
+      "port": "refuses 1/5 probes; 66 roots absent from ROOT_FIELDS",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:4323 (`ROOT_FIELDS`)",
+      "id": "PR-100"
     },
     {
       "key": "legs-record-permissions-dto.txt|shape",

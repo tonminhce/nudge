@@ -73,6 +73,7 @@
   "nesting|resolve|port": 38,
   "nesting|resolve|ref": 37,
   "rls-schema|payload-subfield-validation": 98,
+  "rls-schema|payload-walk-coverage": 100,
   "rls-schema|result-shape": 97,
   "rls-schema|sibling-predicates-gate": 99,
   "roots|mutation|approveApplicationIframeMediaPermissions": 51,

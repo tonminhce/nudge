@@ -79,6 +79,19 @@ BOGUS_SUB = ("mutation($i:UpsertRowLevelPermissionRulesInput!){ upsertRowLevelPe
 SIBLING = ("mutation($i:UpsertRowLevelPermissionRulesInput!){ upsertRowLevelPermissionRules(input:$i)"
            "{ predicates{ id } } }")
 TYPE_BOGUS = 'query{ __type(name:"RowLevelPermissionRule"){ notAFieldAtAll } }'
+# The PR-98 witness set. Two things had to be true before the row could name a mechanism instead of a symptom:
+# the port must refuse unknown subfields SOMEWHERE on the same plane (so the validator exists), and the roots that
+# do not refuse must be argless reads (so the leg is re-runnable in a gate without writing anything). `getViews` is
+# the control - the only one of the four the port walks - and the RLS mutation is the instance the row was filed on.
+BOGUS = "notAFieldAtAll"
+MUT_RLS = ("mutation($i:UpsertRowLevelPermissionRulesInput!){ upsertRowLevelPermissionRules(input:$i){ %s } }")
+RLS_VARS = {"i": {"roleId": ZERO, "objectMetadataId": ZERO, "rules": []}}
+PAYLOAD_PROBES = (
+    ("getPermissionFlags", "query{ getPermissionFlags{ %s } }"),
+    ("getRoles", "query{ getRoles{ %s } }"),
+    ("webhooks", "query{ webhooks{ %s } }"),
+    ("getViews-control", 'query{ getViews(viewTypes: [KANBAN]){ %s } }'),
+)
 # The record census cannot rest on the one root whose emptiness PR-96 scores: `objectRecordCounts` answers `[]` on
 # the port for a workspace that provably holds rows, so `censusBefore == censusAfter == "objects=0 records=0"` would
 # be a tautology and the `noWrite` flag would mean nothing on that side. `objects(paging:)` (metadata plane) and the
@@ -257,11 +270,35 @@ def side(base, key_file, label):
                           ("typeBogusSubfield", TYPE_BOGUS, None)):
         st, doc = post(base, "/metadata", q, vars_, head)
         out[tag] = {"http": st, "errors": errors(doc), "dataKeys": sorted((doc.get("data") or {}) or [])}
+    out["payloadWalk"] = payload_walk(base, head)
     after = census(base, head)
     out["censusAfter"] = after["line"]
     out["censusViewsAfter"] = after
     out["countsRootEmptied"] = not (before.get("countsRoot") or {}).get("rows")
     out["noWrite"] = out["censusBefore"] == out["censusAfter"]
+    return out
+
+
+def payload_walk(base, head):
+    """Ask each probe root for a field no schema declares, and record whether the plane refuses it.
+
+    `refused` is keyed on the message naming BOTH the bogus field and a parent type, because an unrelated error
+    (a missing argument, a transport frame) must not read as validation.
+    """
+    out = {}
+    for tag, tmpl in PAYLOAD_PROBES:
+        st, doc = post(base, "/metadata", tmpl % BOGUS, None, head)
+        msgs = [e["message"] for e in errors(doc)]
+        out[tag] = {"http": st,
+                    "refused": any(BOGUS in m and "Cannot query field" in m for m in msgs),
+                    "errors": [m[:110] for m in msgs[:1]],
+                    "dataKeys": sorted((doc.get("data") or {}) or [])}
+    st, doc = post(base, "/metadata", MUT_RLS % ("rules{ %s }" % BOGUS), RLS_VARS, head)
+    msgs = [e["message"] for e in errors(doc)]
+    out["rlsMutation"] = {"http": st,
+                          "refused": any(BOGUS in m and "Cannot query field" in m for m in msgs),
+                          "errors": [m[:110] for m in msgs[:1]],
+                          "dataKeys": sorted((doc.get("data") or {}) or [])}
     return out
 
 
@@ -350,6 +387,9 @@ def main():
                   % (tag, leg["http"], leg["dataKeys"], [e["message"][:78] for e in leg["errors"]]))
     if all(art["sides"][s].get("alive") for s in ("reference", "port")):
         art["censusRoot"] = census_root_pair(art)
+        for label in ("reference", "port"):
+            pw = art["sides"][label].get("payloadWalk") or {}
+            print("%s payloadWalk refused=%s" % (label, {k: v["refused"] for k, v in sorted(pw.items())}))
         cr = art["censusRoot"]
         print("censusRoot ref rows=%s records=%s zeroEntries=%s entryPerObject=%s | port rows=%s coreRecords=%s "
               "wsHasRecords=%s | refCountsExceedVisible=%s verdict=%s"
