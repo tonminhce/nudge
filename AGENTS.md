@@ -198,3 +198,16 @@ went through with no refusal. Three things now close it:
 `bash rust/tools/test-harness-db-guard.sh` proves all of it bites, and it is safe to run while a gate
 is live: a stub `docker` on PATH refuses every container call, so no database can be dropped even if
 the guard were broken, and the stub's call log proves the refusal happened BEFORE the drop.
+
+## The published ledger is COORDINATOR-owned: never merge a lane's copy of it
+
+`rust/UI_PARITY.md` holds GENERATED blocks that the batch's splice owns: it rewrites them from the
+MERGED TREE every cycle. A lane's branch can therefore carry an ANCIENT copy of that file, and
+folding such a branch silently replaces the published ledger with that lane's stale snapshot — on
+2026-12-06 a fold of a finished lane's measurement artifacts took `rust/UI_PARITY.md` from a tree
+that had three generated regions instead of twelve, and the whole tally read ZERO rows.
+
+The rule: when folding a finished lane, take its EVIDENCE (its parity artifacts, its flip pins, its
+measurement scripts) and NEVER its copy of `rust/UI_PARITY.md` — that file is the coordinator's, and
+the next splice rewrites its blocks from the merged tree anyway. If a lane's delta touches
+`rust/UI_PARITY.md`, drop that path from the fold and say so in the commit message.
