@@ -3,8 +3,8 @@
   "base": "http://127.0.0.1:3001",
   "screen": "people-table",
   "route": "/objects/people",
-  "capturedAt": "2026-12-06T13:52:16.222Z",
-  "settleMs": 1100,
+  "capturedAt": "2026-12-06T14:51:13.616Z",
+  "settleMs": 900,
   "tokenProbe": {
     "http": 200,
     "countable_fields": 162,
@@ -89,8 +89,8 @@
       "useTabListMeasurements-Bz6IFo6n.css",
       "useCombinedFindManyRecords-DRiuGYsD.css",
       "TabList-CNIwOghh.css",
-      "TabListRoot-CuNxjYmN.css",
       "useOpenCalendarEventInSidePanel-DZumtsKD.css",
+      "TabListRoot-CuNxjYmN.css",
       "TabListHeight-BDPq_E9L.css",
       "SidePanelOptionsDropdown-CcLEfEor.css",
       "index-CU0Df6zP.css"
@@ -126,7 +126,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -166,7 +166,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -242,7 +242,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -289,7 +289,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -358,7 +358,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -405,7 +405,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -474,7 +474,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -521,7 +521,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -590,7 +590,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -637,7 +637,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -706,7 +706,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -753,7 +753,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -822,7 +822,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -869,7 +869,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -938,7 +938,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -985,7 +985,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -1054,7 +1054,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -1101,7 +1101,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -1170,7 +1170,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -1217,7 +1217,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -1286,7 +1286,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -1333,7 +1333,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -1402,7 +1402,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -1449,7 +1449,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -1518,7 +1518,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -1565,7 +1565,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -1634,7 +1634,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -1681,7 +1681,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -1750,7 +1750,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -1797,7 +1797,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -1866,7 +1866,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -1913,7 +1913,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -1982,7 +1982,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -2029,7 +2029,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -2120,7 +2120,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -2167,7 +2167,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -2258,7 +2258,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -2305,7 +2305,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -2374,7 +2374,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -2421,7 +2421,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -2490,7 +2490,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -2537,7 +2537,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -2628,7 +2628,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -2675,7 +2675,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -2744,7 +2744,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -2791,7 +2791,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -2884,7 +2884,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -2933,7 +2933,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -3027,7 +3027,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -3077,7 +3077,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -3172,7 +3172,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -3223,7 +3223,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -3319,7 +3319,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -3371,7 +3371,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -3468,7 +3468,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -3521,7 +3521,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -3619,7 +3619,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -3673,7 +3673,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -3749,7 +3749,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -3803,7 +3803,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -3891,7 +3891,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -3945,7 +3945,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -4051,7 +4051,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -4091,7 +4091,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -4160,7 +4160,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -4207,7 +4207,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -4276,7 +4276,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -4323,7 +4323,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -4392,7 +4392,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -4439,7 +4439,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -4508,7 +4508,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -4555,7 +4555,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -4624,7 +4624,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -4671,7 +4671,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -4740,7 +4740,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -4787,7 +4787,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -4810,6 +4810,122 @@
         "seenCount": 9
       },
       "prime": "none",
+      "cleanStart": true,
+      "observed": [
+        {
+          "key": "Enter",
+          "code": "Enter",
+          "mods": "C",
+          "target": "BODY.",
+          "prevented": false,
+          "bubbled": true
+        }
+      ],
+      "consumed": false,
+      "bubbled": true,
+      "reachedPage": true,
+      "delta": {},
+      "deltaKeys": [],
+      "writesAdded": 0
+    },
+    {
+      "chord": "ctrl+Enter",
+      "leg": "primed",
+      "before": {
+        "url": "/objects/people",
+        "rows": 1,
+        "checkedRows": 0,
+        "pageChecked": 0,
+        "focusedRow": 0,
+        "activeTag": "BODY",
+        "activeCls": "",
+        "activeText": "M My Workspace Home Settings Opened Peop",
+        "dialogRole": 0,
+        "options": 0,
+        "lists": 0,
+        "asides": 1,
+        "inputs": 3,
+        "focusedIsInput": false,
+        "kbdCount": 0,
+        "groups": [
+          {
+            "heading": "",
+            "rows": [
+              {
+                "label": "Home",
+                "chips": []
+              },
+              {
+                "label": "Setting",
+                "chips": []
+              }
+            ]
+          }
+        ],
+        "selectedLabel": 0,
+        "bodyLen": 291,
+        "errorAlert": [],
+        "panelText": "",
+        "headingTexts": [],
+        "writes": [],
+        "lastEvent": {
+          "key": "ArrowDown",
+          "code": "ArrowDown",
+          "mods": "",
+          "target": "BODY.",
+          "prevented": true,
+          "bubbled": false
+        },
+        "seenCount": 10
+      },
+      "after": {
+        "url": "/objects/people",
+        "rows": 1,
+        "checkedRows": 0,
+        "pageChecked": 0,
+        "focusedRow": 0,
+        "activeTag": "BODY",
+        "activeCls": "",
+        "activeText": "M My Workspace Home Settings Opened Peop",
+        "dialogRole": 0,
+        "options": 0,
+        "lists": 0,
+        "asides": 1,
+        "inputs": 3,
+        "focusedIsInput": false,
+        "kbdCount": 0,
+        "groups": [
+          {
+            "heading": "",
+            "rows": [
+              {
+                "label": "Home",
+                "chips": []
+              },
+              {
+                "label": "Setting",
+                "chips": []
+              }
+            ]
+          }
+        ],
+        "selectedLabel": 0,
+        "bodyLen": 291,
+        "errorAlert": [],
+        "panelText": "",
+        "headingTexts": [],
+        "writes": [],
+        "lastEvent": {
+          "key": "Enter",
+          "code": "Enter",
+          "mods": "C",
+          "target": "BODY.",
+          "prevented": false,
+          "bubbled": true
+        },
+        "seenCount": 11
+      },
+      "prime": "ArrowDown",
       "cleanStart": true,
       "observed": [
         {
@@ -4856,7 +4972,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -4876,7 +4992,7 @@
           "prevented": false,
           "bubbled": true
         },
-        "seenCount": 9
+        "seenCount": 11
       },
       "after": {
         "url": "/objects/people",
@@ -4903,7 +5019,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -4923,7 +5039,7 @@
           "prevented": false,
           "bubbled": true
         },
-        "seenCount": 10
+        "seenCount": 12
       },
       "prime": "row-click",
       "cleanStart": true,
@@ -4972,7 +5088,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -4992,7 +5108,7 @@
           "prevented": false,
           "bubbled": true
         },
-        "seenCount": 10
+        "seenCount": 12
       },
       "after": {
         "url": "/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
@@ -5007,7 +5123,7 @@
         "options": 0,
         "lists": 0,
         "asides": 1,
-        "inputs": 3,
+        "inputs": 4,
         "focusedIsInput": false,
         "kbdCount": 0,
         "groups": [
@@ -5019,20 +5135,24 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
           }
         ],
         "selectedLabel": 0,
-        "bodyLen": 291,
+        "bodyLen": 302,
         "errorAlert": [],
-        "panelText": "",
+        "panelText": "B Bob Diaz",
         "headingTexts": [
+          "Bob Diaz",
           "/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
         ],
-        "writes": [],
+        "writes": [
+          "POST /graphql op=FindOnePerson",
+          "POST /metadata op=AddQueryToEventStream"
+        ],
         "lastEvent": {
           "key": "Enter",
           "code": "Enter",
@@ -5041,7 +5161,7 @@
           "prevented": true,
           "bubbled": false
         },
-        "seenCount": 11
+        "seenCount": 13
       },
       "prime": "none",
       "cleanStart": true,
@@ -5067,9 +5187,22 @@
           "before": 0,
           "after": -1
         },
+        "inputs": {
+          "before": 3,
+          "after": 4
+        },
+        "bodyLen": {
+          "before": 291,
+          "after": 302
+        },
+        "panelText": {
+          "before": "",
+          "after": "B Bob Diaz"
+        },
         "headingTexts": {
           "before": [],
           "after": [
+            "Bob Diaz",
             "/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
           ]
         }
@@ -5077,9 +5210,169 @@
       "deltaKeys": [
         "url",
         "focusedRow",
+        "inputs",
+        "bodyLen",
+        "panelText",
         "headingTexts"
       ],
-      "writesAdded": 0
+      "writesAdded": 2
+    },
+    {
+      "chord": "meta+Enter",
+      "leg": "primed",
+      "before": {
+        "url": "/objects/people",
+        "rows": 1,
+        "checkedRows": 0,
+        "pageChecked": 0,
+        "focusedRow": 0,
+        "activeTag": "BODY",
+        "activeCls": "",
+        "activeText": "M My Workspace Home Settings Opened Peop",
+        "dialogRole": 0,
+        "options": 0,
+        "lists": 0,
+        "asides": 1,
+        "inputs": 3,
+        "focusedIsInput": false,
+        "kbdCount": 0,
+        "groups": [
+          {
+            "heading": "",
+            "rows": [
+              {
+                "label": "Home",
+                "chips": []
+              },
+              {
+                "label": "Setting",
+                "chips": []
+              }
+            ]
+          }
+        ],
+        "selectedLabel": 0,
+        "bodyLen": 291,
+        "errorAlert": [],
+        "panelText": "",
+        "headingTexts": [],
+        "writes": [],
+        "lastEvent": {
+          "key": "ArrowDown",
+          "code": "ArrowDown",
+          "mods": "",
+          "target": "BODY.",
+          "prevented": true,
+          "bubbled": false
+        },
+        "seenCount": 1
+      },
+      "after": {
+        "url": "/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "rows": 1,
+        "checkedRows": 0,
+        "pageChecked": 0,
+        "focusedRow": -1,
+        "activeTag": "BODY",
+        "activeCls": "",
+        "activeText": "M My Workspace Home Settings Opened Peop",
+        "dialogRole": 0,
+        "options": 0,
+        "lists": 0,
+        "asides": 1,
+        "inputs": 4,
+        "focusedIsInput": false,
+        "kbdCount": 0,
+        "groups": [
+          {
+            "heading": "",
+            "rows": [
+              {
+                "label": "Home",
+                "chips": []
+              },
+              {
+                "label": "Setting",
+                "chips": []
+              }
+            ]
+          }
+        ],
+        "selectedLabel": 0,
+        "bodyLen": 302,
+        "errorAlert": [],
+        "panelText": "B Bob Diaz",
+        "headingTexts": [
+          "Bob Diaz",
+          "/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+        ],
+        "writes": [
+          "POST /graphql op=FindOnePerson",
+          "POST /metadata op=AddQueryToEventStream"
+        ],
+        "lastEvent": {
+          "key": "Enter",
+          "code": "Enter",
+          "mods": "M",
+          "target": "BODY.",
+          "prevented": true,
+          "bubbled": false
+        },
+        "seenCount": 2
+      },
+      "prime": "ArrowDown",
+      "cleanStart": true,
+      "observed": [
+        {
+          "key": "Enter",
+          "code": "Enter",
+          "mods": "M",
+          "target": "BODY.",
+          "prevented": true,
+          "bubbled": false
+        }
+      ],
+      "consumed": true,
+      "bubbled": false,
+      "reachedPage": true,
+      "delta": {
+        "url": {
+          "before": "/objects/people",
+          "after": "/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+        },
+        "focusedRow": {
+          "before": 0,
+          "after": -1
+        },
+        "inputs": {
+          "before": 3,
+          "after": 4
+        },
+        "bodyLen": {
+          "before": 291,
+          "after": 302
+        },
+        "panelText": {
+          "before": "",
+          "after": "B Bob Diaz"
+        },
+        "headingTexts": {
+          "before": [],
+          "after": [
+            "Bob Diaz",
+            "/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+          ]
+        }
+      },
+      "deltaKeys": [
+        "url",
+        "focusedRow",
+        "inputs",
+        "bodyLen",
+        "panelText",
+        "headingTexts"
+      ],
+      "writesAdded": 2
     },
     {
       "chord": "meta+Enter",
@@ -5109,7 +5402,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -5149,7 +5442,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -5218,7 +5511,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -5265,7 +5558,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -5334,7 +5627,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -5381,7 +5674,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -5450,7 +5743,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -5497,7 +5790,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -5566,7 +5859,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -5613,7 +5906,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -5699,7 +5992,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -5746,7 +6039,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -5832,7 +6125,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -5879,7 +6172,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -5948,7 +6241,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -5995,7 +6288,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -6071,7 +6364,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -6118,7 +6411,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -6227,7 +6520,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -6267,7 +6560,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -6366,7 +6659,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -6406,7 +6699,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -6512,7 +6805,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -6552,7 +6845,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -6658,7 +6951,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -6698,7 +6991,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -6767,7 +7060,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -6814,7 +7107,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -6883,7 +7176,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -6930,7 +7223,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -7006,7 +7299,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -7053,7 +7346,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -7122,7 +7415,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -7169,7 +7462,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -7184,7 +7477,8 @@
                     "aria": "Arrow right",
                     "glyphs": [
                       "→"
-                    ]
+                    ],
+                    "own": "→"
                   }
                 ]
               },
@@ -7195,18 +7489,20 @@
                     "aria": "Arrow left",
                     "glyphs": [
                       "←"
-                    ]
+                    ],
+                    "own": "←"
                   }
                 ]
               },
               {
-                "label": "Clear selection",
+                "label": "Clear  election",
                 "chips": [
                   {
                     "aria": "Escape",
                     "glyphs": [
                       "esc"
-                    ]
+                    ],
+                    "own": "esc"
                   }
                 ]
               }
@@ -7216,52 +7512,57 @@
             "heading": "Side Panel",
             "rows": [
               {
-                "label": "Clear search, go back, or close",
+                "label": "Clear  earch, go back, or clo e",
                 "chips": [
                   {
                     "aria": "Escape",
                     "glyphs": [
                       "esc"
-                    ]
+                    ],
+                    "own": "esc"
                   }
                 ]
               },
               {
-                "label": "Go back when search is empty",
+                "label": "Go back when  earch i  empty",
                 "chips": [
                   {
                     "aria": "Backspace",
                     "glyphs": [
                       "⌫"
-                    ]
+                    ],
+                    "own": "⌫"
                   }
                 ]
               },
               {
-                "label": "Move through list items",
+                "label": "Move through li t item    or",
                 "chips": [
                   {
                     "aria": "Arrow up",
                     "glyphs": [
                       "↑"
-                    ]
+                    ],
+                    "own": "↑"
                   },
                   {
                     "aria": "Arrow down",
                     "glyphs": [
                       "↓"
-                    ]
+                    ],
+                    "own": "↓"
                   }
                 ]
               },
               {
-                "label": "Open selected list item",
+                "label": "Open  elected li t item",
                 "chips": [
                   {
                     "aria": "Enter",
                     "glyphs": [
                       "↵"
-                    ]
+                    ],
+                    "own": "↵"
                   }
                 ]
               }
@@ -7271,26 +7572,28 @@
             "heading": "General",
             "rows": [
               {
-                "label": "Open search",
+                "label": "Open  earch",
                 "chips": [
                   {
                     "aria": "Command + K",
                     "glyphs": [
                       "⌘",
                       "K"
-                    ]
+                    ],
+                    "own": "⌘K"
                   }
                 ]
               },
               {
-                "label": "Mark as favourite",
+                "label": "Mark a  favourite",
                 "chips": [
                   {
                     "aria": "Shift + F",
                     "glyphs": [
                       "⇧",
                       "F"
-                    ]
+                    ],
+                    "own": "⇧F"
                   }
                 ]
               }
@@ -7352,7 +7655,7 @@
                   "chips": []
                 },
                 {
-                  "label": "Settings",
+                  "label": "Setting",
                   "chips": []
                 }
               ]
@@ -7367,7 +7670,7 @@
                   "chips": []
                 },
                 {
-                  "label": "Settings",
+                  "label": "Setting",
                   "chips": []
                 }
               ]
@@ -7382,7 +7685,8 @@
                       "aria": "Arrow right",
                       "glyphs": [
                         "→"
-                      ]
+                      ],
+                      "own": "→"
                     }
                   ]
                 },
@@ -7393,18 +7697,20 @@
                       "aria": "Arrow left",
                       "glyphs": [
                         "←"
-                      ]
+                      ],
+                      "own": "←"
                     }
                   ]
                 },
                 {
-                  "label": "Clear selection",
+                  "label": "Clear  election",
                   "chips": [
                     {
                       "aria": "Escape",
                       "glyphs": [
                         "esc"
-                      ]
+                      ],
+                      "own": "esc"
                     }
                   ]
                 }
@@ -7414,52 +7720,57 @@
               "heading": "Side Panel",
               "rows": [
                 {
-                  "label": "Clear search, go back, or close",
+                  "label": "Clear  earch, go back, or clo e",
                   "chips": [
                     {
                       "aria": "Escape",
                       "glyphs": [
                         "esc"
-                      ]
+                      ],
+                      "own": "esc"
                     }
                   ]
                 },
                 {
-                  "label": "Go back when search is empty",
+                  "label": "Go back when  earch i  empty",
                   "chips": [
                     {
                       "aria": "Backspace",
                       "glyphs": [
                         "⌫"
-                      ]
+                      ],
+                      "own": "⌫"
                     }
                   ]
                 },
                 {
-                  "label": "Move through list items",
+                  "label": "Move through li t item    or",
                   "chips": [
                     {
                       "aria": "Arrow up",
                       "glyphs": [
                         "↑"
-                      ]
+                      ],
+                      "own": "↑"
                     },
                     {
                       "aria": "Arrow down",
                       "glyphs": [
                         "↓"
-                      ]
+                      ],
+                      "own": "↓"
                     }
                   ]
                 },
                 {
-                  "label": "Open selected list item",
+                  "label": "Open  elected li t item",
                   "chips": [
                     {
                       "aria": "Enter",
                       "glyphs": [
                         "↵"
-                      ]
+                      ],
+                      "own": "↵"
                     }
                   ]
                 }
@@ -7469,26 +7780,28 @@
               "heading": "General",
               "rows": [
                 {
-                  "label": "Open search",
+                  "label": "Open  earch",
                   "chips": [
                     {
                       "aria": "Command + K",
                       "glyphs": [
                         "⌘",
                         "K"
-                      ]
+                      ],
+                      "own": "⌘K"
                     }
                   ]
                 },
                 {
-                  "label": "Mark as favourite",
+                  "label": "Mark a  favourite",
                   "chips": [
                     {
                       "aria": "Shift + F",
                       "glyphs": [
                         "⇧",
                         "F"
-                      ]
+                      ],
+                      "own": "⇧F"
                     }
                   ]
                 }
@@ -7547,7 +7860,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -7587,7 +7900,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -7602,7 +7915,8 @@
                     "aria": "Arrow right",
                     "glyphs": [
                       "→"
-                    ]
+                    ],
+                    "own": "→"
                   }
                 ]
               },
@@ -7613,18 +7927,20 @@
                     "aria": "Arrow left",
                     "glyphs": [
                       "←"
-                    ]
+                    ],
+                    "own": "←"
                   }
                 ]
               },
               {
-                "label": "Clear selection",
+                "label": "Clear  election",
                 "chips": [
                   {
                     "aria": "Escape",
                     "glyphs": [
                       "esc"
-                    ]
+                    ],
+                    "own": "esc"
                   }
                 ]
               }
@@ -7634,52 +7950,57 @@
             "heading": "Side Panel",
             "rows": [
               {
-                "label": "Clear search, go back, or close",
+                "label": "Clear  earch, go back, or clo e",
                 "chips": [
                   {
                     "aria": "Escape",
                     "glyphs": [
                       "esc"
-                    ]
+                    ],
+                    "own": "esc"
                   }
                 ]
               },
               {
-                "label": "Go back when search is empty",
+                "label": "Go back when  earch i  empty",
                 "chips": [
                   {
                     "aria": "Backspace",
                     "glyphs": [
                       "⌫"
-                    ]
+                    ],
+                    "own": "⌫"
                   }
                 ]
               },
               {
-                "label": "Move through list items",
+                "label": "Move through li t item    or",
                 "chips": [
                   {
                     "aria": "Arrow up",
                     "glyphs": [
                       "↑"
-                    ]
+                    ],
+                    "own": "↑"
                   },
                   {
                     "aria": "Arrow down",
                     "glyphs": [
                       "↓"
-                    ]
+                    ],
+                    "own": "↓"
                   }
                 ]
               },
               {
-                "label": "Open selected list item",
+                "label": "Open  elected li t item",
                 "chips": [
                   {
                     "aria": "Enter",
                     "glyphs": [
                       "↵"
-                    ]
+                    ],
+                    "own": "↵"
                   }
                 ]
               }
@@ -7689,26 +8010,28 @@
             "heading": "General",
             "rows": [
               {
-                "label": "Open search",
+                "label": "Open  earch",
                 "chips": [
                   {
                     "aria": "Command + K",
                     "glyphs": [
                       "⌘",
                       "K"
-                    ]
+                    ],
+                    "own": "⌘K"
                   }
                 ]
               },
               {
-                "label": "Mark as favourite",
+                "label": "Mark a  favourite",
                 "chips": [
                   {
                     "aria": "Shift + F",
                     "glyphs": [
                       "⇧",
                       "F"
-                    ]
+                    ],
+                    "own": "⇧F"
                   }
                 ]
               }
@@ -7770,7 +8093,7 @@
                   "chips": []
                 },
                 {
-                  "label": "Settings",
+                  "label": "Setting",
                   "chips": []
                 }
               ]
@@ -7785,7 +8108,7 @@
                   "chips": []
                 },
                 {
-                  "label": "Settings",
+                  "label": "Setting",
                   "chips": []
                 }
               ]
@@ -7800,7 +8123,8 @@
                       "aria": "Arrow right",
                       "glyphs": [
                         "→"
-                      ]
+                      ],
+                      "own": "→"
                     }
                   ]
                 },
@@ -7811,18 +8135,20 @@
                       "aria": "Arrow left",
                       "glyphs": [
                         "←"
-                      ]
+                      ],
+                      "own": "←"
                     }
                   ]
                 },
                 {
-                  "label": "Clear selection",
+                  "label": "Clear  election",
                   "chips": [
                     {
                       "aria": "Escape",
                       "glyphs": [
                         "esc"
-                      ]
+                      ],
+                      "own": "esc"
                     }
                   ]
                 }
@@ -7832,52 +8158,57 @@
               "heading": "Side Panel",
               "rows": [
                 {
-                  "label": "Clear search, go back, or close",
+                  "label": "Clear  earch, go back, or clo e",
                   "chips": [
                     {
                       "aria": "Escape",
                       "glyphs": [
                         "esc"
-                      ]
+                      ],
+                      "own": "esc"
                     }
                   ]
                 },
                 {
-                  "label": "Go back when search is empty",
+                  "label": "Go back when  earch i  empty",
                   "chips": [
                     {
                       "aria": "Backspace",
                       "glyphs": [
                         "⌫"
-                      ]
+                      ],
+                      "own": "⌫"
                     }
                   ]
                 },
                 {
-                  "label": "Move through list items",
+                  "label": "Move through li t item    or",
                   "chips": [
                     {
                       "aria": "Arrow up",
                       "glyphs": [
                         "↑"
-                      ]
+                      ],
+                      "own": "↑"
                     },
                     {
                       "aria": "Arrow down",
                       "glyphs": [
                         "↓"
-                      ]
+                      ],
+                      "own": "↓"
                     }
                   ]
                 },
                 {
-                  "label": "Open selected list item",
+                  "label": "Open  elected li t item",
                   "chips": [
                     {
                       "aria": "Enter",
                       "glyphs": [
                         "↵"
-                      ]
+                      ],
+                      "own": "↵"
                     }
                   ]
                 }
@@ -7887,26 +8218,28 @@
               "heading": "General",
               "rows": [
                 {
-                  "label": "Open search",
+                  "label": "Open  earch",
                   "chips": [
                     {
                       "aria": "Command + K",
                       "glyphs": [
                         "⌘",
                         "K"
-                      ]
+                      ],
+                      "own": "⌘K"
                     }
                   ]
                 },
                 {
-                  "label": "Mark as favourite",
+                  "label": "Mark a  favourite",
                   "chips": [
                     {
                       "aria": "Shift + F",
                       "glyphs": [
                         "⇧",
                         "F"
-                      ]
+                      ],
+                      "own": "⇧F"
                     }
                   ]
                 }
@@ -7965,7 +8298,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -8005,7 +8338,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -8076,7 +8409,7 @@
                 "chips": []
               },
               {
-                "label": "Settings",
+                "label": "Setting",
                 "chips": []
               }
             ]
@@ -8105,6 +8438,7 @@
     "sign_in attempt=1 emailSet=true click1=Continue password=true click2=Sign in left=true path=/ alerts=[]",
     "census rows=1 dialogs=0 groups=1",
     "initial url=/objects/people rows=1 checked=0 focused=-1 dialog=0",
+    "chord_filter=off selected=32 of 32",
     "LEG j raw consumed=true delta=focusedRow",
     "LEG j primed consumed=true delta=none",
     "LEG j gridfocus consumed=true delta=none",
@@ -8154,8 +8488,12 @@
     "LEG shift+Enter primed consumed=true delta=none",
     "LEG shift+Enter gridfocus consumed=true delta=none",
     "LEG ctrl+Enter raw consumed=false delta=none",
+    "LEG ctrl+Enter primed consumed=false delta=none",
     "LEG ctrl+Enter gridfocus consumed=false delta=none",
-    "LEG meta+Enter raw consumed=true delta=url,focusedRow,headingTexts",
+    "LEG meta+Enter raw consumed=true delta=url,focusedRow,inputs,bodyLen,panelText,headingTexts",
+    "RESET meta+Enter reload",
+    "RESET_VERIFY meta+Enter clean=true url=/objects/people dialog=0 checked=0",
+    "LEG meta+Enter primed consumed=true delta=url,focusedRow,inputs,bodyLen,panelText,headingTexts",
     "RESET meta+Enter reload",
     "RESET_VERIFY meta+Enter clean=true url=/objects/people dialog=0 checked=0",
     "LEG meta+Enter gridfocus consumed=false delta=none",
@@ -8217,7 +8555,7 @@
             "chips": []
           },
           {
-            "label": "Settings",
+            "label": "Setting",
             "chips": []
           }
         ]

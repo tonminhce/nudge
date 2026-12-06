@@ -1,10 +1,10 @@
-PAIR port=2026-12-06T13:50:02.557Z ref=2026-12-06T13:52:16.222Z skew_s=134 settle=1100/1100 cleanStart=True/True PAIR_MISMATCH=0
-SCREEN=people-table port_captured=2026-12-06T13:50:02.557Z ref_captured=2026-12-06T13:52:16.222Z
+PAIR port=2026-12-06T14:49:08.627Z ref=2026-12-06T14:51:13.616Z skew_s=125 settle=900/900 cleanStart=True/True PAIR_MISMATCH=0
+SCREEN=people-table port_captured=2026-12-06T14:49:08.627Z ref_captured=2026-12-06T14:51:13.616Z
 FIXTURE rows_port=2 rows_ref=1
 TOKEN_PROBE http=200 fields=162 errors=False
 WRITES port=0 ref=0
-PROBE side=port legs=60 keydown_seen=60 bubbled=60 dirty_start=0 no_after=0 PROBE_BLIND=0
-PROBE side=ref legs=59 keydown_seen=59 bubbled=23 dirty_start=0 no_after=0 PROBE_BLIND=0
+PROBE side=port legs=62 keydown_seen=62 bubbled=62 dirty_start=0 no_after=0 PROBE_BLIND=0
+PROBE side=ref legs=61 keydown_seen=61 bubbled=24 dirty_start=0 no_after=0 PROBE_BLIND=0
 CHORD|*|SILENT-BOTH|raw| ref(consumed=False,bubbled=True,seen=True,clean=True,d=none)| port(consumed=False,bubbled=True,seen=True,clean=True,d=none)
 CHORD|/|MATCH-PARTIAL|raw| ref(consumed=True,bubbled=False,seen=True,clean=True,d=field,focus-owner,panel,text)| port(consumed=True,bubbled=True,seen=True,clean=True,d=field,panel,text)
 CHORD|@|MATCH-PARTIAL|raw| ref(consumed=True,bubbled=False,seen=True,clean=True,d=field,modal-content,panel,text)| port(consumed=True,bubbled=True,seen=True,clean=True,d=field,focus-owner,modal-content,overlay,panel,route,table-shape,text)
@@ -27,11 +27,12 @@ CHORD|Enter|UNBOUND-PORT|gridfocus| ref(consumed=True,bubbled=False,seen=True,cl
 CHORD|Enter|SILENT-BOTH|raw| ref(consumed=False,bubbled=True,seen=True,clean=True,d=none)| port(consumed=False,bubbled=True,seen=True,clean=True,d=none)
 CHORD|Escape|MATCH-PARTIAL|raw| ref(consumed=True,bubbled=False,seen=True,clean=True,d=row-focus)| port(consumed=True,bubbled=True,seen=True,clean=True,d=focus-owner,row-focus)
 CHORD|Tab|MATCH|raw| ref(consumed=False,bubbled=True,seen=True,clean=True,d=focus-owner)| port(consumed=False,bubbled=True,seen=True,clean=True,d=focus-owner)
+CHORD|ctrl+Enter|SILENT-BOTH|primed| ref(consumed=False,bubbled=True,seen=True,clean=True,d=none)| port(consumed=False,bubbled=True,seen=True,clean=True,d=none)
 CHORD|ctrl+Enter|SILENT-BOTH|gridfocus| ref(consumed=False,bubbled=True,seen=True,clean=True,d=none)| port(consumed=False,bubbled=True,seen=True,clean=True,d=none)
 CHORD|ctrl+Enter|SILENT-BOTH|raw| ref(consumed=False,bubbled=True,seen=True,clean=True,d=none)| port(consumed=False,bubbled=True,seen=True,clean=True,d=none)
 CHORD|ctrl+a|MATCH|primed| ref(consumed=True,bubbled=False,seen=True,clean=True,d=selection,text)| port(consumed=True,bubbled=True,seen=True,clean=True,d=selection,text)
-CHORD|ctrl+a|UNBOUND-PORT|gridfocus| ref(consumed=True,bubbled=False,seen=True,clean=True,d=selection,text)| port(consumed=False,bubbled=True,seen=True,clean=True,d=none)
-CHORD|ctrl+a|UNBOUND-PORT|raw| ref(consumed=True,bubbled=False,seen=True,clean=True,d=selection,text)| port(consumed=False,bubbled=True,seen=True,clean=True,d=none)
+CHORD|ctrl+a|MATCH|gridfocus| ref(consumed=True,bubbled=False,seen=True,clean=True,d=selection,text)| port(consumed=True,bubbled=True,seen=True,clean=True,d=selection,text)
+CHORD|ctrl+a|MATCH|raw| ref(consumed=True,bubbled=False,seen=True,clean=True,d=selection,text)| port(consumed=True,bubbled=True,seen=True,clean=True,d=selection,text)
 CHORD|ctrl+j|UNBOUND-PORT|raw| ref(consumed=True,bubbled=False,seen=True,clean=True,d=text)| port(consumed=False,bubbled=True,seen=True,clean=True,d=none)
 CHORD|ctrl+k|MATCH-PARTIAL|raw| ref(consumed=True,bubbled=False,seen=True,clean=True,d=field,focus-owner,panel,text)| port(consumed=True,bubbled=True,seen=True,clean=True,d=field,panel,text)
 CHORD|ctrl+o|SILENT-BOTH|raw| ref(consumed=False,bubbled=True,seen=True,clean=True,d=none)| port(consumed=False,bubbled=True,seen=True,clean=True,d=none)
@@ -42,11 +43,12 @@ CHORD|k|REF-QUIET-CONSUME|primed| ref(consumed=True,bubbled=False,seen=True,clea
 CHORD|k|SWALLOWED-BOTH|gridfocus| ref(consumed=True,bubbled=False,seen=True,clean=True,d=none)| port(consumed=True,bubbled=True,seen=True,clean=True,d=none)
 CHORD|k|REF-QUIET-CONSUME|raw| ref(consumed=True,bubbled=False,seen=True,clean=True,d=none)| port(consumed=True,bubbled=True,seen=True,clean=True,d=focus-owner,row-focus)
 CHORD|meta+?|MATCH|raw| ref(consumed=True,bubbled=False,seen=True,clean=True,d=modal-content,overlay,text)| port(consumed=True,bubbled=True,seen=True,clean=True,d=modal-content,overlay,text)
+CHORD|meta+Enter|UNBOUND-PORT|primed| ref(consumed=True,bubbled=False,seen=True,clean=True,d=field,modal-content,panel,route,row-focus,text)| port(consumed=False,bubbled=True,seen=True,clean=True,d=none)
 CHORD|meta+Enter|SILENT-BOTH|gridfocus| ref(consumed=False,bubbled=True,seen=True,clean=True,d=none)| port(consumed=False,bubbled=True,seen=True,clean=True,d=none)
-CHORD|meta+Enter|UNBOUND-PORT|raw| ref(consumed=True,bubbled=False,seen=True,clean=True,d=modal-content,route,row-focus)| port(consumed=False,bubbled=True,seen=True,clean=True,d=none)
+CHORD|meta+Enter|UNBOUND-PORT|raw| ref(consumed=True,bubbled=False,seen=True,clean=True,d=field,modal-content,panel,route,row-focus,text)| port(consumed=False,bubbled=True,seen=True,clean=True,d=none)
 CHORD|meta+a|MATCH|primed| ref(consumed=True,bubbled=False,seen=True,clean=True,d=selection,text)| port(consumed=True,bubbled=True,seen=True,clean=True,d=selection,text)
-CHORD|meta+a|UNBOUND-PORT|gridfocus| ref(consumed=True,bubbled=False,seen=True,clean=True,d=selection,text)| port(consumed=False,bubbled=True,seen=True,clean=True,d=none)
-CHORD|meta+a|UNBOUND-PORT|raw| ref(consumed=True,bubbled=False,seen=True,clean=True,d=selection,text)| port(consumed=False,bubbled=True,seen=True,clean=True,d=none)
+CHORD|meta+a|MATCH|gridfocus| ref(consumed=True,bubbled=False,seen=True,clean=True,d=selection,text)| port(consumed=True,bubbled=True,seen=True,clean=True,d=selection,text)
+CHORD|meta+a|MATCH|raw| ref(consumed=True,bubbled=False,seen=True,clean=True,d=selection,text)| port(consumed=True,bubbled=True,seen=True,clean=True,d=selection,text)
 CHORD|meta+j|SILENT-BOTH|raw| ref(consumed=True,bubbled=False,seen=True,clean=True,d=none)| port(consumed=False,bubbled=True,seen=True,clean=True,d=none)
 CHORD|meta+k|MATCH-PARTIAL|raw| ref(consumed=True,bubbled=False,seen=True,clean=True,d=field,focus-owner,panel,text)| port(consumed=True,bubbled=True,seen=True,clean=True,d=field,panel,text)
 CHORD|meta+o|SILENT-BOTH|raw| ref(consumed=False,bubbled=True,seen=True,clean=True,d=none)| port(consumed=False,bubbled=True,seen=True,clean=True,d=none)
@@ -62,9 +64,9 @@ CHORD|shift+x|SILENT-BOTH|raw| ref(consumed=False,bubbled=True,seen=True,clean=T
 CHORD|space|PORT-ONLY|primed| ref(consumed=False,bubbled=True,seen=True,clean=True,d=none)| port(consumed=True,bubbled=True,seen=True,clean=True,d=focus-owner,modal-content,overlay,panel,route,row-focus,text)
 CHORD|space|SILENT-BOTH|gridfocus| ref(consumed=False,bubbled=True,seen=True,clean=True,d=none)| port(consumed=False,bubbled=True,seen=True,clean=True,d=none)
 CHORD|space|SILENT-BOTH|raw| ref(consumed=False,bubbled=True,seen=True,clean=True,d=none)| port(consumed=False,bubbled=True,seen=True,clean=True,d=none)
-CHORD|x|QUIET-CONSUME-PORT|primed| ref(consumed=True,bubbled=False,seen=True,clean=True,d=selection,text)| port(consumed=True,bubbled=True,seen=True,clean=True,d=none)
-CHORD|x|PORT-ONLY|gridfocus| ref(consumed=False,bubbled=True,seen=True,clean=True,d=none)| port(consumed=True,bubbled=True,seen=True,clean=True,d=selection,text)
+CHORD|x|MATCH|primed| ref(consumed=True,bubbled=False,seen=True,clean=True,d=selection,text)| port(consumed=True,bubbled=True,seen=True,clean=True,d=selection,text)
+CHORD|x|SILENT-BOTH|gridfocus| ref(consumed=False,bubbled=True,seen=True,clean=True,d=none)| port(consumed=False,bubbled=True,seen=True,clean=True,d=none)
 CHORD|x|MATCH|raw| ref(consumed=True,bubbled=False,seen=True,clean=True,d=selection,text)| port(consumed=True,bubbled=True,seen=True,clean=True,d=selection,text)
-MODAL|port|from=shift+?/raw|groups=4|rows=10|[2]:Home={} / Settings={} ;; Table[3]:Move right={→} / Move left={←} / Clear selection={esc} ;; Side Panel[4]:Clear search, go back, or close={esc} / Go back when search is empty={⌫} / Move through list items={↑|↓} / Open selected list item={↵} ;; General[1]:Open search ⌘ K={⌘K}
-MODAL|ref|from=shift+?/raw|groups=4|rows=11|[2]:Home={} / Settings={} ;; Table[3]:Move right={→} / Move left={←} / Clear selection={esc} ;; Side Panel[4]:Clear search, go back, or close={esc} / Go back when search is empty={⌫} / Move through list items={↑|↓} / Open selected list item={↵} ;; General[2]:Open search={⌘K} / Mark as favourite={⇧F}
-TALLY MATCH=8 MATCH-PARTIAL=7 PORT-ONLY=2 QUIET-CONSUME-PORT=1 REF-QUIET-CONSUME=7 SILENT-BOTH=20 SKIPPED-READ-ONLY=1 SWALLOWED-BOTH=7 UNBOUND-PORT=7
+MODAL|port|from=shift+?/raw|groups=4|rows=10|[2]:Home={} / Setting={} ;; Table[3]:Move right={→} / Move left={←} / Clear  election={esc} ;; Side Panel[4]:Clear  earch, go back, or clo e={esc} / Go back when  earch i  empty={⌫} / Move through li t item    or={↑|↓} / Open  elected li t item={↵} ;; General[1]:Open  earch={⌘K}
+MODAL|ref|from=shift+?/raw|groups=4|rows=11|[2]:Home={} / Setting={} ;; Table[3]:Move right={→} / Move left={←} / Clear  election={esc} ;; Side Panel[4]:Clear  earch, go back, or clo e={esc} / Go back when  earch i  empty={⌫} / Move through li t item    or={↑|↓} / Open  elected li t item={↵} ;; General[2]:Open  earch={⌘K} / Mark a  favourite={⇧F}
+TALLY MATCH=13 MATCH-PARTIAL=7 PORT-ONLY=1 REF-QUIET-CONSUME=7 SILENT-BOTH=22 SKIPPED-READ-ONLY=1 SWALLOWED-BOTH=7 UNBOUND-PORT=4

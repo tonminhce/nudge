@@ -1,0 +1,17 @@
+WAIT_STAMPS sides=10 stamped=10 unstamped=0
+SIDES | scenario-surface | capture.settleMs | postNavMs | readyCeilingMs | readyApplied | ready | declaredMs | declaredApplied
+WAIT 2026-12-06-c8dbb4b5-ui objects-nudge settleMs=900 postNav=1200 ceiling=30000 pollApplied=True ready=ready declaredMs=None declaredApplied=None
+WAIT 2026-12-06-c8dbb4b5-ui objects-reference settleMs=900 postNav=1200 ceiling=30000 pollApplied=True ready=ready declaredMs=None declaredApplied=None
+WAIT 2026-12-06-c8dbb4b5-ui password-nudge settleMs=900 postNav=1200 ceiling=30000 pollApplied=False ready=not-required declaredMs=None declaredApplied=None
+WAIT 2026-12-06-c8dbb4b5-ui password-reference settleMs=900 postNav=1200 ceiling=30000 pollApplied=False ready=not-required declaredMs=None declaredApplied=None
+WAIT 2026-12-06-c8dbb4b5-ui signin-nudge settleMs=900 postNav=1200 ceiling=30000 pollApplied=False ready=not-required declaredMs=None declaredApplied=None
+WAIT 2026-12-06-c8dbb4b5-ui signin-reference settleMs=900 postNav=1200 ceiling=30000 pollApplied=False ready=not-required declaredMs=None declaredApplied=None
+WAIT 2026-12-06-c8dbb4b5-ui toast-nudge settleMs=900 postNav=1200 ceiling=30000 pollApplied=False ready=not-required declaredMs=250 declaredApplied=False
+WAIT 2026-12-06-c8dbb4b5-ui toast-reference settleMs=900 postNav=1200 ceiling=30000 pollApplied=False ready=not-required declaredMs=250 declaredApplied=False
+WAIT 2026-12-06-c8dbb4b5-ui welcome-nudge settleMs=900 postNav=1200 ceiling=30000 pollApplied=False ready=not-required declaredMs=None declaredApplied=None
+WAIT 2026-12-06-c8dbb4b5-ui welcome-reference settleMs=900 postNav=1200 ceiling=30000 pollApplied=False ready=not-required declaredMs=None declaredApplied=None
+SAME_WAIT objects values=['900'] comparable_across_sides=True
+SAME_WAIT password values=['900'] comparable_across_sides=True
+SAME_WAIT signin values=['900'] comparable_across_sides=True
+SAME_WAIT toast values=['900'] comparable_across_sides=True
+SAME_WAIT welcome values=['900'] comparable_across_sides=True
