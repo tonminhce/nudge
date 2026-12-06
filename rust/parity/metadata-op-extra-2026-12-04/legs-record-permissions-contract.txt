@@ -19,3 +19,18 @@ RAW side=port-core leg=empty-entry http=200 bytes=131 body={"data":{"recordPermi
 RAW side=port-core leg=over-limit-101 http=200 bytes=127 body={"data":{"recordPermissions":null},"errors":[{"message":"Too many permission targets","extensions":{"code":"BAD_USER_INPUT"}}]}
 RAW side=port-core leg=at-limit-100 http=200 bytes=20032 body={"data":{"recordPermissions":[{"objectMetadataId":"88b67fee-4bcc-4d7e-909d-6e25ae9d37c8","recordId":"f6e924e8-bf31-4e22-9ea1-1ae11a05ba4d","permissions":{"canRead":false,"canUpdate":false,"canDelete":false,"canSoftDelete":false}},{"objectMetadataId":"88b67fee-4bcc-4d7e-909d-6e25ae9d37c8","recordId":"2e917c60-8cd7-4fbe-bbf7-f977f55f1ab2","permissions":{"canRead":false,"canUpdate":false,"canDelete":false,"canSoftDelete
 RAW side=port-core leg=non-uuid-string http=200 bytes=131 body={"data":{"recordPermissions":null},"errors":[{"message":"objectMetadataId must be a UUID","extensions":{"code":"BAD_USER_INPUT"}}]}
+
+RAW side=port leg=duplicate-target http=200 bytes=33 body={"data":{"recordPermissions":[]}}
+RAW side=port leg=same-object-two-records http=200 bytes=33 body={"data":{"recordPermissions":[]}}
+RAW side=port leg=interleaved-objects http=200 bytes=33 body={"data":{"recordPermissions":[]}}
+RAW side=port leg=empty-entry http=400 bytes=254 body={"errors":[{"message":"Field \"objectMetadataId\" of required type \"UUID!\" was not provided.","extensions":{"code":"BAD_USER_INPUT"}},{"message":"Field \"recordId\" of required type \"UUID!\" was not provided.","extensions":{"code":"BAD_USER_INPUT"}}]}
+RAW side=port leg=over-limit-101 http=200 bytes=33 body={"data":{"recordPermissions":[]}}
+RAW side=port leg=at-limit-100 http=200 bytes=33 body={"data":{"recordPermissions":[]}}
+RAW side=port leg=non-uuid-string http=200 bytes=33 body={"data":{"recordPermissions":[]}}
+RAW side=port-core leg=duplicate-target http=200 bytes=173 body={"errors":[{"message":"Cannot query field \"recordPermissions\" on type \"Query\".","locations":[{"line":1,"column":45}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+RAW side=port-core leg=same-object-two-records http=200 bytes=173 body={"errors":[{"message":"Cannot query field \"recordPermissions\" on type \"Query\".","locations":[{"line":1,"column":45}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+RAW side=port-core leg=interleaved-objects http=200 bytes=173 body={"errors":[{"message":"Cannot query field \"recordPermissions\" on type \"Query\".","locations":[{"line":1,"column":45}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+RAW side=port-core leg=empty-entry http=200 bytes=173 body={"errors":[{"message":"Cannot query field \"recordPermissions\" on type \"Query\".","locations":[{"line":1,"column":45}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+RAW side=port-core leg=over-limit-101 http=200 bytes=173 body={"errors":[{"message":"Cannot query field \"recordPermissions\" on type \"Query\".","locations":[{"line":1,"column":45}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+RAW side=port-core leg=at-limit-100 http=200 bytes=173 body={"errors":[{"message":"Cannot query field \"recordPermissions\" on type \"Query\".","locations":[{"line":1,"column":45}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+RAW side=port-core leg=non-uuid-string http=200 bytes=173 body={"errors":[{"message":"Cannot query field \"recordPermissions\" on type \"Query\".","locations":[{"line":1,"column":45}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}

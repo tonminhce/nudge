@@ -6,17 +6,30 @@ only `REF leg=` lines, and `capture-record-permissions-dto.py:15` does the same 
 why `PR-16..PR-19`, `PR-61` and `PR-62` sit as CEILING rows in the ledger - the reference half exists and the
 port half was never taken, so parity is undecidable rather than divergent. With the port halves appended they
 score: `PR-16`-`PR-22`, `PR-61`, `PR-62` `CLOSED`, and the tier's CEILING residue is `PR-37`/`PR-90`,
-both reference-side. The re-run also caught `PR-25`: the port's CORE plane no longer declares `recordPermissions`.
+both reference-side. `SECTION=planeprobe` exists because that same re-run first read as a port-side regression and was
+not one: the port's core plane had moved off `recordPermissions` to match the reference's core plane, which never served
+the root either (`mcp-ai/ref-roots-full.json`: 116 core query roots, no `recordPermissions`). What the two core refusals
+actually differ in is which input types each core schema still registers, and only a per-plane `__type` answer settles that.
 
 This script asks the SAME queries of the port and prints them in each file's own dialect so they can be
 appended beside the reference lines (the artifacts are append-only history; the reader takes the last reading
 per side). Read-only introspection and validation legs: every leaf leg sends an empty target list, so no record
 is looked up and no row is written on either side.
 
-    SECTION=leaf   python3 capture-port-permission-shapes.py      # -> append to legs-record-permissions-leaf-selection.txt
-    SECTION=shape  python3 capture-port-permission-shapes.py      # -> legs-record-permissions-typerefs-port.txt
-    SECTION=dto    python3 capture-port-permission-shapes.py      # -> legs-record-permissions-dto-port.txt
-    SECTION=nest   python3 capture-port-permission-shapes.py      # -> append to legs-record-permissions-nesting.txt
+    SECTION=leaf     python3 capture-port-permission-shapes.py      # -> append to legs-record-permissions-leaf-selection.txt
+    SECTION=shape    python3 capture-port-permission-shapes.py      # -> legs-record-permissions-typerefs-port.txt
+    SECTION=dto      python3 capture-port-permission-shapes.py      # -> legs-record-permissions-dto-port.txt
+    SECTION=nest     python3 capture-port-permission-shapes.py      # -> append to legs-record-permissions-nesting.txt
+    SECTION=contract python3 capture-port-permission-shapes.py      # -> append to legs-record-permissions-contract.txt
+    SECTION=raw      python3 capture-port-permission-shapes.py      # -> append to legs-record-permissions-raw.txt
+    SECTION=planeprobe python3 capture-port-permission-shapes.py    # -> NOTE lines in the same file
+
+`contract` and `raw` exist because those two files were captured off a port that still served
+`recordPermissions` on its CORE plane and answered `[]` on `/metadata`. That was the pre-move state, and the
+ledger rows scored from it describe a plane split that has since closed: re-asking the same legs is what lets
+the metadata-plane rows be judged against the reference's metadata frames instead of inheriting the old reading.
+The reference half is never re-asked here - `twenty_ref` is read-only and its token expires, so appending a
+failed reference capture would overwrite an intact frame with an `UNAUTHENTICATED` body.
 
 `SECTION=leaf` scores the METADATA plane, because that is where the reference's `recordPermissions` root lives
 (the finding `PR-1` records). The core-plane answer is printed as a `NOTE` line, which the emitter's side
@@ -59,6 +72,31 @@ SUBS = "objectMetadataId recordId permissions { canRead canUpdate canDelete canS
 LEAF = "objectMetadataId recordId permissions"
 CORE_QUERY = "query RecordPermissions($targets: [RecordTargetInput!]!) { recordPermissions(targets: $targets) { %s } }" % SUBS
 BOGUS = str(uuid.uuid4())
+# The contract/raw legs, copied payload-for-payload from `capture-record-permissions-contract.py:23,47-62` and
+# `capture-record-permissions-raw.py:101,123-131`. Both are query-only with random UUIDs, so nothing resolves.
+# `bytes=` here is the read length capped at 60000 rather than their 40000/20000; no tracked frame reaches
+# either cap, so the two halves stay numerically comparable.
+CONTRACT_QUERY = "query RP($targets: [RecordTargetInput!]!) { recordPermissions(targets: $targets) { %s } }" % SUBS
+CA, CB, MISS = str(uuid.uuid4()), str(uuid.uuid4()), str(uuid.uuid4())
+CONTRACT_LEGS = (
+    ("duplicate-target", {"targets": [{"objectMetadataId": CA, "recordId": CB}] * 2}),
+    ("same-object-two-records", {"targets": [{"objectMetadataId": CA, "recordId": CB},
+                                             {"objectMetadataId": CA, "recordId": str(uuid.uuid4())}]}),
+    ("interleaved-objects", {"targets": [{"objectMetadataId": CA, "recordId": CB},
+                                         {"objectMetadataId": CB, "recordId": CA},
+                                         {"objectMetadataId": CA, "recordId": str(uuid.uuid4())}]}),
+    ("empty-entry", {"targets": [{}]}),
+    ("over-limit-101", {"targets": [{"objectMetadataId": CA, "recordId": str(uuid.uuid4())} for _ in range(101)]}),
+    ("at-limit-100", {"targets": [{"objectMetadataId": CA, "recordId": str(uuid.uuid4())} for _ in range(100)]}),
+    ("non-uuid-string", {"targets": [{"objectMetadataId": "not-a-uuid", "recordId": CB}]}),
+)
+RAW_LEGS = (
+    ("one-unknown", {"targets": [{"objectMetadataId": MISS, "recordId": MISS}]}),
+    ("two-unknown", {"targets": [{"objectMetadataId": MISS, "recordId": MISS},
+                                 {"objectMetadataId": str(uuid.uuid4()), "recordId": str(uuid.uuid4())}]}),
+    ("null-entry", {"targets": [None]}),
+    ("empty", {"targets": []}),
+)
 
 
 def ask(query, path="/metadata", variables=None):
@@ -86,6 +124,13 @@ def doc_of(raw):
 
 def words(doc):
     return " || ".join(str(e.get("message"))[:150] for e in (doc_of(doc).get("errors") or []))
+
+
+def raw_line(label, leg, query, variables, path, cap):
+    """One line in `capture-record-permissions-{contract,raw}.py`'s own dialect, so the halves parse alike."""
+    st, _, doc = ask(query, path=path, variables=variables)
+    print("RAW side=%s leg=%s http=%s bytes=%d body=%s"
+          % (label, leg, st, len(doc), doc.decode("utf8", "replace")[:cap]))
 
 
 def render(type_ref):
@@ -245,5 +290,31 @@ elif SECTION == "nest":
         print("side=port plane=core leg=%s %s" % (name, shape(st, hdr, raw)))
     after, _ = census()
     print("CENSUS_PORT_AFTER=%s" % after)
+elif SECTION == "planeprobe":
+    # `NOTE` lines on purpose: the emitter's side grammar ignores them, so this settles a claim without
+    # re-keying a published row. A core-plane refusal that says only `Cannot query field "recordPermissions"`
+    # (one error) where the reference says `Unknown type "RecordTargetInput"` plus it (two errors) is an
+    # inference about which types each core schema registers - asking `__type` per plane turns it into a reading.
+    PROBE = 'query{ __type(name: "%s"){ name kind inputFields{ name } fields{ name } } }'
+    for name in ("RecordTargetInput", "RecordPermissionsResult", "RecordPermissionsDTO"):
+        for plane, path in (("core", "/graphql"), ("metadata", "/metadata")):
+            node = (doc_of(ask(PROBE % name, path=path)[2]).get("data") or {}).get("__type")
+            if node:
+                members = [f["name"] for f in node.get("inputFields") or []] or \
+                          [f["name"] for f in node.get("fields") or []]
+                print("NOTE port-planeprobe plane=%s type=%s declared kind=%s members=[%s]"
+                      % (plane, name, node.get("kind"), " ".join(members)))
+            else:
+                print("NOTE port-planeprobe plane=%s type=%s absent" % (plane, name))
+elif SECTION == "contract":
+    for name, variables in CONTRACT_LEGS:
+        raw_line("port", name, CONTRACT_QUERY, variables, "/metadata", 420)
+    for name, variables in CONTRACT_LEGS:
+        raw_line("port-core", name, CONTRACT_QUERY, variables, "/graphql", 420)
+elif SECTION == "raw":
+    for name, variables in RAW_LEGS:
+        raw_line("port/metadata", name, CORE_QUERY, variables, "/metadata", 700)
+    for name, variables in RAW_LEGS:
+        raw_line("port/core", name, CORE_QUERY, variables, "/graphql", 700)
 else:
-    sys.exit("SECTION must be leaf|shape|dto|nest")
+    sys.exit("SECTION must be leaf|shape|dto|nest|contract|raw|planeprobe")

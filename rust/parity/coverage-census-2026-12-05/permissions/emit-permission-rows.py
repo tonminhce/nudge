@@ -15,12 +15,15 @@ reference token and no database. `--live` adds the two legs the captures cannot 
 while a canonical leg is live because that leg needs `nudge_ui_parity`, and a lane taking that database
 away mid-gate is an environment event, not a verdict.
 
-States:
-  CLOSED       the ref frame and the port frame agree on (http status, resolved-row count, error codes)
-  OPEN-PLANE   the port's METADATA plane diverges while its CORE plane agrees - the stub-root story,
-               a plane move, not a behaviour gap; still an open row until the move lands
-  OPEN         neither port plane reproduces the reference frame
-  CEILING      the artifact cannot decide: one-sided capture, or a leg no capture covers
+States. Each row is judged against the reference frame taken off the SAME plane: untagged `ref` lines come
+from `/metadata`, and only `legs-record-permissions-raw.txt` also captured `ref/core`.
+  CLOSED        the ref frame and the port frame agree on (http status, resolved-row count, error codes)
+  OPEN-WORDING  the envelope matches and the quoted identifiers in `msgs=` do not
+  OPEN-PLANE    this plane diverges while the port's other plane agrees - the stub-root story, a plane
+                move rather than a behaviour gap
+  OPEN          no scored port plane reproduces the reference frame
+  CEILING       the artifact cannot decide: one-sided capture, a leg no capture covers, or a port plane the
+                reference was never asked on
 
 Usage: python3 .../permissions/emit-permission-rows.py [--json OUT] [--check] [--live] [--ledger PATH]
 Exit (see ../parity_row_contract.py): 0 = no CLOSED -> OPEN movement against the published PR-* rows,
@@ -233,10 +236,19 @@ def main():
             def agrees(a, b):
                 return eq(a, b) and wording(a, b)
 
-            # The reference's `recordPermissions` root lives on its METADATA plane, so every ref frame here
-            # is the metadata-plane contract. Each port plane is scored on its own: scoring only the agreeing
-            # plane is how a leg can read CLOSED while the plane the root is MOVING to answers something else
-            # (`empty-entry`: metadata 400 like the reference, core 200 with a different code).
+            # A leg is judged on the plane the reference frame was actually taken from. Untagged `ref` lines
+            # come from `/metadata` (`capture-record-permissions-contract.py:65`, `capture-record-permissions-raw.py:134`),
+            # and `raw.txt` is the only file that also captured `ref/core`, so a port-core answer has a
+            # same-plane counterpart there and nowhere else. Scoring a port-core frame against a
+            # metadata-plane reference is what made the landed plane move read as a regression.
+            ref_by_plane = {"metadata": sides.get("ref-metadata") or sides.get("ref"),
+                            "core": sides.get("ref-core")}
+
+            def port_for(p):
+                if p == "metadata":
+                    return "port-metadata" if "port-metadata" in sides else ("port" if "port" in sides else None)
+                return "port-core" if "port-core" in sides else None
+
             scored = ports
             if not split:
                 scored = [sorted(ports, key=lambda k: (not k.endswith("metadata"), k))[0]]
@@ -244,12 +256,29 @@ def main():
                 plane = "core" if pk.endswith("core") else "metadata"
                 key = f"{base}|{plane}" if split else base
                 pv = sides[pk]
-
-                frame = eq(ref[0], pv[0])
-                other_agree = any(agrees(ref[0], sides[k][0]) for k in ports if k != pk)
+                ref = ref_by_plane[plane]
                 folded = "" if ports == scored else (
                     "; the other plane is folded into this note rather than split into its own row: "
                     + ", ".join(f"{k.split('-')[-1]} {sides[k][0]}" for k in sorted(set(ports) - set(scored))))
+                other_pk, other_ref = port_for("metadata" if plane == "core" else "core"), \
+                    ref_by_plane.get("metadata" if plane == "core" else "core")
+                other_agree = bool(other_pk and other_ref and agrees(other_ref[0], sides[other_pk][0]))
+                if ref is None:
+                    rows.append({"key": key, "state": "CEILING",
+                                 "note": f"leg={leg}: the port's CORE plane answers {pv[0]} and this file "
+                                         f"carries no reference frame taken off the core plane, so the pair "
+                                         f"cannot decide the wording - the root-presence half IS settled "
+                                         f"two-sided (`mcp-ai/ref-roots-full.json`: the reference's core plane "
+                                         f"declares 116 query roots and `recordPermissions` is not one of them, "
+                                         f"matching the port's 116)"
+                                         + (f"; the metadata-plane row for this leg compares the reference "
+                                            f"against the port's metadata answer {sides[other_pk][0]}"
+                                            if other_pk else "")
+                                         + folded,
+                                 "reference": "—", "port": str(pv[0]), "anchor": f"{rel}:{pv[1]}"})
+                    continue
+
+                frame = eq(ref[0], pv[0])
                 if frame and agrees(ref[0], pv[0]):
                     rows.append({"key": key, "state": "CLOSED",
                                  "note": f"leg={leg}: the port's {plane.upper()} plane reproduces the "
