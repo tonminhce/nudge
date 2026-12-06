@@ -1,0 +1,9 @@
+=== FLIP_1 route-restored rc=101
+test auth::two_factor::tests::the_login_token_provisioning_flow_is_routed_on_the_metadata_plane_only ... FAILED
+test auth::routes::tests::auth_otp_provision_answers_the_reference_frame ... FAILED
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 2736 filtered out; finished in 0.01s
+=== FLIP_2 handler-revived rc=101
+test auth::two_factor::tests::the_login_token_provisioning_flow_is_routed_on_the_metadata_plane_only ... FAILED
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 2736 filtered out; finished in 0.01s
+=== RESTORE rc=0
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 2736 filtered out; finished in 0.01s
