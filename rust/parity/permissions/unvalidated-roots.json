@@ -1,5 +1,5 @@
 {
-  "derivedAt": "2026-12-06T15:13:53Z",
+  "derivedAt": "2026-12-06T15:33:26Z",
   "rootFieldsTable": "rust/crates/server/src/metadata/api/selection.rs",
   "parsedEntries": 415,
   "query": {
