@@ -1,0 +1,169 @@
+{
+ "mcpServers_query": {
+  "document": "query { mcpServers { id name } }",
+  "why": "the field the census diverged on",
+  "answer": {
+   "errors": [
+    {
+     "message": "Feature flag \"IS_MCP_SERVERS_ENABLED\" is not enabled for this workspace",
+     "extensions": {
+      "code": "FORBIDDEN",
+      "userFriendlyMessage": "An error occurred."
+     }
+    }
+   ],
+   "data": null
+  }
+ },
+ "mcpServers_plain": {
+  "document": "query { mcpServers { tools { name } } }",
+  "why": "a nested selection through the gated list",
+  "answer": {
+   "errors": [
+    {
+     "message": "Feature flag \"IS_MCP_SERVERS_ENABLED\" is not enabled for this workspace",
+     "extensions": {
+      "code": "FORBIDDEN",
+      "userFriendlyMessage": "An error occurred."
+     }
+    }
+   ],
+   "data": null
+  }
+ },
+ "mcpServers_nested_tool": {
+  "document": "query { mcpServers { tools { id name description inputSchema } } }",
+  "why": "if McpServerTool is reachable, these are its fields",
+  "answer": {
+   "errors": [
+    {
+     "message": "Cannot query field \"id\" on type \"McpServerTool\".",
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     }
+    }
+   ]
+  }
+ },
+ "mcpServer_singular": {
+  "document": "query { mcpServer(id: \"00000000-0000-0000-0000-000000000000\") { id name } }",
+  "why": "singular root, same flag",
+  "answer": {
+   "errors": [
+    {
+     "message": "Feature flag \"IS_MCP_SERVERS_ENABLED\" is not enabled for this workspace",
+     "extensions": {
+      "code": "FORBIDDEN",
+      "userFriendlyMessage": "An error occurred."
+     }
+    }
+   ],
+   "data": {
+    "mcpServer": null
+   }
+  }
+ },
+ "mcpServer_argless": {
+  "document": "query { mcpServer { id } }",
+  "why": "does the gate fire before the missing-arg error?",
+  "answer": {
+   "errors": [
+    {
+     "message": "Field \"mcpServer\" argument \"id\" of type \"UUID!\" is required, but it was not provided.",
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     }
+    }
+   ]
+  }
+ },
+ "applicationContent_mcpServers": {
+  "document": "query { findOneApplication(id: \"00000000-0000-0000-0000-000000000000\") { content { mcpServers { id } } } }",
+  "why": "the field nested under an application, not the root",
+  "answer": {
+   "errors": [
+    {
+     "message": "Application with id 00000000-0000-0000-0000-000000000000 or universalIdentifier undefined not found",
+     "extensions": {
+      "subCode": "APPLICATION_NOT_FOUND",
+      "userFriendlyMessage": "Application not found.",
+      "code": "NOT_FOUND"
+     }
+    }
+   ],
+   "data": null
+  }
+ },
+ "createMcpServer": {
+  "document": "mutation { createMcpServer(input: {name: \"x\", url: \"not-a-url\"}) { id } }",
+  "why": "a mutation of the same entity, payload invalid by construction",
+  "answer": {
+   "errors": [
+    {
+     "message": "Field \"CreateMcpServerInput.label\" of required type \"String!\" was not provided.",
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     }
+    }
+   ]
+  }
+ },
+ "updateMcpServer": {
+  "document": "mutation { updateMcpServer(id: \"00000000-0000-0000-0000-000000000000\", updates: {label: \"x\"}) { id } }",
+  "why": "mutation, zero uuid cannot resolve",
+  "answer": {
+   "errors": [
+    {
+     "message": "Unknown argument \"id\" on field \"Mutation.updateMcpServer\".",
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     }
+    },
+    {
+     "message": "Unknown argument \"updates\" on field \"Mutation.updateMcpServer\".",
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     }
+    },
+    {
+     "message": "Field \"updateMcpServer\" argument \"input\" of type \"UpdateMcpServerInput!\" is required, but it was not provided.",
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     }
+    }
+   ]
+  }
+ },
+ "deleteMcpServer": {
+  "document": "mutation { deleteMcpServer(id: \"00000000-0000-0000-0000-000000000000\") { id } }",
+  "why": "mutation, zero uuid",
+  "answer": {
+   "errors": [
+    {
+     "message": "Feature flag \"IS_MCP_SERVERS_ENABLED\" is not enabled for this workspace",
+     "extensions": {
+      "code": "FORBIDDEN",
+      "userFriendlyMessage": "An error occurred."
+     }
+    }
+   ],
+   "data": null
+  }
+ },
+ "syncMcpServerTools": {
+  "document": "mutation { syncMcpServerTools(id: \"00000000-0000-0000-0000-000000000000\") { id toolsSyncError } }",
+  "why": "mutation, zero uuid",
+  "answer": {
+   "errors": [
+    {
+     "message": "Feature flag \"IS_MCP_SERVERS_ENABLED\" is not enabled for this workspace",
+     "extensions": {
+      "code": "FORBIDDEN",
+      "userFriendlyMessage": "An error occurred."
+     }
+    }
+   ],
+   "data": null
+  }
+ }
+}

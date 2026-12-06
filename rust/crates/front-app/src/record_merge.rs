@@ -206,7 +206,85 @@ pub fn record_allows_merge(
 }
 
 pub fn record_allows_merge_permissions(permissions: RecordAccessPermissions) -> bool {
-    permissions.can_update == Some(true) && permissions.can_delete == Some(true)
+    merge_permission_decision(permissions) == MergePermissionDecision::Allowed
+}
+
+/// The answer the server actually gave for one record. The reference frames carry an explicit boolean
+/// per target, so a missing answer is a transport gap rather than a denial, and the two need different
+/// words in the UI even though both refuse the merge.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MergePermissionDecision {
+    Allowed,
+    Denied,
+    Unknown,
+}
+
+pub fn merge_permission_decision(permissions: RecordAccessPermissions) -> MergePermissionDecision {
+    match (permissions.can_update, permissions.can_delete) {
+        (Some(true), Some(true)) => MergePermissionDecision::Allowed,
+        (Some(_), Some(_)) => MergePermissionDecision::Denied,
+        _ => MergePermissionDecision::Unknown,
+    }
+}
+
+/// Why the merge gate is shut, for the reader who has to act on it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MergeGate {
+    Allowed,
+    Denied,
+    Unavailable,
+}
+
+impl MergeGate {
+    pub fn is_denied(self) -> bool {
+        self == MergeGate::Denied
+    }
+
+    pub fn is_unavailable(self) -> bool {
+        self == MergeGate::Unavailable
+    }
+}
+
+pub const MERGE_DENIED_MESSAGE: &str =
+    "Every selected record must allow both update and permanent delete";
+pub const MERGE_UNAVAILABLE_MESSAGE: &str =
+    "Record permissions could not be loaded for the selected records";
+
+/// The reader-facing reason the gate is shut. An unanswered target must not be reported as a denial:
+/// the port cannot tell the user they lack a permission the server never spoke about.
+pub fn merge_gate_message(gate: MergeGate) -> String {
+    match gate {
+        MergeGate::Unavailable => {
+            format!("{MERGE_UNAVAILABLE_MESSAGE}. Merge stays disabled until the server answers.")
+        }
+        _ => format!("{MERGE_DENIED_MESSAGE} to merge."),
+    }
+}
+
+pub fn selection_merge_gate(
+    permissions: &PermissionContext,
+    object: &ObjectMetadata,
+    records: &[Value],
+) -> MergeGate {
+    if !object_allows_merge(permissions, object)
+        || !(2..=MAX_MERGE_RECORDS).contains(&records.len())
+    {
+        return MergeGate::Denied;
+    }
+    let decisions = records
+        .iter()
+        .map(|record| merge_permission_decision(merge_record_permissions(record)))
+        .collect::<Vec<_>>();
+    if decisions
+        .iter()
+        .all(|decision| *decision == MergePermissionDecision::Allowed)
+    {
+        MergeGate::Allowed
+    } else if decisions.contains(&MergePermissionDecision::Unknown) {
+        MergeGate::Unavailable
+    } else {
+        MergeGate::Denied
+    }
 }
 
 pub fn selection_allows_merge(
@@ -654,6 +732,18 @@ pub fn RecordMergeDialog(
         ) && !initial_permissions_loading.get()
     });
 
+    let merge_gate_access = access.clone();
+    let merge_gate_current = Memo::new(move |_| {
+        let Some(object) = object.get() else {
+            return MergeGate::Denied;
+        };
+        selection_merge_gate(
+            &merge_gate_access.permissions.get(),
+            &object,
+            &selected_records.get(),
+        )
+    });
+
     let auth_for_search = auth.clone();
     let search_action = move || {
         if initial_permissions_loading.get_untracked() {
@@ -737,16 +827,15 @@ pub fn RecordMergeDialog(
             return;
         };
         let records = selected_records.get_untracked();
-        if !selection_allows_merge(
+        let preview_gate = selection_merge_gate(
             &preview_access.permissions.get_untracked(),
             &object,
             &records,
-        ) {
+        );
+        if preview_gate != MergeGate::Allowed {
             let _ = apply_event(
                 stage,
-                MergeEvent::PreviewFailed(
-                    "Every selected record must allow both update and permanent delete".to_string(),
-                ),
+                MergeEvent::PreviewFailed(merge_gate_message(preview_gate)),
             );
             return;
         }
@@ -818,12 +907,12 @@ pub fn RecordMergeDialog(
             return;
         };
         let records = selected_records.get_untracked();
-        if !selection_allows_merge(&merge_access.permissions.get_untracked(), &object, &records) {
+        let commit_gate =
+            selection_merge_gate(&merge_access.permissions.get_untracked(), &object, &records);
+        if commit_gate != MergeGate::Allowed {
             let _ = apply_event(
                 stage,
-                MergeEvent::MergeFailed(
-                    "Every selected record must allow both update and permanent delete".to_string(),
-                ),
+                MergeEvent::MergeFailed(merge_gate_message(commit_gate)),
             );
             return;
         }
@@ -1021,7 +1110,7 @@ pub fn RecordMergeDialog(
                         <h3>"Set conflict priority"</h3>
                         <p>"Choose which record supplies field values when selected records disagree."</p>
                         <Show when=move || selection_permission_error.get().is_some() || (!initial_permissions_loading.get() && selected_records.with(|records| records.len() >= 2) && !can_merge_current.get()) fallback=|| view! { <span /> }>
-                            <div class="record-error" role="alert">{move || selection_permission_error.get().unwrap_or_else(|| "Every selected record must allow both update and permanent delete to merge.".to_string())}</div>
+                            <div class="record-error" role="alert">{move || selection_permission_error.get().unwrap_or_else(|| merge_gate_message(merge_gate_current.get()))}</div>
                         </Show>
                         <div class="merge-selected-list">
                             <For
@@ -1585,6 +1674,92 @@ mod tests {
             &people_object(),
             &records
         ));
+    }
+
+    #[test]
+    fn an_unanswered_target_gates_as_unavailable_not_denied() {
+        // The shape the current resolver produces: a successful request whose list is empty, so every
+        // target is unknown. The action still refuses, but the reader is told the server never answered.
+        let mut records = vec![json!({"id": "person-a"}), json!({"id": "person-b"})];
+        apply_record_permissions(&mut records, &HashMap::new());
+        let permissions = PermissionContext::from_current_user(&json!({
+            "currentUserWorkspace": {
+                "objectRecordsPermissions": [{
+                    "objectMetadataId": "person-object",
+                    "canUpdateAllRecords": true,
+                    "canDestroyAllRecords": true,
+                    "rowLevelRecordsPermissions": []
+                }]
+            }
+        }));
+        assert_eq!(
+            selection_merge_gate(&permissions, &people_object(), &records),
+            MergeGate::Unavailable
+        );
+        assert!(!selection_allows_merge(
+            &permissions,
+            &people_object(),
+            &records
+        ));
+        let message = merge_gate_message(MergeGate::Unavailable);
+        assert!(message.contains("could not be loaded"), "{message}");
+        assert!(
+            !message.contains("must allow both update"),
+            "an unanswered target must not read as a denial: {message}"
+        );
+    }
+
+    #[test]
+    fn an_explicit_refusal_still_gates_as_denied() {
+        let records = vec![
+            json!({"id": "person-a", "recordPermissions": {"canUpdate": true, "canDelete": true}}),
+            json!({"id": "person-b", "recordPermissions": {"canUpdate": true, "canDelete": false}}),
+        ];
+        let permissions = PermissionContext::from_current_user(&json!({
+            "currentUserWorkspace": {
+                "objectRecordsPermissions": [{
+                    "objectMetadataId": "person-object",
+                    "canUpdateAllRecords": true,
+                    "canDestroyAllRecords": true,
+                    "rowLevelRecordsPermissions": []
+                }]
+            }
+        }));
+        assert_eq!(
+            selection_merge_gate(&permissions, &people_object(), &records),
+            MergeGate::Denied
+        );
+        let message = merge_gate_message(MergeGate::Denied);
+        assert!(message.contains("must allow both update"), "{message}");
+        assert!(
+            !message.contains("could not be loaded"),
+            "a denial must not be relabelled as an outage: {message}"
+        );
+    }
+
+    #[test]
+    fn a_fully_answered_grant_opens_the_gate() {
+        let records = vec![
+            json!({"id": "person-a", "recordPermissions": {"canUpdate": true, "canDelete": true}}),
+            json!({"id": "person-b", "recordPermissions": {"canUpdate": true, "canDelete": true}}),
+        ];
+        assert_eq!(
+            selection_merge_gate(
+                &PermissionContext::from_current_user(&json!({
+                    "currentUserWorkspace": {
+                        "objectRecordsPermissions": [{
+                            "objectMetadataId": "person-object",
+                            "canUpdateAllRecords": true,
+                            "canDestroyAllRecords": true,
+                            "rowLevelRecordsPermissions": []
+                        }]
+                    }
+                })),
+                &people_object(),
+                &records
+            ),
+            MergeGate::Allowed
+        );
     }
 
     #[test]

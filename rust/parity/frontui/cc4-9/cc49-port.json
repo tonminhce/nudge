@@ -1,0 +1,971 @@
+{
+  "origin": "http://127.0.0.1:3093",
+  "capturedAt": "2026-12-05T19:23:34.405Z",
+  "steps": {
+    "home": {
+      "path": "/objects/people",
+      "href": "http://127.0.0.1:3093/objects/people",
+      "title": "People",
+      "titleTagText": "People",
+      "caret": [
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": "Select all rows",
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "color(display-p3 0.2 0.2 0.2)",
+          "color": "rgb(0, 0, 0)",
+          "selectionColor": "rgb(0, 0, 0)"
+        },
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": "Select record bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "color(display-p3 0.2 0.2 0.2)",
+          "color": "rgb(0, 0, 0)",
+          "selectionColor": "rgb(0, 0, 0)"
+        }
+      ],
+      "classHits": [
+        {
+          "tag": "div",
+          "cls": "record-table-add-new-row",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Add New"
+        },
+        {
+          "tag": "div",
+          "cls": "cell-checkbox record-table-add-new-icon",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "record-table-add-new-cell",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Add New"
+        },
+        {
+          "tag": "button",
+          "cls": "record-table-add-new",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Add New"
+        },
+        {
+          "tag": "span",
+          "cls": "record-table-add-new-label",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Add New"
+        }
+      ],
+      "textHits": [
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "aria": null,
+          "testid": null,
+          "role": "menuitem",
+          "text": "Create Person"
+        },
+        {
+          "tag": "button",
+          "cls": "record-table-add-new",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Add New"
+        }
+      ],
+      "testidHits": [],
+      "panels": [],
+      "headings": [
+        {
+          "tag": "h1",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "People",
+          "level": "h1"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "NameContact's name",
+          "level": "div"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "aria": null,
+          "testid": null,
+          "role": "button",
+          "text": "EmailsContact's Emails",
+          "level": "div"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "aria": null,
+          "testid": null,
+          "role": "button",
+          "text": "Created byThe creator of the record",
+          "level": "div"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "aria": null,
+          "testid": null,
+          "role": "button",
+          "text": "CompanyContact's company",
+          "level": "div"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "aria": null,
+          "testid": null,
+          "role": "button",
+          "text": "PhonesContact's phone numbers",
+          "level": "div"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "aria": null,
+          "testid": null,
+          "role": "button",
+          "text": "Creation dateCreation date",
+          "level": "div"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "aria": null,
+          "testid": null,
+          "role": "button",
+          "text": "Job TitleContact's job title",
+          "level": "div"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "aria": null,
+          "testid": null,
+          "role": "button",
+          "text": "LinkedinContact's Linkedin account",
+          "level": "div"
+        }
+      ],
+      "navItems": [],
+      "counts": {
+        "inputs": 2,
+        "dialogs": 0,
+        "asides": 1,
+        "cells": 8,
+        "rows": 1,
+        "settingsLinks": 0,
+        "bodyTextLength": 349
+      }
+    },
+    "people-before-click": {
+      "path": "/objects/people",
+      "href": "http://127.0.0.1:3093/objects/people",
+      "title": "People",
+      "titleTagText": "People",
+      "caret": [
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": "Select all rows",
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "color(display-p3 0.2 0.2 0.2)",
+          "color": "rgb(0, 0, 0)",
+          "selectionColor": "rgb(0, 0, 0)"
+        },
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": "Select record bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "color(display-p3 0.2 0.2 0.2)",
+          "color": "rgb(0, 0, 0)",
+          "selectionColor": "rgb(0, 0, 0)"
+        }
+      ],
+      "classHits": [
+        {
+          "tag": "div",
+          "cls": "record-table-add-new-row",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Add New"
+        },
+        {
+          "tag": "div",
+          "cls": "cell-checkbox record-table-add-new-icon",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": ""
+        },
+        {
+          "tag": "div",
+          "cls": "record-table-add-new-cell",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Add New"
+        },
+        {
+          "tag": "button",
+          "cls": "record-table-add-new",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Add New"
+        },
+        {
+          "tag": "span",
+          "cls": "record-table-add-new-label",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Add New"
+        }
+      ],
+      "textHits": [
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "aria": null,
+          "testid": null,
+          "role": "menuitem",
+          "text": "Create Person"
+        },
+        {
+          "tag": "button",
+          "cls": "record-table-add-new",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Add New"
+        }
+      ],
+      "testidHits": [],
+      "panels": [],
+      "headings": [
+        {
+          "tag": "h1",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "People",
+          "level": "h1"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "NameContact's name",
+          "level": "div"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "aria": null,
+          "testid": null,
+          "role": "button",
+          "text": "EmailsContact's Emails",
+          "level": "div"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "aria": null,
+          "testid": null,
+          "role": "button",
+          "text": "Created byThe creator of the record",
+          "level": "div"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "aria": null,
+          "testid": null,
+          "role": "button",
+          "text": "CompanyContact's company",
+          "level": "div"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "aria": null,
+          "testid": null,
+          "role": "button",
+          "text": "PhonesContact's phone numbers",
+          "level": "div"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "aria": null,
+          "testid": null,
+          "role": "button",
+          "text": "Creation dateCreation date",
+          "level": "div"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "aria": null,
+          "testid": null,
+          "role": "button",
+          "text": "Job TitleContact's job title",
+          "level": "div"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "aria": null,
+          "testid": null,
+          "role": "button",
+          "text": "LinkedinContact's Linkedin account",
+          "level": "div"
+        }
+      ],
+      "navItems": [],
+      "counts": {
+        "inputs": 2,
+        "dialogs": 0,
+        "asides": 1,
+        "cells": 8,
+        "rows": 1,
+        "settingsLinks": 0,
+        "bodyTextLength": 349
+      }
+    },
+    "rowClick": {
+      "target": {
+        "found": true,
+        "selector": "[data-testid=\"editable-cell-display-mode\"], .record-table-cell-display",
+        "x": 366,
+        "y": 137,
+        "tag": "div",
+        "cls": "record-table-cell-display",
+        "text": "BBob Diaz",
+        "width": 209,
+        "height": 32
+      },
+      "clicked": true,
+      "beforeUrl": "http://127.0.0.1:3093/objects/people",
+      "afterUrl": "http://127.0.0.1:3093/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+    },
+    "people-after-click": {
+      "path": "/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "href": "http://127.0.0.1:3093/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "title": "Bob Diaz - Person",
+      "titleTagText": "Bob Diaz - Person",
+      "caret": [],
+      "classHits": [],
+      "textHits": [],
+      "testidHits": [],
+      "panels": [
+        {
+          "tag": "div",
+          "cls": "record-show",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "People / Bob DiazEditFind duplicate PersonBob DiazNameBob DiazAvatar FileNo files attachedAvatarCompanyCreated by EmailsJob TitleLinkedinPhonesLast update8 days agoUpdated bySystem",
+          "visible": true,
+          "width": 1219
+        },
+        {
+          "tag": "header",
+          "cls": "record-show-header",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "People / Bob DiazEditFind duplicate Person",
+          "visible": true,
+          "width": 1171
+        },
+        {
+          "tag": "section",
+          "cls": "record-show-card",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Bob DiazNameBob DiazAvatar FileNo files attachedAvatarCompanyCreated by EmailsJob TitleLinkedinPhonesLast update8 days agoUpdated bySystem",
+          "visible": true,
+          "width": 720
+        }
+      ],
+      "headings": [
+        {
+          "tag": "h1",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Bob Diaz",
+          "level": "h1"
+        },
+        {
+          "tag": "h2",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Bob Diaz",
+          "level": "h2"
+        }
+      ],
+      "navItems": [],
+      "counts": {
+        "inputs": 0,
+        "dialogs": 0,
+        "asides": 1,
+        "cells": 0,
+        "rows": 0,
+        "settingsLinks": 0,
+        "bodyTextLength": 312
+      }
+    },
+    "settings-communications": {
+      "path": "/settings/communications",
+      "href": "http://127.0.0.1:3093/settings/communications",
+      "title": "Page Not Found | Nudge",
+      "titleTagText": "Page Not Found | Nudge",
+      "caret": [],
+      "classHits": [],
+      "textHits": [],
+      "testidHits": [],
+      "panels": [],
+      "headings": [],
+      "navItems": [
+        {
+          "href": "/settings/profile",
+          "text": "Profile",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/experience",
+          "text": "Experience",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/general",
+          "text": "General",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/objects",
+          "text": "Data model",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/layout",
+          "text": "Layout",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/members",
+          "text": "Members",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/developers",
+          "text": "Developers",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/applications",
+          "text": "Apps",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/ai",
+          "text": "AI",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/community",
+          "text": "Community",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        }
+      ],
+      "counts": {
+        "inputs": 0,
+        "dialogs": 0,
+        "asides": 1,
+        "cells": 0,
+        "rows": 0,
+        "settingsLinks": 10,
+        "bodyTextLength": 344
+      }
+    },
+    "settings-emails": {
+      "path": "/settings/emails",
+      "href": "http://127.0.0.1:3093/settings/emails",
+      "title": "Page Not Found | Nudge",
+      "titleTagText": "Page Not Found | Nudge",
+      "caret": [],
+      "classHits": [],
+      "textHits": [],
+      "testidHits": [],
+      "panels": [],
+      "headings": [],
+      "navItems": [
+        {
+          "href": "/settings/profile",
+          "text": "Profile",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/experience",
+          "text": "Experience",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/general",
+          "text": "General",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/objects",
+          "text": "Data model",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/layout",
+          "text": "Layout",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/members",
+          "text": "Members",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/developers",
+          "text": "Developers",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/applications",
+          "text": "Apps",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/ai",
+          "text": "AI",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/community",
+          "text": "Community",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        }
+      ],
+      "counts": {
+        "inputs": 0,
+        "dialogs": 0,
+        "asides": 1,
+        "cells": 0,
+        "rows": 0,
+        "settingsLinks": 10,
+        "bodyTextLength": 344
+      }
+    },
+    "settings-zz-not-a-section": {
+      "path": "/settings/zz-not-a-section",
+      "href": "http://127.0.0.1:3093/settings/zz-not-a-section",
+      "title": "Page Not Found | Nudge",
+      "titleTagText": "Page Not Found | Nudge",
+      "caret": [],
+      "classHits": [],
+      "textHits": [],
+      "testidHits": [],
+      "panels": [],
+      "headings": [],
+      "navItems": [
+        {
+          "href": "/settings/profile",
+          "text": "Profile",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/experience",
+          "text": "Experience",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/general",
+          "text": "General",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/objects",
+          "text": "Data model",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/layout",
+          "text": "Layout",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/members",
+          "text": "Members",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/developers",
+          "text": "Developers",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/applications",
+          "text": "Apps",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/ai",
+          "text": "AI",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/community",
+          "text": "Community",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        }
+      ],
+      "counts": {
+        "inputs": 0,
+        "dialogs": 0,
+        "asides": 1,
+        "cells": 0,
+        "rows": 0,
+        "settingsLinks": 10,
+        "bodyTextLength": 344
+      }
+    },
+    "settings-profile": {
+      "path": "/settings/profile",
+      "href": "http://127.0.0.1:3093/settings/profile",
+      "title": "Profile - Settings",
+      "titleTagText": "Profile - Settings",
+      "caret": [
+        {
+          "tag": "input",
+          "cls": "t-input",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "text",
+          "placeholder": "Tim",
+          "caretColor": "color(display-p3 0.2 0.2 0.2)",
+          "color": "color(display-p3 0.6 0.6 0.6)",
+          "selectionColor": "color(display-p3 0.6 0.6 0.6)"
+        },
+        {
+          "tag": "input",
+          "cls": "t-input",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "text",
+          "placeholder": "Cook",
+          "caretColor": "color(display-p3 0.2 0.2 0.2)",
+          "color": "color(display-p3 0.6 0.6 0.6)",
+          "selectionColor": "color(display-p3 0.6 0.6 0.6)"
+        },
+        {
+          "tag": "input",
+          "cls": "t-input",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "email",
+          "placeholder": null,
+          "caretColor": "color(display-p3 0.2 0.2 0.2)",
+          "color": "color(display-p3 0.6 0.6 0.6)",
+          "selectionColor": "color(display-p3 0.6 0.6 0.6)"
+        }
+      ],
+      "classHits": [],
+      "textHits": [],
+      "testidHits": [],
+      "panels": [],
+      "headings": [
+        {
+          "tag": "h1",
+          "cls": "settings-page-title",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Profile",
+          "level": "h1"
+        },
+        {
+          "tag": "h2",
+          "cls": "settings-section-title",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Picture",
+          "level": "h2"
+        },
+        {
+          "tag": "h2",
+          "cls": "settings-section-title",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Name",
+          "level": "h2"
+        },
+        {
+          "tag": "h2",
+          "cls": "settings-section-title",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Email",
+          "level": "h2"
+        },
+        {
+          "tag": "h2",
+          "cls": "settings-section-title",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Two Factor Authentication",
+          "level": "h2"
+        },
+        {
+          "tag": "h2",
+          "cls": "settings-section-title",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Change Password",
+          "level": "h2"
+        },
+        {
+          "tag": "h2",
+          "cls": "settings-section-title",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Devices",
+          "level": "h2"
+        },
+        {
+          "tag": "h2",
+          "cls": "settings-section-title",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Danger zone",
+          "level": "h2"
+        }
+      ],
+      "navItems": [
+        {
+          "href": "/settings/profile",
+          "text": "Profile",
+          "cls": "settings-nav-item",
+          "current": "page",
+          "selected": null
+        },
+        {
+          "href": "/settings/experience",
+          "text": "Experience",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/general",
+          "text": "General",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/objects",
+          "text": "Data model",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/layout",
+          "text": "Layout",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/members",
+          "text": "Members",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/developers",
+          "text": "Developers",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/applications",
+          "text": "Apps",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/ai",
+          "text": "AI",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/community",
+          "text": "Community",
+          "cls": "settings-nav-item",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/profile",
+          "text": "User",
+          "cls": "",
+          "current": "page",
+          "selected": null
+        },
+        {
+          "href": "/settings/profile/two-factor-authentication/TOTP",
+          "text": "Authenticator AppDeactivated",
+          "cls": "settings-card",
+          "current": null,
+          "selected": null
+        }
+      ],
+      "counts": {
+        "inputs": 3,
+        "dialogs": 0,
+        "asides": 1,
+        "cells": 0,
+        "rows": 0,
+        "settingsLinks": 12,
+        "bodyTextLength": 839
+      }
+    }
+  }
+}

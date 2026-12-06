@@ -750,7 +750,7 @@ pub async fn validate_strategy(
     })
 }
 
-async fn assert_fresh_step_up(
+pub(crate) async fn assert_fresh_step_up(
     state: &AppState,
     user_id: Uuid,
     workspace_id: Uuid,

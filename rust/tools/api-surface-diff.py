@@ -1003,6 +1003,14 @@ def build_index():
         "content_type": "%s:%s" % (
             rel(os.path.join(SERVER_SRC, "metadata/api.rs")),
             text_line(os.path.join(SERVER_SRC, "metadata/api.rs"), "fn graphql_json_response")),
+        # The `error-subCode` family compares a slot the carrier's auth mapper decides per code, so the
+        # row cites the arm that holds the rule rather than the generic envelope writer. The arm is
+        # the internal fallthrough of `GraphQlError::from_auth_error`; a re-worded arm falls back to
+        # the function itself so the anchor never resolves to nothing.
+        "sub_code_rule": "%s:%s" % (
+            rel(os.path.join(SERVER_SRC, "metadata/api.rs")),
+            text_line(os.path.join(SERVER_SRC, "metadata/api.rs"), "_ => Self::internal(message),")
+            or text_line(os.path.join(SERVER_SRC, "metadata/api.rs"), "pub fn from_auth_error")),
         "status_gate": "%s:%s" % (
             rel(SELECTION_RS), text_line(SELECTION_RS, "fn response_status")),
         "routes": "%s:%s" % (
@@ -1058,7 +1066,7 @@ def build_index():
     })
     unresolved = [name for name in (
         "registry", "unknown_root", "validator", "status_gate", "error_envelope",
-        "error_codes", "error_locations", "content_type", "core_sdl")
+        "error_codes", "error_locations", "content_type", "sub_code_rule", "core_sdl")
         if str(ANCHORS.get(name, "")).endswith(":0")]
     if unresolved:
         raise SystemExit(
@@ -1203,7 +1211,7 @@ def line_for(entry=None, token=None, kind=None, surface=None):
     if kind and kind.startswith("error-"):
         field = kind.split("-", 1)[1]
         return {"http": ANCHORS["status_gate"], "code": ANCHORS["error_codes"],
-                "extensionKeys": ANCHORS["error_envelope"], "subCode": ANCHORS["error_envelope"],
+                "extensionKeys": ANCHORS["error_envelope"], "subCode": ANCHORS["sub_code_rule"],
                 "hasData": ANCHORS["error_envelope"], "message": ANCHORS["error_envelope"],
                 "userFriendlyMessage": ANCHORS["error_envelope"],
                 "httpExtension": ANCHORS["error_envelope"],
@@ -3062,6 +3070,42 @@ def fidelity_selftest():
                      "query": 'mutation{ createPerson(data:{id:"x"}) { id } }'}]):
         failures.append("the persistence half of the guard no longer refuses an argument-carrying "
                         "mutation, so the read-only reference could be written by the battery")
+    excused = pinned + [
+        {"name": "invitation-refusal:metadata",
+         "query": 'mutation{ resendWorkspaceInvitation(appTokenId:"00000000-dead-4000-8000'
+                  '-000000000000") { result { id } errors } }'},
+        {"name": "sign-up-gate:metadata",
+         "query": 'mutation{ signUpInWorkspace(email: "parity-battery@example.invalid", '
+                  'password: "abcdefgh") { loginToken { token } } }'}]
+    if guarded(excused):
+        failures.append("the write guard refuses the refused-before-persistence envelope cases, so the "
+                        "error-subCode leg can never run against the live reference")
+
+    def unexercised(case_list):
+        try:
+            assert_excused_roots_are_exercised(case_list)
+        except SystemExit:
+            return True
+        return False
+
+    if not guarded([{"name": "orphan:metadata",
+                     "query": 'mutation{ someOtherRoot(appTokenId:"x") { id } }'}]):
+        failures.append("the guard passes an argument-carrying mutation whose root is not on the "
+                        "refused-before-persistence table, so the exemption is not a per-root rule")
+    if not unexercised(pinned):
+        failures.append("the dead-exemption leg passes a case list that exercises no excused root, so a "
+                        "stale table entry would widen the write guard unnoticed")
+    if unexercised(excused):
+        failures.append("the dead-exemption leg refuses the battery's own complete case list, so no run "
+                        "with the new envelope cases could execute")
+    for proof_root in sorted(REFUSED_BEFORE_PERSISTENCE):
+        gap = refusal_proof_missing(proof_root, REFUSED_BEFORE_PERSISTENCE[proof_root])
+        if gap:
+            failures.append("%s is excused from the write guard but %s, so the battery would send an "
+                            "argument-carrying mutation to the read-only reference" % (proof_root, gap))
+    if refusal_proof_missing("inventedRoot", REFUSED_BEFORE_PERSISTENCE["signUpInWorkspace"]) is None:
+        failures.append("refusal_proof_missing accepts a capture that never names the root it excuses, so "
+                        "a swapped artifact would silently widen the write guard")
     mixed = {"dto": {"portMatches": 1, "referenceDeclared": 2, "pct": 50.0},
              "mismatched": 7,
              "unionTypesInReference": 3,
@@ -3179,6 +3223,92 @@ def fidelity_selftest():
     if line_for(None, None, "error-hasLocations", "metadata") != ANCHORS["error_locations"]:
         failures.append("error-hasLocations does not resolve to the error_locations anchor, so the row "
                         "falls back to the generic envelope invisibly")
+    if line_for(None, None, "error-subCode", "metadata") != ANCHORS["sub_code_rule"]:
+        failures.append("error-subCode does not resolve to the sub_code_rule anchor, so a subCode row "
+                        "cites the generic envelope instead of the arm that decides the slot")
+    if ANCHORS["sub_code_rule"] == ANCHORS["error_envelope"]:
+        failures.append("sub_code_rule collapses onto the generic envelope writer: %r"
+                        % ANCHORS["sub_code_rule"])
+    if "metadata/api.rs" not in ANCHORS["sub_code_rule"]:
+        failures.append("sub_code_rule is not the carrier's auth error mapper: %r"
+                        % ANCHORS["sub_code_rule"])
+    ref_stamp = envelope(200, {"errors": [{"message": "x", "extensions": {
+        "code": "BAD_USER_INPUT", "subCode": "INVALID_INPUT"}}]}, "application/json")
+    port_bare = envelope(200, {"errors": [{"message": "x", "extensions": {
+        "code": "BAD_USER_INPUT"}}]}, "application/json")
+    if [f for f, _, _ in envelope_field_diffs(ref_stamp, port_bare)] != ["subCode", "extensionKeys"]:
+        failures.append("the envelope comparison misses a leg where the reference stamps a subCode the "
+                        "port does not carry: %r"
+                        % [f for f, _, _ in envelope_field_diffs(ref_stamp, port_bare)])
+    if [f for f, _, _ in envelope_field_diffs(port_bare, ref_stamp)] != ["subCode", "extensionKeys"]:
+        failures.append("the envelope comparison misses the mirrored leg where the port stamps a subCode "
+                        "the reference does not carry: %r"
+                        % [f for f, _, _ in envelope_field_diffs(port_bare, ref_stamp)])
+    ref_object = envelope(200, {"errors": [{"message": "x", "extensions": {
+        "code": "UNAUTHENTICATED", "subCode": "UNAUTHENTICATED",
+        "userFriendlyMessage": {"id": "z+7x/s", "message": "You must be authenticated."}}}]},
+        "application/json")
+    port_string = envelope(200, {"errors": [{"message": "x", "extensions": {
+        "code": "UNAUTHENTICATED", "subCode": "UNAUTHENTICATED",
+        "userFriendlyMessage": "You must be authenticated."}}]}, "application/json")
+    kind_leg = [f for f, _, _ in envelope_field_diffs(ref_object, port_string)]
+    if kind_leg != ["userFriendlyMessageKind"]:
+        failures.append("the reference answers the auth class with an object friendly message and the "
+                        "port with the same text as a string (measured 2026-12-06, "
+                        "co1-envelope-2026-12-06/ref-keysets-2026-12-06.md), yet the envelope "
+                        "comparison reports %r - so the text-only slot is hiding the type "
+                        "divergence it exists to score" % kind_leg)
+    other_object = envelope(200, {"errors": [{"message": "x", "extensions": {
+        "code": "UNAUTHENTICATED", "subCode": "UNAUTHENTICATED",
+        "userFriendlyMessage": {"id": "z+7x/s", "message": "Different text."}}}]},
+        "application/json")
+    control_leg = [f for f, _, _ in envelope_field_diffs(ref_object, other_object)]
+    if "userFriendlyMessageKind" in control_leg or "userFriendlyMessage" not in control_leg:
+        failures.append("the kind slot fires on two objects that differ only in text, so it scores the "
+                        "wrong thing: %r" % control_leg)
+    if ref_object["userFriendlyMessageKind"] != "object" \
+            or port_string["userFriendlyMessageKind"] != "string" \
+            or ref_stamp["userFriendlyMessageKind"] != "absent":
+        failures.append("the kind slot does not name the three shapes the reference and the port "
+                        "produce: %r %r" % (ref_object["userFriendlyMessageKind"],
+                                            port_string["userFriendlyMessageKind"]))
+    rule_table = {"legs": [], "byReferenceCode": {}, "legsCompared": 0, "legsAgreeing": 0}
+    sub_code_rule_record("ref-stamps:metadata", ref_stamp, port_bare, rule_table)
+    sub_code_rule_record("port-stamps:metadata", port_bare, ref_stamp, rule_table)
+    sub_code_rule_record("both-bare:metadata", port_bare, port_bare, rule_table)
+    if rule_table["legsCompared"] != 3 or rule_table["legsAgreeing"] != 1:
+        failures.append("the subCode rule table counts %d legs and %d agreeing over three synthetic "
+                        "legs, so the agreement figure published for the class is not the measured one"
+                        % (rule_table["legsCompared"], rule_table["legsAgreeing"]))
+    cell = rule_table["byReferenceCode"].get("BAD_USER_INPUT") or {}
+    if cell.get("referenceLegs") != 3 or cell.get("referenceStamping") != 1 \
+            or cell.get("portStamping") != 1 or cell.get("legsAgreeing") != 1:
+        failures.append("the subCode rule table does not separate what the reference stamps from what "
+                        "the port stamps for one code: %r" % cell)
+    if rule_table["legs"][0]["referenceHasSubCode"] is not True \
+            or rule_table["legs"][0]["portHasSubCode"] is not False:
+        failures.append("the subCode rule legs do not carry each side's hasSubCode boolean, so the "
+                        "published (code, hasSubCode) pair is not in the artifact")
+    cross_code = {"legs": [], "byReferenceCode": {}, "legsCompared": 0, "legsAgreeing": 0}
+    guard_env = envelope(200, {"errors": [{"message": "x", "extensions": {
+        "code": "UNAUTHENTICATED", "subCode": "UNAUTHENTICATED"}}]}, "application/json")
+    sub_code_rule_record("guard-vs-internal:metadata", guard_env, port_bare, cross_code)
+    if cross_code["legsAgreeing"] != 0 or cross_code["byReferenceCode"].get("BAD_USER_INPUT"):
+        failures.append("the subCode rule table filed a guard-code/reference vs internal-code/port leg "
+                        "under the reference code, so a category change would read as a stamping "
+                        "difference: %r" % dict(cross_code["byReferenceCode"]))
+    same_code = {"legs": [], "byReferenceCode": {}, "legsCompared": 0, "legsAgreeing": 0}
+    internal_bare = envelope(200, {"errors": [{"message": "x", "extensions": {
+        "code": "INTERNAL_SERVER_ERROR"}}]}, "application/json")
+    internal_stamp = envelope(200, {"errors": [{"message": "x", "extensions": {
+        "code": "INTERNAL_SERVER_ERROR", "subCode": "INVALID_INVITATION"}}]}, "application/json")
+    sub_code_rule_record("internal-stamp:metadata", internal_bare, internal_stamp, same_code)
+    same_cell = same_code["byReferenceCode"].get("INTERNAL_SERVER_ERROR") or {}
+    if same_cell.get("referenceStamping") != 0 or same_cell.get("portStamping") != 1 \
+            or same_cell.get("legsAgreeing") != 0:
+        failures.append("the subCode rule table does not flag a port subCode the reference does not "
+                        "stamp on the same code, which is the divergence class this leg exists for: %r"
+                        % same_cell)
     env_with = envelope(200, {"errors": [{"message": "x", "extensions": {"code": "Y"},
                                           "locations": [{"line": 1, "column": 2}]}]},
                         "application/json; charset=utf-8")
@@ -4902,9 +5032,9 @@ def main():
                                        for r in rows if r["kind"].startswith("error-")}),
         "byField": {
             f: sum(1 for r in rows if r["kind"] == "error-" + f)
-            for f in ("http", "code", "subCode", "message", "extensionKeys",
-                      "userFriendlyMessage", "httpExtension", "hasData", "contentType", "hasLocations")
+            for f in ERROR_ENVELOPE_FIELDS + ("message",)
         },
+        "subCodeRule": json.loads(json.dumps(SUB_CODE_RULE)),
         "writeGuard": dict(WRITE_GUARD),
         "expiredProof": {plane: dict(EXPIRED_PROOF.get(plane) or {})
                          for plane in ("metadata", "core")},
@@ -5197,6 +5327,13 @@ def envelope(status, body, content_type=None):
         "extensionKeys": sorted(ext.keys()),
         "userFriendlyMessage": (ext.get("userFriendlyMessage") or {}).get("message")
         if isinstance(ext.get("userFriendlyMessage"), dict) else ext.get("userFriendlyMessage"),
+        # The text alone cannot see this class: measured 2026-12-06, the reference answers the auth
+        # errors with `userFriendlyMessage` as an OBJECT `{id, message}` while the port answers the same
+        # text as a STRING, so a comparison of the text only would read those two frames as equal.
+        "userFriendlyMessageKind": "object" if isinstance(ext.get("userFriendlyMessage"), dict)
+        else ("string" if isinstance(ext.get("userFriendlyMessage"), str)
+              else "absent" if ext.get("userFriendlyMessage") is None
+              else type(ext.get("userFriendlyMessage")).__name__),
         "httpExtension": ext.get("http"),
         "path": "/".join(str(x) for x in (first.get("path") or [])),
         "hasData": bool(body.get("data")),
@@ -5211,6 +5348,18 @@ CASE_FIELDS = {
     "metadata": ("objects", "{ objects(paging: { first: 1 }) { edges { node { id } } } }"),
     "core": ("findManyPeople", "query($first:Int){ findManyPeople(paging:{first:$first}){ id } }"),
 }
+
+# The slots the error battery compares per case. `subCode` is the one the carrier's auth mapper decides
+# per code, so the table is what makes an envelope divergence in that slot a scored row rather than a
+# reading that only a hand probe notices.
+ERROR_ENVELOPE_FIELDS = ("http", "code", "subCode", "extensionKeys", "userFriendlyMessage",
+                         "userFriendlyMessageKind", "httpExtension", "hasData", "contentType",
+                         "hasLocations")
+
+
+def envelope_field_diffs(ref_env, port_env, fields=ERROR_ENVELOPE_FIELDS):
+    return [(field, ref_env[field], port_env[field]) for field in fields
+            if ref_env[field] != port_env[field]]
 def jwt_claims(token):
     import base64
     if not token or token.count(".") != 2:
@@ -5387,10 +5536,51 @@ WRITE_GUARD = {}
 
 MUTATION_ROOT_FIELD = re.compile(r"mutation\s*\{\s*([A-Za-z_][A-Za-z0-9_]*)(\s*\()?", re.I)
 
+# Mutation roots the live reference refuses before it can write, each with the artifact that measured
+# the refusal and the row count around it. The battery needs error-envelope legs on mutation roots, and
+# an argument-less mutation cannot reach a handler's own validation - so instead of dropping the class,
+# the guard admits only roots whose refusal is captured, and the selftest refuses the list if an
+# artifact goes missing.
+# Mutation roots proven to be rejected before persistence, each with the capture that measured the
+# refusal and the substrings in it that carry the proof (the refused code on one side, the unchanged row
+# count on the other). The battery needs error-envelope legs on mutation roots because an argument-less
+# mutation cannot reach a handler's own validation, and the guard refuses every argument-carrying
+# mutation by default: so a root joins this table only with a captured refusal, and the guard stops the
+# run when an artifact goes missing or stops showing the refusal.
+REFUSED_BEFORE_PERSISTENCE = {
+    "resendWorkspaceInvitation": (
+        "rust/parity/auth-transport-2/resend-error-contract-2026-12-05/"
+        "ref-app-token-run1-2026-12-05.txt",
+        ("sub=None", "COUNT before", "COUNT after")),
+    "signUpInWorkspace": (
+        "rust/parity/meta-converge-2/signUpInWorkspace/reference-invite-legs.json",
+        ('"code": "FORBIDDEN"', '"subCode": "SIGNUP_DISABLED"', '"changed": false')),
+}
+
+
+def refusal_proof_missing(root, entry):
+    """None when the capture still shows this root being refused before it can write."""
+    artifact, needles = entry
+    path = os.path.join(REPO, artifact)
+    if not os.path.exists(path):
+        return "capture %s is not in the tree" % artifact
+    try:
+        text = load_source(path)
+    except OSError as exc:
+        return "capture %s is unreadable (%s)" % (artifact, exc)
+    if root not in text:
+        return "capture %s never names %s" % (artifact, root)
+    absent = [needle for needle in needles if needle not in text]
+    if absent:
+        return "capture %s no longer shows %s for %s" % (artifact, ", ".join(absent), root)
+    return None
+
 
 def mutation_could_persist(query):
     match = MUTATION_ROOT_FIELD.search(query)
-    return bool(match and match.group(2))
+    if not match or not match.group(2):
+        return False
+    return match.group(1) not in REFUSED_BEFORE_PERSISTENCE
 
 
 def metadata_union_cases():
@@ -5429,13 +5619,43 @@ def union_name_unknown_type(messages, union_name):
 
 UNION_NAME_CONDITIONS = OrderedDict()
 
+# Per compared error leg: the (code, hasSubCode) pair on each side, grouped by the code the reference
+# answered. This is the measured form of the rule the carrier's auth mapper has to follow - a stamping
+# the reference does on a guard code and not on an internal one is a per-code fact, so the table has to
+# show both sides per code rather than a single yes/no for the battery.
+SUB_CODE_RULE = {"legs": [], "byReferenceCode": {}, "legsCompared": 0, "legsAgreeing": 0}
+
+
+def sub_code_rule_record(case_name, ref_env, port_env, table=None):
+    table = SUB_CODE_RULE if table is None else table
+    ref_pair = (ref_env["code"], ref_env["subCode"] is not None)
+    port_pair = (port_env["code"], port_env["subCode"] is not None)
+    leg = OrderedDict((
+        ("case", case_name),
+        ("referenceCode", ref_env["code"]),
+        ("referenceSubCode", ref_env["subCode"]),
+        ("referenceHasSubCode", ref_pair[1]),
+        ("portCode", port_env["code"]),
+        ("portSubCode", port_env["subCode"]),
+        ("portHasSubCode", port_pair[1]),
+        ("agree", ref_pair == port_pair),
+    ))
+    cell = table["byReferenceCode"].setdefault(ref_env["code"], OrderedDict((
+        ("referenceLegs", 0), ("referenceStamping", 0),
+        ("portLegs", 0), ("portStamping", 0), ("legsAgreeing", 0)))
+    )
+    cell["referenceLegs"] += 1
+    cell["referenceStamping"] += 1 if ref_pair[1] else 0
+    cell["portLegs"] += 1 if port_pair[0] == ref_pair[0] else 0
+    cell["portStamping"] += 1 if (port_pair[0] == ref_pair[0] and port_pair[1]) else 0
+    cell["legsAgreeing"] += 1 if leg["agree"] else 0
+    table["legs"].append(leg)
+    table["legsCompared"] += 1
+    table["legsAgreeing"] += 1 if leg["agree"] else 0
+    return leg
+
 
 def assert_cases_cannot_persist(cases):
-    for case in cases:
-        if mutation_could_persist(case["query"]):
-            raise SystemExit(
-                "refusing to run the battery: mutation case %s carries arguments, so the "
-                "read-only reference could accept and persist it" % case["name"])
     # The union conditions are the only live evidence that a reference UNION is validated on a path,
     # so a battery that quietly drops one must not run: the static leg's no-row result would then be
     # the only signal, and that is the blind spot task #218 exists to close.
@@ -5454,6 +5674,29 @@ def assert_cases_cannot_persist(cases):
             raise SystemExit(
                 "refusing to run the battery: union case %s no longer selects __typename under the "
                 "union, which is the condition task #209 was measured with" % label)
+    for case in cases:
+        if mutation_could_persist(case["query"]):
+            raise SystemExit(
+                "refusing to run the battery: mutation case %s carries arguments, so the "
+                "read-only reference could accept and persist it (an envelope leg that needs "
+                "arguments belongs in REFUSED_BEFORE_PERSISTENCE with the capture that proves the "
+                "reference refuses it)" % case["name"])
+    for root, entry in sorted(REFUSED_BEFORE_PERSISTENCE.items()):
+        gap = refusal_proof_missing(root, entry)
+        if gap:
+            raise SystemExit(
+                "refusing to run the battery: %s is excused from the write guard but %s, so the "
+                "refusal that excuses it is unproven" % (root, gap))
+
+
+def assert_excused_roots_are_exercised(cases):
+    """Run only on a complete battery case list: an exemption nobody exercises is a hole in the write
+    guard that stays invisible until a future case uses it."""
+    for root in sorted(REFUSED_BEFORE_PERSISTENCE):
+        if not any("%s(" % root in case["query"] for case in cases):
+            raise SystemExit(
+                "refusing to run the battery: %s is on the refused-before-persistence table but no "
+                "case exercises it, so the exemption widens the write guard for nothing" % root)
 
 
 def people_total(url, token, host):
@@ -5553,13 +5796,30 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
         if plane == "metadata":
             for label, query in metadata_union_cases():
                 mk(label, plane, query)
+            # The two error-envelope legs whose reference frames are captured, both refused before any
+            # write: a dead appTokenId has no invitation row, and the sign-up gate is the reference's own
+            # refusal for a well-formed address. The subCode slot these legs score is the one the carrier's
+            # auth mapper decides per code, so the documents are pinned exactly as measured.
+            mk("invitation-refusal", plane,
+               'mutation{ resendWorkspaceInvitation(appTokenId: '
+               '"00000000-dead-4000-8000-000000000000") { result { id } errors } }')
+            mk("invitation-cast-refusal", plane,
+               'mutation{ resendWorkspaceInvitation(appTokenId: "not-a-uuid") { result { id } errors } }')
+            mk("sign-up-gate", plane,
+               'mutation{ signUpInWorkspace(email: "parity-battery@example.invalid", '
+               'password: "abcdefgh") { loginToken { token } } }')
 
     assert_cases_cannot_persist(cases)
+    assert_excused_roots_are_exercised(cases)
 
     WRITE_GUARD["referenceBefore"] = people_total(ref_core_url, ref_token, ref_host)
     WRITE_GUARD["portBefore"] = people_total(port_core_url, port_token, None)
 
     build_index()
+    SUB_CODE_RULE["legs"] = []
+    SUB_CODE_RULE["byReferenceCode"] = {}
+    SUB_CODE_RULE["legsCompared"] = 0
+    SUB_CODE_RULE["legsAgreeing"] = 0
     executed = 0
     for case in cases:
         plane = case["plane"]
@@ -5647,18 +5907,17 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
                 ("portUnknownTypeName", union_name_unknown_type([port_env["message"]], union)),
             ))
         diffs = []
-        for field in ("http", "code", "subCode", "extensionKeys", "userFriendlyMessage",
-                      "httpExtension", "hasData", "contentType", "hasLocations"):
-            if ref_env[field] != port_env[field]:
-                diffs.append((field, ref_env[field], port_env[field]))
+        # Every leg that scored an envelope lands in the rule table, including the agreeing ones: the
+        # published figure is how often each side stamped, which a row list cannot show.
+        sub_code_rule_record(case["name"], ref_env, port_env)
+        diffs = envelope_field_diffs(ref_env, port_env)
         if ref_env["message"] != port_env["message"]:
             diffs.append(("message", ref_env["message"][:180], port_env["message"][:180]))
         if not diffs:
             continue
         field_lines = dict(
             (field, error_field_anchor(field, port_env, plane))
-            for field in ("http", "code", "subCode", "extensionKeys", "userFriendlyMessage",
-                          "httpExtension", "message", "hasData", "contentType", "hasLocations"))
+            for field in ERROR_ENVELOPE_FIELDS + ("message",))
         for field, ref_v, port_v in diffs:
             note = None
             if field == "message" and ref_v.replace(" ", "") == port_v.replace(" ", ""):

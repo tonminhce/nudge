@@ -2392,8 +2392,74 @@ fn gate_checks_workspace_activation(operation_name: &str) -> bool {
     operation_name == "createFileUpload"
 }
 
+/// The armed carrier roots whose reference refusals carry `data: null`. Every one of them returns a
+/// non-null type (`Workspace!`, `Impersonate!`, `[WorkspaceInvitation!]!`, …), so a denial raised while
+/// resolving the root propagates null to the top level and the whole `data` object becomes null. A
+/// validation failure never reaches the resolver, so it carries no `data` key at all - which is why this
+/// set is keyed on the code as well as the root.
+///
+/// Measured frames: `rust/parity/meta-converge-2/carrier-arm-2026-12-05/ref-carrier-arm-frames.json`
+/// and `ref-carrier-arm-frames-2.json`.
+pub fn carrier_null_data_root(name: &str) -> bool {
+    matches!(
+        name,
+        "verifyTwoFactorAuthenticationMethodForAuthenticatedUser"
+            | "generateTwoFactorAuthenticationBackupCodes"
+            | "generateTwoFactorAuthenticationRecoveryCode"
+            | "activateWorkspace"
+            | "impersonate"
+            | "stopImpersonation"
+            | "findWorkspaceInvitations"
+    )
+}
+
+/// The resolver-level denial codes the reference frames with `data: null` on those roots.
+pub fn carrier_denial_carries_null_data(code: &'static str) -> bool {
+    matches!(
+        code,
+        super::errors::UNAUTHENTICATED | super::errors::BAD_USER_INPUT | super::errors::FORBIDDEN
+    )
+}
+
 pub fn guard_denial_carries_null_data(operation_name: &str, code: &'static str) -> bool {
-    upload_permission_gate_root(operation_name) && code == super::errors::FORBIDDEN
+    if carrier_null_data_root(operation_name) && carrier_denial_carries_null_data(code) {
+        return true;
+    }
+
+    if code != super::errors::FORBIDDEN {
+        return false;
+    }
+
+    upload_permission_gate_root(operation_name)
+        || (feature_flag_gated_stub_root(operation_name)
+            && !super::selection::root_declares_nullable_data(operation_name))
+}
+
+/// The workspace feature flag the reference's mcp resolvers are guarded by. The row is absent
+/// from `core."featureFlag"` rather than false, so "disabled" is the `is_feature_enabled`
+/// fallthrough, not a stored value.
+pub const IS_MCP_SERVERS_ENABLED: &str = "IS_MCP_SERVERS_ENABLED";
+
+/// The roots the reference refuses while `IS_MCP_SERVERS_ENABLED` is off. Measured frames:
+/// `rust/parity/meta-converge-2/mcp-type-gate/ref-mcp-gate-frames.json`.
+/// `createMcpServer`/`updateMcpServer` are deliberately NOT here: their probe payloads are
+/// rejected at validation before the guard can answer, and a well-formed create would write a
+/// row that only the gated `deleteMcpServer` could remove - so their gate state is unobservable
+/// on a read-only reference and stays unclaimed.
+pub fn feature_flag_gated_stub_root(name: &str) -> bool {
+    matches!(
+        name,
+        "mcpServer" | "mcpServers" | "deleteMcpServer" | "syncMcpServerTools"
+    )
+}
+
+/// The reference's refusal frame: `FORBIDDEN`, the flag-naming sentence, a generic friendly
+/// message, and no `subCode`.
+pub fn feature_flag_denial(key: &str) -> GraphQlError {
+    GraphQlError::forbidden(format!(
+        "Feature flag \"{key}\" is not enabled for this workspace"
+    ))
+    .with_user_friendly_message("An error occurred.")
 }
 
 async fn calling_application_is_scoped(state: &AppState, application_id: Uuid) -> bool {
@@ -9343,6 +9409,167 @@ mod db_tests {
         }
     }
 
+    #[tokio::test]
+    async fn the_mcp_stub_roots_answer_the_flag_gate_then_their_declared_defaults() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let user_id = Uuid::new_v4();
+        let email = format!("mcp-flag-gate-{user_id}@nudge.test");
+
+        // membership needs the workspace schema, which create_workspace does not build on its own.
+        crate::standard_objects::seed_standard_objects(&state, workspace_id)
+            .await
+            .expect("seeding the workspace schema for the mcp gate legs");
+
+        let (_, mut auth) = member_auth(&state, user_id, &email, workspace_id).await;
+        auth.workspace_member_id = Some(Uuid::new_v4());
+
+        // rust/parity/meta-converge-2/mcp-type-gate/ref-mcp-gate-frames.json: with the flag row
+        // absent (the state of every workspace the reference was probed in) the reference refuses
+        // all four roots with this one sentence, and names three of them as a bare null data node.
+        let denial = format!(
+            "Feature flag \"{}\" is not enabled for this workspace",
+            IS_MCP_SERVERS_ENABLED
+        );
+        let roots = [
+            ("mcpServers", true),
+            ("mcpServer", true),
+            ("deleteMcpServer", false),
+            ("syncMcpServerTools", false),
+        ];
+
+        for (name, is_query) in roots {
+            let payload = run_field_with_auth(
+                &state,
+                workspace_id,
+                name,
+                if name == "mcpServer" {
+                    vec![("id", json!(Uuid::new_v4().to_string()))]
+                } else {
+                    Vec::new()
+                },
+                is_query,
+                Some(&auth),
+            )
+            .await;
+
+            assert_eq!(
+                payload.errors.len(),
+                1,
+                "{name} must answer the reference's refusal, not the stub default the responder \
+                 declares for its return type: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                payload.errors[0].code,
+                "FORBIDDEN",
+                "the reference's mcp guard is an AccessInterceptor denial, not an argument error: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                payload.errors[0].message,
+                denial,
+                "the reference's sentence names the flag and the workspace scope: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                payload.errors[0].extensions["userFriendlyMessage"],
+                "An error occurred.",
+                "the reference carries the bare userFriendlyMessage and no subCode: {}",
+                payload.to_json()
+            );
+            assert!(
+                payload.errors[0].extensions.get("subCode").is_none(),
+                "the ai::errors::permission_flag_denied subCode is a different frame: {}",
+                payload.to_json()
+            );
+            if name == "mcpServer" {
+                assert_eq!(
+                    payload.data,
+                    Some(json!({ "mcpServer": Value::Null })),
+                    "mcpServer is the one gated root whose type text is nullable, so the \
+                     reference still names it inside the data node: {}",
+                    payload.to_json()
+                );
+            } else {
+                assert_eq!(
+                    payload.data,
+                    Some(Value::Null),
+                    "{name} is non-nullable, so the reference drops the data node to null: {}",
+                    payload.to_json()
+                );
+            }
+        }
+
+        sqlx::query(
+            "INSERT INTO core.\"featureFlag\" (key, \"workspaceId\", value) VALUES ($1, $2, true)",
+        )
+        .bind(IS_MCP_SERVERS_ENABLED)
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("enabling the mcp flag for the test workspace");
+
+        for (name, is_query) in roots {
+            let payload = run_field_with_auth(
+                &state,
+                workspace_id,
+                name,
+                if name == "mcpServer" {
+                    vec![("id", json!(Uuid::new_v4().to_string()))]
+                } else {
+                    Vec::new()
+                },
+                is_query,
+                Some(&auth),
+            )
+            .await;
+
+            assert!(
+                payload.errors.is_empty(),
+                "the flag leg is the control: once the workspace carries the row the same roots \
+                 answer their declared defaults again, so the refusal above follows flag state \
+                 rather than blocking the roots outright: {}",
+                payload.to_json()
+            );
+            assert!(
+                payload
+                    .data
+                    .as_ref()
+                    .is_some_and(|data| data.get(name).is_some()),
+                "{name} must name its key inside the data node once the gate is open: {}",
+                payload.to_json()
+            );
+        }
+
+        sqlx::query("DELETE FROM core.\"featureFlag\" WHERE key = $1 AND \"workspaceId\" = $2")
+            .bind(IS_MCP_SERVERS_ENABLED)
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the mcp flag row");
+
+        let payload = run_field_with_auth(
+            &state,
+            workspace_id,
+            "mcpServers",
+            Vec::new(),
+            true,
+            Some(&auth),
+        )
+        .await;
+        assert_eq!(
+            payload.errors.len(),
+            1,
+            "deleting the row must restore the refusal, since an absent flag row reads as false: {}",
+            payload.to_json()
+        );
+    }
+
     #[test]
     fn the_upload_gate_accepts_the_reference_flag_sets() {
         assert_eq!(
@@ -9416,11 +9643,108 @@ mod db_tests {
         );
         assert!(
             !guard_denial_carries_null_data("completeWorkspaceLogoUpload", "FORBIDDEN"),
-            "the null data node is measured for the two gated roots only"
+            "only the roots with a measured null data node get it, and an upload gate root is \
+             not one of them"
         );
         assert!(
             !guard_denial_carries_null_data("createFileUpload", "BAD_USER_INPUT"),
             "only the guard denial carries the null data node, not an argument refusal"
+        );
+    }
+
+    /// The `data: null` framing the seven newly-armed carriers need, held to exactly the roots and the
+    /// codes the reference frames were measured for. A validation failure never carries `data` on these
+    /// roots, so the set is claimed over both axes - and no root outside it changes framing.
+    #[test]
+    fn the_armed_auth_carriers_are_the_only_roots_the_null_data_framing_covers() {
+        let carrier = super::carrier_null_data_root;
+
+        for root in [
+            "verifyTwoFactorAuthenticationMethodForAuthenticatedUser",
+            "generateTwoFactorAuthenticationBackupCodes",
+            "generateTwoFactorAuthenticationRecoveryCode",
+            "activateWorkspace",
+            "impersonate",
+            "stopImpersonation",
+            "findWorkspaceInvitations",
+        ] {
+            assert!(carrier(root), "{root} must be framed with `data: null`");
+            for code in ["UNAUTHENTICATED", "BAD_USER_INPUT", "FORBIDDEN"] {
+                assert!(
+                    guard_denial_carries_null_data(root, code),
+                    "{root} + {code} carries `data: null`"
+                );
+            }
+            assert!(
+                !guard_denial_carries_null_data(root, "GRAPHQL_VALIDATION_FAILED"),
+                "{root} keeps a validation failure free of `data`"
+            );
+        }
+
+        for root in [
+            "signUpInWorkspace",
+            "initiateOTPProvisioning",
+            "deleteMcpServer",
+            "createFileUpload",
+            "currentUser",
+        ] {
+            assert!(
+                !carrier(root),
+                "{root} is not one of the seven newly-armed carriers"
+            );
+        }
+
+        assert!(
+            !guard_denial_carries_null_data("signUpInWorkspace", "UNAUTHENTICATED"),
+            "the framing rule must not widen onto a root the reference measures without `data: null`"
+        );
+    }
+
+    #[test]
+    fn the_mcp_feature_flag_gate_covers_the_measured_roots_and_claims_no_more() {
+        // rust/parity/meta-converge-2/mcp-type-gate/ref-mcp-gate-frames.json: three of the four
+        // gated roots answer `"data": null`; the fourth answers data {mcpServer: null} because its
+        // own type text is nullable, which is the dispatcher's other branch.
+        assert!(guard_denial_carries_null_data("mcpServers", "FORBIDDEN"));
+        assert!(guard_denial_carries_null_data(
+            "deleteMcpServer",
+            "FORBIDDEN"
+        ));
+        assert!(guard_denial_carries_null_data(
+            "syncMcpServerTools",
+            "FORBIDDEN"
+        ));
+        assert!(
+            !guard_denial_carries_null_data("mcpServers", "UNAUTHENTICATED"),
+            "the flag code is FORBIDDEN; an unauthenticated frame is a different refusal"
+        );
+        assert!(
+            !guard_denial_carries_null_data("mcpServer", "FORBIDDEN"),
+            "`mcpServer` is `McpServer` (nullable) so the reference names it inside the data node"
+        );
+        assert!(
+            feature_flag_gated_stub_root("mcpServers")
+                && feature_flag_gated_stub_root("mcpServer")
+                && feature_flag_gated_stub_root("deleteMcpServer")
+                && feature_flag_gated_stub_root("syncMcpServerTools"),
+            "the four roots the reference was measured refusing"
+        );
+        assert!(
+            !feature_flag_gated_stub_root("createMcpServer")
+                && !feature_flag_gated_stub_root("updateMcpServer"),
+            "their gate is unobservable on a read-only reference, so the port claims neither way"
+        );
+        assert_eq!(
+            serde_json::to_value(feature_flag_denial(IS_MCP_SERVERS_ENABLED))
+                .expect("serializing the refusal"),
+            json!({
+                "message": "Feature flag \"IS_MCP_SERVERS_ENABLED\" is not enabled for this workspace",
+                "extensions": {
+                    "code": "FORBIDDEN",
+                    "userFriendlyMessage": "An error occurred.",
+                },
+            }),
+            "the reference frame has exactly these two extension keys and no locations node"
         );
     }
 
@@ -13649,11 +13973,6 @@ pub const STUB_ROOTS: &[StubRoot] = &[
         name: "myUserApplicationVariables",
         kind: StubRootKind::Query,
         return_type: "[WorkspaceMemberApplicationVariables!]!",
-    },
-    StubRoot {
-        name: "objectRecordCounts",
-        kind: StubRootKind::Query,
-        return_type: "[ObjectRecordCount!]!",
     },
     StubRoot {
         name: "previewMessageCampaignAudience",

@@ -1,0 +1,34 @@
+SHAPE_PARSE=ok
+/objects/people    ready=true path=/objects/people dragHits=11 grips=8 rows(testid/class/role)=1/1/0 focusables=70 tabindex=49 neg=30
+  dragTokens={"cell-drag":3,"record-table-column-drag-and-drop":3,"aria-roledescription=draggable":8,"record-row-grip":1}
+  tabindexTally={"button[tabindex=0]":7,"div[tabindex=0][role=button]":9,"button[tabindex=-1][role=menuitemradio]":6,"button[tabindex=0][role=menuitemradio]":1,"button[tabindex=0][role=menuitem]":1,"button[tabindex=-1][role=menuitem]":24,"div[tabindex=0]":1}
+  selectorCounts={"cellDrag":3,"anyDragClass":3,"anyHandleClass":0,"sortableHandleAttr":7,"draggableAttr":0,"gripRoledescription":8,"columnDragDropClass":3,"gaterAny":0,"gaterDragSelect":0,"gaterDragScroll":0,"recordHeaderCell":8,"anyHeaderCell":12,"anyTableCell":39,"thElement":0,"roleRow":0,"roleSeparator":18,"recordTitleKebab":1,"searchControls":5,"toastViewport":1,"focusables":70,"anyTabindex":49,"negativeTabindex":30,"zeroTabindex":19}
+  cellDragClasses=["cell-drag header-cell record-table-column-drag-and-drop","cell-drag table-cell record-table-column-drag-and-drop","cell-drag record-table-column-drag-and-drop"]
+  gaterDump=[]
+  toastDump=[{"tag":"div","cls":"t-toast-viewport","zIndex":"10002","position":"fixed","parentChain":"div.t-toast-viewport < div.workspace-shell < div. < body. < html.light"}]
+  cssTokens={"lastLayerZ":"2147480000","maxZ":null,"styleElements":536,"lastLayerInStyleTags":[],"toastZFromStyleTags":[]}
+  dragPropsTally={"propTrue":0,"attrTrue":0,"attrPresent":0,"propTrueNoAttr":0,"cellDragAttrNodes":0,"cellDragClassNodes":3,"roleButtons":9,"roleButtonsDraggable":0,"roleButtonsTabbable":9,"dndHandles":7,"dndHandlesDraggable":0}
+  shape={"headerCells":12,"rows":1,"cells":39,"nameAnchors":0,"rowGrips":2,"columnTitles":["NameContact's name","EmailsContact's Emails","Created byThe creator of","CompanyContact's company","PhonesContact's phone nu","Creation dateCreation da","Job TitleContact's job t","LinkedinContact's Linked"]}
+  regionFocus={"page-header":5,"search":1,"nav-rail":15,"main-other":4,"menu":32,"table-header":9,"table-body":4}
+  regionFocusReachable={"nav-rail":13,"page-header":1,"main-other":4,"table-header":9,"table-body":4}
+  regionTabindexReachable={"nav-rail":2,"page-header":1,"main-other":2,"table-header":8,"table-body":2}
+  regionDrag={"table-header":8,"table-body":3}
+  regionSample={"page-header":["a|header-logo||ti=|blocked","button|app-icon-button||ti=|blocked","button|app-icon-button theme-toggle||ti=|blocked","button|user-avatar||ti=|blocked","button|record-title-kebab||ti=0|reach"],"search":["button|global-search||ti=0|blocked"],"nav-rail":["div|t-popover-trigger|button|ti=0|reach","button|drawer-header-button||ti=0|reach","button|drawer-header-button||ti=|reach","button|drawer-tab is-active||ti=|reach","button|drawer-tab||ti=|reach","a|drawer-item is-active||ti=|reach","button|drawer-section-action||ti=|reach"],"main-other":["button|view-picker-trigger||ti=|reach","button|t-popover-trigger||ti=0|reach","button|t-popover-trigger||ti=0|reach","button|record-index-toolbar-button||ti=|reach"],"menu":["button|t-menu-item|menuitemradio|ti=-1|blocked","button|t-menu-item|menuitemradio|ti=-1|blocked","button|t-menu-item|menuitemradio|ti=-1|blocked","button|t-menu-item|menuitemradio|ti=0|blocked","button|t-menu-item|menuitemradio|ti=-1|blocked","button|t-menu-item|menuitemradio|ti=-1|blocked","button|t-menu-item|menuitemradio|ti=-1|blocked"],"table-header":["input|||ti=|reach","div|record-header-title|button|ti=0|reach","div|record-header-title|button|ti=0|reach","div|record-header-title|button|ti=0|reach","div|record-header-title|button|ti=0|reach","div|record-header-title|button|ti=0|reach","div|record-header-title|button|ti=0|reach"],"table-body":["div|record-table-row record-row-link||ti=0|reach","div|record-row-grip|button|ti=0|reach","input|||ti=|reach","button|record-table-add-new||ti=|reach"]}
+  menuInert=2 dialogInert=0
+/settings/profile  ready=true path=/settings/profile dragHits=0 grips=0 rows(testid/class/role)=0/0/0 focusables=43 tabindex=4 neg=0
+  dragTokens={}
+  tabindexTally={"button[tabindex=0]":3,"div[tabindex=0][role=button]":1}
+  selectorCounts={"cellDrag":0,"anyDragClass":0,"anyHandleClass":0,"sortableHandleAttr":0,"draggableAttr":0,"gripRoledescription":0,"columnDragDropClass":0,"gaterAny":0,"gaterDragSelect":0,"gaterDragScroll":0,"recordHeaderCell":0,"anyHeaderCell":0,"anyTableCell":0,"thElement":0,"roleRow":0,"roleSeparator":0,"recordTitleKebab":0,"searchControls":5,"toastViewport":1,"focusables":43,"anyTabindex":4,"negativeTabindex":0,"zeroTabindex":4}
+  cellDragClasses=[]
+  gaterDump=[]
+  toastDump=[{"tag":"div","cls":"t-toast-viewport","zIndex":"10002","position":"fixed","parentChain":"div.t-toast-viewport < div.workspace-shell < div. < body. < html.light"}]
+  cssTokens={"lastLayerZ":"2147480000","maxZ":null,"styleElements":536,"lastLayerInStyleTags":[],"toastZFromStyleTags":[]}
+  dragPropsTally={"propTrue":0,"attrTrue":0,"attrPresent":0,"propTrueNoAttr":0,"cellDragAttrNodes":0,"cellDragClassNodes":0,"roleButtons":1,"roleButtonsDraggable":0,"roleButtonsTabbable":1,"dndHandles":0,"dndHandlesDraggable":0}
+  shape={"headerCells":0,"rows":0,"cells":0,"nameAnchors":0,"rowGrips":0,"columnTitles":[]}
+  regionFocus={"page-header":4,"search":1,"nav-rail":14,"settings-content":24}
+  regionFocusReachable={"nav-rail":12,"settings-content":24}
+  regionTabindexReachable={"nav-rail":2}
+  regionDrag={}
+  regionSample={"page-header":["a|header-logo||ti=|blocked","button|app-icon-button||ti=|blocked","button|app-icon-button theme-toggle||ti=|blocked","button|user-avatar||ti=|blocked"],"search":["button|global-search||ti=0|blocked"],"nav-rail":["div|t-popover-trigger|button|ti=0|reach","button|drawer-header-button||ti=0|reach","button|drawer-header-button||ti=|reach","button|drawer-tab||ti=|reach","button|drawer-tab is-active||ti=|reach","button|drawer-section-action||ti=|reach","a|drawer-item||ti=|reach"],"settings-content":["a|settings-nav-item||ti=|reach","a|settings-nav-item||ti=|reach","a|settings-nav-item||ti=|reach","a|settings-nav-item||ti=|reach","a|settings-nav-item||ti=|reach","a|settings-nav-item||ti=|reach","a|settings-nav-item||ti=|reach"]}
+  menuInert=0 dialogInert=0
+wrote /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/drag-handle/dragfocus9-port.json

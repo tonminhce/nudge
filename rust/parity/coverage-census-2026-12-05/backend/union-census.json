@@ -1,0 +1,23 @@
+{
+  "port": {
+    "list": 620,
+    "unique": 618,
+    "unions": 3,
+    "unions_empty_possible": [
+      "CommandMenuItemPayload",
+      "PageLayoutWidgetPosition",
+      "WidgetConfiguration"
+    ],
+    "dup_names": [
+      "PageLayoutWidgetPosition",
+      "WidgetConfiguration"
+    ]
+  },
+  "ref": {
+    "list": 730,
+    "unique": 730,
+    "unions": 3,
+    "unions_empty_possible": [],
+    "dup_names": []
+  }
+}

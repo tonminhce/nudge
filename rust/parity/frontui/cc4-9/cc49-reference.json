@@ -1,0 +1,1130 @@
+{
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "capturedAt": "2026-12-05T19:23:58.080Z",
+  "steps": {
+    "home": {
+      "path": "/home",
+      "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/home",
+      "title": "Twenty",
+      "titleTagText": "Twenty",
+      "caret": [
+        {
+          "tag": "input",
+          "cls": "scmhdsd",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "file",
+          "placeholder": null,
+          "caretColor": "color(display-p3 0.922 0.922 0.922)",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "selectionColor": "color(display-p3 0.922 0.922 0.922)"
+        }
+      ],
+      "classHits": [],
+      "textHits": [],
+      "testidHits": [],
+      "panels": [],
+      "headings": [],
+      "navItems": [],
+      "counts": {
+        "inputs": 1,
+        "dialogs": 0,
+        "asides": 1,
+        "cells": 0,
+        "rows": 0,
+        "settingsLinks": 0,
+        "bodyTextLength": 28
+      }
+    },
+    "people-before-click": {
+      "path": "/objects/people",
+      "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "title": "All People - People",
+      "titleTagText": "All People - People",
+      "caret": [
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "scmhdsd",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "file",
+          "placeholder": null,
+          "caretColor": "color(display-p3 0.922 0.922 0.922)",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "selectionColor": "color(display-p3 0.922 0.922 0.922)"
+        }
+      ],
+      "classHits": [],
+      "textHits": [],
+      "testidHits": [],
+      "panels": [],
+      "headings": [],
+      "navItems": [],
+      "counts": {
+        "inputs": 3,
+        "dialogs": 0,
+        "asides": 1,
+        "cells": 8,
+        "rows": 1,
+        "settingsLinks": 0,
+        "bodyTextLength": 291
+      }
+    },
+    "rowClick": {
+      "target": {
+        "found": true,
+        "selector": "[data-testid=\"editable-cell-display-mode\"], .record-table-cell-display",
+        "x": 366,
+        "y": 137,
+        "tag": "div",
+        "cls": "record-table-cell-display s1efidhj",
+        "text": "BBob Diaz",
+        "width": 209,
+        "height": 32
+      },
+      "clicked": true,
+      "beforeUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "afterUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+    },
+    "people-after-click": {
+      "path": "/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "title": "All People - People",
+      "titleTagText": "All People - People",
+      "caret": [
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "sy13ske",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "file",
+          "placeholder": null,
+          "caretColor": "color(display-p3 0.922 0.922 0.922)",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "selectionColor": "color(display-p3 0.922 0.922 0.922)"
+        },
+        {
+          "tag": "input",
+          "cls": "scmhdsd",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "file",
+          "placeholder": null,
+          "caretColor": "color(display-p3 0.922 0.922 0.922)",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "selectionColor": "color(display-p3 0.922 0.922 0.922)"
+        }
+      ],
+      "classHits": [],
+      "textHits": [],
+      "testidHits": [],
+      "panels": [],
+      "headings": [
+        {
+          "tag": "h3",
+          "cls": "shap17u",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Bob Diaz",
+          "level": "h3"
+        },
+        {
+          "tag": "h3",
+          "cls": "shap17u",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "level": "h3"
+        }
+      ],
+      "navItems": [],
+      "counts": {
+        "inputs": 4,
+        "dialogs": 0,
+        "asides": 1,
+        "cells": 8,
+        "rows": 1,
+        "settingsLinks": 0,
+        "bodyTextLength": 302
+      }
+    },
+    "settings-communications": {
+      "path": "/settings/communications",
+      "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/communications",
+      "title": "Twenty",
+      "titleTagText": "Twenty",
+      "caret": [
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "scmhdsd",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "file",
+          "placeholder": null,
+          "caretColor": "color(display-p3 0.922 0.922 0.922)",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "selectionColor": "color(display-p3 0.922 0.922 0.922)"
+        }
+      ],
+      "classHits": [],
+      "textHits": [
+        {
+          "tag": "button",
+          "cls": "_button_1tycy_1",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Add email channel"
+        }
+      ],
+      "testidHits": [],
+      "panels": [],
+      "headings": [
+        {
+          "tag": "h2",
+          "cls": "_heading_t1hsp_1 _title_1dz7y_8",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Channels",
+          "level": "h2"
+        },
+        {
+          "tag": "h2",
+          "cls": "_heading_t1hsp_1 _title_1dz7y_8",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Sync",
+          "level": "h2"
+        },
+        {
+          "tag": "h2",
+          "cls": "_heading_t1hsp_1 _title_1dz7y_8",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Blocklist",
+          "level": "h2"
+        },
+        {
+          "tag": "h2",
+          "cls": "_heading_t1hsp_1 _title_1dz7y_8",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Tracking",
+          "level": "h2"
+        },
+        {
+          "tag": "h2",
+          "cls": "_heading_t1hsp_1 _title_1dz7y_8",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Unsubscribe",
+          "level": "h2"
+        }
+      ],
+      "navItems": [
+        {
+          "href": "/settings/profile",
+          "text": "Profile",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/experience",
+          "text": "Experience",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/general",
+          "text": "General",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/objects",
+          "text": "Data model",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/layout",
+          "text": "Layout",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/members",
+          "text": "Members",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/developers",
+          "text": "Developers",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/applications",
+          "text": "Apps",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/ai",
+          "text": "AI",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/communications",
+          "text": "Communication",
+          "cls": "navigation-drawer-item ssah544",
+          "current": "page",
+          "selected": null
+        },
+        {
+          "href": "/settings/community",
+          "text": "Community",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/general",
+          "text": "Workspace",
+          "cls": "_content_1iwl8_36",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/communications#emails",
+          "text": "Emails",
+          "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1",
+          "current": "page",
+          "selected": null
+        },
+        {
+          "href": "/settings/communications#whatsapp",
+          "text": "WhatsappSoon",
+          "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/communications#calls",
+          "text": "CallsSoon",
+          "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1",
+          "current": null,
+          "selected": null
+        }
+      ],
+      "counts": {
+        "inputs": 5,
+        "dialogs": 0,
+        "asides": 1,
+        "cells": 0,
+        "rows": 0,
+        "settingsLinks": 15,
+        "bodyTextLength": 979
+      }
+    },
+    "settings-emails": {
+      "path": "/settings/emails",
+      "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/emails",
+      "title": "Page Not Found | Twenty",
+      "titleTagText": "Page Not Found | Twenty",
+      "caret": [
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        }
+      ],
+      "classHits": [],
+      "textHits": [],
+      "testidHits": [],
+      "panels": [],
+      "headings": [],
+      "navItems": [
+        {
+          "href": "/settings/profile",
+          "text": "Profile",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/experience",
+          "text": "Experience",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/general",
+          "text": "General",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/objects",
+          "text": "Data model",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/layout",
+          "text": "Layout",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/members",
+          "text": "Members",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/developers",
+          "text": "Developers",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/applications",
+          "text": "Apps",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/ai",
+          "text": "AI",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/communications",
+          "text": "Communication",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/community",
+          "text": "Community",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        }
+      ],
+      "counts": {
+        "inputs": 24,
+        "dialogs": 0,
+        "asides": 1,
+        "cells": 0,
+        "rows": 0,
+        "settingsLinks": 11,
+        "bodyTextLength": 2256
+      }
+    },
+    "settings-zz-not-a-section": {
+      "path": "/settings/zz-not-a-section",
+      "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/zz-not-a-section",
+      "title": "Page Not Found | Twenty",
+      "titleTagText": "Page Not Found | Twenty",
+      "caret": [
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        }
+      ],
+      "classHits": [],
+      "textHits": [],
+      "testidHits": [],
+      "panels": [],
+      "headings": [],
+      "navItems": [
+        {
+          "href": "/settings/profile",
+          "text": "Profile",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/experience",
+          "text": "Experience",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/general",
+          "text": "General",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/objects",
+          "text": "Data model",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/layout",
+          "text": "Layout",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/members",
+          "text": "Members",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/developers",
+          "text": "Developers",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/applications",
+          "text": "Apps",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/ai",
+          "text": "AI",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/communications",
+          "text": "Communication",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/community",
+          "text": "Community",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        }
+      ],
+      "counts": {
+        "inputs": 24,
+        "dialogs": 0,
+        "asides": 1,
+        "cells": 0,
+        "rows": 0,
+        "settingsLinks": 11,
+        "bodyTextLength": 2256
+      }
+    },
+    "settings-profile": {
+      "path": "/settings/profile",
+      "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/profile",
+      "title": "Profile - Settings",
+      "titleTagText": "Profile - Settings",
+      "caret": [
+        {
+          "tag": "input",
+          "cls": "",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "checkbox",
+          "placeholder": null,
+          "caretColor": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "selectionColor": "rgb(255, 255, 255)"
+        },
+        {
+          "tag": "input",
+          "cls": "_fileInput_u3myi_48",
+          "aria": "Upload",
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "file",
+          "placeholder": null,
+          "caretColor": "rgb(170, 170, 170)",
+          "color": "rgb(170, 170, 170)",
+          "selectionColor": "rgb(170, 170, 170)"
+        },
+        {
+          "tag": "input",
+          "cls": "s1hpd1gt",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": null,
+          "placeholder": "Tim",
+          "caretColor": "color(display-p3 0.506 0.506 0.506)",
+          "color": "color(display-p3 0.506 0.506 0.506)",
+          "selectionColor": "color(display-p3 0.506 0.506 0.506)"
+        },
+        {
+          "tag": "input",
+          "cls": "s1hpd1gt",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": null,
+          "placeholder": "Cook",
+          "caretColor": "color(display-p3 0.506 0.506 0.506)",
+          "color": "color(display-p3 0.506 0.506 0.506)",
+          "selectionColor": "color(display-p3 0.506 0.506 0.506)"
+        },
+        {
+          "tag": "input",
+          "cls": "s1hpd1gt",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "email",
+          "placeholder": null,
+          "caretColor": "color(display-p3 0.506 0.506 0.506)",
+          "color": "color(display-p3 0.506 0.506 0.506)",
+          "selectionColor": "color(display-p3 0.506 0.506 0.506)"
+        },
+        {
+          "tag": "input",
+          "cls": "scmhdsd",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "",
+          "type": "file",
+          "placeholder": null,
+          "caretColor": "color(display-p3 0.922 0.922 0.922)",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "selectionColor": "color(display-p3 0.922 0.922 0.922)"
+        }
+      ],
+      "classHits": [],
+      "textHits": [],
+      "testidHits": [],
+      "panels": [],
+      "headings": [
+        {
+          "tag": "h2",
+          "cls": "_heading_t1hsp_1 _title_1dz7y_8",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Picture",
+          "level": "h2"
+        },
+        {
+          "tag": "h2",
+          "cls": "_heading_t1hsp_1 _title_1dz7y_8",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Name",
+          "level": "h2"
+        },
+        {
+          "tag": "h2",
+          "cls": "_heading_t1hsp_1 _title_1dz7y_8",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Email",
+          "level": "h2"
+        },
+        {
+          "tag": "h2",
+          "cls": "_heading_t1hsp_1 _title_1dz7y_8",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Two Factor Authentication",
+          "level": "h2"
+        },
+        {
+          "tag": "h2",
+          "cls": "_heading_t1hsp_1 _title_1dz7y_8",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Change Password",
+          "level": "h2"
+        },
+        {
+          "tag": "h2",
+          "cls": "_heading_t1hsp_1 _title_1dz7y_8",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Devices",
+          "level": "h2"
+        },
+        {
+          "tag": "h2",
+          "cls": "_heading_t1hsp_1 _title_1dz7y_8",
+          "aria": null,
+          "testid": null,
+          "role": null,
+          "text": "Danger zone",
+          "level": "h2"
+        }
+      ],
+      "navItems": [
+        {
+          "href": "/settings/profile",
+          "text": "Profile",
+          "cls": "navigation-drawer-item ssah544",
+          "current": "page",
+          "selected": null
+        },
+        {
+          "href": "/settings/experience",
+          "text": "Experience",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/general",
+          "text": "General",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/objects",
+          "text": "Data model",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/layout",
+          "text": "Layout",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/members",
+          "text": "Members",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/developers",
+          "text": "Developers",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/applications",
+          "text": "Apps",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/ai",
+          "text": "AI",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/communications",
+          "text": "Communication",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/community",
+          "text": "Community",
+          "cls": "navigation-drawer-item ssah544",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/profile",
+          "text": "User",
+          "cls": "_content_1iwl8_36",
+          "current": null,
+          "selected": null
+        },
+        {
+          "href": "/settings/profile/two-factor-authentication/TOTP",
+          "text": "Authenticator AppDeactivated",
+          "cls": "_cardContent_8htri_1 s1igzxsc",
+          "current": null,
+          "selected": null
+        }
+      ],
+      "counts": {
+        "inputs": 6,
+        "dialogs": 0,
+        "asides": 1,
+        "cells": 0,
+        "rows": 0,
+        "settingsLinks": 13,
+        "bodyTextLength": 79635
+      }
+    }
+  }
+}

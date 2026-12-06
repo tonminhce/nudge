@@ -10,11 +10,27 @@
 # The generated ledger block lands in rust/parity/backend/api-surface-diff-$RUN_LABEL-ui-parity-block.md
 # and is spliced into rust/UI_PARITY.md by hand; a run never rewrites the shared copy unless
 # SYNC_UI_PARITY=1 is set while no other lane is editing it.
+#
+# Besides the API plane, this runner is also what keeps the nine UI/engine/metadata row families honest: KS
+# (hotkeys), MO (motion), PR (row-level permissions), FO (`/metadata` field ORDER), UI (the DOM/geometry
+# captures under `rust/parity/ui-tier`), DB (the backend schema/GraphQL plane), WF (the workflow/AI schema
+# tier), AI (the MCP surface, from the tracked captures under
+# `rust/parity/coverage-census-2026-12-05/mcp-ai`) and AB (the two-sided DOM scenarios and the route
+# inventories under `rust/parity/coverage-census-2026-12-05/app-behavior`) are re-measured from
+# tracked source and tracked captures on every run, and each leg refreshes its own marker-delimited region in
+# the census ledger source (see the row-family section below).
+# `ROW_FAMILIES_ONLY=1` runs those legs and nothing else - no build, no port, no database. Add
+# `ROW_FAMILIES_LIVE_ORIGIN=http://127.0.0.1:<port>` (with `NUDGE_PORT_TOKEN_FILE`) to also run the PR tier's
+# live pass against a port the caller already booted, which is the only writer of the PR region.
 set -u
 
 WORKTREE=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
-BIN=$WORKTREE/rust/target/debug/nudge-server
-DEPINFO=$WORKTREE/rust/target/debug/nudge-server.d
+# Overridable because a lane may not build into the gate's `rust/target` (AGENTS.md): with SKIP_BUILD=1 a lane
+# points these at its own CARGO_TARGET_DIR and the freshness guard below still reads THAT build's depfile, so
+# an override cannot smuggle a stale binary past BIN_FRESH.
+BIN=${BIN:-$WORKTREE/rust/target/debug/nudge-server}
+DEPINFO=${DEPINFO:-$WORKTREE/rust/target/debug/nudge-server.d}
+
 DIST=$WORKTREE/rust/crates/front-app/dist
 ENV_FILE=${NUDGE_MEASURE_ENV:-/tmp/nudge-server.env}
 SEED_PORT=${SEED_PORT:-3027}
@@ -42,6 +58,230 @@ for tool in cargo curl python3 lsof; do
 done
 [ -r "$ENV_FILE" ] || { say "ENV_FILE_MISSING=$ENV_FILE"; exit 3; }
 [ -d "$DIST" ] || say "DIST_MISSING=$DIST (the REST leg needs the app-shell dist)"
+
+# ---------------------------------------------------------------------------
+# Row-family legs: KS (hotkeys), MO (motion), PR (row-level permissions), FO (`/metadata` field order),
+# UI (the DOM/geometry captures under `rust/parity/ui-tier`), DB/WF/AI/AB (the backend plane, the workflow
+# engine, the MCP/AI surface and the app-behavior pages), and CC (the census findings themselves).
+#
+# These tiers are scored from TRACKED SOURCE and TRACKED CAPTURES, so they need no binary, no token and
+# no database - they run before the build so a batch still gets them when the build leg is skipped, and
+# ROW_FAMILIES_ONLY=1 runs nothing else. Each emitter prints its ledger rows on stdout and the
+# `<P>_MOVEMENT` comparison on stderr, and returns the shared exit rule from
+# rust/parity/coverage-census-2026-12-05/parity_row_contract.py: 0 = nothing moved against the published rows,
+# 1 = a row the ledger scores CLOSED is open in this measurement (a CODE verdict), 2 = the leg could not judge
+# (an ENVIRONMENT event - never a code red, per the batch rules), 3 = improvement (only with
+# --strict-improvement, which a batch does not pass).
+#
+# A leg also refreshes its own region inside the ledger source, between whole-line marker pairs named
+# `census-<slug>-rows`, so the rows a batch publishes are the rows the code produces NOW rather than a paste
+# from an earlier pass. The write is refused unless the region holds exactly one BEGIN and one END whole line
+# (batch rule 3), and the emitter reads the ledger BEFORE the region is rewritten, so `*_LEG_RC` always judges
+# the published states, not the ones this run is about to print.
+#
+# CC (the census tier's own findings) is the one family that JUDGES but never WRITES. Its rows are the findings
+# narrative, spread across three hand tables, and wrapping them in a machine span would delete the prose that says
+# how each was measured - the exact damage `f79d6ef4` fixed for KS. What it enforces instead is that a published
+# row still cites something that exists: a CLOSED CC row whose `rust/...` path vanished, or whose `file:line` now
+# sits past EOF or on a blank line, measures `OPEN-EVIDENCE` and returns rc 1. Measured the day it was written:
+# CC-34 cited `rust/crates/server/src/workflow/template.rs:96`, a path that has never existed (the resolver is
+# `workflow/variable/template.rs`), and every leg stayed green on it.
+ROW_DIR=rust/parity/coverage-census-2026-12-05
+ROW_LEDGER=${ROW_FAMILY_LEDGER:-$ROW_DIR/ledger-rows.md}
+# The override is usually an absolute /tmp path (a scratch copy, to exercise the failure branches), so joining
+# it onto $WORKTREE blindly produces a doubled path that reads as "no such file".
+case "$ROW_LEDGER" in
+  /*) ROW_LEDGER_PATH=$ROW_LEDGER ;;
+  *) ROW_LEDGER_PATH=$WORKTREE/$ROW_LEDGER ;;
+esac
+ROW_WRITE=${ROW_FAMILIES_WRITE:-1}
+
+# write_region <FAM> <slug> <rows_file> - replace the family's marker-delimited region in the ledger source
+# with the rows this run printed. Refused unless the file holds exactly one whole-line pair for that family
+# (batch rule 3) and the emitter actually produced rows, so a crashed or renamed emitter cannot delete the
+# family's published rows.
+write_region() {
+  fam=$1; slug=$2; rows_file=$3
+  python3 - "$fam" "$slug" "$ROW_LEDGER_PATH" "$rows_file" <<'PY' >>"$LOG" 2>&1
+import os
+import re
+import sys
+
+fam, slug, ledger, rows_file = sys.argv[1:5]
+# NOT "BEGIN GENERATED ...": fold.sh splices this whole file into the `GENERATED coverage-census-rows` span of
+# rust/UI_PARITY.md, and a whole-span reader ends a block at the first `END GENERATED` line it meets. With the
+# word here, the published block was measured at STATE_ROWS=50 - the 104 KS/MO/PR rows were dropped from the
+# census tally and counted as their own blocks. These regions are ledger-source anchors, not generated blocks.
+BEGIN = "<!-- BEGIN census-%s-rows -->" % slug
+END = "<!-- END census-%s-rows -->" % slug
+if not os.path.exists(ledger):
+    print("%s_BLOCK_LEDGER_MISSING=1 path=%s" % (fam, ledger))
+    sys.exit(0)
+text = open(ledger, encoding="utf8").read()
+begins = len(re.findall(r"^%s$" % re.escape(BEGIN), text, re.M))
+ends = len(re.findall(r"^%s$" % re.escape(END), text, re.M))
+rows = [l.rstrip("\n") for l in open(rows_file, encoding="utf8") if l.startswith("| %s-" % fam)]
+if begins != 1 or ends != 1:
+    print("%s_BLOCK_UNMARKED=1 pairs=%d/%d rows_not_written=%d" % (fam, begins, ends, len(rows)))
+    print("%s_BLOCK_NOTE=the ledger source has no single marker pair for this family, so the batch refuses to "
+          "write it rather than splice beside a partial marker (rule 3)" % fam)
+    sys.exit(0)
+if not rows:
+    # An emitter that exits 0 without printing its rows (a renamed prefix, a crashed helper) would otherwise
+    # "successfully" delete every published row for this family.
+    print("%s_BLOCK_EMPTY=1 the emitter printed no | %s- rows, so the region is left untouched" % (fam, fam))
+    sys.exit(0)
+# Whole-line anchors, not `text.index(BEGIN)`. The ledger's narrative sections quote the marker inside backticks
+# (`the region between \`<!-- BEGIN census-ks-rows -->\` and its END marker`), and an unanchored substring search
+# lands on that prose. Measured on the KS family: `i` fell on the quoted mention, `j` on the real END line, and
+# the write replaced 442 lines - the whole `KS-1 census findings`, `BM8 post-fold` and `BM12 post-fold` history -
+# with the 39 row lines, while still printing `KS_BLOCK_WRITTEN=1 rows_now=39` as a success.
+b = re.search(r"^%s$" % re.escape(BEGIN), text, re.M)
+e = re.search(r"^%s$" % re.escape(END), text, re.M)
+if not e or e.start() <= b.start():
+    print("%s_BLOCK_ORDER=1 begin=%d end=%s rows_not_written=%d - the marker pair does not enclose a body, so the "
+          "region is left untouched" % (fam, b.start(), e.start() if e else "none", len(rows)))
+    sys.exit(0)
+i = b.start()
+j = e.end()
+current = text[i:j].splitlines()[1:-1]
+if current == rows:
+    print("%s_BLOCK_UNCHANGED=1 rows=%d" % (fam, len(rows)))
+    sys.exit(0)
+new = BEGIN + "\n" + "\n".join(rows) + "\n" + END
+open(ledger, "w", encoding="utf8").write(text[:i].rstrip("\n") + "\n" + new + "\n" + text[j:].lstrip("\n"))
+print("%s_BLOCK_WRITTEN=1 rows_before=%d rows_now=%d" % (fam, len(current), len(rows)))
+PY
+  say "${fam}_BLOCK_STEP_RC=$?"
+}
+
+regression_legs=0
+unjudged_legs=0
+legs_run=0             # counted, not hardcoded: the stamp once read `LEGS=3` after a fourth family was added
+live_regressions=0   # the in-window PR --live pass, counted apart from the pre-build legs
+
+pr_live_pass() {
+  # The emitter's --live pass, and the only writer of the PR region. The origin is the port this instrument
+  # seeded, unless a caller that owns its own booted port hands one over: a lane may not build into the gate's
+  # `rust/target`, so it can still publish its rows without dragging the whole api-surface battery along.
+  origin=${ROW_FAMILIES_LIVE_ORIGIN:-http://127.0.0.1:$SEED_PORT}
+  live_out=$(mktemp)
+  live_err=$(mktemp)
+  ( cd "$WORKTREE" && NUDGE_PORT_ORIGIN="$origin" \
+      NUDGE_PORT_TOKEN_FILE="${NUDGE_PORT_TOKEN_FILE:-/tmp/nudge-token-mine.json}" \
+      python3 "$ROW_DIR/permissions/emit-permission-rows.py" --live \
+      --json "$ROW_DIR/permissions/pr-rows.json" --ledger "$ROW_LEDGER_PATH" ) >"$live_out" 2>"$live_err"
+  live_rc=$?
+  grep -hE '^PR_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED|LIVE|RLS|FIELD)' "$live_out" "$live_err" >>"$LOG"
+  say "PR_LIVE_LEG_RC=$live_rc"
+  case "$live_rc" in
+    0) : ;;
+    1) live_regressions=$((live_regressions + 1)); say "PR_LIVE_VERDICT=a CLOSED root-surface row reads open on the live port" ;;
+    2) say "PR_LIVE_VERDICT=refused (a canonical leg is live) or not judgeable - the offline rows stand, and this batch has no root-surface reading" ;;
+    *) say "PR_LIVE_VERDICT=unexpected rc, treated as not-judged" ;;
+  esac
+  if [ "$ROW_WRITE" = 1 ] && [ "$live_rc" != 2 ]; then
+    write_region PR pr "$live_out"
+  else
+    say "PR_REGION_UNREFRESHED=1 rc=$live_rc ROW_FAMILIES_WRITE=$ROW_WRITE - the published PR rows are the"
+    say "PR_REGION_UNREFRESHED_NOTE=last live reading, not this run's; the root surface is unmeasured in this batch"
+  fi
+  rm -f "$live_out" "$live_err"
+  say "ROW_FAMILY_LIVE_REGRESSION=$live_regressions"
+}
+
+for spec in "KS:hotkeys:emit-hotkey-rows.py" "MO:motion:emit-motion-rows.py" "PR:permissions:emit-permission-rows.py" \
+            "FO:field-order:emit-field-order-rows.py" "UI:ui:emit-ui-rows.py" \
+            "DB:backend:emit-db-rows.py" "WF:workflow:emit-workflow-rows.py" \
+            "AI:mcp-ai:emit-ai-rows.py" "AB:app-behavior:emit-ab-rows.py" \
+            "CC:census:emit-cc-rows.py"; do
+  fam=${spec%%:*}                      # the ledger id prefix and the marker slug owner: KS, MO, PR, FO, UI, DB
+  rest=${spec#*:}
+  dir=${rest%%:*}                      # the tier directory: hotkeys, motion, permissions, field-order, ui
+  script=${rest#*:}
+  slug=$(printf '%s' "$fam" | tr 'A-Z' 'a-z')
+  legs_run=$((legs_run + 1))
+  [ -r "$WORKTREE/$ROW_DIR/$dir/$script" ] || { say "${fam}_LEG_ABSENT=$ROW_DIR/$dir/$script"; unjudged_legs=$((unjudged_legs + 1)); continue; }
+  rows_out=$(mktemp)
+  leg_err=$(mktemp)
+  # The tracked `<slug>-rows.json` is what the batch publishes, so each leg writes its own. PR is the
+  # exception: the tracked file holds the published LIVE reading, and an offline pass scores 22 of those
+  # rows CEILING that a booted port answers CLOSED (measured: CLOSED=37 CEILING=42 against the live 68/11).
+  # Measured the old way too - this leg used to write that path offline and silently replace the live
+  # artifact - so PR judges from a scratch copy and the published file stays the live reading until the
+  # in-window `--live` pass refreshes it.
+  if [ "$fam" = PR ]; then rows_json=$(mktemp); else rows_json="$ROW_DIR/$dir/$slug-rows.json"; fi
+  # ROW_FAMILY_LEDGER is an author knob, and it redirects BOTH halves - the judgement the emitter makes and
+  # the region the rows are written into - so a scratch copy can exercise the failure branches without a batch
+  # ever having to lie about which ledger it measured.
+  if [ -n "${ROW_FAMILY_LEDGER:-}" ]; then
+    ( cd "$WORKTREE" && python3 "$ROW_DIR/$dir/$script" --json "$rows_json" \
+        --ledger "$ROW_LEDGER_PATH" ) >"$rows_out" 2>"$leg_err"
+  else
+    ( cd "$WORKTREE" && python3 "$ROW_DIR/$dir/$script" --json "$rows_json" ) >"$rows_out" 2>"$leg_err"
+  fi
+  leg_rc=$?
+  if [ "$fam" = PR ]; then
+    if [ -e "$ROW_DIR/$dir/$slug-rows.json" ]; then untouched=1; else untouched=0; fi
+    say "PR_JSON_TARGET=scratch published_artifact_present=$untouched"
+  fi
+  # MO_PAIR/PR_PAIR name which capture pairs actually contributed rows this run: without them the log shows
+  # the tier total only, and a pair that silently disappeared from disk would read as "the tier got shorter".
+  # MO_KINDSCAN is the MO tier's independent recount of its own element-kind claim, kept out of the row text so
+  # a capture that starts producing real kind flips shows up as a number rather than as five identical notes.
+  grep -hE "^${fam}_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED|RLS|FIELD|PAIR|KINDSCAN|SCOPES|SELFCONTRADICTION|DEAD_PROOF|LEG_BROKEN)" "$rows_out" "$leg_err" >>"$LOG"
+  say "${fam}_LEG_RC=$leg_rc"
+  case "$leg_rc" in
+    0) : ;;
+    1) regression_legs=$((regression_legs + 1)); say "${fam}_VERDICT=a row the published ledger scores CLOSED reads open in this measurement" ;;
+    2) unjudged_legs=$((unjudged_legs + 1)); say "${fam}_VERDICT=could not judge (environment event, not a code verdict)" ;;
+    *) unjudged_legs=$((unjudged_legs + 1)); say "${fam}_VERDICT=unexpected rc, treated as not-judged" ;;
+  esac
+  if [ "$ROW_WRITE" != 1 ]; then
+    say "${fam}_BLOCK_WRITE_SKIPPED=1 ROW_FAMILIES_WRITE=$ROW_WRITE"
+  elif [ "$fam" = PR ]; then
+    # PR is written by the --live pass below, never here. Measured: this leg, run without a booted port,
+    # printed PR_BLOCK_WRITTEN rows_before=84 rows_now=84 while turning 22 live-resolved CLOSED rows back into
+    # CEILING - the same row count, so every existing movement term read 0 and the ledger downgraded silently.
+    say "PR_BLOCK_WRITE_DEFERRED=1 the region belongs to the in-window --live pass; this leg only judges"
+  elif [ "$fam" = CC ]; then
+    # The CC rows are the census findings in their own narrative tables; no `census-cc-rows` span exists and none
+    # should, because splicing them out of their prose is how 402 lines of history were lost once (`f79d6ef4`).
+    say "CC_BLOCK_VERIFY_ONLY=1 no region is written - this leg asserts that every published CC row still cites"
+    say "CC_BLOCK_VERIFY_ONLY_NOTE=an artifact that resolves in the tree (see CC_DEAD_PROOF lines above)"
+  else
+    write_region "$fam" "$slug" "$rows_out"
+  fi
+  rm -f "$rows_out" "$leg_err"
+  # Only the scratch copy is removed: for KS/MO `rows_json` IS the tracked artifact the leg just wrote, and
+  # putting it in this `rm` deleted `ks-rows.json` and `mo-rows.json` out of the working tree on the run that
+  # introduced it (measured: `git status` showed both as `D`).
+  [ "$fam" = PR ] && rm -f "$rows_json"
+done
+say "ROW_FAMILY_LEGS=$legs_run ROW_FAMILY_REGRESSION=$regression_legs ROW_FAMILY_UNJUDGED=$unjudged_legs"
+say "ROW_FAMILY_LEDGER=$ROW_LEDGER_PATH"
+
+# The row grammar of the machine-written regions, measured every run. A prose state cell inside one of them is not
+# cosmetic: the published tally keys on that cell, so `CLOSED by BM8` counts as neither open nor closed and the row
+# disappears from the count while still printing. Stamped, never gated - offenders here belong to other row families
+# and other lanes, so the batch reports the number rather than failing on it.
+python3 "$WORKTREE/rust/tools/check-ledger-grammar.py" "$ROW_LEDGER_PATH" "$WORKTREE/rust/UI_PARITY.md" \
+  >>"$LOG" 2>&1 || say "LEDGER_GRAMMAR_NONZERO rc=$? - rows sit inside generated regions that the tally cannot count"
+
+if [ "${ROW_FAMILIES_ONLY:-0}" = 1 ]; then
+  if [ -n "${ROW_FAMILIES_LIVE_ORIGIN:-}" ]; then
+    # The caller owns the booted port (a lane measuring against its own CARGO_TARGET_DIR, never the gate's
+    # rust/target), so the PR region can still be refreshed from a live reading here - and the api-surface
+    # battery, which needs a reference token this run does not have, is not run at all.
+    say "ROW_FAMILIES_ONLY=1 ROW_FAMILIES_LIVE_ORIGIN=$ROW_FAMILIES_LIVE_ORIGIN - no build, no seed, no api-surface measure"
+    pr_live_pass
+  else
+    say "ROW_FAMILIES_ONLY=1 - no build, no seed, no measure: the legs above need no binary, port or database"
+    say "ROW_FAMILY_LIVE_REGRESSION=0 PR_LIVE_PASS=skipped (ROW_FAMILIES_ONLY has no booted port)"
+  fi
+  say "END=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  exit 0
+fi
 
 if [ "${SKIP_BUILD:-0}" = 1 ]; then
   say "BUILD_SKIPPED=1"
@@ -239,6 +479,16 @@ if [ -n "$PSQL" ]; then
   say "PROBE_IDENTITY_ADMIN_TOOL_FLAG_RESET=$PROBE_ROLE_RESET"
   PROBE_ROLE_STATE=$(nudge_psql "$DB" -tAc "select label || ':' || \"canAccessAllTools\" from core.role where \"workspaceId\" = '$WS' order by label;" | tr '\n' ';')
   say "PROBE_IDENTITY_ROLES=$PROBE_ROLE_STATE"
+fi
+
+# The PR tier's live legs (the role/permission ROOT SURFACE: 15 reference mutations + 7 queries) need a booted
+# port with a valid token, and this seeded instance is the only port this instrument owns. The port answers
+# __schema only for a signed request - measured on a stale token it returns `GraphQL introspection has been
+# disabled...` unsigned and `Token has expired.` signed, and the emitter turns either reading into CEILING rows
+# naming the reason rather than into OPEN rows, so an environment miss can never look like a divergence. The
+# emitted key set is constant, so this pass changes states and never the size of the region.
+if [ "${PR_LIVE_PASS:-1}" = 1 ]; then
+  pr_live_pass
 fi
 
 kill "$SEED_PID" 2>/dev/null || true

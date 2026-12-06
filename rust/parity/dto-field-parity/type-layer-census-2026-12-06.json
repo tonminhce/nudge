@@ -1,0 +1,15 @@
+{
+ "measuredAt": "2026-12-06T02:08:43+0700",
+ "method": "replay of the 193 (refType,portType) pairs the row leg reaches, reference half vs the port's LIVE served __type nodes",
+ "rowLegPairs": 193,
+ "sameNamedFieldPairs": 1370,
+ "bothResolveNamedType": 543,
+ "differingNamedTypes": 0,
+ "differingKinds": 0,
+ "refResolvesPortDoesNot": 826,
+ "portResolvesRefDoesNot": 0,
+ "neitherResolves": 1,
+ "liveOnlyFieldNames": 0,
+ "liveOnlyFieldNamesByType": {},
+ "referenceNamesLivePortLacks": 0
+}

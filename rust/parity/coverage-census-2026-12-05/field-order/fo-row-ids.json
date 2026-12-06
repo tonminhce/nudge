@@ -1,0 +1,18 @@
+{
+  "aggregate-path": 14,
+  "capture-window": 15,
+  "deprecated-symmetry": 16,
+  "non-alphabetical:UserWorkspace|fields": 11,
+  "plane:INPUT_OBJECT|inputFields": 3,
+  "plane:OBJECT|fields": 2,
+  "residue": 10,
+  "set-diff:CreateViewInput|inputFields": 12,
+  "set-diff:UpdateViewInput|inputFields": 13,
+  "tier": 1,
+  "type:Application|fields": 8,
+  "type:Mutation|fields": 4,
+  "type:Query|fields": 5,
+  "type:UpdateWorkspaceInput|inputFields": 9,
+  "type:View|fields": 7,
+  "type:Workspace|fields": 6
+}

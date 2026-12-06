@@ -1,0 +1,2673 @@
+{
+ "coverage": {
+  "core": {
+   "argOrder": {
+    "pct": 100.0,
+    "portMatches": 268,
+    "referenceDeclared": 268
+   },
+   "args": {
+    "pct": 100.0,
+    "portMatches": 1296,
+    "referenceDeclared": 1296
+   },
+   "deprecation": {
+    "classes": {
+     "argument": {
+      "declaredOnOneSideOnly": 0,
+      "portDeprecated": 0,
+      "referenceDeprecated": 0,
+      "rows": 0,
+      "scored": 0
+     },
+     "field": {
+      "declaredOnOneSideOnly": 0,
+      "portDeprecated": 1,
+      "referenceDeprecated": 1,
+      "rows": 0,
+      "scored": 1
+     },
+     "inputField": {
+      "declaredOnOneSideOnly": 0,
+      "portDeprecated": 3,
+      "referenceDeprecated": 3,
+      "rows": 0,
+      "scored": 3
+     },
+     "rootField": {
+      "declaredOnOneSideOnly": 0,
+      "portDeprecated": 0,
+      "referenceDeprecated": 0,
+      "rows": 0,
+      "scored": 0
+     }
+    },
+    "markerRows": 0,
+    "portSideFromSource": false,
+    "rowsByKind": {
+     "argument-deprecated": 0,
+     "field-deprecated": 0,
+     "input-field-deprecated": 0,
+     "root-field-deprecated": 0
+    },
+    "uncoveredTypeRows": 0,
+    "uncoveredTypes": []
+   },
+   "dtoFields": {
+    "pct": 100.0,
+    "portMatches": 15226,
+    "referenceDeclared": 15226
+   },
+   "dtoTypes": {
+    "pct": 100.0,
+    "portMatches": 534,
+    "referenceDeclared": 534
+   },
+   "enumValues": {
+    "compared": 21,
+    "deprecatedReferenceValues": 0,
+    "deprecationRows": 0,
+    "portSuppliesDeprecation": true,
+    "referenceDeclared": 21,
+    "rowsEmitted": 0,
+    "valueOrderDiffers": 0,
+    "valueOrderMatches": 21
+   },
+   "mismatched": {
+    "argOrder": 0,
+    "args": 0,
+    "dtoFields": 0
+   },
+   "ops": {
+    "pct": 100.0,
+    "portMatches": 534,
+    "referenceDeclared": 534
+   }
+  },
+  "errorBattery": {
+   "byField": {
+    "code": 0,
+    "contentType": 0,
+    "extensionKeys": 0,
+    "hasData": 0,
+    "hasLocations": 0,
+    "http": 0,
+    "httpExtension": 0,
+    "message": 0,
+    "subCode": 0,
+    "userFriendlyMessage": 0,
+    "userFriendlyMessageKind": 0
+   },
+   "casesExecuted": 50,
+   "casesWithAnyDifference": 0,
+   "expiredProof": {
+    "core": {
+     "port": {
+      "code": "UNAUTHENTICATED",
+      "contentType": "application/json",
+      "hasLocations": false,
+      "http": 200,
+      "message": "Token has expired.",
+      "subCode": "UNAUTHENTICATED"
+     },
+     "portReachedExpiry": true,
+     "portSecretSource": "env",
+     "portTokenExpired": true,
+     "reference": {
+      "code": "UNAUTHENTICATED",
+      "contentType": "application/json",
+      "hasLocations": false,
+      "http": 200,
+      "message": "Token has expired.",
+      "subCode": "UNAUTHENTICATED"
+     },
+     "referenceChronicleEntries": 4,
+     "referenceChronicleSaved": true,
+     "referenceReachedExpiry": true,
+     "referenceTokenExpired": true,
+     "referenceTokenSource": "chronicle"
+    },
+    "metadata": {
+     "port": {
+      "code": "UNAUTHENTICATED",
+      "contentType": "application/json",
+      "hasLocations": false,
+      "http": 200,
+      "message": "Token has expired.",
+      "subCode": "UNAUTHENTICATED"
+     },
+     "portReachedExpiry": true,
+     "portSecretSource": "env",
+     "portTokenExpired": true,
+     "reference": {
+      "code": "UNAUTHENTICATED",
+      "contentType": "application/json",
+      "hasLocations": false,
+      "http": 200,
+      "message": "Token has expired.",
+      "subCode": "UNAUTHENTICATED"
+     },
+     "referenceChronicleEntries": 4,
+     "referenceChronicleSaved": true,
+     "referenceReachedExpiry": true,
+     "referenceTokenExpired": true,
+     "referenceTokenSource": "chronicle"
+    }
+   },
+   "subCodeRule": {
+    "byReferenceCode": {
+     "BAD_USER_INPUT": {
+      "legsAgreeing": 5,
+      "portLegs": 5,
+      "portStamping": 3,
+      "referenceLegs": 5,
+      "referenceStamping": 3
+     },
+     "FORBIDDEN": {
+      "legsAgreeing": 1,
+      "portLegs": 1,
+      "portStamping": 1,
+      "referenceLegs": 1,
+      "referenceStamping": 1
+     },
+     "GRAPHQL_VALIDATION_FAILED": {
+      "legsAgreeing": 28,
+      "portLegs": 28,
+      "portStamping": 0,
+      "referenceLegs": 28,
+      "referenceStamping": 0
+     },
+     "INTERNAL_SERVER_ERROR": {
+      "legsAgreeing": 2,
+      "portLegs": 2,
+      "portStamping": 0,
+      "referenceLegs": 2,
+      "referenceStamping": 0
+     },
+     "NOT_FOUND": {
+      "legsAgreeing": 2,
+      "portLegs": 2,
+      "portStamping": 0,
+      "referenceLegs": 2,
+      "referenceStamping": 0
+     },
+     "UNAUTHENTICATED": {
+      "legsAgreeing": 8,
+      "portLegs": 8,
+      "portStamping": 8,
+      "referenceLegs": 8,
+      "referenceStamping": 8
+     },
+     "null": {
+      "legsAgreeing": 4,
+      "portLegs": 4,
+      "portStamping": 0,
+      "referenceLegs": 4,
+      "referenceStamping": 0
+     }
+    },
+    "legs": [
+     {
+      "agree": true,
+      "case": "missing-token:metadata",
+      "portCode": "UNAUTHENTICATED",
+      "portHasSubCode": true,
+      "portSubCode": "UNAUTHENTICATED",
+      "referenceCode": "UNAUTHENTICATED",
+      "referenceHasSubCode": true,
+      "referenceSubCode": "UNAUTHENTICATED"
+     },
+     {
+      "agree": true,
+      "case": "malformed-bearer:metadata",
+      "portCode": "UNAUTHENTICATED",
+      "portHasSubCode": true,
+      "portSubCode": "UNAUTHENTICATED",
+      "referenceCode": "UNAUTHENTICATED",
+      "referenceHasSubCode": true,
+      "referenceSubCode": "UNAUTHENTICATED"
+     },
+     {
+      "agree": true,
+      "case": "expired-token:metadata",
+      "portCode": "UNAUTHENTICATED",
+      "portHasSubCode": true,
+      "portSubCode": "UNAUTHENTICATED",
+      "referenceCode": "UNAUTHENTICATED",
+      "referenceHasSubCode": true,
+      "referenceSubCode": "UNAUTHENTICATED"
+     },
+     {
+      "agree": true,
+      "case": "wrong-token-type:metadata",
+      "portCode": "UNAUTHENTICATED",
+      "portHasSubCode": true,
+      "portSubCode": "UNAUTHENTICATED",
+      "referenceCode": "UNAUTHENTICATED",
+      "referenceHasSubCode": true,
+      "referenceSubCode": "UNAUTHENTICATED"
+     },
+     {
+      "agree": true,
+      "case": "unknown-field:metadata",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "unknown-field-under-connection-node:metadata",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "unknown-argument:metadata",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "wrong-argument-type:metadata",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "missing-required-argument:metadata",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "undeclared-variable:metadata",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "null-in-non-null-variable:metadata",
+      "portCode": "BAD_USER_INPUT",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "BAD_USER_INPUT",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "literal-in-variable-position:metadata",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "selection-under-scalar:metadata",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "anonymous-subscription-introspection:metadata",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "typename-alongside-root-field:metadata",
+      "portCode": null,
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": null,
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "page-layout-create-bad-payload:metadata",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "page-layout-destroy-bad-payload:metadata",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "chart-data-missing-input:metadata",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "chart-data-non-numeric-aggregate:metadata",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "union-unknown-type-condition:CommandMenuItemPayload:metadata",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "union-real-member-condition:CommandMenuItemPayload:metadata",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "union-name-condition:CommandMenuItemPayload:metadata",
+      "portCode": null,
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": null,
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "union-unknown-type-condition:PageLayoutWidgetPosition:metadata",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "union-real-member-condition:PageLayoutWidgetPosition:metadata",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "union-name-condition:PageLayoutWidgetPosition:metadata",
+      "portCode": "NOT_FOUND",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "NOT_FOUND",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "union-unknown-type-condition:WidgetConfiguration:metadata",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "union-real-member-condition:WidgetConfiguration:metadata",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "union-name-condition:WidgetConfiguration:metadata",
+      "portCode": "NOT_FOUND",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "NOT_FOUND",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "invitation-refusal:metadata",
+      "portCode": "INTERNAL_SERVER_ERROR",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "INTERNAL_SERVER_ERROR",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "invitation-cast-refusal:metadata",
+      "portCode": "INTERNAL_SERVER_ERROR",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "INTERNAL_SERVER_ERROR",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "sign-up-gate:metadata",
+      "portCode": "FORBIDDEN",
+      "portHasSubCode": true,
+      "portSubCode": "SIGNUP_DISABLED",
+      "referenceCode": "FORBIDDEN",
+      "referenceHasSubCode": true,
+      "referenceSubCode": "SIGNUP_DISABLED"
+     },
+     {
+      "agree": true,
+      "case": "missing-token:core",
+      "portCode": "UNAUTHENTICATED",
+      "portHasSubCode": true,
+      "portSubCode": "UNAUTHENTICATED",
+      "referenceCode": "UNAUTHENTICATED",
+      "referenceHasSubCode": true,
+      "referenceSubCode": "UNAUTHENTICATED"
+     },
+     {
+      "agree": true,
+      "case": "malformed-bearer:core",
+      "portCode": "UNAUTHENTICATED",
+      "portHasSubCode": true,
+      "portSubCode": "UNAUTHENTICATED",
+      "referenceCode": "UNAUTHENTICATED",
+      "referenceHasSubCode": true,
+      "referenceSubCode": "UNAUTHENTICATED"
+     },
+     {
+      "agree": true,
+      "case": "expired-token:core",
+      "portCode": "UNAUTHENTICATED",
+      "portHasSubCode": true,
+      "portSubCode": "UNAUTHENTICATED",
+      "referenceCode": "UNAUTHENTICATED",
+      "referenceHasSubCode": true,
+      "referenceSubCode": "UNAUTHENTICATED"
+     },
+     {
+      "agree": true,
+      "case": "wrong-token-type:core",
+      "portCode": "UNAUTHENTICATED",
+      "portHasSubCode": true,
+      "portSubCode": "UNAUTHENTICATED",
+      "referenceCode": "UNAUTHENTICATED",
+      "referenceHasSubCode": true,
+      "referenceSubCode": "UNAUTHENTICATED"
+     },
+     {
+      "agree": true,
+      "case": "unknown-field:core",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "unknown-field-under-connection-node:core",
+      "portCode": null,
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": null,
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "unknown-argument:core",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "wrong-argument-type:core",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "missing-required-argument:core",
+      "portCode": "BAD_USER_INPUT",
+      "portHasSubCode": true,
+      "portSubCode": "INVALID_QUERY_INPUT",
+      "referenceCode": "BAD_USER_INPUT",
+      "referenceHasSubCode": true,
+      "referenceSubCode": "INVALID_QUERY_INPUT"
+     },
+     {
+      "agree": true,
+      "case": "undeclared-variable:core",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "null-in-non-null-variable:core",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "literal-in-variable-position:core",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "selection-under-scalar:core",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "anonymous-subscription-introspection:core",
+      "portCode": null,
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": null,
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "typename-alongside-root-field:core",
+      "portCode": "BAD_USER_INPUT",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "BAD_USER_INPUT",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "page-layout-create-bad-payload:core",
+      "portCode": "BAD_USER_INPUT",
+      "portHasSubCode": true,
+      "portSubCode": "INVALID_QUERY_INPUT",
+      "referenceCode": "BAD_USER_INPUT",
+      "referenceHasSubCode": true,
+      "referenceSubCode": "INVALID_QUERY_INPUT"
+     },
+     {
+      "agree": true,
+      "case": "page-layout-destroy-bad-payload:core",
+      "portCode": "BAD_USER_INPUT",
+      "portHasSubCode": true,
+      "portSubCode": "INVALID_QUERY_INPUT",
+      "referenceCode": "BAD_USER_INPUT",
+      "referenceHasSubCode": true,
+      "referenceSubCode": "INVALID_QUERY_INPUT"
+     },
+     {
+      "agree": true,
+      "case": "chart-data-missing-input:core",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     },
+     {
+      "agree": true,
+      "case": "chart-data-non-numeric-aggregate:core",
+      "portCode": "GRAPHQL_VALIDATION_FAILED",
+      "portHasSubCode": false,
+      "portSubCode": null,
+      "referenceCode": "GRAPHQL_VALIDATION_FAILED",
+      "referenceHasSubCode": false,
+      "referenceSubCode": null
+     }
+    ],
+    "legsAgreeing": 50,
+    "legsCompared": 50
+   },
+   "unionNameConditions": {
+    "CommandMenuItemPayload": {
+     "portHttp": 200,
+     "portMessage": "",
+     "portUnknownTypeName": false,
+     "query": "query{ commandMenuItems{ payload { __typename } } }",
+     "referenceHttp": 200,
+     "referenceMessage": "",
+     "referenceUnknownTypeName": false
+    },
+    "PageLayoutWidgetPosition": {
+     "portHttp": 200,
+     "portMessage": "Page layout widget with ID \"11111111-1111-1111-1111-111111111111\" not found",
+     "portUnknownTypeName": false,
+     "query": "query{ getPageLayoutWidget(id:\"11111111-1111-1111-1111-111111111111\"){ position { __typename } } }",
+     "referenceHttp": 200,
+     "referenceMessage": "Page layout widget with ID \"11111111-1111-1111-1111-111111111111\" not found",
+     "referenceUnknownTypeName": false
+    },
+    "WidgetConfiguration": {
+     "portHttp": 200,
+     "portMessage": "Page layout widget with ID \"11111111-1111-1111-1111-111111111111\" not found",
+     "portUnknownTypeName": false,
+     "query": "query{ getPageLayoutWidget(id:\"11111111-1111-1111-1111-111111111111\"){ configuration { __typename } } }",
+     "referenceHttp": 200,
+     "referenceMessage": "Page layout widget with ID \"11111111-1111-1111-1111-111111111111\" not found",
+     "referenceUnknownTypeName": false
+    }
+   },
+   "writeGuard": {
+    "portAfter": 1,
+    "portBefore": 1,
+    "referenceAfter": 1,
+    "referenceBefore": 1
+   }
+  },
+  "metadata": {
+   "argOrder": {
+    "pct": 100.0,
+    "portMatches": 92,
+    "referenceDeclared": 92
+   },
+   "args": {
+    "pct": 100.0,
+    "portMatches": 569,
+    "referenceDeclared": 569
+   },
+   "deprecation": {
+    "classes": {
+     "argument": {
+      "declaredOnOneSideOnly": 0,
+      "portDeprecated": 1,
+      "referenceDeprecated": 1,
+      "rows": 0,
+      "scored": 1
+     },
+     "field": {
+      "declaredOnOneSideOnly": 0,
+      "portDeprecated": 30,
+      "referenceDeprecated": 30,
+      "rows": 0,
+      "scored": 30
+     },
+     "inputField": {
+      "declaredOnOneSideOnly": 0,
+      "portDeprecated": 8,
+      "referenceDeprecated": 8,
+      "rows": 0,
+      "scored": 8
+     },
+     "rootField": {
+      "declaredOnOneSideOnly": 0,
+      "portDeprecated": 11,
+      "referenceDeprecated": 11,
+      "rows": 0,
+      "scored": 11
+     }
+    },
+    "markerRows": 0,
+    "portSideFromSource": false,
+    "rowsByKind": {
+     "argument-deprecated": 0,
+     "field-deprecated": 0,
+     "input-field-deprecated": 0,
+     "root-field-deprecated": 0
+    },
+    "uncoveredTypeRows": 0,
+    "uncoveredTypes": []
+   },
+   "dtoFields": {
+    "pct": 100.0,
+    "portMatches": 4562,
+    "referenceDeclared": 4562
+   },
+   "dtoTypes": {
+    "pct": 100.0,
+    "portMatches": 409,
+    "referenceDeclared": 409
+   },
+   "enumValues": {
+    "compared": 110,
+    "deprecatedReferenceValues": 1,
+    "deprecationRows": 0,
+    "portSuppliesDeprecation": false,
+    "referenceDeclared": 110,
+    "rowsEmitted": 0,
+    "valueOrderDiffers": 0,
+    "valueOrderMatches": 110
+   },
+   "mismatched": {
+    "argOrder": 0,
+    "args": 0,
+    "dtoFields": 0
+   },
+   "ops": {
+    "pct": 100.0,
+    "portMatches": 477,
+    "referenceDeclared": 477
+   },
+   "unionLeg": {
+    "CommandMenuItemPayload": {
+     "declaredMembers": 2,
+     "referenceMembers": 2,
+     "rootsReachingUnion": [
+      "commandMenuItem",
+      "commandMenuItems",
+      "createCommandMenuItem",
+      "deleteCommandMenuItem",
+      "resetCommandMenuItem",
+      "updateCommandMenuItem"
+     ],
+     "table": "UNION_REGISTRY",
+     "unionTypedFields": [
+      "CommandMenuItem.payload"
+     ],
+     "unvalidatedRoots": [],
+     "withoutLeafPin": []
+    },
+    "PageLayoutWidgetPosition": {
+     "declaredMembers": 3,
+     "referenceMembers": 3,
+     "rootsReachingUnion": [
+      "createPageLayoutWidget",
+      "getPageLayoutWidget",
+      "getPageLayoutWidgets",
+      "resetPageLayoutWidgetToDefault",
+      "updatePageLayoutWidget"
+     ],
+     "table": "UNION_REGISTRY",
+     "unionTypedFields": [
+      "PageLayoutWidget.position"
+     ],
+     "unvalidatedRoots": [],
+     "withoutLeafPin": []
+    },
+    "WidgetConfiguration": {
+     "declaredMembers": 29,
+     "referenceMembers": 29,
+     "rootsReachingUnion": [
+      "createPageLayoutWidget",
+      "getPageLayoutWidget",
+      "getPageLayoutWidgets",
+      "resetPageLayoutWidgetToDefault",
+      "updatePageLayoutWidget"
+     ],
+     "table": "UNION_REGISTRY",
+     "unionTypedFields": [
+      "PageLayoutWidget.configuration"
+     ],
+     "unvalidatedRoots": [],
+     "withoutLeafPin": []
+    }
+   },
+   "unionTypesInReference": 3,
+   "unionTypesValidated": 3
+  }
+ },
+ "graphqlCoercion": {
+  "anchor": "rust/crates/server/src/query/entry/graphql.rs:1869",
+  "axes": {},
+  "baselineDivergentComparisons": 3,
+  "cases": [
+   "float-at-first",
+   "literal-list-at-first",
+   "list-at-offset"
+  ],
+  "comparisons": 5,
+  "control": {
+   "legs": [
+    {
+     "axis": null,
+     "name": "control-null-at-first"
+    },
+    {
+     "axis": null,
+     "name": "control-valid-first"
+    }
+   ],
+   "usable": true
+  },
+  "controlCases": [
+   "control-null-at-first",
+   "control-valid-first"
+  ],
+  "divergentComparisons": 0,
+  "note": "a float at an Int-shaped argument is a coercion question the port answers by reading is_number, so the integer test is the divergence rather than the status",
+  "payloadMismatch": [
+   {
+    "name": "float-at-first",
+    "query": "query{ people(first:2.5){ edges { node { id } } } }",
+    "quoted": "3.5"
+   }
+  ],
+  "rowsEmitted": 0,
+  "rowsReleased": 0,
+  "rowsVoided": 0,
+  "source": "live",
+  "transportFailures": []
+ },
+ "ledger": [
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace-invitations",
+   "examples": [
+    "extra-route:/auth/workspace-invitations"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/workspace-invitations (get,post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:58",
+   "reference": "reference cannot route /auth/workspace-invitations for any method the port registers (get:404 cannot-route; post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace-invitations/accept",
+   "examples": [
+    "extra-route:/auth/workspace-invitations/accept"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/workspace-invitations/accept (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:62",
+   "reference": "reference cannot route /auth/workspace-invitations/accept for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/sign-up",
+   "examples": [
+    "extra-route:/auth/sign-up"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/sign-up (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:18",
+   "reference": "reference cannot route /auth/sign-up for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/tokens",
+   "examples": [
+    "extra-route:/auth/tokens"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:19",
+   "reference": "reference cannot route /auth/tokens for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/token",
+   "examples": [
+    "extra-route:/auth/token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:20",
+   "reference": "reference cannot route /auth/token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/sign-out",
+   "examples": [
+    "extra-route:/auth/sign-out"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/sign-out (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:21",
+   "reference": "reference cannot route /auth/sign-out for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/verify",
+   "examples": [
+    "extra-route:/auth/otp/verify"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/otp/verify (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1545",
+   "reference": "reference cannot route /auth/otp/verify for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/backup-codes",
+   "examples": [
+    "extra-route:/auth/otp/backup-codes"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/otp/backup-codes (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1546",
+   "reference": "reference cannot route /auth/otp/backup-codes for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/recovery/generate",
+   "examples": [
+    "extra-route:/auth/otp/recovery/generate"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/otp/recovery/generate (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1547",
+   "reference": "reference cannot route /auth/otp/recovery/generate for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace",
+   "examples": [
+    "extra-route:/auth/workspace"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/workspace (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1581",
+   "reference": "reference cannot route /auth/workspace for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace/activate",
+   "examples": [
+    "extra-route:/auth/workspace/activate"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/workspace/activate (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1582",
+   "reference": "reference cannot route /auth/workspace/activate for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/impersonate",
+   "examples": [
+    "extra-route:/auth/impersonate"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "note": null,
+   "port": "port registers /auth/impersonate (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1583",
+   "reference": "reference cannot route /auth/impersonate for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/impersonation/tokens",
+   "examples": [
+    "extra-route:/auth/impersonation/tokens"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "note": null,
+   "port": "port registers /auth/impersonation/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1584",
+   "reference": "reference cannot route /auth/impersonation/tokens for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/stop-impersonation",
+   "examples": [
+    "extra-route:/auth/stop-impersonation"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "note": null,
+   "port": "port registers /auth/stop-impersonation (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1585",
+   "reference": "reference cannot route /auth/stop-impersonation for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  }
+ ],
+ "measuredAt": "2026-12-05-c5979c15-seeded",
+ "port": {
+  "core": "http://127.0.0.1:3021/graphql",
+  "metadata": "http://127.0.0.1:3021/metadata"
+ },
+ "portMetadataRegistries": {
+  "ARG_DEFAULTS": 10,
+  "ENUM_VALUES": 110,
+  "INPUT_TYPES": 225,
+  "ROOT_FIELDS": 477,
+  "TYPE_REGISTRY": 263,
+  "dispatchArms": 151
+ },
+ "reference": {
+  "core": "http://127.0.0.1:3001/graphql",
+  "metadata": "http://127.0.0.1:3001/metadata"
+ },
+ "rest": {
+  "catchAllCoveredMissing": [],
+  "catchAllHarvested": [
+   {
+    "declared": "/{*path}",
+    "file": "rust/crates/server/src/query/entry/rest.rs",
+    "line": "rust/crates/server/src/query/entry/rest.rs:77",
+    "methods": [
+     "delete",
+     "get",
+     "head",
+     "options",
+     "patch",
+     "post",
+     "put",
+     "trace"
+    ],
+    "path": "/{}"
+   }
+  ],
+  "catchAllMounts": [
+   "/rest"
+  ],
+  "dispatchControl": {
+   "axis": null,
+   "clears": true,
+   "detail": {
+    "path": "/rest/companies",
+    "portBytes": 133,
+    "portHttp": 200,
+    "portPartial": false,
+    "portShape": "json[data,pageInfo,totalCount]",
+    "refBytes": 1928,
+    "refHttp": 200,
+    "refPartial": false,
+    "refShape": "json[data,pageInfo,totalCount]",
+    "shapeWindow": 8192
+   },
+   "path": "/rest/companies"
+  },
+  "dispatchCoveredMissing": [
+   {
+    "comparison": {
+     "portHttp": 403,
+     "portPartial": false,
+     "portShape": "json[error,message,statusCode]",
+     "refHttp": 403,
+     "refPartial": false,
+     "refShape": "json[error,message,statusCode]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/file/record-export/:id",
+    "evidence": "{\"message\":\"Invalid or expired export download link.\",\"error\":\"Forbidden\",\"statusCode\":403}",
+    "handler": "handler http 403",
+    "path": "/file/record-export/{}",
+    "portHttp": 403,
+    "staticDispatcher": false
+   },
+   {
+    "comparison": {
+     "portHttp": 200,
+     "portPartial": true,
+     "portShape": "text[]",
+     "refHttp": 200,
+     "refPartial": true,
+     "refShape": "text[]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/apiKeys",
+    "evidence": "[]",
+    "handler": "handler http 200",
+    "path": "/rest/apiKeys",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 200,
+     "portPartial": true,
+     "portShape": "empty[]",
+     "refHttp": 200,
+     "refPartial": true,
+     "refShape": "empty[]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/apiKeys/:id",
+    "evidence": "",
+    "handler": "bodyless-no-evidence",
+    "path": "/rest/apiKeys/{}",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 400,
+     "portPartial": false,
+     "portShape": "json[error,messages,statusCode]",
+     "refHttp": 400,
+     "refPartial": false,
+     "refShape": "json[error,messages,statusCode]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/dashboards/:id/duplicate",
+    "evidence": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/dashboards/11111111-1111-1111-1111-111111",
+    "handler": "handler http 400",
+    "path": "/rest/dashboards/{}/duplicate",
+    "portHttp": 400,
+    "staticDispatcher": false
+   },
+   {
+    "comparison": {
+     "portHttp": 200,
+     "portPartial": false,
+     "portShape": "json[data,pageInfo,totalCount]",
+     "refHttp": 200,
+     "refPartial": false,
+     "refShape": "json[data,pageInfo,totalCount]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/apiKeys",
+    "evidence": "{\"data\":[],\"pageInfo\":{\"hasNextPage\":false,\"hasPreviousPage\":false,\"startCursor\":null,\"endCursor\":null},\"totalCount\":0}",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/apiKeys",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 200,
+     "portPartial": true,
+     "portShape": "empty[]",
+     "refHttp": 200,
+     "refPartial": true,
+     "refShape": "empty[]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/apiKeys/:id",
+    "evidence": "",
+    "handler": "bodyless-no-evidence",
+    "path": "/rest/metadata/apiKeys/{}",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 200,
+     "portPartial": true,
+     "portShape": "json[data]",
+     "refHttp": 200,
+     "refPartial": true,
+     "refShape": "json[data]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/fields",
+    "evidence": "{\"data\":{\"fields\":[{\"id\":\"ff7c04c9-99a1-421c-b561-4f7a93c52c76\",\"universalIdentifier\":\"28e61664-054b-4b41-b33b-d06b2fc76",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/fields",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 400,
+     "portPartial": false,
+     "portShape": "json[error,message,statusCode]",
+     "refHttp": 400,
+     "refPartial": false,
+     "refShape": "json[error,message,statusCode]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/fields/:id",
+    "evidence": "{\"message\":\"Validation failed (uuid is expected)\",\"error\":\"Bad Request\",\"statusCode\":400}",
+    "handler": "handler http 400",
+    "path": "/rest/metadata/fields/{}",
+    "portHttp": 400,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 200,
+     "portPartial": true,
+     "portShape": "json[data]",
+     "refHttp": 200,
+     "refPartial": true,
+     "refShape": "json[data]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/objects",
+    "evidence": "{\"data\":{\"objects\":[{\"id\":\"fcad4fb0-f24c-418d-9de9-fc283311a64c\",\"universalIdentifier\":\"fab0fff8-0c90-4116-9bb0-7dbc0739",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/objects",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 400,
+     "portPartial": false,
+     "portShape": "json[error,message,statusCode]",
+     "refHttp": 400,
+     "refPartial": false,
+     "refShape": "json[error,message,statusCode]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/objects/:id",
+    "evidence": "{\"message\":\"Validation failed (uuid is expected)\",\"error\":\"Bad Request\",\"statusCode\":400}",
+    "handler": "handler http 400",
+    "path": "/rest/metadata/objects/{}",
+    "portHttp": 400,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 400,
+     "portPartial": false,
+     "portShape": "json[code,error,messages,statusCode]",
+     "refHttp": 400,
+     "refPartial": false,
+     "refShape": "json[code,error,messages,statusCode]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/pageLayoutTabs",
+    "evidence": "{\"statusCode\":400,\"error\":\"Error\",\"messages\":[\"Page layout ID is required\"],\"code\":\"INVALID_PAGE_LAYOUT_TAB_DATA\"}",
+    "handler": "handler http 400",
+    "path": "/rest/metadata/pageLayoutTabs",
+    "portHttp": 400,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 404,
+     "portPartial": false,
+     "portShape": "json[code,error,messages,statusCode]",
+     "refHttp": 404,
+     "refPartial": false,
+     "refShape": "json[code,error,messages,statusCode]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/pageLayoutTabs/:id",
+    "evidence": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Page layout tab with ID \\\"11111111-1111-1111-1111-111111111111\\\" not foun",
+    "handler": "handler http 404",
+    "path": "/rest/metadata/pageLayoutTabs/{}",
+    "portHttp": 404,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 400,
+     "portPartial": false,
+     "portShape": "json[code,error,messages,statusCode]",
+     "refHttp": 400,
+     "refPartial": false,
+     "refShape": "json[code,error,messages,statusCode]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/pageLayoutWidgets",
+    "evidence": "{\"statusCode\":400,\"error\":\"Error\",\"messages\":[\"Page layout tab ID is required\"],\"code\":\"INVALID_PAGE_LAYOUT_WIDGET_DATA\"",
+    "handler": "handler http 400",
+    "path": "/rest/metadata/pageLayoutWidgets",
+    "portHttp": 400,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 404,
+     "portPartial": false,
+     "portShape": "json[code,error,messages,statusCode]",
+     "refHttp": 404,
+     "refPartial": false,
+     "refShape": "json[code,error,messages,statusCode]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/pageLayoutWidgets/:id",
+    "evidence": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Page layout widget with ID \\\"11111111-1111-1111-1111-111111111111\\\" not f",
+    "handler": "handler http 404",
+    "path": "/rest/metadata/pageLayoutWidgets/{}",
+    "portHttp": 404,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 200,
+     "portPartial": true,
+     "portShape": "json[data]",
+     "refHttp": 200,
+     "refPartial": true,
+     "refShape": "json[data]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/pageLayouts",
+    "evidence": "{\"data\":[{\"id\":\"01ea333a-b992-5e9d-b775-d7cc37da0a89\",\"name\":\"Creation Form\",\"type\":\"RECORD_FORM\",\"objectMetadataId\":\"93",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/pageLayouts",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 404,
+     "portPartial": false,
+     "portShape": "json[code,error,messages,statusCode]",
+     "refHttp": 404,
+     "refPartial": false,
+     "refShape": "json[code,error,messages,statusCode]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/pageLayouts/:id",
+    "evidence": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Page layout with ID \\\"11111111-1111-1111-1111-111111111111\\\" not found\"],",
+    "handler": "handler http 404",
+    "path": "/rest/metadata/pageLayouts/{}",
+    "portHttp": 404,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 200,
+     "portPartial": true,
+     "portShape": "json[data]",
+     "refHttp": 200,
+     "refPartial": true,
+     "refShape": "json[data]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/viewFields",
+    "evidence": "{\"data\":[{\"id\":\"72c65824-4101-582a-bf79-ee8dcaa00f37\",\"workspaceId\":\"9840ea7c-a2ff-4810-8a4f-e1c1ee1119d7\",\"applicationI",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/viewFields",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 404,
+     "portPartial": false,
+     "portShape": "json[code,error,messages,statusCode]",
+     "refHttp": 404,
+     "refPartial": false,
+     "refShape": "json[code,error,messages,statusCode]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/viewFields/:id",
+    "evidence": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"View field (id: 11111111-1111-1111-1111-111111111111) not found\"],\"code\":",
+    "handler": "handler http 404",
+    "path": "/rest/metadata/viewFields/{}",
+    "portHttp": 404,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 200,
+     "portPartial": false,
+     "portShape": "json[data,pageInfo,totalCount]",
+     "refHttp": 200,
+     "refPartial": false,
+     "refShape": "json[data,pageInfo,totalCount]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/viewFilterGroups",
+    "evidence": "{\"data\":[],\"pageInfo\":{\"hasNextPage\":false,\"hasPreviousPage\":false,\"startCursor\":null,\"endCursor\":null},\"totalCount\":0}",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/viewFilterGroups",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 404,
+     "portPartial": false,
+     "portShape": "json[code,error,messages,statusCode]",
+     "refHttp": 404,
+     "refPartial": false,
+     "refShape": "json[code,error,messages,statusCode]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/viewFilterGroups/:id",
+    "evidence": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"View filter group (id: 11111111-1111-1111-1111-111111111111) not found\"],",
+    "handler": "handler http 404",
+    "path": "/rest/metadata/viewFilterGroups/{}",
+    "portHttp": 404,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 200,
+     "portPartial": false,
+     "portShape": "json[data,pageInfo,totalCount]",
+     "refHttp": 200,
+     "refPartial": false,
+     "refShape": "json[data,pageInfo,totalCount]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/viewFilters",
+    "evidence": "{\"data\":[{\"id\":\"519390f6-b2a6-5458-bf64-e8d223ebc57c\",\"workspaceId\":null,\"fieldMetadataId\":\"150f0fcd-9087-45b4-8565-5fe8",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/viewFilters",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 404,
+     "portPartial": false,
+     "portShape": "json[code,error,messages,statusCode]",
+     "refHttp": 404,
+     "refPartial": false,
+     "refShape": "json[code,error,messages,statusCode]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/viewFilters/:id",
+    "evidence": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"View filter (id: 11111111-1111-1111-1111-111111111111) not found\"],\"code\"",
+    "handler": "handler http 404",
+    "path": "/rest/metadata/viewFilters/{}",
+    "portHttp": 404,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 200,
+     "portPartial": false,
+     "portShape": "json[data,pageInfo,totalCount]",
+     "refHttp": 200,
+     "refPartial": false,
+     "refShape": "json[data,pageInfo,totalCount]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/viewGroups",
+    "evidence": "{\"data\":[{\"id\":\"b9e960ec-650c-5839-a7cf-e6aebbdba625\",\"workspaceId\":null,\"fieldMetadataId\":null,\"fieldValue\":\"NEW\",\"isVi",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/viewGroups",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 404,
+     "portPartial": false,
+     "portShape": "json[code,error,messages,statusCode]",
+     "refHttp": 404,
+     "refPartial": false,
+     "refShape": "json[code,error,messages,statusCode]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/viewGroups/:id",
+    "evidence": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"View group (id: 11111111-1111-1111-1111-111111111111) not found\"],\"code\":",
+    "handler": "handler http 404",
+    "path": "/rest/metadata/viewGroups/{}",
+    "portHttp": 404,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 200,
+     "portPartial": false,
+     "portShape": "json[data,pageInfo,totalCount]",
+     "refHttp": 200,
+     "refPartial": false,
+     "refShape": "json[data,pageInfo,totalCount]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/viewSorts",
+    "evidence": "{\"data\":[],\"pageInfo\":{\"hasNextPage\":false,\"hasPreviousPage\":false,\"startCursor\":null,\"endCursor\":null},\"totalCount\":0}",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/viewSorts",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 404,
+     "portPartial": false,
+     "portShape": "json[code,error,messages,statusCode]",
+     "refHttp": 404,
+     "refPartial": false,
+     "refShape": "json[code,error,messages,statusCode]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/viewSorts/:id",
+    "evidence": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"View sort (id: 11111111-1111-1111-1111-111111111111) not found\"],\"code\":\"",
+    "handler": "handler http 404",
+    "path": "/rest/metadata/viewSorts/{}",
+    "portHttp": 404,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 200,
+     "portPartial": true,
+     "portShape": "json[data,pageInfo,totalCount]",
+     "refHttp": 200,
+     "refPartial": true,
+     "refShape": "json[data,pageInfo,totalCount]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/views",
+    "evidence": "{\"pageInfo\":{\"hasNextPage\":false,\"hasPreviousPage\":false,\"startCursor\":\"0cef0b7e-8859-5356-b9b6-b00f9fa50154\",\"endCursor",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/views",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 404,
+     "portPartial": false,
+     "portShape": "json[code,error,messages,statusCode]",
+     "refHttp": 404,
+     "refPartial": false,
+     "refShape": "json[code,error,messages,statusCode]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/views/:id",
+    "evidence": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"View (id: 11111111-1111-1111-1111-111111111111) not found\"],\"code\":\"VIEW_",
+    "handler": "handler http 404",
+    "path": "/rest/metadata/views/{}",
+    "portHttp": 404,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 200,
+     "portPartial": false,
+     "portShape": "json[data,pageInfo,totalCount]",
+     "refHttp": 200,
+     "refPartial": false,
+     "refShape": "json[data,pageInfo,totalCount]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/webhooks",
+    "evidence": "{\"data\":[],\"pageInfo\":{\"hasNextPage\":false,\"hasPreviousPage\":false,\"startCursor\":null,\"endCursor\":null},\"totalCount\":0}",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/webhooks",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 200,
+     "portPartial": true,
+     "portShape": "empty[]",
+     "refHttp": 200,
+     "refPartial": true,
+     "refShape": "empty[]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/metadata/webhooks/:id",
+    "evidence": "",
+    "handler": "bodyless-no-evidence",
+    "path": "/rest/metadata/webhooks/{}",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 200,
+     "portPartial": true,
+     "portShape": "text[]",
+     "refHttp": 200,
+     "refPartial": true,
+     "refShape": "text[]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/webhooks",
+    "evidence": "[]",
+    "handler": "handler http 200",
+    "path": "/rest/webhooks",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "comparison": {
+     "portHttp": 200,
+     "portPartial": true,
+     "portShape": "empty[]",
+     "refHttp": 200,
+     "refPartial": true,
+     "refShape": "empty[]",
+     "shapeWindow": 8192
+    },
+    "controlUsable": true,
+    "declared": "/rest/webhooks/:id",
+    "evidence": "",
+    "handler": "bodyless-no-evidence",
+    "path": "/rest/webhooks/{}",
+    "portHttp": 200,
+    "staticDispatcher": true
+   }
+  ],
+  "dispatchGapMissing": [],
+  "inconclusive": [],
+  "pairedCount": 69,
+  "pairedTemplated": [
+   "/auth/oidc/login/{}",
+   "/auth/saml/callback/{}",
+   "/auth/saml/login/{}",
+   "/auth/saml/metadata/{}",
+   "/emailing/c/{}",
+   "/emailing/o/{}",
+   "/file-upload/{}",
+   "/file/{}/{}",
+   "/oauth/register/{}",
+   "/rest/ai-front-components/drafts/{}",
+   "/rest/ai-front-components/drafts/{}/preview-error",
+   "/rest/front-component-shared-dependencies/{}",
+   "/rest/front-component-shared-dependencies/{}/{}",
+   "/rest/front-components/{}",
+   "/rest/front-components/{}/{}",
+   "/rest/sdk-client/metadata/{}",
+   "/rest/sdk-client/{}/{}",
+   "/rest/sdk-client/{}/{}/{}",
+   "/webhooks/workflows/{}/{}"
+  ],
+  "portAuth": "token",
+  "portDeclared": 85,
+  "portHasCatchAll": true,
+  "portOnlyCount": 15,
+  "portTemplated": 20,
+  "portTokenFile": "/tmp/nudge-token-differ.json",
+  "probed": 47,
+  "referenceAuth": "token",
+  "referenceDeclared": 101,
+  "referenceOnlyCount": 32,
+  "referencePrefixes": [
+   ".well-known",
+   "app",
+   "application-registration-claim",
+   "apps",
+   "auth",
+   "cloudflare",
+   "emailing",
+   "file",
+   "file-upload",
+   "oauth",
+   "open-api",
+   "rest"
+  ],
+  "referenceReachedExtra": [],
+  "referenceScanAnchor": "rust/tools/api-surface-diff.py:7538",
+  "referenceScanMisses": [],
+  "referenceServesOutsideControllers": [],
+  "referenceTemplated": 36,
+  "referenceTokenFile": "/tmp/ref-token-creds.json",
+  "referenceUnresolvedDecoratorPaths": [],
+  "referenceWildcardMounts": [
+   {
+    "declared": "/files/application-registrations/:applicationRegistrationId/*path",
+    "file": "src/engine/core-modules/file/controllers/file.controller.ts",
+    "method": "get",
+    "path": "/files/application-registrations/{}/{}path"
+   },
+   {
+    "declared": "/public-assets/:workspaceId/:applicationId/*path",
+    "file": "src/engine/core-modules/file/controllers/file.controller.ts",
+    "method": "get",
+    "path": "/public-assets/{}/{}/{}path"
+   },
+   {
+    "declared": "/rest/batch/*path",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "post",
+    "path": "/rest/batch/{}path"
+   },
+   {
+    "declared": "/rest/*path",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "delete",
+    "path": "/rest/{}path"
+   },
+   {
+    "declared": "/rest/*path",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "get",
+    "path": "/rest/{}path"
+   },
+   {
+    "declared": "/rest/*path",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "patch",
+    "path": "/rest/{}path"
+   },
+   {
+    "declared": "/rest/*path",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "post",
+    "path": "/rest/{}path"
+   },
+   {
+    "declared": "/rest/*path",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "put",
+    "path": "/rest/{}path"
+   },
+   {
+    "declared": "/rest/*path/duplicates",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "post",
+    "path": "/rest/{}path/duplicates"
+   },
+   {
+    "declared": "/rest/*path/groupBy",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "get",
+    "path": "/rest/{}path/groupBy"
+   },
+   {
+    "declared": "/rest/*path/merge",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "patch",
+    "path": "/rest/{}path/merge"
+   },
+   {
+    "declared": "/rest/*path/restore",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "patch",
+    "path": "/rest/{}path/restore"
+   },
+   {
+    "declared": "/s/*path",
+    "file": "src/engine/metadata-modules/route-trigger/route-trigger.controller.ts",
+    "method": "delete",
+    "path": "/s/{}path"
+   },
+   {
+    "declared": "/s/*path",
+    "file": "src/engine/metadata-modules/route-trigger/route-trigger.controller.ts",
+    "method": "get",
+    "path": "/s/{}path"
+   },
+   {
+    "declared": "/s/*path",
+    "file": "src/engine/metadata-modules/route-trigger/route-trigger.controller.ts",
+    "method": "patch",
+    "path": "/s/{}path"
+   },
+   {
+    "declared": "/s/*path",
+    "file": "src/engine/metadata-modules/route-trigger/route-trigger.controller.ts",
+    "method": "post",
+    "path": "/s/{}path"
+   },
+   {
+    "declared": "/s/*path",
+    "file": "src/engine/metadata-modules/route-trigger/route-trigger.controller.ts",
+    "method": "put",
+    "path": "/s/{}path"
+   }
+  ],
+  "restMetadataAnchor": "rust/crates/server/src/rest_metadata/mod.rs:55",
+  "restMetadataRoutes": [
+   "/rest/apiKeys",
+   "/rest/apiKeys/{}",
+   "/rest/metadata/apiKeys",
+   "/rest/metadata/apiKeys/{}",
+   "/rest/metadata/fields",
+   "/rest/metadata/fields/{}",
+   "/rest/metadata/objects",
+   "/rest/metadata/objects/{}",
+   "/rest/metadata/pageLayoutTabs",
+   "/rest/metadata/pageLayoutTabs/{}",
+   "/rest/metadata/pageLayoutWidgets",
+   "/rest/metadata/pageLayoutWidgets/{}",
+   "/rest/metadata/pageLayouts",
+   "/rest/metadata/pageLayouts/{}",
+   "/rest/metadata/viewFields",
+   "/rest/metadata/viewFields/{}",
+   "/rest/metadata/viewFilterGroups",
+   "/rest/metadata/viewFilterGroups/{}",
+   "/rest/metadata/viewFilters",
+   "/rest/metadata/viewFilters/{}",
+   "/rest/metadata/viewGroups",
+   "/rest/metadata/viewGroups/{}",
+   "/rest/metadata/viewSorts",
+   "/rest/metadata/viewSorts/{}",
+   "/rest/metadata/views",
+   "/rest/metadata/views/{}",
+   "/rest/metadata/webhooks",
+   "/rest/metadata/webhooks/{}",
+   "/rest/webhooks",
+   "/rest/webhooks/{}"
+  ],
+  "routeCountTrust": {
+   "inconclusivePaths": [],
+   "portCatchAllMounts": [
+    "/rest"
+   ],
+   "referenceAliasPathsRecovered": [
+    "/rest/front-component-shared-dependencies/{}/{}",
+    "/rest/front-components/{}/{}",
+    "/rest/open-api/core",
+    "/rest/open-api/metadata",
+    "/rest/sdk-client/metadata/{}",
+    "/rest/sdk-client/{}/{}/{}",
+    "/webhooks/cloudflare"
+   ],
+   "referenceDeclaredUnderItsOwnWildcard": [
+    "/rest/ai/generate-text",
+    "/rest/apiKeys",
+    "/rest/metadata/apiKeys",
+    "/rest/metadata/fields",
+    "/rest/metadata/objects",
+    "/rest/metadata/pageLayoutTabs",
+    "/rest/metadata/pageLayoutWidgets",
+    "/rest/metadata/pageLayouts",
+    "/rest/metadata/viewFields",
+    "/rest/metadata/viewFilterGroups",
+    "/rest/metadata/viewFilters",
+    "/rest/metadata/viewGroups",
+    "/rest/metadata/viewSorts",
+    "/rest/metadata/views",
+    "/rest/metadata/webhooks",
+    "/rest/open-api/core",
+    "/rest/open-api/metadata",
+    "/rest/sdk-client/metadata",
+    "/rest/webhooks"
+   ],
+   "referenceNamedRoutesScanned": 101,
+   "referenceScanMissesProvedLive": [],
+   "referenceWildcardPrefixes": [
+    "/files/application-registrations",
+    "/public-assets",
+    "/rest",
+    "/rest/batch",
+    "/s"
+   ],
+   "routeExtraRows": 14,
+   "routeMissingRows": 0,
+   "trustworthy": {
+    "routeExtra": "a row is emitted only when every method the port registers answers the reference with a cannot-route or bodyless response, so a POST-only controller can no longer masquerade as absent",
+    "routeMissing": "trustworthy for named controller paths only; 19 reference paths live under its own Express wildcard mounts, and both sides' record dispatchers answer unregistered paths, so a missing row there means the port's dispatcher refused, not that the route is absent",
+    "unusable": "paths where every method answered with no body are counted in inconclusivePaths and never as a divergence"
+   }
+  },
+  "testRegionFiles": [
+   {
+    "file": "rust/crates/server/src/api_rate_limit/middleware.rs",
+    "markerLine": 115,
+    "parsed": 2,
+    "sites": 2
+   },
+   {
+    "file": "rust/crates/server/src/auth/account_tokens.rs",
+    "markerLine": 1656,
+    "parsed": 0,
+    "sites": 1
+   },
+   {
+    "file": "rust/crates/server/src/auth/routes.rs",
+    "markerLine": 194,
+    "parsed": 0,
+    "sites": 2
+   },
+   {
+    "file": "rust/crates/server/src/routes/connection_provider.rs",
+    "markerLine": 103,
+    "parsed": 8,
+    "sites": 8
+   },
+   {
+    "file": "rust/crates/server/src/routes/cors.rs",
+    "markerLine": 106,
+    "parsed": 5,
+    "sites": 5
+   },
+   {
+    "file": "rust/crates/server/src/routes/json_charset.rs",
+    "markerLine": 49,
+    "parsed": 12,
+    "sites": 12
+   },
+   {
+    "file": "rust/crates/server/src/routes/json_etag.rs",
+    "markerLine": 122,
+    "parsed": 7,
+    "sites": 7
+   },
+   {
+    "file": "rust/crates/server/src/routes/json_framing.rs",
+    "markerLine": 94,
+    "parsed": 7,
+    "sites": 7
+   },
+   {
+    "file": "rust/crates/server/src/routes/mod.rs",
+    "markerLine": 183,
+    "parsed": 1,
+    "sites": 1
+   },
+   {
+    "file": "rust/crates/server/src/routes/oauth_server.rs",
+    "markerLine": 204,
+    "parsed": 10,
+    "sites": 10
+   },
+   {
+    "file": "rust/crates/server/src/routes/provider_webhooks.rs",
+    "markerLine": 157,
+    "parsed": 8,
+    "sites": 9
+   },
+   {
+    "file": "rust/crates/server/src/routes/rest_app/mod.rs",
+    "markerLine": 138,
+    "parsed": 3,
+    "sites": 3
+   },
+   {
+    "file": "rust/crates/server/src/routes/server_signature.rs",
+    "markerLine": 19,
+    "parsed": 3,
+    "sites": 3
+   }
+  ],
+  "testRegionParsedExcluded": 66,
+  "testRegionRoutesExcluded": 70,
+  "unauthenticatedSwitch": false,
+  "unparsedRouteCalls": [
+   {
+    "argForms": {
+     "format": 1,
+     "identifier": 4,
+     "literal": 0,
+     "other": 1
+    },
+    "file": "rust/crates/server/src/rest_metadata/mod.rs",
+    "parsed": 0,
+    "resolvedBy": "30 templated paths parsed from entities::SPECS at rust/crates/server/src/rest_metadata/mod.rs:55",
+    "sites": 6
+   }
+  ]
+ },
+ "restBatchRoute": {
+  "anchor": "rust/crates/server/src/query/entry/rest.rs:1656",
+  "comparisons": 2,
+  "control": {
+   "axis": null,
+   "path": "/rest/companies",
+   "port": {
+    "bodyLen": 133,
+    "message": "body={\"data\":{\"companies\":[]},\"totalCount\":0,\"pageInfo\":{\"startCursor\":null,\"endCursor\":null,\"h",
+    "status": 200
+   },
+   "reference": {
+    "bodyLen": 1928,
+    "message": "body={\"data\":{\"companies\":[{\"id\":\"5ce57075-dffa-4c86-9703-1b6cf6c5fdf7\",\"updatedBy\":{\"source\":\"",
+    "status": 200
+   }
+  },
+  "credentialed": true,
+  "details": [
+   {
+    "axis": null,
+    "path": "/rest/batch/companies",
+    "port": {
+     "bodyLen": 133,
+     "message": "body={\"data\":{\"companies\":[]},\"totalCount\":0,\"pageInfo\":{\"startCursor\":null,\"endCursor\":null,\"h",
+     "status": 200
+    },
+    "reference": {
+     "bodyLen": 1928,
+     "message": "body={\"data\":{\"companies\":[{\"id\":\"5ce57075-dffa-4c86-9703-1b6cf6c5fdf7\",\"updatedBy\":{\"source\":\"",
+     "status": 200
+    }
+   },
+   {
+    "axis": null,
+    "path": "/rest/companies/batch",
+    "port": {
+     "bodyLen": 91,
+     "message": "messages='batch' is not a valid UUID error=BadRequestException",
+     "status": 400
+    },
+    "reference": {
+     "bodyLen": 91,
+     "message": "messages='batch' is not a valid UUID error=BadRequestException",
+     "status": 400
+    }
+   }
+  ],
+  "divergentComparisons": 0,
+  "parserRule": "twenty-server/src/engine/api/rest/input-request-parsers/path-parser-utils/parse-core-path.utils.ts:38",
+  "paths": [
+   "/rest/batch/companies",
+   "/rest/companies/batch"
+  ],
+  "rowsEmitted": 0,
+  "usable": true
+ },
+ "restFraming": {
+  "anchor": "rust/crates/server/src/routes/cors.rs:44",
+  "axes": {},
+  "causes": {},
+  "cleanComparisons": 51,
+  "comparisons": 51,
+  "corsCoverage": {
+   "get": {
+    "comparisons": 17,
+    "namesPort": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers"
+    ],
+    "namesReference": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers"
+    ],
+    "portHeaders": [
+     3
+    ],
+    "referenceHeaders": [
+     3
+    ],
+    "valueDivergences": 0
+   },
+   "options": {
+    "comparisons": 17,
+    "namesPort": [
+     "access-control-allow-credentials",
+     "access-control-allow-headers",
+     "access-control-allow-methods",
+     "access-control-allow-origin",
+     "access-control-expose-headers"
+    ],
+    "namesReference": [
+     "access-control-allow-credentials",
+     "access-control-allow-headers",
+     "access-control-allow-methods",
+     "access-control-allow-origin",
+     "access-control-expose-headers"
+    ],
+    "portHeaders": [
+     5
+    ],
+    "referenceHeaders": [
+     5
+    ],
+    "valueDivergences": 0
+   },
+   "post": {
+    "comparisons": 17,
+    "namesPort": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers"
+    ],
+    "namesReference": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers"
+    ],
+    "portHeaders": [
+     3
+    ],
+    "referenceHeaders": [
+     3
+    ],
+    "valueDivergences": 0
+   }
+  },
+  "corsHeaderTotals": {
+   "portOnly": [],
+   "referenceOnly": []
+  },
+  "corsValueRows": [],
+  "credentialed": true,
+  "divergentComparisons": 0,
+  "divergentDetails": [],
+  "fixtureControl": {
+   "legs": [
+    {
+     "axis": null,
+     "method": "get",
+     "path": "/healthz"
+    },
+    {
+     "axis": null,
+     "method": "get",
+     "path": "/totally-made-up-xyz"
+    }
+   ],
+   "usable": true
+  },
+  "handCaptureCrosscheck": {
+   "capture": "auth-framing-probe-2026-12-03-envelope-tip.json",
+   "counts": {
+    "exact": 4,
+    "invariants": 2
+   },
+   "legs": [
+    {
+     "bodyDependent": false,
+     "checks": {
+      "content-type": true,
+      "lengthEqualsBody": true,
+      "status": true,
+      "transferEncoding": true
+     },
+     "hand": "http 403 ct=application/json; charset=utf-8 len=96/96 te=-",
+     "match": "exact",
+     "measured": "http 403 ct=application/json; charset=utf-8 len=96/96 te=-",
+     "method": "POST",
+     "path": "/apps/connections/list"
+    },
+    {
+     "bodyDependent": false,
+     "checks": {
+      "content-type": true,
+      "lengthEqualsBody": true,
+      "status": true,
+      "transferEncoding": true
+     },
+     "hand": "http 403 ct=application/json; charset=utf-8 len=96/96 te=-",
+     "match": "exact",
+     "measured": "http 403 ct=application/json; charset=utf-8 len=96/96 te=-",
+     "method": "POST",
+     "path": "/apps/connections/get"
+    },
+    {
+     "bodyDependent": false,
+     "checks": {
+      "content-type": true,
+      "lengthEqualsBody": true,
+      "status": true,
+      "transferEncoding": true
+     },
+     "hand": "http 500 ct=application/json; charset=utf-8 len=106/106 te=-",
+     "match": "exact",
+     "measured": "http 500 ct=application/json; charset=utf-8 len=106/106 te=-",
+     "method": "POST",
+     "path": "/cloudflare/custom-hostname-webhooks"
+    },
+    {
+     "bodyDependent": true,
+     "checks": {
+      "content-type": true,
+      "lengthEqualsBody": true,
+      "status": false,
+      "transferEncoding": true
+     },
+     "hand": "http 200 ct=application/json; charset=utf-8 len=166/166 te=-",
+     "match": "invariants",
+     "measured": "http 400 ct=application/json; charset=utf-8 len=111/111 te=-",
+     "method": "POST",
+     "path": "/graphql"
+    },
+    {
+     "bodyDependent": true,
+     "checks": {
+      "content-type": true,
+      "lengthEqualsBody": true,
+      "status": false,
+      "transferEncoding": true
+     },
+     "hand": "http 200 ct=application/json; charset=utf-8 len=87/87 te=-",
+     "match": "invariants",
+     "measured": "http 400 ct=application/json; charset=utf-8 len=111/111 te=-",
+     "method": "POST",
+     "path": "/metadata"
+    },
+    {
+     "bodyDependent": false,
+     "checks": {
+      "content-type": true,
+      "lengthEqualsBody": true,
+      "status": true,
+      "transferEncoding": true
+     },
+     "hand": "http 200 ct=application/json; charset=utf-8 len=49/49 te=-",
+     "match": "exact",
+     "measured": "http 200 ct=application/json; charset=utf-8 len=49/49 te=-",
+     "method": "GET",
+     "path": "/healthz"
+    }
+   ]
+  },
+  "invariants": {
+   "comparisons": 51,
+   "port": {
+    "bodylessNon204": 0,
+    "lengthMatchesBody": 34,
+    "of": 34,
+    "withTransferEncoding": 0
+   },
+   "reference": {
+    "bodylessNon204": 0,
+    "lengthMatchesBody": 34,
+    "of": 34,
+    "withTransferEncoding": 0
+   }
+  },
+  "methods": [
+   "get",
+   "post",
+   "options"
+  ],
+  "rowsReleased": 0,
+  "rowsVoided": 0,
+  "sampleCap": 12,
+  "sampledPaths": [
+   "/.well-known/api-catalog",
+   "/.well-known/mcp/server-card.json",
+   "/app/billing/charge",
+   "/application-registration-claim/github/callback",
+   "/apps/connections/get",
+   "/apps/connections/list",
+   "/auth/apps/authorize",
+   "/cloudflare/custom-hostname-webhooks",
+   "/emailing/unsubscribe",
+   "/graphql",
+   "/healthz",
+   "/metadata",
+   "/oauth/introspect",
+   "/open-api/core",
+   "/rest/ai/generate-text",
+   "/totally-made-up-xyz",
+   "/webhooks/cloudflare"
+  ],
+  "transportFailures": [],
+  "wildcardNote": "204 preflight and unroutable HEAD carry no bytes on either side, so a bodyless response is never counted as evidence of presence or absence"
+ },
+ "rows": [
+  {
+   "case": "extra-route:/auth/impersonate",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "port": "port registers /auth/impersonate (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1583",
+   "reference": "reference cannot route /auth/impersonate for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/impersonation/tokens",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "port": "port registers /auth/impersonation/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1584",
+   "reference": "reference cannot route /auth/impersonation/tokens for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/backup-codes",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/otp/backup-codes (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1546",
+   "reference": "reference cannot route /auth/otp/backup-codes for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/recovery/generate",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/otp/recovery/generate (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1547",
+   "reference": "reference cannot route /auth/otp/recovery/generate for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/verify",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/otp/verify (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1545",
+   "reference": "reference cannot route /auth/otp/verify for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/sign-out",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/sign-out (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:21",
+   "reference": "reference cannot route /auth/sign-out for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/sign-up",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/sign-up (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:18",
+   "reference": "reference cannot route /auth/sign-up for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/stop-impersonation",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "port": "port registers /auth/stop-impersonation (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1585",
+   "reference": "reference cannot route /auth/stop-impersonation for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/token",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:20",
+   "reference": "reference cannot route /auth/token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/tokens",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:19",
+   "reference": "reference cannot route /auth/tokens for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/workspace (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1581",
+   "reference": "reference cannot route /auth/workspace for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invitations",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/workspace-invitations (get,post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:58",
+   "reference": "reference cannot route /auth/workspace-invitations for any method the port registers (get:404 cannot-route; post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invitations/accept",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/workspace-invitations/accept (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:62",
+   "reference": "reference cannot route /auth/workspace-invitations/accept for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace/activate",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/workspace/activate (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1582",
+   "reference": "reference cannot route /auth/workspace/activate for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  }
+ ],
+ "totals": {
+  "apiDivergences": 14,
+  "argOrder": {
+   "core": {
+    "argumentsShapeMatched": 1296,
+    "argumentsShapeTotal": 1296,
+    "declarationOrderDiffers": 0,
+    "declarationOrderMatches": 268,
+    "orderRowsEmitted": 0,
+    "rootsWithTwoOrMoreArgs": 268
+   },
+   "metadata": {
+    "argumentsShapeMatched": 569,
+    "argumentsShapeTotal": 569,
+    "declarationOrderDiffers": 0,
+    "declarationOrderMatches": 92,
+    "orderRowsEmitted": 0,
+    "rootsWithTwoOrMoreArgs": 92
+   }
+  },
+  "byFamily": {
+   "rest/rest-route-extra": 14
+  },
+  "byKind": {
+   "route-extra": 14
+  },
+  "bySurface": {
+   "rest": 14
+  },
+  "dataDerived": 0,
+  "groups": 14,
+  "measurementGaps": 0,
+  "metaFieldsExcluded": {
+   "portCore": {
+    "fields": 0,
+    "inputFields": 0,
+    "rootArgs": 0,
+    "rootFields": 0,
+    "types": 8
+   },
+   "portMetadataSource": {
+    "args": 0,
+    "ops": 0,
+    "registryFields": 0,
+    "registryTypes": 0
+   },
+   "referenceCore": {
+    "fields": 0,
+    "inputFields": 0,
+    "rootArgs": 0,
+    "rootFields": 0,
+    "types": 8
+   },
+   "referenceMetadata": {
+    "fields": 0,
+    "inputFields": 0,
+    "rootArgs": 0,
+    "rootFields": 0,
+    "types": 8
+   }
+  },
+  "oneSidedUserObjects": {
+   "port": [],
+   "reference": []
+  },
+  "portCoreRoots": {
+   "Mutation": 418,
+   "Query": 116
+  },
+  "portMetadataOpsServed": 477,
+  "rawCountsBeforeMetaExclusion": {
+   "portCoreRootFields": 534,
+   "portCoreTypes": 670,
+   "portMetadataOps": 477,
+   "referenceCoreRootFields": 534,
+   "referenceCoreTypes": 664,
+   "referenceMetadataRootFields": 477,
+   "referenceMetadataTypes": 730
+  },
+  "referenceCoreRoots": {
+   "Mutation": 418,
+   "Query": 116
+  },
+  "referenceRoots": {
+   "Mutation": 309,
+   "Query": 163,
+   "Subscription": 5
+  },
+  "rows": 14,
+  "workspaceDataRows": 0
+ }
+}

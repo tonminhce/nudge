@@ -3061,6 +3061,8 @@ pub const LOGIC_FUNCTION_TRANSPILE_DISABLED_MESSAGE: &str = "Logic function tran
 pub const LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE: &str =
     "Logic function execution is disabled. Set LOGIC_FUNCTION_TYPE to LOCAL or LAMBDA to enable.";
 pub const ACTION_TYPE_NOT_ENABLED_MESSAGE: &str = "WorkflowActionType '{type}' is not enabled";
+pub const STEP_EXECUTOR_NOT_FOUND_MESSAGE: &str =
+    "Workflow step executor not found for step type '{type}'";
 pub const MCP_TOOL_SERVER_NOT_FOUND_MESSAGE: &str = "MCP server with id {id} not found";
 pub const MCP_TOOL_SERVER_INACTIVE_MESSAGE: &str = "MCP server {label} is inactive";
 pub const MCP_TOOL_TOOL_NOT_FOUND_MESSAGE: &str =
@@ -3071,6 +3073,10 @@ pub const MCP_TOOL_REPORTED_ERROR_MESSAGE: &str = "The MCP server reported an er
 
 pub fn action_type_not_enabled_message(kind: WorkflowActionType) -> String {
     ACTION_TYPE_NOT_ENABLED_MESSAGE.replace("{type}", kind.as_str())
+}
+
+pub fn step_executor_not_found_message(raw_type: &str) -> String {
+    STEP_EXECUTOR_NOT_FOUND_MESSAGE.replace("{type}", raw_type)
 }
 
 fn js_text(value: &Value) -> String {

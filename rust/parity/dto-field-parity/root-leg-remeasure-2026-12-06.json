@@ -1,0 +1,40 @@
+{
+ "measuredAt": "2026-12-06T08:29:02+0700",
+ "tip": "06b9ba2c",
+ "mergedFrom": "c128280e (contains f3491290 and the lane tip 40bffd89)",
+ "differLines": 7617,
+ "rootTypeTextsEntriesPerParser": 469,
+ "rootTypeTextsEntriesPerLineRegex": 406,
+ "opsParsed": 477,
+ "opsWithResolvedReturnNamedType": 469,
+ "typeRegistryKeys": 263,
+ "newlyDeclaredTypes": {
+  "Webhook": 10,
+  "ValidationRule": 9,
+  "PermissionFlag": 10,
+  "FieldConnection": 2,
+  "AccessGroupPropagationProgress": 3,
+  "UpsertRowLevelPermissionRulesResult": 3
+ },
+ "coverageReplay": {
+  "richRoots": 409,
+  "paired": 409,
+  "unpaired": 0,
+  "fieldUnits": 4562,
+  "nameHits": 4562,
+  "chargedUnits": 0
+ },
+ "rowLegReplay": {
+  "distinctTypePairs": 203,
+  "dtoFieldMissing": 0,
+  "dtoFieldExtra": 0,
+  "dtoFieldType": 0,
+  "sameNamedPairs": 1443,
+  "bothResolveNamedType": 114
+ },
+ "inputs": {
+  "referenceHalf": "dto-reference-metadata-2026-12-06.json (captured 17:56Z, reference unchanged by this batch)",
+  "membershipHalf": "dto-port-live-metadata-2026-12-06.json (served probe against binary sha=69f8c4e54427cc46)",
+  "portHalf": "re-parsed from selection.rs on this tip"
+ }
+}

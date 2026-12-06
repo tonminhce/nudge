@@ -1,0 +1,211 @@
+{
+  "tree_head": "f3491290",
+  "table_entries": 406,
+  "list_rows": 44,
+  "already_satisfied": [
+    [
+      "createCommandMenuItem",
+      "CommandMenuItem"
+    ],
+    [
+      "createManyNavigationMenuItems",
+      "NavigationMenuItem"
+    ],
+    [
+      "createManyViewFieldGroups",
+      "ViewFieldGroup"
+    ],
+    [
+      "createManyViewGroups",
+      "ViewGroup"
+    ],
+    [
+      "createNavigationMenuItem",
+      "NavigationMenuItem"
+    ],
+    [
+      "createOneRole",
+      "Role"
+    ],
+    [
+      "createViewFieldGroup",
+      "ViewFieldGroup"
+    ],
+    [
+      "createViewFilterGroup",
+      "ViewFilterGroup"
+    ],
+    [
+      "createViewGroup",
+      "ViewGroup"
+    ],
+    [
+      "deleteCommandMenuItem",
+      "CommandMenuItem"
+    ],
+    [
+      "deleteManyNavigationMenuItems",
+      "NavigationMenuItem"
+    ],
+    [
+      "deleteNavigationMenuItem",
+      "NavigationMenuItem"
+    ],
+    [
+      "deleteViewFieldGroup",
+      "ViewFieldGroup"
+    ],
+    [
+      "deleteViewFilter",
+      "ViewFilter"
+    ],
+    [
+      "deleteViewGroup",
+      "ViewGroup"
+    ],
+    [
+      "destroyViewField",
+      "ViewField"
+    ],
+    [
+      "destroyViewFieldGroup",
+      "ViewFieldGroup"
+    ],
+    [
+      "destroyViewFilter",
+      "ViewFilter"
+    ],
+    [
+      "destroyViewGroup",
+      "ViewGroup"
+    ],
+    [
+      "resetCommandMenuItem",
+      "CommandMenuItem"
+    ],
+    [
+      "trackAnalytics",
+      "Analytics"
+    ],
+    [
+      "updateCommandMenuItem",
+      "CommandMenuItem"
+    ],
+    [
+      "updateManyNavigationMenuItems",
+      "NavigationMenuItem"
+    ],
+    [
+      "updateManyObjects",
+      "Object"
+    ],
+    [
+      "updateManyViewGroups",
+      "ViewGroup"
+    ],
+    [
+      "updateNavigationMenuItem",
+      "NavigationMenuItem"
+    ],
+    [
+      "updateOneRole",
+      "Role"
+    ],
+    [
+      "updateViewFieldGroup",
+      "ViewFieldGroup"
+    ],
+    [
+      "updateViewFilterGroup",
+      "ViewFilterGroup"
+    ],
+    [
+      "updateViewGroup",
+      "ViewGroup"
+    ],
+    [
+      "updateWorkspaceMemberRole",
+      "WorkspaceMember"
+    ],
+    [
+      "upsertFieldPermissions",
+      "FieldPermission"
+    ],
+    [
+      "upsertObjectPermissions",
+      "ObjectPermission"
+    ],
+    [
+      "upsertPermissionFlags",
+      "RolePermissionFlag"
+    ],
+    [
+      "commandMenuItem",
+      "CommandMenuItem"
+    ],
+    [
+      "fields",
+      "FieldConnection"
+    ],
+    [
+      "getRole",
+      "Role"
+    ],
+    [
+      "getRoles",
+      "Role"
+    ],
+    [
+      "navigationMenuItem",
+      "NavigationMenuItem"
+    ],
+    [
+      "validationRules",
+      "ValidationRule"
+    ],
+    [
+      "validationRulesReadingField",
+      "ValidationRule"
+    ],
+    [
+      "webhook",
+      "Webhook"
+    ]
+  ],
+  "still_missing": [
+    [
+      "upsertRowLevelPermissionRules",
+      "UpsertRowLevelPermissionRulesResult"
+    ],
+    [
+      "accessGroupPropagationProgress",
+      "AccessGroupPropagationProgress"
+    ]
+  ],
+  "type_name_not_found_in_port": [],
+  "table_entries_on_this_tree": 469,
+  "table_entries_on_origin_main": 469,
+  "note": "The earlier 364/406 figures came from a regex that did not accept the trailing comma, so it under-counted every entry rustfmt had split across lines. The strict parse counts the real table: 467 entries on origin/main (meta-converge's edges included), 469 now.",
+  "authoritative_count_origin_main": {
+    "entries": 469,
+    "single_line": 406,
+    "multi_line": 63,
+    "distinct_root_strings": 742
+  },
+  "authoritative_count_current_tree": {
+    "entries": 469,
+    "single_line": 406,
+    "multi_line": 63,
+    "distinct_root_strings": 742
+  },
+  "correction": "The earlier figures (364 and 406) came from a regex that required the closing parenthesis immediately after the second string, so it under-counted every entry rustfmt had split across lines. Counting by structure gives the numbers above. The claim that meta-converge's tip added 42 edges still holds in direction - the table grew - but the exact before/after figures were wrong.",
+  "FINAL": {
+    "table_entries_structural_count": 469,
+    "single_line": 406,
+    "multi_line": 63,
+    "distinct_roots": 469,
+    "duplicates": 0,
+    "origin_main_equivalence": "the table is byte-equivalent to origin/main's",
+    "truth": "The meta-converge tip already contained every edge, including the two I had listed as missing. The earlier 364/406 figures and the '2 edges still missing' claim were artefacts of a regex that skipped rustfmt's multi-line entries."
+  }
+}

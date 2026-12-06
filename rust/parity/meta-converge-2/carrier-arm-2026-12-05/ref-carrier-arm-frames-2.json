@@ -1,0 +1,97 @@
+{
+ "censusAfter": {
+  "impersonation": "69",
+  "loginTokenMethod": "ERR:ERROR:  relation \"core.loginTokenMethod\" does not exist\nLINE 1: SELECT count(*) FROM core.",
+  "user": "76",
+  "userAccountMFAEnrollments": "ERR:ERROR:  relation \"core.userAccountMFAEnrollments\" does not exist\nLINE 1: SELECT count(*) F",
+  "workspace": "67",
+  "workspaceInvitation": "ERR:ERROR:  relation \"core.workspaceInvitation\" does not exist\nLINE 1: SELECT count(*) FROM co",
+  "workspaceMember": "ERR:ERROR:  relation \"core.workspaceMember\" does not exist\nLINE 1: SELECT count(*) FROM core.\""
+ },
+ "censusBefore": {
+  "impersonation": "69",
+  "loginTokenMethod": "ERR:ERROR:  relation \"core.loginTokenMethod\" does not exist\nLINE 1: SELECT count(*) FROM core.",
+  "user": "76",
+  "userAccountMFAEnrollments": "ERR:ERROR:  relation \"core.userAccountMFAEnrollments\" does not exist\nLINE 1: SELECT count(*) F",
+  "workspace": "67",
+  "workspaceInvitation": "ERR:ERROR:  relation \"core.workspaceInvitation\" does not exist\nLINE 1: SELECT count(*) FROM co",
+  "workspaceMember": "ERR:ERROR:  relation \"core.workspaceMember\" does not exist\nLINE 1: SELECT count(*) FROM core.\""
+ },
+ "host": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "legs": {
+  "activateWorkspace": {
+   "answer": {
+    "data": {
+     "activateWorkspace": {
+      "id": "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2"
+     }
+    }
+   },
+   "document": "mutation { activateWorkspace(data: {displayName: \"zz-no-such-workspace\"}) { id } }",
+   "http": 200,
+   "setCookie": null
+  },
+  "activateWorkspaceNoData": {
+   "answer": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 12,
+        "line": 1
+       }
+      ],
+      "message": "Field \"activateWorkspace\" argument \"data\" of type \"ActivateWorkspaceInput!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "document": "mutation { activateWorkspace { id } }",
+   "http": 200,
+   "setCookie": null
+  },
+  "impersonate": {
+   "answer": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "UNAUTHENTICATED",
+       "subCode": "USER_WORKSPACE_NOT_FOUND",
+       "userFriendlyMessage": "User workspace not found."
+      },
+      "message": "User not found in workspace or impersonation not enabled"
+     }
+    ]
+   },
+   "document": "mutation { impersonate(userId: \"00000000-0000-4000-8000-000000000000\", workspaceId: \"00000000-0000-4000-8000-000000000000\") { __typename } }",
+   "http": 200,
+   "setCookie": null
+  },
+  "impersonateNoWorkspace": {
+   "answer": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 12,
+        "line": 1
+       }
+      ],
+      "message": "Field \"impersonate\" argument \"workspaceId\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "document": "mutation { impersonate(userId: \"00000000-0000-4000-8000-000000000000\") { __typename } }",
+   "http": 200,
+   "setCookie": null
+  }
+ },
+ "url": "http://127.0.0.1:3001/metadata",
+ "writesOccurred": false
+}

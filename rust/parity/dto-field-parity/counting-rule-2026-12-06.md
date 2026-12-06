@@ -7,8 +7,8 @@ tracked in this directory. Line numbers are on the current tip.
 ## (a) The exact numerator/denominator rule
 
 Two columns, one function. `compute_coverage` is defined at
-`rust/tools/api-surface-diff.py:5087`; the metadata plane calls it at
-`api-surface-diff.py:4874-4876`:
+`rust/tools/api-surface-diff.py:5217`; the metadata plane calls it at
+`api-surface-diff.py:5005-5007`:
 
 ```
 "metadata": compute_coverage(ref_meta, port_meta_roots, registry_types=port_meta["typeRegistry"])
@@ -20,9 +20,9 @@ know before reading either number:
 | input | where it comes from | anchor |
 | --- | --- | --- |
 | reference roots + types + field names | live authenticated introspection of the reference `/metadata` | `fetch_live_surface` |
-| port root **membership** (which op, which kind) | live per-name probe `query { op { __typename } }`, skipping only `Cannot query field "<op>"` | `probe_port_metadata_ops` `:5163-5185`, `kindsLive` at `:5182`, filter at `:4870` |
-| port root **return type** (the link the pairing needs) | **source registries only** | `:4869` copies `m.get("returnNamedType")` from `port_meta["ops"]`, built at `:862-864` |
-| port field **content** | **source `TYPE_REGISTRY`** | `registry_types=port_meta["typeRegistry"]`, consumed at `:5129-5132` |
+| port root **membership** (which op, which kind) | live per-name probe `query { op { __typename } }`, skipping only `Cannot query field "<op>"` | `probe_port_metadata_ops` `:5293-5315`, `kindsLive` at `:5312`, filter at `:5000` |
+| port root **return type** (the link the pairing needs) | **source registries only** | `:4999` copies `m.get("returnNamedType")` from `port_meta["ops"]`, built at `:863-864` |
+| port field **content** | **source `TYPE_REGISTRY`** | `registry_types=port_meta["typeRegistry"]`, consumed at `:5259-5262` |
 
 The port root's return type is therefore never observed from the running server: it is
 `root_types.get(op) or (root_fields.get(op) or "")` (`api-surface-diff.py:863`) with the wrapper
@@ -32,32 +32,32 @@ An op missing from both yields `""`, and `""` reads as "no type" downstream.
 
 The pair loop and the counters, in order:
 
-1. `:5093-5094` — `for kind, ref_ops in ref_surface["roots"].items(): for op, meta in ref_ops.items():`
+1. `:5224` — `for kind, ref_ops in ref_surface["roots"].items(): for op, meta in ref_ops.items():`
    One iteration per **(root, reference type) pair**. There is no dedup by type anywhere in the leg:
    a type reached by 7 roots is scored 7 times.
-2. `:5096-5097` — `port_op = port_roots.get(kind, {}).get(op)`; `if port_op is None: continue`.
+2. `:5226-5227` — `port_op = port_roots.get(kind, {}).get(op)`; `if port_op is None: continue`.
    A root the port does not serve contributes to **neither** column (that is the `ops` column's job).
-3. `:5121-5123` — `ref_named = meta.get("returnNamedType")`; if the reference itself publishes no
+3. `:5251-5253` — `ref_named = meta.get("returnNamedType")`; if the reference itself publishes no
    named type for the root, the pair is skipped with no charge.
-4. `:5124-5126` — the reference type must exist and be `OBJECT` or `INTERFACE`, else skip with no
+4. `:5254-5256` — the reference type must exist and be `OBJECT` or `INTERFACE`, else skip with no
    charge. This is the guard hiding 8 ports of the defect (DT-9).
-5. `:5127-5136` — `port_type_name = port_op.get("returnNamedType")`, then look it up in the source
-   registry (`:5129-5132`, taken when `registry is not None`, i.e. always for `/metadata`) or in the
-   core `types` map (`:5133-5136`). `port_fields` stays `{}` if the name is absent or its entry has
+5. `:5257-5260` — `port_type_name = port_op.get("returnNamedType")`, then look it up in the source
+   registry (`:5259-5262`, taken when `registry is not None`, i.e. always for `/metadata`) or in the
+   core `types` map (`:5263-5266`). `port_fields` stays `{}` if the name is absent or its entry has
    no fields.
-6. `:5137` — `total["dtoTypes"] += 1`. **Every pair surviving step 4 enters the DTO-types
+6. `:5268` — `total["dtoTypes"] += 1`. **Every pair surviving step 4 enters the DTO-types
    denominator.** Nothing else increments it.
-7. `:5138-5144` — the miss branch. If `port_fields` is empty:
+7. `:5272-5274` — the miss branch. If `port_fields` is empty:
    `total["dtoFields"] += len(ref_type["fields"])` and `mismatched["dtoFields"] += ` the same, then
    `continue`. The pair is charged as **one block** — every reference field name of that type,
    without ever being compared.
-8. `:5145` — `hit["dtoTypes"] += 1`. So the DTO-types numerator is exactly the number of pairs whose
+8. `:5275` — `hit["dtoTypes"] += 1`. So the DTO-types numerator is exactly the number of pairs whose
    port side resolves to a non-empty field map.
-9. `:5146-5151` — the per-field test: `total["dtoFields"] += 1`, then `hit["dtoFields"] += 1` if
+9. `:5276-5281` — the per-field test: `total["dtoFields"] += 1`, then `hit["dtoFields"] += 1` if
    `fname in port_fields`, else `mismatched`. The test is **name membership only** — no type text,
    no nullability, no argument list.
-10. `:5152-5158` — `referenceDeclared = total[key]`, `portMatches = hit[key]`,
-    `pct = round(100.0 * hit / total, 1)`. `:5159` attaches `mismatched` but the renderer does not
+10. `:5282-5288` — `referenceDeclared = total[key]`, `portMatches = hit[key]`,
+    `pct = round(100.0 * hit / total, 1)`. `:5289` attaches `mismatched` but the renderer does not
     print it.
 11. `:1727-1733` — the cell text: `"%s/%s (%s%%)" % (portMatches, referenceDeclared, pct)` inside the
     `| plane | operations | arguments | argument order | DTO fields | DTO types |` table opened at
@@ -82,7 +82,7 @@ Consequences that follow from those lines alone, before any measurement:
 ```
 
 `1dab0dcbd` (Minh Nguyễn, **2026-12-04 17:17:14 +0700**, `rust/tools/api-surface-diff.py | 6 +++++, 1 -`,
-nothing else in the commit) is the rule change. Its hunk, now living at `:5137-5144`:
+nothing else in the commit) is the rule change. Its hunk, now living at `:5268-5274`:
 
 ```diff
 +            total["dtoTypes"] += 1
@@ -126,7 +126,7 @@ port declares **249** and has never declared **123**, and over the 249 the field
 | `FieldConnection` | 2 | `fields` Q |
 
 Of these, 6 roots **do** have a `ROOT_TYPE_TEXTS` edge naming the type
-(`selection.rs:4605`, `:4610`, `:4614`, `:4616`, `:4621`, `:4626` — `Webhook!` / `ValidationRule!`),
+(`selection.rs:4902`, `:4907`, `:4911`, `:4913`, `:4918`, `:4923` — `Webhook!` / `ValidationRule!`),
 and the type is registered nowhere. 8 more roots have neither the edge nor the type. This is the
 **(a)** bucket: the port must declare them.
 
@@ -154,7 +154,7 @@ reference (`dto-live-verdicts-2026-12-06.json`: `missingFields` empty, `extraFie
 38). None of the 38 roots has a `ROOT_TYPE_TEXTS` edge, and the served plane publishes **no type
 node at all** for them.
 
-### The 8 the rule never sees (same defect, filtered out at `:5125`)
+### The 8 the rule never sees (same defect, filtered out at `:5255`)
 
 `deleteOneRole -> String`, `deleteView -> Boolean`, `deleteViewFilterGroup -> Boolean`,
 `deleteViewSort -> Boolean`, `destroyView -> Boolean`, `destroyViewFilterGroup -> Boolean`,
@@ -177,7 +177,7 @@ node at all** for them.
 - So the answer to the second half of the question is **yes: 83.3% is an instrument defect of the
   kind you described** — the leg charges field *content* for a *pairing* failure, so the number
   reads as "16.7% of the reference's field names are wrong" while the truth is "0 of the 3,802
-  compared field names diverge; 52 of 409 roots are unreachable". The block charge at `:5142-5143`
+  compared field names diverge; 52 of 409 roots are unreachable". The block charge at `:5275-5281`
   is the mechanism. (The 43.6% figure belongs to a different layer: 933 of 2,140 port fields publish
   no usable type text, DT-10.)
 - But the block is not *only* an instrument problem, and this is the part that must not be lost by
@@ -188,3 +188,9 @@ node at all** for them.
 Re-scoping recommendation: keep `dtoFields 3802/4562` for continuity but add the two legs in
 `differ-leg-proposal.md` (`dtoRootLink 357/409`, `dtoFieldsOverDeclared 2140/2140`), so the
 reachable-vs-reachable distinction is a number the fleet scores instead of a sentence in a doc.
+
+Continuity was overtaken: batch BM12 published `4562/4562` / `409/409` for these columns, so the
+`dtoRootLink` cell lands at `409/409` and the argument for the legs is attribution rather than a
+baseline — a lost edge now moves a named root's row, not 760 anonymous units. The `60/60` vs `0/60`
+served-schema sentence under *The decisive question, answered* is DT-9's **pre-fold** reading and is
+being re-probed.

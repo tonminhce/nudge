@@ -1,0 +1,159 @@
+{
+  "captured": "2026-12-06",
+  "plane": "reference flat metadata API (http://127.0.0.1:3001/metadata)",
+  "capture_method": [
+    "/tmp/mc-ref-impersonate.py",
+    "/tmp/mc-ref-impersonate2.py",
+    "/tmp/mc-ref-impersonate3.py",
+    "/tmp/mc-ref-frames.py",
+    "/tmp/mc-ref-frames2.py"
+  ],
+  "read_only_proof": {
+    "rule": "every payload is invalid by construction (a nil UUID no row owns, an OTP no factor accepts) or a plain read; activateWorkspace was NOT probed because its payload is not invalid by construction",
+    "census_before": {
+      "core.user": 76,
+      "core.user.maxUpdatedAt": "2026-11-30 13:58:34.076169+00",
+      "core.userWorkspace": 69,
+      "core.userWorkspace.maxUpdatedAt": "2026-11-30 13:58:34.095841+00",
+      "core.workspace": 67,
+      "core.appToken": 2634
+    },
+    "census_after": {
+      "core.user": 76,
+      "core.user.maxUpdatedAt": "2026-11-30 13:58:34.076169+00",
+      "core.userWorkspace": 69,
+      "core.userWorkspace.maxUpdatedAt": "2026-11-30 13:58:34.095841+00",
+      "core.workspace": 67,
+      "core.appToken": 2634
+    },
+    "identical": true,
+    "note": "Twenty 2.61 keeps login tokens in Redis, not a core table, so the surfaces a successful impersonate could touch are the membership and user rows; both were counted and their max(updatedAt) recorded."
+  },
+  "token_liveness": {
+    "proved_by": "payload, not HTTP status: __type(name:\"Webhook\") answered {'name': 'Webhook', 'kind': 'OBJECT'}",
+    "mint": "python3 rust/tools/mint-reference-token.py /tmp/nudge-ref-creds.json /tmp/ref-token-mc2.json",
+    "token_length": 668
+  },
+  "frames": {
+    "impersonate_nil_user": {
+      "query": "mutation{ impersonate(userId: \"00000000-0000-0000-0000-000000000000\", workspaceId: \"<parity ws>\") { loginToken { token expiresAt } workspace { id } } }",
+      "message": "User not found in workspace or impersonation not enabled",
+      "extensions": {
+        "code": "UNAUTHENTICATED",
+        "subCode": "USER_WORKSPACE_NOT_FOUND",
+        "userFriendlyMessage": "User workspace not found."
+      },
+      "top_level_keys": ["data", "errors"],
+      "data": null
+    },
+    "stopImpersonation_not_impersonating": {
+      "query": "mutation{ stopImpersonation { canRestoreImpersonatorSession } }",
+      "message": "Not currently impersonating",
+      "extensions": {
+        "code": "FORBIDDEN",
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": "You do not have permission to perform this action."
+      },
+      "top_level_keys": ["data", "errors"],
+      "data": null
+    },
+    "resendWorkspaceInvitation_nil_appToken": {
+      "query": "mutation{ resendWorkspaceInvitation(appTokenId: \"00000000-0000-0000-0000-000000000000\") { success errors } }",
+      "message": "Invalid appToken",
+      "extensions": {
+        "code": "INTERNAL_SERVER_ERROR",
+        "userFriendlyMessage": "There is an issue with your invitation. Please try again."
+      },
+      "subCode_present": false,
+      "top_level_keys": ["data", "errors"],
+      "data": null
+    },
+    "expired_token_guard": {
+      "query": "query{ __typename } with a stale bearer",
+      "message": "Token invalid.",
+      "extensions": {
+        "code": "UNAUTHENTICATED",
+        "subCode": "UNAUTHENTICATED",
+        "userFriendlyMessage": {
+          "id": "z+7x/s",
+          "message": "You must be authenticated to perform this action."
+        }
+      },
+      "userFriendlyMessage_kind": "object",
+      "top_level_keys": ["errors"],
+      "hasDataKey": false
+    },
+    "verify2fa_bad_otp": {
+      "query": "mutation{ verifyTwoFactorAuthenticationMethodForAuthenticatedUser(otp: \"000000\") { success backupCodes } }",
+      "message": "Invalid OTP",
+      "extensions": {
+        "code": "BAD_USER_INPUT",
+        "subCode": "INVALID_OTP",
+        "userFriendlyMessage": "Invalid verification code. Please try again."
+      },
+      "top_level_keys": ["data", "errors"],
+      "data": null
+    },
+    "generate2fa_backup_codes_bad_otp": {
+      "query": "mutation{ generateTwoFactorAuthenticationBackupCodes(otp: \"000000\") { backupCodes } }",
+      "message": "Two-factor authentication must be enabled in the current workspace for this action",
+      "extensions": {
+        "code": "BAD_USER_INPUT",
+        "subCode": "STEP_UP_AUTHENTICATION_REQUIRED",
+        "userFriendlyMessage": "Set up two-factor authentication before generating backup codes."
+      },
+      "top_level_keys": ["data", "errors"],
+      "data": null
+    },
+    "generate2fa_recovery_code_nil_user": {
+      "query": "mutation{ generateTwoFactorAuthenticationRecoveryCode(userId: \"00000000-0000-0000-0000-000000000000\", otp: \"000000\") { recoveryCode expiresAt } }",
+      "message": "Two-factor authentication must be enabled in the current workspace for this action",
+      "extensions": {
+        "code": "BAD_USER_INPUT",
+        "subCode": "STEP_UP_AUTHENTICATION_REQUIRED",
+        "userFriendlyMessage": "Set up two-factor authentication on your own account before generating a recovery code."
+      },
+      "top_level_keys": ["data", "errors"],
+      "data": null
+    },
+    "findWorkspaceInvitations": {
+      "query": "query{ findWorkspaceInvitations { id email roleId expiresAt } }",
+      "errors": false,
+      "data_kind": "list",
+      "note": "the reference's parity workspace already carries an invitation row from an earlier battery, so the two planes agree on the LIST shape and differ on row content only"
+    }
+  },
+  "rule_derived": [
+    "subCode is stamped for a named class (UNAUTHENTICATED, FORBIDDEN_EXCEPTION, INVALID_OTP, STEP_UP_AUTHENTICATION_REQUIRED, USER_WORKSPACE_NOT_FOUND) and absent for the INTERNAL_SERVER_ERROR frame, so presence is per-class rather than global",
+    "for UNAUTHENTICATED the reference stamps subCode == code; for the other named classes subCode != code",
+    "userFriendlyMessage is a plain string on every resolver refusal and an object {id, message} only on the authentication guard",
+    "STEP_UP_AUTHENTICATION_REQUIRED carries two different friendly texts depending on the calling root, so a code-keyed friendly table cannot express it; the per-site override idiom already in handlers.rs (sso_exchange_refusal) is the one that can"
+  ],
+  "carrier_envelope_finding": {
+    "surface": "metadata plane carriers that delegate to a REST handler",
+    "bug": "the carrier returned the REST body verbatim; two REST routes wrap their answer ({\"invitations\": [...]}, {\"workspace\": {...}}), so every selected field projected to null",
+    "affected": ["findWorkspaceInvitations", "activateWorkspace"],
+    "not_affected": [
+      "impersonate (its REST body is already {loginToken, workspace}, matching the reference's Impersonate type)"
+    ]
+  },
+  "port_live_type_census": {
+    "instrument": "query{ __type(name: \"X\"){ name kind fields { name } } } against this lane's own server on :3097 (database nudge_ui_parity)",
+    "introspectable": "12/12",
+    "fields": {
+      "EnqueuedJob": ["jobId", "sizeBytes"],
+      "EventLogPageInfo": ["endCursor", "hasNextPage"],
+      "MarketplaceAppRoleFieldPermission": ["canReadFieldValue", "canUpdateFieldValue", "fieldUniversalIdentifier", "objectUniversalIdentifier", "universalIdentifier"],
+      "MarketplaceAppRoleObjectPermission": ["canDestroyObjectRecords", "canReadObjectRecords", "canSoftDeleteObjectRecords", "canUpdateObjectRecords", "objectUniversalIdentifier", "universalIdentifier"],
+      "MetadataEvent": ["metadataName", "properties", "recordId", "type", "updatedCollectionHash"],
+      "ObjectRecordEvent": ["action", "objectNameSingular", "properties", "recordId", "userId", "workspaceMemberId"],
+      "ObjectRecordEventProperties": ["after", "before", "diff", "updatedFields"],
+      "ObjectRecordEventWithQueryIds": ["objectRecordEvent", "queryIds"],
+      "PermissionFlag": ["applicationId", "createdAt", "description", "icon", "id", "key"],
+      "UpsertRowLevelPermissionRulesResult": ["predicateGroups", "predicates", "rules"],
+      "Webhook": ["applicationId", "createdAt", "deletedAt", "description", "id", "operations"],
+      "McpServerTool": ["annotations", "description", "inputSchema", "name"]
+    },
+    "field": "McpServer.tools -> [McpServerTool!]!"
+  }
+}

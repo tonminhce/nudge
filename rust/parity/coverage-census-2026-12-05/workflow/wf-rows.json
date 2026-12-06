@@ -1,0 +1,183 @@
+{
+ "aggregate": {
+  "port_enums": 110,
+  "port_labelled": 0,
+  "ref_enums": 112,
+  "ref_labelled": 112
+ },
+ "measured": "port /metadata 1, reference /metadata 1, reference /graphql 0",
+ "rows": [
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/workflow/action-types/WorkflowActionType.{port,ref}.json",
+   "id": "WF-1",
+   "key": "action-type|two-sided",
+   "note": "both halves resolve `WorkflowActionType` to the same 23 labels in the same order (first CODE, LOGIC_FUNCTION) - the census's central equality claim, re-read from the tracked files instead of the prose, so a fold that adds, drops or reorders a label moves it. Bounded to the metadata plane: the name is absent from the reference's core aggregate scan, so a core-plane comparison would read absent-equal rather than label-equal (port /metadata 1, reference /metadata 1, reference /graphql 0)",
+   "port": "23 labels, first CODE",
+   "reference": "23 labels, first CODE",
+   "state": "CLOSED"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/mcp-ai/{port,ref}-core-roots.json + mcp-ai/ref-roots-full.json",
+   "id": "WF-2",
+   "key": "run-status|core-count",
+   "note": "the run-status enum resolves to the same 7 labels in the same order on both sides (NOT_STARTED, RUNNING, COMPLETED, FAILED, ENQUEUED, STOPPING, STOPPED). Provenance matters here: the dir the census names for this claim, `rust/parity/coverage-census-2026-12-05/workflow/run-status/`, holds 0 tracked files, so the claim is carried by the core-plane captures in the anchor instead - a row anchored to an empty dir is unreproducible no matter how right its number is",
+   "port": "core plane 7 labels",
+   "reference": "core plane 7 labels",
+   "state": "CLOSED"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/workflow/triggers/enumscan.*.json",
+   "id": "WF-3",
+   "key": "run-status|metadata-plane-absent",
+   "note": "the status enum is a CORE-plane contract on both sides and absent from the metadata plane on both sides (port /metadata 0, reference /metadata 0, reference /graphql 1) - so the equal label count above is not two-plane equality, and a metadata-plane status claim would be measuring a name neither server declares",
+   "port": "absent from the 605-entry /metadata aggregate, present per-type on /graphql",
+   "reference": "present /graphql, absent /metadata",
+   "state": "CLOSED"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/workflow/triggers/WorkflowTriggerType.{port,ref}.json",
+   "id": "WF-4",
+   "key": "trigger-type|null-both",
+   "note": "the per-type probe `__type(name:\"WorkflowTriggerType\")` answers null on BOTH planes, so there is no trigger enum to diff - the reference has no such type either, which is why the census's \"4 trigger kinds\" cannot be a GraphQL label list and CC-2's trigger claim stays source-only",
+   "port": "answers `__type: null`",
+   "reference": "answers `__type: null`",
+   "state": "CLOSED"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/workflow/triggers/enumscan.*.json",
+   "id": "WF-5",
+   "key": "trigger-enum|no-anchor",
+   "note": "no ENUM whose name contains \"trigger\" appears in any scanned aggregate - port /metadata 110 enums, reference /metadata 112, reference /graphql 23 - and the type name itself resolves to null on both planes, so the trigger-kind count is not derivable from introspection at all. Closing it needs the trigger-handling source read, which is the ceiling; a row asserting a number here would be quoting prose, not a capture",
+   "port": "/metadata 110 enum kinds, 0 trigger-named",
+   "reference": "/metadata 112 + /graphql 23 enum kinds, 0 trigger-named",
+   "state": "CEILING"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/workflow/triggers/enumscan.{port.metadata,ref.metadata}.json + backend/cc-port-schema-metadata.json",
+   "id": "WF-6",
+   "key": "aggregate|enum-labels-null",
+   "note": "the same introspection document read from inside `__schema.types`: the port answers 110 ENUM kinds and 0 of them carry labels, while the reference answers 112 kinds with 112 populated. The `enumValues` key is present on every port entry and null on every one, so this is a resolver-depth gap on the AGGREGATE path only - the per-type probes above DO resolve labels - and it is why every enum claim in this census had to be captured per-type. Two independent port captures agree on it: `backend/cc-port-schema-metadata.json` holds 110 enums with 0 labelled lists, and its 605 type names are the identical set as this scan (yes). It is plane-specific too: the port's own core walk reports 23 enums with 23 carrying labels",
+   "port": "aggregate 110 enums, 0 with labels, 0 labels total (second capture 0/110)",
+   "reference": "aggregate 112 enums, 112 with labels, 769 labels total",
+   "state": "OPEN"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/workflow/triggers/enumscan.*.json + backend/union-census.json",
+   "id": "WF-7",
+   "key": "aggregate|enum-name-set",
+   "note": "the port's 110 metadata enum names against the reference's 112: reference-only __DirectiveLocation, __TypeKind, port-only -. Both extras are spec-meta pseudo-types, the same artifact the backend family names for its 110-vs-112 - two instruments, two tiers, one cause - and the countable form of \"the port's metadata schema omits the introspection types\"",
+   "port": "metadata 110 enum names",
+   "reference": "metadata 112 enum names",
+   "state": "CLOSED"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/workflow/triggers/enumscan.port.metadata.json vs backend/union-census.json, port-typenames.txt, reflection-eligibility.json",
+   "id": "WF-8",
+   "key": "type-total|port-metadata",
+   "note": "one plane, 8 tracked readings and two totals: the name list, this tier's aggregate scan and the backend capture all agree on 605 entries / 603 unique (their name sets are identical, 0 difference either way), while `union-census.json` records list 620 / unique 618 and the self-test walked 620. Duplicate names do not explain the 15-name gap - each side carries the same 2 doubles (PageLayoutWidgetPosition, WidgetConfiguration) - and no tracked file lists the 620 names, so the extras cannot be attributed offline. Every missing-type count in the ledger therefore has to name which total it came from; the backend family's 129 reference-only names is computed from the unique side of this pair",
+   "port": "605 entries / 603 unique in three artifacts; 620 / 618 in two others",
+   "reference": "internally consistent: 730 in both `enumscan.ref.metadata` and `backend/ref-typenames-live-bm12.txt`",
+   "state": "OPEN"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/workflow/reflection-eligibility.json",
+   "id": "WF-9",
+   "key": "named-probes|two-sided",
+   "note": "6 named enum probes, run against both planes on both servers, agree on presence AND on the label set: PermissionFlagType 27/27, RowLevelPermissionPredicateGroupLogicalOperator 2/2, RowLevelPermissionPredicateOperand 16/16, WorkflowActionType 23/23, WorkflowRunStatus absent/absent, WorkflowStepStatus absent/absent. This is the only artifact in the tier where one query document was run against the live reference and the live port in the same pass, which is why its degraded-side stamps are read first (coreSidesEmpty=0, degradedSides=0, all four sides http 200, stamped 2026-12-06T04:52:39Z)",
+   "port": "/metadata 605 + /graphql 670 types walked",
+   "reference": "/graphql 23 + /metadata 112 enum kinds probed",
+   "state": "CLOSED"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/workflow/reflection-eligibility.json",
+   "id": "WF-10",
+   "key": "step-status|no-enum",
+   "note": "`WorkflowStepStatus` answers a null `__type` on all four sides, so per-step status has no enum contract on either server - while the port renders step-status values as lowercase strings in its step output (the divergence the CC-10 row carries). The two facts belong together: the divergence is real and it cannot be expressed as an enum diff, because neither side declares the enum, so the fix is the type-edge decision rather than a label list",
+   "port": "declares no step-status enum on either plane",
+   "reference": "declares no step-status enum on either plane",
+   "state": "OPEN"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/workflow/reflection-eligibility.json",
+   "id": "WF-11",
+   "key": "variable-form|metadata-plane",
+   "note": "the variable-shape introspection leg answers alike on both metadata planes (port answered=True codes=-, reference answered=True codes=-) and on neither core plane - so the workflow variable contract is readable only through `/metadata` on both servers, which is what the port's multi-root rejection compounds: a single document cannot fetch a variable shape and anything else at once",
+   "port": "/metadata answered=True",
+   "reference": "/metadata answered=True",
+   "state": "CLOSED"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/mcp-ai/{port,ref}-core-roots.json",
+   "id": "WF-12",
+   "key": "roots|core-families",
+   "note": "the four core-root families counted by substring on both sides: agent 21==21, skill 0==0, mcp 0==0, workflowRun 14==14. The reference lists are the `*_substring` keys and the port lists are the `port_core_*` keys, and that pairing is the point: the earlier false divergence in this family came from a prefix-vs-substring asymmetry. The port file also records why its first reading was empty - a combined `__schema`+`__type` document the port parser rejects - so a 0-count list there is a rejected query, not an absent feature",
+   "port": "port_core_* counts port_core_agent_roots=21, port_core_skill_roots=0, port_core_mcp_roots=0, port_core_workflowRun_roots=14",
+   "reference": "substring counts core_agent_roots=21, core_skill_roots=0, core_mcp_roots=0, core_workflowRun_roots_substring=14",
+   "state": "CLOSED"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/workflow/reach-deep.json + reach-final.json",
+   "id": "WF-13",
+   "key": "roots|metadata-skill",
+   "note": "the metadata skill roots total 7 in `reach-deep` (skills, skill queries + createSkill, updateSkill (+3 more) mutations) and 7 in `reach-final`. Equal, but neither file carries a side or plane field, so this is an agreement between two unattributed probes rather than a named port/reference pair - bounded until a re-capture stamps which server each list came from",
+   "port": "`reach-deep` totals q+m = 7",
+   "reference": "`reach-final` lists 7 names",
+   "state": "OPEN-SCOPE"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/workflow/reach-deep.json + reach-final.json + mcp-ai/ref-roots-full.json",
+   "id": "WF-14",
+   "key": "roots|agent-denominators",
+   "note": "four tracked readings count agent-named roots four ways: reach-final metadata_agent_roots=8, ref-roots-full meta_agent_q=31, ref-roots-full meta_agent_m=146, reach-deep meta_agent q=6 m=6. None states its filter, and the spread (single digits against 31/146) is far too large to be a server difference - the larger lists are every metadata root, not the agent family. So the AI-root tier has no comparable denominator and a row claiming an agent-root count would be quoting whichever artifact was opened first",
+   "port": "reach-deep/reach-final: 12 (q+m) and 8 names",
+   "reference": "ref-roots-full: 31 query + 146 mutation names match the substring",
+   "state": "CEILING"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/workflow/reach-final.json",
+   "id": "WF-15",
+   "key": "roots|settings-signals",
+   "note": "every settings signal in the probe artifact reads negative: `core_settings_like_roots` 0 entries, `core_has_settings_query` false, `metadata_has_settings_query` false, `settings_section_type` null - so the `/settings/workflows` and `/settings/ai-templates` gaps are not a missing enum or root name in the schema, which is consistent with the reference falling back to another section. Bounded because the file names no side: it cannot say whether it probed the port or the reference, so it supports the shape of the gap, not its ownership",
+   "port": "no settings-named root and no section type in the probe",
+   "reference": "route fallback behaviour is what CC-14/CC-15 carry",
+   "state": "OPEN-SCOPE"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/workflow/no-dryrun-proof.json",
+   "id": "WF-16",
+   "key": "dry-run|no-root",
+   "note": "across 534 core + 461 reference roots the only dry/preview/simulate/test/execute-named roots are executeOneLogicFunction, getAiSystemPromptPreview, gettingStartedWorkflowPreviews, previewMessageCampaignAudience, previewMessageCampaignSend, sendMessageCampaignTest, and none renders a workflow step - this is the mechanism behind the tier's other ceilings, not one more instance of a missing registration. Until the port-side dry-run endpoint decision is taken, per-step Handlebars output, MCP_TOOL execution results and step-status values stay unaskable",
+   "port": "6 preview-shaped roots named, none rendering a step",
+   "reference": "995 roots scanned, none per-step",
+   "state": "CEILING"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/workflow/handlebars/verdict.json",
+   "id": "WF-17",
+   "key": "handlebars|verdict",
+   "note": "the Handlebars leg recorded verdict=NOT_MEASURED from source reading only: both sides resolve `{{...}}` templates (True) and the leg notes the action-type registry is measured equal 23/23 by introspection while per-step resolution is not observable. Its stated reason: \"no dry-run endpoint on either side + reference read-only; action-type registry itself is MEASURED-EQUAL (23/23) via introspection, but per-step template resolution is not independently observable.\" - so the engines agree, the per-step output does not, and the difference is the dry-run ceiling above",
+   "port": "verdict NOT_MEASURED",
+   "reference": "source read only, no rendered step output",
+   "state": "CEILING"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/workflow + mcp-ai",
+   "id": "WF-18",
+   "key": "capture|empty-dirs",
+   "note": "3 of the 6 capture dirs this tier's narrative cites hold ZERO tracked files at the HEAD tip: workflow/run-status, mcp-ai/ai-agent, mcp-ai/mcp-client. A claim anchored there cannot be re-measured offline, so the rows that need those readings point at the files that actually carry them (the run-status row is re-anchored to the core-plane root captures) and this row keeps the gap in the ledger instead of in a footnote",
+   "port": "tracked files per dir: mcp-ai/ai-agent=0, mcp-ai/mcp-client=0, workflow/action-types=2, workflow/handlebars=3, workflow/run-status=0, workflow/triggers=5",
+   "reference": "dirs cited by this tier: 6",
+   "state": "OPEN"
+  }
+ ],
+ "totals": {
+  "cc-port-schema entries": 605,
+  "enumscan entries": 605,
+  "enumscan unique": 603,
+  "port-typenames lines": 605,
+  "port-typenames unique": 603,
+  "self-test walkTypes": 620,
+  "union-census list": 620,
+  "union-census unique": 618
+ }
+}

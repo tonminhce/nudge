@@ -1,0 +1,50 @@
+{
+ "create_valid_shape": {
+  "document": "mutation { createMcpServer(input: {name: \"parity-probe\", label: \"parity probe\", url: \"http://127.0.0.1:9/mcp\", applicationId: \"00000000-0000-0000-0000-000000000000\"}) { id } }",
+  "answer": {
+   "errors": [
+    {
+     "message": "Field \"applicationId\" is not defined by type \"CreateMcpServerInput\".",
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     }
+    }
+   ]
+  }
+ },
+ "update_valid_shape": {
+  "document": "mutation { updateMcpServer(input: {id: \"00000000-0000-0000-0000-000000000000\", updates: {label: \"x\"}}) { id } }",
+  "answer": {
+   "errors": [
+    {
+     "message": "Field \"UpdateMcpServerInput.update\" of required type \"UpdateMcpServerInputUpdates!\" was not provided.",
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     }
+    },
+    {
+     "message": "Field \"updates\" is not defined by type \"UpdateMcpServerInput\". Did you mean \"update\"?",
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     }
+    }
+   ]
+  }
+ },
+ "mcpServers_no_token": {
+  "document": "query { mcpServers { id } }",
+  "answer": {
+   "errors": [
+    {
+     "message": "Missing authentication token",
+     "extensions": {
+      "subCode": "UNAUTHENTICATED",
+      "userFriendlyMessage": "You must be authenticated to perform this action.",
+      "code": "UNAUTHENTICATED"
+     }
+    }
+   ],
+   "data": null
+  }
+ }
+}

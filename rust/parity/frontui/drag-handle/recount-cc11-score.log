@@ -1,0 +1,105 @@
+=== /objects-people  path_port=/objects/people path_ref=/objects/people
+selector                  port   ref  verdict
+cellDrag                     3     0  DIFFERS
+anyDragClass                 3     4  DIFFERS
+anyHandleClass               0     0  EQUAL
+sortableHandleAttr           7     7  EQUAL
+draggableAttr                0     2  DIFFERS
+gripRoledescription          8     8  EQUAL
+columnDragDropClass          3     3  EQUAL
+gaterAny                     0     1  DIFFERS
+gaterDragSelect              0     1  DIFFERS
+gaterDragScroll              0     0  EQUAL
+recordHeaderCell             8     0  DIFFERS
+anyHeaderCell               12    12  EQUAL
+anyTableCell                39    44  DIFFERS
+thElement                    0     0  EQUAL
+roleRow                      0     0  EQUAL
+roleSeparator               18    17  DIFFERS
+recordTitleKebab             1     0  DIFFERS
+searchControls               5     0  DIFFERS
+toastViewport                1     0  DIFFERS
+focusables                  71    52  DIFFERS
+anyTabindex                 49    47  DIFFERS
+negativeTabindex            30     3  DIFFERS
+zeroTabindex                19    44  DIFFERS
+  classes[cellDrag] port=["cell-drag header-cell record-table-column-drag-and-drop", "cell-drag table-cell record-table-column-drag-and-drop", "cell-drag record-table-column-drag-and-drop"]
+  classes[cellDrag] ref =[]
+  classes[gaterAny] port=[]
+  classes[gaterAny] ref =["record-index-container-gater-for-drag-select s6ifxqw"]
+  classes[sortableHandleAttr] port=["record-header-title", "record-header-title", "record-header-title", "record-header-title", "record-header-title", "record-header-title", "record-header-title"]
+  classes[sortableHandleAttr] ref =["s15hjodz", "s15hjodz", "s15hjodz", "s15hjodz", "s15hjodz", "s15hjodz", "s15hjodz"]
+  classes[gripRoledescription] port=["record-header-title", "record-header-title", "record-header-title", "record-header-title", "record-header-title", "record-header-title", "record-header-title", "record-row-grip"]
+  classes[gripRoledescription] ref =["s15hjodz", "s15hjodz", "s15hjodz", "s15hjodz", "s15hjodz", "s15hjodz", "s15hjodz", "s1f5mhhy"]
+  classes[recordTitleKebab] port=["record-title-kebab"]
+  classes[recordTitleKebab] ref =[]
+  gater port =[]
+  gater ref  =[{"tag": "div", "attrs": "class=\"record-index-container-gater-for-drag-select s6ifxqw\"", "parentTag": "div", "parentCls": "s1tjxzq8", "children": 1, "userSelect": "auto", "cursor": "auto", "position": "static", "overflow": "visible", "touchAction": "auto", "pointerEvents": "auto", "zIndex": "auto"}]
+  toast port =[{"tag": "div", "cls": "t-toast-viewport", "zIndex": "10002", "position": "fixed", "parentChain": "div.t-toast-viewport < div.workspace-shell < div. < body. < html.light"}]
+  toast ref  =[]
+  tokens port={"lastLayerZ": "2147483647", "maxZ": null, "styleElements": 536, "lastLayerInStyleTags": [], "toastZFromStyleTags": []}
+  tokens ref ={"lastLayerZ": "2147480000", "maxZ": null, "styleElements": 2559, "lastLayerInStyleTags": [], "toastZFromStyleTags": []}
+=== /settings-profile  path_port=/settings/profile path_ref=/settings/profile
+selector                  port   ref  verdict
+cellDrag                     0     0  EQUAL
+anyDragClass                 0     0  EQUAL
+anyHandleClass               0     0  EQUAL
+sortableHandleAttr           0     0  EQUAL
+draggableAttr                0    11  DIFFERS
+gripRoledescription          0     0  EQUAL
+columnDragDropClass          0     0  EQUAL
+gaterAny                     0     0  EQUAL
+gaterDragSelect              0     0  EQUAL
+gaterDragScroll              0     0  EQUAL
+recordHeaderCell             0     0  EQUAL
+anyHeaderCell                0     0  EQUAL
+anyTableCell                 0     0  EQUAL
+thElement                    0     0  EQUAL
+roleRow                      0     0  EQUAL
+roleSeparator                0     1  DIFFERS
+recordTitleKebab             0     0  EQUAL
+searchControls               5     0  DIFFERS
+toastViewport                1     0  DIFFERS
+focusables                  43  1302  DIFFERS
+anyTabindex                  4  1284  DIFFERS
+negativeTabindex             0     1  DIFFERS
+zeroTabindex                 4  1283  DIFFERS
+  classes[cellDrag] port=[]
+  classes[cellDrag] ref =[]
+  classes[gaterAny] port=[]
+  classes[gaterAny] ref =[]
+  classes[sortableHandleAttr] port=[]
+  classes[sortableHandleAttr] ref =[]
+  classes[gripRoledescription] port=[]
+  classes[gripRoledescription] ref =[]
+  classes[recordTitleKebab] port=[]
+  classes[recordTitleKebab] ref =[]
+  gater port =[]
+  gater ref  =[]
+  toast port =[{"tag": "div", "cls": "t-toast-viewport", "zIndex": "10002", "position": "fixed", "parentChain": "div.t-toast-viewport < div.workspace-shell < div. < body. < html.light"}]
+  toast ref  =[]
+  tokens port={"lastLayerZ": "2147483647", "maxZ": null, "styleElements": 536, "lastLayerInStyleTags": [], "toastZFromStyleTags": []}
+  tokens ref ={"lastLayerZ": "2147480000", "maxZ": null, "styleElements": 664, "lastLayerInStyleTags": [], "toastZFromStyleTags": []}
+css[port] tokens-light-0ab56bd2c4605c93.css bytes=66714 last_layer=['2147483647'] 2147483647=1 10002=0
+css[port] tokens-dark-181bf8dd5d6dcb26.css bytes=88395 last_layer=['2147483647'] 2147483647=1 10002=1
+css[port] style-bd62a87801a1bff9.css bytes=60350 last_layer=[] 2147483647=0 10002=1
+   rule .t-toast-viewport => ['10002']
+css[port] command-menu-669671262c227b59.css bytes=6292 last_layer=[] 2147483647=0 10002=0
+css[port] drawer-tabs-1cca19dea9c69c00.css bytes=12050 last_layer=[] 2147483647=0 10002=0
+css[port] settings-leaf-2d6eacc4611fe7b1.css bytes=39642 last_layer=[] 2147483647=0 10002=0
+css[port] parity-cells-4f95525f0749f67f.css bytes=8226 last_layer=[] 2147483647=0 10002=0
+css[port] record-table-2844494fe3fbb843.css bytes=21075 last_layer=[] 2147483647=1 10002=0
+css[port] empty-states-b25b6bf552e21db2.css bytes=2727 last_layer=[] 2147483647=0 10002=0
+css[port] primitives-0e989600b302a3ad.css bytes=13497 last_layer=[] 2147483647=0 10002=0
+css[port] animations-190b7fefa469e1cf.css bytes=48899 last_layer=[] 2147483647=0 10002=0
+css[port] icon-states-5fe40f29d780fda7.css bytes=4544 last_layer=[] 2147483647=0 10002=0
+css[port] show-page-c0b6d47a7a3e9620.css bytes=9031 last_layer=[] 2147483647=0 10002=0
+css[port] record-board-761767672c5fc418.css bytes=6238 last_layer=[] 2147483647=0 10002=0
+css[port] record-filters-a11d057fa3356612.css bytes=2336 last_layer=[] 2147483647=0 10002=0
+css[port] create-form-55171437d09c603f.css bytes=5935 last_layer=[] 2147483647=0 10002=0
+css[port] dashboard-28a264daf8e85e3d.css bytes=25683 last_layer=[] 2147483647=0 10002=0
+css[port] record-skeleton-b561b5252059060b.css bytes=348 last_layer=[] 2147483647=0 10002=0
+css[port] record-aggregate-8c8446416de81c3a.css bytes=2449 last_layer=[] 2147483647=0 10002=0
+css[port] record-kanban-header-9b48c3b2ef163779.css bytes=958 last_layer=[] 2147483647=0 10002=0
+css[port] chat-5f2a77234a8ec2cb.css bytes=15638 last_layer=[] 2147483647=0 10002=0
+css_reference=NO_ARTIFACT

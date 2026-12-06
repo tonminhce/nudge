@@ -166,6 +166,15 @@ pub fn step_type_of(step: &Value) -> Option<WorkflowActionType> {
         .and_then(WorkflowActionType::parse)
 }
 
+pub fn raw_step_type_of(step: &Value) -> String {
+    match step.get("type") {
+        None => String::from("undefined"),
+        Some(Value::Null) => String::from("null"),
+        Some(Value::String(text)) => text.clone(),
+        Some(other) => other.to_string(),
+    }
+}
+
 pub fn step_id_of(step: &Value) -> &str {
     step.get("id").and_then(Value::as_str).unwrap_or_default()
 }

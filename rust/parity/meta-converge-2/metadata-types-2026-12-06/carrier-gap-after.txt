@@ -1,0 +1,43 @@
+PORT registry_types=260 object_type_owners=50 roots_with_types=207 reachable_types=262
+REFERENCE capture: types=730 reachable=419
+
+EnqueuedJob:
+   EnqueueJobsResult.jobs: PRESENT (EnqueueJobsResult.jobs -> [EnqueuedJob!]!)
+
+EventLogPageInfo:
+   EventLogQueryResult.pageInfo: PRESENT (EventLogQueryResult.pageInfo -> EventLogPageInfo!)
+
+MarketplaceAppRoleFieldPermission:
+   MarketplaceAppRole.fieldPermissions: PARENT_TYPE_NOT_TABLED (MarketplaceAppRole)
+
+MarketplaceAppRoleObjectPermission:
+   MarketplaceAppRole.objectPermissions: PARENT_TYPE_NOT_TABLED (MarketplaceAppRole)
+
+MetadataEvent:
+   EventSubscription.metadataEvents: PRESENT (EventSubscription.metadataEvents -> [MetadataEvent!]!)
+
+ObjectRecordEvent:
+   ObjectRecordEventWithQueryIds.objectRecordEvent: PRESENT (ObjectRecordEventWithQueryIds.objectRecordEvent -> ObjectRecordEvent!)
+
+ObjectRecordEventProperties:
+   MetadataEvent.properties: PRESENT (MetadataEvent.properties -> ObjectRecordEventProperties!)
+   ObjectRecordEvent.properties: PRESENT (ObjectRecordEvent.properties -> ObjectRecordEventProperties!)
+
+ObjectRecordEventWithQueryIds:
+   EventSubscription.objectRecordEventsWithQueryIds: PRESENT (EventSubscription.objectRecordEventsWithQueryIds -> [ObjectRecordEventWithQueryIds!]!)
+
+PermissionFlag:
+   Query.getPermissionFlags: SERVED via ['getPermissionFlags[R]']
+
+UpsertRowLevelPermissionRulesResult:
+   Mutation.upsertRowLevelPermissionRules: SERVED via ['upsertRowLevelPermissionRules[R]']
+
+Webhook:
+   Mutation.createWebhook: SERVED via ['createWebhook[R]']
+   Mutation.deleteWebhook: SERVED via ['deleteWebhook[R]']
+   Mutation.updateWebhook: SERVED via ['updateWebhook[R]']
+   Query.webhook: ABSENT (no root `webhook` returning Webhook)
+   Query.webhooks: SERVED via ['webhooks[R]']
+
+MISSING_REF_CARRIER_SLOTS=3
+GAP_AFTER_RC=1

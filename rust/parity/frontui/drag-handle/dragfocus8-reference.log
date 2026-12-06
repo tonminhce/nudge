@@ -1,0 +1,34 @@
+SHAPE_PARSE=ok
+/objects/people    ready=true path=/objects/people dragHits=12 grips=8 rows(testid/class/role)=1/0/0 focusables=52 tabindex=47 neg=3
+  dragTokens={"record-index-container-gater-for-drag-select":1,"record-table-column-drag-and-drop":3,"aria-roledescription=draggable":8}
+  tabindexTally={"div[tabindex=0][role=button]":26,"button[tabindex=0]":7,"div[tabindex=0][role=separator]":1,"span[tabindex=0][role=checkbox]":2,"input[tabindex=-1]":2,"span[tabindex=0]":8,"div[tabindex=-1]":1}
+  selectorCounts={"cellDrag":0,"anyDragClass":4,"anyHandleClass":0,"sortableHandleAttr":7,"draggableAttr":2,"gripRoledescription":8,"columnDragDropClass":3,"gaterAny":1,"gaterDragSelect":1,"gaterDragScroll":0,"recordHeaderCell":0,"anyHeaderCell":12,"anyTableCell":44,"thElement":0,"roleRow":0,"roleSeparator":17,"recordTitleKebab":0,"searchControls":0,"toastViewport":0,"focusables":52,"anyTabindex":47,"negativeTabindex":3,"zeroTabindex":44}
+  cellDragClasses=[]
+  gaterDump=[{"tag":"div","attrs":"class=\"record-index-container-gater-for-drag-select s6ifxqw\"","parentTag":"div","parentCls":"s1tjxzq8","children":1,"userSelect":"auto","cursor":"auto","position":"static","overflow":"visible","touchAction":"auto","pointerEvents":"auto","zIndex":"auto"}]
+  toastDump=[]
+  cssTokens={"lastLayerZ":"2147480000","maxZ":null,"styleElements":2559,"lastLayerInStyleTags":[],"toastZFromStyleTags":[]}
+  dragPropsTally={"propTrue":0,"attrTrue":0,"attrPresent":2,"propTrueNoAttr":0,"cellDragAttrNodes":0,"cellDragClassNodes":0,"roleButtons":29,"roleButtonsDraggable":0,"roleButtonsTabbable":26,"dndHandles":7,"dndHandlesDraggable":0}
+  shape={"headerCells":12,"rows":0,"cells":44,"nameAnchors":1,"rowGrips":0,"columnTitles":["NameContact's name","EmailsContact's Emails","Created byThe creator of","CompanyContact's company","PhonesContact's phone nu","Creation dateCreation da","Job TitleContact's job t","LinkedinContact's Linked"]}
+  regionFocus={"document-other":12,"nav-rail":2,"table-header":26,"table-body":12}
+  regionFocusReachable={"document-other":11,"nav-rail":2,"table-header":26,"table-body":12}
+  regionTabindexReachable={"document-other":9,"table-header":26,"table-body":12}
+  regionDrag={"nav-rail":2,"table-header":7,"table-body":1}
+  regionSample={"document-other":["div|s1jucczu|button|ti=0|reach","button|_button_1tycy_1 _button_1qwl0_1 _button_prht||ti=0|reach","button|_button_1tycy_1 _button_1qwl0_1 _button_prht||ti=0|reach","button|s1uu8zwp||ti=|reach","button|s1uu8zwp||ti=|reach","button|_button_1tycy_1 _button_1qwl0_1 _button_prht||ti=0|reach","div|_area_y24an_1|separator|ti=0|reach"],"nav-rail":["a|navigation-drawer-item ssah544||ti=|reach","a|navigation-drawer-item ssah544||ti=|reach"],"table-header":["span|_root_xrjjl_1 _sm_xrjjl_36 _solid_xrjjl_23 _|checkbox|ti=0|reach","input|||ti=-1|reach","div||button|ti=0|reach","span|s1ahrbok||ti=0|reach","div|s15hjodz|button|ti=0|reach","div||button|ti=0|reach","span|s1ahrbok||ti=0|reach"],"table-body":["div|s1f5mhhy|button|ti=0|reach","span|_root_xrjjl_1 _sm_xrjjl_36 _solid_xrjjl_23 _|checkbox|ti=0|reach","input|||ti=-1|reach","a|_chip_i928o_1||ti=|reach","div||button|ti=0|reach","div||button|ti=0|reach","div||button|ti=0|reach"]}
+  menuInert=0 dialogInert=0
+/settings/profile  ready=true path=/settings/profile dragHits=0 grips=0 rows(testid/class/role)=0/0/0 focusables=1339 tabindex=1321 neg=1
+  dragTokens={}
+  tabindexTally={"div[tabindex=0][role=button]":1,"button[tabindex=0]":1314,"span[tabindex=0][role=switch]":1,"input[tabindex=-1]":1,"div[tabindex=0][role=separator]":1,"input[tabindex=0]":3}
+  selectorCounts={"cellDrag":0,"anyDragClass":0,"anyHandleClass":0,"sortableHandleAttr":0,"draggableAttr":11,"gripRoledescription":0,"columnDragDropClass":0,"gaterAny":0,"gaterDragSelect":0,"gaterDragScroll":0,"recordHeaderCell":0,"anyHeaderCell":0,"anyTableCell":0,"thElement":0,"roleRow":0,"roleSeparator":1,"recordTitleKebab":0,"searchControls":0,"toastViewport":0,"focusables":1339,"anyTabindex":1321,"negativeTabindex":1,"zeroTabindex":1320}
+  cellDragClasses=[]
+  gaterDump=[]
+  toastDump=[]
+  cssTokens={"lastLayerZ":"2147480000","maxZ":null,"styleElements":664,"lastLayerInStyleTags":[],"toastZFromStyleTags":[]}
+  dragPropsTally={"propTrue":0,"attrTrue":0,"attrPresent":11,"propTrueNoAttr":0,"cellDragAttrNodes":0,"cellDragClassNodes":0,"roleButtons":1,"roleButtonsDraggable":0,"roleButtonsTabbable":1,"dndHandles":0,"dndHandlesDraggable":0}
+  shape={"headerCells":0,"rows":0,"cells":0,"nameAnchors":0,"rowGrips":0,"columnTitles":[]}
+  regionFocus={"document-other":1325,"nav-rail":14}
+  regionFocusReachable={"document-other":1324,"nav-rail":14}
+  regionTabindexReachable={"document-other":1321}
+  regionDrag={"nav-rail":11}
+  regionSample={"document-other":["div|s1jucczu|button|ti=0|reach","button|_button_1tycy_1 _button_1qwl0_1 _button_prht||ti=0|reach","button|_button_1tycy_1 _button_1qwl0_1 _button_prht||ti=0|reach","button|s1uu8zwp||ti=|reach","button|s1uu8zwp||ti=|reach","span|_root_1aldp_1 _md_1aldp_38|switch|ti=0|reach","input|||ti=-1|reach"],"nav-rail":["a|navigation-drawer-item ssah544||ti=|reach","a|navigation-drawer-item ssah544||ti=|reach","a|navigation-drawer-item ssah544||ti=|reach","a|navigation-drawer-item ssah544||ti=|reach","a|navigation-drawer-item ssah544||ti=|reach","a|navigation-drawer-item ssah544||ti=|reach","a|navigation-drawer-item ssah544||ti=|reach"]}
+  menuInert=0 dialogInert=0
+wrote /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/drag-handle/dragfocus8-reference.json

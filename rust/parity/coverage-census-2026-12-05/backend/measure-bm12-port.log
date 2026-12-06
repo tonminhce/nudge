@@ -1,0 +1,16 @@
+SEED_TOKEN_ALIVE ws=9840ea7c-a2ff-4810-8a4f-e1c1ee1119d7 len=590
+Webhook                                  ref= 10 port= 10 PORT_ORDER_DIFF alpha=True
+ObjectRecordEvent                        ref=  6 port=  6 PORT_ORDER_DIFF alpha=True
+ObjectRecordEventProperties              ref=  4 port=  4 PORT_ORDER_DIFF alpha=True
+ObjectRecordEventWithQueryIds            ref=  2 port=  2 PORT_ORDER_DIFF alpha=True
+MetadataEvent                            ref=  5 port=  5 PORT_ORDER_DIFF alpha=True
+EventLogPageInfo                         ref=  2 port=  2 PORT_MATCHES alpha=True
+EnqueuedJob                              ref=  2 port=  2 PORT_MATCHES alpha=True
+PermissionFlag                           ref= 10 port= 10 PORT_ORDER_DIFF alpha=True
+MarketplaceAppRoleObjectPermission       ref=  6 port=  6 PORT_ORDER_DIFF alpha=True
+MarketplaceAppRoleFieldPermission        ref=  5 port=  5 PORT_ORDER_DIFF alpha=True
+UpsertRowLevelPermissionRulesResult      ref=  3 port=  3 PORT_ORDER_DIFF alpha=True
+McpServerTool                            ref=  4 port=  4 PORT_ORDER_DIFF alpha=True
+
+PORT_TYPES=620 REF_TYPES=730 REF_ONLY=114 PORT_ONLY=2
+WROTE=/tmp/cc-bm12/measure-bm12.json

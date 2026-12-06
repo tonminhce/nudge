@@ -1177,7 +1177,11 @@ pub(crate) async fn activate_workspace(
          (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \"universalIdentifier\", \
           \"applicationId\") \
          SELECT $1, $2, $3, $4, w.\"workspaceCustomApplicationId\" \
-         FROM core.\"workspace\" w WHERE w.id = $1",
+         FROM core.\"workspace\" w \
+         WHERE w.id = $1 AND NOT EXISTS ( \
+             SELECT 1 FROM core.\"roleTarget\" t \
+             WHERE t.\"workspaceId\" = $1 AND t.\"userWorkspaceId\" = $3 \
+               AND t.\"isSystemSideEffect\" = false)",
     )
     .bind(workspace_id)
     .bind(admin_role_id)

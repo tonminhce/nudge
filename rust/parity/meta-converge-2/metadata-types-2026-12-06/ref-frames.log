@@ -1,0 +1,20 @@
+REF_FRAME impersonate_nil_user
+   extensions={"code": "UNAUTHENTICATED", "subCode": "USER_WORKSPACE_NOT_FOUND", "userFriendlyMessage": "User workspace not found."}
+   message="User not found in workspace or impersonation not enabled"
+   top_level_keys=["data", "errors"]
+   data=null
+REF_FRAME stopImpersonation_not_impersonating
+   extensions={"code": "FORBIDDEN", "subCode": "FORBIDDEN_EXCEPTION", "userFriendlyMessage": "You do not have permission to perform this action."}
+   message="Not currently impersonating"
+   top_level_keys=["data", "errors"]
+   data=null
+REF_FRAME resendWorkspaceInvitation_nil_appToken
+   extensions={"code": "INTERNAL_SERVER_ERROR", "userFriendlyMessage": "There is an issue with your invitation. Please try again."}
+   message="Invalid appToken"
+   top_level_keys=["data", "errors"]
+   data=null
+REF_FRAME expired_token
+   extensions={"code": "UNAUTHENTICATED", "subCode": "UNAUTHENTICATED", "userFriendlyMessage": {"id": "z+7x/s", "message": "You must be authenticated to perform this action."}}
+   message="Token invalid."
+   top_level_keys=["errors"]
+   data=null

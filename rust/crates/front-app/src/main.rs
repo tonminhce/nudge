@@ -196,18 +196,20 @@ mod tests {
     }
 
     #[test]
-    fn the_caret_draws_in_the_reference_primary_font_colour() {
+    fn the_caret_follows_the_text_colour_the_reference_computes() {
+        // Measured two-sided on the same labelled input (/settings/profile "First Name"), both surfaces in the
+        // dark scheme: the reference caret is color(display-p3 0.506 0.506 0.506) and its text colour is the
+        // SAME value, while the port caret was display-p3 0.922 — its primary token — against the same 0.506
+        // text colour. So the reference caret follows the element colour rather than a font-colour token.
         let shared = include_str!("../assets/style.css");
         assert!(
-            shared.contains("input, textarea { caret-color: var(--t-font-color-primary); }"),
-            "the reference caret reads color(display-p3 0.2 0.2 0.2), the primary font colour: {shared}"
+            shared.contains("input, textarea { caret-color: currentColor; }"),
+            "the caret must follow the text colour it already paints with: {shared}"
         );
-        for tokens in [
-            include_str!("../assets/tokens-light.css"),
-            include_str!("../assets/tokens-dark.css"),
-        ] {
-            assert!(tokens.contains("--t-font-color-primary: color(display-p3 "));
-        }
+        assert!(
+            !shared.contains("caret-color: var(--t-font-color-primary)"),
+            "pinning the caret to the primary token is what made the port caret diverge from its own text colour"
+        );
     }
 
     #[test]
@@ -269,6 +271,29 @@ mod tests {
         assert!(
             !source.contains("aria-label=\"Commands and records\""),
             "the reference's result set carries no commands label"
+        );
+        // Measured on the reference's own input (parity/frontui/cc4-9/menu-owners-reference.json and
+        // sem-reference.json): its attribute set is aria-label, class, data-focus-ring, data-testid,
+        // data-variant, id, placeholder, value. The combobox relationship attributes are not there.
+        assert!(
+            !source.contains("aria-autocomplete"),
+            "the reference's search input declares no autocomplete relationship"
+        );
+        assert!(
+            !source.contains("aria-controls"),
+            "the reference's search input controls no results region"
+        );
+        assert!(
+            !source.contains("aria-activedescendant"),
+            "the reference's search input tracks no active descendant"
+        );
+        // The reference's result sections are plain containers: its menu aside
+        // (parity/frontui/cc4-9/sem2-reference.json, root `aside`) exposes
+        // button/input/span/path/svg only - no `role=group` anywhere, while the port
+        // wrapped each section in one and named it after the section label.
+        assert!(
+            !source.contains("command-menu-section\" role=\"group\""),
+            "the reference's result sections carry no group role"
         );
     }
 
@@ -345,6 +370,7 @@ mod tests {
     fn welcome_plane_rules_match_the_reference_structure() {
         let shared = include_str!("../assets/style.css");
         let markup = include_str!("auth.rs");
+        let product = markup.split("#[cfg(test)]").next().unwrap_or(markup);
         assert!(shared.contains(".auth-brand { position: static; width: 48px; height: 80px;"));
         assert!(shared.contains(".auth-brand-inner { position: relative; inset: 0px; width: 48px;"));
         assert!(markup
@@ -353,7 +379,21 @@ mod tests {
         assert!(markup.contains("name=display_name.clone()"));
         assert!(markup.contains("color_seed=workspace_badge_seed(&display_name)"));
         assert!(markup.contains("welcome_heading(&workspace_name.get())"));
-        assert!(markup.contains("\"workspaceDisplayName\": display_name,"));
+        let sign_up_call = product
+            .split("signUp(")
+            .nth(1)
+            .map(|rest| &rest[..rest.find(')').unwrap_or(rest.len().min(160))])
+            .expect("the sign-up carrier root is called");
+        for argument in ["email", "password", "locale"] {
+            assert!(
+                sign_up_call.contains(argument),
+                "the reference's signUp carries {argument}: {sign_up_call}"
+            );
+        }
+        assert!(
+            !product.contains("\"workspaceDisplayName\":"),
+            "the REST-only workspace display name field is not part of the reference's signUp"
+        );
         assert!(shared.contains(".auth-heading-inner { margin: 16px 0; }"));
         assert!(shared.contains(".auth-form-wrap { display: flex; width: 100%;"));
         assert!(shared

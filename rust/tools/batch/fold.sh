@@ -59,6 +59,7 @@ if [ "$UI_DIRTY" -gt 0 ]; then
 fi
 if [ -r "$UI_BLOCK" ]; then
   python3 - "$UI_BLOCK" <<'PY'
+import re
 import sys
 block = open(sys.argv[1], encoding="utf-8").read().strip()
 BEGIN = "<!-- BEGIN GENERATED ui-parity-diff -->"
@@ -68,9 +69,15 @@ if BEGIN in block or END in block:
 block = BEGIN + "\n" + block + "\n" + END
 path = "rust/UI_PARITY.md"
 text = open(path, encoding="utf-8").read()
-if BEGIN in text and END in text:
-    i = text.index(BEGIN)
-    j = text.index(END) + len(END)
+# Whole-line anchors, and the END must follow the BEGIN. `rust/UI_PARITY.md` quotes these markers in prose (the
+# api-surface-diff section names its own END marker at line 15668), so an unanchored `text.index` can land on a
+# sentence instead of the block: measure-batch-ledger.sh's region writer did exactly that and replaced 442 lines
+# of ledger history with 39 row lines while reporting a successful write.
+b = re.search("^%s$" % re.escape(BEGIN), text, re.M)
+e = re.search("^%s$" % re.escape(END), text[b.start():], re.M) if b else None
+if b and e:
+    i = b.start()
+    j = b.start() + e.end()
     head = text[:i].rstrip("\n")
     tail = text[j:].lstrip("\n")
     open(path, "w", encoding="utf-8").write(head + "\n" + block + "\n" + tail)
@@ -86,12 +93,23 @@ else
 fi
 
 echo "=== splice the census-rows and front-ui-rows blocks"
-for spec in "coverage-census-rows:.worktrees/coverage-census/rust/parity/coverage-census-2026-12-05/ledger-rows.md" \
-            "front-ui-rows:.worktrees/front-ui/rust/parity/frontui/2026-12-05-ledger-rows.md"; do
+# Splice from the MERGED TREE, not the lane worktree. Two measured reasons: (1) the gate just read the merged
+# tree, so a block copied from a worktree can describe a different surface than the verdict published with it -
+# witness BM13, where the four family regions never reached the ledger because the worktree copy was the older
+# file; (2) AGENTS.md removes a lane's worktree in the same batch that folds it, so on any later batch the
+# worktree path is simply unreadable and the loop's `no $src` line leaves the published block stale forever.
+# The worktree copy stays as the fallback for the case where the lane owns a file that is not yet merged.
+for spec in "coverage-census-rows:rust/parity/coverage-census-2026-12-05/ledger-rows.md:.worktrees/coverage-census/rust/parity/coverage-census-2026-12-05/ledger-rows.md" \
+            "front-ui-rows:rust/parity/frontui/2026-12-05-ledger-rows.md:.worktrees/front-ui/rust/parity/frontui/2026-12-05-ledger-rows.md"; do
   kind=${spec%%:*}
-  src=${spec#*:}
+  rest=${spec#*:}
+  src=${rest%%:*}
+  fallback=${rest#*:}
+  [ -r "$src" ] || src=$fallback
   [ -r "$src" ] || { echo "  no $src - the $kind block stays as it is"; continue; }
+  echo "  splice source: $src"
   python3 - "$kind" "$src" <<'PYEOF'
+import re
 import sys
 kind, src = sys.argv[1], sys.argv[2]
 BEGIN = "<!-- BEGIN GENERATED %s -->" % kind
@@ -101,8 +119,10 @@ block = block.replace(BEGIN, "").replace(END, "").strip()
 block = BEGIN + "\n" + block + "\n" + END
 path = "rust/UI_PARITY.md"
 text = open(path, encoding="utf-8").read()
-if BEGIN in text and END in text:
-    i = text.index(BEGIN); j = text.index(END) + len(END)
+b = re.search("^%s$" % re.escape(BEGIN), text, re.M)
+e = re.search("^%s$" % re.escape(END), text[b.start():], re.M) if b else None
+if b and e:
+    i = b.start(); j = b.start() + e.end()
     head = text[:i].rstrip("\n"); tail = text[j:].lstrip("\n")
     out = head + "\n" + block + "\n" + tail
 else:
