@@ -11670,18 +11670,36 @@ distinct files with distinct bytes on this window, and the field rows above read
 the behavioural ceiling it was: `mcp-ai/ai-agent` and `mcp-ai/mcp-client` hold no captured run, so everything in this
 family is introspection.
 
-**How the legs got their teeth.** Two CLOSED rows were flipped and judged with the region write suppressed
-(`ROW_FAMILIES_WRITE=0`), so the regression was measured without rewriting the rows:
-- `AI-2`, by dropping the last field from `mcp-ai/McpServer-shape.ref.json` (13 → 12 names):
-  `AI_LEG_RC=1`, `AI_REGRESSION AI-2: ledger CLOSED -> measured OPEN`, `AI_MOVEMENT closed_to_open=2`,
-  `AI_TALLY rows=11 CLOSED=1 OPEN=8 ... fields=13/12 resolved_port=0 resolved_ref=12`.
-- `AI-6`, in the same pass, by dropping one error from `mcp-ai/runAgent.ref.json` (5 → 4):
-  `AI_REGRESSION AI-6: ledger CLOSED -> measured OPEN`. Two rows went CLOSED→OPEN from two edits in two different
-  files, and the tally moved by exactly those two — the family has no row that leans on a shared constant.
+**How the legs got their teeth.** Two CLOSED rows were flipped, one at a time, and judged with the region write
+suppressed (`ROW_FAMILIES_ONLY=1 ROW_FAMILIES_WRITE=0` — no build, no port, no database), so the regression was
+measured without rewriting the rows. Replayed 2026-12-06 14:3xZ against the merged tree, because the original
+record was written on a `CLOSED=3` baseline and the artifacts have since moved era:
+- baseline before any edit: `AI_LEG_RC=0`, `AI_TALLY rows=11 CLOSED=9 OPEN=1 OPEN-SCOPE=0 CEILING=1
+  probed_types=13 port_missing=0 fields=13/13 resolved_port=1 resolved_ref=13`, every `AI_MOVEMENT` counter 0.
+- `AI-2`, by dropping the last field (`updatedAt`) from `data.__type.fields` in `mcp-ai/McpServer-shape.ref.json`
+  (13 → 12 names): `AI_LEG_RC=1`, `AI_REGRESSION AI-2: ledger CLOSED -> measured OPEN` AND
+  `AI_REGRESSION AI-4: ledger CLOSED -> measured OPEN`, `AI_MOVEMENT closed_to_open=2`,
+  `AI_TALLY ... CLOSED=7 OPEN=3 fields=13/12 resolved_ref=12`.
+- `AI-6`, in a separate pass, by dropping one error from the `errors` list in `mcp-ai/runAgent.ref.json`
+  (2 → 1 — the artifact holds 2 codes today, the 5 cited below is the pre-re-measurement capture):
+  `AI_REGRESSION AI-6: ledger CLOSED -> measured OPEN` AND `AI_REGRESSION AI-7: ...`, again `closed_to_open=2`,
+  `CLOSED=7 OPEN=3`, `AI_LEG_RC=1`.
 
-Both files were restored with `git checkout --` (`git diff --stat` on `mcp-ai/`: empty, and a direct read of each
-artifact shows 13 fields / 5 errors again); the next run printed `AI_BLOCK_UNCHANGED=1 rows=11` with `CLOSED=3`
-restored, so the region on disk is the un-flipped measurement.
+One edit in one file moves TWO rows in each case: the type-coverage row and the field/order row of the same pair
+read the same reference half. The earlier claim here — "two rows went CLOSED→OPEN from two edits in two different
+files, so no row leans on a shared constant" — was a reading of a pass whose first flip had not landed, so it said
+nothing either way; what the two passes above do establish is that each half is load-bearing for exactly two rows,
+which is a coupling to know about before editing a capture, not a weakness in the legs.
+
+Both files were restored with `git checkout --` (direct reads after restore: 13 fields, 2 errors), and the
+following run printed `AI_LEG_RC=0` with `CLOSED=9` and all movement counters at 0, so the region on disk is the
+un-flipped measurement. That pass also surfaced a staleness in the tracked artifact itself: `mcp-ai/ai-rows.json`
+on the tip recorded `duplicateHalf.equal=true` while re-running the leg on the same artifacts gives `false`
+(`AI_XCHECK dup_sha_equal=0`, matching the stamp block above). The two port halves now differ only in that
+`McpServer.port.json` asks for `isDeprecated` and `McpServer-shape.port.json` does not — flattened key-by-key the
+shared paths have 0 value differences and both field lists are the same 13 names in the same order — so the flag
+records a query-shape difference between two captures of one type, not a divergence. The refreshed `ai-rows.json`
+is committed with this section so the published artifact is reproducible from the tree it ships in.
 
 **Registration and idempotence.** The leg is the eighth spec in `rust/tools/measure-batch-ledger.sh`'s row-family
 loop (`"AI:mcp-ai:emit-ai-rows.py"`), so a batch run gets it without an extra command, and
