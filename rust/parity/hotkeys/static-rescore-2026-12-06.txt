@@ -1,0 +1,11 @@
+# emit-hotkey-rows.py --check on 5ceea7ac, 2026-12-06
+## before the board_navigation_chord declaration
+KS_TALLY rows=39 combos=30 CLOSED=26 OPEN=9 OPEN-DOC=0 OPEN-PORT=1 OPEN-ALT=0 OPEN-SCOPE=1 CEILING=2 raw_listener_files=3 ref_registry_combos=29 aria_tokens=11
+KS_XCHECK dialog_groups=3 dialog_tokens=10 dialog_unique=9 dialog_hashed=3 modal_groups=3 modal_rows=8 modal_titles=3 dialog_only=1 aria_unbound=2 shell_combos=12 shell_hidden=9 ref_alt=['meta+?', 'shift+?'] port_alt=['meta+?', 'shift+?'] stale_artifact=1 legs_broken=0
+KS_MOVEMENT closed_to_open=0 open_to_closed=18 untracked_new=1 tracked_absent=1 closed_to_ceiling=0 tracked_rows=39 measured_rows=39
+## after the same declaration (rust/crates/front-app/src/hotkeys.rs:163)
+KS_TALLY rows=39 combos=30 CLOSED=29 OPEN=6 OPEN-DOC=0 OPEN-PORT=1 OPEN-ALT=0 OPEN-SCOPE=1 CEILING=2 raw_listener_files=3 ref_registry_combos=29 aria_tokens=11
+KS_XCHECK dialog_groups=3 dialog_tokens=10 dialog_unique=9 dialog_hashed=3 modal_groups=3 modal_rows=8 modal_titles=3 dialog_only=1 aria_unbound=0 shell_combos=12 shell_hidden=9 ref_alt=['meta+?', 'shift+?'] port_alt=['meta+?', 'shift+?'] stale_artifact=1 legs_broken=0
+KS_MOVEMENT closed_to_open=0 open_to_closed=21 untracked_new=1 tracked_absent=1 closed_to_ceiling=0 tracked_rows=39 measured_rows=39
+## instrument note measured on the same tip
+A parse site written as `HotkeySpec::parse(CONST_NAME)` is invisible to the tool: PARSE is `HotkeySpec::parse\(\s*"([^"]+)"` (emit-hotkey-rows.py:69), so a declaration must carry the combo as a string literal. Measured: with the const form the tally stayed CLOSED=26 aria_unbound=2; with the literal in hotkeys.rs it read CLOSED=29 aria_unbound=0.

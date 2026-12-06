@@ -1,0 +1,48 @@
+# reference variable-type universe, both planes, 2026-12-06T13:52:33Z, read-only non-routable root, token /tmp/pr-lane/ref-token.json
+REF_PROBE_OBJECTS=38 path=/tmp/pr-lane/ref-token.json
+UNIVERSE plane=graphql name=String       http=200 n_err=2 unknown=no noninput=no suggest=no first=Cannot query field "definitelyNotARoot" on type "Query".
+UNIVERSE plane=graphql name=Int          http=200 n_err=2 unknown=no noninput=no suggest=no first=Cannot query field "definitelyNotARoot" on type "Query".
+UNIVERSE plane=graphql name=Float        http=200 n_err=2 unknown=no noninput=no suggest=no first=Cannot query field "definitelyNotARoot" on type "Query".
+UNIVERSE plane=graphql name=Boolean      http=200 n_err=2 unknown=no noninput=no suggest=no first=Cannot query field "definitelyNotARoot" on type "Query".
+UNIVERSE plane=graphql name=ID           http=200 n_err=3 unknown=yes noninput=no suggest=no first=Unknown type "ID".
+UNIVERSE plane=graphql name=UUID         http=200 n_err=2 unknown=no noninput=no suggest=no first=Cannot query field "definitelyNotARoot" on type "Query".
+UNIVERSE plane=graphql name=JSON         http=200 n_err=2 unknown=no noninput=no suggest=no first=Cannot query field "definitelyNotARoot" on type "Query".
+UNIVERSE plane=graphql name=JSONObject   http=200 n_err=3 unknown=yes noninput=no suggest=no first=Unknown type "JSONObject".
+UNIVERSE plane=graphql name=DateTime     http=200 n_err=2 unknown=no noninput=no suggest=no first=Cannot query field "definitelyNotARoot" on type "Query".
+UNIVERSE plane=graphql name=BigFloat     http=200 n_err=3 unknown=yes noninput=no suggest=yes first=Unknown type "BigFloat". Did you mean "Float"?
+UNIVERSE plane=graphql name=BigInt       http=200 n_err=3 unknown=yes noninput=no suggest=yes first=Unknown type "BigInt". Did you mean "Int"?
+UNIVERSE plane=graphql name=Cursor       http=200 n_err=3 unknown=yes noninput=no suggest=no first=Unknown type "Cursor".
+UNIVERSE plane=graphql name=ConnectionCursor http=200 n_err=3 unknown=yes noninput=no suggest=no first=Unknown type "ConnectionCursor".
+UNIVERSE plane=graphql name=Position     http=200 n_err=3 unknown=yes noninput=no suggest=yes first=Unknown type "Position". Did you mean "Mutation"?
+UNIVERSE plane=graphql name=TSVector     http=200 n_err=3 unknown=yes noninput=no suggest=no first=Unknown type "TSVector".
+UNIVERSE plane=graphql name=Upload       http=200 n_err=3 unknown=yes noninput=no suggest=yes first=Unknown type "Upload". Did you mean "Float"?
+UNIVERSE plane=graphql name=Time         http=200 n_err=3 unknown=yes noninput=no suggest=no first=Unknown type "Time".
+UNIVERSE plane=graphql name=Decimal      http=200 n_err=3 unknown=yes noninput=no suggest=no first=Unknown type "Decimal".
+UNIVERSE plane=graphql name=Person       http=200 n_err=3 unknown=yes noninput=no suggest=yes first=Unknown type "Person". Did you mean "JSON"?
+UNIVERSE plane=graphql name=PersonFilterInput http=200 n_err=3 unknown=yes noninput=no suggest=no first=Unknown type "PersonFilterInput".
+UNIVERSE plane=graphql name=PageInfo     http=200 n_err=3 unknown=yes noninput=no suggest=no first=Unknown type "PageInfo".
+UNIVERSE plane=graphql name=WorkspaceMember http=200 n_err=3 unknown=yes noninput=no suggest=no first=Unknown type "WorkspaceMember".
+UNIVERSE plane=metadata name=String       http=200 n_err=2 unknown=no noninput=no suggest=no first=Cannot query field "definitelyNotARoot" on type "Query".
+UNIVERSE plane=metadata name=Int          http=200 n_err=2 unknown=no noninput=no suggest=no first=Cannot query field "definitelyNotARoot" on type "Query".
+UNIVERSE plane=metadata name=Float        http=200 n_err=2 unknown=no noninput=no suggest=no first=Cannot query field "definitelyNotARoot" on type "Query".
+UNIVERSE plane=metadata name=Boolean      http=200 n_err=2 unknown=no noninput=no suggest=no first=Cannot query field "definitelyNotARoot" on type "Query".
+UNIVERSE plane=metadata name=ID           http=200 n_err=2 unknown=no noninput=no suggest=no first=Cannot query field "definitelyNotARoot" on type "Query".
+UNIVERSE plane=metadata name=UUID         http=200 n_err=2 unknown=no noninput=no suggest=no first=Cannot query field "definitelyNotARoot" on type "Query".
+UNIVERSE plane=metadata name=JSON         http=200 n_err=2 unknown=no noninput=no suggest=no first=Cannot query field "definitelyNotARoot" on type "Query".
+UNIVERSE plane=metadata name=JSONObject   http=200 n_err=2 unknown=no noninput=no suggest=no first=Cannot query field "definitelyNotARoot" on type "Query".
+UNIVERSE plane=metadata name=DateTime     http=200 n_err=2 unknown=no noninput=no suggest=no first=Cannot query field "definitelyNotARoot" on type "Query".
+UNIVERSE plane=metadata name=BigFloat     http=200 n_err=3 unknown=yes noninput=no suggest=yes first=Unknown type "BigFloat". Did you mean "Float" or "BigInt"?
+UNIVERSE plane=metadata name=BigInt       http=200 n_err=2 unknown=no noninput=no suggest=no first=Cannot query field "definitelyNotARoot" on type "Query".
+UNIVERSE plane=metadata name=Cursor       http=200 n_err=3 unknown=yes noninput=no suggest=yes first=Unknown type "Cursor". Did you mean "User"?
+UNIVERSE plane=metadata name=ConnectionCursor http=200 n_err=2 unknown=no noninput=no suggest=no first=Cannot query field "definitelyNotARoot" on type "Query".
+UNIVERSE plane=metadata name=Position     http=200 n_err=3 unknown=yes noninput=no suggest=yes first=Unknown type "Position". Did you mean "Location", "GridPosition", "Mutation", or "Relation"?
+UNIVERSE plane=metadata name=TSVector     http=200 n_err=3 unknown=yes noninput=no suggest=no first=Unknown type "TSVector".
+UNIVERSE plane=metadata name=Upload       http=200 n_err=2 unknown=no noninput=no suggest=no first=Cannot query field "definitelyNotARoot" on type "Query".
+UNIVERSE plane=metadata name=Time         http=200 n_err=3 unknown=yes noninput=no suggest=yes first=Unknown type "Time". Did you mean "File"?
+UNIVERSE plane=metadata name=Decimal      http=200 n_err=3 unknown=yes noninput=no suggest=no first=Unknown type "Decimal".
+UNIVERSE plane=metadata name=Person       http=200 n_err=3 unknown=yes noninput=no suggest=yes first=Unknown type "Person". Did you mean "JSON"?
+UNIVERSE plane=metadata name=PersonFilterInput http=200 n_err=3 unknown=yes noninput=no suggest=yes first=Unknown type "PersonFilterInput". Did you mean "EventLogFiltersInput"?
+UNIVERSE plane=metadata name=PageInfo     http=200 n_err=3 unknown=no noninput=yes suggest=no first=Variable "$x" cannot be non-input type "PageInfo".
+UNIVERSE plane=metadata name=WorkspaceMember http=200 n_err=3 unknown=no noninput=yes suggest=no first=Variable "$x" cannot be non-input type "WorkspaceMember".
+UNIVERSE_DONE
+RC=0

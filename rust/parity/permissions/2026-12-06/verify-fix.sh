@@ -98,13 +98,13 @@ say "SHAPES_RC=$? DATAEQUAL=$(grep -c 'DATA_EQUAL' /tmp/pr-shapes-r2.txt) DATADI
 # --- the pins, then the two flips that prove they bite
 METADATA_PINS="metadata::api::graphql::tests::an_undeclared_variable_type_is_named_before_the_unused_variable metadata::api::graphql::tests::the_metadata_plane_still_declares_the_input_type_its_own_root_takes"
 CONTROL_PIN=query::entry::graphql::tests::a_served_workspace_root_reports_no_unknown_variable_type
-CORE_PINS="query::entry::graphql::tests::the_core_plane_names_the_unknown_variable_type_before_the_unserved_root query::entry::graphql::tests::the_core_unknown_type_error_points_at_the_type_token_rather_than_the_variable query::entry::graphql::tests::the_core_type_universe_covers_declared_input_types_not_only_scalars $CONTROL_PIN"
+CORE_PINS="query::entry::graphql::tests::the_core_plane_names_the_unknown_variable_type_before_the_unserved_root query::entry::graphql::tests::the_core_unknown_type_error_points_at_the_type_token_rather_than_the_variable query::entry::graphql::tests::the_core_plane_names_a_workspace_input_type_as_unknown query::entry::graphql::tests::the_core_variable_type_universe_is_the_measured_names_and_not_the_declared_schema $CONTROL_PIN"
 
 runpins() {
   local label=$1; shift
   cargo test -j 2 -p nudge-server --lib -- --exact "$@" > "/tmp/pr-pins-$label.log" 2>&1
   local rc=$?
-  say "$label RC=$rc RESULTS=$(grep -c '^test result:' "/tmp/pr-pins-$label.log") FAILED=$(grep -c '^test .* FAILED' "/tmp/pr-pins-$label.log") RAN=$(grep -c '^test .* \.\.\. ok' "/tmp/pr-pins-$label.log")"
+  say "$label RC=$rc RESULTS=$(grep -c '^test result:' "/tmp/pr-pins-$label.log") FAILED=$(grep -c '^test .* \.\.\. FAILED$' "/tmp/pr-pins-$label.log") RAN=$(grep -c '^test .* \.\.\. ok' "/tmp/pr-pins-$label.log")"
   [ "$rc" -ne 0 ] && say "$label ERROR_LINES=$(grep -c '^error' "/tmp/pr-pins-$label.log")"
   # A failure spread across modules whose panic says `VarError::NotPresent` is shell env plumbing, never
   # product code, so it is stamped apart from a real assertion red before anything is read from the rc.
@@ -159,16 +159,17 @@ say "PRE_UNCOMMITTED_RS_SHA=$PRE_UNCOMMITTED_SHA lines=$(git -C "$WT" diff HEAD 
 # types it is told are known. Passing a predicate that says "nothing is known" ADDS errors, so the ordering
 # pins stayed green and the flip proved nothing. Suppressing the pass is the predicate that says "everything
 # is known"; the blind predicate is kept because it is the only flip that bites the type-universe pin.
-ORDER_PINS="query::entry::graphql::tests::the_core_plane_names_the_unknown_variable_type_before_the_unserved_root query::entry::graphql::tests::the_core_unknown_type_error_points_at_the_type_token_rather_than_the_variable"
+ORDER_PINS="query::entry::graphql::tests::the_core_plane_names_the_unknown_variable_type_before_the_unserved_root query::entry::graphql::tests::the_core_unknown_type_error_points_at_the_type_token_rather_than_the_variable query::entry::graphql::tests::the_core_plane_names_a_workspace_input_type_as_unknown"
 
+# The core predicate is now a constant list, so the flip edits the predicate rather than a call argument.
 flip "$WT/rust/crates/server/src/query/entry/graphql.rs" \
-  "unknown_variable_type_errors(request, &known," \
-  "unknown_variable_type_errors(request, &|_: &str| true," \
+  "|name: &str| CORE_VARIABLE_TYPE_NAMES.contains(&name);" \
+  "|_: &str| true;" \
   CORE_SUPPRESS $ORDER_PINS
 flip "$WT/rust/crates/server/src/query/entry/graphql.rs" \
-  "unknown_variable_type_errors(request, &known," \
-  "unknown_variable_type_errors(request, &|_: &str| false," \
-  CORE_BLIND query::entry::graphql::tests::the_core_type_universe_covers_declared_input_types_not_only_scalars
+  "|name: &str| CORE_VARIABLE_TYPE_NAMES.contains(&name);" \
+  "|_: &str| false;" \
+  CORE_BLIND query::entry::graphql::tests::the_core_variable_type_universe_is_the_measured_names_and_not_the_declared_schema
 flip "$WT/rust/crates/server/src/metadata/api/graphql.rs" \
   "unknown_variable_type_errors(request, &super::selection::known_type," \
   "unknown_variable_type_errors(request, &|_: &str| true," \

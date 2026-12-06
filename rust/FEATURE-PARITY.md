@@ -8326,3 +8326,36 @@ copy is `/tmp/supervisor-v7.sh`). Three changes over v6:
 
 The rule this encodes: a push carries exactly the tree the gate compiled. If a publish ever lands
 code that no gate compiled, the published tree is not evidence.
+
+### BM072: the first real code verdict of this wave — two permission defects, routed with file:line
+
+Batch BM072 was green on `fmt` and `clippy` (the two lints the coordinator fixed in main are gone) and
+the harness stamps were clean — `db_state=reachable`, `db_loss_lines=0`, `redis_refusals=0`,
+`transitions=0` — so the harness leg's two failures are a CODE VERDICT, not an environment event:
+
+    test result: FAILED. 2787 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 466.63s
+
+**1. `metadata::api::selection::tests::the_permission_tree_rejects_fields_the_reference_does_not_expose`**
+    panicked at crates/server/src/metadata/api/selection.rs
+    ["Field \"operand\" of type \"RowLevelPermissionPredicateOperand!\" must have a selection of
+      subfields. Did you mean \"operand { ... }\"?"]
+
+The port declares `RowLevelPermissionPredicateOperand` as a LEAF in its permission tree, so a field of
+that type cannot be selected without a subfield selection; the reference exposes it as an OBJECT with
+subfields. The port's type definition for the permission tree has the wrong SHAPE. The reference
+cannot be re-asked here (asking it needs a permission WRITE to twenty_ref), so the shape has to come
+from the captured artifact.
+
+**2. `query::entry::graphql::tests::the_core_type_universe_covers_declared_input_types_not_only_scalars`**
+    panicked at crates/server/src/query/entry/graphql.rs:1340
+      left:  ["Cannot query field \"findManyPeople\" on type \"Query\".", "Variable \"$f\" is never used."]
+      right: ["Variable \"$f\" is never used."]
+
+The core type universe LOST `findManyPeople`, so the port rejects a field the reference serves. The
+commits that touched it (`c93bb917`, `1393f947`, `f61ffaf4`) are the permissions lane's own, so the
+regression came in with the permission work — not with MC's CC-30 reorder, which changed ORDER in the
+type registry and is not implicated.
+
+Both defects are owned by the permissions lane (`8dc3da27`): fix the product code, keep the pins
+exactly as they are, and push a fast-forward so the next gate can publish the 54 motion + permission
+rows that are already folded and waiting.

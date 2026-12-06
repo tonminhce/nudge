@@ -528,6 +528,9 @@ def main():
     # window), so the label-set family is present whether or not a port is booted. The captures are what need a
     # live server, not the rows.
     rows.extend(rls_reflection_legs())
+    # Offline-safe: it scores the tracked two-sided universe capture, so the closed name list the core fix rests
+    # on is re-checked by the instrument on every batch, not only by the pins that assert the port's own output.
+    rows.extend(universe_legs())
 
     for r in rows:
         if r["key"] not in ids:
@@ -1293,6 +1296,120 @@ def frame_plane_legs():
         "reference": "refusals carry `Did you mean \"A\", \"B\", or \"C\"?`",
         "port": f"{len(suffix)} refusals answer the stem with no suffix",
         "anchor": f"{rel}",
+    })
+    return rows
+
+
+PR_UNIVERSE = SRC / "legs-universe.txt"
+# `LEG plane=graphql name=UUID  ref=ACCEPT | port=UNKNOWN -> DIVERGE` - one line per name per plane per SIDE,
+# produced by `probe-universe-both-sides.py` inside the capture window, so the reference half carries a live
+# token and the port half is the same document against the booted lane server. `ref=`/`port=` are verdict
+# classes (ACCEPT / UNKNOWN / NON_INPUT), not message dumps: the question this artifact answers is which names
+# a validation rule knows, and a closed list of names is only evidence when something re-measures the whole
+# list after every change to it.
+UNIVERSE_LEG = re.compile(r"^LEG plane=(\S+) name=(\S+)\s+ref=(\S+) \| port=(\S+) -> (\S+)$")
+UNIVERSE_SCHEMA = re.compile(r"^SCHEMA side=(\S+) plane=(\S+) http=(\d+) types=(\d+) scalars=(\[[^\]]*\])")
+
+
+def universe_legs():
+    """Three property rows over the variable-type name universe: the accept/refuse sets per plane, and the rule.
+
+    Aggregated rather than one row per name for the same reason `frame_plane_legs` aggregates: the defect is a
+    set membership, so 29 names x 2 planes would score two root causes 58 times. Each row states the counts it
+    measured and names the diverging members, and the split is by CAUSE - the CORE accept/refuse set is what
+    `CORE_VARIABLE_TYPE_NAMES` decides, the `NON_INPUT` class is the missing `cannot be non-input type` rule
+    (no such string in the crate), and the METADATA set belongs to the metadata name universe. Without the
+    split, a fix to one of them could never flip the others, and the row that stays open says nothing about
+    which gap it is.
+    """
+    if not PR_UNIVERSE.exists():
+        return [{"key": "universe|capture-missing", "state": "CEILING",
+                 "note": "`legs-universe.txt` is not in the tree, so the closed name list the core fix rests on "
+                         "was never re-measured two-sided and no row in this family is decidable",
+                 "reference": "—", "port": "—",
+                 "anchor": "rust/parity/permissions/2026-12-06/capture-universe-legs.sh"}]
+    rel = PR_UNIVERSE.relative_to(REPO)
+    legs, schema = {}, {}
+    for line in PR_UNIVERSE.read_text(encoding="utf8", errors="replace").splitlines():
+        m = UNIVERSE_LEG.match(line.strip())
+        if m:
+            legs[(m.group(1), m.group(2))] = (m.group(3), m.group(4))
+            continue
+        s = UNIVERSE_SCHEMA.match(line.strip())
+        if s:
+            schema[(s.group(1), s.group(2))] = (s.group(3), s.group(4), s.group(5))
+    if not legs:
+        return [{"key": "universe|capture-missing", "state": "CEILING",
+                 "note": f"`{rel}` exists but carries no `LEG plane= name= ref= port=` lines, so the window "
+                         "captured nothing countable and the name universe is undetermined",
+                 "reference": "—", "port": "—", "anchor": f"{rel}"}]
+
+    def group(plane, ref_classes):
+        agree, broken = [], []
+        for (p, name), (ref, port) in sorted(legs.items()):
+            if p == plane and ref in ref_classes:
+                (agree if ref == port else broken).append((name, ref, port))
+        return agree, broken
+
+    def fmt(items):
+        return ", ".join(f"{n}(ref={r}/port={p})" for n, r, p in items[:8]) + (" ..." if len(items) > 8 else "")
+
+    def types(side, plane):
+        g = schema.get((side, plane))
+        return f"{g[1]} types" if g else "no schema leg"
+
+    rows = []
+    # 1. The core plane's accept/refuse membership - the claim `CORE_VARIABLE_TYPE_NAMES` exists to satisfy.
+    agree, broken = group("graphql", {"ACCEPT", "UNKNOWN"})
+    rows.append({
+        "key": "universe|core-accept-set",
+        "state": "CLOSED" if not broken else "OPEN",
+        "note": (f"all {len(agree) + len(broken)} names the reference core path either accepts or reports "
+                 "unknown are answered the same way by the port, so the closed list in "
+                 "`CORE_VARIABLE_TYPE_NAMES` is the reference's own set and not a narrower one the pins "
+                 "green-locked" if not broken else
+                 f"{len(broken)} of {len(agree) + len(broken)} core-plane names disagree on accept-vs-unknown "
+                 f"with the reference: {fmt(broken)}. The list is a compile-time array, so a name missing from "
+                 "it makes the port refuse a document the reference executes - a regression the pins cannot "
+                 "see when they only assert the port's own behaviour"),
+        "reference": f"core plane {types('ref', 'graphql')}; {len(agree) + len(broken)} names classified",
+        "port": f"core plane {types('port', 'graphql')}; {len(broken)} of them answered differently",
+        "anchor": f"{rel}; rust/crates/server/src/query/entry/graphql.rs (CORE_VARIABLE_TYPE_NAMES)",
+    })
+    # 2. The non-input rule: a name that IS declared but is not an input type. Both planes, one cause.
+    ni = {}
+    for plane in ("graphql", "metadata"):
+        ni[plane] = group(plane, {"NON_INPUT"})
+    tot_ni = len(ni["graphql"][1]) + len(ni["metadata"][1])
+    rows.append({
+        "key": "universe|noninput-rule",
+        "state": "CEILING" if tot_ni == 0 else "OPEN",
+        "note": ("no leg reached the NON_INPUT class on either side, so this artifact cannot decide the rule"
+                 if tot_ni == 0 else
+                 f"{tot_ni} legs where the reference distinguishes a declared-but-not-input type from an "
+                 f"unknown one and the port does not: core {fmt(ni['graphql'][1])}; metadata "
+                 f"{fmt(ni['metadata'][1])}. The reference emits `Variable \"$x\" cannot be non-input type "
+                 "\"T\".`; that sentence and the rule name `VariablesAreInputTypes` are both absent from the "
+                 "crate, so the port collapses the class into `Unknown type` or accepts the declaration. Routed "
+                 "in ROUTED-findings.md item 1 - a separate rule site from the core name list above"),
+        "reference": "declared non-input names answer `cannot be non-input type`",
+        "port": f"{tot_ni} names answered as unknown or accepted instead",
+        "anchor": f"{rel}; rust/parity/permissions/2026-12-06/ROUTED-findings.md",
+    })
+    # 3. The metadata plane's accept/refuse membership - a different name universe, a different owner.
+    ma, mb = group("metadata", {"ACCEPT", "UNKNOWN"})
+    rows.append({
+        "key": "universe|metadata-accept-set",
+        "state": "CLOSED" if not mb else "OPEN",
+        "note": (f"all {len(ma) + len(mb)} accept-or-unknown names agree on the metadata plane" if not mb else
+                 f"{len(mb)} of {len(ma) + len(mb)} metadata-plane names disagree on accept-vs-unknown: "
+                 f"{fmt(mb)}. This is not the core fix - the metadata plane resolves names through the "
+                 f"metadata schema, whose type set differs from the reference's ({types('ref', 'metadata')} vs "
+                 f"{types('port', 'metadata')} here), so the gap belongs to the metadata name universe, not to "
+                 "CORE_VARIABLE_TYPE_NAMES"),
+        "reference": f"metadata plane {types('ref', 'metadata')}; {len(ma) + len(mb)} names classified",
+        "port": f"metadata plane {types('port', 'metadata')}; {len(mb)} of them answered differently",
+        "anchor": f"{rel}; rust/crates/server/src/metadata/api/selection.rs",
     })
     return rows
 

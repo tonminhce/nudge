@@ -1,62 +1,83 @@
 {
  "data": {
   "__type": {
-   "name": "McpServer",
-   "kind": "OBJECT",
    "fields": [
     {
-     "name": "applicationId",
-     "type": null
-    },
-    {
-     "name": "connectionProviderId",
-     "type": null
-    },
-    {
-     "name": "createdAt",
-     "type": null
-    },
-    {
+     "isDeprecated": false,
      "name": "id",
      "type": null
     },
     {
-     "name": "isActive",
-     "type": null
-    },
-    {
-     "name": "label",
-     "type": null
-    },
-    {
+     "isDeprecated": false,
      "name": "name",
      "type": null
     },
     {
+     "isDeprecated": false,
+     "name": "label",
+     "type": null
+    },
+    {
+     "isDeprecated": false,
+     "name": "url",
+     "type": null
+    },
+    {
+     "isDeprecated": false,
+     "name": "connectionProviderId",
+     "type": null
+    },
+    {
+     "isDeprecated": false,
      "name": "signInScope",
      "type": null
     },
     {
+     "isDeprecated": false,
+     "name": "isActive",
+     "type": null
+    },
+    {
+     "isDeprecated": false,
      "name": "tools",
-     "type": null
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "LIST",
+       "name": null
+      }
+     }
     },
     {
-     "name": "toolsSyncError",
-     "type": null
-    },
-    {
+     "isDeprecated": false,
      "name": "toolsSyncedAt",
      "type": null
     },
     {
-     "name": "updatedAt",
+     "isDeprecated": false,
+     "name": "toolsSyncError",
      "type": null
     },
     {
-     "name": "url",
+     "isDeprecated": false,
+     "name": "applicationId",
+     "type": null
+    },
+    {
+     "isDeprecated": false,
+     "name": "createdAt",
+     "type": null
+    },
+    {
+     "isDeprecated": false,
+     "name": "updatedAt",
      "type": null
     }
-   ]
+   ],
+   "inputFields": null,
+   "kind": "OBJECT",
+   "name": "McpServer"
   }
  }
 }
