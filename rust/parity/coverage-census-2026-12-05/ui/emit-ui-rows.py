@@ -498,57 +498,75 @@ def main():
     settle = Counter()
     readies = Counter()
     unstamped = 0
+    waits = Counter()
+    wait_named = 0
+    wait_total = 0
+    poll_applied = 0
     for run in (PRIMARY, CONTROL):
         stat = status if run == PRIMARY else cstat
         for scen in SCEN:
             sides = (stat.get(scen) or {}).get("sides") or {}
             for side in ("reference", "nudge"):
-                cap = ((load(run / f"{scen}-{side}.json") or {}).get("capture")) or {}
+                art = load(run / f"{scen}-{side}.json") or {}
+                cap = art.get("capture") or {}
                 stamped = (sides.get(side) or {})
                 ms = stamped.get("settleMs", cap.get("settleMs"))
                 if ms is not None:
                     settle[ms] += 1
                 else:
                     unstamped += 1
-                ready = stamped.get("ready") or (load(run / f"{scen}-{side}.json") or {}).get("ready")
+                ready = stamped.get("ready") or art.get("ready")
                 readies[ready or "unstamped"] += 1
+                # A side without the stamp has an UNKNOWN wait budget, so it counts toward the shortfall rather
+                # than reading as stamped: the row may only close on what the artifact itself says. A side with no
+                # artifact at all is not an unstamped capture - the control run only holds `objects` - so it is
+                # excluded instead of making the closing condition unmeetable.
+                if art:
+                    wait_total += 1
+                    aw = art.get("appliedWaits") or {}
+                    if (aw.get("postNavigationSettleMs") is not None
+                            and aw.get("readyPollCeilingMs") is not None):
+                        wait_named += 1
+                        waits[f"{aw['postNavigationSettleMs']}/{aw['readyPollCeilingMs']}"] += 1
+                        if aw.get("readyPollApplied"):
+                            poll_applied += 1
+    wait_closed = wait_total > 0 and wait_named == wait_total
     rows.append(dict(
-        key="tier|settle-stamp", state="OPEN-EVIDENCE",
+        key="tier|settle-stamp", state="CLOSED" if wait_closed else "OPEN-EVIDENCE",
         note="one of the four candidate causes for the non-determinism - a missing wait for the app to settle - "
              "is a live knob that has never been turned. `toast` declares `settleMs: 250` "
-             "(rust/tools/ui-parity-scenarios.mjs:183) and it is inert: runScenario calls captureSurface with "
-             "`settleMs: options.settleMs ?? 900` (:349) and the parseArgs block (:383-390) declares no "
+             "(rust/tools/ui-parity-scenarios.mjs:188) and it is inert: runScenario calls captureSurface with "
+             "`settleMs: options.settleMs ?? 900` (:354) and the parseArgs block (:393-400) declares no "
              "`settleMs` option, so neither the scenario table nor the CLI can set it. Measured across the two "
              "tracked runs: " + ", ".join(f"{k} ms x{v}" for k, v in settle.most_common())
              + (" - every capture in the family used the same applied settle."
                 if len(settle) == 1 else
                 f" - {len(settle)} distinct applied settles, so the family was not captured under one wait.")
-               + " That reading is not the whole wait budget and this row does not claim it is: the source "
-                 "settles a fixed 1200 ms per surface before capturing "
-                 "(:330, a source constant - the artifact cannot show it, which is the gap this row holds open) "
-                 "and polls `scenario.ready` for up to 30 s when a scenario declares one (:332-335), so a "
-                 "capture sits behind its applied settle plus at least 1200 ms of waiting. No verdict above is shown to be corrupted by the inert "
-               "field (the toast geometry is pinned by pausing the animations at currentTime 1500 rather than by "
-               "the settle, and the reference re-mounts its body between 400 and 700 ms after a reload so the "
-               "wait clears it). What the artifacts could not show was the wait itself: neither the applied "
-               "settle nor the readiness outcome reached `surface-status.json`, so a row could only quote the "
-               "source constant. The instrument stamps both now - measure-ui-parity.sh writes `settleMs` and "
-               "`ready` per side next to `bodyNodes`/`headNodes`, proven offline by re-deriving the status from "
-               "the tracked captures (the keys appear with their real readings: "
-               + ", ".join(f"{k} ms x{v}" for k, v in settle.most_common())
-               + "; ready " + ", ".join(f"{k} x{v}" for k, v in readies.most_common()) + "). The two waits it "
-               "still cannot show are the unconditional 1200 ms pre-settle and the 30 s readiness ceiling, which "
-               "live in the shared `ui-parity-scenarios.mjs` and need an ownership ruling before they can be "
-               "stamped, and the 2026-12-05 captures report the body/head census as `null` because they predate "
-               "those fields. The row therefore stays OPEN-EVIDENCE: it closes when a capture produced by the "
-               "stamped instrument shows the wait that carried it",
-        reference="toast declares settleMs 250; every artifact stamps "
-                  + str(settle.most_common(1)[0][0] if settle else "unset"),
+               + " That reading is not the whole wait budget: the source also settles a fixed 1200 ms per "
+                 "surface before capturing (:335) and polls `scenario.ready` for up to 30 s when a scenario "
+                 "declares one (:337-340). Both waits are now NAMED constants (:13-14, the literals unchanged) "
+                 "and stamped into every capture as `appliedWaits.postNavigationSettleMs`, "
+                 "`appliedWaits.readyPollCeilingMs` and `appliedWaits.readyPollApplied` (:363-367) before "
+                 "saveCapture (:369), so the artifact states the wait that carried the reading instead of the "
+                 "row quoting source. Measured on the tracked artifacts: "
+                 + (f"{wait_named}/{wait_total} sides name both waits, {poll_applied} of them declaring a "
+                    f"readiness poll; applied pairs "
+                    + ", ".join(f"{k} x{v}" for k, v in waits.most_common())
+                    if waits else f"0/{wait_total} sides carry an `appliedWaits` stamp")
+                 + "; ready " + ", ".join(f"{k} x{v}" for k, v in readies.most_common())
+                 + ". The state follows the artifact, not the source: it closes when every side of the family "
+                   "names both waits and stays open while any side predates the stamp, because a capture whose "
+                   "wait budget is unknown cannot support the verdicts taken from it. The 2026-12-05 captures "
+                   "also report the body/head census as `null` because they predate those fields.",
+        reference="toast declares settleMs 250; every artifact stamps settle "
+                  + str(settle.most_common(1)[0][0] if settle else "unset")
+                  + f"; appliedWaits named on {wait_named}/{wait_total} sides",
         port=f"{sum(settle.values())} side-stamps, {len(settle)} distinct settle value(s), "
              f"{len(readies)} readiness outcome(s)"
-             + (f", {unstamped} with no settle stamp" if unstamped else ""),
+             + (f", {unstamped} with no settle stamp" if unstamped else "")
+             + f", waits {', '.join(f'{k} x{v}' for k, v in waits.most_common()) or 'UNSTAMPED'}",
         anchor="rust/tools/measure-ui-parity.sh:410-416; "
-               "rust/tools/ui-parity-scenarios.mjs:183,330,332-335,349,383-390"))
+               "rust/tools/ui-parity-scenarios.mjs:13-14,188,335,337-340,354,363-367,369,393-400"))
 
     for r in rows:
         r["id"] = rid(r["key"])

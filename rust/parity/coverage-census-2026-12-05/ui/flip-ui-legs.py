@@ -70,8 +70,14 @@ def main():
     welcome_ref = root / f"rust/parity/ui-tier/{TIER}/welcome-reference.json"
     welcome_port = root / f"rust/parity/ui-tier/{TIER}/welcome-nudge.json"
     pstat = root / f"rust/parity/ui-tier/{TIER}/surface-status.json"
+    # Every capture the settle-stamp leg reads. The control run only holds `objects`, so the list comes from what
+    # exists rather than from the scenario table - a missing file is not an unstamped capture.
+    caps = [p for p in (root / f"rust/parity/ui-tier/{run}/{scen}-{side}.json"
+                        for run in (TIER, CTRL)
+                        for scen in ("objects", "password", "signin", "toast", "welcome")
+                        for side in ("reference", "nudge")) if p.exists()]
     pristine = {p: p.read_text(encoding="utf8") for p in
-                (ctrl_diff, prim_diff, pstat, scope, welcome_ref, welcome_port)}
+                (ctrl_diff, prim_diff, pstat, scope, welcome_ref, welcome_port, *caps)}
     results = []
 
     def expect(label, row_id, want, contains=""):
@@ -128,6 +134,27 @@ def main():
     #     a different applied settle has to change what the evidence row says.
     patch(pstat, lambda d: d["objects"]["sides"]["nudge"].update(ready="TIMEOUT", settleMs=1500))
     expect("wait stamp consumed", "UI-26", "OPEN-EVIDENCE", "TIMEOUT x1")
+
+    # 5c-5f. the wait stamp is what the row is judged on, and it is judged three ways: absent must NOT read as
+    #        closed, present must name the pair, and a flipped applied wait must reappear in the row BY NAME so
+    #        the leg cannot be quoting the instrument's source constant instead of the artifact. `expect()`
+    #        restores the pristine artifacts after every read, so each stamping has to be re-applied in the same
+    #        pass as the leg it is testing.
+    expect("no wait stamp in artifacts", "UI-26", "OPEN-EVIDENCE", "carry an `appliedWaits` stamp")
+
+    def stamp_all(settle_val):
+        for p in caps:
+            patch(p, lambda d: d.update(appliedWaits={
+                "postNavigationSettleMs": settle_val, "readyPollCeilingMs": 30000,
+                "readyPollApplied": d.get("ready") not in (None, "not-required")}))
+
+    stamp_all(1200)
+    expect(f"every side names both waits ({len(caps)} caps)", "UI-26", "CLOSED", f"1200/30000 x{len(caps)}")
+    stamp_all(7777)
+    expect("flipped applied wait repeats by name", "UI-26", "CLOSED", f"7777/30000 x{len(caps)}")
+    stamp_all(1200)
+    patch(caps[0], lambda d: d.pop("appliedWaits"))
+    expect("one stamp removed re-opens", "UI-26", "OPEN-EVIDENCE", f"{len(caps) - 1}/{len(caps)} sides")
 
     # 6. the fingerprint pin: each half of the new field must be required.
     harness = root / "rust/tools/ui-parity-harness.mjs"
