@@ -360,3 +360,186 @@ the measured pair is `["Cannot query field \"findManyPeople\" on type \"Query\".
 I stopped editing that file rather than race it. The other five pins are green on
 `303cf919973e`; on the current tree content the count is 5 passed / 1 failed, and the failure is that
 stale expectation alone.
+
+## 13:35Z - the window opened, the chain ran, and the pin's premise was the wrong model
+
+**BM043 closed green**, so the window was real: `harness leg rc=0 passed=3692 failed=0 db_state=reachable
+db_loss_lines=0`, `GATE_DONE` at 13:35:03Z. `verify-fix.sh` opened five seconds later and completed:
+
+```
+BUILD_RC=0 BINARY_CONTAINS_FIX=yes BOOT_RC=0 CAPTURE_RC=0 DONE_MARKERS=2
+SUMMARIZE EQUAL=27 DIFF=2   SHAPES DATAEQUAL=7 DATADIFF=6
+BASE RC=101  6 passed / 1 failed (the FAILED=2 reading was the summary line, now anchored)
+FLIP_CORE_SUPPRESS / FLIP_CORE_BLIND / FLIP_META_SUPPRESS / FLIP_META_LOCATION: RC=101, sha_match=yes, red_expected=yes
+UNCOMMITTED_WORK_INTACT=yes
+EMIT rows=116 CLOSED=76 OPEN=5 OPEN-PLANE=0 CEILING=34 | GRAMMAR inside_rows=116 bad_state=0 bad_cells=0 dups=0
+```
+
+Every flip bit and the sha guard proved the uncommitted work survived all four. The polarity fix was
+necessary: the old `|_: &str| false` leg against `is_known_type` could only ever add errors.
+
+**The remaining red is a wrong assertion, not a product defect.** Probing the live reference
+(`probe-universe-scope.py`, queries only, unserved root, both planes, both sides, 37 lines banked in
+`universe-scope-probe.txt`):
+
+| declared type | ref `/graphql` | port `/graphql` before the change |
+| --- | --- | --- |
+| `String`, `Int`, `Float`, `Boolean` | known | known |
+| `ID` | **`Unknown type "ID".`** | accepted |
+| `JSONObject`, `PageInfo`, `PersonFilterInput`, `FilterIs`, `WorkspaceMember` | **`Unknown type`** | accepted |
+
+Four of the eight legs diverged and the port was the permissive side, because the universe came from
+`schema_type_specs(schema)` - every workspace object and filter type. The reference's core path validates
+against those four builtin names only, and `ID` is not among them, which is why the list is written out
+instead of derived. `core_type_names` is deleted, `CORE_VARIABLE_TYPE_NAMES` replaces it, the parameter it
+fed is `_schema`, and `cargo check -j 1 -p nudge-server --lib` finished clean in 1m04s with no warnings.
+The pin is renamed `the_core_plane_names_a_workspace_input_type_as_unknown` and a second pin
+`the_core_variable_universe_is_the_measured_builtin_names_and_not_id` carries both directions - `String`
+silent, `ID` named - because it is the only leg a blind (`nothing is known`) flip can bite.
+
+## Three divergences this block measured but does not own (route, do not absorb)
+
+1. **The port declares neither `WorkspaceNameAndId` nor `WorkspaceUrls` on the metadata plane.** The reference
+   answers `Variable "$x" cannot be non-input type "WorkspaceNameAndId".` (it knows the type); the port answers
+   `Unknown type "WorkspaceNameAndId". Did you mean "WorkspaceMember", "WorkspaceAiStats", ...`. Those names
+   exist in this repo only inside `routes/rest_app/assets/twenty-client-sdk-metadata.mjs` (6316/6388/6395) and
+   in `UI_PARITY.md` prose - zero declarations in `rust/crates/**/*.rs`. So `PR-106` changes direction: the
+   port is missing types, and the suggestion suffix is only the symptom. This is the CC-19..CC-22
+   missing-object-type cluster (meta-converge), not a wording row.
+2. **The port has no `VariablesAreInputTypes` rule at all.** `grep -rn 'cannot be non-input' rust/crates`
+   returns nothing, yet the reference emits that message on both planes for every non-input variable type it
+   knows - which is why those frames read 3 errors against the port's 2 (`487` vs `324`, `490` vs `570`,
+   `485` vs `324`). A whole missing rule, larger than this block.
+3. **Filter shape on a served core root.** For
+   `query Q($x: String) { people(filter: {name: {eq: "z"}}) { edges { node { id } } } }` the reference refuses
+   with `Sub field "eq" not found for composite type: FULL_NAME. Available sub fields: firstName, lastName.`,
+   while the port accepts the filter and reports only the unused variable. Belongs to the filter tier.
+
+## Instrument and concurrency notes
+
+- `legs-pr-frames.txt` prints `side=ref/metadata` with a slash where every other artifact prints `side=ref-core`.
+  Anything pairing on the `ref-`/`port-` prefix reads those 8 frames as absent - my first parse reported
+  `ref=0 port=0` for that file for exactly that reason.
+- A peer session is live in this worktree: `metadata/api/graphql.rs` was written at 20:27 and again at 20:38,
+  and `query/entry/graphql.rs` changed under my first edit, leaving calls to the function I had just deleted
+  (a non-compiling tree). I completed my own edit instead of reverting theirs, snapshotted both files to
+  `/tmp/pr-lane/peer-{core,metadata}.snap`, and `cargo check` proves the result compiles. Single ownership of
+  `query/entry/graphql.rs` still needs the coordinator's ruling.
+
+# 13:55Z - the core-plane universe, measured in both directions
+
+## What the reference's core path actually accepts
+
+Every name its own `__schema` declares was posted on `/graphql` as
+`query Q($x: <T>) { definitelyNotARoot { id } }` (non-routable root, so nothing can be written):
+13 scalars, 23 enums, 6 input objects, 6 objects, plus the roots and `__Type` - 45 names, artifacts
+`ref-builtin-universe.txt`, `ref-declared-types-universe.txt`, `enum-probe` output below.
+
+| verdict on the reference core path | names |
+| --- | --- |
+| accepted (no unknown-type error) | `Boolean` `DateTime` `FilterIs` `Float` `Int` `JSON` `String` `UUID` `WorkflowRunStatusEnum` `__DirectiveLocation` `__TypeKind` |
+| `Unknown type "<T>".` | `ID` `BigFloat` `BigInt` `Cursor` `ConnectionCursor` `Position` `TSVector` `Upload` `Time` `Decimal` `JSONObject` `Person` `PersonFilterInput` `CompanyFilterInput` `PersonCreateInput` `PageInfo` `WorkspaceMember` `Actor` `Address` `ActorContextInput` `ActorCreateInput` `ActorFilterInput` `OrderByDirection` `ActorSourceEnum` `TaskStatusEnum` + 14 more declared enums |
+| `Variable "$x" cannot be non-input type "<T>".` | `Query` `Mutation` `__Type` |
+
+The accepted set is **not** the declared set and **not** the builtin four: the core path declares an `ID`
+scalar and a `Cursor` scalar and reports both unknown, while `FilterIs`, `WorkflowRunStatusEnum`, `UUID`,
+`JSON` and `DateTime` pass. So the two earlier models of this rule were both wrong:
+
+- `schema_type_specs` (~2,000 metadata names) accepts everything the reference rejects - measured as HTTP
+  legs for `ID`, `PageInfo`, `PersonFilterInput`, `WorkspaceMember` in `universe-scope-probe.txt`;
+- the four-builtin const rejects everything the reference accepts beyond the builtins - measured below.
+
+## The four-builtin const was a regression, and one of my own pins green-locked it
+
+`probe-universe-both-sides.py` (58 legs, both planes, both sides, port on :3112 running the const build,
+`universe2.txt`): **44 AGREE / 14 DIVERGE**. On the core plane the const produced 8 divergences in the new
+direction - `UUID`, `JSON`, `DateTime`, `FilterIs`, `WorkflowRunStatusEnum` reported `Unknown type` where the
+reference accepts them, and `Query`, `Mutation`, `__Type` reported unknown where the reference reports the
+non-input rule. Worse, `the_core_plane_names_a_workspace_input_type_as_unknown` asserted
+`Unknown type "FilterIs".` - the port's own behaviour, not the reference's - so it passed while encoding the
+bug. That is the failure mode this block keeps hitting: a green pin whose expectation was written from the
+port rather than from a two-sided artifact.
+
+## The fix as it now stands
+
+`CORE_VARIABLE_TYPE_NAMES` is the 11 measured accepted names, and the pins assert **both directions** so the
+list cannot drift wide or narrow again: every accepted name must produce no unknown-type error, and 15
+measured rejected names must produce `Unknown type "<name>".`. `FilterIs` moved from the reject side to the
+accept side, and the workspace-input pin now uses `PersonFilterInput`, which the reference does reject.
+The metadata plane is untouched: `super::selection::known_type` is meta-converge's predicate and its
+divergences are theirs (below).
+
+Post-fix core-plane expectation is 3 divergences (`Query`/`Mutation`/`__Type`), all one family - the missing
+non-input rule. **That is a prediction; `probe-universe-both-sides.py` re-run against the new binary is what
+will decide it**, and until it prints, no row in this family reads CLOSED.
+
+## The metadata plane's separate answer (`universe2.txt`, 9 divergences)
+
+- the port's `known_type` rejects four scalars the reference accepts there: `JSONObject`, `BigInt`,
+  `ConnectionCursor`, `Upload`; the port declares `Timestamp` and `Void`, which the reference does not. This
+  is the CC-19..CC-22 missing-type cluster, routed to meta-converge with the leg list.
+- `PageInfo`, `WorkspaceMember`, `__Type` are known-but-non-input on the reference and simply accepted by the
+  port; `Query`, `Mutation` are known-non-input there and unknown here. All five are the
+  `VariablesAreInputTypes` gap: the sentence `cannot be non-input type` appears 0 times in `rust/crates`, so
+  the port has no such rule at all. Routed to the validation-order block (PR-14/PR-15 family).
+
+## Suggestion text is a different algorithm, not a different pool
+
+The reference's core-plane suggestions are `BigFloat -> "Float"`, `BigInt -> "Int"`, `Person -> "JSON"`,
+`Position -> "Mutation"`, and bare for `JSONObject`, `Time`, `Decimal`, `PageInfo`, `PersonFilterInput`,
+`WorkspaceNameAndId`, `WorkspaceUrls`. The port's `did_you_mean` uses `len*2/5 + 1`; the reference's pattern
+fits graphql-js's `suggestList` weight `option.len*0.8 + word.len*0.2`, which explains the two legs the
+port's formula gets backwards - `Person`/`JSON` distance 4 vs threshold 4.4 (suggests) and
+`JSONObject`/`JSON` distance 4 vs threshold 5.2 measured against the shorter word (no suggestion). That is a
+hypothesis consistent with every leg above, not a verified reading of the reference's source, and it is
+recorded as OPEN-WORDING rather than absorbed here: a suggestion-formula change alters every `did_you_mean`
+leg in the ledger, which is wider than this block's ownership.
+
+## Run #3, before this change (so the numbers above are attributable)
+
+`BASE RC=0 RESULTS=1 FAILED=0 RAN=7` at 13:54:04, then all four flips bit with
+`RESTORED sha_match=yes red_expected=yes` - `FLIP_CORE_SUPPRESS` failed the 3 ordering pins,
+`FLIP_CORE_BLIND` failed the universe pin, `FLIP_META_SUPPRESS` and `FLIP_META_LOCATION` failed theirs -
+`UNCOMMITTED_WORK_INTACT=yes`, `EMIT_RC=0 PR_TALLY rows=116 CLOSED=76 OPEN=5 OPEN-PLANE=0 CEILING=34`,
+`GRAMMAR_RC=0 inside_rows=116 bad_state=0 bad_cells=0 dups=0`. Note what that green BASE means now: it was
+green against the const this section rejects, so those pin verdicts describe the old list, not the fix. Run
+#4 re-measures BASE, the flips and the captures against the 11-name universe.
+
+## 14:10Z - the universe finding is now a counted row family, and the published rows stay un-rendered
+
+`emit-permission-rows.py` gained `universe_legs()` (wired after `rls_reflection_legs`) reading
+`2026-12-06/legs-universe.txt`, so the closed name list is re-measured by the instrument instead of only by
+pins that assert the port's own output. Three rows, split by CAUSE so one fix cannot silently close another:
+`universe|core-accept-set` (PR-119, what `CORE_VARIABLE_TYPE_NAMES` decides), `universe|noninput-rule`
+(PR-120, the missing `VariablesAreInputTypes` rule, both planes), `universe|metadata-accept-set` (PR-121, the
+metadata name universe). Aggregated rather than one row per name for the reason `frame_plane_legs` gives: 29
+names x 2 planes would score two root causes 58 times.
+
+Measured on the pre-fix two-sided pass, which is the artifact now tracked (header-stamped PRE-FIX):
+`PR-119 OPEN 5 of 26` - the reference core path accepts `DateTime FilterIs JSON UUID WorkflowRunStatusEnum`
+and the port reports them unknown; `PR-120 OPEN 8 legs` - core `Mutation Query __Type` plus metadata
+`Mutation Query` answer unknown where the reference says non-input, and metadata `PageInfo WorkspaceMember
+__Type` are accepted where the reference refuses; `PR-121 OPEN 4 of 24` - metadata `BigInt ConnectionCursor
+JSONObject Upload`. Grammar on that render: `inside_rows=119 bad_state=0 bad_cells=0 dups=0`,
+`WIDTHS=[8]` (six cells), `LEDGER_GRAMMAR_TOTAL violations=0` against `rust/UI_PARITY.md`.
+
+What is deliberately NOT done: `ledger-rows.md` was not re-rendered from this pass. This run is offline, and
+an offline pass scores the 31 live-only legs CEILING - publishing it would drop the tier's honest CLOSED count
+to win three rows, the same mistake recorded for the earlier offline preview. The tracked `ledger-rows.md`
+keeps the live reading (114 rows) until a booted port re-measures it; ids PR-119..121 are allocated now so the
+keys stay stable across that pass.
+
+Attribution check, because this worktree has been shared before: `/tmp/flip-*.txt` and `/tmp/fo-retire-flip.py`
+written minutes ago belong to the FO retirement lane (`selection.rs`), not here. `pgrep -x cargo` shows one
+process (5890, the gate's own `cargo test --workspace`, parent 4878) and no `rustc`, no foreign flip driver.
+Both modified `.rs` files are this lane's: the `metadata/api/graphql.rs` hunk changes an `assert_eq!` against
+`error_locations`, which returns `Value` (graphql.rs:2076), so the previous `vec![(1, N)]` form could not
+compile - it is a compile fix from the `FLIP_META_LOCATION` work, not a peer edit.
+
+Hazard recorded for whoever runs next: `verify-fix.sh` flips and byte-restores
+`rust/crates/server/src/metadata/api/graphql.rs` (lines 173, 179). Any session editing that file while run #5
+is in its flip legs has its edit reverted by the restore; `UNCOMMITTED_WORK_INTACT` prints NO afterwards,
+which reports the damage rather than preventing it.
+
+Run #5 (pid 5557) is still in its wait predicate at 14:10Z - `HARNESS=4878,5891 GATE=3924,4873`, log 5 lines,
+no BASE marker - so batch BM's harness leg is live and this lane is correctly not building against it.
