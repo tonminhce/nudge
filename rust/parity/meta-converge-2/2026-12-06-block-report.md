@@ -208,11 +208,11 @@ restart, which kills the in-flight batch's containers, so it is the coordinator'
 ## 2026-12-06 (bb) - CC-31 closed including its order half, CC-28 six-for-six, CC-3 closed, CC-27 residue counted
 
 **Supersedes the environment paragraph at the end of the previous section: the Docker daemon is back.**
-`infra-db-1` :5432, `infra-redis-1` :6379 and `twenty-ref` :3001 all answer again, and a canonical harness
-leg is live on the fleet right now (`pgrep -f 'test-workspac[e].sh'` non-empty). So every reference half
-quoted below was captured against a live reference with a token I minted myself, and the legs under
-`metadata::api::selection` were run as filtered non-db tests only - no `test-workspace.sh`, no
-`cargo test -p nudge-server` db_test, `-j 1` into `CARGO_TARGET_DIR=/tmp/nudge-target-meta-converge`.
+`infra-db-1` :5432, `infra-redis-1` :6379 and `twenty-ref` :3001 all answer again. A canonical harness leg was
+live while this pass ran (`pgrep -f 'test-workspac[e].sh'` non-empty at the time; empty again by the time this
+was committed), so the legs below were run as filtered non-db tests only - no `test-workspace.sh`, no
+`cargo test -p nudge-server` db_test, `-j 1` into `CARGO_TARGET_DIR=/tmp/nudge-target-meta-converge`. Every
+reference half was captured against the live reference with a token I minted myself.
 
 ### CC-31 - CLOSED, both halves
 
@@ -304,7 +304,7 @@ mechanical table edit and the three closures above were the ordered items.
 
 ### Two rows filed, and a premise the census had backwards
 
-`rust/parity/meta-converge-2/2026-12-06-rows.md`: **FO-17 CLOSED** (union member order, the CC-31 order half)
+`rust/parity/meta-converge-2/2026-12-06-rows.md`: **FO-19 CLOSED** (union member order, the CC-31 order half). Filed as FO-19, not FO-17: `origin/main` already has an FO-17 belonging to the coverage-census lane, and my first copy of the id range was read from a worktree ledger that was behind main
 and **FO-18 OPEN** (the field-order instrument cannot score `possibleTypes`:
 `capture-field-order.py:32`/`:40` select only `fields`/`inputFields`, and
 `emit-field-order-rows.py:167` buckets only `OBJECT,fields` and `INPUT_OBJECT,inputFields`). That is why the

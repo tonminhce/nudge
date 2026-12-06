@@ -2081,14 +2081,22 @@ declaration order rather than an alphabetical list renamed.
 | order-possible-types | swap the first two `PageLayoutWidgetPosition` member blocks | `rc=101`, `0 passed; 1 failed; 2770 filtered out`, equality leg |
 | order-registry-names | swap the two `CommandMenuItemPayload` blocks | `rc=101`, 1 test, registry pin `selection.rs:19370:9` |
 | order-possible-types-2 | same swap, read by the answer-side pin | `rc=101`, 1 test, `selection.rs:19532:13` |
-| anti-sort (D) | `names.sort_unstable()` added inside `union_member_types` | `rc=101`, 1 test at `:19536` on the flipped tree - the equality leg, which is what makes the class covered |
+| anti-sort (D) | `names.sort_unstable()` added inside `union_member_types` | `rc=101`, 1 test, panicking on the equality message at `:19536` **as counted on the flipped tree** - the insertion is above the tests module, so the same assert is `:19532:13` on the committed tree. It is the equality leg, not the anti-sort one, which is what makes the class covered |
 | expectation-alphabetized (E) | registry block AND expectation alphabetized together, so `served == declared` holds | `rc=101`, 1 test, `left != right` on the expectation leg only (`:19538` restored-tree) |
 | base | snapshot restored (`same=yes`) on both suites | `2 passed; 0 failed; 2769 filtered out` |
 
 Suite 2 initially read `rc=101` on all three legs with **no `test result:` line** - that was a compile error
 of mine (`E0277: can't compare &[&str] with [&str]` from comparing `&&[&str]` to `&[&str]`), not three flips
 biting, so the suite was rebuilt with a `PRECOMPILE|rc=0` gate and a `ran=<n>` marker on every leg. Both
-suites are now `/tmp/mc-cc31o-flips.sh` and `/tmp/mc-cc31o-flips2.sh`.
+suites are `cc31-28-2026-12-06/flip-logs/suite-1-order-flips.sh` and
+`suite-2-anti-sort-and-expectation.sh` (copied in beside the logs; they had been `/tmp/mc-cc31o-flips{,2}.sh`).
+
+**Correction to the message of `66689d8c`, which is already pushed and will not be amended**: it describes the
+suite as "removed union, removed member, added member, swapped order, alphabetized registry, alphabetized both".
+That list is wrong - it is a recollection of the CC-23-era membership flips, not this suite. What actually ran is
+the table above: three order swaps read by two pins, the in-function sort (D), and the registry-plus-expectation
+alphabetization (E). The count legs (union/member removal) belong to the earlier pin and are cited in §(y)/§(aa);
+they were not re-run for this commit, so this commit's evidence is the five order legs plus two green bases.
 
 ### CC-28 closes six-for-six, and the `__Field` "7" was wrong
 

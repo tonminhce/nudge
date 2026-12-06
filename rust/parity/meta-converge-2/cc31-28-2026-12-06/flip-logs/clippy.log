@@ -1,0 +1,4 @@
+# source: /tmp/mc-cc31o-clippy.log  (verdict-bearing lines only)
+# leg: no product edit - clippy -D warnings over the crate
+# expected: rc=0, 0 error lines
+

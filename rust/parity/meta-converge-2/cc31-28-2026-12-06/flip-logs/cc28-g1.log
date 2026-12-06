@@ -1,0 +1,8 @@
+# source: /tmp/mc-cc28f-g1.log  (verdict-bearing lines only)
+# leg: a spec-meta name removed from the per-type resolution list
+# expected: 0 passed; 1 failed; 2770 filtered out
+
+thread 'metadata::api::selection::tests::every_spec_meta_type_resolves_as_an_object_and_answers_its_own_field_list' (58747585) panicked at crates/server/src/metadata/api/selection.rs:19586:13:
+assertion `left == right` failed: __Schema resolves as the OBJECT the reference gives it
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2770 filtered out; finished in 0.00s
+error: test failed, to rerun pass `-p nudge-server --lib`

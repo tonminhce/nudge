@@ -1,0 +1,4 @@
+# source: /tmp/mc-cc31o2-compile.log  (verdict-bearing lines only)
+# leg: cargo test --no-run before any flip, so a compile error cannot read as a bite
+# expected: rc=0
+
