@@ -36,6 +36,41 @@ The coordinator picks one; the anchors do not change.
 | WF-21 | OPEN | the port has no MCP auth tier. The reference resolves a connected account and its token before each call, retries once on a 401 with a refreshed token, and sends `Authorization: Bearer`; with no account it refuses with `Connect an account for the <label> MCP server before using its tools.` The port sends only `accept` and `mcp-session-id`, that message has **0** matches in `rust/crates/server/src`, `connected_account` appears **0** times in `mcp_client.rs`, and every `connected_account` hit under `workflow/` belongs to the calendar tier. | `ref-source/wf-mcp-server-client.service.js:68-70` account resolve, `:84-105` 401 refresh retry (predicate `isUnauthorizedError` `:38`), `:120-122` Bearer header; refusal text `ref-source/wf-mcp-server-tool-call.service.js:66-73` | `rust/crates/server/src/workflow/actions/mcp_client.rs:368-382` (header build, `accept` `:377`, `mcp-session-id` `:382`), calendar-only accounts `workflow/actions/live.rs:832-951` and `workflow/actions/exec.rs:2310-2584` | `rust/parity/workflow/definitions/mcp-execution-2026-12-06.md` |
 | WF-22 | OPEN | a step run is unmetered on the port. The reference asks a usage-admission service whether the node may run, keyed to resource `WORKFLOW` and operation `WORKFLOW_EXECUTION`, and returns the refusal as the step result ahead of execution; the port's run path consults nothing — `quota` and `credits` both read **0** hits under `rust/crates/server/src/workflow`. The machinery exists elsewhere (`ai/credits.rs` has `QuotaCounter`, `is_workspace_credit_limit`, `build_counters`), it is just not reachable from a workflow step. | `ref-source/wf-workflow-executor.workspace-service.js:293-301` (`getNodeRunRefusal` to `usageQuotaAdmissionService.assertUsageAllowed`) called at `:434`, refusal returned at `:437-440` | `rust/crates/server/src/ai/credits.rs:373,412,578` against a `grep -rn -e quota -e credits` over `rust/crates/server/src/workflow` that returns 0 hits | `rust/parity/workflow/definitions/mcp-execution-2026-12-06.md` |
 
+### WF-17 closed as an executed leg, not a source read — `WF-23..WF-28`
+
+The census row said the Handlebars leg is unobservable (`verdict.json` recorded `verdict=NOT_MEASURED`,
+reason "no dry-run endpoint on either side + reference read-only"). Both halves of that reason are false in a
+way I can now show: the reference's shipped bundle **exports** the resolvers, so the leg was never about the
+dry-run endpoint — it needed the resolvers executed, not the engine run. The instrument is
+`rust/parity/workflow/capture-reference-template-oracle.py` (`docker exec -i twenty-ref node` importing the
+2.61.0 dist bytes, provenance-stamped against `origin/main`: all six modules
+`live_bytes_identical_to_origin_main`) and `rust/parity/workflow/capture-port-template-oracle.py` (the port's
+real `workflow/variable/*.rs` + `workflow/filter.rs` compiled into a throwaway harness crate, source md5s in
+the artifact), over one shared matrix
+`rust/parity/workflow/template-matrix-2026-12-06.json`. `build-template-matrix-sweep.py` regenerates the
+operand sweep inside that matrix (6 types × 20 operand names × 3 value states). The verdict is produced by
+`diff-template-oracles.py`: **463 cases, 796 field checks, 0 unscored, 425 agree, 38 divergent**, and each
+divergence is labelled with a mechanism derived from its own answers, so a family cannot be renamed without
+the artifact changing.
+
+| # | state | measured divergence | reference | port | capture path |
+| --- | --- | --- | --- | --- | --- |
+| WF-23 | CLOSED | the template-variable syntax family is measured equal on both planes, which retires the `NOT_MEASURED` reason: 52 token cases × 7 fields (parse, format, roundtrip, replace, malformed, pattern matches, `isVariableReference`) plus 6 format cases × 2 fields = 376 checks, **divergent=0**, across the bare/spacing/name/empty/nest/malformed/adjacent/fallback groups. The pattern is `/{{[^{}]+}}/g` on both sides, the fallback clause is `default: "…"` with `\\` and `"` escapes on both sides, and the malformed scan (replace-valid-then-look-for-stray-braces) returns the same index/`undefined` answer for all 23 found and all 34 not-found cases. | `twenty-shared/dist/utils` `parseTemplateVariableWithFallback`, `formatTemplateVariableWithFallback`, `replaceTemplateVariables`, `findMalformedTemplateVariable`, `TEMPLATE_VARIABLE_PATTERN` executed inside `twenty-ref` (md5-equal to `origin/main:rust/parity/workflow/ref-source/*`) | `rust/crates/server/src/workflow/variable/template.rs` (md5 `dca8425b61e4cce1925ca7f9b160745b`) and `variable/resolve.rs` (md5 `4d7d3099a9e3546b5f662b3cd26057a9`) compiled from `workflow-tier` head `847a8acc` | `rust/parity/workflow/handlebars/template-family.verdict-2026-12-06.json` |
+| WF-24 | OPEN | the port collapses "the variable resolved to nothing" into JSON `null`, the reference keeps JS `undefined`, and the comparator layer distinguishes them — **28 divergent cases**, the tier's largest real gap. Mechanism `nothing-resolves-to-null` (26) plus its pair-level witness `undefined-in-answer` (O11/O15): `resolveFilterValueAndOperand` answers `{state:"undefined"}` on the reference and `{"value":null}` on the port. Two consequences, both measured rather than asserted: an equality leg inverts (D02 `IS` → ref `false` / port `true`, D18 `IS_NOT` → ref `true` / port `false`) because lodash `isEqual(left, undefined)` is false where Rust `Value` equality matches two nulls; and the emptiness switch fires on legs the reference refuses (D22, and all 15 `S-NUMBER-*-undefined` rows) because the reference switches operand only when the resolved value is `!== null`-false, i.e. literally `null`, never `undefined`. Fix shape: carry defined-ness out of `resolve_input` instead of `unwrap_or_null()` at both call sites and let the equality legs see an absent right operand. | `twenty-server/dist/modules/workflow/workflow-executor/utils/resolve-filter-value-and-operand.util.js` (switch guard on `resolvedValue === null`) and `workflow-actions/filter/utils/evaluate-filter-conditions.util.js` (`evaluateTextAndArrayFilter` uses `lodash.isequal`, `contains` falls through to `String(left).includes(String(right))`) | `rust/crates/server/src/workflow/filter.rs:59` (`resolve_input` → `unwrap_or_null`) and `:81` (`resolved.unwrap_or_null()`), comparator `:189-206`, emptiness map `:63-71`, existing pin comment `:891-903` already names the `!== null` rule | `rust/parity/workflow/handlebars/template-family.verdict-2026-12-06.json` (`mechanisms`) |
+| WF-25 | OPEN | the port's `RAW_JSON` arm accepts operands the reference refuses — **8 divergent cases**, mechanism `operand-accepted-by-port-only`: `IS`, `IS_NOT`, `LESS_THAN_OR_EQUAL`, `GREATER_THAN_OR_EQUAL` each on a defined literal. The reference's `evaluateRawJsonFilter` supports exactly four operands (`CONTAINS`, `DOES_NOT_CONTAIN`, `IS_EMPTY`, `IS_NOT_EMPTY`) and throws `Operand X not supported for raw JSON filter` otherwise; the port answers `false` (or `true` for `IS_NOT`), so a raw-JSON filter the reference rejects as a bad step input silently selects records on the port. Fix shape: narrow the port arm to the same four operands and return the existing `FilterError` for the rest. | `ref-source` read of `twenty-server/dist/.../evaluate-filter-conditions.util.js:46-62` (`evaluateRawJsonFilter` switch + `RAW_JSON` dispatch at `:49-50`) | `rust/crates/server/src/workflow/filter.rs:393-425` (the type→operand table) | `rust/parity/workflow/handlebars/template-family.verdict-2026-12-06.json` (`mechanisms`) |
+| WF-26 | OPEN | the reference supports a date operand the port throws on — **2 divergent cases** with a defined value, mechanism `operand-supported-by-reference-only`: `DATE_TIME` + `IS_RELATIVE`. The reference answers `false` for a non-relative literal (`2026-01-01T00:00:00Z` is not a relative expression, so the parse yields no window and the leg does not match); the port reports an unsupported-operand error, so a step the reference runs returns a failure on the port. This is the only leg in the sweep where the reference is *more* permissive with a defined value, and closing it needs the relative-date parser (`parse-and-evaluate-relative-date-filter.util.js`), not a table entry. | `twenty-server/dist/.../evaluate-filter-conditions.util.js` `evaluateDateFilter` + `utils/parse-and-evaluate-relative-date-filter.util.js` (both `require`d by the captured evaluator) | `rust/crates/server/src/workflow/filter.rs:393-425`; `grep -rn IS_RELATIVE rust/crates/server/src/workflow` returns 0 hits | `rust/parity/workflow/handlebars/template-family.verdict-2026-12-06.json` (`mechanisms`) |
+| WF-27 | CLOSED | the operand vocabulary is measured, not assumed: the reference's `ViewFilterOperand` has **16** members (`IS IS_NOT_NULL IS_NOT LESS_THAN_OR_EQUAL GREATER_THAN_OR_EQUAL IS_BEFORE IS_AFTER CONTAINS DOES_NOT_CONTAIN IS_EMPTY IS_NOT_EMPTY IS_RELATIVE IS_IN_PAST IS_IN_FUTURE IS_TODAY VECTOR_SEARCH`) and the sweep ran all 16 plus the 4 names the enum lacks (`IN NOT_IN BETWEEN END_WITH`) so an un-listed name could not hide. The unsupported-operand contract is **equal** for the three text-shaped types: `TEXT`, `ARRAY` and `BOOLEAN` sweep 60 legs each with **divergent=0**, including identical throw sets (all 14 unsupported names throw on both planes, and the port's message carries the converted operand exactly as the reference's `Operand undefined not supported for this filter type` does). | `twenty-shared/dist/types/ViewFilterOperand.mjs` read out of the container (16 assignments) | `rust/crates/server/src/workflow/filter.rs:393-425` dispatch table, throw path `FilterError` | `rust/parity/workflow/handlebars/template-family.verdict-2026-12-06.json` (`byGroup`) |
+| WF-28 | OPEN | the three capture dirs `WF-18` names hold nothing because **they are not this lane's paths to fill** — re-measured on the current tips: `workflow/run-status`, `mcp-ai/ai-agent`, `mcp-ai/mcp-client` are `0` tracked files on `origin/main` **and** on `feature/workflow-tier` head, and absent from disk, while `workflow/action-types=2`, `workflow/handlebars=3`, `workflow/triggers=5` reproduce the row's numbers exactly. The census cites them from `CITED_DIRS` (`emit-workflow-rows.py:57-58`), which lives under `rust/parity/coverage-census-2026-12-05/` — the census lane's tree, not `rust/parity/workflow/`. So the row is not a missing capture on my side: it is either that emitter dropping the three entries or its lane committing them, and every WF row I have written anchors a path that is tracked. | `rust/parity/coverage-census-2026-12-05/workflow/emit-workflow-rows.py:57-58` (`CITED_DIRS`), `git ls-tree -r --name-only origin/main -- rust/parity/coverage-census-2026-12-05` (36 paths, none in the three dirs) | `git ls-tree` on this lane's head for the same dirs returns 0, and `rust/parity/workflow/handlebars/` carries the WF-17 evidence instead | `rust/parity/coverage-census-2026-12-05/workflow` + `mcp-ai` |
+
+The one-line patch WF-23 needs from the coordinator, since the emitter owns the row text:
+`rust/parity/coverage-census-2026-12-05/workflow/emit-workflow-rows.py:431` reads
+`"CEILING" if hb.get("verdict") == "NOT_MEASURED" else "OPEN"` — an equality artifact would still emit `OPEN`.
+Point it at the counted fields instead (property, not snapshot): read
+`rust/parity/workflow/handlebars/template-family.verdict-2026-12-06.json` and take
+`CLOSED` when `byGroup` is empty of divergences for the `template:*`/`format` groups, `OPEN` naming
+`mechanisms` otherwise. The census `workflow/handlebars/verdict.json` should then be replaced by that file
+rather than re-written by hand.
+
 ### Proposed edits to rows other regions own — indented so the checker does not count them
 
 Two live rows carry text my measurements contradict, and their ids belong to other emitters, so I supply the
@@ -377,3 +412,54 @@ shipped reference bundle — so it is measurable by artifact, no reference write
     `STATUS-2026-12-05.md`, which was written before it was measured that the deletion came from a revert of
     this lane's own fold.
 - Re-measured after those changes: the merge-tree rc and the ledger checker stamps are in the next section.
+
+## Stamps for this round, and what the five remaining open WF rows still need
+
+Measured on `feature/workflow-tier` head `c07e542d` (pushed, `git ls-remote origin feature/workflow-tier`
+agrees), against `origin/main` read at the same moment:
+
+- `git merge-tree --write-tree origin/main HEAD` wrote tree `820f0e33cec58f21ee6c4d29478755670bce0b41` and
+  printed no `CONFLICT` section — foldable as-is, nothing in these commits touches a path another lane owns.
+- `python3 <main-repo>/rust/tools/check-ledger-grammar.py rust/parity/workflow/LEDGER-ROWS-workflow-tier-2026-12-06.md <main's rust/UI_PARITY.md>`
+  reads `rows=10 bad_state=0 bad_cells=0` for this file and `dups=0[]`. The published ledger itself reads
+  `inside_rows=355 bad_state=6 dups=6[CC-4 CC-5 CC-6 CC-7 CC-8 CC-9]` — the CC-4..9 duplicate pair is the
+  census/front-ui collision the coordinator already named, not a row from this file.
+- WF-17 verdict, from the artifact and not from prose: `COMPARED=463 AGREE=425 DIVERGENT=38 CHECKS=796
+  UNSCORED=0`, `byGroup` zero for all eight template/format groups and for the `TEXT`/`ARRAY`/`BOOLEAN`
+  sweeps, `mechanisms` = 26 `nothing-resolves-to-null` + 8 `operand-accepted-by-port-only` + 2
+  `undefined-in-answer` + 2 `operand-supported-by-reference-only`.
+- The two cargo pins in `workflow/filter.rs` are `rustfmt --edition 2021 --check` clean (`FMT_RC=0`,
+  `+150/−0`, so no cited anchor in that file shifted) and their assertions were replayed offline against the
+  tracked artifacts: 376 checks with zero differing answers, and a tampered artifact bites on each of
+  `replaced`, `malformed`, `formatted` — that replay is what caught the first version of the helper treating
+  a bare scalar answer as absent, which had made the `replaced` leg blind. **Their `cargo test` run is
+  unproven**: `HARNESS=2 GATE=2` at commit time, so no build leg was started in this window. The first gate
+  that compiles `workflow::filter` is the measurement of the pins, and a red there is a verdict on them.
+
+Blocked until a build window (a harness leg is live now, so nothing here can be compiled or served):
+
+- **WF-6** (port 110 enums / 0 labels vs reference 112 / 112) — needs a port server booted against
+  `nudge_ui_parity` on this lane's assigned port and a `__schema.type` walk **with the `enumValues` depth
+  the reference artifact used**. The gap the row names is resolver depth on the aggregate path, so a
+  presence-only re-count would answer nothing: capture `{ name enumValues { name description } }` per type
+  name, then diff the label sets, and re-run the reference half under a freshly minted token
+  (`mint-reference-token.py /tmp/nudge-ref-creds.json /tmp/ref-token-workflow.json`) because the shared one
+  is ~30 minutes old and a dead token writes a well-formed empty artifact over the intact reference half.
+- **WF-8** (605/603 vs 620/618 type-name totals) — same boot; the row is a denominator dispute, so the
+  answer is which plane's aggregate the census counted. Record both totals per side from the SAME query and
+  label the residue `CEILING` if the port's aggregate cannot reach the reference's `__Schema.types` length.
+- **WF-10** (`WorkflowStepStatus` answers a null `__type` on both sides) — this one is nearly closed: equal
+  nulls mean neither plane exposes it as a named type, so the divergence is a naming/plane question. Needs
+  the step-status carrier read from the run artifact already in `rust/parity/workflow/run-status`-shaped
+  captures plus one introspection probe per side; the port half is `workflow/run.rs` status mapping.
+- **WF-13** (7 == 7 skill roots, artifacts carry no side/plane field) — the measurement already agrees; what
+  is missing is a `side` field on the census artifacts, which lives in `emit-workflow-rows.py` (census lane's
+  file, not this lane's). The fix is that emitter stamping `side`/`plane` on each probe it scores, not a new
+  capture; hand it to the census lane rather than editing another region's instrument.
+- **WF-15** (settings probes negative, unattributed) — needs the negative answers attributed: is the probe
+  negative because the route is absent, because the token was dead, or because the workspace lacks the
+  section? Only the second is answerable from the artifact (compare `elCount`/row counts against a probe
+  taken with a freshly minted token); the first and third need a reference read on `/settings/*`, which the
+  front-ui lane already measured for `/settings/workflows` and `/settings/ai-templates` (CC-14/CC-15), so the
+  attribution may already exist in their file and only needs pointing at.
+

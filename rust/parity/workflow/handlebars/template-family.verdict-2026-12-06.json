@@ -1,0 +1,3218 @@
+{
+  "byGroup": {
+    "decision": {
+      "cases": 30,
+      "divergent": 4
+    },
+    "format": {
+      "cases": 6,
+      "divergent": 0
+    },
+    "operand": {
+      "cases": 15,
+      "divergent": 2
+    },
+    "sweep:ARRAY": {
+      "cases": 60,
+      "divergent": 0
+    },
+    "sweep:BOOLEAN": {
+      "cases": 60,
+      "divergent": 0
+    },
+    "sweep:DATE_TIME": {
+      "cases": 60,
+      "divergent": 3
+    },
+    "sweep:NUMBER": {
+      "cases": 60,
+      "divergent": 15
+    },
+    "sweep:RAW_JSON": {
+      "cases": 60,
+      "divergent": 14
+    },
+    "sweep:TEXT": {
+      "cases": 60,
+      "divergent": 0
+    },
+    "template:adjacent": {
+      "cases": 6,
+      "divergent": 0
+    },
+    "template:bare": {
+      "cases": 4,
+      "divergent": 0
+    },
+    "template:empty": {
+      "cases": 3,
+      "divergent": 0
+    },
+    "template:fallback": {
+      "cases": 16,
+      "divergent": 0
+    },
+    "template:malformed": {
+      "cases": 3,
+      "divergent": 0
+    },
+    "template:name": {
+      "cases": 9,
+      "divergent": 0
+    },
+    "template:nest": {
+      "cases": 4,
+      "divergent": 0
+    },
+    "template:spacing": {
+      "cases": 7,
+      "divergent": 0
+    }
+  },
+  "cases": [
+    {
+      "agree": true,
+      "group": "template:bare",
+      "id": "T01"
+    },
+    {
+      "agree": true,
+      "group": "template:bare",
+      "id": "T02"
+    },
+    {
+      "agree": true,
+      "group": "template:bare",
+      "id": "T03"
+    },
+    {
+      "agree": true,
+      "group": "template:bare",
+      "id": "T04"
+    },
+    {
+      "agree": true,
+      "group": "template:spacing",
+      "id": "T05"
+    },
+    {
+      "agree": true,
+      "group": "template:spacing",
+      "id": "T06"
+    },
+    {
+      "agree": true,
+      "group": "template:spacing",
+      "id": "T07"
+    },
+    {
+      "agree": true,
+      "group": "template:spacing",
+      "id": "T08"
+    },
+    {
+      "agree": true,
+      "group": "template:spacing",
+      "id": "T09"
+    },
+    {
+      "agree": true,
+      "group": "template:spacing",
+      "id": "T10"
+    },
+    {
+      "agree": true,
+      "group": "template:name",
+      "id": "T11"
+    },
+    {
+      "agree": true,
+      "group": "template:name",
+      "id": "T12"
+    },
+    {
+      "agree": true,
+      "group": "template:name",
+      "id": "T13"
+    },
+    {
+      "agree": true,
+      "group": "template:name",
+      "id": "T14"
+    },
+    {
+      "agree": true,
+      "group": "template:name",
+      "id": "T15"
+    },
+    {
+      "agree": true,
+      "group": "template:name",
+      "id": "T16"
+    },
+    {
+      "agree": true,
+      "group": "template:name",
+      "id": "T17"
+    },
+    {
+      "agree": true,
+      "group": "template:name",
+      "id": "T18"
+    },
+    {
+      "agree": true,
+      "group": "template:name",
+      "id": "T19"
+    },
+    {
+      "agree": true,
+      "group": "template:empty",
+      "id": "T20"
+    },
+    {
+      "agree": true,
+      "group": "template:empty",
+      "id": "T21"
+    },
+    {
+      "agree": true,
+      "group": "template:empty",
+      "id": "T22"
+    },
+    {
+      "agree": true,
+      "group": "template:nest",
+      "id": "T23"
+    },
+    {
+      "agree": true,
+      "group": "template:nest",
+      "id": "T24"
+    },
+    {
+      "agree": true,
+      "group": "template:nest",
+      "id": "T25"
+    },
+    {
+      "agree": true,
+      "group": "template:nest",
+      "id": "T26"
+    },
+    {
+      "agree": true,
+      "group": "template:malformed",
+      "id": "T27"
+    },
+    {
+      "agree": true,
+      "group": "template:malformed",
+      "id": "T28"
+    },
+    {
+      "agree": true,
+      "group": "template:malformed",
+      "id": "T29"
+    },
+    {
+      "agree": true,
+      "group": "template:fallback",
+      "id": "T30"
+    },
+    {
+      "agree": true,
+      "group": "template:fallback",
+      "id": "T31"
+    },
+    {
+      "agree": true,
+      "group": "template:fallback",
+      "id": "T32"
+    },
+    {
+      "agree": true,
+      "group": "template:fallback",
+      "id": "T33"
+    },
+    {
+      "agree": true,
+      "group": "template:fallback",
+      "id": "T34"
+    },
+    {
+      "agree": true,
+      "group": "template:fallback",
+      "id": "T35"
+    },
+    {
+      "agree": true,
+      "group": "template:fallback",
+      "id": "T36"
+    },
+    {
+      "agree": true,
+      "group": "template:fallback",
+      "id": "T37"
+    },
+    {
+      "agree": true,
+      "group": "template:fallback",
+      "id": "T38"
+    },
+    {
+      "agree": true,
+      "group": "template:fallback",
+      "id": "T39"
+    },
+    {
+      "agree": true,
+      "group": "template:fallback",
+      "id": "T40"
+    },
+    {
+      "agree": true,
+      "group": "template:adjacent",
+      "id": "T41"
+    },
+    {
+      "agree": true,
+      "group": "template:adjacent",
+      "id": "T42"
+    },
+    {
+      "agree": true,
+      "group": "template:adjacent",
+      "id": "T43"
+    },
+    {
+      "agree": true,
+      "group": "template:adjacent",
+      "id": "T44"
+    },
+    {
+      "agree": true,
+      "group": "template:adjacent",
+      "id": "T45"
+    },
+    {
+      "agree": true,
+      "group": "template:adjacent",
+      "id": "T46"
+    },
+    {
+      "agree": true,
+      "group": "template:fallback",
+      "id": "T47"
+    },
+    {
+      "agree": true,
+      "group": "template:fallback",
+      "id": "T48"
+    },
+    {
+      "agree": true,
+      "group": "template:fallback",
+      "id": "T49"
+    },
+    {
+      "agree": true,
+      "group": "template:spacing",
+      "id": "T50"
+    },
+    {
+      "agree": true,
+      "group": "template:fallback",
+      "id": "T51"
+    },
+    {
+      "agree": true,
+      "group": "template:fallback",
+      "id": "T52"
+    },
+    {
+      "agree": true,
+      "group": "format",
+      "id": "F01"
+    },
+    {
+      "agree": true,
+      "group": "format",
+      "id": "F02"
+    },
+    {
+      "agree": true,
+      "group": "format",
+      "id": "F03"
+    },
+    {
+      "agree": true,
+      "group": "format",
+      "id": "F04"
+    },
+    {
+      "agree": true,
+      "group": "format",
+      "id": "F05"
+    },
+    {
+      "agree": true,
+      "group": "format",
+      "id": "F06"
+    },
+    {
+      "agree": true,
+      "group": "operand",
+      "id": "O01"
+    },
+    {
+      "agree": true,
+      "group": "operand",
+      "id": "O02"
+    },
+    {
+      "agree": true,
+      "group": "operand",
+      "id": "O03"
+    },
+    {
+      "agree": true,
+      "group": "operand",
+      "id": "O04"
+    },
+    {
+      "agree": true,
+      "group": "operand",
+      "id": "O05"
+    },
+    {
+      "agree": true,
+      "group": "operand",
+      "id": "O06"
+    },
+    {
+      "agree": true,
+      "group": "operand",
+      "id": "O07"
+    },
+    {
+      "agree": true,
+      "group": "operand",
+      "id": "O08"
+    },
+    {
+      "agree": true,
+      "group": "operand",
+      "id": "O09"
+    },
+    {
+      "agree": true,
+      "group": "operand",
+      "id": "O10"
+    },
+    {
+      "agree": false,
+      "group": "operand",
+      "id": "O11"
+    },
+    {
+      "agree": true,
+      "group": "operand",
+      "id": "O12"
+    },
+    {
+      "agree": true,
+      "group": "operand",
+      "id": "O13"
+    },
+    {
+      "agree": true,
+      "group": "operand",
+      "id": "O14"
+    },
+    {
+      "agree": false,
+      "group": "operand",
+      "id": "O15"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D01"
+    },
+    {
+      "agree": false,
+      "group": "decision",
+      "id": "D02"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D03"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D04"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D05"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D06"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D07"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D08"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D09"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D10"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D11"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D12"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D13"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D14"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D15"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D16"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D17"
+    },
+    {
+      "agree": false,
+      "group": "decision",
+      "id": "D18"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D19"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D20"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D21"
+    },
+    {
+      "agree": false,
+      "group": "decision",
+      "id": "D22"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D23"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D24"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D25"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D26"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D27"
+    },
+    {
+      "agree": false,
+      "group": "decision",
+      "id": "D28"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D29"
+    },
+    {
+      "agree": true,
+      "group": "decision",
+      "id": "D30"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_NOT-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_NOT-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_NOT-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_NOT_NULL-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_NOT_NULL-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_NOT_NULL-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_EMPTY-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_EMPTY-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_EMPTY-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_NOT_EMPTY-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_NOT_EMPTY-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_NOT_EMPTY-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-CONTAINS-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-CONTAINS-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-CONTAINS-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-DOES_NOT_CONTAIN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-DOES_NOT_CONTAIN-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-DOES_NOT_CONTAIN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IN-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-NOT_IN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-NOT_IN-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-NOT_IN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-LESS_THAN_OR_EQUAL-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-LESS_THAN_OR_EQUAL-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-LESS_THAN_OR_EQUAL-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-GREATER_THAN_OR_EQUAL-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-GREATER_THAN_OR_EQUAL-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-GREATER_THAN_OR_EQUAL-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_BEFORE-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_BEFORE-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_BEFORE-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_AFTER-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_AFTER-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_AFTER-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_RELATIVE-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_RELATIVE-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_RELATIVE-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_IN_PAST-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_IN_PAST-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_IN_PAST-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_IN_FUTURE-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_IN_FUTURE-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_IN_FUTURE-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_TODAY-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_TODAY-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-IS_TODAY-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-VECTOR_SEARCH-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-VECTOR_SEARCH-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-VECTOR_SEARCH-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-BETWEEN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-BETWEEN-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-BETWEEN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-END_WITH-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-END_WITH-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:TEXT",
+      "id": "S-TEXT-END_WITH-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_NOT-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_NOT-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_NOT-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_NOT_NULL-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_NOT_NULL-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_NOT_NULL-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_EMPTY-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_EMPTY-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_EMPTY-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_NOT_EMPTY-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_NOT_EMPTY-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_NOT_EMPTY-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-CONTAINS-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-CONTAINS-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-CONTAINS-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-DOES_NOT_CONTAIN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-DOES_NOT_CONTAIN-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-DOES_NOT_CONTAIN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IN-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-NOT_IN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-NOT_IN-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-NOT_IN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-LESS_THAN_OR_EQUAL-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-LESS_THAN_OR_EQUAL-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-LESS_THAN_OR_EQUAL-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-GREATER_THAN_OR_EQUAL-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-GREATER_THAN_OR_EQUAL-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-GREATER_THAN_OR_EQUAL-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_BEFORE-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_BEFORE-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_BEFORE-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_AFTER-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_AFTER-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_AFTER-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_RELATIVE-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_RELATIVE-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_RELATIVE-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_IN_PAST-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_IN_PAST-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_IN_PAST-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_IN_FUTURE-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_IN_FUTURE-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_IN_FUTURE-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_TODAY-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_TODAY-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_TODAY-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-VECTOR_SEARCH-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-VECTOR_SEARCH-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-VECTOR_SEARCH-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-BETWEEN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-BETWEEN-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-BETWEEN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-END_WITH-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-END_WITH-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-END_WITH-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_NOT-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_NOT-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_NOT-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_NOT_NULL-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_NOT_NULL-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_NOT_NULL-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_EMPTY-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_EMPTY-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_EMPTY-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_NOT_EMPTY-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_NOT_EMPTY-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_NOT_EMPTY-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-CONTAINS-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-CONTAINS-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-CONTAINS-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-DOES_NOT_CONTAIN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-DOES_NOT_CONTAIN-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-DOES_NOT_CONTAIN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IN-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-NOT_IN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-NOT_IN-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-NOT_IN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-LESS_THAN_OR_EQUAL-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-LESS_THAN_OR_EQUAL-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-LESS_THAN_OR_EQUAL-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-GREATER_THAN_OR_EQUAL-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-GREATER_THAN_OR_EQUAL-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-GREATER_THAN_OR_EQUAL-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_BEFORE-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_BEFORE-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_BEFORE-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_AFTER-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_AFTER-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_AFTER-undefined"
+    },
+    {
+      "agree": false,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-defined-match"
+    },
+    {
+      "agree": false,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_IN_PAST-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_IN_PAST-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_IN_PAST-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_IN_FUTURE-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_IN_FUTURE-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_IN_FUTURE-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_TODAY-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_TODAY-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_TODAY-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-VECTOR_SEARCH-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-VECTOR_SEARCH-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-VECTOR_SEARCH-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-BETWEEN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-BETWEEN-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-BETWEEN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-END_WITH-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-END_WITH-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-END_WITH-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_NOT-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_NOT-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_NOT-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_NOT_NULL-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_NOT_NULL-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_NOT_NULL-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_EMPTY-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_EMPTY-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_EMPTY-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_NOT_EMPTY-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_NOT_EMPTY-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_NOT_EMPTY-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-CONTAINS-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-CONTAINS-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-CONTAINS-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-DOES_NOT_CONTAIN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-DOES_NOT_CONTAIN-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-DOES_NOT_CONTAIN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IN-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-NOT_IN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-NOT_IN-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-NOT_IN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-LESS_THAN_OR_EQUAL-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-LESS_THAN_OR_EQUAL-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-LESS_THAN_OR_EQUAL-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-GREATER_THAN_OR_EQUAL-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-GREATER_THAN_OR_EQUAL-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-GREATER_THAN_OR_EQUAL-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_BEFORE-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_BEFORE-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_BEFORE-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_AFTER-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_AFTER-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_AFTER-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_RELATIVE-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_RELATIVE-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_RELATIVE-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_IN_PAST-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_IN_PAST-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_IN_PAST-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_IN_FUTURE-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_IN_FUTURE-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_IN_FUTURE-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_TODAY-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_TODAY-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-IS_TODAY-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-VECTOR_SEARCH-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-VECTOR_SEARCH-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-VECTOR_SEARCH-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-BETWEEN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-BETWEEN-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-BETWEEN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-END_WITH-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-END_WITH-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:BOOLEAN",
+      "id": "S-BOOLEAN-END_WITH-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_NOT-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_NOT-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_NOT-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_NOT_NULL-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_NOT_NULL-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_NOT_NULL-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_EMPTY-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_EMPTY-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_EMPTY-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_NOT_EMPTY-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_NOT_EMPTY-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_NOT_EMPTY-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-CONTAINS-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-CONTAINS-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-CONTAINS-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-DOES_NOT_CONTAIN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-DOES_NOT_CONTAIN-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-DOES_NOT_CONTAIN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IN-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-NOT_IN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-NOT_IN-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-NOT_IN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-LESS_THAN_OR_EQUAL-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-LESS_THAN_OR_EQUAL-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-LESS_THAN_OR_EQUAL-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-GREATER_THAN_OR_EQUAL-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-GREATER_THAN_OR_EQUAL-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-GREATER_THAN_OR_EQUAL-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_BEFORE-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_BEFORE-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_BEFORE-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_AFTER-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_AFTER-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_AFTER-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_RELATIVE-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_RELATIVE-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_RELATIVE-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_IN_PAST-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_IN_PAST-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_IN_PAST-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_IN_FUTURE-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_IN_FUTURE-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_IN_FUTURE-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_TODAY-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_TODAY-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-IS_TODAY-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-VECTOR_SEARCH-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-VECTOR_SEARCH-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-VECTOR_SEARCH-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-BETWEEN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-BETWEEN-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-BETWEEN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-END_WITH-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-END_WITH-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:ARRAY",
+      "id": "S-ARRAY-END_WITH-undefined"
+    },
+    {
+      "agree": false,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS-defined-match"
+    },
+    {
+      "agree": false,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS-undefined"
+    },
+    {
+      "agree": false,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_NOT-defined-match"
+    },
+    {
+      "agree": false,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_NOT-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_NOT-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_NOT_NULL-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_NOT_NULL-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_NOT_NULL-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_EMPTY-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_EMPTY-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_EMPTY-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_NOT_EMPTY-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_NOT_EMPTY-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_NOT_EMPTY-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-CONTAINS-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-CONTAINS-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-CONTAINS-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-DOES_NOT_CONTAIN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-DOES_NOT_CONTAIN-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-DOES_NOT_CONTAIN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IN-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-NOT_IN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-NOT_IN-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-NOT_IN-undefined"
+    },
+    {
+      "agree": false,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-LESS_THAN_OR_EQUAL-defined-match"
+    },
+    {
+      "agree": false,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-LESS_THAN_OR_EQUAL-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-LESS_THAN_OR_EQUAL-undefined"
+    },
+    {
+      "agree": false,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-GREATER_THAN_OR_EQUAL-defined-match"
+    },
+    {
+      "agree": false,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-GREATER_THAN_OR_EQUAL-defined-miss"
+    },
+    {
+      "agree": false,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-GREATER_THAN_OR_EQUAL-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_BEFORE-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_BEFORE-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_BEFORE-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_AFTER-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_AFTER-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_AFTER-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_RELATIVE-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_RELATIVE-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_RELATIVE-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_IN_PAST-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_IN_PAST-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_IN_PAST-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_IN_FUTURE-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_IN_FUTURE-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_IN_FUTURE-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_TODAY-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_TODAY-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_TODAY-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-VECTOR_SEARCH-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-VECTOR_SEARCH-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-VECTOR_SEARCH-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-BETWEEN-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-BETWEEN-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-BETWEEN-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-END_WITH-defined-match"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-END_WITH-defined-miss"
+    },
+    {
+      "agree": true,
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-END_WITH-undefined"
+    }
+  ],
+  "counts": {
+    "agree": 425,
+    "casesCompared": 463,
+    "checks": 796,
+    "divergent": 38,
+    "fieldsPerTemplateCase": 7,
+    "unscoredIds": []
+  },
+  "divergences": [
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "resolved",
+          "port": {
+            "state": "json",
+            "value": null
+          },
+          "reference": {
+            "state": "undefined"
+          }
+        }
+      ],
+      "group": "operand",
+      "id": "O11",
+      "input": "{{trigger.absent}}",
+      "mechanism": "undefined-in-answer"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "resolved",
+          "port": {
+            "state": "json",
+            "value": null
+          },
+          "reference": {
+            "state": "undefined"
+          }
+        }
+      ],
+      "group": "operand",
+      "id": "O15",
+      "input": "{{trigger.false}}",
+      "mechanism": "undefined-in-answer"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": true
+          },
+          "reference": {
+            "state": "json",
+            "value": false
+          }
+        }
+      ],
+      "group": "decision",
+      "id": "D02",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "json",
+            "value": true
+          }
+        }
+      ],
+      "group": "decision",
+      "id": "D18",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "decision",
+      "id": "D22",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "decision",
+      "id": "D28",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "json",
+            "value": true
+          }
+        }
+      ],
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_NOT-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_NOT_NULL-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-CONTAINS-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-DOES_NOT_CONTAIN-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IN-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-NOT_IN-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_BEFORE-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_AFTER-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_RELATIVE-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_IN_PAST-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_IN_FUTURE-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-IS_TODAY-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-VECTOR_SEARCH-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-BETWEEN-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:NUMBER",
+      "id": "S-NUMBER-END_WITH-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "error"
+          },
+          "reference": {
+            "state": "json",
+            "value": false
+          }
+        }
+      ],
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-defined-match",
+      "input": null,
+      "mechanism": "operand-supported-by-reference-only"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "error"
+          },
+          "reference": {
+            "state": "json",
+            "value": false
+          }
+        }
+      ],
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-defined-miss",
+      "input": null,
+      "mechanism": "operand-supported-by-reference-only"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "error"
+          },
+          "reference": {
+            "state": "json",
+            "value": false
+          }
+        }
+      ],
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS-defined-match",
+      "input": null,
+      "mechanism": "operand-accepted-by-port-only"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS-defined-miss",
+      "input": null,
+      "mechanism": "operand-accepted-by-port-only"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": true
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_NOT-defined-match",
+      "input": null,
+      "mechanism": "operand-accepted-by-port-only"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": true
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_NOT-defined-miss",
+      "input": null,
+      "mechanism": "operand-accepted-by-port-only"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": true
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-IS_NOT-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "json",
+            "value": true
+          }
+        }
+      ],
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-CONTAINS-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": true
+          },
+          "reference": {
+            "state": "json",
+            "value": false
+          }
+        }
+      ],
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-DOES_NOT_CONTAIN-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-LESS_THAN_OR_EQUAL-defined-match",
+      "input": null,
+      "mechanism": "operand-accepted-by-port-only"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-LESS_THAN_OR_EQUAL-defined-miss",
+      "input": null,
+      "mechanism": "operand-accepted-by-port-only"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-LESS_THAN_OR_EQUAL-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-GREATER_THAN_OR_EQUAL-defined-match",
+      "input": null,
+      "mechanism": "operand-accepted-by-port-only"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-GREATER_THAN_OR_EQUAL-defined-miss",
+      "input": null,
+      "mechanism": "operand-accepted-by-port-only"
+    },
+    {
+      "agree": false,
+      "diffs": [
+        {
+          "field": "answer",
+          "port": {
+            "state": "json",
+            "value": false
+          },
+          "reference": {
+            "state": "error"
+          }
+        }
+      ],
+      "group": "sweep:RAW_JSON",
+      "id": "S-RAW_JSON-GREATER_THAN_OR_EQUAL-undefined",
+      "input": null,
+      "mechanism": "nothing-resolves-to-null"
+    }
+  ],
+  "item": "workflow template-variable family + filter operand resolution (WF-17)",
+  "matrix": "rust/parity/workflow/template-matrix-2026-12-06.json",
+  "measuredAt": "2026-12-06T11:43:17+00:00",
+  "mechanisms": {
+    "nothing-resolves-to-null": {
+      "cases": 26,
+      "ids": [
+        "D02",
+        "D18",
+        "D22",
+        "D28",
+        "S-NUMBER-IS_NOT-undefined",
+        "S-NUMBER-IS_NOT_NULL-undefined",
+        "S-NUMBER-CONTAINS-undefined",
+        "S-NUMBER-DOES_NOT_CONTAIN-undefined",
+        "S-NUMBER-IN-undefined",
+        "S-NUMBER-NOT_IN-undefined",
+        "S-NUMBER-IS_BEFORE-undefined",
+        "S-NUMBER-IS_AFTER-undefined",
+        "S-NUMBER-IS_RELATIVE-undefined",
+        "S-NUMBER-IS_IN_PAST-undefined",
+        "S-NUMBER-IS_IN_FUTURE-undefined",
+        "S-NUMBER-IS_TODAY-undefined",
+        "S-NUMBER-VECTOR_SEARCH-undefined",
+        "S-NUMBER-BETWEEN-undefined",
+        "S-NUMBER-END_WITH-undefined",
+        "S-DATE_TIME-IS_RELATIVE-undefined",
+        "S-RAW_JSON-IS-undefined",
+        "S-RAW_JSON-IS_NOT-undefined",
+        "S-RAW_JSON-CONTAINS-undefined",
+        "S-RAW_JSON-DOES_NOT_CONTAIN-undefined",
+        "S-RAW_JSON-LESS_THAN_OR_EQUAL-undefined",
+        "S-RAW_JSON-GREATER_THAN_OR_EQUAL-undefined"
+      ]
+    },
+    "operand-accepted-by-port-only": {
+      "cases": 8,
+      "ids": [
+        "S-RAW_JSON-IS-defined-match",
+        "S-RAW_JSON-IS-defined-miss",
+        "S-RAW_JSON-IS_NOT-defined-match",
+        "S-RAW_JSON-IS_NOT-defined-miss",
+        "S-RAW_JSON-LESS_THAN_OR_EQUAL-defined-match",
+        "S-RAW_JSON-LESS_THAN_OR_EQUAL-defined-miss",
+        "S-RAW_JSON-GREATER_THAN_OR_EQUAL-defined-match",
+        "S-RAW_JSON-GREATER_THAN_OR_EQUAL-defined-miss"
+      ]
+    },
+    "operand-supported-by-reference-only": {
+      "cases": 2,
+      "ids": [
+        "S-DATE_TIME-IS_RELATIVE-defined-match",
+        "S-DATE_TIME-IS_RELATIVE-defined-miss"
+      ]
+    },
+    "undefined-in-answer": {
+      "cases": 2,
+      "ids": [
+        "O11",
+        "O15"
+      ]
+    }
+  },
+  "method": "one shared input matrix, both sides executed: the reference's own shipped bundle inside the twenty-ref container, the port's real workflow/variable/*.rs and workflow/filter.rs compiled into a throwaway harness crate; answers compared per case per field",
+  "normalizations": [
+    "parse/roundtrip/reparsed: a missing `fallback` key (reference) and `fallback: null` (port) are the same answer, because TemplateVariableWithFallback models the absent case as Option::None",
+    "matches: both halves emit JSON null when the pattern found no token (the reference's `template.match(/{{[^{}]+}}/g)` is null, the port's token scan is empty), so no representation rule is needed - verified by the empty/nest/malformed/adjacent groups all agreeing",
+    "answer: a throwing case is compared on the FACT of throwing and on the boolean otherwise; the message TEXT is reported in the artifact but not asserted, because the exception types differ by language (WorkflowStepExecutorException vs FilterError)",
+    "decision: `D*` rows are the hand-written legs, `S-<TYPE>-<OPERAND>-<STATE>` rows are the operand sweep the matrix generator emits (every reference ViewFilterOperand name captured from the bundle x 6 field types x 3 value states), bucketed per type in byGroup",
+    "divergences: each differing case is labelled with a mechanism read off its own answers (undefined-in-answer / nothing-resolves-to-null / operand-accepted-by-port-only / operand-supported-by-reference-only), so a family cannot be renamed without the artifact changing"
+  ],
+  "portArtifact": "rust/parity/workflow/handlebars/template-family.port-2026-12-06.json",
+  "portProvenance": {
+    "gitHead": "847a8acc23b095221970c0f0af7540865ce4a43d",
+    "sourceMd5": {
+      "filter": "203f56f6954d756ba9579c4e6e7419ee",
+      "path": "08bf0b54f5850f6a815216cde8abddbb",
+      "resolve": "4d7d3099a9e3546b5f662b3cd26057a9",
+      "template": "dca8425b61e4cce1925ca7f9b160745b",
+      "value": "e5b945ec6486061e725e3f261d4c6e85"
+    }
+  },
+  "referenceArtifact": "rust/parity/workflow/handlebars/template-family.ref-2026-12-06.json",
+  "referenceProvenance": {
+    "format": "live_bytes_identical_to_origin_main",
+    "malformed": "live_bytes_identical_to_origin_main",
+    "operand": "live_bytes_identical_to_origin_main",
+    "parse": "live_bytes_identical_to_origin_main",
+    "pattern": "live_bytes_identical_to_origin_main",
+    "replace": "live_bytes_identical_to_origin_main"
+  },
+  "verdict": "MEASURED-DIVERGENT"
+}
