@@ -1922,3 +1922,49 @@ members (`FO-3`, `FO-12`, `FO-13`) and the record-aggregate path (`FO-14`) - tho
 not by residue of this unit. The tradeoff accepted here: the table is a snapshot of a reference capture,
 so a reference upgrade that reorders root names surfaces as a red pin in this test instead of a silent
 divergence, which is the behaviour the tier was created to get.
+
+## (z) CC-31: unions answer `possibleTypes`, and the schema list stopped double-bookkeeping two names
+
+**What the row claimed and what the code actually did.** The census lane filed CC-31 as two failures of
+one subsystem: the port answered `possibleTypes` with zero members for all three declared unions, and two
+of the three names appeared twice in `__schema{types}`. Both read straight off the source.
+`introspection_type_answer` had branches for `kind`/`name`/`enumValues`/`fields`/`inputFields` and fell
+through to `Value::Null` for everything else, so a `possibleTypes` selection on a union answered null -
+the list existed only behind `union_member_types`, which no answer path called. And `schema_type_universe`
+pushed a `UNION` row for every `UNION_REGISTRY` entry and an `OBJECT` row for every `TYPE_REGISTRY` entry
+with no cross-check, while `WidgetConfiguration` and `PageLayoutWidgetPosition` are in both tables. That
+is the whole of the 620-over-618 the row counted: 618 unique names plus those two.
+
+**The change.** `possibleTypes` now answers from `union_member_types` for `kind == "UNION"`, each member
+as its own `{name, kind:"OBJECT"}` node, in registry order; a non-union selection of the field still
+answers null. The universe loop skips a `TYPE_REGISTRY` name that is a declared union, so the list agrees
+with what the single-type lookup already resolves (`resolve_introspected_type` has always preferred
+`UNION_REGISTRY` over `TYPE_REGISTRY`, which is why only the LIST was wrong, not the lookup).
+
+**The pin** (`a_declared_union_answers_possible_types_and_is_listed_once_in_the_schema_universe`) walks
+all three unions through the answer path and asserts the reference's own captured member counts -
+`CommandMenuItemPayload` 2, `PageLayoutWidgetPosition` 3, `WidgetConfiguration` 29, values the census lane
+measured on the reference at 01:44:21Z and recorded in its CC-31 row, so the expectation is the other
+side's answer rather than a copy of my table. It also asserts an OBJECT (`PageLayoutWidget`) carries the
+`possibleTypes` KEY with a null value - indexing a `Value` answers null for a missing key, so presence is
+the part that discriminates - and that `__schema.types` lists no name twice while each union appears once
+with `kind=UNION`.
+
+**Flips, both biting, one test each.**
+
+| flip | authored value changed | leg that went red | panic anchor |
+| --- | --- | --- | --- |
+| f1 | the `possibleTypes` answer branch deleted | the union list leg | `selection.rs:19422` "a union answers a possibleTypes list" |
+| f2 | the universe `union_names.contains(name) { continue }` skip deleted | the duplicate-name leg | `selection.rs:19499` `left: 620` vs `right: 618` |
+| base | none (restored from snapshot) | - | `1 passed; 0 failed` |
+
+f2 is the measurement of the row's own number: the port's list is **618 rows over 618 unique names** after
+the skip, and 620 without it. f1 and f2 fail different assertions, so the two halves of the row are each
+witnessed by a leg rather than by the same one twice.
+
+**What this unit does NOT claim yet.** The port side is now pinned against the reference's captured
+counts, but a fresh live two-sided walk has not been taken since the change: the docker daemon went down
+at 19:38 local (reference :3001, `infra-db-1` :5432 and `infra-redis-1` :6379 all closed, `docker info` =
+"Docker Desktop is unable to start"), so no re-capture exists and CC-31 stays OPEN in the ledger until the
+instrument reads both halves. The numbers above are what the coordinator needs to flip it once the
+reference answers again.

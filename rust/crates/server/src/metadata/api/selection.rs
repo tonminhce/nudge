@@ -11944,6 +11944,38 @@ pub fn union_member_types(type_name: &str) -> Option<Vec<&'static str>> {
     union_members(type_name).map(|members| members.iter().map(|(name, _)| *name).collect())
 }
 
+/// The `__Type.possibleTypes` answer for a declared union: every member as the OBJECT node the spec
+/// says a union member is, in registry order. A name that is not a union answers `None` upstream, which
+/// is the same frame the reference returns for a non-union type.
+fn union_possible_types_answer(type_name: &str, selection: &FieldSelection) -> Value {
+    let Some(members) = union_member_types(type_name) else {
+        return Value::Null;
+    };
+
+    Value::Array(
+        members
+            .into_iter()
+            .map(|member| union_possible_type_answer(member, &selection.selection))
+            .collect(),
+    )
+}
+
+fn union_possible_type_answer(member: &str, selections: &[FieldSelection]) -> Value {
+    let mut output = Map::new();
+
+    for selection in selections {
+        let field_value = match selection.name.as_str() {
+            "kind" => json!("OBJECT"),
+            "name" => json!(member),
+            _ => Value::Null,
+        };
+
+        output.insert(selection.response_key().to_string(), field_value);
+    }
+
+    Value::Object(output)
+}
+
 /// Name the `WidgetConfiguration` member a stored `configurationType` resolves
 /// to, the same way the reference's `resolveType` reads the discriminator. The
 /// candidate is checked against the union registry so a configuration type the
@@ -13400,6 +13432,7 @@ pub fn introspection_type_answer(name: Option<&Value>, selections: &[FieldSelect
             "name" => json!(type_name),
             "enumValues" if kind == "ENUM" => enum_values_answer(type_name, selection),
             "fields" if kind == "OBJECT" => type_fields_answer(type_name, selection),
+            "possibleTypes" if kind == "UNION" => union_possible_types_answer(type_name, selection),
             "inputFields" if kind == "INPUT_OBJECT" => input_fields_answer(type_name, selection),
             _ => Value::Null,
         };
@@ -13429,7 +13462,16 @@ fn schema_type_universe() -> Vec<(&'static str, &'static str)> {
     for (name, _) in UNION_REGISTRY {
         types.push((*name, "UNION"));
     }
+    // A union member list can be authored as an object-shaped entry too, but a second row for the union
+    // NAME would make `__schema.types` report one name under two kinds. The union row above is the truth
+    // the reference gives; `resolve_introspected_type` already prefers UNION over TYPE_REGISTRY, so this
+    // only aligns the list with what the single-type lookup answers.
+    let union_names: std::collections::HashSet<&'static str> =
+        UNION_REGISTRY.iter().map(|(name, _)| *name).collect();
     for (name, _, _) in TYPE_REGISTRY {
+        if union_names.contains(name) {
+            continue;
+        }
         types.push((*name, "OBJECT"));
     }
     for (name, _) in super::operation_kind::ROOT_TYPE_NAMES {
@@ -19362,6 +19404,155 @@ mod tests {
             registry_members, 34,
             "total members across the declared unions"
         );
+    }
+
+    #[test]
+    fn a_declared_union_answers_possible_types_and_is_listed_once_in_the_schema_universe() {
+        let (field, _) = selected_operation(
+            "query T { __type(name: \"WidgetConfiguration\") { kind possibleTypes { name kind } } }",
+        );
+        let answer = introspection_type_answer(field.argument("name"), &field.selection);
+
+        assert_eq!(
+            answer["kind"],
+            json!("UNION"),
+            "WidgetConfiguration introspects as the union the reference declares"
+        );
+        let members = answer["possibleTypes"]
+            .as_array()
+            .expect("a union answers a possibleTypes list");
+        let served: Vec<&str> = members
+            .iter()
+            .map(|node| {
+                assert_eq!(
+                    node["kind"],
+                    json!("OBJECT"),
+                    "a union member is a concrete object type, not another union"
+                );
+                node["name"]
+                    .as_str()
+                    .expect("every possibleTypes node carries a name")
+            })
+            .collect();
+        assert_eq!(
+            served,
+            union_member_types("WidgetConfiguration").expect("declared union"),
+            "possibleTypes answers the registry members, in registry order"
+        );
+        assert_eq!(
+            served.len(),
+            29,
+            "the union the dashboard reads has 29 members"
+        );
+
+        let (second, _) = selected_operation(
+            "query T { __type(name: \"PageLayoutWidgetPosition\") { kind possibleTypes { name } } }",
+        );
+        let position = introspection_type_answer(second.argument("name"), &second.selection);
+        let position_members = position["possibleTypes"]
+            .as_array()
+            .expect("PageLayoutWidgetPosition answers a list");
+        assert_eq!(
+            position_members
+                .iter()
+                .map(|node| node["name"].as_str().expect("a named member"))
+                .collect::<Vec<_>>(),
+            vec![
+                "PageLayoutWidgetCanvasPosition",
+                "PageLayoutWidgetGridPosition",
+                "PageLayoutWidgetVerticalListPosition"
+            ],
+            "every declared union answers its own list, not the first union's"
+        );
+
+        let (object, _) = selected_operation(
+            "query T { __type(name: \"PageLayoutWidget\") { kind possibleTypes { name } fields { name } } }",
+        );
+        let widget_type = introspection_type_answer(object.argument("name"), &object.selection);
+        assert_eq!(
+            widget_type["kind"],
+            json!("OBJECT"),
+            "PageLayoutWidget is an object type, so the same code path answers it without a union list"
+        );
+        // Indexing a Value answers Null for a MISSING key, which would make this leg pass on an answer
+        // that never considered possibleTypes at all. The key's presence is the part that discriminates.
+        let widget_row = widget_type
+            .as_object()
+            .expect("an introspection answer is an object");
+        assert!(
+            widget_row.contains_key("possibleTypes"),
+            "the selection asked for possibleTypes, so the answer must carry the key"
+        );
+        assert_eq!(
+            widget_row["possibleTypes"],
+            Value::Null,
+            "an object type answers no possibleTypes, so the leg cannot be satisfied by a fallback list"
+        );
+        assert!(
+            widget_row.contains_key("fields") && widget_row["fields"].as_array().is_some(),
+            "the same answer still carries its fields"
+        );
+
+        // The reference's own captured answer for these three names is 2 / 3 / 29 members
+        // (`rust/parity/coverage-census-2026-12-05/ledger-rows.md`, CC-31, reference leg at 01:44:21Z),
+        // so the counts below are the other side of the contract rather than a restatement of the registry.
+        for (union, reference_members) in [
+            ("CommandMenuItemPayload", 2usize),
+            ("PageLayoutWidgetPosition", 3usize),
+            ("WidgetConfiguration", 29usize),
+        ] {
+            let (asked, _) = selected_operation(&format!(
+                "query T {{ __type(name: \"{union}\") {{ kind possibleTypes {{ name kind }} }} }}"
+            ));
+            let answer = introspection_type_answer(asked.argument("name"), &asked.selection);
+            let rows = answer["possibleTypes"]
+                .as_array()
+                .unwrap_or_else(|| panic!("{union} must answer a possibleTypes list"));
+            assert_eq!(
+                rows.len(),
+                reference_members,
+                "{union} answers the member count the reference reports"
+            );
+            assert_eq!(
+                answer["kind"],
+                json!("UNION"),
+                "{union} is listed as the kind the reference gives it"
+            );
+            for row in rows {
+                assert_eq!(
+                    row["kind"],
+                    json!("OBJECT"),
+                    "{union} member {} is a concrete object type",
+                    row["name"].as_str().unwrap_or("?")
+                );
+            }
+        }
+
+        let (schema, _) = selected_operation("query T { __schema { types { name kind } } }");
+        let universe = introspection_schema_answer(&schema.selection);
+        let rows = universe["types"].as_array().expect("types is an array");
+        let listed: Vec<&str> = rows
+            .iter()
+            .map(|row| row["name"].as_str().expect("a listed type carries a name"))
+            .collect();
+        let unique: std::collections::HashSet<&str> = listed.iter().copied().collect();
+        assert_eq!(
+            listed.len(),
+            unique.len(),
+            "__schema.types must not list one name under two kinds"
+        );
+        for &(union, _) in UNION_REGISTRY {
+            let as_union = rows
+                .iter()
+                .filter(|row| row["name"] == json!(union))
+                .count();
+            assert_eq!(as_union, 1, "{union} is listed once");
+            assert!(
+                rows.iter()
+                    .any(|row| row["name"] == json!(union) && row["kind"] == json!("UNION")),
+                "{union} is listed as the kind the single-type lookup answers"
+            );
+        }
     }
     #[test]
     fn every_reference_located_metadata_error_reports_the_same_line_and_column() {
