@@ -1,0 +1,61 @@
+{
+  "carriers": {
+    "LogicFunction": {
+      "fieldCount": 18,
+      "fields": [
+        "applicationId",
+        "canRunOnDemand",
+        "createdAt",
+        "cronTriggerSettings",
+        "databaseEventTriggerSettings",
+        "description",
+        "executionMode",
+        "handlerName",
+        "httpRouteTriggerSettings",
+        "id",
+        "name",
+        "runtime",
+        "sourceHandlerPath",
+        "timeoutSeconds",
+        "toolTriggerSettings",
+        "universalIdentifier",
+        "updatedAt",
+        "workflowActionTriggerSettings"
+      ],
+      "kind": "OBJECT",
+      "published": true,
+      "triggerFields": [
+        "cronTriggerSettings",
+        "databaseEventTriggerSettings",
+        "httpRouteTriggerSettings",
+        "toolTriggerSettings",
+        "workflowActionTriggerSettings"
+      ]
+    },
+    "Workflow": {
+      "errors": null,
+      "published": false
+    },
+    "WorkflowAction": {
+      "errors": null,
+      "published": false
+    },
+    "WorkflowRun": {
+      "errors": null,
+      "published": false
+    },
+    "WorkflowStep": {
+      "errors": null,
+      "published": false
+    },
+    "WorkflowTriggerVersion": {
+      "errors": null,
+      "published": false
+    },
+    "WorkflowVersion": {
+      "errors": null,
+      "published": false
+    }
+  },
+  "url": "http://127.0.0.1:3076/metadata"
+}
