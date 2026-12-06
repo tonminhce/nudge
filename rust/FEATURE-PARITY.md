@@ -8590,3 +8590,28 @@ Kept on purpose, with the reason: `coverage-census`, `dto-field-parity`, `field-
 written inside the last 180 minutes or a process holding them — live lanes, not rubbish. The
 `chat-surface-2` and `core-transport` worktrees are kept because their branches are NOT folded yet.
 `rust/target/debug/incremental` is the gate's and was left alone (a cargo process was alive).
+
+### The PR live leg's own stamps show it cannot ask a valid question — the blocker is the INSTRUMENT
+
+The publish kept aborting on `PR_REGRESSION PR-86/87/88` (ledger CLOSED -> measured OPEN), but the
+leg's own stamp says the measurement was not a verdict:
+
+    PR_LIVE_TOKEN initial=alive minted=no reused=299/162
+    PR_LIVE origin=http://127.0.0.1:3027 answered=yes mutation_fields=299 query_fields=162 reason=ok
+    PR_RLS legs=5 live=1/3 marked=2/2 denied=200(-) control=3 narrow=3/3 restore=1/1
+            rule_sql=1 pred_sql=1 swept_persons=0 swept_perm=0 swept_rules=0 target=1->1 echo=None
+
+Read the counters: the setup DID write its rule (`rule_sql=1`, `pred_sql=1` — up from the `rule_sql=0`
+of 2026-12-06), but the sweep found NOTHING to filter (`swept_persons=0 swept_perm=0 swept_rules=0`),
+and the leg REUSED a token instead of minting its own (`minted=no`, `reused=299/162`). A leg with an
+empty fixture and a reused token measures "the port serves rows" against a set that does not exist
+and against a reference answer that may be stale. That is not a product verdict, and it is the same
+class of failure as the offline pass that was superseded by the live pass earlier.
+
+So the open question is INSTRUMENT-SIDE first, and the ledger's CLOSED state for PR-86/87/88 may well
+be correct: the leg must (a) mint its OWN token inside the leg (a reused token is the thing that
+produced a 31-row CEILING event), (b) sweep a fixture that actually CONTAINS persons, permissions and
+rules to filter, and (c) stamp the swept counts next to the verdict so a reader can see the
+measurement had material. Until then the publish's refusal is correct behaviour against an
+untrustworthy measurement — the tree is green, and a green gate that will not publish a family whose
+live measurement contradicts it is the instrument working.
