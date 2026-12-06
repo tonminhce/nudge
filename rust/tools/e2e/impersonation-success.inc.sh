@@ -1,7 +1,6 @@
 IMP_HDRS="$(mktemp)"
 IMP_SUFFIX="imp-$SUFFIX"
 IMP_TARGET_EMAIL="target-$IMP_SUFFIX@nudge.test"
-IMP_TARGET_SUBDOMAIN="nudge-imp-$IMP_SUFFIX"
 IMP_ORIGIN="http://127.0.0.1:3000"
 
 imp_post() {
@@ -24,10 +23,12 @@ imp_founder_can_impersonate() {
     "SELECT \"canImpersonate\" FROM core.\"user\" WHERE email = '$IMP_ADMIN_EMAIL'"
 }
 
-post /auth/sign-up "{\"email\":\"$IMP_TARGET_EMAIL\",\"password\":\"$PASSWORD\",\"subdomain\":\"$IMP_TARGET_SUBDOMAIN\"}"
-check "impersonation target signed up" 201 "$STATUS"
-IMP_TARGET_ID="$(printf '%s' "$BODY" | grep -o '"user":{"id":"[^"]*"' | cut -d'"' -f6)"
-IMP_TARGET_WORKSPACE="$(printf '%s' "$BODY" | grep -o '"workspaceId":"[^"]*"' | cut -d'"' -f4)"
+md_sign_up "$IMP_TARGET_EMAIL" "$PASSWORD"
+check "impersonation target signed up" 200 "$STATUS"
+IMP_TARGET_WORKSPACE="$(md_signup_workspace)"
+IMP_TARGET_TOKEN="$(md_token_field accessOrWorkspaceAgnosticToken)"
+md_current_user -H "authorization: Bearer $IMP_TARGET_TOKEN"
+IMP_TARGET_ID="$(md_current_user_id)"
 check_value "  target workspace id present" "$([ -n "$IMP_TARGET_WORKSPACE" ] && echo 1 || echo 0)"
 
 IMP_ADMIN_EMAIL="$(e2e_psql_tA \

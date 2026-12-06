@@ -21,9 +21,15 @@ at_absent() {
   [ "$(printf '%s' "$BODY" | grep -c "$1")" = "0" ] && echo 1 || echo 0
 }
 
-at_capture /auth/sign-up "{\"email\":\"$AT_EMAIL\",\"password\":\"$PASSWORD\",\"workspaceDisplayName\":\"Token HQ\",\"subdomain\":\"nudge-tokens-$SUFFIX\"}"
-check "tokens: sign up reset user" 201 "$STATUS"
-AT_OWN_WS_ID="$(extract workspaceId)"
+md_sign_up "$AT_EMAIL" "$PASSWORD"
+check "tokens: sign up reset user" 200 "$STATUS"
+AT_OWN_WS_ID="$(md_signup_workspace)"
+# The dropped REST sign-up was the leg that handed out the opt-in cookie directly, so the session now
+# starts the way a returning sign-in starts it: the /auth/tokens exchange over the login token the
+# carrier root minted for the workspace it founded.
+AT_LOGIN_TOKEN="$(md_signup_login_token)"
+at_capture /auth/tokens "{\"loginToken\":\"$AT_LOGIN_TOKEN\",\"workspaceId\":\"$AT_OWN_WS_ID\"}"
+check "tokens: exchange establishes the session" 200 "$STATUS"
 AT_COOKIE="$(grep -o 'twenty-session=sess_[A-Za-z0-9_-]*' "$AT_HDRS" | head -1 | cut -d= -f2)"
 check_value "  session cookie captured" "$([ -n "$AT_COOKIE" ] && echo 1 || echo 0)"
 
@@ -148,10 +154,10 @@ check "tokens: unknown invite hash invalid" 200 "$STATUS"
 check_value "  isValid false" "$(printf '%s' "$BODY" | grep -c '"isValid":false')"
 
 AT_INVITER_EMAIL="inviter-$SUFFIX@nudge.test"
-post /auth/sign-up "{\"email\":\"$AT_INVITER_EMAIL\",\"password\":\"$PASSWORD\",\"workspaceDisplayName\":\"Invite HQ\",\"subdomain\":\"nudge-inv-$SUFFIX\"}"
-check "tokens: inviter signed up" 201 "$STATUS"
-AT_INVITER_TOKEN="$(extract accessToken)"
-AT_INV_WS_ID="$(extract workspaceId)"
+md_sign_up "$AT_INVITER_EMAIL" "$PASSWORD"
+check "tokens: inviter signed up" 200 "$STATUS"
+AT_INVITER_TOKEN="$(md_token_field accessOrWorkspaceAgnosticToken)"
+AT_INV_WS_ID="$(md_signup_workspace)"
 check_value "  inviter token present" "$([ -n "$AT_INVITER_TOKEN" ] && echo 1 || echo 0)"
 
 AT_INVITE_HASH="$(at_db "SELECT \"inviteHash\" FROM core.\"workspace\" WHERE id = '$AT_INV_WS_ID'")"

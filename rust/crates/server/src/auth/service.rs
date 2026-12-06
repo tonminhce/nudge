@@ -57,7 +57,6 @@ pub struct SignOutInput {
 }
 
 pub struct SignedUp {
-    pub user_id: Uuid,
     pub workspace_id: Uuid,
     pub tokens: IssuedTokenPair,
 }
@@ -320,7 +319,6 @@ pub async fn sign_up(state: &AppState, input: SignUpInput) -> AuthResult<SignedU
     .await?;
 
     Ok(SignedUp {
-        user_id: user_id.0,
         workspace_id,
         tokens: issued,
     })

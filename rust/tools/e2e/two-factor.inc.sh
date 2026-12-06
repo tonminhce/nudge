@@ -1,5 +1,4 @@
 EMAIL="2fa-$SUFFIX@nudge.test"
-SUBDOMAIN="nudge-2fa-$SUFFIX"
 TFA_PASSWORD="SuperSecret123"
 
 totp_code_at() {
@@ -36,10 +35,14 @@ totp_code_at() {
 
 CODE_PATTERN='[0-9A-Z]\{5\}-[0-9A-Z]\{5\}-[0-9A-Z]\{5\}-[0-9A-Z]\{5\}'
 
-post /auth/sign-up "{\"email\":\"$EMAIL\",\"password\":\"$TFA_PASSWORD\",\"workspaceDisplayName\":\"2FA HQ\",\"subdomain\":\"$SUBDOMAIN\"}"
-check "2fa sign up" 201 "$STATUS"
-TFA_WORKSPACE="$(extract workspaceId)"
-TFA_USER_ID="$(printf '%s' "$BODY" | grep -o '"user":{"id":"[^"]*"' | cut -d'"' -f6)"
+md_sign_up "$EMAIL" "$TFA_PASSWORD"
+check "2fa sign up" 200 "$STATUS"
+TFA_WORKSPACE="$(md_signup_workspace)"
+# The carrier signUp response names the workspace but not the user, so the founder id is read back
+# from the token the root just returned.
+TFA_ACCESS_TOKEN="$(md_token_field accessOrWorkspaceAgnosticToken)"
+md_current_user -H "authorization: Bearer $TFA_ACCESS_TOKEN"
+TFA_USER_ID="$(md_current_user_id)"
 check_value "  workspace present" "$([ -n "$TFA_WORKSPACE" ] && echo 1 || echo 0)"
 check_value "  user id present" "$([ -n "$TFA_USER_ID" ] && echo 1 || echo 0)"
 

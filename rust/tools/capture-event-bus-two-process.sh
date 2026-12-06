@@ -14,7 +14,6 @@ capture_dir="${CAPTURE_DIR:-parity/events/outbox/two-process-$(date +%Y-%m-%d)}"
 binary="${BINARY:-./target/debug/nudge-server}"
 email="bus-$RANDOM$(date +%s)@nudge.test"
 password='SuperSecret123'
-subdomain="bus-two-proc-$(date +%s)"
 event_stream_id="two-proc-$(date +%s)"
 workspace_url="http://127.0.0.1:${port_a}"
 database_url="${base_database_url%/*}/${database_name}"
@@ -92,14 +91,17 @@ boot_node "$port_b" "$capture_dir/node-b.boot.log" true
 node_b_pid="$boot_pid"
 printf '%s\n%s\n' "$node_a_pid" "$node_b_pid" > "$capture_dir/pids.txt"
 
-sign_up="$(curl -s -X POST "$workspace_url/auth/sign-up" \
+# The dropped REST /auth/sign-up route is carried by the metadata root, which answers 200 with the
+# token under tokens.accessOrWorkspaceAgnosticToken and the workspace under
+# availableWorkspacesForSignUp. The root takes no subdomain, so the workspace keeps the server's own.
+sign_up="$(curl -s -X POST "$workspace_url/metadata" \
   -H 'content-type: application/json' \
   -H "origin: $workspace_url" \
-  -d "{\"email\":\"$email\",\"password\":\"$password\",\"workspaceDisplayName\":\"Bus Two Process\",\"subdomain\":\"$subdomain\"}")"
-record "curl -s -X POST $workspace_url/auth/sign-up -d '{email,password,workspaceDisplayName,subdomain}' (response body kept in $secrets only)"
+  -d "{\"query\":\"mutation signUp(\$email: String!, \$password: String!, \$captchaToken: String!, \$locale: String!, \$verifyEmailRedirectPath: String!, \$affiliatePartnerName: String!) { signUp(email: \$email, password: \$password, captchaToken: \$captchaToken, locale: \$locale, verifyEmailRedirectPath: \$verifyEmailRedirectPath, affiliatePartnerName: \$affiliatePartnerName) { tokens { accessOrWorkspaceAgnosticToken { token } } availableWorkspaces { availableWorkspacesForSignUp { id } } } }\",\"variables\":{\"email\":\"$email\",\"password\":\"$password\",\"captchaToken\":\"\",\"locale\":\"en\",\"verifyEmailRedirectPath\":\"/verify\",\"affiliatePartnerName\":\"\"}}")"
+record "curl -s -X POST $workspace_url/metadata -d 'signUp(email,password,captchaToken,locale,verifyEmailRedirectPath,affiliatePartnerName)' (response body kept in $secrets only)"
 printf '%s' "$sign_up" > "$secrets.signup"
-workspace_id="$(printf '%s' "$sign_up" | grep -o '"workspaceId":"[^"]*"' | head -1 | cut -d'"' -f4)"
-access_token="$(printf '%s' "$sign_up" | grep -o '"accessToken":"[^"]*"' | head -1 | cut -d'"' -f4)"
+workspace_id="$(printf '%s' "$sign_up" | grep -o '"availableWorkspacesForSignUp":\[{"id":"[^"]*"' | head -1 | cut -d'"' -f4)"
+access_token="$(printf '%s' "$sign_up" | grep -o '"accessOrWorkspaceAgnosticToken":{"token":"[^"]*"' | head -1 | cut -d'"' -f4)"
 if [ -z "$workspace_id" ] || [ -z "$access_token" ]; then
   printf 'sign-up did not return a workspace id and token\n' >&2
   exit 1

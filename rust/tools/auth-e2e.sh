@@ -5,7 +5,6 @@ BASE="${BASE:-http://127.0.0.1:3000}"
 SUFFIX="${SUFFIX:-$(date +%s)}"
 EMAIL="${EMAIL:-founder-$SUFFIX@nudge.test}"
 PASSWORD="${PASSWORD:-SuperSecret123}"
-SUBDOMAIN="${SUBDOMAIN:-nudge-hq-$SUFFIX}"
 EXPECT_ROTATED_REUSE="${EXPECT_ROTATED_REUSE:-200}"
 E2E_DATABASE_NAME="${E2E_DATABASE_NAME:-default}"
 
@@ -82,6 +81,10 @@ LOGIN_TOKEN_QUERY='{"query":"mutation($email: String!, $password: String!, $orig
 RENEW_QUERY='{"query":"mutation($appToken: String!) { renewToken(appToken: $appToken) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } } }","variables":{"appToken":"%s"}}'
 SIGN_OUT_QUERY='{"query":"mutation($refreshToken: String) { signOut(refreshToken: $refreshToken) }","variables":{"refreshToken":"%s"}}'
 PROVISION_QUERY='{"query":"mutation($loginToken: String!, $origin: String!) { initiateOTPProvisioning(loginToken: $loginToken, origin: $origin) { uri } }","variables":{"loginToken":"%s","origin":"%s"}}'
+# The carrier the reference uses to found an account. Six arguments, all non-null, measured on the
+# reference's own Mutation root: the workspace display name and subdomain are NOT among them (those
+# belong to signUpInNewWorkspace), so a workspace founded here gets the server's derived labels.
+SIGN_UP_QUERY='{"query":"mutation($email: String!, $password: String!, $captchaToken: String!, $locale: String!, $verifyEmailRedirectPath: String!, $affiliatePartnerName: String!) { signUp(email: $email, password: $password, captchaToken: $captchaToken, locale: $locale, verifyEmailRedirectPath: $verifyEmailRedirectPath, affiliatePartnerName: $affiliatePartnerName) { tokens { accessOrWorkspaceAgnosticToken { token } } availableWorkspaces { availableWorkspacesForSignUp { id loginToken } } } }","variables":{"email":"%s","password":"%s","captchaToken":"","locale":"en","verifyEmailRedirectPath":"/verify","affiliatePartnerName":""}}'
 GET_ROLES_QUERY='{"query":"query { getRoles { id label } }"}'
 RESEND_INVITATION_QUERY='{"query":"mutation($appTokenId: String!) { resendWorkspaceInvitation(appTokenId: $appTokenId) { success errors result { id email roleId expiresAt } } }","variables":{"appTokenId":"%s"}}'
 RESET_LINK_QUERY='{"query":"mutation($email: String!) { emailPasswordResetLink(email: $email) { success } }","variables":{"email":"%s"}}'
@@ -151,6 +154,37 @@ md_exchange() {
 # handler returned.
 md_provision() {
   meta_post "$(printf "$PROVISION_QUERY" "$1" "${2:-$BASE}")"
+}
+
+# The metadata carrier of the dropped REST /auth/sign-up route. The response names the workspace and
+# the token but not the user, so a leg that needs the founder id asks the token it was just given.
+md_sign_up() {
+  meta_post "$(printf "$SIGN_UP_QUERY" "$1" "$2")" "${@:3}"
+}
+
+md_signup_workspace() {
+  printf '%s' "$BODY" \
+    | grep -o '"availableWorkspacesForSignUp":\[{"id":"[^"]*"' | head -1 | cut -d'"' -f4
+}
+
+# The root mints a login token for the workspace it just founded (handlers.rs:issue_login_token), and
+# that is the same credential the /auth/tokens exchange consumes, so a cookie leg needs no second
+# round trip to establish its session.
+md_signup_login_token() {
+  printf '%s' "$BODY" \
+    | grep -o '"availableWorkspacesForSignUp":\[{"id":"[^"]*","loginToken":"[^"]*"' | head -1 \
+    | sed -n 's/.*"loginToken":"\([^"]*\)".*/\1/p'
+}
+
+md_current_user_id() {
+  printf '%s' "$BODY" | grep -o '"currentUser":{"id":"[^"]*"' | head -1 | cut -d'"' -f6
+}
+
+# A workspace founded through the carrier takes the subdomain the server derives for it, which is
+# built from the schema suffix rather than the workspace id, so a leg that needs a workspace-scoped
+# origin has to read the value back instead of computing it.
+md_current_workspace_subdomain() {
+  printf '%s' "$BODY" | grep -o '"subdomain":"[^"]*"' | head -1 | cut -d'"' -f4
 }
 
 # The metadata carrier of the dropped REST /auth/login-token route. The root resolves the workspace
@@ -277,10 +311,10 @@ check_value() {
 
 printf 'health: %s\n\n' "$(curl -s "$BASE/healthz")"
 
-post /auth/sign-up "{\"email\":\"$EMAIL\",\"password\":\"$PASSWORD\",\"workspaceDisplayName\":\"Nudge HQ\",\"subdomain\":\"$SUBDOMAIN\"}"
-check "sign up" 201 "$STATUS"
-WORKSPACE_ID="$(extract workspaceId)"
-ACCESS_TOKEN="$(extract accessToken)"
+md_sign_up "$EMAIL" "$PASSWORD"
+check "sign up" 200 "$STATUS"
+WORKSPACE_ID="$(md_signup_workspace)"
+ACCESS_TOKEN="$(md_token_field accessOrWorkspaceAgnosticToken)"
 check_value "  workspace id present" "$([ -n "$WORKSPACE_ID" ] && echo 1 || echo 0)"
 check_value "  access token present" "$([ -n "$ACCESS_TOKEN" ] && echo 1 || echo 0)"
 check_value "  user workspace row created" "$([ "$(e2e_psql_tA "SELECT count(*) FROM core.\"userWorkspace\" WHERE \"workspaceId\" = '$WORKSPACE_ID'")" = 1 ] && echo 1 || echo 0)"
@@ -296,9 +330,12 @@ md_check_user "not-an-email"
 check "check user with invalid email" 200 "$STATUS"
 check_value "  invalid email is treated as new" "$(printf '%s' "$BODY" | grep -c '"exists":false')"
 
-post /auth/sign-up "{\"email\":\"$EMAIL\",\"password\":\"$PASSWORD\",\"subdomain\":\"$SUBDOMAIN-again\"}"
-check "duplicate sign up rejected" 403 "$STATUS"
-check_value "  error code" "$([ "$(error_code)" = "USER_ALREADY_EXISTS" ] && echo 1 || echo 0)"
+md_sign_up "$EMAIL" "$PASSWORD"
+check "duplicate sign up rejected" 200 "$STATUS"
+# The refusal survives the plane shift, only its carrier changes: REST put USER_ALREADY_EXISTS in the
+# body's `error` field with status 403, the metadata plane answers 200 with the same token in
+# extensions.subCode under a FORBIDDEN code.
+check_value "  error subCode" "$([ "$(error_sub_code)" = "USER_ALREADY_EXISTS" ] && echo 1 || echo 0)"
 
 md_current_user -H "authorization: Bearer $ACCESS_TOKEN"
 check "me with access token" 200 "$STATUS"
@@ -360,11 +397,12 @@ fi
 
 HDRS="$(mktemp)"
 COOKIE_EMAIL="cookies-$SUFFIX@nudge.test"
-COOKIE_SUBDOMAIN="ws-nudge-cookies-$SUFFIX"
 # metadata/api/handlers.rs:workspace_labels_from_origin reads a subdomain only from a first host
 # label beginning with "ws-", so the origin argument of getLoginTokenFromCredentials has to carry
-# the workspace's own subdomain rather than the 127.0.0.1 origin the cookie legs use.
-COOKIE_WS_ORIGIN="http://$COOKIE_SUBDOMAIN.localhost:${BASE##*:}"
+# the workspace's own subdomain rather than the 127.0.0.1 origin the cookie legs use. The subdomain
+# itself is no longer requested at sign-up: the dropped REST route took it as an argument, the
+# carrier's signUp does not, so the leg reads the server's own value back from
+# currentUser.currentWorkspace.subdomain below.
 
 post_cookie_flow() {
   local path="$1" body="$2"
@@ -378,9 +416,24 @@ post_cookie_flow() {
 
 SESSION_OPT_IN="x-twenty-session-cookie: 1"
 
-post_cookie_flow /auth/sign-up "{\"email\":\"$COOKIE_EMAIL\",\"password\":\"$PASSWORD\",\"workspaceDisplayName\":\"Cookie HQ\",\"subdomain\":\"$COOKIE_SUBDOMAIN\"}" \
-  -H "$SESSION_OPT_IN"
-check "cookie sign up" 201 "$STATUS"
+# The dropped REST /auth/sign-up was the suite's only entry point that founded an account AND handed
+# out the opt-in session cookie, so the session is established the way a returning user establishes
+# it: the carrier founds the account, and the still-mounted /auth/tokens exchange issues the cookie
+# for its login token. Measured on a lane server: the exchange sets twenty-session with no cookie
+# presented, and that cookie then serves currentUser.
+md_sign_up "$COOKIE_EMAIL" "$PASSWORD"
+check "cookie sign up" 200 "$STATUS"
+COOKIE_WORKSPACE="$(md_signup_workspace)"
+COOKIE_TOKEN="$(md_token_field accessOrWorkspaceAgnosticToken)"
+md_current_user -H "authorization: Bearer $COOKIE_TOKEN"
+COOKIE_SUBDOMAIN="$(md_current_workspace_subdomain)"
+COOKIE_WS_ORIGIN="http://$COOKIE_SUBDOMAIN.localhost:${BASE##*:}"
+check_value "  cookie workspace origin resolved" "$([ -n "$COOKIE_SUBDOMAIN" ] && echo 1 || echo 0)"
+
+COOKIE_LOGIN_TOKEN="$(md_signup_login_token)"
+post_cookie_flow /auth/tokens "{\"loginToken\":\"$COOKIE_LOGIN_TOKEN\",\"workspaceId\":\"$COOKIE_WORKSPACE\"}" \
+  -H "$SESSION_OPT_IN" -H "origin: $BASE"
+check "cookie session established" 200 "$STATUS"
 SESSION_COOKIE="$(grep -o 'twenty-session=sess_[A-Za-z0-9_-]*' "$HDRS" | head -1 | cut -d= -f2)"
 check_value "  session cookie issued" "$([ -n "$SESSION_COOKIE" ] && echo 1 || echo 0)"
 

@@ -18,6 +18,18 @@ REFERENCE_EMAIL = os.environ.get(
 )
 REFERENCE_PASSWORD = os.environ.get("TWENTY_REFERENCE_PASSWORD")
 
+# The metadata carrier of the dropped REST /auth/sign-up route, with the reference's own argument
+# list: every one of the six is declared non-null, so a document that names fewer is refused by the
+# reference before it reaches its resolver.
+SIGN_UP_DOCUMENT = (
+    "mutation signUp($email: String!, $password: String!, $captchaToken: String!, $locale: String!, "
+    "$verifyEmailRedirectPath: String!, $affiliatePartnerName: String!) { "
+    "signUp(email: $email, password: $password, captchaToken: $captchaToken, locale: $locale, "
+    "verifyEmailRedirectPath: $verifyEmailRedirectPath, affiliatePartnerName: $affiliatePartnerName) "
+    "{ tokens { accessOrWorkspaceAgnosticToken { token } } availableWorkspaces "
+    "{ availableWorkspacesForSignUp { id } } } }"
+)
+
 UUID_RE = re.compile(
     r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I
 )
@@ -290,18 +302,41 @@ def fetch_parity_pair(force=False):
             return node_token, state["rust_token"], workspace_id
     email = "parity-" + secrets.token_hex(6) + "@nudge.test"
     password = secrets.token_hex(12)
+    # The port's /auth/sign-up route is dropped, so the account is founded the way the reference founds
+    # one: on the metadata carrier, with the six non-null arguments its Mutation root declares
+    # (rust/parity/auth-transport-2/reference-auth-mutation-contracts.md).
     status, raw = request_raw(
-        RUST_BASE, "POST", "/auth/sign-up", json.dumps({"email": email, "password": password}),
+        RUST_BASE, "POST", "/metadata",
+        json.dumps(
+            {
+                "query": SIGN_UP_DOCUMENT,
+                "variables": {
+                    "email": email,
+                    "password": password,
+                    "captchaToken": "",
+                    "locale": "en",
+                    "verifyEmailRedirectPath": "/verify",
+                    "affiliatePartnerName": "",
+                },
+            }
+        ),
         {"content-type": "application/json"},
     )
-    if status != 201:
-        raise RuntimeError("rust sign-up failed %s: %s" % (status, raw[:180]))
+    if status != 200:
+        raise RuntimeError("rust carrier sign-up failed %s: %s" % (status, raw[:180]))
     rust_body = json.loads(raw)
+    signed = (rust_body.get("data") or {}).get("signUp") or {}
+    if not signed:
+        raise RuntimeError("rust carrier sign-up refused: %s" % json.dumps(rust_body)[:180])
     fresh = {
         "email": email,
         "password": password,
-        "workspaceId": rust_body.get("workspaceId"),
-        "rust_token": rust_body["accessToken"],
+        "workspaceId": (
+            ((signed.get("availableWorkspaces") or {}).get("availableWorkspacesForSignUp") or [{}])[0]
+        ).get("id"),
+        "rust_token": (signed.get("tokens") or {})
+        .get("accessOrWorkspaceAgnosticToken", {})
+        .get("token"),
         "written": int(time.time()),
     }
     _write_parity_state(fresh)
@@ -508,21 +543,34 @@ def main():
         rust_status, rust_body = request(
             RUST_BASE,
             "POST",
-            "/auth/sign-up",
+            "/metadata",
             json.dumps(
                 {
-                    "email": email.replace("@refhq.test", "@nudge.test"),
-                    "password": password,
+                    "query": SIGN_UP_DOCUMENT,
+                    "variables": {
+                        "email": email.replace("@refhq.test", "@nudge.test"),
+                        "password": password,
+                        "captchaToken": "",
+                        "locale": "en",
+                        "verifyEmailRedirectPath": "/verify",
+                        "affiliatePartnerName": "",
+                    },
                 }
             ),
         )
         rust_shape = rust_body
         print(f"SIGNUP node={node_status} rust={rust_status}")
         node_ok = node_status == 200 and "<jwt>" in node_body
-        rust_ok = rust_status == 201 and "<jwt>" in rust_shape and '"workspaceId"' in rust_shape
+        # Both sides are on the carrier now, so the port's comparison target is the carrier frame:
+        # 200 with the token inside it, and the workspace named by availableWorkspacesForSignUp
+        # rather than the dropped REST body's workspaceId field.
+        rust_ok = (
+            rust_status == 200
+            and "<jwt>" in rust_shape
+            and '"availableWorkspacesForSignUp"' in rust_shape
+        )
         reference_gated = "SIGNUP_DISABLED" in node_body or "restricted to admins" in node_body
         if reference_gated:
-            rust_ok = rust_status == 201 and "<jwt>" in rust_shape and '"workspaceId"' in rust_shape
             if rust_ok:
                 print("  known: the reference instance gates further sign-ups; the port does not yet")
             else:
