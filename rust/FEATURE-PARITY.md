@@ -7915,3 +7915,31 @@ type, and becomes a new open row with the root name and the missing edge's file:
 Also measured on this tree: the published `/metadata` plane is `477/477` operations, `569/569` arguments,
 `92/92` argument order, `4562/4562` DTO fields, `409/409` DTO types - 100% on every column - and
 `core /graphql` is 100% on every column. The published route-extra rows fell from 15 to 14.
+
+### The first port-only REST route is closed: the published rows fell 15 -> 14
+
+`/auth/otp/provision` is no longer a `rest-route-extra` row. Its reference carrier is
+`Mutation.initiateOTPProvisioning(loginToken, origin)`, and the port no longer answers the REST path -
+the registration is gone, the pin moved into `assert_cannot_route_frame` against the reference's
+captured 404 frame, the battery legs moved with it, and the differ's next measurement stopped counting
+the row. The fourteen that remain, with the file:line the ledger cites:
+
+    /auth/workspace-invitations          rust/crates/server/src/auth/account_tokens.rs:58
+    /auth/workspace-invitations/accept   rust/crates/server/src/auth/account_tokens.rs:62
+    /auth/sign-up                        rust/crates/server/src/auth/routes.rs:18
+    /auth/tokens                         rust/crates/server/src/auth/routes.rs:19
+    /auth/token                          rust/crates/server/src/auth/routes.rs:20
+    /auth/sign-out                       rust/crates/server/src/auth/routes.rs:21
+    /auth/otp/verify                     rust/crates/server/src/auth/two_factor.rs:1545
+    /auth/otp/backup-codes               rust/crates/server/src/auth/two_factor.rs:1546
+    /auth/otp/recovery/generate           rust/crates/server/src/auth/two_factor.rs:1547
+    /auth/workspace                      rust/crates/server/src/auth/workspace_lifecycle.rs:1581
+    /auth/workspace/activate             rust/crates/server/src/auth/workspace_lifecycle.rs:1582
+    /auth/impersonate                    rust/crates/server/src/auth/workspace_lifecycle.rs:1583
+    /auth/impersonation/tokens           rust/crates/server/src/auth/workspace_lifecycle.rs:1584
+    /auth/stop-impersonation             rust/crates/server/src/auth/workspace_lifecycle.rs:1585
+
+The carrier map for all fifteen is at `rust/parity/auth-transport-2/carrier-root-map-2026-12-06.md`.
+One caveat for whoever removes the next one: the differ keeps counting a route-extra row until the PORT
+stops answering the path, so the pin has to assert the reference's exact 404 frame rather than only that
+the route is absent - otherwise the row clears for the wrong reason.
