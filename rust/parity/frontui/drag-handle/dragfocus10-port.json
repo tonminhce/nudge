@@ -1,0 +1,1480 @@
+{
+  "origin": "http://127.0.0.1:3093",
+  "capturedAt": "2026-12-06T11:03:17.357Z",
+  "selector": "[class*=\"drag\"], [class*=\"handle\"], [data-dnd-sortable-handle], [aria-roledescription]",
+  "surfaces": {
+    "objects-people": {
+      "ready": true,
+      "cssTokens": {
+        "lastLayerZ": "2147480000",
+        "maxZ": null,
+        "styleElements": 536,
+        "lastLayerInStyleTags": [],
+        "toastZFromStyleTags": []
+      },
+      "path": "/objects/people",
+      "counts": {
+        "dragSelectorHits": 13,
+        "grips": 9,
+        "rowTestids": 2,
+        "recordTableRowClass": 2,
+        "roleRows": 0,
+        "tableCells": 75,
+        "focusables": 74,
+        "focusablesReachable": 35,
+        "explicitTabindex": 51,
+        "negativeTabindex": 30,
+        "negativeTabindexReachable": 0,
+        "menuNodes": 34,
+        "menuNodesReachable": 0,
+        "menuInert": 2,
+        "dialogInert": 0
+      },
+      "dragTokens": {
+        "cell-drag": 4,
+        "record-table-column-drag-and-drop": 4,
+        "aria-roledescription=draggable": 9,
+        "record-row-grip": 2
+      },
+      "tabindexTally": {
+        "button[tabindex=0]": 7,
+        "div[tabindex=0][role=button]": 10,
+        "button[tabindex=-1][role=menuitemradio]": 6,
+        "button[tabindex=0][role=menuitemradio]": 1,
+        "button[tabindex=0][role=menuitem]": 1,
+        "button[tabindex=-1][role=menuitem]": 24,
+        "div[tabindex=0]": 2
+      },
+      "reachableTabindexTally": {
+        "div[tabindex=0][role=button]": 10,
+        "button[tabindex=0]": 5,
+        "div[tabindex=0]": 2
+      },
+      "unreachableTabindexTally": {
+        "button[tabindex=0]": 2,
+        "button[tabindex=-1][role=menuitemradio]": 6,
+        "button[tabindex=0][role=menuitemradio]": 1,
+        "button[tabindex=0][role=menuitem]": 1,
+        "button[tabindex=-1][role=menuitem]": 24
+      },
+      "gateTally": {
+        "css-invisible": 2,
+        "div[role=menu][hidden][inert]": 32
+      },
+      "focusGateTally": {
+        "css-invisible": 7,
+        "div[role=menu][hidden][inert]": 32
+      },
+      "focusBlockedCount": 39,
+      "focusBlockedSample": [
+        {
+          "tag": "a",
+          "role": null,
+          "cls": "header-logo",
+          "gate": "css-invisible"
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "cls": "global-search",
+          "gate": "css-invisible"
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "cls": "app-icon-button",
+          "gate": "css-invisible"
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "cls": "app-icon-button theme-toggle",
+          "gate": "css-invisible"
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "cls": "user-avatar",
+          "gate": "css-invisible"
+        },
+        {
+          "tag": "button",
+          "role": "menuitemradio",
+          "cls": "t-menu-item",
+          "gate": "div[role=menu][hidden][inert]"
+        },
+        {
+          "tag": "button",
+          "role": "menuitemradio",
+          "cls": "t-menu-item",
+          "gate": "div[role=menu][hidden][inert]"
+        },
+        {
+          "tag": "button",
+          "role": "menuitemradio",
+          "cls": "t-menu-item",
+          "gate": "div[role=menu][hidden][inert]"
+        },
+        {
+          "tag": "button",
+          "role": "menuitemradio",
+          "cls": "t-menu-item",
+          "gate": "div[role=menu][hidden][inert]"
+        },
+        {
+          "tag": "button",
+          "role": "menuitemradio",
+          "cls": "t-menu-item",
+          "gate": "div[role=menu][hidden][inert]"
+        },
+        {
+          "tag": "button",
+          "role": "menuitemradio",
+          "cls": "t-menu-item",
+          "gate": "div[role=menu][hidden][inert]"
+        },
+        {
+          "tag": "button",
+          "role": "menuitemradio",
+          "cls": "t-menu-item",
+          "gate": "div[role=menu][hidden][inert]"
+        },
+        {
+          "tag": "button",
+          "role": "menuitem",
+          "cls": "t-menu-item",
+          "gate": "div[role=menu][hidden][inert]"
+        },
+        {
+          "tag": "button",
+          "role": "menuitem",
+          "cls": "t-menu-item",
+          "gate": "div[role=menu][hidden][inert]"
+        }
+      ],
+      "searchButtons": [
+        {
+          "tag": "button",
+          "aria": null,
+          "cls": "global-search",
+          "tabindex": "0",
+          "cursor": "pointer"
+        },
+        {
+          "tag": "button",
+          "aria": "Search",
+          "cls": "drawer-header-button",
+          "tabindex": "0",
+          "cursor": "pointer"
+        },
+        {
+          "tag": "button",
+          "aria": "Command Menu",
+          "cls": "record-title-kebab",
+          "tabindex": "0",
+          "cursor": "pointer"
+        },
+        {
+          "tag": "button",
+          "aria": "Search",
+          "cls": "mobile-nav-button",
+          "tabindex": "0",
+          "cursor": "pointer"
+        }
+      ],
+      "motion": [
+        {
+          "tag": "div",
+          "cls": "cell-drag header-cell record-table-column-drag-and-drop",
+          "sortable": null,
+          "transition": "all",
+          "transitionDuration": "0s",
+          "transitionProperty": "all",
+          "cursor": "pointer"
+        },
+        {
+          "tag": "div",
+          "cls": "cell-checkbox header-cell record-table-column-checkbox",
+          "sortable": null,
+          "transition": "all",
+          "transitionDuration": "0s",
+          "transitionProperty": "all",
+          "cursor": "pointer"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-cell header-cell record-table-column-field-0",
+          "sortable": null,
+          "transition": "all",
+          "transitionDuration": "0s",
+          "transitionProperty": "all",
+          "cursor": "pointer"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-cell header-cell record-table-column-field-1",
+          "sortable": null,
+          "transition": "all",
+          "transitionDuration": "0s",
+          "transitionProperty": "all",
+          "cursor": "pointer"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-cell header-cell record-table-column-field-2",
+          "sortable": null,
+          "transition": "all",
+          "transitionDuration": "0s",
+          "transitionProperty": "all",
+          "cursor": "pointer"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-cell header-cell record-table-column-field-3",
+          "sortable": null,
+          "transition": "all",
+          "transitionDuration": "0s",
+          "transitionProperty": "all",
+          "cursor": "pointer"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-cell header-cell record-table-column-field-4",
+          "sortable": null,
+          "transition": "all",
+          "transitionDuration": "0s",
+          "transitionProperty": "all",
+          "cursor": "pointer"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-cell header-cell record-table-column-field-5",
+          "sortable": null,
+          "transition": "all",
+          "transitionDuration": "0s",
+          "transitionProperty": "all",
+          "cursor": "pointer"
+        }
+      ],
+      "toast": {
+        "tag": "div",
+        "cls": "t-toast-viewport",
+        "children": 0,
+        "style": {
+          "zIndex": "10002",
+          "position": "fixed",
+          "bottom": "12px",
+          "right": "12px",
+          "top": "888px",
+          "pointerEvents": "none"
+        }
+      },
+      "gater": null,
+      "selectorCounts": {
+        "cellDrag": 4,
+        "anyDragClass": 4,
+        "anyHandleClass": 0,
+        "sortableHandleAttr": 7,
+        "draggableAttr": 0,
+        "gripRoledescription": 9,
+        "columnDragDropClass": 4,
+        "gaterAny": 0,
+        "gaterDragSelect": 0,
+        "gaterDragScroll": 0,
+        "recordHeaderCell": 8,
+        "anyHeaderCell": 12,
+        "anyTableCell": 75,
+        "thElement": 0,
+        "roleRow": 0,
+        "roleSeparator": 18,
+        "recordTitleKebab": 1,
+        "searchControls": 5,
+        "toastViewport": 1,
+        "focusables": 74,
+        "anyTabindex": 51,
+        "negativeTabindex": 30,
+        "zeroTabindex": 21
+      },
+      "selectorClasses": {
+        "cellDrag": [
+          "cell-drag header-cell record-table-column-drag-and-drop",
+          "cell-drag table-cell record-table-column-drag-and-drop",
+          "cell-drag table-cell record-table-column-drag-and-drop",
+          "cell-drag record-table-column-drag-and-drop"
+        ],
+        "anyDragClass": [
+          "cell-drag header-cell record-table-column-drag-and-drop",
+          "cell-drag table-cell record-table-column-drag-and-drop",
+          "cell-drag table-cell record-table-column-drag-and-drop",
+          "cell-drag record-table-column-drag-and-drop"
+        ],
+        "anyHandleClass": [],
+        "sortableHandleAttr": [
+          "record-header-title",
+          "record-header-title",
+          "record-header-title",
+          "record-header-title",
+          "record-header-title",
+          "record-header-title",
+          "record-header-title"
+        ],
+        "draggableAttr": [],
+        "gripRoledescription": [
+          "record-header-title",
+          "record-header-title",
+          "record-header-title",
+          "record-header-title",
+          "record-header-title",
+          "record-header-title",
+          "record-header-title",
+          "record-row-grip",
+          "record-row-grip"
+        ],
+        "columnDragDropClass": [
+          "cell-drag header-cell record-table-column-drag-and-drop",
+          "cell-drag table-cell record-table-column-drag-and-drop",
+          "cell-drag table-cell record-table-column-drag-and-drop",
+          "cell-drag record-table-column-drag-and-drop"
+        ],
+        "gaterAny": [],
+        "gaterDragSelect": [],
+        "gaterDragScroll": [],
+        "recordHeaderCell": [
+          "record-header-cell header-cell record-table-column-field-0",
+          "record-header-cell header-cell record-table-column-field-1",
+          "record-header-cell header-cell record-table-column-field-2",
+          "record-header-cell header-cell record-table-column-field-3",
+          "record-header-cell header-cell record-table-column-field-4",
+          "record-header-cell header-cell record-table-column-field-5",
+          "record-header-cell header-cell record-table-column-field-6",
+          "record-header-cell header-cell record-table-column-field-7"
+        ],
+        "anyHeaderCell": [
+          "cell-drag header-cell record-table-column-drag-and-drop",
+          "cell-checkbox header-cell record-table-column-checkbox",
+          "record-header-cell header-cell record-table-column-field-0",
+          "record-header-cell header-cell record-table-column-field-1",
+          "record-header-cell header-cell record-table-column-field-2",
+          "record-header-cell header-cell record-table-column-field-3",
+          "record-header-cell header-cell record-table-column-field-4",
+          "record-header-cell header-cell record-table-column-field-5",
+          "record-header-cell header-cell record-table-column-field-6",
+          "record-header-cell header-cell record-table-column-field-7",
+          "header-cell record-table-column-add-column-button",
+          "header-cell record-table-column-last-empty-column"
+        ],
+        "anyTableCell": [
+          "cell-drag table-cell record-table-column-drag-and-drop",
+          "cell-checkbox table-cell record-table-column-checkbox",
+          "record-table-cell table-cell table-cell-0-0 record-table-column-field-0",
+          "record-table-cell-content",
+          "record-table-cell-display",
+          "record-table-cell-inner",
+          "record-table-cell table-cell",
+          "record-table-cell-content",
+          "record-table-cell-display",
+          "record-table-cell-inner",
+          "record-table-cell table-cell",
+          "record-table-cell-content",
+          "record-table-cell-display",
+          "record-table-cell-inner"
+        ],
+        "thElement": [],
+        "roleRow": [],
+        "roleSeparator": [
+          "t-menu-separator",
+          "t-menu-separator",
+          "record-column-resize record-column-resize-trailing",
+          "record-column-resize record-column-resize-leading",
+          "record-column-resize record-column-resize-trailing",
+          "record-column-resize record-column-resize-leading",
+          "record-column-resize record-column-resize-trailing",
+          "record-column-resize record-column-resize-leading",
+          "record-column-resize record-column-resize-trailing",
+          "record-column-resize record-column-resize-leading",
+          "record-column-resize record-column-resize-trailing",
+          "record-column-resize record-column-resize-leading",
+          "record-column-resize record-column-resize-trailing",
+          "record-column-resize record-column-resize-leading"
+        ],
+        "recordTitleKebab": [
+          "record-title-kebab"
+        ],
+        "searchControls": [
+          "global-search",
+          "drawer-header-button",
+          "drawer-header-button",
+          "mobile-nav-button",
+          "mobile-nav-button"
+        ],
+        "toastViewport": [
+          "t-toast-viewport"
+        ],
+        "focusables": [
+          "header-logo",
+          "global-search",
+          "app-icon-button",
+          "app-icon-button theme-toggle",
+          "user-avatar",
+          "t-popover-trigger",
+          "drawer-header-button",
+          "drawer-header-button",
+          "drawer-tab is-active",
+          "drawer-tab",
+          "drawer-item is-active",
+          "drawer-section-action",
+          "drawer-item",
+          "drawer-item"
+        ],
+        "anyTabindex": [
+          "global-search",
+          "t-popover-trigger",
+          "drawer-header-button",
+          "record-title-kebab",
+          "t-menu-item",
+          "t-menu-item",
+          "t-menu-item",
+          "t-menu-item",
+          "t-menu-item",
+          "t-menu-item",
+          "t-menu-item",
+          "t-popover-trigger",
+          "t-popover-trigger",
+          "t-menu-item"
+        ],
+        "negativeTabindex": [
+          "t-menu-item",
+          "t-menu-item",
+          "t-menu-item",
+          "t-menu-item",
+          "t-menu-item",
+          "t-menu-item",
+          "t-menu-item",
+          "t-menu-item",
+          "t-menu-item",
+          "t-menu-item",
+          "t-menu-item",
+          "t-menu-item",
+          "t-menu-item",
+          "t-menu-item"
+        ],
+        "zeroTabindex": [
+          "global-search",
+          "t-popover-trigger",
+          "drawer-header-button",
+          "record-title-kebab",
+          "t-menu-item",
+          "t-popover-trigger",
+          "t-popover-trigger",
+          "t-menu-item",
+          "record-header-title",
+          "record-header-title",
+          "record-header-title",
+          "record-header-title",
+          "record-header-title",
+          "record-header-title"
+        ]
+      },
+      "gaterDump": [],
+      "toastDump": [
+        {
+          "tag": "div",
+          "cls": "t-toast-viewport",
+          "zIndex": "10002",
+          "position": "fixed",
+          "parentChain": "div.t-toast-viewport < div.workspace-shell < div. < body. < html.dark"
+        }
+      ],
+      "dragPropsTally": {
+        "propTrue": 0,
+        "attrTrue": 0,
+        "attrPresent": 0,
+        "propTrueNoAttr": 0,
+        "cellDragAttrNodes": 0,
+        "cellDragClassNodes": 4,
+        "roleButtons": 10,
+        "roleButtonsDraggable": 0,
+        "roleButtonsTabbable": 10,
+        "dndHandles": 7,
+        "dndHandlesDraggable": 0
+      },
+      "shape": {
+        "headerCells": 12,
+        "rows": 2,
+        "cells": 75,
+        "nameAnchors": 0,
+        "rowGrips": 4,
+        "columnTitles": [
+          "NameContact's name",
+          "EmailsContact's Emails",
+          "Created byThe creator of",
+          "CompanyContact's company",
+          "PhonesContact's phone nu",
+          "Creation dateCreation da",
+          "Job TitleContact's job t",
+          "LinkedinContact's Linked"
+        ]
+      },
+      "regionFocus": {
+        "page-header": 5,
+        "search": 1,
+        "nav-rail": 16,
+        "main-other": 4,
+        "menu": 32,
+        "table-header": 9,
+        "table-body": 7
+      },
+      "regionFocusReachable": {
+        "nav-rail": 14,
+        "page-header": 1,
+        "main-other": 4,
+        "table-header": 9,
+        "table-body": 7
+      },
+      "regionTabindex": {
+        "search": 1,
+        "nav-rail": 3,
+        "page-header": 1,
+        "menu": 32,
+        "main-other": 2,
+        "table-header": 8,
+        "table-body": 4
+      },
+      "regionTabindexReachable": {
+        "nav-rail": 2,
+        "page-header": 1,
+        "main-other": 2,
+        "table-header": 8,
+        "table-body": 4
+      },
+      "regionDrag": {
+        "table-header": 8,
+        "table-body": 5
+      },
+      "regionSample": {
+        "page-header": [
+          "a|header-logo||ti=|blocked",
+          "button|app-icon-button||ti=|blocked",
+          "button|app-icon-button theme-toggle||ti=|blocked",
+          "button|user-avatar||ti=|blocked",
+          "button|record-title-kebab||ti=0|reach"
+        ],
+        "search": [
+          "button|global-search||ti=0|blocked"
+        ],
+        "nav-rail": [
+          "div|t-popover-trigger|button|ti=0|reach",
+          "button|drawer-header-button||ti=0|reach",
+          "button|drawer-header-button||ti=|reach",
+          "button|drawer-tab is-active||ti=|reach",
+          "button|drawer-tab||ti=|reach",
+          "a|drawer-item is-active||ti=|reach",
+          "button|drawer-section-action||ti=|reach"
+        ],
+        "main-other": [
+          "button|view-picker-trigger||ti=|reach",
+          "button|t-popover-trigger||ti=0|reach",
+          "button|t-popover-trigger||ti=0|reach",
+          "button|record-index-toolbar-button||ti=|reach"
+        ],
+        "menu": [
+          "button|t-menu-item|menuitemradio|ti=-1|blocked",
+          "button|t-menu-item|menuitemradio|ti=-1|blocked",
+          "button|t-menu-item|menuitemradio|ti=-1|blocked",
+          "button|t-menu-item|menuitemradio|ti=0|blocked",
+          "button|t-menu-item|menuitemradio|ti=-1|blocked",
+          "button|t-menu-item|menuitemradio|ti=-1|blocked",
+          "button|t-menu-item|menuitemradio|ti=-1|blocked"
+        ],
+        "table-header": [
+          "input|||ti=|reach",
+          "div|record-header-title|button|ti=0|reach",
+          "div|record-header-title|button|ti=0|reach",
+          "div|record-header-title|button|ti=0|reach",
+          "div|record-header-title|button|ti=0|reach",
+          "div|record-header-title|button|ti=0|reach",
+          "div|record-header-title|button|ti=0|reach"
+        ],
+        "table-body": [
+          "div|record-table-row record-row-link||ti=0|reach",
+          "div|record-row-grip|button|ti=0|reach",
+          "input|||ti=|reach",
+          "div|record-table-row record-row-link||ti=0|reach",
+          "div|record-row-grip|button|ti=0|reach",
+          "input|||ti=|reach",
+          "button|record-table-add-new||ti=|reach"
+        ]
+      },
+      "dragProps": [
+        {
+          "tag": "div",
+          "cls": "cell-drag header-cell record-table-column-drag-and-drop",
+          "region": "table-header",
+          "draggableProp": "false",
+          "draggableAttr": null,
+          "hasDraggableAttr": false,
+          "cellDragAttr": null,
+          "hasCellDragAttr": false,
+          "role": null,
+          "roledescription": null,
+          "tabindex": null,
+          "reachable": 1,
+          "cursor": "pointer",
+          "userSelect": "auto",
+          "attrNames": "class"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "region": "table-header",
+          "draggableProp": "false",
+          "draggableAttr": null,
+          "hasDraggableAttr": false,
+          "cellDragAttr": null,
+          "hasCellDragAttr": false,
+          "role": "button",
+          "roledescription": "draggable",
+          "tabindex": "0",
+          "reachable": 1,
+          "cursor": "grab",
+          "userSelect": "none",
+          "attrNames": "aria-describedby,aria-disabled,aria-expanded,aria-grabbed,aria-haspopup,aria-pressed,aria-roledescription,class,data-base-ui-click-trigger,data-dnd-sortable-handle,role,tabindex"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "region": "table-header",
+          "draggableProp": "false",
+          "draggableAttr": null,
+          "hasDraggableAttr": false,
+          "cellDragAttr": null,
+          "hasCellDragAttr": false,
+          "role": "button",
+          "roledescription": "draggable",
+          "tabindex": "0",
+          "reachable": 1,
+          "cursor": "grab",
+          "userSelect": "none",
+          "attrNames": "aria-describedby,aria-disabled,aria-expanded,aria-grabbed,aria-haspopup,aria-pressed,aria-roledescription,class,data-base-ui-click-trigger,data-dnd-sortable-handle,role,tabindex"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "region": "table-header",
+          "draggableProp": "false",
+          "draggableAttr": null,
+          "hasDraggableAttr": false,
+          "cellDragAttr": null,
+          "hasCellDragAttr": false,
+          "role": "button",
+          "roledescription": "draggable",
+          "tabindex": "0",
+          "reachable": 1,
+          "cursor": "grab",
+          "userSelect": "none",
+          "attrNames": "aria-describedby,aria-disabled,aria-expanded,aria-grabbed,aria-haspopup,aria-pressed,aria-roledescription,class,data-base-ui-click-trigger,data-dnd-sortable-handle,role,tabindex"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "region": "table-header",
+          "draggableProp": "false",
+          "draggableAttr": null,
+          "hasDraggableAttr": false,
+          "cellDragAttr": null,
+          "hasCellDragAttr": false,
+          "role": "button",
+          "roledescription": "draggable",
+          "tabindex": "0",
+          "reachable": 1,
+          "cursor": "grab",
+          "userSelect": "none",
+          "attrNames": "aria-describedby,aria-disabled,aria-expanded,aria-grabbed,aria-haspopup,aria-pressed,aria-roledescription,class,data-base-ui-click-trigger,data-dnd-sortable-handle,role,tabindex"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "region": "table-header",
+          "draggableProp": "false",
+          "draggableAttr": null,
+          "hasDraggableAttr": false,
+          "cellDragAttr": null,
+          "hasCellDragAttr": false,
+          "role": "button",
+          "roledescription": "draggable",
+          "tabindex": "0",
+          "reachable": 1,
+          "cursor": "grab",
+          "userSelect": "none",
+          "attrNames": "aria-describedby,aria-disabled,aria-expanded,aria-grabbed,aria-haspopup,aria-pressed,aria-roledescription,class,data-base-ui-click-trigger,data-dnd-sortable-handle,role,tabindex"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "region": "table-header",
+          "draggableProp": "false",
+          "draggableAttr": null,
+          "hasDraggableAttr": false,
+          "cellDragAttr": null,
+          "hasCellDragAttr": false,
+          "role": "button",
+          "roledescription": "draggable",
+          "tabindex": "0",
+          "reachable": 1,
+          "cursor": "grab",
+          "userSelect": "none",
+          "attrNames": "aria-describedby,aria-disabled,aria-expanded,aria-grabbed,aria-haspopup,aria-pressed,aria-roledescription,class,data-base-ui-click-trigger,data-dnd-sortable-handle,role,tabindex"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "region": "table-header",
+          "draggableProp": "false",
+          "draggableAttr": null,
+          "hasDraggableAttr": false,
+          "cellDragAttr": null,
+          "hasCellDragAttr": false,
+          "role": "button",
+          "roledescription": "draggable",
+          "tabindex": "0",
+          "reachable": 1,
+          "cursor": "grab",
+          "userSelect": "none",
+          "attrNames": "aria-describedby,aria-disabled,aria-expanded,aria-grabbed,aria-haspopup,aria-pressed,aria-roledescription,class,data-base-ui-click-trigger,data-dnd-sortable-handle,role,tabindex"
+        },
+        {
+          "tag": "div",
+          "cls": "cell-drag table-cell record-table-column-drag-and-drop",
+          "region": "table-body",
+          "draggableProp": "false",
+          "draggableAttr": null,
+          "hasDraggableAttr": false,
+          "cellDragAttr": null,
+          "hasCellDragAttr": false,
+          "role": null,
+          "roledescription": null,
+          "tabindex": null,
+          "reachable": 1,
+          "cursor": "auto",
+          "userSelect": "auto",
+          "attrNames": "class"
+        },
+        {
+          "tag": "div",
+          "cls": "record-row-grip",
+          "region": "table-body",
+          "draggableProp": "false",
+          "draggableAttr": null,
+          "hasDraggableAttr": false,
+          "cellDragAttr": null,
+          "hasCellDragAttr": false,
+          "role": "button",
+          "roledescription": "draggable",
+          "tabindex": "0",
+          "reachable": 1,
+          "cursor": "auto",
+          "userSelect": "auto",
+          "attrNames": "aria-describedby,aria-disabled,aria-grabbed,aria-pressed,aria-roledescription,class,role,tabindex"
+        },
+        {
+          "tag": "div",
+          "cls": "cell-drag table-cell record-table-column-drag-and-drop",
+          "region": "table-body",
+          "draggableProp": "false",
+          "draggableAttr": null,
+          "hasDraggableAttr": false,
+          "cellDragAttr": null,
+          "hasCellDragAttr": false,
+          "role": null,
+          "roledescription": null,
+          "tabindex": null,
+          "reachable": 1,
+          "cursor": "auto",
+          "userSelect": "auto",
+          "attrNames": "class"
+        },
+        {
+          "tag": "div",
+          "cls": "record-row-grip",
+          "region": "table-body",
+          "draggableProp": "false",
+          "draggableAttr": null,
+          "hasDraggableAttr": false,
+          "cellDragAttr": null,
+          "hasCellDragAttr": false,
+          "role": "button",
+          "roledescription": "draggable",
+          "tabindex": "0",
+          "reachable": 1,
+          "cursor": "auto",
+          "userSelect": "auto",
+          "attrNames": "aria-describedby,aria-disabled,aria-grabbed,aria-pressed,aria-roledescription,class,role,tabindex"
+        },
+        {
+          "tag": "div",
+          "cls": "cell-drag record-table-column-drag-and-drop",
+          "region": "table-body",
+          "draggableProp": "false",
+          "draggableAttr": null,
+          "hasDraggableAttr": false,
+          "cellDragAttr": null,
+          "hasCellDragAttr": false,
+          "role": null,
+          "roledescription": null,
+          "tabindex": null,
+          "reachable": 1,
+          "cursor": "pointer",
+          "userSelect": "auto",
+          "attrNames": "class"
+        }
+      ],
+      "firstDrag": [
+        {
+          "tag": "div",
+          "cls": "cell-drag header-cell record-table-column-drag-and-drop",
+          "role": null,
+          "tabindex": null,
+          "roledescription": null,
+          "pressed": null,
+          "grabbed": null,
+          "disabled": null,
+          "testid": null,
+          "sortable": null,
+          "children": 0,
+          "depth": 8
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "role": "button",
+          "tabindex": "0",
+          "roledescription": "draggable",
+          "pressed": "false",
+          "grabbed": "false",
+          "disabled": "false",
+          "testid": null,
+          "sortable": "true",
+          "children": 3,
+          "depth": 9
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "role": "button",
+          "tabindex": "0",
+          "roledescription": "draggable",
+          "pressed": "false",
+          "grabbed": "false",
+          "disabled": "false",
+          "testid": null,
+          "sortable": "true",
+          "children": 3,
+          "depth": 9
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "role": "button",
+          "tabindex": "0",
+          "roledescription": "draggable",
+          "pressed": "false",
+          "grabbed": "false",
+          "disabled": "false",
+          "testid": null,
+          "sortable": "true",
+          "children": 3,
+          "depth": 9
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "role": "button",
+          "tabindex": "0",
+          "roledescription": "draggable",
+          "pressed": "false",
+          "grabbed": "false",
+          "disabled": "false",
+          "testid": null,
+          "sortable": "true",
+          "children": 3,
+          "depth": 9
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "role": "button",
+          "tabindex": "0",
+          "roledescription": "draggable",
+          "pressed": "false",
+          "grabbed": "false",
+          "disabled": "false",
+          "testid": null,
+          "sortable": "true",
+          "children": 3,
+          "depth": 9
+        }
+      ],
+      "dragSample": [
+        {
+          "tag": "div",
+          "cls": "cell-drag header-cell record-table-column-drag-and-drop",
+          "role": null,
+          "tabindex": null,
+          "roledescription": null,
+          "pressed": null,
+          "grabbed": null,
+          "disabled": null,
+          "testid": null,
+          "sortable": null,
+          "children": 0,
+          "depth": 8
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "role": "button",
+          "tabindex": "0",
+          "roledescription": "draggable",
+          "pressed": "false",
+          "grabbed": "false",
+          "disabled": "false",
+          "testid": null,
+          "sortable": "true",
+          "children": 3,
+          "depth": 9
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "role": "button",
+          "tabindex": "0",
+          "roledescription": "draggable",
+          "pressed": "false",
+          "grabbed": "false",
+          "disabled": "false",
+          "testid": null,
+          "sortable": "true",
+          "children": 3,
+          "depth": 9
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "role": "button",
+          "tabindex": "0",
+          "roledescription": "draggable",
+          "pressed": "false",
+          "grabbed": "false",
+          "disabled": "false",
+          "testid": null,
+          "sortable": "true",
+          "children": 3,
+          "depth": 9
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "role": "button",
+          "tabindex": "0",
+          "roledescription": "draggable",
+          "pressed": "false",
+          "grabbed": "false",
+          "disabled": "false",
+          "testid": null,
+          "sortable": "true",
+          "children": 3,
+          "depth": 9
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "role": "button",
+          "tabindex": "0",
+          "roledescription": "draggable",
+          "pressed": "false",
+          "grabbed": "false",
+          "disabled": "false",
+          "testid": null,
+          "sortable": "true",
+          "children": 3,
+          "depth": 9
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "role": "button",
+          "tabindex": "0",
+          "roledescription": "draggable",
+          "pressed": "false",
+          "grabbed": "false",
+          "disabled": "false",
+          "testid": null,
+          "sortable": "true",
+          "children": 3,
+          "depth": 9
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "role": "button",
+          "tabindex": "0",
+          "roledescription": "draggable",
+          "pressed": "false",
+          "grabbed": "false",
+          "disabled": "false",
+          "testid": null,
+          "sortable": "true",
+          "children": 3,
+          "depth": 9
+        },
+        {
+          "tag": "div",
+          "cls": "cell-drag table-cell record-table-column-drag-and-drop",
+          "role": null,
+          "tabindex": null,
+          "roledescription": null,
+          "pressed": null,
+          "grabbed": null,
+          "disabled": null,
+          "testid": null,
+          "sortable": null,
+          "children": 1,
+          "depth": 9
+        },
+        {
+          "tag": "div",
+          "cls": "record-row-grip",
+          "role": "button",
+          "tabindex": "0",
+          "roledescription": "draggable",
+          "pressed": "false",
+          "grabbed": "false",
+          "disabled": "false",
+          "testid": null,
+          "sortable": null,
+          "children": 1,
+          "depth": 10
+        },
+        {
+          "tag": "div",
+          "cls": "cell-drag table-cell record-table-column-drag-and-drop",
+          "role": null,
+          "tabindex": null,
+          "roledescription": null,
+          "pressed": null,
+          "grabbed": null,
+          "disabled": null,
+          "testid": null,
+          "sortable": null,
+          "children": 1,
+          "depth": 9
+        },
+        {
+          "tag": "div",
+          "cls": "record-row-grip",
+          "role": "button",
+          "tabindex": "0",
+          "roledescription": "draggable",
+          "pressed": "false",
+          "grabbed": "false",
+          "disabled": "false",
+          "testid": null,
+          "sortable": null,
+          "children": 1,
+          "depth": 10
+        },
+        {
+          "tag": "div",
+          "cls": "cell-drag record-table-column-drag-and-drop",
+          "role": null,
+          "tabindex": null,
+          "roledescription": null,
+          "pressed": null,
+          "grabbed": null,
+          "disabled": null,
+          "testid": null,
+          "sortable": null,
+          "children": 0,
+          "depth": 9
+        }
+      ],
+      "focusSample": [
+        "a|header-logo|",
+        "button|global-search|0",
+        "button|app-icon-button|",
+        "button|app-icon-button theme-toggle|",
+        "button|user-avatar|",
+        "div|t-popover-trigger|0",
+        "button|drawer-header-button|0",
+        "button|drawer-header-button|",
+        "button|drawer-tab is-active|",
+        "button|drawer-tab|",
+        "a|drawer-item is-active|",
+        "button|drawer-section-action|",
+        "a|drawer-item|",
+        "a|drawer-item|",
+        "a|drawer-item|",
+        "a|drawer-item|",
+        "a|drawer-item is-active|",
+        "a|drawer-item|",
+        "a|drawer-item|",
+        "button|record-title-kebab|0",
+        "button|view-picker-trigger|",
+        "button|t-menu-item|-1",
+        "button|t-menu-item|-1",
+        "button|t-menu-item|-1",
+        "button|t-menu-item|0",
+        "button|t-menu-item|-1",
+        "button|t-menu-item|-1",
+        "button|t-menu-item|-1",
+        "button|t-popover-trigger|0",
+        "button|t-popover-trigger|0",
+        "button|record-index-toolbar-button|",
+        "button|t-menu-item|0",
+        "button|t-menu-item|-1",
+        "button|t-menu-item|-1",
+        "button|t-menu-item|-1",
+        "button|t-menu-item|-1",
+        "button|t-menu-item|-1",
+        "button|t-menu-item|-1",
+        "button|t-menu-item|-1",
+        "button|t-menu-item|-1"
+      ]
+    },
+    "settings-profile": {
+      "ready": true,
+      "cssTokens": {
+        "lastLayerZ": "2147480000",
+        "maxZ": null,
+        "styleElements": 536,
+        "lastLayerInStyleTags": [],
+        "toastZFromStyleTags": []
+      },
+      "path": "/settings/profile",
+      "counts": {
+        "dragSelectorHits": 0,
+        "grips": 0,
+        "rowTestids": 0,
+        "recordTableRowClass": 0,
+        "roleRows": 0,
+        "tableCells": 0,
+        "focusables": 44,
+        "focusablesReachable": 37,
+        "explicitTabindex": 4,
+        "negativeTabindex": 0,
+        "negativeTabindexReachable": 0,
+        "menuNodes": 0,
+        "menuNodesReachable": 0,
+        "menuInert": 0,
+        "dialogInert": 0
+      },
+      "dragTokens": {},
+      "tabindexTally": {
+        "button[tabindex=0]": 3,
+        "div[tabindex=0][role=button]": 1
+      },
+      "reachableTabindexTally": {
+        "div[tabindex=0][role=button]": 1,
+        "button[tabindex=0]": 1
+      },
+      "unreachableTabindexTally": {
+        "button[tabindex=0]": 2
+      },
+      "gateTally": {
+        "css-invisible": 2
+      },
+      "focusGateTally": {
+        "css-invisible": 7
+      },
+      "focusBlockedCount": 7,
+      "focusBlockedSample": [
+        {
+          "tag": "a",
+          "role": null,
+          "cls": "header-logo",
+          "gate": "css-invisible"
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "cls": "global-search",
+          "gate": "css-invisible"
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "cls": "app-icon-button",
+          "gate": "css-invisible"
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "cls": "app-icon-button theme-toggle",
+          "gate": "css-invisible"
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "cls": "user-avatar",
+          "gate": "css-invisible"
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "cls": "mobile-nav-button",
+          "gate": "css-invisible"
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "cls": "mobile-nav-button",
+          "gate": "css-invisible"
+        }
+      ],
+      "searchButtons": [
+        {
+          "tag": "button",
+          "aria": null,
+          "cls": "global-search",
+          "tabindex": "0",
+          "cursor": "pointer"
+        },
+        {
+          "tag": "button",
+          "aria": "Search",
+          "cls": "drawer-header-button",
+          "tabindex": "0",
+          "cursor": "pointer"
+        },
+        {
+          "tag": "button",
+          "aria": "Search",
+          "cls": "mobile-nav-button",
+          "tabindex": "0",
+          "cursor": "pointer"
+        }
+      ],
+      "motion": [],
+      "toast": {
+        "tag": "div",
+        "cls": "t-toast-viewport",
+        "children": 0,
+        "style": {
+          "zIndex": "10002",
+          "position": "fixed",
+          "bottom": "12px",
+          "right": "12px",
+          "top": "888px",
+          "pointerEvents": "none"
+        }
+      },
+      "gater": null,
+      "selectorCounts": {
+        "cellDrag": 0,
+        "anyDragClass": 0,
+        "anyHandleClass": 0,
+        "sortableHandleAttr": 0,
+        "draggableAttr": 0,
+        "gripRoledescription": 0,
+        "columnDragDropClass": 0,
+        "gaterAny": 0,
+        "gaterDragSelect": 0,
+        "gaterDragScroll": 0,
+        "recordHeaderCell": 0,
+        "anyHeaderCell": 0,
+        "anyTableCell": 0,
+        "thElement": 0,
+        "roleRow": 0,
+        "roleSeparator": 0,
+        "recordTitleKebab": 0,
+        "searchControls": 5,
+        "toastViewport": 1,
+        "focusables": 44,
+        "anyTabindex": 4,
+        "negativeTabindex": 0,
+        "zeroTabindex": 4
+      },
+      "selectorClasses": {
+        "cellDrag": [],
+        "anyDragClass": [],
+        "anyHandleClass": [],
+        "sortableHandleAttr": [],
+        "draggableAttr": [],
+        "gripRoledescription": [],
+        "columnDragDropClass": [],
+        "gaterAny": [],
+        "gaterDragSelect": [],
+        "gaterDragScroll": [],
+        "recordHeaderCell": [],
+        "anyHeaderCell": [],
+        "anyTableCell": [],
+        "thElement": [],
+        "roleRow": [],
+        "roleSeparator": [],
+        "recordTitleKebab": [],
+        "searchControls": [
+          "global-search",
+          "drawer-header-button",
+          "drawer-header-button",
+          "mobile-nav-button",
+          "mobile-nav-button"
+        ],
+        "toastViewport": [
+          "t-toast-viewport"
+        ],
+        "focusables": [
+          "header-logo",
+          "global-search",
+          "app-icon-button",
+          "app-icon-button theme-toggle",
+          "user-avatar",
+          "t-popover-trigger",
+          "drawer-header-button",
+          "drawer-header-button",
+          "drawer-tab",
+          "drawer-tab is-active",
+          "drawer-section-action",
+          "drawer-item",
+          "drawer-item",
+          "drawer-item"
+        ],
+        "anyTabindex": [
+          "global-search",
+          "t-popover-trigger",
+          "drawer-header-button",
+          "mobile-nav-button"
+        ],
+        "negativeTabindex": [],
+        "zeroTabindex": [
+          "global-search",
+          "t-popover-trigger",
+          "drawer-header-button",
+          "mobile-nav-button"
+        ]
+      },
+      "gaterDump": [],
+      "toastDump": [
+        {
+          "tag": "div",
+          "cls": "t-toast-viewport",
+          "zIndex": "10002",
+          "position": "fixed",
+          "parentChain": "div.t-toast-viewport < div.workspace-shell < div. < body. < html.dark"
+        }
+      ],
+      "dragPropsTally": {
+        "propTrue": 0,
+        "attrTrue": 0,
+        "attrPresent": 0,
+        "propTrueNoAttr": 0,
+        "cellDragAttrNodes": 0,
+        "cellDragClassNodes": 0,
+        "roleButtons": 1,
+        "roleButtonsDraggable": 0,
+        "roleButtonsTabbable": 1,
+        "dndHandles": 0,
+        "dndHandlesDraggable": 0
+      },
+      "shape": {
+        "headerCells": 0,
+        "rows": 0,
+        "cells": 0,
+        "nameAnchors": 0,
+        "rowGrips": 0,
+        "columnTitles": []
+      },
+      "regionFocus": {
+        "page-header": 4,
+        "search": 1,
+        "nav-rail": 15,
+        "settings-content": 24
+      },
+      "regionFocusReachable": {
+        "nav-rail": 13,
+        "settings-content": 24
+      },
+      "regionTabindex": {
+        "search": 1,
+        "nav-rail": 3
+      },
+      "regionTabindexReachable": {
+        "nav-rail": 2
+      },
+      "regionDrag": {},
+      "regionSample": {
+        "page-header": [
+          "a|header-logo||ti=|blocked",
+          "button|app-icon-button||ti=|blocked",
+          "button|app-icon-button theme-toggle||ti=|blocked",
+          "button|user-avatar||ti=|blocked"
+        ],
+        "search": [
+          "button|global-search||ti=0|blocked"
+        ],
+        "nav-rail": [
+          "div|t-popover-trigger|button|ti=0|reach",
+          "button|drawer-header-button||ti=0|reach",
+          "button|drawer-header-button||ti=|reach",
+          "button|drawer-tab||ti=|reach",
+          "button|drawer-tab is-active||ti=|reach",
+          "button|drawer-section-action||ti=|reach",
+          "a|drawer-item||ti=|reach"
+        ],
+        "settings-content": [
+          "a|settings-nav-item||ti=|reach",
+          "a|settings-nav-item||ti=|reach",
+          "a|settings-nav-item||ti=|reach",
+          "a|settings-nav-item||ti=|reach",
+          "a|settings-nav-item||ti=|reach",
+          "a|settings-nav-item||ti=|reach",
+          "a|settings-nav-item||ti=|reach"
+        ]
+      },
+      "dragProps": [],
+      "firstDrag": [],
+      "dragSample": [],
+      "focusSample": [
+        "a|header-logo|",
+        "button|global-search|0",
+        "button|app-icon-button|",
+        "button|app-icon-button theme-toggle|",
+        "button|user-avatar|",
+        "div|t-popover-trigger|0",
+        "button|drawer-header-button|0",
+        "button|drawer-header-button|",
+        "button|drawer-tab|",
+        "button|drawer-tab is-active|",
+        "button|drawer-section-action|",
+        "a|drawer-item|",
+        "a|drawer-item|",
+        "a|drawer-item|",
+        "a|drawer-item|",
+        "a|drawer-item|",
+        "a|drawer-item|",
+        "a|drawer-item|",
+        "a|settings-nav-item|",
+        "a|settings-nav-item|",
+        "a|settings-nav-item|",
+        "a|settings-nav-item|",
+        "a|settings-nav-item|",
+        "a|settings-nav-item|",
+        "a|settings-nav-item|",
+        "a|settings-nav-item|",
+        "a|settings-nav-item|",
+        "a|settings-nav-item|",
+        "a|settings-nav-item|",
+        "a|settings-nav-item|",
+        "button|settings-nav-item settings-nav-logout|",
+        "a||",
+        "button|profile-picture-preview|",
+        "button|t-button|",
+        "button|t-button|",
+        "input|t-input|",
+        "input|t-input|",
+        "input|t-input|",
+        "button|t-button profile-icon-button|",
+        "a|settings-card|"
+      ]
+    }
+  }
+}
