@@ -785,6 +785,14 @@ intact one from this pair, and `score.txt` carries both sides' per-leg delta fam
 below is traceable to a measured two-sided run - `FU-83` is the re-capture that restores the raw port
 artifact.
 
+**Fold warning for this branch, stated plainly.** `fedc6d0d` is the only Rust change in this pass and it has
+never been compiled: the lane's target dir was reclaimed and batch BM073's `cargo test --workspace` harness
+was live, so a cold `-j 1` build was deferred rather than starve the batch. It sits on the remote because the
+instrument commit was made on top of it, and this repo does not rewrite pushed history. A fold of
+`feature/front-ui` must therefore wait for `cargo test -p nudge-front-app` on both new pins and for the
+post-fix chord pair (`FU-83`): no row above claims the fix works, and `FU-70` stays OPEN until a re-measure
+says otherwise.
+
 | ID | state | divergence | reference | port | file:line | rows |
 | --- | --- | --- | --- | --- | --- | --- |
 | FU-70 | OPEN | **Ctrl/Cmd+A needs a row subject.** `KS-9`, `KS-20` (bound in code) become behavioural: the binding exists but answers from the wrong precondition. | `ctrl+a` and `meta+a` each move the selection family from all three preconditions - checked 0 to 1, page-total 0 to 2, selected-label 0 to 1, body 291 to 305 chars - including with document focus, where no row is current. | bound and working only from the ArrowDown-primed state (MATCH there); from document focus and from a row click the leg is UNBOUND-PORT - consumed=False, bubbled=True, no counted field moved. | `record_index.rs:3737` (parse), `:3793` (the subject gate), `:3813` (the select-all call that sits below it), board copy `record_views.rs:1038`; this lane's working copy hoists the arm above the gate - **unbuilt, un-measured**, so the row stays OPEN | 0 |
