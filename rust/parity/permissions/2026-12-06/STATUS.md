@@ -641,3 +641,31 @@ with that directory's own `permission-row-ids.json`; this lane's copy is
 on which script spliced last. One of them has to be declared the owner; the three fixes above are in the lane copy
 and port to the census copy as a one-line patch each (`_frame_err`, the `setup_landed` gate, the shortened
 `add_rule` selection).
+
+## 14:30Z - the merge-gate contract is closed on this build; PR-122's id is claimed
+
+`rust/parity/frontui/merge-gate/consumer-contract-2026-12-06.md` asserts "the port answers **0 rows** on every one of
+those legs today". That premise is stale: `9b53137e` (already in `origin/main`, 12-06 18:15) routes the
+`recordPermissions` root past the stub, and a read-only probe of the contract's exact document on this lane build
+(`:3113` against `nudge_ui_parity`, driver `/tmp/pr-rp-probe.sh`) measured:
+
+| leg | requested | answered | shape |
+|---|---|---|---|
+| one real person row | 1 | 1 | `objectMetadataId` verbatim, `recordId` a string, `canUpdate/canDelete/canSoftDelete/canRead` all `true` |
+| mixed (1 real + 5 synthetic uuid4) | 6 | 6 | real `true/true/true`, the five fakes `false/false/false` |
+| interleaved (2 objects) | 3 | 3 | each entry carries its own object id |
+| one fake | 1 | 1 | `false` **with the row present** - the refusal shape rule 6 asks for |
+| empty request | 0 | 0 | - |
+
+Requirements 1-6 therefore hold on the port as it stands, and 7 holds by construction (`canSoftDelete` is its own
+field, never folded). The one deviation from the doc's implied contract is **ordering**: `graphql.rs:4091` sorts
+`targets_in_order` by object rank, so a `[company, person, company]` request answers `[company, company, person]`.
+The consumer keys entries into a map (`record_merge.rs:344-359`), so its gate is order-independent and nothing re-opens.
+
+Residual gaps worth naming: the parity workspace holds **1** person row and **0** company rows, so the real-row legs
+are single-record; and a non-UUID `recordId` is refused with HTTP 400 before the resolver runs (the contract's error
+frame, unchanged).
+
+`live|rls-behaviour|setup-refused` -> **PR-122** is now written into `permission-row-ids.json` (the live re-measure ran
+`--check`, which assigns ids without persisting them: `PR_IDS … persisted=False`). Claiming it here stops the batch's
+next live pass handing 122 to a different key - or, given the two-emitter hazard above, to a different lane.
