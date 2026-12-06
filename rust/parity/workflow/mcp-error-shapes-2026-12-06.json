@@ -1,0 +1,134 @@
+{
+  "purpose": "WF-20 two-sided table for the MCP tool step's result framing: one shared fixture list of CallToolResult shapes, executed on the reference's shipped selector inside the running container and on the port's own from_call_tool_result, then diffed. The shapes are named for the class of content item they carry, so a divergent row says which class the port's error join differs on.",
+  "measuredAt": "2026-12-06T15:20:00Z",
+  "referenceCarrier": {
+    "file": "/app/packages/twenty-server/dist/engine/metadata-modules/mcp-server/utils/from-call-tool-result-to-tool-output.util.js",
+    "selector": "fromCallToolResultToToolOutput",
+    "errorJoin": "43-47",
+    "stripNoDefaultArm": "13-41",
+    "md5": "cb44722516384dba8436531273c9f820",
+    "callerChain": "mcp-tool.workflow-action.js -> mcp-tool/services/mcp-tool-call.service.js -> engine/metadata-modules/mcp-server/services/mcp-server-tool-call.service.js:41 -> the util; the only two shipped copies of the selector's name are the util itself and that service",
+    "serializationNote": "the reference answer is recorded as JSON.stringify of the returned object, so an undefined element or value appears the way the step output sees it (undefined in an array becomes null, an undefined property is dropped) and both halves are compared as canonical JSON."
+  },
+  "portCarrier": {
+    "file": "rust/crates/server/src/workflow/actions/mcp_client.rs",
+    "function": "from_call_tool_result",
+    "span": "194-227",
+    "errorJoin": "200-210",
+    "fallback": "212-216",
+    "successStrip": "223 -> content_items_without_binary_payload 229-288",
+    "refusalMessageConst": "rust/crates/server/src/workflow/actions/exec.rs:3072"
+  },
+  "cases": [
+    {
+      "id": "E-TEXT-ONE",
+      "expect": "agree",
+      "result": { "isError": true, "content": [{ "type": "text", "text": "boom" }] }
+    },
+    {
+      "id": "E-TEXT-TWO",
+      "expect": "agree",
+      "result": { "isError": true, "content": [{ "type": "text", "text": "a" }, { "type": "text", "text": "b" }] }
+    },
+    {
+      "id": "E-EMPTY",
+      "expect": "agree",
+      "result": { "isError": true, "content": [] }
+    },
+    {
+      "id": "E-TEXT-EMPTYSTRING",
+      "expect": "agree",
+      "result": { "isError": true, "content": [{ "type": "text", "text": "" }] }
+    },
+    {
+      "id": "E-TEXT-NULLTEXT",
+      "expect": "agree",
+      "result": { "isError": true, "content": [{ "type": "text", "text": null }] }
+    },
+    {
+      "id": "E-RESOURCE-NESTED-TEXT",
+      "expect": "agree",
+      "result": { "isError": true, "content": [{ "type": "resource", "resource": { "uri": "file:///a", "text": "nested" } }] }
+    },
+    {
+      "id": "E-IMAGE-WITH-TOPLEVEL-TEXT",
+      "expect": "diverge",
+      "result": { "isError": true, "content": [{ "type": "image", "mimeType": "image/png", "text": "leaked" }] }
+    },
+    {
+      "id": "E-AUDIO-WITH-TOPLEVEL-TEXT",
+      "expect": "diverge",
+      "result": { "isError": true, "content": [{ "type": "audio", "mimeType": "audio/wav", "text": "leaked" }] }
+    },
+    {
+      "id": "E-RESOURCE-WITH-TOPLEVEL-TEXT",
+      "expect": "diverge",
+      "result": { "isError": true, "content": [{ "type": "resource", "resource": { "uri": "file:///a" }, "text": "top" }] }
+    },
+    {
+      "id": "E-BOGUS-WITH-TOPLEVEL-TEXT",
+      "expect": "diverge",
+      "result": { "isError": true, "content": [{ "type": "document", "text": "odd" }] }
+    },
+    {
+      "id": "E-ITEM-WITHOUT-TYPE",
+      "expect": "diverge",
+      "result": { "isError": true, "content": [{ "text": "untyped" }] }
+    },
+    {
+      "id": "E-NO-CONTENT-KEY",
+      "expect": "diverge",
+      "result": { "isError": true }
+    },
+    {
+      "id": "E-MIXED-TEXT-AND-IMAGE",
+      "expect": "diverge",
+      "result": { "isError": true, "content": [{ "type": "text", "text": "first" }, { "type": "image", "mimeType": "image/png", "text": "second" }] }
+    },
+    {
+      "id": "S-TEXT",
+      "expect": "agree",
+      "result": { "isError": false, "content": [{ "type": "text", "text": "hi" }] }
+    },
+    {
+      "id": "S-TEXT-NOTEXT",
+      "expect": "diverge",
+      "result": { "isError": false, "content": [{ "type": "text" }] }
+    },
+    {
+      "id": "S-RESOURCE",
+      "expect": "agree",
+      "result": { "isError": false, "content": [{ "type": "resource", "resource": { "uri": "file:///a", "text": "nested" } }] }
+    },
+    {
+      "id": "S-RESOURCE-LINK",
+      "expect": "agree",
+      "result": { "isError": false, "content": [{ "type": "resource_link", "uri": "file:///a", "name": "a" }] }
+    },
+    {
+      "id": "S-IMAGE",
+      "expect": "agree",
+      "result": { "isError": false, "content": [{ "type": "image", "mimeType": "image/png", "data": "AAAA" }] }
+    },
+    {
+      "id": "S-BOGUS-TYPE",
+      "expect": "diverge",
+      "result": { "isError": false, "content": [{ "type": "document", "name": "d" }] }
+    },
+    {
+      "id": "S-STRUCTURED",
+      "expect": "agree",
+      "result": { "isError": false, "structuredContent": { "a": 1 }, "content": [{ "type": "text", "text": "ignored" }] }
+    },
+    {
+      "id": "S-STRUCTURED-NULL",
+      "expect": "agree",
+      "result": { "isError": false, "structuredContent": null, "content": [{ "type": "text", "text": "hi" }] }
+    },
+    {
+      "id": "S-NO-ISERROR-KEY",
+      "expect": "agree",
+      "result": { "content": [{ "type": "text", "text": "hi" }] }
+    }
+  ]
+}

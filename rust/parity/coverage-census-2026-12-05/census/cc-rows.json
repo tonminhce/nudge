@@ -8,13 +8,13 @@
     },
     {
       "id": "CC-2",
-      "state_ledger": "OPEN-ORDER",
-      "state_measured": "OPEN-ORDER"
+      "state_ledger": "CLOSED",
+      "state_measured": "CLOSED"
     },
     {
       "id": "CC-3",
-      "state_ledger": "OPEN",
-      "state_measured": "OPEN"
+      "state_ledger": "CLOSED",
+      "state_measured": "CLOSED"
     },
     {
       "id": "CC-4",
@@ -83,8 +83,8 @@
     },
     {
       "id": "CC-17",
-      "state_ledger": "OPEN-EVIDENCE",
-      "state_measured": "OPEN-EVIDENCE"
+      "state_ledger": "OPEN",
+      "state_measured": "OPEN"
     },
     {
       "id": "CC-18a",
@@ -173,13 +173,20 @@
     },
     {
       "id": "CC-30",
-      "state_ledger": "OPEN",
-      "state_measured": "OPEN"
+      "state_ledger": "CLOSED",
+      "state_measured": "CLOSED"
     }
   ],
   "dead_proofs": [],
   "rows_with_dead_evidence": {},
   "ids_cited": [
+    "AI-11",
+    "AI-5",
+    "AI-9",
+    "DB-6",
+    "FO-12",
+    "FO-13",
+    "FO-3",
     "FO-4",
     "FO-9",
     "FU-1",
@@ -203,6 +210,6 @@
   ],
   "ids_unresolved": [],
   "narrative_rows": 7,
-  "anchors_checked": 81,
-  "capturedAt": "2026-12-06T13:52:37Z"
+  "anchors_checked": 87,
+  "capturedAt": "2026-12-06T15:22:08Z"
 }

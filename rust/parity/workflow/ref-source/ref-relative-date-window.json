@@ -1,0 +1,6059 @@
+{
+  "capturedAt": "2026-12-06T14:48:57.416Z",
+  "side": "reference",
+  "captureMethod": "node -e inside twenty-ref importing twenty-shared/dist/utils/index.mjs (resolveRelativeDateTimeFilter, safeParseRelativeDateFilterJsonStringified) and the workflow-actions parse-and-evaluate-relative-date-filter util; read-only, the container was not written to",
+  "windowRows": [
+    {
+      "id": "W-20261206-SECOND-THIS-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "SECOND"
+      },
+      "out": {
+        "start": "2026-12-06T15:30:45Z",
+        "end": "2026-12-06T15:30:46Z"
+      }
+    },
+    {
+      "id": "W-20261206-SECOND-THIS-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "SECOND",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-12-06T15:30:45Z",
+        "end": "2026-12-06T15:30:46Z"
+      }
+    },
+    {
+      "id": "W-20261206-SECOND-THIS-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "SECOND",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-12-06T15:30:45Z",
+        "end": "2026-12-06T15:30:46Z"
+      }
+    },
+    {
+      "id": "W-20261206-SECOND-THIS-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "SECOND",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-12-06T15:30:45Z",
+        "end": "2026-12-06T15:30:46Z"
+      }
+    },
+    {
+      "id": "W-20261206-SECOND-PAST-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "SECOND"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-SECOND-PAST-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "SECOND",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-12-06T15:30:44Z",
+        "end": "2026-12-06T15:30:45Z"
+      }
+    },
+    {
+      "id": "W-20261206-SECOND-PAST-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "SECOND",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-12-06T15:30:42Z",
+        "end": "2026-12-06T15:30:45Z"
+      }
+    },
+    {
+      "id": "W-20261206-SECOND-PAST-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "SECOND",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-SECOND-NEXT-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "SECOND"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-SECOND-NEXT-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "SECOND",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-12-06T15:30:46Z",
+        "end": "2026-12-06T15:30:47Z"
+      }
+    },
+    {
+      "id": "W-20261206-SECOND-NEXT-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "SECOND",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-12-06T15:30:46Z",
+        "end": "2026-12-06T15:30:49Z"
+      }
+    },
+    {
+      "id": "W-20261206-SECOND-NEXT-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "SECOND",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-MINUTE-THIS-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MINUTE"
+      },
+      "out": {
+        "start": "2026-12-06T15:30:00Z",
+        "end": "2026-12-06T15:31:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-MINUTE-THIS-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MINUTE",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-12-06T15:30:00Z",
+        "end": "2026-12-06T15:31:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-MINUTE-THIS-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MINUTE",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-12-06T15:30:00Z",
+        "end": "2026-12-06T15:31:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-MINUTE-THIS-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MINUTE",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-12-06T15:30:00Z",
+        "end": "2026-12-06T15:31:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-MINUTE-PAST-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MINUTE"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-MINUTE-PAST-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MINUTE",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-12-06T15:29:00Z",
+        "end": "2026-12-06T15:30:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-MINUTE-PAST-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MINUTE",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-12-06T15:27:00Z",
+        "end": "2026-12-06T15:30:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-MINUTE-PAST-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MINUTE",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-MINUTE-NEXT-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MINUTE"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-MINUTE-NEXT-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MINUTE",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-12-06T15:31:00Z",
+        "end": "2026-12-06T15:32:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-MINUTE-NEXT-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MINUTE",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-12-06T15:31:00Z",
+        "end": "2026-12-06T15:34:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-MINUTE-NEXT-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MINUTE",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-HOUR-THIS-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "HOUR"
+      },
+      "out": {
+        "start": "2026-12-06T15:00:00Z",
+        "end": "2026-12-06T16:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-HOUR-THIS-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "HOUR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-12-06T15:00:00Z",
+        "end": "2026-12-06T16:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-HOUR-THIS-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "HOUR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-12-06T15:00:00Z",
+        "end": "2026-12-06T16:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-HOUR-THIS-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "HOUR",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-12-06T15:00:00Z",
+        "end": "2026-12-06T16:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-HOUR-PAST-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "HOUR"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-HOUR-PAST-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "HOUR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-12-06T14:00:00Z",
+        "end": "2026-12-06T15:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-HOUR-PAST-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "HOUR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-12-06T12:00:00Z",
+        "end": "2026-12-06T15:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-HOUR-PAST-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "HOUR",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-HOUR-NEXT-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "HOUR"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-HOUR-NEXT-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "HOUR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-12-06T16:00:00Z",
+        "end": "2026-12-06T17:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-HOUR-NEXT-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "HOUR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-12-06T16:00:00Z",
+        "end": "2026-12-06T19:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-HOUR-NEXT-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "HOUR",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-DAY-THIS-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "DAY"
+      },
+      "out": {
+        "start": "2026-12-06T00:00:00Z",
+        "end": "2026-12-07T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-DAY-THIS-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "DAY",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-12-06T00:00:00Z",
+        "end": "2026-12-07T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-DAY-THIS-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "DAY",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-12-06T00:00:00Z",
+        "end": "2026-12-07T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-DAY-THIS-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "DAY",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-12-06T00:00:00Z",
+        "end": "2026-12-07T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-DAY-PAST-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "DAY"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-DAY-PAST-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "DAY",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-12-05T00:00:00Z",
+        "end": "2026-12-06T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-DAY-PAST-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "DAY",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-12-03T00:00:00Z",
+        "end": "2026-12-06T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-DAY-PAST-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "DAY",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-DAY-NEXT-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "DAY"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-DAY-NEXT-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "DAY",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-12-07T00:00:00Z",
+        "end": "2026-12-08T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-DAY-NEXT-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "DAY",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-12-07T00:00:00Z",
+        "end": "2026-12-10T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-DAY-NEXT-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "DAY",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-THIS-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK"
+      },
+      "out": {
+        "start": "2026-11-30T00:00:00Z",
+        "end": "2026-12-07T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-THIS-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-11-30T00:00:00Z",
+        "end": "2026-12-07T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-THIS-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-11-30T00:00:00Z",
+        "end": "2026-12-07T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-THIS-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-11-30T00:00:00Z",
+        "end": "2026-12-07T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-PAST-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-PAST-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-11-23T00:00:00Z",
+        "end": "2026-11-30T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-PAST-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-11-09T00:00:00Z",
+        "end": "2026-11-30T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-PAST-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-NEXT-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-NEXT-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-12-07T00:00:00Z",
+        "end": "2026-12-14T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-NEXT-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-12-07T00:00:00Z",
+        "end": "2026-12-28T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-NEXT-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-MONTH-THIS-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MONTH"
+      },
+      "out": {
+        "start": "2026-12-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-MONTH-THIS-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MONTH",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-12-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-MONTH-THIS-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MONTH",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-12-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-MONTH-THIS-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MONTH",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-12-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-MONTH-PAST-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MONTH"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-MONTH-PAST-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MONTH",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-11-01T00:00:00Z",
+        "end": "2026-12-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-MONTH-PAST-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MONTH",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-09-01T00:00:00Z",
+        "end": "2026-12-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-MONTH-PAST-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MONTH",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-MONTH-NEXT-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MONTH"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-MONTH-NEXT-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MONTH",
+        "amount": 1
+      },
+      "out": {
+        "start": "2027-01-01T00:00:00Z",
+        "end": "2027-02-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-MONTH-NEXT-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MONTH",
+        "amount": 3
+      },
+      "out": {
+        "start": "2027-01-01T00:00:00Z",
+        "end": "2027-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-MONTH-NEXT-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MONTH",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-QUARTER-THIS-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "QUARTER"
+      },
+      "out": {
+        "start": "2026-10-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-QUARTER-THIS-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "QUARTER",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-10-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-QUARTER-THIS-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "QUARTER",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-10-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-QUARTER-THIS-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "QUARTER",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-10-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-QUARTER-PAST-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "QUARTER"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-QUARTER-PAST-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "QUARTER",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-07-01T00:00:00Z",
+        "end": "2026-10-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-QUARTER-PAST-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "QUARTER",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-10-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-QUARTER-PAST-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "QUARTER",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-QUARTER-NEXT-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "QUARTER"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-QUARTER-NEXT-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "QUARTER",
+        "amount": 1
+      },
+      "out": {
+        "start": "2027-01-01T00:00:00Z",
+        "end": "2027-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-QUARTER-NEXT-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "QUARTER",
+        "amount": 3
+      },
+      "out": {
+        "start": "2027-01-01T00:00:00Z",
+        "end": "2027-10-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-QUARTER-NEXT-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "QUARTER",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-YEAR-THIS-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "YEAR"
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-YEAR-THIS-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "YEAR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-YEAR-THIS-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "YEAR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-YEAR-THIS-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "YEAR",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-YEAR-PAST-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "YEAR"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-YEAR-PAST-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "YEAR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2025-01-01T00:00:00Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-YEAR-PAST-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "YEAR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2023-01-01T00:00:00Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-YEAR-PAST-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "YEAR",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-YEAR-NEXT-AX",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "YEAR"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-YEAR-NEXT-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "YEAR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2027-01-01T00:00:00Z",
+        "end": "2028-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-YEAR-NEXT-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "YEAR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2027-01-01T00:00:00Z",
+        "end": "2030-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-YEAR-NEXT-AN",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "YEAR",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-SECOND-THIS-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "SECOND"
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-01-01T00:00:01Z"
+      }
+    },
+    {
+      "id": "W-20260101-SECOND-THIS-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "SECOND",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-01-01T00:00:01Z"
+      }
+    },
+    {
+      "id": "W-20260101-SECOND-THIS-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "SECOND",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-01-01T00:00:01Z"
+      }
+    },
+    {
+      "id": "W-20260101-SECOND-THIS-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "SECOND",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-01-01T00:00:01Z"
+      }
+    },
+    {
+      "id": "W-20260101-SECOND-PAST-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "SECOND"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-SECOND-PAST-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "SECOND",
+        "amount": 1
+      },
+      "out": {
+        "start": "2025-12-31T23:59:59Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-SECOND-PAST-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "SECOND",
+        "amount": 3
+      },
+      "out": {
+        "start": "2025-12-31T23:59:57Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-SECOND-PAST-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "SECOND",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-SECOND-NEXT-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "SECOND"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-SECOND-NEXT-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "SECOND",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-01-01T00:00:01Z",
+        "end": "2026-01-01T00:00:02Z"
+      }
+    },
+    {
+      "id": "W-20260101-SECOND-NEXT-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "SECOND",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-01-01T00:00:01Z",
+        "end": "2026-01-01T00:00:04Z"
+      }
+    },
+    {
+      "id": "W-20260101-SECOND-NEXT-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "SECOND",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-MINUTE-THIS-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MINUTE"
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-01-01T00:01:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-MINUTE-THIS-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MINUTE",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-01-01T00:01:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-MINUTE-THIS-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MINUTE",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-01-01T00:01:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-MINUTE-THIS-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MINUTE",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-01-01T00:01:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-MINUTE-PAST-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MINUTE"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-MINUTE-PAST-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MINUTE",
+        "amount": 1
+      },
+      "out": {
+        "start": "2025-12-31T23:59:00Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-MINUTE-PAST-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MINUTE",
+        "amount": 3
+      },
+      "out": {
+        "start": "2025-12-31T23:57:00Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-MINUTE-PAST-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MINUTE",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-MINUTE-NEXT-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MINUTE"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-MINUTE-NEXT-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MINUTE",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-01-01T00:01:00Z",
+        "end": "2026-01-01T00:02:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-MINUTE-NEXT-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MINUTE",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-01-01T00:01:00Z",
+        "end": "2026-01-01T00:04:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-MINUTE-NEXT-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MINUTE",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-HOUR-THIS-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "HOUR"
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-01-01T01:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-HOUR-THIS-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "HOUR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-01-01T01:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-HOUR-THIS-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "HOUR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-01-01T01:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-HOUR-THIS-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "HOUR",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-01-01T01:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-HOUR-PAST-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "HOUR"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-HOUR-PAST-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "HOUR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2025-12-31T23:00:00Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-HOUR-PAST-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "HOUR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2025-12-31T21:00:00Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-HOUR-PAST-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "HOUR",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-HOUR-NEXT-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "HOUR"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-HOUR-NEXT-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "HOUR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-01-01T01:00:00Z",
+        "end": "2026-01-01T02:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-HOUR-NEXT-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "HOUR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-01-01T01:00:00Z",
+        "end": "2026-01-01T04:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-HOUR-NEXT-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "HOUR",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-DAY-THIS-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "DAY"
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-01-02T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-DAY-THIS-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "DAY",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-01-02T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-DAY-THIS-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "DAY",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-01-02T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-DAY-THIS-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "DAY",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-01-02T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-DAY-PAST-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "DAY"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-DAY-PAST-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "DAY",
+        "amount": 1
+      },
+      "out": {
+        "start": "2025-12-31T00:00:00Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-DAY-PAST-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "DAY",
+        "amount": 3
+      },
+      "out": {
+        "start": "2025-12-29T00:00:00Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-DAY-PAST-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "DAY",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-DAY-NEXT-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "DAY"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-DAY-NEXT-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "DAY",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-01-02T00:00:00Z",
+        "end": "2026-01-03T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-DAY-NEXT-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "DAY",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-01-02T00:00:00Z",
+        "end": "2026-01-05T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-DAY-NEXT-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "DAY",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-THIS-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK"
+      },
+      "out": {
+        "start": "2025-12-29T00:00:00Z",
+        "end": "2026-01-05T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-THIS-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 1
+      },
+      "out": {
+        "start": "2025-12-29T00:00:00Z",
+        "end": "2026-01-05T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-THIS-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 3
+      },
+      "out": {
+        "start": "2025-12-29T00:00:00Z",
+        "end": "2026-01-05T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-THIS-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": null
+      },
+      "out": {
+        "start": "2025-12-29T00:00:00Z",
+        "end": "2026-01-05T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-PAST-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-PAST-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 1
+      },
+      "out": {
+        "start": "2025-12-22T00:00:00Z",
+        "end": "2025-12-29T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-PAST-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 3
+      },
+      "out": {
+        "start": "2025-12-08T00:00:00Z",
+        "end": "2025-12-29T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-PAST-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-NEXT-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-NEXT-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-01-05T00:00:00Z",
+        "end": "2026-01-12T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-NEXT-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-01-05T00:00:00Z",
+        "end": "2026-01-26T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-NEXT-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-MONTH-THIS-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MONTH"
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-02-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-MONTH-THIS-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MONTH",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-02-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-MONTH-THIS-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MONTH",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-02-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-MONTH-THIS-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MONTH",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-02-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-MONTH-PAST-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MONTH"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-MONTH-PAST-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MONTH",
+        "amount": 1
+      },
+      "out": {
+        "start": "2025-12-01T00:00:00Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-MONTH-PAST-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MONTH",
+        "amount": 3
+      },
+      "out": {
+        "start": "2025-10-01T00:00:00Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-MONTH-PAST-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MONTH",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-MONTH-NEXT-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MONTH"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-MONTH-NEXT-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MONTH",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-02-01T00:00:00Z",
+        "end": "2026-03-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-MONTH-NEXT-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MONTH",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-02-01T00:00:00Z",
+        "end": "2026-05-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-MONTH-NEXT-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MONTH",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-QUARTER-THIS-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "QUARTER"
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-QUARTER-THIS-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "QUARTER",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-QUARTER-THIS-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "QUARTER",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-QUARTER-THIS-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "QUARTER",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-QUARTER-PAST-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "QUARTER"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-QUARTER-PAST-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "QUARTER",
+        "amount": 1
+      },
+      "out": {
+        "start": "2025-10-01T00:00:00Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-QUARTER-PAST-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "QUARTER",
+        "amount": 3
+      },
+      "out": {
+        "start": "2025-04-01T00:00:00Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-QUARTER-PAST-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "QUARTER",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-QUARTER-NEXT-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "QUARTER"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-QUARTER-NEXT-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "QUARTER",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-04-01T00:00:00Z",
+        "end": "2026-07-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-QUARTER-NEXT-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "QUARTER",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-04-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-QUARTER-NEXT-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "QUARTER",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-YEAR-THIS-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "YEAR"
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-YEAR-THIS-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "YEAR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-YEAR-THIS-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "YEAR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-YEAR-THIS-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "YEAR",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-YEAR-PAST-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "YEAR"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-YEAR-PAST-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "YEAR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2025-01-01T00:00:00Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-YEAR-PAST-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "YEAR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2023-01-01T00:00:00Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-YEAR-PAST-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "YEAR",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-YEAR-NEXT-AX",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "YEAR"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260101-YEAR-NEXT-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "YEAR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2027-01-01T00:00:00Z",
+        "end": "2028-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-YEAR-NEXT-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "YEAR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2027-01-01T00:00:00Z",
+        "end": "2030-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-YEAR-NEXT-AN",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "YEAR",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-SECOND-THIS-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "SECOND"
+      },
+      "out": {
+        "start": "2026-03-31T23:59:59Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-SECOND-THIS-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "SECOND",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-03-31T23:59:59Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-SECOND-THIS-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "SECOND",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-03-31T23:59:59Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-SECOND-THIS-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "SECOND",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-03-31T23:59:59Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-SECOND-PAST-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "SECOND"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-SECOND-PAST-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "SECOND",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-03-31T23:59:58Z",
+        "end": "2026-03-31T23:59:59Z"
+      }
+    },
+    {
+      "id": "W-20260331-SECOND-PAST-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "SECOND",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-03-31T23:59:56Z",
+        "end": "2026-03-31T23:59:59Z"
+      }
+    },
+    {
+      "id": "W-20260331-SECOND-PAST-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "SECOND",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-SECOND-NEXT-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "SECOND"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-SECOND-NEXT-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "SECOND",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-04-01T00:00:00Z",
+        "end": "2026-04-01T00:00:01Z"
+      }
+    },
+    {
+      "id": "W-20260331-SECOND-NEXT-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "SECOND",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-04-01T00:00:00Z",
+        "end": "2026-04-01T00:00:03Z"
+      }
+    },
+    {
+      "id": "W-20260331-SECOND-NEXT-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "SECOND",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-MINUTE-THIS-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MINUTE"
+      },
+      "out": {
+        "start": "2026-03-31T23:59:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-MINUTE-THIS-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MINUTE",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-03-31T23:59:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-MINUTE-THIS-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MINUTE",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-03-31T23:59:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-MINUTE-THIS-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MINUTE",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-03-31T23:59:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-MINUTE-PAST-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MINUTE"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-MINUTE-PAST-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MINUTE",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-03-31T23:58:00Z",
+        "end": "2026-03-31T23:59:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-MINUTE-PAST-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MINUTE",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-03-31T23:56:00Z",
+        "end": "2026-03-31T23:59:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-MINUTE-PAST-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MINUTE",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-MINUTE-NEXT-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MINUTE"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-MINUTE-NEXT-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MINUTE",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-04-01T00:00:00Z",
+        "end": "2026-04-01T00:01:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-MINUTE-NEXT-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MINUTE",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-04-01T00:00:00Z",
+        "end": "2026-04-01T00:03:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-MINUTE-NEXT-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MINUTE",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-HOUR-THIS-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "HOUR"
+      },
+      "out": {
+        "start": "2026-03-31T23:00:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-HOUR-THIS-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "HOUR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-03-31T23:00:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-HOUR-THIS-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "HOUR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-03-31T23:00:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-HOUR-THIS-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "HOUR",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-03-31T23:00:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-HOUR-PAST-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "HOUR"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-HOUR-PAST-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "HOUR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-03-31T22:00:00Z",
+        "end": "2026-03-31T23:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-HOUR-PAST-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "HOUR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-03-31T20:00:00Z",
+        "end": "2026-03-31T23:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-HOUR-PAST-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "HOUR",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-HOUR-NEXT-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "HOUR"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-HOUR-NEXT-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "HOUR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-04-01T00:00:00Z",
+        "end": "2026-04-01T01:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-HOUR-NEXT-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "HOUR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-04-01T00:00:00Z",
+        "end": "2026-04-01T03:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-HOUR-NEXT-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "HOUR",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-DAY-THIS-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "DAY"
+      },
+      "out": {
+        "start": "2026-03-31T00:00:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-DAY-THIS-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "DAY",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-03-31T00:00:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-DAY-THIS-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "DAY",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-03-31T00:00:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-DAY-THIS-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "DAY",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-03-31T00:00:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-DAY-PAST-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "DAY"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-DAY-PAST-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "DAY",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-03-30T00:00:00Z",
+        "end": "2026-03-31T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-DAY-PAST-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "DAY",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-03-28T00:00:00Z",
+        "end": "2026-03-31T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-DAY-PAST-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "DAY",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-DAY-NEXT-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "DAY"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-DAY-NEXT-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "DAY",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-04-01T00:00:00Z",
+        "end": "2026-04-02T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-DAY-NEXT-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "DAY",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-04-01T00:00:00Z",
+        "end": "2026-04-04T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-DAY-NEXT-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "DAY",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-THIS-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK"
+      },
+      "out": {
+        "start": "2026-03-30T00:00:00Z",
+        "end": "2026-04-06T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-THIS-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-03-30T00:00:00Z",
+        "end": "2026-04-06T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-THIS-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-03-30T00:00:00Z",
+        "end": "2026-04-06T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-THIS-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-03-30T00:00:00Z",
+        "end": "2026-04-06T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-PAST-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-PAST-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-03-23T00:00:00Z",
+        "end": "2026-03-30T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-PAST-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-03-09T00:00:00Z",
+        "end": "2026-03-30T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-PAST-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-NEXT-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-NEXT-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-04-06T00:00:00Z",
+        "end": "2026-04-13T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-NEXT-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-04-06T00:00:00Z",
+        "end": "2026-04-27T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-NEXT-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-MONTH-THIS-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MONTH"
+      },
+      "out": {
+        "start": "2026-03-01T00:00:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-MONTH-THIS-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MONTH",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-03-01T00:00:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-MONTH-THIS-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MONTH",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-03-01T00:00:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-MONTH-THIS-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MONTH",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-03-01T00:00:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-MONTH-PAST-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MONTH"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-MONTH-PAST-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MONTH",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-02-01T00:00:00Z",
+        "end": "2026-03-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-MONTH-PAST-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MONTH",
+        "amount": 3
+      },
+      "out": {
+        "start": "2025-12-01T00:00:00Z",
+        "end": "2026-03-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-MONTH-PAST-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MONTH",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-MONTH-NEXT-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MONTH"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-MONTH-NEXT-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MONTH",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-04-01T00:00:00Z",
+        "end": "2026-05-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-MONTH-NEXT-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MONTH",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-04-01T00:00:00Z",
+        "end": "2026-07-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-MONTH-NEXT-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MONTH",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-QUARTER-THIS-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "QUARTER"
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-QUARTER-THIS-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "QUARTER",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-QUARTER-THIS-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "QUARTER",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-QUARTER-THIS-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "QUARTER",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2026-04-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-QUARTER-PAST-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "QUARTER"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-QUARTER-PAST-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "QUARTER",
+        "amount": 1
+      },
+      "out": {
+        "start": "2025-10-01T00:00:00Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-QUARTER-PAST-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "QUARTER",
+        "amount": 3
+      },
+      "out": {
+        "start": "2025-04-01T00:00:00Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-QUARTER-PAST-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "QUARTER",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-QUARTER-NEXT-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "QUARTER"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-QUARTER-NEXT-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "QUARTER",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-04-01T00:00:00Z",
+        "end": "2026-07-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-QUARTER-NEXT-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "QUARTER",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-04-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-QUARTER-NEXT-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "QUARTER",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-YEAR-THIS-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "YEAR"
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-YEAR-THIS-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "YEAR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-YEAR-THIS-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "YEAR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-YEAR-THIS-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "YEAR",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-YEAR-PAST-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "YEAR"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-YEAR-PAST-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "YEAR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2025-01-01T00:00:00Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-YEAR-PAST-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "YEAR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2023-01-01T00:00:00Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-YEAR-PAST-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "YEAR",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-YEAR-NEXT-AX",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "YEAR"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260331-YEAR-NEXT-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "YEAR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2027-01-01T00:00:00Z",
+        "end": "2028-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-YEAR-NEXT-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "YEAR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2027-01-01T00:00:00Z",
+        "end": "2030-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-YEAR-NEXT-AN",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "YEAR",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-SECOND-THIS-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "SECOND"
+      },
+      "out": {
+        "start": "2026-07-04T12:00:00Z",
+        "end": "2026-07-04T12:00:01Z"
+      }
+    },
+    {
+      "id": "W-20260704-SECOND-THIS-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "SECOND",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-07-04T12:00:00Z",
+        "end": "2026-07-04T12:00:01Z"
+      }
+    },
+    {
+      "id": "W-20260704-SECOND-THIS-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "SECOND",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-07-04T12:00:00Z",
+        "end": "2026-07-04T12:00:01Z"
+      }
+    },
+    {
+      "id": "W-20260704-SECOND-THIS-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "SECOND",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-07-04T12:00:00Z",
+        "end": "2026-07-04T12:00:01Z"
+      }
+    },
+    {
+      "id": "W-20260704-SECOND-PAST-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "SECOND"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-SECOND-PAST-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "SECOND",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-07-04T11:59:59Z",
+        "end": "2026-07-04T12:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-SECOND-PAST-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "SECOND",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-07-04T11:59:57Z",
+        "end": "2026-07-04T12:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-SECOND-PAST-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "SECOND",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-SECOND-NEXT-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "SECOND"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-SECOND-NEXT-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "SECOND",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-07-04T12:00:01Z",
+        "end": "2026-07-04T12:00:02Z"
+      }
+    },
+    {
+      "id": "W-20260704-SECOND-NEXT-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "SECOND",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-07-04T12:00:01Z",
+        "end": "2026-07-04T12:00:04Z"
+      }
+    },
+    {
+      "id": "W-20260704-SECOND-NEXT-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "SECOND",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-MINUTE-THIS-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MINUTE"
+      },
+      "out": {
+        "start": "2026-07-04T12:00:00Z",
+        "end": "2026-07-04T12:01:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-MINUTE-THIS-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MINUTE",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-07-04T12:00:00Z",
+        "end": "2026-07-04T12:01:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-MINUTE-THIS-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MINUTE",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-07-04T12:00:00Z",
+        "end": "2026-07-04T12:01:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-MINUTE-THIS-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MINUTE",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-07-04T12:00:00Z",
+        "end": "2026-07-04T12:01:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-MINUTE-PAST-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MINUTE"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-MINUTE-PAST-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MINUTE",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-07-04T11:59:00Z",
+        "end": "2026-07-04T12:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-MINUTE-PAST-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MINUTE",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-07-04T11:57:00Z",
+        "end": "2026-07-04T12:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-MINUTE-PAST-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MINUTE",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-MINUTE-NEXT-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MINUTE"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-MINUTE-NEXT-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MINUTE",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-07-04T12:01:00Z",
+        "end": "2026-07-04T12:02:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-MINUTE-NEXT-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MINUTE",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-07-04T12:01:00Z",
+        "end": "2026-07-04T12:04:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-MINUTE-NEXT-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MINUTE",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-HOUR-THIS-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "HOUR"
+      },
+      "out": {
+        "start": "2026-07-04T12:00:00Z",
+        "end": "2026-07-04T13:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-HOUR-THIS-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "HOUR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-07-04T12:00:00Z",
+        "end": "2026-07-04T13:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-HOUR-THIS-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "HOUR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-07-04T12:00:00Z",
+        "end": "2026-07-04T13:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-HOUR-THIS-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "HOUR",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-07-04T12:00:00Z",
+        "end": "2026-07-04T13:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-HOUR-PAST-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "HOUR"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-HOUR-PAST-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "HOUR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-07-04T11:00:00Z",
+        "end": "2026-07-04T12:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-HOUR-PAST-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "HOUR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-07-04T09:00:00Z",
+        "end": "2026-07-04T12:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-HOUR-PAST-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "HOUR",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-HOUR-NEXT-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "HOUR"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-HOUR-NEXT-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "HOUR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-07-04T13:00:00Z",
+        "end": "2026-07-04T14:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-HOUR-NEXT-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "HOUR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-07-04T13:00:00Z",
+        "end": "2026-07-04T16:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-HOUR-NEXT-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "HOUR",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-DAY-THIS-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "DAY"
+      },
+      "out": {
+        "start": "2026-07-04T00:00:00Z",
+        "end": "2026-07-05T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-DAY-THIS-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "DAY",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-07-04T00:00:00Z",
+        "end": "2026-07-05T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-DAY-THIS-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "DAY",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-07-04T00:00:00Z",
+        "end": "2026-07-05T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-DAY-THIS-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "DAY",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-07-04T00:00:00Z",
+        "end": "2026-07-05T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-DAY-PAST-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "DAY"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-DAY-PAST-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "DAY",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-07-03T00:00:00Z",
+        "end": "2026-07-04T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-DAY-PAST-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "DAY",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-07-01T00:00:00Z",
+        "end": "2026-07-04T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-DAY-PAST-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "DAY",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-DAY-NEXT-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "DAY"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-DAY-NEXT-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "DAY",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-07-05T00:00:00Z",
+        "end": "2026-07-06T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-DAY-NEXT-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "DAY",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-07-05T00:00:00Z",
+        "end": "2026-07-08T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-DAY-NEXT-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "DAY",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-THIS-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK"
+      },
+      "out": {
+        "start": "2026-06-29T00:00:00Z",
+        "end": "2026-07-06T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-THIS-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-06-29T00:00:00Z",
+        "end": "2026-07-06T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-THIS-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-06-29T00:00:00Z",
+        "end": "2026-07-06T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-THIS-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-06-29T00:00:00Z",
+        "end": "2026-07-06T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-PAST-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-PAST-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-06-22T00:00:00Z",
+        "end": "2026-06-29T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-PAST-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-06-08T00:00:00Z",
+        "end": "2026-06-29T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-PAST-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-NEXT-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-NEXT-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-07-06T00:00:00Z",
+        "end": "2026-07-13T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-NEXT-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-07-06T00:00:00Z",
+        "end": "2026-07-27T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-NEXT-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-MONTH-THIS-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MONTH"
+      },
+      "out": {
+        "start": "2026-07-01T00:00:00Z",
+        "end": "2026-08-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-MONTH-THIS-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MONTH",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-07-01T00:00:00Z",
+        "end": "2026-08-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-MONTH-THIS-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MONTH",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-07-01T00:00:00Z",
+        "end": "2026-08-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-MONTH-THIS-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "MONTH",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-07-01T00:00:00Z",
+        "end": "2026-08-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-MONTH-PAST-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MONTH"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-MONTH-PAST-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MONTH",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-06-01T00:00:00Z",
+        "end": "2026-07-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-MONTH-PAST-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MONTH",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-04-01T00:00:00Z",
+        "end": "2026-07-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-MONTH-PAST-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "MONTH",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-MONTH-NEXT-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MONTH"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-MONTH-NEXT-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MONTH",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-08-01T00:00:00Z",
+        "end": "2026-09-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-MONTH-NEXT-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MONTH",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-08-01T00:00:00Z",
+        "end": "2026-11-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-MONTH-NEXT-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "MONTH",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-QUARTER-THIS-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "QUARTER"
+      },
+      "out": {
+        "start": "2026-07-01T00:00:00Z",
+        "end": "2026-10-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-QUARTER-THIS-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "QUARTER",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-07-01T00:00:00Z",
+        "end": "2026-10-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-QUARTER-THIS-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "QUARTER",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-07-01T00:00:00Z",
+        "end": "2026-10-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-QUARTER-THIS-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "QUARTER",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-07-01T00:00:00Z",
+        "end": "2026-10-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-QUARTER-PAST-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "QUARTER"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-QUARTER-PAST-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "QUARTER",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-04-01T00:00:00Z",
+        "end": "2026-07-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-QUARTER-PAST-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "QUARTER",
+        "amount": 3
+      },
+      "out": {
+        "start": "2025-10-01T00:00:00Z",
+        "end": "2026-07-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-QUARTER-PAST-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "QUARTER",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-QUARTER-NEXT-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "QUARTER"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-QUARTER-NEXT-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "QUARTER",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-10-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-QUARTER-NEXT-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "QUARTER",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-10-01T00:00:00Z",
+        "end": "2027-07-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-QUARTER-NEXT-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "QUARTER",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-YEAR-THIS-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "YEAR"
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-YEAR-THIS-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "YEAR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-YEAR-THIS-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "YEAR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-YEAR-THIS-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "YEAR",
+        "amount": null
+      },
+      "out": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-YEAR-PAST-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "YEAR"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-YEAR-PAST-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "YEAR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2025-01-01T00:00:00Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-YEAR-PAST-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "YEAR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2023-01-01T00:00:00Z",
+        "end": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-YEAR-PAST-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "YEAR",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-YEAR-NEXT-AX",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "YEAR"
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20260704-YEAR-NEXT-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "YEAR",
+        "amount": 1
+      },
+      "out": {
+        "start": "2027-01-01T00:00:00Z",
+        "end": "2028-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-YEAR-NEXT-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "YEAR",
+        "amount": 3
+      },
+      "out": {
+        "start": "2027-01-01T00:00:00Z",
+        "end": "2030-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-YEAR-NEXT-AN",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "YEAR",
+        "amount": null
+      },
+      "out": {
+        "throw": "Amount is required"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-THIS-FMO-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2026-11-30T00:00:00Z",
+        "end": "2026-12-07T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-THIS-FMO-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2026-11-30T00:00:00Z",
+        "end": "2026-12-07T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-THIS-FSA-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2026-12-05T00:00:00Z",
+        "end": "2026-12-12T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-THIS-FSA-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2026-12-05T00:00:00Z",
+        "end": "2026-12-12T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-THIS-FSU-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2026-12-06T00:00:00Z",
+        "end": "2026-12-13T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-THIS-FSU-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2026-12-06T00:00:00Z",
+        "end": "2026-12-13T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-PAST-FMO-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2026-11-23T00:00:00Z",
+        "end": "2026-11-30T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-PAST-FMO-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2026-11-09T00:00:00Z",
+        "end": "2026-11-30T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-PAST-FSA-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2026-11-28T00:00:00Z",
+        "end": "2026-12-05T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-PAST-FSA-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2026-11-14T00:00:00Z",
+        "end": "2026-12-05T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-PAST-FSU-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2026-11-29T00:00:00Z",
+        "end": "2026-12-06T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-PAST-FSU-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2026-11-15T00:00:00Z",
+        "end": "2026-12-06T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-NEXT-FMO-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2026-12-07T00:00:00Z",
+        "end": "2026-12-14T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-NEXT-FMO-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2026-12-07T00:00:00Z",
+        "end": "2026-12-28T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-NEXT-FSA-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2026-12-12T00:00:00Z",
+        "end": "2026-12-19T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-NEXT-FSA-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2026-12-12T00:00:00Z",
+        "end": "2027-01-02T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-NEXT-FSU-A1",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2026-12-13T00:00:00Z",
+        "end": "2026-12-20T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20261206-WEEK-NEXT-FSU-A3",
+      "now": "2026-12-06T15:30:45.123Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2026-12-13T00:00:00Z",
+        "end": "2027-01-03T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-THIS-FMO-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2025-12-29T00:00:00Z",
+        "end": "2026-01-05T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-THIS-FMO-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2025-12-29T00:00:00Z",
+        "end": "2026-01-05T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-THIS-FSA-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2025-12-27T00:00:00Z",
+        "end": "2026-01-03T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-THIS-FSA-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2025-12-27T00:00:00Z",
+        "end": "2026-01-03T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-THIS-FSU-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2025-12-28T00:00:00Z",
+        "end": "2026-01-04T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-THIS-FSU-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2025-12-28T00:00:00Z",
+        "end": "2026-01-04T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-PAST-FMO-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2025-12-22T00:00:00Z",
+        "end": "2025-12-29T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-PAST-FMO-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2025-12-08T00:00:00Z",
+        "end": "2025-12-29T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-PAST-FSA-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2025-12-20T00:00:00Z",
+        "end": "2025-12-27T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-PAST-FSA-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2025-12-06T00:00:00Z",
+        "end": "2025-12-27T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-PAST-FSU-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2025-12-21T00:00:00Z",
+        "end": "2025-12-28T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-PAST-FSU-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2025-12-07T00:00:00Z",
+        "end": "2025-12-28T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-NEXT-FMO-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2026-01-05T00:00:00Z",
+        "end": "2026-01-12T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-NEXT-FMO-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2026-01-05T00:00:00Z",
+        "end": "2026-01-26T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-NEXT-FSA-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2026-01-03T00:00:00Z",
+        "end": "2026-01-10T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-NEXT-FSA-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2026-01-03T00:00:00Z",
+        "end": "2026-01-24T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-NEXT-FSU-A1",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2026-01-04T00:00:00Z",
+        "end": "2026-01-11T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260101-WEEK-NEXT-FSU-A3",
+      "now": "2026-01-01T00:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2026-01-04T00:00:00Z",
+        "end": "2026-01-25T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-THIS-FMO-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2026-03-30T00:00:00Z",
+        "end": "2026-04-06T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-THIS-FMO-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2026-03-30T00:00:00Z",
+        "end": "2026-04-06T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-THIS-FSA-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2026-03-28T00:00:00Z",
+        "end": "2026-04-04T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-THIS-FSA-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2026-03-28T00:00:00Z",
+        "end": "2026-04-04T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-THIS-FSU-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2026-03-29T00:00:00Z",
+        "end": "2026-04-05T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-THIS-FSU-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2026-03-29T00:00:00Z",
+        "end": "2026-04-05T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-PAST-FMO-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2026-03-23T00:00:00Z",
+        "end": "2026-03-30T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-PAST-FMO-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2026-03-09T00:00:00Z",
+        "end": "2026-03-30T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-PAST-FSA-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2026-03-21T00:00:00Z",
+        "end": "2026-03-28T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-PAST-FSA-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2026-03-07T00:00:00Z",
+        "end": "2026-03-28T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-PAST-FSU-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2026-03-22T00:00:00Z",
+        "end": "2026-03-29T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-PAST-FSU-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2026-03-08T00:00:00Z",
+        "end": "2026-03-29T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-NEXT-FMO-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2026-04-06T00:00:00Z",
+        "end": "2026-04-13T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-NEXT-FMO-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2026-04-06T00:00:00Z",
+        "end": "2026-04-27T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-NEXT-FSA-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2026-04-04T00:00:00Z",
+        "end": "2026-04-11T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-NEXT-FSA-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2026-04-04T00:00:00Z",
+        "end": "2026-04-25T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-NEXT-FSU-A1",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2026-04-05T00:00:00Z",
+        "end": "2026-04-12T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260331-WEEK-NEXT-FSU-A3",
+      "now": "2026-03-31T23:59:59.999Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2026-04-05T00:00:00Z",
+        "end": "2026-04-26T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-THIS-FMO-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2026-06-29T00:00:00Z",
+        "end": "2026-07-06T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-THIS-FMO-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2026-06-29T00:00:00Z",
+        "end": "2026-07-06T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-THIS-FSA-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2026-07-04T00:00:00Z",
+        "end": "2026-07-11T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-THIS-FSA-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2026-07-04T00:00:00Z",
+        "end": "2026-07-11T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-THIS-FSU-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2026-06-28T00:00:00Z",
+        "end": "2026-07-05T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-THIS-FSU-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "THIS",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2026-06-28T00:00:00Z",
+        "end": "2026-07-05T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-PAST-FMO-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2026-06-22T00:00:00Z",
+        "end": "2026-06-29T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-PAST-FMO-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2026-06-08T00:00:00Z",
+        "end": "2026-06-29T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-PAST-FSA-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2026-06-27T00:00:00Z",
+        "end": "2026-07-04T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-PAST-FSA-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2026-06-13T00:00:00Z",
+        "end": "2026-07-04T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-PAST-FSU-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2026-06-21T00:00:00Z",
+        "end": "2026-06-28T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-PAST-FSU-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "PAST",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2026-06-07T00:00:00Z",
+        "end": "2026-06-28T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-NEXT-FMO-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2026-07-06T00:00:00Z",
+        "end": "2026-07-13T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-NEXT-FMO-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "MONDAY"
+      },
+      "out": {
+        "start": "2026-07-06T00:00:00Z",
+        "end": "2026-07-27T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-NEXT-FSA-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2026-07-11T00:00:00Z",
+        "end": "2026-07-18T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-NEXT-FSA-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SATURDAY"
+      },
+      "out": {
+        "start": "2026-07-11T00:00:00Z",
+        "end": "2026-08-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-NEXT-FSU-A1",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 1,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2026-07-05T00:00:00Z",
+        "end": "2026-07-12T00:00:00Z"
+      }
+    },
+    {
+      "id": "W-20260704-WEEK-NEXT-FSU-A3",
+      "now": "2026-07-04T12:00:00.000Z",
+      "filter": {
+        "direction": "NEXT",
+        "unit": "WEEK",
+        "amount": 3,
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "out": {
+        "start": "2026-07-05T00:00:00Z",
+        "end": "2026-07-26T00:00:00Z"
+      }
+    }
+  ],
+  "evaluatorRows": [
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":3,\"unit\":\"DAY\"}",
+      "parsed": {
+        "direction": "PAST",
+        "amount": 3,
+        "unit": "DAY"
+      },
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"THIS\",\"unit\":\"MONTH\"}",
+      "parsed": {
+        "direction": "THIS",
+        "unit": "MONTH"
+      },
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":\"3\",\"unit\":\"DAY\"}",
+      "parsed": {
+        "direction": "PAST",
+        "amount": 3,
+        "unit": "DAY"
+      },
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":\"03\",\"unit\":\"DAY\"}",
+      "parsed": {
+        "direction": "PAST",
+        "amount": 3,
+        "unit": "DAY"
+      },
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":2.5,\"unit\":\"DAY\"}",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":0,\"unit\":\"DAY\"}",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":-3,\"unit\":\"DAY\"}",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":true,\"unit\":\"DAY\"}",
+      "parsed": {
+        "direction": "PAST",
+        "amount": 1,
+        "unit": "DAY"
+      },
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":false,\"unit\":\"DAY\"}",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":[3],\"unit\":\"DAY\"}",
+      "parsed": {
+        "direction": "PAST",
+        "amount": 3,
+        "unit": "DAY"
+      },
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":[3,4],\"unit\":\"DAY\"}",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":[] ,\"unit\":\"DAY\"}",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":\"\",\"unit\":\"DAY\"}",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":\"undefined\",\"unit\":\"DAY\"}",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":null,\"unit\":\"DAY\"}",
+      "parsed": {
+        "direction": "PAST",
+        "amount": null,
+        "unit": "DAY"
+      },
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"THIS\",\"amount\":null,\"unit\":\"DAY\"}",
+      "parsed": {
+        "direction": "THIS",
+        "amount": null,
+        "unit": "DAY"
+      },
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"NEXT\",\"amount\":null,\"unit\":\"DAY\"}",
+      "parsed": {
+        "direction": "NEXT",
+        "amount": null,
+        "unit": "DAY"
+      },
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"unit\":\"DAY\"}",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"THIS\",\"unit\":\"WEEK\"}",
+      "parsed": {
+        "direction": "THIS",
+        "unit": "WEEK"
+      },
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"MIDDLE\",\"amount\":1,\"unit\":\"DAY\"}",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":1,\"unit\":\"DAYS\"}",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":1,\"unit\":\"second\"}",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":1,\"unit\":\"DAY\",\"firstDayOfTheWeek\":\"SUNDAY\"}",
+      "parsed": {
+        "direction": "PAST",
+        "amount": 1,
+        "unit": "DAY",
+        "firstDayOfTheWeek": "SUNDAY"
+      },
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":1,\"unit\":\"DAY\",\"firstDayOfTheWeek\":\"WEDNESDAY\"}",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":1,\"unit\":\"DAY\",\"firstDayOfTheWeek\":1}",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":1,\"unit\":\"DAY\",\"timezone\":\"Asia/Ho_Chi_Minh\"}",
+      "parsed": {
+        "direction": "PAST",
+        "amount": 1,
+        "unit": "DAY",
+        "timezone": "Asia/Ho_Chi_Minh"
+      },
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":1,\"unit\":\"DAY\",\"timezone\":5}",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":1,\"unit\":\"DAY\",\"bogus\":1}",
+      "parsed": {
+        "direction": "PAST",
+        "amount": 1,
+        "unit": "DAY"
+      },
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"direction\":\"PAST\",\"amount\":1}",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{\"unit\":\"DAY\",\"amount\":1}",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "not json",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "2026-01-01T00:00:00Z",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "undefined",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "null",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "\"PAST_3_DAY\"",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "PAST_3_DAY",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    },
+    {
+      "input": "{}",
+      "parsed": null,
+      "answerFarPast": false,
+      "answerDistantFuture": false
+    }
+  ]
+}
