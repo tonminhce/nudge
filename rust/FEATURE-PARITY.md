@@ -8255,3 +8255,38 @@ Three changes close it:
 The last case is the one that makes the rest honest: a stub `docker` on PATH refuses every container
 call, so no database can be dropped even if the guard were broken, and the stub's call log is EMPTY —
 the refusal happens BEFORE the drop is attempted.
+
+### PR-88: the port's row-level rule FAILS OPEN when a predicate cannot be expressed
+
+Batch BM042's live leg answered on the port (`PR_LIVE origin=http://127.0.0.1:3027 answered=yes
+mutation_fields=299 query_fields=162 reason=ok`) and then found one row that reads open there:
+
+    PR_REGRESSION PR-88: ledger CLOSED -> measured OPEN
+    PR_LIVE_LEG_RC=1
+    ROW_FAMILY_LIVE_REGRESSION=1
+
+The publish stopped, which was correct: a family regression must be fixed, not re-baselined.
+
+Reading the port's own code shows the mechanism, and it is a FAIL-OPEN, not a parity nit.
+`rust/crates/server/src/query/runner/rls.rs`:
+
+    row_level_rule_filter        :903
+    row_level_group_filter      :938
+    row_level_predicate_filter  :989   -> Option<Value>
+
+`row_level_predicate_filter` returns `None` for every predicate it cannot express — the field is
+unknown to the snapshot (`:994-997`), the operand is missing (`:998`), the predicate is
+relation-typed (`:1000-1011`), the value is null/empty for an operand that is not one of
+IS_NOT_NULL / IS_EMPTY / IS_NOT_EMPTY / IS_IN_PAST / IS_IN_FUTURE / IS_TODAY (`:1013-1022`), the
+operand is unsupported for the field type (`:1028-1030`), or an IS_RELATIVE date cannot be resolved
+(`:1031-1038`). `None` means "this predicate contributes NO FILTER", so a rule whose predicate the
+port cannot evaluate stops narrowing the query: the rule becomes a no-op and access is ALLOW-ALL.
+
+The reference cannot be asked here — asking it needs a permission WRITE to twenty_ref, which the
+read-only rule forbids — so the contract for this row is the SEMANTIC one: a row-level rule that
+cannot be evaluated must FAIL CLOSED. An unevaluable predicate yields an empty set, never the full
+set. The observable requirement: such a rule returns NO rows, and the merge/record gate stays
+closed.
+
+The published ledger carries the row as OPEN with that reason, so nothing claims a parity that the
+port does not have. It closes when the product fails closed and the live leg measures it again.
