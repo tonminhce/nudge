@@ -140,3 +140,39 @@ only verdict, and an instrument asserts a property rather than a snapshot of the
   with a dead stamp. `rust/tools/pg-shared.sh` decides this state by probing the port, not by trusting
   `docker ps`, so a daemon hiccup cannot fake a failure either.
 - Push only after the gate's `GATE_DONE` marker exists. Never force-push.
+
+## The ledger is a counted instrument, not a narrative
+
+`rust/UI_PARITY.md` carries machine-written rows inside `<!-- BEGIN GENERATED ... -->` spans. The
+published tally keys on the STATE CELL, so three rules decide whether a row counts at all:
+
+- the state cell holds ONE bare token from the vocabulary (`OPEN`, `CLOSED`, `CEILING`, optionally with
+  a suffix such as `OPEN-DOC` or `OPEN-PLANE`); the prose belongs in the row's own description cell. A
+  prose state cell counts as NEITHER open NOR closed - the row prints but disappears from the tally,
+  which is how a tier can look clean while it is not;
+- one id, one owner, one region. Two lanes filing the same id makes the copies disagree and the count
+  wrong in both directions;
+- every row is a `| id | state | divergence | reference | port | file:line | rows |` line, and the
+  region's rows must agree on their column count (`check-ledger-grammar.py` reports the mismatches).
+
+Two read-only instruments: `python3 rust/tools/check-ledger-grammar.py <rows-file> rust/UI_PARITY.md`
+reports the mis-shaped rows, and `python3 rust/tools/ledger-open-rows.py` lists the open rows per row
+- that list, not a tally, is what the completion audit is judged on. Lanes write their rows in their
+OWN file under `rust/parity/`; the coordinator splices the generated spans, and a fold must splice from
+the MERGED tree, never from a lane worktree (a worktree copy can be older than the pushed tip, and the
+ledger then publishes stale rows).
+
+## A token that expires silently is worse than a missing capture
+
+The reference bearer token lives about 30 minutes. A capture taken with a dead token is well formed and
+exits 0 while every selector matches nothing (`elCount` positive, all row counts 0, a
+`div.record-error[role=alert]` in the page). So: mint your OWN token per lane
+(`python3 rust/tools/mint-reference-token.py /tmp/nudge-ref-creds.json /tmp/ref-token-<lane>.json`), probe
+it with a request that returns countable data before writing anything, and never let a dead token
+overwrite an intact reference half - `git show HEAD:<path>` is the way back.
+
+## A measurement is never evidence until it is two-sided
+
+A source grep, an introspection snapshot, or a port-side probe is not a contract. The contract is the
+reference answering the same question. Where the reference cannot be observed under the read-only rule,
+that is a CEILING with the reason named - not a row left quietly open.
