@@ -85,6 +85,17 @@ def main():
             rr = s.get("regionFocusReachable", {}) or {}
             rt = s.get("regionTabindexReachable", {}) or {}
             rd = s.get("regionDrag", {}) or {}
+            # Every blocked focusable, classified by the gate that blocks it. `focusBlockedCount` is the
+            # residue the tabindex-only gateTally could not account for.
+            fg = s.get("focusGateTally", {}) or {}
+            print(
+                f"REASON|{side}|{route}|focusables={c.get('focusables')}"
+                f"|reachable={c.get('focusablesReachable')}|blocked={s.get('focusBlockedCount')}"
+                f"|byHiddenInert={sum(v for k, v in fg.items() if k != 'css-invisible')}"
+                f"|byCss={fg.get('css-invisible', 0)}"
+            )
+            for gate in sorted(fg, key=lambda g: -fg[g]):
+                print(f"GATE|{side}|{route}|{gate}={fg[gate]}")
             for region in sorted(set(rf) | set(rr) | set(rt) | set(rd)):
                 row(
                     "REGION",
@@ -121,6 +132,12 @@ def main():
                 ("nameAnchors", f"{p.get('shape', {}).get('nameAnchors')}vs{r.get('shape', {}).get('nameAnchors')}"),
                 ("rowGrips", f"{p.get('shape', {}).get('rowGrips')}vs{r.get('shape', {}).get('rowGrips')}"),
                 ("reachFocus", f"{p['counts'].get('focusablesReachable')}vs{r['counts'].get('focusablesReachable')}"),
+                ("blocked", f"{p.get('focusBlockedCount')}vs{r.get('focusBlockedCount')}"),
+                (
+                    "byGate",
+                    f"{sum(v for k, v in (p.get('focusGateTally') or {}).items() if k != 'css-invisible')}"
+                    f"vs{sum(v for k, v in (r.get('focusGateTally') or {}).items() if k != 'css-invisible')}",
+                ),
             ],
         )
         rp, rr = p.get("regionFocusReachable", {}) or {}, r.get("regionFocusReachable", {}) or {}

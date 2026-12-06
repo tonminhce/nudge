@@ -1,0 +1,89 @@
+ARTIFACT|port|path=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/drag-handle/dragfocus10-port.json|capturedAt=2026-12-06T11:03:17.357Z|origin=http://127.0.0.1:3093
+ARTIFACT|reference|path=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/drag-handle/dragfocus10-reference.json|capturedAt=2026-12-06T11:03:31.281Z|origin=http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001
+ROUTES_COMPARED=objects-people,settings-profile
+DRAGPROPS|port|objects-people|propTrue=0 attrTrue=0 attrPresent=0 propTrueNoAttr=0 cellDragAttr=0 cellDragClass=4 roleButton=10 roleButtonDrag=0 roleButtonTabbable=10 dndHandles=7 dndHandlesDraggable=0
+FOCUS|port|objects-people|focusables=74 reach=35 tabindex=51 neg=30 negReach=0 menu=34/0reach menuInert=2 dialogInert=0 headerCells=12 rows=2 nameAnchors=0 rowGrips=4 cells=75
+REASON|port|objects-people|focusables=74|reachable=35|blocked=39|byHiddenInert=32|byCss=7
+GATE|port|objects-people|div[role=menu][hidden][inert]=32
+GATE|port|objects-people|css-invisible=7
+REGION|port|objects-people|name=main-other focus=4 focusReach=4 tabindexReach=2 dragNodes=0
+REGION|port|objects-people|name=menu focus=32 focusReach=0 tabindexReach=0 dragNodes=0
+REGION|port|objects-people|name=nav-rail focus=16 focusReach=14 tabindexReach=2 dragNodes=0
+REGION|port|objects-people|name=page-header focus=5 focusReach=1 tabindexReach=1 dragNodes=0
+REGION|port|objects-people|name=search focus=1 focusReach=0 tabindexReach=0 dragNodes=0
+REGION|port|objects-people|name=table-body focus=7 focusReach=7 tabindexReach=4 dragNodes=5
+REGION|port|objects-people|name=table-header focus=9 focusReach=9 tabindexReach=8 dragNodes=8
+COLUMNS|port|objects-people|n=8|["NameContact's name", "EmailsContact's Emails", "Created byThe creator of", "CompanyContact's company", "PhonesContact's phone nu", "Creation dateCreation da", "Job TitleContact's job t", "LinkedinContact's Linked"]
+DRAGPROPS|reference|objects-people|propTrue=0 attrTrue=0 attrPresent=2 propTrueNoAttr=0 cellDragAttr=0 cellDragClass=0 roleButton=29 roleButtonDrag=0 roleButtonTabbable=26 dndHandles=7 dndHandlesDraggable=0
+FOCUS|reference|objects-people|focusables=52 reach=51 tabindex=47 neg=3 negReach=3 menu=0/0reach menuInert=0 dialogInert=0 headerCells=12 rows=0 nameAnchors=1 rowGrips=0 cells=44
+REASON|reference|objects-people|focusables=52|reachable=51|blocked=1|byHiddenInert=0|byCss=1
+GATE|reference|objects-people|css-invisible=1
+REGION|reference|objects-people|name=document-other focus=12 focusReach=11 tabindexReach=9 dragNodes=0
+REGION|reference|objects-people|name=nav-rail focus=2 focusReach=2 tabindexReach=0 dragNodes=2
+REGION|reference|objects-people|name=table-body focus=12 focusReach=12 tabindexReach=12 dragNodes=1
+REGION|reference|objects-people|name=table-header focus=26 focusReach=26 tabindexReach=26 dragNodes=7
+COLUMNS|reference|objects-people|n=8|["NameContact's name", "EmailsContact's Emails", "Created byThe creator of", "CompanyContact's company", "PhonesContact's phone nu", "Creation dateCreation da", "Job TitleContact's job t", "LinkedinContact's Linked"]
+DIFF|port-vs-reference|objects-people|propTrue=0vs0 attrPresent=0vs2 cellDragAttr=0vs0 cellDragClass=4vs0 roleButton=10vs29 roleButtonDrag=0vs0 dndHandles=7vs7 rows=2vs0 nameAnchors=0vs1 rowGrips=4vs0 reachFocus=35vs51 blocked=39vs1 byGate=32vs0
+REGIONDIFF|objects-people|document-other|port=0|reference=11|DELTA
+REGIONDIFF|objects-people|main-other|port=4|reference=0|DELTA
+REGIONDIFF|objects-people|nav-rail|port=14|reference=2|DELTA
+REGIONDIFF|objects-people|page-header|port=1|reference=0|DELTA
+REGIONDIFF|objects-people|table-body|port=7|reference=12|DELTA
+REGIONDIFF|objects-people|table-header|port=9|reference=26|DELTA
+NORM|port|objects-people|cols=12|rows=2|reach=35|per_col=2.917
+NORM|reference|objects-people|cols=12|rows=0|reach=51|per_col=4.25
+DRAGPROPS|port|settings-profile|propTrue=0 attrTrue=0 attrPresent=0 propTrueNoAttr=0 cellDragAttr=0 cellDragClass=0 roleButton=1 roleButtonDrag=0 roleButtonTabbable=1 dndHandles=0 dndHandlesDraggable=0
+FOCUS|port|settings-profile|focusables=44 reach=37 tabindex=4 neg=0 negReach=0 menu=0/0reach menuInert=0 dialogInert=0 headerCells=0 rows=0 nameAnchors=0 rowGrips=0 cells=0
+REASON|port|settings-profile|focusables=44|reachable=37|blocked=7|byHiddenInert=0|byCss=7
+GATE|port|settings-profile|css-invisible=7
+REGION|port|settings-profile|name=nav-rail focus=15 focusReach=13 tabindexReach=2 dragNodes=0
+REGION|port|settings-profile|name=page-header focus=4 focusReach=0 tabindexReach=0 dragNodes=0
+REGION|port|settings-profile|name=search focus=1 focusReach=0 tabindexReach=0 dragNodes=0
+REGION|port|settings-profile|name=settings-content focus=24 focusReach=24 tabindexReach=0 dragNodes=0
+COLUMNS|port|settings-profile|n=0|[]
+DRAGPROPS|reference|settings-profile|propTrue=0 attrTrue=0 attrPresent=11 propTrueNoAttr=0 cellDragAttr=0 cellDragClass=0 roleButton=1 roleButtonDrag=0 roleButtonTabbable=1 dndHandles=0 dndHandlesDraggable=0
+FOCUS|reference|settings-profile|focusables=1357 reach=1356 tabindex=1339 neg=1 negReach=1 menu=0/0reach menuInert=0 dialogInert=0 headerCells=0 rows=0 nameAnchors=0 rowGrips=0 cells=0
+REASON|reference|settings-profile|focusables=1357|reachable=1356|blocked=1|byHiddenInert=0|byCss=1
+GATE|reference|settings-profile|css-invisible=1
+REGION|reference|settings-profile|name=document-other focus=1343 focusReach=1342 tabindexReach=1339 dragNodes=0
+REGION|reference|settings-profile|name=nav-rail focus=14 focusReach=14 tabindexReach=0 dragNodes=11
+COLUMNS|reference|settings-profile|n=0|[]
+DIFF|port-vs-reference|settings-profile|propTrue=0vs0 attrPresent=0vs11 cellDragAttr=0vs0 cellDragClass=0vs0 roleButton=1vs1 roleButtonDrag=0vs0 dndHandles=0vs0 rows=0vs0 nameAnchors=0vs0 rowGrips=0vs0 reachFocus=37vs1356 blocked=7vs1 byGate=0vs0
+REGIONDIFF|settings-profile|document-other|port=0|reference=1342|DELTA
+REGIONDIFF|settings-profile|nav-rail|port=13|reference=14|DELTA
+REGIONDIFF|settings-profile|settings-content|port=24|reference=0|DELTA
+NORM|port|settings-profile|cols=0|rows=0|reach=37|per_col=n/a
+NORM|reference|settings-profile|cols=0|rows=0|reach=1356|per_col=n/a
+NODE|port|objects-people|div|region=table-header|prop=false|attr=None|role=None|roledesc=None|tabindex=None|reach=1|cls=cell-drag header-cell record-table-column-drag-and-d
+NODE|port|objects-people|div|region=table-header|prop=false|attr=None|role=button|roledesc=draggable|tabindex=0|reach=1|cls=record-header-title
+NODE|port|objects-people|div|region=table-header|prop=false|attr=None|role=button|roledesc=draggable|tabindex=0|reach=1|cls=record-header-title
+NODE|port|objects-people|div|region=table-header|prop=false|attr=None|role=button|roledesc=draggable|tabindex=0|reach=1|cls=record-header-title
+NODE|port|objects-people|div|region=table-header|prop=false|attr=None|role=button|roledesc=draggable|tabindex=0|reach=1|cls=record-header-title
+NODE|port|objects-people|div|region=table-header|prop=false|attr=None|role=button|roledesc=draggable|tabindex=0|reach=1|cls=record-header-title
+NODE|port|objects-people|div|region=table-header|prop=false|attr=None|role=button|roledesc=draggable|tabindex=0|reach=1|cls=record-header-title
+NODE|port|objects-people|div|region=table-header|prop=false|attr=None|role=button|roledesc=draggable|tabindex=0|reach=1|cls=record-header-title
+NODE|port|objects-people|div|region=table-body|prop=false|attr=None|role=None|roledesc=None|tabindex=None|reach=1|cls=cell-drag table-cell record-table-column-drag-and-dr
+NODE|port|objects-people|div|region=table-body|prop=false|attr=None|role=button|roledesc=draggable|tabindex=0|reach=1|cls=record-row-grip
+NODE|port|objects-people|div|region=table-body|prop=false|attr=None|role=None|roledesc=None|tabindex=None|reach=1|cls=cell-drag table-cell record-table-column-drag-and-dr
+NODE|port|objects-people|div|region=table-body|prop=false|attr=None|role=button|roledesc=draggable|tabindex=0|reach=1|cls=record-row-grip
+NODE|reference|objects-people|a|region=nav-rail|prop=false|attr=false|role=None|roledesc=None|tabindex=None|reach=1|cls=navigation-drawer-item ssah544
+NODE|reference|objects-people|a|region=nav-rail|prop=false|attr=false|role=None|roledesc=None|tabindex=None|reach=1|cls=navigation-drawer-item ssah544
+NODE|reference|objects-people|div|region=table-header|prop=false|attr=None|role=button|roledesc=draggable|tabindex=0|reach=1|cls=s15hjodz
+NODE|reference|objects-people|div|region=table-header|prop=false|attr=None|role=button|roledesc=draggable|tabindex=0|reach=1|cls=s15hjodz
+NODE|reference|objects-people|div|region=table-header|prop=false|attr=None|role=button|roledesc=draggable|tabindex=0|reach=1|cls=s15hjodz
+NODE|reference|objects-people|div|region=table-header|prop=false|attr=None|role=button|roledesc=draggable|tabindex=0|reach=1|cls=s15hjodz
+NODE|reference|objects-people|div|region=table-header|prop=false|attr=None|role=button|roledesc=draggable|tabindex=0|reach=1|cls=s15hjodz
+NODE|reference|objects-people|div|region=table-header|prop=false|attr=None|role=button|roledesc=draggable|tabindex=0|reach=1|cls=s15hjodz
+NODE|reference|objects-people|div|region=table-header|prop=false|attr=None|role=button|roledesc=draggable|tabindex=0|reach=1|cls=s15hjodz
+NODE|reference|objects-people|div|region=table-body|prop=false|attr=None|role=button|roledesc=draggable|tabindex=0|reach=1|cls=s1f5mhhy
+NODE|reference|settings-profile|a|region=nav-rail|prop=false|attr=false|role=None|roledesc=None|tabindex=None|reach=1|cls=navigation-drawer-item ssah544
+NODE|reference|settings-profile|a|region=nav-rail|prop=false|attr=false|role=None|roledesc=None|tabindex=None|reach=1|cls=navigation-drawer-item ssah544
+NODE|reference|settings-profile|a|region=nav-rail|prop=false|attr=false|role=None|roledesc=None|tabindex=None|reach=1|cls=navigation-drawer-item ssah544
+NODE|reference|settings-profile|a|region=nav-rail|prop=false|attr=false|role=None|roledesc=None|tabindex=None|reach=1|cls=navigation-drawer-item ssah544
+NODE|reference|settings-profile|a|region=nav-rail|prop=false|attr=false|role=None|roledesc=None|tabindex=None|reach=1|cls=navigation-drawer-item ssah544
+NODE|reference|settings-profile|a|region=nav-rail|prop=false|attr=false|role=None|roledesc=None|tabindex=None|reach=1|cls=navigation-drawer-item ssah544
+NODE|reference|settings-profile|a|region=nav-rail|prop=false|attr=false|role=None|roledesc=None|tabindex=None|reach=1|cls=navigation-drawer-item ssah544
+NODE|reference|settings-profile|a|region=nav-rail|prop=false|attr=false|role=None|roledesc=None|tabindex=None|reach=1|cls=navigation-drawer-item ssah544
+NODE|reference|settings-profile|a|region=nav-rail|prop=false|attr=false|role=None|roledesc=None|tabindex=None|reach=1|cls=navigation-drawer-item ssah544
+NODE|reference|settings-profile|a|region=nav-rail|prop=false|attr=false|role=None|roledesc=None|tabindex=None|reach=1|cls=navigation-drawer-item ssah544
+NODE|reference|settings-profile|a|region=nav-rail|prop=false|attr=false|role=None|roledesc=None|tabindex=None|reach=1|cls=navigation-drawer-item ssah544

@@ -151,6 +151,24 @@ const SHAPE = `(() => {
     }
   }
   const focusablesReachable = focusables.filter((node) => !unreach(node));
+  // gateTally above only walks nodes carrying an explicit tabindex, so it cannot account for the
+  // blocked native tabbables. This walks every focusable, which is what the counted split between
+  // ancestor hidden/inert versus css-invisible actually requires.
+  const focusGateTally = {};
+  const focusBlockedSample = [];
+  for (const node of focusables) {
+    const blocked = unreach(node);
+    if (!blocked) continue;
+    focusGateTally[blocked] = (focusGateTally[blocked] ?? 0) + 1;
+    if (focusBlockedSample.length < 14) {
+      focusBlockedSample.push({
+        tag: node.tagName.toLowerCase(),
+        role: node.getAttribute('role'),
+        cls: cls(node).slice(0, 60),
+        gate: blocked,
+      });
+    }
+  }
   const menuNodes = [...document.querySelectorAll(
     '[role="menu"], [role="menuitem"], [role="menuitemradio"], [role="listbox"], [role="option"]',
   )];
@@ -383,6 +401,9 @@ const SHAPE = `(() => {
     reachableTabindexTally: reachableTally,
     unreachableTabindexTally: unreachableTally,
     gateTally: gateTally,
+    focusGateTally: focusGateTally,
+    focusBlockedCount: focusables.length - focusablesReachable.length,
+    focusBlockedSample: focusBlockedSample,
     searchButtons,
     motion: motionNodes,
     toast: toastNode
