@@ -8194,3 +8194,30 @@ ledger. On the published tree it reads:
 Those are the stamps that decide whether a red leg is a code verdict or an environment event, and
 the audit states them for the tree anyone reads. A completion claim without them would be a claim
 about a ledger nobody gated.
+
+### BM040 was a ENVIRONMENT EVENT, not a code verdict — and the cause is now closed
+
+Batch BM040's gate ran `cargo fmt` rc 0, `cargo clippy` rc 0 and all three wasm clippy legs rc 0, then
+the harness leg printed:
+
+    [2026-12-06T12:28:59Z] harness precheck free_kib=35227976 db_state=reachable
+    [2026-12-06T12:28:59Z] harness leg start (canonical test-workspace.sh)
+    DB_TRANSITION=down@2026-12-06T12:42:39Z
+
+The transition is FOURTEEN MINUTES INTO THE RUN — not at the harness's own start, where it recreates
+`nudge_workspace_test` — and the harness's own legs then failed in a burst
+(`metadata::api::collections::collection_tests::… FAILED`). At that moment a `cargo` process was
+running in the `meta-converge` worktree.
+
+The mechanism is the one `AGENTS.md` names: every `nudge-server` test binary targets the SAME shared
+`nudge_workspace_test`, so a lane's own db test run recreates it and takes the database away from
+the gate's live leg. A leg that dies that way is an ENVIRONMENT EVENT — it must be re-run, and
+nothing may be published from it. `rust/tools/pg-shared.sh` refuses `nudge_pg_recreate` on the
+harness database while a leg is live, but that guard only covers the script: a test binary's own
+setup is not covered by it.
+
+The fix is a rule, now written into `rust/parity/coordinator/briefs-2026-12-06-b.md` and sent to
+every server-side lane (meta-converge, workflow, permissions, auth): never run a db_test of
+`nudge-server` while `pgrep -f 'test-workspac[e].sh'` prints anything; wait instead. The supervisor's
+`needs-gate` flag then re-runs the batch on the next cycle, so the work is not lost — but the
+verdict for the re-run has to be read as a verdict for the re-run's own tree.
