@@ -69,3 +69,13 @@ today's `rows=120 CLOSED=112 ... live=1` used
 binary. `dt-pr-rr.sh` builds `-j 1` into the lane target dir first, stamps `BUILD_RC` + `bin_mtime` +
 `operand_in_object`, and only then boots and asks `PR-86/87/88/89/90/122`, so the ledger's live pass and the
 folded code agree.
+
+## One wiring line this turn
+
+`measure-batch-ledger.sh:188` copied only
+`^PR_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED|LIVE|RLS|FIELD)` from the live
+leg into the published batch log, so the new `PR_PRECONDITION` lines would have been dropped on the floor and
+`objective-audit.py` - which reads only published logs - would keep showing the 28 rows as unexplained lost
+readings. `PRECONDITION` is now in that alternation. Measured against the captured offline stderr: the old
+pattern publishes 5 `PR_*` lines, the new one publishes 40 (+34 per-row stamps and the
+`PR_PRECONDITION_ROWS` summary), `bash -n` rc 0.

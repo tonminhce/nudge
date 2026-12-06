@@ -185,7 +185,7 @@ pr_live_pass() {
       --json "$ROW_DIR/permissions/pr-rows.json" --ledger "$PR_LEG_LEDGER_PATH" ) >"$live_out" 2>"$live_err"
   live_rc=$?
   say "PR_LEG_SOURCE=$PR_LEG PR_LEG_LEDGER=$PR_LEG_LEDGER_PATH"
-  grep -hE '^PR_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED|LIVE|RLS|FIELD)' "$live_out" "$live_err" >>"$LOG"
+  grep -hE '^PR_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED|PRECONDITION|LIVE|RLS|FIELD)' "$live_out" "$live_err" >>"$LOG"
   say "PR_LIVE_LEG_RC=$live_rc"
   case "$live_rc" in
     0) : ;;
