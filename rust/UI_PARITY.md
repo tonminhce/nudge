@@ -6920,12 +6920,12 @@ recorded in the batch AS verdict (`rust/parity/batch-as/gate-2026-12-04-round1/G
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-05-239fe8b5-seeded, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-05-9eabae2e-seeded, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **10** (10 API divergences, 0 data-derived), collapsed into **10 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-239fe8b5-seeded.json`.
+Rows: **10** (10 API divergences, 0 data-derived), collapsed into **10 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-9eabae2e-seeded.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
