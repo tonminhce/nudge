@@ -13441,7 +13441,9 @@ mod tests {
             let messages = core_messages(&document, RootClassification::Core);
 
             assert!(
-                !messages.iter().any(|message| message.starts_with("Unknown type")),
+                !messages
+                    .iter()
+                    .any(|message| message.starts_with("Unknown type")),
                 "{name} is accepted by the reference core path, got {messages:?}"
             );
         }
