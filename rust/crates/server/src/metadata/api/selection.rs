@@ -17168,9 +17168,10 @@ mod tests {
     /// declaration order between measurements. Only name-set comparable lists are checked - a set
     /// divergence belongs to another row - and for `INPUT_TYPES` the comparable form is the
     /// non-deprecated projection, because the walk never asks for the omitted arguments. The three
-    /// counters below are the coverage claim: they fail the leg if the captures stop deciding the
-    /// tables, and `order_witnesses` is how many of the compared lists actually carry an order
-    /// obligation rather than agreeing with the alphabetical default.
+    /// root types are compared too, against `operation_kind::ROOT_DECLARATION_ORDER` rather than the
+    /// registry. The counters below are the coverage claim: they fail the leg if the captures stop
+    /// deciding the tables, and `order_witnesses` is how many of the compared lists actually carry an
+    /// order obligation rather than agreeing with the alphabetical default.
     #[test]
     fn the_metadata_registry_publishes_field_lists_in_the_reference_declaration_order() {
         let capture: Value = serde_json::from_str(include_str!(
@@ -17334,6 +17335,38 @@ mod tests {
         assert_eq!(
             full_input_compared, 6,
             "the six deprecated-carrying inputs must all be compared"
+        );
+
+        // The three root types are not in `TYPE_REGISTRY` at all: `type_fields_answer` routes their names to
+        // `operation_kind::roots_of_kind`, which until this leg existed ended in a `sort_unstable`. Their
+        // order is authored in `ROOT_DECLARATION_ORDER` now, so the same reference capture decides them, and
+        // the alphabetical guard below is what stops the sort coming back.
+        let mut roots_compared = 0usize;
+        for root in ["Query", "Mutation", "Subscription"] {
+            let wanted = member_names(universe[root], "fields");
+            let served = crate::metadata::api::operation_kind::roots_of_type_name(root)
+                .unwrap_or_else(|| panic!("{root} must answer as a root type name"));
+            assert!(
+                !wanted.is_empty() && same_set(&served, &wanted),
+                "{root}: the capture must decide the root order, got served={} wanted={}",
+                served.len(),
+                wanted.len()
+            );
+            assert_eq!(
+                served, wanted,
+                "{root}.fields must publish the reference's root declaration order"
+            );
+            let mut alphabetical = served.clone();
+            alphabetical.sort_unstable();
+            assert_ne!(
+                alphabetical, served,
+                "{root}.fields must not fall back to a runtime sort"
+            );
+            roots_compared += 1;
+        }
+        assert_eq!(
+            roots_compared, 3,
+            "all three root lists must be compared against the capture"
         );
 
         // Floors sit below the current reading (objects=257 inputs=223 witnesses=335) by enough slack that a

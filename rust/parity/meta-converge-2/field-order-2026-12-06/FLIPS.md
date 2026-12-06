@@ -72,3 +72,22 @@ either: an ordinary pair swap is caught by the projection leg, which needs no ex
 Both flips restore to clean (`RESTORED clean=0`), each red leg reports `0 passed; 1 failed; … 2768 filtered
 out`, so one test ran and the failure is the flip rather than a compile error.
 
+## Suite 6 - the root order (`/tmp/mc-root-flips.sh`, `/tmp/mc-root-flip.py`)
+
+The change lives in `operation_kind.rs`, and it was uncommitted at flip time, so the driver snapshots the
+file to `/tmp/mc-root-opkind-snapshot.rs` and restores the SNAPSHOT - `git checkout --` would have thrown
+the unit away. Base: `metadata::` as a whole `516 passed; 0 failed`, which is the wider sweep this flip
+needed because the root lists surface through introspection frames elsewhere in the module.
+
+| flip | what it changes | order pin |
+| ---- | --------------- | --------- |
+| `root_query_pair_swap` | swaps `getPageLayoutWidget` / `getPageLayoutTabs` inside the `Query` row of `ROOT_DECLARATION_ORDER` (`operation_kind.rs:245,246`) | **`rc=101`** `1 failed`, panic at `selection.rs:17355`, message `…must publish the reference's root declaration order` |
+| (restored) | snapshot copied back, `cmp` confirms identical | `rc=0` `1 passed` |
+
+Two things the panic location establishes. The red is the ROOT leg specifically, not one of the registry
+legs the earlier suites already witnessed - so the authored root table is what decides the answer now.
+And the same leg carries `assert_ne!(alphabetical, served)`, which is the guard that turns the deleted
+`names.sort_unstable()` into a claim rather than a coincidence: if the sort came back, the list would
+still be set-equal and only this assertion would notice.
+
+

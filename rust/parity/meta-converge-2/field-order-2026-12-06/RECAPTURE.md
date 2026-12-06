@@ -152,5 +152,62 @@ root lists come from `operation_kind::roots_of_kind`, which ends in `names.sort_
 and zero the reference has that the port does not), so closing FO-4/FO-5 and the residue is an ordering
 decision, not a membership one.
 
+## Third prediction, written after the walk started and before its output was read
+
+Not a clean pre-registration - the capture was already running when this was written, so it is recorded
+with that caveat rather than claimed as foreseen. With `ROOT_DECLARATION_ORDER` authored and the sort
+replaced by the tables' own membership plus an alphabetical tail for anything un-authored, the third
+port-side walk should read:
+
+- `pairs_divergent` 3 -> **0**, and the recomputed set empty (no member-set diff counts as order);
+- FO-1 `tier`, FO-2 `OBJECT|fields`, FO-4 `Mutation.fields`, FO-5 `Query.fields`, FO-10 `residue` all
+  **CLOSED** - five rows, the first ones this tier can close on the root side;
+- FO-3 stays OPEN at 2 (`CreateViewInput`/`UpdateViewInput` differ by members), FO-12/FO-13 stay OPEN,
+  FO-14 stays OPEN (the aggregate `__schema` walk still resolves nothing on the port);
+- FO-15 CLOSED only if the two halves walk in one run again;
+- against `origin/main`'s published states (2 CLOSED of 16) the expected movement is
+  `open_to_closed=9` with `tracked_absent=1` (FO-11), i.e. CLOSED=11 OPEN=4 in the tally.
+
+If `pairs_divergent` lands above 0, the sort was not the only root mechanism and this section needs the
+name of the one that is.
+
+## Measured - the third walk moved exactly the rows named, and no others
+
+```
+reference: names=480 resolved=480 answered_null=0 listed=730
+port:      names=480 resolved=474 answered_null=6 listed=620
+WINDOW|2026-12-06T12:41:01Z|2026-12-06T12:41:08Z
+FO_TALLY rows=15 CLOSED=11 OPEN=4 pairs_divergent=0 pairs_walked=474 member_set_diffs=2
+         non_alphabetical=0 selection_sort_sites=12 field_path_sort_sites=0
+FO_XCHECK shared=474 ref_only=6 port_only=0 window_delta_s=7 anchors_missing=(none)
+FO_MOVEMENT closed_to_open=0 open_to_closed=9 untracked_new=0 tracked_absent=1 closed_to_ceiling=0
+```
+
+| predicted | measured | |
+| --- | --- | --- |
+| `pairs_divergent` 3 -> 0 | **0** | the 294-pair mechanism is gone from the tier |
+| FO-1/FO-2/FO-4/FO-5/FO-10 CLOSED | CLOSED | five rows, the first root-side closures this tier ever had |
+| FO-3 OPEN at 2 | OPEN, 2 of 225 | right - `CreateViewInput`/`UpdateViewInput` differ by members |
+| FO-12/13/14 OPEN | OPEN | right |
+| FO-15 CLOSED | CLOSED, `window_delta_s=7` | right |
+| tally `CLOSED=11 OPEN=4` | `CLOSED=11 OPEN=4` | right |
+| `open_to_closed=9`, `tracked_absent=1`, `closed_to_open=0` | 9, 1, 0 | right |
+
+`selection_sort_sites` read 12 where the previous run read 11. The extra one is mine: the new root leg in
+the pin contains `alphabetical.sort_unstable()` for its "must not fall back to a runtime sort" guard, and
+the instrument's regex counts test-module sorts. `field_path_sort_sites` stayed 0, which is the count the
+mechanism claim actually rests on - everything between `type_fields_answer` and `introspected_type_ref_answer`.
+
+`EMIT_RC=0` again means the contract saw no regression, not no movement: `closed_to_open=0` with
+`open_to_closed=9` is an improving leg. The four rows still OPEN are named by cause, not by silence - two
+member divergences, the aggregate `__schema` walk resolving nothing on the port, and `FO-11`'s absence,
+which is a row the ledger still carries from before the reorder.
+
+The tier's rows therefore close on measurement, and `CC-30` (the census lane's row for this mechanism) has
+a two-sided reading to close against: 474 shared names walked in one 7-second window, zero order
+divergences, `field_path_sort_sites=0`.
+
+
+
 
 
