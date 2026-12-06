@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Prove the UI family's three new/changed legs bite, against a COPY of the tracked artifacts.
+
+Why: `UI-19` moved OPEN-CAP -> CLOSED and four `node-scope` rows moved CEILING -> CLOSED in the same pass. A
+re-pointed instrument that only ever prints a nicer number is not evidence, so each leg is broken three ways and
+the row must follow the breakage. The tracked tree is never mutated: the runs copy
+`rust/parity/ui-tier`, this `ui/` directory and the lane row file into a temp root and edit that.
+
+Usage: python3 rust/parity/coverage-census-2026-12-05/ui/flip-ui-legs.py [WORKDIR]
+Exit: 0 = every flip produced the expected state, 1 = at least one leg is soft.
+"""
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[4]
+EMIT_REL = "rust/parity/coverage-census-2026-12-05/ui/emit-ui-rows.py"
+UI_REL = "rust/parity/coverage-census-2026-12-05/ui"
+TIER = "2026-12-05-fdfffdad-ui"
+CTRL = "2026-12-05-fdfffdad-raw"
+
+
+def build(root):
+    (root / "rust/tools").mkdir(parents=True, exist_ok=True)
+    (root / "rust/parity").mkdir(parents=True, exist_ok=True)
+    shutil.copytree(REPO / "rust/parity/ui-tier", root / "rust/parity/ui-tier")
+    shutil.copytree(REPO / UI_REL.rsplit("/", 1)[0], root / "rust/parity/coverage-census-2026-12-05")
+    shutil.copy(REPO / "rust/tools/ui-parity-harness.mjs", root / "rust/tools/")
+    shutil.copy(REPO / "rust/tools/ui-parity-harness.test.mjs", root / "rust/tools/")
+    return root
+
+
+def state(root, row_id):
+    # The copy's own emitter, because the instrument resolves `rust/parity/ui-tier` from its own location.
+    out = subprocess.run([sys.executable, str(root / EMIT_REL), "--check", "--ledger",
+                          str(root / "rust/parity/coverage-census-2026-12-05/ledger-rows.md")],
+                         capture_output=True, text=True, cwd=root).stdout
+    for line in out.splitlines():
+        if line.startswith(f"| {row_id} "):
+            return line.split("|")[2].strip(), line
+    tally = [l for l in out.splitlines() if l.startswith("UI_TALLY")]
+    return "ABSENT", (tally[0] if tally else "")
+
+
+def patch(path, mutator):
+    data = json.loads(path.read_text(encoding="utf8"))
+    mutator(data)
+    path.write_text(json.dumps(data), encoding="utf8")
+
+
+def node_pins(root):
+    out = subprocess.run(["node", "--test", str(root / "rust/tools/ui-parity-harness.test.mjs")],
+                         capture_output=True, text=True, cwd=root).stdout
+    m = re.search(r"ℹ fail (\d+)", out)
+    red = re.findall(r"^\s*✖ (.+?) \(", out, re.M)
+    return (m.group(1) if m else "?"), red
+
+
+def main():
+    root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(tempfile.mkdtemp(prefix="ui-flip-"))
+    if not (root / "rust/parity/ui-tier").exists():
+        build(root)
+    ctrl_diff = root / f"rust/parity/ui-tier/{CTRL}/objects-diff.json"
+    scope = root / f"{UI_REL}/node-scope-2026-12-06.json"
+    welcome_ref = root / f"rust/parity/ui-tier/{TIER}/welcome-reference.json"
+    welcome_port = root / f"rust/parity/ui-tier/{TIER}/welcome-nudge.json"
+    pristine = {p: p.read_text(encoding="utf8") for p in
+                (ctrl_diff, scope, welcome_ref, welcome_port)}
+    results = []
+
+    def expect(label, row_id, want, contains=""):
+        got, line = state(root, row_id)
+        ok = got == want and (contains in line if contains else True)
+        results.append((label, want, got, ok))
+        for p, text in pristine.items():
+            p.write_text(text, encoding="utf8")
+
+    expect("baseline UI-19", "UI-19", "CLOSED", "different PATH SETS")
+    expect("baseline UI-18", "UI-18", "CLOSED", "head-node artifact")
+
+    # 1. a shared path reports a different port value in the control run -> the reading is noise.
+    def drift(d):
+        for e in d["differences"]:
+            if "container" in e["path"] and not e["path"].endswith("textLen"):
+                e["nudge"] = 9999.5
+                return
+    patch(ctrl_diff, drift)
+    expect("shared-path value drift", "UI-19", "OPEN-CAP", "report different values")
+
+    # 2. capture mode made identical -> the extra paths have no flag to explain them.
+    patch(ctrl_diff, lambda d: d["capture"].update({"nudge": {**d["capture"]["nudge"], "textLen": False},
+                                                    "reference": {**d["capture"]["reference"],
+                                                                  "textLen": False}}))
+    expect("identical capture mode", "UI-19", "OPEN-CAP", "no flag difference")
+
+    # 3. the port fingerprint itself moves -> the page is not reproducible.
+    st = root / f"rust/parity/ui-tier/{CTRL}/surface-status.json"
+    orig_status = st.read_text(encoding="utf8")
+    patch(st, lambda d: d["objects"]["sides"]["nudge"].update(dom="deadbeef"))
+    expect("port dom moved", "UI-19", "OPEN-CAP", "different DOM fingerprint")
+    st.write_text(orig_status, encoding="utf8")
+
+    # 4. the /welcome probe disappears -> the retired node rows must fall back to CEILING and the tier row vanish.
+    patch(scope, lambda d: d.update(routes={}))
+    got, _ = state(root, "UI-25")          # read BEFORE expect() restores the probe
+    results.append(("probe removed (tier|head-scope)", "ABSENT", got, got == "ABSENT"))
+    expect("probe removed (UI-18)", "UI-18", "CEILING", "no measured head/body split")
+
+    # 5. artifacts stamp a body census, unequal -> the leg keys on the body count, not the prose.
+    patch(welcome_ref, lambda d: d["capture"]["fingerprint"].update(bodyNodeCount=36, headNodeCount=41))
+    patch(welcome_port, lambda d: d["capture"]["fingerprint"].update(bodyNodeCount=29, headNodeCount=4))
+    expect("body census unequal", "UI-18", "OPEN-DOM", "36 reference body nodes vs 29")
+    patch(welcome_ref, lambda d: d["capture"]["fingerprint"].update(bodyNodeCount=36, headNodeCount=41))
+    patch(welcome_port, lambda d: d["capture"]["fingerprint"].update(bodyNodeCount=36, headNodeCount=41))
+    expect("body census equal", "UI-18", "CLOSED", "stamps the body-scoped census")
+
+    # 6. the fingerprint pin: each half of the new field must be required.
+    harness = root / "rust/tools/ui-parity-harness.mjs"
+    orig_harness = harness.read_text(encoding="utf8")
+    fails, red = node_pins(root)
+    results.append(("node pins clean", "0", fails, fails == "0"))
+    harness.write_text(orig_harness.replace(
+        "bodyNodeCount: document.body ? document.body.querySelectorAll('*').length : 0,", "// flipped"),
+        encoding="utf8")
+    fails, red = node_pins(root)
+    results.append(("page-side census deleted", "1", fails, fails == "1"
+                    and any("capture script" in r for r in red)))
+    harness.write_text(orig_harness.replace("bodyNodeCount: dom?.bodyNodeCount ?? null,", "// flipped"),
+                       encoding="utf8")
+    fails, red = node_pins(root)
+    results.append(("pass-through deleted", "2", fails, fails == "2"))
+    harness.write_text(orig_harness, encoding="utf8")
+    fails, _ = node_pins(root)
+    results.append(("node pins restored", "0", fails, fails == "0"))
+
+    bad = [r for r in results if not r[3]]
+    for label, want, got, ok in results:
+        print(f"FLIP {label}: want={want} got={got} {'OK' if ok else 'SOFT'}")
+    print(f"UI_FLIP_SUITE checks={len(results)} soft={len(bad)} workdir={root}")
+    if len(sys.argv) > 1:
+        for p, text in pristine.items():
+            p.write_text(text, encoding="utf8")
+    else:
+        shutil.rmtree(root, ignore_errors=True)
+    return 1 if bad else 0
+
+
+sys.exit(main())

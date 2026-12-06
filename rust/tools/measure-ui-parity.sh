@@ -405,6 +405,10 @@ for name in names:
                 "png": fp.get("pngSha256") or "-",
                 "url": fp.get("url") or "-",
                 "nodes": fp.get("nodeCount"),
+                # `nodes` counts the whole document, and the reference's /welcome carries 1182 <link>
+                # preloads inside <head> - so a page-structure reading has to come from this pair.
+                "bodyNodes": fp.get("bodyNodeCount"),
+                "headNodes": fp.get("headNodeCount"),
             }
     if "reference" in row_counts or "nudge" in row_counts:
         ref_rows = row_counts.get("reference", "-")

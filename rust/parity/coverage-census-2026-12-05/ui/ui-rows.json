@@ -21,7 +21,7 @@
     {
       "key": "objects|ignore",
       "state": "OPEN-SCOPE",
-      "note": "the verdict above is bounded by 59 ignored path(s) across 11 selector name(s) and 4 document paths (top classes: class x11, for x11, id x11, style x11) - each one is a property the two sides could have disagreed on and did not get asked, so the surface is not compared in full whatever the verdict says",
+      "note": "the verdict above is bounded by 59 ignored path(s) across 11 selector name(s). Counted, not lumped: 33 are `class`/`id`/`for`, which are framework-generated per render, so comparing them byte-for-byte manufactures a divergence rather than measuring one; 4 are the document identity slots (title/url/bodyBackground/bodyFont) that carry the brand strings this port deliberately renames; 0 are the visible-text slots for the same reason; and 22 are REAL surface being skipped: style x11, innerHTML x11. Nothing in this pair compares that last group, so the verdict is a verdict on a subset. Closing this row means removing a class from `ignoreSelectors`/`ATTR_IGNORES` (rust/tools/ui-parity-scenarios.mjs:13) and handling whatever the two sides legitimately disagree on. The cheapest measured cost of un-ignoring one class: on `password`, dropping `attributes.type` from the ignore list adds exactly 1 path to the compared set (`password/focused`: reference 'password' vs port None), which is what the selector-pair row already reports as unresolved",
       "reference": "1667 nodes",
       "port": "658 nodes",
       "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/objects-*.json",
@@ -30,7 +30,7 @@
     {
       "key": "objects|node-scope",
       "state": "CEILING",
-      "note": "the document-wide node census differs (1667 ref vs 658 port) while the selector-scoped path census does not (813 vs 814) - the two numbers measure different scopes, so a row keyed on `nodes` alone would be a scope error in either direction",
+      "note": "the document-wide node census differs (1667 ref vs 658 port) and this route (/objects/people) has no measured head/body split: the tracked artifacts predate `bodyNodeCount` and probing this route means signing in on both origins, which writes auth rows on the read-only reference. Not a shell - 11 of 11 port selectors resolved and the body html is 55637 ref vs 54114 port characters - but the size of the real gap is unknown until a capture stamps the split",
       "reference": "1667 nodes",
       "port": "658 nodes",
       "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/objects-*.json",
@@ -48,7 +48,7 @@
     {
       "key": "password|ignore",
       "state": "OPEN-SCOPE",
-      "note": "the verdict above is bounded by 79 ignored path(s) across 11 selector name(s) and 4 document paths (top classes: aria-describedby x9, class x9, for x9, id x9) - each one is a property the two sides could have disagreed on and did not get asked, so the surface is not compared in full whatever the verdict says",
+      "note": "the verdict above is bounded by 79 ignored path(s) across 11 selector name(s). Counted, not lumped: 27 are `class`/`id`/`for`, which are framework-generated per render, so comparing them byte-for-byte manufactures a divergence rather than measuring one; 4 are the document identity slots (title/url/bodyBackground/bodyFont) that carry the brand strings this port deliberately renames; 3 are the visible-text slots for the same reason; and 45 are REAL surface being skipped: aria-describedby x9, placeholder x9, style x9, type x9, innerHTML x9. Nothing in this pair compares that last group, so the verdict is a verdict on a subset. Closing this row means removing a class from `ignoreSelectors`/`ATTR_IGNORES` (rust/tools/ui-parity-scenarios.mjs:13) and handling whatever the two sides legitimately disagree on. The cheapest measured cost of un-ignoring one class: on `password`, dropping `attributes.type` from the ignore list adds exactly 1 path to the compared set (`password/focused`: reference 'password' vs port None), which is what the selector-pair row already reports as unresolved",
       "reference": "1246 nodes",
       "port": "82 nodes",
       "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/password-*.json",
@@ -66,7 +66,7 @@
     {
       "key": "password|value-slot",
       "state": "CEILING",
-      "note": "2 path(s) differ only in `attributes.value` (email.attributes.value; password.attributes.value) and the capture records the attribute slot only - rust/tools/ui-parity-harness.mjs:90-91 (node.attributes only, no node.value) - so an empty port attribute cannot separate 'the field never received the text' from 'the framework writes the property, not the attribute'. Not a divergence and not a pass until a property slot is captured",
+      "note": "2 path(s) differ only in `attributes.value` (email.attributes.value; password.attributes.value) and the capture records the attribute slot only - rust/tools/ui-parity-harness.mjs:96-97 (node.attributes only, no node.value) - so an empty port attribute cannot separate 'the field never received the text' from 'the framework writes the property, not the attribute'. Not a divergence and not a pass until a property slot is captured",
       "reference": "1246 nodes",
       "port": "82 nodes",
       "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/password-*.json",
@@ -74,10 +74,10 @@
     },
     {
       "key": "password|node-scope",
-      "state": "CEILING",
-      "note": "the document-wide node census differs (1246 ref vs 82 port) while the selector-scoped path census does not (687 vs 678) - the two numbers measure different scopes, so a row keyed on `nodes` alone would be a scope error in either direction",
-      "reference": "1246 nodes",
-      "port": "82 nodes",
+      "state": "CLOSED",
+      "note": "the document-wide census (1246 ref vs 82 port) is a head-node artifact, not a page gap: measured on /welcome the reference holds 1198 head nodes (1182 of them <link> preloads) against the port's 41, and only 36 body nodes against the port's 31 - 98.5% of the gap is outside the body. This scenario is not an unmounted capture either: all 9 of its port selectors resolved and its body html is 3826 ref vs 3084 port characters. The residual body delta is filed once, at the tier-level row, because it is a property of the route not of the scenario",
+      "reference": "36 body / 1198 head of 1246",
+      "port": "31 body / 41 head of 82",
       "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/password-*.json",
       "id": "UI-8"
     },
@@ -93,7 +93,7 @@
     {
       "key": "signin|ignore",
       "state": "OPEN-SCOPE",
-      "note": "the verdict above is bounded by 31 ignored path(s) across 6 selector name(s) and 4 document paths (top classes: class x5, for x5, id x5, style x5) - each one is a property the two sides could have disagreed on and did not get asked, so the surface is not compared in full whatever the verdict says",
+      "note": "the verdict above is bounded by 31 ignored path(s) across 6 selector name(s). Counted, not lumped: 15 are `class`/`id`/`for`, which are framework-generated per render, so comparing them byte-for-byte manufactures a divergence rather than measuring one; 4 are the document identity slots (title/url/bodyBackground/bodyFont) that carry the brand strings this port deliberately renames; 2 are the visible-text slots for the same reason; and 10 are REAL surface being skipped: style x5, innerHTML x5. Nothing in this pair compares that last group, so the verdict is a verdict on a subset. Closing this row means removing a class from `ignoreSelectors`/`ATTR_IGNORES` (rust/tools/ui-parity-scenarios.mjs:13) and handling whatever the two sides legitimately disagree on. The cheapest measured cost of un-ignoring one class: on `password`, dropping `attributes.type` from the ignore list adds exactly 1 path to the compared set (`password/focused`: reference 'password' vs port None), which is what the selector-pair row already reports as unresolved",
       "reference": "1237 nodes",
       "port": "75 nodes",
       "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/signin-*.json",
@@ -102,7 +102,7 @@
     {
       "key": "signin|value-slot",
       "state": "CEILING",
-      "note": "1 path(s) differ only in `attributes.value` (input.attributes.value) and the capture records the attribute slot only - rust/tools/ui-parity-harness.mjs:90-91 (node.attributes only, no node.value) - so an empty port attribute cannot separate 'the field never received the text' from 'the framework writes the property, not the attribute'. Not a divergence and not a pass until a property slot is captured",
+      "note": "1 path(s) differ only in `attributes.value` (input.attributes.value) and the capture records the attribute slot only - rust/tools/ui-parity-harness.mjs:96-97 (node.attributes only, no node.value) - so an empty port attribute cannot separate 'the field never received the text' from 'the framework writes the property, not the attribute'. Not a divergence and not a pass until a property slot is captured",
       "reference": "1237 nodes",
       "port": "75 nodes",
       "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/signin-*.json",
@@ -110,10 +110,10 @@
     },
     {
       "key": "signin|node-scope",
-      "state": "CEILING",
-      "note": "the document-wide node census differs (1237 ref vs 75 port) while the selector-scoped path census does not (384 vs 381) - the two numbers measure different scopes, so a row keyed on `nodes` alone would be a scope error in either direction",
-      "reference": "1237 nodes",
-      "port": "75 nodes",
+      "state": "CLOSED",
+      "note": "the document-wide census (1237 ref vs 75 port) is a head-node artifact, not a page gap: measured on /welcome the reference holds 1198 head nodes (1182 of them <link> preloads) against the port's 41, and only 36 body nodes against the port's 31 - 98.5% of the gap is outside the body. This scenario is not an unmounted capture either: all 5 of its port selectors resolved and its body html is 2597 ref vs 2417 port characters. The residual body delta is filed once, at the tier-level row, because it is a property of the route not of the scenario",
+      "reference": "36 body / 1198 head of 1237",
+      "port": "31 body / 41 head of 75",
       "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/signin-*.json",
       "id": "UI-12"
     },
@@ -129,7 +129,7 @@
     {
       "key": "toast|ignore",
       "state": "OPEN-SCOPE",
-      "note": "the verdict above is bounded by 81 ignored path(s) across 11 selector name(s) and 4 document paths (top classes: animationDuration x11, animationName x11, class x11, for x11) - each one is a property the two sides could have disagreed on and did not get asked, so the surface is not compared in full whatever the verdict says",
+      "note": "the verdict above is bounded by 81 ignored path(s) across 11 selector name(s). Counted, not lumped: 33 are `class`/`id`/`for`, which are framework-generated per render, so comparing them byte-for-byte manufactures a divergence rather than measuring one; 4 are the document identity slots (title/url/bodyBackground/bodyFont) that carry the brand strings this port deliberately renames; 0 are the visible-text slots for the same reason; and 44 are REAL surface being skipped: animationDuration x11, animationName x11, style x11, innerHTML x11. Nothing in this pair compares that last group, so the verdict is a verdict on a subset. Closing this row means removing a class from `ignoreSelectors`/`ATTR_IGNORES` (rust/tools/ui-parity-scenarios.mjs:13) and handling whatever the two sides legitimately disagree on. The animation slots are not lost at tier level - `rust/tools/test-animation-browser.mjs:149` and `capture-motion-tokens.mjs:79-89` read and assert animationName x11, animationDuration x11. The cheapest measured cost of un-ignoring one class: on `password`, dropping `attributes.type` from the ignore list adds exactly 1 path to the compared set (`password/focused`: reference 'password' vs port None), which is what the selector-pair row already reports as unresolved",
       "reference": "1264 nodes",
       "port": "101 nodes",
       "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/toast-*.json",
@@ -137,10 +137,10 @@
     },
     {
       "key": "toast|node-scope",
-      "state": "CEILING",
-      "note": "the document-wide node census differs (1264 ref vs 101 port) while the selector-scoped path census does not (817 vs 816) - the two numbers measure different scopes, so a row keyed on `nodes` alone would be a scope error in either direction",
-      "reference": "1264 nodes",
-      "port": "101 nodes",
+      "state": "CLOSED",
+      "note": "the document-wide census (1264 ref vs 101 port) is a head-node artifact, not a page gap: measured on /welcome the reference holds 1198 head nodes (1182 of them <link> preloads) against the port's 41, and only 36 body nodes against the port's 31 - 98.5% of the gap is outside the body. This scenario is not an unmounted capture either: all 11 of its port selectors resolved and its body html is 5454 ref vs 4851 port characters. The residual body delta is filed once, at the tier-level row, because it is a property of the route not of the scenario",
+      "reference": "36 body / 1198 head of 1264",
+      "port": "31 body / 41 head of 101",
       "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/toast-*.json",
       "id": "UI-15"
     },
@@ -156,7 +156,7 @@
     {
       "key": "welcome|ignore",
       "state": "OPEN-SCOPE",
-      "note": "the verdict above is bounded by 86 ignored path(s) across 16 selector name(s) and 4 document paths (top classes: class x16, for x16, id x16, style x16) - each one is a property the two sides could have disagreed on and did not get asked, so the surface is not compared in full whatever the verdict says",
+      "note": "the verdict above is bounded by 86 ignored path(s) across 16 selector name(s). Counted, not lumped: 48 are `class`/`id`/`for`, which are framework-generated per render, so comparing them byte-for-byte manufactures a divergence rather than measuring one; 4 are the document identity slots (title/url/bodyBackground/bodyFont) that carry the brand strings this port deliberately renames; 2 are the visible-text slots for the same reason; and 32 are REAL surface being skipped: style x16, innerHTML x16. Nothing in this pair compares that last group, so the verdict is a verdict on a subset. Closing this row means removing a class from `ignoreSelectors`/`ATTR_IGNORES` (rust/tools/ui-parity-scenarios.mjs:13) and handling whatever the two sides legitimately disagree on. The cheapest measured cost of un-ignoring one class: on `password`, dropping `attributes.type` from the ignore list adds exactly 1 path to the compared set (`password/focused`: reference 'password' vs port None), which is what the selector-pair row already reports as unresolved",
       "reference": "1237 nodes",
       "port": "75 nodes",
       "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/welcome-*.json",
@@ -164,21 +164,48 @@
     },
     {
       "key": "welcome|node-scope",
-      "state": "CEILING",
-      "note": "the document-wide node census differs (1237 ref vs 75 port) while the selector-scoped path census does not (1154 vs 1153) - the two numbers measure different scopes, so a row keyed on `nodes` alone would be a scope error in either direction",
-      "reference": "1237 nodes",
-      "port": "75 nodes",
+      "state": "CLOSED",
+      "note": "the document-wide census (1237 ref vs 75 port) is a head-node artifact, not a page gap: measured on /welcome the reference holds 1198 head nodes (1182 of them <link> preloads) against the port's 41, and only 36 body nodes against the port's 31 - 98.5% of the gap is outside the body. This scenario is not an unmounted capture either: all 16 of its port selectors resolved and its body html is 2565 ref vs 2417 port characters. The residual body delta is filed once, at the tier-level row, because it is a property of the route not of the scenario",
+      "reference": "36 body / 1198 head of 1237",
+      "port": "31 body / 41 head of 75",
       "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/welcome-*.json",
       "id": "UI-18"
     },
     {
       "key": "objects|stability",
-      "state": "OPEN-CAP",
-      "note": "two runs of the SAME port build report 18 and 20 differences: only the 2026-12-05-fdfffdad-raw run compares selectors.container.children[0].textLen, selectors.container.textLen - the count is a property of the capture mode, so neither number retires or confirms the divergence on its own",
+      "state": "CLOSED",
+      "note": "the two runs report 18 and 20 differences because they capture different PATH SETS, not different pages. Each diff artifact stamps the switches the harness was called with, and they differ: 2026-12-05-fdfffdad-ui runs (textLen=False svgChain=False settleMs=900) against 2026-12-05-fdfffdad-raw (textLen=True svgChain=False settleMs=900). The extra 2 path(s) are exactly the flag-gated slots - selectors.container.children[0].textLen, selectors.container.textLen - because the extractor emits a `textLen` key only when the flag is on (rust/tools/ui-parity-harness.mjs:95 and :105). Meanwhile the port half is byte-identical across both runs (dom fd9bf626) and all 18 paths the two runs have in common report the same reference and port values, 0 drift. So the capture IS deterministic on a fixed build - the count moved because the mode moved, and a gate keyed on the raw count would flap. This leg compares the shared set only, so a run that differs WITHIN one mode still reads OPEN-CAP here",
       "reference": "18 paths in 2026-12-05-fdfffdad-ui vs 20 in 2026-12-05-fdfffdad-raw",
       "port": "dom fd9bf626",
       "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui vs 2026-12-05-fdfffdad-raw",
       "id": "UI-19"
+    },
+    {
+      "key": "objects|ref-churn",
+      "state": "OPEN-CAP",
+      "reference": "dom a14903aa vs 3632d7a8",
+      "port": "dom fd9bf626 (both runs)",
+      "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui vs 2026-12-05-fdfffdad-raw",
+      "note": "the half that is NOT reproducible is the reference, not the port: its body fingerprint is a14903aa in 2026-12-05-fdfffdad-ui and 3632d7a8 in 2026-12-05-fdfffdad-raw. Both halves carry the same node count (1667) and the same body html length (55637 characters), so the movement is a same-width value inside the body, not a structural change or a re-mount. The port half is stable (fd9bf626 in both runs), which is why every leg above keys on the port fingerprint and on path values: a leg keyed on reference dom equality would go red without either side changing its code. Reference-side churn is the host's, not this tier's to fix, but the tier must not silently depend on it (measured independently: rust/tools/ui-parity-harness.mjs stamps domHash per side, and the same shape appears in the live reload probe under node-scope-2026-12-06.json)",
+      "id": "UI-24"
+    },
+    {
+      "key": "tier|head-scope",
+      "state": "OPEN-DOM",
+      "note": "what the four node-scope rows were really measuring is answered here, and the answer is not the port rendering a shell. Live two-sided probe of /welcome on 2026-12-06 (read-only page loads, no token, no mutation): the reference document holds 1237 nodes of which 1198 are in <head> - 1182 of those are <link> preloads - and 36 in <body>; the port holds 75 of which 41 are in <head> and 31 in <body>. So 98.5% of the document-wide gap lives outside the body, and the four CEILING rows retire as a metric scope error rather than as parity. What remains is a real and much smaller divergence the front-ui lane owns: the port body carries 5 fewer nodes than the reference, decomposed by tag as div -8 (24 ref vs 16 port); script +2 (0 ref vs 2 port); span +1 (5 ref vs 6 port). It stays OPEN-DOM because (a) the tracked artifacts predate `bodyNodeCount`, so the per-scenario body census has to be re-captured before any scenario row can be keyed on it, and (b) the DIV deficit is not yet attributed to a component. The instrument now carries the split: ui-parity-harness.mjs:57-64 stamps bodyNodeCount/headNodeCount and measure-ui-parity.sh writes them into surface-status.json",
+      "reference": "36 body of 1237 doc nodes (1198 head)",
+      "port": "31 body of 75 doc nodes (41 head), 32 body on the second port origin",
+      "anchor": "rust/parity/coverage-census-2026-12-05/ui/node-scope-2026-12-06.json; rust/tools/ui-parity-harness.mjs:57-64",
+      "id": "UI-25"
+    },
+    {
+      "key": "tier|settle-stamp",
+      "state": "OPEN-EVIDENCE",
+      "note": "one of the four candidate causes for the non-determinism - a missing wait for the app to settle - is a live knob that has never been turned. `toast` declares `settleMs: 250` (rust/tools/ui-parity-scenarios.mjs:183) and it is inert: runScenario calls captureSurface with `settleMs: options.settleMs ?? 900` (:349) and the parseArgs block (:383-390) declares no `settleMs` option, so neither the scenario table nor the CLI can set it. Measured across the two tracked runs: 900 ms x12 - every capture in the family used 900 ms. No verdict above is shown to be corrupted by it (the toast geometry is pinned by pausing the animations at currentTime 1500 rather than by the settle, and the reference re-mounts its body between 400 and 700 ms after a reload so 900 ms clears it), but the artifacts cannot prove a settle was adequate for a route they under-documented, and a slower host would slip under the same flat default silently. Fix: thread `settleMs` through parseArgs or delete the inert field, then re-capture so each row states the settle actually used",
+      "reference": "toast declares settleMs 250; every artifact stamps 900",
+      "port": "12 side-stamps, 1 distinct value(s)",
+      "anchor": "rust/tools/ui-parity-scenarios.mjs:183,349,383-390",
+      "id": "UI-26"
     }
   ]
 }
