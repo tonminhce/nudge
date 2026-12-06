@@ -208,11 +208,11 @@ restart, which kills the in-flight batch's containers, so it is the coordinator'
 ## 2026-12-06 (bb) - CC-31 closed including its order half, CC-28 six-for-six, CC-3 closed, CC-27 residue counted
 
 **Supersedes the environment paragraph at the end of the previous section: the Docker daemon is back.**
-`infra-db-1` :5432, `infra-redis-1` :6379 and `twenty-ref` :3001 all answer again, and a canonical harness
-leg is live on the fleet right now (`pgrep -f 'test-workspac[e].sh'` non-empty). So every reference half
-quoted below was captured against a live reference with a token I minted myself, and the legs under
-`metadata::api::selection` were run as filtered non-db tests only - no `test-workspace.sh`, no
-`cargo test -p nudge-server` db_test, `-j 1` into `CARGO_TARGET_DIR=/tmp/nudge-target-meta-converge`.
+`infra-db-1` :5432, `infra-redis-1` :6379 and `twenty-ref` :3001 all answer again. A canonical harness leg was
+live while this pass ran (`pgrep -f 'test-workspac[e].sh'` non-empty at the time; empty again by the time this
+was committed), so the legs below were run as filtered non-db tests only - no `test-workspace.sh`, no
+`cargo test -p nudge-server` db_test, `-j 1` into `CARGO_TARGET_DIR=/tmp/nudge-target-meta-converge`. Every
+reference half was captured against the live reference with a token I minted myself.
 
 ### CC-31 - CLOSED, both halves
 
