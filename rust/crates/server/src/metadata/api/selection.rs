@@ -4923,6 +4923,10 @@ const ROOT_TYPE_TEXTS: &[(&str, &str)] = &[
     ("updateWebhook", "Webhook!"),
     ("webhooks", "[Webhook!]!"),
     ("getPermissionFlags", "[PermissionFlag!]!"),
+    (
+        "upsertRowLevelPermissionRules",
+        "UpsertRowLevelPermissionRulesResult!",
+    ),
     ("field", "Field!"),
     ("getPageLayout", "PageLayout"),
     ("getPageLayoutTab", "PageLayoutTab!"),
@@ -5506,7 +5510,10 @@ const ROOT_TYPE_TEXTS: &[(&str, &str)] = &[
     // answered them with no type at all. Each text is the reference's own
     // `__schema.queryType.fields{type{name ofType{name ofType{name}}}}` rendering, captured in
     // `rust/parity/dto-field-parity/root-return-type-two-sided-2026-12-06.json`.
-    ,
+    (
+        "accessGroupPropagationProgress",
+        "AccessGroupPropagationProgress!",
+    ),
     ("commandMenuItem", "CommandMenuItem"),
     ("createCommandMenuItem", "CommandMenuItem!"),
     ("createManyNavigationMenuItems", "[NavigationMenuItem!]!"),
