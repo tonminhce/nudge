@@ -602,11 +602,12 @@
 .t-shortcuts-group {
   display: flex;
   flex-direction: column;
+  gap: var(--t-spacing-2);
 }
 
 .t-shortcuts-group-title {
-  margin: 0 0 var(--t-spacing-2);
-  color: var(--t-font-color-primary);
+  margin: 0;
+  color: var(--t-font-color-tertiary);
   font-family: var(--t-font-family);
   font-size: var(--t-font-size-md);
   font-weight: var(--t-font-weight-semi-bold);
@@ -618,10 +619,25 @@
   justify-content: space-between;
   box-sizing: border-box;
   height: 24px;
-  color: var(--t-font-color-secondary);
+  color: var(--t-font-color-primary);
   font-size: var(--t-font-size-sm);
 }
 
 .t-shortcuts-keys {
-  color: var(--t-font-color-tertiary);
+  display: flex;
+  align-items: center;
+  gap: var(--t-spacing-1);
+  color: var(--t-font-color-light);
+  font-size: var(--t-font-size-xs);
+}
+
+.t-shortcuts-chord {
+  display: flex;
+  align-items: center;
+  gap: var(--t-spacing-1);
+}
+
+.t-shortcuts-keys kbd {
+  font-family: inherit;
+  font-weight: 400;
 }

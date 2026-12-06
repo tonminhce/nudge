@@ -51,6 +51,8 @@ use web_sys::KeyboardEvent;
 use crate::app::server_url;
 use crate::app::AuthState;
 use crate::app::WorkspaceAccess;
+use crate::hotkeys::HotkeySpec;
+use crate::hotkeys::Modifiers;
 use crate::records::load_command_menu_items;
 use crate::records::WorkspaceMetadata;
 
@@ -215,6 +217,10 @@ fn safe_navigation_path(value: &str) -> Option<String> {
     safe.then(|| value.to_string())
 }
 
+/// The route the reference's Ask-AI page command points at, shared by the metadata command
+/// table and the `@` global leg so the two cannot drift apart.
+const ASK_AI_ROUTE: &str = "/chat";
+
 fn metadata_command_route(
     item: &CommandMenuItem,
     objects: &[ObjectMetadata],
@@ -265,7 +271,7 @@ fn metadata_command_route(
             .map(object_route),
         "GO_TO_RUNS" => Some("/workflows/runs".to_string()),
         "GO_TO_SETTINGS" => Some("/settings/profile".to_string()),
-        "ASK_AI" | "NEW_AI_CHAT" => Some("/chat".to_string()),
+        "ASK_AI" | "NEW_AI_CHAT" => Some(ASK_AI_ROUTE.to_string()),
         _ => None,
     };
     route.filter(|route| !route.is_empty())
@@ -565,7 +571,7 @@ fn keyboard_key(event: &KeyboardEvent) -> String {
 }
 
 fn trap_command_menu_tab(event: &KeyboardEvent, panel: &web_sys::Element) {
-    if keyboard_key(event) != "Tab" {
+    if !crate::hotkeys::tab_trap_chord().matches_event(event) {
         return;
     }
     let Ok(elements) = panel.query_selector_all(
@@ -648,6 +654,101 @@ fn hotkey_matches(key: &str, ctrl: bool, meta: bool, alt: bool, shift: bool, hot
     modifier_matches && key.to_lowercase() == expected_key
 }
 
+/// The chord an event matched, decided by the tier's own parser rather than a hand-written
+/// comparison, so every registration in this family is one kind of site.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum CommandMenuChord {
+    Toggle,
+    Search,
+    AskAi,
+    Close,
+    GoBack,
+    Other,
+}
+
+/// The always-on chords, one per combo the reference registers in its app-shell chunk:
+/// `keys:["ctrl+k","meta+k"]`, `keys:["/"]` -> openRecordsSearchPage, `keys:["@"]` ->
+/// openAskAiPage, `keys:[Key.Escape]`, and the side-panel help row that teaches
+/// "Go back when search is empty" on the Backspace glyph.
+pub(crate) struct CommandMenuChords {
+    toggle: HotkeySpec,
+    search: HotkeySpec,
+    ask_ai: HotkeySpec,
+    close: HotkeySpec,
+    go_back: HotkeySpec,
+}
+
+impl CommandMenuChords {
+    fn new() -> Self {
+        CommandMenuChords {
+            toggle: HotkeySpec::parse("ctrl+k, meta+k"),
+            search: HotkeySpec::parse("/"),
+            ask_ai: HotkeySpec::parse("@"),
+            close: HotkeySpec::parse("Escape"),
+            go_back: HotkeySpec::parse("Backspace"),
+        }
+    }
+
+    fn classify(&self, key: &str, mods: &Modifiers) -> CommandMenuChord {
+        if self.toggle.matches(key, *mods) {
+            CommandMenuChord::Toggle
+        } else if self.search.matches(key, *mods) {
+            CommandMenuChord::Search
+        } else if self.ask_ai.matches(key, *mods) {
+            CommandMenuChord::AskAi
+        } else if self.close.matches(key, *mods) {
+            CommandMenuChord::Close
+        } else if self.go_back.matches(key, *mods) {
+            CommandMenuChord::GoBack
+        } else {
+            CommandMenuChord::Other
+        }
+    }
+}
+
+/// What the listener does with a matched chord, before the metadata hotkey table is consulted.
+/// `/` and `@` are siblings on the reference and neither may fire from inside a text field;
+/// Backspace only ends the search when the query holds nothing, which is what the reference's
+/// own help row teaches.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum CommandMenuKey {
+    Toggle,
+    OpenSearch,
+    OpenAskAi,
+    CloseFilter,
+    CloseMenu,
+    ClearQuery,
+    Ignored,
+}
+
+fn command_menu_key(
+    chord: CommandMenuChord,
+    open: bool,
+    on_top: bool,
+    filter_open: bool,
+    query_empty: bool,
+    editable: bool,
+) -> CommandMenuKey {
+    match chord {
+        CommandMenuChord::Toggle => CommandMenuKey::Toggle,
+        CommandMenuChord::Search if !open && !editable => CommandMenuKey::OpenSearch,
+        CommandMenuChord::AskAi if !open && !editable => CommandMenuKey::OpenAskAi,
+        CommandMenuChord::Close if open && on_top => {
+            if filter_open {
+                CommandMenuKey::CloseFilter
+            } else if query_empty {
+                CommandMenuKey::CloseMenu
+            } else {
+                CommandMenuKey::ClearQuery
+            }
+        }
+        CommandMenuChord::GoBack if open && on_top && !filter_open && query_empty => {
+            CommandMenuKey::CloseMenu
+        }
+        _ => CommandMenuKey::Ignored,
+    }
+}
+
 fn command_menu_is_top(overlay_id: u64) -> bool {
     #[cfg(target_arch = "wasm32")]
     {
@@ -705,65 +806,94 @@ pub fn CommandMenu() -> impl IntoView {
     let was_motion_open = RwSignal::new(false);
 
     let window = web_sys::window();
+    let chords = StoredValue::new_local(CommandMenuChords::new());
     let hotkey_store = StoredValue::new_local(Closure::<dyn FnMut(&KeyboardEvent)>::new(
         move |event: &KeyboardEvent| {
             let key = keyboard_key(event).to_lowercase();
-            if (event.meta_key() || event.ctrl_key()) && key == "k" {
-                event.prevent_default();
-                open.update(|open| *open = !*open);
-            } else if key == "/" && !open.get_untracked() && !is_editable_event_target(event) {
-                event.prevent_default();
-                open.set(true);
-            } else if key == "escape" && open.get_untracked() && command_menu_is_top(overlay_id) {
-                event.prevent_default();
-                if filter_open.get_untracked() {
-                    filter_open.set(false);
-                } else if query.get_untracked().is_empty() {
-                    open.set(false);
-                } else {
-                    query.set(String::new());
+            let mods = Modifiers::from_event(event);
+            let chord = chords.with_value(|chords| chords.classify(&key, &mods));
+            let action = command_menu_key(
+                chord,
+                open.get_untracked(),
+                command_menu_is_top(overlay_id),
+                filter_open.get_untracked(),
+                query.get_untracked().is_empty(),
+                is_editable_event_target(event),
+            );
+            match action {
+                CommandMenuKey::Toggle => {
+                    event.prevent_default();
+                    open.update(|open| *open = !*open);
                 }
-            } else if !open.get_untracked() && !is_editable_event_target(event) {
-                let context =
-                    context_for_path(&location.pathname.get_untracked(), &objects.get_untracked());
-                let evaluation_context = command_menu_evaluation_context(
-                    &context,
-                    &objects.get_untracked(),
-                    &access_for_hotkeys,
-                );
-                let commands = command_items(
-                    "",
-                    &objects.get_untracked(),
-                    &metadata_items.get_untracked(),
-                    &context,
-                    &evaluation_context,
-                );
-                let matched = commands.iter().find(|command| {
-                    command.id.strip_prefix("metadata:").is_some_and(|id| {
-                        metadata_items
-                            .get_untracked()
-                            .iter()
-                            .find(|item| item.id == id)
-                            .is_some_and(|item| {
-                                item.hot_keys.iter().any(|hotkey| {
-                                    hotkey_matches(
-                                        &key,
-                                        event.ctrl_key(),
-                                        event.meta_key(),
-                                        event.alt_key(),
-                                        event.shift_key(),
-                                        hotkey,
-                                    )
-                                })
-                            })
-                    })
-                });
-                if let Some(command) = matched {
+                CommandMenuKey::OpenSearch => {
+                    event.prevent_default();
+                    open.set(true);
+                }
+                CommandMenuKey::OpenAskAi => {
                     event.prevent_default();
                     open.set(false);
                     navigate_for_hotkeys
-                        .with_value(|navigate| navigate(&command.href, Default::default()));
+                        .with_value(|navigate| navigate(ASK_AI_ROUTE, Default::default()));
                 }
+                CommandMenuKey::CloseFilter => {
+                    event.prevent_default();
+                    filter_open.set(false);
+                }
+                CommandMenuKey::CloseMenu => {
+                    event.prevent_default();
+                    open.set(false);
+                }
+                CommandMenuKey::ClearQuery => {
+                    event.prevent_default();
+                    query.set(String::new());
+                }
+                CommandMenuKey::Ignored
+                    if !open.get_untracked() && !is_editable_event_target(event) =>
+                {
+                    let context = context_for_path(
+                        &location.pathname.get_untracked(),
+                        &objects.get_untracked(),
+                    );
+                    let evaluation_context = command_menu_evaluation_context(
+                        &context,
+                        &objects.get_untracked(),
+                        &access_for_hotkeys,
+                    );
+                    let commands = command_items(
+                        "",
+                        &objects.get_untracked(),
+                        &metadata_items.get_untracked(),
+                        &context,
+                        &evaluation_context,
+                    );
+                    let matched = commands.iter().find(|command| {
+                        command.id.strip_prefix("metadata:").is_some_and(|id| {
+                            metadata_items
+                                .get_untracked()
+                                .iter()
+                                .find(|item| item.id == id)
+                                .is_some_and(|item| {
+                                    item.hot_keys.iter().any(|hotkey| {
+                                        hotkey_matches(
+                                            &key,
+                                            event.ctrl_key(),
+                                            event.meta_key(),
+                                            event.alt_key(),
+                                            event.shift_key(),
+                                            hotkey,
+                                        )
+                                    })
+                                })
+                        })
+                    });
+                    if let Some(command) = matched {
+                        event.prevent_default();
+                        open.set(false);
+                        navigate_for_hotkeys
+                            .with_value(|navigate| navigate(&command.href, Default::default()));
+                    }
+                }
+                CommandMenuKey::Ignored => {}
             }
         },
     ));
@@ -1691,6 +1821,135 @@ mod tests {
                 .map(|object| object.name_singular.clone())
                 .collect::<Vec<_>>(),
             vec!["company", "person", "task"]
+        );
+    }
+
+    #[test]
+    fn the_registered_chords_are_the_combos_the_reference_registers() {
+        let chords = CommandMenuChords::new();
+        let none = Modifiers::NONE;
+        let ctrl = Modifiers {
+            ctrl: true,
+            ..Modifiers::NONE
+        };
+        let meta = Modifiers {
+            meta: true,
+            ..Modifiers::NONE
+        };
+        assert_eq!(chords.classify("/", &none), CommandMenuChord::Search);
+        assert_eq!(chords.classify("@", &none), CommandMenuChord::AskAi);
+        assert_eq!(chords.classify("k", &ctrl), CommandMenuChord::Toggle);
+        assert_eq!(chords.classify("K", &meta), CommandMenuChord::Toggle);
+        assert_eq!(chords.classify("Escape", &none), CommandMenuChord::Close);
+        assert_eq!(
+            chords.classify("Backspace", &none),
+            CommandMenuChord::GoBack
+        );
+        assert_eq!(chords.classify("x", &none), CommandMenuChord::Other);
+        // `/` and `@` carry no modifier on the reference, so a modified press is not that chord.
+        assert_eq!(chords.classify("/", &meta), CommandMenuChord::Other);
+        assert_eq!(chords.classify("k", &none), CommandMenuChord::Other);
+    }
+
+    #[test]
+    fn the_slash_and_at_legs_open_the_two_surfaces_the_reference_registers() {
+        assert_eq!(
+            command_menu_key(CommandMenuChord::Search, false, true, false, true, false),
+            CommandMenuKey::OpenSearch
+        );
+        assert_eq!(
+            command_menu_key(CommandMenuChord::AskAi, false, true, false, true, false),
+            CommandMenuKey::OpenAskAi
+        );
+        assert_eq!(
+            command_menu_key(CommandMenuChord::AskAi, false, true, false, true, true),
+            CommandMenuKey::Ignored
+        );
+        assert_eq!(
+            command_menu_key(CommandMenuChord::Search, true, true, false, true, false),
+            CommandMenuKey::Ignored
+        );
+        assert_eq!(ASK_AI_ROUTE, "/chat");
+    }
+
+    #[test]
+    fn the_registered_chords_answer_to_the_keys_the_reference_names() {
+        // The leg above pins the decision table; this one pins the TEXT, so a chord registered under
+        // another key (the reference's `@` written as `?`) is caught here rather than silently moving.
+        let chords = CommandMenuChords::new();
+        let none = Modifiers::NONE;
+        let ctrl = Modifiers {
+            ctrl: true,
+            ..Modifiers::NONE
+        };
+        let meta = Modifiers {
+            meta: true,
+            ..Modifiers::NONE
+        };
+        assert_eq!(chords.classify("/", &none), CommandMenuChord::Search);
+        assert_eq!(chords.classify("@", &none), CommandMenuChord::AskAi);
+        assert_eq!(
+            chords.classify("Backspace", &none),
+            CommandMenuChord::GoBack
+        );
+        assert_eq!(chords.classify("Escape", &none), CommandMenuChord::Close);
+        assert_eq!(chords.classify("k", &ctrl), CommandMenuChord::Toggle);
+        assert_eq!(chords.classify("K", &meta), CommandMenuChord::Toggle);
+        assert_eq!(chords.classify("?", &none), CommandMenuChord::Other);
+        assert_eq!(chords.classify("Backspace", &ctrl), CommandMenuChord::Other);
+    }
+
+    #[test]
+    fn the_toggle_chord_applies_from_either_menu_state() {
+        assert_eq!(
+            command_menu_key(CommandMenuChord::Toggle, false, true, false, true, false),
+            CommandMenuKey::Toggle
+        );
+        assert_eq!(
+            command_menu_key(CommandMenuChord::Toggle, true, true, false, false, true),
+            CommandMenuKey::Toggle
+        );
+    }
+
+    #[test]
+    fn backspace_walks_out_of_the_menu_only_when_the_query_is_empty() {
+        // The reference's side-panel help row teaches "Go back when search is empty" on the
+        // Backspace glyph, so the key ends the search only with nothing typed.
+        assert_eq!(
+            command_menu_key(CommandMenuChord::GoBack, true, true, false, true, true),
+            CommandMenuKey::CloseMenu
+        );
+        assert_eq!(
+            command_menu_key(CommandMenuChord::GoBack, true, true, false, false, true),
+            CommandMenuKey::Ignored
+        );
+        assert_eq!(
+            command_menu_key(CommandMenuChord::GoBack, true, true, true, true, true),
+            CommandMenuKey::Ignored
+        );
+        assert_eq!(
+            command_menu_key(CommandMenuChord::GoBack, false, true, false, true, false),
+            CommandMenuKey::Ignored
+        );
+    }
+
+    #[test]
+    fn the_escape_leg_still_walks_filter_then_query_then_menu() {
+        assert_eq!(
+            command_menu_key(CommandMenuChord::Close, true, true, true, false, true),
+            CommandMenuKey::CloseFilter
+        );
+        assert_eq!(
+            command_menu_key(CommandMenuChord::Close, true, true, false, false, true),
+            CommandMenuKey::ClearQuery
+        );
+        assert_eq!(
+            command_menu_key(CommandMenuChord::Close, true, true, false, true, true),
+            CommandMenuKey::CloseMenu
+        );
+        assert_eq!(
+            command_menu_key(CommandMenuChord::Close, true, false, false, true, true),
+            CommandMenuKey::Ignored
         );
     }
 }

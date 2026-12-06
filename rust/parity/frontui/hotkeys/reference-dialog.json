@@ -2,6 +2,130 @@
   "url": "http://127.0.0.1:3001/objects/people",
   "dialogCls": "_popup_aak4r_30",
   "dialogRole": "dialog",
+  "structured": [
+    {
+      "heading": "Table",
+      "rows": [
+        {
+          "label": "Move right",
+          "chords": [
+            {
+              "aria": "Arrow right",
+              "glyphs": [
+                "→"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Move left",
+          "chords": [
+            {
+              "aria": "Arrow left",
+              "glyphs": [
+                "←"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Clear selection",
+          "chords": [
+            {
+              "aria": "Escape",
+              "glyphs": [
+                "esc"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Side Panel",
+      "rows": [
+        {
+          "label": "Clear search, go back, or close",
+          "chords": [
+            {
+              "aria": "Escape",
+              "glyphs": [
+                "esc"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Go back when search is empty",
+          "chords": [
+            {
+              "aria": "Backspace",
+              "glyphs": [
+                "⌫"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Move through list items↑or↓",
+          "chords": [
+            {
+              "aria": "Arrow up",
+              "glyphs": [
+                "↑"
+              ]
+            },
+            {
+              "aria": "Arrow down",
+              "glyphs": [
+                "↓"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Open selected list item",
+          "chords": [
+            {
+              "aria": "Enter",
+              "glyphs": [
+                "↵"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "General",
+      "rows": [
+        {
+          "label": "Open search",
+          "chords": [
+            {
+              "aria": "Command + K",
+              "glyphs": [
+                "⌘",
+                "K"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Mark as favourite",
+          "chords": [
+            {
+              "aria": "Shift + F",
+              "glyphs": [
+                "⇧",
+                "F"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "headings": [
     {
       "text": "Keyboard shortcuts",
@@ -20,6 +144,144 @@
       "cls": "_heading_t1hsp_1"
     }
   ],
+  "styles": {
+    "dialog": {
+      "box": {
+        "w": 400,
+        "h": 467
+      },
+      "backgroundColor": "color(display-p3 0.09 0.09 0.09)",
+      "borderRadius": "16px",
+      "border": "0px none color(display-p3 0.922 0.922 0.922)",
+      "color": "color(display-p3 0.922 0.922 0.922)",
+      "display": "flex",
+      "flex": "0 0 auto",
+      "fontFamily": "Inter, sans-serif",
+      "fontSize": "13px",
+      "fontWeight": "400",
+      "gap": "normal",
+      "height": "466.891px",
+      "justifyContent": "normal",
+      "lineHeight": "normal",
+      "padding": "0px",
+      "textTransform": "none",
+      "width": "400px"
+    },
+    "group": {
+      "box": {
+        "w": 352,
+        "h": 110
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderRadius": "0px",
+      "border": "0px none color(display-p3 0.922 0.922 0.922)",
+      "color": "color(display-p3 0.922 0.922 0.922)",
+      "display": "flex",
+      "flex": "0 1 auto",
+      "fontFamily": "Inter, sans-serif",
+      "fontSize": "13px",
+      "fontWeight": "400",
+      "gap": "8px",
+      "height": "110.297px",
+      "justifyContent": "normal",
+      "lineHeight": "normal",
+      "padding": "0px",
+      "textTransform": "none",
+      "width": "352px"
+    },
+    "heading": {
+      "box": {
+        "w": 352,
+        "h": 14
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderRadius": "0px",
+      "border": "0px none color(display-p3 0.506 0.506 0.506)",
+      "color": "color(display-p3 0.506 0.506 0.506)",
+      "display": "block",
+      "flex": "0 1 auto",
+      "fontFamily": "Inter, sans-serif",
+      "fontSize": "13px",
+      "fontWeight": "600",
+      "gap": "normal",
+      "height": "14.2969px",
+      "justifyContent": "normal",
+      "lineHeight": "14.3px",
+      "padding": "0px",
+      "textTransform": "none",
+      "width": "352px"
+    },
+    "row": {
+      "box": {
+        "w": 352,
+        "h": 24
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderRadius": "0px",
+      "border": "0px none color(display-p3 0.922 0.922 0.922)",
+      "color": "color(display-p3 0.922 0.922 0.922)",
+      "display": "flex",
+      "flex": "0 1 auto",
+      "fontFamily": "Inter, sans-serif",
+      "fontSize": "13px",
+      "fontWeight": "400",
+      "gap": "normal",
+      "height": "24px",
+      "justifyContent": "space-between",
+      "lineHeight": "normal",
+      "padding": "0px",
+      "textTransform": "none",
+      "width": "352px"
+    },
+    "keys": {
+      "box": {
+        "w": 12,
+        "h": 15
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderRadius": "0px",
+      "border": "0px none color(display-p3 0.4 0.4 0.4)",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "display": "flex",
+      "flex": "0 1 auto",
+      "fontFamily": "Inter, sans-serif",
+      "fontSize": "11.96px",
+      "fontWeight": "400",
+      "gap": "4px",
+      "height": "15px",
+      "justifyContent": "normal",
+      "lineHeight": "normal",
+      "padding": "0px",
+      "textTransform": "none",
+      "width": "11.9688px"
+    },
+    "kbd": {
+      "box": {
+        "w": 12,
+        "h": 15
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderRadius": "0px",
+      "border": "0px none color(display-p3 0.4 0.4 0.4)",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "display": "inline",
+      "flex": "0 1 auto",
+      "fontFamily": "Inter, sans-serif",
+      "fontSize": "11.96px",
+      "fontWeight": "400",
+      "gap": "normal",
+      "height": "auto",
+      "justifyContent": "normal",
+      "lineHeight": "normal",
+      "padding": "0px",
+      "textTransform": "none",
+      "width": "auto"
+    },
+    "kbdTag": "KBD",
+    "kbdCount": 12,
+    "groups": 3,
+    "rows": 9
+  },
   "leaves": [
     {
       "i": 0,
@@ -237,7 +499,7 @@
     }
   ],
   "outerLength": 4214,
-  "outerHtml": "<div data-open=\"\" id=\"_r_2_\" role=\"dialog\" tabindex=\"-1\" data-base-ui-focusable=\"\" dir=\"ltr\" data-size=\"md\" class=\"_popup_aak4r_30\" aria-labelledby=\"base-ui-_r_dq_\" style=\"--nested-dialogs: 0;\"><div class=\"_header_aak4r_82 s1i68j3g\"><h2 id=\"base-ui-_r_dq_\" data-size=\"lg\" data-color=\"primary\" class=\"_heading_t1hsp_1 _title_yzpck_1 smjo1jz\">Keyboard shortcuts</h2><button type=\"button\" tabindex=\"0\" aria-label=\"Close keyboard shortcuts\" data-icon-size=\"md\" data-shape=\"square\" data-variant=\"ghost\" data-color=\"neutral\" data-size=\"md\" class=\"_button_1tycy_1 _button_1qwl0_1\"><span class=\"_content_1tycy_208\"><span class=\"_icon_1tycy_223\" aria-hidden=\"true\"><span class=\"_icon_1qwl0_33\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"tabler-icon tabler-icon-x \"><path d=\"M18 6l-12 12\"></path><path d=\"M6 6l12 12\"></path></svg></span></span></span></button></div><div class=\"_body_aak4r_91\"><div class=\"siwp7e5\"><div role=\"group\" aria-labelledby=\"_r_dr_\" class=\"sludmgf\"><h3 id=\"_r_dr_\" data-size=\"md\" data-color=\"tertiary\" class=\"_heading_t1hsp_1\">Table</h3><div class=\"s3hegtu\">Move right<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Arrow right\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">→</kbd></span></span></span></span></div><div class=\"s3hegtu\">Move left<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Arrow left\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">←</kbd></span></span></span></span></div><div class=\"s3hegtu\">Clear selection<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Escape\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">esc</kbd></span></span></span></span></div></div><div role=\"group\" aria-labelledby=\"_r_ds_\" class=\"sludmgf\"><h3 id=\"_r_ds_\" data-size=\"md\" data-color=\"tertiary\" class=\"_heading_t1hsp_1\">Side Panel</h3><div class=\"s3hegtu\">Clear search, go back, or close<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Escape\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">esc</kbd></span></span></span></span></div><div class=\"s3hegtu\">Go back when search is empty<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Backspace\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">⌫</kbd></span></span></span></span></div><div class=\"s3hegtu\">Move through list items<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Arrow up\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">↑</kbd></span></span></span>or<span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Arrow down\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">↓</kbd></span></span></span></span></div><div class=\"s3hegtu\">Open selected list item<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Enter\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">↵</kbd></span></span></span></span></div></div><div role=\"group\" aria-labelledby=\"_r_dt_\" class=\"sludmgf\"><h3 id=\"_r_dt_\" data-size=\"md\" data-color=\"tertiary\" class=\"_heading_t1hsp_1\">General</h3><div class=\"s3hegtu\">Open search<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Command + K\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">⌘</kbd><kbd class=\"_key_1bu7l_41\">K</kbd></span></span></span></span></div><div class=\"s3hegtu\">Mark as favourite<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Shift + F\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">⇧</kbd><kbd class=\"_key_1bu7l_41\">F</kbd></span></span></span></span></div></div></div></div></div>",
+  "outerHtml": "<div data-open=\"\" id=\"_r_2_\" role=\"dialog\" tabindex=\"-1\" data-base-ui-focusable=\"\" dir=\"ltr\" data-size=\"md\" class=\"_popup_aak4r_30\" aria-labelledby=\"base-ui-_r_dh_\" style=\"--nested-dialogs: 0;\"><div class=\"_header_aak4r_82 s1i68j3g\"><h2 id=\"base-ui-_r_dh_\" data-size=\"lg\" data-color=\"primary\" class=\"_heading_t1hsp_1 _title_yzpck_1 smjo1jz\">Keyboard shortcuts</h2><button type=\"button\" tabindex=\"0\" aria-label=\"Close keyboard shortcuts\" data-icon-size=\"md\" data-shape=\"square\" data-variant=\"ghost\" data-color=\"neutral\" data-size=\"md\" class=\"_button_1tycy_1 _button_1qwl0_1\"><span class=\"_content_1tycy_208\"><span class=\"_icon_1tycy_223\" aria-hidden=\"true\"><span class=\"_icon_1qwl0_33\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"tabler-icon tabler-icon-x \"><path d=\"M18 6l-12 12\"></path><path d=\"M6 6l12 12\"></path></svg></span></span></span></button></div><div class=\"_body_aak4r_91\"><div class=\"siwp7e5\"><div role=\"group\" aria-labelledby=\"_r_di_\" class=\"sludmgf\"><h3 id=\"_r_di_\" data-size=\"md\" data-color=\"tertiary\" class=\"_heading_t1hsp_1\">Table</h3><div class=\"s3hegtu\">Move right<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Arrow right\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">→</kbd></span></span></span></span></div><div class=\"s3hegtu\">Move left<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Arrow left\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">←</kbd></span></span></span></span></div><div class=\"s3hegtu\">Clear selection<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Escape\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">esc</kbd></span></span></span></span></div></div><div role=\"group\" aria-labelledby=\"_r_dj_\" class=\"sludmgf\"><h3 id=\"_r_dj_\" data-size=\"md\" data-color=\"tertiary\" class=\"_heading_t1hsp_1\">Side Panel</h3><div class=\"s3hegtu\">Clear search, go back, or close<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Escape\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">esc</kbd></span></span></span></span></div><div class=\"s3hegtu\">Go back when search is empty<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Backspace\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">⌫</kbd></span></span></span></span></div><div class=\"s3hegtu\">Move through list items<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Arrow up\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">↑</kbd></span></span></span>or<span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Arrow down\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">↓</kbd></span></span></span></span></div><div class=\"s3hegtu\">Open selected list item<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Enter\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">↵</kbd></span></span></span></span></div></div><div role=\"group\" aria-labelledby=\"_r_dk_\" class=\"sludmgf\"><h3 id=\"_r_dk_\" data-size=\"md\" data-color=\"tertiary\" class=\"_heading_t1hsp_1\">General</h3><div class=\"s3hegtu\">Open search<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Command + K\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">⌘</kbd><kbd class=\"_key_1bu7l_41\">K</kbd></span></span></span></span></div><div class=\"s3hegtu\">Mark as favourite<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Shift + F\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">⇧</kbd><kbd class=\"_key_1bu7l_41\">F</kbd></span></span></span></span></div></div></div></div></div>",
   "triggers": [
     {
       "via": "key:shift+/",

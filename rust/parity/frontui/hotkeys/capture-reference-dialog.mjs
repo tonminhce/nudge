@@ -122,11 +122,62 @@ const PROBE = `(() => {
       leaves.push({ i: order++, tag: node.tagName.toLowerCase(), cls: cls(node), text: t.slice(0, 60), chain });
     }
   }
+  const pick = (node) => {
+    if (!node) return null;
+    const cs = getComputedStyle(node);
+    const r = node.getBoundingClientRect();
+    const out = { box: { w: Math.round(r.width), h: Math.round(r.height) } };
+    for (const prop of [
+      'backgroundColor', 'borderRadius', 'border', 'color', 'display', 'flex', 'fontFamily',
+      'fontSize', 'fontWeight', 'gap', 'height', 'justifyContent', 'lineHeight', 'padding',
+      'textTransform', 'width',
+    ]) out[prop] = cs[prop];
+    return out;
+  };
+  const styles = dialog
+    ? {
+        dialog: pick(dialog),
+        group: pick(dialog.querySelector('[role="group"]')),
+        heading: pick(dialog.querySelector('h3')),
+        row: pick(dialog.querySelector('h3')?.nextElementSibling),
+        keys: pick(dialog.querySelector('h3')?.nextElementSibling?.querySelector('span')),
+        kbd: pick(dialog.querySelector('kbd')),
+        kbdTag: dialog.querySelector('kbd')?.tagName ?? '',
+        kbdCount: dialog.querySelectorAll('kbd').length,
+        groups: dialog.querySelectorAll('[role="group"]').length,
+        rows: dialog.querySelectorAll('h3 ~ div, [role="group"] > div:not(:first-child)').length,
+      }
+    : null;
+  const structured = dialog
+    ? [...dialog.querySelectorAll('[role="group"]')].map((group) => {
+        const heading = text(group.querySelector('h1,h2,h3,h4,h5,h6'));
+        const rows = [...group.children]
+          .filter((node) => !/^h[1-6]$/i.test(node.tagName))
+          .map((row) => {
+            const label = text(row.firstChild && row.firstChild.nodeType === 3 ? row.firstChild.textContent : row)
+              .replace(/\\s+/g, ' ')
+              .trim();
+            const chords = [...row.querySelectorAll('[role="img"]')].map((chip) => ({
+              aria: chip.getAttribute('aria-label') ?? '',
+              glyphs: [...chip.querySelectorAll('kbd')].map((k) => text(k)).filter(Boolean),
+            }));
+            const clean = text(row);
+            const keyPart = chords.map((c) => c.glyphs.join('')).join(' or ');
+            return {
+              label: keyPart && clean.endsWith(keyPart) ? clean.slice(0, -keyPart.length).trim() : clean,
+              chords,
+            };
+          });
+        return { heading, rows };
+      })
+    : null;
   const out = {
     url: location.href,
     dialogCls: dialog ? cls(dialog) : '',
     dialogRole: dialog ? (dialog.getAttribute('role') ?? '') : '',
+    structured,
     headings: dialog ? [...dialog.querySelectorAll('h1,h2,h3,h4,h5,h6')].map((h) => ({ text: text(h), cls: cls(h) })) : [],
+    styles,
     leaves,
     outerLength: dialog ? dialog.outerHTML.length : 0,
     outer: dialog ? dialog.outerHTML.slice(0, 200000) : '',
@@ -227,7 +278,18 @@ try {
     say(`screenshot skipped: ${error.message}`);
   }
   say(`leaves=${final.leaves.length} headings=${JSON.stringify(final.headings.map((h) => h.text))} outer=${final.outerLength}`);
-  for (const l of final.leaves.slice(0, 60)) say(`  #${l.i} <${l.tag}.${l.cls.split(' ')[0]}> "${l.text}"`);
+  for (const group of final.structured ?? []) {
+    say(`GROUP ${group.heading} rows=${group.rows.length}`);
+    for (const row of group.rows) {
+      const chords = row.chords.map((c) => `${c.aria}[${c.glyphs.join('')}]`).join(' or ');
+      say(`  ROW ${row.label} => ${chords}`);
+    }
+  }
+  say(`STYLES ${JSON.stringify(final.styles?.kbd ?? null)}`);
+  say(`ROWSTYLE ${JSON.stringify(final.styles?.row ?? null)}`);
+  say(`KEYSTYLE ${JSON.stringify(final.styles?.keys ?? null)}`);
+  say(`GROUPSTYLE ${JSON.stringify(final.styles?.group ?? null)}`);
+  say(`HEADSTYLE ${JSON.stringify(final.styles?.heading ?? null)}`);
   if (!final.leaves.length) {
     say('NO SURFACE READ — nothing was captured, this run is not evidence');
     process.exitCode = 1;
