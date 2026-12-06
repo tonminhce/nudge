@@ -50,11 +50,11 @@ md_get_roles -H "authorization: Bearer $WL_SECOND_TOKEN"
 check "roles empty before activation" 200 "$STATUS"
 check_value "  no roles yet" "$(printf '%s' "$BODY" | grep -c '"getRoles":\[\]')"
 
-post /auth/workspace/activate "{}" -H "authorization: Bearer $WL_SECOND_TOKEN"
+md_activate_workspace "WL Second" -H "authorization: Bearer $WL_SECOND_TOKEN"
 check "activate second workspace" 200 "$STATUS"
 check_value "  activation status" "$(printf '%s' "$BODY" | grep -c '"activationStatus":"CREATED"')"
 
-post /auth/workspace/activate "{}" -H "authorization: Bearer $WL_SECOND_TOKEN"
+md_activate_workspace "WL Second" -H "authorization: Bearer $WL_SECOND_TOKEN"
 check "activation is idempotent" 200 "$STATUS"
 
 md_get_roles -H "authorization: Bearer $WL_SECOND_TOKEN"
@@ -73,28 +73,32 @@ md_current_user -H "authorization: Bearer $WL_OTHER_TOKEN"
 WL_OTHER_USER="$(md_current_user_id)"
 check_value "  other user present" "$([ -n "$WL_OTHER_USER" ] && echo 1 || echo 0)"
 
-post /auth/impersonate "{\"workspaceId\":\"$WL_SECOND_WORKSPACE\",\"userId\":\"$WL_OTHER_USER\"}"
-check "impersonation start needs auth" 401 "$STATUS"
+# /auth/impersonate is dropped; these legs now ride the impersonate metadata carrier, which answers
+# HTTP 200 and carries each refusal in errors[].extensions, so the leg keeps its decision by naming
+# the surviving code/subCode/message rather than the REST status.
+md_impersonate_refuse "$WL_OTHER_USER" "$WL_SECOND_WORKSPACE"
+check "impersonation start needs auth" 200 "$STATUS"
+check_value "  unauthenticated frame" "$([ "$(graphql_error_code)" = "UNAUTHENTICATED" ] && echo 1 || echo 0)"
 
-post /auth/impersonate "{\"workspaceId\":\"$WL_SECOND_WORKSPACE\",\"userId\":\"$WL_OTHER_USER\"}" -H "authorization: Bearer $WL_TOKEN"
-check "impersonation without the admin role denied" 403 "$STATUS"
-check_value "  server level forbidden envelope" "$([ "$(error_code)" = "FORBIDDEN_EXCEPTION" ] && echo 1 || echo 0)"
+md_impersonate_refuse "$WL_OTHER_USER" "$WL_SECOND_WORKSPACE" -H "authorization: Bearer $WL_TOKEN"
+check "impersonation without the admin role denied" 200 "$STATUS"
+check_value "  permission message" "$(printf '%s' "$BODY" | grep -c 'do not have permission to impersonate')"
 
-post /auth/impersonate "{\"workspaceId\":\"$WL_SECOND_WORKSPACE\",\"userId\":\"$(uuidgen)\"}" -H "authorization: Bearer $WL_SECOND_TOKEN"
-check "unknown target user workspace" 500 "$STATUS"
-check_value "  target missing code" "$([ "$(error_code)" = "USER_WORKSPACE_NOT_FOUND" ] && echo 1 || echo 0)"
+md_impersonate_refuse "$(uuidgen)" "$WL_SECOND_WORKSPACE" -H "authorization: Bearer $WL_SECOND_TOKEN"
+check "unknown target user workspace" 200 "$STATUS"
+check_value "  target missing subCode" "$([ "$(error_sub_code)" = "USER_WORKSPACE_NOT_FOUND" ] && echo 1 || echo 0)"
 
-post /auth/impersonate "{\"workspaceId\":\"$WL_SECOND_WORKSPACE\",\"userId\":\"$WL_USER_ID\"}" -H "authorization: Bearer $WL_SECOND_TOKEN"
-check "admin context reaches the self check" 403 "$STATUS"
+md_impersonate_refuse "$WL_USER_ID" "$WL_SECOND_WORKSPACE" -H "authorization: Bearer $WL_SECOND_TOKEN"
+check "admin context reaches the self check" 200 "$STATUS"
 check_value "  self impersonation message" "$(printf '%s' "$BODY" | grep -c 'cannot impersonate themselves')"
 
-post /auth/impersonate "{\"workspaceId\":\"$WL_OTHER_WORKSPACE\",\"userId\":\"$WL_OTHER_USER\"}" -H "authorization: Bearer $WL_SECOND_TOKEN"
-check "server level impersonation denied" 403 "$STATUS"
+md_impersonate_refuse "$WL_OTHER_USER" "$WL_OTHER_WORKSPACE" -H "authorization: Bearer $WL_SECOND_TOKEN"
+check "server level impersonation denied" 200 "$STATUS"
 check_value "  server level message" "$(printf '%s' "$BODY" | grep -c 'Server level impersonation not allowed')"
 
-post /auth/impersonate "{\"workspaceId\":\"$WL_OTHER_WORKSPACE\",\"userId\":\"$WL_OTHER_USER\"}" -H "authorization: Bearer $WL_OTHER_TOKEN"
-check "non admin cannot impersonate" 403 "$STATUS"
-check_value "  self impersonation forbidden envelope" "$([ "$(error_code)" = "FORBIDDEN_EXCEPTION" ] && echo 1 || echo 0)"
+md_impersonate_refuse "$WL_OTHER_USER" "$WL_OTHER_WORKSPACE" -H "authorization: Bearer $WL_OTHER_TOKEN"
+check "non admin cannot impersonate" 200 "$STATUS"
+check_value "  permission message" "$(printf '%s' "$BODY" | grep -c 'do not have permission to impersonate')"
 
 post /auth/stop-impersonation "{}"
 check "stop impersonation needs auth" 401 "$STATUS"
@@ -121,8 +125,8 @@ check "wl api key token minted" 200 "$STATUS"
 WL_API_KEY_TOKEN="$(md_token_field generateApiKeyToken)"
 check_value "  wl api key token present" "$([ -n "$WL_API_KEY_TOKEN" ] && echo 1 || echo 0)"
 
-post /auth/impersonate "{\"workspaceId\":\"$WL_SECOND_WORKSPACE\",\"userId\":\"$WL_USER_ID\"}" -H "authorization: Bearer $WL_API_KEY_TOKEN"
-check "api keys cannot impersonate" 403 "$STATUS"
+md_impersonate_refuse "$WL_USER_ID" "$WL_SECOND_WORKSPACE" -H "authorization: Bearer $WL_API_KEY_TOKEN"
+check "api keys cannot impersonate" 200 "$STATUS"
 check_value "  api key message" "$(printf '%s' "$BODY" | grep -c "Can't impersonate user via api key")"
 
 WL_COOKIE_EMAIL="ws-cookie-$SUFFIX@nudge.test"

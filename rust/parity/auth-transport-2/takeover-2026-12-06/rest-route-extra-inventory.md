@@ -86,3 +86,53 @@ not carry.
 - `/auth/workspace-invitations/accept` needs one extra live two-sided check: the reference's carrier
   is `Query.checkWorkspaceInviteHashIsValid` (validity only), which does not perform the join the REST
   accept handler does — confirm the reference's true accept root before treating it as a clean swap.
+
+## Closure landed this batch (2026-12-06, takeover lane)
+
+Two bearer rows CLOSED — the `.route()` registration removed, so the differ's
+`collect_port_routes()` source scan no longer sees the path and the `extra-route:<path>`
+generated row drops on the next measure (verified mechanism: the row is emitted for any
+port-only path the reference cannot route; the `known_extra` tuple in `api-surface-diff.py:6235`
+only annotates the row, it does not suppress it, so removing the registration is what closes it):
+
+- **`/auth/impersonate`** — registration removed from `auth/workspace_lifecycle.rs::router()`;
+  the handler `impersonate` is KEPT and reached via the `Mutation.impersonate` metadata carrier
+  (`handlers.rs::impersonate_root`, which returns the REST body verbatim so `loginToken` survives).
+  Pins in `auth/routes.rs`: two paths added to the dropped-source array in
+  `a_dropped_auth_path_answers_the_reference_cannot_route_frame`; removed from the still-mounted
+  list; new `auth_impersonate_answers_the_reference_frame` +
+  `the_impersonate_and_activate_flows_are_routed_on_the_metadata_plane_only`. Battery legs migrated
+  onto the carrier in `e2e/workspace-lifecycle.inc.sh` (7 refusals) and `e2e/impersonation-success.inc.sh`
+  (1 success). Each refusal keeps its decision by the surviving GraphQL field, not the old REST status:
+  no-auth → `code=UNAUTHENTICATED`; unknown target → `subCode=USER_WORKSPACE_NOT_FOUND`; self /
+  server-level → message preserved (`AuthError::forbidden` → GraphQL `FORBIDDEN`); non-admin and
+  api-key → `PERMISSION_DENIED` maps to the carrier's `_ => internal` default (code
+  `INTERNAL_SERVER_ERROR`, no subCode) so those legs assert the **message**
+  ("do not have permission to impersonate", "Can't impersonate user via api key").
+  Non-DB verified: `cargo test -p nudge-server --lib auth::routes::tests` → 35 passed / 0 failed
+  (frame_probe_app is redis-only, so these legs are gate-safe).
+- **`/auth/workspace/activate`** — same treatment. `activate_workspace` handler KEPT, reached via
+  `Mutation.activateWorkspace` (`handlers.rs::activate_workspace_root`, which returns the `workspace`
+  node so `activationStatus` survives). `ActivateWorkspaceInput.displayName` is validated for
+  presence only and is NOT applied by the handler (no rename side-effect), so the two activate battery
+  legs move cleanly to `md_activate_workspace` with the `activationStatus":"CREATED"` assertion intact.
+
+Both closures are carrier-backed: the port now serves the flow ONLY on `/metadata`, matching the
+reference (which serves impersonate/activate as GraphQL roots and 404s the REST paths — REFERENCE-WITNESS.md).
+
+## Still open / routed (unchanged)
+
+- **`/auth/workspace`, `/auth/workspace-invitations/accept`** — OPEN. `/auth/workspace` has no
+  metadata carrier arm and the differ records it `NO_EQUIVALENT` (the reference creates a workspace
+  through `signUp`, not a standalone route). `/auth/workspace-invitations/accept` has no clean accept
+  root (see the validity-vs-join caveat above). Route both to meta-converge for the carrier decision.
+- **`/auth/workspace-invitations`** — bearer, carrier exists (`sendInvitations`), but the battery leg
+  is coupled to `rust/tools/email-flow-e2e.py:211`; deferred so that file's owner handles the move.
+- **5 cookie-coupled rows** (`/auth/tokens`, `/auth/token`, `/auth/sign-out`, plus the cookie
+  sub-sections of `/auth/workspace` and `/auth/stop-impersonation`) — BLOCKED on the `/metadata`
+  cookie re-home (metadata/api.rs never appends `SET_COOKIE`; the opt-in `x-twenty-session-cookie`
+  bridge is REST-only). That change is in files this lane does not own. See session-cookie-transport.md.
+- The differ's `known_extra` note for `/auth/impersonate` and the `build-rest-route-artifact.py`
+  REMOVED/OPS lists are now partly stale (the path is no longer port-only). They are supporting
+  artifacts, not the GENERATED block, and are not `.sh` battery legs, so this lane left them for the
+  rest-routes tooling owner.
