@@ -272,20 +272,6 @@ def psql(database, statement, tuples=False):
     return result.stdout.strip()
 
 
-def post(origin, path, payload):
-    request = urllib.request.Request(
-        origin.rstrip("/") + path,
-        data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(request, timeout=60) as response:
-            return json.load(response)
-    except urllib.error.HTTPError as error:
-        return {"_http": error.code, "_body": error.read()[:200].decode("utf8", "replace")}
-
-
 def main():
     database = sys.argv[1] if len(sys.argv) > 1 else "nudge_ui_parity"
     pinned_workspace = sys.argv[2] if len(sys.argv) > 2 else None
@@ -314,18 +300,23 @@ def main():
         )
         sign_up = {}
     else:
-        sign_up = post(
+        # The reference has no REST sign-up controller, so the fixture provisions its workspace the
+        # way the product authenticates: the carrier root, whose six arguments are all non-null. The
+        # workspace display name is not one of them - it belongs to signUpInNewWorkspace.
+        sign_up = gql(
             origin,
-            "/auth/sign-up",
-            {
-                "email": creds["email"],
-                "password": creds["password"],
-                "workspaceDisplayName": "My Workspace",
-                "locale": "en",
-            },
+            None,
+            "/metadata",
+            "mutation { signUp(email: %s, password: %s, captchaToken: \"\", locale: \"en\", "
+            "verifyEmailRedirectPath: \"/verify\", affiliatePartnerName: \"\") "
+            "{ tokens { accessOrWorkspaceAgnosticToken { token } } availableWorkspaces "
+            "{ availableWorkspacesForSignUp { id } } } }"
+            % (json.dumps(creds["email"]), json.dumps(creds["password"])),
         )
-        token = sign_up.get("accessToken")
-        workspace_id = sign_up.get("workspaceId")
+        signed = (sign_up.get("data") or {}).get("signUp") or {}
+        token = (signed.get("tokens") or {}).get("accessOrWorkspaceAgnosticToken", {}).get("token")
+        available = (signed.get("availableWorkspaces") or {}).get("availableWorkspacesForSignUp") or []
+        workspace_id = available[0].get("id") if available else None
         if not workspace_id:
             # A reused parity database already holds this email, so sign-up is refused. Follow the
             # membership row: `core.workspace limit 1` names an unrelated workspace once the

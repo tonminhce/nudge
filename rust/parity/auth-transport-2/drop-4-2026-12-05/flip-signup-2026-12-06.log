@@ -1,0 +1,27 @@
+FLIPA_APPLIED
+
+=== auth::routes::tests::the_sign_up_flow_is_routed_on_the_metadata_plane_only (registration-restored) 11:18:11
+test auth::routes::tests::the_sign_up_flow_is_routed_on_the_metadata_plane_only ... FAILED
+thread 'auth::routes::tests::the_sign_up_flow_is_routed_on_the_metadata_plane_only' (58230255) panicked at crates/server/src/auth/routes.rs:674:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2745 filtered out; finished in 0.00s
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RC[registration-restored|auth::routes::tests::the_sign_up_flow_is_routed_on_the_metadata_plane_only]=101
+
+=== auth::routes::tests::auth_sign_up_answers_the_reference_frame (registration-restored) 11:19:11
+test auth::routes::tests::auth_sign_up_answers_the_reference_frame ... FAILED
+thread 'auth::routes::tests::auth_sign_up_answers_the_reference_frame' (58230293) panicked at crates/server/src/auth/routes.rs:538:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2745 filtered out; finished in 0.01s
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RC[registration-restored|auth::routes::tests::auth_sign_up_answers_the_reference_frame]=101
+FLIPB_APPLIED
+
+=== auth::routes::tests::the_sign_up_flow_is_routed_on_the_metadata_plane_only (carrier-arm-renamed) 11:19:11
+test auth::routes::tests::the_sign_up_flow_is_routed_on_the_metadata_plane_only ... FAILED
+thread 'auth::routes::tests::the_sign_up_flow_is_routed_on_the_metadata_plane_only' (58234957) panicked at crates/server/src/auth/routes.rs:683:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2745 filtered out; finished in 0.00s
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RC[carrier-arm-renamed|auth::routes::tests::the_sign_up_flow_is_routed_on_the_metadata_plane_only]=101
+HANDLERS_RESTORED=same
+
+=== restored 11:20:24
+ROUTES_RESTORED=same

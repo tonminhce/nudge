@@ -1,0 +1,5 @@
+REF_ORIGIN=http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001
+REF[GET]=404 body={"message":"Cannot GET /auth/sign-up","error":"Not Found","statusCode":404} powered=X-Powered-By: Express
+REF[POST]=404 body={"message":"Cannot POST /auth/sign-up","error":"Not Found","statusCode":404} powered=X-Powered-By: Express
+REF_BODY_BYTES=76
+TOKEN_USED=none

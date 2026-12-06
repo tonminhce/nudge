@@ -2,11 +2,14 @@ WL_EMAIL="ws-$SUFFIX@nudge.test"
 WL_SUBDOMAIN="nudge-ws-$SUFFIX"
 WL_ORIGIN="http://localhost:3000"
 
-post /auth/sign-up "{\"email\":\"$WL_EMAIL\",\"password\":\"$PASSWORD\",\"workspaceDisplayName\":\"WL HQ\",\"subdomain\":\"$WL_SUBDOMAIN\"}"
-check "wl admin sign up" 201 "$STATUS"
-WL_TOKEN="$(extract accessToken)"
-WL_USER_ID="$(printf '%s' "$BODY" | grep -o '"user":{"id":"[^"]*"' | cut -d'"' -f6)"
-WL_FIRST_WORKSPACE="$(extract workspaceId)"
+md_sign_up "$WL_EMAIL" "$PASSWORD"
+check "wl admin sign up" 200 "$STATUS"
+WL_TOKEN="$(md_token_field accessOrWorkspaceAgnosticToken)"
+WL_FIRST_WORKSPACE="$(md_signup_workspace)"
+# The carrier response names the workspace but not the user, so the founder id is read back from the
+# token the root returned.
+md_current_user -H "authorization: Bearer $WL_TOKEN"
+WL_USER_ID="$(md_current_user_id)"
 check_value "  wl admin token" "$([ -n "$WL_TOKEN" ] && echo 1 || echo 0)"
 check_value "  wl admin user id" "$([ -n "$WL_USER_ID" ] && echo 1 || echo 0)"
 
@@ -61,13 +64,13 @@ check_value "  member role seeded" "$(printf '%s' "$BODY" | grep -c '"label":"Me
 check_value "  custom application role seeded" "$(printf '%s' "$BODY" | grep -c '"label":"Workspace Custom Application"')"
 
 WL_OTHER_EMAIL="ws-other-$SUFFIX@nudge.test"
-WL_OTHER_SUBDOMAIN="nudge-ws-other-$SUFFIX"
 
-post /auth/sign-up "{\"email\":\"$WL_OTHER_EMAIL\",\"password\":\"$PASSWORD\",\"workspaceDisplayName\":\"WL Other\",\"subdomain\":\"$WL_OTHER_SUBDOMAIN\"}"
-check "wl other user sign up" 201 "$STATUS"
-WL_OTHER_TOKEN="$(extract accessToken)"
-WL_OTHER_USER="$(printf '%s' "$BODY" | grep -o '"user":{"id":"[^"]*"' | cut -d'"' -f6)"
-WL_OTHER_WORKSPACE="$(extract workspaceId)"
+md_sign_up "$WL_OTHER_EMAIL" "$PASSWORD"
+check "wl other user sign up" 200 "$STATUS"
+WL_OTHER_TOKEN="$(md_token_field accessOrWorkspaceAgnosticToken)"
+WL_OTHER_WORKSPACE="$(md_signup_workspace)"
+md_current_user -H "authorization: Bearer $WL_OTHER_TOKEN"
+WL_OTHER_USER="$(md_current_user_id)"
 check_value "  other user present" "$([ -n "$WL_OTHER_USER" ] && echo 1 || echo 0)"
 
 post /auth/impersonate "{\"workspaceId\":\"$WL_SECOND_WORKSPACE\",\"userId\":\"$WL_OTHER_USER\"}"
@@ -125,8 +128,13 @@ check_value "  api key message" "$(printf '%s' "$BODY" | grep -c "Can't imperson
 WL_COOKIE_EMAIL="ws-cookie-$SUFFIX@nudge.test"
 WL_COOKIE_SUBDOMAIN="nudge-ws-cookie-$SUFFIX"
 
-post_cookie_flow /auth/sign-up "{\"email\":\"$WL_COOKIE_EMAIL\",\"password\":\"$PASSWORD\",\"workspaceDisplayName\":\"WL Cookie\",\"subdomain\":\"$WL_COOKIE_SUBDOMAIN\"}" -H "origin: $WL_ORIGIN"
-check "wl cookie sign up" 201 "$STATUS"
+md_sign_up "$WL_COOKIE_EMAIL" "$PASSWORD"
+check "wl cookie sign up" 200 "$STATUS"
+WL_COOKIE_SIGNUP_WS="$(md_signup_workspace)"
+# The cookie now arrives on the exchange rather than on sign-up: the carrier root founds the account
+# and hands back its login token, and the still-mounted /auth/tokens route issues the opt-in session.
+post_cookie_flow /auth/tokens "{\"loginToken\":\"$(md_signup_login_token)\",\"workspaceId\":\"$WL_COOKIE_SIGNUP_WS\"}" -H "origin: $WL_ORIGIN"
+check "wl cookie exchange establishes the session" 200 "$STATUS"
 WL_SESSION_COOKIE="$(grep -o 'twenty-session=sess_[A-Za-z0-9_-]*' "$HDRS" | head -1 | cut -d= -f2)"
 check_value "  wl cookie session issued" "$([ -n "$WL_SESSION_COOKIE" ] && echo 1 || echo 0)"
 

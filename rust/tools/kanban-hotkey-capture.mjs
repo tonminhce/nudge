@@ -53,10 +53,19 @@ const metadata = async (token, document) => {
   return payload.data;
 };
 
-const session = await api('/auth/sign-up', {
-  body: { email, password, workspaceDisplayName: 'Kanban Hotkeys', locale: 'en' },
-});
-const token = session.accessToken;
+// The dropped REST /auth/sign-up route is carried by the metadata root, which declares all six
+// arguments non-null on the reference. The root names no workspace label, so the workspace keeps the
+// subdomain the server derives for it.
+const signed = (
+  await metadata(
+    null,
+    `mutation { signUp(email: ${JSON.stringify(email)}, password: ${JSON.stringify(password)}, ` +
+      'captchaToken: "", locale: "en", verifyEmailRedirectPath: "/verify", ' +
+      'affiliatePartnerName: "") { tokens { accessOrWorkspaceAgnosticToken { token } } ' +
+      'availableWorkspaces { availableWorkspacesForSignUp { id } } } }',
+  )
+).signUp;
+const token = signed?.tokens?.accessOrWorkspaceAgnosticToken?.token;
 assert.ok(token, 'sign-up returned an access token');
 
 const objects = await metadata(

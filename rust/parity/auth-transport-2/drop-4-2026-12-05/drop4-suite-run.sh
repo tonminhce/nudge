@@ -5,8 +5,13 @@
 # `nudge_pg_recreate` mid-suite produces dozens of red legs that are not code verdicts (observed
 # 2026-12-05: a peer dropped the schema between the sign-up and the activation legs, so the boot log filled
 # with "terminating connection due to administrator command" and the suite reported 378 checks / 62
-# failures against an empty database). So the run stamps the schema state before and after and refuses to
-# call the result a verdict when the two disagree.
+# failures against an empty database). So the run stamps the schema shape before, mid and after, and
+# prints ENV_EVENT=1 only when the core tables or the workspace schemas SHRANK (or the server logged an
+# admin-side kill) - a growing schema count is the suite's own sign-ups, so it must not void the verdict.
+#
+# Measured on 2026-12-06: the pre-drop tip ran this suite at 419 checks / 18 failures
+# (/tmp/at-chain5-2026-12-05.log) and the post-drop tree at 447 / 18 with an identical FAIL label set, so
+# the residual 18 are a pre-existing lane condition, not fallout from the route removal.
 #
 # $1 = RUN_LABEL, $2 = optional script path (defaults to the whole auth-e2e.sh suite).
 set -u
@@ -36,6 +41,12 @@ case "$secret_env" in
   '') echo "ENV_APP_SECRET=adopt-boot-default" ;;
   *) . "$secret_env"; echo "ENV_APP_SECRET_ADOPTED=$secret_env" ;;
 esac
+# The adopted env file is a peer lane's boot environment and may name a different database, and the
+# server line below re-exports these names from the shell rather than from the file, so re-assert
+# them here after the sourcing. Without this the boot dies on the peer's missing database and the
+# suite reports nothing.
+PG_DATABASE_URL=$(nudge_pg_url "$DB")
+REDIS_URL=$(nudge_redis_url_live) || { echo "REDIS_UNREACHABLE"; exit 3; }
 if lsof -nP -iTCP:$PORT -sTCP:LISTEN -t >/dev/null 2>&1; then echo "PORT_BUSY=$PORT"; exit 1; fi
 nudge_pg_up || { echo "DB_STATE=unreachable"; exit 3; }
 
@@ -77,8 +88,19 @@ grep -c '^FAIL' "$SUITE_LOG" | xargs echo "fail_lines="
 POST_SHAPE="$(schema_shape)"
 DB_ADMIN_KILLS=$(grep -c 'terminating connection due to administrator command' "$BOOT_LOG")
 echo "SCHEMA_POST=$POST_SHAPE DB_ADMIN_KILL_LINES=$DB_ADMIN_KILLS"
-if [ "$POST_SHAPE" != "$MID_SHAPE" ] || [ "$DB_ADMIN_KILLS" != 0 ]; then
-  echo "ENV_EVENT=1 - the schema changed or the server killed connections during the run: NOT a code verdict"
+# Every sign-up and workspace-creation leg founds a new schema, so a HIGHER workspace count is the suite
+# doing its job. Only a LOSS (a peer recreate) or a vanishing shape makes the run unreadable.
+post_core="${POST_SHAPE%%/*}"; post_ws="${POST_SHAPE##*/}"
+mid_core="${MID_SHAPE%%/*}"; mid_ws="${MID_SHAPE##*/}"
+env_event=0
+case "$POST_SHAPE" in '' | *[!0-9/]* | /* | */) env_event=1 ;; esac
+[ "$post_core" -lt "$mid_core" ] 2>/dev/null && env_event=1
+[ "$post_ws" -lt "$mid_ws" ] 2>/dev/null && env_event=1
+[ "$DB_ADMIN_KILLS" != 0 ] && env_event=1
+if [ "$env_event" = 1 ]; then
+  echo "ENV_EVENT=1 - the core tables or workspace schemas shrank, or the server killed connections, during the run: NOT a code verdict"
+else
+  echo "ENV_EVENT=0 CORE_TABLES=$post_core WS_SCHEMAS=$mid_ws->$post_ws"
 fi
 kill $BOOT_PID 2>/dev/null || true
 wait $BOOT_PID 2>/dev/null || true

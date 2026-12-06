@@ -9,13 +9,12 @@ use serde_json::json;
 use std::net::SocketAddr;
 
 use super::error::AuthResult;
-use super::service::{self, LoginTokenInput, SignUpInput};
+use super::service::{self, LoginTokenInput};
 use super::session::{self, CreationOrigin, SessionRequestContext};
 use crate::state::AppState;
 
 pub fn router() -> Router<AppState> {
     Router::new()
-        .route("/auth/sign-up", post(sign_up))
         .route("/auth/tokens", post(auth_tokens))
         .route("/auth/token", post(renew_token))
         .route("/auth/sign-out", post(sign_out))
@@ -45,36 +44,6 @@ fn session_context(headers: &HeaderMap, addr: Option<SocketAddr>) -> SessionRequ
         headers,
         ip_address: addr.map(|addr| addr.ip().to_string()),
     }
-}
-
-async fn sign_up(
-    State(state): State<AppState>,
-    ConnectInfo(addr): ConnectInfo<SocketAddr>,
-    headers: HeaderMap,
-    Json(input): Json<SignUpInput>,
-) -> AuthResult<Response> {
-    let signed_up = service::sign_up(&state, input).await?;
-
-    let context = session_context(&headers, Some(addr));
-    let cookies = session::issue_session_for_token_pair(
-        &state,
-        &context,
-        &signed_up.tokens,
-        CreationOrigin::SignIn,
-    )
-    .await?;
-
-    Ok(response_with_cookies(
-        StatusCode::CREATED,
-        json!({
-            "user": { "id": signed_up.user_id },
-            "workspace": { "id": signed_up.workspace_id },
-            "workspaceId": signed_up.workspace_id,
-            "accessToken": signed_up.tokens.access_token,
-            "refreshToken": signed_up.tokens.refresh_token,
-        }),
-        cookies,
-    ))
 }
 
 async fn auth_tokens(
@@ -494,6 +463,7 @@ mod tests {
             "/auth/me",
             "/auth/roles",
             "/auth/sso/exchange-token",
+            "/auth/sign-up",
         ] {
             let registration = format!(".route(\"{dropped}\"");
             for router in &auth_routers {
@@ -684,6 +654,64 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn auth_sign_up_answers_the_reference_frame() {
+        let app = frame_probe_app();
+        for method in [axum::http::Method::GET, axum::http::Method::POST] {
+            assert_cannot_route_frame(&app, method, "/auth/sign-up").await;
+        }
+    }
+
+    #[test]
+    fn the_sign_up_flow_is_routed_on_the_metadata_plane_only() {
+        let source = include_str!("routes.rs");
+        let product = source.split("#[cfg(test)]").next().expect("product region");
+        let start = product.find("pub fn router()").expect("router");
+        let router = &product[start..start + product[start..].find("\n}").expect("router end")];
+        let dispatcher = include_str!("../metadata/api/handlers.rs");
+        let selection = include_str!("../metadata/api/selection.rs");
+
+        assert!(
+            !router.contains("/auth/sign-up"),
+            "the dropped REST path is registered again; the reference answers it with \
+             {{\"message\":\"Cannot POST /auth/sign-up\",\"error\":\"Not Found\",\"statusCode\":404}} \
+             (rust/parity/auth-transport-2/reference-404-frames/reference-404-frames.json)"
+        );
+        assert!(
+            !product.contains("async fn sign_up("),
+            "the dropped route's handler must not be revived behind the carrier"
+        );
+        assert!(
+            dispatcher.contains("SIGN_UP_FIELD => sign_up("),
+            "the carrier root the REST route migrated onto lost its dispatch arm"
+        );
+        assert!(
+            dispatcher.contains("async fn sign_up("),
+            "the carrier root the REST route migrated onto must exist"
+        );
+        // Both consumers of the migrated flow post the reference's six arguments and read the token
+        // out of the node the root names: front-app/src/auth.rs and tools/seed-parity-fixture.py.
+        for argument in [
+            "email",
+            "password",
+            "captchaToken",
+            "locale",
+            "verifyEmailRedirectPath",
+            "affiliatePartnerName",
+        ] {
+            assert!(
+                selection.contains(&format!("\"{argument}\"")),
+                "the carrier stops declaring the reference's {argument} argument, which the \
+                 migrated sign-up callers send"
+            );
+        }
+        assert!(
+            dispatcher.contains("\"availableWorkspacesForSignUp\""),
+            "the carrier root stops naming the workspace it founded, so the fixture has no \
+             workspace to seed"
+        );
+    }
+
+    #[tokio::test]
     async fn auth_check_user_answers_the_reference_frame() {
         let app = frame_probe_app();
         for method in [axum::http::Method::GET, axum::http::Method::POST] {
@@ -758,7 +786,6 @@ mod tests {
             (Method::POST, "/auth/workspace-invitations"),
             (Method::GET, "/auth/workspace-invitations"),
             (Method::POST, "/auth/workspace-invitations/accept"),
-            (Method::POST, "/auth/sign-up"),
             (Method::POST, "/auth/tokens"),
             (Method::POST, "/auth/token"),
             (Method::POST, "/auth/sign-out"),

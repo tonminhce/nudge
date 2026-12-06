@@ -67,15 +67,18 @@ const core = async (token, document) => {
 const rest = async (token, path, body) =>
   api(path, { method: 'POST', token, body: { data: body } });
 
-const session = await api('/auth/sign-up', {
-  body: {
-    email,
-    password,
-    workspaceDisplayName: 'Kanban Pagination',
-    locale: 'en',
-  },
-});
-const token = session.accessToken;
+// The dropped REST /auth/sign-up route is carried by the metadata root, whose six arguments are all
+// non-null on the reference; the workspace label is not one of them.
+const signed = (
+  await metadata(
+    null,
+    `mutation { signUp(email: ${JSON.stringify(email)}, password: ${JSON.stringify(password)}, ` +
+      'captchaToken: "", locale: "en", verifyEmailRedirectPath: "/verify", ' +
+      'affiliatePartnerName: "") { tokens { accessOrWorkspaceAgnosticToken { token } } ' +
+      'availableWorkspaces { availableWorkspacesForSignUp { id } } } }',
+  )
+).signUp;
+const token = signed?.tokens?.accessOrWorkspaceAgnosticToken?.token;
 assert.ok(token, 'sign-up returned an access token');
 
 const objects = await metadata(

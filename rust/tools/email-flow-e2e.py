@@ -20,6 +20,18 @@ INVITE_LAST_NAME = "Tester"
 FAILURES = []
 TOKENS = []
 
+# The metadata carrier of the dropped REST /auth/sign-up route, with the reference's own six non-null
+# arguments. The route's workspaceDisplayName/subdomain fields go with it: the reference's root takes
+# neither (they belong to signUpInNewWorkspace), so the account keeps the labels the server derives.
+SIGN_UP_DOCUMENT = (
+    "mutation signUp($email: String!, $password: String!, $captchaToken: String!, $locale: String!, "
+    "$verifyEmailRedirectPath: String!, $affiliatePartnerName: String!) { "
+    "signUp(email: $email, password: $password, captchaToken: $captchaToken, locale: $locale, "
+    "verifyEmailRedirectPath: $verifyEmailRedirectPath, affiliatePartnerName: $affiliatePartnerName) "
+    "{ tokens { accessOrWorkspaceAgnosticToken { token } } availableWorkspaces "
+    "{ availableWorkspacesForSignUp { id } } } }"
+)
+
 
 def check(label, ok, detail=""):
     print(("ok   " if ok else "FAIL ") + label + (f" [{detail}]" if detail else ""))
@@ -97,15 +109,24 @@ guest = f"guest-{suffix}@nudge.test"
 password = "Aa1-" + secrets.token_urlsafe(12) + "#k"
 new_password = "Bb2-" + secrets.token_urlsafe(12) + "#z"
 
-status, body = request("/auth/sign-up", {
-    "email": email,
-    "password": password,
-    "workspaceDisplayName": "Mailer HQ",
-    "subdomain": f"mailer-{suffix}",
+status, body = request("/metadata", {
+    "query": SIGN_UP_DOCUMENT,
+    "variables": {
+        "email": email,
+        "password": password,
+        "captchaToken": "",
+        "locale": "en",
+        "verifyEmailRedirectPath": "/verify",
+        "affiliatePartnerName": "",
+    },
 })
 payload = json.loads(body) if body else {}
-workspace_id = payload.get("workspaceId")
-check("sign up returns 201", status == 201, f"{status} {body[:120]}")
+signed = (payload.get("data") or {}).get("signUp") or {}
+workspace_id = (
+    ((signed.get("availableWorkspaces") or {}).get("availableWorkspacesForSignUp") or [{}])[0]
+).get("id")
+check("sign up founds a workspace on the carrier",
+      status == 200 and bool(workspace_id), f"{status} {body[:120]}")
 check("sign up leaves isEmailVerified false",
       psql(f"SELECT \"isEmailVerified\" FROM core.\"user\" WHERE email='{email}'") == "f")
 

@@ -28,12 +28,21 @@ const metadata = async (token, query) => {
 const password = 'SpRes!' + randomBytes(9).toString('base64url');
 const email = `show-page-residuals-${Date.now()}@example.com`;
 
-const session = await api('/auth/sign-up', {
-  body: { email, password, workspaceDisplayName: 'Show Page Residuals', locale: 'en' },
-});
-const token = session.accessToken ?? session.tokens?.accessToken?.token;
+// The dropped REST /auth/sign-up route is carried by the metadata root: the token arrives under
+// tokens.accessOrWorkspaceAgnosticToken and the workspace under availableWorkspacesForSignUp, and the
+// root takes no display label or subdomain - those belong to signUpInNewWorkspace.
+const signed = (
+  await metadata(
+    null,
+    `mutation { signUp(email: ${JSON.stringify(email)}, password: ${JSON.stringify(password)}, ` +
+      'captchaToken: "", locale: "en", verifyEmailRedirectPath: "/verify", ' +
+      'affiliatePartnerName: "") { tokens { accessOrWorkspaceAgnosticToken { token } } ' +
+      'availableWorkspaces { availableWorkspacesForSignUp { id } } } }',
+  )
+).signUp;
+const token = signed?.tokens?.accessOrWorkspaceAgnosticToken?.token;
 assert.ok(token, 'sign-up returned an access token');
-const workspaceId = session.workspaceId ?? session.workspace?.id;
+const workspaceId = signed?.availableWorkspaces?.availableWorkspacesForSignUp?.[0]?.id;
 assert.ok(workspaceId, 'sign-up returned a workspace id');
 
 const write_state = (extra) =>

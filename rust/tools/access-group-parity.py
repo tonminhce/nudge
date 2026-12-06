@@ -154,16 +154,38 @@ def nudge_login(state, base):
 def create_account(prefix, names):
     email = f"{prefix}-{uuid.uuid4().hex[:24]}@nudge.test"
     password = "Ag-" + uuid.uuid4().hex
+    # The dropped REST /auth/sign-up route is carried by the metadata root, whose token sits under
+    # tokens.accessOrWorkspaceAgnosticToken instead of the REST body's accessToken field.
     status, body = PARITY.request_raw(
         PARITY.RUST_BASE,
         "POST",
-        "/auth/sign-up",
-        json.dumps({"email": email, "password": password}),
+        "/metadata",
+        json.dumps(
+            {
+                "query": PARITY.SIGN_UP_DOCUMENT,
+                "variables": {
+                    "email": email,
+                    "password": password,
+                    "captchaToken": "",
+                    "locale": "en",
+                    "verifyEmailRedirectPath": "/verify",
+                    "affiliatePartnerName": "",
+                },
+            }
+        ),
+        {"content-type": "application/json"},
     )
-    if status != 201:
-        raise RuntimeError(f"sign-up failed: status={status} body={body[:160]}")
-    payload = json.loads(body)
-    token = payload["accessToken"]
+    if status != 200:
+        raise RuntimeError(f"carrier sign-up failed: status={status} body={body[:160]}")
+    signed = ((json.loads(body).get("data") or {}).get("signUp") or {})
+    token = (signed.get("tokens") or {}).get("accessOrWorkspaceAgnosticToken", {}).get("token")
+    if not token:
+        raise RuntimeError(f"carrier sign-up refused: {body[:160]}")
+    workspace_id = (
+        ((signed.get("availableWorkspaces") or {}).get("availableWorkspacesForSignUp") or [{}])[0]
+    ).get("id")
+    if not workspace_id:
+        raise RuntimeError(f"carrier sign-up named no workspace: {body[:160]}")
     for name in names:
         mutation = (
             "mutation newCompany($name: String!) { createCompany(data: { name: $name }) { id name } }"
@@ -177,7 +199,7 @@ def create_account(prefix, names):
     state = {
         "email": email,
         "password": password,
-        "workspaceId": payload["workspaceId"],
+        "workspaceId": workspace_id,
         "token": token,
         "names": list(names),
     }
