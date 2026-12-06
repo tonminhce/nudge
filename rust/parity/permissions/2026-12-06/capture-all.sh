@@ -51,9 +51,19 @@ PY
 }
 
 if ! probe > "$OUT/probe.txt" 2>&1; then
+  # A cached token is ~30 minutes old at best and a dead one answers a well-formed frame over an empty read.
+  # So mint a fresh one and re-probe before refusing: the run is still two-sided because both halves follow
+  # this mint, and the refusal below only stands when even a fresh mint cannot get countable rows back.
   cat "$OUT/probe.txt"
-  echo "REF_TOKEN_DEAD=1 - refusing to write captures over an empty read"
-  exit 4
+  echo "REF_TOKEN_STALE=1 - minting a fresh token and re-probing"
+  python3 "$WORKTREE/rust/tools/mint-reference-token.py" /tmp/nudge-ref-creds.json "$LANE_REF_TOKEN" \
+    > "$OUT/mint.txt" 2>&1
+  echo "MINT_RC=$? bytes=$(wc -c < "$OUT/mint.txt" | tr -d ' ')"
+  if ! probe > "$OUT/probe.txt" 2>&1; then
+    cat "$OUT/probe.txt"
+    echo "REF_TOKEN_DEAD=1 - refusing to write captures over an empty read"
+    exit 4
+  fi
 fi
 cat "$OUT/probe.txt"
 echo "REF_TOKEN_LIVE=1"
