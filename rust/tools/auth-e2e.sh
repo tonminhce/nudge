@@ -108,6 +108,13 @@ DELETE_INVITATION_QUERY='{"query":"mutation($appTokenId: String!) { deleteWorksp
 BACKUP_CODE_STATUS_QUERY='{"query":"query { twoFactorAuthenticationBackupCodeStatus { remainingBackupCodeCount } }"}'
 DELETE_TFA_METHOD_QUERY='{"query":"mutation($twoFactorAuthenticationMethodId: UUID!) { deleteTwoFactorAuthenticationMethod(twoFactorAuthenticationMethodId: $twoFactorAuthenticationMethodId) { success } }","variables":{"twoFactorAuthenticationMethodId":"%s"}}'
 PROVISION_USER_QUERY='{"query":"mutation { initiateOTPProvisioningForAuthenticatedUser { uri } }"}'
+# The three carriers of the dropped /auth/otp REST trio, in the reference's own arg and DTO shape
+# (parity/metadata-stub-arms-2026-12-05/legs-reference-shapes.txt:14,24,30): verify takes a required
+# otp and returns success + backupCodes, backup-codes takes a nullable otp, recovery takes a required
+# userId plus a nullable otp.
+VERIFY_OTP_QUERY='{"query":"mutation($otp: String!) { verifyTwoFactorAuthenticationMethodForAuthenticatedUser(otp: $otp) { success backupCodes } }","variables":{"otp":"%s"}}'
+OTP_BACKUP_CODES_QUERY='{"query":"mutation($otp: String) { generateTwoFactorAuthenticationBackupCodes(otp: $otp) { backupCodes } }","variables":{"otp":"%s"}}'
+OTP_RECOVERY_QUERY='{"query":"mutation($userId: UUID!, $otp: String) { generateTwoFactorAuthenticationRecoveryCode(userId: $userId, otp: $otp) { recoveryCode expiresAt } }","variables":{"userId":"%s","otp":"%s"}}'
 
 md_reset_link() {
   meta_post "$(printf "$RESET_LINK_QUERY" "$1")"
@@ -266,6 +273,23 @@ md_delete_tfa_method() {
 # and reads the user off the credential, so the body is constant.
 md_provision_user() {
   meta_post "$PROVISION_USER_QUERY" "$@"
+}
+
+# The metadata carrier of the dropped REST /auth/otp/verify route. The REST body carried
+# twoFactorAuthenticationMethodId, which the reference's verify DTO does not have, so a caller that
+# needs the id reads it from core.twoFactorAuthenticationMethod the way find_verified_method_id does.
+md_verify_otp() {
+  meta_post "$(printf "$VERIFY_OTP_QUERY" "$1")" "${@:2}"
+}
+
+# The metadata carrier of the dropped REST /auth/otp/backup-codes route.
+md_otp_backup_codes() {
+  meta_post "$(printf "$OTP_BACKUP_CODES_QUERY" "$1")" "${@:2}"
+}
+
+# The metadata carrier of the dropped REST /auth/otp/recovery/generate route.
+md_otp_recovery_code() {
+  meta_post "$(printf "$OTP_RECOVERY_QUERY" "$1" "$2")" "${@:3}"
 }
 
 error_sub_code() {
