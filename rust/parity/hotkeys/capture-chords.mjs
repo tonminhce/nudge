@@ -157,11 +157,22 @@ const SNAP = `(() => {
         const chips = [...row.querySelectorAll('[role="img"]')].map((chip) => ({
           aria: chip.getAttribute('aria-label') ?? '',
           glyphs: [...chip.querySelectorAll('kbd')].map((kbd) => text(kbd)).filter(Boolean),
+          own: text(chip),
         }));
         const keyPart = chips.map((chip) => chip.glyphs.join('')).join(' or ');
         const whole = text(row);
+        // The chord is removed by the chip's own rendered text, not by a suffix match: a port chord whose
+        // glyphs are separate flex items reads "⌘ K" in innerText while the reference reads "⌘K", and a
+        // suffix rule silently leaves the glyphs inside the label - which is then reported as a divergence
+        // between the two apps rather than between the two snapshots.
+        let label = whole;
+        for (const chip of chips) {
+          if (chip.own && label.includes(chip.own)) label = label.replace(chip.own, ' ');
+        }
+        label = label.replace(/\s+/g, ' ').trim();
+        if (!label) label = keyPart && whole.endsWith(keyPart) ? whole.slice(0, -keyPart.length).trim() : whole;
         return {
-          label: keyPart && whole.endsWith(keyPart) ? whole.slice(0, -keyPart.length).trim() : whole,
+          label,
           chips,
         };
       }),

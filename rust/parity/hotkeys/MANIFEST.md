@@ -145,6 +145,17 @@ to a failure stub scores as a pair. The `13:5xZ` pair is filed as `people-table/
 runner's own leg stamps). Its raw `port.json` is gone, so `FU-83` carries the re-capture: no row in that
 table claims a closure that the missing artifact would have to support.
 
+## Label rule corrected after the pair was filed
+
+`MODAL` lines in a `score.txt` written before this change used a suffix strip: the row's inner text had to
+end with the chord's glyphs for the chord to be removed from the label. The port renders each glyph as its
+own flex item inside `.t-shortcuts-chord`, so its text is `Open search ⌘ K` and the strip did not match - the
+artifact then showed a row labelled "Open search ⌘ K" beside the reference's "Open search", which reads as an
+application difference and is a snapshot difference. The rule now removes each chip's own rendered text
+(`capture-chords.mjs:156-176`), tried against four row shapes, so a `MODAL` line from before this change and
+one from after are not the same measurement. `FU-79` keeps the half that is still a product fact: the spacing
+between the modifier and the key glyph.
+
 ## How to re-measure
 
 ```sh
