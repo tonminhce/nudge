@@ -168,3 +168,34 @@ offline reading rather than a verdict): `ROWS=114 PIPE_FIXUPS=6 BAD_STATE=0 WIDT
 `\|`-escaping, because these files are grepped. `PR-1` is the tier row and is not in `pr-rows.json` (the
 emitter's ids start at `PR-2`), so it is written by hand beside the rendered block.
 
+## Merged main at 20:00 — the guard is now in this lane, and its self-test has a sharp edge
+
+`334da0e2` merges `origin/main` (`61f96aca`): `git diff --name-only HEAD^1 HEAD -- '*.rs'` is **0**, so the
+verification chain is unaffected, and all my literals survived (re-grepped after the merge:
+`unknown_variable_type_errors` 2+2, `core_validation_errors` 6, five pins 1 each). `rust/tools/pg-shared.sh`
+now has `nudge_harness_db_name` as a constant plus `nudge_pg_assert_writable`, and
+`rust/tools/test-harness-db-guard.sh` landed.
+
+**Do not run that self-test bare while any harness is live.** Cases 4 and 5 do
+`: >"$nudge_harness_live_marker"` … `rm -f "$nudge_harness_live_marker"` (test-harness-db-guard.sh:65-79), so
+a bare run deletes the marker the live leg relies on — the exact disarmament the AGENTS.md section is about.
+The variable is overridable (`pg-shared.sh:19`, `${NUDGE_HARNESS_LIVE_MARKER:-/tmp/nudge-harness-live}`), so
+`NUDGE_HARNESS_LIVE_MARKER=/tmp/pr-lane/harness-live-marker bash rust/tools/test-harness-db-guard.sh`
+confines the create/remove to a scratch path while still proving all seven cases (case 3 reads the live
+harness pid, which the override does not touch). It was not run in this window: two `test-workspace.sh` legs
+were live and the marker path did not exist yet because that gate started on the pre-guard tip.
+
+**The peer session published the rows from an OFFLINE pass while I was merging.** `afb70c5d` (19:59:47, this
+same worktree) committed `rust/parity/permissions/ledger-rows.md` plus their edits to my renderer and to
+`emit-permission-rows.py`. Their renderer version is the one now on disk and it is better — it wraps the rows
+in `<!-- BEGIN census-pr-rows -->` markers so the fold can splice them and the checker can see them, and it
+prints a tally. Measured against the committed artifact: `regions=1 inside_rows=114 bad_state=0 bad_cells=0`,
+`violations=0`, and their `PR-98` anchor `metadata/api/selection.rs:4330` is the CORRECT current line (my
+scratch re-render from the 19:30 preview json still said `:4323`, i.e. seven lines stale — the published file
+re-derives anchors, so it wins).
+
+What that file is NOT: a verdict. Its `TALLY CEILING=40 CLOSED=52 OPEN=9 OPEN-PLANE=13` is the offline
+reading, and the 13 `OPEN-PLANE` rows are exactly the family my `.rs` fix targets. The live pass must
+re-render it; `pr-rows.json` was never committed, so the live artifact has to be produced from the
+re-captured window rather than reused.
+
