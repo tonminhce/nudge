@@ -1,0 +1,19 @@
+WAIT_STAMPS sides=11 stamped=10 unstamped=1
+SIDES | scenario-surface | capture.settleMs | postNavMs | readyCeilingMs | readyApplied | ready
+WAIT 2026-12-06-9a831b66-ui objects-nudge settleMs=900 postNav=1200 ceiling=30000 pollApplied=True ready=ready
+WAIT 2026-12-06-9a831b66-ui objects-reference settleMs=900 postNav=1200 ceiling=30000 pollApplied=True ready=ready
+WAIT 2026-12-06-9a831b66-ui password-nudge settleMs=900 postNav=1200 ceiling=30000 pollApplied=False ready=not-required
+WAIT 2026-12-06-9a831b66-ui password-reference settleMs=900 postNav=1200 ceiling=30000 pollApplied=False ready=not-required
+WAIT 2026-12-06-9a831b66-ui signin-nudge settleMs=900 postNav=1200 ceiling=30000 pollApplied=False ready=not-required
+WAIT 2026-12-06-9a831b66-ui signin-reference settleMs=900 postNav=1200 ceiling=30000 pollApplied=False ready=not-required
+WAIT 2026-12-06-9a831b66-ui surface-status settleMs=None postNav=None ceiling=None pollApplied=None ready=None APPLIED_WAITS_ABSENT
+WAIT 2026-12-06-9a831b66-ui toast-nudge settleMs=900 postNav=1200 ceiling=30000 pollApplied=False ready=not-required
+WAIT 2026-12-06-9a831b66-ui toast-reference settleMs=900 postNav=1200 ceiling=30000 pollApplied=False ready=not-required
+WAIT 2026-12-06-9a831b66-ui welcome-nudge settleMs=900 postNav=1200 ceiling=30000 pollApplied=False ready=not-required
+WAIT 2026-12-06-9a831b66-ui welcome-reference settleMs=900 postNav=1200 ceiling=30000 pollApplied=False ready=not-required
+SAME_WAIT objects values=['900'] comparable_across_sides=True
+SAME_WAIT password values=['900'] comparable_across_sides=True
+SAME_WAIT signin values=['900'] comparable_across_sides=True
+SAME_WAIT surface values=['None'] comparable_across_sides=True
+SAME_WAIT toast values=['900'] comparable_across_sides=True
+SAME_WAIT welcome values=['900'] comparable_across_sides=True

@@ -855,3 +855,41 @@ artifact plus one real rule difference, filed as FU-84.
 | ID | state | divergence | reference | port | file:line | rows |
 | --- | --- | --- | --- | --- | --- | --- |
 | FU-84 | OPEN | **`body { min-height: 100vh }` overflows the layout viewport under page zoom, so the whole auth page loses a scrollbar's width.** The rule is correct at zoom 1 and wrong at the 1.07692 zoom Chrome applies at 768 CSS px: min-height is resolved against `vh`, not against the zoomed layout box. | body has no `min-height` (`minH=0px`), lays out at 950.86 px, document `768x1024`, `scrollHeight=1024`, no scrollbar. | `minH=1024px`, document rect `753x1103`, `scrollHeight=1103` - a 15 px vertical scrollbar and every landmark moved x-7 / y+39 at the same `zoom=1.07692`. | rust/crates/front-app/assets/style.css:18 | 2 sides x 2 viewports; `welcome-body-2026-12-06/{port,ref}-768x1024.json` |
+
+## UI-26: every wait is now readable from the artifact (2026-12-06, `rust/parity/ui-tier/2026-12-06-c8dbb4b5-ui/`)
+
+`appliedWaits` was added upstream naming two of the three waits; the capture-level settle - the one a
+scenario can declare and the runner can ignore - was still unstamped, so this lane added it and re-ran the
+tier on the merged tree. Reader: `python3 rust/parity/frontui/stamp-waits.py <run-dir>`. All 10 halves, one
+process, `UI_PARTIAL=0`, `SEEDED_UI_MEASURE_DONE=1`, 51 s:
+
+    WAIT welcome-nudge/reference   settleMs=900 postNav=1200 ceiling=30000 pollApplied=False declaredMs=None
+    WAIT signin-nudge/reference    settleMs=900 postNav=1200 ceiling=30000 pollApplied=False declaredMs=None
+    WAIT password-nudge/reference  settleMs=900 postNav=1200 ceiling=30000 pollApplied=False declaredMs=None
+    WAIT toast-nudge/reference     settleMs=900 postNav=1200 ceiling=30000 pollApplied=False declaredMs=250 declaredApplied=False
+    WAIT objects-nudge/reference   settleMs=900 postNav=1200 ceiling=30000 pollApplied=True  ready=ready declaredMs=None
+
+So the toast scenario's declared 250 ms is not a measurement condition any more - the artifact says it was
+declared and not applied, and says what was applied instead (900, after the 1200 post-navigation settle).
+That closes the evidence half of UI-26 as a stamp; no wait was lengthened, so no leg changed meaning.
+
+Correction to the UI-25 paragraph above, from the same instrument: the tier's *effective* reference wait is
+the sum - `POST_NAVIGATION_SETTLE_MS + capture.settleMs` = 2100 ms - not the 1200 ms figure my census
+samples were taken at. At 2100 ms the reference /welcome reports its settled 36 body nodes on both halves
+(`welcome 36/31`, `signin 36/31`, `password 45/38`, `toast 63/57` ref/port, head `1198` vs `41`), which is
+why the tier's reference halves were never reading a partial page. The mount window is still real for a
+capture that stops at the settle alone: the same page measured at 1200 ms after navigation held 2 nodes in
+one pass and 9 in another.
+
+The two runs also expose a phase defect the tier has been carrying silently. `toast` measured **5
+differences** at tip `9a831b66` and **0** at tip `c8dbb4b5` - same sources behind the leg, same `dom`
+fingerprint `cd8eeab1`, different screenshot. The 5 paths were the countdown/progress width:
+`rect.width ref=221.171875 port=222`, `style.width ref=221.172px port=222px`, and the same pair on
+`progress.children[0]`. `prepare` pauses every live animation at `currentTime = 1500`
+(`rust/tools/ui-parity-scenarios.mjs:177-186`) precisely to make these legs comparable, so a run where the
+pin holds reads 0 and a run where a toast animation starts after the pause reads ~1 px of interpolation as a
+divergence. Filed as FU-85 because a leg whose verdict depends on which run you kept is not a contract.
+
+| ID | state | divergence | reference | port | file:line | rows |
+| --- | --- | --- | --- | --- | --- | --- |
+| FU-85 | OPEN | **The toast countdown leg is run-dependent: the animation pin does not cover a toast that starts after it.** Two back-to-back runs of the same tree returned 5 and 0 differences on one `dom` hash. | countdown `rect.width=221.171875` (`style.width 221.172px`) in run 1; `222` in run 2 - the reference's own value moved between runs. | `222` in both runs (integer, no interpolation observed). | rust/tools/ui-parity-scenarios.mjs:177 | 2 runs x 2 sides, `ui-tier/2026-12-06-{9a831b66,c8dbb4b5}-ui/toast-diff.json` |
