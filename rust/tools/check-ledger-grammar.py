@@ -30,9 +30,11 @@ import sys
 # sit inside a `census-fo-rows` region that the checker skips and match no id pattern, so the region is invisible
 # to BOTH counters - inside_rows and outside_rows - and a prose state cell there would never be reported.
 # `DB` (the backend/schema plane), `UI` (the DOM captures), `WF` (the workflow engine tier) and `AI` (the
-# MCP/AI tier) are the families added the same way. `AI` precedes `A` so the one-letter API prefix cannot
-# shadow it.
-ID = re.compile(r"^(?:FU|CC|UI|MO|PR|KS|FO|DB|AI|AB|A|WF)-[0-9]+[a-z]?$")
+# MCP/AI tier) are the families added the same way. `DT` is the DTO type-shape family, whose rows are in the
+# published ledger under `GENERATED dto-field-rows` - without the prefix here the whole family is invisible to
+# BOTH counters, so its state cells and column counts are never checked even though the batch splices them.
+# `AI` precedes `A` so the one-letter API prefix cannot shadow it.
+ID = re.compile(r"^(?:FU|CC|UI|MO|PR|KS|FO|DB|AI|DT|AB|A|WF)-[0-9]+[a-z]?$")
 STATE = re.compile(r"^(?:OPEN|CLOSED|CEILING|OPEN-[A-Z]+)$")
 DEFAULTS = (
     "rust/parity/coverage-census-2026-12-05/ledger-rows.md",

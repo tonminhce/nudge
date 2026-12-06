@@ -3123,6 +3123,8 @@ const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("Field", "morphRelations", "[Relation!]"),
     ("Field", "object", "Object"),
     ("Field", "relation", "Relation"),
+    ("FieldConnection", "edges", "[FieldEdge!]!"),
+    ("FieldConnection", "pageInfo", "PageInfo!"),
     ("FieldEdge", "node", "Field!"),
     (
         "FrontComponent",
@@ -4315,8 +4317,6 @@ const SCALAR_FIELD_TYPES: &[(&str, &str, &str)] = &[
         "Int!",
     ),
     ("AccessGroupPropagationProgress", "totalRecordCount", "Int!"),
-    ("FieldConnection", "edges", "[FieldEdge!]!"),
-    ("FieldConnection", "pageInfo", "PageInfo!"),
 ];
 // rows: 594
 
@@ -4499,6 +4499,7 @@ const ROOT_FIELDS: &[(&str, &str)] = &[
     ("getPublicWorkspaceDataByDomain", "PublicWorkspaceData"),
     ("getPublicWorkspaceDataById", "PublicWorkspaceDataSummary"),
     ("getResourceCreditUsage", "BillingResourceCreditUsage"),
+    ("getRoles", "Role"),
     ("getSSOIdentityProviders", "FindAvailableSSOIDP"),
     ("getToolIndex", "ToolIndexEntry"),
     ("getToolInputSchema", "JSON"),
@@ -4559,6 +4560,7 @@ const ROOT_FIELDS: &[(&str, &str)] = &[
     ("usageQuotaScopeConsumption", "UsageQuotaScopeConsumption"),
     ("usageQuotasWithConsumption", "UsageQuotaWithConsumption"),
     ("validatePasswordResetToken", "ValidatePasswordResetToken"),
+    ("webhooks", "Webhook"),
     (
         "workspaceApplicationAuthorizations",
         "ApplicationAuthorization",
@@ -5556,6 +5558,16 @@ const ROOT_TYPE_TEXTS: &[(&str, &str)] = &[
     ("validationRules", "[ValidationRule!]!"),
     ("validationRulesReadingField", "[ValidationRule!]!"),
     ("webhook", "Webhook"),
+    // The eight scalar roots the reference names on `/metadata` and the port left without a return
+    // type; each text is the reference's own `Field.type` rendering, wrapper included.
+    ("deleteOneRole", "String!"),
+    ("deleteView", "Boolean!"),
+    ("deleteViewFilterGroup", "Boolean!"),
+    ("deleteViewSort", "Boolean!"),
+    ("destroyView", "Boolean!"),
+    ("destroyViewFilterGroup", "Boolean!"),
+    ("destroyViewSort", "Boolean!"),
+    ("updateWorkspaceMemberSettings", "Boolean!"),
 ];
 
 const ARG_SPECS: &[ArgSet] = &[
@@ -13879,7 +13891,17 @@ pub fn validate(
     );
 
     if !field.selection.is_empty() {
-        if let Some((_, type_name)) = ROOT_FIELDS.iter().find(|(name, _)| *name == field.name) {
+        let root_type = ROOT_FIELDS
+            .iter()
+            .find(|(name, _)| *name == field.name)
+            .map(|(_, type_name)| *type_name)
+            .or_else(|| {
+                ROOT_TYPE_TEXTS
+                    .iter()
+                    .find(|(name, _)| *name == field.name)
+                    .map(|(_, type_ref)| named_type(type_ref))
+            });
+        if let Some(type_name) = root_type {
             validate_selection(&field.selection, type_name, raw, &mut outcome.errors);
         }
     }
@@ -16154,14 +16176,20 @@ mod tests {
         let (codes, coerce) = codes_and_coercion("mutation{ signIn{ accessToken } }", json!({}));
         assert_eq!(
             codes,
-            vec![GRAPHQL_VALIDATION_FAILED, GRAPHQL_VALIDATION_FAILED]
+            vec![
+                GRAPHQL_VALIDATION_FAILED,
+                GRAPHQL_VALIDATION_FAILED,
+                GRAPHQL_VALIDATION_FAILED
+            ],
+            "the two required arguments, and now the subfield the return type does not carry"
         );
         assert!(!coerce);
         assert_eq!(
             messages("mutation{ signIn{ accessToken } }", json!({})),
             vec![
                 "Field \"signIn\" argument \"email\" of type \"String!\" is required, but it was not provided.",
-                "Field \"signIn\" argument \"password\" of type \"String!\" is required, but it was not provided."
+                "Field \"signIn\" argument \"password\" of type \"String!\" is required, but it was not provided.",
+                "Cannot query field \"accessToken\" on type \"AvailableWorkspacesAndAccessTokens\"."
             ]
         );
     }
@@ -17933,9 +17961,9 @@ mod tests {
              { zzzq } }";
         assert_eq!(
             messages(outside, json!({})),
-            Vec::<String>::new(),
-            "Webhook is declared now, but its carriers are not validated roots, so the field list \
-             cannot gate them yet: port-only over-permission, recorded in CENSUS.md"
+            vec!["Cannot query field \"zzzq\" on type \"Webhook\"."],
+            "a root carried only by ROOT_TYPE_TEXTS reaches the same subfield gate the reference \
+             applies, so the Webhook declaration alone no longer leaves the invented field accepted"
         );
 
         assert_eq!(root_return_text("mcpServers"), Some("McpServer"));
@@ -19319,8 +19347,9 @@ mod tests {
                 .collect::<std::collections::BTreeSet<String>>()
                 .into_iter()
                 .collect::<Vec<String>>(),
-            vec!["getRoles".to_string()],
-            "metadata roots the router never sends through validate"
+            Vec::<String>::new(),
+            "metadata roots the router never sends through validate - `getRoles` was the last one, and \
+             the `ROOT_FIELDS` entry for the DT-4 roots put it inside the gate"
         );
         assert_eq!(
             subfield_unverified
@@ -19331,19 +19360,8 @@ mod tests {
             vec![
                 "crates/front-app/src/auth_pages/steps.rs::UPDATE_PROFILE_DOCUMENT".to_string(),
                 "crates/front-app/src/dashboard.rs::DESTROY_VIEW_MUTATION".to_string(),
-                "crates/front-app/src/pages/onboarding.rs::SIGN_IN_MUTATION".to_string(),
-                "crates/front-app/src/records.rs::CREATE_VIEW_FILTER_GROUP_MUTATION".to_string(),
-                "crates/front-app/src/records.rs::DESTROY_VIEW_FILTER_MUTATION".to_string(),
                 "crates/front-app/src/records.rs::DESTROY_VIEW_MUTATION".to_string(),
                 "crates/front-app/src/records.rs::DESTROY_VIEW_SORT_MUTATION".to_string(),
-                "crates/front-app/src/settings.rs::ROLES_QUERY".to_string(),
-                "crates/front-app/src/validation_rules.rs::CREATE_VALIDATION_RULE_MUTATION"
-                    .to_string(),
-                "crates/front-app/src/validation_rules.rs::DELETE_VALIDATION_RULE_MUTATION"
-                    .to_string(),
-                "crates/front-app/src/validation_rules.rs::UPDATE_VALIDATION_RULE_MUTATION"
-                    .to_string(),
-                "crates/front-app/src/validation_rules.rs::VALIDATION_RULES_QUERY".to_string(),
             ],
             "inventoried reads whose invented subfield the validator leaves unreported"
         );
@@ -20017,5 +20035,103 @@ mod tests {
                 "`{root}` must render the reference's `{text}` through the served roots"
             );
         }
+    }
+
+    #[test]
+    fn scalar_roots_render_the_reference_scalar_type_the_way_the_reference_names_it() {
+        // Each expected node is the reference's own `/metadata` rendering captured in
+        // rust/parity/dto-field-parity/dto-reference-metadata-2026-12-06-recap.json, written out as a
+        // literal rather than built from the table under test, so deleting a `ROOT_TYPE_TEXTS` edge
+        // turns this red instead of silently agreeing with itself.
+        let (mutation, _) = selected_operation(
+            "query T { __type(name: \"Mutation\") { fields { name type { kind name ofType { kind name ofType { kind name } } } } } }",
+        );
+        let answer = introspection_type_answer(mutation.argument("name"), &mutation.selection);
+        let string_leaf = json!({"kind": "NON_NULL", "name": null, "ofType": {
+            "kind": "SCALAR", "name": "String", "ofType": null
+        }});
+        let boolean_leaf = json!({"kind": "NON_NULL", "name": null, "ofType": {
+            "kind": "SCALAR", "name": "Boolean", "ofType": null
+        }});
+
+        for (root, expected) in [
+            ("deleteOneRole", &string_leaf),
+            ("deleteView", &boolean_leaf),
+            ("deleteViewFilterGroup", &boolean_leaf),
+            ("deleteViewSort", &boolean_leaf),
+            ("destroyView", &boolean_leaf),
+            ("destroyViewFilterGroup", &boolean_leaf),
+            ("destroyViewSort", &boolean_leaf),
+            ("updateWorkspaceMemberSettings", &boolean_leaf),
+        ] {
+            assert_eq!(
+                member_entry(&answer, "fields", root)["type"],
+                *expected,
+                "`{root}` publishes no scalar return type where the reference names one"
+            );
+            assert_eq!(
+                member_entry(&answer, "fields", root)["type"]["ofType"]["kind"],
+                json!("SCALAR"),
+                "`{root}` must resolve to a scalar leaf, not an object the port invents"
+            );
+        }
+    }
+
+    #[test]
+    fn a_root_linked_only_through_root_type_texts_still_rejects_an_unknown_subfield() {
+        // The reference rejects the subfield itself (`Cannot query field "zzzBogus" on type "Role".`),
+        // measured live against /metadata; the port reached the same rule only for roots listed in
+        // ROOT_FIELDS, so a root declared only in ROOT_TYPE_TEXTS projected the invented key as null.
+        for (query, root, type_name) in [
+            ("query T { getRoles { id zzzBogus } }", "getRoles", "Role"),
+            ("query T { getRole { id zzzBogus } }", "getRole", "Role"),
+            (
+                "query T { webhooks { id zzzBogus } }",
+                "webhooks",
+                "Webhook",
+            ),
+            (
+                "query T { validationRules { id zzzBogus } }",
+                "validationRules",
+                "ValidationRule",
+            ),
+            (
+                "query T { navigationMenuItem { id zzzBogus } }",
+                "navigationMenuItem",
+                "NavigationMenuItem",
+            ),
+            (
+                "query T { fields { totalCount zzzBogus } }",
+                "fields",
+                "FieldConnection",
+            ),
+        ] {
+            let flagged = selection_errors(query)
+                .into_iter()
+                .filter(|message| message.contains("zzzBogus"))
+                .collect::<Vec<String>>();
+            assert_eq!(
+                flagged.len(),
+                1,
+                "`{root}` must reject the subfield the reference rejects, once, naming `{type_name}`: {flagged:?}"
+            );
+            assert!(
+                flagged[0].starts_with(&format!(
+                    "Cannot query field \"zzzBogus\" on type \"{type_name}\"."
+                )),
+                "`{root}` reports the refusal in the reference's own words: {}",
+                flagged[0]
+            );
+        }
+
+        // The router reaches `validate` only for a name `is_validated_root` admits
+        // (`metadata/api.rs:631`), so the descent above stayed unreachable on the live plane for the two
+        // argument-less roots until they were tabled here. `commandMenuItems` needs no entry: it carries
+        // an empty `ARG_SPECS` row (`:5619`) and is already pinned IN at `:14037`, so this widening cannot
+        // change how that root is gated.
+        assert!(
+            is_validated_root("getRoles") && is_validated_root("webhooks"),
+            "the roots the reference refuses a subfield on must be visible to the router's gate"
+        );
     }
 }
