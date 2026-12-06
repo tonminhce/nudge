@@ -92,7 +92,7 @@ else
   echo "  no UI block at $UI_BLOCK — the published block stays as it is"
 fi
 
-echo "=== splice the census-rows and front-ui-rows blocks"
+echo "=== splice the census-rows, front-ui-rows and dto-field-rows blocks"
 # Splice from the MERGED TREE, not the lane worktree. Two measured reasons: (1) the gate just read the merged
 # tree, so a block copied from a worktree can describe a different surface than the verdict published with it -
 # witness BM13, where the four family regions never reached the ledger because the worktree copy was the older

@@ -5556,6 +5556,16 @@ const ROOT_TYPE_TEXTS: &[(&str, &str)] = &[
     ("validationRules", "[ValidationRule!]!"),
     ("validationRulesReadingField", "[ValidationRule!]!"),
     ("webhook", "Webhook"),
+    // The eight scalar roots the reference names on `/metadata` and the port left without a return
+    // type; each text is the reference's own `Field.type` rendering, wrapper included.
+    ("deleteOneRole", "String!"),
+    ("deleteView", "Boolean!"),
+    ("deleteViewFilterGroup", "Boolean!"),
+    ("deleteViewSort", "Boolean!"),
+    ("destroyView", "Boolean!"),
+    ("destroyViewFilterGroup", "Boolean!"),
+    ("destroyViewSort", "Boolean!"),
+    ("updateWorkspaceMemberSettings", "Boolean!"),
 ];
 
 const ARG_SPECS: &[ArgSet] = &[
@@ -13837,7 +13847,17 @@ pub fn validate(
     );
 
     if !field.selection.is_empty() {
-        if let Some((_, type_name)) = ROOT_FIELDS.iter().find(|(name, _)| *name == field.name) {
+        let root_type = ROOT_FIELDS
+            .iter()
+            .find(|(name, _)| *name == field.name)
+            .map(|(_, type_name)| *type_name)
+            .or_else(|| {
+                ROOT_TYPE_TEXTS
+                    .iter()
+                    .find(|(name, _)| *name == field.name)
+                    .map(|(_, type_ref)| named_type(type_ref))
+            });
+        if let Some(type_name) = root_type {
             validate_selection(&field.selection, type_name, raw, &mut outcome.errors);
         }
     }
@@ -19597,6 +19617,90 @@ mod tests {
                 member_entry(answer, "fields", root)["type"],
                 node(text),
                 "`{root}` must render the reference's `{text}` through the served roots"
+            );
+        }
+    }
+
+    #[test]
+    fn scalar_roots_render_the_reference_scalar_type_the_way_the_reference_names_it() {
+        // Each expected node is the reference's own `/metadata` rendering captured in
+        // rust/parity/dto-field-parity/dto-reference-metadata-2026-12-06-recap.json, written out as a
+        // literal rather than built from the table under test, so deleting a `ROOT_TYPE_TEXTS` edge
+        // turns this red instead of silently agreeing with itself.
+        let (mutation, _) = selected_operation(
+            "query T { __type(name: \"Mutation\") { fields { name type { kind name ofType { kind name ofType { kind name } } } } } }",
+        );
+        let answer = introspection_type_answer(mutation.argument("name"), &mutation.selection);
+        let string_leaf = json!({"kind": "NON_NULL", "name": null, "ofType": {
+            "kind": "SCALAR", "name": "String", "ofType": null
+        }});
+        let boolean_leaf = json!({"kind": "NON_NULL", "name": null, "ofType": {
+            "kind": "SCALAR", "name": "Boolean", "ofType": null
+        }});
+
+        for (root, expected) in [
+            ("deleteOneRole", &string_leaf),
+            ("deleteView", &boolean_leaf),
+            ("deleteViewFilterGroup", &boolean_leaf),
+            ("deleteViewSort", &boolean_leaf),
+            ("destroyView", &boolean_leaf),
+            ("destroyViewFilterGroup", &boolean_leaf),
+            ("destroyViewSort", &boolean_leaf),
+            ("updateWorkspaceMemberSettings", &boolean_leaf),
+        ] {
+            assert_eq!(
+                member_entry(&answer, "fields", root)["type"],
+                *expected,
+                "`{root}` publishes no scalar return type where the reference names one"
+            );
+            assert_eq!(
+                member_entry(&answer, "fields", root)["type"]["ofType"]["kind"],
+                json!("SCALAR"),
+                "`{root}` must resolve to a scalar leaf, not an object the port invents"
+            );
+        }
+    }
+
+    #[test]
+    fn a_root_linked_only_through_root_type_texts_still_rejects_an_unknown_subfield() {
+        // The reference rejects the subfield itself (`Cannot query field "zzzBogus" on type "Role".`),
+        // measured live against /metadata; the port reached the same rule only for roots listed in
+        // ROOT_FIELDS, so a root declared only in ROOT_TYPE_TEXTS projected the invented key as null.
+        for (query, root, type_name) in [
+            ("query T { getRoles { id zzzBogus } }", "getRoles", "Role"),
+            ("query T { getRole { id zzzBogus } }", "getRole", "Role"),
+            ("query T { webhooks { id zzzBogus } }", "webhooks", "Webhook"),
+            (
+                "query T { validationRules { id zzzBogus } }",
+                "validationRules",
+                "ValidationRule",
+            ),
+            (
+                "query T { navigationMenuItem { id zzzBogus } }",
+                "navigationMenuItem",
+                "NavigationMenuItem",
+            ),
+            (
+                "query T { fields { totalCount zzzBogus } }",
+                "fields",
+                "FieldConnection",
+            ),
+        ] {
+            let flagged = selection_errors(query)
+                .into_iter()
+                .filter(|message| message.contains("zzzBogus"))
+                .collect::<Vec<String>>();
+            assert_eq!(
+                flagged.len(),
+                1,
+                "`{root}` must reject the subfield the reference rejects, once, naming `{type_name}`: {flagged:?}"
+            );
+            assert!(
+                flagged[0].starts_with(&format!(
+                    "Cannot query field \"zzzBogus\" on type \"{type_name}\"."
+                )),
+                "`{root}` reports the refusal in the reference's own words: {}",
+                flagged[0]
             );
         }
     }
