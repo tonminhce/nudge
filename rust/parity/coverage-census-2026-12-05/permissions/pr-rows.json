@@ -822,28 +822,28 @@
     },
     {
       "key": "live|rls-behaviour|deny",
-      "state": "OPEN",
-      "note": "REGRESSION: the port served records that its own object permission says are unreadable - the read-off no longer reaches the record path",
+      "state": "CLOSED",
+      "note": "object-level read-off with no rules: the port refuses the record list even though the same role carries canReadAllObjectRecords=true, so the RLS filter is applied and not short-circuited by the role flag",
       "reference": "unaskable without a permission write to twenty_ref (read-only)",
-      "port": "http=200 code=-, rows=3",
+      "port": "http=403 code=PERMISSION_DENIED while 3 rows are live in SQL",
       "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
       "id": "PR-86"
     },
     {
       "key": "live|rls-behaviour|narrow",
-      "state": "OPEN",
-      "note": "REGRESSION: the marked rows and the served rows no longer agree, so the rule is not being compiled into the record query",
+      "state": "CLOSED",
+      "note": "row-level permission rules filter records at read time: `jobTitle IS <mark>` narrows the served set to exactly the matching rows",
       "reference": "unaskable without a permission write to twenty_ref (read-only)",
-      "port": "served=3 marked=2 live=3",
+      "port": "served=2 == marked=2 of live=3",
       "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
       "id": "PR-87"
     },
     {
       "key": "live|rls-behaviour|control",
-      "state": "OPEN",
-      "note": "REGRESSION: an unmatched row-level predicate no longer filters, so the engine is treating the rule as allow-all",
+      "state": "CLOSED",
+      "note": "a rule matching no row serves nothing, which is the control that makes the narrow leg decisive: the predicate VALUE reaches SQL rather than the rule's mere presence",
       "reference": "unaskable without a permission write to twenty_ref (read-only)",
-      "port": "served=3 http=200 of live=3",
+      "port": "served=0 of live=3 with value=PR-LEG-NO-SUCH-VALUE",
       "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
       "id": "PR-88"
     },
@@ -870,7 +870,7 @@
       "state": "CLOSED",
       "note": "both permission writes land: the object read-off row and the row-level rule row exist in SQL after their mutations, which is what makes the four enforcement assertions above decidable rather than vacuous",
       "reference": "unaskable - the reference is read-only, so only the port's write behaviour is observed",
-      "port": "rule_rows_in_sql=1 predicate_rows=1 object_permission_rows_written=0 | upsertObjectPermissions http=200 rows=0 err=Cannot query field \"id\" on type \"ObjectPermission\"./GRAPHQL_VALIDATION_FAILED",
+      "port": "rule_rows_in_sql=1/1 predicate_rows=1/1 object_permission_read_off_rows=1 undone=1 | both writes answered rows",
       "anchor": "rust/crates/server/src/metadata/api/roles.rs:1343 (upsert_row_level_permission_rules)",
       "id": "PR-122"
     },
