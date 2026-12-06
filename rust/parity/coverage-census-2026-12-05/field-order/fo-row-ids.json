@@ -2,6 +2,7 @@
   "aggregate-path": 14,
   "capture-window": 15,
   "deprecated-symmetry": 16,
+  "halves-vs-registry": 17,
   "non-alphabetical:UserWorkspace|fields": 11,
   "plane:INPUT_OBJECT|inputFields": 3,
   "plane:OBJECT|fields": 2,

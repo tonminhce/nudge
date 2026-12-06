@@ -42,6 +42,8 @@ use crate::app::AuthState;
 #[cfg(target_arch = "wasm32")]
 use crate::command_menu::is_editable_event_target;
 #[cfg(target_arch = "wasm32")]
+use crate::hotkeys::board_navigation_chord;
+#[cfg(target_arch = "wasm32")]
 use crate::hotkeys::focus_board_card;
 #[cfg(target_arch = "wasm32")]
 use crate::hotkeys::HotkeySpec;
@@ -1037,6 +1039,7 @@ pub fn RecordKanbanView(
         let board_select_range = StoredValue::new_local(HotkeySpec::parse("shift+x"));
         let board_select_all = StoredValue::new_local(HotkeySpec::parse("ctrl+a, meta+a"));
         let board_escape = StoredValue::new_local(HotkeySpec::parse("Escape"));
+        let board_navigate = StoredValue::new_local(board_navigation_chord());
         let board_hotkeys = StoredValue::new_local(Closure::<dyn FnMut(&KeyboardEvent)>::new(
             move |event: &KeyboardEvent| {
                 if has_open_overlay() || is_editable_event_target(event) {
@@ -1059,12 +1062,18 @@ pub fn RecordKanbanView(
                         row: row.parse().ok()?,
                     })
                 });
-                let direction = match event.key().as_str() {
-                    "ArrowLeft" => Some(BoardNavigation::Left),
-                    "ArrowRight" => Some(BoardNavigation::Right),
-                    "ArrowUp" => Some(BoardNavigation::Up),
-                    "ArrowDown" => Some(BoardNavigation::Down),
-                    _ => None,
+                let direction = if board_navigate
+                    .with_value(|spec| spec.matches(event.key().as_str(), modifiers))
+                {
+                    match event.key().as_str() {
+                        "ArrowLeft" => Some(BoardNavigation::Left),
+                        "ArrowRight" => Some(BoardNavigation::Right),
+                        "ArrowUp" => Some(BoardNavigation::Up),
+                        "ArrowDown" => Some(BoardNavigation::Down),
+                        _ => None,
+                    }
+                } else {
+                    None
                 };
                 if card_target.is_some() {
                     let Some(card_index) = card_index else {

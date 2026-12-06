@@ -1,0 +1,142 @@
+{
+ "frames": {
+  "control_bogus": {
+   "answer": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"getAuthTokensFromLoginToken\" on type \"Query\"."
+     }
+    ]
+   },
+   "document": "query { getAuthTokensFromLoginToken }",
+   "frame": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataValue": "absent",
+    "errorCount": 1,
+    "exception": null,
+    "extensionKeys": [
+     "code"
+    ],
+    "hasDataKey": false,
+    "hasSubCodeKey": false,
+    "message": "Cannot query field \"getAuthTokensFromLoginToken\" on type \"Query\".",
+    "status": 200,
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "why": "proves the token is alive and the plane answers"
+  },
+  "mcpServers_plain": {
+   "answer": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "Feature flag \"IS_MCP_SERVERS_ENABLED\" is not enabled for this workspace"
+     }
+    ]
+   },
+   "document": "query { mcpServers { tools { name } } }",
+   "frame": {
+    "code": "FORBIDDEN",
+    "dataValue": null,
+    "errorCount": 1,
+    "exception": null,
+    "extensionKeys": [
+     "code",
+     "userFriendlyMessage"
+    ],
+    "hasDataKey": true,
+    "hasSubCodeKey": false,
+    "message": "Feature flag \"IS_MCP_SERVERS_ENABLED\" is not enabled for this workspace",
+    "status": 200,
+    "subCode": null,
+    "userFriendlyMessage": "An error occurred."
+   },
+   "why": "a nested selection through the gated list"
+  },
+  "mcpServers_query": {
+   "answer": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "Feature flag \"IS_MCP_SERVERS_ENABLED\" is not enabled for this workspace"
+     }
+    ]
+   },
+   "document": "query { mcpServers { id name } }",
+   "frame": {
+    "code": "FORBIDDEN",
+    "dataValue": null,
+    "errorCount": 1,
+    "exception": null,
+    "extensionKeys": [
+     "code",
+     "userFriendlyMessage"
+    ],
+    "hasDataKey": true,
+    "hasSubCodeKey": false,
+    "message": "Feature flag \"IS_MCP_SERVERS_ENABLED\" is not enabled for this workspace",
+    "status": 200,
+    "subCode": null,
+    "userFriendlyMessage": "An error occurred."
+   },
+   "why": "the field CC-3 diverged on"
+  },
+  "mcp_server_singular": {
+   "answer": {
+    "data": {
+     "mcpServer": null
+    },
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "Feature flag \"IS_MCP_SERVERS_ENABLED\" is not enabled for this workspace"
+     }
+    ]
+   },
+   "document": "query { mcpServer(id: \"11111111-1111-1111-1111-111111111111\") { id } }",
+   "frame": {
+    "code": "FORBIDDEN",
+    "dataValue": {
+     "mcpServer": null
+    },
+    "errorCount": 1,
+    "exception": null,
+    "extensionKeys": [
+     "code",
+     "userFriendlyMessage"
+    ],
+    "hasDataKey": true,
+    "hasSubCodeKey": false,
+    "message": "Feature flag \"IS_MCP_SERVERS_ENABLED\" is not enabled for this workspace",
+    "status": 200,
+    "subCode": null,
+    "userFriendlyMessage": "An error occurred."
+   },
+   "why": "the singular root under the same flag"
+  }
+ },
+ "measuredAt": "2026-12-06T13:33:03Z",
+ "plane": "port",
+ "url": "http://127.0.0.1:3077/metadata"
+}

@@ -8255,3 +8255,107 @@ Three changes close it:
 The last case is the one that makes the rest honest: a stub `docker` on PATH refuses every container
 call, so no database can be dropped even if the guard were broken, and the stub's call log is EMPTY —
 the refusal happens BEFORE the drop is attempted.
+
+### PR-88: the port's row-level rule FAILS OPEN when a predicate cannot be expressed
+
+Batch BM042's live leg answered on the port (`PR_LIVE origin=http://127.0.0.1:3027 answered=yes
+mutation_fields=299 query_fields=162 reason=ok`) and then found one row that reads open there:
+
+    PR_REGRESSION PR-88: ledger CLOSED -> measured OPEN
+    PR_LIVE_LEG_RC=1
+    ROW_FAMILY_LIVE_REGRESSION=1
+
+The publish stopped, which was correct: a family regression must be fixed, not re-baselined.
+
+Reading the port's own code shows the mechanism, and it is a FAIL-OPEN, not a parity nit.
+`rust/crates/server/src/query/runner/rls.rs`:
+
+    row_level_rule_filter        :903
+    row_level_group_filter      :938
+    row_level_predicate_filter  :989   -> Option<Value>
+
+`row_level_predicate_filter` returns `None` for every predicate it cannot express — the field is
+unknown to the snapshot (`:994-997`), the operand is missing (`:998`), the predicate is
+relation-typed (`:1000-1011`), the value is null/empty for an operand that is not one of
+IS_NOT_NULL / IS_EMPTY / IS_NOT_EMPTY / IS_IN_PAST / IS_IN_FUTURE / IS_TODAY (`:1013-1022`), the
+operand is unsupported for the field type (`:1028-1030`), or an IS_RELATIVE date cannot be resolved
+(`:1031-1038`). `None` means "this predicate contributes NO FILTER", so a rule whose predicate the
+port cannot evaluate stops narrowing the query: the rule becomes a no-op and access is ALLOW-ALL.
+
+The reference cannot be asked here — asking it needs a permission WRITE to twenty_ref, which the
+read-only rule forbids — so the contract for this row is the SEMANTIC one: a row-level rule that
+cannot be evaluated must FAIL CLOSED. An unevaluable predicate yields an empty set, never the full
+set. The observable requirement: such a rule returns NO rows, and the merge/record gate stays
+closed.
+
+The published ledger carries the row as OPEN with that reason, so nothing claims a parity that the
+port does not have. It closes when the product fails closed and the live leg measures it again.
+
+### BM064 was RED on clippy: a code verdict on the newly folded permission code
+
+Batch BM064 folded `mc`, `mo` and `pr` (101 files, +54494/-32, three server files from the
+permissions lane) and then the gate stopped BEFORE the harness:
+
+    gate RED before harness: clippy
+
+The clippy error:
+
+    error: redundant closure
+    error: could not compile `nudge-server` (lib) due to 1 previous error
+    error[E0277]: can't compare `serde_json::Value` with `std::vec::Vec<({integer}, usize)>`
+    error: could not compile `nudge-server` (lib test) due to 1 previous error
+
+At: crates/server/src/query/entry/graphql.rs:504:14, crates/server/src/metadata/api/graphql.rs:2364:9
+
+This is a CODE VERDICT, not an environment event: the gate refused before the harness, so
+nothing was published and the published tree still reads 344 scored / 162 open. The failing
+files are the permissions lane's own (`metadata/api/graphql.rs`, `metadata/api/selection.rs`,
+`query/entry/graphql.rs`), so the fix belongs to that lane (`8dc3da27`) — it must be applied
+and gated in the next batch. The fix is a lint, never a weakened assertion, and the batch
+must not publish until clippy is green again.
+
+### The publish/fold race is closed in the supervisor
+
+The fix is tracked as `rust/tools/batch/supervisor-v7.sh` (the coordinator's supervisor; the running
+copy is `/tmp/supervisor-v7.sh`). Three changes over v6:
+- the publish is only believed when it finished AND `PUSH_RC=0`, and the flag is only cleared then;
+- a fold does not run while a publish is in flight (`pgrep -f 'batch/publish[.]sh'`), because a
+  publish pushes `main` and would otherwise push the NEXT batch's fold - code no gate compiled;
+- the cycle counter resumes at 66 so the batch letters continue instead of overwriting the older
+  batches' evidence directories.
+
+The rule this encodes: a push carries exactly the tree the gate compiled. If a publish ever lands
+code that no gate compiled, the published tree is not evidence.
+
+### BM072: the first real code verdict of this wave — two permission defects, routed with file:line
+
+Batch BM072 was green on `fmt` and `clippy` (the two lints the coordinator fixed in main are gone) and
+the harness stamps were clean — `db_state=reachable`, `db_loss_lines=0`, `redis_refusals=0`,
+`transitions=0` — so the harness leg's two failures are a CODE VERDICT, not an environment event:
+
+    test result: FAILED. 2787 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 466.63s
+
+**1. `metadata::api::selection::tests::the_permission_tree_rejects_fields_the_reference_does_not_expose`**
+    panicked at crates/server/src/metadata/api/selection.rs
+    ["Field \"operand\" of type \"RowLevelPermissionPredicateOperand!\" must have a selection of
+      subfields. Did you mean \"operand { ... }\"?"]
+
+The port declares `RowLevelPermissionPredicateOperand` as a LEAF in its permission tree, so a field of
+that type cannot be selected without a subfield selection; the reference exposes it as an OBJECT with
+subfields. The port's type definition for the permission tree has the wrong SHAPE. The reference
+cannot be re-asked here (asking it needs a permission WRITE to twenty_ref), so the shape has to come
+from the captured artifact.
+
+**2. `query::entry::graphql::tests::the_core_type_universe_covers_declared_input_types_not_only_scalars`**
+    panicked at crates/server/src/query/entry/graphql.rs:1340
+      left:  ["Cannot query field \"findManyPeople\" on type \"Query\".", "Variable \"$f\" is never used."]
+      right: ["Variable \"$f\" is never used."]
+
+The core type universe LOST `findManyPeople`, so the port rejects a field the reference serves. The
+commits that touched it (`c93bb917`, `1393f947`, `f61ffaf4`) are the permissions lane's own, so the
+regression came in with the permission work — not with MC's CC-30 reorder, which changed ORDER in the
+type registry and is not implicated.
+
+Both defects are owned by the permissions lane (`8dc3da27`): fix the product code, keep the pins
+exactly as they are, and push a fast-forward so the next gate can publish the 54 motion + permission
+rows that are already folded and waiting.

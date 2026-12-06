@@ -1,0 +1,8 @@
+# source: /tmp/mc-cc28f-g3.log  (verdict-bearing lines only)
+# leg: an authored spec-meta field list put in a different order
+# expected: 0 passed; 1 failed; 2770 filtered out
+
+thread 'metadata::api::selection::tests::every_spec_meta_type_resolves_as_an_object_and_answers_its_own_field_list' (58759777) panicked at crates/server/src/metadata/api/selection.rs:19598:13:
+assertion `left == right` failed: __EnumValue answers the field count the reference reports
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2770 filtered out; finished in 0.13s
+error: test failed, to rerun pass `-p nudge-server --lib`

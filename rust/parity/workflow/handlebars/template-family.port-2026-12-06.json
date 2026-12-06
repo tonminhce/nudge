@@ -1,6 +1,6 @@
 {
   "captureMethod": "rustc --edition 2021 of a generated bin crate that #[path]-includes the real workflow/variable/{{path,value,template,resolve}}.rs and include!s workflow/filter.rs, so every answer comes from the shipped port code; rlibs borrowed read-only from /tmp/nudge-target-workflow-tier/debug/deps, rust/target and the live gate untouched",
-  "capturedAt": "2026-12-06T11:40:56+00:00",
+  "capturedAt": "2026-12-06T12:56:04+00:00",
   "counts": {
     "decisionRows": 390,
     "formatRows": 6,
@@ -19,7 +19,7 @@
     {
       "answer": {
         "state": "json",
-        "value": true
+        "value": false
       },
       "id": "D02",
       "note": "CRUX: left resolves to null, the variable value resolves to nothing"
@@ -147,7 +147,7 @@
     {
       "answer": {
         "state": "json",
-        "value": false
+        "value": true
       },
       "id": "D18",
       "note": "absent value under IS_NOT"
@@ -178,8 +178,8 @@
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand GREATER_THAN not supported for number filter",
+        "state": "error"
       },
       "id": "D22",
       "note": "absent value under GREATER_THAN"
@@ -226,8 +226,8 @@
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand IS not supported for raw JSON filter",
+        "state": "error"
       },
       "id": "D28",
       "note": "absent value on RAW_JSON"
@@ -771,7 +771,7 @@
     {
       "answer": {
         "state": "json",
-        "value": false
+        "value": true
       },
       "id": "S-NUMBER-IS_NOT-undefined",
       "note": "NUMBER / IS_NOT / undefined (the value is a variable that resolves to nothing)"
@@ -794,8 +794,8 @@
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand IS_NOT_NULL not supported for number filter",
+        "state": "error"
       },
       "id": "S-NUMBER-IS_NOT_NULL-undefined",
       "note": "NUMBER / IS_NOT_NULL / undefined (the value is a variable that resolves to nothing)"
@@ -866,8 +866,8 @@
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand CONTAINS not supported for number filter",
+        "state": "error"
       },
       "id": "S-NUMBER-CONTAINS-undefined",
       "note": "NUMBER / CONTAINS / undefined (the value is a variable that resolves to nothing)"
@@ -890,8 +890,8 @@
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand DOES_NOT_CONTAIN not supported for number filter",
+        "state": "error"
       },
       "id": "S-NUMBER-DOES_NOT_CONTAIN-undefined",
       "note": "NUMBER / DOES_NOT_CONTAIN / undefined (the value is a variable that resolves to nothing)"
@@ -914,8 +914,8 @@
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand IN not supported for number filter",
+        "state": "error"
       },
       "id": "S-NUMBER-IN-undefined",
       "note": "NUMBER / IN / undefined (the value is a variable that resolves to nothing)"
@@ -938,8 +938,8 @@
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand NOT_IN not supported for number filter",
+        "state": "error"
       },
       "id": "S-NUMBER-NOT_IN-undefined",
       "note": "NUMBER / NOT_IN / undefined (the value is a variable that resolves to nothing)"
@@ -1010,8 +1010,8 @@
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand IS_BEFORE not supported for number filter",
+        "state": "error"
       },
       "id": "S-NUMBER-IS_BEFORE-undefined",
       "note": "NUMBER / IS_BEFORE / undefined (the value is a variable that resolves to nothing)"
@@ -1034,8 +1034,8 @@
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand IS_AFTER not supported for number filter",
+        "state": "error"
       },
       "id": "S-NUMBER-IS_AFTER-undefined",
       "note": "NUMBER / IS_AFTER / undefined (the value is a variable that resolves to nothing)"
@@ -1058,8 +1058,8 @@
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand IS_RELATIVE not supported for number filter",
+        "state": "error"
       },
       "id": "S-NUMBER-IS_RELATIVE-undefined",
       "note": "NUMBER / IS_RELATIVE / undefined (the value is a variable that resolves to nothing)"
@@ -1082,8 +1082,8 @@
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand IS_IN_PAST not supported for number filter",
+        "state": "error"
       },
       "id": "S-NUMBER-IS_IN_PAST-undefined",
       "note": "NUMBER / IS_IN_PAST / undefined (the value is a variable that resolves to nothing)"
@@ -1106,8 +1106,8 @@
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand IS_IN_FUTURE not supported for number filter",
+        "state": "error"
       },
       "id": "S-NUMBER-IS_IN_FUTURE-undefined",
       "note": "NUMBER / IS_IN_FUTURE / undefined (the value is a variable that resolves to nothing)"
@@ -1130,8 +1130,8 @@
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand IS_TODAY not supported for number filter",
+        "state": "error"
       },
       "id": "S-NUMBER-IS_TODAY-undefined",
       "note": "NUMBER / IS_TODAY / undefined (the value is a variable that resolves to nothing)"
@@ -1154,8 +1154,8 @@
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand VECTOR_SEARCH not supported for number filter",
+        "state": "error"
       },
       "id": "S-NUMBER-VECTOR_SEARCH-undefined",
       "note": "NUMBER / VECTOR_SEARCH / undefined (the value is a variable that resolves to nothing)"
@@ -1178,8 +1178,8 @@
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand BETWEEN not supported for number filter",
+        "state": "error"
       },
       "id": "S-NUMBER-BETWEEN-undefined",
       "note": "NUMBER / BETWEEN / undefined (the value is a variable that resolves to nothing)"
@@ -1202,8 +1202,8 @@
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand END_WITH not supported for number filter",
+        "state": "error"
       },
       "id": "S-NUMBER-END_WITH-undefined",
       "note": "NUMBER / END_WITH / undefined (the value is a variable that resolves to nothing)"
@@ -2650,55 +2650,55 @@
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand IS not supported for raw JSON filter",
+        "state": "error"
       },
       "id": "S-RAW_JSON-IS-defined-match",
       "note": "RAW_JSON / IS / defined-match (the value is a literal the left operand matches)"
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand IS not supported for raw JSON filter",
+        "state": "error"
       },
       "id": "S-RAW_JSON-IS-defined-miss",
       "note": "RAW_JSON / IS / defined-miss (the value is a literal the left operand does not match)"
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand IS not supported for raw JSON filter",
+        "state": "error"
       },
       "id": "S-RAW_JSON-IS-undefined",
       "note": "RAW_JSON / IS / undefined (the value is a variable that resolves to nothing)"
     },
     {
       "answer": {
-        "state": "json",
-        "value": true
+        "message": "Operand IS_NOT not supported for raw JSON filter",
+        "state": "error"
       },
       "id": "S-RAW_JSON-IS_NOT-defined-match",
       "note": "RAW_JSON / IS_NOT / defined-match (the value is a literal the left operand matches)"
     },
     {
       "answer": {
-        "state": "json",
-        "value": true
+        "message": "Operand IS_NOT not supported for raw JSON filter",
+        "state": "error"
       },
       "id": "S-RAW_JSON-IS_NOT-defined-miss",
       "note": "RAW_JSON / IS_NOT / defined-miss (the value is a literal the left operand does not match)"
     },
     {
       "answer": {
-        "state": "json",
-        "value": true
+        "message": "Operand IS_NOT not supported for raw JSON filter",
+        "state": "error"
       },
       "id": "S-RAW_JSON-IS_NOT-undefined",
       "note": "RAW_JSON / IS_NOT / undefined (the value is a variable that resolves to nothing)"
     },
     {
       "answer": {
-        "message": "Operand IS_NOT_NULL not supported for this filter type",
+        "message": "Operand IS_NOT_NULL not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IS_NOT_NULL-defined-match",
@@ -2706,7 +2706,7 @@
     },
     {
       "answer": {
-        "message": "Operand IS_NOT_NULL not supported for this filter type",
+        "message": "Operand IS_NOT_NULL not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IS_NOT_NULL-defined-miss",
@@ -2714,7 +2714,7 @@
     },
     {
       "answer": {
-        "message": "Operand IS_NOT_NULL not supported for this filter type",
+        "message": "Operand IS_NOT_NULL not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IS_NOT_NULL-undefined",
@@ -2787,7 +2787,7 @@
     {
       "answer": {
         "state": "json",
-        "value": false
+        "value": true
       },
       "id": "S-RAW_JSON-CONTAINS-undefined",
       "note": "RAW_JSON / CONTAINS / undefined (the value is a variable that resolves to nothing)"
@@ -2811,14 +2811,14 @@
     {
       "answer": {
         "state": "json",
-        "value": true
+        "value": false
       },
       "id": "S-RAW_JSON-DOES_NOT_CONTAIN-undefined",
       "note": "RAW_JSON / DOES_NOT_CONTAIN / undefined (the value is a variable that resolves to nothing)"
     },
     {
       "answer": {
-        "message": "Operand IN not supported for this filter type",
+        "message": "Operand IN not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IN-defined-match",
@@ -2826,7 +2826,7 @@
     },
     {
       "answer": {
-        "message": "Operand IN not supported for this filter type",
+        "message": "Operand IN not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IN-defined-miss",
@@ -2834,7 +2834,7 @@
     },
     {
       "answer": {
-        "message": "Operand IN not supported for this filter type",
+        "message": "Operand IN not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IN-undefined",
@@ -2842,7 +2842,7 @@
     },
     {
       "answer": {
-        "message": "Operand NOT_IN not supported for this filter type",
+        "message": "Operand NOT_IN not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-NOT_IN-defined-match",
@@ -2850,7 +2850,7 @@
     },
     {
       "answer": {
-        "message": "Operand NOT_IN not supported for this filter type",
+        "message": "Operand NOT_IN not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-NOT_IN-defined-miss",
@@ -2858,7 +2858,7 @@
     },
     {
       "answer": {
-        "message": "Operand NOT_IN not supported for this filter type",
+        "message": "Operand NOT_IN not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-NOT_IN-undefined",
@@ -2866,55 +2866,55 @@
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand LESS_THAN_OR_EQUAL not supported for raw JSON filter",
+        "state": "error"
       },
       "id": "S-RAW_JSON-LESS_THAN_OR_EQUAL-defined-match",
       "note": "RAW_JSON / LESS_THAN_OR_EQUAL / defined-match (the value is a literal the left operand matches)"
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand LESS_THAN_OR_EQUAL not supported for raw JSON filter",
+        "state": "error"
       },
       "id": "S-RAW_JSON-LESS_THAN_OR_EQUAL-defined-miss",
       "note": "RAW_JSON / LESS_THAN_OR_EQUAL / defined-miss (the value is a literal the left operand does not match)"
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand LESS_THAN_OR_EQUAL not supported for raw JSON filter",
+        "state": "error"
       },
       "id": "S-RAW_JSON-LESS_THAN_OR_EQUAL-undefined",
       "note": "RAW_JSON / LESS_THAN_OR_EQUAL / undefined (the value is a variable that resolves to nothing)"
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand GREATER_THAN_OR_EQUAL not supported for raw JSON filter",
+        "state": "error"
       },
       "id": "S-RAW_JSON-GREATER_THAN_OR_EQUAL-defined-match",
       "note": "RAW_JSON / GREATER_THAN_OR_EQUAL / defined-match (the value is a literal the left operand matches)"
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand GREATER_THAN_OR_EQUAL not supported for raw JSON filter",
+        "state": "error"
       },
       "id": "S-RAW_JSON-GREATER_THAN_OR_EQUAL-defined-miss",
       "note": "RAW_JSON / GREATER_THAN_OR_EQUAL / defined-miss (the value is a literal the left operand does not match)"
     },
     {
       "answer": {
-        "state": "json",
-        "value": false
+        "message": "Operand GREATER_THAN_OR_EQUAL not supported for raw JSON filter",
+        "state": "error"
       },
       "id": "S-RAW_JSON-GREATER_THAN_OR_EQUAL-undefined",
       "note": "RAW_JSON / GREATER_THAN_OR_EQUAL / undefined (the value is a variable that resolves to nothing)"
     },
     {
       "answer": {
-        "message": "Operand IS_BEFORE not supported for this filter type",
+        "message": "Operand IS_BEFORE not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IS_BEFORE-defined-match",
@@ -2922,7 +2922,7 @@
     },
     {
       "answer": {
-        "message": "Operand IS_BEFORE not supported for this filter type",
+        "message": "Operand IS_BEFORE not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IS_BEFORE-defined-miss",
@@ -2930,7 +2930,7 @@
     },
     {
       "answer": {
-        "message": "Operand IS_BEFORE not supported for this filter type",
+        "message": "Operand IS_BEFORE not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IS_BEFORE-undefined",
@@ -2938,7 +2938,7 @@
     },
     {
       "answer": {
-        "message": "Operand IS_AFTER not supported for this filter type",
+        "message": "Operand IS_AFTER not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IS_AFTER-defined-match",
@@ -2946,7 +2946,7 @@
     },
     {
       "answer": {
-        "message": "Operand IS_AFTER not supported for this filter type",
+        "message": "Operand IS_AFTER not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IS_AFTER-defined-miss",
@@ -2954,7 +2954,7 @@
     },
     {
       "answer": {
-        "message": "Operand IS_AFTER not supported for this filter type",
+        "message": "Operand IS_AFTER not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IS_AFTER-undefined",
@@ -2962,7 +2962,7 @@
     },
     {
       "answer": {
-        "message": "Operand IS_RELATIVE not supported for this filter type",
+        "message": "Operand IS_RELATIVE not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IS_RELATIVE-defined-match",
@@ -2970,7 +2970,7 @@
     },
     {
       "answer": {
-        "message": "Operand IS_RELATIVE not supported for this filter type",
+        "message": "Operand IS_RELATIVE not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IS_RELATIVE-defined-miss",
@@ -2978,7 +2978,7 @@
     },
     {
       "answer": {
-        "message": "Operand IS_RELATIVE not supported for this filter type",
+        "message": "Operand IS_RELATIVE not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IS_RELATIVE-undefined",
@@ -2986,7 +2986,7 @@
     },
     {
       "answer": {
-        "message": "Operand IS_IN_PAST not supported for this filter type",
+        "message": "Operand IS_IN_PAST not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IS_IN_PAST-defined-match",
@@ -2994,7 +2994,7 @@
     },
     {
       "answer": {
-        "message": "Operand IS_IN_PAST not supported for this filter type",
+        "message": "Operand IS_IN_PAST not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IS_IN_PAST-defined-miss",
@@ -3002,7 +3002,7 @@
     },
     {
       "answer": {
-        "message": "Operand IS_IN_PAST not supported for this filter type",
+        "message": "Operand IS_IN_PAST not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IS_IN_PAST-undefined",
@@ -3010,7 +3010,7 @@
     },
     {
       "answer": {
-        "message": "Operand IS_IN_FUTURE not supported for this filter type",
+        "message": "Operand IS_IN_FUTURE not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IS_IN_FUTURE-defined-match",
@@ -3018,7 +3018,7 @@
     },
     {
       "answer": {
-        "message": "Operand IS_IN_FUTURE not supported for this filter type",
+        "message": "Operand IS_IN_FUTURE not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IS_IN_FUTURE-defined-miss",
@@ -3026,7 +3026,7 @@
     },
     {
       "answer": {
-        "message": "Operand IS_IN_FUTURE not supported for this filter type",
+        "message": "Operand IS_IN_FUTURE not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IS_IN_FUTURE-undefined",
@@ -3034,7 +3034,7 @@
     },
     {
       "answer": {
-        "message": "Operand IS_TODAY not supported for this filter type",
+        "message": "Operand IS_TODAY not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IS_TODAY-defined-match",
@@ -3042,7 +3042,7 @@
     },
     {
       "answer": {
-        "message": "Operand IS_TODAY not supported for this filter type",
+        "message": "Operand IS_TODAY not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IS_TODAY-defined-miss",
@@ -3050,7 +3050,7 @@
     },
     {
       "answer": {
-        "message": "Operand IS_TODAY not supported for this filter type",
+        "message": "Operand IS_TODAY not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-IS_TODAY-undefined",
@@ -3058,7 +3058,7 @@
     },
     {
       "answer": {
-        "message": "Operand VECTOR_SEARCH not supported for this filter type",
+        "message": "Operand VECTOR_SEARCH not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-VECTOR_SEARCH-defined-match",
@@ -3066,7 +3066,7 @@
     },
     {
       "answer": {
-        "message": "Operand VECTOR_SEARCH not supported for this filter type",
+        "message": "Operand VECTOR_SEARCH not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-VECTOR_SEARCH-defined-miss",
@@ -3074,7 +3074,7 @@
     },
     {
       "answer": {
-        "message": "Operand VECTOR_SEARCH not supported for this filter type",
+        "message": "Operand VECTOR_SEARCH not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-VECTOR_SEARCH-undefined",
@@ -3082,7 +3082,7 @@
     },
     {
       "answer": {
-        "message": "Operand BETWEEN not supported for this filter type",
+        "message": "Operand BETWEEN not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-BETWEEN-defined-match",
@@ -3090,7 +3090,7 @@
     },
     {
       "answer": {
-        "message": "Operand BETWEEN not supported for this filter type",
+        "message": "Operand BETWEEN not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-BETWEEN-defined-miss",
@@ -3098,7 +3098,7 @@
     },
     {
       "answer": {
-        "message": "Operand BETWEEN not supported for this filter type",
+        "message": "Operand BETWEEN not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-BETWEEN-undefined",
@@ -3106,7 +3106,7 @@
     },
     {
       "answer": {
-        "message": "Operand END_WITH not supported for this filter type",
+        "message": "Operand END_WITH not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-END_WITH-defined-match",
@@ -3114,7 +3114,7 @@
     },
     {
       "answer": {
-        "message": "Operand END_WITH not supported for this filter type",
+        "message": "Operand END_WITH not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-END_WITH-defined-miss",
@@ -3122,7 +3122,7 @@
     },
     {
       "answer": {
-        "message": "Operand END_WITH not supported for this filter type",
+        "message": "Operand END_WITH not supported for raw JSON filter",
         "state": "error"
       },
       "id": "S-RAW_JSON-END_WITH-undefined",
@@ -3130,9 +3130,9 @@
     }
   ],
   "externs": {
-    "chrono": "/tmp/nudge-target-workflow-tier/debug/deps/libchrono-c9daf43e1d463f68.rlib",
-    "serde": "/tmp/nudge-target-workflow-tier/debug/deps/libserde-d1041702fed2a33d.rlib",
-    "serde_json": "/tmp/nudge-target-workflow-tier/debug/deps/libserde_json-c07d83e7fcb5e666.rlib"
+    "chrono": "/tmp/nudge-target-workflow-tier/debug/deps/libchrono-9cccbc14848f8676.rlib",
+    "serde": "/tmp/nudge-target-workflow-tier/debug/deps/libserde-55be14f227e0601f.rlib",
+    "serde_json": "/tmp/nudge-target-workflow-tier/debug/deps/libserde_json-99bf6a9369865491.rlib"
   },
   "formatRows": [
     {
@@ -3244,7 +3244,7 @@
     }
   ],
   "gitBranch": "feature/workflow-tier",
-  "gitHead": "847a8acc23b095221970c0f0af7540865ce4a43d",
+  "gitHead": "8347af83892b78597e3693b81672c26be9205a2b",
   "matrix": "rust/parity/workflow/template-matrix-2026-12-06.json",
   "operandRows": [
     {
@@ -3396,8 +3396,7 @@
         "value": "IS"
       },
       "resolved": {
-        "state": "json",
-        "value": null
+        "state": "undefined"
       },
       "resolvedWasUndefined": true
     },
@@ -3463,8 +3462,7 @@
         "value": "CONTAINS"
       },
       "resolved": {
-        "state": "json",
-        "value": null
+        "state": "undefined"
       },
       "resolvedWasUndefined": true
     }
@@ -3472,7 +3470,7 @@
   "patternSurfaceNote": "matches come from resolve::find_variable_tokens, the port's public token scan; template.rs keeps the byte-identical private twin find_pattern_tokens, which the harness cannot reach - the existing cargo pin pattern_scanning_matches_the_reference_regex_on_nested_braces covers that one",
   "side": "port",
   "sourceMd5": {
-    "filter": "203f56f6954d756ba9579c4e6e7419ee",
+    "filter": "7e15ea23fc7dbcc666616f6d56432c48",
     "path": "08bf0b54f5850f6a815216cde8abddbb",
     "resolve": "4d7d3099a9e3546b5f662b3cd26057a9",
     "template": "dca8425b61e4cce1925ca7f9b160745b",

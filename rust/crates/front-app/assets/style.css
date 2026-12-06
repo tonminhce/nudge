@@ -317,7 +317,7 @@ body:has(.auth-layout) > #root {
 .navigation-drawer { display: flex; flex-direction: column; justify-content: space-between; padding: 12px 8px; border-right: 1px solid var(--t-color-gray5); background: var(--t-background-secondary); }
 .drawer-nav, .drawer-bottom { display: grid; gap: 2px; }
 .drawer-section-label { padding: 16px 10px 6px; color: var(--t-font-color-tertiary); font-size: var(--t-font-size-xs); font-weight: 500; }
-.drawer-item { display: flex; height: 32px; align-items: center; gap: 10px; padding: 0 10px; border: 0; border-radius: 4px; color: var(--t-font-color-secondary); background: transparent; text-align: left; transition: background calc(var(--t-animation-duration-fast) * 1s) ease, color calc(var(--t-animation-duration-fast) * 1s) ease, gap calc(var(--t-animation-duration-normal) * 1s) ease; }
+.drawer-item { display: flex; height: 32px; align-items: center; gap: 10px; padding: 0 10px; border: 0; border-radius: 4px; color: var(--t-font-color-secondary); background: transparent; text-align: left; }
 .drawer-item:hover { color: var(--t-font-color-primary); background: var(--t-background-tertiary); }
 .drawer-item.active { color: var(--t-font-color-primary); background: var(--t-background-tertiary); }
 .drawer-item-icon { display: inline-flex; width: 18px; flex: 0 0 18px; align-items: center; justify-content: center; }

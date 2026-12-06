@@ -1,0 +1,22 @@
+[
+  {"method":"GET","path":"/auth/tokens","status":404,"ct":"application/json; charset=utf-8","body":"{\"message\":\"Cannot GET /auth/tokens\",\"error\":\"Not Found\",\"statusCode\":404}"},
+  {"method":"POST","path":"/auth/tokens","status":404,"ct":"application/json; charset=utf-8","body":"{\"message\":\"Cannot POST /auth/tokens\",\"error\":\"Not Found\",\"statusCode\":404}"},
+  {"method":"GET","path":"/auth/token","status":404,"ct":"application/json; charset=utf-8","body":"{\"message\":\"Cannot GET /auth/token\",\"error\":\"Not Found\",\"statusCode\":404}"},
+  {"method":"POST","path":"/auth/token","status":404,"ct":"application/json; charset=utf-8","body":"{\"message\":\"Cannot POST /auth/token\",\"error\":\"Not Found\",\"statusCode\":404}"},
+  {"method":"GET","path":"/auth/sign-out","status":404,"ct":"application/json; charset=utf-8","body":"{\"message\":\"Cannot GET /auth/sign-out\",\"error\":\"Not Found\",\"statusCode\":404}"},
+  {"method":"POST","path":"/auth/sign-out","status":404,"ct":"application/json; charset=utf-8","body":"{\"message\":\"Cannot POST /auth/sign-out\",\"error\":\"Not Found\",\"statusCode\":404}"},
+  {"method":"GET","path":"/auth/workspace-invitations","status":404,"ct":"application/json; charset=utf-8","body":"{\"message\":\"Cannot GET /auth/workspace-invitations\",\"error\":\"Not Found\",\"statusCode\":404}"},
+  {"method":"POST","path":"/auth/workspace-invitations","status":404,"ct":"application/json; charset=utf-8","body":"{\"message\":\"Cannot POST /auth/workspace-invitations\",\"error\":\"Not Found\",\"statusCode\":404}"},
+  {"method":"GET","path":"/auth/workspace-invitations/accept","status":404,"ct":"application/json; charset=utf-8","body":"{\"message\":\"Cannot GET /auth/workspace-invitations/accept\",\"error\":\"Not Found\",\"statusCode\":404}"},
+  {"method":"POST","path":"/auth/workspace-invitations/accept","status":404,"ct":"application/json; charset=utf-8","body":"{\"message\":\"Cannot POST /auth/workspace-invitations/accept\",\"error\":\"Not Found\",\"statusCode\":404}"},
+  {"method":"GET","path":"/auth/workspace","status":404,"ct":"application/json; charset=utf-8","body":"{\"message\":\"Cannot GET /auth/workspace\",\"error\":\"Not Found\",\"statusCode\":404}"},
+  {"method":"POST","path":"/auth/workspace","status":404,"ct":"application/json; charset=utf-8","body":"{\"message\":\"Cannot POST /auth/workspace\",\"error\":\"Not Found\",\"statusCode\":404}"},
+  {"method":"GET","path":"/auth/workspace/activate","status":404,"ct":"application/json; charset=utf-8","body":"{\"message\":\"Cannot GET /auth/workspace/activate\",\"error\":\"Not Found\",\"statusCode\":404}"},
+  {"method":"POST","path":"/auth/workspace/activate","status":404,"ct":"application/json; charset=utf-8","body":"{\"message\":\"Cannot POST /auth/workspace/activate\",\"error\":\"Not Found\",\"statusCode\":404}"},
+  {"method":"GET","path":"/auth/impersonate","status":404,"ct":"application/json; charset=utf-8","body":"{\"message\":\"Cannot GET /auth/impersonate\",\"error\":\"Not Found\",\"statusCode\":404}"},
+  {"method":"POST","path":"/auth/impersonate","status":404,"ct":"application/json; charset=utf-8","body":"{\"message\":\"Cannot POST /auth/impersonate\",\"error\":\"Not Found\",\"statusCode\":404}"},
+  {"method":"GET","path":"/auth/impersonation/tokens","status":404,"ct":"application/json; charset=utf-8","body":"{\"message\":\"Cannot GET /auth/impersonation/tokens\",\"error\":\"Not Found\",\"statusCode\":404}"},
+  {"method":"POST","path":"/auth/impersonation/tokens","status":404,"ct":"application/json; charset=utf-8","body":"{\"message\":\"Cannot POST /auth/impersonation/tokens\",\"error\":\"Not Found\",\"statusCode\":404}"},
+  {"method":"GET","path":"/auth/stop-impersonation","status":404,"ct":"application/json; charset=utf-8","body":"{\"message\":\"Cannot GET /auth/stop-impersonation\",\"error\":\"Not Found\",\"statusCode\":404}"},
+  {"method":"POST","path":"/auth/stop-impersonation","status":404,"ct":"application/json; charset=utf-8","body":"{\"message\":\"Cannot POST /auth/stop-impersonation\",\"error\":\"Not Found\",\"statusCode\":404}"}
+]

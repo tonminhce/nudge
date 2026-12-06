@@ -1,0 +1,8 @@
+# source: /tmp/mc-cc31o-order-possible-types.log  (verdict-bearing lines only)
+# leg: swap the first two PageLayoutWidgetPosition member blocks
+# expected: 0 passed; 1 failed - equality leg, PageLayoutWidgetPosition
+
+thread 'metadata::api::selection::tests::a_declared_union_answers_possible_types_and_is_listed_once_in_the_schema_universe' (58811913) panicked at crates/server/src/metadata/api/selection.rs:19532:13:
+assertion `left == right` failed: PageLayoutWidgetPosition answers possibleTypes in the reference's declaration order
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2770 filtered out; finished in 0.00s
+error: test failed, to rerun pass `-p nudge-server --lib`

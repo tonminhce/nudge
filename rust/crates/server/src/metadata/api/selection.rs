@@ -2771,17 +2771,16 @@ const UNION_REGISTRY: &[UnionEntry] = &[
     (
         "CommandMenuItemPayload",
         &[
+            ("PathCommandMenuItemPayload", &["path"]),
             (
                 "ObjectMetadataCommandMenuItemPayload",
                 &["objectMetadataItemId"],
             ),
-            ("PathCommandMenuItemPayload", &["path"]),
         ],
     ),
     (
         "PageLayoutWidgetPosition",
         &[
-            ("PageLayoutWidgetCanvasPosition", &["layoutMode"]),
             (
                 "PageLayoutWidgetGridPosition",
                 &["column", "columnSpan", "layoutMode", "row", "rowSpan"],
@@ -2790,6 +2789,7 @@ const UNION_REGISTRY: &[UnionEntry] = &[
                 "PageLayoutWidgetVerticalListPosition",
                 &["heightBehavior", "index", "layoutMode"],
             ),
+            ("PageLayoutWidgetCanvasPosition", &["layoutMode"]),
         ],
     ),
     (
@@ -2813,6 +2813,68 @@ const UNION_REGISTRY: &[UnionEntry] = &[
                     "timezone",
                 ],
             ),
+            (
+                "StandaloneRichTextConfiguration",
+                &["body", "configurationType"],
+            ),
+            (
+                "PieChartConfiguration",
+                &[
+                    "aggregateFieldMetadataId",
+                    "aggregateOperation",
+                    "color",
+                    "configurationType",
+                    "dateGranularity",
+                    "description",
+                    "displayDataLabel",
+                    "displayLegend",
+                    "filter",
+                    "firstDayOfTheWeek",
+                    "groupByFieldMetadataId",
+                    "groupBySubFieldName",
+                    "hideEmptyCategory",
+                    "manualSortOrder",
+                    "numberFormat",
+                    "orderBy",
+                    "showCenterMetric",
+                    "splitMultiValueFields",
+                    "timezone",
+                ],
+            ),
+            (
+                "LineChartConfiguration",
+                &[
+                    "aggregateFieldMetadataId",
+                    "aggregateOperation",
+                    "axisNameDisplay",
+                    "color",
+                    "configurationType",
+                    "description",
+                    "displayDataLabel",
+                    "displayLegend",
+                    "filter",
+                    "firstDayOfTheWeek",
+                    "isCumulative",
+                    "isStacked",
+                    "numberFormat",
+                    "omitNullValues",
+                    "primaryAxisDateGranularity",
+                    "primaryAxisGroupByFieldMetadataId",
+                    "primaryAxisGroupBySubFieldName",
+                    "primaryAxisManualSortOrder",
+                    "primaryAxisOrderBy",
+                    "rangeMax",
+                    "rangeMin",
+                    "secondaryAxisGroupByDateGranularity",
+                    "secondaryAxisGroupByFieldMetadataId",
+                    "secondaryAxisGroupBySubFieldName",
+                    "secondaryAxisManualSortOrder",
+                    "secondaryAxisOrderBy",
+                    "splitMultiValueFields",
+                    "timezone",
+                ],
+            ),
+            ("IframeConfiguration", &["configurationType", "url"]),
             (
                 "BarChartConfiguration",
                 &[
@@ -2848,15 +2910,28 @@ const UNION_REGISTRY: &[UnionEntry] = &[
                 ],
             ),
             ("CalendarConfiguration", &["configurationType"]),
+            (
+                "FrontComponentConfiguration",
+                &[
+                    "configurationType",
+                    "frontComponentId",
+                    "headerCommandMenuItemUniversalIdentifiers",
+                ],
+            ),
+            ("EmailsConfiguration", &["configurationType"]),
+            ("EmailThreadConfiguration", &["configurationType"]),
             ("CallRecordingSummaryConfiguration", &["configurationType"]),
             (
                 "CallRecordingTranscriptConfiguration",
                 &["configurationType"],
             ),
-            ("ChatConfiguration", &["configurationType"]),
             ("ChatThreadsConfiguration", &["configurationType"]),
-            ("EmailThreadConfiguration", &["configurationType"]),
-            ("EmailsConfiguration", &["configurationType"]),
+            ("ChatConfiguration", &["configurationType"]),
+            ("MessageCampaignBodyConfiguration", &["configurationType"]),
+            (
+                "MessageCampaignDetailsConfiguration",
+                &["configurationType"],
+            ),
             (
                 "FieldConfiguration",
                 &[
@@ -2878,94 +2953,19 @@ const UNION_REGISTRY: &[UnionEntry] = &[
                     "viewId",
                 ],
             ),
-            ("FilesConfiguration", &["configurationType"]),
             (
                 "FormFieldConfiguration",
                 &["configurationType", "fieldMetadataId"],
             ),
-            (
-                "FrontComponentConfiguration",
-                &[
-                    "configurationType",
-                    "frontComponentId",
-                    "headerCommandMenuItemUniversalIdentifiers",
-                ],
-            ),
-            ("IframeConfiguration", &["configurationType", "url"]),
-            (
-                "LineChartConfiguration",
-                &[
-                    "aggregateFieldMetadataId",
-                    "aggregateOperation",
-                    "axisNameDisplay",
-                    "color",
-                    "configurationType",
-                    "description",
-                    "displayDataLabel",
-                    "displayLegend",
-                    "filter",
-                    "firstDayOfTheWeek",
-                    "isCumulative",
-                    "isStacked",
-                    "numberFormat",
-                    "omitNullValues",
-                    "primaryAxisDateGranularity",
-                    "primaryAxisGroupByFieldMetadataId",
-                    "primaryAxisGroupBySubFieldName",
-                    "primaryAxisManualSortOrder",
-                    "primaryAxisOrderBy",
-                    "rangeMax",
-                    "rangeMin",
-                    "secondaryAxisGroupByDateGranularity",
-                    "secondaryAxisGroupByFieldMetadataId",
-                    "secondaryAxisGroupBySubFieldName",
-                    "secondaryAxisManualSortOrder",
-                    "secondaryAxisOrderBy",
-                    "splitMultiValueFields",
-                    "timezone",
-                ],
-            ),
-            ("MessageCampaignBodyConfiguration", &["configurationType"]),
-            (
-                "MessageCampaignDetailsConfiguration",
-                &["configurationType"],
-            ),
+            ("FilesConfiguration", &["configurationType"]),
             ("NotesConfiguration", &["configurationType"]),
-            (
-                "PieChartConfiguration",
-                &[
-                    "aggregateFieldMetadataId",
-                    "aggregateOperation",
-                    "color",
-                    "configurationType",
-                    "dateGranularity",
-                    "description",
-                    "displayDataLabel",
-                    "displayLegend",
-                    "filter",
-                    "firstDayOfTheWeek",
-                    "groupByFieldMetadataId",
-                    "groupBySubFieldName",
-                    "hideEmptyCategory",
-                    "manualSortOrder",
-                    "numberFormat",
-                    "orderBy",
-                    "showCenterMetric",
-                    "splitMultiValueFields",
-                    "timezone",
-                ],
-            ),
+            ("TasksConfiguration", &["configurationType"]),
+            ("TimelineConfiguration", &["configurationType"]),
+            ("ViewConfiguration", &["configurationType"]),
             (
                 "RecordTableConfiguration",
                 &["configurationType", "isUIEditable", "recordLimit", "viewId"],
             ),
-            (
-                "StandaloneRichTextConfiguration",
-                &["body", "configurationType"],
-            ),
-            ("TasksConfiguration", &["configurationType"]),
-            ("TimelineConfiguration", &["configurationType"]),
-            ("ViewConfiguration", &["configurationType"]),
             ("WorkflowConfiguration", &["configurationType"]),
             ("WorkflowRunConfiguration", &["configurationType"]),
             ("WorkflowVersionConfiguration", &["configurationType"]),
@@ -3123,6 +3123,8 @@ const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("Field", "morphRelations", "[Relation!]"),
     ("Field", "object", "Object"),
     ("Field", "relation", "Relation"),
+    ("FieldConnection", "edges", "[FieldEdge!]!"),
+    ("FieldConnection", "pageInfo", "PageInfo!"),
     ("FieldEdge", "node", "Field!"),
     (
         "FrontComponent",
@@ -4322,8 +4324,6 @@ const SCALAR_FIELD_TYPES: &[(&str, &str, &str)] = &[
         "Int!",
     ),
     ("AccessGroupPropagationProgress", "totalRecordCount", "Int!"),
-    ("FieldConnection", "edges", "[FieldEdge!]!"),
-    ("FieldConnection", "pageInfo", "PageInfo!"),
 ];
 // rows: 594
 
@@ -4506,6 +4506,7 @@ const ROOT_FIELDS: &[(&str, &str)] = &[
     ("getPublicWorkspaceDataByDomain", "PublicWorkspaceData"),
     ("getPublicWorkspaceDataById", "PublicWorkspaceDataSummary"),
     ("getResourceCreditUsage", "BillingResourceCreditUsage"),
+    ("getRoles", "Role"),
     ("getSSOIdentityProviders", "FindAvailableSSOIDP"),
     ("getToolIndex", "ToolIndexEntry"),
     ("getToolInputSchema", "JSON"),
@@ -4572,6 +4573,7 @@ const ROOT_FIELDS: &[(&str, &str)] = &[
     ("usageQuotaScopeConsumption", "UsageQuotaScopeConsumption"),
     ("usageQuotasWithConsumption", "UsageQuotaWithConsumption"),
     ("validatePasswordResetToken", "ValidatePasswordResetToken"),
+    ("webhooks", "Webhook"),
     (
         "workspaceApplicationAuthorizations",
         "ApplicationAuthorization",
@@ -5569,6 +5571,16 @@ const ROOT_TYPE_TEXTS: &[(&str, &str)] = &[
     ("validationRules", "[ValidationRule!]!"),
     ("validationRulesReadingField", "[ValidationRule!]!"),
     ("webhook", "Webhook"),
+    // The eight scalar roots the reference names on `/metadata` and the port left without a return
+    // type; each text is the reference's own `Field.type` rendering, wrapper included.
+    ("deleteOneRole", "String!"),
+    ("deleteView", "Boolean!"),
+    ("deleteViewFilterGroup", "Boolean!"),
+    ("deleteViewSort", "Boolean!"),
+    ("destroyView", "Boolean!"),
+    ("destroyViewFilterGroup", "Boolean!"),
+    ("destroyViewSort", "Boolean!"),
+    ("updateWorkspaceMemberSettings", "Boolean!"),
 ];
 
 const ARG_SPECS: &[ArgSet] = &[
@@ -10295,30 +10307,30 @@ const INPUT_TYPES: &[InputEntry] = &[
     (
         "CreateNavigationMenuItemInput",
         &[
-            ("agentChatChannelId", "UUID", false, ""),
-            ("agentId", "UUID", false, ""),
-            ("builtInSectionKey", "String", false, ""),
-            ("color", "String", false, ""),
-            ("folderId", "UUID", false, ""),
-            ("icon", "String", false, ""),
             ("id", "UUID", false, ""),
-            ("link", "String", false, ""),
-            ("name", "String", false, ""),
-            ("nativePageKey", "String", false, ""),
-            ("pageLayoutId", "UUID", false, ""),
-            ("parentId", "UUID", false, ""),
-            ("position", "Float", false, ""),
-            ("targetObjectMetadataId", "UUID", false, ""),
+            ("userWorkspaceId", "UUID", false, ""),
             ("targetRecordId", "UUID", false, ""),
+            ("targetObjectMetadataId", "UUID", false, ""),
+            ("viewId", "UUID", false, ""),
             (
                 "type",
                 "NavigationMenuItemType!",
                 true,
                 "E:NavigationMenuItemType",
             ),
-            ("userWorkspaceId", "UUID", false, ""),
-            ("viewId", "UUID", false, ""),
+            ("name", "String", false, ""),
+            ("link", "String", false, ""),
+            ("nativePageKey", "String", false, ""),
+            ("builtInSectionKey", "String", false, ""),
+            ("icon", "String", false, ""),
+            ("color", "String", false, ""),
+            ("parentId", "UUID", false, ""),
+            ("folderId", "UUID", false, ""),
+            ("pageLayoutId", "UUID", false, ""),
+            ("agentChatChannelId", "UUID", false, ""),
             ("workflowId", "UUID", false, ""),
+            ("agentId", "UUID", false, ""),
+            ("position", "Float", false, ""),
         ],
     ),
     (
@@ -10516,16 +10528,16 @@ const INPUT_TYPES: &[InputEntry] = &[
     (
         "EnqueueJobsInput",
         &[
-            ("delayMs", "Int", false, ""),
+            ("logicFunctionUniversalIdentifier", "String!", true, ""),
+            ("payloads", "[JSON!]", false, ""),
             (
                 "jobs",
                 "[EnqueueJobItemInput!]",
                 false,
                 "I:EnqueueJobItemInput",
             ),
-            ("logicFunctionUniversalIdentifier", "String!", true, ""),
-            ("payloads", "[JSON!]", false, ""),
             ("retryLimit", "Int", false, ""),
+            ("delayMs", "Int", false, ""),
         ],
     ),
     (
@@ -10675,13 +10687,13 @@ const INPUT_TYPES: &[InputEntry] = &[
         "ListAppConnectionsInput",
         &[
             ("providerName", "String", false, ""),
+            ("userWorkspaceId", "String", false, ""),
             (
                 "scope",
                 "ConnectedAccountScope",
                 false,
                 "E:ConnectedAccountScope",
             ),
-            ("userWorkspaceId", "String", false, ""),
             ("visibility", "String", false, ""),
         ],
     ),
@@ -10833,23 +10845,23 @@ const INPUT_TYPES: &[InputEntry] = &[
     (
         "RunAgentInput",
         &[
-            ("additionalInstructions", "String", false, ""),
             ("agentUniversalIdentifier", "String!", true, ""),
-            (
-                "input",
-                "[RunAgentMessageInput!]",
-                false,
-                "I:RunAgentMessageInput",
-            ),
+            ("prompt", "String", false, ""),
+            ("runAsWorkspaceMemberId", "UUID", false, ""),
             (
                 "messages",
                 "[RunAgentMessageInput!]",
                 false,
                 "I:RunAgentMessageInput",
             ),
-            ("prompt", "String", false, ""),
+            (
+                "input",
+                "[RunAgentMessageInput!]",
+                false,
+                "I:RunAgentMessageInput",
+            ),
+            ("additionalInstructions", "String", false, ""),
             ("responseFormat", "JSON", false, ""),
-            ("runAsWorkspaceMemberId", "UUID", false, ""),
             (
                 "thread",
                 "RunAgentThreadInput",
@@ -11419,15 +11431,15 @@ const INPUT_TYPES: &[InputEntry] = &[
     (
         "UpdateNavigationMenuItemInput",
         &[
-            ("color", "String", false, ""),
-            ("folderId", "UUID", false, ""),
-            ("icon", "String", false, ""),
-            ("isActive", "Boolean", false, ""),
-            ("link", "String", false, ""),
-            ("name", "String", false, ""),
-            ("pageLayoutId", "UUID", false, ""),
             ("parentId", "UUID", false, ""),
+            ("folderId", "UUID", false, ""),
             ("position", "Float", false, ""),
+            ("name", "String", false, ""),
+            ("link", "String", false, ""),
+            ("icon", "String", false, ""),
+            ("color", "String", false, ""),
+            ("pageLayoutId", "UUID", false, ""),
+            ("isActive", "Boolean", false, ""),
         ],
     ),
     (
@@ -11535,10 +11547,10 @@ const INPUT_TYPES: &[InputEntry] = &[
     (
         "UpdateViewFieldGroupInputUpdates",
         &[
-            ("deletedAt", "String", false, ""),
-            ("isVisible", "Boolean", false, ""),
             ("name", "String", false, ""),
             ("position", "Float", false, ""),
+            ("isVisible", "Boolean", false, ""),
+            ("deletedAt", "String", false, ""),
         ],
     ),
     (
@@ -11955,6 +11967,38 @@ fn union_member_fields(type_name: &str) -> Option<&'static [&'static str]> {
 /// rather than borrowed. `None` means the name is not a union at all.
 pub fn union_member_types(type_name: &str) -> Option<Vec<&'static str>> {
     union_members(type_name).map(|members| members.iter().map(|(name, _)| *name).collect())
+}
+
+/// The `__Type.possibleTypes` answer for a declared union: every member as the OBJECT node the spec
+/// says a union member is, in registry order. A name that is not a union answers `None` upstream, which
+/// is the same frame the reference returns for a non-union type.
+fn union_possible_types_answer(type_name: &str, selection: &FieldSelection) -> Value {
+    let Some(members) = union_member_types(type_name) else {
+        return Value::Null;
+    };
+
+    Value::Array(
+        members
+            .into_iter()
+            .map(|member| union_possible_type_answer(member, &selection.selection))
+            .collect(),
+    )
+}
+
+fn union_possible_type_answer(member: &str, selections: &[FieldSelection]) -> Value {
+    let mut output = Map::new();
+
+    for selection in selections {
+        let field_value = match selection.name.as_str() {
+            "kind" => json!("OBJECT"),
+            "name" => json!(member),
+            _ => Value::Null,
+        };
+
+        output.insert(selection.response_key().to_string(), field_value);
+    }
+
+    Value::Object(output)
 }
 
 /// Name the `WidgetConfiguration` member a stored `configurationType` resolves
@@ -13421,6 +13465,7 @@ pub fn introspection_type_answer(name: Option<&Value>, selections: &[FieldSelect
             "name" => json!(type_name),
             "enumValues" if kind == "ENUM" => enum_values_answer(type_name, selection),
             "fields" if kind == "OBJECT" => type_fields_answer(type_name, selection),
+            "possibleTypes" if kind == "UNION" => union_possible_types_answer(type_name, selection),
             "inputFields" if kind == "INPUT_OBJECT" => input_fields_answer(type_name, selection),
             _ => Value::Null,
         };
@@ -13450,7 +13495,16 @@ fn schema_type_universe() -> Vec<(&'static str, &'static str)> {
     for (name, _) in UNION_REGISTRY {
         types.push((*name, "UNION"));
     }
+    // A union member list can be authored as an object-shaped entry too, but a second row for the union
+    // NAME would make `__schema.types` report one name under two kinds. The union row above is the truth
+    // the reference gives; `resolve_introspected_type` already prefers UNION over TYPE_REGISTRY, so this
+    // only aligns the list with what the single-type lookup answers.
+    let union_names: std::collections::HashSet<&'static str> =
+        UNION_REGISTRY.iter().map(|(name, _)| *name).collect();
     for (name, _, _) in TYPE_REGISTRY {
+        if union_names.contains(name) {
+            continue;
+        }
         types.push((*name, "OBJECT"));
     }
     for (name, _) in super::operation_kind::ROOT_TYPE_NAMES {
@@ -13547,6 +13601,12 @@ fn resolve_introspected_type(name: &str) -> Option<(&'static str, &'static str)>
         return Some(("OBJECT", *candidate));
     }
 
+    // `__schema.types` already lists these six (the universe loop pushes META_TYPES as OBJECT), so a
+    // `__type(name: "__Type")` that answered null was resolving less than the list it belongs to.
+    if let Some((candidate, _)) = META_TYPES.iter().find(|(candidate, _)| *candidate == name) {
+        return Some(("OBJECT", *candidate));
+    }
+
     if let Some((member, _)) = UNION_REGISTRY
         .iter()
         .flat_map(|(_, members)| members.iter())
@@ -13587,6 +13647,11 @@ fn type_fields_answer(type_name: &str, selection: &FieldSelection) -> Value {
             .into_iter()
             .map(|name| (name, field_deprecation(type_name, name)))
             .collect()
+    } else if let Some(fields) = meta_fields(type_name) {
+        // The six spec meta types are authored in `META_TYPES` with their field lists and their type
+        // references, so an OBJECT answer for them comes from the same table the aggregate `__schema`
+        // list already uses. None of them carries a deprecated member, which is why the reason is None.
+        fields.iter().map(|(name, _)| (*name, None)).collect()
     } else if let Some(fields) = union_member_fields(type_name) {
         fields
             .iter()
@@ -13607,6 +13672,11 @@ fn type_fields_answer(type_name: &str, selection: &FieldSelection) -> Value {
                     ROOT_TYPE_TEXTS
                         .iter()
                         .find(|(root, _)| *root == name)
+                        .map(|(_, text)| *text)
+                } else if let Some(fields) = meta_fields(type_name) {
+                    fields
+                        .iter()
+                        .find(|(field, _)| *field == name)
                         .map(|(_, text)| *text)
                 } else {
                     object_field_type(type_name, name)
@@ -13858,7 +13928,17 @@ pub fn validate(
     );
 
     if !field.selection.is_empty() {
-        if let Some((_, type_name)) = ROOT_FIELDS.iter().find(|(name, _)| *name == field.name) {
+        let root_type = ROOT_FIELDS
+            .iter()
+            .find(|(name, _)| *name == field.name)
+            .map(|(_, type_name)| *type_name)
+            .or_else(|| {
+                ROOT_TYPE_TEXTS
+                    .iter()
+                    .find(|(name, _)| *name == field.name)
+                    .map(|(_, type_ref)| named_type(type_ref))
+            });
+        if let Some(type_name) = root_type {
             validate_selection(&field.selection, type_name, raw, &mut outcome.errors);
         }
     }
@@ -16133,14 +16213,20 @@ mod tests {
         let (codes, coerce) = codes_and_coercion("mutation{ signIn{ accessToken } }", json!({}));
         assert_eq!(
             codes,
-            vec![GRAPHQL_VALIDATION_FAILED, GRAPHQL_VALIDATION_FAILED]
+            vec![
+                GRAPHQL_VALIDATION_FAILED,
+                GRAPHQL_VALIDATION_FAILED,
+                GRAPHQL_VALIDATION_FAILED
+            ],
+            "the two required arguments, and now the subfield the return type does not carry"
         );
         assert!(!coerce);
         assert_eq!(
             messages("mutation{ signIn{ accessToken } }", json!({})),
             vec![
                 "Field \"signIn\" argument \"email\" of type \"String!\" is required, but it was not provided.",
-                "Field \"signIn\" argument \"password\" of type \"String!\" is required, but it was not provided."
+                "Field \"signIn\" argument \"password\" of type \"String!\" is required, but it was not provided.",
+                "Cannot query field \"accessToken\" on type \"AvailableWorkspacesAndAccessTokens\"."
             ]
         );
     }
@@ -17186,10 +17272,13 @@ mod tests {
     /// two-sided capture the ledger scores
     /// (rust/parity/coverage-census-2026-12-05/field-order/emit-field-order-rows.py), and the
     /// instrument reads a live server, so nothing but this pin keeps the authored lists in
-    /// declaration order between measurements. Only name-set comparable types are checked - a set
-    /// divergence is a different tier's row. Measured on this tree: 184 object + 98 input
-    /// comparable lists from the halves, all in the reference's order, 240 of them non-alphabetical,
-    /// so reverting any reordered list to the old alphabetical default turns this red.
+    /// declaration order between measurements. Only name-set comparable lists are checked - a set
+    /// divergence belongs to another row - and for `INPUT_TYPES` the comparable form is the
+    /// non-deprecated projection, because the walk never asks for the omitted arguments. The three
+    /// root types are compared too, against `operation_kind::ROOT_DECLARATION_ORDER` rather than the
+    /// registry. The counters below are the coverage claim: they fail the leg if the captures stop
+    /// deciding the tables, and `order_witnesses` is how many of the compared lists actually carry an
+    /// order obligation rather than agreeing with the alphabetical default.
     #[test]
     fn the_metadata_registry_publishes_field_lists_in_the_reference_declaration_order() {
         let capture: Value = serde_json::from_str(include_str!(
@@ -17228,6 +17317,14 @@ mod tests {
             })
         }
 
+        let same_set = |a: &[&str], b: &[&str]| {
+            let mut x = a.to_vec();
+            let mut y = b.to_vec();
+            x.sort_unstable();
+            y.sort_unstable();
+            x == y
+        };
+
         let mut object_comparable = 0usize;
         let mut input_comparable = 0usize;
         let mut order_witnesses = 0usize;
@@ -17261,12 +17358,21 @@ mod tests {
                 continue;
             };
             let wanted = member_names(entry, "inputFields");
-            let served: Vec<&str> = specs.iter().map(|(field, _, _, _)| *field).collect();
-            let mut sorted_wanted = wanted.clone();
-            sorted_wanted.sort_unstable();
-            let mut sorted_served = served.clone();
-            sorted_served.sort_unstable();
-            if wanted.is_empty() || sorted_wanted != sorted_served {
+            let full: Vec<&str> = specs.iter().map(|(field, _, _, _)| *field).collect();
+            // The tracked walk asks `inputFields { name }`, which omits deprecated arguments, while the
+            // authored array keeps them so the plane can still serve them on request. An input type with
+            // a deprecated argument is therefore never set-equal with its own capture, and a raw compare
+            // skips it - six were skipped that way and stayed alphabetical. Compare the projection the
+            // capture actually measured whenever only that matches.
+            let served = if same_set(&full, &wanted) {
+                full.clone()
+            } else {
+                full.iter()
+                    .copied()
+                    .filter(|field| input_field_deprecation(name, field).is_none())
+                    .collect()
+            };
+            if wanted.is_empty() || !same_set(&served, &wanted) {
                 continue;
             }
             input_comparable += 1;
@@ -17305,12 +17411,80 @@ mod tests {
             );
         }
 
+        // The projection compare above cannot decide where a DEPRECATED argument sits, so the six types it
+        // exists for are also checked against the reference's full declaration order - captured live with
+        // `inputFields(includeDeprecated: true)`, which is the shape the FO walk never asks for.
+        let input_capture: Value = serde_json::from_str(include_str!(
+            "../../../../../parity/meta-converge-2/field-order-2026-12-06/ref-input-full.json"
+        ))
+        .expect("the reference deprecated-inclusive input capture parses");
+        let input_types = input_capture["types"]
+            .as_object()
+            .expect("capture has a types map");
+        let mut full_input_compared = 0usize;
+        for (name, entry) in input_types {
+            let wanted = member_names(entry, "order");
+            let (_, specs) = INPUT_TYPES
+                .iter()
+                .find(|(tabled, _)| *tabled == name.as_str())
+                .unwrap_or_else(|| panic!("{name} is tabled in INPUT_TYPES"));
+            let full: Vec<&str> = specs.iter().map(|(field, _, _, _)| *field).collect();
+            assert!(
+                !wanted.is_empty() && same_set(&full, &wanted),
+                "{name}: the capture must decide this array, got authored={full:?} reference={wanted:?}"
+            );
+            assert_eq!(
+                full, wanted,
+                "{name} must publish the reference's full argument order, deprecated included"
+            );
+            full_input_compared += 1;
+        }
+        assert_eq!(
+            full_input_compared, 6,
+            "the six deprecated-carrying inputs must all be compared"
+        );
+
+        // The three root types are not in `TYPE_REGISTRY` at all: `type_fields_answer` routes their names to
+        // `operation_kind::roots_of_kind`, which until this leg existed ended in a `sort_unstable`. Their
+        // order is authored in `ROOT_DECLARATION_ORDER` now, so the same reference capture decides them, and
+        // the alphabetical guard below is what stops the sort coming back.
+        let mut roots_compared = 0usize;
+        for root in ["Query", "Mutation", "Subscription"] {
+            let wanted = member_names(universe[root], "fields");
+            let served = crate::metadata::api::operation_kind::roots_of_type_name(root)
+                .unwrap_or_else(|| panic!("{root} must answer as a root type name"));
+            assert!(
+                !wanted.is_empty() && same_set(&served, &wanted),
+                "{root}: the capture must decide the root order, got served={} wanted={}",
+                served.len(),
+                wanted.len()
+            );
+            assert_eq!(
+                served, wanted,
+                "{root}.fields must publish the reference's root declaration order"
+            );
+            let mut alphabetical = served.clone();
+            alphabetical.sort_unstable();
+            assert_ne!(
+                alphabetical, served,
+                "{root}.fields must not fall back to a runtime sort"
+            );
+            roots_compared += 1;
+        }
+        assert_eq!(
+            roots_compared, 3,
+            "all three root lists must be compared against the capture"
+        );
+
+        // Floors sit below the current reading (objects=257 inputs=223 witnesses=335) by enough slack that a
+        // wider capture set cannot trip them, but high enough that a leg which silently stops comparing —
+        // a universe that stops resolving, a filter that skips every entry — goes red instead of green.
         assert!(
-            object_comparable >= 150 && input_comparable >= 80,
+            object_comparable >= 245 && input_comparable >= 210,
             "the leg must actually compare the tables: got objects={object_comparable} inputs={input_comparable}"
         );
         assert!(
-            order_witnesses >= 200,
+            order_witnesses >= 320,
             "the compared lists must carry a real order obligation: got {order_witnesses} non-alphabetical lists"
         );
     }
@@ -17824,9 +17998,9 @@ mod tests {
              { zzzq } }";
         assert_eq!(
             messages(outside, json!({})),
-            Vec::<String>::new(),
-            "Webhook is declared now, but its carriers are not validated roots, so the field list \
-             cannot gate them yet: port-only over-permission, recorded in CENSUS.md"
+            vec!["Cannot query field \"zzzq\" on type \"Webhook\"."],
+            "a root carried only by ROOT_TYPE_TEXTS reaches the same subfield gate the reference \
+             applies, so the Webhook declaration alone no longer leaves the invented field accepted"
         );
 
         assert_eq!(root_return_text("mcpServers"), Some("McpServer"));
@@ -18137,14 +18311,17 @@ mod tests {
         let answer = introspection_type_answer(asked.argument("name"), &asked.selection);
         assert_eq!(
             deprecated_members(&answer, "inputFields"),
+            // Declaration order, not alphabetical: the reference declares `prompt` before `messages` in
+            // `RunAgentInput`, and the registry array now preserves that, so the deprecated pair surfaces
+            // prompt-first. Pinning the pair order is what makes an accidental re-sort visible here.
             vec![
-                format!(
-                    "messages={}",
-                    input_field_deprecation("RunAgentInput", "messages").unwrap_or_default()
-                ),
                 format!(
                     "prompt={}",
                     input_field_deprecation("RunAgentInput", "prompt").unwrap_or_default()
+                ),
+                format!(
+                    "messages={}",
+                    input_field_deprecation("RunAgentInput", "messages").unwrap_or_default()
                 ),
             ]
         );
@@ -19207,8 +19384,9 @@ mod tests {
                 .collect::<std::collections::BTreeSet<String>>()
                 .into_iter()
                 .collect::<Vec<String>>(),
-            vec!["getRoles".to_string()],
-            "metadata roots the router never sends through validate"
+            Vec::<String>::new(),
+            "metadata roots the router never sends through validate - `getRoles` was the last one, and \
+             the `ROOT_FIELDS` entry for the DT-4 roots put it inside the gate"
         );
         assert_eq!(
             subfield_unverified
@@ -19219,19 +19397,8 @@ mod tests {
             vec![
                 "crates/front-app/src/auth_pages/steps.rs::UPDATE_PROFILE_DOCUMENT".to_string(),
                 "crates/front-app/src/dashboard.rs::DESTROY_VIEW_MUTATION".to_string(),
-                "crates/front-app/src/pages/onboarding.rs::SIGN_IN_MUTATION".to_string(),
-                "crates/front-app/src/records.rs::CREATE_VIEW_FILTER_GROUP_MUTATION".to_string(),
-                "crates/front-app/src/records.rs::DESTROY_VIEW_FILTER_MUTATION".to_string(),
                 "crates/front-app/src/records.rs::DESTROY_VIEW_MUTATION".to_string(),
                 "crates/front-app/src/records.rs::DESTROY_VIEW_SORT_MUTATION".to_string(),
-                "crates/front-app/src/settings.rs::ROLES_QUERY".to_string(),
-                "crates/front-app/src/validation_rules.rs::CREATE_VALIDATION_RULE_MUTATION"
-                    .to_string(),
-                "crates/front-app/src/validation_rules.rs::DELETE_VALIDATION_RULE_MUTATION"
-                    .to_string(),
-                "crates/front-app/src/validation_rules.rs::UPDATE_VALIDATION_RULE_MUTATION"
-                    .to_string(),
-                "crates/front-app/src/validation_rules.rs::VALIDATION_RULES_QUERY".to_string(),
             ],
             "inventoried reads whose invented subfield the validator leaves unreported"
         );
@@ -19242,19 +19409,19 @@ mod tests {
         assert_eq!(
             union_member_types("CommandMenuItemPayload"),
             Some(vec![
-                "ObjectMetadataCommandMenuItemPayload",
-                "PathCommandMenuItemPayload"
+                "PathCommandMenuItemPayload",
+                "ObjectMetadataCommandMenuItemPayload"
             ]),
-            "CommandMenuItemPayload keeps both members in registry order"
+            "CommandMenuItemPayload keeps both members in the reference's declaration order"
         );
         assert_eq!(
             union_member_types("PageLayoutWidgetPosition"),
             Some(vec![
-                "PageLayoutWidgetCanvasPosition",
                 "PageLayoutWidgetGridPosition",
-                "PageLayoutWidgetVerticalListPosition"
+                "PageLayoutWidgetVerticalListPosition",
+                "PageLayoutWidgetCanvasPosition"
             ]),
-            "PageLayoutWidgetPosition keeps its three position members"
+            "PageLayoutWidgetPosition keeps its three position members in that order"
         );
         let widget_members = union_member_types("WidgetConfiguration")
             .expect("WidgetConfiguration is a declared union");
@@ -19291,6 +19458,292 @@ mod tests {
         assert_eq!(
             registry_members, 34,
             "total members across the declared unions"
+        );
+    }
+
+    #[test]
+    fn a_declared_union_answers_possible_types_and_is_listed_once_in_the_schema_universe() {
+        let (field, _) = selected_operation(
+            "query T { __type(name: \"WidgetConfiguration\") { kind possibleTypes { name kind } } }",
+        );
+        let answer = introspection_type_answer(field.argument("name"), &field.selection);
+
+        assert_eq!(
+            answer["kind"],
+            json!("UNION"),
+            "WidgetConfiguration introspects as the union the reference declares"
+        );
+        let members = answer["possibleTypes"]
+            .as_array()
+            .expect("a union answers a possibleTypes list");
+        let served: Vec<&str> = members
+            .iter()
+            .map(|node| {
+                assert_eq!(
+                    node["kind"],
+                    json!("OBJECT"),
+                    "a union member is a concrete object type, not another union"
+                );
+                node["name"]
+                    .as_str()
+                    .expect("every possibleTypes node carries a name")
+            })
+            .collect();
+        assert_eq!(
+            served,
+            union_member_types("WidgetConfiguration").expect("declared union"),
+            "possibleTypes answers the registry members, in registry order"
+        );
+        assert_eq!(
+            served.len(),
+            29,
+            "the union the dashboard reads has 29 members"
+        );
+
+        // The member ORDER is the second half of CC-31. `union_members` answers in registry order, so a
+        // registry authored alphabetically answers a list the reference never served. The expected lists
+        // below are the live reference `possibleTypes` order captured at
+        // rust/parity/meta-converge-2/cc31-28-2026-12-06/ref-probe.json (2026-12-06T13:22:14Z), and the
+        // anti-sort leg proves the table is not merely an alphabetical list renamed.
+        let reference_order: &[(&str, &[&str])] = &[
+            (
+                "CommandMenuItemPayload",
+                &[
+                    "PathCommandMenuItemPayload",
+                    "ObjectMetadataCommandMenuItemPayload",
+                ],
+            ),
+            (
+                "PageLayoutWidgetPosition",
+                &[
+                    "PageLayoutWidgetGridPosition",
+                    "PageLayoutWidgetVerticalListPosition",
+                    "PageLayoutWidgetCanvasPosition",
+                ],
+            ),
+            (
+                "WidgetConfiguration",
+                &[
+                    "AggregateChartConfiguration",
+                    "StandaloneRichTextConfiguration",
+                    "PieChartConfiguration",
+                    "LineChartConfiguration",
+                    "IframeConfiguration",
+                    "BarChartConfiguration",
+                    "CalendarConfiguration",
+                    "FrontComponentConfiguration",
+                    "EmailsConfiguration",
+                    "EmailThreadConfiguration",
+                    "CallRecordingSummaryConfiguration",
+                    "CallRecordingTranscriptConfiguration",
+                    "ChatThreadsConfiguration",
+                    "ChatConfiguration",
+                    "MessageCampaignBodyConfiguration",
+                    "MessageCampaignDetailsConfiguration",
+                    "FieldConfiguration",
+                    "FieldRichTextConfiguration",
+                    "FieldsConfiguration",
+                    "FormFieldConfiguration",
+                    "FilesConfiguration",
+                    "NotesConfiguration",
+                    "TasksConfiguration",
+                    "TimelineConfiguration",
+                    "ViewConfiguration",
+                    "RecordTableConfiguration",
+                    "WorkflowConfiguration",
+                    "WorkflowRunConfiguration",
+                    "WorkflowVersionConfiguration",
+                ],
+            ),
+        ];
+        let mut unions_compared = 0usize;
+        for (union, declared) in reference_order {
+            let (probe, _) = selected_operation(&format!(
+                "query T {{ __type(name: \"{union}\") {{ kind possibleTypes {{ name }} }} }}"
+            ));
+            let answer = introspection_type_answer(probe.argument("name"), &probe.selection);
+            let served: Vec<&str> = answer["possibleTypes"]
+                .as_array()
+                .unwrap_or_else(|| panic!("{union} must answer a possibleTypes list"))
+                .iter()
+                .map(|node| node["name"].as_str().expect("a named member"))
+                .collect();
+            assert_eq!(
+                served, *declared,
+                "{union} answers possibleTypes in the reference's declaration order"
+            );
+            let mut alphabetical = declared.to_vec();
+            alphabetical.sort();
+            assert_ne!(
+                *declared, &alphabetical[..],
+                "{union}'s expected list is the reference's declaration order, not that list renamed \
+                 from an alphabetical one - otherwise the equality above would be satisfiable by a sort"
+            );
+            unions_compared += 1;
+        }
+        assert_eq!(
+            unions_compared, 3,
+            "every declared union is walked, so no union can drop out of the comparison silently"
+        );
+
+        let (object, _) = selected_operation(
+            "query T { __type(name: \"PageLayoutWidget\") { kind possibleTypes { name } fields { name } } }",
+        );
+        let widget_type = introspection_type_answer(object.argument("name"), &object.selection);
+        assert_eq!(
+            widget_type["kind"],
+            json!("OBJECT"),
+            "PageLayoutWidget is an object type, so the same code path answers it without a union list"
+        );
+        // Indexing a Value answers Null for a MISSING key, which would make this leg pass on an answer
+        // that never considered possibleTypes at all. The key's presence is the part that discriminates.
+        let widget_row = widget_type
+            .as_object()
+            .expect("an introspection answer is an object");
+        assert!(
+            widget_row.contains_key("possibleTypes"),
+            "the selection asked for possibleTypes, so the answer must carry the key"
+        );
+        assert_eq!(
+            widget_row["possibleTypes"],
+            Value::Null,
+            "an object type answers no possibleTypes, so the leg cannot be satisfied by a fallback list"
+        );
+        assert!(
+            widget_row.contains_key("fields") && widget_row["fields"].as_array().is_some(),
+            "the same answer still carries its fields"
+        );
+
+        // The reference's own captured answer for these three names is 2 / 3 / 29 members
+        // (`rust/parity/coverage-census-2026-12-05/ledger-rows.md`, CC-31, reference leg at 01:44:21Z),
+        // so the counts below are the other side of the contract rather than a restatement of the registry.
+        for (union, reference_members) in [
+            ("CommandMenuItemPayload", 2usize),
+            ("PageLayoutWidgetPosition", 3usize),
+            ("WidgetConfiguration", 29usize),
+        ] {
+            let (asked, _) = selected_operation(&format!(
+                "query T {{ __type(name: \"{union}\") {{ kind possibleTypes {{ name kind }} }} }}"
+            ));
+            let answer = introspection_type_answer(asked.argument("name"), &asked.selection);
+            let rows = answer["possibleTypes"]
+                .as_array()
+                .unwrap_or_else(|| panic!("{union} must answer a possibleTypes list"));
+            assert_eq!(
+                rows.len(),
+                reference_members,
+                "{union} answers the member count the reference reports"
+            );
+            assert_eq!(
+                answer["kind"],
+                json!("UNION"),
+                "{union} is listed as the kind the reference gives it"
+            );
+            for row in rows {
+                assert_eq!(
+                    row["kind"],
+                    json!("OBJECT"),
+                    "{union} member {} is a concrete object type",
+                    row["name"].as_str().unwrap_or("?")
+                );
+            }
+        }
+
+        let (schema, _) = selected_operation("query T { __schema { types { name kind } } }");
+        let universe = introspection_schema_answer(&schema.selection);
+        let rows = universe["types"].as_array().expect("types is an array");
+        let listed: Vec<&str> = rows
+            .iter()
+            .map(|row| row["name"].as_str().expect("a listed type carries a name"))
+            .collect();
+        let unique: std::collections::HashSet<&str> = listed.iter().copied().collect();
+        assert_eq!(
+            listed.len(),
+            unique.len(),
+            "__schema.types must not list one name under two kinds"
+        );
+        for &(union, _) in UNION_REGISTRY {
+            let as_union = rows
+                .iter()
+                .filter(|row| row["name"] == json!(union))
+                .count();
+            assert_eq!(as_union, 1, "{union} is listed once");
+            assert!(
+                rows.iter()
+                    .any(|row| row["name"] == json!(union) && row["kind"] == json!("UNION")),
+                "{union} is listed as the kind the single-type lookup answers"
+            );
+        }
+    }
+
+    #[test]
+    fn every_spec_meta_type_resolves_as_an_object_and_answers_its_own_field_list() {
+        // CC-28 measured the reference resolving all six spec meta types into full field lists. The port
+        // listed them in `__schema{types}` but `__type(name: ...)` answered null for every one of them, so
+        // the same name resolved less than the list it appeared in. The counts below are the reference's.
+        for (name, reference_fields) in [
+            ("__Schema", 6usize),
+            ("__Type", 11),
+            ("__InputValue", 6),
+            ("__EnumValue", 4),
+            ("__Directive", 7),
+        ] {
+            let (asked, _) = selected_operation(&format!(
+                "query T {{ __type(name: \"{name}\") {{ kind name fields {{ name type {{ kind name ofType {{ kind }} }} }} }} }}"
+            ));
+            let answer = introspection_type_answer(asked.argument("name"), &asked.selection);
+            assert_eq!(
+                answer["kind"],
+                json!("OBJECT"),
+                "{name} resolves as the OBJECT the reference gives it"
+            );
+            assert_eq!(answer["name"], json!(name), "{name} echoes the asked name");
+            let fields = answer["fields"]
+                .as_array()
+                .unwrap_or_else(|| panic!("{name} must answer a field list"));
+            assert_eq!(
+                fields.len(),
+                reference_fields,
+                "{name} answers the field count the reference reports"
+            );
+            for field in fields {
+                let label = field["name"].as_str().unwrap_or("?");
+                let declared = &field["type"];
+                assert_ne!(
+                    declared,
+                    &Value::Null,
+                    "{name}.{label} must answer its declared type, not the catch-all null"
+                );
+                assert!(
+                    declared["kind"].is_string(),
+                    "{name}.{label} carries a type kind"
+                );
+            }
+        }
+
+        // `__Field` is the one name where the port's table is short: the reference measured 7 fields, no
+        // tracked capture holds the seventh name, and the reference is unreachable while the docker daemon
+        // is down. The gap is pinned at the port's own list rather than asserted away - this leg goes red
+        // the moment the name lands, which is the reminder to close CC-28, not a claim that it is closed.
+        let (asked, _) =
+            selected_operation("query T { __type(name: \"__Field\") { fields { name } } }");
+        let answer = introspection_type_answer(asked.argument("name"), &asked.selection);
+        assert_eq!(
+            answer["fields"]
+                .as_array()
+                .expect("__Field answers a field list")
+                .iter()
+                .map(|field| field["name"].as_str().expect("a named field"))
+                .collect::<Vec<_>>(),
+            vec![
+                "name",
+                "description",
+                "args",
+                "type",
+                "isDeprecated",
+                "deprecationReason"
+            ],
+            "__Field answers the port's six names until the reference's seventh is captured"
         );
     }
     #[test]
@@ -19756,5 +20209,103 @@ mod tests {
                 "`{root}` must render the reference's `{text}` through the served roots"
             );
         }
+    }
+
+    #[test]
+    fn scalar_roots_render_the_reference_scalar_type_the_way_the_reference_names_it() {
+        // Each expected node is the reference's own `/metadata` rendering captured in
+        // rust/parity/dto-field-parity/dto-reference-metadata-2026-12-06-recap.json, written out as a
+        // literal rather than built from the table under test, so deleting a `ROOT_TYPE_TEXTS` edge
+        // turns this red instead of silently agreeing with itself.
+        let (mutation, _) = selected_operation(
+            "query T { __type(name: \"Mutation\") { fields { name type { kind name ofType { kind name ofType { kind name } } } } } }",
+        );
+        let answer = introspection_type_answer(mutation.argument("name"), &mutation.selection);
+        let string_leaf = json!({"kind": "NON_NULL", "name": null, "ofType": {
+            "kind": "SCALAR", "name": "String", "ofType": null
+        }});
+        let boolean_leaf = json!({"kind": "NON_NULL", "name": null, "ofType": {
+            "kind": "SCALAR", "name": "Boolean", "ofType": null
+        }});
+
+        for (root, expected) in [
+            ("deleteOneRole", &string_leaf),
+            ("deleteView", &boolean_leaf),
+            ("deleteViewFilterGroup", &boolean_leaf),
+            ("deleteViewSort", &boolean_leaf),
+            ("destroyView", &boolean_leaf),
+            ("destroyViewFilterGroup", &boolean_leaf),
+            ("destroyViewSort", &boolean_leaf),
+            ("updateWorkspaceMemberSettings", &boolean_leaf),
+        ] {
+            assert_eq!(
+                member_entry(&answer, "fields", root)["type"],
+                *expected,
+                "`{root}` publishes no scalar return type where the reference names one"
+            );
+            assert_eq!(
+                member_entry(&answer, "fields", root)["type"]["ofType"]["kind"],
+                json!("SCALAR"),
+                "`{root}` must resolve to a scalar leaf, not an object the port invents"
+            );
+        }
+    }
+
+    #[test]
+    fn a_root_linked_only_through_root_type_texts_still_rejects_an_unknown_subfield() {
+        // The reference rejects the subfield itself (`Cannot query field "zzzBogus" on type "Role".`),
+        // measured live against /metadata; the port reached the same rule only for roots listed in
+        // ROOT_FIELDS, so a root declared only in ROOT_TYPE_TEXTS projected the invented key as null.
+        for (query, root, type_name) in [
+            ("query T { getRoles { id zzzBogus } }", "getRoles", "Role"),
+            ("query T { getRole { id zzzBogus } }", "getRole", "Role"),
+            (
+                "query T { webhooks { id zzzBogus } }",
+                "webhooks",
+                "Webhook",
+            ),
+            (
+                "query T { validationRules { id zzzBogus } }",
+                "validationRules",
+                "ValidationRule",
+            ),
+            (
+                "query T { navigationMenuItem { id zzzBogus } }",
+                "navigationMenuItem",
+                "NavigationMenuItem",
+            ),
+            (
+                "query T { fields { totalCount zzzBogus } }",
+                "fields",
+                "FieldConnection",
+            ),
+        ] {
+            let flagged = selection_errors(query)
+                .into_iter()
+                .filter(|message| message.contains("zzzBogus"))
+                .collect::<Vec<String>>();
+            assert_eq!(
+                flagged.len(),
+                1,
+                "`{root}` must reject the subfield the reference rejects, once, naming `{type_name}`: {flagged:?}"
+            );
+            assert!(
+                flagged[0].starts_with(&format!(
+                    "Cannot query field \"zzzBogus\" on type \"{type_name}\"."
+                )),
+                "`{root}` reports the refusal in the reference's own words: {}",
+                flagged[0]
+            );
+        }
+
+        // The router reaches `validate` only for a name `is_validated_root` admits
+        // (`metadata/api.rs:631`), so the descent above stayed unreachable on the live plane for the two
+        // argument-less roots until they were tabled here. `commandMenuItems` needs no entry: it carries
+        // an empty `ARG_SPECS` row (`:5619`) and is already pinned IN at `:14037`, so this widening cannot
+        // change how that root is gated.
+        assert!(
+            is_validated_root("getRoles") && is_validated_root("webhooks"),
+            "the roots the reference refuses a subfield on must be visible to the router's gate"
+        );
     }
 }

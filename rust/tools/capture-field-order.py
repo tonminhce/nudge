@@ -39,7 +39,9 @@ SCHEMA_QUERY = (
     "query S { __schema { types { kind name "
     "fields(includeDeprecated: true) { name } inputFields { name } } } }"
 )
-PROBE_TYPE = "Person"
+# `Person`/`Company` are metadata types only for a workspace that has those objects, and the FO walk set
+# is the tracked shape pair, which never contained them - so the probe asks for names both planes answer.
+PROBE_TYPES = ("Workspace", "User", "View")
 DEPRECATION_ASYMPTOTE = 0.9
 
 
@@ -122,16 +124,22 @@ def nested_aggregate(url, token):
 
 
 def side(url, token, names, label, keep):
-    probe = post(url, token, TYPE_QUERY, {"n": PROBE_TYPE})
-    entry = (probe.get("data") or {}).get("__type") or {}
-    probe_names = member_names(entry, "fields")
+    probe_names, frames = [], []
+    for probe_type in PROBE_TYPES:
+        probe = post(url, token, TYPE_QUERY, {"n": probe_type})
+        frames.append(probe)
+        entry = (probe.get("data") or {}).get("__type") or {}
+        probe_names = member_names(entry, "fields")
+        if probe_names:
+            break
     codes = sorted({(frame.get("errors") or [{}])[0].get("message", "")[:60]
-                    for frame in [probe] if frame.get("errors")})
+                    for frame in frames if frame.get("errors")})
     if not probe_names:
         raise SystemExit(
-            "%s probe of __type(name:%s) returned no field names - the token is dead or the server "
-            "is not answering; refusing to write. errors=%s http=%s"
-            % (label, PROBE_TYPE, codes, probe.get("_http") or probe.get("_error"))
+            "%s probe of %s returned no field names - the token is dead or the server is not "
+            "answering; refusing to write. errors=%s http=%s"
+            % (label, "/".join('__type(name:"%s")' % t for t in PROBE_TYPES), codes,
+               [f.get("_http") or f.get("_error") for f in frames])
         )
     stamp = now()
     types, nulls = walk_types(url, token, names)

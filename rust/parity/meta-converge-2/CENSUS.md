@@ -1873,3 +1873,269 @@ name multiset does not match the reference's either, so the reorder skipped it. 
 lists, 17 object and 25 input lists are alphabetical because the reference's own declaration order IS
 alphabetical there - those carry no obligation, which is why the pin floors on non-alphabetical
 witnesses rather than on the list count.
+
+## (y) The three root lists: an authored order in `operation_kind`, and the sort that no longer runs
+
+**Why the registry fix could not reach them.** `selection.rs` owns the field order for everything in
+`TYPE_REGISTRY`, and section (x) made that emission preserve authoring order. The three roots are not in
+that table at all: `type_fields_answer` (`selection.rs:13559`) branches on the name and hands
+`Query`/`Mutation`/`Subscription` to `operation_kind::roots_of_type_name`. So the first re-capture after
+the six-input fix left exactly three divergent pairs and reported `FO-2` unchanged at 3 of 249 - the
+residue was never a registry problem. `roots_of_kind` built its list by filtering `ROOT_KINDS` plus
+`service::STUB_ROOTS`, then ending in `names.sort_unstable(); names.dedup();`, which is the only place in
+the metadata plane that still invented an order at request time.
+
+**The authored table.** `operation_kind::ROOT_DECLARATION_ORDER` is a `&[(&str, &[&str])]` of **477
+names** - 163 `Query`, 309 `Mutation`, 5 `Subscription` - generated from the reference capture and left
+in rustfmt's expanded form so a future re-flow is a diff, not a re-wrap. `roots_of_kind` now keeps the
+serve set exactly as it was (a table name the port does not serve is skipped; a served name missing from
+the table falls to the tail in its old alphabetical order), and emits the intersection in table order
+first. The table was checked against the capture it came from: `Query` 163, `Mutation` 309, `Subscription` 5
+names, **order-equal and set-equal on all three** (477 total, both halves reporting the same lengths). So
+the alphabetical tail contributes nothing for any root, and an untabled served name would have shown up as
+an ordering mismatch rather than hiding.
+
+**The pin, and the guard that makes the deleted sort a claim.** One test now compares all three root
+lists against the capture: each must be non-empty, member-set equal, and byte-for-byte in the captured
+order, and each carries `assert_ne!(alphabetical, served)` so the `sort_unstable` returning would go red
+on its own rather than quietly re-aligning the first three assertions.
+
+**What the flip showed (Suite 6, `field-order-2026-12-06/FLIPS.md`).** Swapping two adjacent names inside
+the `Query` row produced `rc=101` with `0 passed; 1 failed; 2768 filtered out`, panicking at
+`selection.rs:17355` - the root leg, not one of the registry legs the earlier suites already witnessed.
+The restored base is green on the same pin, so the red is the authored value and nothing else.
+
+**The measured walk after the change** (third re-capture, both halves in one run):
+`FO_TALLY rows=15 CLOSED=11 OPEN=4 pairs_divergent=0 pairs_walked=474 member_set_diffs=2
+non_alphabetical=0`, `FO_XCHECK shared=474 ref_only=6 port_only=0 window_delta_s=7 anchors_missing=(none)`,
+`FO_MOVEMENT closed_to_open=0 open_to_closed=9 untracked_new=0 tracked_absent=1 closed_to_ceiling=0`.
+The order metric across the three walks: **294 -> 9 -> 3 -> 0** divergent pairs, on the same 474 shared
+pairs and the same instrument, with each step attributable to one authored edit.
+
+**What the zero does and does not cover, for the coordinator's CC-30 row.** `pairs_divergent` is the
+field-order comparison the FO instrument makes between the two planes' `/metadata` answers for every
+shared type name - object `fields` and input `inputFields`, roots included. It is 0 with
+`non_alphabetical=0` and `selection_sort_sites=12` (the remaining sort sites are in the projection and
+field-path code paths, which the same walk scores through `field_path_sort_sites=0`). It does **not**
+cover the two `member_set_diffs`, which are `CreateViewInput`/`UpdateViewInput` carrying different
+members (`FO-3`, `FO-12`, `FO-13`) and the record-aggregate path (`FO-14`) - those stay OPEN by mechanism,
+not by residue of this unit. The tradeoff accepted here: the table is a snapshot of a reference capture,
+so a reference upgrade that reorders root names surfaces as a red pin in this test instead of a silent
+divergence, which is the behaviour the tier was created to get.
+
+## (z) CC-31: unions answer `possibleTypes`, and the schema list stopped double-bookkeeping two names
+
+**What the row claimed and what the code actually did.** The census lane filed CC-31 as two failures of
+one subsystem: the port answered `possibleTypes` with zero members for all three declared unions, and two
+of the three names appeared twice in `__schema{types}`. Both read straight off the source.
+`introspection_type_answer` had branches for `kind`/`name`/`enumValues`/`fields`/`inputFields` and fell
+through to `Value::Null` for everything else, so a `possibleTypes` selection on a union answered null -
+the list existed only behind `union_member_types`, which no answer path called. And `schema_type_universe`
+pushed a `UNION` row for every `UNION_REGISTRY` entry and an `OBJECT` row for every `TYPE_REGISTRY` entry
+with no cross-check, while `WidgetConfiguration` and `PageLayoutWidgetPosition` are in both tables. That
+is the whole of the 620-over-618 the row counted: 618 unique names plus those two.
+
+**The change.** `possibleTypes` now answers from `union_member_types` for `kind == "UNION"`, each member
+as its own `{name, kind:"OBJECT"}` node, in registry order; a non-union selection of the field still
+answers null. The universe loop skips a `TYPE_REGISTRY` name that is a declared union, so the list agrees
+with what the single-type lookup already resolves (`resolve_introspected_type` has always preferred
+`UNION_REGISTRY` over `TYPE_REGISTRY`, which is why only the LIST was wrong, not the lookup).
+
+**The pin** (`a_declared_union_answers_possible_types_and_is_listed_once_in_the_schema_universe`) walks
+all three unions through the answer path and asserts the reference's own captured member counts -
+`CommandMenuItemPayload` 2, `PageLayoutWidgetPosition` 3, `WidgetConfiguration` 29, values the census lane
+measured on the reference at 01:44:21Z and recorded in its CC-31 row, so the expectation is the other
+side's answer rather than a copy of my table. It also asserts an OBJECT (`PageLayoutWidget`) carries the
+`possibleTypes` KEY with a null value - indexing a `Value` answers null for a missing key, so presence is
+the part that discriminates - and that `__schema.types` lists no name twice while each union appears once
+with `kind=UNION`.
+
+**Flips, both biting, one test each.**
+
+| flip | authored value changed | leg that went red | panic anchor |
+| --- | --- | --- | --- |
+| f1 | the `possibleTypes` answer branch deleted | the union list leg | `selection.rs:19422` "a union answers a possibleTypes list" |
+| f2 | the universe `union_names.contains(name) { continue }` skip deleted | the duplicate-name leg | `selection.rs:19499` `left: 620` vs `right: 618` |
+| base | none (restored from snapshot) | - | `1 passed; 0 failed` |
+
+f2 is the measurement of the row's own number: the port's list is **618 rows over 618 unique names** after
+the skip, and 620 without it. f1 and f2 fail different assertions, so the two halves of the row are each
+witnessed by a leg rather than by the same one twice.
+
+**What this unit does NOT claim yet.** The port side is now pinned against the reference's captured
+counts, but a fresh live two-sided walk has not been taken since the change: the docker daemon went down
+at 19:38 local (reference :3001, `infra-db-1` :5432 and `infra-redis-1` :6379 all closed, `docker info` =
+"Docker Desktop is unable to start"), so no re-capture exists and CC-31 stays OPEN in the ledger until the
+instrument reads both halves. The numbers above are what the coordinator needs to flip it once the
+reference answers again.
+
+## (aa) CC-28: the six spec meta types now resolve, and the one name the port is short of stays named
+
+**What the row measured.** All six GraphQL spec meta OBJECTs (`__Schema`, `__Type`, `__Field`,
+`__InputValue`, `__EnumValue`, `__Directive`) appear in the port's aggregate `__schema{types}` walk, but a
+per-type probe `__type(name:"__Type")` returned `{"data":{"__type":null}}` on the port while the reference
+resolved all six with field lists of 6 / 11 / 7 / 6 / 4 / 7. The differ cannot see this class because it
+excludes `__`-prefixed names on both sides, which is exactly why it survived as its own row.
+
+**The cause was one missing probe, not a missing table.** `META_TYPES` already holds every one of the six
+with its field names and type references, and `schema_type_universe` pushes them as OBJECT rows - that is
+why the aggregate list had them. But `resolve_introspected_type` consulted `ENUM_VALUES`, `SCALAR_TYPES`,
+the roots, `UNION_REGISTRY`, `TYPE_REGISTRY`, union members and `INPUT_TYPES`, and never `META_TYPES`, so
+every per-type lookup answered `None` and `introspection_type_answer` returned null before it could reach
+a field list. The fix is the missing probe plus one branch in `type_fields_answer` that takes the entries
+from `meta_fields`; the `declared` chain needed its own case because meta types are not in
+`OBJECT_FIELD_TYPES`, and the existing `introspected_type_ref_answer` does the rest - `__Type.fields`
+carries `type { kind name ofType { kind } }` through the same path the object plane already uses.
+
+**The pin** (`every_spec_meta_type_resolves_as_an_object_and_answers_its_own_field_list`) asks kind, name
+and `fields { name type { kind name ofType { kind } } }` for the five types whose counts the row records -
+`__Schema` 6, `__Type` 11, `__InputValue` 6, `__EnumValue` 4, `__Directive` 7 - and requires every field to
+answer a non-null type node with a kind, which is the leg the earlier lane flagged as the port's weak
+point (`rust/parity/meta-converge/LEDGER-ROWS.md:336`: `member_answer`'s catch-all answered null for
+`__Field.type`).
+
+**`__Field` is the honest remainder.** The row measured the reference at **7** fields; the port's table has
+6 (`name`, `description`, `args`, `type`, `isDeprecated`, `deprecationReason`). No tracked artifact holds
+the reference's seventh NAME - `rust/parity/core-intro-2/search-publication/ref-core-schema-full.json`
+carries kind only, and the union captures carry none - and the reference cannot be asked while the daemon
+is down. So the pin asserts the port's six with the message naming the gap instead of asserting the
+reference's seven and being wrong, and instead of quietly dropping the type from the loop. That leg turns
+red the moment the seventh name is registered, which is the marker to close CC-28 rather than a claim that
+it is closed.
+
+**Three flips, each biting its own leg** (line numbers quoted on the restored tree; a flip that deletes
+lines reports the panic a few lines earlier in its own copy):
+
+Measured in one run (`/tmp/mc-cc28-flips2.sh`, ended 13:17:23Z), taking each anchor from the restored tree:
+
+| flip | authored value changed | message the pin failed on | flipped-tree anchor |
+| --- | --- | --- | --- |
+| g1 | META_TYPES probe removed from `resolve_introspected_type` (3 lines) | "__Schema resolves as the OBJECT the reference gives it" | `selection.rs:19586` |
+| g2 | the `meta_fields` branch in `type_fields_answer` made unreachable | "__Schema must answer a field list" | `selection.rs:19598:36` |
+| g3 | one authored name deleted from `__EnumValue`'s field list | "__EnumValue answers the field count the reference reports" | `selection.rs:19598:13` |
+| base | none (snapshot restored, `same=yes`) | - | `1 passed; 0 failed` |
+
+Every leg, including the count leg, lives inside the same `#[test]` fn, so all four rows report one test
+and the flip can hide behind no other leg.
+
+g1 and g2 separate the two halves of the row - resolving the name and answering its fields - and g3 shows
+the count leg tracks the authored list rather than any list the code happens to produce. Each red reported
+`0 passed; 1 failed; 2770 filtered out`, so no leg leans on a compile error.
+
+**Suite state:** `metadata::` 517 passed / 1 failed, the failure being
+`redis_collection_tokens_are_opaque_scoped_and_rotate_on_mutation` (`NotPresent` at `events.rs:825`) which
+cannot pass while `infra-redis-1` is unreachable; `cargo fmt --all --check` and `cargo clippy -p
+nudge-server --all-targets -- -D warnings` both clean.
+
+## 2026-12-06 (bb) union member ORDER, a leg I wrote that could not fail, and the `__Field` premise the live reference corrected
+
+Docker came back at 13:20:04Z (`PORT_5432=open PORT_6379=open PORT_3001=open`, containers
+`twenty-ref infra-db-1 infra-redis-1 nudge_test_redis_84448`), so CC-31 and CC-28 finally got the live
+two-sided walk their rows ask for. Instrument `/tmp/mc-cc3128-probe.py`, artifacts
+`rust/parity/meta-converge-2/cc31-28-2026-12-06/{ref-probe.json,port-probe.json}`, both halves stamped in
+one run. The reference token was lane-minted and probed before anything was written
+(`PROBE_QUERYROOT|count=162`, `PROBE_UNION|kind=UNION|possible=29`).
+
+### CC-31: the counts closed at `f2df4b8a`, the order did not
+
+| union | reference | port (before this commit) | set equal | order equal |
+| --- | --- | --- | --- | --- |
+| `CommandMenuItemPayload` | 2 | 2 | yes | **no** |
+| `PageLayoutWidgetPosition` | 3 | 3 | yes | **no** |
+| `WidgetConfiguration` | 29 | 29 | yes | **no** |
+
+The aggregate leg closed as the row demanded: `ref_len=730 ref_uniq=730`, `port_len=618 port_uniq=618`,
+`dup_free_ref=True dup_free_port=True` - the port's list was 620 entries over 618 names before `f2df4b8a`
+and is 618 over 618 now, so `__schema{types}` length equals the unique-name count on both planes. After the
+re-order the same walk reads `equal_members_order_and_count=True` for all three
+(both halves stamped `2026-12-06T13:33:01Z`, `WINDOW_DELTA_S=0`).
+
+Same sets, different order, is the field-ORDER class showing up where the FO tier never looked:
+`UNION_REGISTRY` was authored alphabetically and `union_member_types` serves registry order. The fix is the
+decision the root tier already made - author the reference's declaration order, never sort at request time -
+applied to all three member lists. 34 names moved and no field list was retyped: `/tmp/mc-union-reorder.py`
+splits each member tuple as a depth-balanced block, re-emits the blocks in captured order, and asserts the
+region's string-literal multiset is identical before and after. The diff is `78 insertions / 78 deletions`,
+which is what an order-only edit looks like.
+
+Two other orders had to stay put, and the reason is worth keeping:
+`union_fragment_suggestion` (`selection.rs:12766`) calls `names.sort_unstable()` on the "Did you mean to use
+an inline fragment on ..." candidates, which is why the reference's *message* reads
+`Canvas, Grid, VerticalList` while its *possibleTypes* reads `Grid, VerticalList, Canvas`. The two orders are
+independent, so removing the sort would break the message pin; `a_union_rejects_a_plain_subfield_with_the_reference_inline_fragment_suggestion`
+(`selection.rs:18888`) is green unchanged and proves the reorder did not reach it. The set-style pin in
+`query/entry/graphql.rs:7776` sorts both sides before comparing, so it is order-blind by construction.
+
+### A leg I wrote that could not fail, and the flip that said so
+
+The first loop asserted `assert_ne!(served, sorted(served))` directly after
+`assert_eq!(served, *declared)`. Because `declared` is not alphabetical for any of the three unions, the
+equality fixes `served` and the anti-sort leg can never fire. The proof is the flip itself: reinstate a
+request-time sort inside `union_member_types` and the pin goes red on the **equality** message
+(`left: ["ObjectMetadata…", "Path…"]`), not on the anti-sort one - so the leg was decorative and was
+rewritten to decide something: `assert_ne!(*declared, sorted(declared))`, i.e. the expectation is a real
+declaration order rather than an alphabetical list renamed.
+
+| leg | product edit | result |
+| --- | --- | --- |
+| order-possible-types | swap the first two `PageLayoutWidgetPosition` member blocks | `rc=101`, `0 passed; 1 failed; 2770 filtered out`, equality leg |
+| order-registry-names | swap the two `CommandMenuItemPayload` blocks | `rc=101`, 1 test, registry pin `selection.rs:19370:9` |
+| order-possible-types-2 | same swap, read by the answer-side pin | `rc=101`, 1 test, `selection.rs:19532:13` |
+| anti-sort (D) | `names.sort_unstable()` added inside `union_member_types` | `rc=101`, 1 test, panicking on the equality message at `:19536` **as counted on the flipped tree** - the insertion is above the tests module, so the same assert is `:19532:13` on the committed tree. It is the equality leg, not the anti-sort one, which is what makes the class covered |
+| expectation-alphabetized (E) | registry block AND expectation alphabetized together, so `served == declared` holds | `rc=101`, 1 test, `left != right` on the expectation leg only (`:19538` restored-tree) |
+| base | snapshot restored (`same=yes`) on both suites | `2 passed; 0 failed; 2769 filtered out` |
+
+Suite 2 initially read `rc=101` on all three legs with **no `test result:` line** - that was a compile error
+of mine (`E0277: can't compare &[&str] with [&str]` from comparing `&&[&str]` to `&[&str]`), not three flips
+biting, so the suite was rebuilt with a `PRECOMPILE|rc=0` gate and a `ran=<n>` marker on every leg. Both
+suites are `cc31-28-2026-12-06/flip-logs/suite-1-order-flips.sh` and
+`suite-2-anti-sort-and-expectation.sh` (copied in beside the logs; they had been `/tmp/mc-cc31o-flips{,2}.sh`).
+
+**Correction to the message of `66689d8c`, which is already pushed and will not be amended**: it describes the
+suite as "removed union, removed member, added member, swapped order, alphabetized registry, alphabetized both".
+That list is wrong - it is a recollection of the CC-23-era membership flips, not this suite. What actually ran is
+the table above: three order swaps read by two pins, the in-function sort (D), and the registry-plus-expectation
+alphabetization (E). The count legs (union/member removal) belong to the earlier pin and are cited in §(y)/§(aa);
+they were not re-run for this commit, so this commit's evidence is the five order legs plus two green bases.
+
+### CC-28 closes six-for-six, and the `__Field` "7" was wrong
+
+`ref_kind=OBJECT` and `port_kind=OBJECT` for all six spec meta types with the field lists equal in name AND
+order: `__Schema` 6==6, `__Type` 11==11, `__Field` 6==6, `__InputValue` 6==6, `__EnumValue` 4==4,
+`__Directive` 7==7, `CC28_FIELD_GAP|only_ref=[]`.
+
+That corrects two things I wrote. CC-28's row (`coverage-census-2026-12-05/ledger-rows.md:454`) says the
+reference gives `__Field` **7** fields, and my own §(aa) carried it forward as "the seventh name is
+un-capturable on a read-only reference". The live reference answers **six** -
+`name, description, args, type, isDeprecated, deprecationReason` - under three query shapes
+(`fields{name}`, `fields(includeDeprecated:true){name isDeprecated}`, and one that also walks `args{name}`),
+all three returning the same six. So there is no residual `__Field` gap and no CEILING to file; §(aa)'s
+caveat is withdrawn here, and the published block stays the coordinator's to splice.
+
+### CC-3 and CC-27, measured in the same window
+
+`mcpServers` (census CC-3, "reference answers FORBIDDEN, port answers `[]`") is now parity, measured on four
+documents with both planes walked in one process at 13:33:03Z: `FORBIDDEN` + `data: null` on both for the
+list and the nested selection, `FORBIDDEN` + `data: {mcpServer: null}` on both for the singular root, and the
+control document answering `GRAPHQL_VALIDATION_FAILED` with the `data` key absent on both - which is also the
+proof the token was alive. Seven fields compared per document (`code`, `message`, `hasSubCodeKey`,
+`userFriendlyMessage`, `errorCount`, `hasDataKey`, `dataValue`), `mismatch=none` on all four. The flag state
+is a measured row too: `core."featureFlag"` in `nudge_ui_parity` has 0 rows matching `%MCP%`, which is the
+fallthrough `service.rs:2456` is written against. Artifact:
+`rust/parity/meta-converge-2/cc3-mcp-gate-2026-12-06/`.
+
+CC-27's residue got a number instead of a narrative (`cc27-residue-2026-12-06/port-null-type-inventory.json`,
+same `FIELD_Q` selector and the same null rule as the census instrument): over the 200 bucket types the port
+still answers **873** field types with no name anywhere in the `ofType` chain - 156 types fully unresolved
+(782 edges), 43 partial (91 edges), 8 of the 49 `Mutation` returns (`deleteOneRole`, `deleteView`,
+`deleteViewFilterGroup`, `deleteViewSort`, `destroyView`, `destroyViewFilterGroup`, `destroyViewSort`,
+`updateWorkspaceMemberSettings`). `spec_meta_per_type_absent` is 0 of 6, closed by CC-28. The mechanism works
+where it was authored - `Webhook` 9 of 10 fields typed, `PermissionFlag` 10 of 10, `ObjectRecordEvent` 6 of 6
+- and where it was not, `McpServer` answers 13 fields with 0 typed and `AgentChatChannel` 9 with 0. So this is
+an authored-table job of a known size, not an open design question.
+
+One self-correction from the same window, so nobody re-files it: I read "live reference 299 mutations /
+162 queries vs the authored 309 / 163" as a new root divergence. It was my own selector - I asked
+`fields{name}`, the capture asks `fields(includeDeprecated:true){name}`, and the reference's own capture
+stamps `Mutation {withDeprecated: 309, withoutDeprecated: 299}` / `Query {withDeprecated: 163,
+withoutDeprecated: 162}`. Three host labels on the live reference agree. The authored root tables are right.

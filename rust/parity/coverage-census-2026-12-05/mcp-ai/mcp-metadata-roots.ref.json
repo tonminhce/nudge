@@ -1,0 +1,19 @@
+{
+ "_frame_keys": [
+  "data"
+ ],
+ "capturedAt": "2026-12-06T14:19:50Z",
+ "mcp_mutation_roots": [
+  "createMcpServer",
+  "deleteMcpServer",
+  "syncMcpServerTools",
+  "updateMcpServer"
+ ],
+ "mcp_query_roots": [
+  "mcpServer",
+  "mcpServers"
+ ],
+ "mutation_roots_total": 299,
+ "query_roots_total": 162,
+ "url": "http://127.0.0.1:3001/metadata"
+}

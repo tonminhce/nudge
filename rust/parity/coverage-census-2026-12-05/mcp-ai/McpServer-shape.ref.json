@@ -1,15 +1,14 @@
 {
  "data": {
   "__type": {
-   "name": "McpServer",
-   "kind": "OBJECT",
    "fields": [
     {
      "name": "id",
      "type": {
-      "name": null,
       "kind": "NON_NULL",
+      "name": null,
       "ofType": {
+       "kind": "SCALAR",
        "name": "UUID"
       }
      }
@@ -17,9 +16,10 @@
     {
      "name": "name",
      "type": {
-      "name": null,
       "kind": "NON_NULL",
+      "name": null,
       "ofType": {
+       "kind": "SCALAR",
        "name": "String"
       }
      }
@@ -27,9 +27,10 @@
     {
      "name": "label",
      "type": {
-      "name": null,
       "kind": "NON_NULL",
+      "name": null,
       "ofType": {
+       "kind": "SCALAR",
        "name": "String"
       }
      }
@@ -37,9 +38,10 @@
     {
      "name": "url",
      "type": {
-      "name": null,
       "kind": "NON_NULL",
+      "name": null,
       "ofType": {
+       "kind": "SCALAR",
        "name": "String"
       }
      }
@@ -47,25 +49,26 @@
     {
      "name": "connectionProviderId",
      "type": {
-      "name": "UUID",
       "kind": "SCALAR",
+      "name": "UUID",
       "ofType": null
      }
     },
     {
      "name": "signInScope",
      "type": {
-      "name": "ConnectionProviderScope",
       "kind": "ENUM",
+      "name": "ConnectionProviderScope",
       "ofType": null
      }
     },
     {
      "name": "isActive",
      "type": {
-      "name": null,
       "kind": "NON_NULL",
+      "name": null,
       "ofType": {
+       "kind": "SCALAR",
        "name": "Boolean"
       }
      }
@@ -73,9 +76,10 @@
     {
      "name": "tools",
      "type": {
-      "name": null,
       "kind": "NON_NULL",
+      "name": null,
       "ofType": {
+       "kind": "LIST",
        "name": null
       }
      }
@@ -83,25 +87,26 @@
     {
      "name": "toolsSyncedAt",
      "type": {
-      "name": "DateTime",
       "kind": "SCALAR",
+      "name": "DateTime",
       "ofType": null
      }
     },
     {
      "name": "toolsSyncError",
      "type": {
-      "name": "String",
       "kind": "SCALAR",
+      "name": "String",
       "ofType": null
      }
     },
     {
      "name": "applicationId",
      "type": {
-      "name": null,
       "kind": "NON_NULL",
+      "name": null,
       "ofType": {
+       "kind": "SCALAR",
        "name": "UUID"
       }
      }
@@ -109,9 +114,10 @@
     {
      "name": "createdAt",
      "type": {
-      "name": null,
       "kind": "NON_NULL",
+      "name": null,
       "ofType": {
+       "kind": "SCALAR",
        "name": "DateTime"
       }
      }
@@ -119,14 +125,17 @@
     {
      "name": "updatedAt",
      "type": {
-      "name": null,
       "kind": "NON_NULL",
+      "name": null,
       "ofType": {
+       "kind": "SCALAR",
        "name": "DateTime"
       }
      }
     }
-   ]
+   ],
+   "kind": "OBJECT",
+   "name": "McpServer"
   }
  }
 }
