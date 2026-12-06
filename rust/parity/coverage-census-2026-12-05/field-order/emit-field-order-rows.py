@@ -438,6 +438,54 @@ def main():
                           f"{port['rootFieldCounts'].get(r, {}).get('withDeprecated')}" for r in roots),
         "anchor": f"{SELECTION}:{anchors['include_dep']} `include_deprecated(selection)`",
     })
+    # A CONDITIONAL row (`non-alphabetical:*`, `set-diff:*`) stops being emitted the moment its mechanism
+    # disappears, and then it vanishes from the published ledger with no movement line at all: the contract
+    # compares against the lane region, which the previous splice already dropped it from, so `tracked_absent`
+    # reads 0 while an id the map still holds stops scoring. Measured on `d59ff449`: `FO-11` left the region,
+    # the map kept `non-alphabetical:UserWorkspace|fields` -> 11, and `FO_MOVEMENT` printed 0 for everything.
+    # The mechanism is still answerable from the same two halves, so the row is kept and ANSWERED instead of
+    # deleted - CLOSED when the pair now agrees, OPEN when it still does not, CEILING when this window cannot
+    # resolve the pair (a lost reading, never a pass).
+    emitted_keys = {r["key"] for r in rows}
+    re_emitted = []
+    for key, num in sorted(ids.items(), key=lambda kv: kv[1]):
+        if key in emitted_keys:
+            continue
+        fam, sep, pair = key.partition(":")
+        if not sep or fam not in ("non-alphabetical", "set-diff") or "|" not in pair:
+            continue
+        n, pl = pair.split("|", 1)
+        r, p = names(ref, n, pl), names(port, n, pl)
+        re_emitted.append(f"FO-{num}")
+        if not r or not p:
+            rows.append({
+                "id": rid(key), "key": key, "state": "CEILING",
+                "note": f"this id was filed for `{n}.{pl}` diverging by {'MEMBERS' if fam == 'set-diff' else 'ORDER'}; "
+                        f"the pair is no longer resolved on both planes, so the divergence can be neither "
+                        f"re-observed nor dismissed this window",
+                "reference": f"{len(r)} names" if r else "(absent from the reference half)",
+                "port": f"{len(p)} names" if p else "(absent from the port half)",
+                "anchor": f"{SELECTION}:{anchors['type_fields'] or 0} `type_fields_answer`",
+            })
+            continue
+        agree = set(r) == set(p) if fam == "set-diff" else r == p
+        rows.append({
+            "id": rid(key), "key": key, "state": "CLOSED" if agree else "OPEN",
+            "note": (f"`{n}.{pl}` was filed as the divergence that an authored-order fix alone would not clear; "
+                     + (f"this window measures the member SETS equal ({len(r)} ref / {len(p)} port, "
+                         f"{len(set(r) & set(p))} shared) and the order equal (first differing index "
+                         f"{first_diff(r, p)} of {len(r)}) - the second mechanism is gone, measured"
+                        if fam == "set-diff" else
+                        f"this window measures the lists order-equal (first differing index {first_diff(r, p)} "
+                        f"of {len(r)}, members {len(set(r) & set(p))} shared of {len(r)}) - the second "
+                        "mechanism is gone, measured")
+                    if agree else
+                    f"`{n}.{pl}` still diverges after the registry reorder, so this id stays open on its own "
+                    f"mechanism"),
+            "reference": head(r), "port": head(p),
+            "anchor": f"{SELECTION}:{anchors['vec_emit'] or 0} (object emission) / "
+                      f":{anchors['input_fields'] or 0} (input emission)",
+        })
     rows.sort(key=lambda r: int(r["id"].split("-")[1]))
     for r in rows:
         print(f"| {r['id']} | {r['state']} | {r['note']} | {r['reference']} | {r['port']} | {r['anchor']} |")
@@ -455,6 +503,10 @@ def main():
           f'anchors_missing={" ".join(missing_anchors) or "(none)"}')
     print(f"FO_IDS map={'would_create' if new_keys and check else 'created'} new={len(new_keys)} "
           f"path={ID_MAP.relative_to(REPO)}")
+    # Named so the batch log shows WHY the row count moved: a vanished conditional row used to leave no trace.
+    print(f"FO_RETIREMENT re_emitted={len(re_emitted)} ids={','.join(re_emitted) or '(none)'} "
+          "note=conditional ids the map still holds are re-emitted with a measured state instead of "
+          "dropping out of the tally")
     # The freshness reading belongs in the batch log next to the tally: a tier whose rows were closed against
     # a superseded capture must not be judged without saying so.
     print(f"FO_FRESHNESS authored_lists={len(authored)} const_spans={tr_span}+{it_span} "
