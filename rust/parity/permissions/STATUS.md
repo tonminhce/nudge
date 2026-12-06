@@ -64,3 +64,19 @@ Evidence: `rule-predicates-shape.md`, `probe-rule-write-surface.sh`, `probe-pred
   it: `inside_rows=120 bad_state=0 bad_cells=0 dups=0[] violations=0`.
 - Caveats in `2026-12-06/diag-flips-and-re-score.md` (5b): the pass pre-dates the `PR_PRECONDITION` commit,
   and the driver wrapper died after `CLEAR` while its child's artifacts completed - no `LIVE_DONE` line.
+
+## 22:40 local (15:40Z) - the batch blocker was a pre-fix snapshot; the row is already in the leaf table
+
+- `8979434a` (the `operand` move) is not an ancestor of the tip the coordinator measured (`97e98d67`) and is
+  five minutes newer than BM118's harness leg, whose red is
+  `Field "operand" ... must have a selection of subfields` at `selection.rs:16378`.
+- Pin witness on this tip: green `1 passed; 0 failed` (`PIN_RC=0`); restoring the row into
+  `OBJECT_FIELD_TYPES` reproduces BM118's message exactly (`FLIP_RC=101`, panic at `:16379`); reverted,
+  `DIRTY=0`. Details and the corrected walk numbers in `2026-12-06/operand-table-flip.md`.
+- Premise corrections from the tracked contract: the reference's operand enum is **16** members (not 17) and
+  both sides answer 16 via `__type` (`PR-112` CLOSED); the port's empty `membersViaSchemaWalk` is the whole
+  `__schema` node map (0/110 enums, 0/272 objects vs the reference's 112/112, 378/378) and is already scored
+  OPEN as `PR-101`, not an operand-specific defect.
+- The 15:23:05Z live pass booted a binary dated 21:18:40 local, i.e. pre-move. `dt-pr-rr.sh` now builds
+  `-j 1` into the lane target dir, stamps `BUILD_RC`/`bin_mtime`/`operand_in_object`, then re-asks
+  `PR-86/87/88/89/90/122`.
