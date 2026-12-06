@@ -160,6 +160,7 @@ pub fn tab_trap_chord() -> HotkeySpec {
     HotkeySpec::parse("tab, shift+tab")
 }
 
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 pub fn board_navigation_chord() -> HotkeySpec {
     HotkeySpec::parse("ArrowLeft, ArrowRight, ArrowUp, ArrowDown")
 }
