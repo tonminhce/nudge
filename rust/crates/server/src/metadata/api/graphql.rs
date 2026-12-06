@@ -115,6 +115,8 @@ pub struct ArgumentNode {
 pub struct VariableDefinition {
     pub name: String,
     pub type_ref: String,
+    pub type_line: usize,
+    pub type_column: usize,
     pub has_default: bool,
     pub used: bool,
     pub line: usize,
@@ -466,6 +468,56 @@ pub fn variable_rules(request: &ExecutionRequest) -> VariableRules {
 }
 
 pub fn variable_validation_errors(request: &ExecutionRequest) -> Vec<GraphQlError> {
+    let mut errors = unknown_variable_type_errors(
+        request,
+        &super::selection::known_type,
+        &|| {
+            super::selection::known_type_names()
+                .into_iter()
+                .map(str::to_string)
+                .collect()
+        },
+    );
+
+    errors.extend(variable_use_errors(request));
+
+    errors
+}
+
+pub(crate) fn unknown_variable_type_errors(
+    request: &ExecutionRequest,
+    is_known_type: &dyn Fn(&str) -> bool,
+    type_candidates: &dyn Fn() -> Vec<String>,
+) -> Vec<GraphQlError> {
+    let Some(document) = request.document.as_ref() else {
+        return Vec::new();
+    };
+    let Ok(operation) = matched_operation(document, request.operation_name.as_deref()) else {
+        return Vec::new();
+    };
+    let mut errors = Vec::new();
+
+    for definition in &operation.variables {
+        let name = super::selection::named_type(&definition.type_ref);
+
+        if is_known_type(name) {
+            continue;
+        }
+
+        let names = type_candidates();
+        let refs: Vec<&str> = names.iter().map(String::as_str).collect();
+
+        errors.push(super::selection::unknown_type_error_on(
+            name,
+            Some((definition.type_line, definition.type_column)),
+            &refs,
+        ));
+    }
+
+    errors
+}
+
+pub(crate) fn variable_use_errors(request: &ExecutionRequest) -> Vec<GraphQlError> {
     let Some(document) = request.document.as_ref() else {
         return Vec::new();
     };
@@ -1040,7 +1092,7 @@ impl<'a> Parser<'a> {
             let name = self.read_name()?;
 
             self.expect_byte(b':')?;
-            let type_ref = self.parse_type()?;
+            let (type_ref, type_at) = self.parse_type()?;
 
             self.skip_directives()?;
 
@@ -1053,6 +1105,7 @@ impl<'a> Parser<'a> {
             }
 
             let (line, column) = self.line_column(start);
+            let (type_line, type_column) = self.line_column(type_at);
 
             scope
                 .variables
@@ -1062,22 +1115,27 @@ impl<'a> Parser<'a> {
                 used: false,
                 name,
                 type_ref,
+                type_line,
+                type_column,
                 line,
                 column,
             });
         }
     }
 
-    fn parse_type(&mut self) -> Result<String, GraphQlError> {
+    fn parse_type(&mut self) -> Result<(String, usize), GraphQlError> {
         self.skip_insignificant();
 
+        let at;
         let mut rendered = if self.peek_byte() == Some(b'[') {
             self.advance();
-            let inner = self.parse_type()?;
+            let (inner, inner_at) = self.parse_type()?;
             self.expect_byte(b']')?;
 
+            at = inner_at;
             format!("[{inner}]")
         } else {
+            at = self.position;
             self.read_name()?
         };
 
@@ -1086,7 +1144,7 @@ impl<'a> Parser<'a> {
             rendered.push('!');
         }
 
-        Ok(rendered)
+        Ok((rendered, at))
     }
 
     fn skip_directives(&mut self) -> Result<(), GraphQlError> {
@@ -2283,6 +2341,44 @@ mod tests {
                 .map(|error| error.message.as_str())
                 .collect::<Vec<_>>(),
             ["Variable \"$b\" is never used."]
+        );
+    }
+
+    #[test]
+    fn an_undeclared_variable_type_is_named_before_the_unused_variable() {
+        let request = request("query Q($x: DefinitelyNotAType123!) { __typename }", json!({}));
+
+        let VariableRules::Validation(errors) = variable_rules(&request) else {
+            panic!("a variable whose type is not declared is a validation failure")
+        };
+
+        assert_eq!(
+            errors
+                .iter()
+                .map(|error| error.message.as_str())
+                .collect::<Vec<_>>(),
+            [
+                "Unknown type \"DefinitelyNotAType123\".",
+                "Variable \"$x\" is never used in operation \"Q\".",
+            ]
+        );
+        assert_eq!(
+            error_locations(&errors[0]),
+            vec![(1, "query Q($x: ".chars().count() + 1)]
+        );
+    }
+
+    #[test]
+    fn the_metadata_plane_still_declares_the_input_type_its_own_root_takes() {
+        let request = request(
+            "query RP($targets: [RecordTargetInput!]!) { recordPermissions(targets: $targets) { objectMetadataId } }",
+            json!({ "targets": [] }),
+        );
+
+        assert!(
+            matches!(variable_rules(&request), VariableRules::Valid),
+            "the metadata plane declares RecordTargetInput, so a type diagnostic here would re-open \
+             the closed metadata legs"
         );
     }
 
