@@ -17167,8 +17167,8 @@ mod tests {
     /// instrument reads a live server, so nothing but this pin keeps the authored lists in
     /// declaration order between measurements. Only name-set comparable types are checked - a set
     /// divergence is a different tier's row. Measured on this tree: 184 object + 98 input
-    /// comparable lists, all in the reference's order, 240 of them non-alphabetical, so reverting
-    /// any reordered list to the old alphabetical default turns this red.
+    /// comparable lists from the halves, all in the reference's order, 240 of them non-alphabetical,
+    /// so reverting any reordered list to the old alphabetical default turns this red.
     #[test]
     fn the_metadata_registry_publishes_field_lists_in_the_reference_declaration_order() {
         let capture: Value = serde_json::from_str(include_str!(
@@ -17178,6 +17178,23 @@ mod tests {
         let types = capture["types"]
             .as_object()
             .expect("capture has a types map");
+        // The halves carry the 480 names shared at capture time. The shape capture adds the types the
+        // port registered after that window (Webhook, PermissionFlag, EnqueuedJob and the rest of
+        // the CC-19..CC-22 family), so their lists are under the same obligation.
+        let shapes: Value = serde_json::from_str(include_str!(
+            "../../../../../parity/metadata-missing-types/ref-type-shapes.json"
+        ))
+        .expect("the reference type-shape capture parses");
+        let shapes = shapes["types"]
+            .as_object()
+            .expect("type-shape capture has a types map");
+        let mut universe: std::collections::HashMap<&str, &Value> = types
+            .iter()
+            .map(|(name, entry)| (name.as_str(), entry))
+            .collect();
+        for (name, entry) in shapes {
+            universe.entry(name.as_str()).or_insert(entry);
+        }
 
         fn member_names<'a>(entry: &'a Value, key: &str) -> Vec<&'a str> {
             entry[key].as_array().map_or_else(Vec::new, |rows| {
@@ -17194,7 +17211,7 @@ mod tests {
         let mut input_comparable = 0usize;
         let mut order_witnesses = 0usize;
         for (name, fields, _) in TYPE_REGISTRY {
-            let Some(entry) = types.get(*name) else {
+            let Some(entry) = universe.get(*name) else {
                 continue;
             };
             let wanted = member_names(entry, "fields");
@@ -17219,7 +17236,7 @@ mod tests {
             }
         }
         for (name, specs) in INPUT_TYPES {
-            let Some(entry) = types.get(*name) else {
+            let Some(entry) = universe.get(*name) else {
                 continue;
             };
             let wanted = member_names(entry, "inputFields");
@@ -17241,6 +17258,30 @@ mod tests {
             if served != alphabetical {
                 order_witnesses += 1;
             }
+        }
+
+        // McpServerTool is in neither capture: the reference half was walked over the 480 names
+        // shared before the port registered the type, and the shape capture lists the eleven CC-19..
+        // CC-22 types without it. CC-2 measured its declaration order live off the reference's
+        // /metadata, and `the_metadata_plane_declares_mcp_server_tool_the_way_the_reference_does`
+        // pins the served frame, so the authored list is pinned here as well.
+        const SUPPLEMENTAL_ORDER: &[(&str, &[&str])] = &[(
+            "McpServerTool",
+            &["name", "description", "inputSchema", "annotations"],
+        )];
+        for (name, order) in SUPPLEMENTAL_ORDER {
+            let (fields, _) = registry(name).expect("type is tabled");
+            assert_eq!(
+                fields, *order,
+                "{name}.fields must publish the order CC-2 measured on the reference"
+            );
+            let mut alphabetical = fields.to_vec();
+            alphabetical.sort_unstable();
+            assert_ne!(
+                fields,
+                alphabetical.as_slice(),
+                "{name}.fields must not be the alphabetical default"
+            );
         }
 
         assert!(
