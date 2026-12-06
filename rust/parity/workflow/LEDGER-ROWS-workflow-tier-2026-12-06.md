@@ -412,3 +412,54 @@ shipped reference bundle — so it is measurable by artifact, no reference write
     `STATUS-2026-12-05.md`, which was written before it was measured that the deletion came from a revert of
     this lane's own fold.
 - Re-measured after those changes: the merge-tree rc and the ledger checker stamps are in the next section.
+
+## Stamps for this round, and what the five remaining open WF rows still need
+
+Measured on `feature/workflow-tier` head `c07e542d` (pushed, `git ls-remote origin feature/workflow-tier`
+agrees), against `origin/main` read at the same moment:
+
+- `git merge-tree --write-tree origin/main HEAD` wrote tree `820f0e33cec58f21ee6c4d29478755670bce0b41` and
+  printed no `CONFLICT` section — foldable as-is, nothing in these commits touches a path another lane owns.
+- `python3 <main-repo>/rust/tools/check-ledger-grammar.py rust/parity/workflow/LEDGER-ROWS-workflow-tier-2026-12-06.md <main's rust/UI_PARITY.md>`
+  reads `rows=10 bad_state=0 bad_cells=0` for this file and `dups=0[]`. The published ledger itself reads
+  `inside_rows=355 bad_state=6 dups=6[CC-4 CC-5 CC-6 CC-7 CC-8 CC-9]` — the CC-4..9 duplicate pair is the
+  census/front-ui collision the coordinator already named, not a row from this file.
+- WF-17 verdict, from the artifact and not from prose: `COMPARED=463 AGREE=425 DIVERGENT=38 CHECKS=796
+  UNSCORED=0`, `byGroup` zero for all eight template/format groups and for the `TEXT`/`ARRAY`/`BOOLEAN`
+  sweeps, `mechanisms` = 26 `nothing-resolves-to-null` + 8 `operand-accepted-by-port-only` + 2
+  `undefined-in-answer` + 2 `operand-supported-by-reference-only`.
+- The two cargo pins in `workflow/filter.rs` are `rustfmt --edition 2021 --check` clean (`FMT_RC=0`,
+  `+150/−0`, so no cited anchor in that file shifted) and their assertions were replayed offline against the
+  tracked artifacts: 376 checks with zero differing answers, and a tampered artifact bites on each of
+  `replaced`, `malformed`, `formatted` — that replay is what caught the first version of the helper treating
+  a bare scalar answer as absent, which had made the `replaced` leg blind. **Their `cargo test` run is
+  unproven**: `HARNESS=2 GATE=2` at commit time, so no build leg was started in this window. The first gate
+  that compiles `workflow::filter` is the measurement of the pins, and a red there is a verdict on them.
+
+Blocked until a build window (a harness leg is live now, so nothing here can be compiled or served):
+
+- **WF-6** (port 110 enums / 0 labels vs reference 112 / 112) — needs a port server booted against
+  `nudge_ui_parity` on this lane's assigned port and a `__schema.type` walk **with the `enumValues` depth
+  the reference artifact used**. The gap the row names is resolver depth on the aggregate path, so a
+  presence-only re-count would answer nothing: capture `{ name enumValues { name description } }` per type
+  name, then diff the label sets, and re-run the reference half under a freshly minted token
+  (`mint-reference-token.py /tmp/nudge-ref-creds.json /tmp/ref-token-workflow.json`) because the shared one
+  is ~30 minutes old and a dead token writes a well-formed empty artifact over the intact reference half.
+- **WF-8** (605/603 vs 620/618 type-name totals) — same boot; the row is a denominator dispute, so the
+  answer is which plane's aggregate the census counted. Record both totals per side from the SAME query and
+  label the residue `CEILING` if the port's aggregate cannot reach the reference's `__Schema.types` length.
+- **WF-10** (`WorkflowStepStatus` answers a null `__type` on both sides) — this one is nearly closed: equal
+  nulls mean neither plane exposes it as a named type, so the divergence is a naming/plane question. Needs
+  the step-status carrier read from the run artifact already in `rust/parity/workflow/run-status`-shaped
+  captures plus one introspection probe per side; the port half is `workflow/run.rs` status mapping.
+- **WF-13** (7 == 7 skill roots, artifacts carry no side/plane field) — the measurement already agrees; what
+  is missing is a `side` field on the census artifacts, which lives in `emit-workflow-rows.py` (census lane's
+  file, not this lane's). The fix is that emitter stamping `side`/`plane` on each probe it scores, not a new
+  capture; hand it to the census lane rather than editing another region's instrument.
+- **WF-15** (settings probes negative, unattributed) — needs the negative answers attributed: is the probe
+  negative because the route is absent, because the token was dead, or because the workspace lacks the
+  section? Only the second is answerable from the artifact (compare `elCount`/row counts against a probe
+  taken with a freshly minted token); the first and third need a reference read on `/settings/*`, which the
+  front-ui lane already measured for `/settings/workflows` and `/settings/ai-templates` (CC-14/CC-15), so the
+  attribution may already exist in their file and only needs pointing at.
+
