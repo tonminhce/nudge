@@ -1270,4 +1270,155 @@ mod tests {
             "a step root that never produced a result must not resolve"
         );
     }
+
+    /// The WF-17 leg was measured by executing both planes on one input matrix; these pins read that
+    /// artifact so the agreement cannot rot into a source-read claim again.
+    fn wf17_artifact(name: &str) -> Value {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../parity/workflow/handlebars")
+            .join(name);
+        let text = std::fs::read_to_string(&path).unwrap_or_else(|error| {
+            panic!(
+                "{} must be tracked for the WF-17 pins: {error}",
+                path.display()
+            )
+        });
+        serde_json::from_str(&text)
+            .unwrap_or_else(|error| panic!("{} is not valid JSON: {error}", path.display()))
+    }
+
+    /// One answer in the same shape the differ uses, so a Rust-side re-read cannot disagree with the
+    /// published verdict: an absent `fallback` key is `null`, a throw is compared on the fact of it, and
+    /// a field the artifact emits as a bare scalar (`replaced`, `isVariableReference`) is its own answer.
+    fn wf17_answer(row: &Value, field: &str) -> Value {
+        let Some(payload) = row.get(field) else {
+            return json!({ "state": "absent" });
+        };
+        match payload.get("state").and_then(Value::as_str) {
+            Some("error") => json!({ "state": "error" }),
+            Some("json") => {
+                let mut value = payload.get("value").cloned().unwrap_or(Value::Null);
+                if let Some(object) = value.as_object_mut() {
+                    if matches!(field, "parse" | "roundtrip" | "reparsed") {
+                        object.entry("fallback").or_insert(Value::Null);
+                    }
+                }
+                json!({ "state": "json", "value": value })
+            }
+            _ => payload.clone(),
+        }
+    }
+
+    #[test]
+    fn the_template_variable_family_still_agrees_with_the_reference_bundle() {
+        let reference = wf17_artifact("template-family.ref-2026-12-06.json");
+        let port = wf17_artifact("template-family.port-2026-12-06.json");
+        let fields = [
+            "parse",
+            "format",
+            "roundtrip",
+            "replaced",
+            "malformed",
+            "matches",
+            "isVariableReference",
+        ];
+
+        let mut compared = 0_usize;
+        let mut differing = Vec::new();
+        for side in ["templateRows", "formatRows"] {
+            let fields = if side == "templateRows" {
+                fields.as_slice()
+            } else {
+                ["formatted", "reparsed"].as_slice()
+            };
+            let port_rows = port[side]
+                .as_array()
+                .unwrap_or_else(|| panic!("the port artifact carries no {side} array"));
+            for case in reference[side]
+                .as_array()
+                .unwrap_or_else(|| panic!("the reference artifact carries no {side} array"))
+            {
+                let id = case["id"].as_str().unwrap_or_default().to_string();
+                let port_row = port_rows
+                    .iter()
+                    .find(|row| row.get("id").and_then(Value::as_str) == Some(id.as_str()))
+                    .unwrap_or_else(|| panic!("{id} is missing from the port artifact"));
+                for &field in fields {
+                    compared += 1;
+                    if wf17_answer(case, field) != wf17_answer(port_row, field) {
+                        differing.push(format!("{id}.{field}"));
+                    }
+                }
+            }
+        }
+
+        assert!(
+            compared >= 350,
+            "the template family must stay wide enough to prove the syntax, saw {compared} checks"
+        );
+        assert!(
+            differing.is_empty(),
+            "the port's template-variable handling diverged from the reference bundle at {differing:?}"
+        );
+        println!("WF17_TEMPLATE_CHECKS={compared} DIVERGENT=0");
+    }
+
+    #[test]
+    fn the_step_filter_sweep_divergences_stay_inside_the_ledgered_mechanisms() {
+        let verdict = wf17_artifact("template-family.verdict-2026-12-06.json");
+        let allowed = [
+            "nothing-resolves-to-null",
+            "undefined-in-answer",
+            "operand-accepted-by-port-only",
+            "operand-supported-by-reference-only",
+        ];
+
+        let mechanisms = verdict["mechanisms"]
+            .as_object()
+            .expect("the verdict artifact names its mechanisms");
+        for (name, bucket) in mechanisms {
+            assert!(
+                allowed.iter().any(|known| known.as_str() == name.as_str()),
+                "the sweep found an unledgered divergence family {name} ({bucket}), so a WF row is \
+                 missing or the artifact was hand-edited"
+            );
+        }
+
+        let groups = verdict["byGroup"]
+            .as_object()
+            .expect("the verdict artifact buckets its cases by group");
+        for (group, bucket) in groups {
+            if group.starts_with("template:") || group == "format" {
+                assert_eq!(
+                    bucket["divergent"].as_i64(),
+                    Some(0),
+                    "WF-23 claims the {group} group is measured equal, the artifact now reads {bucket}"
+                );
+            }
+        }
+
+        for type_name in ["TEXT", "ARRAY", "BOOLEAN"] {
+            for row in verdict["divergences"]
+                .as_array()
+                .expect("the verdict artifact lists its divergences")
+            {
+                let id = row["id"].as_str().unwrap_or_default();
+                if id
+                    .strip_prefix("S-")
+                    .is_some_and(|rest| rest.split('-').next() == Some(type_name))
+                {
+                    panic!(
+                        "{id} diverged: WF-27 closes the operand contract for {type_name} on all 60 \
+                         sweep legs, so a new divergence there is a regression, not a known family"
+                    );
+                }
+            }
+        }
+
+        println!(
+            "WF17_MECHANISMS={} DIVERGENT={}",
+            mechanisms.len(),
+            verdict["counts"]["divergent"].as_i64().unwrap_or(-1)
+        );
+    }
 }
