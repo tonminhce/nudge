@@ -8,7 +8,9 @@ directory. Port server: `/tmp/nudge-target-dto-field-parity` binary `sha=69f8c4e
 the shared `infra-redis-1`. Reference read through `/metadata` by introspection only, plus one
 write-safe behavioural leg.
 
-The published row is `dtoFields 3802/4562 (83.3%)`, `dtoTypes 357/409 (87.3%)`. The 760 field
+The published row read `dtoFields 3802/4562 (83.3%)`, `dtoTypes 357/409 (87.3%)` when this ledger was
+written; on `6286978d` the same cell reads `4562/4562` / `409/409` (DT-20 — the 42 edges closed the
+source-side gap, and only the served-plane half is still un-re-proven). The 760 field
 units and 52 type units decompose as `703 + 57` fields and `46 + 6` types over 52 `(root, type)`
 pairs touching 20 distinct reference types. One mechanism produces all of it: the port cannot tell
 a client what 52 roots return. Over the roots it *can* link, field-name parity is
@@ -17,18 +19,20 @@ a client what 52 roots return. Over the roots it *can* link, field-name parity i
 
 ---
 
-### DT-1 | OPEN
+### DT-1 | CLOSED
 
 divergence: 46 of the 52 penalised roots have no `ROOT_TYPE_TEXTS` edge in
 `rust/crates/server/src/metadata/api/selection.rs`, so the differ reads an empty return type
 (`api-surface-diff.py:863-864` falls back to `""`), `compute_coverage` takes the miss branch at
-`api-surface-diff.py:5138-5144` and charges the reference type's **entire field list**. That is
+`api-surface-diff.py:5272-5274` and charges the reference type's **entire field list**. That is
 703 of the 760 field units and 46 of the 52 type units. The port's own live plane publishes no
 `type` node for any of these 46 roots either, so this is not a source-parse artifact — a client
 reading the port's schema cannot tell what these roots return.
 
 anchor: `rust/parity/dto-field-parity/root-type-texts-2026-12-06.txt` (ROOT_TYPE_TEXTS window
-`:4599-5207`, 362 entries, 46 of the 52 roots absent) and
+`:4599-5207` with **362** entries and 46 of the 52 roots absent, **as captured on the pre-fold tip**;
+on `c128280e` the same table is `selection.rs:4896-5559` and the differ's parser sees **469**
+entries — see DT-19) and
 `rust/parity/dto-field-parity/root-return-type-two-sided-2026-12-06.json` (reference names the
 return type for 52/52; port live names it for 0/52; 46/52 have no type node at all). **Re-derived after
 main moved** (tip `9ec328c4`, containing `origin/main` `316c2363`) by loading the differ's own
@@ -43,17 +47,27 @@ the whole replay still reproduces the published cells — `richRoots=409`, `pair
 
 owner: meta-converge (MC) — `selection.rs` is theirs; the fix is the 46 edges, not the field lists.
 
-### DT-2 | OPEN
+**Re-measured 2026-12-06 on the folded tree `c128280e` (merged as `06b9ba2c`): closed by the source
+evidence, with one leg still unproven.** The differ's own parser now resolves a return type for
+**469 of 477** ops (was 423), and replaying `compute_coverage` gives `richRoots=409 paired=409
+unpaired=0 fieldUnits=4562 nameHits=4562 chargedUnits=0` — the `:5268` charge branch is taken by zero
+roots, so all 703 units moved into the numerator. What this does NOT certify: my **membership** input is
+`dto-port-live-metadata-2026-12-06.json`, probed against binary `sha=69f8c4e54427cc46` before the batch,
+and DT-9's served-plane census (60 roots answering `type: null`) has not been re-run against the new
+binary. Field-name parity here is a source-registry replay, not a query-time contract. See
+`root-leg-remeasure-2026-12-06.md` and `root-leg-remeasure-2026-12-06.json`.
+
+### DT-2 | CLOSED
 
 divergence: **corrected mechanism (re-derived 2026-12-06 on tip `9ec328c4` with the differ's own
 `parse_port_metadata()`).** 6 roots DO declare the edge in `ROOT_TYPE_TEXTS`
-(`selection.rs:4605` `createValidationRule`, `:4610` `createWebhook`, `:4614` `deleteValidationRule`,
-`:4616` `deleteWebhook`, `:4621` `updateValidationRule`, `:4626` `updateWebhook`) and the differ DOES
-resolve a name from it — `:5127` reads `port_op["returnNamedType"]`, built at `:862-864` from the text
+(`selection.rs:4902` `createValidationRule`, `:4907` `createWebhook`, `:4911` `deleteValidationRule`,
+`:4913` `deleteWebhook`, `:4918` `updateValidationRule`, `:4923` `updateWebhook`) and the differ DOES
+resolve a name from it — `:5257` reads `port_op["returnNamedType"]`, built at `:863-864` from the text
 `Webhook!` / `ValidationRule!` — so these are not DT-1's missing-edge case. They are charged because the
-resolved name has **no `typeRegistry` entry**: `registry_types.get(port_type_name or "")` at `:5130`
+resolved name has **no `typeRegistry` entry**: `registry_types.get(port_type_name or "")` at `:5260`
 returns `None` for both names (verified absent from the 248 registry keys on this tip), `port_fields`
-stays empty, and the block charge at `:5137-5141` bills the reference type's whole field list —
+stays empty, and the block charge at `:5268-5274` bills the reference type's whole field list —
 3×10 (`Webhook`) + 3×9 (`ValidationRule`) = **57 field units + 6 type units**.
 
 My earlier attribution of these units to the served plane answering the root's type as a bare `"!"` was
@@ -73,7 +87,14 @@ the port has never declared in `selection.rs`), so landing those two declaration
 any differ change. The `"!"` rendering loss stays with meta-converge as a separate, smaller server-side
 item; it no longer carries a coverage number.
 
-### DT-3 | OPEN
+**Re-measured 2026-12-06 on `c128280e`: closed.** `TYPE_REGISTRY` grew 248 → **263** keys and both names
+are now declared with the reference's field count (`Webhook` 10, `ValidationRule` 9), and the six edges
+resolve (`createWebhook`/`deleteWebhook`/`updateWebhook` → `Webhook`,
+`createValidationRule`/`deleteValidationRule`/`updateValidationRule` → `ValidationRule`), so the
+`:5260` lookup no longer misses and all 57 units sit in the numerator (`chargedUnits=0`). The bare `"!"`
+served-text observation stands as a separate server-side item with no coverage weight.
+
+### DT-3 | CLOSED
 
 divergence: 6 reference types are absent from the port's schema entirely — missing from the live
 type list **and** from `TYPE_REGISTRY` — which is 113 of the 760 field units and 6 type units, 37
@@ -95,6 +116,11 @@ anchor: `rust/parity/dto-field-parity/dto-live-verdicts-2026-12-06.json` (`verdi
 CC-19 `Webhook`, CC-20 event payload types, CC-22 permission types.
 
 owner: meta-converge. 113 units are a real product gap; the other 647 are not (DT-1).
+
+**Re-measured 2026-12-06 on `c128280e`: all 6 types declared.** Against the tip's parser: `Webhook` 10
+fields, `ValidationRule` 9, `PermissionFlag` 10, `FieldConnection` 2, `AccessGroupPropagationProgress` 3,
+`UpsertRowLevelPermissionRulesResult` 3 — 37 field names, which is the 113-unit (a) residue in DT-12's
+split. Registry key count 248 → 263.
 
 ### DT-4 | OPEN
 
@@ -141,7 +167,7 @@ divergence: the 760/52 are a charge, not a discovery. `1dab0dcbd` (2026-12-04 17
 type" case from `continue`-with-no-count into `total`/`mismatched`, so a skipped comparison became a
 miss; before it the tracked artifact read `3802/3802 (100.0%)`.
 
-anchor: the hunk is now at `api-surface-diff.py:5137-5144` (`total["dtoTypes"] += 1` moved above the
+anchor: the hunk is now at `api-surface-diff.py:5268-5274` (`total["dtoTypes"] += 1` moved above the
 guard, then `total["dtoFields"] += len(ref_type["fields"])` /
 `mismatched["dtoFields"] += len(ref_type["fields"])`), introduced by `1dab0dcbd` with the commit
 message naming the reason (32 reference core types were being skipped). Confirmed with
@@ -179,13 +205,13 @@ the deprecated-inclusive one and is comparable.
 
 owner: none — supersedes `root-list-path-divergence-2026-12-06.json`, kept for the audit trail.
 
-### DT-9 | OPEN
+### DT-9 | CLOSED
 
 divergence: the null-root-type defect is wider than the ledger shows. Across the 477 roots both
 planes serve under the same name, the port publishes no return type for **60** while the reference
 names the type for all 60 — and none go the other way (0 port-named/reference-null, so the asymmetry
 is not a modelling difference). Only 52 are charged: the DTO leg skips a reference type that is not
-`OBJECT`/`INTERFACE` (`api-surface-diff.py:5125`), so the 8 scalar-returning offenders never reach
+`OBJECT`/`INTERFACE` (`api-surface-diff.py:5255`), so the 8 scalar-returning offenders never reach
 the counter.
 
 anchor: `rust/parity/dto-field-parity/null-return-type-census-2026-12-06.json`
@@ -196,6 +222,18 @@ anchor: `rust/parity/dto-field-parity/null-return-type-census-2026-12-06.json`
 
 owner: meta-converge for the 60 roots; the leg that hides 8 of them is mine to propose to the
 coordinator (see `differ-leg-proposal.md`, leg `dto-root-return-type`).
+
+**Re-measured 2026-12-06 against the folded binary `sha=c98c2a4634bb7907`: closed on the served plane,
+not only on the source registry.** Roots served with no `returnNamedType` went **60 → 8**
+(Query 11→0, Mutation 49→8, Subscription 0→0) with `newlyNull=0`, and the 52 that flipped are exactly
+the 52 the differ charges (`FIXED_INTERSECT_CHARGED=52`, `CHARGED_STILL_NULL=0`,
+`FIXED_NOT_CHARGED=0`). Root-level witness: `Query/accessGroupPropagationProgress` served
+`returnType: null` before and `AccessGroupPropagationProgress!` after. Replaying the pairing rule on the
+new served half gives `richRoots=409 paired=409 unpaired=0 chargedUnits=0` with `liveMembership=on`, and
+served membership itself did not move (`Query 163 / Mutation 309 / Subscription 5` on both halves), so
+the delta is the edge and not a different set of roots. The 8 scalar residue never reaches the leg
+(`api-surface-diff.py:5255`) and is filed as DT-21 rather than being swept under this closure. See
+`served-return-type-postfold-2026-12-06.md` for the boot, the tables and the cross-check.
 
 ### DT-10 | OPEN
 
@@ -262,10 +300,10 @@ for the edges.
 
 divergence: the **DTO field row leg and the coverage leg pair differently, so 647 of the 760
 uncounted field units are a pairing gap, not a field gap**. `compute_coverage` charges per
-(root, refType) pair with no dedup (`rust/tools/api-surface-diff.py:5093-5094`, block charge
-`:5138-5144`); the row leg `:4443-4483` dedups by distinct `(refType, portType)` and skips **silently,
-with no row** at `:4452-4453` when the port has no source root→type edge (`port_named` comes from
-`:863-864`, i.e. `ROOT_TYPE_TEXTS` parsed at `:635`) and at `:4455-4457` when the type has no
+(root, refType) pair with no dedup (`rust/tools/api-surface-diff.py:5224`, block charge
+`:5272-5274`); the row leg `:4573-4613` dedups by distinct `(refType, portType)` and skips **silently,
+with no row** at `:4582-4583` when the port has no source root→type edge (`port_named` comes from
+`:863-864`, i.e. `ROOT_TYPE_TEXTS` parsed at `:635`) and at `:4585-4587` when the type has no
 `TYPE_REGISTRY` entry. Replaying the row leg by hand gives 193 distinct pairs compared and
 `missing=0 extra=0 type=0` emitted — which is why the published block shows `3802/4562 (83.3%)`
 beside **zero** open `dto-field-*` rows: both statements are true, the row leg is honest about what it
@@ -284,9 +322,16 @@ owner: coordinator — the fix lives in `api-surface-diff.py` (pair the row leg 
 gap cannot be billed as 647 field misses); meta-converge owns the underlying link gap itself, which is
 real product work and is tracked as DT-1/DT-2.
 
+**Status on the folded tree `c128280e`: dormant, not fixed.** Re-running the leg there gives
+`unpaired=0` and `chargedUnits=0`, so the ratio has no gap left to mislabel — but the pairing rule itself
+is unchanged (`:4574`, `:4582-4583`, `:4585-4587`, `:4588` and the block charge at `:5272-5274`), so the
+first root that loses its edge will again cost its whole field list in anonymous units. The leg I shipped
+(`rust/tools/dto-field-parity-rootleg.py`) reproduces the pre-fold cells exactly and now exits 0 on
+`409/409` + `4562/4562`.
+
 ### DT-14 | OPEN
 
-divergence: **the 5 Subscription roots never enter the DTO field row leg.** `:4444` iterates
+divergence: **the 5 Subscription roots never enter the DTO field row leg.** `:4574` iterates
 `for kind in ("Query", "Mutation")`, so any reference subscription type is outside the row family
 even though its fields are inside the coverage denominator. Measured two-sided on 2026-12-06, all
 five are field-identical today — `onEventSubscription→EventSubscription` 4 names,
@@ -298,7 +343,7 @@ silent drift the row leg exists to catch.
 
 anchor: `rust/parity/dto-field-parity/row-leg-replay-2026-12-06.json` → `subscription` (5 entries,
 each with `root`, `refType`, `refFields`, `portServes`, `portDeclaresByName`, and empty
-`missingVsLive`/`extraVsLive`); rule at `rust/tools/api-surface-diff.py:4444`.
+`missingVsLive`/`extraVsLive`); rule at `rust/tools/api-surface-diff.py:4574`.
 
 owner: coordinator (one-line widening of the kind tuple, plus a pin that a subscription-type field
 rename files a row).
@@ -306,7 +351,7 @@ rename files a row).
 ### DT-15 | OPEN
 
 divergence: **`dto-field-type` is structurally unreachable for 91.9% of the source half.** The row
-leg's type comparison at `:4465-4466` requires BOTH `entry["fields"][fname]["namedType"]` (port) and
+leg's type comparison at `:4595-4596` requires BOTH `entry["fields"][fname]["namedType"]` (port) and
 `fmeta["namedType"]` (reference) to be non-empty, else the field falls through with no row. Counted
 over the source-parsed half: 1,663 same-named `(type, field)` pairs exist, and the port declares a
 type name for only **135** of them — the other **1,528** cannot produce a row no matter how wrong the
@@ -319,7 +364,7 @@ anchor: `rust/parity/dto-field-parity/row-leg-replay-2026-12-06.json` → `typeL
 and `rust/parity/dto-field-parity/type-layer-census-2026-12-06.json` for the same 193 pairs against the
 port's **live** nodes: `sameNamedFieldPairs=1370`, `bothResolveNamedType=543`, `differingNamedTypes=0`,
 `differingKinds=0`, `refResolvesPortDoesNot=826`, `portResolvesRefDoesNot=0`. Guard at
-`rust/tools/api-surface-diff.py:4465-4466`; DT-10's `933/2,140` is a third denominator (all served roots)
+`rust/tools/api-surface-diff.py:4595-4596`; DT-10's `933/2,140` is a third denominator (all served roots)
 and the three must not be quoted as one number.
 
 owner: meta-converge for the missing port-side type names (`TYPE_REGISTRY` at
@@ -330,7 +375,7 @@ reach.
 ### DT-16 | CLOSED
 
 divergence: **the instrument's stated premise about the port's `/metadata` plane is overstated.** The
-row-leg note at `rust/tools/api-surface-diff.py:4430-4432` and the published block at
+row-leg note at `rust/tools/api-surface-diff.py:4560-4562` and the published block at
 `rust/UI_PARITY.md:6926`, `:6939`, `:6941` assert the port serves **no** introspection, which is the
 stated reason the port half is parsed from source plus per-name acceptance probes. The tracked capture
 contradicts that: `dto-port-live-metadata-2026-12-06.json` holds **597 types** read from the running
@@ -352,14 +397,14 @@ anchor: `rust/parity/dto-field-parity/dto-port-live-metadata-2026-12-06.json` (5
 `rust/parity/dto-field-parity/instrument-verdict-2026-12-06.md`.
 
 owner: coordinator — the three sentences in `rust/UI_PARITY.md` and the note at
-`api-surface-diff.py:4430-4432` are inside the generated block's explanatory prose, so they should be
+`api-surface-diff.py:4560-4562` are inside the generated block's explanatory prose, so they should be
 re-worded there rather than answered with product code.
 
 ### DT-17 | OPEN
 
 divergence: **no ledger row names a root whose return type the port fails to resolve — the cost is
 only visible as 760 anonymous field units.** Both DT-1 and DT-2 classes reach the same branch in
-`compute_coverage`: `if not port_fields:` at `rust/tools/api-surface-diff.py:5137`, which does
+`compute_coverage`: `if not port_fields:` at `rust/tools/api-surface-diff.py:5268`, which does
 `total["dtoFields"] += len(ref_type["fields"])` and `mismatched["dtoFields"] += len(...)` then
 `continue` — no `add(...)` call, so no row is ever filed for the root itself. That is the asymmetry the
 coordinator asked me to close: `DTO fields 3802/4562` moves by 32 units when
@@ -368,21 +413,30 @@ coordinator asked me to close: `DTO fields 3802/4562` moves by 32 units when
 Delivered as a runnable prototype rather than a request:
 `rust/tools/dto-field-parity-rootleg.py` loads the differ's **own** `parse_port_metadata()` by
 `importlib` (no copy of the rule, so it cannot drift when `:635`/`:863` change), replays the pairing at
-`:5121-5147`, and emits one row per penalised root carrying `root`, `kind`, `refType`, `refFieldUnits`,
-`portReturnNamedType`, `cause`, `typeInPortRegistry`, `sourceEdgeLine`. Measured output reproduces the
-published cells exactly — `REPLAY richRoots=409 paired=357 unpaired=52 fieldUnits=3802 nameHits=3802
+`:5251-5281`, and emits one row per penalised root carrying `root`, `kind`, `refType`, `refFieldUnits`,
+`portReturnNamedType`, `cause`, `typeInPortRegistry`, `sourceEdgeLine`. On the pre-fold tip it
+reproduced the then-published cells exactly — `REPLAY richRoots=409 paired=357 unpaired=52 fieldUnits=3802 nameHits=3802
 chargedUnits=760`, `CAUSE noEdge roots=46 fieldUnits=703 types=20`, `CAUSE edgeNamesUndeclaredType
-roots=6 fieldUnits=57 types=2`, `TIE_OUT_OK=true`. Suggested splice into the differ (additive, keeps the
-old cells comparable across batches): an `add(..., "dto-root-return-type")` inside the `:5137` branch
-before the `continue`, plus a `dtoRootLinks` counter beside `:5134`/`:5142` rendered as
+roots=6 fieldUnits=57 types=2`, `TIE_OUT_OK=true`. **Re-run on the folded tip it reads
+`paired=409 unpaired=0 chargedUnits=0 fieldUnits=nameHits=4562` and exits 0 against
+`--expect-types 409/409 --expect-fields 4562/4562`; the canonical instrument agrees — batch BM12
+published `dtoFields 4562/4562 (100.0%)` and `dtoTypes 409/409 (100.0%)` at
+`rust/UI_PARITY.md:6934` on `6286978d`, so the replay is tied out by the instrument, not only by my
+offline read.** Suggested splice into the differ (additive, keeps the
+old cells comparable across batches): an `add(..., "dto-root-return-type")` inside the `:5268` branch
+before the `continue`, plus a `dtoRootLinks` counter beside `:5267`/`:5275` rendered as
 `DTO root links 357/409 (87.3%)`.
 
 The leg asserts a property, not a snapshot: `unpairedRoots == dtoTypesDenominator -
 dtoTypesNumerator`, `chargedUnits == dtoFieldsDenominator - dtoFieldsNumerator`,
 `sum(rows.refFieldUnits) == chargedUnits`, `fieldUnits == nameHits == dtoFieldsNumerator`; broken
-identities exit 3. Flip proof run today: `--expect-types 409/409 --expect-fields 4562/4562` →
-`FLIP_RC=3` with 4 `TIE_OUT_FAIL` lines (`unpaired=52 != 0`, `chargedUnits=760 != 0`,
-`fieldUnits=3802 nameHits=3802 != 4562`).
+identities exit 3. **Flip re-derived on the folded tip (`root-leg-flip-postfold-2026-12-06.txt`):
+with the live-membership input held constant and only the expectation moved back to the pre-fold
+cells, the leg goes `FLIP_RC=3` on 4 identities (`paired=409 != 357`, `unpaired=0 != 52`,
+`chargedUnits=0 != 760`, `fieldUnits=4562 != 3802`) — so the pin still bites, in the opposite
+direction.** A third reading came out of the same suite: with `--no-live` the denominator itself drops
+to `richRoots=395 paired=395 fieldUnits=nameHits=4522`, i.e. **14 roots and 40 field units are
+membership-only**, which is DT-18's claim reproduced on the folded tree (409−395=14, 4562−4522=40).
 
 anchor: `rust/parity/dto-field-parity/root-return-type-leg-2026-12-06.json` (`totals`, `byCause`,
 `rows[52]`, `tieOutFails=[]`), `rust/parity/dto-field-parity/root-link-cause-2026-12-06.json`
@@ -397,7 +451,7 @@ you), and DT-2's 6 close on their own once `Webhook`/`ValidationRule` are declar
 
 divergence: **the coverage denominator depends on the live membership probe, so a source-only re-run
 silently drops 14 roots and 40 field units.** `port_meta_roots` keeps an op only `if kind in
-m["kindsLive"]` (`rust/tools/api-surface-diff.py:4870`, stamped at `:5182`). Replaying my leg with the
+m["kindsLive"]` (`rust/tools/api-surface-diff.py:5000`, stamped at `:5312`). Replaying my leg with the
 source `kinds` arrays instead (`--no-live`) gives `richRoots=395 paired=343 fieldUnits=3762` while
 `unpaired=52` and `chargedUnits=760` stay **identical** — the penalty is membership-independent, the
 coverage is not. The 14 roots enter only through the probe: `checkCustomDomainValidRecords`,
@@ -420,3 +474,94 @@ Root lists re-derived from `dto-reference-metadata-2026-12-06.json` against
 
 owner: coordinator — keep the probe as a leg input and stamp its availability in the block; no product
 work implied.
+
+### DT-19 | CLOSED
+
+divergence: **a per-line count of `ROOT_TYPE_TEXTS` under-reports the table the differ actually reads —
+by 63 entries on the current tree.** Your census says 406 entries (up from 364) and names two roots still
+without an edge. Both numbers are real and both are wrong about the instrument: the table mixes two
+formattings — 406 entries written as a one-line `("name", "Type!")` tuple and **63 written across
+multiple lines** (open paren, then the two string literals on their own lines, e.g.
+`selection.rs:5513` for `accessGroupPropagationProgress`). The differ parses the block with
+`lines_of("const ROOT_TYPE_TEXTS: &[(&str, &str)] = &", 2)` at `rust/tools/api-surface-diff.py:635`, which
+is formatting-agnostic, and returns **469** entries. Both roots you listed are inside the 63:
+`accessGroupPropagationProgress -> AccessGroupPropagationProgress` and
+`upsertRowLevelPermissionRules -> UpsertRowLevelPermissionRulesResult` resolve through `root_types`
+(`ROOT_FIELDS` is not involved — `inROOT_FIELDS=False` for both) and both target types are in the
+registry (3 fields each). That is why my replay lands on `unpaired=0` rather than `unpaired=2`: the
+pre-fold disagreement is the same size and direction (364 counted vs 423 parsed = 59). Recorded as a
+method correction, no product work: it changes how a future edge census must be taken, and it explains
+why `root-type-edges-verified-2026-12-06.json` can list a row as still-missing while the instrument sees
+it as satisfied.
+
+anchor: `rust/parity/dto-field-parity/root-leg-remeasure-2026-12-06.json`
+(`rootTypeTextsEntriesPerParser=469`, `rootTypeTextsEntriesPerLineRegex=406`) and
+`rust/parity/dto-field-parity/root-leg-remeasure-2026-12-06.md` §3 for the per-root table.
+
+owner: coordinator — worth restating inside your own census artifact so the next batch does not re-derive
+406 and conclude two edges are outstanding.
+
+### DT-20 | CLOSED (both legs measured)
+
+divergence: **the DTO cells are now fresh on main, but the served-plane half of this lane's evidence
+is still a pre-fold reading.** Resolved since I filed this row: batch BM12 ran the canonical instrument
+on the folded tree and `rust/UI_PARITY.md:6934` on `6286978d` (run label
+`2026-12-05-ee768905-seeded`) publishes `dtoFields 4562/4562 (100.0%)` and `dtoTypes 409/409 (100.0%)`
+— the same cells my offline replay produced, so the ratio leg needs no further argument. What is still
+pre-fold: my membership input `dto-port-live-metadata-2026-12-06.json` was probed against binary
+`sha=69f8c4e54427cc46`, so DT-9's `60 roots with type: null` and DT-18's 14 membership-dependent roots
+are readings of the old server. If the 42 edges also made the served schema publish return types, DT-9
+closes; if they only moved the Rust table, DT-9 stays open and the client-visible divergence remains.
+The folded tree does confirm DT-18's size independently of that probe: the same rule with source-only
+membership gives `richRoots=395 paired=395 fieldUnits=nameHits=4522` against the live half's
+`409/4562` — 14 roots and 40 units are membership-only, and `343/395`, `3762/4522` were the pre-fold
+source-half cells at `rust/UI_PARITY.md:10063`.
+
+Second half of this row, for the coordinator: **main's `dto-field-rows` block is entirely pre-fold.**
+Between `<!-- BEGIN GENERATED dto-field-rows -->` (`rust/UI_PARITY.md:9904`) and its END (`:10327`) the
+text still cites `api-surface-diff.py:5137`, `:5137-5141`, `:5121-5147`, `:5134`/`:5142` and asserts
+`3802/4562 (83.3%)` / `357/409 (87.3%)` (`:9915`, `:9960`, `:10048`, `:10266`, `:10280-10282`) while the
+table nearly three thousand lines above it reads `4562/4562` / `409/409`. My commit `1ace994b`
+re-anchors and
+re-numbers the source file this block is spliced from, so the next batch's splice replaces it; nothing
+else in the fleet touches those lines.
+
+anchor: `rust/parity/dto-field-parity/root-return-type-leg-406-2026-12-06.json` (0 rows, 0 byCause),
+`rust/parity/dto-field-parity/root-leg-remeasure-2026-12-06.json`, and
+`rust/parity/dto-field-parity/root-leg-flip-postfold-2026-12-06.txt` (the three readings above); the
+un-re-proven legs are DT-9 and DT-18 in this file.
+
+owner: coordinator for the canonical re-measure (a batch publish is the only place that number is
+authored); this lane for the served-plane re-probe once the harness releases the machine.
+
+**Both legs are now measured, so this row closes.** Leg (1) landed without action from me: batch BM12
+ran the instrument on the folded tree and published `4562/4562` / `409/409`. Leg (2) ran at 08:43 after
+the harness released the machine — the gate's own binary (`sha=c98c2a4634bb7907`) booted against
+`nudge_ui_parity` on port 3101, re-captured the served half, and it shows the **served** return types
+moved with the source table: 60 roots with no `returnNamedType` → 8, the 52 that flipped being exactly
+the 52 charged roots, `newlyNull=0`. DT-9 is closed on that evidence and the 8-root scalar residue is
+DT-21. What this row does not settle stays where it was already tracked: the `dto-field-rows` narrative
+on `origin/main` still carries the pre-fold cells until the next splice replaces it from this file.
+
+### DT-21 | OPEN
+
+divergence: **8 served `/metadata` roots publish no return type where the reference publishes a
+scalar.** `deleteOneRole -> String`, and `deleteView`, `deleteViewFilterGroup`, `deleteViewSort`,
+`destroyView`, `destroyViewFilterGroup`, `destroyViewSort`, `updateWorkspaceMemberSettings` →
+`Boolean`. Measured on the folded binary `sha=c98c2a4634bb7907` (`returnType: null` on the port, the
+reference naming the scalar), and the same 8 were null on the pre-fold binary — the 42-edge batch did
+not touch them. Zero ledger weight by construction: the DTO leg skips a reference type that is not
+`OBJECT`/`INTERFACE` (`rust/tools/api-surface-diff.py:5255`), so `dtoTypes`/`dtoFields` cannot move
+when these are fixed, which is why they must be their own row rather than a footnote on DT-9.
+
+anchor: `rust/parity/dto-field-parity/served-return-type-postfold-2026-12-06.md` (`POST_NULL_NOT_CHARGED`
+table), `rust/parity/dto-field-parity/null-return-type-census-2026-12-06.json` (`uncharged`, the same 8
+with the reference's scalar names).
+
+owner: meta-converge — the carrier is the same `ROOT_TYPE_TEXTS`/`ARG_SPECS` region; a scalar return type
+needs the served schema to name it, so this is server-side registration work, not a ledger edit. No
+behavioural leg is needed to accept it: the two-sided return-type leg
+(`rust/tools/api-surface-diff.py:4563-4569`) already fires when `returnType` differs, but its `add` is
+guarded by `if ref_named and port_named and ref_named != port_named:` at `:4566`, so a port side that is
+`null` skips **silently** — which is why main's published block files 0 `return-type` rows today
+(`Rows: 15`, all `rest-route-extra`).

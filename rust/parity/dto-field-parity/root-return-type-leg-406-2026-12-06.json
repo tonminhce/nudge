@@ -1,0 +1,34 @@
+{
+ "measuredAt": "2026-12-06T08:27:13+0700",
+ "tip": "06b9ba2c",
+ "inputs": {
+  "refArtifact": "rust/parity/dto-field-parity/dto-reference-metadata-2026-12-06.json",
+  "liveArtifact": "rust/parity/dto-field-parity/dto-port-live-metadata-2026-12-06.json",
+  "sourceParser": "rust/tools/api-surface-diff.py::parse_port_metadata"
+ },
+ "expect": {
+  "dtoTypes": "357/409",
+  "dtoFields": "3802/4562"
+ },
+ "totals": {
+  "richRoots": 409,
+  "paired": 409,
+  "fieldUnits": 4562,
+  "nameHits": 4562,
+  "chargedUnits": 0,
+  "unpaired": 0
+ },
+ "parser": {
+  "opsParsed": 477,
+  "registryKeys": 263,
+  "opsWithResolvedName": 469
+ },
+ "byCause": {},
+ "rows": [],
+ "tieOutFails": [
+  "paired=409 != published dtoTypes numerator 357",
+  "unpaired=0 != 52",
+  "chargedUnits=0 != published dtoFields gap 760",
+  "fieldUnits=4562 nameHits=4562 != published dtoFields numerator 3802"
+ ]
+}

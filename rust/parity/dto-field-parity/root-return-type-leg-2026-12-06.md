@@ -26,24 +26,24 @@ all empty. The reference half itself is positive: 722 types, 372 with non-empty 
 DT-2 attributed the 6 roots to the served plane answering the root's type text as a bare `"!"`. That
 observation is real (tracked in `root-return-type-two-sided-2026-12-06.json`) but it is **not what
 charges them**, because the pairing never reads served type text: `compute_coverage` takes the port
-type name from the source-parsed op (`api-surface-diff.py:5127`, built at `:862-864` from
-`ROOT_TYPE_TEXTS` parsed at `:635-639`) and then looks it up in the registry at `:5130`.
+type name from the source-parsed op (`api-surface-diff.py:5257`, built at `:863-864` from
+`ROOT_TYPE_TEXTS` parsed at `:635-639`) and then looks it up in the registry at `:5260`.
 
 Re-derived on the current tip, all 6 are `edgeNamesUndeclaredType`:
 
 | root | type named by the edge | `selection.rs` edge | reference field units |
 | --- | --- | --- | --- |
-| `Mutation/createWebhook` | `Webhook` | `:4610` | 10 |
-| `Mutation/deleteWebhook` | `Webhook` | `:4616` | 10 |
-| `Mutation/updateWebhook` | `Webhook` | `:4626` | 10 |
-| `Mutation/createValidationRule` | `ValidationRule` | `:4605` | 9 |
-| `Mutation/deleteValidationRule` | `ValidationRule` | `:4614` | 9 |
-| `Mutation/updateValidationRule` | `ValidationRule` | `:4621` | 9 |
+| `Mutation/createWebhook` | `Webhook` | `:4907` | 10 |
+| `Mutation/deleteWebhook` | `Webhook` | `:4913` | 10 |
+| `Mutation/updateWebhook` | `Webhook` | `:4923` | 10 |
+| `Mutation/createValidationRule` | `ValidationRule` | `:4902` | 9 |
+| `Mutation/deleteValidationRule` | `ValidationRule` | `:4911` | 9 |
+| `Mutation/updateValidationRule` | `ValidationRule` | `:4918` | 9 |
 
 So the mechanism is one line: **the edge resolves to a name that `typeRegistry` does not contain** —
-`registry_types.get(port_type_name or "")` at `:5130` returns `None` for `Webhook`/`ValidationRule`
+`registry_types.get(port_type_name or "")` at `:5260` returns `None` for `Webhook`/`ValidationRule`
 (verified absent from the 248 keys on this tip), so `port_fields` stays empty and the block charge at
-`:5137-5141` bills the reference type's whole field list. `Webhook` = 10 fields, `ValidationRule` = 9
+`:5268-5274` bills the reference type's whole field list. `Webhook` = 10 fields, `ValidationRule` = 9
 in the tracked reference half → 3×10 + 3×9 = **57**, and 6 type units.
 
 The two classes are therefore the **same product cause** — a type the port has never declared — seen
@@ -73,7 +73,7 @@ kind, root, refType, refFieldUnits, portReturnNamedType, cause, typeInPortRegist
 sourceEdgeLine (selection.rs:LINE of the ROOT_TYPE_TEXTS/ROOT_FIELDS entry, or null)
 ```
 
-Suggested integration in `compute_coverage`, next to the existing block charge (`:5135-5141`) — one new
+Suggested integration in `compute_coverage`, next to the existing block charge (`:5268-5274`) — one new
 row kind so the gap is attributable instead of anonymous:
 
 ```python
@@ -89,7 +89,7 @@ if not port_fields:
 ```
 
 plus one extra denominator so the ratio says what it means: `total["dtoRootLinks"] += 1` next to
-`:5134`, `hit["dtoRootLinks"] += 1` next to `:5142`, rendered as a new cell
+`:5267`, `hit["dtoRootLinks"] += 1` next to `:5275`, rendered as a new cell
 **`DTO root links 357/409 (87.3%)`** — the same split the `dtoTypes` cell already computes, but now
 paired with **52 rows carrying the root name and the `selection.rs` line** instead of 760 anonymous
 field units. Nothing is removed from `dtoFields`, so the change is additive and the old cells stay
@@ -128,7 +128,7 @@ move when the root layer moves.
 `--no-live` (source `kinds` instead of the served-plane probe) reproduces the **penalty** but not the
 **denominator**: `richRoots=395 paired=343 fieldUnits=3762` while `unpaired=52` and `chargedUnits=760`
 stay identical, and it exits 3 on the tie-out. That 14-root / 40-unit difference is the
-`kindsLive` filter (`:5182`, applied at `:4870`) doing real work, and the 14 roots are:
+`kindsLive` filter (`:5312`, applied at `:5000`) doing real work, and the 14 roots are:
 
 `checkCustomDomainValidRecords`, `checkPublicDomainValidRecords` (→`DomainValidRecords`), `checkoutSession`
 (→`BillingSession`), `getAuthTokensFromLoginToken`, `getAuthTokensFromOTP`,
@@ -140,4 +140,4 @@ Subscription roots `eventLogsLive`, `exportRecords`, `logicFunctionLogs`, `onAge
 Two consequences: the leg must keep the live membership input (a source-only variant silently drops 14
 roots, mostly auth — the same files the 15 open `rest | route-extra` rows live in), and the Subscription
 roots only reach the *coverage* denominator through that probe, which is another reason DT-14's row-leg
-hole (`:4444`) is worth closing while the same lines are being edited.
+hole (`:4574`) is worth closing while the same lines are being edited.
