@@ -77,3 +77,21 @@ a (field type, operand) pair the port cannot express reaches `operand_filter` in
 changing it now would be unmeasured. The read-only reference cannot be asked what it does with an absent
 permission row (a write would be needed), which is why this is settled port-side against the pin rather than
 claimed as parity.
+
+## Two corrections found while reading the enforcement path (2026-12-06, 16:1xZ)
+
+1. An unsupported operand does NOT silently admit rows. `compile_predicate` reaches `operand_filter`, and that
+   function rejects the pair with `Err` naming the operand (`rls.rs:1381-1386`), which propagates out through
+   `compile_rules` and `compile_access` to the request. So the third shape - neither "admits" nor "excludes" but
+   "fails the whole read" - is what a bad (field type, operand) combination produces today. Any change there is a
+   behaviour change from error-with-a-message to silent exclusion, and the reference cannot be asked which it
+   does without writing a predicate to it. That belongs in a CEILING with the reason, not a product edit.
+2. The one genuine silent-admit path is the absent permission row: `deny_missing` is false at `rls.rs:164`, and
+   `compile_access` turns a missing `permissions.object(id)` into `Ok(None)` = no filter = every row readable
+   (`rls.rs:364-365`). Flipping it to `true` is not small - every read in the crate shares that call site, so it
+   has to be measured against a harness run, not asserted from the lane.
+
+The field-list premise behind the refused flip document is now two-sided rather than one grep: the reference
+declares nine `ObjectPermission` fields and no `id` (`ref-object-permission-type.txt`, live introspection at
+16:06Z), and the port's registries carry the same nine - seven scalars (`selection.rs:3778-3784`) plus the two
+predicate relations (`selection.rs:3177-3186`). The port's refusal of `id` is therefore parity, not divergence.
