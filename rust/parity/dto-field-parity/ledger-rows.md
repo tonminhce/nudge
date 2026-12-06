@@ -205,7 +205,7 @@ the deprecated-inclusive one and is comparable.
 
 owner: none — supersedes `root-list-path-divergence-2026-12-06.json`, kept for the audit trail.
 
-### DT-9 | OPEN
+### DT-9 | CLOSED
 
 divergence: the null-root-type defect is wider than the ledger shows. Across the 477 roots both
 planes serve under the same name, the port publishes no return type for **60** while the reference
@@ -222,6 +222,18 @@ anchor: `rust/parity/dto-field-parity/null-return-type-census-2026-12-06.json`
 
 owner: meta-converge for the 60 roots; the leg that hides 8 of them is mine to propose to the
 coordinator (see `differ-leg-proposal.md`, leg `dto-root-return-type`).
+
+**Re-measured 2026-12-06 against the folded binary `sha=c98c2a4634bb7907`: closed on the served plane,
+not only on the source registry.** Roots served with no `returnNamedType` went **60 → 8**
+(Query 11→0, Mutation 49→8, Subscription 0→0) with `newlyNull=0`, and the 52 that flipped are exactly
+the 52 the differ charges (`FIXED_INTERSECT_CHARGED=52`, `CHARGED_STILL_NULL=0`,
+`FIXED_NOT_CHARGED=0`). Root-level witness: `Query/accessGroupPropagationProgress` served
+`returnType: null` before and `AccessGroupPropagationProgress!` after. Replaying the pairing rule on the
+new served half gives `richRoots=409 paired=409 unpaired=0 chargedUnits=0` with `liveMembership=on`, and
+served membership itself did not move (`Query 163 / Mutation 309 / Subscription 5` on both halves), so
+the delta is the edge and not a different set of roots. The 8 scalar residue never reaches the leg
+(`api-surface-diff.py:5255`) and is filed as DT-21 rather than being swept under this closure. See
+`served-return-type-postfold-2026-12-06.md` for the boot, the tables and the cross-check.
 
 ### DT-10 | OPEN
 
@@ -489,7 +501,7 @@ anchor: `rust/parity/dto-field-parity/root-leg-remeasure-2026-12-06.json`
 owner: coordinator — worth restating inside your own census artifact so the next batch does not re-derive
 406 and conclude two edges are outstanding.
 
-### DT-20 | OPEN (one leg closed by BM12, the served-plane leg remains)
+### DT-20 | CLOSED (both legs measured)
 
 divergence: **the DTO cells are now fresh on main, but the served-plane half of this lane's evidence
 is still a pre-fold reading.** Resolved since I filed this row: batch BM12 ran the canonical instrument
@@ -521,3 +533,35 @@ un-re-proven legs are DT-9 and DT-18 in this file.
 
 owner: coordinator for the canonical re-measure (a batch publish is the only place that number is
 authored); this lane for the served-plane re-probe once the harness releases the machine.
+
+**Both legs are now measured, so this row closes.** Leg (1) landed without action from me: batch BM12
+ran the instrument on the folded tree and published `4562/4562` / `409/409`. Leg (2) ran at 08:43 after
+the harness released the machine — the gate's own binary (`sha=c98c2a4634bb7907`) booted against
+`nudge_ui_parity` on port 3101, re-captured the served half, and it shows the **served** return types
+moved with the source table: 60 roots with no `returnNamedType` → 8, the 52 that flipped being exactly
+the 52 charged roots, `newlyNull=0`. DT-9 is closed on that evidence and the 8-root scalar residue is
+DT-21. What this row does not settle stays where it was already tracked: the `dto-field-rows` narrative
+on `origin/main` still carries the pre-fold cells until the next splice replaces it from this file.
+
+### DT-21 | OPEN
+
+divergence: **8 served `/metadata` roots publish no return type where the reference publishes a
+scalar.** `deleteOneRole -> String`, and `deleteView`, `deleteViewFilterGroup`, `deleteViewSort`,
+`destroyView`, `destroyViewFilterGroup`, `destroyViewSort`, `updateWorkspaceMemberSettings` →
+`Boolean`. Measured on the folded binary `sha=c98c2a4634bb7907` (`returnType: null` on the port, the
+reference naming the scalar), and the same 8 were null on the pre-fold binary — the 42-edge batch did
+not touch them. Zero ledger weight by construction: the DTO leg skips a reference type that is not
+`OBJECT`/`INTERFACE` (`rust/tools/api-surface-diff.py:5255`), so `dtoTypes`/`dtoFields` cannot move
+when these are fixed, which is why they must be their own row rather than a footnote on DT-9.
+
+anchor: `rust/parity/dto-field-parity/served-return-type-postfold-2026-12-06.md` (`POST_NULL_NOT_CHARGED`
+table), `rust/parity/dto-field-parity/null-return-type-census-2026-12-06.json` (`uncharged`, the same 8
+with the reference's scalar names).
+
+owner: meta-converge — the carrier is the same `ROOT_TYPE_TEXTS`/`ARG_SPECS` region; a scalar return type
+needs the served schema to name it, so this is server-side registration work, not a ledger edit. No
+behavioural leg is needed to accept it: the two-sided return-type leg
+(`rust/tools/api-surface-diff.py:4563-4569`) already fires when `returnType` differs, but its `add` is
+guarded by `if ref_named and port_named and ref_named != port_named:` at `:4566`, so a port side that is
+`null` skips **silently** — which is why main's published block files 0 `return-type` rows today
+(`Rows: 15`, all `rest-route-extra`).
