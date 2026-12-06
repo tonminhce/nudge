@@ -81,11 +81,31 @@ SIDES = (
     ("ref-core", REF, "/graphql", REF_TOKEN, REF),
 )
 
+def entry_count(doc):
+    """`data.recordPermissions` length read from the FULL frame, plus the permission key set.
+
+    The `body=` field below is sliced to 420 chars to keep the tracked file reviewable, and a leg's real answer is
+    100 entries at 199 bytes each. Counting `"objectMetadataId"` inside the slice therefore reports 2 for a frame
+    that served 100, which is a property of the printer and not of either side. This is the independent counter.
+    """
+    try:
+        rows = json.loads(doc.decode("utf8", "replace"))["data"]["recordPermissions"]
+    except Exception:
+        return "", ""
+    if not isinstance(rows, list):
+        return "", ""
+    keys = sorted({k for r in rows if isinstance(r, dict) for k in (r.get("permissions") or {})})
+    return len(rows), ",".join(keys)
+
+
 for label, base, path, key, origin in SIDES:
     token = json.load(open(key))
     for name, variables in LEGS:
         status, doc = ask(base, path, variables, token, origin)
+        n, pkeys = entry_count(doc)
+        stamp = "rcount=%d " % n if n != "" else ""
+        stamp += "pkeys=%s " % pkeys if pkeys else ""
         print(
-            "RAW side=%s leg=%s http=%s bytes=%d body=%s"
-            % (label, name, status, len(doc), doc.decode("utf8", "replace")[:420])
+            "RAW side=%s leg=%s http=%s bytes=%d %sbody=%s"
+            % (label, name, status, len(doc), stamp, doc.decode("utf8", "replace")[:420])
         )

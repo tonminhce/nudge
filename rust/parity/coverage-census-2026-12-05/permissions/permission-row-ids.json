@@ -1,4 +1,11 @@
 {
+  "core-breadth|type-absence-core": 108,
+  "core-breadth|type-absence-metadata": 109,
+  "core-breadth|vartype-in-root-core": 107,
+  "core-breadth|vartype-metadata-input-core": 105,
+  "core-breadth|vartype-metadata-input-metadata": 106,
+  "core-breadth|vartype-nonsense-core": 103,
+  "core-breadth|vartype-nonsense-metadata": 104,
   "legs-record-permissions-contract.txt|at-limit-100|core": 3,
   "legs-record-permissions-contract.txt|at-limit-100|metadata": 2,
   "legs-record-permissions-contract.txt|duplicate-target|core": 5,

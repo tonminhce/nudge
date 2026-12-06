@@ -71,6 +71,9 @@ SUBCODE_RE = re.compile(r'"subCode"\s*:\s*"([A-Z_0-9]+)"')
 CODES_SUMMARY_RE = re.compile(r"codes=\[([^\]]*)\]")
 ERR_N_RE = re.compile(r"\berrors=(\d+)")
 RP_ROWS_RE = re.compile(r"recordPermissions\[(\d+)\]")
+# The contract capture's own entry counter, printed outside the 420-char body slice. See frame_sig.
+RCOUNT_RE = re.compile(r"\brcount=(\d+)")
+PKEYS_RE = re.compile(r"\bpkeys=([A-Za-z,]+)")
 # `msgs=` is the part of a validation frame the ledger actually claims: the reference's SCALAR_FIELD_TYPES
 # rows exist to reproduce a wording, so two sides that both answer 200-with-one-error are NOT in agreement if
 # one says `Did you mean "canRead"?` and the other names a different field.
@@ -114,10 +117,16 @@ def frame_sig(text, http):
                 codes.append(p)
     codes = sorted(set(codes))
     rows = None
+    # An explicit `rcount=` from the capture is the entry count of the whole frame. Prefer it over the body-slice
+    # tally below: that slice is 420 chars long, so counting `"objectMetadataId"` inside it reports 2 for a frame
+    # that served 100 entries, and both sides then look divergent for a reason that lives in the printer.
+    stamped = RCOUNT_RE.search(text or "")
+    if stamped:
+        rows = int(stamped.group(1))
     m = re.search(r'"recordPermissions"\s*:\s*(\[|\{)', text or "")
-    if m:
+    if rows is None and m:
         rows = 0 if m.group(1) == "{" else len(re.findall(r'"objectMetadataId"\s*:', text))
-    else:
+    if rows is None:
         rm = RP_ROWS_RE.search(text or "")
         if rm:
             rows = int(rm.group(1))
@@ -129,7 +138,12 @@ def frame_sig(text, http):
         err_n = max(int(x) for x in en)
     mm = MSGS_RE.findall(text or "")
     words = sorted(set(QUOTED_RE.findall(" ".join(mm)))) if mm else None
-    return {"status": http, "rows": rows, "codes": codes, "errors": err_n, "words": words}
+    # The permission key set of every entry, counted over the whole frame rather than the sliced body. A port
+    # that serves 100 entries while dropping `canSoftDelete` matches status, rows, codes and errors exactly, so
+    # without this the DTO gap would close on the envelope alone.
+    pk = PKEYS_RE.findall(text or "")
+    pkeys = sorted({k for grp in pk for k in grp.split(",") if k}) or None
+    return {"status": http, "rows": rows, "codes": codes, "errors": err_n, "words": words, "pkeys": pkeys}
 
 
 def parse(path):
@@ -245,7 +259,11 @@ def main():
                 return a["words"] == b["words"]
 
             def agrees(a, b):
-                return eq(a, b) and wording(a, b)
+                if a.get("pkeys") is None or b.get("pkeys") is None:
+                    return eq(a, b) and wording(a, b)
+                # A leg with no `data.recordPermissions` list has no key set to compare, and the two sides are
+                # judged by the envelope rules above in that case.
+                return eq(a, b) and wording(a, b) and a["pkeys"] == b["pkeys"]
 
             # A leg is judged on the plane the reference frame was actually taken from. Untagged `ref` lines
             # come from `/metadata` (`capture-record-permissions-contract.py:65`, `capture-record-permissions-raw.py:134`),
@@ -498,6 +516,9 @@ def main():
     # Emitted on EVERY run, live or not: the key set is constant, so the region does not change size when the
     # batch gains or loses a booted port. `--live` only decides whether the answers are real or CEILING.
     rows.extend(live_legs(live))
+    # Offline-safe: it scores a tracked capture, so the region grows by the same rows whether or not a port is
+    # booted, and a batch that loses its port does not silently lose the breadth finding.
+    rows.extend(core_breadth_legs())
 
     for r in rows:
         if r["key"] not in ids:
@@ -900,6 +921,117 @@ def rls_schema_legs():
                             "field-type shape is unjudged",
                     "reference": rref.get("shape") or "not captured",
                     "port": rport.get("shape") or "not captured", "anchor": RLS_SCHEMA_ANCHOR})
+    return out
+
+
+CORE_BREADTH = SRC / "legs-core-validation-breadth.txt"
+# `"message":"..."` inside the printed frame, with the JSON escapes kept so the unescape below is total.
+MSG_BODY_RE = re.compile(r'"message"\s*:\s*"((?:[^"\\]|\\.)*)"')
+
+
+def core_breadth_legs():
+    """The port omits one validation diagnostic the reference reports, on both planes, measured not asserted.
+
+    `legs-record-permissions-contract.txt` shows the reference's core plane answering `recordPermissions` with two
+    GRAPHQL_VALIDATION_FAILED errors where the port answers one, which reads as a count until something names the
+    missing message. This scores `legs-core-validation-breadth.txt` instead: the message SETS per plane, the
+    difference between them stated verbatim, and the two `type-absence` controls that decide whether the gap is a
+    leaked type registration (the type is declared, so there is nothing to report) or validator breadth (the type
+    is absent on both planes and the port still says nothing). A leg whose message count does not match the frame's
+    own `errors=` stamp is scored CEILING: that means the printed slice cut the frame, which is the failure mode the
+    contract file's `rcount=` counter exists to prevent.
+    """
+    out = []
+    if not CORE_BREADTH.exists():
+        return [{"key": "core-breadth|capture-missing", "state": "CEILING",
+                 "note": "`legs-core-validation-breadth.txt` is not in the tree, so the missing-diagnostic question "
+                         "has no two-sided evidence this batch", "reference": "—", "port": "—",
+                 "anchor": "rust/parity/metadata-op-extra-2026-12-04/capture-core-validation-breadth.py"}]
+    frames = {}
+    for line in CORE_BREADTH.read_text(encoding="utf8", errors="replace").splitlines():
+        m = re.match(r"^RAW side=(\S+) leg=(\S+) http=(\d+) bytes=\d+ errors=(\d+)(.*)$", line.strip())
+        if not m:
+            continue
+        side, leg, http, errs, rest = m.groups()
+        msgs = [json.loads('"%s"' % t) for t in MSG_BODY_RE.findall(rest)]
+        stamped = re.search(r"\btypeLookup=(\w+)", rest)
+        frames.setdefault(leg, {})[side] = {
+            "http": http, "errs": int(errs), "msgs": set(msgs),
+            "truncated": len(msgs) != int(errs), "typeLookup": stamped.group(1) if stamped else None,
+            "anchor": f"rust/parity/metadata-op-extra-2026-12-04/{CORE_BREADTH.name}",
+        }
+
+    def pair(leg, plane, claim):
+        f = frames.get(leg) or {}
+        a, b = f.get(f"ref-{plane}"), f.get(f"port-{plane}")
+        key = f"core-breadth|{leg}-{plane}"
+        if not a or not b:
+            return {"key": key, "state": "CEILING",
+                    "note": f"leg={leg} plane={plane.upper()}: only {'/'.join(sorted(f)) or 'no'} side is in the "
+                            f"tracked capture, so {claim} is undecidable",
+                    "reference": str(a and sorted(a["msgs"])), "port": str(b and sorted(b["msgs"])),
+                    "anchor": f"rust/parity/metadata-op-extra-2026-12-04/{CORE_BREADTH.name}"}
+        if a["truncated"] or b["truncated"]:
+            return {"key": key, "state": "CEILING",
+                    "note": f"leg={leg} plane={plane.upper()}: a frame carries {a['errs'] if a['truncated'] else b['errs']} "
+                            "stamped errors but fewer quoted messages survived the printed slice, so the message set "
+                            "is not the frame's - the count would be a property of the printer",
+                    "reference": str(sorted(a["msgs"])), "port": str(sorted(b["msgs"])),
+                    "anchor": f"rust/parity/metadata-op-extra-2026-12-04/{CORE_BREADTH.name}"}
+        missing = sorted(a["msgs"] - b["msgs"])
+        extra = sorted(b["msgs"] - a["msgs"])
+        if not missing and not extra and a["http"] == b["http"]:
+            return {"key": key, "state": "CLOSED",
+                    "note": f"leg={leg} plane={plane.upper()}: both planes emit the same "
+                            f"{a['errs']} validation message(s) at http {a['http']} - no breadth gap on this pair",
+                    "reference": str(sorted(a["msgs"])), "port": str(sorted(b["msgs"])),
+                    "anchor": f"rust/parity/metadata-op-extra-2026-12-04/{CORE_BREADTH.name}"}
+        return {"key": key, "state": "OPEN",
+                "note": f"leg={leg} plane={plane.upper()}: the reference emits "
+                        f"{a['errs']} validation errors and the port {b['errs']}. The message the port is missing is "
+                        + "; ".join(f"`{m}`" for m in (missing or extra))
+                        + (f" (and the port adds {'; '.join(f'`{m}`' for m in extra)})" if missing and extra else "")
+                        + " - a name the error-count rows could not carry, and the same omission on the "
+                          f"{plane.upper()} plane means it is the validator, not the stub root",
+                "reference": str(sorted(a["msgs"])), "port": str(sorted(b["msgs"])),
+                "anchor": f"rust/parity/metadata-op-extra-2026-12-04/{CORE_BREADTH.name}"}
+
+    for leg, plane in (("vartype-nonsense", "core"), ("vartype-nonsense", "metadata"),
+                       ("vartype-metadata-input", "core"), ("vartype-metadata-input", "metadata"),
+                       ("vartype-in-root", "core")):
+        out.append(pair(leg, plane, "the unknown-variable-type diagnostic"))
+
+    # The two controls. `vartype-in-root` on the metadata plane is deliberately NOT scored here: the same pair of
+    # frames is already scored entry-by-entry by `legs-record-permissions-contract.txt`, and one claim scored twice
+    # is how two copies of a row end up disagreeing.
+    for plane in ("core", "metadata"):
+        f = frames.get("type-absence") or {}
+        a, b = f.get(f"ref-{plane}"), f.get(f"port-{plane}")
+        key = f"core-breadth|type-absence-{plane}"
+        if not a or not b or a["typeLookup"] is None or b["typeLookup"] is None:
+            out.append({"key": key, "state": "CEILING",
+                        "note": f"the {plane.upper()}-plane `__type(name:\"RecordTargetInput\")` lookup is missing "
+                                f"from one side of the capture (ref={a and a['typeLookup']}, "
+                                f"port={b and b['typeLookup']}), so the leaked-registration alternative is unjudged",
+                        "reference": str(a and a["typeLookup"]), "port": str(b and b["typeLookup"]),
+                        "anchor": f"rust/parity/metadata-op-extra-2026-12-04/{CORE_BREADTH.name}"})
+            continue
+        same = a["typeLookup"] == b["typeLookup"]
+        if not same:
+            why = (f"the type is {a['typeLookup']} on the reference and {b['typeLookup']} on the port, so the "
+                   "breadth reading above has to be re-derived against a genuinely different type map")
+        elif a["typeLookup"] == "null":
+            why = ("neither plane declares it, so the port's silence cannot be explained by a leaked registration - "
+                   "there is no local type for the validator to have found")
+        else:
+            why = ("both planes declare it here, so an `Unknown type` diagnostic on this plane can only come from a "
+                   "name absent on both - and the `vartype-nonsense`/`vartype-metadata-input` legs above use exactly "
+                   "such names and still get silence from the port")
+        out.append({"key": key, "state": "CLOSED" if same else "OPEN",
+                    "note": f"plane={plane.upper()}: `__type(name:\"RecordTargetInput\")` is `{a['typeLookup']}` on "
+                            f"the reference and `{b['typeLookup']}` on the port - " + why,
+                    "reference": a["typeLookup"], "port": b["typeLookup"],
+                    "anchor": f"rust/parity/metadata-op-extra-2026-12-04/{CORE_BREADTH.name}"})
     return out
 
 
