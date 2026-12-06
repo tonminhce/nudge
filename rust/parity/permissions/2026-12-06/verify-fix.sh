@@ -16,12 +16,24 @@ CAPS=$WT/rust/parity/permissions/2026-12-06
 LANE_PORT=${LANE_PORT:-3112}
 export CARGO_TARGET_DIR=/tmp/nudge-target-permissions-parity
 
+[ -f "$LOG" ] && cp "$LOG" /tmp/pr-verify.prev.log
 : > "$LOG"
 say() { printf '%s %s\n' "$(date -u +%H:%M:%S)" "$*" | tee -a "$LOG"; }
 
 listening() { lsof -nP -iTCP:"$1" -sTCP:LISTEN -t 2>/dev/null | head -1; }
 
-say "WAIT_START port=$LANE_PORT"
+# One driver may flip these files at a time: two copies would restore over each other's edits and every
+# later red would be unattributable. The lock names its holder so a dead one is visible, not silently reused.
+LOCK=/tmp/pr-lane/verify.lock
+if [ -f "$LOCK" ] && kill -0 "$(cat "$LOCK" 2>/dev/null)" 2>/dev/null; then
+  say "ABORT another verify driver holds the lock pid=$(cat "$LOCK")"
+  exit 7
+fi
+mkdir -p /tmp/pr-lane
+printf '%s\n' "$$" > "$LOCK"
+trap 'rm -f "$LOCK"' EXIT
+
+say "WAIT_START port=$LANE_PORT pid=$$"
 polls=0
 while :; do
   gate=$(pgrep -f 'gate-batc[h].sh' | wc -l | tr -d ' ')
@@ -31,16 +43,20 @@ while :; do
   # this count alone while `harness=0`.
   canon=$(pgrep -f 'debug/deps/nudge_server' | wc -l | tr -d ' ')
   marker=absent; [ -f /tmp/nudge-harness-live ] && marker=present
+  # A peer session works this same worktree. The driver kills the lane port and rewrites the capture files, so
+  # it waits for a moment when no capture is in flight rather than banking a half-written artifact.
+  captures=$(pgrep -f 'capture-al[l].sh|capture-pr-frames|summarize-leg[s]' | wc -l | tr -d ' ')
   avail=$(df -k /Users/tonminh-mac | awk 'NR==2{print int($4/1048576)}')
   docker_rc=1; docker info >/dev/null 2>&1 && docker_rc=0
-  say "POLL gate=$gate harness=$harness canonical_binary=$canon live_marker=$marker avail_gib=$avail docker_rc=$docker_rc pg=$(listening 5432) ref=$(listening 3001)"
-  if [ "$gate" -eq 0 ] && [ "$harness" -eq 0 ] && [ "$canon" -eq 0 ] && [ "$marker" = absent ] && [ "$avail" -ge 6 ] \
+  say "POLL gate=$gate harness=$harness canonical_binary=$canon live_marker=$marker captures_in_flight=$captures avail_gib=$avail docker_rc=$docker_rc pg=$(listening 5432) ref=$(listening 3001)"
+  if [ "$gate" -eq 0 ] && [ "$harness" -eq 0 ] && [ "$canon" -eq 0 ] && [ "$captures" -eq 0 ] && [ "$marker" = absent ] \
+     && [ "$avail" -ge 6 ] \
      && [ "$docker_rc" -eq 0 ] && [ -n "$(listening 5432)" ] && [ -n "$(listening 3001)" ]; then
     say "WINDOW_OPEN avail_gib=$avail"
     break
   fi
   polls=$((polls + 1))
-  if [ "$polls" -ge 45 ]; then
+  if [ "$polls" -ge 150 ]; then
     say "ABORT WINDOW_TIMEOUT polls=$polls gate=$gate harness=$harness canonical_binary=$canon marker=$marker avail=$avail docker=$docker_rc pg=$(listening 5432) ref=$(listening 3001)"
     exit 6
   fi
@@ -81,7 +97,8 @@ say "SHAPES_RC=$? DATAEQUAL=$(grep -c 'DATA_EQUAL' /tmp/pr-shapes-r2.txt) DATADI
 
 # --- the pins, then the two flips that prove they bite
 METADATA_PINS="metadata::api::graphql::tests::an_undeclared_variable_type_is_named_before_the_unused_variable metadata::api::graphql::tests::the_metadata_plane_still_declares_the_input_type_its_own_root_takes"
-CORE_PINS="query::entry::graphql::tests::the_core_plane_names_the_unknown_variable_type_before_the_unserved_root query::entry::graphql::tests::the_core_unknown_type_error_points_at_the_type_token_rather_than_the_variable query::entry::graphql::tests::the_core_type_universe_covers_declared_input_types_not_only_scalars"
+CONTROL_PIN=query::entry::graphql::tests::a_served_workspace_root_reports_no_unknown_variable_type
+CORE_PINS="query::entry::graphql::tests::the_core_plane_names_the_unknown_variable_type_before_the_unserved_root query::entry::graphql::tests::the_core_unknown_type_error_points_at_the_type_token_rather_than_the_variable query::entry::graphql::tests::the_core_type_universe_covers_declared_input_types_not_only_scalars $CONTROL_PIN"
 
 runpins() {
   local label=$1; shift
@@ -98,38 +115,73 @@ runpins() {
 runpins BASE $METADATA_PINS $CORE_PINS
 
 # Each flip has to be unique in its file or the edit lands somewhere unintended and the red proves nothing.
+#
+# Restore is by byte copy of the pre-flip file, NOT `git checkout --`: HEAD carries c93bb917 but the working
+# tree carries uncommitted refinement on top of it (the control pin and the served-root narrowing in
+# query/entry/graphql.rs). A checkout restores the committed content and silently destroys that work - and the
+# sha pair below is what proves the copy came back, since a truncated write would still exit 0.
 flip() {
   local file=$1 needle=$2 repl=$3 label=$4; shift 4
-  local n
+  local n snap before after
   n=$(grep -c -F "$needle" "$file")
   if [ "$n" != "1" ]; then
     say "FLIP_${label}_ANCHOR=AMBIGUOUS hits=$n - not flipping, the pins stay unattributed"
     return 3
   fi
+  snap=/tmp/pr-lane/flip-$label.snap
+  cp "$file" "$snap" || { say "FLIP_${label}_SNAPSHOT=FAILED"; return 4; }
+  before=$(shasum "$file" | awk '{print $1}')
   python3 - "$file" "$needle" "$repl" <<'PY'
 import sys
 from pathlib import Path
 p, needle, repl = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
 s = p.read_text(encoding="utf8")
+assert s.count(needle) == 1, "anchor lost between the count and the write"
 p.write_text(s.replace(needle, repl), encoding="utf8")
 PY
-  say "FLIP_$label APPLIED"
+  say "FLIP_$label APPLIED anchor_hits=$n"
   runpins "FLIP_$label" "$@"
   local rc=$?
-  git -C "$WT" checkout -- "${file#$WT/}" 2>>"$LOG"
-  say "FLIP_$label RESTORED red_expected=$([ "$rc" -ne 0 ] && echo yes || echo NO_PINS_DID_NOT_BITE)"
+  cp "$snap" "$file"
+  after=$(shasum "$file" | awk '{print $1}')
+  say "FLIP_$label RESTORED sha_match=$([ "$before" = "$after" ] && echo yes || echo "NO before=$before after=$after") red_expected=$([ "$rc" -ne 0 ] && echo yes || echo NO_PINS_DID_NOT_BITE)"
+  rm -f "$snap"
   return $rc
 }
 
+# The working tree carries uncommitted product work (the control pin plus the served-root narrowing). Its
+# fingerprint is taken before the first flip and compared after the last one, because a restore that lands
+# the committed content instead would still print RESTORED and still exit 0.
+PRE_UNCOMMITTED_SHA=$(git -C "$WT" diff HEAD -- '*.rs' | shasum | awk '{print $1}')
+say "PRE_UNCOMMITTED_RS_SHA=$PRE_UNCOMMITTED_SHA lines=$(git -C "$WT" diff HEAD -- '*.rs' | grep -c '^+[^\+]')"
+
+# Polarity matters and was wrong here before: the helper's argument is `is_known_type`, and it skips the
+# types it is told are known. Passing a predicate that says "nothing is known" ADDS errors, so the ordering
+# pins stayed green and the flip proved nothing. Suppressing the pass is the predicate that says "everything
+# is known"; the blind predicate is kept because it is the only flip that bites the type-universe pin.
+ORDER_PINS="query::entry::graphql::tests::the_core_plane_names_the_unknown_variable_type_before_the_unserved_root query::entry::graphql::tests::the_core_unknown_type_error_points_at_the_type_token_rather_than_the_variable"
+
+flip "$WT/rust/crates/server/src/query/entry/graphql.rs" \
+  "unknown_variable_type_errors(request, &known," \
+  "unknown_variable_type_errors(request, &|_: &str| true," \
+  CORE_SUPPRESS $ORDER_PINS
 flip "$WT/rust/crates/server/src/query/entry/graphql.rs" \
   "unknown_variable_type_errors(request, &known," \
   "unknown_variable_type_errors(request, &|_: &str| false," \
-  CORE $CORE_PINS
+  CORE_BLIND query::entry::graphql::tests::the_core_type_universe_covers_declared_input_types_not_only_scalars
 flip "$WT/rust/crates/server/src/metadata/api/graphql.rs" \
   "unknown_variable_type_errors(request, &super::selection::known_type," \
-  "unknown_variable_type_errors(request, &|_: &str| false," \
-  META $METADATA_PINS
+  "unknown_variable_type_errors(request, &|_: &str| true," \
+  META_SUPPRESS $METADATA_PINS
+# The location leg is a separate claim: a pin that names the type token's column is only load-bearing if
+# removing that attribute changes the answer, so the attribute is deleted rather than the whole pass.
+flip "$WT/rust/crates/server/src/metadata/api/graphql.rs" \
+  "Some((definition.type_line, definition.type_column))" \
+  "None" \
+  META_LOCATION query::entry::graphql::tests::the_core_unknown_type_error_points_at_the_type_token_rather_than_the_variable
 
+POST_UNCOMMITTED_SHA=$(git -C "$WT" diff HEAD -- '*.rs' | shasum | awk '{print $1}')
+say "UNCOMMITTED_WORK_INTACT=$([ "$PRE_UNCOMMITTED_SHA" = "$POST_UNCOMMITTED_SHA" ] && echo yes || echo "NO pre=$PRE_UNCOMMITTED_SHA post=$POST_UNCOMMITTED_SHA")"
 say "TREE_DIRTY_RS=$(git -C "$WT" status --porcelain -- '*.rs' | wc -l | tr -d ' ')"
 
 # --- re-score the rows from the refreshed captures and re-render the block
