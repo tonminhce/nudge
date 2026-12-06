@@ -61,7 +61,6 @@ use super::views::view_group_dto;
 use crate::auth::error::AuthError;
 use crate::auth::error::AuthResult;
 use crate::auth::error::AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE;
-use crate::auth::error::MISSING_AUTHENTICATION_TOKEN;
 use crate::auth::middleware::AuthContext;
 use crate::events::gate::{MetadataBroadcastEvent, MetadataEventType};
 use crate::events::record::RecordEventMask;
@@ -1663,9 +1662,7 @@ async fn delete_two_factor_authentication_method_root(
         ))
         .with_user_friendly_message("An error occurred."));
     };
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?;
     let user_id = auth
         .user_id
         .ok_or_else(|| auth_graphql_error(&AuthError::unauthenticated("Token invalid.")))?;
@@ -1690,9 +1687,7 @@ async fn revoke_api_key_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQ
             "Field \"RevokeApiKeyInput.id\" of required type \"UUID!\" was not provided.",
         ));
     }
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?;
     let workspace_id = crate::auth::api_keys::workspace_id_from(auth)
         .map_err(|error| auth_graphql_error(&error))?;
     let raw_id = input
@@ -1717,9 +1712,7 @@ async fn revoke_api_key_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQ
 }
 
 async fn generate_api_key_token_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?;
     let workspace_id = crate::auth::api_keys::workspace_id_from(auth)
         .map_err(|error| auth_graphql_error(&error))?;
     let raw_id = argument_value(ctx, "apiKeyId");
@@ -1825,9 +1818,7 @@ async fn initiate_otp_provisioning_for_authenticated_user_root(
     // and a credential that names no user answers `Token invalid.` (`auth/two_factor.rs:1588`). Only
     // the first is measurable against the reference, because minting a valid userless token means
     // writing a credential into it.
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?;
     let user_id = auth
         .user_id
         .ok_or_else(|| auth_graphql_error(&AuthError::unauthenticated("Token invalid.")))?;
@@ -1872,9 +1863,7 @@ async fn initiate_otp_provisioning_for_authenticated_user_root(
 async fn two_factor_authentication_backup_code_status_root(
     ctx: &OperationContext<'_>,
 ) -> Result<Value, GraphQlError> {
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?;
     let user_id = auth
         .user_id
         .ok_or_else(|| auth_graphql_error(&AuthError::unauthenticated("Token invalid.")))?;
@@ -1912,9 +1901,7 @@ async fn delete_workspace_invitation_root(
              required, but it was not provided.",
         ));
     };
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?;
     let Ok(app_token_id) = Uuid::parse_str(app_token_id) else {
         return Err(GraphQlError::internal(format!(
             "invalid input syntax for type uuid: \"{app_token_id}\""
@@ -1963,9 +1950,7 @@ async fn create_api_key_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQ
             )));
         }
     }
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?;
     let workspace_id = crate::auth::api_keys::workspace_id_from(auth)
         .map_err(|error| auth_graphql_error(&error))?;
     let role_id = match input.get("roleId").and_then(Value::as_str) {
@@ -2063,9 +2048,7 @@ async fn send_invitations_root(ctx: &OperationContext<'_>) -> Result<Value, Grap
             })
         })
         .transpose()?;
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?;
     let axum::Json(payload) = crate::auth::account_tokens::send_invitations(
         axum::extract::State(ctx.state.clone()),
         auth.clone(),
@@ -2112,9 +2095,7 @@ async fn resend_workspace_invitation_root(
         ))
         .with_user_friendly_message("An error occurred."));
     };
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?;
     let axum::Json(payload) = crate::auth::account_tokens::resend_workspace_invitation(
         axum::extract::State(ctx.state.clone()),
         auth.clone(),
@@ -2218,8 +2199,6 @@ const STEP_UP_BACKUP_CODES_FRIENDLY_MESSAGE: &str =
 const STEP_UP_RECOVERY_CODE_FRIENDLY_MESSAGE: &str =
     "Set up two-factor authentication on your own account before generating a recovery code.";
 
-/// The reference stamps one `STEP_UP_AUTHENTICATION_REQUIRED` class with two different friendly texts, one
-/// per calling root, so the code-keyed `auth_friendly_message` table cannot carry it.
 fn step_up_refusal(error: &AuthError, friendly: &'static str) -> GraphQlError {
     let mapped = auth_graphql_error(error);
     if mapped.extensions.get("subCode").and_then(Value::as_str)
@@ -2589,17 +2568,14 @@ async fn initiate_otp_provisioning_root(
     }))
 }
 
-/// The principal a bearer-guarded auth carrier needs: the same `authenticated_user_id` +
-/// `workspace_id_from` pair the REST route resolves from its `AuthContext`. A missing header is the
-/// reference's `Missing authentication token` frame, and a token with no `sub` is its `Token invalid.`
-/// frame - the two refusals `auth/two_factor.rs:1582` produces on the REST plane.
+fn missing_token_refusal() -> GraphQlError {
+    auth_graphql_error(&AuthError::missing_authentication_token())
+}
+
 fn carrier_principal(
     ctx: &OperationContext<'_>,
 ) -> Result<(crate::auth::middleware::AuthContext, Uuid, Uuid), GraphQlError> {
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated(MISSING_AUTHENTICATION_TOKEN))?
-        .clone();
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?.clone();
     let user_id = auth
         .user_id
         .ok_or_else(|| GraphQlError::unauthenticated("Token invalid."))?;
@@ -2609,11 +2585,6 @@ fn carrier_principal(
     Ok((auth, user_id, workspace_id))
 }
 
-/// `verifyTwoFactorAuthenticationMethodForAuthenticatedUser(otp: String!)`. Same `validate_strategy`
-/// the REST `/auth/otp/verify` route runs, and the same conditional `issue_backup_codes` on a completed
-/// enrollment (`auth/two_factor.rs:1640`). The reference's field set for this carrier is
-/// `success` + `backupCodes`; the REST body's `twoFactorAuthenticationMethodId` has no metadata field,
-/// so the carrier does not answer it.
 async fn verify_two_factor_method_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let (_, user_id, workspace_id) = carrier_principal(ctx)?;
     let otp = public_argument_text(ctx.selection, ctx.variables, "otp").ok_or_else(|| {
@@ -2646,9 +2617,6 @@ async fn verify_two_factor_method_root(ctx: &OperationContext<'_>) -> Result<Val
     Ok(json!({ "success": true, "backupCodes": backup_codes }))
 }
 
-/// `generateTwoFactorAuthenticationBackupCodes(otp: String)`. Same `assert_fresh_step_up` +
-/// `issue_backup_codes` pair as REST `/auth/otp/backup-codes`, so the reference's
-/// `STEP_UP_AUTHENTICATION_REQUIRED` refusal is the service's own, not a copy.
 async fn generate_two_factor_backup_codes_root(
     ctx: &OperationContext<'_>,
 ) -> Result<Value, GraphQlError> {
@@ -2672,9 +2640,6 @@ async fn generate_two_factor_backup_codes_root(
     Ok(json!({ "backupCodes": backup_codes }))
 }
 
-/// `generateTwoFactorAuthenticationRecoveryCode(userId: UUID!, otp: String)`. Same
-/// `generate_recovery_code_for_target` as REST `/auth/otp/recovery/generate`, including the actor/target
-/// split: the recovery code is minted for `userId` by the authenticated actor.
 async fn generate_two_factor_recovery_code_root(
     ctx: &OperationContext<'_>,
 ) -> Result<Value, GraphQlError> {
@@ -2708,15 +2673,10 @@ async fn generate_two_factor_recovery_code_root(
     }))
 }
 
-/// `findWorkspaceInvitations`. Calls the REST `/auth/workspace-invitations` GET handler itself, so the
-/// invitation projection is one implementation on both planes.
 async fn find_workspace_invitations_root(
     ctx: &OperationContext<'_>,
 ) -> Result<Value, GraphQlError> {
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated(MISSING_AUTHENTICATION_TOKEN))?
-        .clone();
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?.clone();
 
     let body = crate::auth::account_tokens::find_workspace_invitations(
         axum::extract::State(ctx.state.clone()),
@@ -2725,8 +2685,6 @@ async fn find_workspace_invitations_root(
     .await
     .map_err(|error| auth_graphql_error(&error))?;
 
-    // The REST route wraps the list in `{"invitations": [...]}`; the GraphQL field IS the list, so the
-    // envelope has to come off or every selected field projects to null.
     Ok(body
         .0
         .get("invitations")
@@ -2734,10 +2692,6 @@ async fn find_workspace_invitations_root(
         .unwrap_or_else(|| Value::Array(Vec::new())))
 }
 
-/// `activateWorkspace(data: ActivateWorkspaceInput!)`. The `data` argument is the reference's shape
-/// (`ActivateWorkspaceInput { displayName: String }`) and the measured refusal for a document without it
-/// is the validation frame below; the workspace to activate comes from the principal, exactly as the
-/// REST `/auth/workspace/activate` route reads it.
 async fn activate_workspace_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     if ctx.selection.argument("data").is_none() && ctx.variables.get("data").is_none() {
         return Err(GraphQlError::validation(
@@ -2746,10 +2700,7 @@ async fn activate_workspace_root(ctx: &OperationContext<'_>) -> Result<Value, Gr
         ));
     }
 
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated(MISSING_AUTHENTICATION_TOKEN))?
-        .clone();
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?.clone();
 
     let body = crate::auth::workspace_lifecycle::activate_workspace(
         axum::extract::State(ctx.state.clone()),
@@ -2765,15 +2716,8 @@ async fn activate_workspace_root(ctx: &OperationContext<'_>) -> Result<Value, Gr
         .unwrap_or_else(|| Value::Object(serde_json::Map::new())))
 }
 
-/// `impersonate(userId: UUID!, workspaceId: UUID!)`. Flat arguments, not an `input` object - the
-/// reference's own validation message names that (`Unknown argument "input" on field
-/// "Mutation.impersonate"`). Delegates to the REST `/auth/impersonate` handler, so the target lookup,
-/// the permission guard and the `USER_WORKSPACE_NOT_FOUND` refusal are one implementation.
 async fn impersonate_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated(MISSING_AUTHENTICATION_TOKEN))?
-        .clone();
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?.clone();
     let argument = |name: &str, type_ref: &str| -> Result<Uuid, GraphQlError> {
         let raw = public_argument_text(ctx.selection, ctx.variables, name).ok_or_else(|| {
             GraphQlError::validation(format!(
@@ -2801,17 +2745,8 @@ async fn impersonate_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlEr
     Ok(body.0)
 }
 
-/// `stopImpersonation`. The reference's measured frame for an authenticated caller that is not
-/// impersonating is `FORBIDDEN` / `FORBIDDEN_EXCEPTION` / "Not currently impersonating", and the
-/// impersonating case answers `canRestoreImpersonatorSession: false` here because restoring the parked
-/// session requires the impersonator's session cookie - which this plane never carries (the metadata
-/// response sets no `Set-Cookie`). That leg is a labelled CEILING in
-/// `rust/parity/meta-converge-2/carrier-arm-2026-12-05/README.md`.
 async fn stop_impersonation_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated(MISSING_AUTHENTICATION_TOKEN))?
-        .clone();
+    let auth = ctx.auth.ok_or_else(missing_token_refusal)?.clone();
 
     if !auth.is_impersonating {
         return Err(auth_graphql_error(
@@ -7458,6 +7393,19 @@ mod tests {
         dispatch(&ctx).await
     }
 
+    fn served_validation_payload(query: &str) -> Value {
+        let selected = selected_root(query);
+        let outcome = crate::metadata::api::selection::validate(
+            &selected.field,
+            selected.kind,
+            query,
+            &json!({}),
+            &selected.arg_lits,
+        );
+
+        crate::metadata::api::error_payload(&outcome.errors)
+    }
+
     async fn seed_sign_in_workspace(pool: &sqlx::PgPool) -> (String, String, Uuid, String, Uuid) {
         let workspace_id = Uuid::new_v4();
         let subdomain = format!("ws-signin-{}", Uuid::new_v4().simple());
@@ -9661,10 +9609,6 @@ mod tests {
         );
     }
 
-    /// Every carrier the ledger scored NO-ARM must now reach the REST service behind it instead of
-    /// answering the declared default. Each leg compares against the reference frame captured in
-    /// `rust/parity/meta-converge-2/carrier-arm-2026-12-05/`; the write-path success frames stay
-    /// ceilings, so this pins the refusals the reference answers read-only.
     #[tokio::test]
     async fn the_seven_auth_carriers_reach_the_rest_services_instead_of_the_stub_defaults() {
         let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
@@ -9699,18 +9643,12 @@ mod tests {
 
         let bogus_user = "00000000-0000-4000-8000-000000000000";
 
-        // `impersonate` refuses on the caller's own privilege before it resolves a target
-        // (`auth/workspace_lifecycle.rs:1256-1259`), so arming the seed user is what lets leg 2 reach
-        // `load_target_party` and answer the reference's target-lookup refusal.
         sqlx::query("UPDATE core.\"user\" SET \"canImpersonate\" = true WHERE id = $1")
             .bind(user_id)
             .execute(&state.core_pool)
             .await
             .expect("arming the impersonator privilege");
 
-        // `payload.data` distinguishes the three framings the dispatcher can produce: `None` (no
-        // `data` key at all, which is a validation failure), `Some(Value::Null)` (a resolver refusal on
-        // a non-null carrier root) and `Some(object)` (an answer naming the root).
         async fn frame(
             state: &crate::state::AppState,
             workspace_id: Uuid,
@@ -9723,8 +9661,6 @@ mod tests {
             (error, payload.data)
         }
 
-        // 1. `stopImpersonation` - the reference answers the not-impersonating refusal read-only, and
-        //    the stub default was `canRestoreImpersonatorSession: false` inside `data`.
         let (error, data) = frame(
             &state,
             workspace_id,
@@ -9750,7 +9686,6 @@ mod tests {
             "a non-null carrier root carries `data: null` on a resolver refusal"
         );
 
-        // 2. `impersonate` - the target lookup refuses before anything is written.
         let (error, data) = frame(
             &state,
             workspace_id,
@@ -9780,10 +9715,6 @@ mod tests {
             "impersonate refuses with `data: null`"
         );
 
-        // 3. `findWorkspaceInvitations` is a query, so its success shape is observable on both planes -
-        //    the reference answers a LIST of rows (measured: its parity workspace holds one invitation),
-        //    and this workspace has none, so the parity claim is the empty list rather than the object
-        //    of nulls the REST envelope used to project into.
         let (error, data) = frame(
             &state,
             workspace_id,
@@ -9805,8 +9736,6 @@ mod tests {
             .await
             .expect("provisioning the pending TOTP method the OTP comparison needs");
 
-        // 4. `verifyTwoFactorAuthenticationMethodForAuthenticatedUser` - an unverified OTP is refused by
-        //    the service, and the stub default was `success: false`.
         let (error, data) = frame(
             &state,
             workspace_id,
@@ -9831,7 +9760,6 @@ mod tests {
             "a refused non-null carrier root is `data: null`"
         );
 
-        // 5. `generateTwoFactorAuthenticationBackupCodes`.
         let (error, data) = frame(
             &state,
             workspace_id,
@@ -9851,7 +9779,41 @@ mod tests {
         );
         assert_eq!(data, Some(Value::Null));
 
-        // 6. `generateTwoFactorAuthenticationRecoveryCode`.
+        let application_id: Uuid = sqlx::query_scalar(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $1",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("the sign-in fixture application");
+        let caller_user_workspace_id =
+            crate::auth::tokens::user_workspace_id(&state, &user_id, &workspace_id)
+                .await
+                .expect("the seeded membership");
+        let admin_role_id: Uuid = sqlx::query_scalar(
+            "INSERT INTO core.\"role\" (label, \"workspaceId\", \"universalIdentifier\", \
+             \"applicationId\", \"canUpdateAllSettings\") VALUES ('ADMIN', $1, $2, $3, true) \
+             RETURNING id",
+        )
+        .bind(workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("granting the settings role");
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \
+             \"universalIdentifier\", \"applicationId\") VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(workspace_id)
+        .bind(admin_role_id)
+        .bind(caller_user_workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("targeting the settings role at the caller");
+
         let (error, data) = frame(
             &state,
             workspace_id,
@@ -9875,8 +9837,6 @@ mod tests {
         );
         assert_eq!(data, Some(Value::Null));
 
-        // 7. `activateWorkspace` answers the workspace it activated; the reference returned the
-        //    principal's own workspace id for the same document.
         let (error, data) = frame(
             &state,
             workspace_id,
@@ -9894,11 +9854,6 @@ mod tests {
             "the carrier activates the principal's workspace, the way REST /auth/workspace/activate does"
         );
 
-        // 8. a carrier without a principal answers the port's own no-bearer frame, and a validation
-        //    failure still outranks the guard. The reference cannot produce this frame through a
-        //    resolver: its middleware rejects the request first, with `message: "Token invalid."` and
-        //    the object-shaped friendly message, which `a_rejected_bearer_token_keeps_the_descriptor_
-        //    shaped_friendly_message` pins on this plane.
         let (error, data) = frame(
             &state,
             workspace_id,
@@ -9922,21 +9877,22 @@ mod tests {
         assert!(data.is_some(), "an auth refusal names the null `data` node");
         assert_eq!(data, Some(Value::Null));
 
-        let (error, data) = frame(
-            &state,
-            workspace_id,
-            Some(&auth),
+        let payload = served_validation_payload(
             "mutation { impersonate(input: { userId: \"x\" }) { __typename } }",
-        )
-        .await;
-        let error = error.expect("a flat-argument carrier refuses an object argument");
+        );
+        let error = payload["errors"]
+            .as_array()
+            .and_then(|errors| errors.first().cloned())
+            .expect("a flat-argument carrier refuses an object argument");
         assert_eq!(
             error["message"], "Unknown argument \"input\" on field \"Mutation.impersonate\".",
             "the argument shape is validated before the guard, as the reference measured: {error}"
         );
         assert_eq!(error["extensions"]["code"], "GRAPHQL_VALIDATION_FAILED");
-        assert!(data.is_none(), "a validation failure carries no `data` key");
-        assert_eq!(data, None);
+        assert!(
+            payload.get("data").is_none(),
+            "a validation failure carries no `data` key"
+        );
     }
 
     #[tokio::test]

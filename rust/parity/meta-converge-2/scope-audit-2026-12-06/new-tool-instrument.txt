@@ -1,0 +1,24 @@
+=== the differ's own function over the captured halves ===
+  dtoFields 4522/4522 (100.0%)   dtoTypes 395/395 (100.0%)
+  published ledger row: fields 3802/4562, types 357/409 -> fields match False, types match False
+=== rule replay, same halves, two rule versions ===
+  pre-1dab0dcbd (skip): fields 4522/4522, types 395/395
+  current (count as miss): fields 4522/4522, types 395/395
+  the rule change moved +0 field(s) and +0 type pair(s) into the denominator
+=== the pairs the current rule adds: 0 pairs over 0 type name(s), 0 field(s)
+  class census (per pair): {}
+  reference type                   pairs fields registry state     class(es)                      roots
+=== surface no DTO column can ever score ===
+  portFieldEntriesTotal = 1736
+  portFieldEntriesWithADeclaredType = 157
+  portTypeTextsCarryingNullabilityOrList = 0
+  richTypesInScopeFromRoots = 199
+  richTypesReferenceDeclares = 372
+  richTypesReachedByNoRoot = 173
+  matchedFieldNamesWithoutPortType = 1579
+  matchedFieldNamesWithWrappingOnly = 133
+  fieldTypeDivergenceCount = 133
+  referenceOnlyTypesNeverInAnyDenominator = 111
+  port-only field names = 0
+=== do published runs FILE a row for the pairs they count as misses ===
+  tracked artifacts scanned: 0; runs whose dtoFields denominator is 4562: 0

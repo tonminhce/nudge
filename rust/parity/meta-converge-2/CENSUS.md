@@ -1324,3 +1324,300 @@ so the residual is the string rendering inside a carrier, not the served envelop
 test was reworded for the same reason: the port's *no bearer at all* frame
 (`message: "Missing authentication token"`, string friendly message) has no reference counterpart, because
 the reference's middleware refuses before any resolver runs — it is a port-internal frame, not a divergence.
+
+## 2026-12-06 (m) DT-1: the 43 edges, counted on three trees, and the measured coverage they bought
+
+Three inventories of `const ROOT_TYPE_TEXTS` were in circulation and they disagreed because two of them
+parse only single-line tuples. A trailing-comma/newline tolerant parser
+(`\(\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,?\s*\)` over whitespace-collapsed text) gives, for the 52 roots in
+`rust/parity/dto-field-parity/root-return-type-two-sided-2026-12-06.json`:
+
+| tree | naive single-line | tolerant entries | multi-line tuples | roots of the 52 with no edge |
+| --- | --- | --- | --- | --- |
+| `origin/main` `316c2363` | 362 | 423 | 61 | 46 |
+| `f02715a0` (BM8's fold, local) | 364 | 426 | 62 | 43 |
+| this branch `0d375482` | 469 | 469 | 62 | 0 |
+
+The `364` and `44` are therefore the same artifact: the folded table holds 426 entries and 43 of the 52
+roots lacked an edge. `upsertRowLevelPermissionRules` is one of the 62 multi-line tuples, so a one-line grep
+misses it; my first insert duplicated it and `0d375482` removed the duplicate.
+
+Dangling-name check against the port's own `TYPE_REGISTRY` (the caution was to resolve each target type, not
+trust the mutation name): `origin/main` already carried 7 names with no declaration — `Boolean`, `Int`,
+`String`, `UUID`, `JSON`, plus `ValidationRule` (used by `createValidationRule`, `deleteValidationRule`,
+`updateValidationRule`) and `Webhook`. The fold brought `Webhook` into the registry (7 → 6 dangling). My 43
+edges reach 20 distinct types, of which 17 are declared; `Role` (23 field rows) and `Object` (28) are among
+them. Two names I introduced have no declaration: `AccessGroupPropagationProgress` and `FieldConnection`.
+
+`rust/tools/dto-field-parity.py` run twice over the same reference half, with `selection.rs` the only
+variable (`eacf0afb` = before the edges, `0d375482` = after), measured not derived:
+
+```
+before  dtoFields 3815/4522 (84.4%)   dtoTypes 349/395 (88.4%)
+after   dtoFields 4472/4522 (98.9%)   dtoTypes 388/395 (98.2%)
+```
+
+The denominators are identical across the pair, so the edges only added matches; none of the gain came from
+shrinking what the columns count. The whole residue the instrument reports after the edges is 7 pairs /
+50 fields / 3 type names, all in one class, `4-port-names-a-type-absent-from-the-registry`:
+
+| reference type | pairs | fields | reached by roots |
+| --- | --- | --- | --- |
+| `ValidationRule` | 5 | 45 | create/delete/updateValidationRule, validationRules, validationRulesReadingField |
+| `AccessGroupPropagationProgress` | 1 | 3 | accessGroupPropagationProgress |
+| `FieldConnection` | 1 | 2 | fields |
+
+`FieldConnection` is `pageInfo: PageInfo!` + `edges: [FieldEdge!]!`; all three shapes are in the tracked
+`dto-reference-metadata-2026-12-06.json` (`AccessGroupPropagationProgress` 3 fields, `FieldConnection` 2,
+`ValidationRule` 9), so declaring them needs no token mint, and `FieldEdge`/`PageInfo` are already in the
+port's registry (`selection.rs:703`, `:542`) — the port even carries the same two-field shape under a
+different name, `ObjectFieldsConnection` (`:740`).
+
+DT-1b landed on this branch: the three `TYPE_REGISTRY` entries plus 14 `OBJECT_FIELD_TYPES` rows carrying
+the reference's own type texts (`// rows: 580` → `594`), and
+`served_roots_render_the_return_type_the_reference_names` pinning eleven of the new edges through
+`__type(name: "Query"|"Mutation")` at full wrapper depth. Re-measured with the same instrument over
+this file: `dtoFields 4522/4522 (100.0%)`, `dtoTypes 395/395 (100.0%)`, and the rule's added-pair census is
+empty (`0 pairs over 0 type names, 0 fields`), i.e. no root is now charged for naming a type the registry
+lacks. `cargo fmt --all --check` is 0 on the workspace.
+
+## 2026-12-06 (n) the seven-carrier test's evidence trail, relocated out of the Rust body
+
+`metadata::api::handlers::tests::the_seven_auth_carriers_reach_the_rest_services_instead_of_the_stub_defaults`
+carries no inline comments; this is what those comments held, keyed by root rather than by line.
+
+- `impersonate` privilege: the service refuses on the caller's own privilege before it resolves a target
+  (`auth/workspace_lifecycle.rs:1256-1259`), so the `UPDATE core."user" SET "canImpersonate" = true` in the
+  fixture is what lets that leg reach `load_target_party` and answer the reference's target-lookup refusal.
+- The `frame` helper returns `(error, data)` because `payload.data` distinguishes three dispatcher framings:
+  no `data` key at all = a validation failure, `data: null` = a resolver refusal on a non-null carrier root,
+  `data: {…}` = an answer naming the root.
+- `stopImpersonation`: the reference answers the not-impersonating refusal read-only; the stub default was
+  `canRestoreImpersonatorSession: false` delivered inside `data`.
+- `impersonate` refusal frame measured on the reference: `code UNAUTHENTICATED`, `subCode
+  USER_WORKSPACE_NOT_FOUND`, `userFriendlyMessage "User workspace not found."`, `data: null`. The port
+  already reached the REST target lookup before `9f00efb5` — the refusal string is the service's own — what
+  it lacked was the envelope: `metadata/api.rs:111` is the arm mapping `USER_WORKSPACE_NOT_FOUND` to
+  `unauthenticated(…).with_sub_code(…)`, and without it the class falls through to `INTERNAL_SERVER_ERROR`
+  with no `subCode`. Measured: 0 occurrences of that name in `38f3f06b:…/metadata/api.rs`, 1 on HEAD.
+- `findWorkspaceInvitations`: a query, so its success shape is observable on both planes. The reference
+  answers a LIST (measured: its parity workspace holds one invitation); this workspace has none, so the
+  parity claim is the empty list rather than the object-of-nulls the REST `{"invitations": […]}` envelope
+  projected into.
+- `verifyTwoFactorAuthenticationMethodForAuthenticatedUser`: the reference's refusal is `INVALID_OTP`, and
+  the service only reaches the TOTP comparison once a method whose secret decrypts exists
+  (`auth/two_factor.rs:754-766`); with no row it refuses `INVALID_CONFIGURATION` first. The fixture runs
+  `initiate_provisioning`, which is what the REST enrollment route does before it verifies. The method stays
+  `PENDING`, so `has_any_verified_method` remains false and the recovery-code legs do not move. The stub
+  default was `success: false`.
+- `generateTwoFactorAuthenticationRecoveryCode`: the reference frame was captured through an ADMIN caller,
+  and `assert_actor_has_security_flag` reads `roleTarget → role.canUpdateAllSettings`
+  (`auth/two_factor.rs:1336-1357`). The sign-in workspace is seeded with no `core.role` rows at all, so the
+  fixture inserts a `canUpdateAllSettings = true` role plus a `roleTarget` row in the shape
+  `metadata/api/test_support.rs:52` and the product's own INSERT at `roles.rs:566` use; without it the
+  carrier refuses `FORBIDDEN` before the step-up guard runs.
+- `activateWorkspace`: answers the workspace it activated; the reference returned the principal's own
+  workspace id for the same document.
+- The no-principal leg: a carrier without a principal answers the port's own no-bearer frame, and a
+  validation failure still outranks the guard. The reference cannot produce that frame through a resolver —
+  its middleware rejects first with `message: "Token invalid."` and the object-shaped friendly message, which
+  `a_rejected_bearer_token_keeps_the_descriptor_shaped_friendly_message` pins on this plane.
+
+## 2026-12-06 (o) the scope audit: what my branch changed in the instrument, and the old-tool/new-tool A/B
+
+`git diff --numstat 316c2363..HEAD -- rust/tools/` → `275 16 rust/tools/api-surface-diff.py`, and
+nothing else under `rust/tools/`. The per-change inventory with function and line range, and the
+A/B artifacts, are in `scope-audit-2026-12-06/` (`DIFFER-SCOPE.md`, `new-tool-*`, `old-tool-*`).
+
+The denominator answer, measured rather than argued. A `def`-body census between the two file
+versions says exactly ten names differ, and eight of them are on the error/write-guard path:
+`build_index` (one new anchor), `line_for` (which anchor an `error-subCode` row cites), `envelope`
+(one new compared slot), `fidelity_selftest` (new self-legs), `main` (new artifact key, the `byField`
+tuple by name), `mutation_could_persist`, `assert_cases_cannot_persist`, `run_error_battery`. The
+other two flags (`mint_expired_token`, `union_name_unknown_type`) are my parser attributing the
+module-level `REFUSED_BEFORE_PERSISTENCE` / `SUB_CODE_RULE` blocks that were inserted before the next
+`def`; neither function body changed a line. Every function that counts the reference side is
+byte-identical: `compute_coverage` (md5 `19fa754d` on both — this is what produces
+`dtoFields.referenceDeclared` and `dtoTypes.referenceDeclared`), `collect_reference_routes`,
+`collect_port_routes`, `rest_metadata_routes`, `route_count_trust`, `coverage_log_lines`,
+`enum_coverage_blocks`, `framing_cors_coverage`, `reference_handler_for`, `reference_serves_core_root`,
+`ref_wild_prefixes` and the four token helpers. 16/16 identical.
+
+A/B method and result. Two symlink farms over the same worktree — `selection.rs` md5 `c8a7995f7f89`
+in both, `dto-reference-metadata-2026-12-06.json` md5 `4cdf1756e164` in both — differing only in
+`rust/tools/api-surface-diff.py` (`HEAD` = 7617 lines `a6522815aa2f1e20`, `316c2363` = 7358 lines
+`9bb481b70671621b`). In each: `dto-field-parity-capture.py --side port` then `dto-field-parity.py`,
+both honouring `REPO_ROOT` so the tracked artifacts were not written. Pure Python: no cargo, no
+database, no reference traffic, safe while a canonical leg was live.
+
+| column | new-tool | old-tool |
+| --- | --- | --- |
+| `dtoFields` | 4522/4522 (100.0%) | 4522/4522 (100.0%) |
+| `dtoTypes` | 395/395 (100.0%) | 395/395 (100.0%) |
+| replay artifact leaves | 177 | 177 (0 differing, 0 added, 0 removed) |
+
+So the instrument movement on these columns is zero; the 3815 → 4472 → 4522 movement in section (m)
+is `selection.rs`. What my branch CAN move is the error family only: three new legs
+(`invitation-refusal`, `invitation-cast-refusal`, `sign-up-gate`), one new compared slot
+(`userFriendlyMessageKind`, so `byField` gains a key), and a new `subCodeRule` artifact section. Not
+covered by this A/B, stated plainly: the full live battery needs a reference token and a live port
+server and the minted token is expired, so `error-*` row counts were not re-measured old-vs-new;
+BM9's `measure-batch-ledger.sh` run is the one that produces them.
+
+## 2026-12-06 (p) two reds on my own tip, one of them caused by my own edge
+
+`/tmp/mc-prove2.sh` ran in the first free window (`harness=0 batch=0`), `-j 1` into
+`/tmp/nudge-target-meta-converge`. `CLIPPY_RC=0`; two legs red; nothing pushed.
+
+**1. `metadata::api::selection::tests::validation_errors_carry_the_reference_positions`** —
+`PIN_RC=101`, `assertion left == right failed: expected exactly one refusal for
+mutation{trackAnalytics(type:5)}` with `left: 2`, `right: 1`. Cause is mine, and it is a real
+behaviour change from the DT-1 work, not a flake: the `("trackAnalytics", "Analytics!")` edge means
+the root now resolves to an object type, so the document violates two rules at once — the
+argument-type refusal at column 30 (the case's subject) and the missing-sub-selection refusal. The
+reference's own shape makes two refusals correct: `Analytics` is an OBJECT whose only field is
+`success: Boolean!` (`dto-reference-metadata-2026-12-06.json`). Fix is the scenario's missing state,
+not the assertion: the document becomes `mutation{trackAnalytics(type:5){success}}`, still expecting
+one refusal at column 30. The missing-sub-selection class is already pinned by the neighbouring
+case `("query{currentUser}", 1, 7)`, and `Analytics.success` is declared at `selection.rs:62` and
+`:3384`, so the sub-selection is valid rather than a way of silencing a check.
+
+**2. `the_seven_auth_carriers_reach_the_rest_services_instead_of_the_stub_defaults`** — `LEG_RC=101`,
+now at `handlers.rs:9903`, four legs past BM8's panic point. The `metadata/api.rs:108-111` envelope
+arm did move the test: the recovery-code step-up guard at `:9885` passes and the failure is the next
+leg. The observed frame is not an envelope problem either —
+`duplicate key value violates unique constraint "IDX_ROLE_TARGET_UNIQUE_ASSIGNED_USER_WORKSPACE"` —
+so the carrier reached the service and the service aborted:
+
+- `IDX_ROLE_TARGET_UNIQUE_ASSIGNED_USER_WORKSPACE` is a partial unique index on
+  `core."roleTarget" ("workspaceId", "userWorkspaceId") WHERE "isSystemSideEffect" = false`
+  (`rust/baseline/core-2.61.0.sql:4691`, identical in the port's own migration
+  `rust/crates/server/migrations/core/20260101000100_core_baseline.sql:3418`).
+- The seeded workspace is in `PENDING_CREATION` (measured in `nudge_workspace_test` after the leg:
+  one workspace row, `activationStatus = PENDING_CREATION`), so `activate_workspace` takes the
+  creation branch and its insert at `auth/workspace_lifecycle.rs:1175` runs unconditionally — while
+  the principal's `(workspaceId, userWorkspaceId)` pair already has a non-side-effect target (the
+  settings-role grant at `handlers.rs:9851`; leftover row measured: label `ADMIN`,
+  `isSystemSideEffect = f`, same pair).
+- Reference evidence, read-only on `twenty_ref`: 0 pairs carry two non-side-effect targets, and
+  5 of its 77 `Admin` roles carry no target at all (`SELECT … GROUP BY` over `core."role"` LEFT JOIN
+  `core."roleTarget"`). The flag cannot be the escape hatch: all 76 reference `roleTarget` rows have
+  `isSystemSideEffect = false`. So the reference's invariant is "one target per pair, and an Admin
+  role may be untargeted", which is the skip-the-insert shape, not a retarget.
+
+So the product answer is at `auth/workspace_lifecycle.rs:1175-1187`: the activation insert gains
+`AND NOT EXISTS (SELECT 1 FROM core."roleTarget" t WHERE t."workspaceId" = $1 AND
+t."userWorkspaceId" = $3 AND t."isSystemSideEffect" = false)`. A principal who already holds a
+non-side-effect role target keeps it and activation completes instead of returning a raw database
+error. No assertion, expected value, or `#[ignore]` was touched; the pin still requires
+`error.is_none()` for the activation leg.
+
+Deviation I want on record: the fixture's ordering (grant a settings role, then activate) is the
+combination that exposed this, and it is a state a real deployment reaches — an admin pre-assigning a
+role to a member of a workspace that has not finished activation. Before this commit the port 500s on
+that sequence; the reference's data shows it cannot.
+
+### (q) The third CO-1 class: the carriers built their own frame
+
+Measured on `0816c58a`, the carrier leg advanced past the `roleTarget` fixture red and died at the
+next assertion (`handlers.rs:9921` pre-strip numbering):
+
+    left:  {"message":"Missing authentication token","extensions":{"code":"UNAUTHENTICATED"}}
+    right: {"message":"Missing authentication token","extensions":{"code":"UNAUTHENTICATED",
+            "subCode":"UNAUTHENTICATED",
+            "userFriendlyMessage":"You must be authenticated to perform this action."}}
+
+The right-hand side is the reference's own captured answer for `/metadata` with no credential
+(`impersonate/reference-frame.json`, and `../error-transport/ref.json` result[71],
+`token_state: none`). The plane already had a mapper that produces exactly that frame, pinned at
+`metadata/api.rs:1655`, but fourteen carrier sites constructed `GraphQlError::unauthenticated(...)`
+directly instead of routing through it, so they carried the message and dropped both extensions.
+`0ce7b7ae` replaces those fourteen sites with one helper that calls the mapper:
+five `GraphQlError::unauthenticated(MISSING_AUTHENTICATION_TOKEN)` (mine) and nine
+`GraphQlError::unauthenticated("Missing authentication token")` (the earlier carriers). No assertion
+was touched, and the HTTP label is unchanged because `from_auth_error` answers the same
+`Self::unauthenticated` variant — the early return at `metadata/api.rs:91` only adds extensions.
+
+A/B on the same test, same tree, one variable (the frame construction):
+
+| state | result |
+| --- | --- |
+| before `0ce7b7ae` | `LEG_RC=101`, panicked at `handlers.rs:9921` on the frame above |
+| after `0ce7b7ae` + `8d76f87b` | `CARRIER_RC=0`, `test result: ok. 1 passed; 0 failed; 2756 filtered out; finished in 1.10s` |
+
+Fixing the frame moved the leg forward and exposed an assertion the run had never reached: the
+`impersonate(input: { userId: "x" })` document, which the reference refuses at validation with
+`Unknown argument "input" on field "Mutation.impersonate".` (captured twice in
+`carrier-arm-2026-12-05/ref-carrier-arm-frames.json`, `argShapeProbe` and `fieldShapeProbe`, ahead of
+the required-argument errors). The port's wire path produces the same frame — `metadata/api.rs:631`
+validates any `is_validated_root` field and returns `error_payload` before dispatch — but the test
+helper `dispatch_auth_root` hands the parsed field straight to `dispatch`, so that leg was asserting
+a route behaviour through a path the route never takes. `8d76f87b` runs the leg through the served
+validator and the served payload builder; the expected message, the expected `code`, and the
+no-`data` requirement are unchanged.
+
+Comment strip for the same fold: 39 added comment lines removed from `handlers.rs`, their content
+moved to `carrier-anchors-2026-12-06.md`. The `///` count went 96 to 59, which is exactly the
+`316c2363` baseline, so no comment that predates this branch was touched and none of my own survived.
+
+Still open at the time of writing, because a canonical harness took the window at 20:57:55Z
+(`WINDOW harness=2 batch=1`, so the db driver refused to run) — the first two are closed in sections
+(r) and (s) below:
+
+- the whole `metadata::api` module pass over these fourteen carrier sites (pins leg and clippy are
+  measured green: 288 passed / 0 failed, `CLIPPY_RC=0`);
+- flip legs for the new helper, so the frame pin is proven non-vacuous the way the other CO-1 pins are;
+- the `stopImpersonation` restore-session ceiling and the `INVALID_CONFIGURATION` reference frame.
+
+## r) The module pass, and why its first red was not a code verdict
+
+First run on the pushed tree `f6ed7760`, window measured open (`harness=0 batch=0`, `DBLOSS=0`, so
+not the lane-races-a-gate class): `META_RC=101`, `415 passed; 7 failed`. Every one of the seven is my
+driver's environment, not the code:
+
+- four legs (`sign_in_and_login_token_exchange…`, `…password_reset_link…`, `…send_invitations…`,
+  `the_seven_auth_carriers…`) panicked with `Connection refused (os error 61)` because
+  `query/runner/test_support.rs:22` reads `TEST_REDIS_URL` and falls back to the literal
+  `redis://127.0.0.1:6397` when it is unset; the same run recorded `LISTENER_6397=0`, so nothing
+  binds that port.
+- three legs (`events.rs:825`, `service.rs:12816`, `service.rs:12956`) failed on
+  `VarError::NotPresent`: `metadata::api::events.rs:824` and `metadata/api/service.rs:4043` do
+  `.expect("test-workspace.sh configures metadata token Redis")` on `TEST_METADATA_REDIS_URL`.
+  Four plus three is exactly seven.
+
+The canonical harness exports both names at `rust/tools/test-workspace.sh:216-217`; my first driver
+exported only `NUDGE_TEST_DATABASE_URL`. Control re-run with the two names read through
+`pg-shared.sh`'s `nudge_redis_url_live` (the shared `infra-redis-1`, no redis of my own, no literal
+port), same tree, same filter, `-j 1`:
+
+    META2_RC=0   test result: ok. 422 passed; 0 failed; 2335 filtered out; finished in 53.81s
+    REFUSALS=0   NOTPRESENT=0   DBLOSS=0   LISTENER_6397=0
+
+so the whole `metadata::api` module, including the fourteen rewritten carriers, passes on the pushed
+tree. `CLIPPY_RC=0` (`-j 1 -p nudge-server --lib -- -D warnings`) and `FMT_RC=0` (`cargo fmt --all
+--check`) hold on the same commit.
+
+## s) Flip legs: the frame pin and the validation pin both bite
+
+Three single-value flips, each reverted before the next, `CLEAN_TREE=0` after the suite:
+
+| flip | changed value | result | what it proves |
+| --- | --- | --- | --- |
+| F1 | `missing_token_refusal` body back to a bare `GraphQlError::unauthenticated("Missing authentication token")` | `FLIP_RC=101`, panic `handlers.rs:9865` | the subCode reaches the carriers only through the mapper |
+| F2b | `metadata/api.rs:93` `"subCode": "UNAUTHENTICATED"` to `"XNAUTHENTICATED"` | `F2B_CARRIER_RC=101`, `F2B_MAPPER_RC=101` (39 passed / 1 failed) | the carrier frame is literally produced at that line, and the plane's own mapper pin is non-vacuous for the value too |
+| F3 | `metadata/api/selection.rs:12977` `"Unknown argument"` to `"Unknownd argument"` | `FLIP_RC=101`, panic `handlers.rs:9887` | the rewritten leg reads the product message, it is not a canned string |
+
+F2b's panic shows the flipped value inside the served frame (`left: … "subCode": String("XNAUTHENTICATED")`)
+against the literal expectation (`right: … "subCode": String("UNAUTHENTICATED")`), so the assertion is a
+literal comparison rather than something derived from the helper it tests. A control run after the
+revert gives `CONTROL_REVERT_RC=0`, `test result: ok. 1 passed; 0 failed`.
+
+Two mis-reads in my own first pass, recorded because they cost a cycle each:
+
+- `COMPILE_ERR=1` on F1 and F3 was cargo's own `error: test failed, to rerun pass` notice, not an
+  `error[E…]` line. The counts became meaningful only after grepping `^error\[E`.
+- The first F2 attempt asserted one occurrence of `"subCode": "UNAUTHENTICATED",` and failed with
+  `anchor count=3` (the early return, the `"UNAUTHENTICATED"` arm at :101, and a test's expected json at
+  :1663). The python aborted, nothing was written, and the `FLIP_RC=0` it printed was a run of the
+  unflipped tree — a clean-tree control, not a no-bite verdict. The corrected driver checks
+  `git diff --name-only` before reading any rc.
