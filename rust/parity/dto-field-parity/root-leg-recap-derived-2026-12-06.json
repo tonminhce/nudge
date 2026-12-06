@@ -1,0 +1,43 @@
+{
+ "measuredAt": "2026-12-06T17:56:39+0700",
+ "tip": "e288e521",
+ "inputs": {
+  "refArtifact": "rust/parity/dto-field-parity/dto-reference-metadata-2026-12-06-recap.json",
+  "liveArtifact": "rust/parity/dto-field-parity/dto-port-live-metadata-2026-12-06-recap.json",
+  "refCapturedAt": "2026-12-06T17:52:56+0700",
+  "liveCapturedAt": "2026-12-06T17:53:30+0700",
+  "liveBinary": "sha=905ac49e8b52a1c6 built=2026-12-06T17:45:01 tree=gate-batch-BM13-candidate",
+  "publishedRow": {
+   "operations": "477/477",
+   "arguments": "569/569",
+   "argOrder": "92/92",
+   "dtoFields": "4562/4562",
+   "dtoTypes": "409/409",
+   "rawFields": "4562/4562 (100.0%)",
+   "rawTypes": "409/409 (100.0%)",
+   "run": "2026-12-05-c1705d0a-seeded",
+   "line": 6934
+  }
+ },
+ "expect": {
+  "dtoTypes": "409/409",
+  "dtoFields": "4562/4562",
+  "source": "published_row(line 6934, run 2026-12-05-c1705d0a-seeded)"
+ },
+ "totals": {
+  "richRoots": 409,
+  "paired": 409,
+  "fieldUnits": 4562,
+  "nameHits": 4562,
+  "chargedUnits": 0,
+  "unpaired": 0
+ },
+ "parser": {
+  "opsParsed": 477,
+  "registryKeys": 263,
+  "opsWithResolvedName": 469
+ },
+ "byCause": {},
+ "rows": [],
+ "tieOutFails": []
+}

@@ -1,0 +1,68 @@
+{
+ "measuredAt": "2026-12-06T17:56:53+0700",
+ "tip": "e288e521",
+ "inputs": {
+  "refArtifact": "rust/parity/dto-field-parity/dto-reference-metadata-2026-12-06-recap.json",
+  "liveArtifact": "rust/parity/dto-field-parity/dto-port-live-metadata-2026-12-06-recap.json",
+  "refCapturedAt": "2026-12-06T17:52:56+0700",
+  "liveCapturedAt": "2026-12-06T17:53:30+0700",
+  "liveBinary": "sha=905ac49e8b52a1c6 built=2026-12-06T17:45:01 tree=gate-batch-BM13-candidate",
+  "publishedRow": {
+   "operations": "477/477",
+   "arguments": "569/569",
+   "argOrder": "92/92",
+   "dtoFields": "4562/4562",
+   "dtoTypes": "409/409",
+   "rawFields": "4562/4562 (100.0%)",
+   "rawTypes": "409/409 (100.0%)",
+   "run": "2026-12-05-c1705d0a-seeded",
+   "line": 6934
+  }
+ },
+ "expect": {
+  "dtoTypes": "409/409",
+  "dtoFields": "4562/4562",
+  "source": "published_row(line 6934, run 2026-12-05-c1705d0a-seeded)"
+ },
+ "totals": {
+  "richRoots": 409,
+  "paired": 408,
+  "fieldUnits": 4538,
+  "nameHits": 4538,
+  "chargedUnits": 24,
+  "unpaired": 1
+ },
+ "parser": {
+  "opsParsed": 477,
+  "registryKeys": 263,
+  "opsWithResolvedName": 468
+ },
+ "byCause": {
+  "noEdge": {
+   "roots": 1,
+   "fieldUnits": 24,
+   "types": [
+    "NavigationMenuItem"
+   ]
+  }
+ },
+ "rows": [
+  {
+   "root": "navigationMenuItem",
+   "kind": "Query",
+   "refType": "NavigationMenuItem",
+   "refFieldUnits": 24,
+   "portReturnNamedType": "",
+   "cause": "noEdge",
+   "typeInPortRegistry": false,
+   "sourceEdgeLine": null,
+   "registryHasTypeCount": 263
+  }
+ ],
+ "tieOutFails": [
+  "paired=408 != published dtoTypes numerator 409",
+  "unpaired=1 != 0",
+  "chargedUnits=24 != published dtoFields gap 0",
+  "fieldUnits=4538 nameHits=4538 != published dtoFields numerator 4562"
+ ]
+}
