@@ -151,13 +151,19 @@ def main():
     base = {"reference": f"{len(rc)} core tables", "port": f"{len(pc)} core tables",
             "anchor": f"{ANCHOR}/cc-{{port,ref}}-core-tables.txt"}
     only_r, only_p = sorted(rc - pc), sorted(pc - rc)
+    # The shared count used to be argued as staleness between this row and CC-17. It is a filter property,
+    # so the instrument now says which relations its own halves exclude instead of naming another row.
+    hstamp = jload("cc-halves-stamp.json") or {}
+    shared_views = ((hstamp.get("core_non_tables") or {}).get("shared_views")) or []
+    filter_note = ("the halves are a `pg_class` relkind r/p census, so a core VIEW is not a table here"
+                   + (f" - and {named(shared_views)} is a view BOTH planes declare, which is why a filter that "
+                      "admits views reads one more shared name than this one does"
+                      if shared_views else ""))
     if only_p or only_r:
         rows.append(dict(key="core|tables", state="OPEN",
                          note=f"the core table sets differ: port-only {named(only_p)}; ref-only {named(only_r)} - "
                               "these are plane-level additions/absences, so the workspace parity rows above do "
-                              "not cover them. Same four port-only and two reference-only tables CC-17 lists, but "
-                              f"the shared set measured here is {len(pc & rc)} where CC-17's row says 81, so one of "
-                              "the two counts is stale against these tracked files", **base))
+                              f"not cover them. The shared set is {len(pc & rc)} tables. {filter_note}", **base))
     else:
         rows.append(dict(key="core|tables", state="CLOSED", note=f"identical {len(pc)}-table core set", **base))
 

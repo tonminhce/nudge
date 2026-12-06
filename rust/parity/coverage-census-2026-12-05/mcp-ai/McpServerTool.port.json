@@ -1,5 +1,22 @@
 {
  "data": {
-  "__type": null
+  "__type": {
+   "fields": [
+    {
+     "name": "name"
+    },
+    {
+     "name": "description"
+    },
+    {
+     "name": "inputSchema"
+    },
+    {
+     "name": "annotations"
+    }
+   ],
+   "kind": "OBJECT",
+   "name": "McpServerTool"
+  }
  }
 }
