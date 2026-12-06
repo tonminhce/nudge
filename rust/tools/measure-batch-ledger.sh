@@ -206,6 +206,13 @@ done
 say "ROW_FAMILY_LEGS=3 ROW_FAMILY_REGRESSION=$regression_legs ROW_FAMILY_UNJUDGED=$unjudged_legs"
 say "ROW_FAMILY_LEDGER=$ROW_LEDGER_PATH"
 
+# The row grammar of the machine-written regions, measured every run. A prose state cell inside one of them is not
+# cosmetic: the published tally keys on that cell, so `CLOSED by BM8` counts as neither open nor closed and the row
+# disappears from the count while still printing. Stamped, never gated - offenders here belong to other row families
+# and other lanes, so the batch reports the number rather than failing on it.
+python3 "$WORKTREE/rust/tools/check-ledger-grammar.py" "$ROW_LEDGER_PATH" "$WORKTREE/rust/UI_PARITY.md" \
+  >>"$LOG" 2>&1 || say "LEDGER_GRAMMAR_NONZERO rc=$? - rows sit inside generated regions that the tally cannot count"
+
 if [ "${ROW_FAMILIES_ONLY:-0}" = 1 ]; then
   if [ -n "${ROW_FAMILIES_LIVE_ORIGIN:-}" ]; then
     # The caller owns the booted port (a lane measuring against its own CARGO_TARGET_DIR, never the gate's

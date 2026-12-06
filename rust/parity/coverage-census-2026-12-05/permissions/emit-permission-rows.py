@@ -26,6 +26,9 @@ from `/metadata`, and only `legs-record-permissions-raw.txt` also captured `ref/
                 reference was never asked on
 
 Usage: python3 .../permissions/emit-permission-rows.py [--json OUT] [--check] [--live] [--ledger PATH]
+
+`--json` writes the scored rows; without `--live` it may not name the tracked `pr-rows.json`, because that file is
+the published live reading and an offline pass would replace it with a preview (see `PR_JSON_WRITE_REFUSED`).
 Exit (see ../parity_row_contract.py): 0 = no CLOSED -> OPEN movement against the published PR-* rows,
 1 = such a regression, 2 = the ledger could not be read. `--check` only suppresses writing the id map and
 never changes the verdict.
@@ -185,6 +188,14 @@ def shape_half(path):
 def main():
     out_json = sys.argv[sys.argv.index("--json") + 1] if "--json" in sys.argv else None
     check, live = "--check" in sys.argv, "--live" in sys.argv
+    # `pr-rows.json` holds the published LIVE reading. An offline pass scores the 22 root-surface rows CEILING that
+    # the live port answers CLOSED, so a preview run pointed at the tracked path silently replaces the published
+    # artifact with the preview - measured: a `--json <tracked>` offline pass left the file at CLOSED=37 CEILING=42
+    # against the live 68/11. Refuse the tracked path unless --live; a scratch path is always allowed.
+    if out_json and not live and Path(out_json).resolve() == (HERE / "pr-rows.json").resolve():
+        print("PR_JSON_WRITE_REFUSED=1 - an offline pass may not overwrite the published live reading; write the"
+              " preview to a scratch path or run the live pass", file=sys.stderr)
+        return 2
     files = sorted(SRC.glob("legs-record-permissions-*.txt"))
     ids = json.load(open(ID_MAP, encoding="utf8")) if ID_MAP.exists() else {}
     prior = set(ids)

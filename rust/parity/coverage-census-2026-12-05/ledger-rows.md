@@ -1113,11 +1113,35 @@ pass returned `CLOSED=76 CEILING=2`; after it, the same tree reads `CLOSED=37 OP
 same 94 keys stamp `rows_before=94 rows_now=94` and `tracked_absent=0`, so the row count is constant across a round trip that
 moved 39 states - the constant-key property rather than a snapshot of one tree. The live pass also re-scored three rows the
 looser rule had closed (`PR_REGRESSION PR-27/PR-31/PR-33`, `PR_LIVE_LEG_RC=1`, `ROW_FAMILY_LIVE_REGRESSION=1`), which is the
-instrument disagreeing with its own published ledger and winning. Two of the proofs needed fixing
+instrument disagreeing with its own published ledger and winning. (G) the grammar instrument's two assertions were each
+flipped on a scratch copy of this file: `PR-30` rewritten to `| PR-30 | CLOSED by hand | extra-cell |` gives
+`bad_state=1` naming `PR-30:CLOSED by hand` and `bad_cells=1` naming `PR-30:width=3(want 6 via mode in pr)`, while the
+pristine file reads `regions=3 inside_rows=137 bad_state=0 bad_cells=0`; (H) the offline writer guard, which exists
+because this session actually did it: an offline pass run with `--json` naming the tracked `pr-rows.json` replaced the
+published live reading (`git status` showed the file at CLOSED=37 CEILING=42 against the live 68/11, restored from the
+commit). The same call now returns `PR_JSON_WRITE_REFUSED=1` with rc 2 and the file byte-identical (`cmp` on the hashes),
+while `--json /tmp/.../scratch.json` from the same offline pass still writes (rc 0, 55128 bytes) - so the rule blocks the
+tracked artifact, not previews. Two of the proofs needed fixing
 before they proved anything: B first asserted on the pre-rename `BEGIN GENERATED` text, so it mutated nothing and its
 "copy unchanged" line was vacuous (this file also quotes the marker form in prose, so the count has to be whole-line,
 like `write_region` does), and the publish-gate test keyed the live-pass-absence check on `ROW_FAMILY_LIVE_REGRESSION`,
 which the no-port early exit also prints - so a skipped pass read as a clean one; it now keys on `PR_LIVE_LEG_RC`.
+
+**`rust/tools/check-ledger-grammar.py` measures what the published tally can actually see, and it is not everything.**
+A row inside a machine-written region whose state cell is prose is counted as neither open nor closed, so the number in
+the deferral note silently under-reports while the row still prints. The instrument asserts two properties per region -
+the state cell is `OPEN|CLOSED|CEILING|OPEN-<UPPER>`, and the row's column count matches the table it sits in (a
+`| --- |` header when the region has one, otherwise the width its own rows agree on, since `fold.sh` supplies the header
+at splice time) - and it separates those from rows in the narrative tables, which it only counts. Measured on this tree
+via the stamp in `measure-batch-ledger.sh`: this file reads `regions=3 inside_rows=137 bad_state=0 bad_cells=0`, and
+`rust/UI_PARITY.md` reads `regions=9 inside_rows=45 bad_state=17 bad_cells=6 dups=4[CC-11 CC-12 CC-13 CC-18]` with
+`outside rows=0`, i.e. every id-row in the published file sits inside a generated span and 17 of its 45 rows carry
+`ORDER-DIVERGENT → see BM8 post-fold pass`, `SPLIT: tabindex leg **CLOSED**, focusable-count leg **OPEN …**`,
+`CLOSED by BM8`, `REFAMED → EVIDENCE FOR CC-19..CC-23` in the state column, plus six rows whose cell count disagrees with
+their own header (`CC-18`, `CC-24` read 4 cells against a 5-column header). `LEDGER_GRAMMAR_DETAIL` lists at most 24 ids,
+so the counts are the assertion and the list is a sample. Those spans are `CC-*`/`FU-*` rows owned by
+the front-ui and meta-converge lanes and the file belongs to the coordinator, so this lane files the count and does not
+edit them; the stamp makes the count reappear on every batch instead of living only in this paragraph.
 
 ---
 
