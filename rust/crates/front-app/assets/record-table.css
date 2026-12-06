@@ -70,6 +70,7 @@ html {
   border-radius: 12px;
   background: var(--t-background-transparent-lighter);
   color: var(--t-font-color-secondary);
+  transition: background 0.1s;
 }
 
 .record-title-kebab:hover {
@@ -174,6 +175,7 @@ html {
 
 .record-table-row > .record-table-cell {
   border-right: 1px solid var(--t-border-color-light);
+  transition: background 0.1s;
 }
 
 @media (min-width: 769px) {

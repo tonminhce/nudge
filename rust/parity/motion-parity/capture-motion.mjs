@@ -122,18 +122,62 @@ const SCAN = `(() => {
     const text = (el.innerText || el.getAttribute('aria-label') || el.getAttribute('placeholder') || '').replace(/\\s+/g, ' ').trim().slice(0, 28);
     return [p.tag, p.cls, p.role, text].filter(Boolean).join('#');
   };
+  const ownText = (el) => {
+    // The element's OWN text, not its descendants'. innerText on a container repeats every child's
+    // text, so a whole subtree shares one label and the population explodes into parents that
+    // label the same component as their child. An aria-label wins, then the element's own text
+    // nodes, and only then the rendered text (for a leaf button).
+    const aria = el.getAttribute('aria-label');
+    if (aria) return aria.replace(/\\s+/g, ' ').trim().slice(0, 40);
+    let out = '';
+    for (const node of el.childNodes) {
+      if (node.nodeType === 3) out += node.textContent;
+    }
+    out = out.replace(/\\s+/g, ' ').trim();
+    if (!out && el.children.length === 0) {
+      out = (el.textContent || '').replace(/\\s+/g, ' ').trim();
+    }
+    return out.slice(0, 40);
+  };
   const root = document.querySelector('.light, .dark') ?? document.documentElement;
   const rs = getComputedStyle(root);
   const out = [];
   const seen = new Map();
+  const census = [];
   for (const el of document.querySelectorAll('*')) {
     const s = getComputedStyle(el);
     const hasTransition = numeric(s.transitionDuration).length > 0 && s.transitionProperty !== 'all';
     const allOnly = s.transitionProperty === 'all' && numeric(s.transitionDuration).length > 0;
     const hasAnimation = s.animationName !== 'none' && s.animationName !== '';
-    if (!hasTransition && !hasAnimation && !allOnly) continue;
-    const r = el.getBoundingClientRect();
+    const label = ownText(el);
     const p = node(el);
+    const r = el.getBoundingClientRect();
+    // The CENSUS: every element that carries an accessible label, whether or not it animates.
+    // The scan alone cannot see a component the port renders WITHOUT a transition - the measured
+    // port table header cell computes \`transition: all 0s\`, so it never enters the scan and the
+    // reference's \`background 0.1s\` transition on the same component reads as "the port does not
+    // have it". The census says the port DOES render it, unanimated, which is a different finding.
+    const interactive = p.tag === 'button' || p.tag === 'a' || p.role || p.dt
+      || el.hasAttribute('aria-label');
+    if (label || interactive) {
+      census.push({
+        tag: p.tag,
+        role: p.role,
+        dataTestid: p.dt,
+        selectorClass: p.cls.split('.')[0] || p.tag,
+        label,
+        visible: r.width > 0 && r.height > 0,
+        transitionProperty: s.transitionProperty,
+        transitionDuration: s.transitionDuration,
+        transitionTimingFunction: s.transitionTimingFunction,
+        animationName: s.animationName,
+        animationDuration: s.animationDuration,
+        opacity: s.opacity,
+        transform: s.transform,
+        ancestors: chain(el),
+      });
+    }
+    if (!hasTransition && !hasAnimation && !allOnly) continue;
     const row = {
       kind: hasAnimation ? 'animation' : 'transition',
       tag: p.tag,
@@ -141,7 +185,7 @@ const SCAN = `(() => {
       dataTestid: p.dt,
       selectorClass: p.cls.split('.')[0] || p.tag,
       desc: desc(el).slice(0, 90),
-      label: (el.innerText || el.getAttribute('aria-label') || '').replace(/\\s+/g, ' ').trim().slice(0, 40),
+      label,
       visible: r.width > 0 && r.height > 0,
       transitionProperty: s.transitionProperty,
       transitionDuration: s.transitionDuration,
@@ -165,7 +209,7 @@ const SCAN = `(() => {
     seen.set(key, row);
     out.push(row);
   }
-  return JSON.stringify({ href: location.href, count: out.length, rows: out });
+  return JSON.stringify({ href: location.href, count: out.length, rows: out, census });
 })()`;
 
 const clickEl = async (expr) => {
@@ -208,6 +252,9 @@ const screenshot = async (name) => {
 
 const results = { mode, origin, capturedAt: new Date().toISOString(), surfaces: {} };
 try {
+  await send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-color-scheme', value: args.theme ?? 'light' }],
+  });
   await send('Page.enable');
   await send('Runtime.enable');
 
@@ -295,6 +342,19 @@ try {
         await screenshot(label + '-' + route.replace(/[^a-z0-9]+/gi, '-') + '-tooltip');
       }
     }
+  }
+
+  if (mode === 'nudge') {
+    // The welcome surface: the port's own capture needs it, because the two tracked capture pairs
+    // DISAGREE about it (the base pair reads it CLOSED, the tooltip pair reads it OPEN), and the
+    // only way to settle that is to measure the surface on both sides in one run.
+    await send('Page.navigate', { url: `${origin}/welcome` });
+    await delay(1500);
+    await ev("localStorage.removeItem('nudge.token')");
+    await send('Page.navigate', { url: `${origin}/welcome` });
+    await delay(3000);
+    results.surfaces.welcome = JSON.parse(await ev(SCAN));
+    await screenshot(label + '-welcome');
   }
 } finally {
   writeFileSync(join(outDir, `${label}.json`), JSON.stringify(results, null, 1));
