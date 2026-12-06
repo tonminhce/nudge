@@ -41,3 +41,56 @@ RESET meta+a escape
 LEG meta+a gridfocus consumed=true delta=checkedRows,pageChecked,selectedLabel,bodyLen
 RESET meta+a escape
 LEG Enter raw consumed=false delta=none
+LEG Enter primed consumed=true delta=focusedRow,bodyLen
+LEG Enter gridfocus consumed=true delta=url,inputs,panelText,headingTexts
+RESET Enter reload
+RESET_VERIFY Enter clean=true url=/objects/people dialog=0 checked=0
+LEG space raw consumed=false delta=none
+LEG space primed consumed=false delta=none
+LEG space gridfocus consumed=false delta=none
+LEG shift+Enter raw consumed=true delta=none
+LEG shift+Enter primed consumed=true delta=none
+LEG shift+Enter gridfocus consumed=true delta=none
+LEG ctrl+Enter raw consumed=false delta=none
+LEG ctrl+Enter primed consumed=false delta=none
+LEG ctrl+Enter gridfocus consumed=false delta=none
+LEG meta+Enter raw consumed=true delta=url,focusedRow,inputs,bodyLen,panelText,headingTexts
+RESET meta+Enter reload
+RESET_VERIFY meta+Enter clean=true url=/objects/people dialog=0 checked=0
+LEG meta+Enter primed consumed=true delta=url,focusedRow,inputs,bodyLen,panelText,headingTexts
+RESET meta+Enter reload
+RESET_VERIFY meta+Enter clean=true url=/objects/people dialog=0 checked=0
+LEG meta+Enter gridfocus consumed=false delta=none
+LEG Delete raw consumed=false delta=none
+LEG Delete primed consumed=false delta=none
+LEG Delete gridfocus consumed=false delta=none
+LEG Tab raw consumed=false delta=activeTag,activeCls,activeText
+LEG shift+Tab raw consumed=false delta=activeTag,activeCls,activeText
+LEG Backspace raw consumed=false delta=none
+LEG Escape raw consumed=true delta=focusedRow
+LEG / raw consumed=true delta=activeTag,activeCls,activeText,inputs,focusedIsInput,bodyLen
+RESET / reload
+RESET_VERIFY / clean=true url=/objects/people dialog=0 checked=0
+LEG @ raw consumed=true delta=inputs,bodyLen,panelText,headingTexts
+RESET @ reload
+RESET_VERIFY @ clean=true url=/objects/people dialog=0 checked=0
+LEG ctrl+k raw consumed=true delta=activeTag,activeCls,activeText,inputs,focusedIsInput,bodyLen
+RESET ctrl+k reload
+RESET_VERIFY ctrl+k clean=true url=/objects/people dialog=0 checked=0
+LEG meta+k raw consumed=true delta=activeTag,activeCls,activeText,inputs,focusedIsInput,bodyLen
+RESET meta+k reload
+RESET_VERIFY meta+k clean=true url=/objects/people dialog=0 checked=0
+LEG ctrl+o raw consumed=false delta=none
+LEG meta+o raw consumed=false delta=none
+LEG ctrl+j raw consumed=true delta=bodyLen
+LEG meta+j raw consumed=true delta=none
+LEG shift+? raw consumed=true delta=dialogRole,kbdCount,groups,bodyLen,headingTexts
+RESET shift+? reload
+RESET_VERIFY shift+? clean=true url=/objects/people dialog=0 checked=0
+LEG meta+? raw consumed=true delta=dialogRole,kbdCount,groups,bodyLen,headingTexts
+RESET meta+? reload
+RESET_VERIFY meta+? clean=true url=/objects/people dialog=0 checked=0
+LEG * raw consumed=false delta=none
+LEG shift+f raw consumed=- delta=none
+writes_total=0
+WROTE /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/hotkeys/people-table/2026-12-06/ref.json legs=62

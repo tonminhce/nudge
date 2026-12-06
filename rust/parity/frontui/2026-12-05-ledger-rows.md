@@ -893,3 +893,28 @@ divergence. Filed as FU-85 because a leg whose verdict depends on which run you 
 | ID | state | divergence | reference | port | file:line | rows |
 | --- | --- | --- | --- | --- | --- | --- |
 | FU-85 | OPEN | **The toast countdown leg is run-dependent: the animation pin does not cover a toast that starts after it.** Two back-to-back runs of the same tree returned 5 and 0 differences on one `dom` hash. | countdown `rect.width=221.171875` (`style.width 221.172px`) in run 1; `222` in run 2 - the reference's own value moved between runs. | `222` in both runs (integer, no interpolation observed). | rust/tools/ui-parity-scenarios.mjs:177 | 2 runs x 2 sides, `ui-tier/2026-12-06-{9a831b66,c8dbb4b5}-ui/toast-diff.json` |
+
+## Hotkey pair re-captured on the current bundle (2026-12-06, `rust/parity/hotkeys/people-table/2026-12-06/`)
+
+`sh rust/parity/hotkeys/run-chord-pair.sh SCREENS=people-table` against tip `ea2bd769`, bundle
+`nudge-front-app-76b78b282e1a9b6f_bg.wasm` built 14:44:34Z from the merged tree - so the dist that produced
+these halves contains the `fedc6d0d` answer that had never been compiled. Both halves are live: 62 legs each,
+`capturedAt` 14:49:08Z (port) and 14:51:13Z (reference), `rows_port=2 rows_ref=1`, no
+`UNAUTHENTICATED` / `div.record-error` frame in either artifact.
+
+    TALLY (this run) MATCH=13 MATCH-PARTIAL=7 PORT-ONLY=1 REF-QUIET-CONSUME=7
+                     SILENT-BOTH=22 SKIPPED-READ-ONLY=1 SWALLOWED-BOTH=7 UNBOUND-PORT=4
+    TALLY (run6)     MATCH=8  MATCH-PARTIAL=7 PORT-ONLY=1 QUIET-CONSUME-PORT=1 REF-QUIET-CONSUME=7
+                     SILENT-BOTH=15 SKIPPED-READ-ONLY=1 SWALLOWED-BOTH=2 UNBOUND-PORT=4
+
+The `FU-70` fix bites, and it bites on the leg the row named: `ctrl+a` and `meta+a` at `raw` moved from
+`UNBOUND-PORT` (port `consumed=False`, no delta) to `MATCH` with the same `d=selection,text` on both sides.
+`MATCH` went 8 to 13 across 62 legs (run6 carried 60: the `gridfocus` legs for `Enter`, `space`, `shift+x`
+are new since, so the totals are not a pure like-for-like improvement).
+
+Unchanged against run6, so the rows stay open with the same direction: `/`, `ctrl+k`, `@` are
+`MATCH-PARTIAL` (the palette/panel opens but the port keeps `bubbled=True` and does not move the focus owner
+- `FU-76`, `FU-77`); `space/primed` is still the only `PORT-ONLY` (FU-75); `ctrl+j` and `meta+Enter` are
+still `UNBOUND-PORT` (FU-72, FU-73); `shift+f` remains `SKIPPED-READ-ONLY` (FU-81) - favourite is a record
+write, so no claim is made for it from the reference. The dialog still renders 4 groups with 10 rows against
+the reference's 11 (FU-78).
