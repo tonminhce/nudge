@@ -1520,6 +1520,83 @@ def core_breadth_legs():
     return out
 
 
+ROOT_PROBE = 'query{__schema{mutationType{fields{name}} queryType{fields{name}}}}'
+
+
+def _root_counts(origin, token):
+    """(mutation_roots, query_roots) for a token, or (None, None) when the port did not answer.
+
+    This is the countable probe: a dead token and an unauthenticated /metadata both produce a well-formed
+    frame with zero names, which is exactly the reading that made a batch report an absent surface it had
+    never asked about."""
+    if not token:
+        return None, None
+    try:
+        doc = _http(origin, "/metadata", token, payload={"query": ROOT_PROBE})[1]
+    except Exception as e:  # noqa: BLE001
+        print(f"PR_TOKEN_PROBE_ERROR={e!r}", file=sys.stderr)
+        return None, None
+    schema = (doc.get("data") or {}).get("__schema") or {}
+    muts = [f["name"] for f in (schema.get("mutationType") or {}).get("fields", [])]
+    qrys = [f["name"] for f in (schema.get("queryType") or {}).get("fields", [])]
+    if not muts and not qrys:
+        return None, None
+    return len(muts), len(qrys)
+
+
+def _ensure_live_token(origin, token_file):
+    """Return the token file this leg may ask with, minting one inside the leg when handed a dead one.
+
+    A batch outlives the ~30-minute token, so a leg that only reads what the caller prepared silently loses its
+    voice halfway through a run: the frame stays well formed, every name list is empty, and the rows read as
+    evidence. Minting here cannot fix a port that is down, so the outcome is a stamp naming WHICH precondition
+    failed (no creds file, sign-in refused, port silent) - never an old state left standing. The caller's file is
+    never overwritten; a fresh token goes to a sibling path this leg owns.
+    """
+    stamp = {"initial": "absent", "minted": "no", "reused": "-"}
+    mine = Path(token_file)
+    if mine.exists():
+        try:
+            tok = json.load(open(mine, encoding="utf8")).get("token")
+        except Exception as e:  # noqa: BLE001
+            tok = None
+            stamp["initial"] = f"unreadable({e!r})"
+        counts = _root_counts(origin, tok)
+        if counts[0] is not None:
+            stamp.update(initial="alive", reused=f"{counts[0]}/{counts[1]}")
+            print("PR_LIVE_TOKEN " + " ".join(f"{k}={v}" for k, v in stamp.items()), file=sys.stderr)
+            return token_file
+        stamp["initial"] = "dead"
+    creds_path = Path(__import__("os").environ.get("NUDGE_PARITY_CREDS", "/tmp/nudge-parity-creds.json"))
+    if not creds_path.exists():
+        stamp.update(minted="no", why=f"creds file {creds_path} is absent - the leg cannot sign in")
+        print("PR_LIVE_TOKEN " + " ".join(f"{k}={v}" for k, v in stamp.items()), file=sys.stderr)
+        return token_file
+    out = mine.with_name(mine.stem + "-pr" + mine.suffix)
+    if out.exists():
+        out.unlink()
+    # The PORT token comes from mint-port-token.py (signIn -> getAuthTokensFromLoginToken against the running
+    # server, workspace resolved from the parity database); mint-reference-token.py is the reference's sign-in
+    # shape and cannot sign against a lane port.
+    rc = subprocess.run([sys.executable, str(REPO / "rust" / "tools" / "mint-port-token.py"), origin, str(out)],
+                        capture_output=True, text=True)
+    minted = out.exists() and rc.returncode == 0
+    counts = _root_counts(origin, json.load(open(out, encoding="utf8")).get("token") if minted else None)
+    stamp.update(minted="yes" if minted else f"no(rc={rc.returncode})",
+                 reask="-" if counts[0] is None else f"{counts[0]}/{counts[1]}",
+                 token_file=str(out),
+                 **({"why": f"the leg minted a token but the port still named no root field (mint rc="
+                           f"{rc.returncode}, tail: {(rc.stdout + rc.stderr).strip()[-120:] or 'none'}) - a port "
+                           f"up without an authenticated schema is not an absence of the surface"}
+                    if minted and counts[0] is None else
+                    {"why": f"mint refused (rc={rc.returncode}, tail: {(rc.stdout + rc.stderr).strip()[-120:] or 'none'})"
+                     if not minted else ""}))
+    if not stamp.get("why"):
+        stamp.pop("why", None)
+    print("PR_LIVE_TOKEN " + " ".join(f"{k}={v}" for k, v in stamp.items()), file=sys.stderr)
+    return str(out) if (minted and counts[0] is not None) else token_file
+
+
 def live_legs(asked_live):
     """The legs no tracked capture covers: the port's role/permission root surface, RLS behaviour, and
     field-level read/write masks.
@@ -1548,6 +1625,7 @@ def live_legs(asked_live):
                "NUDGE_PORT_ORIGIN unset - no port booted for this run, and a source grep of selection.rs "
                "is not a contract")
     else:
+        token_file = _ensure_live_token(origin, token_file)
         try:
             tok = json.load(open(token_file, encoding="utf8")).get("token")
             body = json.dumps({"query": "query{__schema{mutationType{fields{name}} queryType{fields{name}}}}"})

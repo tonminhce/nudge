@@ -1,0 +1,38 @@
+FN_SPAN_LINES=34 FLIP_ANCHOR_HITS=1
+FLIP_APPLY_RC=0
+FLIP_LANDED=1
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/permissions-parity/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.39s
+     Running unittests src/lib.rs (/tmp/nudge-target-permissions-parity/debug/deps/nudge_server-55f4afadf9c128da)
+
+running 1 test
+test events::record::tests::a_row_level_rule_that_cannot_be_evaluated_admits_no_record_event ... FAILED
+
+failures:
+
+---- events::record::tests::a_row_level_rule_that_cannot_be_evaluated_admits_no_record_event stdout ----
+
+thread 'events::record::tests::a_row_level_rule_that_cannot_be_evaluated_admits_no_record_event' (59405995) panicked at crates/server/src/events/record.rs:1048:13:
+bare received an event
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    events::record::tests::a_row_level_rule_that_cannot_be_evaluated_admits_no_record_event
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2792 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RC=101
+RESTORED_OLD=2 FLIP_GONE=0
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/permissions-parity/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.41s
+     Running unittests src/lib.rs (/tmp/nudge-target-permissions-parity/debug/deps/nudge_server-55f4afadf9c128da)
+
+running 1 test
+test events::record::tests::a_row_level_rule_that_cannot_be_evaluated_admits_no_record_event ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2792 filtered out; finished in 0.01s
+
+RESTORE_RC=0
+DONE

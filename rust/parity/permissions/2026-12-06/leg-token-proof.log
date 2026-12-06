@@ -1,0 +1,33 @@
+CORE_TABLES=85 REDIS=redis://127.0.0.1:6379 PORT=3115
+PORT_PID=84423 PORT_READY=1
+PORT_TOKEN=1 REF_TOKEN=1 CREDS=/tmp/nudge-ledger-creds.json
+REF_PROBE_OBJECTS=38 PORT_PROBE_OBJECTS=38
+REF_PROBE_OK=1
+BOOT_RC=0
+LISTENER=84423
+ENTRY_HITS=1 ENTRY_PRESENT_AFTER_STRIP=False
+HELPER_DEFINED=True MAIN_DEFINED=True
+MINT_RC=0 OUT=workspace b1fa472b-8c1b-41d1-88fd-aa85a49b884d token len 590 -> /tmp/pr-token-proof/alive.json
+ALIVE_PROBE=(299, 162)
+--- case_alive file=/tmp/pr-token-proof/alive.json ---
+PR_LIVE_TOKEN initial=alive minted=no reused=299/162
+case_alive RETURNED=/tmp/pr-token-proof/alive.json SAME_AS_INPUT=True
+DEAD_PROBE=(None, None)
+--- case_dead file=/tmp/pr-token-proof/dead.json ---
+PR_LIVE_TOKEN initial=dead minted=yes reused=- reask=299/162 token_file=/tmp/pr-token-proof/dead-pr.json
+case_dead RETURNED=/tmp/pr-token-proof/dead-pr.json SAME_AS_INPUT=False
+--- case_absent file=/tmp/pr-token-proof/never-written.json ---
+PR_LIVE_TOKEN initial=absent minted=yes reused=- reask=299/162 token_file=/tmp/pr-token-proof/never-written-pr.json
+case_absent RETURNED=/tmp/pr-token-proof/never-written-pr.json SAME_AS_INPUT=False
+--- case_signin_refused file=/tmp/pr-token-proof/refused.json ---
+PR_LIVE_TOKEN initial=absent minted=no(rc=1) reused=- reask=- token_file=/tmp/pr-token-proof/refused-pr.json why=mint refused (rc=1, tail: workspace id not found)
+case_signin_refused RETURNED=/tmp/pr-token-proof/refused.json SAME_AS_INPUT=True
+--- case_port_down file=/tmp/pr-token-proof/down.json ---
+PR_LIVE_TOKEN initial=absent minted=no(rc=1) reused=- reask=- token_file=/tmp/pr-token-proof/down-pr.json why=mint refused (rc=1, tail: .py", line 1338, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 61] Connection refused>)
+case_port_down RETURNED=/tmp/pr-token-proof/down.json SAME_AS_INPUT=True
+PROOF_DONE
+PROOF_RC=0
+AFTER_KILL_LISTENER= PID=84423
+SCRIPT_DONE

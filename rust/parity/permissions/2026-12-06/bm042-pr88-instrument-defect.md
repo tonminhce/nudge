@@ -67,8 +67,71 @@ DB-free — the pool is `connect_lazy`, nothing acquires a connection):
    `RunnerError::Code { code: "RECORD_PERMISSION_QUERY_INVALID", message: "Field metadata not found…" }` — the leg
    errors rather than serving unfiltered rows.
 
-Flip proof (to be attached below once run): removing arm 2's `unsatisfiable_filter()` in favour of an empty filter
-list must turn arm 2 red.
+Flip proof, run on this tip: base `test result: ok. 19 passed; 0 failed` (`/tmp/pr88-restore.log`); rewriting
+`compile_rule`'s empty case to emit a trivially-true `1 = 1` gives `FLIP_RC=101` with `18 passed; 1 failed`, and the
+one FAILED leg is this pin, panicking at `rls.rs:2888` (arm 2). No sibling leg moved, so the pin is the exact witness
+for the alleged allow-all. Flip log: `rust/parity/permissions/2026-12-06/rls-narrow-flip.log`.
+
+## The `None` the coordinator read is a caller contract, and the caller denies
+
+`row_level_rule_filter` (`rls.rs:903-936`), `row_level_group_filter` (`:938`), `row_level_predicate_filter` (`:989`)
+are the SNAPSHOT evaluator used by the record-event fan-out, and they answer `Option<Value>` where `None` means
+"nothing expressible". Two properties make that fail-closed rather than allow-all:
+
+- `:915` and `:928` use `?`, so one inexpressible predicate voids the WHOLE rule - the function never returns a
+  partial (weakened) filter;
+- `:931-935` returns `None` for an empty filter list, and its only caller, `events/record.rs:309-318`,
+  is `rules.iter().any(|rule| row_level_rule_filter(...).is_some_and(|f| record_matches_filter(...)))` -
+  `None` short-circuits to *not admitted*. The sibling doors in the same function are closed too:
+  `record_read_access` denies on an absent snapshot source (`record.rs:344-346`) and on an empty rule list
+  (`:355-357`).
+
+So `None` never reaches a query as "no restriction". A second pin makes that permanent:
+`events::record::tests::a_row_level_rule_that_cannot_be_evaluated_admits_no_record_event` - three unevaluable rule
+shapes (no predicates, `IS` with an empty value, a relation-typed predicate) each receive NO record event, with a
+working `IS "Engineer"` control in the same test so the silence cannot come from delivery being broken. The existing
+`subscribers_that_cannot_read_a_record_receive_no_event_for_it` (`record.rs:866`) already pins the unknown-field shape
+at `:956`.
+
+Flip proof for that pin, run on this tip (`rls-snapshot-pin.log`, `rls-snapshot-flip.log`): base
+`test result: ok. 1 passed; 0 failed`. The flip replaces `row_level_rule_filter`'s `0 => None` with `0 => Some(json!({}))`,
+which is exactly the semantics the coordinator read into it - `snapshot.rs:156` treats an empty filter object as
+"matches every non-soft-deleted row", so the bare rule becomes allow-all. `FLIP_RC=101`, one FAILED leg, panicking at
+`events/record.rs:1048` with the message `bare received an event`. No sibling leg moved.
+
+The whole-file replace had to be scoped to the function body: the text `match filters.len() { 0 => None, 1 => filters.pop(),`
+occurs TWICE on this tip (`row_level_rule_filter:931` and `row_level_group_filter`), so an unscoped anchor is ambiguous -
+the first flip attempt measured `FLIP_ANCHOR_HITS=2` and refused to run (`exit 9`) rather than editing both.
+
+## The leg now asks with a token it minted itself
+
+`live_legs()` used to read `NUDGE_PORT_TOKEN_FILE` and trust it. A batch lives longer than the token, and a dead token
+does not fail - it answers with a well-formed frame naming nothing, which is the reading that produced BM042's
+`control=3`. The lane emitter now has `_ensure_live_token(origin, token_file)`: it probes the handed token with a
+countable request (`__schema` root-name counts), mints a fresh one through `rust/tools/mint-port-token.py` when the
+probe comes back empty, re-probes, and only then asks. The caller's file is never overwritten - a fresh token goes to a
+`<stem>-pr.json` sibling. The outcome prints on every run as
+
+`PR_LIVE_TOKEN initial=alive|dead|absent|unreadable minted=yes|no(rc=N) reused=<muts>/<qrys> reask=<muts>/<qrys> token_file=… why=<named precondition>`
+
+`PR_LIVE_TOKEN` is deliberately prefixed with the family the batch already greps (`measure-batch-ledger.sh:175`), so no
+tool edit is needed to keep the stamp in the gate log. When minting cannot succeed the leg still returns the original
+path, the rows fall to `CEILING` with the reason, and the printed `why=` names which precondition failed.
+
+Branch proof (`leg-token-proof.log`, driver `/tmp/pr-token-proof.py`, run against a booted lane port on 3115 with the
+entry line stripped so `main()` never executes - `ENTRY_HITS=1 ENTRY_PRESENT_AFTER_STRIP=False`, `HELPER_DEFINED=True`):
+
+| branch | stamp | returned path |
+| --- | --- | --- |
+| live token handed in | `initial=alive reused=299/162` | unchanged |
+| token replaced with a bad signature | `initial=dead minted=yes reask=299/162` | `dead-pr.json` |
+| no token file at all | `initial=absent minted=yes reask=299/162` | `never-written-pr.json` |
+| creds that no workspace matches | `initial=absent minted=no(rc=1) … why=mint refused (rc=1, tail: workspace id not found)` | unchanged |
+| origin with nothing listening | `minted=no(rc=1) … why=mint refused … Connection refused` | unchanged |
+
+Two distinct answers between the reuse and re-mint branches is the point: one expected value could not satisfy both.
+Note the port token is NOT minted by `mint-reference-token.py` - that tool speaks the reference's sign-in shape; the
+port's own is `mint-port-token.py`, which resolves the workspace id from the parity database.
 
 ## The two repairs, pick one
 
@@ -93,9 +156,26 @@ reference's ~30-minute token: `python3 rust/tools/mint-reference-token.py /tmp/n
 count must be non-zero before any row is written. The live enforcement legs themselves need only the PORT token
 (`NUDGE_PORT_TOKEN_FILE`, default `/tmp/nudge-token-mine.json`).
 
-## What the next batch will print if the repair lands
+## What the repair prints - measured on the merged tip
 
-`PR_RLS … perm_write=http=200 rows=1 rule_write=http=200 rules=1 setup_landed=True … verdicts=deny:PASS control:PASS
-narrow:PASS restore:PASS` and no `PR_CEILINGED` lines; PR-86/87/88 read CLOSED from that pass. If instead
-`setup_landed=False`, the rows read CEILING with the refused message in the reason cell, and the batch publishes a
-named instrument gap rather than a false bypass.
+`pr88-live-merged.log` (lane port 3114 against `nudge_ui_parity`, run after the window cleared, `--check --live`):
+
+```
+PR_LIVE origin=http://127.0.0.1:3114 answered=yes mutation_fields=299 query_fields=162 reason=ok
+PR_RLS legs=5 live=1/3 marked=2/2 denied=403(PERMISSION_DENIED) control=0 narrow=2/3 restore=1/1
+       rule_sql=1 pred_sql=1 perm_write=http=200 rows=1 rule_write=http=200 rules=1 setup_landed=True
+       verdicts=deny:PASS control:PASS narrow:PASS restore:PASS swept_persons=0 swept_perm=0 swept_rules=0
+PR_TALLY rows=120 CLOSED=112 OPEN=5 OPEN-PLANE=0 CEILING=2 leg_files=8 live=1
+GRAMMAR_RC=0 … inside_rows=120 bad_state=0 bad_cells=0 dups=0[]
+```
+
+`rule_sql=1 pred_sql=1` and `perm_write=http=200 rows=1` are the difference from BM042: the writes landed, so the
+control census measured a workspace that actually carries a rule. With that precondition met the no-match predicate
+serves `control=0` rows out of a live table - PR-88, PR-87, PR-86, PR-90 and PR-122 all read CLOSED from this pass,
+and the sweep left nothing behind. PR-86's earlier `denied=200` was the same setup gap, not a lost object-level door:
+this pass reads `denied=403(PERMISSION_DENIED)`.
+
+So the batch's `PR_REGRESSION PR-88: ledger CLOSED -> measured OPEN` was the instrument, and the fail-open the
+coordinator read in the snapshot evaluator does not exist at its only caller. The product change this block needed was
+zero lines of `rls.rs`; what landed is two pins (SQL path, snapshot path) and an emitter that can no longer mistake a
+refused write, or a dead token, for a finding.

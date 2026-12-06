@@ -1,0 +1,21 @@
+CORE_TABLES=85 REDIS=redis://127.0.0.1:6379 PORT=3114
+PORT_PID=74780 PORT_READY=1
+PORT_TOKEN=1 REF_TOKEN=1 CREDS=/tmp/nudge-ledger-creds.json
+REF_PROBE_OBJECTS=38 PORT_PROBE_OBJECTS=38
+REF_PROBE_OK=1
+14:46:24 BOOT_RC=0 listener=74780
+14:46:24 LIVE_ENV origin=http://127.0.0.1:3114 parity_db=nudge_ui_parity token_present=yes
+14:46:26 EMIT_RC=0 PR_TALLY rows=120 CLOSED=112 OPEN=5 OPEN-PLANE=0 CEILING=2 leg_files=8 live=1
+14:46:26 STAMP PR_LIVE origin=http://127.0.0.1:3114 answered=yes mutation_fields=299 query_fields=162 reason=ok
+14:46:26 STAMP PR_RLS legs=5 live=1/3 marked=2/2 denied=403(PERMISSION_DENIED) control=0 narrow=2/3 restore=1/1 rule_sql=1 pred_sql=1 swept_persons=0 swept_perm=0 swept_rules=0 target=1->1 echo=None perm_write=http=200 rows=1 err=- rule_write=http=200 rules=1 err=- setup_landed=True verdicts=deny:PASS control:PASS narrow:PASS restore:PASS
+14:46:26 STAMP PR_FIELD legs=5 base=1/1 mask=2/0 ask=400('fields' parameter invalid. Unknown or unreada) clean=200 write=403(PERMISSION_DENIED) sibling=200 read_on=2/2 write_after_read_on=403 label=2/2 label_ask=200 label_write=403 restore=1/1 left_perm=0 swept_perms=0 swept_persons=0 target=1->1 verdicts=mask:PASS reject:PASS write:PASS label:PASS restore:PASS
+14:46:26 TARGET_ROWS=
+ROW PR-86 CLOSED | object-level read-off with no rules: the port refuses the record list even though the same role carries canRea
+ROW PR-87 CLOSED | row-level permission rules filter records at read time: `jobTitle IS <mark>` narrows the served set to exactly
+ROW PR-88 CLOSED | a rule matching no row serves nothing, which is the control that makes the narrow leg decisive: the predicate 
+ROW PR-90 CLOSED | the port refuses `rules{ predicates }` with the reference's own validation message, so the rule payload is sch
+ROW PR-122 CLOSED | both permission writes land: the object read-off row and the row-level rule row exist in SQL after their mutat
+ROWS_TOTAL=120
+14:46:26 GRAMMAR_RC=0 LEDGER_GRAMMAR|file=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/permissions-parity/rust/parity/permissions/ledger-rows.md|regions=1|nested=0|stray_end=0|dup_begin=0|inside_rows=120|bad_state=0|bad_cells=0|dups=0[]
+14:46:26 PORT_STOPPED=74780
+14:46:26 LIVE_DONE

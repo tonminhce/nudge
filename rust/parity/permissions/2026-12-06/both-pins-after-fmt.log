@@ -1,0 +1,13 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/permissions-parity/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.99s
+     Running unittests src/lib.rs (/tmp/nudge-target-permissions-parity/debug/deps/nudge_server-55f4afadf9c128da)
+
+running 4 tests
+test workflow::dispatcher::db_tests::a_condition_reading_a_field_hidden_by_a_row_level_rule_matches_no_event ... ok
+test workflow::dispatcher::db_tests::a_person_hidden_by_a_row_level_rule_never_opens_a_run ... ok
+test events::record::tests::a_row_level_rule_that_cannot_be_evaluated_admits_no_record_event ... ok
+test query::runner::rls::tests::a_row_level_rule_can_only_narrow_never_widen ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 2789 filtered out; finished in 0.01s
+
+BOTH_RC=0

@@ -44,7 +44,7 @@ say "LIVE_ENV origin=$NUDGE_PORT_ORIGIN parity_db=$NUDGE_PARITY_DB token_present
 python3 "$WT/rust/parity/permissions/emit-permission-rows.py" --check --live \
   --json /tmp/pr88-rows.json > /tmp/pr88-rows.md 2>/tmp/pr88-rows-err.txt
 say "EMIT_RC=$? $(grep '^PR_TALLY' /tmp/pr88-rows.md)"
-grep -E '^PR_LIVE |^PR_RLS |^PR_RLS_ABORTED=|^PR_RLS_RUN_FAILED=|^PR_FIELD |^PR_CEILINGED' /tmp/pr88-rows-err.txt \
+grep -E '^PR_LIVE |^PR_LIVE_TOKEN |^PR_RLS |^PR_RLS_ABORTED=|^PR_RLS_RUN_FAILED=|^PR_FIELD |^PR_CEILINGED' /tmp/pr88-rows-err.txt \
   | while read -r l; do say "STAMP $l"; done
 say "TARGET_ROWS=$(grep -oE '"id": "PR-(86|87|88|90|122)", "state": "[A-Z-]+"' /tmp/pr88-rows.md 2>/dev/null | tr '\n' ' ')"
 python3 - <<'PY' >> "$LOG" 2>&1
