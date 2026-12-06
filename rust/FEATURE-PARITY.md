@@ -8359,3 +8359,28 @@ type registry and is not implicated.
 Both defects are owned by the permissions lane (`8dc3da27`): fix the product code, keep the pins
 exactly as they are, and push a fast-forward so the next gate can publish the 54 motion + permission
 rows that are already folded and waiting.
+
+### CORRECTION: the trigger kinds are FOUR, and it is measured on both planes
+
+The lead recorded earlier in this file — that the reference exposes five shared `*TriggerSettings`
+OBJECT types and that the objective's phrase "4 trigger kinds" is a mis-count — is WITHDRAWN. The
+workflow lane measured both planes and the number is FOUR:
+
+    DATABASE_EVENT  MANUAL  CRON  WEBHOOK          4 == 4
+
+reference bundle `wf-workflow-trigger.type.js:12-15` against the port's
+`rust/crates/server/src/workflow/trigger.rs:117-133`. The "5" was the count of `LogicFunction`
+FIELD names (18 == 18), not kinds; `*TriggerSettings` as a TYPE is 0/0 on both sides and a trigger
+ENUM is 0/0 on both sides. So the objective's number is right and WF-29 is CLOSED — the question
+that was open is settled by measurement, not by a number in a brief.
+
+The workflow tier's rows, as the lane measured them: 12 `WF-` rows → **5 CLOSED / 7 OPEN**, and
+`check-ledger-grammar.py` reads `violations=0` (rows=12, bad_state=0, bad_cells=0).
+- WF-24 CLOSED: the seam is `Option<Value>` instead of `unwrap_or_null()`, with each reference arm
+  re-ported; same instrument, same matrix, only `filter.rs` differs — divergent **38 → 3**, mechanisms
+  **5 → 2**; the group counts after it: decision 30/0, operand 15/0, and the sweeps NUMBER / TEXT /
+  ARRAY / BOOLEAN / RAW_JSON all 60/0.
+- WF-25 CLOSED: a new `RAW_JSON` arm (`parse_raw_json_operand` + `evaluate_raw_json_filter`, four raw
+  operands) → sweep:RAW_JSON **60/0** (was 8 divergent), and 276/390 cases throw identically.
+- WF-26 still OPEN: exactly three `S-DATE_TIME-IS_RELATIVE-*` cases remain, and the matrix holds no
+  relative-date string it can parse yet — it must not be closed "by luck".
