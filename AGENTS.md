@@ -176,3 +176,25 @@ overwrite an intact reference half - `git show HEAD:<path>` is the way back.
 A source grep, an introspection snapshot, or a port-side probe is not a contract. The contract is the
 reference answering the same question. Where the reference cannot be observed under the read-only rule,
 that is a CEILING with the reason named - not a row left quietly open.
+
+## The harness database is guarded by a live marker, not by a polite variable
+
+On 2026-12-06 a harness leg died mid-run with `DB_TRANSITION=down@…` fourteen minutes into the run, and
+its own legs failed in a burst. The cause was a lane recreating the harness database while the leg
+was live — the leg was an ENVIRONMENT EVENT, not a code verdict, and the batch had to be re-run.
+
+The guard that should have stopped it had a hole: `nudge_harness_db` came from the environment, so a
+lane that set `NUDGE_TEST_DATABASE_NAME` made the guard compare against its own name and the drop
+went through with no refusal. Three things now close it:
+
+- the harness database name is a CONSTANT (`nudge_harness_db_name`) and `nudge_pg_assert_writable`
+  accepts only the two literal writable names, so an environment override cannot disarm either;
+- ownership is proved by a LIVE PID whose own argv names the harness (`NUDGE_HARNESS_OWNS_DB=$$`),
+  not by a bare `1` that any caller can type;
+- the harness writes a live marker (`/tmp/nudge-harness-live`) for the whole leg, and the marker
+  refuses a recreate on its own — a `pgrep -f` pattern can match a lane's OWN command line, a
+  marker file cannot.
+
+`bash rust/tools/test-harness-db-guard.sh` proves all of it bites, and it is safe to run while a gate
+is live: a stub `docker` on PATH refuses every container call, so no database can be dropped even if
+the guard were broken, and the stub's call log proves the refusal happened BEFORE the drop.

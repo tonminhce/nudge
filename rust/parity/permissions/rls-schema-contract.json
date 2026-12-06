@@ -1,0 +1,1962 @@
+{
+  "capturedAt": "2026-12-06T14:25:43Z",
+  "plane": "/metadata",
+  "why": "PR-90's reference half, the two port-side schema gaps found in the same window, and the two-sided `objectRecordCounts` evidence behind PR-96.",
+  "writeSafety": "queries only; the one mutation leg carries all-zero UUIDs and an empty rules array, so it cannot resolve a target, and the record census is printed before and after on both sides through three independent views (the counts root, the objects root, and the core plane's per-object totalCount) so a side whose counts root always answers `[]` cannot produce a tautological noWrite",
+  "sides": {
+    "reference": {
+      "base": "http://127.0.0.1:3001",
+      "plane": "/metadata",
+      "tokenLen": 668,
+      "alive": true,
+      "mutationFieldCount": 299,
+      "censusBefore": "counts=38/11 objects=38 core=companies:2,people:1",
+      "censusViewsBefore": {
+        "countsRoot": {
+          "served": true,
+          "rows": 38,
+          "records": 11,
+          "zeroRows": 36,
+          "perObject": {
+            "companies": 10,
+            "people": 1
+          }
+        },
+        "objectsRoot": {
+          "served": true,
+          "rows": 38
+        },
+        "coreRecords": {
+          "people": 1,
+          "companies": 2
+        },
+        "countsMatchesObjects": true,
+        "line": "counts=38/11 objects=38 core=companies:2,people:1"
+      },
+      "typeCount": 730,
+      "schemaWalkControl": {
+        "kindCounts": {
+          "ENUM": 112,
+          "OBJECT": 378,
+          "INPUT_OBJECT": 225,
+          "SCALAR": 12
+        },
+        "enumsTotal": 112,
+        "enumsWithMembers": 112,
+        "objectsTotal": 378,
+        "objectsWithFields": 378,
+        "namedFields": 2719,
+        "fieldsWithNullType": 0,
+        "enumNames": [
+          "AgentChatChannelAssignmentFilter",
+          "AgentChatChannelThreadFilter",
+          "AgentChatChannelThreadStatus",
+          "AgentChatInboxAction",
+          "AgentTurnStatus",
+          "AggregateOperations",
+          "AiChatAssistantMode",
+          "AiModelTier",
+          "AllMetadataName",
+          "AnalyticsType",
+          "AppKeyValueScope",
+          "ApplicationExportCoverageStatus",
+          "ApplicationHealthStatus",
+          "ApplicationRegistrationSourceType",
+          "ApplicationVariableScope",
+          "AxisNameDisplay",
+          "BarChartGroupMode",
+          "BarChartLayout",
+          "BillingEntitlementKey",
+          "BillingPlanKey",
+          "BillingProductKey",
+          "BillingSubscriptionCollectionMethod",
+          "CalendarChannelContactAutoCreationPolicy",
+          "CalendarChannelSyncStage",
+          "CalendarChannelSyncStatus",
+          "CalendarChannelVisibility",
+          "CaptchaDriverType",
+          "ChartNumberFormat",
+          "CommandMenuItemAvailabilityType",
+          "ConnectedAccountScope",
+          "ConnectionProviderScope",
+          "DatabaseEventAction",
+          "EmailConnectionSecurity",
+          "EmailingDomainStatus",
+          "EmailingDomainTenantStatus",
+          "EngineComponentKey",
+          "EventLogFilterOperand",
+          "EventLogTable",
+          "FeatureFlagKey",
+          "FieldDisplayMode",
+          "FieldMetadataType",
+          "FileFolder",
+          "GettingStartedStepActionKey",
+          "GettingStartedStepKind",
+          "GraphOrderBy",
+          "IdentityProviderType",
+          "IndexType",
+          "JobState",
+          "LogicFunctionExecutionMode",
+          "LogicFunctionExecutionStatus",
+          "MessageChannelContactAutoCreationPolicy",
+          "MessageChannelPendingGroupEmailsAction",
+          "MessageChannelSyncStage",
+          "MessageChannelSyncStatus",
+          "MessageChannelType",
+          "MessageChannelVisibility",
+          "MessageFolderImportPolicy",
+          "MessageFolderPendingSyncAction",
+          "MessageParticipantRole",
+          "MessageSuppressionReason",
+          "MessageSuppressionSource",
+          "MetadataEventAction",
+          "MetadataTranslationProvenance",
+          "ModelFamily",
+          "NavigationMenuItemType",
+          "ObjectOpenRecordIn",
+          "ObjectRecordGroupByDateGranularity",
+          "OnboardingStatus",
+          "OpenRecordIn",
+          "PageLayoutTabLayoutMode",
+          "PageLayoutType",
+          "PageLayoutWidgetVerticalListHeightBehavior",
+          "PermissionFlagType",
+          "RecordShareAccessLevel",
+          "RecordSharePrincipalType",
+          "RecordShareRowCause",
+          "RelationType",
+          "RowLevelPermissionPredicateGroupLogicalOperator",
+          "RowLevelPermissionPredicateOperand",
+          "RunAgentMessageRole",
+          "SSOIdentityProviderStatus",
+          "SettingsMenuItemScope",
+          "SubscriptionInterval",
+          "SubscriptionStatus",
+          "SupportDriver",
+          "UnsubscribeHostnameStatus",
+          "UnsubscribeTopicVisibility",
+          "UsageOperationType",
+          "UsageResourceType",
+          "UsageUnit",
+          "UserCreditsFallback",
+          "ViewCalendarLayout",
+          "ViewFilterGroupLogicalOperator",
+          "ViewFilterOperand",
+          "ViewKey",
+          "ViewOpenRecordIn",
+          "ViewSortDirection",
+          "ViewType",
+          "ViewVisibility",
+          "WidgetConfigurationType",
+          "WidgetType",
+          "WorkflowActionType",
+          "WorkspaceActivationStatus",
+          "WorkspaceCompanyEnrichmentOutcome",
+          "WorkspaceDiscoverability",
+          "WorkspaceMemberDateFormatEnum",
+          "WorkspaceMemberNumberFormatEnum",
+          "WorkspaceMemberTimeFormatEnum",
+          "WorkspacePersonEnrichmentOutcome",
+          "WorkspaceSetupChatOutcome",
+          "__DirectiveLocation",
+          "__TypeKind"
+        ],
+        "objectNames": [
+          "AccessGroupPropagationProgress",
+          "Agent",
+          "AgentChatChannel",
+          "AgentChatChannelRole",
+          "AgentChatChannelSummary",
+          "AgentChatChannelThreadIds",
+          "AgentChatEvent",
+          "AgentChatOpenThreadsSummary",
+          "AgentChatThread",
+          "AgentChatThreadParticipant",
+          "AgentDailyRunCount",
+          "AgentMessage",
+          "AgentMessagePart",
+          "AgentMessageReactionSummary",
+          "AgentRecentRun",
+          "AgentRun",
+          "AgentRunInsights",
+          "AgentRunSummary",
+          "AggregateChartConfiguration",
+          "AiChatAssistantProfile",
+          "AiChatUsage",
+          "AiChatUserCreditsUsage",
+          "AiDataPolicy",
+          "AiRunUsage",
+          "AiSystemPromptPreview",
+          "AiSystemPromptSection",
+          "Analytics",
+          "ApiConfig",
+          "ApiKey",
+          "ApiKeyForRole",
+          "ApiKeyToken",
+          "AppConnection",
+          "AppKeyValue",
+          "Application",
+          "ApplicationAuthorization",
+          "ApplicationCapabilityGrant",
+          "ApplicationConnectedAccountDTO",
+          "ApplicationConnectedMemberCount",
+          "ApplicationConnectionProvider",
+          "ApplicationConnectionProviderOAuthConfig",
+          "ApplicationContent",
+          "ApplicationContentItem",
+          "ApplicationExport",
+          "ApplicationExportApplication",
+          "ApplicationExportCoverageEntry",
+          "ApplicationExportFile",
+          "ApplicationFileCompletionError",
+          "ApplicationFileUploadError",
+          "ApplicationFileUploadTarget",
+          "ApplicationHealthCheckAction",
+          "ApplicationHealthCheckResult",
+          "ApplicationMonitoring",
+          "ApplicationMonitoringActivityBucket",
+          "ApplicationMonitoringCreditBucket",
+          "ApplicationMonitoringFunction",
+          "ApplicationMonitoringIssue",
+          "ApplicationMonitoringLifecycleBucket",
+          "ApplicationMonitoringVersion",
+          "ApplicationPreferences",
+          "ApplicationRegistration",
+          "ApplicationRegistrationStats",
+          "ApplicationRegistrationSummary",
+          "ApplicationRegistrationVariable",
+          "ApplicationTokenPair",
+          "ApplicationVariable",
+          "ApprovedAccessDomain",
+          "AuthBypassProviders",
+          "AuthProviders",
+          "AuthToken",
+          "AuthTokenPair",
+          "AuthTokens",
+          "AuthorizeApp",
+          "AutocompleteResult",
+          "AvailableWorkspace",
+          "AvailableWorkspaces",
+          "AvailableWorkspacesAndAccessTokens",
+          "BarChartConfiguration",
+          "BarChartData",
+          "BarChartSeries",
+          "Billing",
+          "BillingCustomer",
+          "BillingEndTrialPeriod",
+          "BillingEntitlement",
+          "BillingLicensedProduct",
+          "BillingPartnerCode",
+          "BillingPaymentIntent",
+          "BillingPlan",
+          "BillingPriceLicensed",
+          "BillingProduct",
+          "BillingProductMetadata",
+          "BillingResourceCreditUsage",
+          "BillingSession",
+          "BillingSubscription",
+          "BillingSubscriptionItem",
+          "BillingSubscriptionSchedulePhase",
+          "BillingSubscriptionSchedulePhaseItem",
+          "BillingTrialPeriod",
+          "BillingUpdate",
+          "CalendarChannel",
+          "CalendarConfiguration",
+          "CallRecordingSummaryConfiguration",
+          "CallRecordingTranscriptConfiguration",
+          "CampaignAudiencePreviewDTO",
+          "CancelMessageCampaignOutputDTO",
+          "Captcha",
+          "ChannelSyncSuccess",
+          "ChatConfiguration",
+          "ChatStreamCatchupChunks",
+          "ChatStreamError",
+          "ChatThreadsConfiguration",
+          "CheckUserExist",
+          "ClaimableApplicationRegistration",
+          "ClientAiEvaluationModelConfig",
+          "ClientAiModelConfig",
+          "ClientAiModelTierConfig",
+          "ClientConfig",
+          "ClientConfigMaintenanceMode",
+          "CollectionHash",
+          "CommandMenuItem",
+          "CompleteApplicationFileUploadsResult",
+          "ConnectedAccountPublicDTO",
+          "ConnectedImapSmtpCaldavAccount",
+          "CreateApplicationFileUploadsResult",
+          "CreateApplicationRegistration",
+          "CreateCalendarEventOutput",
+          "CreateEmailGroupChannelOutput",
+          "CreditUsedItem",
+          "DeleteSso",
+          "DeleteTwoFactorAuthenticationMethod",
+          "DeletedWorkspaceMember",
+          "DevelopmentApplication",
+          "DomainRecord",
+          "DomainValidRecords",
+          "DuplicatedDashboard",
+          "DuplicatedMessageList",
+          "EditSso",
+          "EmailPasswordResetLink",
+          "EmailThreadConfiguration",
+          "EmailingDomain",
+          "EmailsConfiguration",
+          "EnqueueJobResult",
+          "EnqueueJobsResult",
+          "EnqueuedJob",
+          "EnterpriseLicenseInfoDTO",
+          "EnterpriseSubscriptionStatusDTO",
+          "EventLogPageInfo",
+          "EventLogQueryResult",
+          "EventLogRecord",
+          "EventSubscription",
+          "FeatureFlag",
+          "Field",
+          "FieldConfiguration",
+          "FieldConnection",
+          "FieldEdge",
+          "FieldPermission",
+          "FieldRichTextConfiguration",
+          "FieldsConfiguration",
+          "File",
+          "FileUploadTarget",
+          "FileWithSignedUrl",
+          "FilesConfiguration",
+          "FindAvailableSSOIDP",
+          "FormFieldConfiguration",
+          "FrontComponent",
+          "FrontComponentConfiguration",
+          "FrontComponentWidgetAvailability",
+          "FullName",
+          "GenerateResult",
+          "GetAuthorizationUrlForSSO",
+          "GettingStartedProgress",
+          "GettingStartedStepDefinition",
+          "GettingStartedWorkflow",
+          "GettingStartedWorkflowPreview",
+          "GettingStartedWorkflowPreviewAction",
+          "GettingStartedWorkflowPreviewTrigger",
+          "GridPosition",
+          "IframeConfiguration",
+          "IframeMediaPermission",
+          "ImapSmtpCaldavConnectionSuccess",
+          "ImapSmtpCaldavPublicConnectionParameters",
+          "ImapSmtpCaldavPublicConnectionParams",
+          "Impersonate",
+          "Index",
+          "IndexEdge",
+          "IndexField",
+          "IngestAppMessagesOutput",
+          "IngestedAppMessage",
+          "InitiateTwoFactorAuthenticationProvisioning",
+          "InvalidatePassword",
+          "InviteSuggestion",
+          "JobStatus",
+          "LineChartConfiguration",
+          "LineChartData",
+          "LineChartDataPoint",
+          "LineChartSeries",
+          "Location",
+          "LogicFunction",
+          "LogicFunctionExecutionResult",
+          "LogicFunctionLogs",
+          "LoginToken",
+          "MarketplaceApp",
+          "MarketplaceAppDetail",
+          "MarketplaceAppObject",
+          "MarketplaceAppRole",
+          "MarketplaceAppRoleFieldPermission",
+          "MarketplaceAppRoleObjectPermission",
+          "McpServer",
+          "McpServerTool",
+          "MessageCampaignBodyConfiguration",
+          "MessageCampaignDetailsConfiguration",
+          "MessageCampaignSendBlockerDTO",
+          "MessageChannel",
+          "MessageFolder",
+          "MessageSuppression",
+          "MessageSuppressionList",
+          "MetadataEvent",
+          "MetadataTranslation",
+          "MinimalMetadata",
+          "MinimalObjectMetadata",
+          "MinimalView",
+          "Mutation",
+          "NativeModelCapabilities",
+          "NavigationMenuItem",
+          "NotesConfiguration",
+          "Object",
+          "ObjectConnection",
+          "ObjectEdge",
+          "ObjectFieldsConnection",
+          "ObjectIndexMetadatasConnection",
+          "ObjectMetadataCommandMenuItemPayload",
+          "ObjectPermission",
+          "ObjectRecordCount",
+          "ObjectRecordEvent",
+          "ObjectRecordEventProperties",
+          "ObjectRecordEventWithQueryIds",
+          "ObjectRecordsPermissions",
+          "OnboardingStepNavigation",
+          "OnboardingStepSuccess",
+          "PageInfo",
+          "PageLayout",
+          "PageLayoutTab",
+          "PageLayoutWidget",
+          "PageLayoutWidgetCanvasPosition",
+          "PageLayoutWidgetGridPosition",
+          "PageLayoutWidgetVerticalListPosition",
+          "PathCommandMenuItemPayload",
+          "PermissionFlag",
+          "PieChartConfiguration",
+          "PieChartData",
+          "PieChartDataItem",
+          "PlaceDetailsResult",
+          "PreviewMessageCampaignSendOutputDTO",
+          "PublicApplicationRegistration",
+          "PublicCalendarChannel",
+          "PublicConnectionParametersOutput",
+          "PublicDomain",
+          "PublicFeatureFlag",
+          "PublicFeatureFlagMetadata",
+          "PublicImapSmtpCaldavConnectionParameters",
+          "PublicWorkspaceData",
+          "PublicWorkspaceDataSummary",
+          "Query",
+          "RatioAggregateConfig",
+          "RecordExport",
+          "RecordIdentifier",
+          "RecordPermissionsDTO",
+          "RecordPermissionsResult",
+          "RecordSharingDTO",
+          "RecordSharingGrantDTO",
+          "RecordSharingRoleDTO",
+          "RecordTableConfiguration",
+          "RelatedRecordPath",
+          "Relation",
+          "ResendEmailVerificationToken",
+          "RichTextBody",
+          "Role",
+          "RolePermissionFlag",
+          "RotateClientSecret",
+          "RowLevelPermissionPredicate",
+          "RowLevelPermissionPredicateGroup",
+          "RowLevelPermissionRule",
+          "RowLevelRecordsPermissions",
+          "RunAgentResult",
+          "SSOConnection",
+          "SSOIdentityProvider",
+          "SdkClientChecksums",
+          "SearchField",
+          "SendAppChannelMessageOutput",
+          "SendChatMessageResult",
+          "SendEmailOutput",
+          "SendEmailViaDomainOutput",
+          "SendInboxMessageResult",
+          "SendInvitations",
+          "SendMessageCampaignOutputDTO",
+          "Sentry",
+          "SettingsMenuItem",
+          "SetupSso",
+          "SignUp",
+          "Skill",
+          "StandaloneRichTextConfiguration",
+          "StartWorkspaceSetupChatResult",
+          "StopImpersonation",
+          "SubdomainAvailabilityDTO",
+          "Subscription",
+          "Support",
+          "TasksConfiguration",
+          "TimelineActivityType",
+          "TimelineActivityTypeEmit",
+          "TimelineActivityTypeEmitThrough",
+          "TimelineConfiguration",
+          "ToolIndexEntry",
+          "TransientToken",
+          "TriggerAddPeopleToMessageListJobResult",
+          "TriggerInstallApplicationJobResult",
+          "TriggerInstallApplicationResult",
+          "TriggerUninstallApplicationJobResult",
+          "TriggerUninstallApplicationResult",
+          "TriggerUpgradeApplicationResult",
+          "TwoFactorAuthenticationBackupCodeStatus",
+          "TwoFactorAuthenticationBackupCodes",
+          "TwoFactorAuthenticationMethodSummary",
+          "TwoFactorAuthenticationRecoveryCode",
+          "TwoFactorAuthenticationRecoveryCodeRedemption",
+          "TwoFactorAuthenticationRecoveryStatus",
+          "UnsubscribeTopic",
+          "UpsertRowLevelPermissionRulesResult",
+          "UsageAnalytics",
+          "UsageBreakdownItem",
+          "UsageLimit",
+          "UsageLimitOperationDefinition",
+          "UsageQuotaDefinition",
+          "UsageQuotaDefinitions",
+          "UsageQuotaOperatorOnlyScope",
+          "UsageQuotaScopeConsumption",
+          "UsageQuotaWithConsumption",
+          "UsageTimeSeries",
+          "UsageUserDaily",
+          "User",
+          "UserApplicationVariableValue",
+          "UserSession",
+          "UserWorkspace",
+          "ValidatePasswordResetToken",
+          "ValidationRule",
+          "VerificationRecord",
+          "VerifyEmailAndGetLoginToken",
+          "VerifyTwoFactorAuthenticationMethod",
+          "VersionDistributionEntry",
+          "View",
+          "ViewConfiguration",
+          "ViewField",
+          "ViewFieldGroup",
+          "ViewFilter",
+          "ViewFilterGroup",
+          "ViewGroup",
+          "ViewSort",
+          "Webhook",
+          "WorkflowConfiguration",
+          "WorkflowRunConfiguration",
+          "WorkflowVersionConfiguration",
+          "Workspace",
+          "WorkspaceAiStats",
+          "WorkspaceCompanyEnrichmentResult",
+          "WorkspaceCreationDefaultsDTO",
+          "WorkspaceFromInviteHash",
+          "WorkspaceInvitation",
+          "WorkspaceInviteHashValid",
+          "WorkspaceMember",
+          "WorkspaceMemberApplicationVariables",
+          "WorkspaceMigration",
+          "WorkspaceNameAndId",
+          "WorkspaceUrls",
+          "WorkspaceUrlsAndId",
+          "__Directive",
+          "__EnumValue",
+          "__Field",
+          "__InputValue",
+          "__Schema",
+          "__Type"
+        ]
+      },
+      "enums": {
+        "RowLevelPermissionPredicateOperand": {
+          "inSchemaTypeList": true,
+          "kindInList": "ENUM",
+          "resolved": true,
+          "kind": "ENUM",
+          "membersViaTypeQuery": [
+            "IS",
+            "IS_NOT_NULL",
+            "IS_NOT",
+            "LESS_THAN_OR_EQUAL",
+            "GREATER_THAN_OR_EQUAL",
+            "IS_BEFORE",
+            "IS_AFTER",
+            "CONTAINS",
+            "DOES_NOT_CONTAIN",
+            "IS_EMPTY",
+            "IS_NOT_EMPTY",
+            "IS_RELATIVE",
+            "IS_IN_PAST",
+            "IS_IN_FUTURE",
+            "IS_TODAY",
+            "VECTOR_SEARCH"
+          ],
+          "membersViaSchemaWalk": [
+            "IS",
+            "IS_NOT_NULL",
+            "IS_NOT",
+            "LESS_THAN_OR_EQUAL",
+            "GREATER_THAN_OR_EQUAL",
+            "IS_BEFORE",
+            "IS_AFTER",
+            "CONTAINS",
+            "DOES_NOT_CONTAIN",
+            "IS_EMPTY",
+            "IS_NOT_EMPTY",
+            "IS_RELATIVE",
+            "IS_IN_PAST",
+            "IS_IN_FUTURE",
+            "IS_TODAY",
+            "VECTOR_SEARCH"
+          ]
+        },
+        "RowLevelPermissionPredicateGroupLogicalOperator": {
+          "inSchemaTypeList": true,
+          "kindInList": "ENUM",
+          "resolved": true,
+          "kind": "ENUM",
+          "membersViaTypeQuery": [
+            "AND",
+            "OR"
+          ],
+          "membersViaSchemaWalk": [
+            "AND",
+            "OR"
+          ]
+        }
+      },
+      "types": {
+        "UpsertRowLevelPermissionRulesResult": {
+          "resolved": true,
+          "kind": "OBJECT",
+          "fields": [
+            {
+              "name": "rules",
+              "chain": "NON_NULL:None->LIST:None->NON_NULL:None->OBJECT:RowLevelPermissionRule",
+              "typeNull": false,
+              "leafKind": "OBJECT",
+              "leaf": "RowLevelPermissionRule"
+            },
+            {
+              "name": "predicates",
+              "chain": "NON_NULL:None->LIST:None->NON_NULL:None->OBJECT:RowLevelPermissionPredicate",
+              "typeNull": false,
+              "leafKind": "OBJECT",
+              "leaf": "RowLevelPermissionPredicate"
+            },
+            {
+              "name": "predicateGroups",
+              "chain": "NON_NULL:None->LIST:None->NON_NULL:None->OBJECT:RowLevelPermissionPredicateGroup",
+              "typeNull": false,
+              "leafKind": "OBJECT",
+              "leaf": "RowLevelPermissionPredicateGroup"
+            }
+          ]
+        },
+        "RowLevelPermissionRule": {
+          "resolved": true,
+          "kind": "OBJECT",
+          "fields": [
+            {
+              "name": "id",
+              "chain": "NON_NULL:None->SCALAR:UUID",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "UUID"
+            },
+            {
+              "name": "objectMetadataId",
+              "chain": "NON_NULL:None->SCALAR:UUID",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "UUID"
+            },
+            {
+              "name": "canCreateRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "canReadRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "canUpdateRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "canSoftDeleteRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "canDestroyRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            }
+          ]
+        },
+        "RowLevelPermissionPredicate": {
+          "resolved": true,
+          "kind": "OBJECT",
+          "fields": [
+            {
+              "name": "id",
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "fieldMetadataId",
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "relationFieldMetadataId",
+              "chain": "SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "objectMetadataId",
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "operand",
+              "chain": "NON_NULL:None->ENUM:RowLevelPermissionPredicateOperand",
+              "typeNull": false,
+              "leafKind": "ENUM",
+              "leaf": "RowLevelPermissionPredicateOperand"
+            },
+            {
+              "name": "subFieldName",
+              "chain": "SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "workspaceMemberFieldMetadataId",
+              "chain": "SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "workspaceMemberSubFieldName",
+              "chain": "SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "workspaceMemberRelationFieldMetadataId",
+              "chain": "SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "rowLevelPermissionPredicateGroupId",
+              "chain": "SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "positionInRowLevelPermissionPredicateGroup",
+              "chain": "SCALAR:Float",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Float"
+            },
+            {
+              "name": "roleId",
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "value",
+              "chain": "SCALAR:JSON",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "JSON"
+            },
+            {
+              "name": "rowLevelPermissionRuleId",
+              "chain": "SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            }
+          ]
+        },
+        "RowLevelPermissionPredicateGroup": {
+          "resolved": true,
+          "kind": "OBJECT",
+          "fields": [
+            {
+              "name": "id",
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "parentRowLevelPermissionPredicateGroupId",
+              "chain": "SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "logicalOperator",
+              "chain": "NON_NULL:None->ENUM:RowLevelPermissionPredicateGroupLogicalOperator",
+              "typeNull": false,
+              "leafKind": "ENUM",
+              "leaf": "RowLevelPermissionPredicateGroupLogicalOperator"
+            },
+            {
+              "name": "positionInRowLevelPermissionPredicateGroup",
+              "chain": "SCALAR:Float",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Float"
+            },
+            {
+              "name": "canReadRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "canUpdateRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "canSoftDeleteRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "canDestroyRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "roleId",
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "objectMetadataId",
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "rowLevelPermissionRuleId",
+              "chain": "SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            }
+          ]
+        },
+        "ObjectRecordCount": {
+          "resolved": true,
+          "kind": "OBJECT",
+          "fields": [
+            {
+              "name": "objectNamePlural",
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "totalCount",
+              "chain": "NON_NULL:None->SCALAR:Int",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Int"
+            }
+          ]
+        }
+      },
+      "ofTypeDepth5": {
+        "http": 200,
+        "errors": [],
+        "dataKeys": [
+          "__type"
+        ]
+      },
+      "ofTypeDepth4": {
+        "http": 200,
+        "errors": [],
+        "dataKeys": [
+          "__type"
+        ]
+      },
+      "nestedSelection": {
+        "http": 200,
+        "errors": [
+          {
+            "message": "Cannot query field \"predicates\" on type \"RowLevelPermissionRule\".",
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        ],
+        "dataKeys": []
+      },
+      "bogusSubfieldInPayload": {
+        "http": 200,
+        "errors": [
+          {
+            "message": "Cannot query field \"notAFieldAtAll\" on type \"RowLevelPermissionRule\".",
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        ],
+        "dataKeys": []
+      },
+      "siblingPredicatesList": {
+        "http": 200,
+        "errors": [
+          {
+            "message": "Row level permission predicate feature is disabled",
+            "code": "FORBIDDEN"
+          }
+        ],
+        "dataKeys": []
+      },
+      "typeBogusSubfield": {
+        "http": 200,
+        "errors": [
+          {
+            "message": "Cannot query field \"notAFieldAtAll\" on type \"__Type\".",
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        ],
+        "dataKeys": []
+      },
+      "payloadWalk": {
+        "getPermissionFlags": {
+          "http": 200,
+          "refused": true,
+          "errors": [
+            "Cannot query field \"notAFieldAtAll\" on type \"PermissionFlag\"."
+          ],
+          "dataKeys": []
+        },
+        "getRoles": {
+          "http": 200,
+          "refused": true,
+          "errors": [
+            "Cannot query field \"notAFieldAtAll\" on type \"Role\"."
+          ],
+          "dataKeys": []
+        },
+        "webhooks": {
+          "http": 200,
+          "refused": true,
+          "errors": [
+            "Cannot query field \"notAFieldAtAll\" on type \"Webhook\"."
+          ],
+          "dataKeys": []
+        },
+        "getViews-control": {
+          "http": 200,
+          "refused": true,
+          "errors": [
+            "Cannot query field \"notAFieldAtAll\" on type \"View\"."
+          ],
+          "dataKeys": []
+        },
+        "rlsMutation": {
+          "http": 200,
+          "refused": true,
+          "errors": [
+            "Cannot query field \"notAFieldAtAll\" on type \"RowLevelPermissionRule\"."
+          ],
+          "dataKeys": []
+        }
+      },
+      "censusAfter": "counts=38/11 objects=38 core=companies:2,people:1",
+      "censusViewsAfter": {
+        "countsRoot": {
+          "served": true,
+          "rows": 38,
+          "records": 11,
+          "zeroRows": 36,
+          "perObject": {
+            "companies": 10,
+            "people": 1
+          }
+        },
+        "objectsRoot": {
+          "served": true,
+          "rows": 38
+        },
+        "coreRecords": {
+          "people": 1,
+          "companies": 2
+        },
+        "countsMatchesObjects": true,
+        "line": "counts=38/11 objects=38 core=companies:2,people:1"
+      },
+      "countsRootEmptied": false,
+      "noWrite": true
+    },
+    "port": {
+      "base": "http://127.0.0.1:3112",
+      "plane": "/metadata",
+      "tokenLen": 590,
+      "alive": true,
+      "mutationFieldCount": 299,
+      "censusBefore": "counts=38/2 objects=38 core=companies:0,people:1",
+      "censusViewsBefore": {
+        "countsRoot": {
+          "served": true,
+          "rows": 38,
+          "records": 2,
+          "zeroRows": 36,
+          "perObject": {
+            "people": 1,
+            "workspaceMembers": 1
+          }
+        },
+        "objectsRoot": {
+          "served": true,
+          "rows": 38
+        },
+        "coreRecords": {
+          "people": 1,
+          "companies": 0
+        },
+        "countsMatchesObjects": true,
+        "line": "counts=38/2 objects=38 core=companies:0,people:1"
+      },
+      "typeCount": 620,
+      "schemaWalkControl": {
+        "kindCounts": {
+          "ENUM": 110,
+          "OBJECT": 272,
+          "INPUT_OBJECT": 225,
+          "SCALAR": 10
+        },
+        "enumsTotal": 110,
+        "enumsWithMembers": 0,
+        "objectsTotal": 272,
+        "objectsWithFields": 0,
+        "namedFields": 0,
+        "fieldsWithNullType": 0,
+        "enumNames": [
+          "AgentChatChannelAssignmentFilter",
+          "AgentChatChannelThreadFilter",
+          "AgentChatChannelThreadStatus",
+          "AgentChatInboxAction",
+          "AgentTurnStatus",
+          "AggregateOperations",
+          "AiChatAssistantMode",
+          "AiModelTier",
+          "AllMetadataName",
+          "AnalyticsType",
+          "AppKeyValueScope",
+          "ApplicationExportCoverageStatus",
+          "ApplicationHealthStatus",
+          "ApplicationRegistrationSourceType",
+          "ApplicationVariableScope",
+          "AxisNameDisplay",
+          "BarChartGroupMode",
+          "BarChartLayout",
+          "BillingEntitlementKey",
+          "BillingPlanKey",
+          "BillingProductKey",
+          "BillingSubscriptionCollectionMethod",
+          "CalendarChannelContactAutoCreationPolicy",
+          "CalendarChannelSyncStage",
+          "CalendarChannelSyncStatus",
+          "CalendarChannelVisibility",
+          "CaptchaDriverType",
+          "ChartNumberFormat",
+          "CommandMenuItemAvailabilityType",
+          "ConnectedAccountScope",
+          "ConnectionProviderScope",
+          "DatabaseEventAction",
+          "EmailConnectionSecurity",
+          "EmailingDomainStatus",
+          "EmailingDomainTenantStatus",
+          "EngineComponentKey",
+          "EventLogFilterOperand",
+          "EventLogTable",
+          "FeatureFlagKey",
+          "FieldDisplayMode",
+          "FieldMetadataType",
+          "FileFolder",
+          "GettingStartedStepActionKey",
+          "GettingStartedStepKind",
+          "GraphOrderBy",
+          "IdentityProviderType",
+          "IndexType",
+          "JobState",
+          "LogicFunctionExecutionMode",
+          "LogicFunctionExecutionStatus",
+          "MessageChannelContactAutoCreationPolicy",
+          "MessageChannelPendingGroupEmailsAction",
+          "MessageChannelSyncStage",
+          "MessageChannelSyncStatus",
+          "MessageChannelType",
+          "MessageChannelVisibility",
+          "MessageFolderImportPolicy",
+          "MessageFolderPendingSyncAction",
+          "MessageParticipantRole",
+          "MessageSuppressionReason",
+          "MessageSuppressionSource",
+          "MetadataEventAction",
+          "MetadataTranslationProvenance",
+          "ModelFamily",
+          "NavigationMenuItemType",
+          "ObjectOpenRecordIn",
+          "ObjectRecordGroupByDateGranularity",
+          "OnboardingStatus",
+          "OpenRecordIn",
+          "PageLayoutTabLayoutMode",
+          "PageLayoutType",
+          "PageLayoutWidgetVerticalListHeightBehavior",
+          "PermissionFlagType",
+          "RecordShareAccessLevel",
+          "RecordSharePrincipalType",
+          "RecordShareRowCause",
+          "RelationType",
+          "RowLevelPermissionPredicateGroupLogicalOperator",
+          "RowLevelPermissionPredicateOperand",
+          "RunAgentMessageRole",
+          "SSOIdentityProviderStatus",
+          "SettingsMenuItemScope",
+          "SubscriptionInterval",
+          "SubscriptionStatus",
+          "SupportDriver",
+          "UnsubscribeHostnameStatus",
+          "UnsubscribeTopicVisibility",
+          "UsageOperationType",
+          "UsageResourceType",
+          "UsageUnit",
+          "UserCreditsFallback",
+          "ViewCalendarLayout",
+          "ViewFilterGroupLogicalOperator",
+          "ViewFilterOperand",
+          "ViewKey",
+          "ViewOpenRecordIn",
+          "ViewSortDirection",
+          "ViewType",
+          "ViewVisibility",
+          "WidgetConfigurationType",
+          "WidgetType",
+          "WorkflowActionType",
+          "WorkspaceActivationStatus",
+          "WorkspaceCompanyEnrichmentOutcome",
+          "WorkspaceDiscoverability",
+          "WorkspaceMemberDateFormatEnum",
+          "WorkspaceMemberNumberFormatEnum",
+          "WorkspaceMemberTimeFormatEnum",
+          "WorkspacePersonEnrichmentOutcome",
+          "WorkspaceSetupChatOutcome"
+        ],
+        "objectNames": [
+          "AccessGroupPropagationProgress",
+          "Agent",
+          "AgentChatChannel",
+          "AgentChatChannelRole",
+          "AgentChatChannelSummary",
+          "AgentChatChannelThreadIds",
+          "AgentChatEvent",
+          "AgentChatOpenThreadsSummary",
+          "AgentChatThread",
+          "AgentChatThreadParticipant",
+          "AgentMessage",
+          "AgentMessageReactionSummary",
+          "AgentRun",
+          "AgentRunInsights",
+          "AgentRunSummary",
+          "AiChatAssistantProfile",
+          "AiChatUsage",
+          "AiChatUserCreditsUsage",
+          "AiDataPolicy",
+          "AiSystemPromptPreview",
+          "Analytics",
+          "ApiKey",
+          "ApiKeyForRole",
+          "ApiKeyToken",
+          "AppConnection",
+          "AppKeyValue",
+          "Application",
+          "ApplicationAuthorization",
+          "ApplicationCapabilityGrant",
+          "ApplicationConnectedAccountDTO",
+          "ApplicationConnectedMemberCount",
+          "ApplicationConnectionProvider",
+          "ApplicationContent",
+          "ApplicationContentItem",
+          "ApplicationExport",
+          "ApplicationHealthCheckResult",
+          "ApplicationMonitoring",
+          "ApplicationPreferences",
+          "ApplicationRegistration",
+          "ApplicationRegistrationStats",
+          "ApplicationRegistrationSummary",
+          "ApplicationRegistrationVariable",
+          "ApplicationTokenPair",
+          "ApplicationVariable",
+          "ApprovedAccessDomain",
+          "AuthToken",
+          "AuthTokens",
+          "AuthorizeApp",
+          "AutocompleteResult",
+          "AvailableWorkspace",
+          "AvailableWorkspaces",
+          "AvailableWorkspacesAndAccessTokens",
+          "BarChartData",
+          "BarChartSeries",
+          "BillingCustomer",
+          "BillingEndTrialPeriod",
+          "BillingEntitlement",
+          "BillingPartnerCode",
+          "BillingPaymentIntent",
+          "BillingPlan",
+          "BillingResourceCreditUsage",
+          "BillingSession",
+          "BillingSubscription",
+          "BillingUpdate",
+          "CalendarChannel",
+          "CampaignAudiencePreviewDTO",
+          "CancelMessageCampaignOutputDTO",
+          "ChannelSyncSuccess",
+          "ChatStreamCatchupChunks",
+          "CheckUserExist",
+          "ClaimableApplicationRegistration",
+          "CollectionHash",
+          "CommandMenuItem",
+          "CompleteApplicationFileUploadsResult",
+          "ConnectedAccountPublicDTO",
+          "ConnectedImapSmtpCaldavAccount",
+          "CreateApplicationFileUploadsResult",
+          "CreateApplicationRegistration",
+          "CreateCalendarEventOutput",
+          "CreateEmailGroupChannelOutput",
+          "DeleteSso",
+          "DeleteTwoFactorAuthenticationMethod",
+          "DeletedWorkspaceMember",
+          "DevelopmentApplication",
+          "DomainValidRecords",
+          "DuplicatedDashboard",
+          "DuplicatedMessageList",
+          "EditSso",
+          "EmailPasswordResetLink",
+          "EmailingDomain",
+          "EnqueueJobResult",
+          "EnqueueJobsResult",
+          "EnqueuedJob",
+          "EnterpriseLicenseInfoDTO",
+          "EnterpriseSubscriptionStatusDTO",
+          "EventLogPageInfo",
+          "EventLogQueryResult",
+          "EventLogRecord",
+          "EventSubscription",
+          "FeatureFlag",
+          "Field",
+          "FieldConnection",
+          "FieldEdge",
+          "FieldPermission",
+          "File",
+          "FileUploadTarget",
+          "FileWithSignedUrl",
+          "FindAvailableSSOIDP",
+          "FrontComponent",
+          "FrontComponentWidgetAvailability",
+          "FullName",
+          "GenerateResult",
+          "GetAuthorizationUrlForSSO",
+          "GettingStartedProgress",
+          "GettingStartedWorkflow",
+          "GettingStartedWorkflowPreview",
+          "GridPosition",
+          "IframeMediaPermission",
+          "ImapSmtpCaldavConnectionSuccess",
+          "Impersonate",
+          "Index",
+          "IndexEdge",
+          "IndexField",
+          "IngestAppMessagesOutput",
+          "InitiateTwoFactorAuthenticationProvisioning",
+          "InvalidatePassword",
+          "InviteSuggestion",
+          "JobStatus",
+          "LineChartData",
+          "LineChartDataPoint",
+          "LineChartSeries",
+          "LogicFunction",
+          "LogicFunctionExecutionResult",
+          "LogicFunctionLogs",
+          "LoginToken",
+          "MarketplaceApp",
+          "MarketplaceAppDetail",
+          "MarketplaceAppRoleFieldPermission",
+          "MarketplaceAppRoleObjectPermission",
+          "McpServer",
+          "McpServerTool",
+          "MessageChannel",
+          "MessageFolder",
+          "MessageSuppression",
+          "MessageSuppressionList",
+          "MetadataEvent",
+          "MetadataTranslation",
+          "MinimalMetadata",
+          "MinimalObjectMetadata",
+          "MinimalView",
+          "Mutation",
+          "NavigationMenuItem",
+          "Object",
+          "ObjectConnection",
+          "ObjectEdge",
+          "ObjectFieldsConnection",
+          "ObjectIndexMetadatasConnection",
+          "ObjectPermission",
+          "ObjectRecordCount",
+          "ObjectRecordEvent",
+          "ObjectRecordEventProperties",
+          "ObjectRecordEventWithQueryIds",
+          "ObjectRecordsPermissions",
+          "OnboardingStepNavigation",
+          "OnboardingStepSuccess",
+          "PageInfo",
+          "PageLayout",
+          "PageLayoutTab",
+          "PageLayoutWidget",
+          "PageLayoutWidgetPosition",
+          "PermissionFlag",
+          "PieChartData",
+          "PieChartDataItem",
+          "PlaceDetailsResult",
+          "PreviewMessageCampaignSendOutputDTO",
+          "PublicApplicationRegistration",
+          "PublicCalendarChannel",
+          "PublicConnectionParametersOutput",
+          "PublicDomain",
+          "PublicImapSmtpCaldavConnectionParameters",
+          "PublicWorkspaceData",
+          "PublicWorkspaceDataSummary",
+          "Query",
+          "RecordExport",
+          "RecordIdentifier",
+          "RecordPermissionsDTO",
+          "RecordPermissionsResult",
+          "RecordSharingDTO",
+          "RelatedRecordPath",
+          "Relation",
+          "ResendEmailVerificationToken",
+          "RichTextBody",
+          "Role",
+          "RolePermissionFlag",
+          "RotateClientSecret",
+          "RowLevelPermissionPredicate",
+          "RowLevelPermissionPredicateGroup",
+          "RowLevelPermissionRule",
+          "RowLevelRecordsPermissions",
+          "RunAgentResult",
+          "SdkClientChecksums",
+          "SearchField",
+          "SendAppChannelMessageOutput",
+          "SendChatMessageResult",
+          "SendEmailOutput",
+          "SendEmailViaDomainOutput",
+          "SendInboxMessageResult",
+          "SendInvitations",
+          "SendMessageCampaignOutputDTO",
+          "SettingsMenuItem",
+          "SetupSso",
+          "SignUp",
+          "Skill",
+          "StartWorkspaceSetupChatResult",
+          "StopImpersonation",
+          "SubdomainAvailabilityDTO",
+          "Subscription",
+          "TimelineActivityType",
+          "ToolIndexEntry",
+          "TransientToken",
+          "TriggerAddPeopleToMessageListJobResult",
+          "TriggerInstallApplicationJobResult",
+          "TriggerInstallApplicationResult",
+          "TriggerUninstallApplicationJobResult",
+          "TriggerUninstallApplicationResult",
+          "TriggerUpgradeApplicationResult",
+          "TwoFactorAuthenticationBackupCodeStatus",
+          "TwoFactorAuthenticationBackupCodes",
+          "TwoFactorAuthenticationMethodSummary",
+          "TwoFactorAuthenticationRecoveryCode",
+          "TwoFactorAuthenticationRecoveryCodeRedemption",
+          "TwoFactorAuthenticationRecoveryStatus",
+          "UnsubscribeTopic",
+          "UpsertRowLevelPermissionRulesResult",
+          "UsageAnalytics",
+          "UsageLimit",
+          "UsageQuotaDefinitions",
+          "UsageQuotaScopeConsumption",
+          "UsageQuotaWithConsumption",
+          "User",
+          "UserSession",
+          "UserWorkspace",
+          "ValidatePasswordResetToken",
+          "ValidationRule",
+          "VerifyEmailAndGetLoginToken",
+          "VerifyTwoFactorAuthenticationMethod",
+          "View",
+          "ViewField",
+          "ViewFieldGroup",
+          "ViewFilter",
+          "ViewFilterGroup",
+          "ViewGroup",
+          "ViewSort",
+          "Webhook",
+          "WidgetConfiguration",
+          "Workspace",
+          "WorkspaceAiStats",
+          "WorkspaceCompanyEnrichmentResult",
+          "WorkspaceCreationDefaultsDTO",
+          "WorkspaceFromInviteHash",
+          "WorkspaceInvitation",
+          "WorkspaceInviteHashValid",
+          "WorkspaceMember",
+          "WorkspaceMemberApplicationVariables",
+          "WorkspaceMigration",
+          "WorkspaceUrls",
+          "__Directive",
+          "__EnumValue",
+          "__Field",
+          "__InputValue",
+          "__Schema",
+          "__Type"
+        ]
+      },
+      "enums": {
+        "RowLevelPermissionPredicateOperand": {
+          "inSchemaTypeList": true,
+          "kindInList": "ENUM",
+          "resolved": true,
+          "kind": "ENUM",
+          "membersViaTypeQuery": [
+            "IS",
+            "IS_NOT_NULL",
+            "IS_NOT",
+            "LESS_THAN_OR_EQUAL",
+            "GREATER_THAN_OR_EQUAL",
+            "IS_BEFORE",
+            "IS_AFTER",
+            "CONTAINS",
+            "DOES_NOT_CONTAIN",
+            "IS_EMPTY",
+            "IS_NOT_EMPTY",
+            "IS_RELATIVE",
+            "IS_IN_PAST",
+            "IS_IN_FUTURE",
+            "IS_TODAY",
+            "VECTOR_SEARCH"
+          ],
+          "membersViaSchemaWalk": []
+        },
+        "RowLevelPermissionPredicateGroupLogicalOperator": {
+          "inSchemaTypeList": true,
+          "kindInList": "ENUM",
+          "resolved": true,
+          "kind": "ENUM",
+          "membersViaTypeQuery": [
+            "AND",
+            "OR"
+          ],
+          "membersViaSchemaWalk": []
+        }
+      },
+      "types": {
+        "UpsertRowLevelPermissionRulesResult": {
+          "resolved": true,
+          "kind": "OBJECT",
+          "fields": [
+            {
+              "name": "rules",
+              "chain": "NON_NULL:None->LIST:None->NON_NULL:None->OBJECT:RowLevelPermissionRule",
+              "typeNull": false,
+              "leafKind": "OBJECT",
+              "leaf": "RowLevelPermissionRule"
+            },
+            {
+              "name": "predicates",
+              "chain": "NON_NULL:None->LIST:None->NON_NULL:None->OBJECT:RowLevelPermissionPredicate",
+              "typeNull": false,
+              "leafKind": "OBJECT",
+              "leaf": "RowLevelPermissionPredicate"
+            },
+            {
+              "name": "predicateGroups",
+              "chain": "NON_NULL:None->LIST:None->NON_NULL:None->OBJECT:RowLevelPermissionPredicateGroup",
+              "typeNull": false,
+              "leafKind": "OBJECT",
+              "leaf": "RowLevelPermissionPredicateGroup"
+            }
+          ]
+        },
+        "RowLevelPermissionRule": {
+          "resolved": true,
+          "kind": "OBJECT",
+          "fields": [
+            {
+              "name": "id",
+              "chain": "NON_NULL:None->SCALAR:UUID",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "UUID"
+            },
+            {
+              "name": "objectMetadataId",
+              "chain": "NON_NULL:None->SCALAR:UUID",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "UUID"
+            },
+            {
+              "name": "canCreateRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "canReadRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "canUpdateRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "canSoftDeleteRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "canDestroyRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            }
+          ]
+        },
+        "RowLevelPermissionPredicate": {
+          "resolved": true,
+          "kind": "OBJECT",
+          "fields": [
+            {
+              "name": "id",
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "fieldMetadataId",
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "relationFieldMetadataId",
+              "chain": "SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "objectMetadataId",
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "operand",
+              "chain": "NON_NULL:None->ENUM:RowLevelPermissionPredicateOperand",
+              "typeNull": false,
+              "leafKind": "ENUM",
+              "leaf": "RowLevelPermissionPredicateOperand"
+            },
+            {
+              "name": "subFieldName",
+              "chain": "SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "workspaceMemberFieldMetadataId",
+              "chain": "SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "workspaceMemberSubFieldName",
+              "chain": "SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "workspaceMemberRelationFieldMetadataId",
+              "chain": "SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "rowLevelPermissionPredicateGroupId",
+              "chain": "SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "positionInRowLevelPermissionPredicateGroup",
+              "chain": "SCALAR:Float",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Float"
+            },
+            {
+              "name": "roleId",
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "value",
+              "chain": "SCALAR:JSON",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "JSON"
+            },
+            {
+              "name": "rowLevelPermissionRuleId",
+              "chain": "SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            }
+          ]
+        },
+        "RowLevelPermissionPredicateGroup": {
+          "resolved": true,
+          "kind": "OBJECT",
+          "fields": [
+            {
+              "name": "id",
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "parentRowLevelPermissionPredicateGroupId",
+              "chain": "SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "logicalOperator",
+              "chain": "",
+              "typeNull": true,
+              "leafKind": null,
+              "leaf": null
+            },
+            {
+              "name": "positionInRowLevelPermissionPredicateGroup",
+              "chain": "SCALAR:Float",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Float"
+            },
+            {
+              "name": "canReadRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "canUpdateRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "canSoftDeleteRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "canDestroyRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "roleId",
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "objectMetadataId",
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "rowLevelPermissionRuleId",
+              "chain": "SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            }
+          ]
+        },
+        "ObjectRecordCount": {
+          "resolved": true,
+          "kind": "OBJECT",
+          "fields": [
+            {
+              "name": "objectNamePlural",
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "totalCount",
+              "chain": "NON_NULL:None->SCALAR:Int",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Int"
+            }
+          ]
+        }
+      },
+      "ofTypeDepth5": {
+        "http": 200,
+        "errors": [
+          {
+            "message": "Too many nested fragment spreads.",
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        ],
+        "dataKeys": []
+      },
+      "ofTypeDepth4": {
+        "http": 200,
+        "errors": [],
+        "dataKeys": [
+          "__type"
+        ]
+      },
+      "nestedSelection": {
+        "http": 200,
+        "errors": [
+          {
+            "message": "Cannot query field \"predicates\" on type \"RowLevelPermissionRule\".",
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        ],
+        "dataKeys": []
+      },
+      "bogusSubfieldInPayload": {
+        "http": 200,
+        "errors": [
+          {
+            "message": "Cannot query field \"notAFieldAtAll\" on type \"RowLevelPermissionRule\".",
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        ],
+        "dataKeys": []
+      },
+      "siblingPredicatesList": {
+        "http": 200,
+        "errors": [
+          {
+            "message": "Role not found",
+            "code": "NOT_FOUND"
+          }
+        ],
+        "dataKeys": []
+      },
+      "typeBogusSubfield": {
+        "http": 200,
+        "errors": [
+          {
+            "message": "Cannot query field \"notAFieldAtAll\" on type \"__Type\".",
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        ],
+        "dataKeys": []
+      },
+      "payloadWalk": {
+        "getPermissionFlags": {
+          "http": 200,
+          "refused": true,
+          "errors": [
+            "Cannot query field \"notAFieldAtAll\" on type \"PermissionFlag\"."
+          ],
+          "dataKeys": []
+        },
+        "getRoles": {
+          "http": 200,
+          "refused": true,
+          "errors": [
+            "Cannot query field \"notAFieldAtAll\" on type \"Role\"."
+          ],
+          "dataKeys": []
+        },
+        "webhooks": {
+          "http": 200,
+          "refused": false,
+          "errors": [],
+          "dataKeys": [
+            "webhooks"
+          ]
+        },
+        "getViews-control": {
+          "http": 200,
+          "refused": true,
+          "errors": [
+            "Cannot query field \"notAFieldAtAll\" on type \"View\"."
+          ],
+          "dataKeys": []
+        },
+        "rlsMutation": {
+          "http": 200,
+          "refused": true,
+          "errors": [
+            "Cannot query field \"notAFieldAtAll\" on type \"RowLevelPermissionRule\"."
+          ],
+          "dataKeys": []
+        }
+      },
+      "censusAfter": "counts=38/2 objects=38 core=companies:0,people:1",
+      "censusViewsAfter": {
+        "countsRoot": {
+          "served": true,
+          "rows": 38,
+          "records": 2,
+          "zeroRows": 36,
+          "perObject": {
+            "people": 1,
+            "workspaceMembers": 1
+          }
+        },
+        "objectsRoot": {
+          "served": true,
+          "rows": 38
+        },
+        "coreRecords": {
+          "people": 1,
+          "companies": 0
+        },
+        "countsMatchesObjects": true,
+        "line": "counts=38/2 objects=38 core=companies:0,people:1"
+      },
+      "countsRootEmptied": false,
+      "noWrite": true
+    }
+  },
+  "censusRoot": {
+    "reference": {
+      "countsRows": 38,
+      "records": 11,
+      "zeroCountEntries": 36,
+      "objectsRows": 38,
+      "entryPerDeclaredObject": true
+    },
+    "port": {
+      "countsRows": 38,
+      "objectsRows": 38,
+      "entryPerDeclaredObject": true,
+      "corePlaneRecords": {
+        "people": 1,
+        "companies": 0
+      },
+      "workspaceHasRecords": true
+    },
+    "portStubDefault": {
+      "registration": "rust/crates/server/src/metadata/api/handlers.rs:144",
+      "value": "rust/crates/server/src/metadata/api/handlers.rs:144",
+      "why": "the root has a real arm (`list_object_record_counts`), so it is no longer served by `stub_root_value`; the entries are one per declared object and the count is the whole table, soft-deleted rows included, which is what the reference reports"
+    },
+    "referenceCountsExceedVisibleRows": {
+      "companies": {
+        "countsRoot": 10,
+        "corePlane": 2
+      }
+    },
+    "verdict": "closed"
+  },
+  "typeIntrospection": {
+    "walk": {
+      "reference": {
+        "objectsTotal": 378,
+        "objectsWithFields": 378,
+        "namedFields": 2719,
+        "fieldsWithNullType": 0
+      },
+      "port": {
+        "objectsTotal": 272,
+        "objectsWithFields": 0,
+        "namedFields": 0,
+        "fieldsWithNullType": 0
+      },
+      "verdict": "open",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13478"
+    },
+    "typeResolve": {
+      "reference": {
+        "resolved": true,
+        "shape": "objectNamePlural:NON_NULL:None->SCALAR:String totalCount:NON_NULL:None->SCALAR:Int"
+      },
+      "port": {
+        "resolved": true,
+        "shape": "objectNamePlural:NON_NULL:None->SCALAR:String totalCount:NON_NULL:None->SCALAR:Int"
+      },
+      "verdict": "closed",
+      "anchor": "rust/crates/server/src/metadata/api/handlers.rs:144"
+    }
+  }
+}

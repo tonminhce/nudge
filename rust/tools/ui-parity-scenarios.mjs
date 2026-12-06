@@ -8,6 +8,11 @@ const REFERENCE = process.env.REFERENCE_PARITY_ORIGIN ?? 'http://127.0.0.1:3001'
 const NUDGE = process.env.NUDGE_PARITY_ORIGIN
   ?? `http://127.0.0.1:${process.env.NUDGE_PARITY_PORT ?? 3023}`;
 
+// Every surface sits behind these two waits. They were inline literals; naming them lets the saved capture state
+// which waits carried a reading. The values are unchanged - this is a stamp, not a timing change.
+const POST_NAVIGATION_SETTLE_MS = 1200;
+const READY_POLL_CEILING_MS = 30000;
+
 const BRAND_PATTERN = /nudge|twenty|my workspace/i;
 
 const ATTR_IGNORES = ['attributes.class', 'attributes.id', 'attributes.style', 'attributes.for'];
@@ -327,10 +332,10 @@ async function runScenario(name, scenario, options) {
       if (surface === 'nudge') {
         await session.storage({ 'nudge.serverUrl': NUDGE });
       }
-      await session.settle(1200);
+      await session.settle(POST_NAVIGATION_SETTLE_MS);
       let ready = 'not-required';
       if (scenario.ready) {
-        ready = (await session.wait(scenario.ready, 30000)) ? 'ready' : 'TIMEOUT';
+        ready = (await session.wait(scenario.ready, READY_POLL_CEILING_MS)) ? 'ready' : 'TIMEOUT';
         console.log(`READY ${name} ${surface}=${ready}`);
       }
       if (scenario.prepare) {
@@ -355,6 +360,11 @@ async function runScenario(name, scenario, options) {
       });
       capture.ready = ready;
       capture.declaredRoute = scenario.route ?? null;
+      capture.appliedWaits = {
+        postNavigationSettleMs: POST_NAVIGATION_SETTLE_MS,
+        readyPollCeilingMs: READY_POLL_CEILING_MS,
+        readyPollApplied: Boolean(scenario.ready),
+      };
       surfaces[surface] = capture;
       await saveCapture(capture, `${name}-${surface}`, options.directory);
     }

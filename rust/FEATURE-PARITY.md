@@ -8147,3 +8147,240 @@ Two more corrections landed in the same pass:
   workspace crates and `debug = 0` for the dependencies, and `rust/tools/reclaim-build-cache.sh`
   (called at the end of every publish) reclaims a folded lane's cache only when no process holds it
   and nothing was written into it for 180 minutes.
+
+### The objective is now auditable clause by clause
+
+`rust/tools/objective-audit.py` now maps every clause the objective NAMES to the rows that score it,
+and refuses to call the objective auditable while a clause has no row at all. On the published tree:
+
+    scored rows=341  open=180
+    open per family: CC 22, CO 1, DT 10, FO 14, FU 17, KS 31, MO 15, PR 36, UI 15, WF 19
+
+    SCORED  REST routes + error contract            SCORED  cell renderers
+    SCORED  GraphQL operations                      SCORED  filter / sort UI
+    SCORED  permission rules                        SCORED  keyboard shortcuts
+    SCORED  migrations                              SCORED  focus flow
+    SCORED  webhooks / events / job queue           SCORED  animation: transition / duration / easing
+    SCORED  workflow: 23 action types               SCORED  icons: colour + behavioural state
+    SCORED  workflow: trigger kinds                 SCORED  app behaviour: modal / toast / panel / menu / drag
+    SCORED  workflow: Handlebars variables          SCORED  frontend pages / panels / settings
+    SCORED  AI agents / skills / MCP
+
+Two fixes made that table honest rather than flattering. The first version searched ONE cell of a row
+(the divergence cell) and reported "GraphQL operations" and "cell renderers" as UNSCORED — a matcher
+artefact, not a gap: those clauses ARE scored, by rows that carry the keyword in another cell. The
+matcher now searches the whole row. The second fix is the `FU` prefix in the id pattern, without which
+the front-ui tier scored ZERO rows: it printed in the ledger and never entered the count, so the open
+count was understated (310/163 instead of 341/180).
+
+The verdict is still NOT COMPLETE: 180 rows are open, and every one of them now belongs to a lane with
+one owner. The clause table is the completion audit's backbone — a clause with no row cannot be
+called done, and a row with no clause cannot be closed in isolation.
+
+### The audit also proves the PUBLISHED tree came from a green gate
+
+`rust/tools/objective-audit.py` now reads the last batch's chain log OUT OF THE PUBLISHED TREE and
+reports its markers, so the completion audit checks the publishing machinery and not only the
+ledger. On the published tree it reads:
+
+    rust/parity/batch-bm18/gate-2026-12-06-round1/gate-BM18-chain.log
+    GATE_DONE                    yes
+    GATE_RED                     no
+    HARNESS_RC=0                 yes
+    HARNESS_DB_STATE=reachable   yes
+    HARNESS_REDIS_REFUSALS=0     yes
+    HARNESS_DB_LOSS_LINES=0      yes
+
+Those are the stamps that decide whether a red leg is a code verdict or an environment event, and
+the audit states them for the tree anyone reads. A completion claim without them would be a claim
+about a ledger nobody gated.
+
+### BM040 was a ENVIRONMENT EVENT, not a code verdict — and the cause is now closed
+
+Batch BM040's gate ran `cargo fmt` rc 0, `cargo clippy` rc 0 and all three wasm clippy legs rc 0, then
+the harness leg printed:
+
+    [2026-12-06T12:28:59Z] harness precheck free_kib=35227976 db_state=reachable
+    [2026-12-06T12:28:59Z] harness leg start (canonical test-workspace.sh)
+    DB_TRANSITION=down@2026-12-06T12:42:39Z
+
+The transition is FOURTEEN MINUTES INTO THE RUN — not at the harness's own start, where it recreates
+`nudge_workspace_test` — and the harness's own legs then failed in a burst
+(`metadata::api::collections::collection_tests::… FAILED`). At that moment a `cargo` process was
+running in the `meta-converge` worktree.
+
+The mechanism is the one `AGENTS.md` names: every `nudge-server` test binary targets the SAME shared
+`nudge_workspace_test`, so a lane's own db test run recreates it and takes the database away from
+the gate's live leg. A leg that dies that way is an ENVIRONMENT EVENT — it must be re-run, and
+nothing may be published from it. `rust/tools/pg-shared.sh` refuses `nudge_pg_recreate` on the
+harness database while a leg is live, but that guard only covers the script: a test binary's own
+setup is not covered by it.
+
+The fix is a rule, now written into `rust/parity/coordinator/briefs-2026-12-06-b.md` and sent to
+every server-side lane (meta-converge, workflow, permissions, auth): never run a db_test of
+`nudge-server` while `pgrep -f 'test-workspac[e].sh'` prints anything; wait instead. The supervisor's
+`needs-gate` flag then re-runs the batch on the next cycle, so the work is not lost — but the
+verdict for the re-run has to be read as a verdict for the re-run's own tree.
+
+### The harness-database guard now has no hole, and a self-check proves it
+
+Measured 2026-12-06: a harness leg died mid-run (`DB_TRANSITION=down@2026-12-06T12:42:39Z`, fourteen
+minutes into the run) and its own legs failed in a burst. The cause was a lane recreating the harness
+database while the leg was live. The guard in `rust/tools/pg-shared.sh` should have refused it, and
+the reason it did not is now fixed: `nudge_harness_db` was `"${NUDGE_TEST_DATABASE_NAME:-…}"`, so a
+lane that set `NUDGE_TEST_DATABASE_NAME` made the guard compare against its own name and the drop
+proceeded with no refusal at all.
+
+Three changes close it:
+- `nudge_harness_db_name` / `nudge_parity_db_name` are CONSTANTS, and `nudge_pg_assert_writable`
+  accepts only those two literal names — an environment override can no longer disarm the guard or
+  widen the set of writable databases;
+- ownership is proved by a live PID whose own argv names the harness (`NUDGE_HARNESS_OWNS_DB=$$`),
+  not by a bare `1` that any caller can type;
+- the harness writes a live marker for the whole leg and the marker refuses a recreate by itself —
+  `pgrep -f 'test-workspac[e].sh'` matches ANY command line containing that text, including a lane's
+  own script, so the pattern was a second hole.
+
+`bash rust/tools/test-harness-db-guard.sh` measures the guard rather than asserting it:
+
+    ok   a bare 1 is not ownership proof
+    ok   a dead pid is not ownership proof
+    ok   the harness's own pid proves ownership
+    ok   the live marker refused the recreate (rc=1)
+    ok   a fake ownership token was refused (rc=1)
+    ok   a third database name is refused (rc=1)
+    ok   no recreate reached the container call
+    HARNESS_DB_GUARD fails=0
+
+The last case is the one that makes the rest honest: a stub `docker` on PATH refuses every container
+call, so no database can be dropped even if the guard were broken, and the stub's call log is EMPTY —
+the refusal happens BEFORE the drop is attempted.
+
+### PR-88: the port's row-level rule FAILS OPEN when a predicate cannot be expressed
+
+Batch BM042's live leg answered on the port (`PR_LIVE origin=http://127.0.0.1:3027 answered=yes
+mutation_fields=299 query_fields=162 reason=ok`) and then found one row that reads open there:
+
+    PR_REGRESSION PR-88: ledger CLOSED -> measured OPEN
+    PR_LIVE_LEG_RC=1
+    ROW_FAMILY_LIVE_REGRESSION=1
+
+The publish stopped, which was correct: a family regression must be fixed, not re-baselined.
+
+Reading the port's own code shows the mechanism, and it is a FAIL-OPEN, not a parity nit.
+`rust/crates/server/src/query/runner/rls.rs`:
+
+    row_level_rule_filter        :903
+    row_level_group_filter      :938
+    row_level_predicate_filter  :989   -> Option<Value>
+
+`row_level_predicate_filter` returns `None` for every predicate it cannot express — the field is
+unknown to the snapshot (`:994-997`), the operand is missing (`:998`), the predicate is
+relation-typed (`:1000-1011`), the value is null/empty for an operand that is not one of
+IS_NOT_NULL / IS_EMPTY / IS_NOT_EMPTY / IS_IN_PAST / IS_IN_FUTURE / IS_TODAY (`:1013-1022`), the
+operand is unsupported for the field type (`:1028-1030`), or an IS_RELATIVE date cannot be resolved
+(`:1031-1038`). `None` means "this predicate contributes NO FILTER", so a rule whose predicate the
+port cannot evaluate stops narrowing the query: the rule becomes a no-op and access is ALLOW-ALL.
+
+The reference cannot be asked here — asking it needs a permission WRITE to twenty_ref, which the
+read-only rule forbids — so the contract for this row is the SEMANTIC one: a row-level rule that
+cannot be evaluated must FAIL CLOSED. An unevaluable predicate yields an empty set, never the full
+set. The observable requirement: such a rule returns NO rows, and the merge/record gate stays
+closed.
+
+The published ledger carries the row as OPEN with that reason, so nothing claims a parity that the
+port does not have. It closes when the product fails closed and the live leg measures it again.
+
+### BM064 was RED on clippy: a code verdict on the newly folded permission code
+
+Batch BM064 folded `mc`, `mo` and `pr` (101 files, +54494/-32, three server files from the
+permissions lane) and then the gate stopped BEFORE the harness:
+
+    gate RED before harness: clippy
+
+The clippy error:
+
+    error: redundant closure
+    error: could not compile `nudge-server` (lib) due to 1 previous error
+    error[E0277]: can't compare `serde_json::Value` with `std::vec::Vec<({integer}, usize)>`
+    error: could not compile `nudge-server` (lib test) due to 1 previous error
+
+At: crates/server/src/query/entry/graphql.rs:504:14, crates/server/src/metadata/api/graphql.rs:2364:9
+
+This is a CODE VERDICT, not an environment event: the gate refused before the harness, so
+nothing was published and the published tree still reads 344 scored / 162 open. The failing
+files are the permissions lane's own (`metadata/api/graphql.rs`, `metadata/api/selection.rs`,
+`query/entry/graphql.rs`), so the fix belongs to that lane (`8dc3da27`) — it must be applied
+and gated in the next batch. The fix is a lint, never a weakened assertion, and the batch
+must not publish until clippy is green again.
+
+### The publish/fold race is closed in the supervisor
+
+The fix is tracked as `rust/tools/batch/supervisor-v7.sh` (the coordinator's supervisor; the running
+copy is `/tmp/supervisor-v7.sh`). Three changes over v6:
+- the publish is only believed when it finished AND `PUSH_RC=0`, and the flag is only cleared then;
+- a fold does not run while a publish is in flight (`pgrep -f 'batch/publish[.]sh'`), because a
+  publish pushes `main` and would otherwise push the NEXT batch's fold - code no gate compiled;
+- the cycle counter resumes at 66 so the batch letters continue instead of overwriting the older
+  batches' evidence directories.
+
+The rule this encodes: a push carries exactly the tree the gate compiled. If a publish ever lands
+code that no gate compiled, the published tree is not evidence.
+
+### BM072: the first real code verdict of this wave — two permission defects, routed with file:line
+
+Batch BM072 was green on `fmt` and `clippy` (the two lints the coordinator fixed in main are gone) and
+the harness stamps were clean — `db_state=reachable`, `db_loss_lines=0`, `redis_refusals=0`,
+`transitions=0` — so the harness leg's two failures are a CODE VERDICT, not an environment event:
+
+    test result: FAILED. 2787 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 466.63s
+
+**1. `metadata::api::selection::tests::the_permission_tree_rejects_fields_the_reference_does_not_expose`**
+    panicked at crates/server/src/metadata/api/selection.rs
+    ["Field \"operand\" of type \"RowLevelPermissionPredicateOperand!\" must have a selection of
+      subfields. Did you mean \"operand { ... }\"?"]
+
+The port declares `RowLevelPermissionPredicateOperand` as a LEAF in its permission tree, so a field of
+that type cannot be selected without a subfield selection; the reference exposes it as an OBJECT with
+subfields. The port's type definition for the permission tree has the wrong SHAPE. The reference
+cannot be re-asked here (asking it needs a permission WRITE to twenty_ref), so the shape has to come
+from the captured artifact.
+
+**2. `query::entry::graphql::tests::the_core_type_universe_covers_declared_input_types_not_only_scalars`**
+    panicked at crates/server/src/query/entry/graphql.rs:1340
+      left:  ["Cannot query field \"findManyPeople\" on type \"Query\".", "Variable \"$f\" is never used."]
+      right: ["Variable \"$f\" is never used."]
+
+The core type universe LOST `findManyPeople`, so the port rejects a field the reference serves. The
+commits that touched it (`c93bb917`, `1393f947`, `f61ffaf4`) are the permissions lane's own, so the
+regression came in with the permission work — not with MC's CC-30 reorder, which changed ORDER in the
+type registry and is not implicated.
+
+Both defects are owned by the permissions lane (`8dc3da27`): fix the product code, keep the pins
+exactly as they are, and push a fast-forward so the next gate can publish the 54 motion + permission
+rows that are already folded and waiting.
+
+### CORRECTION: the trigger kinds are FOUR, and it is measured on both planes
+
+The lead recorded earlier in this file — that the reference exposes five shared `*TriggerSettings`
+OBJECT types and that the objective's phrase "4 trigger kinds" is a mis-count — is WITHDRAWN. The
+workflow lane measured both planes and the number is FOUR:
+
+    DATABASE_EVENT  MANUAL  CRON  WEBHOOK          4 == 4
+
+reference bundle `wf-workflow-trigger.type.js:12-15` against the port's
+`rust/crates/server/src/workflow/trigger.rs:117-133`. The "5" was the count of `LogicFunction`
+FIELD names (18 == 18), not kinds; `*TriggerSettings` as a TYPE is 0/0 on both sides and a trigger
+ENUM is 0/0 on both sides. So the objective's number is right and WF-29 is CLOSED — the question
+that was open is settled by measurement, not by a number in a brief.
+
+The workflow tier's rows, as the lane measured them: 12 `WF-` rows → **5 CLOSED / 7 OPEN**, and
+`check-ledger-grammar.py` reads `violations=0` (rows=12, bad_state=0, bad_cells=0).
+- WF-24 CLOSED: the seam is `Option<Value>` instead of `unwrap_or_null()`, with each reference arm
+  re-ported; same instrument, same matrix, only `filter.rs` differs — divergent **38 → 3**, mechanisms
+  **5 → 2**; the group counts after it: decision 30/0, operand 15/0, and the sweeps NUMBER / TEXT /
+  ARRAY / BOOLEAN / RAW_JSON all 60/0.
+- WF-25 CLOSED: a new `RAW_JSON` arm (`parse_raw_json_operand` + `evaluate_raw_json_filter`, four raw
+  operands) → sweep:RAW_JSON **60/0** (was 8 divergent), and 276/390 cases throw identically.
+- WF-26 still OPEN: exactly three `S-DATE_TIME-IS_RELATIVE-*` cases remain, and the matrix holds no
+  relative-date string it can parse yet — it must not be closed "by luck".

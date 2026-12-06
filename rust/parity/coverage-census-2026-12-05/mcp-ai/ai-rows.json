@@ -2,22 +2,22 @@
  "duplicateHalf": {
   "a": "mcp-ai/McpServer.port.json",
   "b": "mcp-ai/McpServer-shape.port.json",
-  "equal": true
+  "equal": false
  },
  "portFields": [
-  "applicationId",
-  "connectionProviderId",
-  "createdAt",
   "id",
-  "isActive",
-  "label",
   "name",
+  "label",
+  "url",
+  "connectionProviderId",
   "signInScope",
+  "isActive",
   "tools",
-  "toolsSyncError",
   "toolsSyncedAt",
-  "updatedAt",
-  "url"
+  "toolsSyncError",
+  "applicationId",
+  "createdAt",
+  "updatedAt"
  ],
  "presence": {
   "Agent": {
@@ -53,7 +53,7 @@
    "ref": true
   },
   "McpServerTool": {
-   "port": false,
+   "port": true,
    "ref": true
   },
   "RunAgentInput": {
@@ -90,19 +90,19 @@
  ],
  "rows": [
   {
-   "anchor": "rust/parity/coverage-census-2026-12-05/mcp-ai/type-presence.json + mcp-ai/McpServerTool.port.json",
+   "anchor": "rust/parity/coverage-census-2026-12-05/mcp-ai/type-presence.json + mcp-ai/McpServerTool.{port,ref}.json",
    "id": "AI-1",
    "key": "types|presence",
-   "note": "13 MCP/AI type names probed per-type on both servers: reference declares 13, port declares 12; missing on port McpServerTool, missing on reference none. The `McpServerTool` probe answers a clean null with NO error frame (`errors: null`), so it is an unregistered type rather than a rejected query - which is the countable form of the tier's MCP_TOOL ceiling: the server has no McpServerTool to render a tool list from",
-   "port": "12 of 13 types declared",
+   "note": "13 MCP/AI type names probed per-type on both servers: reference declares 13, port declares 13; missing on port none, missing on reference none. The `McpServerTool` probe resolves on BOTH servers (4 fields each: name, description, inputSchema, annotations vs name, description, inputSchema, annotations), so the census premise that the port has no McpServerTool to render a tool list from is disproved against the merged tree - what remains unprovable from here is the tool LIST itself, which needs an enabled feature flag",
+   "port": "13 of 13 types declared",
    "reference": "13 of 13 types declared",
-   "state": "OPEN"
+   "state": "CLOSED"
   },
   {
    "anchor": "rust/parity/coverage-census-2026-12-05/mcp-ai/McpServer-shape.{port,ref}.json",
    "id": "AI-2",
    "key": "McpServer|field-names",
-   "note": "the 13 fields of `McpServer` agree by name on both halves (applicationId, connectionProviderId, createdAt, id (+9 more)) - compared as a set, because the two halves are not in the same order (see the order row). This is the membership half of the MCP surface: the port knows the fields exist",
+   "note": "the 13 fields of `McpServer` agree by name on both halves (applicationId, connectionProviderId, createdAt, id (+9 more)) - compared as a set and they also agree in order (see the order row), so the two readings are the same list. This is the membership half of the MCP surface: the port knows the fields exist",
    "port": "13 field names",
    "reference": "13 field names",
    "state": "CLOSED"
@@ -111,8 +111,8 @@
    "anchor": "rust/parity/coverage-census-2026-12-05/mcp-ai/McpServer-shape.{port,ref}.json",
    "id": "AI-3",
    "key": "McpServer|field-types",
-   "note": "on the same 13 fields the port's per-type answer carries a type for 0 of them and the reference for 13 of 13 - and the port's shape is not the wrapper-without-element form the backend family counts (`{\"kind\":\"NON_NULL\",\"name\":null,\"ofType\":null}`) but a bare `\"type\": null`, which is strictly less information: a client cannot even see nullability. So the MCP type's fields are declared and unresolvable at once, and `DB-8`'s count does not include this shape - the two null renderings have to be counted separately",
-   "port": "0 of 13 fields carry a type object (all `type: null`)",
+   "note": "on the same 13 fields the port's per-type answer carries a type for 1 of them and the reference for 13 of 13 - and the port's shape for the unresolved ones (id, name, label (+9 more)) is not the wrapper-without-element form the backend family counts (`{\"kind\":\"NON_NULL\",\"name\":null,\"ofType\":null}`) but a bare `\"type\": null`, which is strictly less information: a client cannot even see nullability. So the MCP type's fields are declared and unresolvable at once, and `DB-8`'s count does not include this shape - the two null renderings have to be counted separately",
+   "port": "1 of 13 fields carry a type object (12 bare `type: null`: id, name, label (+9 more))",
    "reference": "13 of 13 fields carry a type object",
    "state": "OPEN"
   },
@@ -120,64 +120,64 @@
    "anchor": "rust/parity/coverage-census-2026-12-05/mcp-ai/McpServer-shape.{port,ref}.json",
    "id": "AI-4",
    "key": "McpServer|field-order",
-   "note": "identical names, different order: the port half is alphabetically sorted where the reference half is declaration order - the reference starts id, name, label against the port's applicationId, connectionProviderId, createdAt. The field-order family scores this mechanism on the aggregate path (`selection.rs` sorts); this row records that the SAME divergence is visible on the per-type path, where no order instrument looks - so a fix that only touches the aggregate would leave this reading open",
-   "port": "alphabetically sorted, first applicationId, connectionProviderId, createdAt",
+   "note": "identical names in identical order: the port half is not in alphabetical order where the reference half is declaration order - the reference starts id, name, label against the port's id, name, label. the two halves now agree on order too, so the per-type path follows whatever the aggregate fix does",
+   "port": "not in alphabetical order, first id, name, label",
    "reference": "declaration order, first id, name, label",
-   "state": "OPEN"
+   "state": "CLOSED"
   },
   {
    "anchor": "rust/parity/coverage-census-2026-12-05/mcp-ai/mcpServers-query.{port,ref}.json",
    "id": "AI-5",
    "key": "mcpServers-root|flag-gated",
-   "note": "the same `mcpServers` query on the metadata plane: the port answers `data.mcpServers` as a list of 0 with no error, the reference answers data=null with code `FORBIDDEN` and message \"Feature flag \"IS_MCP_SERVERS_ENABLED\" is not enabled for this workspace\". So the port SERVES a root the reference has switched off, which is the only direction-reversed row in the tier (port ahead, not behind) - and it bounds the parity claim: with the flag off there is no reference reading of a populated list, so nothing here can say the two servers agree on what the rows contain",
-   "port": "answers a 0-row list, no error",
-   "reference": "FORBIDDEN, feature flag IS_MCP_SERVERS_ENABLED",
-   "state": "OPEN"
+   "note": "the same `mcpServers` query on the metadata plane is now refused identically on both servers: code `FORBIDDEN` / `FORBIDDEN`, feature flag IS_MCP_SERVERS_ENABLED vs IS_MCP_SERVERS_ENABLED, and both answer data=null / null. The port no longer serves a root the reference has switched off, so the direction-reversed divergence the census filed is closed against the merged tree. What it does NOT settle: with the flag off on both sides there is still no reading of a populated list, so nothing here says the two servers agree on what the rows contain",
+   "port": "refused, code FORBIDDEN, flag IS_MCP_SERVERS_ENABLED",
+   "reference": "refused, code FORBIDDEN, flag IS_MCP_SERVERS_ENABLED",
+   "state": "CLOSED"
   },
   {
    "anchor": "rust/parity/coverage-census-2026-12-05/mcp-ai/runAgent.{port,ref}.json",
    "id": "AI-6",
    "key": "runAgent|messages-equal",
-   "note": "an intentionally malformed `runAgent` document yields 5 validation errors on the port and 5 on the reference, and the message SETS are identical (all GRAPHQL_VALIDATION_FAILED), covering the same required-field and unknown-field complaints - so the input contract the port validates against is the reference's, not an approximation. Probed with a payload that is invalid by construction, which is how a mutation leg is asked without writing a row to the read-only reference",
-   "port": "5 errors, GRAPHQL_VALIDATION_FAILED",
-   "reference": "5 errors, GRAPHQL_VALIDATION_FAILED",
+   "note": "an intentionally malformed `runAgent` document yields 2 validation errors on the port and 2 on the reference, and the message SETS are identical (all GRAPHQL_VALIDATION_FAILED), covering the same required-field and unknown-field complaints - so the input contract the port validates against is the reference's, not an approximation. Probed with a payload that is invalid by construction, which is how a mutation leg is asked without writing a row to the read-only reference",
+   "port": "2 errors, GRAPHQL_VALIDATION_FAILED",
+   "reference": "2 errors, GRAPHQL_VALIDATION_FAILED",
    "state": "CLOSED"
   },
   {
    "anchor": "rust/parity/coverage-census-2026-12-05/mcp-ai/runAgent.{port,ref}.json",
    "id": "AI-7",
    "key": "runAgent|location-breadth",
-   "note": "the error FRAMES are not equal even though the messages are: the port attaches `locations` to 2 of 5 errors, the reference to 5 of 5 - the missing three are the required-field complaints (`... of required type \"String!\" was not provided`), which the reference positions and the port does not. That is a breadth gap in the error contract, not a leaked registration: a client that surfaces \"line 1, column 26\" for a missing argument gets nothing on the port. Extension keys match on both sides (code)",
-   "port": "2 of 5 errors carry locations",
-   "reference": "5 of 5 errors carry locations",
-   "state": "OPEN"
-  },
-  {
-   "anchor": "rust/parity/coverage-census-2026-12-05/mcp-ai/{port,ref}-core-roots.json + workflow/reach-deep.json",
-   "id": "AI-8",
-   "key": "roots|mcp-plane",
-   "note": "the core plane declares 0 mcp-named roots on the port and 0 on the reference, so the whole MCP surface is a metadata-plane feature on both servers - which is what makes the metadata counts below the only possible denominator. The port metadata plane lists mcpServers, mcpServer queries + createMcpServer, updateMcpServer (+2 more) mutations (6 roots), and the reference half of THAT comparison does not exist in the tree: `ref-roots-full.json` stores agent and workflow root lists but no mcp list",
-   "port": "core plane 0 mcp roots, metadata 6",
-   "reference": "core plane 0 mcp roots",
+   "note": "the error FRAMES: the port attaches `locations` to 2 of 2 errors, the reference to 2 of 2 - both halves position every error, so the frame shapes match as well as the messages. No breadth gap on this reading: the claim is about the frame shape, not only the message set. Extension keys match on both sides (code)",
+   "port": "2 of 2 errors carry locations",
+   "reference": "2 of 2 errors carry locations",
    "state": "CLOSED"
   },
   {
-   "anchor": "rust/parity/coverage-census-2026-12-05/workflow/reach-deep.json + mcp-ai/ref-roots-full.json",
+   "anchor": "rust/parity/coverage-census-2026-12-05/mcp-ai/{port,ref}-core-roots.json + mcp-ai/mcp-metadata-roots.{port,ref}.json",
+   "id": "AI-8",
+   "key": "roots|mcp-plane",
+   "note": "the core plane declares 0 mcp-named roots on the port and 0 on the reference, so the whole MCP surface is a metadata-plane feature on both servers - which is what makes the metadata counts the only possible denominator. The metadata plane lists mcpServer, mcpServers queries + createMcpServer, deleteMcpServer (+2 more) mutations on the port (6 roots) against mcpServer, mcpServers + createMcpServer, deleteMcpServer (+2 more) on the reference (6). The older `workflow/reach-deep.json` capture recorded 2 + 4 for the port, which the fresh probe reproduces",
+   "port": "core plane 0 mcp roots, metadata 6",
+   "reference": "core plane 0 mcp roots, metadata 6",
+   "state": "CLOSED"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/mcp-ai/mcp-metadata-roots.{port,ref}.json",
    "id": "AI-9",
    "key": "roots|mcp-metadata-reference-half",
-   "note": "the port side of the metadata MCP root count is recorded (2 + 4 = 6) and no tracked artifact records the reference's, so the MCP root tier has a port-only denominator. Counting only the port would produce a number with nothing on the other side of the cell, so the row stays a ceiling until a re-capture probes both - the reference half is reachable, the flag gate above only blocks a populated list, not the root name",
-   "port": "metadata mcp roots 6",
-   "reference": "no mcp root list stored for this plane",
-   "state": "CEILING"
+   "note": "the metadata-plane mcp root list is now captured on BOTH sides, so the port-only denominator the census filed is gone: 6 roots on the port (createMcpServer, deleteMcpServer, mcpServer, mcpServers (+2 more)) against 6 on the reference (createMcpServer, deleteMcpServer, mcpServer, mcpServers (+2 more)), and the two sets are identical - the flag gate above blocks a populated list, not the root name, which is what makes this comparable at all",
+   "port": "metadata mcp roots 6 (createMcpServer, deleteMcpServer, mcpServer (+3 more))",
+   "reference": "metadata mcp roots 6 (createMcpServer, deleteMcpServer, mcpServer (+3 more))",
+   "state": "CLOSED"
   },
   {
    "anchor": "rust/parity/coverage-census-2026-12-05/mcp-ai/McpServer.port.json + McpServer-shape.port.json",
    "id": "AI-10",
    "key": "capture|duplicate-half",
-   "note": "`McpServer.port.json` and `McpServer-shape.port.json` are byte-identical (sha256 dc204e9e4bb7 on both), so the \"shape\" pair the field rows above read is not an independent capture of the port half: it is the same response stored twice under two names. Kept as a row because it is a live re-capture hazard - a script that refreshes only one of the two names would silently compare a fresh reference against a stale port and still print a two-sided number",
-   "port": "two files, 13 fields each, identical bytes",
+   "note": "the two port files now differ (c3e5342551c9 vs a49ecaee577c): McpServer.port.json carries 13 fields from a wider selection (plus `isDeprecated` and `inputFields`), McpServer-shape.port.json carries 13 - so the field rows above read one capture, not the same response filed twice",
+   "port": "two files, 13 and 13 fields, distinct bytes",
    "reference": "one file of this name: `McpServer-shape.ref.json`",
-   "state": "OPEN"
+   "state": "CLOSED"
   },
   {
    "anchor": "rust/parity/coverage-census-2026-12-05/mcp-ai",

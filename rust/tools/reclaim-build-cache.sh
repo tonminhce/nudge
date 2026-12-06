@@ -58,6 +58,19 @@ git worktree list --porcelain | awk '
   fi
 done
 
+# A lane that redirects a command's output to a file in /tmp can fill the volume on its own: three
+# such scratch files held 28 GiB while the gate had 6 GiB free. A scratch file nobody holds is
+# truncated rather than deleted, so a command that still has the path open keeps working.
+for scratch in /tmp/*.txt /tmp/*.log /tmp/*.out /tmp/*.csv; do
+  [ -f "$scratch" ] || continue
+  size_kib=$(du -k "$scratch" 2>/dev/null | cut -f1)
+  [ -n "$size_kib" ] || continue
+  [ "$size_kib" -gt 524288 ] || continue
+  holders=$(lsof "$scratch" 2>/dev/null | wc -l | tr -d ' ')
+  [ "$holders" = "0" ] || continue
+  : >"$scratch" 2>/dev/null && printf 'TRUNCATED %s (%s KiB) scratch\n' "$scratch" "$size_kib"
+done
+
 incremental="$repo_root/rust/target/debug/incremental"
 if [ -d "$incremental" ]; then
   alive=$(pgrep -x cargo | wc -l | tr -d ' ')

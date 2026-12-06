@@ -79,11 +79,11 @@
     "stale bundle": "the port half of the objects pair is byte-identical across the two runs (domHash fd9bf626, 658 document nodes, 54114 body characters in both), so the bundle served was the same one.",
     "dead or wrong-scoped token": "no token is involved - the captures are page loads, and every selector resolved on both sides in all five scenarios (52 of 52: objects 11, welcome 16, toast 11, password 9, signin 5), with body html within 3-24% of the reference, which a logged-out shell does not produce.",
     "race in the port boot": "the port's own settle curve is flat from 150 ms to 2000 ms after a reload, and 10 fresh-load samples across two runs collapse to a single domHash.",
-    "missing settle wait": "PARTLY REAL but not what moved the counts: see the tier|settle-stamp row - `toast` declares settleMs 250 and the harness can never apply it, so all 12 side-stamps read 900."
+    "missing settle wait": "PARTLY REAL but not what moved the counts: see the tier|settle-stamp row - `toast` declares settleMs 250 and the harness can never apply it, so all 12 side-stamps read 900. The follow-up pass makes the wait visible rather than changing it: measure-ui-parity.sh now writes `settleMs` and `ready` per side into surface-status.json (proven offline by re-deriving that file from the tracked captures - the keys appear as settleMs=900 x12 and ready not-required x8, unstamped x8, ready x4, while bodyNodes/headNodes read null because these captures predate them). The unconditional 1200 ms pre-settle (ui-parity-scenarios.mjs:330) and the 30 s readiness ceiling (:332-335) still live only in the shared scenario file, which is not in the approved shared-tool set, so they remain source constants until that ruling lands."
   },
   "flipSuite": {
     "runAt": "2026-12-06, against a copy of these artifacts - the tracked tree is never mutated",
-    "reproducer": "python3 rust/parity/coverage-census-2026-12-05/ui/flip-ui-legs.py prints UI_FLIP_SUITE checks=13 soft=0 and exits 0; it copies rust/parity/ui-tier, this directory and the two harness files into a temp root, breaks each leg, and cleans up",
+    "reproducer": "python3 rust/parity/coverage-census-2026-12-05/ui/flip-ui-legs.py prints UI_FLIP_SUITE checks=14 soft=0 and exits 0; it copies rust/parity/ui-tier, this directory and the two harness files into a temp root, breaks each leg, and cleans up. The fourteenth check patches surface-status.json so one side reads ready=TIMEOUT and settleMs=1500 and asserts the evidence row repeats those readings, so the stamp is consumed by the leg rather than merely written",
     "stabilityLeg": [
       { "flip": "control run reports a different port value on a shared path", "expected": "OPEN-CAP", "observed": "OPEN-CAP - 'same port dom (fd9bf626) and same path scope, but 1 shared path(s) report different values'" },
       { "flip": "control run's capture mode made identical to the primary", "expected": "OPEN-CAP", "observed": "OPEN-CAP - 'same capture mode, yet the two runs report different path sets ... with no flag difference and no value drift to explain it'" },
@@ -101,6 +101,10 @@
       { "flip": "browser-side bodyNodeCount stamp deleted from ui-parity-harness.mjs", "expected": "the capture-script pin goes red alone", "observed": "1 failing test: 'the capture script itself counts the body apart from the head'" },
       { "flip": "captureSurface pass-through deleted", "expected": "both pins go red", "observed": "2 failing tests (propagation pin and capture-script pin)" },
       { "flip": "restored", "expected": "4 pass / 0 fail", "observed": "pass=4 fail=0" }
+    ],
+    "waitStampLeg": [
+      { "flip": "surface-status.json made to read ready=TIMEOUT and settleMs=1500 for one side", "expected": "OPEN-EVIDENCE quoting the patched readings", "observed": "OPEN-EVIDENCE, and the row repeats 'TIMEOUT x1' plus a second distinct applied settle" },
+      { "flip": "restored", "expected": "the tracked readings", "observed": "settleMs 900 x12; ready not-required x8, unstamped x8, ready x4" }
     ],
     "note": "The propagation-only pin would have survived the first flip, so it is not the proof; the second pin runs the exact script string the harness sends into the page against a fake DOM and is what makes the split real."
   }

@@ -1,0 +1,50 @@
+{
+ "capturedAt": "2026-12-06T14:19:52Z",
+ "core_columns": {
+  "port": 1280,
+  "ref": 1229
+ },
+ "core_non_tables": {
+  "port_views": [
+   "deferredWorkspaceMigrationAction"
+  ],
+  "ref_views": [
+   "deferredWorkspaceMigrationAction"
+  ],
+  "shared_views": [
+   "deferredWorkspaceMigrationAction"
+  ]
+ },
+ "core_tables": {
+  "port": 84,
+  "port_only": [
+   "databaseEvent",
+   "messageView",
+   "queueJob",
+   "shortLinkClick"
+  ],
+  "ref": 82,
+  "ref_only": [
+   "_typeorm_generated_columns_and_materialized_views",
+   "_typeorm_migrations"
+  ],
+  "shared": 80
+ },
+ "port_database": "nudge_ui_parity",
+ "port_workspace_schema": "workspace_90huxmbondqjbmook04069xw7",
+ "read_only": true,
+ "reference_database": "twenty_ref",
+ "reference_workspace_schema": "workspace_17jjf9u2w16ju9hkk0noxopgi",
+ "ws_columns": {
+  "port": 880,
+  "ref": 880
+ },
+ "ws_signatures": {
+  "port": 880,
+  "ref": 880
+ },
+ "ws_tables": {
+  "port": 41,
+  "ref": 41
+ }
+}

@@ -5,11 +5,20 @@ Why this file exists: the ledger carried CC-30 as "one mechanism, 10 names" - a 
 types a single batch had happened to register. The two fresh halves this instrument reads show the same
 mechanism on **294 type/plane pairs** (190 OBJECT `fields` + 104 INPUT_OBJECT `inputFields`), and CC-30's
 stated cause ("every field list is stored as a `BTreeMap` or built with a `.sort()`") is not what the tree
-does: `selection.rs` has four `.sort*` call sites today and all four build SUGGESTION lists
-(`known_type_names`, `enum_suggestion_from`, `did_you_mean`, `union_fragment_suggestion`), none of them on a
-field-list path. `type_fields_answer` emits `fields.to_vec()` - the order the static registry array is
-WRITTEN in - so the alphabetical output is authored, not sorted at runtime. Both facts are re-measured here
-every batch: the pair counts from the captures, the sort inventory from the source.
+does: of the eleven `.sort*` call sites in `selection.rs`, seven are inside `mod tests` and the four outside
+it all build SUGGESTION or validation lists (`known_type_names`, `enum_suggestion`, `did_you_mean`,
+`union_fragment_suggestion`), none of them on a TYPE field-list path. `type_fields_answer` emits
+`fields.to_vec()` - the order the static registry array is WRITTEN in - so a type's alphabetical output is
+authored, not sorted at runtime. The ROOTS are the exception and they are named as one: `roots_of_kind` in
+`operation_kind.rs` merges `ROOT_KINDS` with `service::STUB_ROOTS` and sorts the result, so `Mutation`/`Query`
+order cannot be fixed by authoring a table - it needs that sort removed. Both facts are re-measured here every
+batch: the pair counts from the captures, the sort inventory from the source, the root path from its own file.
+
+Because the order is authored, a lane editing `TYPE_REGISTRY` / `INPUT_TYPES` changes the answer WITHOUT
+changing either capture. The `halves-vs-registry` row therefore compares the halves' `capturedAt` against the
+newest commit that touched either const span (`git log -L`, falling back to file-level provenance), and prints
+the source-side projection - how many of the walked lists the authored order now equals. That projection is
+DERIVED from the tree, never a contract: it can say an order row is stale, it cannot close one.
 
 Sources read (all tracked, no server, no token, no database):
   field-order/ref-field-order.json   480 shared names, reference `/metadata`, captured 2026-12-06 in one window
@@ -25,10 +34,13 @@ Exit contract (shared with KS/MO/PR, implemented in ../parity_row_contract.py): 
 Usage: python3 rust/parity/coverage-census-2026-12-05/field-order/emit-field-order-rows.py [--json <out>]
                                                                                           [--check] [--ledger <path>]
 """
+import calendar
 import json
 import os
 import re
+import subprocess
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -42,6 +54,8 @@ REF_ART = HERE / "ref-field-order.json"
 PORT_ART = HERE / "port-field-order.json"
 ID_MAP = HERE / "fo-row-ids.json"
 SELECTION = "rust/crates/server/src/metadata/api/selection.rs"
+OPERATION_KIND = "rust/crates/server/src/metadata/api/operation_kind.rs"
+ROOT_NAMES = ("Query", "Mutation", "Subscription")
 SORT_SITES = re.compile(r"^\s*\w[\w.]*\.sort(_unstable|_by)?\(", re.M)
 # The six widest divergent surfaces at capture time, pinned BY NAME rather than recomputed as "top 6":
 # a lane that fixes `Mutation` must close FO-4, not rotate the list so the ledger reads `tracked_absent`.
@@ -98,6 +112,18 @@ def main():
     field_path = src[path_start:path_stop] if -1 not in (path_start, path_stop) and path_stop > path_start else ""
     field_sort_sites = len(re.findall(r"\.sort(?:_unstable|_by)?\(", field_path))
     sort_sites = len(SORT_SITES.findall(src))
+    # The root plane has its own emission path, and it is NOT the authored-array one: `roots_of_kind` merges
+    # two tables and sorts the result, which is why `Mutation`/`Query` stayed alphabetical through the whole
+    # registry reorder. Read the function from the tree every run so the row cannot quote a rotted line.
+    ok_src = ""
+    if (REPO / OPERATION_KIND).is_file():
+        ok_src = (REPO / OPERATION_KIND).read_text(encoding="utf8", errors="replace")
+    fn_start = ok_src.find("pub fn roots_of_kind(")
+    fn_body = ok_src[fn_start:ok_src.find("\n}", fn_start)] if fn_start >= 0 else ""
+    root_path_sort_sites = len(re.findall(r"\.sort(?:_unstable|_by|_by_key)?\(", fn_body))
+    sort_m = re.search(r"^\s*(\w[\w.]*\.sort(?:_unstable|_by|_by_key)?)\(", fn_body, re.M)
+    roots_sort_stmt = sort_m.group(1) if sort_m else "(no sort in roots_of_kind)"
+    roots_sort_line = (ok_src.count("\n", 0, fn_start + sort_m.start()) + 1) if fn_start >= 0 and sort_m else 0
 
     def line_of(needle):
         """Resolve an anchor to its CURRENT line, so the region never publishes a number that rotted."""
@@ -113,6 +139,88 @@ def main():
         "include_dep": line_of("let keep = include_deprecated(selection);"),
     }
     missing_anchors = [k for k, v in anchors.items() if not v]
+
+    def const_span(decl):
+        """(first_line, last_line) of a const array literal, or None if the declaration moved."""
+        i = src.find(decl)
+        if i < 0:
+            return None
+        close = src.find("\n];", i)
+        if close < 0:
+            return None
+        return (src.count("\n", 0, i) + 1, src.count("\n", 0, close) + 1)
+
+    def newest_order_touch(spans):
+        """The newest commit that changed a line INSIDE one of `spans`, as (sha, epoch, method).
+
+        `git log -L<start>,<end>` is the precise question; if it errors (no such range, or the toolchain
+        refuses it) fall back to the newest commit touching the file and label the row `file` so the ledger
+        says which authority produced it. The fallback over-reports staleness, never under-reports it.
+        """
+        best = None
+        for start, stop in spans:
+            try:
+                res = subprocess.run(["git", "-C", str(REPO), "log", "-1", "--format=%H %ct",
+                                      f"-L{start},{stop}:{SELECTION}"],
+                                     capture_output=True, text=True, timeout=180)
+            except (OSError, subprocess.SubprocessError):
+                return None
+            if res.returncode == 0:
+                # `git log -L` prints the patch too, so read the header line only.
+                parts = res.stdout.splitlines()[0].split() if res.stdout.strip() else []
+                if len(parts) >= 2 and parts[1].isdigit():
+                    if best is None or int(parts[1]) > best[1]:
+                        best = (parts[0], int(parts[1]), "-L")
+        if best is None:
+            try:
+                res = subprocess.run(["git", "-C", str(REPO), "log", "-1", "--format=%H %ct", "--", SELECTION],
+                                     capture_output=True, text=True, timeout=180)
+            except (OSError, subprocess.SubprocessError):
+                return None
+            if res.returncode == 0 and res.stdout.strip():
+                parts = res.stdout.strip().split()
+                best = (parts[0], int(parts[1]), "file")
+        return best
+
+    def authored_lists():
+        """{(type_name, plane): [field names]} read out of the arrays the emission path returns verbatim."""
+        out = {}
+        for decl, plane in (("const TYPE_REGISTRY: &[RegistryEntry] = &[", "fields"),
+                            ("const INPUT_TYPES: &[InputEntry] = &[", "inputFields")):
+            i = src.find(decl)
+            if i < 0:
+                continue
+            close = src.find("\n];", i)
+            body = src[i:close] if close > i else src[i:]
+            for m in re.finditer(r'\(\s*"([A-Za-z0-9_]+)",\s*&\[', body):
+                # Scan to the MATCHING bracket: an input entry is `("name", "Type", true, "", None)`, and a
+                # non-greedy `[^\]]*` would stop at the first nested `]` and silently shorten the list.
+                depth, k = 1, m.end()
+                while k < len(body) and depth:
+                    if body[k] == "[":
+                        depth += 1
+                    elif body[k] == "]":
+                        depth -= 1
+                    k += 1
+                inner_text = body[m.end():k - 1]
+                inner = re.findall(r'"([^"]+)"', inner_text) if plane == "fields" \
+                    else re.findall(r'\(\s*"([^"]+)"', inner_text)
+                if inner:
+                    out[(m.group(1), plane)] = inner
+        return out
+
+    authored = authored_lists()
+    projection = {}
+    for (type_name, plane), a in authored.items():
+        r = names(ref, type_name, plane)
+        if not r:
+            continue
+        b = projection.setdefault(plane, {"comparable": 0, "equal": 0, "still_alpha": 0})
+        b["comparable"] += 1
+        if list(a) == list(r):
+            b["equal"] += 1
+        elif list(a) == sorted(a):
+            b["still_alpha"] += 1
     next_id = max([0] + [int(v) for v in ids.values()]) + 1
     new_keys = []
 
@@ -146,17 +254,27 @@ def main():
             r, p = names(ref, n, plane), names(port, n, plane)
             if not r or not p:
                 continue
-            b = by_plane.setdefault(f"{kind}|{plane}", {"total": 0, "div": 0})
+            b = by_plane.setdefault(f"{kind}|{plane}", {"total": 0, "div": 0, "order": 0, "members": 0})
             b["total"] += 1
             if r != p:
                 b["div"] += 1
+                # A list that disagrees because a name is missing is NOT an order divergence, and counting
+                # it as one makes the plane row say "different order" while the tier row says zero.
+                if sorted(r) == sorted(p):
+                    b["order"] += 1
+                else:
+                    b["members"] += 1
 
     rows = []
+    compared = sum(b["total"] for b in by_plane.values())
+    alpha = sum(1 for x in divergent if x[3])
     rows.append({
         "id": rid("tier"), "key": "tier", "state": "CLOSED" if not divergent else "OPEN",
-        "note": f"the port's /metadata field lists are authored alphabetically while the reference keeps "
-                f"declaration order - {len(divergent)} type/plane pairs measured, and the emission path "
-                f"carries {field_sort_sites} runtime sort(s)"
+        "note": f"{len(divergent)} of {compared} type/plane field lists come back in a different ORDER than "
+                f"the reference ({alpha} of them are the port answering alphabetically), and the TYPE "
+                f"emission path carries {field_sort_sites} runtime sort(s) - so a type's order is the order "
+                f"the registry arrays are written in (the ROOT lists are separate: {root_path_sort_sites} "
+                f"runtime sort at `operation_kind:{roots_sort_line}`)"
                 + ("" if field_path else " (anchor missing, so the mechanism is UNVERIFIED this run)"),
         "reference": f"{len(shared)} shared names walked, {head(names(ref, 'User', 'fields'))}",
         "port": f"{port['entryCount']} of {ref['entryCount']} names resolve on the port, "
@@ -166,13 +284,15 @@ def main():
     })
     for bucket in ("OBJECT|fields", "INPUT_OBJECT|inputFields"):
         kind, plane = bucket.split("|")
-        b = by_plane.get(bucket, {"total": 0, "div": 0})
+        b = by_plane.get(bucket, {"total": 0, "div": 0, "order": 0, "members": 0})
         rows.append({
             "id": rid(f"plane:{bucket}"), "key": f"plane:{bucket}",
             "state": "CLOSED" if b["div"] == 0 else "OPEN",
-            "note": f"every {kind} `{plane}` list that both planes resolve",
+            "note": f"every {kind} `{plane}` list that both planes resolve agrees with the reference, in "
+                    f"members and in order (a member-set disagreement counts here too and is pinned "
+                    f"individually by its own id below, so it is never reported as an order gap)",
             "reference": f"{b['total']} {kind} types resolvable on both sides",
-            "port": f"{b['div']} of {b['total']} return a different order",
+            "port": f"{b['order']} of {b['total']} differ by ORDER, {b['members']} by MEMBERS",
             "anchor": f"{SELECTION}:{anchors['type_fields']} `type_fields_answer` / "
                     f":{anchors['input_fields']} `input_fields_answer`",
         })
@@ -188,6 +308,22 @@ def main():
                          "anchor": f"{SELECTION}:{anchors['ref_answer']} `introspection_type_answer` path"})
             continue
         same = r == p
+        if type_name in ROOT_NAMES:
+            # The roots are NOT the authored-array path: `roots_of_kind` merges ROOT_KINDS (alphabetical)
+            # with STUB_ROOTS (declaration order) and sorts, so no registry reorder can close this row.
+            rows.append({
+                "id": rid(f"type:{type_name}|{plane}"), "key": f"type:{type_name}|{plane}",
+                "state": "CLOSED" if same else "OPEN",
+                "note": f"`{type_name}.{plane}` order - first differing index {first_diff(r, p)} of {len(r)}; "
+                        f"members agree ({len(set(r) & set(p))} of {len(r)} shared, {len(p)} served) so only "
+                        f"the sort separates them - port list alphabetical={p == sorted(p)}, reference "
+                        f"alphabetical={r == sorted(r)}",
+                "reference": head(r), "port": head(p),
+                "anchor": f"{OPERATION_KIND}:{roots_sort_line} `roots_of_kind` merges `ROOT_KINDS` + "
+                          f"`service::STUB_ROOTS` then `{roots_sort_stmt}` ({root_path_sort_sites} runtime "
+                          f"sort(s) in the function)",
+            })
+            continue
         rows.append({
             "id": rid(f"type:{type_name}|{plane}"), "key": f"type:{type_name}|{plane}",
             "state": "CLOSED" if same else "OPEN",
@@ -247,6 +383,48 @@ def main():
         "reference": f"capturedAt {ref['capturedAt']}", "port": f"capturedAt {port['capturedAt']}",
         "anchor": "field-order/README.md capture recipe",
     })
+    # The halves are a snapshot of an AUTHORED array. A lane that reorders `TYPE_REGISTRY` converges this
+    # tier without touching either capture, so the capture's own age against `git` is the only thing that
+    # tells a real closure from a stale reading.
+    tr_span = const_span("const TYPE_REGISTRY: &[RegistryEntry] = &[")
+    it_span = const_span("const INPUT_TYPES: &[InputEntry] = &[")
+    touch = newest_order_touch([s for s in (tr_span, it_span) if s])
+    cap_epoch = max(calendar.timegm(parse_stamp(ref["capturedAt"]).timetuple()),
+                    calendar.timegm(parse_stamp(port["capturedAt"]).timetuple()))
+    oj = projection.get("fields", {"comparable": 0, "equal": 0, "still_alpha": 0})
+    ip = projection.get("inputFields", {"comparable": 0, "equal": 0, "still_alpha": 0})
+    projection_line = (f"projection objects {oj['equal']}/{oj['comparable']} equal "
+                       f"({oj['still_alpha']} still alphabetical), inputs {ip['equal']}/{ip['comparable']} "
+                       f"equal ({ip['still_alpha']} still alphabetical)")
+    if not touch:
+        rows.append({
+            "id": rid("halves-vs-registry"), "key": "halves-vs-registry", "state": "CEILING",
+            "note": "the tier cannot ask when the authored arrays last moved, so it cannot tell a converged "
+                    "order from a stale capture - reason: `git log -L` returned nothing and no const span "
+                    f"resolved (TYPE_REGISTRY {tr_span}, INPUT_TYPES {it_span})",
+            "reference": f"halves captured {ref['capturedAt']} / {port['capturedAt']}",
+            "port": f"{len(authored)} authored lists parsed; {projection_line}",
+            "anchor": f"{SELECTION} const declarations (span unresolved)",
+        })
+    else:
+        stale = cap_epoch < touch[1]
+        rows.append({
+            "id": rid("halves-vs-registry"), "key": "halves-vs-registry",
+            "state": "OPEN-EVIDENCE" if stale else "CLOSED",
+            "note": ("the tracked halves predate the newest change inside the authored field lists "
+                     f"(`{touch[0][:8]}`, {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(touch[1]))}, read "
+                     f"by `git log {touch[2]}`) by {(touch[1] - cap_epoch) // 60} min, so the order rows here "
+                     "describe a tree that has since been reordered - the projection below says how far it "
+                     "moved and is DERIVED, so it closes nothing") if stale else
+                    ("instrument property: both halves are newer than the last change inside the authored "
+                     f"field lists (`{touch[0][:8]}` via `git log {touch[2]}`), so an order row here is a "
+                     "reading of this tree and not of a superseded one"),
+            "reference": f"halves captured {ref['capturedAt']} / {port['capturedAt']}",
+            "port": f"authored order last changed {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(touch[1]))}; "
+                    f"{projection_line}",
+            "anchor": f"{SELECTION}:{tr_span[0] if tr_span else 0} `TYPE_REGISTRY` / "
+                      f":{it_span[0] if it_span else 0} `INPUT_TYPES`",
+        })
     roots = sorted(set(ref["rootFieldCounts"]) | set(port["rootFieldCounts"]))
     asym = [r for r in roots if ref["rootFieldCounts"].get(r) != port["rootFieldCounts"].get(r)]
     rows.append({
@@ -260,6 +438,54 @@ def main():
                           f"{port['rootFieldCounts'].get(r, {}).get('withDeprecated')}" for r in roots),
         "anchor": f"{SELECTION}:{anchors['include_dep']} `include_deprecated(selection)`",
     })
+    # A CONDITIONAL row (`non-alphabetical:*`, `set-diff:*`) stops being emitted the moment its mechanism
+    # disappears, and then it vanishes from the published ledger with no movement line at all: the contract
+    # compares against the lane region, which the previous splice already dropped it from, so `tracked_absent`
+    # reads 0 while an id the map still holds stops scoring. Measured on `d59ff449`: `FO-11` left the region,
+    # the map kept `non-alphabetical:UserWorkspace|fields` -> 11, and `FO_MOVEMENT` printed 0 for everything.
+    # The mechanism is still answerable from the same two halves, so the row is kept and ANSWERED instead of
+    # deleted - CLOSED when the pair now agrees, OPEN when it still does not, CEILING when this window cannot
+    # resolve the pair (a lost reading, never a pass).
+    emitted_keys = {r["key"] for r in rows}
+    re_emitted = []
+    for key, num in sorted(ids.items(), key=lambda kv: kv[1]):
+        if key in emitted_keys:
+            continue
+        fam, sep, pair = key.partition(":")
+        if not sep or fam not in ("non-alphabetical", "set-diff") or "|" not in pair:
+            continue
+        n, pl = pair.split("|", 1)
+        r, p = names(ref, n, pl), names(port, n, pl)
+        re_emitted.append(f"FO-{num}")
+        if not r or not p:
+            rows.append({
+                "id": rid(key), "key": key, "state": "CEILING",
+                "note": f"this id was filed for `{n}.{pl}` diverging by {'MEMBERS' if fam == 'set-diff' else 'ORDER'}; "
+                        f"the pair is no longer resolved on both planes, so the divergence can be neither "
+                        f"re-observed nor dismissed this window",
+                "reference": f"{len(r)} names" if r else "(absent from the reference half)",
+                "port": f"{len(p)} names" if p else "(absent from the port half)",
+                "anchor": f"{SELECTION}:{anchors['type_fields'] or 0} `type_fields_answer`",
+            })
+            continue
+        agree = set(r) == set(p) if fam == "set-diff" else r == p
+        rows.append({
+            "id": rid(key), "key": key, "state": "CLOSED" if agree else "OPEN",
+            "note": (f"`{n}.{pl}` was filed as the divergence that an authored-order fix alone would not clear; "
+                     + (f"this window measures the member SETS equal ({len(r)} ref / {len(p)} port, "
+                         f"{len(set(r) & set(p))} shared) and the order equal (first differing index "
+                         f"{first_diff(r, p)} of {len(r)}) - the second mechanism is gone, measured"
+                        if fam == "set-diff" else
+                        f"this window measures the lists order-equal (first differing index {first_diff(r, p)} "
+                        f"of {len(r)}, members {len(set(r) & set(p))} shared of {len(r)}) - the second "
+                        "mechanism is gone, measured")
+                    if agree else
+                    f"`{n}.{pl}` still diverges after the registry reorder, so this id stays open on its own "
+                    f"mechanism"),
+            "reference": head(r), "port": head(p),
+            "anchor": f"{SELECTION}:{anchors['vec_emit'] or 0} (object emission) / "
+                      f":{anchors['input_fields'] or 0} (input emission)",
+        })
     rows.sort(key=lambda r: int(r["id"].split("-")[1]))
     for r in rows:
         print(f"| {r['id']} | {r['state']} | {r['note']} | {r['reference']} | {r['port']} | {r['anchor']} |")
@@ -267,7 +493,8 @@ def main():
     print(f"FO_TALLY rows={len(rows)} CLOSED={sum(1 for r in rows if r['state'] == 'CLOSED')} OPEN={open_n} "
           f"CEILING={sum(1 for r in rows if r['state'] == 'CEILING')} pairs_divergent={len(divergent)} "
           f"pairs_walked={len(shared)} member_set_diffs={len(setdiffs)} non_alphabetical={len(non_alpha)} "
-          f"selection_sort_sites={sort_sites} field_path_sort_sites={field_sort_sites}")
+          f"selection_sort_sites={sort_sites} field_path_sort_sites={field_sort_sites} "
+          f"root_path_sort_sites={root_path_sort_sites} roots_sort_at={OPERATION_KIND}:{roots_sort_line}")
     # A missing anchor is not a code verdict: it means `selection.rs` renamed the emission path this tier
     # quotes, so every anchor line number in the region would be a guess.
     print(f"FO_XCHECK shared={len(shared)} ref_only={len(set(ref['types']) - set(port['types']))} "
@@ -276,6 +503,19 @@ def main():
           f'anchors_missing={" ".join(missing_anchors) or "(none)"}')
     print(f"FO_IDS map={'would_create' if new_keys and check else 'created'} new={len(new_keys)} "
           f"path={ID_MAP.relative_to(REPO)}")
+    # Named so the batch log shows WHY the row count moved: a vanished conditional row used to leave no trace.
+    print(f"FO_RETIREMENT re_emitted={len(re_emitted)} ids={','.join(re_emitted) or '(none)'} "
+          "note=conditional ids the map still holds are re-emitted with a measured state instead of "
+          "dropping out of the tally")
+    # The freshness reading belongs in the batch log next to the tally: a tier whose rows were closed against
+    # a superseded capture must not be judged without saying so.
+    print(f"FO_FRESHNESS authored_lists={len(authored)} const_spans={tr_span}+{it_span} "
+          f"touch={'none' if not touch else touch[0][:8]} touch_method={touch[2] if touch else '-'} "
+          f"touch_utc={'-' if not touch else time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(touch[1]))} "
+          f"halves_utc={ref['capturedAt']}/{port['capturedAt']} "
+          f"halves_stale={int(bool(touch and cap_epoch < touch[1]))} "
+          f"object_equal={oj['equal']}/{oj['comparable']} object_alpha_remaining={oj['still_alpha']} "
+          f"input_equal={ip['equal']}/{ip['comparable']} input_alpha_remaining={ip['still_alpha']}")
     if new_keys and not check:
         json.dump(ids, open(ID_MAP, "w", encoding="utf8"), indent=2, sort_keys=True)
     if out_json:

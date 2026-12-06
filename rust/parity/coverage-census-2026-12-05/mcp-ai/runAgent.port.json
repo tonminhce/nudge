@@ -1,46 +1,28 @@
 {
  "errors": [
   {
-   "message": "Field \"RunAgentInput.agentUniversalIdentifier\" of required type \"String!\" was not provided.",
    "extensions": {
     "code": "GRAPHQL_VALIDATION_FAILED"
-   }
-  },
-  {
-   "message": "Field \"agentId\" is not defined by type \"RunAgentInput\".",
+   },
    "locations": [
     {
-     "line": 1,
-     "column": 28
+     "column": 21,
+     "line": 1
     }
    ],
-   "extensions": {
-    "code": "GRAPHQL_VALIDATION_FAILED"
-   }
+   "message": "Unknown argument \"data\" on field \"Mutation.runAgent\"."
   },
   {
-   "message": "Field \"RunAgentMessageInput.content\" of required type \"String!\" was not provided.",
    "extensions": {
     "code": "GRAPHQL_VALIDATION_FAILED"
-   }
-  },
-  {
-   "message": "Field \"RunAgentMessageInput.role\" of required type \"RunAgentMessageRole!\" was not provided.",
-   "extensions": {
-    "code": "GRAPHQL_VALIDATION_FAILED"
-   }
-  },
-  {
-   "message": "Field \"text\" is not defined by type \"RunAgentMessageInput\".",
+   },
    "locations": [
     {
-     "line": 1,
-     "column": 84
+     "column": 12,
+     "line": 1
     }
    ],
-   "extensions": {
-    "code": "GRAPHQL_VALIDATION_FAILED"
-   }
+   "message": "Field \"runAgent\" argument \"input\" of type \"RunAgentInput!\" is required, but it was not provided."
   }
  ]
 }

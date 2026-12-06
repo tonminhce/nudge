@@ -34,7 +34,8 @@ use crate::file::FileUrlSigner;
 use crate::metadata::api::errors::GraphQlError;
 use crate::metadata::api::graphql::parse_request_lenient;
 use crate::metadata::api::graphql::select_operation;
-use crate::metadata::api::graphql::variable_validation_errors;
+use crate::metadata::api::graphql::unknown_variable_type_errors;
+use crate::metadata::api::graphql::variable_use_errors;
 use crate::metadata::api::graphql::ExecutionRequest;
 use crate::metadata::api::graphql::FieldSelection;
 use crate::metadata::api::graphql::GraphqlRequestBody;
@@ -369,7 +370,8 @@ async fn execute_graphql(
     }
 
     let classification = classify_root(&selected.field.name, schema);
-    let variable_errors = core_validation_errors(&selected, &execution_request, classification);
+    let variable_errors =
+        core_validation_errors(&selected, &execution_request, classification, schema);
 
     if !variable_errors.is_empty() {
         if verb_guarded
@@ -459,19 +461,65 @@ fn core_validation_errors(
     selected: &SelectedOperation,
     request: &ExecutionRequest,
     classification: RootClassification,
+    _schema: &WorkspaceSchema,
 ) -> Vec<GraphQlError> {
-    let variable_errors = variable_validation_errors(request);
+    // Measured on the live core plane: a workspace root that IS served answers an undeclared variable type with
+    // no diagnostic at all - `query Q($f: DefinitelyNotAType123){ people(filter: $f){ edges{ node{ id } } } }`,
+    // `$f: PersonFilterInput` and `$f: ID` each return zero errors there, while the same three documents on
+    // `/metadata` (where `people` is not served) each name the type unknown. So the skip below is about the
+    // served root, not about whether the name is declared: `PersonFilterInput` is declared by both planes.
+    if classification != RootClassification::Core {
+        return variable_use_errors(request);
+    }
 
-    if classification == RootClassification::Core && !core_root_field(&selected.field.name) {
-        let mut errors = vec![cannot_query_core_field(&selected.field, selected.kind)];
+    // A variable's type resolves against the plane answering the request, and the measured reference frames
+    // the unknown type ahead of the unserved root, which is ahead of the variable use checks.
+    let known = |name: &str| CORE_VARIABLE_TYPE_NAMES.contains(&name);
+    let candidates = || {
+        CORE_VARIABLE_TYPE_NAMES
+            .iter()
+            .map(|name| (*name).to_string())
+            .collect()
+    };
+    let type_errors = unknown_variable_type_errors(request, &known, &candidates);
+    let use_errors = variable_use_errors(request);
 
-        errors.extend(variable_errors);
+    if core_root_field(&selected.field.name) {
+        let mut errors = type_errors;
+
+        errors.extend(use_errors);
 
         return errors;
     }
 
-    variable_errors
+    let mut errors = type_errors;
+
+    errors.push(cannot_query_core_field(&selected.field, selected.kind));
+    errors.extend(use_errors);
+    errors
 }
+
+/// The core plane's variable-type universe, measured name by name on the live reference (`rust/parity/
+/// permissions/2026-12-06/ref-builtin-universe.txt`): every one of the 13 scalars and 23 enums its own
+/// `__schema` declares was posted as `query Q($x: <T>) { definitelyNotARoot { id } }`, and these eleven
+/// answered without an unknown-type error - the four builtin scalars, the three custom scalars the core
+/// documents actually use, the two enums the core filter vocabulary needs, and the two introspection enums.
+/// Every other declared name is reported unknown, including `ID` and `PersonFilterInput`, so this list cannot
+/// be read from the schema's type specs: `schema_type_specs` accepts all of them, which is the divergence
+/// this const replaces.
+const CORE_VARIABLE_TYPE_NAMES: [&str; 11] = [
+    "Boolean",
+    "DateTime",
+    "FilterIs",
+    "Float",
+    "Int",
+    "JSON",
+    "String",
+    "UUID",
+    "WorkflowRunStatusEnum",
+    "__DirectiveLocation",
+    "__TypeKind",
+];
 
 fn has_workspace_field(request: &ExecutionRequest, schema: &WorkspaceSchema) -> bool {
     request
@@ -13240,8 +13288,9 @@ mod tests {
     fn core_messages(query: &str, classification: RootClassification) -> Vec<String> {
         let request = core_request(query);
         let selected = select_operation(&request).expect("one root field");
+        let schema = empty_schema();
 
-        core_validation_errors(&selected, &request, classification)
+        core_validation_errors(&selected, &request, classification, &schema)
             .iter()
             .map(|error| error.message.clone())
             .collect()
@@ -13279,7 +13328,12 @@ mod tests {
     fn an_unknown_mutation_root_names_the_mutation_type_and_carries_the_field_location() {
         let request = core_request("mutation{ updateOnePerson }");
         let selected = select_operation(&request).expect("one root field");
-        let errors = core_validation_errors(&selected, &request, RootClassification::Core);
+        let errors = core_validation_errors(
+            &selected,
+            &request,
+            RootClassification::Core,
+            &empty_schema(),
+        );
 
         assert_eq!(errors.len(), 1);
         assert_eq!(
@@ -13303,7 +13357,12 @@ mod tests {
     fn an_unknown_query_root_reports_the_query_type_with_its_own_location() {
         let request = core_request("query{ updateOnePerson }");
         let selected = select_operation(&request).expect("one root field");
-        let errors = core_validation_errors(&selected, &request, RootClassification::Core);
+        let errors = core_validation_errors(
+            &selected,
+            &request,
+            RootClassification::Core,
+            &empty_schema(),
+        );
         let body = errors[0].to_json();
 
         assert_eq!(
@@ -13313,6 +13372,122 @@ mod tests {
                 "locations": [{ "line": 1, "column": 8 }],
                 "extensions": { "code": "GRAPHQL_VALIDATION_FAILED" },
             })
+        );
+    }
+
+    #[test]
+    fn the_core_plane_names_the_unknown_variable_type_before_the_unserved_root() {
+        assert_eq!(
+            core_messages(
+                "query RP($targets: [RecordTargetInput!]!) { recordPermissions(targets: $targets) { objectMetadataId recordId permissions { canRead canUpdate canDelete canSoftDelete } } }",
+                RootClassification::Core,
+            ),
+            [
+                "Unknown type \"RecordTargetInput\".",
+                "Cannot query field \"recordPermissions\" on type \"Query\".",
+            ]
+        );
+    }
+
+    #[test]
+    fn the_core_unknown_type_error_points_at_the_type_token_rather_than_the_variable() {
+        let request = core_request(
+            "query RP($targets: [RecordTargetInput!]!) { recordPermissions(targets: $targets) { objectMetadataId } }",
+        );
+        let selected = select_operation(&request).expect("one root field");
+        let errors = core_validation_errors(
+            &selected,
+            &request,
+            RootClassification::Core,
+            &empty_schema(),
+        );
+        let body = errors[0].to_json();
+
+        assert_eq!(
+            body,
+            json!({
+                "message": "Unknown type \"RecordTargetInput\".",
+                "locations": [{ "line": 1, "column": 21 }],
+                "extensions": { "code": "GRAPHQL_VALIDATION_FAILED" },
+            })
+        );
+    }
+
+    #[test]
+    fn the_core_plane_names_a_workspace_input_type_as_unknown() {
+        // `PersonFilterInput` and not `FilterIs`: the reference accepts `FilterIs` on this plane and names
+        // `PersonFilterInput` unknown, which is the pairing that decides the direction of the divergence.
+        assert_eq!(
+            core_messages(
+                "query($f:PersonFilterInput!){ findManyPeople(limit:1){ id } }",
+                RootClassification::Core,
+            ),
+            [
+                "Unknown type \"PersonFilterInput\".",
+                "Cannot query field \"findManyPeople\" on type \"Query\".",
+                "Variable \"$f\" is never used."
+            ]
+        );
+    }
+
+    #[test]
+    fn the_core_variable_type_universe_is_the_measured_names_and_not_the_declared_schema() {
+        // Both directions are load-bearing and were each wrong in turn: a universe read from the schema's type
+        // specs accepts `ID`, and a four-builtin list rejects `UUID`, `JSON`, `DateTime`, `FilterIs` and
+        // `WorkflowRunStatusEnum`, which the reference accepts. These loops are the legs a blind (`nothing is
+        // known`) flip can bite, and they are the reason the list is written out rather than derived.
+        for name in CORE_VARIABLE_TYPE_NAMES {
+            let document = format!("query Q($x: {name}) {{ definitelyNotARoot {{ id }} }}");
+            let messages = core_messages(&document, RootClassification::Core);
+
+            assert!(
+                !messages
+                    .iter()
+                    .any(|message| message.starts_with("Unknown type")),
+                "{name} is accepted by the reference core path, got {messages:?}"
+            );
+        }
+
+        for name in [
+            "ID",
+            "Cursor",
+            "ConnectionCursor",
+            "BigFloat",
+            "TSVector",
+            "Position",
+            "OrderByDirection",
+            "ActorSourceEnum",
+            "TaskStatusEnum",
+            "PersonFilterInput",
+            "CompanyFilterInput",
+            "Actor",
+            "PageInfo",
+            "WorkspaceMember",
+            "JSONObject",
+        ] {
+            let document = format!("query Q($x: {name}) {{ definitelyNotARoot {{ id }} }}");
+            let messages = core_messages(&document, RootClassification::Core);
+
+            assert!(
+                // Prefix, not whole-message equality: on `BigFloat` both sides answer
+                // `Unknown type "BigFloat". Did you mean "Float"?`, so demanding the bare sentence would fail
+                // a leg that agrees. The suggestion tail is the separate wording divergence in ROUTED-findings.
+                messages
+                    .iter()
+                    .any(|message| message.starts_with(&format!("Unknown type \"{name}\"."))),
+                "{name} is reported unknown by the reference core path, got {messages:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_served_workspace_root_reports_no_unknown_variable_type() {
+        assert_eq!(
+            core_messages(
+                "query Q($f: DefinitelyNotAType123) { people(filter: $f) { edges { node { id } } } }",
+                RootClassification::Workspace,
+            ),
+            Vec::<String>::new()
         );
     }
 

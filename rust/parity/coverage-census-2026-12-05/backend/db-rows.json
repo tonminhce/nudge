@@ -226,7 +226,7 @@
     {
       "key": "capture|age",
       "state": "CLOSED",
-      "note": "the tracked halves are 0.7 days old, under the 14-day threshold, so the CLOSED rows in this family are a current reading; past the threshold this row goes OPEN-STALE on its own and the batch has to re-capture",
+      "note": "the tracked halves are 0.8 days old, under the 14-day threshold, so the CLOSED rows in this family are a current reading; past the threshold this row goes OPEN-STALE on its own and the batch has to re-capture",
       "reference": "reference half 2026-12-05T17:55:50Z",
       "port": "port half 2026-12-05T17:55:50Z",
       "anchor": "rust/parity/coverage-census-2026-12-05/backend/cc-{port,ref}-measured-at.json",
