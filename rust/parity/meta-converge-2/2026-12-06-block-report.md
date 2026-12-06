@@ -304,7 +304,7 @@ mechanical table edit and the three closures above were the ordered items.
 
 ### Two rows filed, and a premise the census had backwards
 
-`rust/parity/meta-converge-2/2026-12-06-rows.md`: **FO-17 CLOSED** (union member order, the CC-31 order half)
+`rust/parity/meta-converge-2/2026-12-06-rows.md`: **FO-19 CLOSED** (union member order, the CC-31 order half). Filed as FO-19, not FO-17: `origin/main` already has an FO-17 belonging to the coverage-census lane, and my first copy of the id range was read from a worktree ledger that was behind main
 and **FO-18 OPEN** (the field-order instrument cannot score `possibleTypes`:
 `capture-field-order.py:32`/`:40` select only `fields`/`inputFields`, and
 `emit-field-order-rows.py:167` buckets only `OBJECT,fields` and `INPUT_OBJECT,inputFields`). That is why the
