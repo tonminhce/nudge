@@ -119,6 +119,70 @@ CORE_TRANSPORT = [
      "query=query%7B+people(first%3A1)%7B+totalCount+%7D%7D", "", "good"),
     ("graphql-media-people", "POST", "application/graphql",
      "query{ people(first:1){ totalCount } }", "", "good"),
+    # The escaping pair: the reference interpolates the offending parameter name raw and lets JSON.stringify
+    # do the only escaping, while Rust's `{name:?}` escapes first and quotes on its own. The names below are
+    # chosen so the two mechanisms disagree by a countable number of bytes.
+    ("unexpected-param-quote", "POST", "application/json",
+     r'{"query":"query{ __typename }","a\"b":1}', "", "good"),
+    ("unexpected-param-backslash", "POST", "application/json",
+     r'{"query":"query{ __typename }","a\\b":1}', "", "good"),
+    ("unexpected-param-newline", "POST", "application/json",
+     r'{"query":"query{ __typename }","a\nb":1}', "", "good"),
+    ("unexpected-param-nonascii", "POST", "application/json",
+     '{"query":"query{ __typename }","dữ":1}', "", "good"),
+    ("variables-is-string", "POST", "application/json",
+     '{"query":"query{ __typename }","variables":"x"}', "", "good"),
+    # The same names as form parameters: this is the one encoding where the port reaches its own
+    # `{name:?}` builder, so the Debug-versus-JSON escaping question is decidable here and only here.
+    ("form-param-quote", "POST", "application/x-www-form-urlencoded", "a%22b=1", "", "good"),
+    ("form-param-backslash", "POST", "application/x-www-form-urlencoded", "a%5Cb=1", "", "good"),
+    ("form-param-newline", "POST", "application/x-www-form-urlencoded", "a%0Ab=1", "", "good"),
+    ("form-param-nonascii", "POST", "application/x-www-form-urlencoded", "d%E1%BB%AF=1", "", "good"),
+    ("get-unknown-param", "GET", "none", "", "?query=%7B__typename%7D&foo=1", "good"),
+    # The no-query JSON neighbourhood, to find the rule behind the reference's 400 on `{}`:
+    # a body with only unknown keys, a bare `null`, a bare array, and a declared-but-empty body.
+    ("json-body-no-query-unknown", "POST", "application/json", '{"foo":1}', "", "good"),
+    ("json-body-null", "POST", "application/json", "null", "", "good"),
+    ("json-body-array", "POST", "application/json", "[]", "", "good"),
+    ("json-body-declared-empty", "POST", "application/json", None, "", "good"),
+    # The boundary of the 195-byte family: which known-key shapes still count as "no document"?
+    ("json-body-operation-name-only", "POST", "application/json", '{"operationName":"a"}', "", "good"),
+    ("json-body-empty-query", "POST", "application/json", '{"query":""}', "", "good"),
+    ("json-body-variables-only", "POST", "application/json", '{"variables":{}}', "", "good"),
+    ("json-body-query-wrong-type", "POST", "application/json", '{"query":5}', "", "good"),
+    ("json-body-known-keys-good", "POST", "application/json",
+     '{"query":"query{ __typename }","operationName":null,"variables":{},"extensions":{}}', "", "good"),
+    ("json-body-two-unknown-order", "POST", "application/json",
+     '{"query":"query{ __typename }","zzz":1,"aaa":2}', "", "good"),
+    # The `query` type family and the last two edges of the zero-parameter rule.
+    ("json-body-query-boolean", "POST", "application/json", '{"query":true}', "", "good"),
+    ("json-body-query-array", "POST", "application/json", '{"query":[1]}', "", "good"),
+    ("json-body-query-object", "POST", "application/json", '{"query":{}}', "", "good"),
+    ("json-body-empty-operation-name", "POST", "application/json", '{"operationName":""}', "", "good"),
+    ("json-body-empty-key", "POST", "application/json", '{"":1}', "", "good"),
+    # Is the empty-query parse document portable? Only if the port's parser emits the same wording.
+    ("json-body-whitespace-query", "POST", "application/json", '{"query":"   "}', "", "good"),
+    ("json-body-unterminated-query", "POST", "application/json", '{"query":"{"}', "", "good"),
+    ("json-body-operation-name-number", "POST", "application/json",
+     '{"query":"query{ __typename }","operationName":5}', "", "good"),
+    # Non-object JSON bodies and the check order, so the refusal precedence is measured rather than assumed.
+    ("json-body-array-with-item", "POST", "application/json", '["a"]', "", "good"),
+    ("json-body-string", "POST", "application/json", '"x"', "", "good"),
+    ("json-body-number", "POST", "application/json", "5", "", "good"),
+    ("json-body-unknown-before-query", "POST", "application/json",
+     '{"foo":1,"query":true}', "", "good"),
+    ("json-body-query-and-operation-name-bad", "POST", "application/json",
+     '{"query":true,"operationName":5}', "", "good"),
+    ("json-body-operation-name-missing", "POST", "application/json",
+     '{"query":"query{ __typename }","operationName":"missing"}', "", "good"),
+    # Precedence: does the parameter refusal, the parse error, or the operation resolution answer first?
+    ("op-name-missing-with-unknown-field", "POST", "application/json",
+     '{"query":"query A{ bogusRootZzz { id } }","operationName":"missing"}', "", "good"),
+    ("op-name-missing-with-parse-error", "POST", "application/json",
+     '{"query":"query A{ ","operationName":"missing"}', "", "good"),
+    ("json-body-query-null", "POST", "application/json", '{"query":null}', "", "good"),
+    ("get-empty-query", "GET", "none", "", "?query=", "good"),
+    ("graphql-media-empty-body", "POST", "application/graphql", "", "", "good"),
 ]
 
 
@@ -189,6 +253,8 @@ def writer_shape(origin, plane, name, host=None, token=None, doc=None, variables
     return {
         "leg": name,
         "method": method,
+        "doc": doc,
+        "uriSuffix": suffix,
         "status": response.status,
         "headers": {header: given.get(header) for header in WRITER_READ},
         "hasData": isinstance(parsed, dict) and "data" in parsed,
@@ -198,6 +264,8 @@ def writer_shape(origin, plane, name, host=None, token=None, doc=None, variables
         "errorCodes": [[entry.get("extensions", {}).get("code"), entry.get("extensions", {}).get("subCode"),
                         scrub(entry.get("message"))] for entry in (errors or [])][:3],
         "bodyScrub": scrub(json.dumps(parsed, sort_keys=True)) if parsed is not None else scrub(text),
+        "bodyRaw": text[:400],
+        "bodyLen": len(text.encode()),
     }
 
 
@@ -207,6 +275,7 @@ WRITER_DIMS = [
     ("te", lambda leg: leg["headers"]["transfer-encoding"]),
     ("cl", lambda leg: leg["headers"]["content-length"]),
     ("etag", lambda leg: leg["headers"]["etag"] is not None),
+    ("allow", lambda leg: leg["headers"]["allow"]),
     ("data", lambda leg: leg["hasData"]),
     ("keys", lambda leg: leg["dataKeys"]),
     ("body", lambda leg: leg["bodyScrub"]),
@@ -258,12 +327,15 @@ def run_writer_battery(args, plane="/graphql"):
         diverging += bool(diffs)
         leg_rows[name] = {"reference": reference, "port": port, "differs": diffs}
         print("%-36s st ref=%-4s port=%-4s ct ref=%-32s port=%-32s te ref=%-8s port=%-8s "
-              "cl ref=%-5s port=%-5s etag ref=%-5s port=%-5s data ref=%-5s port=%-5s %s%s" % (
+              "cl ref=%-5s port=%-5s etag ref=%-5s port=%-5s data ref=%-5s port=%-5s "
+              "len ref=%-5s port=%-5s allow ref=%-10s port=%-10s %s%s" % (
                   name, reference["status"], port["status"], reference["headers"]["content-type"],
                   port["headers"]["content-type"], reference["headers"]["transfer-encoding"],
                   port["headers"]["transfer-encoding"], reference["headers"]["content-length"],
                   port["headers"]["content-length"], reference["headers"]["etag"] is not None,
                   port["headers"]["etag"] is not None, reference["hasData"], port["hasData"],
+                  reference["bodyLen"], port["bodyLen"],
+                  reference["headers"]["allow"], port["headers"]["allow"],
                   "AGREE" if not diffs else "DIFFER", "" if not diffs else " " + ",".join(diffs)))
     totals = {"legs": len(shapes["reference"]), "diverging": diverging,
               "matching": len(shapes["reference"]) - diverging}
@@ -272,6 +344,7 @@ def run_writer_battery(args, plane="/graphql"):
                                      if read(shapes["reference"][name]) == read(shapes["port"][name]))
     print("writer_legs=%(legs)d matching=%(matching)d diverging=%(diverging)d "
           "agree_ct=%(agree_ct)d agree_te=%(agree_te)d agree_cl=%(agree_cl)d agree_etag=%(agree_etag)d "
+          "agree_allow=%(agree_allow)d "
           "agree_data=%(agree_data)d agree_keys=%(agree_keys)d agree_body=%(agree_body)d" % totals)
     report["totals"] = totals
     report["legs"] = leg_rows

@@ -1,0 +1,15 @@
+FLIP2_START 2026-12-04T16:12:23Z
+SHA_NOW=2dd2447d887aa3e0114ecdd6591ffaa826b3f189297d12cfede1162371400eaa EXPECT=2dd2447d887aa3e0114ecdd6591ffaa826b3f189297d12cfede1162371400eaa
+ANCHORS empty_fn=763 return_line=764 text= return JsonBody::Refusal(Box::new(invalid_json_body_response()));
+--- f3 pin=every_json_body_refusal_answers_the_document_the_reference_writes RC=101
+lint_errors=
+test query::entry::graphql::tests::every_json_body_refusal_answers_the_document_the_reference_writes ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2677 filtered out; finished in 0.00s
+RESTORE f3 sha=2dd2447d887aa3e0114ecdd6591ffaa826b3f189297d12cfede1162371400eaa ok=1
+ANCHORS docgiven=276
+--- f7 pin=a_body_document_and_a_search_string_disagree_on_an_empty_query RC=101
+lint_errors=
+test query::entry::graphql::tests::a_body_document_and_a_search_string_disagree_on_an_empty_query ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2677 filtered out; finished in 7.71s
+RESTORE f7 sha=2dd2447d887aa3e0114ecdd6591ffaa826b3f189297d12cfede1162371400eaa ok=1
+FLIP2_DONE 2026-12-04T16:13:20Z

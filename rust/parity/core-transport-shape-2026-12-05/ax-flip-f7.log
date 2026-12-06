@@ -1,0 +1,24 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/core-transport/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.54s
+     Running unittests src/lib.rs (/tmp/nudge-target-core-transport/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test query::entry::graphql::tests::a_body_document_and_a_search_string_disagree_on_an_empty_query ... FAILED
+
+failures:
+
+---- query::entry::graphql::tests::a_body_document_and_a_search_string_disagree_on_an_empty_query stdout ----
+
+thread 'query::entry::graphql::tests::a_body_document_and_a_search_string_disagree_on_an_empty_query' (45141476) panicked at crates/server/src/query/entry/graphql.rs:13413:9:
+assertion `left == right` failed: an empty query in a search string is no document, unlike an empty query in a body
+  left: "{\"errors\":[{\"message\":\"Syntax Error: Unexpected <EOF>.\",\"locations\":[{\"line\":1,\"column\":1}],\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}"
+ right: "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    query::entry::graphql::tests::a_body_document_and_a_search_string_disagree_on_an_empty_query
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2677 filtered out; finished in 7.71s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
