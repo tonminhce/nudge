@@ -1,8 +1,8 @@
 {
   "captureMethod": "rustc --edition 2021 of a generated bin crate that #[path]-includes the real workflow/variable/{{path,value,template,resolve}}.rs and include!s workflow/filter.rs, so every answer comes from the shipped port code; rlibs borrowed read-only from /tmp/nudge-target-workflow-tier/debug/deps, rust/target and the live gate untouched",
-  "capturedAt": "2026-12-06T12:56:04+00:00",
+  "capturedAt": "2026-12-06T14:53:35+00:00",
   "counts": {
-    "decisionRows": 390,
+    "decisionRows": 411,
     "formatRows": 6,
     "operandRows": 15,
     "templateRows": 52
@@ -1522,24 +1522,24 @@
     },
     {
       "answer": {
-        "message": "Operand IS_RELATIVE not supported for date filter",
-        "state": "error"
+        "state": "json",
+        "value": false
       },
       "id": "S-DATE_TIME-IS_RELATIVE-defined-match",
       "note": "DATE_TIME / IS_RELATIVE / defined-match (the value is a literal the left operand matches)"
     },
     {
       "answer": {
-        "message": "Operand IS_RELATIVE not supported for date filter",
-        "state": "error"
+        "state": "json",
+        "value": false
       },
       "id": "S-DATE_TIME-IS_RELATIVE-defined-miss",
       "note": "DATE_TIME / IS_RELATIVE / defined-miss (the value is a literal the left operand does not match)"
     },
     {
       "answer": {
-        "message": "Operand IS_RELATIVE not supported for date filter",
-        "state": "error"
+        "state": "json",
+        "value": false
       },
       "id": "S-DATE_TIME-IS_RELATIVE-undefined",
       "note": "DATE_TIME / IS_RELATIVE / undefined (the value is a variable that resolves to nothing)"
@@ -3127,12 +3127,180 @@
       },
       "id": "S-RAW_JSON-END_WITH-undefined",
       "note": "RAW_JSON / END_WITH / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-this-year",
+      "note": "DATE_TIME / IS_RELATIVE / this-year (operand \"{\\\"direction\\\":\\\"THIS\\\",\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-past-1-year",
+      "note": "DATE_TIME / IS_RELATIVE / past-1-year (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":1,\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-past-11-month",
+      "note": "DATE_TIME / IS_RELATIVE / past-11-month (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":11,\\\"unit\\\":\\\"MONTH\\\"}\" against left {{trigger.date}})"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-past-10-month",
+      "note": "DATE_TIME / IS_RELATIVE / past-10-month (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":10,\\\"unit\\\":\\\"MONTH\\\"}\" against left {{trigger.date}})"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-next-1-year",
+      "note": "DATE_TIME / IS_RELATIVE / next-1-year (operand \"{\\\"direction\\\":\\\"NEXT\\\",\\\"amount\\\":1,\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-string",
+      "note": "DATE_TIME / IS_RELATIVE / amount-string (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":\\\"03\\\",\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-array",
+      "note": "DATE_TIME / IS_RELATIVE / amount-array (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":[3],\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-true",
+      "note": "DATE_TIME / IS_RELATIVE / amount-true (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":true,\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-null-this",
+      "note": "DATE_TIME / IS_RELATIVE / amount-null-this (operand \"{\\\"direction\\\":\\\"THIS\\\",\\\"amount\\\":null,\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-null-past",
+      "note": "DATE_TIME / IS_RELATIVE / amount-null-past (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":null,\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-absent-past",
+      "note": "DATE_TIME / IS_RELATIVE / amount-absent-past (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-zero",
+      "note": "DATE_TIME / IS_RELATIVE / amount-zero (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":0,\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-fractional",
+      "note": "DATE_TIME / IS_RELATIVE / amount-fractional (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":2.5,\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-legacy-spelling",
+      "note": "DATE_TIME / IS_RELATIVE / legacy-spelling (operand \"PAST_3_DAY\" against left {{trigger.date}})"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-bad-unit",
+      "note": "DATE_TIME / IS_RELATIVE / bad-unit (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":1,\\\"unit\\\":\\\"DAYS\\\"}\" against left {{trigger.date}})"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-bad-direction",
+      "note": "DATE_TIME / IS_RELATIVE / bad-direction (operand \"{\\\"direction\\\":\\\"MIDDLE\\\",\\\"amount\\\":1,\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-not-json",
+      "note": "DATE_TIME / IS_RELATIVE / not-json (operand \"not json\" against left {{trigger.date}})"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-timezone-ignored",
+      "note": "DATE_TIME / IS_RELATIVE / timezone-ignored (operand \"{\\\"direction\\\":\\\"THIS\\\",\\\"unit\\\":\\\"YEAR\\\",\\\"timezone\\\":\\\"Asia/Ho_Chi_Minh\\\"}\" against left {{trigger.date}})"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-week-anchor-sunday",
+      "note": "DATE_TIME / IS_RELATIVE / week-anchor-sunday (operand \"{\\\"direction\\\":\\\"THIS\\\",\\\"amount\\\":1,\\\"unit\\\":\\\"WEEK\\\",\\\"firstDayOfTheWeek\\\":\\\"SUNDAY\\\"}\" against left {{trigger.midYear}})"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-mid-year-this-year",
+      "note": "DATE_TIME / IS_RELATIVE / mid-year-this-year (operand \"{\\\"direction\\\":\\\"THIS\\\",\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.midYear}})"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-mid-year-past-6-month",
+      "note": "DATE_TIME / IS_RELATIVE / mid-year-past-6-month (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":6,\\\"unit\\\":\\\"MONTH\\\"}\" against left {{trigger.midYear}})"
     }
   ],
   "externs": {
-    "chrono": "/tmp/nudge-target-workflow-tier/debug/deps/libchrono-9cccbc14848f8676.rlib",
-    "serde": "/tmp/nudge-target-workflow-tier/debug/deps/libserde-55be14f227e0601f.rlib",
-    "serde_json": "/tmp/nudge-target-workflow-tier/debug/deps/libserde_json-99bf6a9369865491.rlib"
+    "chrono": "/tmp/nudge-target-workflow-tier/debug/deps/libchrono-1b28117008c1c82d.rlib",
+    "serde": "/tmp/nudge-target-workflow-tier/debug/deps/libserde-cf593b05d0de9ea9.rlib",
+    "serde_json": "/tmp/nudge-target-workflow-tier/debug/deps/libserde_json-7db832982fdbe006.rlib"
   },
   "formatRows": [
     {
@@ -3244,7 +3412,7 @@
     }
   ],
   "gitBranch": "feature/workflow-tier",
-  "gitHead": "8347af83892b78597e3693b81672c26be9205a2b",
+  "gitHead": "beecfd3f11031f9bafe689229042d5ed4ff7b255",
   "matrix": "rust/parity/workflow/template-matrix-2026-12-06.json",
   "operandRows": [
     {
@@ -3470,7 +3638,7 @@
   "patternSurfaceNote": "matches come from resolve::find_variable_tokens, the port's public token scan; template.rs keeps the byte-identical private twin find_pattern_tokens, which the harness cannot reach - the existing cargo pin pattern_scanning_matches_the_reference_regex_on_nested_braces covers that one",
   "side": "port",
   "sourceMd5": {
-    "filter": "7e15ea23fc7dbcc666616f6d56432c48",
+    "filter": "388e523830b3f57da632a50503d07384",
     "path": "08bf0b54f5850f6a815216cde8abddbb",
     "resolve": "4d7d3099a9e3546b5f662b3cd26057a9",
     "template": "dca8425b61e4cce1925ca7f9b160745b",

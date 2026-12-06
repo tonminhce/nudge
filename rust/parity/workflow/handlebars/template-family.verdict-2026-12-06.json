@@ -21,8 +21,8 @@
       "divergent": 0
     },
     "sweep:DATE_TIME": {
-      "cases": 60,
-      "divergent": 3
+      "cases": 81,
+      "divergent": 0
     },
     "sweep:NUMBER": {
       "cases": 60,
@@ -1381,17 +1381,17 @@
       "id": "S-DATE_TIME-IS_AFTER-undefined"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:DATE_TIME",
       "id": "S-DATE_TIME-IS_RELATIVE-defined-match"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:DATE_TIME",
       "id": "S-DATE_TIME-IS_RELATIVE-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:DATE_TIME",
       "id": "S-DATE_TIME-IS_RELATIVE-undefined"
     },
@@ -2384,93 +2384,126 @@
       "agree": true,
       "group": "sweep:RAW_JSON",
       "id": "S-RAW_JSON-END_WITH-undefined"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-this-year"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-past-1-year"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-past-11-month"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-past-10-month"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-next-1-year"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-string"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-array"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-true"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-null-this"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-null-past"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-absent-past"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-zero"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-fractional"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-legacy-spelling"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-bad-unit"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-bad-direction"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-not-json"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-timezone-ignored"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-week-anchor-sunday"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-mid-year-this-year"
+    },
+    {
+      "agree": true,
+      "group": "sweep:DATE_TIME",
+      "id": "S-DATE_TIME-IS_RELATIVE-mid-year-past-6-month"
     }
   ],
   "counts": {
-    "agree": 460,
-    "casesCompared": 463,
-    "checks": 796,
-    "divergent": 3,
+    "agree": 484,
+    "casesCompared": 484,
+    "checks": 817,
+    "divergent": 0,
     "fieldsPerTemplateCase": 7,
     "unscoredIds": []
   },
-  "divergences": [
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "error"
-          },
-          "reference": {
-            "state": "json",
-            "value": false
-          }
-        }
-      ],
-      "group": "sweep:DATE_TIME",
-      "id": "S-DATE_TIME-IS_RELATIVE-defined-match",
-      "input": null,
-      "mechanism": "operand-supported-by-reference-only"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "error"
-          },
-          "reference": {
-            "state": "json",
-            "value": false
-          }
-        }
-      ],
-      "group": "sweep:DATE_TIME",
-      "id": "S-DATE_TIME-IS_RELATIVE-defined-miss",
-      "input": null,
-      "mechanism": "operand-supported-by-reference-only"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "error"
-          },
-          "reference": {
-            "state": "json",
-            "value": false
-          }
-        }
-      ],
-      "group": "sweep:DATE_TIME",
-      "id": "S-DATE_TIME-IS_RELATIVE-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    }
-  ],
+  "divergences": [],
   "item": "workflow template-variable family + filter operand resolution (WF-17)",
   "matrix": "rust/parity/workflow/template-matrix-2026-12-06.json",
-  "measuredAt": "2026-12-06T12:56:04+00:00",
-  "mechanisms": {
-    "nothing-resolves-to-null": {
-      "cases": 1,
-      "ids": [
-        "S-DATE_TIME-IS_RELATIVE-undefined"
-      ]
-    },
-    "operand-supported-by-reference-only": {
-      "cases": 2,
-      "ids": [
-        "S-DATE_TIME-IS_RELATIVE-defined-match",
-        "S-DATE_TIME-IS_RELATIVE-defined-miss"
-      ]
-    }
-  },
+  "measuredAt": "2026-12-06T14:53:39+00:00",
+  "mechanisms": {},
   "method": "one shared input matrix, both sides executed: the reference's own shipped bundle inside the twenty-ref container, the port's real workflow/variable/*.rs and workflow/filter.rs compiled into a throwaway harness crate; answers compared per case per field",
   "normalizations": [
     "parse/roundtrip/reparsed: a missing `fallback` key (reference) and `fallback: null` (port) are the same answer, because TemplateVariableWithFallback models the absent case as Option::None",
@@ -2481,9 +2514,9 @@
   ],
   "portArtifact": "rust/parity/workflow/handlebars/template-family.port-2026-12-06.json",
   "portProvenance": {
-    "gitHead": "8347af83892b78597e3693b81672c26be9205a2b",
+    "gitHead": "beecfd3f11031f9bafe689229042d5ed4ff7b255",
     "sourceMd5": {
-      "filter": "7e15ea23fc7dbcc666616f6d56432c48",
+      "filter": "388e523830b3f57da632a50503d07384",
       "path": "08bf0b54f5850f6a815216cde8abddbb",
       "resolve": "4d7d3099a9e3546b5f662b3cd26057a9",
       "template": "dca8425b61e4cce1925ca7f9b160745b",
@@ -2492,12 +2525,12 @@
   },
   "referenceArtifact": "rust/parity/workflow/handlebars/template-family.ref-2026-12-06.json",
   "referenceProvenance": {
-    "format": "live_bytes_identical_to_origin_main",
-    "malformed": "live_bytes_identical_to_origin_main",
-    "operand": "live_bytes_identical_to_origin_main",
-    "parse": "live_bytes_identical_to_origin_main",
-    "pattern": "live_bytes_identical_to_origin_main",
-    "replace": "live_bytes_identical_to_origin_main"
+    "format": "live_bytes_identical_to_origin_main_and_worktree",
+    "malformed": "live_bytes_identical_to_origin_main_and_worktree",
+    "operand": "live_bytes_identical_to_origin_main_and_worktree",
+    "parse": "live_bytes_identical_to_origin_main_and_worktree",
+    "pattern": "live_bytes_identical_to_origin_main_and_worktree",
+    "replace": "live_bytes_identical_to_origin_main_and_worktree"
   },
-  "verdict": "MEASURED-DIVERGENT"
+  "verdict": "MEASURED-EQUAL"
 }

@@ -1,7 +1,9 @@
 use std::cmp::Ordering;
 
 use chrono::DateTime;
+use chrono::Datelike;
 use chrono::NaiveDate;
+use chrono::Timelike;
 use chrono::Utc;
 use serde::Deserialize;
 use serde::Serialize;
@@ -567,6 +569,214 @@ fn evaluate_currency_code_filter(
     }
 }
 
+const RELATIVE_DATE_UNITS: [&str; 8] = [
+    "SECOND", "MINUTE", "HOUR", "DAY", "WEEK", "MONTH", "QUARTER", "YEAR",
+];
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum RelativeAmount {
+    Absent,
+    Nullish,
+    Value(i64),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct RelativeDateFilter {
+    direction: &'static str,
+    unit: &'static str,
+    amount: RelativeAmount,
+    first_day_of_week: i64,
+}
+
+fn start_of_day(value: DateTime<Utc>) -> DateTime<Utc> {
+    match value.date_naive().and_hms_opt(0, 0, 0) {
+        Some(start) => start.and_utc(),
+        None => value,
+    }
+}
+
+fn add_months(value: DateTime<Utc>, months: i64) -> DateTime<Utc> {
+    let amount = chrono::Months::new(months.unsigned_abs().min(u64::from(u32::MAX)) as u32);
+    if months >= 0 {
+        value.checked_add_months(amount).unwrap_or(value)
+    } else {
+        value.checked_sub_months(amount).unwrap_or(value)
+    }
+}
+
+fn iso_day_of_week(value: DateTime<Utc>) -> i64 {
+    i64::from(value.weekday().num_days_from_monday()) + 1
+}
+
+fn period_start(now: DateTime<Utc>, unit: &str, first_day_of_week: i64) -> DateTime<Utc> {
+    match unit {
+        "SECOND" => now.with_nanosecond(0).unwrap_or(now),
+        "MINUTE" => now
+            .with_second(0)
+            .and_then(|value| value.with_nanosecond(0))
+            .unwrap_or(now),
+        "HOUR" => now
+            .with_minute(0)
+            .and_then(|value| value.with_second(0))
+            .and_then(|value| value.with_nanosecond(0))
+            .unwrap_or(now),
+        "DAY" => start_of_day(now),
+        "WEEK" => {
+            let shift = (iso_day_of_week(now) - first_day_of_week + 7) % 7;
+            start_of_day(now) - chrono::Duration::days(shift)
+        }
+        "MONTH" => start_of_day(now) - chrono::Duration::days(i64::from(now.day0())),
+        "QUARTER" => {
+            let month_start = start_of_day(now) - chrono::Duration::days(i64::from(now.day0()));
+            let quarter_month = (now.month0() / 3) * 3 + 1;
+            month_start.with_month(quarter_month).unwrap_or(month_start)
+        }
+        "YEAR" => start_of_day(now) - chrono::Duration::days(i64::from(now.ordinal0())),
+        _ => now,
+    }
+}
+
+fn next_period_start(now: DateTime<Utc>, unit: &str, first_day_of_week: i64) -> DateTime<Utc> {
+    let start = period_start(now, unit, first_day_of_week);
+    match unit {
+        "SECOND" => start + chrono::Duration::seconds(1),
+        "MINUTE" => start + chrono::Duration::minutes(1),
+        "HOUR" => start + chrono::Duration::hours(1),
+        "DAY" => start + chrono::Duration::days(1),
+        "WEEK" => start + chrono::Duration::weeks(1),
+        "MONTH" => add_months(start, 1),
+        "QUARTER" => add_months(start, 3),
+        "YEAR" => add_months(start, 12),
+        _ => start,
+    }
+}
+
+fn shift_units(value: DateTime<Utc>, unit: &str, signed_amount: i64) -> DateTime<Utc> {
+    match unit {
+        "SECOND" => value + chrono::Duration::seconds(signed_amount),
+        "MINUTE" => value + chrono::Duration::minutes(signed_amount),
+        "HOUR" => value + chrono::Duration::hours(signed_amount),
+        "DAY" => value + chrono::Duration::days(signed_amount),
+        "WEEK" => value + chrono::Duration::weeks(signed_amount),
+        "MONTH" => add_months(value, signed_amount),
+        "QUARTER" => add_months(value, signed_amount * 3),
+        "YEAR" => add_months(value, signed_amount * 12),
+        _ => value,
+    }
+}
+
+fn relative_direction(raw: Option<&Value>) -> Option<&'static str> {
+    match raw {
+        Some(Value::String(text)) => match text.as_str() {
+            "NEXT" => Some("NEXT"),
+            "THIS" => Some("THIS"),
+            "PAST" => Some("PAST"),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+fn relative_unit(raw: Option<&Value>) -> Option<&'static str> {
+    match raw {
+        Some(Value::String(text)) => RELATIVE_DATE_UNITS
+            .into_iter()
+            .find(|unit| *unit == text.as_str()),
+        _ => None,
+    }
+}
+
+fn relative_amount(raw: Option<&Value>) -> Option<RelativeAmount> {
+    match raw {
+        None => Some(RelativeAmount::Absent),
+        Some(Value::Null) => Some(RelativeAmount::Nullish),
+        Some(value) => {
+            let number = js_number(Some(value));
+            if number.is_finite() && number.fract() == 0.0 && number > 0.0 {
+                Some(RelativeAmount::Value(number as i64))
+            } else {
+                None
+            }
+        }
+    }
+}
+
+fn relative_first_day_of_week(raw: Option<&Value>) -> Option<i64> {
+    match raw {
+        None | Some(Value::Null) => Some(1),
+        Some(Value::String(text)) => match text.as_str() {
+            "MONDAY" => Some(1),
+            "SATURDAY" => Some(6),
+            "SUNDAY" => Some(7),
+            _ => None,
+        },
+        Some(_) => None,
+    }
+}
+
+fn parse_relative_date_filter(text: &str) -> Option<RelativeDateFilter> {
+    let object = parse_json(text)?.as_object().cloned()?;
+    let direction = relative_direction(object.get("direction"))?;
+    let unit = relative_unit(object.get("unit"))?;
+    let amount = relative_amount(object.get("amount"))?;
+    let first_day_of_week = relative_first_day_of_week(object.get("firstDayOfTheWeek"))?;
+    if !matches!(
+        object.get("timezone"),
+        None | Some(Value::Null) | Some(Value::String(_))
+    ) {
+        return None;
+    }
+    if matches!(amount, RelativeAmount::Absent) && direction != "THIS" {
+        return None;
+    }
+    Some(RelativeDateFilter {
+        direction,
+        unit,
+        amount,
+        first_day_of_week,
+    })
+}
+
+fn relative_window(
+    now: DateTime<Utc>,
+    filter: &RelativeDateFilter,
+) -> Option<(DateTime<Utc>, DateTime<Utc>)> {
+    let amount = match &filter.amount {
+        RelativeAmount::Value(amount) => *amount,
+        RelativeAmount::Absent | RelativeAmount::Nullish => {
+            if filter.direction == "THIS" {
+                0
+            } else {
+                return None;
+            }
+        }
+    };
+    let start = match filter.direction {
+        "NEXT" => next_period_start(now, filter.unit, filter.first_day_of_week),
+        _ => period_start(now, filter.unit, filter.first_day_of_week),
+    };
+    let end = match filter.direction {
+        "NEXT" => shift_units(start, filter.unit, amount),
+        "PAST" => start,
+        _ => next_period_start(now, filter.unit, filter.first_day_of_week),
+    };
+    let start = match filter.direction {
+        "PAST" => shift_units(start, filter.unit, -amount),
+        _ => start,
+    };
+    Some((start, end))
+}
+
+fn evaluate_relative_date_filter(left: DateTime<Utc>, right: Option<&Value>) -> bool {
+    let Some(filter) = parse_relative_date_filter(&js_string(right)) else {
+        return false;
+    };
+    match relative_window(Utc::now(), &filter) {
+        Some((start, end)) => left >= start && left < end,
+        None => false,
+    }
+}
+
 fn evaluate_date_filter(
     left: Option<&Value>,
     right: Option<&Value>,
@@ -603,6 +813,7 @@ fn evaluate_date_filter(
             Some(right_instant) => left_instant > right_instant,
             None => false,
         }),
+        "IS_RELATIVE" => Ok(evaluate_relative_date_filter(left_instant, right)),
         _ => Err(FilterError {
             message: format!("Operand {operand} not supported for date filter"),
         }),
@@ -1739,6 +1950,354 @@ mod tests {
             "WF17_MECHANISMS={} DIVERGENT={}",
             mechanisms.len(),
             verdict["counts"]["divergent"].as_i64().unwrap_or(-1)
+        );
+    }
+
+    #[test]
+    fn the_relative_date_sweep_legs_are_measured_equal_on_both_planes() {
+        let verdict = wf17_artifact("template-family.verdict-2026-12-06.json");
+        let port = wf17_artifact("template-family.port-2026-12-06.json");
+        let reference = wf17_artifact("template-family.ref-2026-12-06.json");
+        let is_relative = |id: &str| id.starts_with("S-DATE_TIME-IS_RELATIVE-");
+
+        let accepting = |artifact: &Value| -> usize {
+            artifact["decisionRows"]
+                .as_array()
+                .expect("an oracle artifact carries its decisionRows")
+                .iter()
+                .filter(|row| is_relative(row["id"].as_str().unwrap_or_default()))
+                .filter(|row| {
+                    row["answer"]["state"].as_str() == Some("json")
+                        && row["answer"]["value"].as_bool() == Some(true)
+                })
+                .count()
+        };
+        let port_accepting = accepting(&port);
+
+        assert_eq!(
+            port_accepting,
+            accepting(&reference),
+            "both planes must accept the same relative-date legs, so the fixture discriminates"
+        );
+        assert!(
+            port_accepting > 0,
+            "every relative leg answering false would agree by accident, not by parity"
+        );
+
+        let stamp = |artifact: &Value| {
+            DateTime::parse_from_rfc3339(
+                artifact["capturedAt"]
+                    .as_str()
+                    .expect("an oracle artifact stamps its capture"),
+            )
+            .expect("the capture stamp is rfc3339")
+        };
+        let apart = (stamp(&port) - stamp(&reference)).num_seconds().abs();
+        assert!(
+            apart < 900,
+            "a relative window moves with the clock, so the two halves must come from one run: {apart}s apart"
+        );
+
+        let relative = verdict["cases"]
+            .as_array()
+            .expect("the verdict artifact lists its cases")
+            .iter()
+            .filter(|case| is_relative(case["id"].as_str().unwrap_or_default()))
+            .collect::<Vec<_>>();
+        let divergent = relative
+            .iter()
+            .filter(|case| !case["agree"].as_bool().unwrap_or(false))
+            .count();
+
+        assert!(
+            relative.len() >= 24,
+            "WF-26 rests on the reference's own relative-date spellings living in the tracked matrix, \
+             which now holds {} such legs",
+            relative.len()
+        );
+        println!(
+            "WF26_RELATIVE_LEGS={} DIVERGENT={} ACCEPTING={} STAMP_GAP_S={}",
+            relative.len(),
+            divergent,
+            port_accepting,
+            apart
+        );
+        assert_eq!(
+            divergent, 0,
+            "WF-26 closed on the two-sided sweep, so a relative-date divergence is a regression"
+        );
+        assert_eq!(
+            verdict["counts"]["divergent"].as_i64(),
+            Some(0),
+            "the step-filter sweep family is measured equal end to end, the artifact reads {:?}",
+            verdict["counts"]
+        );
+    }
+
+    fn relative_date_capture() -> Value {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../parity/workflow/ref-source/ref-relative-date-window.json"
+        );
+        let raw = std::fs::read_to_string(path)
+            .unwrap_or_else(|error| panic!("relative-date capture at {path}: {error}"));
+
+        serde_json::from_str(&raw).expect("the relative-date capture is json")
+    }
+
+    fn reference_instant(text: &str) -> DateTime<Utc> {
+        DateTime::parse_from_rfc3339(text)
+            .unwrap_or_else(|error| panic!("the reference instant {text}: {error}"))
+            .with_timezone(&Utc)
+    }
+
+    #[test]
+    fn the_relative_date_window_replays_the_reference_table() {
+        let capture = relative_date_capture();
+        let rows = capture
+            .get("windowRows")
+            .and_then(Value::as_array)
+            .expect("the capture carries windowRows");
+
+        assert_eq!(
+            rows.len(),
+            456,
+            "the tracked window table holds 456 rows, so a shorter one means the capture was truncated"
+        );
+
+        let mut windows = 0usize;
+        let mut refusals = 0usize;
+        let mut wrong: Vec<String> = Vec::new();
+
+        for row in rows {
+            let id = row.get("id").and_then(Value::as_str).unwrap_or("?");
+            let given = row
+                .get("filter")
+                .and_then(Value::as_object)
+                .expect("a window row carries its filter object");
+            let filter = RelativeDateFilter {
+                direction: relative_direction(given.get("direction"))
+                    .expect("the table only holds the three directions"),
+                unit: relative_unit(given.get("unit"))
+                    .expect("the table only holds the eight units"),
+                amount: relative_amount(given.get("amount"))
+                    .expect("the table only holds real amounts"),
+                first_day_of_week: relative_first_day_of_week(given.get("firstDayOfTheWeek"))
+                    .expect("the table only holds the three week anchors"),
+            };
+            let now = reference_instant(
+                row.get("now")
+                    .and_then(Value::as_str)
+                    .expect("a window row has a now"),
+            );
+            let out = row
+                .get("out")
+                .and_then(Value::as_object)
+                .expect("a window row carries its out");
+            let port = relative_window(now, &filter);
+
+            if let Some(message) = out.get("throw").and_then(Value::as_str) {
+                refusals += 1;
+                if port.is_some() {
+                    wrong.push(format!(
+                        "{id}: the reference throws \"{message}\", the port built a window"
+                    ));
+                }
+                continue;
+            }
+
+            windows += 1;
+            let Some((port_start, port_end)) = port else {
+                wrong.push(format!(
+                    "{id}: the reference window is {}..{}, the port has none",
+                    out.get("start").and_then(Value::as_str).unwrap_or("?"),
+                    out.get("end").and_then(Value::as_str).unwrap_or("?"),
+                ));
+                continue;
+            };
+
+            let want_start = reference_instant(
+                out.get("start")
+                    .and_then(Value::as_str)
+                    .expect("a window start"),
+            );
+            let want_end = reference_instant(
+                out.get("end")
+                    .and_then(Value::as_str)
+                    .expect("a window end"),
+            );
+            if want_start != port_start || want_end != port_end {
+                let render = |value: DateTime<Utc>| {
+                    value.to_rfc3339_opts(chrono::SecondsFormat::AutoSi, true)
+                };
+                wrong.push(format!(
+                    "{id}: the reference window is {}..{}, the port's is {}..{}",
+                    out.get("start").and_then(Value::as_str).unwrap_or("?"),
+                    out.get("end").and_then(Value::as_str).unwrap_or("?"),
+                    render(port_start),
+                    render(port_end),
+                ));
+            }
+        }
+
+        println!(
+            "RELATIVE_WINDOW rows={} windows={} refusals={} mismatched={}",
+            rows.len(),
+            windows,
+            refusals,
+            wrong.len()
+        );
+        assert!(
+            windows > 0 && refusals > 0,
+            "the table has to carry both a windowed and a refused leg or the verdict is vacuous"
+        );
+        assert!(
+            wrong.is_empty(),
+            "the port's relative-date windows diverge from the reference table in {} rows:{}",
+            wrong.len(),
+            wrong
+                .iter()
+                .take(12)
+                .map(|entry| format!("\n  {entry}"))
+                .collect::<String>()
+        );
+    }
+
+    #[test]
+    fn the_relative_date_parser_replays_the_reference_schema_rows() {
+        let capture = relative_date_capture();
+        let rows = capture
+            .get("evaluatorRows")
+            .and_then(Value::as_array)
+            .expect("the capture carries evaluatorRows");
+
+        assert_eq!(
+            rows.len(),
+            37,
+            "the tracked schema table holds 37 rows, so a shorter one means the capture was truncated"
+        );
+
+        let mut accepted = 0usize;
+        let mut rejected = 0usize;
+        let mut wrong: Vec<String> = Vec::new();
+
+        for row in rows {
+            let input = row
+                .get("input")
+                .and_then(Value::as_str)
+                .expect("a schema row carries its input text");
+            let port = parse_relative_date_filter(input);
+            let Some(reference) = row
+                .get("parsed")
+                .filter(|value| !value.is_null())
+                .and_then(Value::as_object)
+            else {
+                rejected += 1;
+                if port.is_some() {
+                    wrong.push(format!(
+                        "{input}: the reference refuses it, the port parsed it"
+                    ));
+                }
+                continue;
+            };
+
+            accepted += 1;
+            let Some(filter) = port else {
+                wrong.push(format!(
+                    "{input}: the reference parsed it, the port refused"
+                ));
+                continue;
+            };
+
+            let want_direction = reference
+                .get("direction")
+                .and_then(Value::as_str)
+                .unwrap_or("?");
+            let want_unit = reference.get("unit").and_then(Value::as_str).unwrap_or("?");
+            if filter.direction != want_direction || filter.unit != want_unit {
+                wrong.push(format!(
+                    "{input}: the reference normalizes to {want_direction} {want_unit}, the port to {} {}",
+                    filter.direction, filter.unit
+                ));
+            }
+
+            match reference.get("amount") {
+                None if filter.amount != RelativeAmount::Absent => wrong.push(format!(
+                    "{input}: the reference leaves the amount out, the port holds {:?}",
+                    filter.amount
+                )),
+                Some(Value::Null) if filter.amount != RelativeAmount::Nullish => {
+                    wrong.push(format!(
+                        "{input}: the reference keeps a json null amount, the port holds {:?}",
+                        filter.amount
+                    ))
+                }
+                Some(Value::Null) | None => {}
+                Some(number) => {
+                    let want = number.as_f64().unwrap_or(f64::NAN) as i64;
+                    if filter.amount != RelativeAmount::Value(want) {
+                        wrong.push(format!(
+                            "{input}: the reference coerces the amount to {want}, the port holds {:?}",
+                            filter.amount
+                        ));
+                    }
+                }
+            }
+
+            let want_anchor = match reference.get("firstDayOfTheWeek").and_then(Value::as_str) {
+                Some("SATURDAY") => 6,
+                Some("SUNDAY") => 7,
+                _ => 1,
+            };
+            if filter.first_day_of_week != want_anchor {
+                wrong.push(format!(
+                    "{input}: the reference week anchor is {want_anchor}, the port's is {}",
+                    filter.first_day_of_week
+                ));
+            }
+
+            // The boolean legs run on the live clock, but both dates sit a century outside every
+            // window this table can build, so their answers hold for decades either way.
+            for (key, date) in [
+                ("answerFarPast", "2001-01-01T00:00:00Z"),
+                ("answerDistantFuture", "2099-01-01T00:00:00Z"),
+            ] {
+                let want = row
+                    .get(key)
+                    .and_then(Value::as_bool)
+                    .expect("a boolean leg");
+                let got = evaluate_relative_date_filter(
+                    reference_instant(date),
+                    Some(&Value::String(input.to_string())),
+                );
+                if got != want {
+                    wrong.push(format!(
+                        "{input} against {date}: the reference says {want}, the port says {got}"
+                    ));
+                }
+            }
+        }
+
+        println!(
+            "RELATIVE_PARSE rows={} accepted={} rejected={} mismatched={}",
+            rows.len(),
+            accepted,
+            rejected,
+            wrong.len()
+        );
+        assert!(
+            accepted > 0 && rejected > 0,
+            "the schema table has to carry both an accepting and a refusing leg or the verdict is vacuous"
+        );
+        assert!(
+            wrong.is_empty(),
+            "the port's relative-date parsing diverges from the reference schema in {} rows:{}",
+            wrong.len(),
+            wrong
+                .iter()
+                .take(12)
+                .map(|entry| format!("\n  {entry}"))
+                .collect::<String>()
         );
     }
 }

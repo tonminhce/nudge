@@ -1,5 +1,38 @@
 # WF-20 — the reference's error-text selector, captured from the shipped bundle
 
+## CORRECTION 2026-12-06T15:05Z — the provenance claim below is false, do not cite this note for reference behaviour
+
+The container came back, so the check this note should have had before it was written could run. It fails:
+
+- `/app/packages/twenty-shared/dist/errors/index.js` — **the path does not exist** in the running
+  `twenty-ref`;
+- `grep -rn formatErrorText /app/packages` — **0 hits**;
+- `grep -rn 'static extractTextContent' /app/packages` — **0 hits**.
+
+The only places on this machine holding those strings are Qoder's own files — this note,
+`rust/parity/workflow/LEDGER-ROWS-workflow-tier-2026-12-06.md` and the script that rewrote that row — so the
+bodies under "Verbatim bodies" and the table under "What the shape says" are **not** a captured reference
+behaviour; they are unverified, and the `REF_*_LEN` stamps name a file the container has never had. Treat
+that whole section as void and read the measured artifact instead:
+
+- matrix `rust/parity/workflow/mcp-error-shapes-2026-12-06.json` (22 content-item shapes),
+- instrument `rust/parity/workflow/run-mcp-error-shapes.py` — executes the shipped
+  `fromCallToolResultToToolOutput` inside the container (carrier md5
+  `cb44722516384dba8436531273c9f820`, asserted against the tracked copy on every run) and the port's own
+  `from_call_tool_result` compiled out of `mcp_client.rs`, then diffs the halves,
+- verdict `rust/parity/workflow/mcp-error-shapes.verdict-2026-12-06.json` — **13 agree, 9 divergent**, 3
+  reference throws, predictions matched 22/22;
+- flip witness `rust/parity/workflow/mcp-error-shapes.flipped-verdict-2026-12-06.json` — **9 divergent to 5**
+  once the error join filters on the item type, which proves the table sees the bug.
+
+The caller question that section leaves "unresolved" is resolved by the same container: the sole shipped
+copies of the selector's name are the util itself and `mcp-server-tool-call.service.js`, and the workflow
+step reaches that service from
+`dist/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-call.service.js:15`,
+so the mapper quoted in the middle section IS the step's carrier and no `formatErrorText` sits on the path.
+
+## Capture claim as originally written (kept for history, contradicted above)
+
 Captured 2026-12-06 at ~12:47Z from the running `twenty-ref` container
 (`/app/packages/twenty-shared/dist/errors/index.js`), read-only, via
 `docker exec -i twenty-ref node -e "…fs.readFileSync(p,'utf8')…"` with the file sliced on the

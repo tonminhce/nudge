@@ -1,0 +1,397 @@
+{
+  "measuredAt": "2026-12-06T15:04:14.290Z",
+  "flipped": true,
+  "caseCount": 22,
+  "agree": 17,
+  "divergent": [
+    "E-BOGUS-WITH-TOPLEVEL-TEXT",
+    "E-ITEM-WITHOUT-TYPE",
+    "E-NO-CONTENT-KEY",
+    "S-BOGUS-TYPE",
+    "S-TEXT-NOTEXT"
+  ],
+  "refusalThrows": [
+    "E-BOGUS-WITH-TOPLEVEL-TEXT",
+    "E-ITEM-WITHOUT-TYPE",
+    "E-NO-CONTENT-KEY"
+  ],
+  "pairs": [
+    {
+      "id": "E-AUDIO-WITH-TOPLEVEL-TEXT",
+      "reference": {
+        "success": false,
+        "message": "MCP tool parity failed",
+        "error": "The MCP server reported an error"
+      },
+      "port": {
+        "error": "The MCP server reported an error",
+        "success": false
+      }
+    },
+    {
+      "id": "E-BOGUS-WITH-TOPLEVEL-TEXT",
+      "reference": {
+        "throw": "TypeError: Cannot read properties of undefined (reading 'type')"
+      },
+      "port": {
+        "error": "The MCP server reported an error",
+        "success": false
+      }
+    },
+    {
+      "id": "E-EMPTY",
+      "reference": {
+        "success": false,
+        "message": "MCP tool parity failed",
+        "error": "The MCP server reported an error"
+      },
+      "port": {
+        "error": "The MCP server reported an error",
+        "success": false
+      }
+    },
+    {
+      "id": "E-IMAGE-WITH-TOPLEVEL-TEXT",
+      "reference": {
+        "success": false,
+        "message": "MCP tool parity failed",
+        "error": "The MCP server reported an error"
+      },
+      "port": {
+        "error": "The MCP server reported an error",
+        "success": false
+      }
+    },
+    {
+      "id": "E-ITEM-WITHOUT-TYPE",
+      "reference": {
+        "throw": "TypeError: Cannot read properties of undefined (reading 'type')"
+      },
+      "port": {
+        "error": "The MCP server reported an error",
+        "success": false
+      }
+    },
+    {
+      "id": "E-MIXED-TEXT-AND-IMAGE",
+      "reference": {
+        "success": false,
+        "message": "MCP tool parity failed",
+        "error": "first"
+      },
+      "port": {
+        "error": "first",
+        "success": false
+      }
+    },
+    {
+      "id": "E-NO-CONTENT-KEY",
+      "reference": {
+        "throw": "TypeError: Cannot read properties of undefined (reading 'map')"
+      },
+      "port": {
+        "error": "The MCP server reported an error",
+        "success": false
+      }
+    },
+    {
+      "id": "E-RESOURCE-NESTED-TEXT",
+      "reference": {
+        "success": false,
+        "message": "MCP tool parity failed",
+        "error": "The MCP server reported an error"
+      },
+      "port": {
+        "error": "The MCP server reported an error",
+        "success": false
+      }
+    },
+    {
+      "id": "E-RESOURCE-WITH-TOPLEVEL-TEXT",
+      "reference": {
+        "success": false,
+        "message": "MCP tool parity failed",
+        "error": "The MCP server reported an error"
+      },
+      "port": {
+        "error": "The MCP server reported an error",
+        "success": false
+      }
+    },
+    {
+      "id": "E-TEXT-EMPTYSTRING",
+      "reference": {
+        "success": false,
+        "message": "MCP tool parity failed",
+        "error": "The MCP server reported an error"
+      },
+      "port": {
+        "error": "The MCP server reported an error",
+        "success": false
+      }
+    },
+    {
+      "id": "E-TEXT-NULLTEXT",
+      "reference": {
+        "success": false,
+        "message": "MCP tool parity failed",
+        "error": "The MCP server reported an error"
+      },
+      "port": {
+        "error": "The MCP server reported an error",
+        "success": false
+      }
+    },
+    {
+      "id": "E-TEXT-ONE",
+      "reference": {
+        "success": false,
+        "message": "MCP tool parity failed",
+        "error": "boom"
+      },
+      "port": {
+        "error": "boom",
+        "success": false
+      }
+    },
+    {
+      "id": "E-TEXT-TWO",
+      "reference": {
+        "success": false,
+        "message": "MCP tool parity failed",
+        "error": "a\nb"
+      },
+      "port": {
+        "error": "a\nb",
+        "success": false
+      }
+    },
+    {
+      "id": "S-BOGUS-TYPE",
+      "reference": {
+        "success": true,
+        "message": "MCP tool parity executed",
+        "result": {
+          "content": [
+            null
+          ]
+        }
+      },
+      "port": {
+        "result": {
+          "content": []
+        },
+        "success": true
+      }
+    },
+    {
+      "id": "S-IMAGE",
+      "reference": {
+        "success": true,
+        "message": "MCP tool parity executed",
+        "result": {
+          "content": [
+            {
+              "type": "image",
+              "mimeType": "image/png"
+            }
+          ]
+        }
+      },
+      "port": {
+        "result": {
+          "content": [
+            {
+              "mimeType": "image/png",
+              "type": "image"
+            }
+          ]
+        },
+        "success": true
+      }
+    },
+    {
+      "id": "S-NO-ISERROR-KEY",
+      "reference": {
+        "success": true,
+        "message": "MCP tool parity executed",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "hi"
+            }
+          ]
+        }
+      },
+      "port": {
+        "result": {
+          "content": [
+            {
+              "text": "hi",
+              "type": "text"
+            }
+          ]
+        },
+        "success": true
+      }
+    },
+    {
+      "id": "S-RESOURCE",
+      "reference": {
+        "success": true,
+        "message": "MCP tool parity executed",
+        "result": {
+          "content": [
+            {
+              "type": "resource",
+              "uri": "file:///a",
+              "text": "nested"
+            }
+          ]
+        }
+      },
+      "port": {
+        "result": {
+          "content": [
+            {
+              "text": "nested",
+              "type": "resource",
+              "uri": "file:///a"
+            }
+          ]
+        },
+        "success": true
+      }
+    },
+    {
+      "id": "S-RESOURCE-LINK",
+      "reference": {
+        "success": true,
+        "message": "MCP tool parity executed",
+        "result": {
+          "content": [
+            {
+              "type": "resource_link",
+              "uri": "file:///a",
+              "name": "a"
+            }
+          ]
+        }
+      },
+      "port": {
+        "result": {
+          "content": [
+            {
+              "name": "a",
+              "type": "resource_link",
+              "uri": "file:///a"
+            }
+          ]
+        },
+        "success": true
+      }
+    },
+    {
+      "id": "S-STRUCTURED",
+      "reference": {
+        "success": true,
+        "message": "MCP tool parity executed",
+        "result": {
+          "a": 1
+        }
+      },
+      "port": {
+        "result": {
+          "a": 1
+        },
+        "success": true
+      }
+    },
+    {
+      "id": "S-STRUCTURED-NULL",
+      "reference": {
+        "success": true,
+        "message": "MCP tool parity executed",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "hi"
+            }
+          ]
+        }
+      },
+      "port": {
+        "result": {
+          "content": [
+            {
+              "text": "hi",
+              "type": "text"
+            }
+          ]
+        },
+        "success": true
+      }
+    },
+    {
+      "id": "S-TEXT",
+      "reference": {
+        "success": true,
+        "message": "MCP tool parity executed",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "hi"
+            }
+          ]
+        }
+      },
+      "port": {
+        "result": {
+          "content": [
+            {
+              "text": "hi",
+              "type": "text"
+            }
+          ]
+        },
+        "success": true
+      }
+    },
+    {
+      "id": "S-TEXT-NOTEXT",
+      "reference": {
+        "success": true,
+        "message": "MCP tool parity executed",
+        "result": {
+          "content": [
+            {
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "port": {
+        "result": {
+          "content": [
+            {
+              "text": null,
+              "type": "text"
+            }
+          ]
+        },
+        "success": true
+      }
+    }
+  ],
+  "provenance": {
+    "carrier": "/app/packages/twenty-server/dist/engine/metadata-modules/mcp-server/utils/from-call-tool-result-to-tool-output.util.js",
+    "carrier_md5": "cb44722516384dba8436531273c9f820",
+    "carrier_md5_matches_tracked_copy": true,
+    "port_slice_lines": 95,
+    "port_slice_from": "rust/crates/server/src/workflow/actions/mcp_client.rs",
+    "ref_capture_method": "node -e inside twenty-ref requiring dist/engine/metadata-modules/mcp-server/utils/from-call-tool-result-to-tool-output.util.js and calling fromCallToolResultToToolOutput once per fixture; read-only, the container was not written to"
+  }
+}
