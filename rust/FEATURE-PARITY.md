@@ -8007,3 +8007,22 @@ front-ui lane still keeps inside the generated `ui-parity-diff` region (`CC-4`, 
 `CC-8`, `CC-9`, `CC-11`, `CC-12`, `CC-13`). A state cell that holds prose counts as NEITHER open NOR
 closed, so those rows print and then vanish from the tally - they are the rows that made a tier look
 clean while it was not.
+
+### Verified: the merge-gate consumer fix, with a flip that bites (11:01Z)
+
+`rust/parity/frontui/merge-gate/flip.log` (folded in `68110502`, 87 lines) is the proof, not a claim:
+
+    BASE_RESULT  test result: ok. 20 passed; 0 failed
+    FLIP_A       record_merge::tests::an_unanswered_target_gates_as_unavailable_not_denied --- FAILED
+                 test result: FAILED. 19 passed; 1 failed      FLIP_A_FAILED=2
+    RESTORE      test result: ok. 20 passed; 0 failed
+
+So the pin `an_unanswered_target_gates_as_unavailable_not_denied` names exactly the distinction the
+`PR-MERGE-GATE` finding asked for - an UNANSWERED target must gate as unavailable, not as denied - and
+it bites when the behaviour is flipped. `record_merge.rs` grew by 200 lines for it, and the server side
+(the resolver answering one empty list for every target) is the meta-converge lane's half; the two land
+in one batch so the gate proves both together.
+
+Note the naming discipline this follows, and it is worth keeping: the pin's name says what the behaviour
+MUST be, not what the implementation does, and the flip script proves the pin is load-bearing instead of
+merely present.
