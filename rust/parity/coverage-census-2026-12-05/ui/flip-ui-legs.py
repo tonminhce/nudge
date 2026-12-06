@@ -69,8 +69,9 @@ def main():
     scope = root / f"{UI_REL}/node-scope-2026-12-06.json"
     welcome_ref = root / f"rust/parity/ui-tier/{TIER}/welcome-reference.json"
     welcome_port = root / f"rust/parity/ui-tier/{TIER}/welcome-nudge.json"
+    pstat = root / f"rust/parity/ui-tier/{TIER}/surface-status.json"
     pristine = {p: p.read_text(encoding="utf8") for p in
-                (ctrl_diff, prim_diff, scope, welcome_ref, welcome_port)}
+                (ctrl_diff, prim_diff, pstat, scope, welcome_ref, welcome_port)}
     results = []
 
     def expect(label, row_id, want, contains=""):
@@ -122,6 +123,11 @@ def main():
     patch(welcome_ref, lambda d: d["capture"]["fingerprint"].update(bodyNodeCount=36, headNodeCount=41))
     patch(welcome_port, lambda d: d["capture"]["fingerprint"].update(bodyNodeCount=36, headNodeCount=41))
     expect("body census equal", "UI-18", "CLOSED", "stamps the body-scoped census")
+
+    # 5b. the wait stamp is consumed and not merely written: a status that reports a failed readiness poll and
+    #     a different applied settle has to change what the evidence row says.
+    patch(pstat, lambda d: d["objects"]["sides"]["nudge"].update(ready="TIMEOUT", settleMs=1500))
+    expect("wait stamp consumed", "UI-26", "OPEN-EVIDENCE", "TIMEOUT x1")
 
     # 6. the fingerprint pin: each half of the new field must be required.
     harness = root / "rust/tools/ui-parity-harness.mjs"
