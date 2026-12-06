@@ -7893,3 +7893,25 @@ Remaining grammar violations, ten, all in other lanes' files: seven COLUMN-WIDTH
 `coverage-census-rows` (the census lane's own rows: `CC-18a` 7 columns, `CC-29` 9, `KS-1` 7, `MO-1` 7,
 `PR-1` 8, `KS-1g` 7, `KS-1h` 6 against a five-column header), and three prose state cells on `CC-11`,
 `CC-12`, `CC-13` in the front-ui copies of rows the census lane also files - one id, one owner.
+
+### The DTO leg exists but is not wired into the batch, and its expectations are stale
+
+`rust/tools/dto-field-parity-rootleg.py` (168 lines, the dto-field-parity lane's deliverable) replays two
+captured artifacts - `dto-port-live-metadata-2026-12-06.json` and
+`dto-reference-metadata-2026-12-06.json` - and fails when the replayed totals differ from its
+expectations, which default to `--expect-types 357/409` and `--expect-fields 3802/4562`. It is NOT
+invoked by `rust/tools/measure-batch-ledger.sh` (`grep` counts `dto-field-parity-rootleg` = 0), so today
+nothing re-checks the DTO plane in a batch and those numbers can go stale silently.
+
+Wiring it as it stands would red the next batch for the wrong reason: the published numbers are now
+`409/409` types and `4562/4562` fields, and the artifacts it replays predate the 42 edges, so a replay
+would still produce the pre-fold totals. The order is therefore: the lane re-captures both artifacts on
+the folded tree, sets the expectations to the totals its own fresh replay produces (so the leg is a
+regression check against the published numbers, not a hardcoded historical constant), and only then does
+the coordinator invoke it next to `check-ledger-grammar.py` in the measure script. A residual
+`chargedUnits` / `unpaired` count in that replay is the instrument for a root that still has no return
+type, and becomes a new open row with the root name and the missing edge's file:line.
+
+Also measured on this tree: the published `/metadata` plane is `477/477` operations, `569/569` arguments,
+`92/92` argument order, `4562/4562` DTO fields, `409/409` DTO types - 100% on every column - and
+`core /graphql` is 100% on every column. The published route-extra rows fell from 15 to 14.
