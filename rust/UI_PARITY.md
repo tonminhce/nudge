@@ -10569,6 +10569,47 @@ already has, or measure against its existing data, never write to it), runs the 
 both, and emits `permission-rls-<predicate>` rows with the returned row-id sets. Owner:
 coverage-census for the capture, coordinator for wiring a leg into the batch measurement (shared
 instrument, so its own batch).
+
+### PR-MERGE-GATE | OPEN — the port's `recordPermissions` resolver answers one empty list for every target
+
+Measured by the coverage-census lane (tip `f440c63f`) and verified as a product defect, not a
+measurement artefact:
+
+- The port's `/metadata` `recordPermissions` resolver answers ONE EMPTY LIST for EVERY target,
+  including a real seeded object/record pair. The reference answers one all-false entry per target
+  and refuses over-limit and non-UUID targets.
+- Because the resolver never resolves a target, the 100-target cap and the UUID coercions at
+  `rust/crates/server/src/query/entry/graphql.rs:4015-4031` NEVER RUN - that function has no caller
+  (`grep -rnw record_permissions rust/crates/server/src` finds only the definition, two helpers and
+  test bodies).
+- The only consumer, `rust/crates/front-app/src/record_merge.rs:234` then `:282`, therefore falls
+  through to `RecordAccessPermissions::default()` (`can_update=None`, `can_delete=None`), which fails
+  the merge gate at `rust/crates/front-app/src/record_merge.rs:208` for EVERY record. So record-merge
+  gating is dead through that path whatever the actor's grants are - a permission feature that reads
+  as "the user cannot merge" rather than as a missing answer.
+- Rows carrying it: `PR-2`, `PR-4`, `PR-8`, `PR-10`, `PR-12`, `PR-14`, `PR-24`, `PR-26` (metadata
+  plane, all OPEN).
+
+Ownership, because the defect spans three files with three owners: meta-converge owns the resolver
+and the caller wiring in `rust/crates/server/src/metadata/api/` and
+`rust/crates/server/src/query/entry/graphql.rs`; front-ui owns the consumer's merge gate in
+`rust/crates/front-app/src/record_merge.rs`. The coordinator asked for ONE owner per file, so the
+resolver side lands first and the consumer side follows it.
+
+### The tier's honest state after the census lane's instrument fix (tip `f440c63f`)
+
+The census emitter was folding a port `|core` frame against a METADATA-plane reference frame, which
+is why those legs ever read CLOSED; reference frames are now selected by plane. The tier therefore
+re-baselines as **rows 94, CLOSED 68, OPEN 13, OPEN-PLANE 2, CEILING 11** (was 76 / 7 / 9 / 2), with
+`tracked_absent=0` and the pass reopened for `PR-27`, `PR-31`, `PR-33` (`PR_LIVE_LEG_RC=1`). Nine of
+the eleven ceilings are the honest price of the read-only rule: those contract and nesting artifacts
+have no reference CORE half, so they cannot be closed without a reference token.
+
+And a RETRACTION that matters: `PR-25` was published as a port-side code regression. It is not - the
+reference core plane never served `recordPermissions` either (116 core query roots, no
+`recordPermissions`; the port's `/graphql` `__schema` now also answers 116). The plane move LANDED and
+matches the reference. The false claim sits in a pushed commit, so the retraction is a follow-up
+commit (`f440c63f`), not an edit.
 <!-- END GENERATED coordinator-rows -->
 
 The managed block is the batch U pre-merge snapshot (2026-12-03, artifact
