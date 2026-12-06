@@ -350,8 +350,9 @@ async function runScenario(name, scenario, options) {
         console.log(await session.evaluate(outlineScript));
         continue;
       }
+      const captureSettleMs = options.settleMs ?? 900;
       const capture = await captureSurface(session.tab, selectors, {
-        settleMs: options.settleMs ?? 900,
+        settleMs: captureSettleMs,
         svgChain: process.env.UI_PARITY_SVG_CHAIN === '1',
         textLen: process.env.UI_PARITY_TEXT_LEN === '1',
         origin: base,
@@ -364,6 +365,12 @@ async function runScenario(name, scenario, options) {
         postNavigationSettleMs: POST_NAVIGATION_SETTLE_MS,
         readyPollCeilingMs: READY_POLL_CEILING_MS,
         readyPollApplied: Boolean(scenario.ready),
+        captureSettleMs,
+        // A scenario-level settle used to be readable only in the source, so a run could not say which
+        // wait produced its page state. `null` means nothing was declared, not that a declaration was
+        // ignored.
+        declaredSettleMs: scenario.settleMs ?? null,
+        declaredSettleApplied: scenario.settleMs === undefined ? null : scenario.settleMs === captureSettleMs,
       };
       surfaces[surface] = capture;
       await saveCapture(capture, `${name}-${surface}`, options.directory);
