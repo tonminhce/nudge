@@ -59,8 +59,6 @@ const RECOVERY_NO_METHOD_MESSAGE: &str =
 const RECOVERY_ADMIN_TARGET_MESSAGE: &str =
     "Only a server administrator can manage recovery codes for a server administrator";
 const RECOVERY_CONFLICT_MESSAGE: &str = "A recovery code was issued concurrently for this member";
-const RECOVERY_ENROLLMENT_RESTRICTED_MESSAGE: &str =
-    "Enrollment after a recovery must use the authenticator issued with the recovery code";
 const METHOD_NOT_FOUND_MESSAGE: &str = "Two Factor Authentication Method not found.";
 const MALFORMED_METHOD_MESSAGE: &str = "Malformed Two Factor Authentication Method object";
 const METHOD_CHANGED_BEFORE_BACKUP_MESSAGE: &str =
@@ -92,13 +90,6 @@ pub struct RedemptionResult {
 
 pub struct OtpExchangeResult {
     pub tokens: IssuedTokenPair,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ProvisionInput {
-    pub login_token: String,
-    pub workspace_id: Uuid,
 }
 
 #[derive(Deserialize)]
@@ -532,55 +523,6 @@ async fn workspace_issuer(state: &AppState, workspace_id: Uuid) -> AuthResult<St
     let display_name = row.and_then(|(name,)| name);
 
     Ok(issuer_for_display_name(display_name.as_deref()))
-}
-
-async fn assert_enrollment_not_reserved_for_recovery(
-    state: &AppState,
-    user_id: Uuid,
-    workspace_id: Uuid,
-) -> AuthResult<()> {
-    let user_workspace = tokens::user_workspace_id(state, &user_id, &workspace_id).await;
-
-    let user_workspace_id = match user_workspace {
-        Ok(id) => id,
-        Err(_) => return Ok(()),
-    };
-
-    let verified: Option<(Uuid,)> = sqlx::query_as(
-        "SELECT id FROM core.\"twoFactorAuthenticationMethod\" \
-         WHERE \"userWorkspaceId\" = $1 AND status = 'VERIFIED' AND \"deletedAt\" IS NULL \
-         LIMIT 1",
-    )
-    .bind(user_workspace_id)
-    .fetch_optional(&state.core_pool)
-    .await?;
-
-    if verified.is_some() {
-        return Ok(());
-    }
-
-    let reserved: Option<(bool,)> = sqlx::query_as(
-        "SELECT EXISTS(SELECT 1 FROM core.\"appToken\" \
-         WHERE \"userId\" = $1 AND \"workspaceId\" = $2 \
-         AND type = 'TWO_FACTOR_AUTHENTICATION_RECOVERY_CODE' \
-         AND \"deletedAt\" IS NOT NULL AND \"revokedAt\" IS NULL \
-         AND \"createdAt\" >= (SELECT \"createdAt\" FROM core.\"userWorkspace\" WHERE id = $3))",
-    )
-    .bind(user_id)
-    .bind(workspace_id)
-    .bind(user_workspace_id)
-    .fetch_optional(&state.core_pool)
-    .await?;
-
-    if reserved.map(|(exists,)| exists).unwrap_or(false) {
-        return Err(AuthError::new(
-            403,
-            "RECOVERY_ENROLLMENT_RESTRICTED",
-            RECOVERY_ENROLLMENT_RESTRICTED_MESSAGE,
-        ));
-    }
-
-    Ok(())
 }
 
 async fn upsert_pending_method(
@@ -1536,58 +1478,6 @@ fn authenticated_user_id(context: &AuthContext) -> AuthResult<Uuid> {
         .ok_or_else(|| AuthError::unauthenticated("Token invalid."))
 }
 
-async fn provision(
-    State(state): State<AppState>,
-    Json(input): Json<ProvisionInput>,
-) -> AuthResult<Json<serde_json::Value>> {
-    let payload = state
-        .jwt
-        .verify_typed(&input.login_token, TokenType::Login)
-        .await?;
-
-    let auth_provider = payload
-        .get("authProvider")
-        .and_then(Value::as_str)
-        .unwrap_or_default();
-
-    if auth_provider == AuthProvider::Impersonation.as_str() {
-        return Err(AuthError::forbidden(IMPERSONATION_LOGIN_TOKEN_MESSAGE));
-    }
-
-    let token_workspace = payload
-        .get("workspaceId")
-        .and_then(Value::as_str)
-        .and_then(|raw| Uuid::parse_str(raw).ok());
-
-    if token_workspace != Some(input.workspace_id) {
-        return Err(AuthError::forbidden(WORKSPACE_MISMATCH_MESSAGE));
-    }
-
-    let email = payload
-        .get("sub")
-        .and_then(Value::as_str)
-        .ok_or_else(|| AuthError::unauthenticated("Token invalid."))?
-        .to_string();
-
-    let row: Option<(Uuid,)> =
-        sqlx::query_as("SELECT id FROM core.\"user\" WHERE email = $1 AND \"deletedAt\" IS NULL")
-            .bind(&email)
-            .fetch_optional(&state.core_pool)
-            .await?;
-
-    let user_id = row
-        .map(|(id,)| id)
-        .ok_or_else(|| AuthError::user_not_found("User not found"))?;
-
-    assert_enrollment_not_reserved_for_recovery(&state, user_id, input.workspace_id).await?;
-
-    let uri = initiate_provisioning(&state, user_id, &email, input.workspace_id).await?;
-
-    assert_enrollment_not_reserved_for_recovery(&state, user_id, input.workspace_id).await?;
-
-    Ok(Json(json!({ "uri": uri })))
-}
-
 async fn verify_method(
     State(state): State<AppState>,
     context: AuthContext,
@@ -1652,7 +1542,6 @@ async fn recovery_generate(
 
 pub fn router() -> Router<AppState> {
     Router::new()
-        .route("/auth/otp/provision", post(provision))
         .route("/auth/otp/verify", post(verify_method))
         .route("/auth/otp/backup-codes", post(backup_codes_generate))
         .route("/auth/otp/recovery/generate", post(recovery_generate))
@@ -2048,6 +1937,37 @@ mod tests {
         assert!(
             product.contains("pub async fn initiate_provisioning("),
             "the shared implementation the metadata carrier calls must survive the REST drop"
+        );
+    }
+
+    #[test]
+    fn the_login_token_provisioning_flow_is_routed_on_the_metadata_plane_only() {
+        let source = include_str!("two_factor.rs");
+        let product = source.split("#[cfg(test)]").next().expect("product region");
+        let start = product.find("pub fn router()").expect("router");
+        let router = &product[start..start + product[start..].find("\n}").expect("router end")];
+        let dispatcher = include_str!("../metadata/api/handlers.rs");
+
+        assert!(
+            !router.contains("/auth/otp/provision"),
+            "the REST provisioning route must stay dropped: metadata initiateOTPProvisioning carries \
+             the same flow (carrier-root-map-2026-12-06.md)"
+        );
+        assert!(
+            !product.contains("async fn provision("),
+            "the dropped route's handler must not be revived behind the carrier"
+        );
+        assert!(
+            !product.contains("struct ProvisionInput"),
+            "the dropped route's request shape must not outlive its transport"
+        );
+        assert!(
+            dispatcher.contains("\"initiateOTPProvisioning\" =>"),
+            "the provisioning root loses its dispatch arm while the REST route is gone"
+        );
+        assert!(
+            dispatcher.contains("async fn initiate_otp_provisioning_root("),
+            "the carrier root the REST route migrated onto must exist"
         );
     }
 }

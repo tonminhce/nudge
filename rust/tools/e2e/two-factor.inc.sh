@@ -48,7 +48,7 @@ check "2fa login token" 200 "$STATUS"
 TFA_LOGIN_TOKEN="$(md_login_token_for_workspace "$TFA_WORKSPACE")"
 check_value "  login token minted" "$([ -n "$TFA_LOGIN_TOKEN" ] && echo 1 || echo 0)"
 
-post /auth/otp/provision "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"workspaceId\":\"$TFA_WORKSPACE\"}"
+md_provision "$TFA_LOGIN_TOKEN"
 check "otp provision" 200 "$STATUS"
 TFA_URI="$(extract uri)"
 TFA_SECRET="$(printf '%s' "$TFA_URI" | sed -n 's/.*secret=\([A-Za-z2-7]*\).*/\1/p')"
@@ -56,7 +56,7 @@ check_value "  otpauth uri present" "$([ -n "$TFA_URI" ] && echo 1 || echo 0)"
 check_value "  uri carries totp params" "$(printf '%s' "$TFA_URI" | grep -c 'algorithm=SHA1&issuer=')"
 check_value "  secret extracted" "$([ ${#TFA_SECRET} -eq 16 ] && echo 1 || echo 0)"
 
-post /auth/otp/provision "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"workspaceId\":\"$TFA_WORKSPACE\"}"
+md_provision "$TFA_LOGIN_TOKEN"
 check "otp provision reuses pending secret" 200 "$STATUS"
 check_value "  same uri" "$([ "$(extract uri)" = "$TFA_URI" ] && echo 1 || echo 0)"
 

@@ -81,6 +81,7 @@ RECOVERY_TOKENS_QUERY='{"query":"mutation($loginToken: String!, $recoveryCode: S
 LOGIN_TOKEN_QUERY='{"query":"mutation($email: String!, $password: String!, $origin: String!) { getLoginTokenFromCredentials(email: $email, password: $password, origin: $origin) { loginToken { token expiresAt } } }","variables":{"email":"%s","password":"%s","origin":"%s"}}'
 RENEW_QUERY='{"query":"mutation($appToken: String!) { renewToken(appToken: $appToken) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } } }","variables":{"appToken":"%s"}}'
 SIGN_OUT_QUERY='{"query":"mutation($refreshToken: String) { signOut(refreshToken: $refreshToken) }","variables":{"refreshToken":"%s"}}'
+PROVISION_QUERY='{"query":"mutation($loginToken: String!, $origin: String!) { initiateOTPProvisioning(loginToken: $loginToken, origin: $origin) { uri } }","variables":{"loginToken":"%s","origin":"%s"}}'
 GET_ROLES_QUERY='{"query":"query { getRoles { id label } }"}'
 RESEND_INVITATION_QUERY='{"query":"mutation($appTokenId: String!) { resendWorkspaceInvitation(appTokenId: $appTokenId) { success errors result { id email roleId expiresAt } } }","variables":{"appTokenId":"%s"}}'
 RESET_LINK_QUERY='{"query":"mutation($email: String!) { emailPasswordResetLink(email: $email) { success } }","variables":{"email":"%s"}}'
@@ -143,6 +144,13 @@ md_sign_in() {
 
 md_exchange() {
   meta_post "$(printf "$EXCHANGE_QUERY" "$1" "${2:-$BASE}")"
+}
+
+# The metadata carrier of the dropped REST /auth/otp/provision route. The root takes the login token
+# and the origin, resolves the workspace from the token, and answers the same otpauth uri the REST
+# handler returned.
+md_provision() {
+  meta_post "$(printf "$PROVISION_QUERY" "$1" "${2:-$BASE}")"
 }
 
 # The metadata carrier of the dropped REST /auth/login-token route. The root resolves the workspace
