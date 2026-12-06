@@ -453,10 +453,10 @@ in the union of the two `__schema.types` walks.
 
 ## KS-1 — the hotkey tier has no instrument (2026-12-06, this pass)
 
-| KS-1 | OPEN | The tier now HAS an instrument, and it is not wired into the batch: `grep -icE 'hotkey\|shortcut' rust/tools/measure-batch-ledger.sh` → 0. The instrument scores 30 combos two-sided (reference bundle registry vs the port's three registration sources) and finds 17 combos the reference registers that the port binds nowhere, 10 bound but undocumented in the help modal, 2 fully closed, 1 port-only. | 31 unique combos across 99 registration sites in the shipped bundle | 8 `HotkeySpec::parse` sites + 3 raw `keydown` listener files + 8 documented help-modal rows | `rust/parity/coverage-census-2026-12-05/hotkeys/emit-hotkey-rows.py` (rows `KS-2`..`KS-31` below) | rows: 30 |
+| KS-1 | CLOSED | The tier has an instrument and the batch runs it: the row-family legs sit in `rust/tools/measure-batch-ledger.sh` BEFORE the build leg (`ROW_FAMILIES_ONLY=1` runs them with no binary, port or database), and `rust/tools/batch/publish.sh` aborts a publish when `KS_LEG_RC` is absent from the measure log. The grep this row cited now reads `grep -icE 'hotkey\|shortcut' rust/tools/measure-batch-ledger.sh` → 4. Measured on this tree (`LOG=/tmp/wire/legs-run5.log`): `KS_LEG_RC=0`, `KS_MOVEMENT closed_to_open=0 open_to_closed=0 untracked_new=0 tracked_absent=0 tracked_rows=30 measured_rows=30`, `KS_BLOCK_UNCHANGED=1 rows=30`. The instrument scores 30 combos two-sided (reference bundle registry vs the port's three registration sources) and finds 17 combos the reference registers that the port binds nowhere, 10 bound but undocumented in the help modal, 2 fully closed, 1 port-only. | 31 unique combos across 99 registration sites in the shipped bundle | 8 `HotkeySpec::parse` sites + 3 raw `keydown` listener files + 8 documented help-modal rows | `rust/parity/coverage-census-2026-12-05/hotkeys/emit-hotkey-rows.py` (rows `KS-2`..`KS-31` below) | rows: 30 |
 
-| MO-1 | OPEN | The motion tier now HAS a scored instrument, and the batch does not run it: `grep -icE 'motion\|anim' rust/tools/measure-batch-ledger.sh` → 0, so a transition regression cannot fail a gate. The instrument scores 13 rows from the two tracked captures (reference 6 surfaces / port 7 / 6 shared) and is `--check`-runnable with no server, token or database | 6 surfaces captured | 7 surfaces captured (`/objects/people:tooltip` is port-only, so it is `CEILING` not a divergence) | `rust/parity/coverage-census-2026-12-05/motion/emit-motion-rows.py` (rows `MO-2`..`MO-14` below) | rows: 13 |
-| PR-1 | OPEN | The row-level-permission tier has SHAPES pinned but no behavioural leg: nothing in the differ scores what a permission rule DOES. The instrument now turns the six tracked `legs-record-permissions-*.txt` captures into 61 scored rows, each keyed by the frame signature `(http status, resolved row count, error codes, error count)` **per plane**, and refuses `--live` while a canonical leg is running | 6 leg files, reference plane answers | port answers on BOTH the metadata and the core plane (scoring one plane is how `empty-entry` read CLOSED while the plane the root is moving to answers something else) | `rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py` (rows `PR-2`..`PR-62` below) | rows: 61 |
+| MO-1 | CLOSED | The motion instrument is scored AND wired: the leg runs before the build, and `publish.sh` aborts when `MO_LEG_RC` is missing. The grep this row cited now reads `grep -icE 'motion\|anim' rust/tools/measure-batch-ledger.sh` → 4. Measured on this tree: `MO_LEG_RC=0`, `MO_MOVEMENT … tracked_rows=13 measured_rows=13`, `MO_BLOCK_UNCHANGED=1 rows=13`, `MO_XCHECK tracked_table=AGREES tracked=('6', '7', '6')`. A transition regression can fail a gate from the next batch onward. The instrument scores 13 rows from the two tracked captures (reference 6 surfaces / port 7 / 6 shared) and is `--check`-runnable with no server, token or database | 6 surfaces captured | 7 surfaces captured (`/objects/people:tooltip` is port-only, so it is `CEILING` not a divergence) | `rust/parity/coverage-census-2026-12-05/motion/emit-motion-rows.py` (rows `MO-2`..`MO-14` below) | rows: 13 |
+| PR-1 | OPEN | The row-level-permission tier still has SHAPES pinned but no behavioural leg in the differ: nothing in `api-surface-diff.py` scores what a permission rule DOES. What changed is the scoring half - `emit-permission-rows.py` is now a batch leg (`PR_LEG_RC=0`, `PR_BLOCK_UNCHANGED=1 rows=61`, `grep -icE 'permission|row-level' measure-batch-ledger.sh` → 4), so the 61 frame-signature rows are re-measured every batch instead of being a paste. The instrument now turns the six tracked `legs-record-permissions-*.txt` captures into 61 scored rows, each keyed by the frame signature `(http status, resolved row count, error codes, error count)` **per plane**, and refuses `--live` while a canonical leg is running | 6 leg files, reference plane answers | port answers on BOTH the metadata and the core plane (scoring one plane is how `empty-entry` read CLOSED while the plane the root is moving to answers something else) | `rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py` (rows `PR-2`..`PR-62` below) | rows: 61 |
 
 Coordinator filed this tier at `766244e0` (inside the `coordinator-rows` block of
 `rust/UI_PARITY.md`) — 0 rows across every `BEGIN GENERATED`/`END GENERATED` region
@@ -889,9 +889,9 @@ Produced by `hotkeys/emit-hotkey-rows.py` (offline: reads the tracked reference 
 port's three registration sources; `--json` writes `hotkeys/ks-rows.json`). Ids come from the tracked map
 `hotkeys/hotkey-row-ids.json`, so a row keeps its number across batches and a diff shows real movement.
 
-| id | state | divergence | reference | port | file:line | rows |
-| --- | --- | --- | --- | --- | --- | --- |
-
+| id | state | verdict | reference combo | port bind | help modal |
+| --- | --- | --- | --- | --- | --- |
+<!-- BEGIN census-ks-rows -->
 | KS-2 | OPEN | reference registers it, the port binds nothing | reference combo `/` | port bind (none) | help modal: (not listed) |
 | KS-3 | OPEN | reference registers it, the port binds nothing | reference combo `@` | port bind (none) | help modal: (not listed) |
 | KS-4 | OPEN-DOC | bound in code but the help modal does not list it | reference combo `arrowdown` | port bind rust/crates/front-app/src/record_index.rs:3711 | help modal: (not listed) |
@@ -922,6 +922,7 @@ port's three registration sources; `--json` writes `hotkeys/ks-rows.json`). Ids 
 | KS-29 | OPEN-DOC | bound in code but the help modal does not list it | reference combo `shift+x` | port bind rust/crates/front-app/src/record_index.rs:3707, rust/crates/front-app/src/record_views.rs:1037 | help modal: (not listed) |
 | KS-30 | OPEN | reference registers it, the port binds nothing | reference combo `tab` | port bind (none) | help modal: (not listed) |
 | KS-31 | CLOSED | bound and documented | reference combo `x` | port bind rust/crates/front-app/src/record_index.rs:3706, rust/crates/front-app/src/record_views.rs:1036 | help modal: Select row |
+<!-- END census-ks-rows -->
 
 KS_TALLY combos=30 CLOSED=2 OPEN=17 OPEN-DOC=10 OPEN-PORT=1 raw_listener_files=3 ref_registry_combos=29
 KS_IDS map=created new=30 path=rust/parity/coverage-census-2026-12-05/hotkeys/hotkey-row-ids.json
@@ -934,8 +935,29 @@ the day it is spliced tells the batch nothing. Measured on this tree: `--check` 
 `KS_MOVEMENT closed_to_open=0 open_to_closed=0 untracked_new=0 tracked_absent=0 tracked_rows=30
 measured_rows=30`, and the leg bites — with one ledger row (`KS-2`) rewritten to `CLOSED` in a scratch copy,
 the instrument returns rc 1 naming `KS_REGRESSION KS-2: ledger CLOSED -> measured OPEN`. Same proof run for
-`MO-3` and `PR-10`. `--check` never enters the decision: it only suppresses writing the id map. Wire it from
-`measure-batch-ledger.sh` next to the api-surface legs.
+`MO-3` and `PR-10`. `--check` never enters the decision: it only suppresses writing the id map.
+
+**Wired into the batch instrument.** `rust/tools/measure-batch-ledger.sh` runs all three emitters before the
+build leg, so a batch still gets them when the build is skipped, and `ROW_FAMILIES_ONLY=1` runs nothing but
+these three legs - no binary, no port, no database. Each leg stamps `<FAM>_LEG_RC` plus its own
+`<FAM>_MOVEMENT`/`_TALLY`/`_REGRESSION` lines and then refreshes its own marker-delimited region in this file,
+so a published row is the row the code produces now rather than a paste from an earlier pass. `ROW_FAMILY_LEGS=3
+ROW_FAMILY_REGRESSION=<n> ROW_FAMILY_UNJUDGED=<m>` are the summary stamps: a `1` is a code verdict, an
+`UNJUDGED` counts the rc-2 legs and is an environment event only. The region write is refused (and stamped
+`<FAM>_BLOCK_UNMARKED` / `<FAM>_BLOCK_EMPTY`) unless the file holds exactly one whole-line BEGIN/END pair for
+that family and the emitter actually printed rows - rule 3, and a guard against a silently renamed id prefix
+deleting every published row for the family. Measured on this tree with the tracked ledger:
+`KS_LEG_RC=0 KS_BLOCK_UNCHANGED=1 rows=30`, `MO_LEG_RC=0 MO_BLOCK_UNCHANGED=1 rows=13`,
+`PR_LEG_RC=0 PR_BLOCK_UNCHANGED=1 rows=61`, `ROW_FAMILY_REGRESSION=0 ROW_FAMILY_UNJUDGED=0` - the emitters
+reproduce the published rows byte-for-byte, so the wiring adds no open rows; it only makes drift visible. Those
+three regions between the `census-ks-rows` / `census-mo-rows` / `census-pr-rows` markers are now
+instrument-owned: hand-edits inside them are overwritten by the next batch run, so prose goes outside. Those
+markers deliberately omit the word `GENERATED`: `fold.sh` splices this whole file into the
+`GENERATED coverage-census-rows` span of `rust/UI_PARITY.md`, and a whole-span reader closes a block at the
+first `END GENERATED` line it meets. Measured with the word present - the published census block reported
+`lines=893 STATE_ROWS=50` and counted `census-ks-rows`/`census-mo-rows`/`census-pr-rows` as sibling blocks, so
+the fold looked like it had deleted 104 rows. With the plain `<!-- BEGIN census-ks-rows -->` form the block
+reads whole and the nested comments are inert.
 
 ---
 
@@ -947,9 +969,9 @@ captures belong to the front-ui lane and are never rewritten here. Rows are pair
 same rule the existing `motion-diff.py` uses, and the script cross-checks its surface census against the
 tracked `motion-parity-diff.md` (`MO_XCHECK`, which reads AGREES: ref 6, port 7, shared 6).
 
-| id | state | divergence | reference | port | file:line | rows |
-| --- | --- | --- | --- | --- | --- | --- |
-
+| id | state | divergence | reference | port | anchor |
+| --- | --- | --- | --- | --- | --- |
+<!-- BEGIN census-mo-rows -->
 | MO-2 | OPEN-TAG | 7 animated node(s) change element kind: Company: ref div vs port button; Created by: ref div vs port button ... | reference 23 labels (23 nodes) | port 48 labels (51 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
 | MO-3 | OPEN | 7 animated label(s) the reference has and the port does not: Command Menu, M My Workspace Home Settings, Opened People, icon.s19ruk3m ... | reference 23 labels (23 nodes) | port 48 labels (51 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
 | MO-4 | OPEN-TAG | 7 animated node(s) change element kind: Company: ref div vs port button; Created by: ref div vs port button ... | reference 31 labels (31 nodes) | port 48 labels (51 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
@@ -963,6 +985,7 @@ tracked `motion-parity-diff.md` (`MO_XCHECK`, which reads AGREES: ref 6, port 7,
 | MO-12 | OPEN | 8 animated label(s) the reference has and the port does not: Community Documentation Logo, General Data model Layout Me, Logs, M My Workspace Home Settings ... | reference 12 labels (12 nodes) | port 19 labels (19 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
 | MO-13 | CLOSED | 3 shared labels x 11 props equal and no animated-label loss; fingerprints unique within each side | reference 3 labels (3 nodes) | port 3 labels (3 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
 | MO-14 | CEILING | token literals differ in format only (`.15` vs `0.15`) - same seconds, different source; the differ calls these cosmetic and they are not scored as parity | reference .15 / .3 / .075 | port 0.15 / 0.3 / 0.075 | crates/front-app/assets/drawer-tabs.css:213 |
+<!-- END census-mo-rows -->
 
 MO_TALLY rows=13 CLOSED=1 OPEN=5 OPEN-TAG=4 OPEN-COUNT=1 CEILING=2 surfaces_ref=6 surfaces_port=7 shared=6
 MO_XCHECK tracked_table=AGREES tracked=('6', '7', '6')
@@ -988,9 +1011,9 @@ tracked map `permissions/permission-row-ids.json`. `--live` adds the role-surfac
 port and REFUSES to run while a canonical leg is live (`PR_LIVE=REFUSED`), because that mode needs
 `nudge_ui_parity`.
 
-| id | state | divergence | reference | port | file:line | rows |
-| --- | --- | --- | --- | --- | --- | --- |
-
+| id | state | divergence | reference | port | anchor |
+| --- | --- | --- | --- | --- | --- |
+<!-- BEGIN census-pr-rows -->
 | PR-2 | OPEN-PLANE | leg=at-limit-100: the port's METADATA plane answers {'status': '200', 'rows': 0, 'codes': [], 'errors': 0} where the reference answers {'status': '200', 'rows': 2, 'codes': [], 'errors': 0} - the other plane agrees, so this is the stub-root plane split, not a behaviour gap | reference {'status': '200', 'rows': 2, 'codes': [], 'errors': 0} | port {'status': '200', 'rows': 0, 'codes': [], 'errors': 0} | rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:13 |
 | PR-3 | CLOSED | leg=at-limit-100: the port's CORE plane reproduces the reference frame (200, rows=2, codes=none) | reference {'status': '200', 'rows': 2, 'codes': [], 'errors': 0} | port {'status': '200', 'rows': 2, 'codes': [], 'errors': 0} | rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:20 |
 | PR-4 | OPEN-PLANE | leg=duplicate-target: the port's METADATA plane answers {'status': '200', 'rows': 0, 'codes': [], 'errors': 0} where the reference answers {'status': '200', 'rows': 1, 'codes': [], 'errors': 0} - the other plane agrees, so this is the stub-root plane split, not a behaviour gap | reference {'status': '200', 'rows': 1, 'codes': [], 'errors': 0} | port {'status': '200', 'rows': 0, 'codes': [], 'errors': 0} | rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:8 |
@@ -1052,6 +1075,7 @@ port and REFUSES to run while a canonical leg is live (`PR_LIVE=REFUSED`), becau
 | PR-60 | CLOSED | `workspaceApplicationConnectedMemberCounts`: declared on the SAME plane (metadata) by both sides | reference declared on metadata | port declared on metadata | rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port) |
 | PR-61 | CEILING | legs-record-permissions-dto.txt: 4 reference DTO/typeref shapes declared (RecordPermissionsObjectDTO absent on the reference), reference-only capture - the same __type legs have never been taken on the port, so nothing here scores parity yet | reference RecordPermissionsResult, RecordPermissionsDTO, RecordPermissionsObjectDTO, RecordTargetInput | port — | rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-dto.txt |
 | PR-62 | CEILING | legs-record-permissions-typerefs.txt: 3 reference DTO/typeref shapes declared, reference-only capture - the same __type legs have never been taken on the port, so nothing here scores parity yet | reference RecordPermissionsResult, RecordPermissionsDTO, RecordTargetInput | port — | rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-typerefs.txt |
+<!-- END census-pr-rows -->
 
 PR_TALLY rows=61 CLOSED=36 OPEN=6 OPEN-PLANE=10 CEILING=9 leg_files=6 live=0
 PR_IDS new=0 persisted=False path=rust/parity/coverage-census-2026-12-05/permissions/permission-row-ids.json

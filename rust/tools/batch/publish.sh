@@ -40,6 +40,34 @@ grep -E '^(BUILD_RC|BIN_FRESH|SEED_RC|MEASURE_RC|ENV_APP_SECRET)=' "$MEASURE_LOG
 grep -q '^MEASURE_RC=0' "$MEASURE_LOG" || { echo "ABORT: MEASURE_RC is not 0 — keeping the logs, publishing nothing"; exit 1; }
 grep -q '^BIN_FRESH=1' "$MEASURE_LOG" || { echo "ABORT: BIN_FRESH is not 1 — a stale binary is not a code verdict"; exit 1; }
 
+# The three row-family legs (KS hotkeys, MO motion, PR row-level permissions) are measured from tracked source
+# and tracked captures, so they cost no build time and their verdict is not an environment reading: a leg whose
+# rc is 1 names a row the published ledger scores CLOSED that the code now measures OPEN. That is a code verdict
+# and it blocks the publish. An rc-2 leg (the ledger was unreadable) is an environment event: it warns, it does
+# not starve the batch. A refused region write (no single marker pair, or the emitter printed no rows) is a
+# ledger-grammar defect in this batch's own tooling, so it also warns rather than aborting - the published rows
+# simply stay as they were, which is stale but not wrong.
+echo "== row-family legs =="
+grep -E '^(KS|MO|PR)_(LEG_RC|LEG_ABSENT|MOVEMENT|VERDICT|REGRESSION|ROW_NO_LONGER_EMITTED|BLOCK_)' "$MEASURE_LOG" || echo "ROW_FAMILY_STAMPS=0 - the instrument did not run the legs, so this batch has no UI/engine reading"
+rf_line=$(grep -m1 '^ROW_FAMILY_LEGS=' "$MEASURE_LOG" || true)
+rf_reg=$(printf '%s' "$rf_line" | sed -nE 's/.*ROW_FAMILY_REGRESSION=([0-9]+).*/\1/p')
+rf_unj=$(printf '%s' "$rf_line" | sed -nE 's/.*ROW_FAMILY_UNJUDGED=([0-9]+).*/\1/p')
+if [ "${rf_reg:-}" != "0" ]; then
+  echo "ABORT: ROW_FAMILY_REGRESSION=${rf_reg:-unread} - a CLOSED row reads open in this measurement (row names above). Publishing nothing."
+  exit 1
+fi
+[ "${rf_unj:-0}" = 0 ] || echo "WARN: ROW_FAMILY_UNJUDGED=$rf_unj - that leg could not judge; not a code verdict, and its tier is unmeasured in this batch"
+# The legs run before the build and need no binary, port or database, so a measure that produced no
+# `<FAM>_LEG_RC` at all did not run them - the wiring was removed, not skipped. Absence is the only reading
+# that the ledger's three umbrella rows (KS-1, MO-1, PR-1) depend on, so it has to be decisive here.
+for fam in KS MO PR; do
+  grep -q "^${fam}_LEG_RC=" "$MEASURE_LOG" || { echo "ABORT: ${fam}_LEG_RC is absent - the row-family wiring is gone from measure-batch-ledger.sh, so KS-1/MO-1/PR-1 are unmeasured. Publishing nothing."; exit 1; }
+done
+grep -E '^(KS|MO|PR)_BLOCK_(UNMARKED|EMPTY|LEDGER_MISSING)=1' "$MEASURE_LOG" && \
+  echo "WARN: a row-family region was not written (marker pair or empty emitter output) - the published rows for that family are a paste, not a measurement"
+rf_unwritten=$(grep -cE '^(KS|MO|PR)_BLOCK_(UNMARKED|EMPTY|LEDGER_MISSING)=1' "$MEASURE_LOG")
+echo "ROW_FAMILY_VERDICT=regression=${rf_reg:-unread} unjudged=${rf_unj:-unread} unwritten_regions=$rf_unwritten"
+
 mkdir -p "rust/parity/batch-$LOWER"
 cp "$MEASURE_LOG" "rust/parity/batch-$LOWER/measure-ledger-$LOWER.log"
 

@@ -10,6 +10,11 @@
 # The generated ledger block lands in rust/parity/backend/api-surface-diff-$RUN_LABEL-ui-parity-block.md
 # and is spliced into rust/UI_PARITY.md by hand; a run never rewrites the shared copy unless
 # SYNC_UI_PARITY=1 is set while no other lane is editing it.
+#
+# Besides the API plane, this runner is also what keeps the three UI/engine row families honest: KS (hotkeys),
+# MO (motion) and PR (row-level permissions) are re-measured from tracked source on every run, and each leg
+# refreshes its own marker-delimited region in the census ledger source (see the row-family section below).
+# `ROW_FAMILIES_ONLY=1` runs those legs and nothing else - no build, no port, no database.
 set -u
 
 WORKTREE=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
@@ -42,6 +47,117 @@ for tool in cargo curl python3 lsof; do
 done
 [ -r "$ENV_FILE" ] || { say "ENV_FILE_MISSING=$ENV_FILE"; exit 3; }
 [ -d "$DIST" ] || say "DIST_MISSING=$DIST (the REST leg needs the app-shell dist)"
+
+# ---------------------------------------------------------------------------
+# Row-family legs: KS (hotkeys), MO (motion), PR (row-level permissions).
+#
+# These three tiers are scored from TRACKED SOURCE and TRACKED CAPTURES, so they need no binary, no token and
+# no database - they run before the build so a batch still gets them when the build leg is skipped, and
+# ROW_FAMILIES_ONLY=1 runs nothing else. Each emitter prints its ledger rows on stdout and the
+# `<P>_MOVEMENT` comparison on stderr, and returns the shared exit rule from
+# rust/parity/coverage-census-2026-12-05/parity_row_contract.py: 0 = nothing moved against the published rows,
+# 1 = a row the ledger scores CLOSED is open in this measurement (a CODE verdict), 2 = the leg could not judge
+# (an ENVIRONMENT event - never a code red, per the batch rules), 3 = improvement (only with
+# --strict-improvement, which a batch does not pass).
+#
+# A leg also refreshes its own region inside the ledger source, between whole-line marker pairs named
+# `census-<slug>-rows`, so the rows a batch publishes are the rows the code produces NOW rather than a paste
+# from an earlier pass. The write is refused unless the region holds exactly one BEGIN and one END whole line
+# (batch rule 3), and the emitter reads the ledger BEFORE the region is rewritten, so `*_LEG_RC` always judges
+# the published states, not the ones this run is about to print.
+ROW_DIR=rust/parity/coverage-census-2026-12-05
+ROW_LEDGER=${ROW_FAMILY_LEDGER:-$ROW_DIR/ledger-rows.md}
+# The override is usually an absolute /tmp path (a scratch copy, to exercise the failure branches), so joining
+# it onto $WORKTREE blindly produces a doubled path that reads as "no such file".
+case "$ROW_LEDGER" in
+  /*) ROW_LEDGER_PATH=$ROW_LEDGER ;;
+  *) ROW_LEDGER_PATH=$WORKTREE/$ROW_LEDGER ;;
+esac
+ROW_WRITE=${ROW_FAMILIES_WRITE:-1}
+regression_legs=0
+unjudged_legs=0
+for spec in "KS:hotkeys:emit-hotkey-rows.py" "MO:motion:emit-motion-rows.py" "PR:permissions:emit-permission-rows.py"; do
+  fam=${spec%%:*}                      # the ledger id prefix and the marker slug owner: KS, MO, PR
+  rest=${spec#*:}
+  dir=${rest%%:*}                      # the tier directory: hotkeys, motion, permissions
+  script=${rest#*:}
+  slug=$(printf '%s' "$fam" | tr 'A-Z' 'a-z')
+  [ -r "$WORKTREE/$ROW_DIR/$dir/$script" ] || { say "${fam}_LEG_ABSENT=$ROW_DIR/$dir/$script"; unjudged_legs=$((unjudged_legs + 1)); continue; }
+  rows_out=$(mktemp)
+  leg_err=$(mktemp)
+  # ROW_FAMILY_LEDGER is an author knob, and it redirects BOTH halves - the judgement the emitter makes and
+  # the region the rows are written into - so a scratch copy can exercise the failure branches without a batch
+  # ever having to lie about which ledger it measured.
+  if [ -n "${ROW_FAMILY_LEDGER:-}" ]; then
+    ( cd "$WORKTREE" && python3 "$ROW_DIR/$dir/$script" --json "$ROW_DIR/$dir/$slug-rows.json" \
+        --ledger "$ROW_LEDGER_PATH" ) >"$rows_out" 2>"$leg_err"
+  else
+    ( cd "$WORKTREE" && python3 "$ROW_DIR/$dir/$script" --json "$ROW_DIR/$dir/$slug-rows.json" ) \
+      >"$rows_out" 2>"$leg_err"
+  fi
+  leg_rc=$?
+  grep -hE "^${fam}_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED)" "$rows_out" "$leg_err" >>"$LOG"
+  say "${fam}_LEG_RC=$leg_rc"
+  case "$leg_rc" in
+    0) : ;;
+    1) regression_legs=$((regression_legs + 1)); say "${fam}_VERDICT=a row the published ledger scores CLOSED reads open in this measurement" ;;
+    2) unjudged_legs=$((unjudged_legs + 1)); say "${fam}_VERDICT=could not judge (environment event, not a code verdict)" ;;
+    *) unjudged_legs=$((unjudged_legs + 1)); say "${fam}_VERDICT=unexpected rc, treated as not-judged" ;;
+  esac
+  if [ "$ROW_WRITE" = 1 ]; then
+    python3 - "$fam" "$slug" "$ROW_LEDGER_PATH" "$rows_out" <<'PY' >>"$LOG" 2>&1
+import os
+import re
+import sys
+
+fam, slug, ledger, rows_file = sys.argv[1:5]
+# NOT "BEGIN GENERATED ...": fold.sh splices this whole file into the `GENERATED coverage-census-rows` span of
+# rust/UI_PARITY.md, and a whole-span reader ends a block at the first `END GENERATED` line it meets. With the
+# word here, the published block was measured at STATE_ROWS=50 - the 104 KS/MO/PR rows were dropped from the
+# census tally and counted as their own blocks. These regions are ledger-source anchors, not generated blocks.
+BEGIN = "<!-- BEGIN census-%s-rows -->" % slug
+END = "<!-- END census-%s-rows -->" % slug
+if not os.path.exists(ledger):
+    print("%s_BLOCK_LEDGER_MISSING=1 path=%s" % (fam, ledger))
+    sys.exit(0)
+text = open(ledger, encoding="utf8").read()
+begins = len(re.findall(r"^%s$" % re.escape(BEGIN), text, re.M))
+ends = len(re.findall(r"^%s$" % re.escape(END), text, re.M))
+rows = [l.rstrip("\n") for l in open(rows_file, encoding="utf8") if l.startswith("| %s-" % fam)]
+if begins != 1 or ends != 1:
+    print("%s_BLOCK_UNMARKED=1 pairs=%d/%d rows_not_written=%d" % (fam, begins, ends, len(rows)))
+    print("%s_BLOCK_NOTE=the ledger source has no single marker pair for this family, so the batch refuses to "
+          "write it rather than splice beside a partial marker (rule 3)" % fam)
+    sys.exit(0)
+if not rows:
+    # An emitter that exits 0 without printing its rows (a renamed prefix, a crashed helper) would otherwise
+    # "successfully" delete every published row for this family.
+    print("%s_BLOCK_EMPTY=1 the emitter printed no | %s- rows, so the region is left untouched" % (fam, fam))
+    sys.exit(0)
+i = text.index(BEGIN)
+j = text.index(END) + len(END)
+current = text[i:j].splitlines()[1:-1]
+if current == rows:
+    print("%s_BLOCK_UNCHANGED=1 rows=%d" % (fam, len(rows)))
+    sys.exit(0)
+new = BEGIN + "\n" + "\n".join(rows) + "\n" + END
+open(ledger, "w", encoding="utf8").write(text[:i].rstrip("\n") + "\n" + new + "\n" + text[j:].lstrip("\n"))
+print("%s_BLOCK_WRITTEN=1 rows_before=%d rows_now=%d" % (fam, len(current), len(rows)))
+PY
+    say "${fam}_BLOCK_STEP_RC=$?"
+  else
+    say "${fam}_BLOCK_WRITE_SKIPPED=1 ROW_FAMILIES_WRITE=$ROW_WRITE"
+  fi
+  rm -f "$rows_out" "$leg_err"
+done
+say "ROW_FAMILY_LEGS=3 ROW_FAMILY_REGRESSION=$regression_legs ROW_FAMILY_UNJUDGED=$unjudged_legs"
+say "ROW_FAMILY_LEDGER=$ROW_LEDGER_PATH"
+
+if [ "${ROW_FAMILIES_ONLY:-0}" = 1 ]; then
+  say "ROW_FAMILIES_ONLY=1 - no build, no seed, no measure: the three legs above need no binary, port or database"
+  say "END=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  exit 0
+fi
 
 if [ "${SKIP_BUILD:-0}" = 1 ]; then
   say "BUILD_SKIPPED=1"
