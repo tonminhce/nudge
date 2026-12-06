@@ -172,18 +172,30 @@ for spec in "KS:hotkeys:emit-hotkey-rows.py" "MO:motion:emit-motion-rows.py" "PR
   [ -r "$WORKTREE/$ROW_DIR/$dir/$script" ] || { say "${fam}_LEG_ABSENT=$ROW_DIR/$dir/$script"; unjudged_legs=$((unjudged_legs + 1)); continue; }
   rows_out=$(mktemp)
   leg_err=$(mktemp)
+  # The tracked `<slug>-rows.json` is what the batch publishes, so each leg writes its own. PR is the
+  # exception: the tracked file holds the published LIVE reading, and an offline pass scores 22 of those
+  # rows CEILING that a booted port answers CLOSED (measured: CLOSED=37 CEILING=42 against the live 68/11).
+  # Measured the old way too - this leg used to write that path offline and silently replace the live
+  # artifact - so PR judges from a scratch copy and the published file stays the live reading until the
+  # in-window `--live` pass refreshes it.
+  if [ "$fam" = PR ]; then rows_json=$(mktemp); else rows_json="$ROW_DIR/$dir/$slug-rows.json"; fi
   # ROW_FAMILY_LEDGER is an author knob, and it redirects BOTH halves - the judgement the emitter makes and
   # the region the rows are written into - so a scratch copy can exercise the failure branches without a batch
   # ever having to lie about which ledger it measured.
   if [ -n "${ROW_FAMILY_LEDGER:-}" ]; then
-    ( cd "$WORKTREE" && python3 "$ROW_DIR/$dir/$script" --json "$ROW_DIR/$dir/$slug-rows.json" \
+    ( cd "$WORKTREE" && python3 "$ROW_DIR/$dir/$script" --json "$rows_json" \
         --ledger "$ROW_LEDGER_PATH" ) >"$rows_out" 2>"$leg_err"
   else
-    ( cd "$WORKTREE" && python3 "$ROW_DIR/$dir/$script" --json "$ROW_DIR/$dir/$slug-rows.json" ) \
-      >"$rows_out" 2>"$leg_err"
+    ( cd "$WORKTREE" && python3 "$ROW_DIR/$dir/$script" --json "$rows_json" ) >"$rows_out" 2>"$leg_err"
   fi
   leg_rc=$?
-  grep -hE "^${fam}_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED|RLS|FIELD)" "$rows_out" "$leg_err" >>"$LOG"
+  if [ "$fam" = PR ]; then
+    if [ -e "$ROW_DIR/$dir/$slug-rows.json" ]; then untouched=1; else untouched=0; fi
+    say "PR_JSON_TARGET=scratch published_artifact_present=$untouched"
+  fi
+  # MO_PAIR/PR_PAIR name which capture pairs actually contributed rows this run: without them the log shows
+  # the tier total only, and a pair that silently disappeared from disk would read as "the tier got shorter".
+  grep -hE "^${fam}_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED|RLS|FIELD|PAIR|LEG_BROKEN)" "$rows_out" "$leg_err" >>"$LOG"
   say "${fam}_LEG_RC=$leg_rc"
   case "$leg_rc" in
     0) : ;;
@@ -202,6 +214,10 @@ for spec in "KS:hotkeys:emit-hotkey-rows.py" "MO:motion:emit-motion-rows.py" "PR
     write_region "$fam" "$slug" "$rows_out"
   fi
   rm -f "$rows_out" "$leg_err"
+  # Only the scratch copy is removed: for KS/MO `rows_json` IS the tracked artifact the leg just wrote, and
+  # putting it in this `rm` deleted `ks-rows.json` and `mo-rows.json` out of the working tree on the run that
+  # introduced it (measured: `git status` showed both as `D`).
+  [ "$fam" = PR ] && rm -f "$rows_json"
 done
 say "ROW_FAMILY_LEGS=3 ROW_FAMILY_REGRESSION=$regression_legs ROW_FAMILY_UNJUDGED=$unjudged_legs"
 say "ROW_FAMILY_LEDGER=$ROW_LEDGER_PATH"

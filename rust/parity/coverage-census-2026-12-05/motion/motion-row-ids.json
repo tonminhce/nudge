@@ -10,6 +10,10 @@
   "/objects/people|ref-only": 3,
   "/objects/people|tag": 2,
   "/settings|ref-only": 12,
+  "stability:agree": 18,
+  "stability:welcome": 17,
   "token-format": 14,
+  "tooltip:/objects/people:tooltip|ref-only": 16,
+  "tooltip:/objects/people:tooltip|tag": 15,
   "welcome|all": 13
 }

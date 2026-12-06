@@ -3,6 +3,27 @@
   "port_capture": "rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
   "ref_capturedAt": "2026-12-05T11:59:43.793Z",
   "port_capturedAt": "2026-12-05T12:02:09.629Z",
+  "pairs": [
+    {
+      "name": "base",
+      "ref": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json",
+      "port": "rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "ref_capturedAt": "2026-12-05T11:59:43.793Z",
+      "port_capturedAt": "2026-12-05T12:02:09.629Z",
+      "decidable_surfaces": 6
+    },
+    {
+      "name": "tooltip",
+      "ref": "rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-ref-2026-12-05.json",
+      "port": "rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-port-2026-12-05.json",
+      "ref_capturedAt": "2026-12-05T13:24:30.092Z",
+      "port_capturedAt": "2026-12-05T13:24:10.609Z",
+      "decidable_surfaces": 6
+    }
+  ],
+  "unstable_surfaces": [
+    "welcome"
+  ],
   "rows": [
     {
       "key": "/objects/people|tag",
@@ -88,7 +109,7 @@
     {
       "key": "/objects/people:tooltip|surface",
       "state": "CEILING",
-      "note": "only the port capture produced this surface - the pair cannot decide",
+      "note": "only the port capture produced this surface - the pair cannot decide - the other tracked pair does produce it on both sides, so the rows keyed under that pair decide this surface, not this CEILING",
       "reference": "\u2014",
       "port": "present",
       "anchor": "unmeasured (ref mode=reference, port mode=nudge)",
@@ -111,6 +132,42 @@
       "port": "3 labels (3 nodes)",
       "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
       "id": "MO-13"
+    },
+    {
+      "key": "tooltip:/objects/people:tooltip|tag",
+      "state": "OPEN-TAG",
+      "note": "7 animated node(s) change element kind: Company: ref div vs port button; Created by: ref div vs port button ...",
+      "reference": "23 labels (23 nodes)",
+      "port": "48 labels (51 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-port-2026-12-05.json",
+      "id": "MO-15"
+    },
+    {
+      "key": "tooltip:/objects/people:tooltip|ref-only",
+      "state": "OPEN",
+      "note": "7 animated label(s) the reference has and the port does not: Command Menu, M My Workspace Home Settings, Opened People, icon.s19ruk3m ...",
+      "reference": "23 labels (23 nodes)",
+      "port": "48 labels (51 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-port-2026-12-05.json",
+      "id": "MO-16"
+    },
+    {
+      "key": "stability:welcome",
+      "state": "OPEN",
+      "note": "2 captures of this surface disagree: base [all:CLOSEDx3] vs tooltip [ref-only:OPENx2] - one of the two readings is capture noise, so neither retires the divergence on its own",
+      "reference": "2 captures (base, tooltip)",
+      "port": "verdict profiles differ",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json vs rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-ref-2026-12-05.json",
+      "id": "MO-17"
+    },
+    {
+      "key": "stability:agree",
+      "state": "CLOSED",
+      "note": "4 surface(s) scored by both capture pairs carry identical verdict profiles (/objects/people, /objects/people:command-menu, /objects/people:row-hover, /objects/people:side-panel) - the divergence or parity reading is reproducible",
+      "reference": "2 captures agree",
+      "port": "2 captures agree",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-ref-2026-12-05.json",
+      "id": "MO-18"
     },
     {
       "key": "token-format",

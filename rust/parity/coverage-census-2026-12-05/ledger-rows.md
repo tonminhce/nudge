@@ -455,7 +455,7 @@ in the union of the two `__schema.types` walks.
 
 | KS-1 | CLOSED | The tier has an instrument and the batch runs it: the row-family legs sit in `rust/tools/measure-batch-ledger.sh` BEFORE the build leg (`ROW_FAMILIES_ONLY=1` runs them with no binary, port or database), and `rust/tools/batch/publish.sh` aborts a publish when `KS_LEG_RC` is absent from the measure log. The grep this row cited now reads `grep -icE 'hotkey\|shortcut' rust/tools/measure-batch-ledger.sh` → 4. Measured on this tree (`LOG=/tmp/wire/legs-run5.log`): `KS_LEG_RC=0`, `KS_MOVEMENT closed_to_open=0 open_to_closed=0 untracked_new=0 tracked_absent=0 tracked_rows=30 measured_rows=30`, `KS_BLOCK_UNCHANGED=1 rows=30`. The instrument scores 30 combos two-sided (reference bundle registry vs the port's three registration sources) and finds 17 combos the reference registers that the port binds nowhere, 10 bound but undocumented in the help modal, 2 fully closed, 1 port-only. | 31 unique combos across 99 registration sites in the shipped bundle | 8 `HotkeySpec::parse` sites + 3 raw `keydown` listener files + 8 documented help-modal rows | `rust/parity/coverage-census-2026-12-05/hotkeys/emit-hotkey-rows.py` (rows `KS-2`..`KS-31` below) | rows: 30 |
 
-| MO-1 | CLOSED | The motion instrument is scored AND wired: the leg runs before the build, and `publish.sh` aborts when `MO_LEG_RC` is missing. The grep this row cited now reads `grep -icE 'motion\|anim' rust/tools/measure-batch-ledger.sh` → 4. Measured on this tree: `MO_LEG_RC=0`, `MO_MOVEMENT … tracked_rows=13 measured_rows=13`, `MO_BLOCK_UNCHANGED=1 rows=13`, `MO_XCHECK tracked_table=AGREES tracked=('6', '7', '6')`. A transition regression can fail a gate from the next batch onward. The instrument scores 13 rows from the two tracked captures (reference 6 surfaces / port 7 / 6 shared) and is `--check`-runnable with no server, token or database | 6 surfaces captured | 7 surfaces captured (`/objects/people:tooltip` is port-only, so it is `CEILING` not a divergence) | `rust/parity/coverage-census-2026-12-05/motion/emit-motion-rows.py` (rows `MO-2`..`MO-14` below) | rows: 13 |
+| MO-1 | CLOSED | The motion instrument is scored AND wired: the leg runs before the build, and `publish.sh` aborts when `MO_LEG_RC` is missing. The grep this row cited now reads `grep -icE 'motion\|anim' rust/tools/measure-batch-ledger.sh` → 4. Measured on this tree: `MO_LEG_RC=0`, `MO_PAIR pair=base … rows=12` + `MO_PAIR pair=tooltip … restatements_skipped=5 rows=2`, `MO_MOVEMENT … tracked_rows=17 measured_rows=17`, `MO_BLOCK_UNCHANGED=1 rows=17`, `MO_XCHECK tracked_table=AGREES tracked=('6', '7', '6')`. A transition regression can fail a gate from the next batch onward, and the leg still bites: flipping `MO-15`/`MO-17` to `CLOSED` in a scratch ledger copy prints `MO_MOVEMENT closed_to_open=2` and `MO_LEG_RC=1`. The instrument scores 17 rows from BOTH tracked capture pairs and is `--check`-runnable with no server, token or database | 6 surfaces on the base capture, 6 on the tooltip capture | 7 surfaces on the base capture, 6 on the tooltip capture; `/objects/people:tooltip` was port-only in the base pair, and the tooltip pair produces it on both sides, so it is now scored (`MO-15`, `MO-16`) rather than left `CEILING` | `rust/parity/coverage-census-2026-12-05/motion/emit-motion-rows.py` (rows `MO-2`..`MO-18` below) | rows: 17 |
 | PR-1 | CEILING | The tier now HAS behavioural legs - one round trip for row-level rules and one for the per-field masks - so the residual is the reference half rather than the missing instrument. `emit-permission-rows.py --live` drives enforcement through the running port and scores ten legs carrying nine pass/fail verdicts; measured on this tree (`PR_RLS legs=5 … verdicts=deny:PASS control:PASS narrow:PASS restore:PASS`, `PR_FIELD legs=5 … verdicts=mask:PASS reject:PASS write:PASS label:PASS restore:PASS`): with the acting role's person-object read switched off and no rules the port answers `403 PERMISSION_DENIED` while 4 rows are live in SQL (`deny`), a rule `jobTitle IS <mark>` serves exactly the 2 marked rows out of 4 (`narrow`), the same rule aimed at a value no row carries serves 0 (`control` — without it `narrow` cannot be told from a filter the engine ignores), the leg then undoes itself with the census back at baseline (`restore`), and on the field side one `canReadFieldValue=false` row drops the key from every served record while the row count and all siblings survive, `?fields=` naming it answers 400 with the field named, `canUpdateFieldValue=false` makes its `PATCH` a 403 while a sibling write on the same record answers 200, and a read-off on the label identifier field is converted into an update restriction instead of hiding the label. It stays a CEILING rather than a parity result because scoring the same behaviour on `twenty_ref` needs a permission WRITE, and the reference is read-only by rule; the tracked reference dump `backend/cc-ref-schema-metadata.json` is name-only, so even the `rules[].predicates = null` echo has no reference half to compare against. The ceiling is now stated per plane: with the port halves of the four root-surface captures and reference frames matched plane for plane, the tier reads `PR_TALLY rows=94 CLOSED=68 OPEN=13 OPEN-PLANE=2 CEILING=11 live=1`. Nine CEILINGs (`PR-3`…`PR-15` odd, `PR-23`, `PR-25`) are legs whose port core frame has no reference core frame in the same file - closing them needs a reference-side core capture, which needs a live token; two (`PR-37`, `PR-90`) are reference-side by construction. The scoring half landed earlier: the leg runs in `rust/tools/measure-batch-ledger.sh` (`PR_LIVE_LEG_RC=0`, `grep -icE 'permission|row-level' measure-batch-ledger.sh` → 7) and the region is written only by the in-window `--live` pass (`PR_BLOCK_WRITE_DEFERRED=1`) | reference behaviour unaskable — needs `upsertObjectPermissions` + `upsertRowLevelPermissionRules` + `upsertFieldPermissions` on a read-only host | enforcement measured live on `nudge_ui_parity`: `denied=403(PERMISSION_DENIED) control=0 narrow=2/4 restore=2/2` and `mask=3/0 write=403 label=3/3 restore=2/2 left_perm=0`, `EMITTER_RC=0` | `rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py` (`rls_legs` + `field_legs`, rows `live\|rls-behaviour\|*` and `live\|field-behaviour\|*` below) | rows: 94 |
 
 Coordinator filed this tier at `766244e0` (inside the `coordinator-rows` block of
@@ -947,9 +947,14 @@ ROW_FAMILY_REGRESSION=<n> ROW_FAMILY_UNJUDGED=<m>` are the summary stamps: a `1`
 `<FAM>_BLOCK_UNMARKED` / `<FAM>_BLOCK_EMPTY`) unless the file holds exactly one whole-line BEGIN/END pair for
 that family and the emitter actually printed rows - rule 3, and a guard against a silently renamed id prefix
 deleting every published row for the family. Measured on this tree with the tracked ledger:
-`KS_LEG_RC=0 KS_BLOCK_UNCHANGED=1 rows=30`, `MO_LEG_RC=0 MO_BLOCK_UNCHANGED=1 rows=13`,
-`PR_BLOCK_WRITE_DEFERRED=1`, `ROW_FAMILY_REGRESSION=0 ROW_FAMILY_UNJUDGED=0` - the emitters reproduce the
-published KS/MO rows byte-for-byte, so the wiring adds no open rows; it only makes drift visible. Those
+`KS_LEG_RC=0 KS_BLOCK_UNCHANGED=1 rows=30`, `MO_LEG_RC=0 MO_BLOCK_UNCHANGED=1 rows=17`,
+`PR_JSON_TARGET=scratch published_artifact_present=1`, `PR_BLOCK_WRITE_DEFERRED=1`,
+`ROW_FAMILY_REGRESSION=0 ROW_FAMILY_UNJUDGED=0`. Wiring the legs added no open rows on the first pass - the
+emitters reproduced the published KS/MO rows byte-for-byte, so the wiring only made drift visible. The MO
+region has since grown 13 → 17 because the tier now scores its second tracked capture pair: +2 `OPEN`-family
+rows for `/objects/people:tooltip`, which the base pair could only call `CEILING`, +1 `OPEN` for a surface the
+two captures disagree about, +1 `CLOSED` for the surfaces they agree on. The PR scratch target is the fix for a
+clobber this leg used to cause, described in the PR tier below. Those
 three regions between the `census-ks-rows` / `census-mo-rows` / `census-pr-rows` markers are now
 instrument-owned: hand-edits inside them are overwritten by the next batch run, so prose goes outside. Those
 markers deliberately omit the word `GENERATED`: `fold.sh` splices this whole file into the
@@ -1116,7 +1121,8 @@ looser rule had closed (`PR_REGRESSION PR-27/PR-31/PR-33`, `PR_LIVE_LEG_RC=1`, `
 instrument disagreeing with its own published ledger and winning. (G) the grammar instrument's two assertions were each
 flipped on a scratch copy of this file: `PR-30` rewritten to `| PR-30 | CLOSED by hand | extra-cell |` gives
 `bad_state=1` naming `PR-30:CLOSED by hand` and `bad_cells=1` naming `PR-30:width=3(want 6 via mode in pr)`, while the
-pristine file reads `regions=3 inside_rows=137 bad_state=0 bad_cells=0`; (H) the offline writer guard, which exists
+pristine file reads `regions=3 inside_rows=137 bad_state=0 bad_cells=0` (137 was that run's reading; growing the MO
+region 13 → 17 moves it to 141, quoted below); (H) the offline writer guard, which exists
 because this session actually did it: an offline pass run with `--json` naming the tracked `pr-rows.json` replaced the
 published live reading (`git status` showed the file at CLOSED=37 CEILING=42 against the live 68/11, restored from the
 commit). The same call now returns `PR_JSON_WRITE_REFUSED=1` with rc 2 and the file byte-identical (`cmp` on the hashes),
@@ -1133,7 +1139,7 @@ the deferral note silently under-reports while the row still prints. The instrum
 the state cell is `OPEN|CLOSED|CEILING|OPEN-<UPPER>`, and the row's column count matches the table it sits in (a
 `| --- |` header when the region has one, otherwise the width its own rows agree on, since `fold.sh` supplies the header
 at splice time) - and it separates those from rows in the narrative tables, which it only counts. Measured on this tree
-via the stamp in `measure-batch-ledger.sh`: this file reads `regions=3 inside_rows=137 bad_state=0 bad_cells=0`, and
+via the stamp in `measure-batch-ledger.sh`: this file reads `regions=3 inside_rows=141 bad_state=0 bad_cells=0`, and
 `rust/UI_PARITY.md` reads `regions=9 inside_rows=45 bad_state=17 bad_cells=6 dups=4[CC-11 CC-12 CC-13 CC-18]` with
 `outside rows=0`, i.e. every id-row in the published file sits inside a generated span and 17 of its 45 rows carry
 `ORDER-DIVERGENT → see BM8 post-fold pass`, `SPLIT: tabindex leg **CLOSED**, focusable-count leg **OPEN …**`,
@@ -1147,9 +1153,10 @@ edit them; the stamp makes the count reappear on every batch instead of living o
 
 ## MO tier — generated scored rows
 
-Produced by `motion/emit-motion-rows.py` from the two tracked front-ui captures
-(`rust/parity/frontui/motion-2026-12-05/frontui-motion-{ref,port}-2026-12-05.json`) - read-only, the
-captures belong to the front-ui lane and are never rewritten here. Rows are paired by accessible label, the
+Produced by `motion/emit-motion-rows.py` from BOTH tracked front-ui capture pairs - the base pair
+(`rust/parity/frontui/motion-2026-12-05/frontui-motion-{ref,port}-2026-12-05.json`) and the tooltip pair
+(`rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-{ref,port}-2026-12-05.json`) - read-only: the captures
+belong to the front-ui lane and are never rewritten here. Rows are paired by accessible label, the
 same rule the existing `motion-diff.py` uses, and the script cross-checks its surface census against the
 tracked `motion-parity-diff.md` (`MO_XCHECK`, which reads AGREES: ref 6, port 7, shared 6).
 
@@ -1165,13 +1172,18 @@ tracked `motion-parity-diff.md` (`MO_XCHECK`, which reads AGREES: ref 6, port 7,
 | MO-8 | OPEN-TAG | 7 animated node(s) change element kind: Company: ref div vs port button; Created by: ref div vs port button ... | reference 29 labels (29 nodes) | port 51 labels (55 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
 | MO-9 | OPEN-COUNT | values equal, multiplicities differ on 11 label/prop pair(s): Options.transitionProperty: ref x1 vs port x2 | reference 29 labels (29 nodes) | port 51 labels (55 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
 | MO-10 | OPEN | 13 animated label(s) the reference has and the port does not: A Acme Corp, Add New, Command Menu, Edit field ... | reference 29 labels (29 nodes) | port 51 labels (55 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
-| MO-11 | CEILING | only the port capture produced this surface - the pair cannot decide | reference — | port present | unmeasured (ref mode=reference, port mode=nudge) |
+| MO-11 | CEILING | only the port capture produced this surface - the pair cannot decide - the other tracked pair does produce it on both sides, so the rows keyed under that pair decide this surface, not this CEILING | reference — | port present | unmeasured (ref mode=reference, port mode=nudge) |
 | MO-12 | OPEN | 8 animated label(s) the reference has and the port does not: Community Documentation Logo, General Data model Layout Me, Logs, M My Workspace Home Settings ... | reference 12 labels (12 nodes) | port 19 labels (19 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
 | MO-13 | CLOSED | 3 shared labels x 11 props equal and no animated-label loss; fingerprints unique within each side | reference 3 labels (3 nodes) | port 3 labels (3 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
+| MO-15 | OPEN-TAG | 7 animated node(s) change element kind: Company: ref div vs port button; Created by: ref div vs port button ... | reference 23 labels (23 nodes) | port 48 labels (51 nodes) | rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-port-2026-12-05.json |
+| MO-16 | OPEN | 7 animated label(s) the reference has and the port does not: Command Menu, M My Workspace Home Settings, Opened People, icon.s19ruk3m ... | reference 23 labels (23 nodes) | port 48 labels (51 nodes) | rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-port-2026-12-05.json |
+| MO-17 | OPEN | 2 captures of this surface disagree: base [all:CLOSEDx3] vs tooltip [ref-only:OPENx2] - one of the two readings is capture noise, so neither retires the divergence on its own | reference 2 captures (base, tooltip) | port verdict profiles differ | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json vs rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-ref-2026-12-05.json |
+| MO-18 | CLOSED | 4 surface(s) scored by both capture pairs carry identical verdict profiles (/objects/people, /objects/people:command-menu, /objects/people:row-hover, /objects/people:side-panel) - the divergence or parity reading is reproducible | reference 2 captures agree | port 2 captures agree | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-ref-2026-12-05.json |
 | MO-14 | CEILING | token literals differ in format only (`.15` vs `0.15`) - same seconds, different source; the differ calls these cosmetic and they are not scored as parity | reference .15 / .3 / .075 | port 0.15 / 0.3 / 0.075 | crates/front-app/assets/drawer-tabs.css:213 |
 <!-- END census-mo-rows -->
-
-MO_TALLY rows=13 CLOSED=1 OPEN=5 OPEN-TAG=4 OPEN-COUNT=1 CEILING=2 surfaces_ref=6 surfaces_port=7 shared=6
+MO_PAIR pair=base ref_surfaces=6 port_surfaces=7 decidable=6 restatements_skipped=0 rows=12
+MO_PAIR pair=tooltip ref_surfaces=6 port_surfaces=6 decidable=6 restatements_skipped=5 rows=2
+MO_TALLY rows=17 CLOSED=2 OPEN=7 OPEN-TAG=5 OPEN-COUNT=1 CEILING=2 pairs=2 unstable=1 surfaces_ref=6 surfaces_port=7 shared=6
 MO_XCHECK tracked_table=AGREES tracked=('6', '7', '6')
 MO_IDS new=0 persisted=False path=rust/parity/coverage-census-2026-12-05/motion/motion-row-ids.json
 
@@ -1184,6 +1196,24 @@ fingerprint), so none of those four may be scored `CLOSED` while that holds - th
 `CEILING`. Today no row reaches that branch because all four already have an `OPEN*` row, but a future
 closure there has to pass the guard, not just report equal props.
 
+**The second capture pair is scored without restating the first.** `restatements_skipped=5` is that rule: a
+surface owns its rows from the first pair that can decide it, and a later pair contributes only the surfaces no
+earlier pair could plus the cross-pair stability leg. It exists because of what the unfiltered version measured -
+`MO_TALLY rows=25 CLOSED=1 OPEN=11 OPEN-TAG=9 OPEN-COUNT=2 CEILING=2`, i.e. 22 open-family rows against the base
+pair's 10, with 11 of the 12 tooltip rows repeating a base row's divergence family (same surface, same counts,
+re-captured 84 minutes later - reference side `2026-12-05T11:59:43Z` vs `2026-12-05T13:24:30Z`). Growing the open
+count by restating evidence is the failure this ledger exists to
+catch, so the row set answers "how many divergences are there", not "how many captures do we have".
+What the tooltip pair actually adds, measured: `/objects/people:tooltip` is present on both sides there, so the
+surface that `MO-11` could only call `CEILING` on the base pair now has two decided rows (`MO-15` 7 element-kind
+changes on the shared labels, `MO-16` 7 animated labels the reference has and the port does not), and `MO-11`'s
+note names the deciding pair instead of leaving a bare `CEILING` next to a scored row of the same surface.
+`MO-17` is the stability finding: `welcome` reads `CLOSED` on the base pair and `OPEN` on the tooltip pair (2
+reference-only animated labels), so the tier's `CLOSED` for that surface rests on a single reading -
+neither capture retires the divergence alone, and only a third capture that agrees with one of them can. `MO-18`
+is the reproducible half: `/objects/people`, `:command-menu`, `:row-hover` and `:side-panel` carry identical
+verdict profiles across both captures, so their divergence readings are not capture noise.
+
 ---
 
 ## PR tier — generated scored rows
@@ -1194,6 +1224,22 @@ tracked live `__schema` root captures under `rust/parity/core/verb-allowance-202
 tracked map `permissions/permission-row-ids.json`. `--live` adds the role-surface assertion against a booted
 port and REFUSES to run while a canonical leg is live (`PR_LIVE=REFUSED`), because that mode needs
 `nudge_ui_parity`.
+
+**The batch leg no longer points at the published PR artifact.** `measure-batch-ledger.sh` used to hand every
+family the same `--json "$ROW_DIR/$dir/<slug>-rows.json"`, so its offline PR pass wrote the tracked
+`pr-rows.json` - the file that holds the LIVE reading - and the batch published offline states as if they were
+live (measured: `CLOSED=37 CEILING=42` in the tracked file against the live `68/11`; restored from `f440c63f`,
+then guarded in `b7f1c85c`). The emitter now refuses that write (`PR_JSON_WRITE_REFUSED=1`, rc 2), and the leg
+was passing the tracked path anyway, so after the guard `ROW_FAMILY_UNJUDGED=1` on every run that had no booted
+port: a batch could no longer judge PR at all. Fixed at the caller instead of weakening the guard - PR's offline
+leg writes a `mktemp` copy and stamps `PR_JSON_TARGET=scratch published_artifact_present=1`, so it judges
+(`PR_LEG_RC=0`, `closed_to_ceiling=31`, `tracked_absent=0`) while `pr-rows.json` is byte-identical across the run
+(`md5` before = after, `66dbc3fe…`). Two more facts from the same change: the cleanup line that removed the
+scratch copy also listed the shared `rows_json` variable, which for KS/MO is the tracked artifact, and that run
+left `ks-rows.json` and `mo-rows.json` showing as `D` in `git status` - restored and re-measured, and the removal
+is now PR-only; and the leg's stamp grep carried no `PAIR` term, so `MO_PAIR` - the line that says which capture
+pairs contributed and how many restatements were skipped - never reached the batch log, and a pair that vanished
+from disk would only have shown up as a shorter tier.
 
 | id | state | divergence | reference | port | anchor |
 | --- | --- | --- | --- | --- | --- |
