@@ -30,7 +30,7 @@ import sys
 # `DB` (the backend/schema plane), `UI` (the DOM captures), `WF` (the workflow engine tier) and `AI` (the
 # MCP/AI tier) are the families added the same way. `AI` precedes `A` so the one-letter API prefix cannot
 # shadow it.
-ID = re.compile(r"^(?:FU|CC|UI|MO|PR|KS|FO|DB|AI|A|WF)-[0-9]+[a-z]?$")
+ID = re.compile(r"^(?:FU|CC|UI|MO|PR|KS|FO|DB|AI|AB|A|WF)-[0-9]+[a-z]?$")
 STATE = re.compile(r"^(?:OPEN|CLOSED|CEILING|OPEN-[A-Z]+)$")
 DEFAULTS = (
     "rust/parity/coverage-census-2026-12-05/ledger-rows.md",

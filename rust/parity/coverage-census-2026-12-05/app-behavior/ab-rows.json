@@ -1,0 +1,241 @@
+{
+ "collapsedGroups": {
+  "/ /objects/people": [
+   "People",
+   919,
+   1
+  ],
+  "/settings /settings/profile /settings/data-model /settings/apps /settings/communication": [
+   "Profile",
+   386,
+   49
+  ]
+ },
+ "pairs": {
+  "command-menu": [
+   "inpAria",
+   "listboxAria",
+   "placeholder"
+  ],
+  "create-record": [],
+  "drag": [
+   "draggableCount",
+   "draggableSample",
+   "handleCount",
+   "handleSample"
+  ],
+  "focus-cursor": [
+   "docActive",
+   "focusableCount",
+   "negativeTabindex",
+   "out"
+  ],
+  "side-panel": [],
+  "toast": [
+   "aria",
+   "bottom",
+   "children",
+   "pos",
+   "present",
+   "right",
+   "role",
+   "z"
+  ]
+ },
+ "routesBoth": [
+  "/agents",
+  "/chat",
+  "/workflows"
+ ],
+ "rows": [
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/app-behavior/*/{port,ref}.json",
+   "id": "AB-1",
+   "key": "pairs|shared-key-coverage",
+   "note": "six two-sided DOM scenarios, each a `port.json` and a `ref.json` captured on the same page state. Shared key names per pair: command-menu=3/9, create-record=0/4, drag=4/4, focus-cursor=4/4, side-panel=0/6, toast=8/12. 2 of 6 pairs share NO key name at all (create-record, side-panel), so the two halves of those scenarios are not the same measurement - they are two different questions asked of two servers. Any parity claim about them has to be re-captured with a shared selector list, not argued",
+   "port": "31 key names across the 6 halves",
+   "reference": "39 key names across the 6 halves",
+   "state": "OPEN-SCOPE"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/app-behavior/drag/{port,ref}.json",
+   "id": "AB-2",
+   "key": "drag|draggable-attribute",
+   "note": "not one element carries an HTML5 `draggable` attribute on either server (draggableCount 0 vs 0), and both `draggableSample` lists are empty. So the column-drag affordance is not implemented as native DnD on either side - the parity question is about the handle elements and their pointer listeners, which is a source-side claim this tier cannot reach",
+   "port": "draggableCount 0",
+   "reference": "draggableCount 0",
+   "state": "CLOSED"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/app-behavior/drag/{port,ref}.json",
+   "id": "AB-3",
+   "key": "drag|handle-count",
+   "note": "the handle census differs: port 14 against reference 5. The stored sample covers 6 of 14 on the port and 5 of 5 on the reference, so class attribution is sample-scoped on the port side: the port's sampled handles are t-menu-separator=5, cell-drag=1, header-cell=1, record-table-colum=1 while the reference's are _separator_wvat8_43=1, header-cell=1, record-index-container-gater-for-drag-se=1, record-table-column-drag-and=1. Read with CC-11, which scores the `cell-drag` attach site in source; this row records only what the DOM actually contained at capture time",
+   "port": "handleCount 14, sample 6",
+   "reference": "handleCount 5, sample 5",
+   "state": "OPEN"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/app-behavior/focus-cursor/{port,ref}.json",
+   "id": "AB-4",
+   "key": "focus|tabstop-counts",
+   "note": "the reachable-element census on the people table: port 121 focusable / 61 with a negative tabindex, reference 35 / 5. This is the number CC-13 is quoted as, read straight from the tracked capture instead of relayed, and it reproduces exactly. Neither half records WHICH elements those are, so the row cannot separate dead DOM from real extra tab stops - that split needs a `[hidden],[inert]` and checkVisibility pass this capture does not have",
+   "port": "focusable 121, negative tabindex 61",
+   "reference": "focusable 35, negative tabindex 5",
+   "state": "OPEN"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/app-behavior/focus-cursor/{port,ref}.json",
+   "id": "AB-5",
+   "key": "focus|probe-set-keys",
+   "note": "the two halves probed different element sets: port `out` keys ['button', 'input', 'row'], reference ['button', 'input']. The port sampled a `row` (cursor \"auto\", tabindex \"0\") and the reference has no such entry, so one of the two servers was asked a question the other was not. Only 2 of 3 sampled elements are comparable",
+   "port": "sampled 3 elements: button, input, row",
+   "reference": "sampled 2 elements: button, input",
+   "state": "OPEN-SCOPE"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/app-behavior/focus-cursor/{port,ref}.json",
+   "id": "AB-6",
+   "key": "focus|computed-style-precision",
+   "note": "the same computed property on the same element kind reads \"none 2.78571px\" on the port and \"none 2.78572px\" on the reference - a difference in the sixth significant digit of a px value, which is DPR rounding inside the browser's own serialisation, not a product gap. Filed as a row because it is the shape of a false divergence: a pin that byte-compares a computed-style string from two servers will go red on the last digit forever",
+   "port": "button outline \"none 2.78571px\"",
+   "reference": "button outline \"none 2.78572px\"",
+   "state": "OPEN-SCOPE"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/app-behavior/toast/{port,ref}.json",
+   "id": "AB-7",
+   "key": "toast|identity-cells",
+   "note": "the notification container is the same element on both servers: 7 of 7 identity cells agree - present=true, role=\"region\", aria=\"Notifications\", pos=\"fixed\", right=0, bottom=0, children=0. So the toast SURFACE matches and the only thing that differs is where it sits in the stacking order (next row)",
+   "port": "7 of 7 identity cells, role=\"region\"",
+   "reference": "7 of 7 identity cells, role=\"region\"",
+   "state": "CLOSED"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/app-behavior/toast/{port,ref}.json",
+   "id": "AB-8",
+   "key": "toast|stacking",
+   "note": "the port's toast sits at `z-index 2147483647`, the reference at 10002. 2147483647 is the largest value a signed 32-bit integer holds, which is a hard-coded maximum rather than a scale step; the reference uses an ordinary token position. This is CC-12's measurement, taken from the DOM capture rather than the stylesheet",
+   "port": "z 2147483647",
+   "reference": "z 10002",
+   "state": "OPEN"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/app-behavior/toast/{port,ref}.json",
+   "id": "AB-9",
+   "key": "toast|port-half-key-gaps",
+   "note": "the reference half records cls, flexDir, h, w and the port half does not, so the toast's size and layout mode are one-sided: the reference box is w=0 h=0 flexDir=\"column\" and the port captured neither. The 8 shared cells cannot say the two containers occupy the same area",
+   "port": "8 keys, none of cls, flexDir, h, w",
+   "reference": "12 keys including cls, flexDir, h, w",
+   "state": "OPEN-SCOPE"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/app-behavior/command-menu/{port,ref}.json",
+   "id": "AB-10",
+   "key": "cmd-menu|listbox-vocabulary",
+   "note": "of the 3 keys the two halves share, listboxAria differ: listboxAria is \"Commands and records\" on the port and null on the reference. Beyond that the counters are not the same measurement - the port reports `optionCount`=18 and a `listboxRole`=\"listbox\", the reference reports `optionRoleCount`=0 and a boolean `hasListbox`=false, so a naive diff on the shared names compares a label against a null while the interesting pair has different names on each side",
+   "port": "listboxAria \"Commands and records\", optionCount 18, listboxRole \"listbox\"",
+   "reference": "listboxAria null, optionRoleCount 0, hasListbox false",
+   "state": "OPEN"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/app-behavior/command-menu/{port,ref}.json",
+   "id": "AB-11",
+   "key": "cmd-menu|both-captures-collapsed",
+   "note": "neither half was captured with an open panel: the box height is \"0px\" on both, and the widths are \"0.928571px\" (port) against \"499.994px\" (reference) - the port's panel box is 1 px wide where the reference's is 538.453125. So the option-count comparison above is between a collapsed port panel still holding 18 options in the DOM and a collapsed reference holding 0. Nothing in this pair can decide menu parity",
+   "port": "panelPos.h \"0px\", panelRect.width 1",
+   "reference": "cmStyle.h \"0px\", cmRect.width 538.453125",
+   "state": "CEILING"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/app-behavior/command-menu/ref.json + ref-tree.json + create-record/ref.json",
+   "id": "AB-12",
+   "key": "cmd-menu|reference-half-conflict",
+   "note": "the scenario has two reference files and they disagree about the same moment: `ref.json` reports hasListbox=false and 0 options, while `ref-tree.json` walks a tree whose root testid is \"command-menu\" (1 node carrying it) with 5 clickable elements. The capture set also records, in `create-record/ref.json`, that the reference menu \"could not trigger via synthetic keydown (menu did not open)\". So the reference half of this scenario is an un-triggered menu plus a DOM tree from a different attempt - the pair has no single reference reading to compare against",
+   "port": "a single half, 18 options, dataState=\"open\"",
+   "reference": "hasListbox false against a tree with testid command-menu and 5 clickables",
+   "state": "CEILING"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/app-behavior/create-record/{port,ref}.json",
+   "id": "AB-13",
+   "key": "create-record|halves-are-different-questions",
+   "note": "the port half is a DOM census (nodes=1008, 8 panels, 2 inputs, 10 buttons) and the reference half is a verdict object (hasAddNewButton, note, openDialogs, toolbarButtons). There is no shared key, so the pair cannot be diffed cell by cell - what can be read is that the port renders 8 `record-create-*` nodes including a `role=dialog` popup measured at 1x0 px, while the reference reports openDialogs=0 and hasAddNewButton=false and its own note says the create path is an inline empty row or the command menu",
+   "port": "4 keys, nodes=1008",
+   "reference": "4 keys, openDialogs=0",
+   "state": "OPEN-SCOPE"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/app-behavior/side-panel/{port,ref}.json",
+   "id": "AB-14",
+   "key": "side-panel|empty-reference-body",
+   "note": "the reference half loaded the record and rendered nothing of it: url=\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/object/p... and title=\"Bob Diaz - Person\" resolved, but fieldRows=0, panels=[] and h1=null against 1237 DOM nodes. A cold deep-link to a record on the reference leaves the body empty at the settle time this capture used, so every side-panel cell on the reference side is an absence of evidence, not a reading of zero fields. This is the reason the record-surface question stayed open rather than closing as a divergence",
+   "port": "fieldRows 7, asideCount 86, backdrop true",
+   "reference": "fieldRows 0, panels [], h1 null, nodes 1237",
+   "state": "CEILING"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/app-behavior/side-panel/port.json",
+   "id": "AB-15",
+   "key": "side-panel|port-only-subject-census",
+   "note": "the port half names nine parts of its own panel (asideCount=86, backdrop=true, close=true, dialogRecordDetails=true, expand=true, fieldRows=7, options=true, resizer=true, shell=true) and the reference half names none of them - the reference capture has no per-part keys at all. So 7 field rows, 86 aside elements and a true backdrop are port-only facts. Reading them as parity would mean reading the absence of a reference key as agreement",
+   "port": "9 part-level counts, sample 12 nodes",
+   "reference": "no part-level keys",
+   "state": "OPEN-SCOPE"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/frontend-pages/{port-routes,ref-workspace}.json",
+   "id": "AB-16",
+   "key": "routes|two-sided-coverage",
+   "note": "the port inventory holds 23 routes and the reference inventory 6; 3 of them appear on both sides (/agents, /chat, /workflows). So 20 port routes have no reference half stored, and the route tier can only score the intersection - every other cell in a per-route table would be comparing a capture against nothing",
+   "port": "23 routes, 3 shared",
+   "reference": "6 routes, 3 shared",
+   "state": "OPEN-SCOPE"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/frontend-pages/{ref-workspace,ref-settings}.json",
+   "id": "AB-17",
+   "key": "routes|reference-heading-is-a-constant",
+   "note": "on the reference, the captured heading is not a page title: it is empty on 4 of 6 workspace routes and reads 'User' on all 3 settings routes captured - the same string for different pages. A heading-parity leg built on this file would compare a route's name against a chrome element's label, which is why no heading row is claimed for the route tier",
+   "port": "h values are per-page: [\"\", \"AI\", \"Agents\", \"Bob Diaz\", \"Community\", \"Companies\"]",
+   "reference": "h values across routes: '' x4, 'User' x2",
+   "state": "OPEN-SCOPE"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/frontend-pages/port-routes.json",
+   "id": "AB-18",
+   "key": "routes|port-fallback-collapse",
+   "note": "2 groups of distinct port routes return an identical (heading, node count, listish) triple, the largest being 5 routes all rendering 'Profile' with 386 nodes: /settings, /settings/profile, /settings/data-model, /settings/apps, /settings/communication. Those are different URLs resolving to one document, which is what a client-side fallback looks like in this data - and it means the stale slugs in this file (/settings/data-model, /settings/apps, /settings/communication) are evidence about the router's fallback, not about the pages they name",
+   "port": "2 collapsed groups covering 7 routes",
+   "reference": "nothing comparable - no route groups are recorded here",
+   "state": "OPEN"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/frontend-pages/{port-settings-fix,ref-settings}.json",
+   "id": "AB-19",
+   "key": "routes|settings-node-band",
+   "note": "the two routes where both halves carry a real DOM (not a fallback) differ by a factor: /settings/applications 351 vs 1521 (x4.3); /settings/objects 469 vs 1649 (x3.5). The reference renders 3-4x more nodes on the settings pages, which runs opposite to the focus-cursor pair above where the port had 121 focusables against the reference's 35 on the people table. So no single claim about which server has the larger DOM is supportable from this tier - it flips by surface",
+   "port": "nodes: 351, 469",
+   "reference": "nodes: 1521, 1649",
+   "state": "OPEN"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/frontend-pages/ref-workspace.json",
+   "id": "AB-20",
+   "key": "routes|inbox-capture-ended-on-chat",
+   "note": "the reference entry keyed `/inbox` records url=\"/chat\" with 1227 nodes, inside the same band as its `/chat` entry (1290). The probe asked for one route and captured the page the client navigated to, and the port inventory has no `/inbox` row to compare against. The published claim that the inbox surface is measured-equal cannot be re-derived from this file",
+   "port": "no /inbox entry in the port inventory",
+   "reference": "rt /inbox, url \"/chat\", nodes 1227",
+   "state": "CEILING"
+  },
+  {
+   "anchor": "rust/parity/coverage-census-2026-12-05/frontend-pages",
+   "id": "AB-21",
+   "key": "routes|three-capture-formats",
+   "note": "one tier, 3 storage shapes across its files (port-routes: object per route with keys h, listish, nf, nodes, rt; ref-workspace: object per route wrapping h, nf, nodes, url; settings pair: \"path => json\" strings). The instrument has to parse all of them to produce a route table, and a fourth format added by the next capture would not fail loudly - it would just contribute no rows to the counts above. This is the reason the family keeps its own id map instead of reusing the route names as ids",
+   "port": "port-routes: flat records, port-settings-fix: string records",
+   "reference": "ref-workspace: wrapped records, ref-settings: string records",
+   "state": "OPEN"
+  }
+ ]
+}
