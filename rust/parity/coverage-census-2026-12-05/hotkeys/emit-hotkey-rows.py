@@ -20,6 +20,19 @@ Output: one `| KS-<n> | STATE | ... |` row per combo, plus `#`-keyed rows for th
 belong to no single combo (the dialog-vs-registry, modal-vs-dialog, aria, alternate-mismatch, invisible-
 mechanism and artifact-freshness legs). Grammar is the six-cell form the batch tally counts.
 
+Per-combo state rule, measured against the reference's own two surfaces (the registry it registers and the
+help dialog it teaches - these DISAGREE, so neither alone is the contract):
+
+  unbound                       -> OPEN        the port has no binding for a combo the reference registers
+  bound, taught by the dialog   -> CLOSED iff the port modal lists it, else OPEN-DOC
+  bound, NOT taught             -> CLOSED iff the port modal omits it too, else OPEN-SCOPE
+
+The middle leg is parity of the VISIBLE surface; the third is parity of the BEHAVIOUR. Demanding a modal
+row for a chord the reference dialog never shows would make the port teach keys its reference does not,
+which is a divergence in the other direction - so the split keys on `dlg["glyphs"]`. A combo whose dialog
+leg could not be read (`dialog_seen` false) falls back to the strict leg: an unreadable artifact must not
+silently close rows, the same way a dead reference token must not silently produce an empty capture.
+
 Exit contract (shared with the MO/PR/AI/AB legs, implemented in ../parity_row_contract.py): 0 = nothing
 moved against the published rows, 1 = a row the ledger scored CLOSED is open in this measurement, 2 = the
 leg could not judge (ledger unreadable). Rows already open in the ledger are NOT a failure.
@@ -234,13 +247,21 @@ def main():
         next_id += 1
 
     rows = []
+    dialog_seen = bool(dlg["glyphs"])
     for combo in combos:
         where = bound.get(combo, [])
         documented = doc.get(combo)
         if combo in ref_combos and where:
-            state = "CLOSED" if documented else "OPEN-DOC"
-            note = ("the port binds it and lists it in the help modal" if documented
-                    else "bound in code, but the help modal does not list it")
+            taught = dialog_seen and combo in dlg["glyphs"]
+            if taught:
+                state = "CLOSED" if documented else "OPEN-DOC"
+                note = ("the port binds it and lists it in the help modal" if documented
+                        else "bound in code, but the reference dialog teaches it and the help modal does not")
+            else:
+                state = "CLOSED" if not documented else "OPEN-SCOPE"
+                note = ("the port binds it; the reference dialog never teaches it, so the help modal omits "
+                        "it too - the binding is the parity surface here" if not documented
+                        else "the help modal lists a combo the reference dialog never teaches")
             anchor = where[0]
         elif combo in ref_combos:
             state, note = "OPEN", "the reference registers it, the port has no `HotkeySpec::parse` binding"

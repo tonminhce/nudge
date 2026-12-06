@@ -1781,3 +1781,95 @@ reference's `http`/`userFriendlyMessage` extensions (visible in `missing-both`, 
 be observed: an unquoted value there is a parse error before any scalar runs. (4) A permission-denied
 leg for a real pair needs a member whose role cannot read the object, which cannot be produced on the
 read-only reference without writing — that is a CEILING with the reason named, not a row to close.
+
+## (x) The FO tier: the authored metadata field lists now publish declaration order
+
+**What the tier measured** (`rust/parity/coverage-census-2026-12-05/field-order/`, rows
+`FO-1..FO-16`, tally line at `README.md:73`): `pairs_divergent=294` of `pairs_walked=474` - 190
+`OBJECT.fields` of 249 resolvable and 104 `INPUT_OBJECT.inputFields` of 225 - with
+`member_set_diffs=2` (those two differ by members, not order) and `non_alphabetical=1`. 293 of the 294
+port lists were alphabetical; the reference list is alphabetical in 0 of them. The census README
+already ruled out a runtime sort on this path (`field_path_sort_sites=0`): `type_fields_answer` emits
+`fields.to_vec()` and the path to the wire has zero `.sort` calls, so the divergence lives in how the
+tables are written.
+
+**The reorder, three passes.** Pass 1 rewrote 288 lists by moving whole lines/blocks inside an
+entry's own array (182 `TYPE_REGISTRY`, 97 `INPUT_TYPES`, 9 `REF_ABSENT_TYPES`), matching an entry
+by its name line. It was conservative by construction: an entry was touched only when its name
+multiset equalled the reference's, so no position was ever guessed. Two passes were then forced by
+the new pin, which is the point of having a pin instead of a script log:
+
+- 15 entries are written on ONE line - `("ObjectEdge", &["cursor", "node"], &[("node", "Object")]),` -
+  so a name-line matcher never saw them. `ObjectEdge`, `FieldEdge`, `IndexEdge`, `RolePermissionFlag`,
+  `AuthToken`, `AgentChatEvent`, `AppKeyValue`, `AutocompleteResult`, `BillingPartnerCode`, `EditSso`,
+  `File`, `GettingStartedWorkflow`, `InviteSuggestion`, `SendInvitations`, `SetupSso`.
+- 1 entry is a name line followed by a COMPACT tuple array -
+  `&[("filename", "String!", true, ""), ("id", "UUID!", true, "")]` (`FileAttachmentInput`). Pass 1
+  rebuilt compact arrays from every quoted string on the line, so its own multiset check failed and
+  it skipped the entry. Rewriting whole items instead of names covers both shapes.
+
+**Two pins that quoted the old order were retargeted, not weakened.**
+`a_signed_type_answer_publishes_object_field_deprecation_on_the_wire` asserted the deprecated pair
+list starting with `isCustom=`; the reference's `View` list puts `openRecordIn` at index 11 and
+`isCustom` at 36, so the frame now names that order.
+`the_metadata_plane_declares_mcp_server_tool_the_way_the_reference_does` asserted
+`annotations description inputSchema name` under the comment "the registry's is alphabetical, so only
+the set is comparable across the two planes" - CC-2 measures the reference declaring
+`name description inputSchema annotations`, and the registry now agrees, so the comment is gone and
+the assertion is an ordered one. A set-only comparison that is only true because the port is wrong is
+not a contract.
+
+**The tier's first in-tree contract.**
+`the_metadata_registry_publishes_field_lists_in_the_reference_declaration_order` reads two tracked
+reference captures with `include_str!` - `ref-field-order.json` (480 names, the half the ledger
+instrument scores) and `rust/parity/metadata-missing-types/ref-type-shapes.json` (11 more types, whose
+`fields` carry `name` in declaration order) - into one universe, and for every tabled type whose name
+multiset matches, asserts the registry's order equals the reference's. `McpServerTool` is in neither
+capture: it was registered on the port after the FO window closed, so its order comes from an explicit
+`SUPPLEMENTAL_ORDER` row citing CC-2's measurement. That row is what makes the pin bite on the MCP
+type; without it the name-multiset guard simply skipped the entry and the flip walked past.
+The pin counts what it compared (`object_comparable >= 150`, `input_comparable >= 80`) and how many of
+those comparisons carry a real obligation (`order_witnesses >= 200` non-alphabetical lists), so an
+empty or unparseable capture turns the leg red instead of quietly vacuous.
+
+| leg | measured |
+| --- | --- |
+| `metadata::api::` module | 428 passed, 0 failed |
+| the three order legs, `--exact --test-threads=1` | each `1 passed; 0 failed` (`RUNNING=1`) |
+| `cargo fmt --all --check` | 0 diffs |
+| flip suite | 5 flips, every witness leg `rc=101` with exactly one test running - `rust/parity/meta-converge-2/field-order-2026-12-06/FLIPS.md` |
+
+**The root tier is a different mechanism, and FO-4/FO-5's anchor is wrong.** `Query.fields` and
+`Mutation.fields` are not read from `TYPE_REGISTRY`: `type_fields_answer` asks
+`operation_kind::roots_of_type_name`, and that function ends in `names.sort_unstable()`
+(`rust/crates/server/src/metadata/api/operation_kind.rs:194`). So the root-order divergence is a
+runtime sort, exactly the thing the README says the type path is NOT. Reordering tables cannot close
+FO-4/FO-5, and the authored fix needs an explicit root declaration order: `ROOT_KINDS` carries only
+50 query and 86 mutation names (the reference has 163 and 309 - the rest come from
+`service.rs::STUB_ROOTS`), and `SUBSCRIPTION_ROOTS` is the one root list whose set already equals the
+reference's (`eventLogsLive exportRecords logicFunctionLogs onAgentChatEvent onEventSubscription` vs
+the reference's `onEventSubscription logicFunctionLogs onAgentChatEvent eventLogsLive exportRecords`).
+
+**A lane must not run those two modules against the shared Redis.** A whole-lib non-db sweep came
+back `2505 passed; 10 failed`. Three fail on `VarError::NotPresent` (env-gated db legs, expected with
+no harness URL). The other seven - `workflow::queue::tests` (5) and `webhook::service::tests` (2) -
+were attributed by replaying them on the same tree: each of the five named legs run alone reads
+`rc=0` with `1 passed`, and both modules run with `--test-threads=1` read `9 passed; 0 failed` and
+`20 passed; 0 failed`. Same bytes, different verdict only when they run in parallel against
+`redis://127.0.0.1:6379`, because the legs `DEL` process-wide queue keys. The canonical harness is
+unaffected (it exports its own private redis), so this is lane discipline, not a product row.
+
+**What actually moves the FO rows.** The emitter reads the two tracked halves, not the source, so a
+registry reorder changes no ledger state until both halves are re-walked. `FO-15` scores the delta
+between the two `capturedAt` stamps, which is why the re-capture must walk both sides in one run -
+that is now tracked as `rust/tools/capture-field-order.py` (probe-then-refuse: a side whose
+`__type(name:"Person")` answers no field names aborts before anything is written, so a dead token
+cannot erase an intact half).
+
+**What stays OPEN, with the reason.** `FO-12`/`FO-13` (`CreateViewInput` +3 members,
+`UpdateViewInput` +1) diverge by MEMBERS, so they were never reorder candidates. `FO-11`
+(`UserWorkspace.fields`) is the list that is neither the reference's order nor alphabetical, and its
+name multiset does not match the reference's either, so the reorder skipped it. And of the comparable
+lists, 17 object and 25 input lists are alphabetical because the reference's own declaration order IS
+alphabetical there - those carry no obligation, which is why the pin floors on non-alphabetical
+witnesses rather than on the list count.

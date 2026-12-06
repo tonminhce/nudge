@@ -152,6 +152,14 @@ impl HotkeySpec {
     }
 }
 
+/// The focus-ring chord both overlay surfaces trap: `Tab` walks the ring forward and `Shift+Tab`
+/// walks it back. Declared through the parser for the same reason every other chord in the tier is:
+/// a raw `event.key() == "Tab"` gate binds the key without registering it, so the parity instrument
+/// reads the surface as unbound while the behaviour is present.
+pub fn tab_trap_chord() -> HotkeySpec {
+    HotkeySpec::parse("tab, shift+tab")
+}
+
 pub fn focus_row_at(index: usize) -> bool {
     let Some(document) = web_sys::window().and_then(|window| window.document()) else {
         return false;
@@ -191,51 +199,133 @@ pub fn focus_board_card(column: usize, row: usize) -> bool {
     element.focus().is_ok()
 }
 
+/// One key chord the help dialog teaches: the human key name assistive tech reads and
+/// the glyphs the reference renders. `Move through list items` renders two chords.
 pub struct ShortcutGroup {
     pub title: &'static str,
     pub rows: &'static [(&'static str, &'static str)],
 }
 
+/// The reference renders a chord as `span[role="img"][aria-label="Command + K"]` wrapping one
+/// `<kbd>` per token, and an alternate row as two such spans with a bare `or` text node between
+/// them (`parity/frontui/hotkeys/reference-dialog.html`). The table keeps the published
+/// `("label", "chord")` tuple shape that the KS instrument parses, so the split lives here.
+const MODIFIER_GLYPHS: [char; 4] = ['⌘', '⇧', '⌥', '⌃'];
+
+fn key_name(token: &str) -> &str {
+    match token {
+        "⌘" => "Command",
+        "⇧" => "Shift",
+        "⌥" => "Option",
+        "⌃" => "Control",
+        "→" => "Arrow right",
+        "←" => "Arrow left",
+        "↑" => "Arrow up",
+        "↓" => "Arrow down",
+        "↵" => "Enter",
+        "⌫" => "Backspace",
+        "esc" => "Escape",
+        other => other,
+    }
+}
+
+/// `"⌘K"` -> `["⌘", "K"]`, `"esc"` -> `["esc"]`. Modifier glyphs split off one at a time;
+/// whatever follows is the key token, so a multi-character name stays whole.
+fn chord_tokens(chord: &'static str) -> Vec<&'static str> {
+    let positions: Vec<(usize, char)> = chord.char_indices().collect();
+    let mut tokens = Vec::new();
+    for (slot, (start, ch)) in positions.iter().enumerate() {
+        if !MODIFIER_GLYPHS.contains(ch) {
+            tokens.push(&chord[*start..]);
+            break;
+        }
+        let end = positions
+            .get(slot + 1)
+            .map_or(chord.len(), |(next, _)| *next);
+        tokens.push(&chord[*start..end]);
+    }
+    tokens
+}
+
+fn chord_label(tokens: &[&str]) -> String {
+    tokens
+        .iter()
+        .map(|token| key_name(token))
+        .collect::<Vec<_>>()
+        .join(" + ")
+}
+
+/// Mirrors the reference dialog measured in `parity/frontui/hotkeys/reference-dialog.json`:
+/// three groups and only the combos that dialog teaches. The reference registers `/`, `@`,
+/// `Ctrl+j`, `Ctrl+o`, `Delete` and `Shift+F` without listing them (and `Shift+F` has no
+/// favourite control in this port to bind), so these rows are the dialog's set intersected
+/// with a binding that exists here.
 pub const SHORTCUT_GROUPS: [ShortcutGroup; 3] = [
     ShortcutGroup {
         title: "Table",
         rows: &[
-            ("Move down", "↓ / j"),
-            ("Move up", "↑ / k"),
-            ("Select row", "x"),
-            ("Select all", "⌘A"),
+            ("Move right", "→"),
+            ("Move left", "←"),
             ("Clear selection", "esc"),
         ],
     },
     ShortcutGroup {
         title: "Side Panel",
-        rows: &[("Close panel", "esc")],
+        rows: &[
+            ("Clear search, go back, or close", "esc"),
+            ("Go back when search is empty", "⌫"),
+            ("Move through list items", "↑ / ↓"),
+            ("Open selected list item", "↵"),
+        ],
     },
     ShortcutGroup {
         title: "General",
-        rows: &[("Open command menu", "⌘K"), ("Keyboard shortcuts", "⇧/")],
+        rows: &[("Open search", "⌘K")],
     },
 ];
 
 fn shortcuts_groups() -> AnyView {
     let groups = SHORTCUT_GROUPS
         .iter()
-        .map(|group| {
+        .enumerate()
+        .map(|(index, group)| {
+            let heading_id = format!("t-shortcuts-group-{index}");
             let rows = group
                 .rows
                 .iter()
-                .map(|(label, keys)| {
+                .map(|(label, chord)| {
+                    let label = *label;
+                    let chord = *chord;
+                    let mut keys: Vec<AnyView> = Vec::new();
+                    for (position, alternate) in chord.split(" / ").enumerate() {
+                        if position > 0 {
+                            keys.push(view! { "or" }.into_any());
+                        }
+                        let tokens = chord_tokens(alternate);
+                        let aria = chord_label(&tokens);
+                        keys.push(
+                            view! {
+                                <span class="t-shortcuts-chord" role="img" aria-label=aria>
+                                    {tokens
+                                        .iter()
+                                        .map(|glyph| view! { <kbd>{*glyph}</kbd> })
+                                        .collect_view()}
+                                </span>
+                            }
+                            .into_any(),
+                        );
+                    }
                     view! {
                         <div class="t-shortcuts-row">
-                            <span class="t-shortcuts-label">{*label}</span>
-                            <span class="t-shortcuts-keys">{*keys}</span>
+                            <span class="t-shortcuts-label">{label}</span>
+                            <span class="t-shortcuts-keys">{keys}</span>
                         </div>
                     }
                 })
                 .collect_view();
             view! {
-                <section class="t-shortcuts-group">
-                    <h3 class="t-shortcuts-group-title">{group.title}</h3>
+                <section class="t-shortcuts-group" role="group" aria-labelledby=heading_id.clone()>
+                    <h3 id=heading_id.clone() class="t-shortcuts-group-title">{group.title}</h3>
                     {rows}
                 </section>
             }
@@ -301,6 +391,10 @@ mod tests {
                 html.contains("role=\"dialog\""),
                 "the reference dialog is a dialog: {html}"
             );
+            assert!(
+                html.contains("t-dialog-close"),
+                "the reference dialog carries the close control: {html}"
+            );
             for group in ["Table", "Side Panel", "General"] {
                 assert!(
                     html.contains(group),
@@ -311,11 +405,164 @@ mod tests {
                 html.contains("t-shortcuts-group-title") && html.contains("t-shortcuts-row"),
                 "the reference dialog renders a group title and a row per shortcut: {html}"
             );
-            assert!(
-                html.contains("t-dialog-close"),
-                "the reference dialog carries the close control: {html}"
-            );
         });
+    }
+
+    #[test]
+    fn the_shortcut_groups_are_addressable_regions_in_the_reference_order() {
+        let html = dialog_html();
+        let mut cursor = 0_usize;
+        for title in ["Table", "Side Panel", "General"] {
+            let at = html[cursor..]
+                .find(title)
+                .unwrap_or_else(|| panic!("the dialog groups its rows under {title}: {html}"));
+            cursor += at;
+        }
+        for index in 0..SHORTCUT_GROUPS.len() {
+            assert!(
+                html.contains(&format!("aria-labelledby=\"t-shortcuts-group-{index}\"")),
+                "group {index} is addressable by the heading the reference names: {html}"
+            );
+            assert!(
+                html.contains(&format!("id=\"t-shortcuts-group-{index}\"")),
+                "group {index} carries the heading id its region points at: {html}"
+            );
+        }
+        assert!(
+            html.contains("role=\"group\""),
+            "the reference wraps each group in a labelled region: {html}"
+        );
+    }
+
+    #[test]
+    fn the_dialog_lists_only_the_rows_the_reference_dialog_teaches() {
+        let groups = groups_html();
+        for label in [
+            "Move right",
+            "Move left",
+            "Clear selection",
+            "Clear search, go back, or close",
+            "Go back when search is empty",
+            "Move through list items",
+            "Open selected list item",
+            "Open search",
+        ] {
+            assert!(
+                groups.contains(label),
+                "the reference dialog teaches {label}: {groups}"
+            );
+        }
+        // Measured absences: the reference dialog renders no row for these, so neither does the port.
+        // Scoped to the groups container so the dialog's own title cannot collide with a row label.
+        for absent in [
+            "Select all",
+            "Select row",
+            "Keyboard shortcuts",
+            "Move down",
+            "Move up",
+        ] {
+            assert!(
+                !groups.contains(absent),
+                "the reference dialog never teaches {absent}, so the port must not: {groups}"
+            );
+        }
+    }
+
+    #[test]
+    fn each_taught_shortcut_renders_a_named_key_group() {
+        let html = dialog_html();
+        // The aria names and the glyphs are read straight off the reference markup in
+        // parity/frontui/hotkeys/reference-dialog.html, not derived from the port's own helpers,
+        // so a change to the tokenizer cannot silently move this expectation with it.
+        for (label, aria, glyph) in [
+            ("Move right", "Arrow right", "→"),
+            ("Move left", "Arrow left", "←"),
+            ("Clear selection", "Escape", "esc"),
+            ("Go back when search is empty", "Backspace", "⌫"),
+            ("Move through list items", "Arrow up", "↑"),
+            ("Move through list items", "Arrow down", "↓"),
+            ("Open selected list item", "Enter", "↵"),
+            ("Open search", "Command + K", "⌘"),
+            ("Open search", "Command + K", "K"),
+        ] {
+            let marker = format!("aria-label=\"{aria}\"");
+            assert!(
+                html.contains(&marker),
+                "{label} is taught under a key group named {aria}: {html}"
+            );
+            assert!(
+                html.contains(&format!("<kbd>{glyph}</kbd>")),
+                "the reference renders {glyph} as a kbd glyph for {label}: {html}"
+            );
+        }
+        assert!(
+            html.contains("role=\"img\""),
+            "the reference announces each chord as an image of keys: {html}"
+        );
+    }
+
+    #[test]
+    fn a_chord_splits_into_one_token_per_modifier_glyph_and_the_key() {
+        assert_eq!(chord_tokens("⌘K"), vec!["⌘", "K"]);
+        assert_eq!(chord_tokens("⇧F"), vec!["⇧", "F"]);
+        assert_eq!(chord_tokens("esc"), vec!["esc"]);
+        assert_eq!(chord_tokens("⌫"), vec!["⌫"]);
+        assert_eq!(chord_label(&chord_tokens("⌘K")), "Command + K");
+        assert_eq!(chord_label(&chord_tokens("esc")), "Escape");
+    }
+
+    #[test]
+    fn the_alternate_arrow_row_separates_its_two_chords() {
+        let groups = groups_html();
+        let at = groups
+            .find("Move through list items")
+            .expect("the dialog teaches moving through list items");
+        let rest = &groups[at..];
+        let end = rest
+            .find("t-shortcuts-row")
+            .unwrap_or_else(|| rest.len() - 1);
+        let row = &rest[..end];
+        assert_eq!(
+            row.matches("<kbd>").count(),
+            2,
+            "the reference renders one glyph per arrow in that row: {row}"
+        );
+        let up = row.find("<kbd>↑</kbd>").expect("the up arrow renders");
+        let down = row.find("<kbd>↓</kbd>").expect("the down arrow renders");
+        assert!(up < down, "the reference lists up before down: {row}");
+        let between = &row[up..down];
+        assert!(
+            between.contains(">or<"),
+            "the reference joins the two arrows with the word or, not a slash: {between}"
+        );
+        assert!(
+            !between.contains("/<"),
+            "the separator is a word, not the slash the port used to borrow from the chord text: {between}"
+        );
+    }
+
+    /// The groups container alone: the dialog's `<h2>` title is outside it, so a row label can
+    /// never be matched by the title's own text.
+    fn groups_html() -> String {
+        let html = dialog_html();
+        let at = html
+            .find("t-shortcuts-groups")
+            .expect("the dialog renders its groups in a container");
+        html[at..].to_string()
+    }
+
+    fn dialog_html() -> String {
+        let owner = Owner::default();
+        owner.with(|| {
+            Memo::new(move |_| {
+                KeyboardShortcutsDialog(KeyboardShortcutsDialogProps {
+                    open: RwSignal::new(true),
+                    on_open_change: Callback::new(|_: bool| {}),
+                })
+                .to_html()
+            })
+            .get_untracked()
+        })
     }
 
     use super::*;
@@ -402,5 +649,16 @@ mod tests {
         let spec = HotkeySpec::parse("*");
         assert!(spec.matches("q", Modifiers::NONE));
         assert!(spec.matches("Enter", CTRL));
+    }
+
+    #[test]
+    fn the_focus_ring_chord_covers_both_tab_directions_only() {
+        // The reference registers `Tab` and `Shift+Tab` for its overlay focus rings; Ctrl+Tab belongs to
+        // the browser, so the chord must reject a modifier the reference never registers.
+        let spec = tab_trap_chord();
+        assert!(spec.matches("Tab", Modifiers::NONE));
+        assert!(spec.matches("Tab", SHIFT));
+        assert!(!spec.matches("Tab", CTRL));
+        assert!(!spec.matches("Enter", Modifiers::NONE));
     }
 }

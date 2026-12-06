@@ -94,6 +94,7 @@ use crate::file_field::TrackedUpload;
 use crate::head::PageTitle;
 use crate::hotkeys::focus_row_at;
 use crate::hotkeys::HotkeySpec;
+use crate::hotkeys::Modifiers;
 use crate::record_aggregates::record_table_aggregates;
 use crate::record_aggregates::AggregateFooterState;
 use crate::record_empty_state::is_soft_delete_rule;
@@ -182,12 +183,29 @@ pub const OVERSCAN_ROWS: usize = 160;
 
 pub const CREATED_AT_FIELD_NAME: &str = "createdAt";
 
-fn is_row_activation_key(key: &str) -> bool {
-    matches!(key, "Enter" | " ")
+// The reference's record-index hook registers Enter and the space bar to open the focused row and
+// keeps `Shift+Enter` for row navigation, so the activation chord must not claim the shifted key.
+// Declared through the tier's chord parser because a raw `matches!(key, "Enter" | " ")` binds the
+// key without registering it, which leaves the parity instrument reading the row as unbound.
+fn row_activation_chord() -> HotkeySpec {
+    HotkeySpec::parse("Enter, space")
 }
 
-fn row_keydown_activates(key: &str, target_is_control: bool) -> bool {
-    is_row_activation_key(key) && !target_is_control
+fn row_keydown_activates(key: &str, mods: Modifiers, target_is_control: bool) -> bool {
+    !target_is_control && row_activation_chord().matches(key, mods)
+}
+
+/// The chords this surface registers, declared once so the pins below and the live listeners
+/// read the same text. The help trigger is the pair the reference's own shell chunk names
+/// (`keys:["shift+?","meta+?"]`); the "up" leg is the reference's record-index triple
+/// (`keys:[ArrowUp, "Shift+Enter", "k"]`).
+#[cfg(any(target_arch = "wasm32", test))]
+fn help_trigger_chord() -> HotkeySpec {
+    HotkeySpec::parse("shift+?, meta+?")
+}
+
+fn grid_row_up_chord() -> HotkeySpec {
+    HotkeySpec::parse("ArrowUp, k, shift+Enter")
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -2558,7 +2576,11 @@ fn record_table_row(
                     .target()
                     .and_then(|target| target.dyn_into::<web_sys::Element>().ok())
                     .is_some_and(|target| target.closest("input,button,a").ok().flatten().is_some());
-                if row_keydown_activates(event.key().as_str(), target_is_control) {
+                if row_keydown_activates(
+                    event.key().as_str(),
+                    Modifiers::from_event(&event),
+                    target_is_control,
+                ) {
                     event.prevent_default();
                     on_activate.run(keyboard_show_path.clone());
                 }
@@ -3628,7 +3650,10 @@ pub fn RecordIndexPage() -> impl IntoView {
     });
     let shortcuts_open = RwSignal::new(false);
     #[cfg(target_arch = "wasm32")]
-    crate::hotkeys::install_shortcut_trigger(shortcuts_open, HotkeySpec::parse("shift+?, shift+/"));
+    // Measured on the reference: the dialog opens with Shift+? and Cmd+? only — Shift+/
+    // (the unshifted same-key alias) opened nothing (`/objects/people`, capture
+    // parity/frontui/hotkeys/reference-dialog.json, openedBy="shift+?").
+    crate::hotkeys::install_shortcut_trigger(shortcuts_open, help_trigger_chord());
     let row_singular = move || {
         let plural = plural();
         metadata
@@ -3711,7 +3736,10 @@ pub fn RecordIndexPage() -> impl IntoView {
     let grid_select_range = StoredValue::new_local(HotkeySpec::parse("shift+x"));
     let grid_select_all = StoredValue::new_local(HotkeySpec::parse("ctrl+a, meta+a"));
     let grid_escape = StoredValue::new_local(HotkeySpec::parse("Escape"));
-    let grid_row_up = StoredValue::new_local(HotkeySpec::parse("ArrowUp, k"));
+    // The reference's record-index hook registers the "up" leg as [ArrowUp, "Shift+Enter", "k"]
+    // and the "down" leg as [ArrowDown, "j"] (useCombinedFindManyRecords chunk, keys arrays at
+    // offsets 361636 / 361752), so the shifted chord belongs to navigation, not to activation.
+    let grid_row_up = StoredValue::new_local(grid_row_up_chord());
     let grid_row_down = StoredValue::new_local(HotkeySpec::parse("ArrowDown, j"));
     let create_submit = StoredValue::new_local(HotkeySpec::parse("ctrl+Enter, meta+Enter"));
     let grid_hotkeys = StoredValue::new_local(Closure::<dyn FnMut(&web_sys::KeyboardEvent)>::new(
@@ -5644,6 +5672,13 @@ mod tests {
     use front_core::projection::FieldMetadata;
     use front_core::projection::RelationMetadata;
 
+    const SHIFTED: Modifiers = Modifiers {
+        ctrl: false,
+        meta: false,
+        shift: true,
+        alt: false,
+    };
+
     fn metadata_field(name: &str, field_type: &str) -> FieldMetadata {
         FieldMetadata {
             id: name.to_string(),
@@ -5864,20 +5899,70 @@ mod tests {
 
     #[test]
     fn record_rows_activate_with_enter_and_space_keys() {
-        assert!(is_row_activation_key("Enter"));
-        assert!(is_row_activation_key(" "));
-        assert!(!is_row_activation_key("Tab"));
-        assert!(!is_row_activation_key("Escape"));
+        assert!(row_keydown_activates("Enter", Modifiers::NONE, false));
+        assert!(row_keydown_activates(" ", Modifiers::NONE, false));
+        assert!(!row_keydown_activates("Tab", Modifiers::NONE, false));
+        assert!(!row_keydown_activates("Escape", Modifiers::NONE, false));
     }
 
     #[test]
     fn row_keyboard_activation_is_skipped_for_inner_controls() {
-        assert!(row_keydown_activates("Enter", false));
-        assert!(row_keydown_activates(" ", false));
-        assert!(!row_keydown_activates("Tab", false));
-        assert!(!row_keydown_activates("Escape", false));
-        assert!(!row_keydown_activates("Enter", true));
-        assert!(!row_keydown_activates(" ", true));
+        assert!(row_keydown_activates("Enter", Modifiers::NONE, false));
+        assert!(row_keydown_activates(" ", Modifiers::NONE, false));
+        assert!(!row_keydown_activates("Enter", Modifiers::NONE, true));
+        assert!(!row_keydown_activates(" ", Modifiers::NONE, true));
+    }
+
+    #[test]
+    fn the_up_leg_carries_the_reference_alternates_and_the_down_leg_does_not() {
+        // Reference registration: keys:[ArrowUp, "Shift+Enter", "k"] and keys:[ArrowDown, "j"].
+        let up = grid_row_up_chord();
+        assert!(up.matches("ArrowUp", Modifiers::NONE));
+        assert!(up.matches("k", Modifiers::NONE));
+        assert!(up.matches(
+            "Enter",
+            Modifiers {
+                shift: true,
+                ..Modifiers::NONE
+            }
+        ));
+        assert!(!up.matches("Enter", Modifiers::NONE));
+        assert!(!up.matches("ArrowDown", Modifiers::NONE));
+        let down = HotkeySpec::parse("ArrowDown, j");
+        assert!(down.matches("ArrowDown", Modifiers::NONE));
+        assert!(down.matches("j", Modifiers::NONE));
+        assert!(!down.matches("Enter", Modifiers::NONE));
+    }
+
+    #[test]
+    fn a_shifted_enter_belongs_to_row_navigation_not_row_activation() {
+        // The reference's record-index hook registers [ArrowUp, "Shift+Enter", "k"] as the up
+        // leg and Enter alone as the activation leg, so the shifted chord must not open a record.
+        assert!(!row_keydown_activates("Enter", SHIFTED, false));
+        assert!(!row_keydown_activates(" ", SHIFTED, false));
+        assert!(row_keydown_activates("Enter", Modifiers::NONE, false));
+    }
+
+    #[test]
+    fn the_help_trigger_is_the_pair_the_reference_registers() {
+        // Measured: the reference shell chunk names keys:["shift+?","meta+?"], and the live
+        // dialog opened under that pair — the bare "/" key and the shifted same physical key
+        // (reported as "?" with no modifier state) opened nothing
+        // (parity/frontui/hotkeys/reference-dialog.json, openedBy="shift+?").
+        let help = help_trigger_chord();
+        let shifted = Modifiers {
+            shift: true,
+            ..Modifiers::NONE
+        };
+        let meta = Modifiers {
+            meta: true,
+            ..Modifiers::NONE
+        };
+        assert!(help.matches("?", shifted));
+        assert!(help.matches("?", meta));
+        assert!(!help.matches("?", Modifiers::NONE));
+        assert!(!help.matches("/", shifted));
+        assert!(!help.matches("/", Modifiers::NONE));
     }
 
     #[test]

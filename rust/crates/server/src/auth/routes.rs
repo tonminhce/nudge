@@ -458,6 +458,9 @@ mod tests {
             "/auth/otp/provision-user",
             "/auth/otp/tokens",
             "/auth/otp/recovery/tokens",
+            "/auth/otp/verify",
+            "/auth/otp/backup-codes",
+            "/auth/otp/recovery/generate",
             "/auth/check-user",
             "/auth/login-token",
             "/auth/me",
@@ -654,6 +657,30 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn auth_otp_verify_answers_the_reference_frame() {
+        let app = frame_probe_app();
+        for method in [axum::http::Method::GET, axum::http::Method::POST] {
+            assert_cannot_route_frame(&app, method, "/auth/otp/verify").await;
+        }
+    }
+
+    #[tokio::test]
+    async fn auth_otp_backup_codes_answers_the_reference_frame() {
+        let app = frame_probe_app();
+        for method in [axum::http::Method::GET, axum::http::Method::POST] {
+            assert_cannot_route_frame(&app, method, "/auth/otp/backup-codes").await;
+        }
+    }
+
+    #[tokio::test]
+    async fn auth_otp_recovery_generate_answers_the_reference_frame() {
+        let app = frame_probe_app();
+        for method in [axum::http::Method::GET, axum::http::Method::POST] {
+            assert_cannot_route_frame(&app, method, "/auth/otp/recovery/generate").await;
+        }
+    }
+
+    #[tokio::test]
     async fn auth_sign_up_answers_the_reference_frame() {
         let app = frame_probe_app();
         for method in [axum::http::Method::GET, axum::http::Method::POST] {
@@ -789,9 +816,6 @@ mod tests {
             (Method::POST, "/auth/tokens"),
             (Method::POST, "/auth/token"),
             (Method::POST, "/auth/sign-out"),
-            (Method::POST, "/auth/otp/verify"),
-            (Method::POST, "/auth/otp/backup-codes"),
-            (Method::POST, "/auth/otp/recovery/generate"),
             (Method::POST, "/auth/workspace"),
             (Method::POST, "/auth/workspace/activate"),
             (Method::POST, "/auth/impersonate"),
