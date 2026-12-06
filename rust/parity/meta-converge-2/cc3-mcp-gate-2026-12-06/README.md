@@ -27,4 +27,12 @@ The flag state is a row, not a guess: `psql` on `nudge_ui_parity` for
 `:2473` builds the refusal frame).
 
 Halves: `ref-frames.json`, `port-frames.json`. Raw answers are kept, so the verdict can be re-derived
-without re-walking.
+without re-walking: `python3 compare-frames.py` reads both halves and prints the per-document field
+differences over the seven fields in the table above (it reports `README_FIELDSET_TOTAL_DIFFS=0`, and
+`subCode` absent on both planes in all four frames).
+
+Two limits of this capture, stated rather than left to the reader. The frames hold the GraphQL body only -
+**HTTP status was never recorded** (`HTTP_KEY_STORED=false`), so this row compares error envelopes, not status
+codes; anyone who needs the status plane must re-walk. And the two field sets used while checking this (the
+seven above, and a second set substituting `path`/`msgHead` for `userFriendlyMessage`/`hasSubCodeKey`) both
+give zero differences, so the closure does not depend on which seven you pick.
