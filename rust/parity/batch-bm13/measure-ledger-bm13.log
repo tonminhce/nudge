@@ -1,0 +1,168 @@
+START=2026-12-06T04:31:50Z
+TIP=c1705d0a
+RUN_LABEL=2026-12-05-c1705d0a-seeded SEED_PORT=3027 MEAS_PORT=3021
+KS_TALLY combos=30 CLOSED=2 OPEN=17 OPEN-DOC=10 OPEN-PORT=1 raw_listener_files=3 ref_registry_combos=29
+KS_IDS map=created new=0 path=rust/parity/coverage-census-2026-12-05/hotkeys/hotkey-row-ids.json
+KS_MOVEMENT closed_to_open=0 open_to_closed=0 untracked_new=0 tracked_absent=0 closed_to_ceiling=0 tracked_rows=30 measured_rows=30
+KS_LEG_RC=0
+KS_BLOCK_UNCHANGED=1 rows=30
+KS_BLOCK_STEP_RC=0
+MO_PAIR pair=base ref_surfaces=6 port_surfaces=7 decidable=6 restatements_skipped=0 rows=12
+MO_PAIR pair=tooltip ref_surfaces=6 port_surfaces=6 decidable=6 restatements_skipped=5 rows=2
+MO_TALLY rows=17 CLOSED=2 OPEN=7 OPEN-TAG=5 OPEN-COUNT=1 CEILING=2 pairs=2 unstable=1 surfaces_ref=6 surfaces_port=7 shared=6
+MO_XCHECK tracked_table=AGREES tracked=('6', '7', '6')
+MO_IDS new=0 persisted=False path=rust/parity/coverage-census-2026-12-05/motion/motion-row-ids.json
+MO_MOVEMENT closed_to_open=0 open_to_closed=0 untracked_new=0 tracked_absent=0 closed_to_ceiling=0 tracked_rows=17 measured_rows=17
+MO_LEG_RC=0
+MO_BLOCK_UNCHANGED=1 rows=17
+MO_BLOCK_STEP_RC=0
+PR_JSON_TARGET=scratch published_artifact_present=1
+PR_TALLY rows=98 CLOSED=38 OPEN=23 OPEN-PLANE=3 CEILING=34 leg_files=8 live=0
+PR_IDS new=0 persisted=False path=rust/parity/coverage-census-2026-12-05/permissions/permission-row-ids.json
+PR_MOVEMENT closed_to_open=0 open_to_closed=0 untracked_new=0 tracked_absent=0 closed_to_ceiling=31 tracked_rows=98 measured_rows=98
+PR_CEILINGED PR-63: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-64: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-65: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-66: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-67: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-68: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-69: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-70: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-71: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-72: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-73: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-74: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-75: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-76: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-77: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-78: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-79: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-80: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-81: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-82: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-83: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-84: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-86: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-87: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-88: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-89: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-91: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-92: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-93: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-94: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-95: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_LEG_RC=0
+PR_BLOCK_WRITE_DEFERRED=1 the region belongs to the in-window --live pass; this leg only judges
+FO_TALLY rows=16 CLOSED=2 OPEN=14 CEILING=0 pairs_divergent=294 pairs_walked=474 member_set_diffs=2 non_alphabetical=1 selection_sort_sites=4 field_path_sort_sites=0
+FO_XCHECK shared=474 ref_only=6 port_only=0 window_delta_s=0 aggregate_resolved_port=0 anchors_missing=(none)
+FO_IDS map=created new=0 path=rust/parity/coverage-census-2026-12-05/field-order/fo-row-ids.json
+FO_MOVEMENT closed_to_open=0 open_to_closed=0 untracked_new=0 tracked_absent=0 closed_to_ceiling=0 tracked_rows=16 measured_rows=16
+FO_LEG_RC=0
+FO_BLOCK_UNCHANGED=1 rows=16
+FO_BLOCK_STEP_RC=0
+ROW_FAMILY_LEGS=4 ROW_FAMILY_REGRESSION=0 ROW_FAMILY_UNJUDGED=0
+ROW_FAMILY_LEDGER=/Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/coverage-census-2026-12-05/ledger-rows.md
+LEDGER_GRAMMAR|file=/Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/coverage-census-2026-12-05/ledger-rows.md|regions=4|inside_rows=161|bad_state=0|bad_cells=0|dups=0[]
+LEDGER_GRAMMAR_DETAIL|file=/Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/coverage-census-2026-12-05/ledger-rows.md|clean
+LEDGER_GRAMMAR_OUTSIDE|file=/Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/coverage-census-2026-12-05/ledger-rows.md|rows=50|bad_state=0
+LEDGER_GRAMMAR|file=/Users/tonminh-mac/Documents/GitHub/nudge/rust/UI_PARITY.md|regions=13|inside_rows=45|bad_state=17|bad_cells=6|dups=4[CC-11 CC-12 CC-13 CC-18]
+LEDGER_GRAMMAR_DETAIL|file=/Users/tonminh-mac/Documents/GitHub/nudge/rust/UI_PARITY.md|CC-2:ORDER-DIVERGENT → see BM8 post-fold pass CC-12:CLOSED — premise correction (stale bundl CC-13:SPLIT: tabindex leg **CLOSED**, focusabl CC-14:CLOSED — premise correction (reference d CC-15:CLOSED — premise correction (same class  CC-19:ORDER-DIVERGENT → see BM8 post-fold pass CC-20:SPLIT (1 CLOSED + 4 ORDER-DIVERGENT) → s CC-21:CLOSED measured-equal → see BM8 post-fol CC-22:ORDER-DIVERGENT (all 4) → see BM8 post-f CC-23:OPEN-EVIDENCE → SPLIT → REDUCED after BM CC-18:width=4(want 5 via header in coverage-census-rows) CC-24:width=4(want 5 via header in coverage-census-rows) CC-25:width=4(want 5 via header in coverage-census-rows) CC-26:CLOSED measured-equal CC-27:REFAMED → EVIDENCE FOR CC-19..CC-23 CC-29:CLOSED by BM8 CC-29:width=9(want 5 via header in coverage-census-rows) CC-30:OPEN (systematic) KS-1g:width=7(want 5 via header in coverage-census-rows) KS-1h:width=6(want 5 via header in coverage-census-rows) CC-12:port toast `z-index 2147483647` vs refer CC-11:port attaches `cell-drag` to 4 handles;  CC-13:port `121 focusable / 61 negative` vs re
+LEDGER_GRAMMAR_OUTSIDE|file=/Users/tonminh-mac/Documents/GitHub/nudge/rust/UI_PARITY.md|rows=0|bad_state=0
+LEDGER_GRAMMAR_TOTAL|violations=23|files=2
+LEDGER_GRAMMAR_NONZERO rc=1 - rows sit inside generated regions that the tally cannot count
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.44s
+BUILD_RC=0
+GUARD=depinfo sources=317 newer_than_bin=0
+BIN_FRESH=1
+ENV_PG_REWRITTEN=postgres://***@127.0.0.1:5444/nudge_ui_parity -> postgres://***@127.0.0.1:5432/nudge_ui_parity
+ENV_REDIS_REWRITTEN=redis://127.0.0.1:6380 -> redis://127.0.0.1:6379
+ENV_APP_SECRET=matches the key id core.signingKey expects
+SEED_DB_CORE_TABLES=85
+SEED_WS=2fa2200d-b39d-4e7e-886a-c38295317691 ws_schema=ABSENT
+SEED_WS_UNSEEDED=2fa2200d-b39d-4e7e-886a-c38295317691 -> provisioning through the fixture sign-up path instead of pinning
+SEED_CREDS=/tmp/nudge-ledger-creds.json
+SEED_CREDS_EMAIL=ledger@local.test own_ws=9840ea7c-a2ff-4810-8a4f-e1c1ee1119d7
+SEED_BIND=node_port=3027 env_node_port=NODE_PORT=3000
+SEED_READY=1 SEED_PID=15245 SEED_PORT=3027
+workspace already present: 9840ea7c-a2ff-4810-8a4f-e1c1ee1119d7
+probe object already present (1 row)
+targetProbe on attachment already present (1 row)
+targetProbe on noteTarget already present (1 row)
+targetProbe on taskTarget already present (1 row)
+targetProbe on timelineActivity already present (1 row)
+targetProbe on agentChatThreadTarget already present (1 row)
+seeded nudge_ui_parity workspace 9840ea7c-a2ff-4810-8a4f-e1c1ee1119d7 token -> /tmp/nudge-token-mine.json
+SEED_RC=0 PIN_WS=UNPINNED
+SEED_WS_ADOPTED=9840ea7c-a2ff-4810-8a4f-e1c1ee1119d7 (was 2fa2200d-b39d-4e7e-886a-c38295317691)
+TARGET_PROBE_TYPES=MORPH_RELATION|10;
+PROBE_IDENTITY_ADMIN_TOOL_FLAG_RESET=UPDATE 1
+PROBE_IDENTITY_ROLES=Admin:false;Member:false;
+PR_TALLY rows=98 CLOSED=69 OPEN=23 OPEN-PLANE=3 CEILING=3 leg_files=8 live=1
+PR_IDS new=0 persisted=False path=rust/parity/coverage-census-2026-12-05/permissions/permission-row-ids.json
+PR_MOVEMENT closed_to_open=0 open_to_closed=0 untracked_new=0 tracked_absent=0 closed_to_ceiling=0 tracked_rows=98 measured_rows=98
+PR_LIVE origin=http://127.0.0.1:3027 answered=yes mutation_fields=299 query_fields=162 reason=ok
+PR_RLS legs=5 live=1/3 marked=2/2 denied=403(PERMISSION_DENIED) control=0 narrow=2/3 restore=1/1 rule_sql=1 pred_sql=1 swept_persons=0 swept_perm=0 swept_rules=0 target=1->1 echo=False verdicts=deny:PASS control:PASS narrow:PASS restore:PASS
+PR_RLS_SWEPT persons=[-] perms=[-] pred_rules=[-] perm_sql_err=[]
+PR_FIELD legs=5 base=1/1 mask=2/0 ask=400('fields' parameter invalid. Unknown or unreada) clean=200 write=403(PERMISSION_DENIED) sibling=200 read_on=2/2 write_after_read_on=403 label=2/2 label_ask=200 label_write=403 restore=1/1 left_perm=0 swept_perms=0 swept_persons=0 target=1->1 verdicts=mask:PASS reject:PASS write:PASS label:PASS restore:PASS
+PR_FIELD_SWEPT perms=[-]
+PR_LIVE_LEG_RC=0
+PR_BLOCK_UNCHANGED=1 rows=98
+PR_BLOCK_STEP_RC=0
+ROW_FAMILY_LIVE_REGRESSION=0
+SEED_STOPPED=1 (wait rc=0)
+instance database=nudge_ui_parity redis=redis://127.0.0.1:6379
+server pid 15627 on 3021
+instance creds=/tmp/nudge-ledger-creds.json
+workspace 9840ea7c-a2ff-4810-8a4f-e1c1ee1119d7 token len 590 -> /tmp/nudge-token-differ.json
+wrote /tmp/ref-token-creds.json token_len 668 workspaces 1
+differ-fidelity-selftest: dispatcher family resolves 30 /rest/metadata routes from rust/crates/server/src/rest_metadata/mod.rs:55 while a literal scan sees 0 of them (the format! fixture yields only its catch-all); POST-probing resolves /webhooks/cloudflare (reference 500 handler) and keeps /auth/sign-up as a real POST cannot-route; live-union metadata membership surfaces a root the source table omits and drops a root it over-declares; the UNION leg reads UNION_REGISTRY before TYPE_REGISTRY and keeps its reachability classes separate; the reference scan recovers 7 alias path(s) and 17 wildcard mount(s) it used to drop; the framing leg sees etag, 405-vs-404, CORS-policy, length and refusal-text divergences and stays silent when both sides only reflect their own origin; the core leg reads 2 hand-dispatched core root(s) from the const and flags 2 of them as served without schema; the union leg sees 3 union(s) against 473 ROOT_FIELDS/ARG_SPECS root names and 150 OBJECT_FIELD_TYPES triples, with the battery guard refusing a run that loses any of the 9 pinned union cases
+dispatch-clear-selftest: 7 unmatched pairs stay rows (the measured #287 swallow, a same-status envelope delta, an error-code delta, an html-vs-json pair, a top-level key delta and a truncated error head), 5 pairs clear (a 200 payload difference, a nested payload difference, two same-shaped 400 refusals and the published /rest/companies control heads), the control pair whose reference rows overrun 240 bytes clears only on the 8192-byte read while two closed envelopes one key apart stay a proven divergence, the truth table releases nothing without the control, and the anchor resolves to rust/crates/server/src/routes/mod.rs:45
+introspection-selftest: an unknown-root error, a missing data map, an empty body and a null answer each read as a refusal; only a populated data answer reads as served, so the leg fires when the reference answers and the port refuses and stays silent when the port answers alike. The core op-extra probe reads only the cannot-route frame as absence, so a bearer-guard refusal leaves the row and a served root the reference hides from __schema still suppresses it.
+fetching reference /metadata introspection ...
+  types=722 roots={'Query': 163, 'Mutation': 309, 'Subscription': 5}
+fetching reference core /graphql introspection ...
+  types=656 roots={'Query': 116, 'Mutation': 418}
+fetching port core /graphql introspection ...
+  types=662 roots={'Query': 116, 'Mutation': 418}
+parsing port core hand-dispatched roots ...
+  handDispatched=2 unpublished=['coreWorkflows', 'answerToolCall']
+parsing port /metadata registries ...
+  ops=477 registryTypes=263
+  accepted by the running port: 477/477
+  reference objects=38 words=76 user words=14
+  port objects=38 words=76 user words=14
+diffing metadata operation surface ...
+  rows so far 0; diffing metadata DTO field sets ...
+  rows so far 0; diffing union declarations on the metadata plane ...
+  rows so far 0; diffing enum value declarations ...
+  metadata enums: 110/110 same order, 0 rows (+0 deprecation rows on 1 deprecated value(s))
+  core enums: 21/21 same order, 0 rows (+0 deprecation rows on 0 deprecated value(s))
+  rows so far 0; diffing core operation surface ...
+  rows so far 0; diffing core type names ...
+  rows so far 0; diffing core DTO field sets ...
+  rows so far 0; scoring the @deprecated contract ...
+  metadata deprecation: field 0/30 (30 row(s)), rootField 0/11 (11 row(s)), argument 0/1 (1 row(s)), inputField 0/8 (8 row(s)) (+0 unmeasurable marker row(s), 0 naming a type no other leg filed)
+  core deprecation: field 0/1 (1 row(s)), rootField 0/0 (0 row(s)), argument 0/0 (0 row(s)), inputField 0/3 (3 row(s)) (+0 unmeasurable marker row(s), 0 naming a type no other leg filed)
+  rows so far 0; running error battery ...
+error battery cases executed: 50
+rest framing comparisons: 51 (0 divergent)
+rest batch-route comparisons: 2 (0 divergent) usable=True rows=0
+graphql coercion comparisons: 5 (0 divergent) source=live usable=True rows=0 mismatch=1
+one-sided user objects: reference=[] port=[] rows reclassified=0
+artifact: /Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/backend/api-surface-diff-2026-12-05-c1705d0a-seeded.json
+ledger: /Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/backend/api-surface-diff-2026-12-05-c1705d0a-seeded-ledger.md (14 groups)
+rows=14 apiDivergences=14 dataDerived=0 gaps=0
+  route-extra        14
+coverage metadata: ops 477/477=100.0% | args 569/569=100.0% | argOrder 92/92=100.0% | dtoFields 4562/4562=100.0% | dtoTypes 409/409=100.0%
+  union leg: CommandMenuItemPayload via UNION_REGISTRY (2/2 members, 0 unvalidated root(s), 0 field(s) without a leaf pin), PageLayoutWidgetPosition via UNION_REGISTRY (3/3 members, 0 unvalidated root(s), 0 field(s) without a leaf pin), WidgetConfiguration via UNION_REGISTRY (29/29 members, 0 unvalidated root(s), 0 field(s) without a leaf pin)
+  enum values metadata: 110/110 compared enums declare the reference's values in the reference's order (0 row(s), 0 deprecation row(s) over 1 deprecated value(s))
+  deprecation metadata: field 0 row(s) of 30 scored/30 reference, rootField 0 row(s) of 11 scored/11 reference, argument 0 row(s) of 1 scored/1 reference, inputField 0 row(s) of 8 scored/8 reference | 0 row(s) over 50 reference-deprecated member(s), 0 unmeasurable marker row(s), port half introspected
+coverage core: ops 534/534=100.0% | args 1296/1296=100.0% | argOrder 268/268=100.0% | dtoFields 15226/15226=100.0% | dtoTypes 534/534=100.0%
+  enum values core: 21/21 compared enums declare the reference's values in the reference's order (0 row(s), 0 deprecation row(s) over 0 deprecated value(s))
+  deprecation core: field 0 row(s) of 1 scored/1 reference, rootField 0 row(s) of 0 scored/0 reference, argument 0 row(s) of 0 scored/0 reference, inputField 0 row(s) of 3 scored/3 reference | 0 row(s) over 4 reference-deprecated member(s), 0 unmeasurable marker row(s), port half introspected
+error battery: 0 cases differ
+UI_PARITY ledger synced: rust/UI_PARITY.md
+stopped 15627
+MEASURE_RC=0
+SEEDED_MEASURE_DONE=1
+END=2026-12-06T04:32:18Z
