@@ -8451,3 +8451,38 @@ folded), the permissions lane's change is in the VALIDATION-diagnostic region of
 the two concerns are disjoint — so the permissions lane merges `origin/main` into its branch so its
 diff against main is only those +26 lines, and if a conflict still remains the coordinator resolves
 it by keeping BOTH sides' hunks and gates the result.
+
+### The last blocking defect, located: the port's OBJECT_FIELD_TYPES table misclassifies an ENUM as an object
+
+The harness leg that keeps the batch from publishing fails on exactly one test:
+
+    metadata::api::selection::tests::the_permission_tree_rejects_fields_the_reference_does_not_expose
+    ["Field \"operand\" of type \"RowLevelPermissionPredicateOperand!\" must have a selection of
+      subfields. Did you mean \"operand { ... }\"?"]
+
+The port's own contract artifact settles the SHAPE, two-sided
+(`rust/parity/permissions/rls-schema-contract.json`, `sides/{reference,port}/enums/RowLevelPermissionPredicateOperand`):
+both sides report `"kind": "ENUM"`, `"kindInList": "ENUM"`, `"resolved": true`, and the SAME member
+list via the type query — `IS, IS_NOT_NULL, IS_NOT, LESS_THAN_OR_EQUAL, GREATER_THAN_OR_EQUAL,
+IS_BEFORE, IS_AFTER, CONTAINS, DOES_NOT_CONTAIN, IS_EMPTY, IS_NOT_EMPTY, IS_RELATIVE, IS_IN_PAST,
+IS_IN_FUTURE, IS_TODAY, VECTOR_SEARCH`. So the reference exposes `operand` as an ENUM VALUE, and the
+port's own registry agrees (`selection.rs:9045` declares `RowLevelPermissionPredicateOperand` with its
+member list).
+
+The port nevertheless REJECTS the reference's own query shape, and the mechanism is a table, not the
+type registry:
+
+- `selection.rs:2975` — `const OBJECT_FIELD_TYPES: &[(&str, &str, &str)]` maps (owner type, field,
+  field type text) for the fields whose type is an OBJECT and therefore needs a subfield selection;
+- `selection.rs:3263` — its row `("RowLevelPermissionPredicate", "operand", "RowLevelPermissionPredicateOperand!")`
+  puts an ENUM-typed field in the OBJECT table;
+- `selection.rs:12689` — the validator asks `object_field_type(type_name, &field.name)` and, when it
+  answers, emits "must have a selection of subfields … Did you mean \"operand { ... }\"?";
+- `selection.rs:12821` — `object_field_type` is a plain lookup into that table, with no kind check.
+
+So the port asks for a subfield selection on a field whose type is an enum, and the reference asks for
+none. The fix belongs to the owner of `rust/crates/server/src/metadata/api/selection.rs` (the
+permissions lane): either drop that row from `OBJECT_FIELD_TYPES`, or make the lookup consult the
+enum registry first (`ENUM_VALUES`, which `known_type` at `:12028` already consults) so an enum-typed
+field never demands a selection. Either way the port must accept the reference's own query shape, and
+the pin must stay exactly as it is.
