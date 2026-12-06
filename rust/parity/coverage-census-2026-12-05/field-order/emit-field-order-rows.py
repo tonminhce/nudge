@@ -124,6 +124,12 @@ def main():
     sort_m = re.search(r"^\s*(\w[\w.]*\.sort(?:_unstable|_by|_by_key)?)\(", fn_body, re.M)
     roots_sort_stmt = sort_m.group(1) if sort_m else "(no sort in roots_of_kind)"
     roots_sort_line = (ok_src.count("\n", 0, fn_start + sort_m.start()) + 1) if fn_start >= 0 and sort_m else 0
+    # Does the root answer come from an authored declaration table, or from the sorted merge itself? That is
+    # the difference between "no registry edit can close this" and "the reorder closed it and a sort remains in
+    # the tail". Read it from the function body every run, never from this file's own prose.
+    root_authored_ref = "root_declaration_order(" in fn_body
+    _d = ok_src.find("fn root_declaration_order(")
+    root_authored_line = (ok_src.count("\n", 0, _d) + 1) if _d >= 0 else 0
 
     def line_of(needle):
         """Resolve an anchor to its CURRENT line, so the region never publishes a number that rotted."""
@@ -309,15 +315,20 @@ def main():
             continue
         same = r == p
         if type_name in ROOT_NAMES:
-            # The roots are NOT the authored-array path: `roots_of_kind` merges ROOT_KINDS (alphabetical)
-            # with STUB_ROOTS (declaration order) and sorts, so no registry reorder can close this row.
+            # The roots have their own emission path, and whether a registry edit can close the row depends on
+            # what that path returns: an authored declaration table, or the sorted merge of the two tables.
+            cause = (f"the published list is authored by `root_declaration_order` "
+                     f"(`{OPERATION_KIND}:{root_authored_line}`) filtered by the tables' membership, so the "
+                     f"surviving `{roots_sort_stmt}` at `:{roots_sort_line}` only orders the tail the table "
+                     f"does not name" if root_authored_ref else
+                     f"this function consults no authored declaration table, so `{roots_sort_stmt}` at "
+                     f":{roots_sort_line} IS the answer and no registry edit can close this row")
             rows.append({
                 "id": rid(f"type:{type_name}|{plane}"), "key": f"type:{type_name}|{plane}",
                 "state": "CLOSED" if same else "OPEN",
                 "note": f"`{type_name}.{plane}` order - first differing index {first_diff(r, p)} of {len(r)}; "
-                        f"members agree ({len(set(r) & set(p))} of {len(r)} shared, {len(p)} served) so only "
-                        f"the sort separates them - port list alphabetical={p == sorted(p)}, reference "
-                        f"alphabetical={r == sorted(r)}",
+                        f"members agree ({len(set(r) & set(p))} of {len(r)} shared, {len(p)} served); {cause} "
+                        f"- port list alphabetical={p == sorted(p)}, reference alphabetical={r == sorted(r)}",
                 "reference": head(r), "port": head(p),
                 "anchor": f"{OPERATION_KIND}:{roots_sort_line} `roots_of_kind` merges `ROOT_KINDS` + "
                           f"`service::STUB_ROOTS` then `{roots_sort_stmt}` ({root_path_sort_sites} runtime "
@@ -494,7 +505,8 @@ def main():
           f"CEILING={sum(1 for r in rows if r['state'] == 'CEILING')} pairs_divergent={len(divergent)} "
           f"pairs_walked={len(shared)} member_set_diffs={len(setdiffs)} non_alphabetical={len(non_alpha)} "
           f"selection_sort_sites={sort_sites} field_path_sort_sites={field_sort_sites} "
-          f"root_path_sort_sites={root_path_sort_sites} roots_sort_at={OPERATION_KIND}:{roots_sort_line}")
+          f"root_path_sort_sites={root_path_sort_sites} roots_sort_at={OPERATION_KIND}:{roots_sort_line} "
+          f"root_authored_table={int(root_authored_ref)}@{root_authored_line}")
     # A missing anchor is not a code verdict: it means `selection.rs` renamed the emission path this tier
     # quotes, so every anchor line number in the region would be a guess.
     print(f"FO_XCHECK shared={len(shared)} ref_only={len(set(ref['types']) - set(port['types']))} "

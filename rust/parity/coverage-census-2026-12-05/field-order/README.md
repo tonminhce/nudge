@@ -27,37 +27,37 @@ that window, so this is not attributed to a deployment). Consequence: an invento
 seven port gaps. The FO halves are names-only, fresh on BOTH sides in one window, and the only input this
 tier reads.
 
-## Numbers this tier measures (2026-12-06, live two-sided)
+## Numbers this tier measures (halves re-walked 2026-12-06T14:19:44Z / :47Z, `7fb20dd2`)
 
-- 294 divergent type/plane pairs: 190 `OBJECT.fields` of 249 resolvable, 104 `INPUT_OBJECT.inputFields` of
-  225 (106 differ, 2 of those by members rather than order).
-- 293 of the 294 port lists are alphabetical; the reference list is alphabetical in 0 of them.
-- 1 exception: `UserWorkspace.fields` is neither the reference order nor sorted on the port.
-- 2 member-set divergences, both port-only extras: `CreateViewInput` +3 (`isPrivate`,
-  `isSystemSideEffect`, `universalIdentifier`), `UpdateViewInput` +1 (`isPrivate`).
-- Mechanism: NOT a runtime sort. `type_fields_answer` emits `fields.to_vec()` — the order the static
-  `TYPE_REGISTRY` array is written in — and the emission path between `type_fields_answer` and
-  `introspected_type_ref_answer` contains zero `.sort` calls. `selection.rs` carries eleven `.sort*` call
-  sites (what the emitter's `selection_sort_sites` prints): four outside `mod tests` — `known_type_names`,
-  `enum_suggestion`, `did_you_mean`, `union_fragment_suggestion`, all suggestion/validation paths — and seven
-  inside `mod tests`, where the order pins sort their own expected lists. An earlier draft of this file said
-  "four sites, all suggestions", which under-counted the file by the seven test sites; the stamp carries the
-  split so it cannot rot silently.
-- Roots are a SEPARATE mechanism, and it IS a runtime sort. `ROOT_FIELDS` (`:4323`, 411 entries, itself not
-  alphabetical) is read only for membership and lookup — `iter().any(|(name, _)| …)` and `iter().find(…)` —
-  never as an emission order. The list a root actually answers with comes from
-  `metadata/api/operation_kind.rs:182-197` `roots_of_kind`, which merges `ROOT_KINDS` (142 entries,
-  alphabetical) with `service::STUB_ROOTS` (340 entries, declaration order) and then calls
-  `names.sort_unstable()` at `:194`. Measured on the tracked halves: `Mutation.fields` 309 = 309 and
-  `Query.fields` 163 = 163 with the member sets identical (309/309 and 163/163 shared), the port list
-  alphabetical, the reference list not, first differing index 0 — so the only thing separating the two sides
-  is that sort. `FO-4`/`FO-5` therefore cannot be closed by any registry edit; they need
-  `roots_of_kind` to stop sorting and to emit the reference's declaration order, which lives in
-  `operation_kind.rs` (last touched by `7c4ba7cf`, the meta-converge lane's metadata plane). The emitter reads
-  that function every run and prints `root_path_sort_sites` + `roots_sort_at`, so the anchor cannot rot.
-- Measurement path: the port resolves `fields`/`inputFields` for 0 of its 620 `__schema{types}` entries, so a
-  whole-schema walk yields names only; per-type `__type(name:)` is the only live way to get an order. The
-  reference resolves 378 `fields` and 225 `inputFields` entries of its 730.
+The bullets below are the emitter's own stamps from those halves, re-read on `d4461d8e`. Everything before the
+reorder is retired prose and says so — an earlier draft of this section reported 294 divergent pairs and a
+port side that was alphabetical in 293 of them; that was true of the 03:39:17Z capture and stopped being true
+when the registry was authored.
+
+- `FO_TALLY rows=17 CLOSED=13 OPEN=4 CEILING=0 pairs_divergent=0 pairs_walked=480 member_set_diffs=2
+  non_alphabetical=0 selection_sort_sites=13 field_path_sort_sites=0 root_path_sort_sites=1
+  roots_sort_at=…/operation_kind.rs:194 root_authored_table=1@219`.
+- `FO_FRESHNESS … object_equal=246/246 object_alpha_remaining=0 input_equal=216/225 input_alpha_remaining=0
+  halves_stale=0 touch=366d3b73 touch_method=-L touch_utc=2026-12-06T12:25:29Z`.
+- The 4 OPEN rows are all MEMBERSHIP or measurement-shape, not order: `FO-3` (9 input lists not equal),
+  `FO-12` (`CreateViewInput` port +3: `isPrivate`, `isSystemSideEffect`, `universalIdentifier`), `FO-13`
+  (`UpdateViewInput` port +1: `isPrivate`) and `FO-14` (the aggregate walk, below).
+- Mechanism for objects/inputs: NOT a runtime sort. `type_fields_answer` emits `fields.to_vec()` — the order
+  the static `TYPE_REGISTRY` array is written in — and the emission path between `type_fields_answer` and
+  `introspected_type_ref_answer` holds zero `.sort` calls (`field_path_sort_sites=0`). `selection.rs` carries
+  thirteen `.sort*` sites today (`selection_sort_sites=13`; the file grew since the "eleven" count was
+  written), and the two flips E/F prove both numbers are read from the tree per run.
+- Roots were the exception and are no longer: `roots_of_kind` (`operation_kind.rs:182`) still calls
+  `served.sort_unstable()` at `:194`, but the published list is now built from `root_declaration_order`
+  (`:219`) filtered by the tables' membership (`:201-205`), and only a served root the table does not name
+  falls to the alphabetical tail (`:208-212`). Measured on the halves: `Mutation` 309==309 and `Query`
+  163==163 with identical member sets and equal order (first differing index 309/309 and 163/163), so `FO-4`
+  and `FO-5` closed. They closed on the two-sided capture, not on the source projection — the projection can
+  say a row is stale, never that it converged.
+- Measurement path: the port still resolves `fields`/`inputFields` for **0** of its 618 `__schema{types}`
+  entries while the reference resolves 378 `fields` / 225 `inputFields` of 730, so a whole-schema walk yields
+  names only and per-type `__type(name:)` remains the only live way to read an order. Both halves list 480
+  walked names with no duplicated names on either side.
 
 ## The halves went stale under the tier, and `FO-17` now says so
 
@@ -126,21 +126,33 @@ ROW_FAMILY_LEGS=4 ROW_FAMILY_REGRESSION=0 ROW_FAMILY_UNJUDGED=0
 `rust/UI_PARITY.md` reads 360 in the same run), and both files report `bad_state=0 bad_cells=0 dups=0`. That
 is also the point of the id regex in `rust/tools/check-ledger-grammar.py`: it must carry `FO`, otherwise the
 rows sit inside a recognised region that matches no id pattern and are invisible to BOTH counters - the region
-looks clean because it is simply not read. `FR` (the cell-renderer family in `../../field-renderers/`) is
-still absent from that pattern, which is why that tier's rows cannot be counted at all.
+looks clean because it is simply not read. `FR` (the cell-renderer family in `../../field-renderers/`) was the
+last family in that position; as of the checker on `origin/main` (`check-ledger-grammar.py:37`, verified by
+running that file's checker against `../../field-renderers/ledger-rows.md`: `regions=1 inside_rows=5
+bad_state=0 bad_cells=0`) its rows are recognised, and what is still missing there is the batch side - no
+`FR` spec in this family loop and `ROW_DIR` grammar-checks only this directory.
 
 ## How the family got its teeth (flip suite)
 
 A tier whose every row is OPEN can never go red, so the two instrument-property rows are the ones a gate can
-fail. Each flip edits a tracked half, runs the emitter, then restores the original bytes.
+fail. [`flip-fo-legs.py`](flip-fo-legs.py) is the tracked suite: it rebuilds a THROWAWAY copy of this directory
+(plus `parity_row_contract.py`, the lane ledger and the two `.rs` files the source legs read) and flips the copy,
+so the tracked halves are only ever READ - the run prints `tracked_halves_untouched=1` from a byte comparison
+against the tracked artifacts before and after. The earlier `/tmp/fo-flip2.sh` edited the tracked halves in place
+and restored them by snapshot, which meant an interrupted run left a faked capture stamp on disk as evidence.
 
 | flip | exact edit | expected | measured |
 | --- | --- | --- | --- |
-| A | `port-field-order.json` → `capturedAt` +10 min (600 s > the 300 s window) | `FO-15` CLOSED→OPEN, rc 1 | `FLIP_A_RC=1`, `FO_REGRESSION FO-15: ledger CLOSED -> measured OPEN`, `closed_to_open=1` |
-| B | `ref-field-order.json` → `rootFieldCounts.Mutation.withDeprecated += 1` | `FO-16` CLOSED→OPEN, rc 1 | `FLIP_B_RC=1`, `FO_REGRESSION FO-16: ledger CLOSED -> measured OPEN`, `closed_to_open=1` |
-| restore (A/B) | both halves copied back | rc 0, movement all zero | `RESTORED_RC=0`, `FO_FLIP_SUMMARY a=1 b=1 restored=0 artifacts_identical=1` — measured on `b479fa00`, not re-run this batch |
-| C | BOTH halves → `capturedAt 2027-01-01T00:00:00Z` (newer than `61e7a137`) | `FO-17` OPEN-EVIDENCE→CLOSED, `halves_stale=0`, `OPEN` 15→14 | `FO-17CLOSED`, `FO_TALLY … CLOSED=3 OPEN=14`, `FO_FRESHNESS … halves_stale=0` |
-| restore (C) | `git checkout --` both halves | `FO-17` back to OPEN-EVIDENCE, tally as BASE | `restored_identical=1`, `FO_TALLY … CLOSED=2 OPEN=15`, `halves_stale=1` |
+| baseline | fresh copy, commit dated before the halves | `FO-15/16/17` CLOSED, `FO_TALLY rows=17`, rc 0 | OK (3 checks) |
+| A | copy's `port-field-order.json` → `capturedAt` +600 s (> the 300 s window) | `FO-15` CLOSED→OPEN, rc 1, `closed_to_open=1` | OK |
+| B | copy's `ref-field-order.json` → `rootFieldCounts.Mutation.withDeprecated += 1` | `FO-16` CLOSED→OPEN, rc 1 | OK |
+| C1 | `git commit --amend` with `GIT_COMMITTER_DATE` AFTER the halves (the leg's authority is `git log -L`, so the flip moves a commit date, not a payload) | `FO-17` CLOSED→OPEN-EVIDENCE, `halves_stale=1`, rc 1 | OK |
+| C2 | negative control: same future commit, both halves dated after it | `FO-17` stays CLOSED, `halves_stale=0`, rc 0 | OK |
+| D | delete the copy's `port-field-order.json` | `FO_LEG_BROKEN=port-field-order.json absent`, rc 2 | OK |
+| E | delete `served.sort_unstable();` from the copy's `operation_kind.rs` | `root_path_sort_sites` 1→0 | OK |
+| F | inject a `.sort_unstable();` inside `type_fields_answer` on the copy's `selection.rs` | `field_path_sort_sites` 0→1 | OK |
+
+`FO_FLIP_SUITE checks=10 soft=0 tracked_halves_untouched=1` (run 2026-12-06, workdir `/tmp/fo-flip-run4`).
 
 `FO-17` is the leg that bites on PROVENANCE rather than on a payload: the row names the commit sha, the UTC
 stamp and the read method (`-L` = the const span itself, `file` = the fallback), which no hand-written row
