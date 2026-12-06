@@ -8527,3 +8527,26 @@ A sibling poller printing `avail_gib=33` was reading `df`, not memory — and a 
 decides on a 33 GiB figure is deciding on disk space. `df -k /Users/<you>` for disk, and
 `(free + inactive + speculative) x 16384` for usable RAM; the `vm_stat` counters end with a PERIOD,
 so an unstripped `int()` silently reads 0.
+
+### The publication is blocked by exactly three rows, and the tree is green
+
+Three consecutive batches (BM121, BM122, BM123) had a GREEN gate and a REFUSED publish, all with the
+same cause:
+
+    PR_REGRESSION PR-86: ledger CLOSED -> measured OPEN
+    PR_REGRESSION PR-87: ledger CLOSED -> measured OPEN
+    PR_REGRESSION PR-88: ledger CLOSED -> measured OPEN
+    ABORT: ROW_FAMILY_LIVE_REGRESSION=1 - a CLOSED root-surface row reads open on the live port.
+
+So the enforcement family of the row-level permission plane is the ONLY thing standing between a green
+tree and a published ledger. Its rows are the ones that measure the fail-closed contract: a rule whose
+predicate cannot be evaluated must EXCLUDE rows, never admit them. The live leg distinguishes the two
+possible causes and must say which in its stamp: the port's rule still admits everything it should
+exclude, OR the leg's SETUP still cannot write its rules (the write returns 0 rows, so the leg has no
+material to enforce and every row reads OPEN). The second cause is the one observed on 2026-12-06
+(`rule_sql=0`).
+
+Two smaller items ride along: `MO_BLOCK_UNMARKED=1 rows_not_written=17` and
+`PR_BLOCK_UNMARKED=1 rows_not_written=120` — the motion and permissions rows files still lack their
+region's marker pair, so the batch refuses to WRITE those regions and they stay a paste rather than
+an emitted measurement.
