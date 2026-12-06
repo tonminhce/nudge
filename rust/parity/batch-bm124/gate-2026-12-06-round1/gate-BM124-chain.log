@@ -1,0 +1,22 @@
+[2026-12-06T15:50:56Z] start batch=BM124 tip=29150bf8 origin_main=b3fd24b7
+FMT_RC=0
+[2026-12-06T15:50:58Z] fmt leg rc=0 (0 output lines)
+CLIPPY_RC=0
+[2026-12-06T15:51:13Z] clippy leg rc=0 (0 error tags, 1 nudge-server checking lines)
+WASM_CLIPPY_RC[nudge-front-core --lib]=0
+[2026-12-06T15:51:13Z] wasm clippy leg nudge-front-core --lib rc=0 (0 error lines, 1 checking lines)
+WASM_CLIPPY_RC[nudge-front-ui --lib]=0
+[2026-12-06T15:51:15Z] wasm clippy leg nudge-front-ui --lib rc=0 (0 error lines, 1 checking lines)
+WASM_CLIPPY_RC[nudge-front-app --bins]=0
+[2026-12-06T15:51:18Z] wasm clippy leg nudge-front-app --bins rc=0 (0 error lines, 1 checking lines)
+[2026-12-06T15:51:18Z] harness precheck free_kib=82050476 db_state=reachable
+[2026-12-06T15:51:18Z] harness leg start (canonical test-workspace.sh)
+HARNESS_RC=0
+HARNESS_RESULT_LINES=11
+HARNESS_DB_STATE=reachable
+HARNESS_DB_LOSS_LINES=0
+HARNESS_REDIS_REFUSALS=0
+[2026-12-06T15:58:22Z] harness leg rc=0 passed=3706 failed=0 db_state=reachable db_loss_lines=0 redis_refusals=0 transitions=0
+[2026-12-06T15:58:22Z] batch BM124 legs GREEN, marker /tmp/gate-BM124-legs-green written
+[2026-12-06T15:58:22Z] the caller writes /tmp/gate-BM124-done only after the verdict commit and a PUSH_RC=0
+GATE_DONE

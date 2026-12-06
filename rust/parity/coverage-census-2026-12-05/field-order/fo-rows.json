@@ -2,8 +2,8 @@
   "reference": "rust/parity/coverage-census-2026-12-05/field-order/ref-field-order.json",
   "port": "rust/parity/coverage-census-2026-12-05/field-order/port-field-order.json",
   "capturedAt": {
-    "ref": "2026-12-06T14:19:44Z",
-    "port": "2026-12-06T14:19:47Z"
+    "ref": "2026-12-06T15:43:09Z",
+    "port": "2026-12-06T15:43:10Z"
   },
   "pairs_divergent": 0,
   "rows": [
@@ -38,7 +38,7 @@
       "id": "FO-4",
       "key": "type:Mutation|fields",
       "state": "CLOSED",
-      "note": "`Mutation.fields` order - first differing index 309 of 309; members agree (309 of 309 shared, 309 served) so only the sort separates them - port list alphabetical=False, reference alphabetical=False",
+      "note": "`Mutation.fields` order - first differing index 309 of 309; members agree (309 of 309 shared, 309 served); the published list is authored by `root_declaration_order` (`rust/crates/server/src/metadata/api/operation_kind.rs:219`) filtered by the tables' membership, so the surviving `served.sort_unstable` at `:194` only orders the tail the table does not name - port list alphabetical=False, reference alphabetical=False",
       "reference": "[addQueryToEventStream, removeQueryFromEventStream, createPageLayoutWidget, updatePageLayoutWidget, destroyPageLayoutWidget, createPageLayoutTab, ...]",
       "port": "[addQueryToEventStream, removeQueryFromEventStream, createPageLayoutWidget, updatePageLayoutWidget, destroyPageLayoutWidget, createPageLayoutTab, ...]",
       "anchor": "rust/crates/server/src/metadata/api/operation_kind.rs:194 `roots_of_kind` merges `ROOT_KINDS` + `service::STUB_ROOTS` then `served.sort_unstable` (1 runtime sort(s) in the function)"
@@ -47,7 +47,7 @@
       "id": "FO-5",
       "key": "type:Query|fields",
       "state": "CLOSED",
-      "note": "`Query.fields` order - first differing index 163 of 163; members agree (163 of 163 shared, 163 served) so only the sort separates them - port list alphabetical=False, reference alphabetical=False",
+      "note": "`Query.fields` order - first differing index 163 of 163; members agree (163 of 163 shared, 163 served); the published list is authored by `root_declaration_order` (`rust/crates/server/src/metadata/api/operation_kind.rs:219`) filtered by the tables' membership, so the surviving `served.sort_unstable` at `:194` only orders the tail the table does not name - port list alphabetical=False, reference alphabetical=False",
       "reference": "[applicationSdkClientChecksums, isApplicationStopped, getPageLayoutWidgets, getPageLayoutWidget, getPageLayoutTabs, getPageLayoutTab, ...]",
       "port": "[applicationSdkClientChecksums, isApplicationStopped, getPageLayoutWidgets, getPageLayoutWidget, getPageLayoutTabs, getPageLayoutTab, ...]",
       "anchor": "rust/crates/server/src/metadata/api/operation_kind.rs:194 `roots_of_kind` merges `ROOT_KINDS` + `service::STUB_ROOTS` then `served.sort_unstable` (1 runtime sort(s) in the function)"
@@ -138,8 +138,8 @@
       "key": "capture-window",
       "state": "CLOSED",
       "note": "instrument property: the two halves are contemporaneous, so a row here is a two-sided reading and not a port answer compared against last week's reference",
-      "reference": "capturedAt 2026-12-06T14:19:44Z",
-      "port": "capturedAt 2026-12-06T14:19:47Z",
+      "reference": "capturedAt 2026-12-06T15:43:09Z",
+      "port": "capturedAt 2026-12-06T15:43:10Z",
       "anchor": "field-order/README.md capture recipe"
     },
     {
@@ -156,7 +156,7 @@
       "key": "halves-vs-registry",
       "state": "CLOSED",
       "note": "instrument property: both halves are newer than the last change inside the authored field lists (`366d3b73` via `git log -L`), so an order row here is a reading of this tree and not of a superseded one",
-      "reference": "halves captured 2026-12-06T14:19:44Z / 2026-12-06T14:19:47Z",
+      "reference": "halves captured 2026-12-06T15:43:09Z / 2026-12-06T15:43:10Z",
       "port": "authored order last changed 2026-12-06T12:25:29Z; projection objects 246/246 equal (0 still alphabetical), inputs 216/225 equal (0 still alphabetical)",
       "anchor": "rust/crates/server/src/metadata/api/selection.rs:35 `TYPE_REGISTRY` / :9226 `INPUT_TYPES`"
     }
