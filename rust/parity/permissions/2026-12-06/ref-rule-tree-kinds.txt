@@ -1,0 +1,38 @@
+REF_MINT_RC=0
+REF_TOKEN_LEN=668
+REF RowLevelPermissionRule kind= OBJECT nfields= 7
+    id NON_NULL [UUID]!
+    objectMetadataId NON_NULL [UUID]!
+    canCreateRecords NON_NULL [Boolean]!
+    canReadRecords NON_NULL [Boolean]!
+    canUpdateRecords NON_NULL [Boolean]!
+    canSoftDeleteRecords NON_NULL [Boolean]!
+    canDestroyRecords NON_NULL [Boolean]!
+REF RowLevelPermissionPredicate kind= OBJECT nfields= 14
+    id NON_NULL [String]!
+    fieldMetadataId NON_NULL [String]!
+    relationFieldMetadataId SCALAR String
+    objectMetadataId NON_NULL [String]!
+    operand NON_NULL [RowLevelPermissionPredicateOperand]!
+    subFieldName SCALAR String
+    workspaceMemberFieldMetadataId SCALAR String
+    workspaceMemberSubFieldName SCALAR String
+    workspaceMemberRelationFieldMetadataId SCALAR String
+    rowLevelPermissionPredicateGroupId SCALAR String
+    positionInRowLevelPermissionPredicateGroup SCALAR Float
+    roleId NON_NULL [String]!
+    value SCALAR JSON
+    rowLevelPermissionRuleId SCALAR String
+REF RowLevelPermissionPredicateGroup kind= OBJECT nfields= 11
+    id NON_NULL [String]!
+    parentRowLevelPermissionPredicateGroupId SCALAR String
+    logicalOperator NON_NULL [RowLevelPermissionPredicateGroupLogicalOperator]!
+    positionInRowLevelPermissionPredicateGroup SCALAR Float
+    canReadRecords NON_NULL [Boolean]!
+    canUpdateRecords NON_NULL [Boolean]!
+    canSoftDeleteRecords NON_NULL [Boolean]!
+    canDestroyRecords NON_NULL [Boolean]!
+    roleId NON_NULL [String]!
+    objectMetadataId NON_NULL [String]!
+    rowLevelPermissionRuleId SCALAR String
+--- single-root fallback (refuses multi-root) ---

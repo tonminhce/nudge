@@ -96,6 +96,18 @@ case "$ROW_LEDGER" in
 esac
 ROW_WRITE=${ROW_FAMILIES_WRITE:-1}
 
+# The PR tier's instrument is the permissions lane's own copy, not the census copy. Two measured reasons: the
+# published region moved there with the rows, and the census copy's `add_rule` still selects
+# `rules{ … predicates{ id operand value } }` - a subfield the reference's own `RowLevelPermissionRule` does not
+# expose (asked today with a live token: 7 fields, no `predicates`), so validation refuses the whole mutation and
+# the enforcement leg lands `rule_sql=0`, which is a refused write, not a filter verdict.
+PR_LEG=${PR_FAMILY_EMITTER:-rust/parity/permissions/emit-permission-rows.py}
+PR_LEG_LEDGER=${PR_FAMILY_LEDGER:-rust/parity/permissions/ledger-rows.md}
+case "$PR_LEG_LEDGER" in
+  /*) PR_LEG_LEDGER_PATH=$PR_LEG_LEDGER ;;
+  *) PR_LEG_LEDGER_PATH=$WORKTREE/$PR_LEG_LEDGER ;;
+esac
+
 # write_region <FAM> <slug> <rows_file> - replace the family's marker-delimited region in the ledger source
 # with the rows this run printed. Refused unless the file holds exactly one whole-line pair for that family
 # (batch rule 3) and the emitter actually produced rows, so a crashed or renamed emitter cannot delete the
@@ -169,9 +181,10 @@ pr_live_pass() {
   live_err=$(mktemp)
   ( cd "$WORKTREE" && NUDGE_PORT_ORIGIN="$origin" \
       NUDGE_PORT_TOKEN_FILE="${NUDGE_PORT_TOKEN_FILE:-/tmp/nudge-token-mine.json}" \
-      python3 "$ROW_DIR/permissions/emit-permission-rows.py" --live \
-      --json "$ROW_DIR/permissions/pr-rows.json" --ledger "$ROW_LEDGER_PATH" ) >"$live_out" 2>"$live_err"
+      python3 "$PR_LEG" --live \
+      --json "$ROW_DIR/permissions/pr-rows.json" --ledger "$PR_LEG_LEDGER_PATH" ) >"$live_out" 2>"$live_err"
   live_rc=$?
+  say "PR_LEG_SOURCE=$PR_LEG PR_LEG_LEDGER=$PR_LEG_LEDGER_PATH"
   grep -hE '^PR_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED|LIVE|RLS|FIELD)' "$live_out" "$live_err" >>"$LOG"
   say "PR_LIVE_LEG_RC=$live_rc"
   case "$live_rc" in
@@ -201,7 +214,8 @@ for spec in "KS:hotkeys:emit-hotkey-rows.py" "MO:motion:emit-motion-rows.py" "PR
   script=${rest#*:}
   slug=$(printf '%s' "$fam" | tr 'A-Z' 'a-z')
   legs_run=$((legs_run + 1))
-  [ -r "$WORKTREE/$ROW_DIR/$dir/$script" ] || { say "${fam}_LEG_ABSENT=$ROW_DIR/$dir/$script"; unjudged_legs=$((unjudged_legs + 1)); continue; }
+  if [ "$fam" = PR ]; then leg_path=$PR_LEG; leg_ledger=$PR_LEG_LEDGER_PATH; else leg_path="$ROW_DIR/$dir/$script"; leg_ledger=$ROW_LEDGER_PATH; fi
+  [ -r "$WORKTREE/$leg_path" ] || { say "${fam}_LEG_ABSENT=$leg_path"; unjudged_legs=$((unjudged_legs + 1)); continue; }
   rows_out=$(mktemp)
   leg_err=$(mktemp)
   # The tracked `<slug>-rows.json` is what the batch publishes, so each leg writes its own. PR is the
@@ -214,11 +228,11 @@ for spec in "KS:hotkeys:emit-hotkey-rows.py" "MO:motion:emit-motion-rows.py" "PR
   # ROW_FAMILY_LEDGER is an author knob, and it redirects BOTH halves - the judgement the emitter makes and
   # the region the rows are written into - so a scratch copy can exercise the failure branches without a batch
   # ever having to lie about which ledger it measured.
-  if [ -n "${ROW_FAMILY_LEDGER:-}" ]; then
-    ( cd "$WORKTREE" && python3 "$ROW_DIR/$dir/$script" --json "$rows_json" \
-        --ledger "$ROW_LEDGER_PATH" ) >"$rows_out" 2>"$leg_err"
+  if [ "$fam" = PR ] || [ -n "${ROW_FAMILY_LEDGER:-}" ]; then
+    ( cd "$WORKTREE" && python3 "$leg_path" --json "$rows_json" \
+        --ledger "$leg_ledger" ) >"$rows_out" 2>"$leg_err"
   else
-    ( cd "$WORKTREE" && python3 "$ROW_DIR/$dir/$script" --json "$rows_json" ) >"$rows_out" 2>"$leg_err"
+    ( cd "$WORKTREE" && python3 "$leg_path" --json "$rows_json" ) >"$rows_out" 2>"$leg_err"
   fi
   leg_rc=$?
   if [ "$fam" = PR ]; then

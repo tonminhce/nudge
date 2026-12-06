@@ -1,7 +1,7 @@
 {
-  "derivedAt": "2026-12-06T14:05:38Z",
+  "derivedAt": "2026-12-06T15:13:53Z",
   "rootFieldsTable": "rust/crates/server/src/metadata/api/selection.rs",
-  "parsedEntries": 414,
+  "parsedEntries": 415,
   "query": {
     "declared": 162,
     "absent": [
@@ -11,7 +11,6 @@
       "fields",
       "getRole",
       "accessGroupPropagationProgress",
-      "webhooks",
       "webhook",
       "commandMenuItem"
     ]
@@ -76,5 +75,5 @@
     ]
   },
   "rootFieldsLine": 4330,
-  "validatedRootLine": 13795
+  "validatedRootLine": 13865
 }
