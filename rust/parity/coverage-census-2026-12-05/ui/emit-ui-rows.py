@@ -136,7 +136,9 @@ def mode_flags(diff):
     out = {}
     for side in ("reference", "nudge"):
         c = cap.get(side) or {}
-        out[side] = {k: bool(c.get(k)) for k in ("textLen", "svgChain")}
+        # `None` is a distinct reading from `False`: the older run has no stamp at all, so its mode is unstated
+        # rather than stated off. Collapsing the two would let a mode change hide behind a missing field.
+        out[side] = {k: (None if k not in c else bool(c[k])) for k in ("textLen", "svgChain")}
         out[side + "_settle"] = c.get("settleMs")
     return out
 
@@ -415,10 +417,15 @@ def main():
                              note=f"the two runs report {len(pa)} and {len(pb)} differences because they capture "
                                   f"different PATH SETS, not different pages. Each diff artifact stamps the "
                                   f"switches the harness was called with, and they differ: {PRIMARY.name} runs "
-                                  f"({fa_txt}) against {CONTROL.name} ({fb_txt}). The extra "
+                                  f"({fa_txt}) against {CONTROL.name} ({fb_txt}) - a `None` there means the run "
+                                  "predates the stamp field, so its mode is unstated rather than switched off. "
+                                  "The extra "
                                   f"{len(mode_only)} path(s) are exactly the flag-gated slots - "
                                   f"{', '.join(mode_only)} - because the extractor emits a `textLen` key only "
-                                  "when the flag is on (rust/tools/ui-parity-harness.mjs:95 and :105). Meanwhile "
+                                  "when the flag is on (rust/tools/ui-parity-harness.mjs:95 and :105) and the "
+                                  "flag is read from the environment, not the scenario table "
+                                  "(rust/tools/ui-parity-scenarios.mjs:350-351), so re-capturing under one mode "
+                                  "is an env change rather than a code change. Meanwhile "
                                   f"the port half is byte-identical across both runs (dom {sa}) and all "
                                   f"{len(shared)} paths the two runs have in common report the same reference "
                                   "and port values, 0 drift. So the capture IS deterministic on a fixed build - "
@@ -504,17 +511,20 @@ def main():
              "`settleMs: options.settleMs ?? 900` (:349) and the parseArgs block (:383-390) declares no "
              "`settleMs` option, so neither the scenario table nor the CLI can set it. Measured across the two "
              "tracked runs: " + ", ".join(f"{k} ms x{v}" for k, v in settle.most_common())
-             + " - every capture in the family used 900 ms. No verdict above is shown to be corrupted by it "
-               "(the toast geometry is pinned by pausing the animations at currentTime 1500 rather than by the "
-               "settle, and the reference re-mounts its body between 400 and 700 ms after a reload so 900 ms "
-               "clears it), but the artifacts cannot prove a settle was adequate for a route they "
-               "under-documented, and a slower host would slip under the same flat default silently. Fix: "
-               "thread `settleMs` through parseArgs or delete the inert field, then re-capture so each row "
-               "states the settle actually used",
+             + " - every capture in the family used 900 ms. The 900 ms is not the whole wait budget and this row "
+               "does not claim it is: runScenario settles an unconditional 1200 ms per surface before capturing "
+               "(:330) and polls `scenario.ready` for up to 30 s when a scenario declares one (:332-335), so the "
+               "capture sits behind 2100 ms of waiting. No verdict above is shown to be corrupted by the inert "
+               "field (the toast geometry is pinned by pausing the animations at currentTime 1500 rather than by "
+               "the settle, and the reference re-mounts its body between 400 and 700 ms after a reload so the "
+               "wait clears it), but the artifacts stamp only the final 900 ms, so a row cannot show WHICH wait "
+               "carried it and a slower host would slip under the same flat default silently. Fix: thread "
+               "`settleMs` through parseArgs or delete the inert field, and stamp the per-surface settle "
+               "alongside it, then re-capture so each row states the waiting actually done",
         reference="toast declares settleMs 250; every artifact stamps "
                   + str(settle.most_common(1)[0][0] if settle else "unset"),
         port=f"{sum(settle.values())} side-stamps, {len(settle)} distinct value(s)",
-        anchor="rust/tools/ui-parity-scenarios.mjs:183,349,383-390"))
+        anchor="rust/tools/ui-parity-scenarios.mjs:183,330,332-335,349,383-390"))
 
     for r in rows:
         r["id"] = rid(r["key"])

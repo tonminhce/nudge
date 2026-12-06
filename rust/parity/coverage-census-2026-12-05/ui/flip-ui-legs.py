@@ -65,11 +65,12 @@ def main():
     if not (root / "rust/parity/ui-tier").exists():
         build(root)
     ctrl_diff = root / f"rust/parity/ui-tier/{CTRL}/objects-diff.json"
+    prim_diff = root / f"rust/parity/ui-tier/{TIER}/objects-diff.json"
     scope = root / f"{UI_REL}/node-scope-2026-12-06.json"
     welcome_ref = root / f"rust/parity/ui-tier/{TIER}/welcome-reference.json"
     welcome_port = root / f"rust/parity/ui-tier/{TIER}/welcome-nudge.json"
     pristine = {p: p.read_text(encoding="utf8") for p in
-                (ctrl_diff, scope, welcome_ref, welcome_port)}
+                (ctrl_diff, prim_diff, scope, welcome_ref, welcome_port)}
     results = []
 
     def expect(label, row_id, want, contains=""):
@@ -91,10 +92,14 @@ def main():
     patch(ctrl_diff, drift)
     expect("shared-path value drift", "UI-19", "OPEN-CAP", "report different values")
 
-    # 2. capture mode made identical -> the extra paths have no flag to explain them.
-    patch(ctrl_diff, lambda d: d["capture"].update({"nudge": {**d["capture"]["nudge"], "textLen": False},
-                                                    "reference": {**d["capture"]["reference"],
-                                                                  "textLen": False}}))
+    # 2. capture mode made identical -> the extra paths have no flag to explain them. Both artifacts are given the
+    #    same EXPLICIT stamp: the primary one has no `textLen` key at all (it predates the field), and the leg
+    #    reads a missing stamp as unstated rather than as off, so only stating the same value on both sides is a
+    #    same-mode reading.
+    same_mode = lambda d: d["capture"].update({"nudge": {**d["capture"]["nudge"], "textLen": True},
+                                               "reference": {**d["capture"]["reference"], "textLen": True}})
+    patch(ctrl_diff, same_mode)
+    patch(prim_diff, same_mode)
     expect("identical capture mode", "UI-19", "OPEN-CAP", "no flag difference")
 
     # 3. the port fingerprint itself moves -> the page is not reproducible.
