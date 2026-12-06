@@ -8221,3 +8221,37 @@ every server-side lane (meta-converge, workflow, permissions, auth): never run a
 `nudge-server` while `pgrep -f 'test-workspac[e].sh'` prints anything; wait instead. The supervisor's
 `needs-gate` flag then re-runs the batch on the next cycle, so the work is not lost — but the
 verdict for the re-run has to be read as a verdict for the re-run's own tree.
+
+### The harness-database guard now has no hole, and a self-check proves it
+
+Measured 2026-12-06: a harness leg died mid-run (`DB_TRANSITION=down@2026-12-06T12:42:39Z`, fourteen
+minutes into the run) and its own legs failed in a burst. The cause was a lane recreating the harness
+database while the leg was live. The guard in `rust/tools/pg-shared.sh` should have refused it, and
+the reason it did not is now fixed: `nudge_harness_db` was `"${NUDGE_TEST_DATABASE_NAME:-…}"`, so a
+lane that set `NUDGE_TEST_DATABASE_NAME` made the guard compare against its own name and the drop
+proceeded with no refusal at all.
+
+Three changes close it:
+- `nudge_harness_db_name` / `nudge_parity_db_name` are CONSTANTS, and `nudge_pg_assert_writable`
+  accepts only those two literal names — an environment override can no longer disarm the guard or
+  widen the set of writable databases;
+- ownership is proved by a live PID whose own argv names the harness (`NUDGE_HARNESS_OWNS_DB=$$`),
+  not by a bare `1` that any caller can type;
+- the harness writes a live marker for the whole leg and the marker refuses a recreate by itself —
+  `pgrep -f 'test-workspac[e].sh'` matches ANY command line containing that text, including a lane's
+  own script, so the pattern was a second hole.
+
+`bash rust/tools/test-harness-db-guard.sh` measures the guard rather than asserting it:
+
+    ok   a bare 1 is not ownership proof
+    ok   a dead pid is not ownership proof
+    ok   the harness's own pid proves ownership
+    ok   the live marker refused the recreate (rc=1)
+    ok   a fake ownership token was refused (rc=1)
+    ok   a third database name is refused (rc=1)
+    ok   no recreate reached the container call
+    HARNESS_DB_GUARD fails=0
+
+The last case is the one that makes the rest honest: a stub `docker` on PATH refuses every container
+call, so no database can be dropped even if the guard were broken, and the stub's call log is EMPTY —
+the refusal happens BEFORE the drop is attempted.
