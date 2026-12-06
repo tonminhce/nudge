@@ -4563,7 +4563,10 @@ const ROOT_FIELDS: &[(&str, &str)] = &[
         "TwoFactorAuthenticationRecoveryStatus",
     ),
     ("unsubscribeTopics", "UnsubscribeTopic"),
-    ("upsertRowLevelPermissionRules", "UpsertRowLevelPermissionRulesResult"),
+    (
+        "upsertRowLevelPermissionRules",
+        "UpsertRowLevelPermissionRulesResult",
+    ),
     ("usageLimits", "UsageLimit"),
     ("usageQuotaDefinitions", "UsageQuotaDefinitions"),
     ("usageQuotaScopeConsumption", "UsageQuotaScopeConsumption"),

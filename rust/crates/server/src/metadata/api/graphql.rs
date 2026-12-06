@@ -468,16 +468,12 @@ pub fn variable_rules(request: &ExecutionRequest) -> VariableRules {
 }
 
 pub fn variable_validation_errors(request: &ExecutionRequest) -> Vec<GraphQlError> {
-    let mut errors = unknown_variable_type_errors(
-        request,
-        &super::selection::known_type,
-        &|| {
-            super::selection::known_type_names()
-                .into_iter()
-                .map(str::to_string)
-                .collect()
-        },
-    );
+    let mut errors = unknown_variable_type_errors(request, &super::selection::known_type, &|| {
+        super::selection::known_type_names()
+            .into_iter()
+            .map(str::to_string)
+            .collect()
+    });
 
     errors.extend(variable_use_errors(request));
 
@@ -2346,7 +2342,10 @@ mod tests {
 
     #[test]
     fn an_undeclared_variable_type_is_named_before_the_unused_variable() {
-        let request = request("query Q($x: DefinitelyNotAType123!) { __typename }", json!({}));
+        let request = request(
+            "query Q($x: DefinitelyNotAType123!) { __typename }",
+            json!({}),
+        );
 
         let VariableRules::Validation(errors) = variable_rules(&request) else {
             panic!("a variable whose type is not declared is a validation failure")

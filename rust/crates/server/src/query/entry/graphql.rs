@@ -372,7 +372,8 @@ async fn execute_graphql(
     }
 
     let classification = classify_root(&selected.field.name, schema);
-    let variable_errors = core_validation_errors(&selected, &execution_request, classification, schema);
+    let variable_errors =
+        core_validation_errors(&selected, &execution_request, classification, schema);
 
     if !variable_errors.is_empty() {
         if verb_guarded
@@ -472,7 +473,13 @@ fn core_validation_errors(
     // frames the unknown type ahead of the unserved root, which is ahead of the variable use checks.
     let names: std::cell::OnceCell<BTreeSet<String>> = std::cell::OnceCell::new();
     let known = |name: &str| names.get_or_init(|| core_type_names(schema)).contains(name);
-    let candidates = || names.get_or_init(|| core_type_names(schema)).iter().cloned().collect();
+    let candidates = || {
+        names
+            .get_or_init(|| core_type_names(schema))
+            .iter()
+            .cloned()
+            .collect()
+    };
     let type_errors = unknown_variable_type_errors(request, &known, &candidates);
     let use_errors = variable_use_errors(request);
 
@@ -13307,8 +13314,12 @@ mod tests {
     fn an_unknown_mutation_root_names_the_mutation_type_and_carries_the_field_location() {
         let request = core_request("mutation{ updateOnePerson }");
         let selected = select_operation(&request).expect("one root field");
-        let errors =
-            core_validation_errors(&selected, &request, RootClassification::Core, &empty_schema());
+        let errors = core_validation_errors(
+            &selected,
+            &request,
+            RootClassification::Core,
+            &empty_schema(),
+        );
 
         assert_eq!(errors.len(), 1);
         assert_eq!(
@@ -13332,8 +13343,12 @@ mod tests {
     fn an_unknown_query_root_reports_the_query_type_with_its_own_location() {
         let request = core_request("query{ updateOnePerson }");
         let selected = select_operation(&request).expect("one root field");
-        let errors =
-            core_validation_errors(&selected, &request, RootClassification::Core, &empty_schema());
+        let errors = core_validation_errors(
+            &selected,
+            &request,
+            RootClassification::Core,
+            &empty_schema(),
+        );
         let body = errors[0].to_json();
 
         assert_eq!(
@@ -13366,8 +13381,12 @@ mod tests {
             "query RP($targets: [RecordTargetInput!]!) { recordPermissions(targets: $targets) { objectMetadataId } }",
         );
         let selected = select_operation(&request).expect("one root field");
-        let errors =
-            core_validation_errors(&selected, &request, RootClassification::Core, &empty_schema());
+        let errors = core_validation_errors(
+            &selected,
+            &request,
+            RootClassification::Core,
+            &empty_schema(),
+        );
         let body = errors[0].to_json();
 
         assert_eq!(
