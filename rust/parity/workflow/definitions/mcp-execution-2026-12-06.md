@@ -6,28 +6,85 @@ owned port 3040 (`harness=2 gate=2` at capture). Six reference files are now par
 `wf-mcp-tool-step-test.service.js`, `wf-mcp-server-tool-call.service.js`, `wf-mcp-server-client.service.js`,
 `wf-from-call-tool-result-to-tool-output.util.js`.
 
+## Is MCP_TOOL dispatched at all? Yes — 23 of 23, measured
+
+The brief for this round asked me to confirm a row that said *"22 of 23 step types dispatch and MCP_TOOL is the
+one that does not"*. **That claim is not true on this tip or on `origin/main`, and it appears in neither my
+files nor main's ledger** (`grep '22 of 23\|22/23'` over `rust/parity/workflow` = 0 hits; over main's
+`rust/UI_PARITY.md` = 0 hits). Measured instead:
+
+- `run_step` dispatches through a **match with no wildcard arm** (`workflow/actions/live.rs:1107-1152`), so the
+  compiler requires an arm per declared variant. `WorkflowActionType::McpTool => self.run_mcp_tool(step, &context)`
+  is at **`live.rs:1122`** — present on the tip and on `origin/main` (verified with `git grep -n
+  'WorkflowActionType::McpTool => self.run_mcp_tool' origin/main`).
+- Counting the arms: McpTool, CreateRecord, UpdateRecord, UpsertRecord, DeleteRecord, FindRecords, HttpRequest,
+  SendEmail, DraftEmail, Filter, IfElse, Iterator, Delay, Form, Empty, WaitForEvent, PickRecord,
+  SendChatMessage, CreateCalendarEvent, Classify, AiAgent, Code, LogicFunction = **23**, matching the 23 labels in
+  `actions/action_type.rs:65` and the two-sided 23 == 23 action-type set already recorded.
+- `run_mcp_tool` (`live.rs:379-449`) is a full implementation, not a stub: `mcp_tool_plan` → `find_server_tool` →
+  `remove_null_tool_arguments` → `is_object` gate → `SecureHttpClient::shared()` → `call_tool` → outcome mapping.
+
+So the row is **not** "a name that needs registering", and it is **not** "a type the port cannot produce".
+
 ## Why the published row cannot be reproduced as written
 
-Main's row reads: *"port returns its own `MCP_TOOL_DISABLED_MESSAGE` through the `run_mcp_tool` early-return;
-the reference falls through the action factory to a `INVALID_STEP_TYPE` throw for a disabled step"*. Three parts
-of that are stale:
+Main's row (`rust/UI_PARITY.md:8882`) reads: *"port returns its own `MCP_TOOL_DISABLED_MESSAGE` through the
+`run_mcp_tool` early-return; the reference falls through the action factory to a `INVALID_STEP_TYPE` throw for a
+disabled step"*, anchored at `live.rs:1116 → :368-410`. Four parts of that are stale or wrong:
 
-- `MCP_TOOL_DISABLED_MESSAGE` and the `run_mcp_tool` early-return no longer exist. The refusal is
-  `refuse_disabled_action` (`workflow/actions/live.rs:363`, hooked at `:1110`) and the message is the reference's
-  own template `WorkflowActionType '<TYPE>' is not enabled` (`actions/exec.rs` `action_type_not_enabled_message`).
-- The reference does not "fall through the factory" for a **flag-disabled** step: `assertActionTypeEnabled` throws
-  first (`ref-source/wf-workflow-action.factory.js`), inside the step's try.
-- The residual the lane proposed last round — "the reference carries this as a GraphQL error with
-  `extensions.code = INVALID_STEP_TYPE`, needs `api-errors` + the metadata mapper" — is measured false
-  (`LEDGER-ROWS-workflow-tier-2026-12-06.md` § LW-2). The step catch keeps only `error.message` and the boolean,
-  so no extensions code exists on the run channel and no three-file change is owed.
+- `MCP_TOOL_DISABLED_MESSAGE` and the early-return no longer exist; and `run_mcp_tool` is now at `:379`, not
+  `:368-410`. The refusal is `refuse_disabled_action` (`live.rs:364`, called at `:1115`) emitting the reference's
+  own template `WorkflowActionType '<TYPE>' is not enabled` with code `InvalidStepType`.
+- The reference's enabled-guard is **not** in the action factory: it is
+  `wf-workflow-executor.workspace-service.js:287-292`, called at `:425`. The factory throws only the
+  *unknown-type* error (LW-3).
+- The flag name in my own earlier draft was wrong too — I wrote `WORKFLOW_MCP_TOOL`. Measured from the reference's
+  own map, the key is **`IS_MCP_SERVERS_ENABLED`** (`ref-source/wf-WorkflowActionFeatureFlags.cjs`).
+- The residual "reference carries `extensions.code = INVALID_STEP_TYPE`, needs `api-errors` + the metadata mapper"
+  is measured false (§ LW-2).
+
+## The one condition that rejects MCP_TOOL, and the flag map
+
+| gate | reference | port | reading |
+| --- | --- | --- | --- |
+| enabled guard | `assertActionTypeEnabled` (`wf-workflow-executor.workspace-service.js:287-292`): looks up `WORKFLOW_ACTION_FEATURE_FLAGS[type]`, and **only if the key is defined** checks `featureFlagService.isFeatureEnabled(flag, workspaceId)`; false → throw `WorkflowActionType 'MCP_TOOL' is not enabled`, `INVALID_STEP_TYPE` | `refuse_disabled_action` (`live.rs:364-379`): `kind.feature_flag_key()?` → `ai::flags::is_feature_enabled(core_pool, workspace, flag)` → `ActionOutput::refused(action_type_not_enabled_message(kind), InvalidStepType)` | same sparse-map semantics (`?` on `None` == `isDefined(featureFlag)` guard) |
+| flag map contents | `{SEND_CHAT_MESSAGE: IS_AI_CHAT_INBOX_ENABLED, MCP_TOOL: IS_MCP_SERVERS_ENABLED}` (`wf-WorkflowActionFeatureFlags.cjs`) | `{SendChatMessage → "IS_AI_CHAT_INBOX_ENABLED", McpTool → "IS_MCP_SERVERS_ENABLED"}, `_ => None` (`action_type.rs:118-122`) | **EQUAL: 2 == 2, same flag names, sparse on both sides** |
+| application step permission | `assertRunApplicationMayUseStepOrThrow` called at `workspace-service.js:429` off `APPLICATION_WORKFLOW_STEP_PERMISSION_FLAGS` = `{SEND_EMAIL: SEND_EMAIL_TOOL, DRAFT_EMAIL: SEND_EMAIL_TOOL, CREATE_CALENDAR_EVENT: CREATE_CALENDAR_EVENT_TOOL}` (`ref-source/wf-application-workflow-step-permission-flags.constant.js`) — **MCP_TOOL is not in this map** | the map exists: `permission_flag()` (`action_type.rs:126-131`) returns exactly those three; **its only consumers repo-wide are `actions/tests.rs:249,255,261`** — nothing in `workflow/**` calls it during a run (`git grep -n permission_flag origin/main -- rust/crates/server/src/workflow` returns the definition + those three tests) | the MAP is equal 3 == 3 and MCP_TOOL is unpermissioned on both sides, but the **enforcement is port-missing** → filed as LW-6 |
+| usage quota | `getNodeRunRefusal` → `usageQuotaAdmissionService.assertUsageAllowed` (`workspace-service.js:293-301`, called at `:434`) | no analogue in `run_step` | separate row, not MCP-specific; noted so nobody files it inside CC-1 |
+| outbound transport | `StreamableHTTPClientTransport` from the SDK | `SecureHttpClient::shared()` (`secure_http/client.rs:154`) → `from_env()` → `GuardPolicy::from_env()` (`policy.rs:71-77`): `OUTBOUND_HTTP_SAFE_MODE_ENABLED` (default **true**) and `OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS` (`policy.rs:76`), with `is_allowed_internal_host` requiring an exact normalised match (`:87-97`) | so a port-side live call to a **loopback/private** MCP URL also needs an allow-list entry; `McpServer` is a first-class outbound source (`error.rs:35,47` → `"mcp-server"`) |
+
+## The reference-side ceiling, named by its cause
+
+`twenty_ref.core.featureFlag` (read-only SELECT, 2026-12-06): columns are `key text` / **`value boolean`** /
+`workspaceId uuid` / timestamps — there is no `status` column, which is why a `select key, status …` probe errors
+rather than returning nothing. The table holds **6 rows**:
+
+```
+IS_ACCESS_GROUPS_ENABLED  IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED  IS_GETTING_STARTED_ENABLED
+IS_INTERNAL_IMPORT_COLUMN_ENABLED  IS_MESSAGE_ATTACHMENT_ENABLED  IS_REST_METADATA_API_NEW_FORMAT_DIRECT
+```
+
+`IS_MCP_SERVERS_ENABLED` is **absent**, and so is `IS_AI_CHAT_INBOX_ENABLED`. That is the reason, not the symptom:
+the reference cannot dispatch an MCP_TOOL step without an **INSERT into `core.featureFlag`** on the read-only
+host, and the read-only rule forbids it. Full stop order for the row's closure:
+
+1. INSERT `("IS_MCP_SERVERS_ENABLED", true, <parity workspace>)` into `core.featureFlag` — a write.
+2. INSERT an `mcpServer` row whose URL points at an endpoint we control, plus its tool metadata — a write.
+3. For the auth tier, a `connectedAccount` — a write.
+4. Then run a workflow with an MCP_TOOL step, which itself writes `workflowRun` rows the reference currently
+   holds **0** of, in every one of the 63 workspace schemas.
+
+No read-only path exists: the bundle ships `mcp-tool-step-test.service.js`, but no `testStep` route is present in
+the shipped dist, and the 995-root probe in `rust/parity/workflow/no-dryrun-proof.json` shows no dry-run/test/
+execute renderer. **CC-1 is therefore a CEILING with a named cause, and the named cause is write-requirement on
+the reference — not a port defect.**
 
 ## The dispatch frame, measured on both sides
 
 | gate | reference | port | pinned |
 | --- | --- | --- | --- |
-| action type disabled | `assertActionTypeEnabled` throws `WorkflowActionType 'MCP_TOOL' is not enabled`, code `INVALID_STEP_TYPE`, ahead of every permission and usage check (`wf-workflow-action.factory.js`) | `refuse_disabled_action` returns the same template before the step body | `a_live_mcp_tool_step_refuses_before_the_step_body_runs`, `a_live_mcp_tool_step_refuses_when_the_workspace_flag_is_off`, `a_live_send_chat_step_refuses_when_the_workspace_flag_is_off` |
-| flag default | `WORKFLOW_MCP_TOOL` default **false**; `core.featureFlag` in `twenty_ref` has no `WORKFLOW_MCP_TOOL` / `WORKFLOW_SEND_CHAT_MESSAGE` row, so the default is what runs | same split, generic over the flag key | f1/f2 flips (previous round) + fc5 this round |
+| action type disabled | `assertActionTypeEnabled` throws `WorkflowActionType 'MCP_TOOL' is not enabled`, code `INVALID_STEP_TYPE`, ahead of the permission and usage gates (`wf-workflow-executor.workspace-service.js:287-292`, called at `:425`) | `refuse_disabled_action` returns the same template before the step body | `a_live_mcp_tool_step_refuses_before_the_step_body_runs`, `a_live_mcp_tool_step_refuses_when_the_workspace_flag_is_off`, `a_live_send_chat_step_refuses_when_the_workspace_flag_is_off` |
+| flag default | flag row absent from `twenty_ref`, so `isFeatureEnabled` is false and the step refuses — the default is what runs | same split, generic over the flag key | f1/f2 flips (previous round) + fc5 this round |
 
 ## The execution tier, measured on both sides by artifact
 
@@ -99,7 +156,9 @@ observable on the run channel.
 ## What is genuinely a ceiling
 
 Only the reference's **live** execution: making `twenty-ref` actually dispatch a tool call needs three writes to
-the read-only host — a `core.featureFlag` row flipping `WORKFLOW_MCP_TOOL`, an `mcpServer` row whose URL points at
+the read-only host — a `core.featureFlag` row flipping `IS_MCP_SERVERS_ENABLED` (the name measured from
+`ref-source/wf-WorkflowActionFeatureFlags.cjs`; my earlier draft said `WORKFLOW_MCP_TOOL`, which exists nowhere),
+an `mcpServer` row whose URL points at
 an endpoint I control, and (for the auth tier) a `connectedAccount`. There is no read-only path: the bundle has a
 step-test service (`wf-mcp-tool-step-test.service.js`) but no `testStep` route in the shipped dist, and the
 995-root probe in `rust/parity/workflow/no-dryrun-proof.json` shows no dry-run/test/execute renders a step.

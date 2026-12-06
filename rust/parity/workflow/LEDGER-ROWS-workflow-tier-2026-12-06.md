@@ -10,6 +10,148 @@ The classes are not decorative: **port-source-derived** means I read the port's 
 so the row proves the port does X and says nothing about the reference. **two-sided** means I have a
 reference artifact and a port artifact measured in the same round against the same contract.
 
+## Machine-readable rows — the state cell is ONE bare token, the prose stays in the description cell
+
+Only rows whose first cell matches the checker's vocabulary are counted at all, and `LW-n` / `TR-n` do **not**
+match it: the vocabulary on `origin/main 87518394` is
+`^(?:FU|CC|UI|MO|PR|KS|FO|DB|AI|AB|A|WF)-[0-9]+[a-z]?$` (`check-ledger-grammar.py:35`). So everything below
+that heading is prose to the tally, which is the exact failure the coordinator named — a row that prints and
+counts as neither open nor closed. These four rows use the `WF` family because that family already exists for
+this tier: the census emitter `rust/parity/coverage-census-2026-12-05/workflow/emit-workflow-rows.py` writes
+`WF-1..WF-18` into the `census-wf-rows` region, and the six cells match its grammar
+(`id`, `state`, `divergence`, `reference`, `port`, `capture path`) so a splice can move a row between the two
+regions without re-shaping it.
+
+Id-allocation caveat, stated so it is not discovered later: **`WF-19..22` are proposed, not claimed from the
+emitter.** Measured free — `git grep -E 'WF-19|WF-2[0-9]' origin/main -- rust` is empty and the emitter's own
+seed comment (`emit-workflow-rows.py:123`) says its family starts at `WF-1`, so it will reach these numbers if
+its list grows. `dups` is a reported column in `LEDGER_GRAMMAR|...`, so a collision surfaces as a count rather
+than silently; the alternative numbering is `CC-35..38`, also measured free (CC runs CC-1..CC-34 plus CC-18a).
+The coordinator picks one; the anchors do not change.
+
+| # | state | measured divergence | reference | port | capture path |
+| --- | --- | --- | --- | --- | --- |
+| WF-19 | OPEN | the application step-permission map is EQUAL on both sides and enforced on only one path. The maps agree 3 == 3 (`SEND_EMAIL` and `DRAFT_EMAIL` to `SEND_EMAIL_TOOL`, `CREATE_CALENDAR_EVENT` to `CREATE_CALENDAR_EVENT_TOOL`, `MCP_TOOL` in neither), but the port's `permission_flag()` has **no runtime caller**: repo-wide it is read by three assertions in `actions/tests.rs` and by nothing in the run path, so a version belonging to an application that lacks `SEND_EMAIL_TOOL` still sends mail. | `ref-source/wf-workflow-executor.workspace-service.js:429` calls `assertRunApplicationMayUseStepOrThrow` inside the step try, after `assertActionTypeEnabled` (`:287-292`) and before the usage gate (`:434`), off `ref-source/wf-application-workflow-step-permission-flags.constant.js` | `rust/crates/server/src/workflow/actions/action_type.rs:126-131` (definition, 3 entries), consumers `workflow/actions/tests.rs:249,255,261` only, dispatch `workflow/actions/live.rs:1106` with its flag hook at `:1115` | `rust/parity/workflow/definitions/mcp-execution-2026-12-06.md` |
+| WF-20 | OPEN | MCP error-text selection ignores the content-item type. The reference joins text only from items whose `type` is `text` after stripping binary payloads; the port joins any item carrying a top-level `text` from the RAW response. They agree for `text` items and for `resource` items (its text is nested, so the port's lookup misses it exactly as the reference's filter does) and differ for a non-`text` item that also carries a top-level `text`: it lands in the port's message and not in the reference's. | `ref-source/wf-from-call-tool-result-to-tool-output.util.js:43-47` filter over the transform at `:13-41` (no `default` arm, so an unrecognised type becomes an `undefined` element) | `rust/crates/server/src/workflow/actions/mcp_client.rs:200-210` inside `from_call_tool_result` (`:194-224`), fallback const `workflow/actions/exec.rs:3072` | `rust/parity/workflow/definitions/mcp-execution-2026-12-06.md` |
+| WF-21 | OPEN | the port has no MCP auth tier. The reference resolves a connected account and its token before each call, retries once on a 401 with a refreshed token, and sends `Authorization: Bearer`; with no account it refuses with `Connect an account for the <label> MCP server before using its tools.` The port sends only `accept` and `mcp-session-id`, that message has **0** matches in `rust/crates/server/src`, `connected_account` appears **0** times in `mcp_client.rs`, and every `connected_account` hit under `workflow/` belongs to the calendar tier. | `ref-source/wf-mcp-server-client.service.js:68-70` account resolve, `:84-105` 401 refresh retry (predicate `isUnauthorizedError` `:38`), `:120-122` Bearer header; refusal text `ref-source/wf-mcp-server-tool-call.service.js:66-73` | `rust/crates/server/src/workflow/actions/mcp_client.rs:368-382` (header build, `accept` `:377`, `mcp-session-id` `:382`), calendar-only accounts `workflow/actions/live.rs:832-951` and `workflow/actions/exec.rs:2310-2584` | `rust/parity/workflow/definitions/mcp-execution-2026-12-06.md` |
+| WF-22 | OPEN | a step run is unmetered on the port. The reference asks a usage-admission service whether the node may run, keyed to resource `WORKFLOW` and operation `WORKFLOW_EXECUTION`, and returns the refusal as the step result ahead of execution; the port's run path consults nothing — `quota` and `credits` both read **0** hits under `rust/crates/server/src/workflow`. The machinery exists elsewhere (`ai/credits.rs` has `QuotaCounter`, `is_workspace_credit_limit`, `build_counters`), it is just not reachable from a workflow step. | `ref-source/wf-workflow-executor.workspace-service.js:293-301` (`getNodeRunRefusal` to `usageQuotaAdmissionService.assertUsageAllowed`) called at `:434`, refusal returned at `:437-440` | `rust/crates/server/src/ai/credits.rs:373,412,578` against a `grep -rn -e quota -e credits` over `rust/crates/server/src/workflow` that returns 0 hits | `rust/parity/workflow/definitions/mcp-execution-2026-12-06.md` |
+
+### Proposed edits to rows other regions own — indented so the checker does not count them
+
+Two live rows carry text my measurements contradict, and their ids belong to other emitters, so I supply the
+replacement line rather than a duplicate row. Both blocks are **indented four spaces on purpose**: the checker
+only counts a line that literally `startswith("|")` (`check-ledger-grammar.py:141`, `:174`), so an indented
+proposal stays out of `inside_rows` and out of `dups` while remaining copy-pasteable.
+
+**CC-1** — the census row is live at `rust/UI_PARITY.md:9135` on `origin/main 87518394` with state `OPEN` and
+anchor cell `` `rust/crates/server/src/workflow/actions/live.rs:1116` → `:368-410` (pin `:1741`) ``. Every
+element of that anchor is stale on the current tree: there is no `MCP_TOOL_DISABLED_MESSAGE` and no
+`run_mcp_tool` early-return, the function moved to `:379-449`, and the refusal is a different mechanism. The
+replacement, same five cells:
+
+    | CC-1 | CEILING | MCP_TOOL dispatch is not the gap. The port has an arm for it inside an exhaustive match with no wildcard, and the only condition that ever refuses it is the sparse feature-flag guard reading `IS_MCP_SERVERS_ENABLED` — a row that `twenty_ref.core.featureFlag` does not have (6 rows, measured SELECT-only, neither action flag present), so a live reference MCP_TOOL run needs an INSERT on the read-only host. That is the ceiling's cause, and it is a write-requirement, not a name that needs registering and not a type the port's resolver cannot produce. The disabled frame and the five-status execution taxonomy are already two-sided-equal by artifact, so the residue that IS code moved to its own ids: WF-20 error-text selection, WF-21 the missing bearer tier, WF-19 the unenforced permission map. | port `rust/crates/server/src/workflow/actions/live.rs:1122` (arm) inside the match at `:1107-1152`, guard `live.rs:364-379` hooked at `:1115`, flag map `workflow/actions/action_type.rs:118-122` (2 entries) against the bundle's `ref-source/wf-WorkflowActionFeatureFlags.cjs` (2 entries, EQUAL); reference guard `ref-source/wf-workflow-executor.workspace-service.js:287-292` called at `:425` | workflow lane for WF-19..21; the live-dispatch half is the same reference-write ceiling CC-34 and WF-16 already name, so close CC-1 to CEILING pointing at those instead of leaving it OPEN on a message the tree no longer contains |
+
+**WF-5** — the census row is live at `rust/UI_PARITY.md:11457` with state `CEILING`, and the reason it states is
+"closing it needs the trigger-handling source read, which is the ceiling". That read is now done on both sides,
+so its own stated blocker is met. The replacement, same six cells:
+
+    | WF-5 | CLOSED | the trigger-kind count is derivable, just not from introspection: the kinds live in a TypeScript string enum in the shipped bundle and in one jsonb array element, never in a Postgres enum or a GraphQL enum. Measured on the reference database: 57 distinct `core` enums, and exactly one carries "trigger" in its name — `routeTrigger_httpmethod_enum` (`GET POST PUT PATCH DELETE`) — which is referenced by 0 columns and has no `routeTrigger` table, so it is an orphan and cannot witness a kind set. `%trigger%` matches 0 tables and 9 columns outside `pg_catalog`. The set is `DATABASE_EVENT`, `MANUAL`, `CRON`, `WEBHOOK` byte-equal on both sides, no side-only member, which is four — the objective's number holds and CC-2's trigger claim is no longer source-only. | `ref-source/wf-workflow-trigger.type.js:12-15` (4 members, `registerEnumType` count 0) plus jsonb storage `core."workflowVersion".triggers` over 2 rows exercising `MANUAL` 1 and `DATABASE_EVENT` 1 with 0 rows carrying `CRON` or `WEBHOOK` | `rust/crates/server/src/workflow/trigger.rs:117-122` variants and `:125-133` accepted wire spellings, read at `workflow/repository.rs:113-116` | `rust/parity/workflow/definitions/trigger-kinds-2026-12-06.md` |
+
+If these five rows are instead folded into the census emitter (`emit-workflow-rows.py` plus `wf-rows.json`) so
+the whole tier is machine-written from one place, delete this table's rows from my file when you do — the ids
+would then exist in two regions and read as `dups`.
+
+### How this section was validated (measured, no build, no edit to `rust/UI_PARITY.md`)
+
+`check-ledger-grammar.py` takes paths as arguments, so the fold was simulated rather than performed: main's
+published ledger was written to a temp file, the `GENERATED workflow-rows` span was replaced with THIS file, and
+the checker ran on both. Harness state during the run: `HARNESS=0 GATE=0` (the canonical leg had ended), and the
+instrument touched no database.
+
+    BEFORE  LEDGER_GRAMMAR|regions=18|nested=9|stray_end=0|dup_begin=0|inside_rows=359|bad_state=26|bad_cells=3|dups=9[...]  TOTAL|violations=29  rc=1
+    AFTER   LEDGER_GRAMMAR|regions=18|nested=9|stray_end=0|dup_begin=0|inside_rows=363|bad_state=26|bad_cells=3|dups=9[...]  TOTAL|violations=29  rc=1
+
+`inside_rows` moves by exactly 4, which is the four rows in the table; `bad_state`, `bad_cells` and `dups` do not
+move, so nothing here adds a violation to the 29 already published (all 29 belong to the regions inventoried
+below). The four rows parse at 6 cells with bare `OPEN`, and the two indented proposals are not counted. The
+`rc=1` is main's pre-existing state, not this fold's — the checker was already failing on `origin/main 87518394`
+before I touched a file.
+
+### Where these rows actually land, measured in the tools (this corrects the brief's premise)
+
+The synthetic splice above proves the four rows *would* count if they reached the ledger. It does not prove
+anything carries them there, and reading the tools on `origin/main` says they currently do not:
+
+- `rust/tools/batch/fold.sh:96-97` splices exactly two lane row files — `coverage-census-rows` from
+  `.worktrees/coverage-census/rust/parity/coverage-census-2026-12-05/ledger-rows.md` and `front-ui-rows` from
+  `.worktrees/front-ui/rust/parity/frontui/2026-12-05-ledger-rows.md`. There is **no `workflow-rows` entry**, and
+  `git grep 'LEDGER-ROWS-workflow-tier' origin/main -- rust` returns nothing: no tool reads this file.
+- The `workflow-rows` region is regenerated by the harness instead. `measure-batch-ledger.sh:89-90` sets
+  `ROW_DIR=rust/parity/coverage-census-2026-12-05` and `ROW_LEDGER=$ROW_DIR/ledger-rows.md`; the family table at
+  `:193-197` includes `WF:workflow:emit-workflow-rows.py`, which resolves to the file that exists at
+  `rust/parity/coverage-census-2026-12-05/workflow/emit-workflow-rows.py`; and `:253` calls
+  `write_region "$fam" "$slug"`. So every batch rewrites the `workflow-rows` span **inside the census lane's
+  `ledger-rows.md`**, and fold.sh splices that whole file into `UI_PARITY.md` (the comment at `:111` says the
+  file is taken as a unit).
+- Consequence: hand-pasting these rows into the region survives exactly one batch — the next `write_region WF`
+  replaces the span with emitter output. And since `emit-workflow-rows.py` numbers rows from `WF-1` upward in
+  its own `row()` call order (ids seeded from 0), a hand-written `WF-19` becomes a
+  `duplicate ledger id … (declared and emitted)` the moment that emitter gains a leg.
+- The durable route is therefore **emitter legs, not a hand splice**: append four `row(...)` calls after the
+  existing eighteen in `rust/parity/coverage-census-2026-12-05/workflow/emit-workflow-rows.py` — a path the
+  coverage-census lane owns, not me — and `WF-19..WF-22` hold by insertion order. The claims, the state each leg
+  must produce and the artifact it reads are exactly the four rows in the table: WF-19, WF-21 and WF-22 read the
+  bundle captures in `rust/parity/workflow/ref-source/`, and WF-20 needs no capture at all (a source grep on
+  each side).
+- Until that lands these four are **proposed, not published**. The tier's published count stays the emitter's,
+  and this file is the specification for it.
+
+### Why the narrative ids below are not in that table
+
+`LW-1..LW-5` and `TR-1` are lane-local labels. They are deliberately **not** restated here as id-bearing rows
+because their content is already carried or deliberately uncounted: LW-1 is seven port-source-derived assertions
+the reference cannot witness (0 `workflowRun` rows in all 63 schemas), LW-2 is a premise correction whose only
+live row is CC-1 above, LW-4 is routed to another lane's file, LW-5 is a fixture-shape note, TR-1 is the trigger
+measurement that belongs to `WF-5` (the block above), and **LW-6 — the unenforced permission map — is `WF-19`**.
+Duplicating any of them would create a second `dups` entry per id across two regions.
+
+### The ids the checker names are not mine — measured owner list
+
+The coordinator's note said the grammar checker names `CC-11`, `CC-12`, `CC-13` as mine. Measured on
+`origin/main 87518394`: **this region declares zero id-bearing rows at all** (the file used `## CC-1` as a
+heading and `| field | value |` tables, and `field` does not match the id pattern), which is precisely the
+problem the section above fixes. The named ids are filed by two other regions:
+
+| row id | `coverage-census-rows` (bare token, 5 cells) | `front-ui-rows` (prose, 4 cells) | also in `ui-parity-diff` |
+| --- | --- | --- | --- |
+| `CC-4` | line 9138 `CLOSED` | line 12092 `port emits role=listbox / role=option` | line 8819 prose |
+| `CC-5` | line 9139 `CLOSED` | line 12093 `port opens an in-page dialog, reference navigates` | line 8820 prose |
+| `CC-6` | line 9140 `CEILING` | line 12094 `reference has no toolbar Add-New button` | line 8821 prose |
+| `CC-7` | line 9141 `CLOSED` | line 12095 `port caret rgb(0,0,0) vs reference color(display-p3 …)` | line 8822 prose |
+| `CC-8` | line 9142 `CLOSED` | line 12096 `/home renders with an empty document title` | line 8823 prose |
+| `CC-9` | line 9143 `CLOSED` | line 12097 `/settings/communications falls through to Projects` | line 8824 prose |
+| `CC-11` | line 9154 `OPEN` | line 12068 `port attaches cell-drag to 4 handles; reference lacks …` | — |
+| `CC-12` | line 9155 `CLOSED` | line 12067 `port toast z-index 2147483647 vs reference 10002` | — |
+| `CC-13` | line 9156 `OPEN-DOM` | line 12069 `port 121 focusable / 61 negative vs reference 35 / 5` | — |
+
+**This table's first column is quoted, and that is not decoration.** The id pattern matches the cell's whole
+stripped text, so a bare `| CC-4 |` here registers a fourth live row for an id that already has three copies and
+a prose state cell — my own first draft of this section did exactly that, and the validator caught it as
+`bad_state 26 -> 35`. Quoting the id keeps the row readable and keeps it out of the count. The same rule is why
+the CC-1 and WF-5 proposals are indented rather than flush left.
+
+The surviving row per id is the **census** one: it is the only copy with a bare state token, so it is the only
+copy the tally counts. The checker's own reading of that file, run before I touched anything, is
+`regions=18 nested=9 stray_end=0 dup_begin=0 inside_rows=359 bad_state=26 bad_cells=3 dups=9[CC-4 … CC-13]`
+and `LEDGER_GRAMMAR_TOTAL|violations=29`, rc 1. Of the 26 prose state cells, 15 are these CC copies and
+**11 more are singletons in the same region** (`FU-7`, `FU-8`, `FU-9`, `FU-10`, `FU-11`, `FU-12`, `FU-18`,
+`FU-19`, `FU-20`, `FU-26`, `FU-28` — all `OPEN (…)` / `CLOSED (…)` prose), and the 3 width violations are
+`FU-11`/`FU-12` at 8 cells against that table's 7.
+
+So `front-ui-rows` is where the fix belongs, in that lane's **source** file and never in the spliced
+`GENERATED front-ui-rows` span (the next splice overwrites it): bare the state token, move the number into the
+description cell, and point the nine CC ids at the census rows above. I am not editing their file.
+
 ## LW-1 — run-status transition map: PORT-SOURCE-DERIVED, 7 of 9 legs unwitnessable
 
 Anchors re-verified on the pushed tip `a43a35b2` (`rust/crates/server/src/workflow/runner/machine.rs`),
@@ -52,7 +194,7 @@ run path. Measured false, and the correction is the row. Both channels, from the
   (`wf-is-user-facing-workflow-executor-error.util.js:16-19`, matched at `:34`).
 - **Unknown type** — `workflowActionFactory.get(step.type)` at `:414` is *before* that try, the factory
   throws at `wf-workflow-action.factory.js:96`, so the step catch is skipped and
-  `wf-run-workflow.job.js:70` fails the **run**: `endWorkflowRun({status: FAILED, error: error.message,
+  `ref-run-workflow.job.js:70` fails the **run**: `endWorkflowRun({status: FAILED, error: error.message,
   isSystemError: true})` at `:74-79`, rethrow at `:81`.
 
 Port side: `ActionOutput` (`workflow/runner/machine.rs:60-72`) has no `code` field at all, so no code ever
@@ -75,7 +217,7 @@ persisted `code` key to the run frame would introduce a divergence rather than r
 
 | aspect | reference | port (`57e1ac00` / `a43a35b2`) |
 | --- | --- | --- |
-| failure scope | run-level FAILED, `isSystemError: true` (`wf-run-workflow.job.js:74-79`) | step-level FAILED, run continues (`actions/live.rs:1107`) |
+| failure scope | run-level FAILED, `isSystemError: true` (`ref-run-workflow.job.js:74-79`) | step-level FAILED, run continues (`actions/live.rs:1107`) |
 | step status | never written — the throw precedes the RUNNING write (`workspace-service.js:414` vs `:415-423`) | RUNNING is written and persisted before the refusal (`runner/execute.rs:331` → `:332` write → `:334` `run_step`) |
 | message | ``Workflow step executor not found for step type '<type>'`` (`wf-workflow-action.factory.js:96`) | `"Step has no action type"` — port-invented, 1 site in `live.rs` + **9 in `actions/exec.rs`** |
 
@@ -110,7 +252,8 @@ The origin of each side's rows is measurable, and it disqualifies a naive row-co
 - The port's 70 `mcpServer` rows sit in **70 distinct** `workspaceId` values — exactly one per workspace,
   which is the signature of workspace provisioning in the test path, not of a user creating servers. It is
   the same residue family as `core.workflowVersion`'s 220 rows / 201 workspaces
-  (`definitions/seed-payload-2026-12-06.md`).
+  (`definitions/seed-payload-2026-12-06.md`, a path `c8402077` later deleted from `main` — recover with
+  `git show 55aa9a95:rust/parity/workflow/definitions/seed-payload-2026-12-06.md`).
 - The reference has **0** `agent` and **0** `mcpServer` rows, so there is nothing on that side to compare a
   port row against. A "port has 10 agents the reference lacks" row asserts a fixture difference.
 
@@ -119,6 +262,14 @@ columns, identical names, both sides), and the only real surface gap is the Grap
 `McpServerTool` and the skill/agent object registration — which lives in `metadata/api/selection.rs`
 (**meta-converge owns it**, LW-4). Closing a skill/agent row needs a *seeded, comparable* fixture on both
 sides (same workspace, same count) or it will keep flipping every batch as the harness writes more rows.
+
+## LW-6 — the permission map exists and is never consulted during a run
+
+`WorkflowActionType::permission_flag` (`workflow/actions/action_type.rs:126-131`) returns exactly the reference's
+three entries, and the reference enforces its equivalent inside the step run. Repo-wide, the port's only readers
+of that method are three assertions in `workflow/actions/tests.rs` (`:249,255,261`) — `git grep` shows no call
+from `run_step` or anywhere else in the execution path. The counted row is **WF-19** in the table at the top of
+this file; this section is the prose so the anchor survives a renumber.
 
 ## TR-1 — trigger kinds: 4 == 4, equal sets, not introspection-scoreable
 
@@ -129,7 +280,7 @@ sides (same workspace, same count) or it will keep flipping every batch as the h
 | measured set, both sides | `DATABASE_EVENT`, `MANUAL`, `CRON`, `WEBHOOK` — byte-equal strings, no side-only member |
 | storage class | jsonb `"type"` inside `core.workflowVersion."triggers"` array elements — **no `workflowTrigger` table, no pg_enum** (0 rows from `information_schema.tables where table_name ilike '%trigger%'` outside `pg_catalog`) |
 | evidence class | two-sided by artifact (reference bundle file + port source file); **not** two-sided by API surface |
-| instrument note | `WorkflowTriggerType` is not a GraphQL enum on either side (`registerEnumType` absent in the ref file; the port references the type only inside `workflow/`), so an api-surface diff cannot open or close this row. Do not score it from `__schema`. |
+| instrument note | `WorkflowTriggerType` is not a GraphQL enum on either side (`registerEnumType` absent in the ref file; the port references the type only inside `workflow/`), so an api-surface diff cannot open or close this row. Do not score it from `__schema`. The counted home for this measurement is the census's own **`WF-5`**, which this file proposes to move `CEILING → CLOSED` (see the indented block above); `WF-4` already records the null `__type` probe on both planes. |
 | data caveat | the reference holds 2 `workflowVersion` rows exercising only `MANUAL` and `DATABASE_EVENT`; a SELECT-based count reads 2, the bundle reads 4. The 4 is the contract; the 2 is fixture sparsity. |
 
 Artifact: `rust/parity/workflow/definitions/trigger-kinds-2026-12-06.md` (verbatim enum text, the SQL
@@ -145,12 +296,12 @@ shipped reference bundle — so it is measurable by artifact, no reference write
 
 | field | value |
 | --- | --- |
-| disabled-flag frame | reference `assertActionTypeEnabled` → `WorkflowActionType 'MCP_TOOL' is not enabled`, code `INVALID_STEP_TYPE`, ahead of every permission/usage check (`ref-source/wf-workflow-action.factory.js`); port `refuse_disabled_action` (`actions/live.rs:363`, called at `:1110`) emits the same template |
+| disabled-flag frame | reference `assertActionTypeEnabled` → `WorkflowActionType 'MCP_TOOL' is not enabled`, code `INVALID_STEP_TYPE`, ahead of every permission/usage check (`ref-source/wf-workflow-executor.workspace-service.js:287-292`, called at `:425` — NOT the action factory, which throws only the unknown-type error); port `refuse_disabled_action` (`actions/live.rs:364-379`, hooked at `:1115`) emits the same template |
 | status taxonomy | reference five statuses (`ref-source/wf-mcp-tool-call.service.js:39-87`) ↔ port `exec.rs:3066-3072` — `server_not_found`, `server_inactive`, `tool_not_found`, `invalid_arguments`, plus the reported-error fallback and the `Step is not an MCP tool action` guard (`mcp_client.rs:59` == bundle `mcp-tool.workflow-action.js:34-36`). Messages match; the port pins each one live (`live.rs:1886/1922/1958/1994`) |
 | result mapping | reference `fromCallToolResultToToolOutput` (`ref-source/wf-from-call-tool-result-to-tool-output.util.js:42-61`) ↔ port `from_call_tool_result` (`mcp_client.rs:194-224`): newline join, `structuredContent` preferred over `{content}` (`:57` vs `:221`), binary payloads stripped (`:43` vs `:229`), fallback const `exec.rs:3072`; call timeout `60_000` both sides (bundle `mcp-server-client.service.js:35,54` vs `mcp_client.rs:21`) |
 | null-argument rule | reference `removeNullToolArguments({value, schema})` (`mcp-tool-call.service.js:64-67`) ↔ port `remove_null_tool_arguments(value, Option<&Value>)` (`mcp_client.rs:145`), incl. the "required schema still keeps null" leg — same rule, positional vs object argument |
 | two real divergences (open, in-lane) | (a) error-text selection: the port takes a top-level `text` from any RAW content item (`mcp_client.rs:200-210`), the reference filters `type === 'text'` over the transformed items (`from-call-tool-result-to-tool-output.util.js:43-47`) - they agree for `text` and for `resource` (whose text is nested under `item.resource`), and differ only for a non-`text` item carrying a top-level `text`; (b) the port has no connected-account/bearer tier — `Connect an account for the "<label>" MCP server before using its tools.` (bundle `mcp-server-tool-call.service.js:66-73`) has **0** matches in `rust/crates/server/src`, `grep -c connected_account` on `mcp_client.rs` is **0**, and the request builder sends only `accept` (`:377`) + `mcp-session-id` (`:382`) where the bundle sends `Authorization: Bearer` (`mcp-server-client.service.js:120-122`) with a 401 refresh retry (`:38,84-105`) |
-| CEILING | reference-side **live** dispatch. Needs three writes to the read-only host: a `core.featureFlag` `WORKFLOW_MCP_TOOL` row, an `mcpServer` row pointing at a controllable endpoint, and a `connectedAccount` for the auth tier. No read-only path exists — the bundle has a step-test service but no `testStep` route in dist, and `rust/parity/workflow/no-dryrun-proof.json` (995 ref roots) shows nothing that renders a step |
+| CEILING | reference-side **live** dispatch. Needs three writes to the read-only host: a `core.featureFlag` row for `IS_MCP_SERVERS_ENABLED` (measured: the table has **6** rows and carries neither action flag — `IS_MCP_SERVERS_ENABLED` and `IS_AI_CHAT_INBOX_ENABLED` are both absent; columns are `key text`, `value boolean`, `workspaceId uuid`, there is no `status` column), an `mcpServer` row pointing at a controllable endpoint, and a `connectedAccount` for the auth tier. No read-only path exists — the bundle has a step-test service but no `testStep` route in dist, and `rust/parity/workflow/no-dryrun-proof.json` (995 ref roots) shows nothing that renders a step |
 | evidence class | two-sided by artifact for the frame, taxonomy and result mapping; port-side verified against a local stub MCP server (`mcp_client.rs:428,552-600`), which is why no reference write was needed |
 | what closes the residue | divergence (a) is a small in-lane code fix plus a stub-server leg. Divergence (b) is a design decision (does the port resolve MCP auth at all?) and should be filed as its own row, not folded into CC-1 |
 | not a divergence | the bundle's `message: MCP tool ${toolName} failed / executed` (`from-call-tool-result-to-tool-output.util.js:50,56`) is discarded by its caller (`mcp-tool.workflow-action.js:63-74` returns only `error` or `result`), so its absence in the port is unobservable on the run channel — do not file it |
@@ -161,17 +312,57 @@ shipped reference bundle — so it is measurable by artifact, no reference write
 - `rust/parity/workflow/definitions/mcp-execution-2026-12-06.md` — the CC-1 evidence: the six-row two-sided
   comparison, the three divergences with their anchors, the ceiling statement, and a copy-pasteable
   `docker exec twenty-ref sed …` reproduction block that needs no build.
-- `rust/parity/workflow/definitions/trigger-kinds-2026-12-06.md` — TR-1 evidence, now with the five-command
-  reproduction and the explanation of why a `pg_enum` / `%trigger%` / `__schema` probe reads empty **by
-  construction** on the reference.
+- `rust/parity/workflow/definitions/trigger-kinds-2026-12-06.md` — TR-1 evidence, now with the **DB census**
+  (57 core enums, 1 trigger-named and it is `routeTrigger_httpmethod_enum` with 0 referencing columns, 0
+  `%trigger%` tables, 9 `%trigger%` columns, 2 `workflowVersion` rows exercising 2 of the 4 kinds), the
+  seven-command reproduction, and the corrected connection: the reference database is `twenty_ref` **inside
+  `infra-db-1`**, not a socket in the `twenty-ref` app container.
 - `rust/parity/workflow/HARNESS-STAMP-PROPOSAL-2026-12-06.md` — coordinator-owned file, so the instrument
   follow-up is a patch shape plus a proof plan here rather than an edit in `rust/tools/`.
-- `rust/parity/workflow/ref-source/` — six new MCP-tier bundle captures: `wf-mcp-tool.workflow-action.js`,
+- `rust/parity/workflow/ref-source/` — seven new MCP-tier and trigger bundle captures: `wf-mcp-tool.workflow-action.js`,
   `wf-mcp-tool-call.service.js`, `wf-mcp-tool-step-test.service.js`, `wf-mcp-server-tool-call.service.js`,
-  `wf-mcp-server-client.service.js`, `wf-from-call-tool-result-to-tool-output.util.js` (all `docker exec
-  twenty-ref cat`, read-only, no reference write).
-- `rust/parity/workflow/ref-source/wf-run-workflow.job.js` — the run-level catch (14,611 B, `docker exec
-  twenty-ref cat`, read-only).
-- `rust/parity/workflow/run-carrier-legs.sh` — the runner that stamped the carrier legs.
-- `rust/parity/workflow/flip-carrier-legs.py` — the five flips, **never executed**; until they run the
-  carrier pins are green-but-unproven and must not be folded as verified.
+  `wf-mcp-server-client.service.js`, `wf-from-call-tool-result-to-tool-output.util.js`, and
+  `wf-workflow-trigger.type.js` (the trigger-kind contract itself) — all `docker exec
+  twenty-ref cat`, read-only, no reference write.
+- `rust/parity/workflow/ref-source/ref-run-workflow.job.js` — the run-level catch, 14,611 B, md5
+  `2173533ea7abc84d5fa5029b4141eabb`. It is the same artifact as `wf-run-workflow.job.js`, which
+  `c8402077` deleted from `main`; it was re-captured at the name the fold keeps and verified against the
+  **live container**: `docker exec twenty-ref md5sum
+  /app/packages/twenty-server/dist/modules/workflow/workflow-runner/jobs/run-workflow.job.js` returns that
+  same hash, so the `:70` / `:74-79` / `:81` anchors name content the reference is running now.
+- **Retired from `main` by `c8402077`, so they are NOT in the tree after the fold** — `run-carrier-legs.sh`
+  (the runner that stamped the carrier legs) and `flip-carrier-legs.py` (the five flips, **never executed**).
+  Both stay recoverable with `git show 55aa9a95:rust/parity/workflow/<path>`. Their removal does not change any
+  verdict here: the legs they stamped are recorded as output in `CARRIER-PINS-2026-12-06.md` and in this file,
+  and the flips never ran either way, so the carrier pins stay green-but-unproven and must not be folded as
+  verified.
+
+---
+
+## What `origin/main` did to this lane's own files while I measured (2026-12-06, fold mechanics)
+
+`git merge-tree --write-tree origin/main 55aa9a95` came back **rc 1** with one
+`CONFLICT (modify/delete): rust/parity/workflow/flip-carrier-legs.py deleted in origin/main and modified in
+55aa9a95`. Measured, not assumed:
+
+- The deletion is in `c8402077 Revert "Fold workflow-tier into main for batch BM7"`, which removed exactly
+  five paths from `main` — `LEDGER-ROWS-workflow-tier-2026-12-06.md` (later re-landed), `STATUS-2026-12-05.md`
+  (modified), `definitions/seed-payload-2026-12-06.md`, `flip-carrier-legs.py`,
+  `ref-source/wf-run-workflow.job.js`, `run-carrier-legs.sh`.
+- So the fold would have silently dropped **three of my cited anchors** along with the conflict: the
+  `wf-run-workflow.job.js` capture that LW-2/LW-3 and the indented CC-36 proposal hang on, plus
+  `run-carrier-legs.sh` and `seed-payload-2026-12-06.md`.
+- Resolution taken on this branch, and why:
+  - `ref-source/ref-run-workflow.job.js` is re-captured (verified against the live container, md5 above) so the
+    reference-side anchors of LW-2/LW-3 survive the fold; the old path is left deleted rather than resurrected
+    at a name `main` retired.
+  - `flip-carrier-legs.py` is **dropped from this branch** (`git rm`), which turns the modify/delete into a
+    clean delete-delete and makes `merge-tree` rc 0. Its two fixes — `anchors | full | <flip-name>` mode
+    validation, and `pre.unlink(missing_ok=True)` on every exit path — live in commit `b9509f7e` and are
+    recoverable with `git show 55aa9a95:rust/parity/workflow/flip-carrier-legs.py`. Dropping a driver that
+    never executed costs no evidence; re-adding it under a name `main` never deleted would have put an
+    un-executed flip harness back into the tree for no measured gain.
+  - This **supersedes** the "keep the lane's version" recommendation in the `f6a1bbe6` fold note of
+    `STATUS-2026-12-05.md`, which was written before it was measured that the deletion came from a revert of
+    this lane's own fold.
+- Re-measured after those changes: the merge-tree rc and the ledger checker stamps are in the next section.
