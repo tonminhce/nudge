@@ -30,6 +30,9 @@ use web_sys::HtmlElement;
 
 use crate::app::AuthState;
 use crate::head::PageTitle;
+#[cfg(any(target_arch = "wasm32", test))]
+use crate::hotkeys::HotkeySpec;
+use crate::hotkeys::Modifiers;
 use crate::record_views::display_record_field;
 use crate::records::records_from_response;
 use crate::records::WorkspaceMetadata;
@@ -124,7 +127,8 @@ fn keyboard_key(event: &web_sys::KeyboardEvent) -> Option<String> {
 }
 
 fn trap_panel_tab(event: &web_sys::KeyboardEvent, panel: &web_sys::Element) {
-    if keyboard_key(event).as_deref() != Some("Tab") {
+    let key = keyboard_key(event).unwrap_or_default();
+    if !crate::hotkeys::tab_trap_chord().matches(&key, Modifiers::from_event(event)) {
         return;
     }
     let Ok(nodes) = panel.query_selector_all(
@@ -555,12 +559,27 @@ fn PanelHeader(
     }
 }
 
+/// The chord the reference's side-panel options dropdown registers on both families
+/// (`SidePanelOptionsDropdown` chunk: `keys:["ctrl+o","meta+o"]` -> toggleDropdown). Declared in
+/// one place so the live listener and the pin read the same registration.
+#[cfg(any(target_arch = "wasm32", test))]
+fn panel_options_chord() -> HotkeySpec {
+    HotkeySpec::parse("ctrl+o, meta+o")
+}
+
 #[component]
 fn PanelFooter(nav: PanelNav, menu_open: RwSignal<bool>) -> impl IntoView {
     #[cfg(target_arch = "wasm32")]
     {
+        // The reference toggles the dropdown with the chord, it does not only open it.
+        let options_spec = StoredValue::new_local(panel_options_chord());
         let handle =
             leptos::leptos_dom::helpers::window_event_listener(leptos::ev::keydown, move |event| {
+                if options_spec.with_value(|spec| spec.matches_event(&event)) {
+                    event.prevent_default();
+                    menu_open.update(|open| *open = !*open);
+                    return;
+                }
                 if keyboard_key(&event).as_deref() == Some("Escape") && menu_open.get_untracked() {
                     menu_open.set(false);
                 }
@@ -1121,6 +1140,26 @@ mod tests {
     use super::*;
     use front_core::metadata_store::MinimalView;
     use front_core::metadata_store::RecordViewField;
+
+    #[test]
+    fn the_options_menu_chord_is_registered_on_both_modifier_families() {
+        let chord = panel_options_chord();
+        assert!(chord.matches(
+            "o",
+            Modifiers {
+                ctrl: true,
+                ..Modifiers::NONE
+            }
+        ));
+        assert!(chord.matches(
+            "O",
+            Modifiers {
+                meta: true,
+                ..Modifiers::NONE
+            }
+        ));
+        assert!(!chord.matches("o", Modifiers::NONE));
+    }
 
     #[test]
     fn the_panel_opens_as_an_overlay_query_on_the_list_route() {
