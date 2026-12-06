@@ -1,0 +1,222 @@
+{
+  "side": "port",
+  "rows": [
+    {
+      "id": "E-TEXT-ONE",
+      "out": {
+        "error": "boom",
+        "success": false
+      }
+    },
+    {
+      "id": "E-TEXT-TWO",
+      "out": {
+        "error": "a\nb",
+        "success": false
+      }
+    },
+    {
+      "id": "E-EMPTY",
+      "out": {
+        "error": "The MCP server reported an error",
+        "success": false
+      }
+    },
+    {
+      "id": "E-TEXT-EMPTYSTRING",
+      "out": {
+        "error": "The MCP server reported an error",
+        "success": false
+      }
+    },
+    {
+      "id": "E-TEXT-NULLTEXT",
+      "out": {
+        "error": "The MCP server reported an error",
+        "success": false
+      }
+    },
+    {
+      "id": "E-RESOURCE-NESTED-TEXT",
+      "out": {
+        "error": "The MCP server reported an error",
+        "success": false
+      }
+    },
+    {
+      "id": "E-IMAGE-WITH-TOPLEVEL-TEXT",
+      "out": {
+        "error": "leaked",
+        "success": false
+      }
+    },
+    {
+      "id": "E-AUDIO-WITH-TOPLEVEL-TEXT",
+      "out": {
+        "error": "leaked",
+        "success": false
+      }
+    },
+    {
+      "id": "E-RESOURCE-WITH-TOPLEVEL-TEXT",
+      "out": {
+        "error": "top",
+        "success": false
+      }
+    },
+    {
+      "id": "E-BOGUS-WITH-TOPLEVEL-TEXT",
+      "out": {
+        "error": "odd",
+        "success": false
+      }
+    },
+    {
+      "id": "E-ITEM-WITHOUT-TYPE",
+      "out": {
+        "error": "untyped",
+        "success": false
+      }
+    },
+    {
+      "id": "E-NO-CONTENT-KEY",
+      "out": {
+        "error": "The MCP server reported an error",
+        "success": false
+      }
+    },
+    {
+      "id": "E-MIXED-TEXT-AND-IMAGE",
+      "out": {
+        "error": "first\nsecond",
+        "success": false
+      }
+    },
+    {
+      "id": "S-TEXT",
+      "out": {
+        "result": {
+          "content": [
+            {
+              "text": "hi",
+              "type": "text"
+            }
+          ]
+        },
+        "success": true
+      }
+    },
+    {
+      "id": "S-TEXT-NOTEXT",
+      "out": {
+        "result": {
+          "content": [
+            {
+              "text": null,
+              "type": "text"
+            }
+          ]
+        },
+        "success": true
+      }
+    },
+    {
+      "id": "S-RESOURCE",
+      "out": {
+        "result": {
+          "content": [
+            {
+              "text": "nested",
+              "type": "resource",
+              "uri": "file:///a"
+            }
+          ]
+        },
+        "success": true
+      }
+    },
+    {
+      "id": "S-RESOURCE-LINK",
+      "out": {
+        "result": {
+          "content": [
+            {
+              "name": "a",
+              "type": "resource_link",
+              "uri": "file:///a"
+            }
+          ]
+        },
+        "success": true
+      }
+    },
+    {
+      "id": "S-IMAGE",
+      "out": {
+        "result": {
+          "content": [
+            {
+              "mimeType": "image/png",
+              "type": "image"
+            }
+          ]
+        },
+        "success": true
+      }
+    },
+    {
+      "id": "S-BOGUS-TYPE",
+      "out": {
+        "result": {
+          "content": []
+        },
+        "success": true
+      }
+    },
+    {
+      "id": "S-STRUCTURED",
+      "out": {
+        "result": {
+          "a": 1
+        },
+        "success": true
+      }
+    },
+    {
+      "id": "S-STRUCTURED-NULL",
+      "out": {
+        "result": {
+          "content": [
+            {
+              "text": "hi",
+              "type": "text"
+            }
+          ]
+        },
+        "success": true
+      }
+    },
+    {
+      "id": "S-NO-ISERROR-KEY",
+      "out": {
+        "result": {
+          "content": [
+            {
+              "text": "hi",
+              "type": "text"
+            }
+          ]
+        },
+        "success": true
+      }
+    }
+  ],
+  "carrier": {
+    "carrier": "/app/packages/twenty-server/dist/engine/metadata-modules/mcp-server/utils/from-call-tool-result-to-tool-output.util.js",
+    "carrier_md5": "cb44722516384dba8436531273c9f820",
+    "carrier_md5_matches_tracked_copy": true,
+    "port_slice_lines": 95,
+    "port_slice_from": "rust/crates/server/src/workflow/actions/mcp_client.rs",
+    "ref_capture_method": "node -e inside twenty-ref requiring dist/engine/metadata-modules/mcp-server/utils/from-call-tool-result-to-tool-output.util.js and calling fromCallToolResultToToolOutput once per fixture; read-only, the container was not written to"
+  }
+}

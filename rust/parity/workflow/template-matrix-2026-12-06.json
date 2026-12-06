@@ -396,7 +396,7 @@
       "missing": "{{nested.unresolved}}"
     }
   },
-  "decisionNote": "The step-filter DECISION family: the same JSON goes to the reference's evaluateStepFilters (which internally runs resolveStepFilters -> resolveFilterValueAndOperand) and to the port's workflow::filter::evaluate_step_filters. It is what settles whether the undefined-vs-null collapse in O11/O15 has an observable effect.",
+  "decisionNote": "The step-filter DECISION family: the same JSON goes to the reference's evaluateStepFilters (which internally runs resolveStepFilters -> resolveFilterValueAndOperand) and to the port's workflow::filter::evaluate_step_filters. It is what settles whether the undefined-vs-null collapse in O11/O15 has an observable effect. The S-DATE_TIME-IS_RELATIVE-* family carries the reference's own relative-date spellings (a json object stringified: direction/unit/amount/firstDayOfTheWeek/timezone), which the bundle's safeParseRelativeDateFilterJsonStringified accepts; the legacy PAST_3_DAY spelling is included as a refusal leg because the reference's workflow path does not parse it.",
   "decisionContext": {
     "trigger": {
       "name": "Acme",
@@ -412,6 +412,7 @@
         "b"
       ],
       "date": "2026-01-01T00:00:00Z",
+      "midYear": "2026-07-04T12:00:00Z",
       "select": "B",
       "uuid": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "missing": "{{nested.unresolved}}"
@@ -8236,6 +8237,426 @@
           "stepOutputKey": "{{trigger.list}}",
           "operand": "END_WITH",
           "value": "{{trigger.absent}}",
+          "stepFilterGroupId": "g1"
+        }
+      ],
+      "stepFilterGroups": [
+        {
+          "id": "g1",
+          "logicalOperator": "AND"
+        }
+      ]
+    },
+    {
+      "id": "S-DATE_TIME-IS_RELATIVE-this-year",
+      "note": "DATE_TIME / IS_RELATIVE / this-year (operand \"{\\\"direction\\\":\\\"THIS\\\",\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})",
+      "stepFilters": [
+        {
+          "id": "f1",
+          "type": "DATE_TIME",
+          "stepOutputKey": "{{trigger.date}}",
+          "operand": "IS_RELATIVE",
+          "value": "{\"direction\":\"THIS\",\"unit\":\"YEAR\"}",
+          "stepFilterGroupId": "g1"
+        }
+      ],
+      "stepFilterGroups": [
+        {
+          "id": "g1",
+          "logicalOperator": "AND"
+        }
+      ]
+    },
+    {
+      "id": "S-DATE_TIME-IS_RELATIVE-past-1-year",
+      "note": "DATE_TIME / IS_RELATIVE / past-1-year (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":1,\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})",
+      "stepFilters": [
+        {
+          "id": "f1",
+          "type": "DATE_TIME",
+          "stepOutputKey": "{{trigger.date}}",
+          "operand": "IS_RELATIVE",
+          "value": "{\"direction\":\"PAST\",\"amount\":1,\"unit\":\"YEAR\"}",
+          "stepFilterGroupId": "g1"
+        }
+      ],
+      "stepFilterGroups": [
+        {
+          "id": "g1",
+          "logicalOperator": "AND"
+        }
+      ]
+    },
+    {
+      "id": "S-DATE_TIME-IS_RELATIVE-past-11-month",
+      "note": "DATE_TIME / IS_RELATIVE / past-11-month (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":11,\\\"unit\\\":\\\"MONTH\\\"}\" against left {{trigger.date}})",
+      "stepFilters": [
+        {
+          "id": "f1",
+          "type": "DATE_TIME",
+          "stepOutputKey": "{{trigger.date}}",
+          "operand": "IS_RELATIVE",
+          "value": "{\"direction\":\"PAST\",\"amount\":11,\"unit\":\"MONTH\"}",
+          "stepFilterGroupId": "g1"
+        }
+      ],
+      "stepFilterGroups": [
+        {
+          "id": "g1",
+          "logicalOperator": "AND"
+        }
+      ]
+    },
+    {
+      "id": "S-DATE_TIME-IS_RELATIVE-past-10-month",
+      "note": "DATE_TIME / IS_RELATIVE / past-10-month (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":10,\\\"unit\\\":\\\"MONTH\\\"}\" against left {{trigger.date}})",
+      "stepFilters": [
+        {
+          "id": "f1",
+          "type": "DATE_TIME",
+          "stepOutputKey": "{{trigger.date}}",
+          "operand": "IS_RELATIVE",
+          "value": "{\"direction\":\"PAST\",\"amount\":10,\"unit\":\"MONTH\"}",
+          "stepFilterGroupId": "g1"
+        }
+      ],
+      "stepFilterGroups": [
+        {
+          "id": "g1",
+          "logicalOperator": "AND"
+        }
+      ]
+    },
+    {
+      "id": "S-DATE_TIME-IS_RELATIVE-next-1-year",
+      "note": "DATE_TIME / IS_RELATIVE / next-1-year (operand \"{\\\"direction\\\":\\\"NEXT\\\",\\\"amount\\\":1,\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})",
+      "stepFilters": [
+        {
+          "id": "f1",
+          "type": "DATE_TIME",
+          "stepOutputKey": "{{trigger.date}}",
+          "operand": "IS_RELATIVE",
+          "value": "{\"direction\":\"NEXT\",\"amount\":1,\"unit\":\"YEAR\"}",
+          "stepFilterGroupId": "g1"
+        }
+      ],
+      "stepFilterGroups": [
+        {
+          "id": "g1",
+          "logicalOperator": "AND"
+        }
+      ]
+    },
+    {
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-string",
+      "note": "DATE_TIME / IS_RELATIVE / amount-string (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":\\\"03\\\",\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})",
+      "stepFilters": [
+        {
+          "id": "f1",
+          "type": "DATE_TIME",
+          "stepOutputKey": "{{trigger.date}}",
+          "operand": "IS_RELATIVE",
+          "value": "{\"direction\":\"PAST\",\"amount\":\"03\",\"unit\":\"YEAR\"}",
+          "stepFilterGroupId": "g1"
+        }
+      ],
+      "stepFilterGroups": [
+        {
+          "id": "g1",
+          "logicalOperator": "AND"
+        }
+      ]
+    },
+    {
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-array",
+      "note": "DATE_TIME / IS_RELATIVE / amount-array (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":[3],\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})",
+      "stepFilters": [
+        {
+          "id": "f1",
+          "type": "DATE_TIME",
+          "stepOutputKey": "{{trigger.date}}",
+          "operand": "IS_RELATIVE",
+          "value": "{\"direction\":\"PAST\",\"amount\":[3],\"unit\":\"YEAR\"}",
+          "stepFilterGroupId": "g1"
+        }
+      ],
+      "stepFilterGroups": [
+        {
+          "id": "g1",
+          "logicalOperator": "AND"
+        }
+      ]
+    },
+    {
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-true",
+      "note": "DATE_TIME / IS_RELATIVE / amount-true (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":true,\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})",
+      "stepFilters": [
+        {
+          "id": "f1",
+          "type": "DATE_TIME",
+          "stepOutputKey": "{{trigger.date}}",
+          "operand": "IS_RELATIVE",
+          "value": "{\"direction\":\"PAST\",\"amount\":true,\"unit\":\"YEAR\"}",
+          "stepFilterGroupId": "g1"
+        }
+      ],
+      "stepFilterGroups": [
+        {
+          "id": "g1",
+          "logicalOperator": "AND"
+        }
+      ]
+    },
+    {
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-null-this",
+      "note": "DATE_TIME / IS_RELATIVE / amount-null-this (operand \"{\\\"direction\\\":\\\"THIS\\\",\\\"amount\\\":null,\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})",
+      "stepFilters": [
+        {
+          "id": "f1",
+          "type": "DATE_TIME",
+          "stepOutputKey": "{{trigger.date}}",
+          "operand": "IS_RELATIVE",
+          "value": "{\"direction\":\"THIS\",\"amount\":null,\"unit\":\"YEAR\"}",
+          "stepFilterGroupId": "g1"
+        }
+      ],
+      "stepFilterGroups": [
+        {
+          "id": "g1",
+          "logicalOperator": "AND"
+        }
+      ]
+    },
+    {
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-null-past",
+      "note": "DATE_TIME / IS_RELATIVE / amount-null-past (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":null,\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})",
+      "stepFilters": [
+        {
+          "id": "f1",
+          "type": "DATE_TIME",
+          "stepOutputKey": "{{trigger.date}}",
+          "operand": "IS_RELATIVE",
+          "value": "{\"direction\":\"PAST\",\"amount\":null,\"unit\":\"YEAR\"}",
+          "stepFilterGroupId": "g1"
+        }
+      ],
+      "stepFilterGroups": [
+        {
+          "id": "g1",
+          "logicalOperator": "AND"
+        }
+      ]
+    },
+    {
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-absent-past",
+      "note": "DATE_TIME / IS_RELATIVE / amount-absent-past (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})",
+      "stepFilters": [
+        {
+          "id": "f1",
+          "type": "DATE_TIME",
+          "stepOutputKey": "{{trigger.date}}",
+          "operand": "IS_RELATIVE",
+          "value": "{\"direction\":\"PAST\",\"unit\":\"YEAR\"}",
+          "stepFilterGroupId": "g1"
+        }
+      ],
+      "stepFilterGroups": [
+        {
+          "id": "g1",
+          "logicalOperator": "AND"
+        }
+      ]
+    },
+    {
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-zero",
+      "note": "DATE_TIME / IS_RELATIVE / amount-zero (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":0,\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})",
+      "stepFilters": [
+        {
+          "id": "f1",
+          "type": "DATE_TIME",
+          "stepOutputKey": "{{trigger.date}}",
+          "operand": "IS_RELATIVE",
+          "value": "{\"direction\":\"PAST\",\"amount\":0,\"unit\":\"YEAR\"}",
+          "stepFilterGroupId": "g1"
+        }
+      ],
+      "stepFilterGroups": [
+        {
+          "id": "g1",
+          "logicalOperator": "AND"
+        }
+      ]
+    },
+    {
+      "id": "S-DATE_TIME-IS_RELATIVE-amount-fractional",
+      "note": "DATE_TIME / IS_RELATIVE / amount-fractional (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":2.5,\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})",
+      "stepFilters": [
+        {
+          "id": "f1",
+          "type": "DATE_TIME",
+          "stepOutputKey": "{{trigger.date}}",
+          "operand": "IS_RELATIVE",
+          "value": "{\"direction\":\"PAST\",\"amount\":2.5,\"unit\":\"YEAR\"}",
+          "stepFilterGroupId": "g1"
+        }
+      ],
+      "stepFilterGroups": [
+        {
+          "id": "g1",
+          "logicalOperator": "AND"
+        }
+      ]
+    },
+    {
+      "id": "S-DATE_TIME-IS_RELATIVE-legacy-spelling",
+      "note": "DATE_TIME / IS_RELATIVE / legacy-spelling (operand \"PAST_3_DAY\" against left {{trigger.date}})",
+      "stepFilters": [
+        {
+          "id": "f1",
+          "type": "DATE_TIME",
+          "stepOutputKey": "{{trigger.date}}",
+          "operand": "IS_RELATIVE",
+          "value": "PAST_3_DAY",
+          "stepFilterGroupId": "g1"
+        }
+      ],
+      "stepFilterGroups": [
+        {
+          "id": "g1",
+          "logicalOperator": "AND"
+        }
+      ]
+    },
+    {
+      "id": "S-DATE_TIME-IS_RELATIVE-bad-unit",
+      "note": "DATE_TIME / IS_RELATIVE / bad-unit (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":1,\\\"unit\\\":\\\"DAYS\\\"}\" against left {{trigger.date}})",
+      "stepFilters": [
+        {
+          "id": "f1",
+          "type": "DATE_TIME",
+          "stepOutputKey": "{{trigger.date}}",
+          "operand": "IS_RELATIVE",
+          "value": "{\"direction\":\"PAST\",\"amount\":1,\"unit\":\"DAYS\"}",
+          "stepFilterGroupId": "g1"
+        }
+      ],
+      "stepFilterGroups": [
+        {
+          "id": "g1",
+          "logicalOperator": "AND"
+        }
+      ]
+    },
+    {
+      "id": "S-DATE_TIME-IS_RELATIVE-bad-direction",
+      "note": "DATE_TIME / IS_RELATIVE / bad-direction (operand \"{\\\"direction\\\":\\\"MIDDLE\\\",\\\"amount\\\":1,\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.date}})",
+      "stepFilters": [
+        {
+          "id": "f1",
+          "type": "DATE_TIME",
+          "stepOutputKey": "{{trigger.date}}",
+          "operand": "IS_RELATIVE",
+          "value": "{\"direction\":\"MIDDLE\",\"amount\":1,\"unit\":\"YEAR\"}",
+          "stepFilterGroupId": "g1"
+        }
+      ],
+      "stepFilterGroups": [
+        {
+          "id": "g1",
+          "logicalOperator": "AND"
+        }
+      ]
+    },
+    {
+      "id": "S-DATE_TIME-IS_RELATIVE-not-json",
+      "note": "DATE_TIME / IS_RELATIVE / not-json (operand \"not json\" against left {{trigger.date}})",
+      "stepFilters": [
+        {
+          "id": "f1",
+          "type": "DATE_TIME",
+          "stepOutputKey": "{{trigger.date}}",
+          "operand": "IS_RELATIVE",
+          "value": "not json",
+          "stepFilterGroupId": "g1"
+        }
+      ],
+      "stepFilterGroups": [
+        {
+          "id": "g1",
+          "logicalOperator": "AND"
+        }
+      ]
+    },
+    {
+      "id": "S-DATE_TIME-IS_RELATIVE-timezone-ignored",
+      "note": "DATE_TIME / IS_RELATIVE / timezone-ignored (operand \"{\\\"direction\\\":\\\"THIS\\\",\\\"unit\\\":\\\"YEAR\\\",\\\"timezone\\\":\\\"Asia/Ho_Chi_Minh\\\"}\" against left {{trigger.date}})",
+      "stepFilters": [
+        {
+          "id": "f1",
+          "type": "DATE_TIME",
+          "stepOutputKey": "{{trigger.date}}",
+          "operand": "IS_RELATIVE",
+          "value": "{\"direction\":\"THIS\",\"unit\":\"YEAR\",\"timezone\":\"Asia/Ho_Chi_Minh\"}",
+          "stepFilterGroupId": "g1"
+        }
+      ],
+      "stepFilterGroups": [
+        {
+          "id": "g1",
+          "logicalOperator": "AND"
+        }
+      ]
+    },
+    {
+      "id": "S-DATE_TIME-IS_RELATIVE-week-anchor-sunday",
+      "note": "DATE_TIME / IS_RELATIVE / week-anchor-sunday (operand \"{\\\"direction\\\":\\\"THIS\\\",\\\"amount\\\":1,\\\"unit\\\":\\\"WEEK\\\",\\\"firstDayOfTheWeek\\\":\\\"SUNDAY\\\"}\" against left {{trigger.midYear}})",
+      "stepFilters": [
+        {
+          "id": "f1",
+          "type": "DATE_TIME",
+          "stepOutputKey": "{{trigger.midYear}}",
+          "operand": "IS_RELATIVE",
+          "value": "{\"direction\":\"THIS\",\"amount\":1,\"unit\":\"WEEK\",\"firstDayOfTheWeek\":\"SUNDAY\"}",
+          "stepFilterGroupId": "g1"
+        }
+      ],
+      "stepFilterGroups": [
+        {
+          "id": "g1",
+          "logicalOperator": "AND"
+        }
+      ]
+    },
+    {
+      "id": "S-DATE_TIME-IS_RELATIVE-mid-year-this-year",
+      "note": "DATE_TIME / IS_RELATIVE / mid-year-this-year (operand \"{\\\"direction\\\":\\\"THIS\\\",\\\"unit\\\":\\\"YEAR\\\"}\" against left {{trigger.midYear}})",
+      "stepFilters": [
+        {
+          "id": "f1",
+          "type": "DATE_TIME",
+          "stepOutputKey": "{{trigger.midYear}}",
+          "operand": "IS_RELATIVE",
+          "value": "{\"direction\":\"THIS\",\"unit\":\"YEAR\"}",
+          "stepFilterGroupId": "g1"
+        }
+      ],
+      "stepFilterGroups": [
+        {
+          "id": "g1",
+          "logicalOperator": "AND"
+        }
+      ]
+    },
+    {
+      "id": "S-DATE_TIME-IS_RELATIVE-mid-year-past-6-month",
+      "note": "DATE_TIME / IS_RELATIVE / mid-year-past-6-month (operand \"{\\\"direction\\\":\\\"PAST\\\",\\\"amount\\\":6,\\\"unit\\\":\\\"MONTH\\\"}\" against left {{trigger.midYear}})",
+      "stepFilters": [
+        {
+          "id": "f1",
+          "type": "DATE_TIME",
+          "stepOutputKey": "{{trigger.midYear}}",
+          "operand": "IS_RELATIVE",
+          "value": "{\"direction\":\"PAST\",\"amount\":6,\"unit\":\"MONTH\"}",
           "stepFilterGroupId": "g1"
         }
       ],
