@@ -1,0 +1,4937 @@
+{
+  "captureMethod": "docker exec twenty-ref node --input-type=module importing the shipped 2.61.0 bundle modules; every call is a pure function of its input, so nothing is written to the reference, its database, or its HTTP surface",
+  "capturedAt": "2026-12-06T11:40:52+00:00",
+  "container": "twenty-ref",
+  "counts": {
+    "decisionRows": 390,
+    "formatRows": 6,
+    "operandRows": 15,
+    "templateRows": 52
+  },
+  "decisionRows": [
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "D01",
+      "note": "plain text equality"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "D02",
+      "note": "CRUX: left resolves to null, the variable value resolves to nothing"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "D03",
+      "note": "emptiness switch on an empty string"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "D04",
+      "note": "IS_NOT switches to IS_NOT_EMPTY for a zero"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "D05",
+      "note": "CONTAINS on text"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "D06",
+      "note": "CONTAINS with an array left operand"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "D07",
+      "note": "AND of a true and a false filter"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "D08",
+      "note": "OR of the same two filters"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for number filter",
+        "state": "error"
+      },
+      "id": "D09",
+      "note": "nested groups: OR(g1, g2) where g2 is AND"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "D10",
+      "note": "DATE_TIME equality through an instant"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "D11",
+      "note": "BOOLEAN left against a literal false value"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "D12",
+      "note": "RELATION uuid equality"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "D13",
+      "note": "operand the map does not know, with a null-resolving variable"
+    },
+    {
+      "answer": {
+        "message": "Filter group with id missing-group not found",
+        "state": "error"
+      },
+      "id": "D14",
+      "note": "filter group id that does not exist"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "D15",
+      "note": "same absent value, but the left operand is a real string"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "D16",
+      "note": "no filters and no groups"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "D17",
+      "note": "a bare (non-braced) stepOutputKey resolves to itself on both planes"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "D18",
+      "note": "absent value under IS_NOT"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "D19",
+      "note": "absent value under CONTAINS"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "D20",
+      "note": "absent value under DOES_NOT_CONTAIN"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "D21",
+      "note": "absent value under IN"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for number filter",
+        "state": "error"
+      },
+      "id": "D22",
+      "note": "absent value under GREATER_THAN"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for date filter",
+        "state": "error"
+      },
+      "id": "D23",
+      "note": "absent value under BEFORE"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "D24",
+      "note": "emptiness operand ignores the value"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "D25",
+      "note": "absent value under NOT_IN"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "D26",
+      "note": "absent value on a SELECT"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "D27",
+      "note": "absent value on a UUID"
+    },
+    {
+      "answer": {
+        "message": "Operand IS not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "D28",
+      "note": "absent value on RAW_JSON"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "D29",
+      "note": "absent value under END_WITH"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "D30",
+      "note": "null value under IS against a null left"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-TEXT-IS-defined-match",
+      "note": "TEXT / IS / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-TEXT-IS-defined-miss",
+      "note": "TEXT / IS / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-TEXT-IS-undefined",
+      "note": "TEXT / IS / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-TEXT-IS_NOT-defined-match",
+      "note": "TEXT / IS_NOT / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-TEXT-IS_NOT-defined-miss",
+      "note": "TEXT / IS_NOT / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-TEXT-IS_NOT-undefined",
+      "note": "TEXT / IS_NOT / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT_NULL not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IS_NOT_NULL-defined-match",
+      "note": "TEXT / IS_NOT_NULL / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT_NULL not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IS_NOT_NULL-defined-miss",
+      "note": "TEXT / IS_NOT_NULL / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT_NULL not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IS_NOT_NULL-undefined",
+      "note": "TEXT / IS_NOT_NULL / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-TEXT-IS_EMPTY-defined-match",
+      "note": "TEXT / IS_EMPTY / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-TEXT-IS_EMPTY-defined-miss",
+      "note": "TEXT / IS_EMPTY / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-TEXT-IS_EMPTY-undefined",
+      "note": "TEXT / IS_EMPTY / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-TEXT-IS_NOT_EMPTY-defined-match",
+      "note": "TEXT / IS_NOT_EMPTY / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-TEXT-IS_NOT_EMPTY-defined-miss",
+      "note": "TEXT / IS_NOT_EMPTY / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-TEXT-IS_NOT_EMPTY-undefined",
+      "note": "TEXT / IS_NOT_EMPTY / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-TEXT-CONTAINS-defined-match",
+      "note": "TEXT / CONTAINS / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-TEXT-CONTAINS-defined-miss",
+      "note": "TEXT / CONTAINS / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-TEXT-CONTAINS-undefined",
+      "note": "TEXT / CONTAINS / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-TEXT-DOES_NOT_CONTAIN-defined-match",
+      "note": "TEXT / DOES_NOT_CONTAIN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-TEXT-DOES_NOT_CONTAIN-defined-miss",
+      "note": "TEXT / DOES_NOT_CONTAIN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-TEXT-DOES_NOT_CONTAIN-undefined",
+      "note": "TEXT / DOES_NOT_CONTAIN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IN-defined-match",
+      "note": "TEXT / IN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IN-defined-miss",
+      "note": "TEXT / IN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IN-undefined",
+      "note": "TEXT / IN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-NOT_IN-defined-match",
+      "note": "TEXT / NOT_IN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-NOT_IN-defined-miss",
+      "note": "TEXT / NOT_IN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-NOT_IN-undefined",
+      "note": "TEXT / NOT_IN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand LESS_THAN_OR_EQUAL not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-LESS_THAN_OR_EQUAL-defined-match",
+      "note": "TEXT / LESS_THAN_OR_EQUAL / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand LESS_THAN_OR_EQUAL not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-LESS_THAN_OR_EQUAL-defined-miss",
+      "note": "TEXT / LESS_THAN_OR_EQUAL / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand LESS_THAN_OR_EQUAL not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-LESS_THAN_OR_EQUAL-undefined",
+      "note": "TEXT / LESS_THAN_OR_EQUAL / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand GREATER_THAN_OR_EQUAL not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-GREATER_THAN_OR_EQUAL-defined-match",
+      "note": "TEXT / GREATER_THAN_OR_EQUAL / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand GREATER_THAN_OR_EQUAL not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-GREATER_THAN_OR_EQUAL-defined-miss",
+      "note": "TEXT / GREATER_THAN_OR_EQUAL / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand GREATER_THAN_OR_EQUAL not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-GREATER_THAN_OR_EQUAL-undefined",
+      "note": "TEXT / GREATER_THAN_OR_EQUAL / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_BEFORE not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IS_BEFORE-defined-match",
+      "note": "TEXT / IS_BEFORE / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_BEFORE not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IS_BEFORE-defined-miss",
+      "note": "TEXT / IS_BEFORE / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_BEFORE not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IS_BEFORE-undefined",
+      "note": "TEXT / IS_BEFORE / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_AFTER not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IS_AFTER-defined-match",
+      "note": "TEXT / IS_AFTER / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_AFTER not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IS_AFTER-defined-miss",
+      "note": "TEXT / IS_AFTER / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_AFTER not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IS_AFTER-undefined",
+      "note": "TEXT / IS_AFTER / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_RELATIVE not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IS_RELATIVE-defined-match",
+      "note": "TEXT / IS_RELATIVE / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_RELATIVE not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IS_RELATIVE-defined-miss",
+      "note": "TEXT / IS_RELATIVE / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_RELATIVE not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IS_RELATIVE-undefined",
+      "note": "TEXT / IS_RELATIVE / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_PAST not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IS_IN_PAST-defined-match",
+      "note": "TEXT / IS_IN_PAST / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_PAST not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IS_IN_PAST-defined-miss",
+      "note": "TEXT / IS_IN_PAST / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_PAST not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IS_IN_PAST-undefined",
+      "note": "TEXT / IS_IN_PAST / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_FUTURE not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IS_IN_FUTURE-defined-match",
+      "note": "TEXT / IS_IN_FUTURE / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_FUTURE not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IS_IN_FUTURE-defined-miss",
+      "note": "TEXT / IS_IN_FUTURE / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_FUTURE not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IS_IN_FUTURE-undefined",
+      "note": "TEXT / IS_IN_FUTURE / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_TODAY not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IS_TODAY-defined-match",
+      "note": "TEXT / IS_TODAY / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_TODAY not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IS_TODAY-defined-miss",
+      "note": "TEXT / IS_TODAY / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_TODAY not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-IS_TODAY-undefined",
+      "note": "TEXT / IS_TODAY / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand VECTOR_SEARCH not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-VECTOR_SEARCH-defined-match",
+      "note": "TEXT / VECTOR_SEARCH / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand VECTOR_SEARCH not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-VECTOR_SEARCH-defined-miss",
+      "note": "TEXT / VECTOR_SEARCH / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand VECTOR_SEARCH not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-VECTOR_SEARCH-undefined",
+      "note": "TEXT / VECTOR_SEARCH / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-BETWEEN-defined-match",
+      "note": "TEXT / BETWEEN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-BETWEEN-defined-miss",
+      "note": "TEXT / BETWEEN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-BETWEEN-undefined",
+      "note": "TEXT / BETWEEN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-END_WITH-defined-match",
+      "note": "TEXT / END_WITH / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-END_WITH-defined-miss",
+      "note": "TEXT / END_WITH / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-TEXT-END_WITH-undefined",
+      "note": "TEXT / END_WITH / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-NUMBER-IS-defined-match",
+      "note": "NUMBER / IS / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-NUMBER-IS-defined-miss",
+      "note": "NUMBER / IS / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-NUMBER-IS-undefined",
+      "note": "NUMBER / IS / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-NUMBER-IS_NOT-defined-match",
+      "note": "NUMBER / IS_NOT / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-NUMBER-IS_NOT-defined-miss",
+      "note": "NUMBER / IS_NOT / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-NUMBER-IS_NOT-undefined",
+      "note": "NUMBER / IS_NOT / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT_NULL not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IS_NOT_NULL-defined-match",
+      "note": "NUMBER / IS_NOT_NULL / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT_NULL not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IS_NOT_NULL-defined-miss",
+      "note": "NUMBER / IS_NOT_NULL / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT_NULL not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IS_NOT_NULL-undefined",
+      "note": "NUMBER / IS_NOT_NULL / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-NUMBER-IS_EMPTY-defined-match",
+      "note": "NUMBER / IS_EMPTY / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-NUMBER-IS_EMPTY-defined-miss",
+      "note": "NUMBER / IS_EMPTY / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-NUMBER-IS_EMPTY-undefined",
+      "note": "NUMBER / IS_EMPTY / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-NUMBER-IS_NOT_EMPTY-defined-match",
+      "note": "NUMBER / IS_NOT_EMPTY / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-NUMBER-IS_NOT_EMPTY-defined-miss",
+      "note": "NUMBER / IS_NOT_EMPTY / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-NUMBER-IS_NOT_EMPTY-undefined",
+      "note": "NUMBER / IS_NOT_EMPTY / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand CONTAINS not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-CONTAINS-defined-match",
+      "note": "NUMBER / CONTAINS / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand CONTAINS not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-CONTAINS-defined-miss",
+      "note": "NUMBER / CONTAINS / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand CONTAINS not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-CONTAINS-undefined",
+      "note": "NUMBER / CONTAINS / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand DOES_NOT_CONTAIN not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-DOES_NOT_CONTAIN-defined-match",
+      "note": "NUMBER / DOES_NOT_CONTAIN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand DOES_NOT_CONTAIN not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-DOES_NOT_CONTAIN-defined-miss",
+      "note": "NUMBER / DOES_NOT_CONTAIN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand DOES_NOT_CONTAIN not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-DOES_NOT_CONTAIN-undefined",
+      "note": "NUMBER / DOES_NOT_CONTAIN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IN-defined-match",
+      "note": "NUMBER / IN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IN-defined-miss",
+      "note": "NUMBER / IN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IN-undefined",
+      "note": "NUMBER / IN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-NOT_IN-defined-match",
+      "note": "NUMBER / NOT_IN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-NOT_IN-defined-miss",
+      "note": "NUMBER / NOT_IN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-NOT_IN-undefined",
+      "note": "NUMBER / NOT_IN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-NUMBER-LESS_THAN_OR_EQUAL-defined-match",
+      "note": "NUMBER / LESS_THAN_OR_EQUAL / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-NUMBER-LESS_THAN_OR_EQUAL-defined-miss",
+      "note": "NUMBER / LESS_THAN_OR_EQUAL / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-NUMBER-LESS_THAN_OR_EQUAL-undefined",
+      "note": "NUMBER / LESS_THAN_OR_EQUAL / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-NUMBER-GREATER_THAN_OR_EQUAL-defined-match",
+      "note": "NUMBER / GREATER_THAN_OR_EQUAL / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-NUMBER-GREATER_THAN_OR_EQUAL-defined-miss",
+      "note": "NUMBER / GREATER_THAN_OR_EQUAL / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-NUMBER-GREATER_THAN_OR_EQUAL-undefined",
+      "note": "NUMBER / GREATER_THAN_OR_EQUAL / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_BEFORE not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IS_BEFORE-defined-match",
+      "note": "NUMBER / IS_BEFORE / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_BEFORE not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IS_BEFORE-defined-miss",
+      "note": "NUMBER / IS_BEFORE / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_BEFORE not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IS_BEFORE-undefined",
+      "note": "NUMBER / IS_BEFORE / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_AFTER not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IS_AFTER-defined-match",
+      "note": "NUMBER / IS_AFTER / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_AFTER not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IS_AFTER-defined-miss",
+      "note": "NUMBER / IS_AFTER / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_AFTER not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IS_AFTER-undefined",
+      "note": "NUMBER / IS_AFTER / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_RELATIVE not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IS_RELATIVE-defined-match",
+      "note": "NUMBER / IS_RELATIVE / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_RELATIVE not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IS_RELATIVE-defined-miss",
+      "note": "NUMBER / IS_RELATIVE / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_RELATIVE not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IS_RELATIVE-undefined",
+      "note": "NUMBER / IS_RELATIVE / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_PAST not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IS_IN_PAST-defined-match",
+      "note": "NUMBER / IS_IN_PAST / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_PAST not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IS_IN_PAST-defined-miss",
+      "note": "NUMBER / IS_IN_PAST / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_PAST not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IS_IN_PAST-undefined",
+      "note": "NUMBER / IS_IN_PAST / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_FUTURE not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IS_IN_FUTURE-defined-match",
+      "note": "NUMBER / IS_IN_FUTURE / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_FUTURE not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IS_IN_FUTURE-defined-miss",
+      "note": "NUMBER / IS_IN_FUTURE / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_FUTURE not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IS_IN_FUTURE-undefined",
+      "note": "NUMBER / IS_IN_FUTURE / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_TODAY not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IS_TODAY-defined-match",
+      "note": "NUMBER / IS_TODAY / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_TODAY not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IS_TODAY-defined-miss",
+      "note": "NUMBER / IS_TODAY / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_TODAY not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-IS_TODAY-undefined",
+      "note": "NUMBER / IS_TODAY / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand VECTOR_SEARCH not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-VECTOR_SEARCH-defined-match",
+      "note": "NUMBER / VECTOR_SEARCH / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand VECTOR_SEARCH not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-VECTOR_SEARCH-defined-miss",
+      "note": "NUMBER / VECTOR_SEARCH / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand VECTOR_SEARCH not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-VECTOR_SEARCH-undefined",
+      "note": "NUMBER / VECTOR_SEARCH / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-BETWEEN-defined-match",
+      "note": "NUMBER / BETWEEN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-BETWEEN-defined-miss",
+      "note": "NUMBER / BETWEEN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-BETWEEN-undefined",
+      "note": "NUMBER / BETWEEN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-END_WITH-defined-match",
+      "note": "NUMBER / END_WITH / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-END_WITH-defined-miss",
+      "note": "NUMBER / END_WITH / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for number filter",
+        "state": "error"
+      },
+      "id": "S-NUMBER-END_WITH-undefined",
+      "note": "NUMBER / END_WITH / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-DATE_TIME-IS-defined-match",
+      "note": "DATE_TIME / IS / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS-defined-miss",
+      "note": "DATE_TIME / IS / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS-undefined",
+      "note": "DATE_TIME / IS / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-IS_NOT-defined-match",
+      "note": "DATE_TIME / IS_NOT / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-IS_NOT-defined-miss",
+      "note": "DATE_TIME / IS_NOT / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-IS_NOT-undefined",
+      "note": "DATE_TIME / IS_NOT / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT_NULL not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-IS_NOT_NULL-defined-match",
+      "note": "DATE_TIME / IS_NOT_NULL / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT_NULL not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-IS_NOT_NULL-defined-miss",
+      "note": "DATE_TIME / IS_NOT_NULL / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT_NULL not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-IS_NOT_NULL-undefined",
+      "note": "DATE_TIME / IS_NOT_NULL / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_EMPTY-defined-match",
+      "note": "DATE_TIME / IS_EMPTY / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_EMPTY-defined-miss",
+      "note": "DATE_TIME / IS_EMPTY / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_EMPTY-undefined",
+      "note": "DATE_TIME / IS_EMPTY / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-DATE_TIME-IS_NOT_EMPTY-defined-match",
+      "note": "DATE_TIME / IS_NOT_EMPTY / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-DATE_TIME-IS_NOT_EMPTY-defined-miss",
+      "note": "DATE_TIME / IS_NOT_EMPTY / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-DATE_TIME-IS_NOT_EMPTY-undefined",
+      "note": "DATE_TIME / IS_NOT_EMPTY / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand CONTAINS not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-CONTAINS-defined-match",
+      "note": "DATE_TIME / CONTAINS / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand CONTAINS not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-CONTAINS-defined-miss",
+      "note": "DATE_TIME / CONTAINS / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand CONTAINS not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-CONTAINS-undefined",
+      "note": "DATE_TIME / CONTAINS / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand DOES_NOT_CONTAIN not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-DOES_NOT_CONTAIN-defined-match",
+      "note": "DATE_TIME / DOES_NOT_CONTAIN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand DOES_NOT_CONTAIN not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-DOES_NOT_CONTAIN-defined-miss",
+      "note": "DATE_TIME / DOES_NOT_CONTAIN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand DOES_NOT_CONTAIN not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-DOES_NOT_CONTAIN-undefined",
+      "note": "DATE_TIME / DOES_NOT_CONTAIN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-IN-defined-match",
+      "note": "DATE_TIME / IN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-IN-defined-miss",
+      "note": "DATE_TIME / IN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-IN-undefined",
+      "note": "DATE_TIME / IN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-NOT_IN-defined-match",
+      "note": "DATE_TIME / NOT_IN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-NOT_IN-defined-miss",
+      "note": "DATE_TIME / NOT_IN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-NOT_IN-undefined",
+      "note": "DATE_TIME / NOT_IN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand LESS_THAN_OR_EQUAL not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-LESS_THAN_OR_EQUAL-defined-match",
+      "note": "DATE_TIME / LESS_THAN_OR_EQUAL / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand LESS_THAN_OR_EQUAL not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-LESS_THAN_OR_EQUAL-defined-miss",
+      "note": "DATE_TIME / LESS_THAN_OR_EQUAL / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand LESS_THAN_OR_EQUAL not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-LESS_THAN_OR_EQUAL-undefined",
+      "note": "DATE_TIME / LESS_THAN_OR_EQUAL / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand GREATER_THAN_OR_EQUAL not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-GREATER_THAN_OR_EQUAL-defined-match",
+      "note": "DATE_TIME / GREATER_THAN_OR_EQUAL / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand GREATER_THAN_OR_EQUAL not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-GREATER_THAN_OR_EQUAL-defined-miss",
+      "note": "DATE_TIME / GREATER_THAN_OR_EQUAL / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand GREATER_THAN_OR_EQUAL not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-GREATER_THAN_OR_EQUAL-undefined",
+      "note": "DATE_TIME / GREATER_THAN_OR_EQUAL / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_BEFORE-defined-match",
+      "note": "DATE_TIME / IS_BEFORE / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-DATE_TIME-IS_BEFORE-defined-miss",
+      "note": "DATE_TIME / IS_BEFORE / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_BEFORE-undefined",
+      "note": "DATE_TIME / IS_BEFORE / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_AFTER-defined-match",
+      "note": "DATE_TIME / IS_AFTER / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_AFTER-defined-miss",
+      "note": "DATE_TIME / IS_AFTER / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_AFTER-undefined",
+      "note": "DATE_TIME / IS_AFTER / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-defined-match",
+      "note": "DATE_TIME / IS_RELATIVE / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-defined-miss",
+      "note": "DATE_TIME / IS_RELATIVE / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_RELATIVE-undefined",
+      "note": "DATE_TIME / IS_RELATIVE / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-DATE_TIME-IS_IN_PAST-defined-match",
+      "note": "DATE_TIME / IS_IN_PAST / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-DATE_TIME-IS_IN_PAST-defined-miss",
+      "note": "DATE_TIME / IS_IN_PAST / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-DATE_TIME-IS_IN_PAST-undefined",
+      "note": "DATE_TIME / IS_IN_PAST / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_IN_FUTURE-defined-match",
+      "note": "DATE_TIME / IS_IN_FUTURE / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_IN_FUTURE-defined-miss",
+      "note": "DATE_TIME / IS_IN_FUTURE / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_IN_FUTURE-undefined",
+      "note": "DATE_TIME / IS_IN_FUTURE / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_TODAY-defined-match",
+      "note": "DATE_TIME / IS_TODAY / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_TODAY-defined-miss",
+      "note": "DATE_TIME / IS_TODAY / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-DATE_TIME-IS_TODAY-undefined",
+      "note": "DATE_TIME / IS_TODAY / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand VECTOR_SEARCH not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-VECTOR_SEARCH-defined-match",
+      "note": "DATE_TIME / VECTOR_SEARCH / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand VECTOR_SEARCH not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-VECTOR_SEARCH-defined-miss",
+      "note": "DATE_TIME / VECTOR_SEARCH / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand VECTOR_SEARCH not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-VECTOR_SEARCH-undefined",
+      "note": "DATE_TIME / VECTOR_SEARCH / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-BETWEEN-defined-match",
+      "note": "DATE_TIME / BETWEEN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-BETWEEN-defined-miss",
+      "note": "DATE_TIME / BETWEEN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-BETWEEN-undefined",
+      "note": "DATE_TIME / BETWEEN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-END_WITH-defined-match",
+      "note": "DATE_TIME / END_WITH / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-END_WITH-defined-miss",
+      "note": "DATE_TIME / END_WITH / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for date filter",
+        "state": "error"
+      },
+      "id": "S-DATE_TIME-END_WITH-undefined",
+      "note": "DATE_TIME / END_WITH / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-BOOLEAN-IS-defined-match",
+      "note": "BOOLEAN / IS / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-BOOLEAN-IS-defined-miss",
+      "note": "BOOLEAN / IS / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-BOOLEAN-IS-undefined",
+      "note": "BOOLEAN / IS / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_NOT-defined-match",
+      "note": "BOOLEAN / IS_NOT / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_NOT-defined-miss",
+      "note": "BOOLEAN / IS_NOT / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_NOT-undefined",
+      "note": "BOOLEAN / IS_NOT / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT_NULL not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_NOT_NULL-defined-match",
+      "note": "BOOLEAN / IS_NOT_NULL / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT_NULL not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_NOT_NULL-defined-miss",
+      "note": "BOOLEAN / IS_NOT_NULL / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT_NULL not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_NOT_NULL-undefined",
+      "note": "BOOLEAN / IS_NOT_NULL / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_EMPTY not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_EMPTY-defined-match",
+      "note": "BOOLEAN / IS_EMPTY / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_EMPTY not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_EMPTY-defined-miss",
+      "note": "BOOLEAN / IS_EMPTY / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_EMPTY not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_EMPTY-undefined",
+      "note": "BOOLEAN / IS_EMPTY / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT_EMPTY not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_NOT_EMPTY-defined-match",
+      "note": "BOOLEAN / IS_NOT_EMPTY / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT_EMPTY not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_NOT_EMPTY-defined-miss",
+      "note": "BOOLEAN / IS_NOT_EMPTY / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT_EMPTY not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_NOT_EMPTY-undefined",
+      "note": "BOOLEAN / IS_NOT_EMPTY / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand CONTAINS not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-CONTAINS-defined-match",
+      "note": "BOOLEAN / CONTAINS / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand CONTAINS not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-CONTAINS-defined-miss",
+      "note": "BOOLEAN / CONTAINS / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand CONTAINS not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-CONTAINS-undefined",
+      "note": "BOOLEAN / CONTAINS / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand DOES_NOT_CONTAIN not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-DOES_NOT_CONTAIN-defined-match",
+      "note": "BOOLEAN / DOES_NOT_CONTAIN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand DOES_NOT_CONTAIN not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-DOES_NOT_CONTAIN-defined-miss",
+      "note": "BOOLEAN / DOES_NOT_CONTAIN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand DOES_NOT_CONTAIN not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-DOES_NOT_CONTAIN-undefined",
+      "note": "BOOLEAN / DOES_NOT_CONTAIN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IN-defined-match",
+      "note": "BOOLEAN / IN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IN-defined-miss",
+      "note": "BOOLEAN / IN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IN-undefined",
+      "note": "BOOLEAN / IN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-NOT_IN-defined-match",
+      "note": "BOOLEAN / NOT_IN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-NOT_IN-defined-miss",
+      "note": "BOOLEAN / NOT_IN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-NOT_IN-undefined",
+      "note": "BOOLEAN / NOT_IN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand LESS_THAN_OR_EQUAL not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-LESS_THAN_OR_EQUAL-defined-match",
+      "note": "BOOLEAN / LESS_THAN_OR_EQUAL / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand LESS_THAN_OR_EQUAL not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-LESS_THAN_OR_EQUAL-defined-miss",
+      "note": "BOOLEAN / LESS_THAN_OR_EQUAL / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand LESS_THAN_OR_EQUAL not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-LESS_THAN_OR_EQUAL-undefined",
+      "note": "BOOLEAN / LESS_THAN_OR_EQUAL / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand GREATER_THAN_OR_EQUAL not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-GREATER_THAN_OR_EQUAL-defined-match",
+      "note": "BOOLEAN / GREATER_THAN_OR_EQUAL / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand GREATER_THAN_OR_EQUAL not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-GREATER_THAN_OR_EQUAL-defined-miss",
+      "note": "BOOLEAN / GREATER_THAN_OR_EQUAL / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand GREATER_THAN_OR_EQUAL not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-GREATER_THAN_OR_EQUAL-undefined",
+      "note": "BOOLEAN / GREATER_THAN_OR_EQUAL / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_BEFORE not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_BEFORE-defined-match",
+      "note": "BOOLEAN / IS_BEFORE / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_BEFORE not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_BEFORE-defined-miss",
+      "note": "BOOLEAN / IS_BEFORE / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_BEFORE not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_BEFORE-undefined",
+      "note": "BOOLEAN / IS_BEFORE / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_AFTER not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_AFTER-defined-match",
+      "note": "BOOLEAN / IS_AFTER / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_AFTER not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_AFTER-defined-miss",
+      "note": "BOOLEAN / IS_AFTER / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_AFTER not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_AFTER-undefined",
+      "note": "BOOLEAN / IS_AFTER / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_RELATIVE not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_RELATIVE-defined-match",
+      "note": "BOOLEAN / IS_RELATIVE / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_RELATIVE not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_RELATIVE-defined-miss",
+      "note": "BOOLEAN / IS_RELATIVE / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_RELATIVE not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_RELATIVE-undefined",
+      "note": "BOOLEAN / IS_RELATIVE / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_PAST not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_IN_PAST-defined-match",
+      "note": "BOOLEAN / IS_IN_PAST / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_PAST not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_IN_PAST-defined-miss",
+      "note": "BOOLEAN / IS_IN_PAST / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_PAST not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_IN_PAST-undefined",
+      "note": "BOOLEAN / IS_IN_PAST / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_FUTURE not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_IN_FUTURE-defined-match",
+      "note": "BOOLEAN / IS_IN_FUTURE / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_FUTURE not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_IN_FUTURE-defined-miss",
+      "note": "BOOLEAN / IS_IN_FUTURE / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_FUTURE not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_IN_FUTURE-undefined",
+      "note": "BOOLEAN / IS_IN_FUTURE / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_TODAY not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_TODAY-defined-match",
+      "note": "BOOLEAN / IS_TODAY / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_TODAY not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_TODAY-defined-miss",
+      "note": "BOOLEAN / IS_TODAY / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_TODAY not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-IS_TODAY-undefined",
+      "note": "BOOLEAN / IS_TODAY / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand VECTOR_SEARCH not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-VECTOR_SEARCH-defined-match",
+      "note": "BOOLEAN / VECTOR_SEARCH / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand VECTOR_SEARCH not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-VECTOR_SEARCH-defined-miss",
+      "note": "BOOLEAN / VECTOR_SEARCH / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand VECTOR_SEARCH not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-VECTOR_SEARCH-undefined",
+      "note": "BOOLEAN / VECTOR_SEARCH / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-BETWEEN-defined-match",
+      "note": "BOOLEAN / BETWEEN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-BETWEEN-defined-miss",
+      "note": "BOOLEAN / BETWEEN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-BETWEEN-undefined",
+      "note": "BOOLEAN / BETWEEN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-END_WITH-defined-match",
+      "note": "BOOLEAN / END_WITH / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-END_WITH-defined-miss",
+      "note": "BOOLEAN / END_WITH / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for boolean filter",
+        "state": "error"
+      },
+      "id": "S-BOOLEAN-END_WITH-undefined",
+      "note": "BOOLEAN / END_WITH / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-ARRAY-IS-defined-match",
+      "note": "ARRAY / IS / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-ARRAY-IS-defined-miss",
+      "note": "ARRAY / IS / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-ARRAY-IS-undefined",
+      "note": "ARRAY / IS / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-ARRAY-IS_NOT-defined-match",
+      "note": "ARRAY / IS_NOT / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-ARRAY-IS_NOT-defined-miss",
+      "note": "ARRAY / IS_NOT / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-ARRAY-IS_NOT-undefined",
+      "note": "ARRAY / IS_NOT / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT_NULL not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IS_NOT_NULL-defined-match",
+      "note": "ARRAY / IS_NOT_NULL / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT_NULL not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IS_NOT_NULL-defined-miss",
+      "note": "ARRAY / IS_NOT_NULL / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT_NULL not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IS_NOT_NULL-undefined",
+      "note": "ARRAY / IS_NOT_NULL / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-ARRAY-IS_EMPTY-defined-match",
+      "note": "ARRAY / IS_EMPTY / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-ARRAY-IS_EMPTY-defined-miss",
+      "note": "ARRAY / IS_EMPTY / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-ARRAY-IS_EMPTY-undefined",
+      "note": "ARRAY / IS_EMPTY / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-ARRAY-IS_NOT_EMPTY-defined-match",
+      "note": "ARRAY / IS_NOT_EMPTY / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-ARRAY-IS_NOT_EMPTY-defined-miss",
+      "note": "ARRAY / IS_NOT_EMPTY / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-ARRAY-IS_NOT_EMPTY-undefined",
+      "note": "ARRAY / IS_NOT_EMPTY / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-ARRAY-CONTAINS-defined-match",
+      "note": "ARRAY / CONTAINS / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-ARRAY-CONTAINS-defined-miss",
+      "note": "ARRAY / CONTAINS / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-ARRAY-CONTAINS-undefined",
+      "note": "ARRAY / CONTAINS / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-ARRAY-DOES_NOT_CONTAIN-defined-match",
+      "note": "ARRAY / DOES_NOT_CONTAIN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-ARRAY-DOES_NOT_CONTAIN-defined-miss",
+      "note": "ARRAY / DOES_NOT_CONTAIN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-ARRAY-DOES_NOT_CONTAIN-undefined",
+      "note": "ARRAY / DOES_NOT_CONTAIN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IN-defined-match",
+      "note": "ARRAY / IN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IN-defined-miss",
+      "note": "ARRAY / IN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IN-undefined",
+      "note": "ARRAY / IN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-NOT_IN-defined-match",
+      "note": "ARRAY / NOT_IN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-NOT_IN-defined-miss",
+      "note": "ARRAY / NOT_IN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-NOT_IN-undefined",
+      "note": "ARRAY / NOT_IN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand LESS_THAN_OR_EQUAL not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-LESS_THAN_OR_EQUAL-defined-match",
+      "note": "ARRAY / LESS_THAN_OR_EQUAL / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand LESS_THAN_OR_EQUAL not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-LESS_THAN_OR_EQUAL-defined-miss",
+      "note": "ARRAY / LESS_THAN_OR_EQUAL / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand LESS_THAN_OR_EQUAL not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-LESS_THAN_OR_EQUAL-undefined",
+      "note": "ARRAY / LESS_THAN_OR_EQUAL / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand GREATER_THAN_OR_EQUAL not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-GREATER_THAN_OR_EQUAL-defined-match",
+      "note": "ARRAY / GREATER_THAN_OR_EQUAL / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand GREATER_THAN_OR_EQUAL not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-GREATER_THAN_OR_EQUAL-defined-miss",
+      "note": "ARRAY / GREATER_THAN_OR_EQUAL / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand GREATER_THAN_OR_EQUAL not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-GREATER_THAN_OR_EQUAL-undefined",
+      "note": "ARRAY / GREATER_THAN_OR_EQUAL / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_BEFORE not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IS_BEFORE-defined-match",
+      "note": "ARRAY / IS_BEFORE / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_BEFORE not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IS_BEFORE-defined-miss",
+      "note": "ARRAY / IS_BEFORE / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_BEFORE not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IS_BEFORE-undefined",
+      "note": "ARRAY / IS_BEFORE / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_AFTER not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IS_AFTER-defined-match",
+      "note": "ARRAY / IS_AFTER / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_AFTER not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IS_AFTER-defined-miss",
+      "note": "ARRAY / IS_AFTER / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_AFTER not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IS_AFTER-undefined",
+      "note": "ARRAY / IS_AFTER / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_RELATIVE not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IS_RELATIVE-defined-match",
+      "note": "ARRAY / IS_RELATIVE / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_RELATIVE not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IS_RELATIVE-defined-miss",
+      "note": "ARRAY / IS_RELATIVE / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_RELATIVE not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IS_RELATIVE-undefined",
+      "note": "ARRAY / IS_RELATIVE / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_PAST not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IS_IN_PAST-defined-match",
+      "note": "ARRAY / IS_IN_PAST / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_PAST not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IS_IN_PAST-defined-miss",
+      "note": "ARRAY / IS_IN_PAST / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_PAST not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IS_IN_PAST-undefined",
+      "note": "ARRAY / IS_IN_PAST / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_FUTURE not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IS_IN_FUTURE-defined-match",
+      "note": "ARRAY / IS_IN_FUTURE / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_FUTURE not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IS_IN_FUTURE-defined-miss",
+      "note": "ARRAY / IS_IN_FUTURE / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_FUTURE not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IS_IN_FUTURE-undefined",
+      "note": "ARRAY / IS_IN_FUTURE / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_TODAY not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IS_TODAY-defined-match",
+      "note": "ARRAY / IS_TODAY / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_TODAY not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IS_TODAY-defined-miss",
+      "note": "ARRAY / IS_TODAY / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_TODAY not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-IS_TODAY-undefined",
+      "note": "ARRAY / IS_TODAY / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand VECTOR_SEARCH not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-VECTOR_SEARCH-defined-match",
+      "note": "ARRAY / VECTOR_SEARCH / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand VECTOR_SEARCH not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-VECTOR_SEARCH-defined-miss",
+      "note": "ARRAY / VECTOR_SEARCH / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand VECTOR_SEARCH not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-VECTOR_SEARCH-undefined",
+      "note": "ARRAY / VECTOR_SEARCH / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-BETWEEN-defined-match",
+      "note": "ARRAY / BETWEEN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-BETWEEN-defined-miss",
+      "note": "ARRAY / BETWEEN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-BETWEEN-undefined",
+      "note": "ARRAY / BETWEEN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-END_WITH-defined-match",
+      "note": "ARRAY / END_WITH / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-END_WITH-defined-miss",
+      "note": "ARRAY / END_WITH / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for this filter type",
+        "state": "error"
+      },
+      "id": "S-ARRAY-END_WITH-undefined",
+      "note": "ARRAY / END_WITH / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS-defined-match",
+      "note": "RAW_JSON / IS / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS-defined-miss",
+      "note": "RAW_JSON / IS / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS-undefined",
+      "note": "RAW_JSON / IS / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_NOT-defined-match",
+      "note": "RAW_JSON / IS_NOT / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_NOT-defined-miss",
+      "note": "RAW_JSON / IS_NOT / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_NOT-undefined",
+      "note": "RAW_JSON / IS_NOT / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT_NULL not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_NOT_NULL-defined-match",
+      "note": "RAW_JSON / IS_NOT_NULL / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT_NULL not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_NOT_NULL-defined-miss",
+      "note": "RAW_JSON / IS_NOT_NULL / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_NOT_NULL not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_NOT_NULL-undefined",
+      "note": "RAW_JSON / IS_NOT_NULL / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-RAW_JSON-IS_EMPTY-defined-match",
+      "note": "RAW_JSON / IS_EMPTY / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-RAW_JSON-IS_EMPTY-defined-miss",
+      "note": "RAW_JSON / IS_EMPTY / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-RAW_JSON-IS_EMPTY-undefined",
+      "note": "RAW_JSON / IS_EMPTY / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-RAW_JSON-IS_NOT_EMPTY-defined-match",
+      "note": "RAW_JSON / IS_NOT_EMPTY / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-RAW_JSON-IS_NOT_EMPTY-defined-miss",
+      "note": "RAW_JSON / IS_NOT_EMPTY / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-RAW_JSON-IS_NOT_EMPTY-undefined",
+      "note": "RAW_JSON / IS_NOT_EMPTY / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-RAW_JSON-CONTAINS-defined-match",
+      "note": "RAW_JSON / CONTAINS / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-RAW_JSON-CONTAINS-defined-miss",
+      "note": "RAW_JSON / CONTAINS / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-RAW_JSON-CONTAINS-undefined",
+      "note": "RAW_JSON / CONTAINS / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-RAW_JSON-DOES_NOT_CONTAIN-defined-match",
+      "note": "RAW_JSON / DOES_NOT_CONTAIN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": true
+      },
+      "id": "S-RAW_JSON-DOES_NOT_CONTAIN-defined-miss",
+      "note": "RAW_JSON / DOES_NOT_CONTAIN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "state": "json",
+        "value": false
+      },
+      "id": "S-RAW_JSON-DOES_NOT_CONTAIN-undefined",
+      "note": "RAW_JSON / DOES_NOT_CONTAIN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IN-defined-match",
+      "note": "RAW_JSON / IN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IN-defined-miss",
+      "note": "RAW_JSON / IN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IN-undefined",
+      "note": "RAW_JSON / IN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-NOT_IN-defined-match",
+      "note": "RAW_JSON / NOT_IN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-NOT_IN-defined-miss",
+      "note": "RAW_JSON / NOT_IN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-NOT_IN-undefined",
+      "note": "RAW_JSON / NOT_IN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand LESS_THAN_OR_EQUAL not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-LESS_THAN_OR_EQUAL-defined-match",
+      "note": "RAW_JSON / LESS_THAN_OR_EQUAL / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand LESS_THAN_OR_EQUAL not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-LESS_THAN_OR_EQUAL-defined-miss",
+      "note": "RAW_JSON / LESS_THAN_OR_EQUAL / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand LESS_THAN_OR_EQUAL not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-LESS_THAN_OR_EQUAL-undefined",
+      "note": "RAW_JSON / LESS_THAN_OR_EQUAL / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand GREATER_THAN_OR_EQUAL not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-GREATER_THAN_OR_EQUAL-defined-match",
+      "note": "RAW_JSON / GREATER_THAN_OR_EQUAL / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand GREATER_THAN_OR_EQUAL not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-GREATER_THAN_OR_EQUAL-defined-miss",
+      "note": "RAW_JSON / GREATER_THAN_OR_EQUAL / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand GREATER_THAN_OR_EQUAL not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-GREATER_THAN_OR_EQUAL-undefined",
+      "note": "RAW_JSON / GREATER_THAN_OR_EQUAL / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_BEFORE not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_BEFORE-defined-match",
+      "note": "RAW_JSON / IS_BEFORE / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_BEFORE not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_BEFORE-defined-miss",
+      "note": "RAW_JSON / IS_BEFORE / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_BEFORE not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_BEFORE-undefined",
+      "note": "RAW_JSON / IS_BEFORE / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_AFTER not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_AFTER-defined-match",
+      "note": "RAW_JSON / IS_AFTER / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_AFTER not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_AFTER-defined-miss",
+      "note": "RAW_JSON / IS_AFTER / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_AFTER not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_AFTER-undefined",
+      "note": "RAW_JSON / IS_AFTER / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_RELATIVE not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_RELATIVE-defined-match",
+      "note": "RAW_JSON / IS_RELATIVE / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_RELATIVE not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_RELATIVE-defined-miss",
+      "note": "RAW_JSON / IS_RELATIVE / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_RELATIVE not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_RELATIVE-undefined",
+      "note": "RAW_JSON / IS_RELATIVE / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_PAST not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_IN_PAST-defined-match",
+      "note": "RAW_JSON / IS_IN_PAST / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_PAST not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_IN_PAST-defined-miss",
+      "note": "RAW_JSON / IS_IN_PAST / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_PAST not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_IN_PAST-undefined",
+      "note": "RAW_JSON / IS_IN_PAST / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_FUTURE not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_IN_FUTURE-defined-match",
+      "note": "RAW_JSON / IS_IN_FUTURE / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_FUTURE not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_IN_FUTURE-defined-miss",
+      "note": "RAW_JSON / IS_IN_FUTURE / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_IN_FUTURE not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_IN_FUTURE-undefined",
+      "note": "RAW_JSON / IS_IN_FUTURE / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_TODAY not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_TODAY-defined-match",
+      "note": "RAW_JSON / IS_TODAY / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_TODAY not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_TODAY-defined-miss",
+      "note": "RAW_JSON / IS_TODAY / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand IS_TODAY not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-IS_TODAY-undefined",
+      "note": "RAW_JSON / IS_TODAY / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand VECTOR_SEARCH not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-VECTOR_SEARCH-defined-match",
+      "note": "RAW_JSON / VECTOR_SEARCH / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand VECTOR_SEARCH not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-VECTOR_SEARCH-defined-miss",
+      "note": "RAW_JSON / VECTOR_SEARCH / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand VECTOR_SEARCH not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-VECTOR_SEARCH-undefined",
+      "note": "RAW_JSON / VECTOR_SEARCH / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-BETWEEN-defined-match",
+      "note": "RAW_JSON / BETWEEN / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-BETWEEN-defined-miss",
+      "note": "RAW_JSON / BETWEEN / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-BETWEEN-undefined",
+      "note": "RAW_JSON / BETWEEN / undefined (the value is a variable that resolves to nothing)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-END_WITH-defined-match",
+      "note": "RAW_JSON / END_WITH / defined-match (the value is a literal the left operand matches)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-END_WITH-defined-miss",
+      "note": "RAW_JSON / END_WITH / defined-miss (the value is a literal the left operand does not match)"
+    },
+    {
+      "answer": {
+        "message": "Operand undefined not supported for raw JSON filter",
+        "state": "error"
+      },
+      "id": "S-RAW_JSON-END_WITH-undefined",
+      "note": "RAW_JSON / END_WITH / undefined (the value is a variable that resolves to nothing)"
+    }
+  ],
+  "formatRows": [
+    {
+      "formatted": {
+        "state": "json",
+        "value": "{{trigger.name}}"
+      },
+      "id": "F01",
+      "reparsed": {
+        "state": "json",
+        "value": {
+          "name": "trigger.name"
+        }
+      },
+      "variable": {
+        "name": "trigger.name"
+      }
+    },
+    {
+      "formatted": {
+        "state": "json",
+        "value": "{{x | default: \"a\"}}"
+      },
+      "id": "F02",
+      "reparsed": {
+        "state": "json",
+        "value": {
+          "fallback": "a",
+          "name": "x"
+        }
+      },
+      "variable": {
+        "fallback": "a",
+        "name": "x"
+      }
+    },
+    {
+      "formatted": {
+        "state": "json",
+        "value": "{{x}}"
+      },
+      "id": "F03",
+      "reparsed": {
+        "state": "json",
+        "value": {
+          "name": "x"
+        }
+      },
+      "variable": {
+        "fallback": "",
+        "name": "x"
+      }
+    },
+    {
+      "formatted": {
+        "state": "json",
+        "value": "{{x | default: \"say \\\"hi\\\"\"}}"
+      },
+      "id": "F04",
+      "reparsed": {
+        "state": "json",
+        "value": {
+          "fallback": "say \"hi\"",
+          "name": "x"
+        }
+      },
+      "variable": {
+        "fallback": "say \"hi\"",
+        "name": "x"
+      }
+    },
+    {
+      "formatted": {
+        "state": "json",
+        "value": "{{x | default: \"back\\\\slash\"}}"
+      },
+      "id": "F05",
+      "reparsed": {
+        "state": "json",
+        "value": {
+          "fallback": "back\\slash",
+          "name": "x"
+        }
+      },
+      "variable": {
+        "fallback": "back\\slash",
+        "name": "x"
+      }
+    },
+    {
+      "formatted": {
+        "state": "json",
+        "value": "{{x}}"
+      },
+      "id": "F06",
+      "reparsed": {
+        "state": "json",
+        "value": {
+          "name": "x"
+        }
+      },
+      "variable": {
+        "fallback": null,
+        "name": "x"
+      }
+    }
+  ],
+  "matrix": "rust/parity/workflow/template-matrix-2026-12-06.json",
+  "moduleMd5": {
+    "format": "2fac3092771d7a7a00c5a163fa75b2e4",
+    "malformed": "c3a697a6c7342fe8d8bd3f719bdd6d5a",
+    "operand": "b1f0dfdfd81d510332650a06308ba103",
+    "parse": "9695101fe13029d3e82523332b2e00d5",
+    "pattern": "43ce676afb358d0ebea6c46b298a54f5",
+    "replace": "1e7a9eec373ad85aae94c29339d0c69d"
+  },
+  "moduleProvenance": {
+    "format": "live_bytes_identical_to_origin_main",
+    "malformed": "live_bytes_identical_to_origin_main",
+    "operand": "live_bytes_identical_to_origin_main",
+    "parse": "live_bytes_identical_to_origin_main",
+    "pattern": "live_bytes_identical_to_origin_main",
+    "replace": "live_bytes_identical_to_origin_main"
+  },
+  "modules": {
+    "evaluator": "/app/packages/twenty-server/dist/modules/workflow/workflow-executor/workflow-actions/filter/utils/evaluate-step-filters.util.js",
+    "format": "/app/packages/twenty-shared/dist/utils/template-variable/format-template-variable-with-fallback.mjs",
+    "malformed": "/app/packages/twenty-shared/dist/utils/template-variable/find-malformed-template-variable.mjs",
+    "operand": "/app/packages/twenty-server/dist/modules/workflow/workflow-executor/utils/resolve-filter-value-and-operand.util.js",
+    "parse": "/app/packages/twenty-shared/dist/utils/template-variable/parse-template-variable-with-fallback.mjs",
+    "pattern": "/app/packages/twenty-shared/dist/utils/template-variable/template-variable-pattern.mjs",
+    "replace": "/app/packages/twenty-shared/dist/utils/template-variable/replace-template-variables.mjs",
+    "resolver": "/app/packages/twenty-shared/dist/utils/variable-resolver.mjs"
+  },
+  "operandRows": [
+    {
+      "id": "O01",
+      "input": "{{trigger.name}}",
+      "operand": "IS",
+      "operandOut": {
+        "state": "json",
+        "value": "IS"
+      },
+      "resolved": {
+        "state": "json",
+        "value": "Acme"
+      }
+    },
+    {
+      "id": "O02",
+      "input": "{{trigger.nil}}",
+      "operand": "IS",
+      "operandOut": {
+        "state": "json",
+        "value": "IS_EMPTY"
+      },
+      "resolved": {
+        "state": "json",
+        "value": null
+      }
+    },
+    {
+      "id": "O03",
+      "input": "{{trigger.nil}}",
+      "operand": "IS_NOT",
+      "operandOut": {
+        "state": "json",
+        "value": "IS_NOT_EMPTY"
+      },
+      "resolved": {
+        "state": "json",
+        "value": null
+      }
+    },
+    {
+      "id": "O04",
+      "input": "{{trigger.nil}}",
+      "operand": "CONTAINS",
+      "operandOut": {
+        "state": "json",
+        "value": "IS_EMPTY"
+      },
+      "resolved": {
+        "state": "json",
+        "value": null
+      }
+    },
+    {
+      "id": "O05",
+      "input": "{{trigger.nil}}",
+      "operand": "DOES_NOT_CONTAIN",
+      "operandOut": {
+        "state": "json",
+        "value": "IS_NOT_EMPTY"
+      },
+      "resolved": {
+        "state": "json",
+        "value": null
+      }
+    },
+    {
+      "id": "O06",
+      "input": "{{trigger.missing}}",
+      "operand": "IS",
+      "operandOut": {
+        "state": "json",
+        "value": "IS"
+      },
+      "resolved": {
+        "state": "json",
+        "value": "{{nested.unresolved}}"
+      }
+    },
+    {
+      "id": "O07",
+      "input": "plain",
+      "operand": "IS",
+      "operandOut": {
+        "state": "json",
+        "value": "IS"
+      },
+      "resolved": {
+        "state": "json",
+        "value": "plain"
+      }
+    },
+    {
+      "id": "O08",
+      "input": null,
+      "operand": "IS",
+      "operandOut": {
+        "state": "json",
+        "value": "IS"
+      },
+      "resolved": {
+        "state": "json",
+        "value": null
+      }
+    },
+    {
+      "id": "O09",
+      "input": "{{trigger.empty}}",
+      "operand": "IS",
+      "operandOut": {
+        "state": "json",
+        "value": "IS"
+      },
+      "resolved": {
+        "state": "json",
+        "value": ""
+      }
+    },
+    {
+      "id": "O10",
+      "input": "{{trigger.zero}}",
+      "operand": "IS_NOT",
+      "operandOut": {
+        "state": "json",
+        "value": "IS_NOT"
+      },
+      "resolved": {
+        "state": "json",
+        "value": 0
+      }
+    },
+    {
+      "id": "O11",
+      "input": "{{trigger.absent}}",
+      "operand": "IS",
+      "operandOut": {
+        "state": "json",
+        "value": "IS"
+      },
+      "resolved": {
+        "state": "undefined"
+      }
+    },
+    {
+      "id": "O12",
+      "input": "{{trigger.nil}}",
+      "operand": "BETWEEN",
+      "operandOut": {
+        "state": "json",
+        "value": "BETWEEN"
+      },
+      "resolved": {
+        "state": "json",
+        "value": null
+      }
+    },
+    {
+      "id": "O13",
+      "input": "{{trigger}}",
+      "operand": "IS",
+      "operandOut": {
+        "state": "json",
+        "value": "IS"
+      },
+      "resolved": {
+        "state": "json",
+        "value": {
+          "empty": "",
+          "false": false,
+          "missing": "{{nested.unresolved}}",
+          "name": "Acme",
+          "nil": null,
+          "zero": 0
+        }
+      }
+    },
+    {
+      "id": "O14",
+      "input": [
+        null
+      ],
+      "operand": "IS",
+      "operandOut": {
+        "state": "json",
+        "value": "IS"
+      },
+      "resolved": {
+        "state": "json",
+        "value": [
+          null
+        ]
+      }
+    },
+    {
+      "id": "O15",
+      "input": "{{trigger.false}}",
+      "operand": "CONTAINS",
+      "operandOut": {
+        "state": "json",
+        "value": "CONTAINS"
+      },
+      "resolved": {
+        "state": "undefined"
+      }
+    }
+  ],
+  "side": "reference",
+  "templateRows": [
+    {
+      "format": {
+        "state": "json",
+        "value": "{{trigger.name}}"
+      },
+      "group": "bare",
+      "id": "T01",
+      "input": "{{trigger.name}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{trigger.name}}"
+        ]
+      },
+      "parse": {
+        "state": "json",
+        "value": {
+          "name": "trigger.name"
+        }
+      },
+      "replaced": "[REPLACED]",
+      "roundtrip": {
+        "state": "json",
+        "value": {
+          "name": "trigger.name"
+        }
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "bare",
+      "id": "T02",
+      "input": "Hi {{trigger.name}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{trigger.name}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "Hi [REPLACED]",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "bare",
+      "id": "T03",
+      "input": "{{trigger.name}}!",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{trigger.name}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "[REPLACED]!",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "bare",
+      "id": "T04",
+      "input": "a {{x.y}} b {{z}} c",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{x.y}}",
+          "{{z}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "a [REPLACED] b [REPLACED] c",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "json",
+        "value": "{{trigger.name}}"
+      },
+      "group": "spacing",
+      "id": "T05",
+      "input": "{{ trigger.name }}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{ trigger.name }}"
+        ]
+      },
+      "parse": {
+        "state": "json",
+        "value": {
+          "name": "trigger.name"
+        }
+      },
+      "replaced": "[REPLACED]",
+      "roundtrip": {
+        "state": "json",
+        "value": {
+          "name": "trigger.name"
+        }
+      }
+    },
+    {
+      "format": {
+        "state": "json",
+        "value": "{{trigger.name}}"
+      },
+      "group": "spacing",
+      "id": "T06",
+      "input": "{{\ttrigger.name\t}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{\ttrigger.name\t}}"
+        ]
+      },
+      "parse": {
+        "state": "json",
+        "value": {
+          "name": "trigger.name"
+        }
+      },
+      "replaced": "[REPLACED]",
+      "roundtrip": {
+        "state": "json",
+        "value": {
+          "name": "trigger.name"
+        }
+      }
+    },
+    {
+      "format": {
+        "state": "json",
+        "value": "{{trigger.name}}"
+      },
+      "group": "spacing",
+      "id": "T07",
+      "input": "{{\ntrigger.name\n}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{\ntrigger.name\n}}"
+        ]
+      },
+      "parse": {
+        "state": "json",
+        "value": {
+          "name": "trigger.name"
+        }
+      },
+      "replaced": "[REPLACED]",
+      "roundtrip": {
+        "state": "json",
+        "value": {
+          "name": "trigger.name"
+        }
+      }
+    },
+    {
+      "format": {
+        "state": "json",
+        "value": "{{trigger.name | default: \"x\"}}"
+      },
+      "group": "spacing",
+      "id": "T08",
+      "input": "{{trigger.name | default: \"x\"}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{trigger.name | default: \"x\"}}"
+        ]
+      },
+      "parse": {
+        "state": "json",
+        "value": {
+          "fallback": "x",
+          "name": "trigger.name"
+        }
+      },
+      "replaced": "[REPLACED]",
+      "roundtrip": {
+        "state": "json",
+        "value": {
+          "fallback": "x",
+          "name": "trigger.name"
+        }
+      }
+    },
+    {
+      "format": {
+        "state": "json",
+        "value": "{{trigger.name | default: \"x\"}}"
+      },
+      "group": "spacing",
+      "id": "T09",
+      "input": "{{trigger.name|default:\"x\"}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{trigger.name|default:\"x\"}}"
+        ]
+      },
+      "parse": {
+        "state": "json",
+        "value": {
+          "fallback": "x",
+          "name": "trigger.name"
+        }
+      },
+      "replaced": "[REPLACED]",
+      "roundtrip": {
+        "state": "json",
+        "value": {
+          "fallback": "x",
+          "name": "trigger.name"
+        }
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "spacing",
+      "id": "T10",
+      "input": "{{trigger.name   default : \"x\"}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "json",
+        "value": "{{trigger.name   default : \"x\"}}"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{trigger.name   default : \"x\"}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "{{trigger.name   default : \"x\"}}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "json",
+        "value": "{{a}}"
+      },
+      "group": "name",
+      "id": "T11",
+      "input": "{{a}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{a}}"
+        ]
+      },
+      "parse": {
+        "state": "json",
+        "value": {
+          "name": "a"
+        }
+      },
+      "replaced": "[REPLACED]",
+      "roundtrip": {
+        "state": "json",
+        "value": {
+          "name": "a"
+        }
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "name",
+      "id": "T12",
+      "input": "{{_private}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "json",
+        "value": "{{_private}}"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{_private}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "{{_private}}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "name",
+      "id": "T13",
+      "input": "{{1st}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "json",
+        "value": "{{1st}}"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{1st}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "{{1st}}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "name",
+      "id": "T14",
+      "input": "{{a-b}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "json",
+        "value": "{{a-b}}"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{a-b}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "{{a-b}}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "json",
+        "value": "{{trigger.name.first}}"
+      },
+      "group": "name",
+      "id": "T15",
+      "input": "{{trigger.name.first}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{trigger.name.first}}"
+        ]
+      },
+      "parse": {
+        "state": "json",
+        "value": {
+          "name": "trigger.name.first"
+        }
+      },
+      "replaced": "[REPLACED]",
+      "roundtrip": {
+        "state": "json",
+        "value": {
+          "name": "trigger.name.first"
+        }
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "name",
+      "id": "T16",
+      "input": "{{trigger..name}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "json",
+        "value": "{{trigger..name}}"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{trigger..name}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "{{trigger..name}}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "name",
+      "id": "T17",
+      "input": "{{trigger.name[0]}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "json",
+        "value": "{{trigger.name[0]}}"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{trigger.name[0]}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "{{trigger.name[0]}}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "name",
+      "id": "T18",
+      "input": "{{trigger.\u00fcber}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "json",
+        "value": "{{trigger.\u00fcber}}"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{trigger.\u00fcber}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "{{trigger.\u00fcber}}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "json",
+        "value": "{{a1_b2}}"
+      },
+      "group": "name",
+      "id": "T19",
+      "input": "{{a1_b2}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{a1_b2}}"
+        ]
+      },
+      "parse": {
+        "state": "json",
+        "value": {
+          "name": "a1_b2"
+        }
+      },
+      "replaced": "[REPLACED]",
+      "roundtrip": {
+        "state": "json",
+        "value": {
+          "name": "a1_b2"
+        }
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "empty",
+      "id": "T20",
+      "input": "{{}}",
+      "isVariableReference": false,
+      "malformed": {
+        "state": "json",
+        "value": "{{}}"
+      },
+      "matches": {
+        "state": "json",
+        "value": null
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "{{}}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "empty",
+      "id": "T21",
+      "input": "{{ }}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "json",
+        "value": "{{ }}"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{ }}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "{{ }}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "empty",
+      "id": "T22",
+      "input": "",
+      "isVariableReference": false,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": null
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "nest",
+      "id": "T23",
+      "input": "{{{trigger.name}}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{trigger.name}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "{[REPLACED]}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "nest",
+      "id": "T24",
+      "input": "Hi {{{trigger.name | there}}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "json",
+        "value": "{{{trigger.name | there}}"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{trigger.name | there}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "Hi {{{trigger.name | there}}}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "nest",
+      "id": "T25",
+      "input": "{{{{a}}}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "json",
+        "value": "{{}}"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{a}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "{{[REPLACED]}}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "nest",
+      "id": "T26",
+      "input": "{{a}} {{{b}}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{a}}",
+          "{{b}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "[REPLACED] {[REPLACED]}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "malformed",
+      "id": "T27",
+      "input": "Hi {{jobTitle there",
+      "isVariableReference": false,
+      "malformed": {
+        "state": "json",
+        "value": "{{jobTitle there"
+      },
+      "matches": {
+        "state": "json",
+        "value": null
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "Hi {{jobTitle there",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "malformed",
+      "id": "T28",
+      "input": "Hi there jobTitle}}",
+      "isVariableReference": false,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": null
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "Hi there jobTitle}}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "malformed",
+      "id": "T29",
+      "input": "{{a}} and {{b",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "json",
+        "value": "{{b"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{a}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "[REPLACED] and {{b",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "json",
+        "value": "{{x}}"
+      },
+      "group": "fallback",
+      "id": "T30",
+      "input": "{{x | default: \"\"}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{x | default: \"\"}}"
+        ]
+      },
+      "parse": {
+        "state": "json",
+        "value": {
+          "fallback": "",
+          "name": "x"
+        }
+      },
+      "replaced": "[REPLACED]",
+      "roundtrip": {
+        "state": "json",
+        "value": {
+          "name": "x"
+        }
+      }
+    },
+    {
+      "format": {
+        "state": "json",
+        "value": "{{x | default: \"say \\\"hi\\\"\"}}"
+      },
+      "group": "fallback",
+      "id": "T31",
+      "input": "{{x | default: \"say \\\"hi\\\"\"}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{x | default: \"say \\\"hi\\\"\"}}"
+        ]
+      },
+      "parse": {
+        "state": "json",
+        "value": {
+          "fallback": "say \"hi\"",
+          "name": "x"
+        }
+      },
+      "replaced": "[REPLACED]",
+      "roundtrip": {
+        "state": "json",
+        "value": {
+          "fallback": "say \"hi\"",
+          "name": "x"
+        }
+      }
+    },
+    {
+      "format": {
+        "state": "json",
+        "value": "{{x | default: \"back\\\\slash\"}}"
+      },
+      "group": "fallback",
+      "id": "T32",
+      "input": "{{x | default: \"back\\\\slash\"}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{x | default: \"back\\\\slash\"}}"
+        ]
+      },
+      "parse": {
+        "state": "json",
+        "value": {
+          "fallback": "back\\slash",
+          "name": "x"
+        }
+      },
+      "replaced": "[REPLACED]",
+      "roundtrip": {
+        "state": "json",
+        "value": {
+          "fallback": "back\\slash",
+          "name": "x"
+        }
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "fallback",
+      "id": "T33",
+      "input": "{{x | default: 'single'}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "json",
+        "value": "{{x | default: 'single'}}"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{x | default: 'single'}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "{{x | default: 'single'}}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "fallback",
+      "id": "T34",
+      "input": "{{x | default: bare}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "json",
+        "value": "{{x | default: bare}}"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{x | default: bare}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "{{x | default: bare}}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "fallback",
+      "id": "T35",
+      "input": "{{x | default:\"a\" | more}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "json",
+        "value": "{{x | default:\"a\" | more}}"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{x | default:\"a\" | more}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "{{x | default:\"a\" | more}}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "fallback",
+      "id": "T36",
+      "input": "{{x |}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "json",
+        "value": "{{x |}}"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{x |}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "{{x |}}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "fallback",
+      "id": "T37",
+      "input": "{{x|default:\"a\"|default:\"b\"}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "json",
+        "value": "{{x|default:\"a\"|default:\"b\"}}"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{x|default:\"a\"|default:\"b\"}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "{{x|default:\"a\"|default:\"b\"}}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "fallback",
+      "id": "T38",
+      "input": "{{x | DEFAULT: \"a\"}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "json",
+        "value": "{{x | DEFAULT: \"a\"}}"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{x | DEFAULT: \"a\"}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "{{x | DEFAULT: \"a\"}}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "fallback",
+      "id": "T39",
+      "input": "{{x | default \"a\"}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "json",
+        "value": "{{x | default \"a\"}}"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{x | default \"a\"}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "{{x | default \"a\"}}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "fallback",
+      "id": "T40",
+      "input": "{{x | default: \"a\\b\"}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "json",
+        "value": "{{x | default: \"a\\b\"}}"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{x | default: \"a\\b\"}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "{{x | default: \"a\\b\"}}",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "adjacent",
+      "id": "T41",
+      "input": "{{{{",
+      "isVariableReference": false,
+      "malformed": {
+        "state": "json",
+        "value": "{{{{"
+      },
+      "matches": {
+        "state": "json",
+        "value": null
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "{{{{",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "adjacent",
+      "id": "T42",
+      "input": "}}{{",
+      "isVariableReference": false,
+      "malformed": {
+        "state": "json",
+        "value": "{{"
+      },
+      "matches": {
+        "state": "json",
+        "value": null
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "}}{{",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "adjacent",
+      "id": "T43",
+      "input": "{{a}}{{b}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{a}}",
+          "{{b}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "[REPLACED][REPLACED]",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "adjacent",
+      "id": "T44",
+      "input": "{{a}}}} {{b}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{a}}",
+          "{{b}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "[REPLACED]}} [REPLACED]",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "adjacent",
+      "id": "T45",
+      "input": " {{x}} ",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{x}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": " [REPLACED] ",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "undefined"
+      },
+      "group": "adjacent",
+      "id": "T46",
+      "input": "{{x}}|{{y}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{x}}",
+          "{{y}}"
+        ]
+      },
+      "parse": {
+        "state": "undefined"
+      },
+      "replaced": "[REPLACED]|[REPLACED]",
+      "roundtrip": {
+        "state": "undefined"
+      }
+    },
+    {
+      "format": {
+        "state": "json",
+        "value": "{{x | default: \"a\"}}"
+      },
+      "group": "fallback",
+      "id": "T47",
+      "input": "{{x | default : \"a\"}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{x | default : \"a\"}}"
+        ]
+      },
+      "parse": {
+        "state": "json",
+        "value": {
+          "fallback": "a",
+          "name": "x"
+        }
+      },
+      "replaced": "[REPLACED]",
+      "roundtrip": {
+        "state": "json",
+        "value": {
+          "fallback": "a",
+          "name": "x"
+        }
+      }
+    },
+    {
+      "format": {
+        "state": "json",
+        "value": "{{x | default: \"a\\\\\"}}"
+      },
+      "group": "fallback",
+      "id": "T48",
+      "input": "{{x|default:\"a\\\\\"}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{x|default:\"a\\\\\"}}"
+        ]
+      },
+      "parse": {
+        "state": "json",
+        "value": {
+          "fallback": "a\\",
+          "name": "x"
+        }
+      },
+      "replaced": "[REPLACED]",
+      "roundtrip": {
+        "state": "json",
+        "value": {
+          "fallback": "a\\",
+          "name": "x"
+        }
+      }
+    },
+    {
+      "format": {
+        "state": "json",
+        "value": "{{x | default: \"a\"}}"
+      },
+      "group": "fallback",
+      "id": "T49",
+      "input": "{{x | default: \"a\" }}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{x | default: \"a\" }}"
+        ]
+      },
+      "parse": {
+        "state": "json",
+        "value": {
+          "fallback": "a",
+          "name": "x"
+        }
+      },
+      "replaced": "[REPLACED]",
+      "roundtrip": {
+        "state": "json",
+        "value": {
+          "fallback": "a",
+          "name": "x"
+        }
+      }
+    },
+    {
+      "format": {
+        "state": "json",
+        "value": "{{x}}"
+      },
+      "group": "spacing",
+      "id": "T50",
+      "input": "{{\u00a0x\u00a0}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{\u00a0x\u00a0}}"
+        ]
+      },
+      "parse": {
+        "state": "json",
+        "value": {
+          "name": "x"
+        }
+      },
+      "replaced": "[REPLACED]",
+      "roundtrip": {
+        "state": "json",
+        "value": {
+          "name": "x"
+        }
+      }
+    },
+    {
+      "format": {
+        "state": "json",
+        "value": "{{x | default: \"a|b\"}}"
+      },
+      "group": "fallback",
+      "id": "T51",
+      "input": "{{x | default: \"a|b\"}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{x | default: \"a|b\"}}"
+        ]
+      },
+      "parse": {
+        "state": "json",
+        "value": {
+          "fallback": "a|b",
+          "name": "x"
+        }
+      },
+      "replaced": "[REPLACED]",
+      "roundtrip": {
+        "state": "json",
+        "value": {
+          "fallback": "a|b",
+          "name": "x"
+        }
+      }
+    },
+    {
+      "format": {
+        "state": "json",
+        "value": "{{x | default: \"a\\\\b\"}}"
+      },
+      "group": "fallback",
+      "id": "T52",
+      "input": "{{x | default: \"a\\\\b\"}}",
+      "isVariableReference": true,
+      "malformed": {
+        "state": "undefined"
+      },
+      "matches": {
+        "state": "json",
+        "value": [
+          "{{x | default: \"a\\\\b\"}}"
+        ]
+      },
+      "parse": {
+        "state": "json",
+        "value": {
+          "fallback": "a\\b",
+          "name": "x"
+        }
+      },
+      "replaced": "[REPLACED]",
+      "roundtrip": {
+        "state": "json",
+        "value": {
+          "fallback": "a\\b",
+          "name": "x"
+        }
+      }
+    }
+  ],
+  "whyNotHttp": "no dry-run / test / execute root on either plane renders a step template, so the template-variable family has no live wire surface - the bundle IS the contract"
+}
