@@ -380,27 +380,45 @@ def main():
         # footnote: the port declares `objectRecordCounts` and answers the empty list for a workspace holding
         # objects and seeded records, so the port census falls back to another root.
         cr = census_root_evidence()
+        verdict = (cr or {}).get("verdict")
         stub = (cr or {}).get("portStubDefault") or {}
         core_txt = " ".join(f"{k}:{v}" for k, v in sorted(((cr or {}).get("port") or {}).get("corePlaneRecords", {}).items()))
-        rows.append({"key": "nesting|census-root|port",
-                     "state": "CLOSED" if mech in (None, "objectRecordCounts") else "OPEN",
-                     "note": (f"the port declares `objectRecordCounts` but never implements it: it is registered as "
-                              f"a `StubRoot`, and `stub_root_value` answers every list-typed stub root with "
-                              f"`json!([])`, so the port returns {cr['port']['countsRows']} entries where the "
-                              f"reference returns {cr['reference']['countsRows']} - {cr['reference']['zeroCountEntries']} "
-                              f"of which carry `totalCount: 0`, so an entry is not conditioned on rows existing - "
-                              f"while the port's own core plane counts records ({core_txt}). api.rs:951 accepts the "
-                              f"name as a root, so a client sees a clean empty workspace instead of an error. The "
-                              f"port census therefore falls back to {mech}, which is not like-for-like with the "
-                              f"reference until a real resolver exists"
-                              if (cr and mech and mech != "objectRecordCounts") else
-                              (f"the port census uses {mech} because the port's `objectRecordCounts` answers "
-                               f"the empty list where the reference answers {ref_head}; the read-only proof "
-                               f"still holds, but the two sides are not counted by the same root, which is "
-                               f"itself the gap"
-                               if mech and mech != "objectRecordCounts" else
-                               "both sides are counted by the same `objectRecordCounts` root, so the "
-                               "before/after census is a like-for-like read")),
+        unseen = " ".join(
+            "%s counts=%s visible=%s" % (name, cell.get("countsRoot"), cell.get("corePlane"))
+            for name, cell in sorted(((cr or {}).get("referenceCountsExceedVisibleRows") or {}).items()))
+        ref = (cr or {}).get("reference") or {}
+        if verdict == "closed":
+            state, note = "CLOSED", (
+                f"the port resolves `objectRecordCounts` itself now: {cr['port']['countsRows']} entries for "
+                f"{cr['port']['objectsRows']} declared objects, one entry per object including the ones holding "
+                f"no rows, and the count is the whole table rather than the API-visible list - which is what the "
+                f"reference does ({ref.get('countsRows')} entries, {ref.get('zeroCountEntries')} of them zero, "
+                f"{ref.get('records')} records, and {unseen} where its counts exceed the visible rows). Both "
+                f"sides are counted by the same root, so the before/after census is a like-for-like read")
+        elif verdict == "open":
+            state, note = "OPEN", (
+                f"the port declares `objectRecordCounts` but never implements it: it is registered as "
+                f"a `StubRoot`, and `stub_root_value` answers every list-typed stub root with "
+                f"`json!([])`, so the port returns {cr['port']['countsRows']} entries where the "
+                f"reference returns {cr['reference']['countsRows']} - {cr['reference']['zeroCountEntries']} "
+                f"of which carry `totalCount: 0`, so an entry is not conditioned on rows existing - "
+                f"while the port's own core plane counts records ({core_txt}). "
+                f"{stub.get('validation') or 'the metadata validation gate'} accepts the name as a root, so a "
+                f"client sees a clean empty workspace instead of an error. The "
+                f"port census therefore falls back to {mech}, which is not like-for-like with the "
+                f"reference until a real resolver exists")
+        elif mech == "objectRecordCounts":
+            state, note = "CLOSED", (
+                "the live census counted the port with `objectRecordCounts` itself, so the root answers "
+                "entries rather than the stub default; the tracked two-sided artifact does not carry this "
+                "window's reading, so the entry counts come from the census lines")
+        else:
+            state, note = "CEILING", (
+                f"this batch asked no live port for `objectRecordCounts` (census mechanism "
+                f"`{mech or 'never printed'}`), so the row cannot be judged from the offline legs alone - "
+                f"the last measured reading said the port answered the empty list where the reference "
+                f"answers one entry per declared object")
+        rows.append({"key": "nesting|census-root|port", "state": state, "note": note,
                      # Cells name the SIDE, and with the live block they are measured from one window on both
                      # hosts instead of from the port's own (empty) root.
                      "reference": (f"objects={cr['reference']['objectsRows']} entries={cr['reference']['countsRows']} "
@@ -625,12 +643,11 @@ PORT_PAYLOAD_VALIDATOR = "rust/crates/server/src/metadata/api.rs:1100 (`unknown_
 
 def census_root_evidence():
     """The two-sided `objectRecordCounts` reading from the same tracked capture, or None.
-
     `nesting|census-root|port` (PR-96) was written from `legs-record-permissions-nesting.txt`, an append-only log
     whose port line came from the empty root itself. The capture now carries the refutation: the reference emits one
     entry per declared object and 36 of 38 say `totalCount: 0`, so an entry is not conditioned on rows; and the port's
-    core plane reports real records while its counts root answers `[]`. When that block is present the row states the
-    mechanism and the fix site instead of only the counting asymmetry.
+    core plane reports real records while its counts root answers `[]`. `verdict` is the capture's own judgement of
+    the same two halves, so the row reads CLOSED from a measured `closed` rather than from a missing census stamp.
     """
     if not RLS_SCHEMA_ARTIFACT.exists():
         return None
@@ -640,7 +657,7 @@ def census_root_evidence():
         return None
     if not block or not block.get("reference") or not block.get("port"):
         return None
-    if block.get("verdict") != "open":
+    if block.get("verdict") not in ("open", "closed"):
         return None
     return block
 
@@ -813,6 +830,76 @@ def rls_schema_legs():
                     "port": f"refuses {len(port_yes)}/{len(probes)} probes; {unwalked} roots absent from "
                             f"ROOT_FIELDS",
                     "anchor": f"{ROOT_FIELDS_TABLE}:4323 (`ROOT_FIELDS`)"})
+
+    # Two introspection projections on the same plane, from the same window. They are separate rows because they
+    # have separate fix sites: the `__schema.types` walk builds its own node map and answers only `name`/`kind`,
+    # while the per-type path renders field names from a table that carries no types. Closing one leaves the other.
+    ti = art.get("typeIntrospection") or {}
+    walk, resolve = ti.get("walk") or {}, ti.get("typeResolve") or {}
+    wref, wport = walk.get("reference") or {}, walk.get("port") or {}
+    if walk.get("verdict") == "closed":
+        out.append({"key": "rls-schema|schema-walk-fields", "state": "CLOSED",
+                    "note": f"the `__schema{{types{{... fields}}}}` walk projects fields on both sides "
+                            f"(port {wport.get('objectsWithFields')}/{wport.get('objectsTotal')} object types, "
+                            f"{wport.get('namedFields')} named fields, {wport.get('fieldsWithNullType')} with an "
+                            f"unresolvable type)",
+                    "reference": f"objects={wref.get('objectsWithFields')}/{wref.get('objectsTotal')} "
+                                 f"fields={wref.get('namedFields')} nullType={wref.get('fieldsWithNullType')}",
+                    "port": f"objects={wport.get('objectsWithFields')}/{wport.get('objectsTotal')} "
+                            f"fields={wport.get('namedFields')} nullType={wport.get('fieldsWithNullType')}",
+                    "anchor": walk.get("anchor") or RLS_SCHEMA_ANCHOR})
+    elif wport and wref:
+        out.append({"key": "rls-schema|schema-walk-fields", "state": "OPEN",
+                    "note": "a codegen that introspects through `__schema` sees an object type with NO fields: the "
+                            f"port answers `fields: null` for all {wport.get('objectsTotal')} OBJECT types "
+                            f"({wport.get('objectsWithFields')} populated), where the reference populates "
+                            f"{wref.get('objectsWithFields')}/{wref.get('objectsTotal')} and names "
+                            f"{wref.get('namedFields')} fields. This is not the registry - the same port answers "
+                            "`__type(name:\"ObjectRecordCount\"){fields{name}}` with both field names, and the same "
+                            "walk resolves `kind` and `name` for every type - it is the walk's own node map, which "
+                            "matches only `name` and `kind` and writes Null for anything else. Depth is not the "
+                            "cause either: `fields{name}`, `fields{name type{kind}}` and a four-level `ofType` "
+                            "chain all come back null, so no selection shape recovers them",
+                    "reference": f"objects={wref.get('objectsWithFields')}/{wref.get('objectsTotal')} "
+                                 f"fields={wref.get('namedFields')} nullType={wref.get('fieldsWithNullType')}",
+                    "port": f"objects={wport.get('objectsWithFields')}/{wport.get('objectsTotal')} "
+                            f"fields={wport.get('namedFields')} nullType={wport.get('fieldsWithNullType')}",
+                    "anchor": f"{walk.get('anchor')} (the walk emits name/kind only; the per-type path at "
+                              "selection.rs:13337 does answer fields)"})
+    else:
+        out.append({"key": "rls-schema|schema-walk-fields", "state": "CEILING",
+                    "note": "the tracked capture has no `typeIntrospection.walk` block, so neither side's object "
+                            "field projection was read this window - regenerate with "
+                            "capture-rls-schema-contract.py",
+                    "reference": "not captured", "port": "not captured", "anchor": RLS_SCHEMA_ANCHOR})
+
+    rref, rport = resolve.get("reference") or {}, resolve.get("port") or {}
+    if resolve.get("verdict") == "closed":
+        out.append({"key": "rls-schema|type-field-resolve", "state": "CLOSED",
+                    "note": f"`__type(name:\"ObjectRecordCount\")` resolves every field type on both sides "
+                            f"(port `{rport.get('shape')}`)",
+                    "reference": rref.get("shape") or "—", "port": rport.get("shape") or "—",
+                    "anchor": resolve.get("anchor") or RLS_SCHEMA_ANCHOR})
+    elif rport.get("shape") and rref.get("shape"):
+        out.append({"key": "rls-schema|type-field-resolve", "state": "OPEN",
+                    "note": "closing PR-96 put a real resolver behind `objectRecordCounts`, but the type it returns "
+                            f"is still declared by name only: the port names both fields and resolves "
+                            f"`type: null` for both of them (port `{rport.get('shape')}`) "
+                            f"where the reference resolves `{rref.get('shape')}`. The object-type table carries "
+                            "`(name, [fieldNames], [inputNames])` with no per-field type, so a client that builds "
+                            "from `__type` gets two fields it cannot type. The same failure is measured on two "
+                            "unrelated types in the same window - `RowLevelPermissionPredicate.operand` and four "
+                            "of sixteen `WorkspaceMember` fields - so this is the table, not this root",
+                    "reference": rref.get("shape"), "port": rport.get("shape"),
+                    "anchor": f"{resolve.get('anchor')} -> the declared shape lives in the object-type table at "
+                              "rust/crates/server/src/metadata/api/selection.rs:2344"})
+    else:
+        out.append({"key": "rls-schema|type-field-resolve", "state": "CEILING",
+                    "note": "`ObjectRecordCount` was not resolved through `__type` on one or both sides this window "
+                            f"(ref resolved={rref.get('resolved')}, port resolved={rport.get('resolved')}), so the "
+                            "field-type shape is unjudged",
+                    "reference": rref.get("shape") or "not captured",
+                    "port": rport.get("shape") or "not captured", "anchor": RLS_SCHEMA_ANCHOR})
     return out
 
 

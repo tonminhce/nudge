@@ -47,7 +47,7 @@ PORT_TOKEN = os.environ.get("NUDGE_PORT_TOKEN_FILE", "/tmp/nudge-token-mine.json
 ZERO = "00000000-0000-0000-0000-000000000000"
 ENUMS = ("RowLevelPermissionPredicateOperand", "RowLevelPermissionPredicateGroupLogicalOperator")
 TYPES = ("UpsertRowLevelPermissionRulesResult", "RowLevelPermissionRule", "RowLevelPermissionPredicate",
-         "RowLevelPermissionPredicateGroup")
+         "RowLevelPermissionPredicateGroup", "ObjectRecordCount")
 # Four levels of `ofType` is the depth BOTH planes resolve, so the shape legs cannot be rejected on parser
 # grounds; five is where the port's metadata plane answers `Too many nested fragment spreads.` on a query with no
 # fragments while the reference still resolves it - that difference is the `ofTypeDepth5` leg, not a tooling bug.
@@ -62,7 +62,7 @@ def oftype_query(depth):
 
 DEEP_OK = oftype_query(4)
 DEEP_REFUSED = oftype_query(5)
-SCHEMA_WALK = 'query{__schema{types{name kind enumValues{name}}}}'
+SCHEMA_WALK = 'query{__schema{types{name kind enumValues{name} fields{name type{kind name ofType{kind name}}}}}}'
 ENUM_QUERY = 'query($n:String!){__type(name:$n){name kind enumValues{name}}}'
 NESTED = ("mutation($i:UpsertRowLevelPermissionRulesInput!){ upsertRowLevelPermissionRules(input:$i)"
           "{ rules{ id canReadRecords predicates{ id operand value } } } }")
@@ -224,10 +224,22 @@ def side(base, key_file, label):
     names = {t.get("name"): t.get("kind") for t in (types or [])}
     walk = {t.get("name"): [e.get("name") for e in (t.get("enumValues") or [])] for t in (types or [])}
     enum_names = [n for n, k in names.items() if k == "ENUM"]
+    # The same walk answers a second question: does an OBJECT type get its FIELDS, and does each field get
+    # a TYPE. Counting them here rather than through `__type(name:)` matters because the two planes disagree on
+    # the port - `__type` names the fields of `ObjectRecordCount` while the walk returns `fields: null`, so a
+    # single-plane read would call one of those a pass and the other a fail.
+    obj_types = [t for t in (types or []) if t.get("kind") == "OBJECT"]
+    populated = [t for t in obj_types if isinstance(t.get("fields"), list)]
+    named = sum(len(t["fields"]) for t in populated)
+    null_typed = sum(len([f for f in t["fields"] if not f.get("type")]) for t in populated)
     out["schemaWalkControl"] = {"kindCounts": {k: sum(1 for v in names.values() if v == k)
                                                for k in ("ENUM", "OBJECT", "INPUT_OBJECT", "SCALAR")},
                                 "enumsTotal": len(enum_names),
                                 "enumsWithMembers": sum(1 for n in enum_names if walk.get(n)),
+                                "objectsTotal": len(obj_types),
+                                "objectsWithFields": len(populated),
+                                "namedFields": named,
+                                "fieldsWithNullType": null_typed,
                                 # The name lists let the emitter diff the two sides offline instead of reporting a
                                 # bare count difference: 112 reference ENUMs against 110 port ENUMs is only useful
                                 # once the two missing names are on the page.
@@ -302,13 +314,92 @@ def payload_walk(base, head):
     return out
 
 
+RUST_DIR = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
+COUNTS_HANDLER_REL = "crates/server/src/metadata/api/handlers.rs"
+
+
+def source_anchor(rel_from_rust, needle):
+    """Return `rust/<path>:<line>` for the first source line containing `needle`.
+
+    A hard-coded line number goes stale the moment the file changes, and the ledger's anchor cell is the only
+    pointer a reader follows. Returning None makes the caller name a file to grep rather than a line that moved.
+    """
+    try:
+        with open(os.path.join(RUST_DIR, rel_from_rust), encoding="utf8") as handle:
+            for number, line in enumerate(handle, 1):
+                if needle in line:
+                    return "rust/%s:%d" % (rel_from_rust, number)
+    except OSError:
+        return None
+    return None
+
+
+def port_dispatch_anchor():
+    """The live `handlers.rs` line where the counts root is dispatched, re-read on every capture."""
+    return source_anchor(COUNTS_HANDLER_REL, '"objectRecordCounts" if ctx.is_query')
+
+
+def stub_default_evidence():
+    """Where the empty answer would come from now, resolved from the source rather than from memory.
+
+    The name left `STUB_ROOTS` when the root got its real arm, so the table anchor is the honest fallback and
+    `stillStubRoot` decides whether the stub sentence is true of THIS root or only of its siblings.
+    """
+    registration = source_anchor("crates/server/src/metadata/api/service.rs", 'name: "objectRecordCounts"')
+    return {
+        "registration": registration
+                        or source_anchor("crates/server/src/metadata/api/service.rs", "pub const STUB_ROOTS")
+                        or "rust/crates/server/src/metadata/api/service.rs",
+        "value": source_anchor("crates/server/src/metadata/api/service.rs", "pub fn stub_root_value")
+                 or "rust/crates/server/src/metadata/api/service.rs",
+        "validation": source_anchor("crates/server/src/metadata/api.rs", "fn is_metadata_root_field")
+                      or "rust/crates/server/src/metadata/api.rs",
+        "stillStubRoot": bool(registration),
+    }
+
+
+def introspection_pair(art):
+    """Two projection gaps on the same plane, scored from one window: the `__schema` walk's `fields`, and the
+    per-type `type` a field resolves to.
+
+    They are separate because the fix sites are separate - the walk builds its own node map and only answers
+    `name`/`kind`, while the per-type path renders fields from a table that carries names without types - and a
+    row that claimed both would be closed by half a fix.
+    """
+    rc, pc = (art["sides"]["reference"].get("schemaWalkControl") or {},
+              art["sides"]["port"].get("schemaWalkControl") or {})
+    rt, pt = (art["sides"]["reference"].get("types") or {}).get("ObjectRecordCount") or {}, \
+             (art["sides"]["port"].get("types") or {}).get("ObjectRecordCount") or {}
+
+    def shaped(t):
+        return " ".join("%s:%s" % (f.get("name"), f.get("chain") or "null") for f in (t.get("fields") or []))
+
+    walk_open = bool(pc.get("objectsWithFields")) is False and bool(rc.get("objectsWithFields"))
+    resolve_open = bool([f for f in (pt.get("fields") or []) if f.get("typeNull")]) and \
+        not [f for f in (rt.get("fields") or []) if f.get("typeNull")]
+    return {
+        "walk": {"reference": {k: rc.get(k) for k in ("objectsTotal", "objectsWithFields", "namedFields",
+                                                      "fieldsWithNullType")},
+                 "port": {k: pc.get(k) for k in ("objectsTotal", "objectsWithFields", "namedFields",
+                                                 "fieldsWithNullType")},
+                 "verdict": "open" if walk_open else ("closed" if pc.get("objectsWithFields") else "unjudged"),
+                 "anchor": source_anchor("crates/server/src/metadata/api/selection.rs", '"types" => Value::Array(')},
+        "typeResolve": {"reference": {"resolved": rt.get("resolved"), "shape": shaped(rt)},
+                        "port": {"resolved": pt.get("resolved"), "shape": shaped(pt)},
+                        "verdict": "open" if resolve_open else ("closed" if pt.get("fields") else "unjudged"),
+                        "anchor": source_anchor(COUNTS_HANDLER_REL, '"objectRecordCounts" if ctx.is_query')},
+    }
+
+
 def census_root_pair(art):
     """Score the `objectRecordCounts` difference from one window's bytes on both sides.
 
     The claim has to survive the obvious objection: "the port workspace is just empty". Three measured facts rule it
     out - the reference emits one entry per declared object and 36 of its 38 carry `totalCount: 0` (so an entry is
     not conditioned on rows existing), the port declares the same root with the same return type, and the port's own
-    core plane reports records. The `portStubDefault` keys name why the answer is empty in code.
+    core plane reports records. `verdict` is `open` while the port answers the stub default - then
+    `portStubDefault` names the registration, the responder and the validation gate that let it through. Once the
+    port has a real arm it becomes `closed` and the same key names the dispatch line instead.
     """
     ref, port = art["sides"]["reference"], art["sides"]["port"]
     rv, pv = ref.get("censusViewsBefore") or {}, port.get("censusViewsBefore") or {}
@@ -320,25 +411,51 @@ def census_root_pair(art):
     for name, total in (rc.get("perObject") or {}).items():
         if name in r_core and int(total) != r_core[name]:
             invisible[name] = {"countsRoot": total, "corePlane": r_core[name]}
+    # `closed` is only reachable from a window where BOTH halves answered live: the port emitting an entry per
+    # declared object is the property the row asserts, so it has to be measured - not inferred from a missing
+    # `CENSUS_PORT_MECH` line, and not from the stale half of a one-sided artifact.
+    if rv.get("countsMatchesObjects") and pv.get("countsMatchesObjects") and pc.get("rows") and rc.get("rows"):
+        verdict = "closed"
+    elif rc.get("rows") and not pc.get("rows") and sum(core_ints.values()) > 0:
+        verdict = "open"
+    else:
+        verdict = "unjudged"
+    anchor = port_dispatch_anchor()
+    stub = stub_default_evidence()
+    stub_why = (
+        "`objectRecordCounts` is registered as a StubRoot, `stub_root_value` returns `json!([])` for every "
+        "list-typed stub root, and the metadata validation gate accepts the name as a root, so the response is a "
+        "clean empty list rather than an error."
+        if stub["stillStubRoot"] else
+        "the name is no longer in `STUB_ROOTS`, so this window's empty answer does not come from the stub default; "
+        "`stub_root_value` still answers `json!([])` for the list-typed roots that ARE stubs, and the validation "
+        "gate accepts the name, so an empty list still reaches the client without an error."
+    )
     return {
         "reference": {"countsRows": rc.get("rows"), "records": rc.get("records"),
                       "zeroCountEntries": rc.get("zeroRows"), "objectsRows": ro.get("rows"),
-                      "entryPerDeclaredObject": sorted(rc.get("names") or []) == sorted(ro.get("names") or [])},
+                      # `census()` drops the name lists before the artifact is written, so reading them here
+                      # compares two empty lists and calls it a match. `countsMatchesObjects` is the flag that
+                      # was computed while both lists were still in hand.
+                      "entryPerDeclaredObject": bool(rv.get("countsMatchesObjects"))},
         "port": {"countsRows": pc.get("rows"), "objectsRows": po.get("rows"),
+                 "entryPerDeclaredObject": bool(pv.get("countsMatchesObjects")),
                  "corePlaneRecords": core_ints,
                  "workspaceHasRecords": bool(sum(core_ints.values()))},
-        "portStubDefault": {
-            "registration": "rust/crates/server/src/metadata/api/service.rs:13977",
-            "value": "rust/crates/server/src/metadata/api/service.rs:15218",
-            "validation": "rust/crates/server/src/metadata/api.rs:951",
-            "why": "`objectRecordCounts` is registered as a StubRoot with return_type `[ObjectRecordCount!]!`; "
-                   "`stub_root_value` returns `json!([])` for every list-typed stub root; and api.rs:951 accepts "
-                   "the name as a root, so the response is a clean empty list rather than an error.",
-        },
+        "portStubDefault": (
+            dict(stub, why=stub_why) if verdict == "open" else
+            {
+                "registration": anchor or "rust/crates/server/src/metadata/api/handlers.rs",
+                "value": anchor or "rust/crates/server/src/metadata/api/handlers.rs",
+                "why": ("the root has a real arm (`list_object_record_counts`), so it is no longer served by "
+                        "`stub_root_value`; the entries are one per declared object and the count is the whole "
+                        "table, soft-deleted rows included, which is what the reference reports"
+                        if verdict == "closed" else "this window did not judge the port's counts root"),
+            }),
         # The reference's own numbers disagree across planes, which constrains any port implementation that tries to
         # close the row by returning the API-visible list.
         "referenceCountsExceedVisibleRows": invisible,
-        "verdict": ("open" if rc.get("rows") and not pc.get("rows") and sum(core_ints.values()) > 0 else "unjudged"),
+        "verdict": verdict,
     }
 
 
@@ -387,6 +504,12 @@ def main():
                   % (tag, leg["http"], leg["dataKeys"], [e["message"][:78] for e in leg["errors"]]))
     if all(art["sides"][s].get("alive") for s in ("reference", "port")):
         art["censusRoot"] = census_root_pair(art)
+        art["typeIntrospection"] = introspection_pair(art)
+        ti = art["typeIntrospection"]
+        print("typeIntrospection walk ref=%s port=%s verdict=%s | ObjectRecordCount ref=%s port=%s verdict=%s"
+              % (ti["walk"]["reference"], ti["walk"]["port"], ti["walk"]["verdict"],
+                 ti["typeResolve"]["reference"]["shape"], ti["typeResolve"]["port"]["shape"],
+                 ti["typeResolve"]["verdict"]))
         for label in ("reference", "port"):
             pw = art["sides"][label].get("payloadWalk") or {}
             print("%s payloadWalk refused=%s" % (label, {k: v["refused"] for k, v in sorted(pw.items())}))

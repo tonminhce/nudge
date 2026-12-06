@@ -345,11 +345,11 @@
     },
     {
       "key": "nesting|census-root|port",
-      "state": "OPEN",
-      "note": "the port declares `objectRecordCounts` but never implements it: it is registered as a `StubRoot`, and `stub_root_value` answers every list-typed stub root with `json!([])`, so the port returns 0 entries where the reference returns 38 - 36 of which carry `totalCount: 0`, so an entry is not conditioned on rows existing - while the port's own core plane counts records (companies:0 people:1). api.rs:951 accepts the name as a root, so a client sees a clean empty workspace instead of an error. The port census therefore falls back to objects-root+people-list, which is not like-for-like with the reference until a real resolver exists",
+      "state": "CLOSED",
+      "note": "the port resolves `objectRecordCounts` itself now: 38 entries for 38 declared objects, one entry per object including the ones holding no rows, and the count is the whole table rather than the API-visible list - which is what the reference does (38 entries, 36 of them zero, 11 records, and companies counts=10 visible=2 where its counts exceed the visible rows). Both sides are counted by the same root, so the before/after census is a like-for-like read",
       "reference": "objects=38 entries=38 records=11 zeroEntries=36",
-      "port": "objects=38 entries=0 core=companies:0 people:1",
-      "anchor": "rust/crates/server/src/metadata/api/service.rs:13977",
+      "port": "objects=38 entries=38 core=companies:0 people:1",
+      "anchor": "rust/crates/server/src/metadata/api/handlers.rs:144",
       "id": "PR-96"
     },
     {
@@ -585,6 +585,24 @@
       "port": "refuses 1/5 probes; 66 roots absent from ROOT_FIELDS",
       "anchor": "rust/crates/server/src/metadata/api/selection.rs:4323 (`ROOT_FIELDS`)",
       "id": "PR-100"
+    },
+    {
+      "key": "rls-schema|schema-walk-fields",
+      "state": "OPEN",
+      "note": "a codegen that introspects through `__schema` sees an object type with NO fields: the port answers `fields: null` for all 272 OBJECT types (0 populated), where the reference populates 378/378 and names 2719 fields. This is not the registry - the same port answers `__type(name:\"ObjectRecordCount\"){fields{name}}` with both field names, and the same walk resolves `kind` and `name` for every type - it is the walk's own node map, which matches only `name` and `kind` and writes Null for anything else. Depth is not the cause either: `fields{name}`, `fields{name type{kind}}` and a four-level `ofType` chain all come back null, so no selection shape recovers them",
+      "reference": "objects=378/378 fields=2719 nullType=0",
+      "port": "objects=0/272 fields=0 nullType=0",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13392 (the walk emits name/kind only; the per-type path at selection.rs:13337 does answer fields)",
+      "id": "PR-101"
+    },
+    {
+      "key": "rls-schema|type-field-resolve",
+      "state": "OPEN",
+      "note": "closing PR-96 put a real resolver behind `objectRecordCounts`, but the type it returns is still declared by name only: the port names both fields and resolves `type: null` for both of them (port `objectNamePlural:null totalCount:null`) where the reference resolves `objectNamePlural:NON_NULL:None->SCALAR:String totalCount:NON_NULL:None->SCALAR:Int`. The object-type table carries `(name, [fieldNames], [inputNames])` with no per-field type, so a client that builds from `__type` gets two fields it cannot type. The same failure is measured on two unrelated types in the same window - `RowLevelPermissionPredicate.operand` and four of sixteen `WorkspaceMember` fields - so this is the table, not this root",
+      "reference": "objectNamePlural:NON_NULL:None->SCALAR:String totalCount:NON_NULL:None->SCALAR:Int",
+      "port": "objectNamePlural:null totalCount:null",
+      "anchor": "rust/crates/server/src/metadata/api/handlers.rs:144 -> the declared shape lives in the object-type table at rust/crates/server/src/metadata/api/selection.rs:2344",
+      "id": "PR-102"
     },
     {
       "key": "legs-record-permissions-dto.txt|shape",

@@ -1289,7 +1289,7 @@ from disk would only have shown up as a shorter tier.
 | PR-36 | CEILING | the port census reads objects=0 records=0 before and objects=0 records=0 after the legs, so the probe wrote nothing - but objects=0 means there was nothing to write either, so this is NOT evidence of write-safety on that side | reference objects=38 records=11 | port objects=0 records=0 | rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:1 |
 | PR-38 | CLOSED | RESOLVE_PORT resolved a genuine pair (record=6c32b320-2767-4105-9616-1cb67502542a), so that side's `rp-real-pair-sub` leg asks with real ids and its verdict scores nesting, not UUID coercion | reference 5ce57075-dffa-4c86-9703-1b6cf6c5fdf7 | port 6c32b320-2767-4105-9616-1cb67502542a | rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:103 |
 | PR-37 | CLOSED | RESOLVE_REF resolved a genuine pair (record=5ce57075-dffa-4c86-9703-1b6cf6c5fdf7), so that side's `rp-real-pair-sub` leg asks with real ids and its verdict scores nesting, not UUID coercion | reference 5ce57075-dffa-4c86-9703-1b6cf6c5fdf7 | port 6c32b320-2767-4105-9616-1cb67502542a | rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:93 |
-| PR-96 | OPEN | the port declares `objectRecordCounts` but never implements it: it is registered as a `StubRoot`, and `stub_root_value` answers every list-typed stub root with `json!([])`, so the port returns 0 entries where the reference returns 38 - 36 of which carry `totalCount: 0`, so an entry is not conditioned on rows existing - while the port's own core plane counts records (companies:0 people:1). api.rs:951 accepts the name as a root, so a client sees a clean empty workspace instead of an error. The port census therefore falls back to objects-root+people-list, which is not like-for-like with the reference until a real resolver exists | reference objects=38 entries=38 records=11 zeroEntries=36 | port objects=38 entries=0 core=companies:0 people:1 | rust/crates/server/src/metadata/api/service.rs:13977 |
+| PR-96 | CLOSED | the port resolves `objectRecordCounts` itself now: 38 entries for 38 declared objects, one entry per object including the ones holding no rows, and the count is the whole table rather than the API-visible list - which is what the reference does (38 entries, 36 of them zero, 11 records, and companies counts=10 visible=2 where its counts exceed the visible rows). Both sides are counted by the same root, so the before/after census is a like-for-like read | reference objects=38 entries=38 records=11 zeroEntries=36 | port objects=38 entries=38 core=companies:0 people:1 | rust/crates/server/src/metadata/api/handlers.rs:144 |
 | PR-39 | CLOSED | `createOneRole`: declared on the SAME plane (metadata) by both sides | reference declared on metadata | port declared on metadata | rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port) |
 | PR-40 | CLOSED | `deleteOneRole`: declared on the SAME plane (metadata) by both sides | reference declared on metadata | port declared on metadata | rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port) |
 | PR-41 | CLOSED | `updateOneRole`: declared on the SAME plane (metadata) by both sides | reference declared on metadata | port declared on metadata | rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port) |
@@ -1316,6 +1316,8 @@ from disk would only have shown up as a shorter tier.
 | PR-98 | OPEN | this root accepts an undeclared payload subfield: `rules{ notAFieldAtAll }` reaches execution and answers `Role not found`, while the reference answers `Cannot query field "notAFieldAtAll" on type "RowLevelPermissionRule".`. This is not a validator that checks nothing - the same unknown subfield under `__type` is refused by both sides (`ref: Cannot query field "notAFieldAtAll" on type "__Type".` / `port: Cannot query field "notAFieldAtAll" on type "__Type".`) and so is an unknown root, and the port refuses `notAFieldAtAll` under `getViews` - so the gap is per root, and it is not mutation specific: `getRoles`, `getPermissionFlags` and `webhooks` (queries) answer data for the same bogus field. The property that predicts it is ROOT_FIELDS membership, scored by the `payload-walk-coverage` leg below (PR-100): `unknown_root_rejection` is only the root-name guard, and a root with no (root, type) entry never gets a parent type to refuse against | reference http=200 Cannot query field "notAFieldAtAll" on type "RowLevelPermissionRule". | port http=200 Role not found (control: __type subfield refused on both) | rust/crates/server/src/metadata/api/selection.rs:4323 (`ROOT_FIELDS` - the entry `upsertRowLevelPermissionRules` lacks); rust/parity/coverage-census-2026-12-05/permissions/rls-schema-contract.json |
 | PR-99 | CEILING | the reference refuses the list it declares: `Row level permission predicate feature is disabled` where the port answers `Role not found`. The gates differ but the difference is not scoreable as a divergence: the refusal is not workspace feature DATA - a read-only SELECT of the reference's core.featureFlag returns ? rows () and none names RLS or predicates, so the flag lives in the reference engine's code/env and cannot be read from a read-only reference. Until its state is known, `port serves predicates without the gate` and `port has the gate on` are the same observation | reference http=200 Row level permission predicate feature is disabled | port http=200 Role not found | rust/parity/coverage-census-2026-12-05/permissions/rls-schema-contract.json (`referenceFeatureFlagCensus`) |
 | PR-100 | OPEN | the port's declared-field walk descends through `ROOT_FIELDS` (selection.rs:4323), and 66 roots the reference declares are not in it (55 of 299 mutations, 11 of 162 queries). `is_validated_root` (selection.rs:13709) also accepts ARG_SPECS names, but that only feeds the argument rules - with no (root, type) entry the walk has no parent type to refuse against, so an undeclared subfield reaches execution. Live witness from one window: the reference refuses the bogus subfield on 5/5 probes, the port on 1/5, and the one the port does refuse is getViews - the only probed root in ROOT_FIELDS, which is what makes this a coverage gap rather than a missing validator. Absent roots include navigationMenuItem, validationRules, validationRulesReadingField, fields, getRoles, getRole | reference declares 162 query + 299 mutation roots; refuses 5/5 probes | port refuses 1/5 probes; 66 roots absent from ROOT_FIELDS | rust/crates/server/src/metadata/api/selection.rs:4323 (`ROOT_FIELDS`) |
+| PR-101 | OPEN | a codegen that introspects through `__schema` sees an object type with NO fields: the port answers `fields: null` for all 272 OBJECT types (0 populated), where the reference populates 378/378 and names 2719 fields. This is not the registry - the same port answers `__type(name:"ObjectRecordCount"){fields{name}}` with both field names, and the same walk resolves `kind` and `name` for every type - it is the walk's own node map, which matches only `name` and `kind` and writes Null for anything else. Depth is not the cause either: `fields{name}`, `fields{name type{kind}}` and a four-level `ofType` chain all come back null, so no selection shape recovers them | reference objects=378/378 fields=2719 nullType=0 | port objects=0/272 fields=0 nullType=0 | rust/crates/server/src/metadata/api/selection.rs:13392 (the walk emits name/kind only; the per-type path at selection.rs:13337 does answer fields) |
+| PR-102 | OPEN | closing PR-96 put a real resolver behind `objectRecordCounts`, but the type it returns is still declared by name only: the port names both fields and resolves `type: null` for both of them (port `objectNamePlural:null totalCount:null`) where the reference resolves `objectNamePlural:NON_NULL:None->SCALAR:String totalCount:NON_NULL:None->SCALAR:Int`. The object-type table carries `(name, [fieldNames], [inputNames])` with no per-field type, so a client that builds from `__type` gets two fields it cannot type. The same failure is measured on two unrelated types in the same window - `RowLevelPermissionPredicate.operand` and four of sixteen `WorkspaceMember` fields - so this is the table, not this root | reference objectNamePlural:NON_NULL:None->SCALAR:String totalCount:NON_NULL:None->SCALAR:Int | port objectNamePlural:null totalCount:null | rust/crates/server/src/metadata/api/handlers.rs:144 -> the declared shape lives in the object-type table at rust/crates/server/src/metadata/api/selection.rs:2344 |
 | PR-61 | CLOSED | legs-record-permissions-dto.txt: 4 reference shapes vs 4 port shapes - the port declares the same types, kinds and field types as the reference, declared in a different order on RecordPermissionsDTO/RecordPermissionsResult (same members, different introspection order - not scored as a gap); RecordPermissionsObjectDTO is absent on both sides | reference RecordPermissionsResult, RecordPermissionsDTO, RecordPermissionsObjectDTO, RecordTargetInput | port RecordPermissionsResult, RecordPermissionsDTO, RecordPermissionsObjectDTO, RecordTargetInput | rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-dto.txt |
 | PR-62 | CLOSED | legs-record-permissions-typerefs.txt: 3 reference shapes vs 3 port shapes - the port declares the same types, kinds and field types as the reference, declared in a different order on RecordPermissionsDTO/RecordPermissionsResult (same members, different introspection order - not scored as a gap) | reference RecordPermissionsResult, RecordPermissionsDTO, RecordTargetInput | port RecordPermissionsResult, RecordPermissionsDTO, RecordTargetInput | rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-typerefs.txt |
 | PR-63 | CLOSED | reference declares mutation `createOneRole`; port __schema serves it | reference declared | port declared | live __schema{mutationType{fields{name}}} |
@@ -1540,9 +1542,12 @@ adding a second one would double-count one defect. State stays OPEN.
 
 One consequence for whoever writes that resolver: the reference's number is not the API-visible row count. Its root
 reports `companies=10` while `/graphql companies{totalCount}` answers `2`, so matching the visible list still
-diverges. The capture records that as `referenceCountsExceedVisibleRows`; WHY they differ (soft-deleted rows, or a
-different visibility filter) was not measured, so the target value for the port is `10`-shaped, not `2`-shaped, and
-only the reference's own bytes fix the number.
+diverges. The capture records that as `referenceCountsExceedVisibleRows`; WHY they differ is now measured, against
+the read-only reference's own table: `company` holds 10 rows and only 2 are undeleted, so the root counts the WHOLE
+table, soft-deleted rows included, rather than applying a different visibility filter. The `person` entry is the
+control on the same read - 1 row, undeleted, and its counts-root entry agrees with the core plane, which is why only
+`companies` appears in `referenceCountsExceedVisibleRows`. That fixes the target value at `10`-shaped, not
+`2`-shaped.
 
 ## PR-100: the payload gap is per-root coverage, not a missing validator (2026-12-06)
 
@@ -1582,3 +1587,67 @@ census source `160 -> 161` region rows, standalone grammar `bad_state=0 bad_cell
 capture's `payloadWalk` block is what makes the leg re-runnable: 5 read-only probes per side, one mutation frame with
 all-zero UUIDs, and the three-view census unchanged before/after (`reference counts=38/11 objects=38
 core=companies:2,people:1`, `port counts=0/0 objects=38 core=companies:0,people:1`).
+
+## PR-96 closed, and the two introspection rows it exposed (2026-12-06)
+
+`nesting|census-root|port` (PR-96) went OPEN -> **CLOSED** on the live pass against the lane's own port
+(`ROW_FAMILIES_LIVE_ORIGIN=http://127.0.0.1:3079`, `PR_LIVE answered=yes mutation_fields=299 query_fields=162`), and
+in that pass it was the only row that moved: buckets `CLOSED 69 -> 70`, `OPEN 23 -> 22`, PR region `98 -> 98`,
+`open_to_closed=1`, `closed_to_ceiling=0`, `ROW_FAMILY_LIVE_REGRESSION=0`.
+
+The fix is a resolver, not a fixture, in three coordinated edits:
+
+- `handlers.rs` - a real arm `"objectRecordCounts" if ctx.is_query => list_object_record_counts(ctx)`: load the
+  workspace's declared objects, resolve each one's physical table the way the record layer does
+  (`compute_object_target_table`, with the `DEPRECATED_TARGET_TABLE_NAME` fallback), count the whole table for the
+  tables that exist, and emit `0` for a declared object whose table was never created.
+- `service.rs` - the `StubRoot` entry is removed, so the root no longer reaches `stub_root_value`'s `json!([])`.
+- `operation_kind.rs` - the name moves into `ROOT_KINDS` as a Query. `ROOT_TYPE_TEXTS` is untouched: the return type
+  was already declared, which is exactly why the stub answer validated cleanly instead of erroring.
+
+Measured from one window on both hosts (`censusRoot` in `permissions/rls-schema-contract.json`): reference `38`
+entries / `38` declared objects / `11` records / `36` zero-count entries; port `38` entries / `38` objects. The port
+census no longer falls back to the core plane, so the before/after read is like-for-like, and both sides still report
+`noWrite=True`.
+
+What the closure does NOT claim:
+
+- **Permission scoping is unmeasured.** The reference counts rows its API list hides, which argues the root is
+  unscoped, but that was never tested against a restricted role - deciding it needs a second token on the reference,
+  which a read-only host cannot give.
+- **Entry order still diverges**, and that is deliberately not this row's property: the reference emits declaration
+  order (`messages` before `messageCampaigns`, the custom object `probes` first) while the port sorts by plural name.
+  Order is the FO family's claim (`FO_TALLY pairs_divergent=294`).
+- **`totalCount` magnitude differs (port 2, reference 11) because the two workspaces hold different rows** - data,
+  not contract. The scored property is the entry set and the whole-table semantics.
+
+The pin `object_record_counts_answer_one_entry_per_declared_object_counting_deleted_rows`
+(`handlers.rs`, `#[cfg(test)] mod object_record_count_tests`) targets the canonical harness database, so it ran
+standalone in an idle window: `1 passed; 0 failed; 2763 filtered out`, `DBTEST_RC=0`. It is not vacuous - flipping
+only the `person` count to `WHERE "deletedAt" IS NULL` turned it red on the count assertion rather than on an SQL
+error (`FLIP_RC=101`, `assertion left == right failed: the reference counts the row a list query hides, so a deletedAt
+row belongs in the total`, `left: 0`, `right: 1`), and the restored tree went green again (`RESTORED_RC=0`, byte
+identical to the pre-flip copy). The filter was scoped to one table because `accessGroupState` is the only workspace
+table without a `deletedAt` column, and an error would not have been the same verdict.
+
+## PR-101 and PR-102: answering the root made its type introspectable, and two projections are missing
+
+A second live pass with the capture's new `typeIntrospection` block scored the two gaps the closure exposed: PR
+region `98 -> 100`, `untracked_new=2`, `OPEN 22 -> 24`, `CLOSED 70` and `CEILING 3` holding, region grammar
+`regions=4 inside_rows=161 -> 163 bad_state=0 bad_cells=0 dups=0 violations=0`.
+
+- **PR-101 `rls-schema|schema-walk-fields` (OPEN)** - the port's `__schema{types{...}}` walk answers `fields: null`
+  for all `272` of its OBJECT types (`0` populated), where the reference populates `378/378` and names `2719` fields.
+  Depth is not the cause: `fields{name}`, `fields{name type{kind}}` and a four-level `ofType` chain each come back
+  null, and the same walk resolves `kind`/`name` for every type, so it is the walk's own node map
+  (`selection.rs:13392`) rather than the type registry - which `__type(name:"ObjectRecordCount")` proves live by
+  naming both fields.
+- **PR-102 `rls-schema|type-field-resolve` (OPEN)** - through `__type`, the port names `ObjectRecordCount`'s two
+  fields but resolves `type: null` for both where the reference resolves `NON_NULL -> SCALAR:String` /
+  `NON_NULL -> SCALAR:Int`. Same window, same failure on two unrelated types: `RowLevelPermissionPredicate` 1 of 14
+  and `WorkspaceMember` 4 of 16. The object-type table declares `(name, [fieldNames], [inputNames])` - names with no
+  types - so this is one shared table, not this root.
+
+Neither is fixed here, and neither belongs to this lane to fix: the same table carries the CC-19..CC-22 cluster, which
+names meta-converge as owner. What the rows add is the measured size and the anchor, so whoever picks them up starts
+from `selection.rs:13392` and `selection.rs:2344` instead of a grep.
