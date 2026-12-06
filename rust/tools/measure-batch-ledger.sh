@@ -61,7 +61,8 @@ done
 
 # ---------------------------------------------------------------------------
 # Row-family legs: KS (hotkeys), MO (motion), PR (row-level permissions), FO (`/metadata` field order),
-# UI (the DOM/geometry captures under `rust/parity/ui-tier`).
+# UI (the DOM/geometry captures under `rust/parity/ui-tier`), DB/WF/AI/AB (the backend plane, the workflow
+# engine, the MCP/AI surface and the app-behavior pages), and CC (the census findings themselves).
 #
 # These tiers are scored from TRACKED SOURCE and TRACKED CAPTURES, so they need no binary, no token and
 # no database - they run before the build so a batch still gets them when the build leg is skipped, and
@@ -77,6 +78,14 @@ done
 # from an earlier pass. The write is refused unless the region holds exactly one BEGIN and one END whole line
 # (batch rule 3), and the emitter reads the ledger BEFORE the region is rewritten, so `*_LEG_RC` always judges
 # the published states, not the ones this run is about to print.
+#
+# CC (the census tier's own findings) is the one family that JUDGES but never WRITES. Its rows are the findings
+# narrative, spread across three hand tables, and wrapping them in a machine span would delete the prose that says
+# how each was measured - the exact damage `f79d6ef4` fixed for KS. What it enforces instead is that a published
+# row still cites something that exists: a CLOSED CC row whose `rust/...` path vanished, or whose `file:line` now
+# sits past EOF or on a blank line, measures `OPEN-EVIDENCE` and returns rc 1. Measured the day it was written:
+# CC-34 cited `rust/crates/server/src/workflow/template.rs:96`, a path that has never existed (the resolver is
+# `workflow/variable/template.rs`), and every leg stayed green on it.
 ROW_DIR=rust/parity/coverage-census-2026-12-05
 ROW_LEDGER=${ROW_FAMILY_LEDGER:-$ROW_DIR/ledger-rows.md}
 # The override is usually an absolute /tmp path (a scratch copy, to exercise the failure branches), so joining
@@ -184,7 +193,8 @@ pr_live_pass() {
 for spec in "KS:hotkeys:emit-hotkey-rows.py" "MO:motion:emit-motion-rows.py" "PR:permissions:emit-permission-rows.py" \
             "FO:field-order:emit-field-order-rows.py" "UI:ui:emit-ui-rows.py" \
             "DB:backend:emit-db-rows.py" "WF:workflow:emit-workflow-rows.py" \
-            "AI:mcp-ai:emit-ai-rows.py" "AB:app-behavior:emit-ab-rows.py"; do
+            "AI:mcp-ai:emit-ai-rows.py" "AB:app-behavior:emit-ab-rows.py" \
+            "CC:census:emit-cc-rows.py"; do
   fam=${spec%%:*}                      # the ledger id prefix and the marker slug owner: KS, MO, PR, FO, UI, DB
   rest=${spec#*:}
   dir=${rest%%:*}                      # the tier directory: hotkeys, motion, permissions, field-order, ui
@@ -219,7 +229,7 @@ for spec in "KS:hotkeys:emit-hotkey-rows.py" "MO:motion:emit-motion-rows.py" "PR
   # the tier total only, and a pair that silently disappeared from disk would read as "the tier got shorter".
   # MO_KINDSCAN is the MO tier's independent recount of its own element-kind claim, kept out of the row text so
   # a capture that starts producing real kind flips shows up as a number rather than as five identical notes.
-  grep -hE "^${fam}_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED|RLS|FIELD|PAIR|KINDSCAN|SCOPES|SELFCONTRADICTION|LEG_BROKEN)" "$rows_out" "$leg_err" >>"$LOG"
+  grep -hE "^${fam}_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED|RLS|FIELD|PAIR|KINDSCAN|SCOPES|SELFCONTRADICTION|DEAD_PROOF|LEG_BROKEN)" "$rows_out" "$leg_err" >>"$LOG"
   say "${fam}_LEG_RC=$leg_rc"
   case "$leg_rc" in
     0) : ;;
@@ -234,6 +244,11 @@ for spec in "KS:hotkeys:emit-hotkey-rows.py" "MO:motion:emit-motion-rows.py" "PR
     # printed PR_BLOCK_WRITTEN rows_before=84 rows_now=84 while turning 22 live-resolved CLOSED rows back into
     # CEILING - the same row count, so every existing movement term read 0 and the ledger downgraded silently.
     say "PR_BLOCK_WRITE_DEFERRED=1 the region belongs to the in-window --live pass; this leg only judges"
+  elif [ "$fam" = CC ]; then
+    # The CC rows are the census findings in their own narrative tables; no `census-cc-rows` span exists and none
+    # should, because splicing them out of their prose is how 402 lines of history were lost once (`f79d6ef4`).
+    say "CC_BLOCK_VERIFY_ONLY=1 no region is written - this leg asserts that every published CC row still cites"
+    say "CC_BLOCK_VERIFY_ONLY_NOTE=an artifact that resolves in the tree (see CC_DEAD_PROOF lines above)"
   else
     write_region "$fam" "$slug" "$rows_out"
   fi
