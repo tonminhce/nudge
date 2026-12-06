@@ -795,7 +795,7 @@ says otherwise.
 
 | ID | state | divergence | reference | port | file:line | rows |
 | --- | --- | --- | --- | --- | --- | --- |
-| FU-70 | OPEN | **Ctrl/Cmd+A needs a row subject.** `KS-9`, `KS-20` (bound in code) become behavioural: the binding exists but answers from the wrong precondition. | `ctrl+a` and `meta+a` each move the selection family from all three preconditions - checked 0 to 1, page-total 0 to 2, selected-label 0 to 1, body 291 to 305 chars - including with document focus, where no row is current. | bound and working only from the ArrowDown-primed state (MATCH there); from document focus and from a row click the leg is UNBOUND-PORT - consumed=False, bubbled=True, no counted field moved. | `record_index.rs:3737` (parse), `:3793` (the subject gate), `:3813` (the select-all call that sits below it), board copy `record_views.rs:1038`; this lane's working copy hoists the arm above the gate - **unbuilt, un-measured**, so the row stays OPEN | 0 |
+| FU-70 | CLOSED | **Ctrl/Cmd+A needs a row subject.** `KS-9`, `KS-20` (bound in code) become behavioural: the binding exists but answers from the wrong precondition. | `ctrl+a` and `meta+a` each move the selection family from all three preconditions - checked 0 to 1, page-total 0 to 2, selected-label 0 to 1, body 291 to 305 chars - including with document focus, where no row is current. | after the arm was hoisted above the subject gate, all six legs (`raw`, `primed`, `gridfocus`) are MATCH on both sides: `consumed=True` with the same `d=selection,text` delta families from document focus and from a row click, where the pre-fix pair scored UNBOUND-PORT. | `record_index.rs:3737` (parse), `:3793` (the subject gate), `:3813` (the select-all call that sat below it); shipped on this branch as `fedc6d0d`, built green by the KO-81 leg (binary 14:42Z); legs `rust/parity/hotkeys/people-table/2026-12-06/score.txt:33-35,49-51` | 3 runs x 2 sides, `people-table/2026-12-06{,-confirm}/` + `consistency.txt` |
 | FU-71 | OPEN | **Enter on a clicked row does nothing on the port.** | `Enter/gridfocus` opened the record: url gained `?panel=%2Fobject%2Fperson%2Fbc41a498-…`, the panel went from empty to "Bob Diaz", inputs 3 to 4. | `Enter/gridfocus` is UNBOUND-PORT - the chord reached the page, was not consumed, no field moved. The port's activation is an element keydown on the row node, and the grid handler's Enter arm reads `focused_row`, which a mouse click never sets. | `record_index.rs:3763` (`current = focused_row.or(target_index)`), `:3793` (subject gate), row markup `:2527-2537`, element keydown activation `:2574-2587`, `row_activation_chord()` `:190-191` | 0 |
 | FU-72 | OPEN | **Cmd+Enter opens a record on the reference and is only a create-form submit on the port.** | `meta+Enter/raw` consumed the key and opened the same `?panel=` record url (focusedRow 0 to -1). Caveat recorded, not hidden: that leg's before snapshot already carried a keyboard focus left by the previous leg, so the two sides are not state-matched - the ArrowDown-primed leg is the one that makes this a contract, and it is in `FU-83`. | `meta+Enter/raw` inert (UNBOUND-PORT). The port parses `ctrl+Enter, meta+Enter` only as the inline-create submit, which requires the create row to be open, and `ctrl+Enter` scores SILENT-BOTH. | `record_index.rs:3744` (create_submit), `:5381` (its only answering site) | 0 |
 | FU-73 | OPEN | **Ctrl+J is unbound on the port and its reference effect is still unnamed.** `KS-11` from declaration to behaviour. | `ctrl+j/raw` was consumed (bubbled=False) and body text grew 291 to 427 chars with no url, dialog, panel, input or focus change - so a region rendered, and the snapshot fields do not say which. | no binding at all: the 31 `HotkeySpec::parse` sites in `front-app/src` carry no `ctrl+j`, and the leg produced no delta. | no port site (nearest registry `hotkeys.rs:164`, help note `hotkeys.rs:258-262`) | 0 |
@@ -918,3 +918,22 @@ Unchanged against run6, so the rows stay open with the same direction: `/`, `ctr
 still `UNBOUND-PORT` (FU-72, FU-73); `shift+f` remains `SKIPPED-READ-ONLY` (FU-81) - favourite is a record
 write, so no claim is made for it from the reference. The dialog still renders 4 groups with 10 rows against
 the reference's 11 (FU-78).
+
+## Chord tier repeatability, 2026-12-06 late (post-KO-81 build)
+
+`FU-70` moved OPEN to CLOSED on three independent two-sided runs of the same binary (built 14:42Z, after
+`fedc6d0d`) against the same seeded fixture: `2026-12-06` (tracked pair), `2026-12-06-r2` (scored, hashed,
+directory removed), `2026-12-06-confirm` (kept pair). Each run reported 62 legs per side and the same
+`TALLY MATCH=13 MATCH-PARTIAL=7 PORT-ONLY=1 REF-QUIET-CONSUME=7 SILENT-BOTH=22 SKIPPED-READ-ONLY=1
+SWALLOWED-BOTH=7 UNBOUND-PORT=4`. Every `CHORD|chord|phase` key and every class repeated: zero class
+diffs between the tracked pair and the confirm pair. The only variance is two reference-side `deltaKeys`
+sets (`Enter/gridfocus`, `meta+Enter/raw`), so `FU-71`, `FU-72`, `FU-73` keep their direction. Stamp:
+`rust/parity/hotkeys/people-table/consistency.txt`.
+
+One instrument limit is worth naming before these classes are read as parity: `score-chords.py:141` decides
+`MATCH` from the delta families alone once both sides changed, so a leg can be `MATCH` while the two sides
+stop the event differently. On all six `ctrl+a` / `meta+a` legs the reference reports `bubbled=False`
+(stopPropagation at its own handler) and the port `bubbled=True` (the chord still reaches the document
+listener), in all three runs. Both sides select the same rows, so no divergence is filed for it - but any
+future port-side document listener would see a chord the reference has already swallowed, and a scorer
+change that folds `bubbled` into `MATCH` would turn these six legs into `MATCH-PARTIAL`.
