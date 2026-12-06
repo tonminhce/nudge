@@ -30,8 +30,8 @@
       "state": "CLOSED",
       "note": "the port binds it and lists it in the help modal",
       "reference": "registry lists `arrowdown`; dialog shows it",
-      "port": "bind rust/crates/front-app/src/record_index.rs:3711, modal label Move down, aria `rust/crates/front-app/src/record_views.rs:1309`",
-      "anchor": "rust/crates/front-app/src/record_index.rs:3711"
+      "port": "bind rust/crates/front-app/src/record_index.rs:3715, modal label Move down, aria `rust/crates/front-app/src/record_views.rs:1309`",
+      "anchor": "rust/crates/front-app/src/record_index.rs:3715"
     },
     {
       "id": "KS-5",
@@ -57,8 +57,8 @@
       "state": "CLOSED",
       "note": "the port binds it and lists it in the help modal",
       "reference": "registry lists `arrowup`; dialog shows it",
-      "port": "bind rust/crates/front-app/src/record_index.rs:3710, modal label Move up, aria `rust/crates/front-app/src/record_views.rs:1309`",
-      "anchor": "rust/crates/front-app/src/record_index.rs:3710"
+      "port": "bind rust/crates/front-app/src/record_index.rs:3714, modal label Move up, aria `rust/crates/front-app/src/record_views.rs:1309`",
+      "anchor": "rust/crates/front-app/src/record_index.rs:3714"
     },
     {
       "id": "KS-8",
@@ -75,8 +75,8 @@
       "state": "OPEN-DOC",
       "note": "bound in code, but the help modal does not list it",
       "reference": "registry lists `ctrl+a`; dialog omits it",
-      "port": "bind rust/crates/front-app/src/record_index.rs:3708, rust/crates/front-app/src/record_views.rs:1038, modal label (not listed), aria `rust/crates/front-app/src/record_views.rs:1309`",
-      "anchor": "rust/crates/front-app/src/record_index.rs:3708"
+      "port": "bind rust/crates/front-app/src/record_index.rs:3712, rust/crates/front-app/src/record_views.rs:1038, modal label (not listed), aria `rust/crates/front-app/src/record_views.rs:1309`",
+      "anchor": "rust/crates/front-app/src/record_index.rs:3712"
     },
     {
       "id": "KS-10",
@@ -84,8 +84,8 @@
       "state": "OPEN-DOC",
       "note": "bound in code, but the help modal does not list it",
       "reference": "registry lists `ctrl+enter`; dialog omits it",
-      "port": "bind rust/crates/front-app/src/record_index.rs:3712, modal label (not listed), aria none",
-      "anchor": "rust/crates/front-app/src/record_index.rs:3712"
+      "port": "bind rust/crates/front-app/src/record_index.rs:3716, modal label (not listed), aria none",
+      "anchor": "rust/crates/front-app/src/record_index.rs:3716"
     },
     {
       "id": "KS-11",
@@ -138,8 +138,8 @@
       "state": "CLOSED",
       "note": "the port binds it and lists it in the help modal",
       "reference": "registry lists `escape`; dialog shows it",
-      "port": "bind rust/crates/front-app/src/record_index.rs:3709, rust/crates/front-app/src/record_views.rs:1039, modal label Clear selection, Close panel, aria `rust/crates/front-app/src/record_views.rs:1309`",
-      "anchor": "rust/crates/front-app/src/record_index.rs:3709"
+      "port": "bind rust/crates/front-app/src/record_index.rs:3713, rust/crates/front-app/src/record_views.rs:1039, modal label Clear selection, Close panel, aria `rust/crates/front-app/src/record_views.rs:1309`",
+      "anchor": "rust/crates/front-app/src/record_index.rs:3713"
     },
     {
       "id": "KS-17",
@@ -147,8 +147,8 @@
       "state": "CLOSED",
       "note": "the port binds it and lists it in the help modal",
       "reference": "registry lists `j`; dialog omits it",
-      "port": "bind rust/crates/front-app/src/record_index.rs:3711, modal label Move down, aria none",
-      "anchor": "rust/crates/front-app/src/record_index.rs:3711"
+      "port": "bind rust/crates/front-app/src/record_index.rs:3715, modal label Move down, aria none",
+      "anchor": "rust/crates/front-app/src/record_index.rs:3715"
     },
     {
       "id": "KS-18",
@@ -156,8 +156,8 @@
       "state": "CLOSED",
       "note": "the port binds it and lists it in the help modal",
       "reference": "registry lists `k`; dialog omits it",
-      "port": "bind rust/crates/front-app/src/record_index.rs:3710, modal label Move up, aria none",
-      "anchor": "rust/crates/front-app/src/record_index.rs:3710"
+      "port": "bind rust/crates/front-app/src/record_index.rs:3714, modal label Move up, aria none",
+      "anchor": "rust/crates/front-app/src/record_index.rs:3714"
     },
     {
       "id": "KS-19",
@@ -174,8 +174,8 @@
       "state": "CLOSED",
       "note": "the port binds it and lists it in the help modal",
       "reference": "registry lists `meta+a`; dialog omits it",
-      "port": "bind rust/crates/front-app/src/record_index.rs:3708, rust/crates/front-app/src/record_views.rs:1038, modal label Select all, aria `rust/crates/front-app/src/record_views.rs:1309`",
-      "anchor": "rust/crates/front-app/src/record_index.rs:3708"
+      "port": "bind rust/crates/front-app/src/record_index.rs:3712, rust/crates/front-app/src/record_views.rs:1038, modal label Select all, aria `rust/crates/front-app/src/record_views.rs:1309`",
+      "anchor": "rust/crates/front-app/src/record_index.rs:3712"
     },
     {
       "id": "KS-21",
@@ -183,8 +183,8 @@
       "state": "OPEN-DOC",
       "note": "bound in code, but the help modal does not list it",
       "reference": "registry lists `meta+enter`; dialog omits it",
-      "port": "bind rust/crates/front-app/src/record_index.rs:3712, modal label (not listed), aria none",
-      "anchor": "rust/crates/front-app/src/record_index.rs:3712"
+      "port": "bind rust/crates/front-app/src/record_index.rs:3716, modal label (not listed), aria none",
+      "anchor": "rust/crates/front-app/src/record_index.rs:3716"
     },
     {
       "id": "KS-22",
@@ -219,8 +219,8 @@
       "state": "OPEN-PORT",
       "note": "the port binds it through parse, the reference registry has no such combo",
       "reference": "registry has `shift+/`; dialog omits it",
-      "port": "bind rust/crates/front-app/src/record_index.rs:3627, modal label Keyboard shortcuts, aria none",
-      "anchor": "rust/crates/front-app/src/record_index.rs:3627"
+      "port": "bind rust/crates/front-app/src/record_index.rs:3631, modal label Keyboard shortcuts, aria none",
+      "anchor": "rust/crates/front-app/src/record_index.rs:3631"
     },
     {
       "id": "KS-26",
@@ -228,8 +228,8 @@
       "state": "OPEN-DOC",
       "note": "bound in code, but the help modal does not list it",
       "reference": "registry lists `shift+?`; dialog omits it",
-      "port": "bind rust/crates/front-app/src/record_index.rs:3627, modal label (not listed), aria none",
-      "anchor": "rust/crates/front-app/src/record_index.rs:3627"
+      "port": "bind rust/crates/front-app/src/record_index.rs:3631, modal label (not listed), aria none",
+      "anchor": "rust/crates/front-app/src/record_index.rs:3631"
     },
     {
       "id": "KS-27",
@@ -255,8 +255,8 @@
       "state": "OPEN-DOC",
       "note": "bound in code, but the help modal does not list it",
       "reference": "registry lists `shift+x`; dialog omits it",
-      "port": "bind rust/crates/front-app/src/record_index.rs:3707, rust/crates/front-app/src/record_views.rs:1037, modal label (not listed), aria `rust/crates/front-app/src/record_views.rs:1309`",
-      "anchor": "rust/crates/front-app/src/record_index.rs:3707"
+      "port": "bind rust/crates/front-app/src/record_index.rs:3711, rust/crates/front-app/src/record_views.rs:1037, modal label (not listed), aria `rust/crates/front-app/src/record_views.rs:1309`",
+      "anchor": "rust/crates/front-app/src/record_index.rs:3711"
     },
     {
       "id": "KS-30",
@@ -273,8 +273,8 @@
       "state": "CLOSED",
       "note": "the port binds it and lists it in the help modal",
       "reference": "registry lists `x`; dialog omits it",
-      "port": "bind rust/crates/front-app/src/record_index.rs:3706, rust/crates/front-app/src/record_views.rs:1036, modal label Select row, aria `rust/crates/front-app/src/record_views.rs:1309`",
-      "anchor": "rust/crates/front-app/src/record_index.rs:3706"
+      "port": "bind rust/crates/front-app/src/record_index.rs:3710, rust/crates/front-app/src/record_views.rs:1036, modal label Select row, aria `rust/crates/front-app/src/record_views.rs:1309`",
+      "anchor": "rust/crates/front-app/src/record_index.rs:3710"
     },
     {
       "id": "KS-32",
@@ -334,7 +334,7 @@
       "id": "KS-38",
       "key": "#reference-artifact-age",
       "state": "CEILING",
-      "note": "the reference registry was committed 6h before the last commit touching the port front-end sources - the CLOSED rows in this region are then claims about a reference state that is no longer current, so they need a re-capture rather than a code fix",
+      "note": "the reference registry was committed 15h before the last commit touching the port front-end sources - the CLOSED rows in this region are then claims about a reference state that is no longer current, so they need a re-capture rather than a code fix",
       "reference": "registry last committed 2026-12-06",
       "port": "sources last committed 2026-12-06",
       "anchor": "rust/parity/coverage-census-2026-12-05/hotkeys/ref-hotkey-registry-2026-12-06.json"
