@@ -7893,19 +7893,7 @@ were replaced with `<redacted-jwt>`, and the post-redaction scan reads 0 bearer,
 shape — it rewrites `requests[].postData` / `selectionSet` / `variables`, while this tool writes
 `url`/`method`/`query`/`summary` — so the redaction was done against the JWT pattern directly.
 
-### The coordinator's five CC items, re-checked against this tip (`ae9096b4`) — three are already closed
-
-The CC-4..CC-9 rows were quoted to me as open. Each was re-verified against the source on this branch
-before writing anything, because a ledger row naming a line that does not contain the claimed code sends
-the next reader after a phantom. Measured with `grep -n` on `ae9096b4`, no build:
-
-| item | quoted anchor | what the tip actually has | verdict |
-| --- | --- | --- | --- |
-| CC-4 command-menu ARIA | `front-app/src/command_menu.rs:1243` carries `role=listbox`/`role=option` + "Commands and records" | `:1243` is `<div id="command-menu-results">`; `role="listbox"`, `role="option"` and `"Commands and records"` each grep **0** times in `command_menu.rs` | **CLOSED** — the port emits neither, which is the stated reference contract |
-| CC-6 create-record button | `record_index.rs:1812`, `:5236`, `record-create-panel[role=dialog]` | `:1812` is `.collect::<Vec<_>>();` and `:5236` is a `record_table_row(...)` call. The real surface is `record_index.rs:1831`/`:1833`/`:1836`/`:1837` (`<button type="button" class="record-table-add-new" on:click=move |_| on_add.run(())>`) | anchor **WRONG**, surface **REAL** — stays a divergence row, but the fix is a product decision (delete a user-facing button), not a parity slip |
-| CC-7 caret colour | port computed `rgb(0, 0, 0)` vs reference `color(display-p3 0.2 0.2 0.2)` | `front-app/assets/style.css:58` `input, textarea { caret-color: var(--t-font-color-primary); }` and `front-app/assets/tokens-light.css:164` `--t-font-color-primary: color(display-p3 0.2 0.2 0.2)` — the reference's stated value. Pinned at `front-app/src/main.rs:202` and `:209` | source **MATCHES**; the `rgb(0, 0, 0)` reading is not reproducible from the shipped token, so it needs a fresh two-sided capture before it can be filed |
-| CC-8 `/home` empty title | `/home` document title empty | `front-app/src/head.rs:28` seeds `route_title` to `page_title::APP_NAME`, `:40` `document_title()` = `resolve_document_title(route_title, page_titles)`, and `front-core/src/page_title.rs:60-65` falls back to `route_title` when the stack is empty — so an empty title is only reachable if a route writes an empty string | **NOT SUPPORTED** as stated; needs the capture that shows which of the two signals is empty |
-| CC-9 `/settings/communications` → Profile | slug/permission resolution `settings.rs:110-115` | `communications` **is** a registered slug: `front-core/src/access_context.rs:214` (`as_str`) and `:248` (`route()`), so `parse_settings_section` (`settings.rs:48-53`) resolves it. `:110-115` is the *permission* fallback: `allowed_settings_sections(...).first()` | mechanism **REASSIGNED** — the fall-through is `section_allowed` (`settings.rs:55-65`) rejecting the account, not an unknown route. The separate real divergence is the slug name: the port says `communications` where the reference says `emails` |
+The five-item re-check table sits in `census-row-operations-2026-12-06.md` (it keys on the census lane's `CC-4`/`CC-6`/`CC-7`/`CC-8`/`CC-9`, and this region must not carry a second copy of an id it does not own). The scored statements for those findings are `FU-1`, `FU-3`, `FU-4`, `FU-5`, `FU-6` in `2026-12-05-ledger-rows.md`.
 
 CC-4's pin is non-vacuous, proven by its flip pair rather than by the grep alone:
 `rust/parity/frontui/C1-menu.log` ends `test result: ok. 1 passed; 0 failed` and
@@ -8473,14 +8461,7 @@ fetch (`css-token-probe.py`). `drag-handle/run-recount-cc11.sh` drives one navig
 `recount-cc11-css-reference.json`, `recount-cc11-score.log`. Both captures are 17:47:05Z / 17:47:16Z on bundle
 `style-bd62a87801a1bff9.css` (`SERVED_BUNDLE_STALE=0`).
 
-**Every relayed number that did not reproduce.**
-
-| row | what the census said | what one un-cut selector says on this tip |
-| --- | --- | --- |
-| CC-11 handles | port attaches `cell-drag` to **4** column handles, reference has none | **3** `.cell-drag` on the port, **0** on the reference — but the reference has **3** `.record-table-column-drag-and-drop` and the port has **3** too (`columnDragDropClass 3 == 3`). The handle population is equal; the class *hook* is the delta |
-| CC-11 gater | reference has `record-index-container-gater-for-drag-scroll`, port lacks it | the spelling is **`-for-drag-select`** (`gaterDragSelect 0 vs 1`, `gaterDragScroll 0 vs 0`), and the node is inert — computed `userSelect: auto`, `cursor: auto`, `position: static`, `overflow: visible`, `touchAction: auto`, `pointerEvents: auto`, `zIndex: auto`. Every one of those is the initial value of a plain `<div>`, so the wrapper is not observable by this instrument |
-| CC-13 magnitudes | port `focusableCount 121 / negativeTabindex 61`, reference `35 / 5` | **71 / 30** on the port and **52 / 3** on the reference (`focusables`, `negativeTabindex`). The direction is right, the magnitudes were not: the relayed pair came from a sampled read — the probe now tallies `tabindex` over *every* `[tabindex]` node, not the 60-node name sample |
-| CC-12 pair | port toast `z-index 2147483647` vs reference `10002` | the **toaster already matches** (both compute `10002`); the divergent artifact is the **token** `--t-last-layer-z-index`, port `2147483647` vs reference `2147480000` |
+The relayed-number table sits in the same notes file (`CC-11` handles, `CC-11` gater, `CC-13` magnitudes, `CC-12` pair). Scored: `FU-7`, `FU-8`, `FU-9`.
 
 Two more rows the same round settles as equal: `[aria-roledescription="draggable"]` grips **8 == 8**, and
 `[data-dnd-sortable-handle]` **7 == 7** — the latter is the CC-11 fix already landed in this bundle, confirmed on
@@ -8812,16 +8793,7 @@ problem. Surviving deltas that are not this row: the page `h1` (port has one, re
 and `els 412` vs `1662` (the reference mounts its full settings shell plus its own DOM, so node count is
 not the contract). The row closes: the fall-through is gone and the section list matches two-sided.
 
-### Row operations
-
-| row | census claim | measured this round | state |
-| --- | --- | --- | --- |
-| CC-4 | port emits listbox/option roles | roles were already gone; the live delta was three combobox attributes on the input, plus an unexplained `aria 8 vs 10` at the aside level | **CLOSED for menu semantics**: input attributes dropped and the section `role=group` removed, both re-measured rendered (`sem-port.json`: 0 combobox attrs, 0 group nodes, reference 0) and flip-proven (`f5`/`f6`/`f7`/`g5` `rc=101`); the aside-level `aria 8 vs 10` is now accounted (6 default-state `aria-disabled` buttons); toolbar menu roles split out to CC-26 |
-| CC-5 | port opens an in-page dialog, reference navigates | the URL protocol is identical on both sides; the port opened from any cell; the reference's surface is not a dialog; the reference's name cell is an anchor | **CLOSED for the trigger → split**: row-centre and third-cell clicks no longer change the URL or mount a dialog (post-fix `els 658→658`, `dialogs 0→0`), flip-proven; panel semantics → CC-27; name anchor → CC-28 |
-| CC-6 | reference has no Add-New affordance | both render 4 "Add New" nodes at y 154/162; port is a `<button>`, reference a `div` chain | **CEILING (behaviour) + OPEN (element type)** — clicking the reference's affordance writes a row to a read-only host |
-| CC-7 | port caret `rgb(0,0,0)` vs reference `display-p3 0.2` | `caret == color` on every measured field on both sides; port rule was a token where the reference uses the element colour | **CLOSED** |
-| CC-8 | port `/home` title empty | port title was `'People'`; reference rule is `{view} - {object}` with a collapse case | **CLOSED** (fixed, flip-proven); heading element delta → CC-29 |
-| CC-9 | reference serves `/settings/emails`; port falls through | reference serves `/settings/communications`; port's fall-through was a permission gate the reference does not apply | **CLOSED** |
+The row-operations table (`CC-4`..`CC-9`) sits in the same notes file. Scored: `FU-1`..`FU-6`.
 
 ### New rows opened by this measurement
 
@@ -9615,9 +9587,15 @@ bullets now, one per wired family, and each quotes the markers of a
   pairs_walked=474 member_set_diffs=2 non_alphabetical=1 selection_sort_sites=4 field_path_sort_sites=0`,
   and `FO_XCHECK ... anchors_missing=(none)` - the emitter resolves its `selection.rs` line numbers from the tree
   on every run, so a re-worded emission path prints a missing anchor instead of publishing a rotted number.
-- `UI` - three tracked DOM/geometry runs, not a live boot. Measured: `UI_LEG_RC=0`, `UI_BLOCK_UNCHANGED=1
-  rows=19`, `UI_TALLY rows=19 CLOSED=2 OPEN=2 OPEN-SCOPE=5 OPEN-CAP=1 CEILING=9 scenarios=5 runs=2`. Nine of
-  nineteen rows are CEILING, so this tier's open count is not comparable with the legs that boot something.
+- `UI` - three tracked DOM/geometry runs, not a live boot. Measured on 2026-12-06 with the re-pointed checker:
+  `UI_LEG_RC=0`, `UI_TALLY rows=22 CLOSED=7 OPEN=2 OPEN-SCOPE=5 OPEN-CAP=1 OPEN-DOM=1 OPEN-EVIDENCE=1 CEILING=5
+  scenarios=5 runs=2`, `UI_MOVEMENT closed_to_open=0 open_to_closed=1 untracked_new=3 tracked_absent=0
+  closed_to_ceiling=0`. Four `node-scope` CEILINGs became CLOSED on a measured head/body split and `UI-19`
+  (stability) became CLOSED on the capture-mode proof, so the tier is no longer mostly undecided: 5 ceilings of 22
+  are the restated scenario, the mispaired selector, and the two attribute-slot legs, plus `/objects/people` which
+  cannot be probed without writing auth rows on the read-only reference. PREDICTED, not measured: the next batch
+  prints `UI_BLOCK_UNCHANGED=0 rows=22` because this region changed; if it prints `rows=19` the batch is running an
+  older emitter than the one in this fold.
 - `DB` - the backend plane (schema, introspection type lists). Measured: `DB_LEG_RC=0`, `DB_BLOCK_UNCHANGED=1
   rows=24`, `DB_TALLY rows=24 CLOSED=11 OPEN=10 OPEN-SCOPE=2 CEILING=1 shared_types=480 unresolved_types=200
   ref_only_types=129`, `DB_XCHECK type_list_port=603 union_port=620 ws_rows=41 core_rows=84`.
@@ -10780,33 +10758,36 @@ tier-level claim ("the DOM tier is unscored", `ui-parity-diff` block) and the em
 it deliberately, so the instrument's ids and that claim never collide.
 <!-- BEGIN census-ui-rows -->
 | UI-2 | OPEN | 18 difference(s), 18 of them between like-for-like nodes: container.style.minWidth; container.text; headerActor.children[1].rect.bottom ... | reference 1667 nodes | port 658 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/objects-*.json |
-| UI-21 | OPEN-SCOPE | the verdict above is bounded by 59 ignored path(s) across 11 selector name(s) and 4 document paths (top classes: class x11, for x11, id x11, style x11) - each one is a property the two sides could have disagreed on and did not get asked, so the surface is not compared in full whatever the verdict says | reference 1667 nodes | port 658 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/objects-*.json |
-| UI-4 | CEILING | the document-wide node census differs (1667 ref vs 658 port) while the selector-scoped path census does not (813 vs 814) - the two numbers measure different scopes, so a row keyed on `nodes` alone would be a scope error in either direction | reference 1667 nodes | port 658 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/objects-*.json |
+| UI-21 | OPEN-SCOPE | the verdict above is bounded by 59 ignored path(s) across 11 selector name(s). Counted, not lumped: 33 are `class`/`id`/`for`, which are framework-generated per render, so comparing them byte-for-byte manufactures a divergence rather than measuring one; 4 are the document identity slots (title/url/bodyBackground/bodyFont) that carry the brand strings this port deliberately renames; 0 are the visible-text slots for the same reason; and 22 are REAL surface being skipped: style x11, innerHTML x11. Nothing in this pair compares that last group, so the verdict is a verdict on a subset. Closing this row means removing a class from `ignoreSelectors`/`ATTR_IGNORES` (rust/tools/ui-parity-scenarios.mjs:13) and handling whatever the two sides legitimately disagree on. The cheapest measured cost of un-ignoring one class: on `password`, dropping `attributes.type` from the ignore list adds exactly 1 path to the compared set (`password/focused`: reference 'password' vs port None), which is what the selector-pair row already reports as unresolved | reference 1667 nodes | port 658 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/objects-*.json |
+| UI-4 | CEILING | the document-wide node census differs (1667 ref vs 658 port) and this route (/objects/people) has no measured head/body split: the tracked artifacts predate `bodyNodeCount` and probing this route means signing in on both origins, which writes auth rows on the read-only reference. Not a shell - 11 of 11 port selectors resolved and the body html is 55637 ref vs 54114 port characters - but the size of the real gap is unknown until a capture stamps the split | reference 1667 nodes | port 658 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/objects-*.json |
 | UI-5 | OPEN | 6 difference(s), 3 of them between like-for-like nodes: email.attributes.value; email.style.border; password.attributes.value (and 3 under a selector that resolved to a different element per side - see the selector-pair row) | reference 1246 nodes | port 82 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/password-*.json |
-| UI-22 | OPEN-SCOPE | the verdict above is bounded by 79 ignored path(s) across 11 selector name(s) and 4 document paths (top classes: aria-describedby x9, class x9, for x9, id x9) - each one is a property the two sides could have disagreed on and did not get asked, so the surface is not compared in full whatever the verdict says | reference 1246 nodes | port 82 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/password-*.json |
+| UI-22 | OPEN-SCOPE | the verdict above is bounded by 79 ignored path(s) across 11 selector name(s). Counted, not lumped: 27 are `class`/`id`/`for`, which are framework-generated per render, so comparing them byte-for-byte manufactures a divergence rather than measuring one; 4 are the document identity slots (title/url/bodyBackground/bodyFont) that carry the brand strings this port deliberately renames; 3 are the visible-text slots for the same reason; and 45 are REAL surface being skipped: aria-describedby x9, placeholder x9, style x9, type x9, innerHTML x9. Nothing in this pair compares that last group, so the verdict is a verdict on a subset. Closing this row means removing a class from `ignoreSelectors`/`ATTR_IGNORES` (rust/tools/ui-parity-scenarios.mjs:13) and handling whatever the two sides legitimately disagree on. The cheapest measured cost of un-ignoring one class: on `password`, dropping `attributes.type` from the ignore list adds exactly 1 path to the compared set (`password/focused`: reference 'password' vs port None), which is what the selector-pair row already reports as unresolved | reference 1246 nodes | port 82 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/password-*.json |
 | UI-6 | CEILING | 1 selector name(s) resolved to different elements per side, so every path under them compares two nodes: focused: ref INPUT ph='Password' type='password' vs port INPUT ph='Email' type='' - these are not passes and not divergences; the scenario driver needs a side-agnostic selector before the geometry under this name can be scored | reference 1246 nodes | port 82 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/password-*.json |
-| UI-7 | CEILING | 2 path(s) differ only in `attributes.value` (email.attributes.value; password.attributes.value) and the capture records the attribute slot only - rust/tools/ui-parity-harness.mjs:90-91 (node.attributes only, no node.value) - so an empty port attribute cannot separate 'the field never received the text' from 'the framework writes the property, not the attribute'. Not a divergence and not a pass until a property slot is captured | reference 1246 nodes | port 82 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/password-*.json |
-| UI-8 | CEILING | the document-wide node census differs (1246 ref vs 82 port) while the selector-scoped path census does not (687 vs 678) - the two numbers measure different scopes, so a row keyed on `nodes` alone would be a scope error in either direction | reference 1246 nodes | port 82 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/password-*.json |
+| UI-7 | CEILING | 2 path(s) differ only in `attributes.value` (email.attributes.value; password.attributes.value) and the capture records the attribute slot only - rust/tools/ui-parity-harness.mjs:96-97 (node.attributes only, no node.value) - so an empty port attribute cannot separate 'the field never received the text' from 'the framework writes the property, not the attribute'. Not a divergence and not a pass until a property slot is captured | reference 1246 nodes | port 82 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/password-*.json |
+| UI-8 | CLOSED | the document-wide census (1246 ref vs 82 port) is a head-node artifact, not a page gap: measured on /welcome the reference holds 1198 head nodes (1182 of them <link> preloads) against the port's 41, and only 36 body nodes against the port's 31 - 98.5% of the gap is outside the body. This scenario is not an unmounted capture either: all 9 of its port selectors resolved and its body html is 3826 ref vs 3084 port characters. The residual body delta is filed once, at the tier-level row, because it is a property of the route not of the scenario | reference 36 body / 1198 head of 1246 | port 31 body / 41 head of 82 | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/password-*.json |
 | UI-9 | CEILING | the harness labels this scenario a restatement of `welcome`: the port side carries the same dom fingerprint (052ac4ed) as that scenario's port capture (052ac4ed), while the two reference halves do differ (4cee9a5e vs b914dd00) - so the 1 difference(s) here rest on a port DOM that was already measured | reference 1237 nodes | port 75 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/signin-*.json |
-| UI-23 | OPEN-SCOPE | the verdict above is bounded by 31 ignored path(s) across 6 selector name(s) and 4 document paths (top classes: class x5, for x5, id x5, style x5) - each one is a property the two sides could have disagreed on and did not get asked, so the surface is not compared in full whatever the verdict says | reference 1237 nodes | port 75 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/signin-*.json |
-| UI-11 | CEILING | 1 path(s) differ only in `attributes.value` (input.attributes.value) and the capture records the attribute slot only - rust/tools/ui-parity-harness.mjs:90-91 (node.attributes only, no node.value) - so an empty port attribute cannot separate 'the field never received the text' from 'the framework writes the property, not the attribute'. Not a divergence and not a pass until a property slot is captured | reference 1237 nodes | port 75 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/signin-*.json |
-| UI-12 | CEILING | the document-wide node census differs (1237 ref vs 75 port) while the selector-scoped path census does not (384 vs 381) - the two numbers measure different scopes, so a row keyed on `nodes` alone would be a scope error in either direction | reference 1237 nodes | port 75 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/signin-*.json |
+| UI-23 | OPEN-SCOPE | the verdict above is bounded by 31 ignored path(s) across 6 selector name(s). Counted, not lumped: 15 are `class`/`id`/`for`, which are framework-generated per render, so comparing them byte-for-byte manufactures a divergence rather than measuring one; 4 are the document identity slots (title/url/bodyBackground/bodyFont) that carry the brand strings this port deliberately renames; 2 are the visible-text slots for the same reason; and 10 are REAL surface being skipped: style x5, innerHTML x5. Nothing in this pair compares that last group, so the verdict is a verdict on a subset. Closing this row means removing a class from `ignoreSelectors`/`ATTR_IGNORES` (rust/tools/ui-parity-scenarios.mjs:13) and handling whatever the two sides legitimately disagree on. The cheapest measured cost of un-ignoring one class: on `password`, dropping `attributes.type` from the ignore list adds exactly 1 path to the compared set (`password/focused`: reference 'password' vs port None), which is what the selector-pair row already reports as unresolved | reference 1237 nodes | port 75 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/signin-*.json |
+| UI-11 | CEILING | 1 path(s) differ only in `attributes.value` (input.attributes.value) and the capture records the attribute slot only - rust/tools/ui-parity-harness.mjs:96-97 (node.attributes only, no node.value) - so an empty port attribute cannot separate 'the field never received the text' from 'the framework writes the property, not the attribute'. Not a divergence and not a pass until a property slot is captured | reference 1237 nodes | port 75 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/signin-*.json |
+| UI-12 | CLOSED | the document-wide census (1237 ref vs 75 port) is a head-node artifact, not a page gap: measured on /welcome the reference holds 1198 head nodes (1182 of them <link> preloads) against the port's 41, and only 36 body nodes against the port's 31 - 98.5% of the gap is outside the body. This scenario is not an unmounted capture either: all 5 of its port selectors resolved and its body html is 2597 ref vs 2417 port characters. The residual body delta is filed once, at the tier-level row, because it is a property of the route not of the scenario | reference 36 body / 1198 head of 1237 | port 31 body / 41 head of 75 | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/signin-*.json |
 | UI-13 | CLOSED | 0 differences across 817 reference / 816 port exposed paths; the scenario is labelled `measured` and every one of the 11 shared selector names resolves to the same element kind and field on both sides | reference 1264 nodes | port 101 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/toast-*.json |
-| UI-14 | OPEN-SCOPE | the verdict above is bounded by 81 ignored path(s) across 11 selector name(s) and 4 document paths (top classes: animationDuration x11, animationName x11, class x11, for x11) - each one is a property the two sides could have disagreed on and did not get asked, so the surface is not compared in full whatever the verdict says | reference 1264 nodes | port 101 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/toast-*.json |
-| UI-15 | CEILING | the document-wide node census differs (1264 ref vs 101 port) while the selector-scoped path census does not (817 vs 816) - the two numbers measure different scopes, so a row keyed on `nodes` alone would be a scope error in either direction | reference 1264 nodes | port 101 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/toast-*.json |
+| UI-14 | OPEN-SCOPE | the verdict above is bounded by 81 ignored path(s) across 11 selector name(s). Counted, not lumped: 33 are `class`/`id`/`for`, which are framework-generated per render, so comparing them byte-for-byte manufactures a divergence rather than measuring one; 4 are the document identity slots (title/url/bodyBackground/bodyFont) that carry the brand strings this port deliberately renames; 0 are the visible-text slots for the same reason; and 44 are REAL surface being skipped: animationDuration x11, animationName x11, style x11, innerHTML x11. Nothing in this pair compares that last group, so the verdict is a verdict on a subset. Closing this row means removing a class from `ignoreSelectors`/`ATTR_IGNORES` (rust/tools/ui-parity-scenarios.mjs:13) and handling whatever the two sides legitimately disagree on. The animation slots are not lost at tier level - `rust/tools/test-animation-browser.mjs:149` and `capture-motion-tokens.mjs:79-89` read and assert animationName x11, animationDuration x11. The cheapest measured cost of un-ignoring one class: on `password`, dropping `attributes.type` from the ignore list adds exactly 1 path to the compared set (`password/focused`: reference 'password' vs port None), which is what the selector-pair row already reports as unresolved | reference 1264 nodes | port 101 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/toast-*.json |
+| UI-15 | CLOSED | the document-wide census (1264 ref vs 101 port) is a head-node artifact, not a page gap: measured on /welcome the reference holds 1198 head nodes (1182 of them <link> preloads) against the port's 41, and only 36 body nodes against the port's 31 - 98.5% of the gap is outside the body. This scenario is not an unmounted capture either: all 11 of its port selectors resolved and its body html is 5454 ref vs 4851 port characters. The residual body delta is filed once, at the tier-level row, because it is a property of the route not of the scenario | reference 36 body / 1198 head of 1264 | port 31 body / 41 head of 101 | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/toast-*.json |
 | UI-16 | CLOSED | 0 differences across 1154 reference / 1153 port exposed paths; the scenario is labelled `measured` and every one of the 16 shared selector names resolves to the same element kind and field on both sides | reference 1237 nodes | port 75 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/welcome-*.json |
-| UI-20 | OPEN-SCOPE | the verdict above is bounded by 86 ignored path(s) across 16 selector name(s) and 4 document paths (top classes: class x16, for x16, id x16, style x16) - each one is a property the two sides could have disagreed on and did not get asked, so the surface is not compared in full whatever the verdict says | reference 1237 nodes | port 75 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/welcome-*.json |
-| UI-18 | CEILING | the document-wide node census differs (1237 ref vs 75 port) while the selector-scoped path census does not (1154 vs 1153) - the two numbers measure different scopes, so a row keyed on `nodes` alone would be a scope error in either direction | reference 1237 nodes | port 75 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/welcome-*.json |
-| UI-19 | OPEN-CAP | two runs of the SAME port build report 18 and 20 differences: only the 2026-12-05-fdfffdad-raw run compares selectors.container.children[0].textLen, selectors.container.textLen - the count is a property of the capture mode, so neither number retires or confirms the divergence on its own | reference 18 paths in 2026-12-05-fdfffdad-ui vs 20 in 2026-12-05-fdfffdad-raw | port dom fd9bf626 | rust/parity/ui-tier/2026-12-05-fdfffdad-ui vs 2026-12-05-fdfffdad-raw |
+| UI-20 | OPEN-SCOPE | the verdict above is bounded by 86 ignored path(s) across 16 selector name(s). Counted, not lumped: 48 are `class`/`id`/`for`, which are framework-generated per render, so comparing them byte-for-byte manufactures a divergence rather than measuring one; 4 are the document identity slots (title/url/bodyBackground/bodyFont) that carry the brand strings this port deliberately renames; 2 are the visible-text slots for the same reason; and 32 are REAL surface being skipped: style x16, innerHTML x16. Nothing in this pair compares that last group, so the verdict is a verdict on a subset. Closing this row means removing a class from `ignoreSelectors`/`ATTR_IGNORES` (rust/tools/ui-parity-scenarios.mjs:13) and handling whatever the two sides legitimately disagree on. The cheapest measured cost of un-ignoring one class: on `password`, dropping `attributes.type` from the ignore list adds exactly 1 path to the compared set (`password/focused`: reference 'password' vs port None), which is what the selector-pair row already reports as unresolved | reference 1237 nodes | port 75 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/welcome-*.json |
+| UI-18 | CLOSED | the document-wide census (1237 ref vs 75 port) is a head-node artifact, not a page gap: measured on /welcome the reference holds 1198 head nodes (1182 of them <link> preloads) against the port's 41, and only 36 body nodes against the port's 31 - 98.5% of the gap is outside the body. This scenario is not an unmounted capture either: all 16 of its port selectors resolved and its body html is 2565 ref vs 2417 port characters. The residual body delta is filed once, at the tier-level row, because it is a property of the route not of the scenario | reference 36 body / 1198 head of 1237 | port 31 body / 41 head of 75 | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/welcome-*.json |
+| UI-19 | CLOSED | the two runs report 18 and 20 differences because they capture different PATH SETS, not different pages. Each diff artifact stamps the switches the harness was called with, and they differ: 2026-12-05-fdfffdad-ui runs (textLen=None svgChain=False settleMs=900) against 2026-12-05-fdfffdad-raw (textLen=True svgChain=False settleMs=900) - a `None` there means the run predates the stamp field, so its mode is unstated rather than switched off. The extra 2 path(s) are exactly the flag-gated slots - selectors.container.children[0].textLen, selectors.container.textLen - because the extractor emits a `textLen` key only when the flag is on (rust/tools/ui-parity-harness.mjs:95 and :105) and the flag is read from the environment, not the scenario table (rust/tools/ui-parity-scenarios.mjs:350-351), so re-capturing under one mode is an env change rather than a code change. Meanwhile the port half is byte-identical across both runs (dom fd9bf626) and all 18 paths the two runs have in common report the same reference and port values, 0 drift. So the capture IS deterministic on a fixed build - the count moved because the mode moved, and a gate keyed on the raw count would flap. This leg compares the shared set only, so a run that differs WITHIN one mode still reads OPEN-CAP here | reference 18 paths in 2026-12-05-fdfffdad-ui vs 20 in 2026-12-05-fdfffdad-raw | port dom fd9bf626 | rust/parity/ui-tier/2026-12-05-fdfffdad-ui vs 2026-12-05-fdfffdad-raw |
+| UI-24 | OPEN-CAP | the half that is NOT reproducible is the reference, not the port: its body fingerprint is a14903aa in 2026-12-05-fdfffdad-ui and 3632d7a8 in 2026-12-05-fdfffdad-raw. Both halves carry the same node count (1667) and the same body html length (55637 characters), so the movement is a same-width value inside the body, not a structural change or a re-mount. The port half is stable (fd9bf626 in both runs), which is why every leg above keys on the port fingerprint and on path values: a leg keyed on reference dom equality would go red without either side changing its code. Reference-side churn is the host's, not this tier's to fix, but the tier must not silently depend on it (measured independently: rust/tools/ui-parity-harness.mjs stamps domHash per side, and the same shape appears in the live reload probe under node-scope-2026-12-06.json) | reference dom a14903aa vs 3632d7a8 | port dom fd9bf626 (both runs) | rust/parity/ui-tier/2026-12-05-fdfffdad-ui vs 2026-12-05-fdfffdad-raw |
+| UI-25 | OPEN-DOM | what the four node-scope rows were really measuring is answered here, and the answer is not the port rendering a shell. Live two-sided probe of /welcome on 2026-12-06 (read-only page loads, no token, no mutation): the reference document holds 1237 nodes of which 1198 are in <head> - 1182 of those are <link> preloads - and 36 in <body>; the port holds 75 of which 41 are in <head> and 31 in <body>. So 98.5% of the document-wide gap lives outside the body, and the four CEILING rows retire as a metric scope error rather than as parity. What remains is a real and much smaller divergence the front-ui lane owns: the port body carries 5 fewer nodes than the reference, decomposed by tag as div -8 (24 ref vs 16 port); script +2 (0 ref vs 2 port); span +1 (5 ref vs 6 port). It stays OPEN-DOM because (a) the tracked artifacts predate `bodyNodeCount`, so the per-scenario body census has to be re-captured before any scenario row can be keyed on it, and (b) the DIV deficit is not yet attributed to a component. The instrument now carries the split: ui-parity-harness.mjs:57-64 stamps bodyNodeCount/headNodeCount and measure-ui-parity.sh writes them into surface-status.json | reference 36 body of 1237 doc nodes (1198 head) | port 31 body of 75 doc nodes (41 head), 32 body on the second port origin | rust/parity/coverage-census-2026-12-05/ui/node-scope-2026-12-06.json; rust/tools/ui-parity-harness.mjs:57-64 |
+| UI-26 | OPEN-EVIDENCE | one of the four candidate causes for the non-determinism - a missing wait for the app to settle - is a live knob that has never been turned. `toast` declares `settleMs: 250` (rust/tools/ui-parity-scenarios.mjs:183) and it is inert: runScenario calls captureSurface with `settleMs: options.settleMs ?? 900` (:349) and the parseArgs block (:383-390) declares no `settleMs` option, so neither the scenario table nor the CLI can set it. Measured across the two tracked runs: 900 ms x12 - every capture in the family used 900 ms. The 900 ms is not the whole wait budget and this row does not claim it is: runScenario settles an unconditional 1200 ms per surface before capturing (:330) and polls `scenario.ready` for up to 30 s when a scenario declares one (:332-335), so the capture sits behind 2100 ms of waiting. No verdict above is shown to be corrupted by the inert field (the toast geometry is pinned by pausing the animations at currentTime 1500 rather than by the settle, and the reference re-mounts its body between 400 and 700 ms after a reload so the wait clears it), but the artifacts stamp only the final 900 ms, so a row cannot show WHICH wait carried it and a slower host would slip under the same flat default silently. Fix: thread `settleMs` through parseArgs or delete the inert field, and stamp the per-surface settle alongside it, then re-capture so each row states the waiting actually done | reference toast declares settleMs 250; every artifact stamps 900 | port 12 side-stamps, 1 distinct value(s) | rust/tools/ui-parity-scenarios.mjs:183,330,332-335,349,383-390 |
 <!-- END census-ui-rows -->
-UI_TALLY rows=19 CLOSED=2 OPEN=2 OPEN-SCOPE=5 OPEN-CAP=1 CEILING=9 scenarios=5 runs=2
+UI_TALLY rows=22 CLOSED=7 OPEN=2 OPEN-SCOPE=5 OPEN-CAP=1 OPEN-DOM=1 OPEN-EVIDENCE=1 CEILING=5 scenarios=5 runs=2
 UI_SCOPES primary=2026-12-05-fdfffdad-ui control=2026-12-05-fdfffdad-raw control_scenarios=1
-UI_IDS new=0 persisted=False path=rust/parity/coverage-census-2026-12-05/ui/ui-row-ids.json
-UI_MOVEMENT closed_to_open=0 open_to_closed=0 untracked_new=0 tracked_absent=0 closed_to_ceiling=0 tracked_rows=19 measured_rows=19
+UI_IDS new=3 persisted=True path=rust/parity/coverage-census-2026-12-05/ui/ui-row-ids.json
+UI_MOVEMENT closed_to_open=0 open_to_closed=1 untracked_new=3 tracked_absent=0 closed_to_ceiling=0 tracked_rows=19 measured_rows=22
 
-**Nine of the nineteen rows are CEILING, and that is the finding.** The DOM tier is not "mostly passing with two
-divergences" - the tracked captures cannot decide most of what they record. Three separate reasons, each measured
-off the artifacts rather than inferred:
+**Five of the twenty-two rows are CEILING, and the reason four of the previous nine stopped being ceilings is a
+metric scope, not a fixed divergence.** The DOM tier still cannot decide most of what it records - three measured
+reasons:
 
 * **A scenario can be a restatement of another.** `surface-status.json` labels `signin` `duplicate_of:welcome`, and
   the two port halves carry the same dom fingerprint `052ac4ed` while the two reference halves genuinely differ
@@ -10817,34 +10798,94 @@ off the artifacts rather than inferred:
   ones, and the geometry under `focused` decides nothing (`UI-6`). Pairing is checked over *every* shared selector
   name, not only the ones that differ: a scenario reporting 0 differences while a name lands on two elements has a
   **vacuous** pass, which is why the CLOSED branch asserts the pairing rather than trusting `matched`.
-* **The capture reads the ATTRIBUTE slot only.** `rust/tools/ui-parity-harness.mjs:90-91` maps `node.attributes`
+* **The capture reads the ATTRIBUTE slot only.** `rust/tools/ui-parity-harness.mjs:96-97` maps `node.attributes`
   and never `node.value`, so an empty port `attributes.value` against a filled reference one cannot separate "the
   field never received the text" from "the framework writes the property, not the attribute" (`UI-7`, `UI-11`).
   That gap is filed as a CEILING with its anchor instead of being fixed here: adding a `value` read would
   invalidate every tracked capture half and collide with the lanes that own that harness.
 
-**The node census is a different scope from the path census, and neither retires the other.** `objects` is 1667
-reference nodes vs 658 port nodes document-wide, while its selector-scoped exposed paths are 813 vs 814 - five
-`CEILING` rows (`UI-4`, `UI-8`, `UI-12`, `UI-15`, `UI-18`, one per scenario) exist purely so a future batch cannot
-key a verdict on `nodes` alone in either direction. The reference app shell renders more DOM than the port's, which
-is true and is not the parity claim.
+**The node census was measuring `<head>`, and the answer is now split three ways.** The four rows that quoted
+"1237 ref vs 75 port" were not a dead token and not an unmounted shell: every selector resolved on both sides in
+all five scenarios (52 of 52) and the body html lands within 3-24% of the reference. A live two-sided probe of
+/welcome on 2026-12-06 (`ui/node-scope-2026-12-06.json`, read-only page loads, no token, no mutation) shows the
+reference document holds 1198 of its 1237 nodes inside `<head>` - 1182 of them `<link>` preloads - against the
+port's 41 of 75, so 98.5% of that gap has nothing to do with the rendered page. `UI-8`, `UI-12`, `UI-15` and
+`UI-18` therefore retire as CLOSED on the route the probe covered, `UI-4` (`/objects/people`) stays CEILING because
+deciding it means signing in on both origins, which writes auth rows on the read-only reference. What is left is
+real and belongs to the front-ui lane: the port body renders 31 nodes where the reference renders 36 - 5 fewer,
+decomposed as div -8 (24 ref vs 16 port), span +1, script +2 - filed once at `UI-25` (`OPEN-DOM`) because it is a
+property of the route, not of a scenario, and the DIV deficit has no component attributed to it yet. The instrument
+now carries the split (`ui-parity-harness.mjs:57-64` emits `bodyNodeCount`/`headNodeCount`, and
+`rust/tools/measure-ui-parity.sh` writes them into `surface-status.json`), and a scenario row keyed on those
+stamps would read OPEN-DOM the moment an artifact carries them. That matters for one measured hazard: the same
+reference, reloaded, reports a healthy-looking 1113 document-wide while its body holds **2 nodes and 103
+characters** at 150 ms and 400 ms, mounting only by 700 ms. A document-wide count cannot see an unmounted capture;
+a body count can.
 
-**One divergence count is a property of the capture mode.** `2026-12-05-fdfffdad-ui` and
-`2026-12-05-fdfffdad-raw` are the same day, the same port build (identical dom fingerprint), and report 18 vs 20
-differences for `objects`. The whole delta is the raw mode's extra `…children[0].textLen` / `…textLen` paths
-(`UI-19`, `OPEN-CAP`) - so neither number confirms or retires the divergence on its own.
+**The capture IS deterministic on a fixed build - the count moved because the mode moved.** `UI-19` (`objects`)
+went from OPEN-CAP to CLOSED on evidence rather than argument: both diff artifacts stamp the switches they were
+captured with (`textLen=None` in `2026-12-05-fdfffdad-ui`, `textLen=True` in `-raw`), the extractor emits a
+`textLen` key only when that flag is on (`ui-parity-harness.mjs:95` and `:105`), the flag is read from the
+environment rather than the scenario table (`ui-parity-scenarios.mjs:350-351`) so re-capturing one way is an env
+change and not a code change, the 2 extra paths are exactly
+those slots, the port half is byte-identical across the runs (`fd9bf626`, 658 nodes, 54114 body characters in
+both), and all 18 shared paths report identical reference and port values - 0 drift. The other three candidate
+causes were ruled out from the instruments, not assumed: no reused profile (`ui-parity-cdp.mjs:84` mkdtemp's a
+fresh `--user-data-dir` per session, `:287` deletes it), no stale bundle (same dom hash and same byte length), no
+boot race (the port's body is flat from 150 ms to 2000 ms after a reload, and 10 fresh-load samples across two runs
+collapse to one hash). Two things the probe DID turn up, filed rather than absorbed:
+`UI-24` (`objects`, OPEN-CAP) is reference-side churn - the reference body fingerprint is `a14903aa` in one run and
+`3632d7a8` in the other at the same 1667 nodes and the same 55637 body characters, so a leg keyed on reference dom
+equality would flap with neither side changing code; every leg above therefore keys on the port fingerprint and on
+path values. `UI-26` (OPEN-EVIDENCE) is a live knob nobody can turn: `toast` declares `settleMs: 250`
+(`ui-parity-scenarios.mjs:183`) and `runScenario` hard-passes `options.settleMs ?? 900` (`:349`) with no
+`settleMs` option in `parseArgs` (`:383-390`), so all 12 side-stamps across both tracked runs read 900 ms and the
+declared value has never been applied. That 900 ms is not the whole wait and the row does not claim it is: an
+unconditional 1200 ms settle runs per surface before capturing (`:330`) and a `scenario.ready` poll can wait 30 s
+where a scenario declares one (`:332-335`). What the row holds open is the evidence gap - the artifact stamps only
+the last of those waits, so no verdict can show which wait carried it, and a slower host slips under a flat default
+silently.
 
-**The two CLOSED rows are the honest ones.** `toast` (817 ref / 816 port exposed paths, 11 shared selector names,
+**Five `OPEN-SCOPE` rows now say what is actually being skipped, and how much.** The ignore lists are not one
+opaque number: of `objects`' 59 paths, 33 are `class`/`id`/`for` (framework tokens that differ every render, so
+comparing them manufactures a divergence instead of measuring one), 4 are the document identity slots carrying the
+brand strings this port renames, and 22 are real surface left un-asked (`style` x11, svg `innerHTML` x11).
+Password: 27 noise, 3 brand-text, 45 real (aria-describedby, placeholder, style, type, innerHTML x9 each). Signin:
+15 noise, 10 real. Toast: 33 noise, 44 real (animationName and animationDuration x11 each, style, innerHTML - the
+animation slots are at least asserted by another tracked instrument,
+`rust/tools/test-animation-browser.mjs:149` and `capture-motion-tokens.mjs:79-89`). Welcome: 48 noise, 32 real.
+The cheapest measured cost of removing a class: dropping `attributes.type` on `password` adds exactly 1 path to the
+compared set, and that path is the mispaired `focused` selector `UI-6` already reports - so un-ignoring is not free
+and the row stays open until a side-agnostic selector exists.
+
+*Why this leg covers all five scenarios:* the first version emitted it only for a scenario with
+`differenceCount == 0`, and the flip caught it - adding one difference to `toast` made the row disappear
+(`UI_ROW_NO_LONGER_EMITTED UI-14`), so the un-compared surface stopped being tracked at the exact moment the
+scenario also had a real divergence. The condition is now "any non-empty ignore list".
+
+**The two verdict rows are the honest ones.** `toast` (817 ref / 816 port exposed paths, 11 shared selector names,
 zero mispaired) and `welcome` (1154 / 1153, 16 names) each report 0 differences with like-for-like pairing, and
-both are cross-checked against a second tracked run. What would still change them: the ignore lists below.
+both are cross-checked against a second tracked run. What would still change them: the ignore lists above.
 
-**Five `OPEN-SCOPE` rows bound every verdict.** The ignore lists hold 59 / 79 / 31 / 81 / 86 paths across the five
-scenarios (`class`, `for`, `id`, `style`, plus `animationDuration` / `animationName` on `toast`) - properties the
-two sides could have disagreed on and were never asked. The first version of the instrument emitted this row only
-for a scenario with `differenceCount == 0`; the flip leg caught it. Adding one difference to `toast` made the row
-vanish (`UI_ROW_NO_LONGER_EMITTED UI-14`) - the un-compared surface stopped being tracked at the exact moment the
-scenario also had a real divergence. The condition is now "any non-empty ignore list", which is why the tier reads
-5 OPEN-SCOPE rather than 2.
+**Every state above is flip-proven, never asserted.** `ui/flip-ui-legs.py` (new in this fold, tracked) copies
+`rust/parity/ui-tier`, this directory and the two harness files into a temp root, breaks each leg, and asserts the
+row follows: measured `UI_FLIP_SUITE checks=13 soft=0`, exit 0, nothing in the tracked tree mutated. What it breaks:
+a shared-path value, the capture mode made identical, the port dom moved - each turns `UI-19` OPEN-CAP with the
+sentence naming that exact cause; the /welcome probe deleted - `UI-18` falls back to CEILING and `UI-25` stops
+being emitted (22 rows to 21, CLOSED 7 to 3); artifacts stamped with unequal `bodyNodeCount` - the leg reads
+OPEN-DOM, equal counts read CLOSED; and the two harness pins - deleting the page-side census alone reddens the
+capture-script pin (1 failing test), deleting the `captureSurface` pass-through reddens both (2), which is why the
+propagation-only test was not enough. `ui/node-scope-2026-12-06.json` carries the same table under `flipSuite`.
+
+**What this fold changes in shared tools, and what it deliberately does not.** Two files other lanes read are
+touched, both additively: `rust/tools/ui-parity-harness.mjs` (the page-side census at `:57-64` plus the two fields
+`captureSurface` copies into `capture.fingerprint`) and `rust/tools/ui-parity-harness.test.mjs` (two pins, one
+propagation and one that runs the emitted capture script against a fake DOM). No existing key changed meaning or
+value, so the front-ui and ui-parity consumers of `surface-status.json` and the `*-reference.json` halves see the
+same fields plus two. `rust/tools/ui-parity-scenarios.mjs` was NOT edited: making the inert `settleMs` reachable
+changes what every future capture samples, and `ATTR_IGNORES` at `:13` is the same class of decision - both belong
+to whoever owns the scenario table, and a re-capture is a batch-level event, not a lane's side effect. This lane
+needs a ruling on owning those two harness edits before they fold.
 
 **How the family got its teeth.** `toast-diff.json` was flipped in the worktree (`matched`→false, `differenceCount`
 0→1, one `selectors.toast.rect.width` row), the leg re-run with `ROW_FAMILIES_WRITE=0`, and it returned
@@ -12083,6 +12124,15 @@ column handles carry no `draggable` at all (`header-cell record-table-column-dra
 `table-cell record-table-column-drag-and-drop`, `record-table-column-drag-and-drop`), so this is not a CC-11
 sub-row. Record the clone's stack level as an unverified port choice now that the token no longer ties with it |
 
+**Counted re-measure, 11:03Z (`dragfocus10` pair, carried as FU-9).** The gate walk in
+`drag-handle/probe-drag-and-focus.mjs:154` now covers every focusable instead of only the nodes carrying an
+explicit tabindex, which is what makes the blocked residue countable at all: the previous reading attributed
+34 of the port's 39 blocked nodes and left 5 unnamed. On `/objects/people` the port is 74 focusables /
+**35 reachable** / 39 blocked — **32 behind an ancestor `div[role=menu][hidden][inert]`** plus 7
+`css-invisible` — and the reference is 52 / **51 reachable** / 1 blocked with **0** behind any
+`[hidden]`/`[inert]` ancestor. The route the same pair covers on the reference (`/settings/profile`,
+1357 / 1356 / 1, again 0 behind `[hidden]`/`[inert]`) is recorded in FU-11.
+
 One instrument lesson belongs with these rows: after this round, `10002` must not be grepped as a z-index
 literal in the reference's CSS. It occurs there exactly once and it is a colour
 (`--t-color-transparent-brown1:#91110002`). Every stacked-surface claim needs either a mounted-node capture
@@ -12185,9 +12235,9 @@ in `f7828aba`.
 | FU-6 | CLOSED | CC-9 — `/settings/communications` fell through to Profile; the census also had the route wrong | serves `/settings/communications` (NOT `/settings/emails`), ungated: the account's `currentUserWorkspace.permissionFlags` has no `CONNECTED_ACCOUNTS` entry and every messaging client-config boolean is false | post-fix: route serves, the reference's five sections render in the reference's order (`Channels, Sync, Blocklist, Tracking, Unsubscribe`) | `rust/crates/front-core/src/access_context.rs:303` (`access_rule`), ungated arm at `:317`, justification comment `:313`–`:316` — **correction:** the text published in `f7828aba` cites `:311-316`, which lands two lines early on this tip; pins `settings.rs:3655`, `:3722`; flips `f8-comm-flag`, `f9-comm-slug` `rc=101`; capture `cc4-9/perm-flags-compare.py` | 0 |
 | FU-7 | OPEN | Class-hook half only. CC-11 — the port's `cell-drag` class hook, and the reference's drag-select gate node | `dragfocus8-reference.json` (2026-12-06T01:55:11Z): `cell-drag` **class 0 / attribute 0**, `draggable` **property true on 0 nodes**, `[aria-roledescription="draggable"]` grips **8** (7 in the header, 1 row grip), `[data-dnd-sortable-handle]` **7**, `columnDragDropClass` **3**, gate node `gaterDragSelect` **1** (every computed value initial) | `dragfocus9-port.json` (01:56:33Z, equal shape: `anyHeaderCell` 12 == 12, one rendered row each): `cell-drag` **class 3 / attribute 0**, `draggable` property true **0**, grips **8**, handles **7**, `columnDragDropClass` **3**, gate **0** — the affordance population is equal, so the census's "5 vs 14 handles" stays refuted | `record_index.rs:1850`/`:2399`/`:2565`/`:2651` (the four tag sites), grips `:1609`/`:2582`, pins `:6524`, `:6592`. **Why it stays open without a fix:** the gate node is a styled-components name that exists only at the reference's runtime (grep `gater` across `rust/crates` = 0 hits) and changes no computed value, so adding a wrapper would be a capture-shaped change, not parity. The `cell-drag` class is a real DOM delta (3 vs 0, one per rendered cell-wrapper) and is the part a later batch can close | 0 |
 | FU-8 | CLOSED | As a token row. CC-12 — toast stacking order | toaster `z-index 10002`; `--t-last-layer-z-index: 2147480000` | toaster `10002` (identical), token was `2147483647` → now `2147480000` | `rust/crates/front-app/assets/style.css:158`; token `rust/crates/front-ui/src/tokens/generated.rs:80` and `:1086`, sheets `front-ui/theme/generated/tokens-light.css:74` / `-dark.css:74`; pins `front-app/src/main.rs:415`–`:421` (`the_toast_layer_carries_the_reference_stack_and_icon_layout`, asserts the last-layer form is **absent** from the toaster) and `front-ui/src/tokens/tests.rs:451`/`:462`/`:467`; flips `rust/parity/frontui/flip-last-layer-token.sh` `rc=101` ×2, restores byte-identical | 0 |
-| FU-9 | OPEN | Region decomposition measured two-sided at equal shape. CC-13 — where the tab stops actually are on `/objects/people` | `dragfocus8-reference.json`: `focusables 52`, **`reachable 51`**, `neg 3` (all 3 reachable), menu nodes `0`; reachable by region `table-header 26`, `table-body 12`, `nav-rail 2 + document-other 11` | `dragfocus9-port.json`: `focusables 70`, **`reachable 31`**, `neg 30` (**0 reachable**), menu nodes `34` (0 reachable), gate tally `{"div[role=menu][hidden][inert]": 32, "css-invisible": 2}`; reachable by region `nav-rail 13`, `table-header 9`, `table-body 4`, `main-other 4`, `page-header 1` | same instrument, pair `dragfocus9-{port}` vs `dragfocus8-reference`, scorer `dragfocus9-score.log` (`REGIONDIFF` lines). **The arithmetic closes:** chrome is equal once the classifier's blindness to hashed classes is folded (port `nav-rail 13` == reference `nav-rail 2 + document-other 11` = 13), leaving `table-header −17`, `table-body −8`, port-only toolbar `main-other +4 / page-header +1` = **−20 == 51 − 31**. **The census wording stays inverted:** the port's 30 negative tabindex nodes are all unreachable, so the eagerly-mounted menu DOM is dead DOM, not extra tab stops — the parked refactor `PATCH /tmp/fui-cc13-unmount.patch` is therefore still not applied | 0 |
-| FU-10 | OPEN | The header half, with the missing node classes named. The 17-tab-stop header gap: the reference puts a tabbable node on every column control, the port only on the grips | `reachableTabindexTally` `div[tabindex=0][role=button]` **26**, `span[tabindex=0]` **8** (the hashed `span.s1ahrbok` column controls), `span[tabindex=0][role=checkbox]` **2** (select-all + row), `div[tabindex=0][role=separator]` **1**, `button[tabindex=0]` **7** | `div[tabindex=0][role=button]` **9**, `span[tabindex=0]` **0**, no `[role=checkbox]` tabbable node (the port's select-all is `input[type=checkbox]` with no tabindex), no `[role=separator]`, `button[tabindex=0]` **5**; `gripRoledescription 8` == **8** and `anyHeaderCell 12` == **12** | `record_index.rs:1602` (`class="record-header-title"`, the only tabbable header control the port emits) + the header-cell composition around it; pins `record_index.rs:6507`/`:6529` and the CSS rules `:6601`/`:6605`. The gap is composition, not the menu tier, and it is now named per node class rather than as a total | 0 |
-| FU-11 | OPEN | Needs a section-level census before it is scopeable. The `/settings/profile` focus census is not comparable at all: the reference's profile page is two orders of magnitude larger | `dragfocus8-reference.json`: `focusables 1339`, `reachable 1338`, `tabindex 1321`, of which `button[tabindex=0]` **1313**; reachable by region `document-other 1324`, `nav-rail 14`; `neg 1` (reachable) | `dragfocus9-port.json`: `focusables 43`, `reachable 36`, `tabindex 4`; reachable by region `nav-rail 12`, `settings-content 24`; `menu 0`, `neg 0` | `rust/crates/front-app/src/settings.rs:427` (the port's settings page shell). **Why no fix is scoped from this number:** the reference's 1313 tabbable buttons are one hashed-class family the region classifier cannot name (its samples read `button` plus `_button_1tycy_1` …), so the row currently says "the reference exposes ~1.3k tab stops here and the port exposes 36" without saying which section carries them. A section-level split of the reference page (by its own DOM landmarks, not by class) is the next step, and it is instrument work, not product work. Earlier readings of the same leg: 1333/1332 then 1338/1337 — stable to ±6 across three captures, so the magnitude is not a settle race | 0 |
+| FU-9 | OPEN | CC-13, counted. Where the tab stops actually are on `/objects/people`: the port has **fewer** reachable stops than the reference, and its blocked nodes sit behind an inert ancestor rather than adding tab stops — the census wording was inverted | `dragfocus10-reference.json` (11:03:31Z): **52** focusables, **51 reachable**, **1 blocked** = **0 behind an ancestor `[hidden]`/`[inert]`** + **1** `css-invisible` (a hashed `input`); `neg 3`, all reachable; reachable by region `table-header 26`, `table-body 12`, `document-other 11`, `nav-rail 2` | `dragfocus10-port.json` (11:03:17Z, bundle `nudge-front-app-c579f3ff348dd1d8`): **74** focusables, **35 reachable**, **39 blocked** = **32 behind an ancestor `div[role=menu][hidden][inert]`** + **7** `css-invisible` (`a.header-logo`, `button.global-search`, `button.app-icon-button`, `button.app-icon-button.theme-toggle`, `button.user-avatar`, 2 `mobile-nav-button`); `neg 30`, **0 reachable**; reachable by region `nav-rail 14`, `table-header 9`, `table-body 7`, `main-other 4`, `page-header 1`, and `menu 0 reachable / 32 present` | instrument `rust/parity/frontui/drag-handle/probe-drag-and-focus.mjs:154` (the gate walk now covers every focusable, not only explicit-tabindex nodes), scorer `dragfocus10-score.log:6-20` (the `REASON` and `GATE` prefixed lines) and `:27-32` (`REGIONDIFF`). **Verdict: OPEN with the corrected premise.** The decisive, data-independent number is the gate split — **32 of the port's 39 blocked nodes are unreachable menu DOM, 0 on the reference**. The reachable gap decomposes as `table-header −17`, `table-body −5`, reference-only `document-other −11`, port-only `main-other +4` / `page-header +1`, chrome folded `+1` = **−16 == 35 − 51**. The table legs are row-count dependent: this capture's port fixture renders 2 person rows (`cells 75`, `rowGrips 4`) where the 1-row pair `dragfocus9-port`/`dragfocus8-reference` read `cells 39`/`rowGrips 2` and **−20 == 31 − 51**, so `table-body` moved −8 → −5 with the fixture, not with the code. The parked unmount refactor `/tmp/fui-cc13-unmount.patch` changes no reachable count and stays unapplied | 0 |
+| FU-10 | OPEN | The header half, with the missing node classes named. The 17-tab-stop header gap: the reference puts a tabbable node on every column control, the port only on the grips | `reachableTabindexTally` `div[tabindex=0][role=button]` **26**, `span[tabindex=0]` **8** (the hashed `span.s1ahrbok` column controls), `span[tabindex=0][role=checkbox]` **2** (select-all + row), `div[tabindex=0][role=separator]` **1**, `button[tabindex=0]` **7** | `div[tabindex=0][role=button]` **9**, `span[tabindex=0]` **0**, no `[role=checkbox]` tabbable node (the port's select-all is `input[type=checkbox]` with no tabindex), no `[role=separator]`, `button[tabindex=0]` **5**; `gripRoledescription 8` == **8** and `anyHeaderCell 12` == **12** | `record_index.rs:1602` (`class="record-header-title"`, the only tabbable header control the port emits) + the header-cell composition around it; pins `record_index.rs:6507`/`:6529` and the CSS rules `:6601`/`:6605`. The gap is composition, not the menu tier, and it is now named per node class rather than as a total. **Re-checked on the `dragfocus10` pair (11:03Z):** the reference's header tallies reproduce exactly (`div[tabindex=0][role=button] 26`, `span[tabindex=0] 8`, `span[tabindex=0][role=checkbox] 2`, `div[tabindex=0][role=separator] 1`, `button[tabindex=0] 7`) and the port still emits `span[tabindex=0] 0`, no tabbable `[role=checkbox]`, no `[role=separator]`; the port's `div[tabindex=0][role=button]` read **10** instead of 9 because its fixture now renders 2 rows, and its grip count tracked that (9 vs the reference's unchanged 8), while `anyHeaderCell 12 == 12` and `dndHandles 7 == 7` still hold | 0 |
+| FU-11 | OPEN | Needs a section-level census before it is scopeable. The `/settings/profile` focus census is not comparable at all: the reference's profile page is two orders of magnitude larger | `dragfocus8-reference.json`: `focusables 1339`, `reachable 1338`, `tabindex 1321`, of which `button[tabindex=0]` **1313**; reachable by region `document-other 1324`, `nav-rail 14`; `neg 1` (reachable) | `dragfocus9-port.json`: `focusables 43`, `reachable 36`, `tabindex 4`; reachable by region `nav-rail 12`, `settings-content 24`; `menu 0`, `neg 0` | `rust/crates/front-app/src/settings.rs:427` (the port's settings page shell). **Why no fix is scoped from this number:** the reference's 1313 tabbable buttons are one hashed-class family the region classifier cannot name (its samples read `button` plus `_button_1tycy_1` …), so the row currently says "the reference exposes ~1.3k tab stops here and the port exposes 36" without saying which section carries them. A section-level split of the reference page (by its own DOM landmarks, not by class) is the next step, and it is instrument work, not product work. Earlier readings of the same leg: 1333/1332 then 1338/1337 then **1357/1356** (`dragfocus10-reference.json`, `button[tabindex=0]` **1332** of `explicitTabindex 1339`) — the magnitude is stable across four captures but the exact count drifts by tens as the reference page's own list content changes, so the row is a census, not a pin. **The gate split for this route is counted too:** port 44 focusables / 37 reachable / 7 blocked, **0** behind an ancestor `[hidden]`/`[inert]` (all 7 are `css-invisible`, the same header set named in FU-9); reference 1357 / 1356 / 1 blocked, **0** behind `[hidden]`/`[inert]` | 0 |
 | FU-12 | OPEN | Behaviour equal, serialization divergent. HTML5 `draggable` attribute is never emitted by the port | `draggable` **attribute present 2** on `/objects/people` — both `a.navigation-drawer-item`, each `draggable="false"` — and **11** on `/settings/profile`; the IDL **property** is `false` on every node, `propTrue 0` | `0` and `0` attributes on the same two routes; `propTrue 0`, `attrTrue 0`, `propTrueNoAttr 0` | capture pair `dragfocus9-port.json` / `dragfocus8-reference.json`, tally lines the `DRAGPROPS` tally lines in `dragfocus9-score.log`. **Named correctly:** this is **nav-drawer / profile reordering**, not the table — the reference's column handles carry no `draggable` at all (`cellDragAttrNodes 0` on both sides). Since `propTrue` is 0 on both sides the two surfaces behave identically; what differs is that the reference writes the enumerated default into the DOM, which an instrument that reads the property cannot see and one that reads `hasAttribute` can | 0 |
 | FU-13 | OPEN | `.record-column-drag-clone` sits at the int32 ceiling with no measured reference counterpart | the reference's only `2147483647` is `.react-datepicker__portal` | `rust/crates/front-app/assets/record-table.css:395` clones at `2147483647` | unverified port choice, recorded so a later token change cannot silently move it | 0 |
 | FU-14 | OPEN | CC-26 — record-index toolbar menus use different semantics | toolbar trigger is `div[role=button][aria-haspopup=true][aria-controls]`, 0 menu-role nodes until opened | 34 `menu`/`menuitem`/`menuitemradio` nodes under `div.t-menu-root` while closed (unreachable, see FU-9) | `rust/crates/front-ui/src/components/menu.rs:424` (item role), `:469` (root role); `record_index.rs` toolbar + `view_picker` | 0 |
@@ -12219,6 +12269,15 @@ half is its own `FU-nb` row rather than a second word in the cell. Counting rule
 `STATE_ROWS` (decisive) separately from `PROSE_TOKENS` (not decisive) because the words OPEN/CLOSED/CEILING
 also occur in the prose that explains a row, and a bare word count overstates coverage.
 
+Against the coordinator's instrument, measured on the tip it runs: `rust/tools/ledger-open-rows.py` matches
+ids with `^((?:CC|CO|DT|KS|MO|PR|FO|UI|WF)-[0-9]+[a-z]?)\b`, which has no `FU` alternative, so **none of these
+31 rows (15 OPEN / 14 CLOSED / 2 CEILING) reach the published tally** — the 227 scored / 121 open reading is
+not coverage for this tier. Two ways to fix it, both the coordinator's call: widen that alternation to include
+`FU`, or have this lane re-key its rows into an already-counted family. The lane does not re-key unilaterally
+because the `FU-n` ids are cited by name in `ui-parity-diff.md` and in three lane docs. The measurement of both
+defects, and the paste-ready counted text for the census lane's `CC-13` row, are in
+`rust/parity/frontui/census-row-handoff-2026-12-06.md`.
+
 ### Headings in this file that are narrative, not rows
 
 So the tally can exclude them rather than read them as clean:
@@ -12236,11 +12295,12 @@ So the tally can exclude them rather than read them as clean:
 | *The name cell opens the full record page* | `:287` | finding, now **FU-23** |
 | *The flip proof for the census rows* | `:337` | narrative — the flip ledger for FU-21/FU-22/FU-23, no independent row |
 | *The CC-11 / CC-12 / CC-13 row operations* | `:358` | finding, now **FU-7**, **FU-8**, **FU-9**, **FU-12**, **FU-13** |
-| *The CC-4 … CC-9 row operations* | `:381` | finding, now **FU-1**…**FU-6** and the FU-14…FU-17 splits |
-| *FU- rows — this tier in census row grammar* | `:419` | the 28 state rows themselves |
-| *How these rows count* | `:495` | narrative — the counting rule, no finding |
-| *Headings in this file that are narrative, not rows* | `:504` | narrative — this table |
-| *For the coordinator* | `:530` | narrative — coordination text plus three measured corrections to the request; no finding, and no row of the UI ledger depends on it |
+| *The CC-4 … CC-9 row operations* | `:390` | finding, now **FU-1**…**FU-6** and the FU-14…FU-17 splits |
+| *FU- rows — this tier in census row grammar* | `:428` | the 31 state rows themselves |
+| *How these rows count* | `:511` | narrative — the counting rule, no finding |
+| *Headings in this file that are narrative, not rows* | `:527` | narrative — this table |
+| *For the coordinator* | `:556` | narrative — coordination text plus three measured corrections to the request; no finding, and no row of the UI ledger depends on it |
+| *The merge gate against a dead `recordPermissions` resolver* | `:644` | mixed: the server-side emission spec and the flip log are narrative; the finding is **FU-29** |
 
 The line numbers in the middle column were read off `grep -n '^#' rust/parity/frontui/2026-12-05-ledger-rows.md`
 after this section landed (the file was 417 lines before it). They name headings, not content that can move
@@ -12373,6 +12433,10 @@ and unknown must not enable it. What was wrong is that the refusal was reported 
 
 ### What the server must emit
 
+The same contract, written to be forwarded to the lane fixing the resolver — with the request my consumer
+sends verbatim, the seven parse rules each naming its own line, the shape→message table, and a curl that
+passes or fails without this lane's bundle: `rust/parity/frontui/merge-gate/consumer-contract-2026-12-06.md`.
+
 Answered per point, with the reference's own measured frames as the target (`PR-*` legs, captures in
 `rust/parity/metadata-op-extra-2026-12-04/`, all read by the census lane):
 
@@ -12444,6 +12508,42 @@ pairs touching 20 distinct reference types. One mechanism produces all of it: th
 a client what 52 roots return. Over the roots it *can* link, field-name parity is
 `3802/3802 (100.0%)` on both halves independently — see DT-12, and
 `counting-rule-2026-12-06.md` for the line-by-line rule and the 52-pair inventory.
+
+## Scored rows
+
+The table below is the counted form of this region: one line per id, the state cell a bare token, and
+the prose rows underneath carrying the evidence. Numbers are the 2026-12-06 re-capture on the folded
+tree — `root-leg-recap-derived-2026-12-06.json`, halves `dto-reference-metadata-2026-12-06-recap.json`
+and `dto-port-live-metadata-2026-12-06-recap.json` (port binary `sha=905ac49e8b52a1c6`, built
+`2026-12-06T17:45:01`).
+
+Rows: **22** (9 OPEN, 1 CEILING, 12 CLOSED), scored by `python3 rust/tools/ledger-open-rows.py` on this
+file — `scored_rows=22 open_rows=10` — and invisible to `check-ledger-grammar.py`, which is DT-22.
+
+| id | state | divergence | reference | port | file:line | rows |
+| --- | --- | --- | --- | --- | --- | --- |
+| DT-1 | CLOSED | 46 of the 52 penalised roots had no `ROOT_TYPE_TEXTS` edge, so each reference type's whole field list was charged (703 units / 46 types) | names a return type for 52/52 roots | resolves a return type for 469 of 477 ops; fresh replay `chargedUnits=0` | `rust/tools/api-surface-diff.py:5272-5274`, `rust/crates/server/src/metadata/api/selection.rs:4896-5559` | `dto-field-missing` |
+| DT-2 | CLOSED | 6 roots declared the edge but the resolved name had no `TYPE_REGISTRY` entry (57 units / 6 types) | `Webhook` 10 fields, `ValidationRule` 9 | both names resolve to a non-empty field map now; `edgeNamesUndeclaredType` reads 0 roots | `rust/crates/server/src/metadata/api/selection.rs:4902/4907/4911/4913/4918/4923`, `rust/tools/api-surface-diff.py:5260` | `dto-field-missing` |
+| DT-3 | CLOSED | 6 reference types were absent from the port's schema entirely (113 units / 6 types) | declares all six | every one of the 409 pairs resolves to a declared type with fields, so none is undeclared | `rust/tools/api-surface-diff.py:5259-5262`, `rust/parity/dto-field-parity/root-leg-recap-derived-2026-12-06.json` | `dto-field-missing` |
+| DT-4 | OPEN | the port projects a subfield the reference rejects, and it still does so on roots whose type link the fold added | rejects `definitelyNotAFieldXyz` on `Role`, `NavigationMenuItem`, `Webhook` | answers `errors=0` for the same selection; `getRoles` returns rows carrying the bogus key | `rust/parity/dto-field-parity/dto-behavior-probes-2026-12-06.json`, re-measure in `recapture-and-wiring-2026-12-06.md` | `none — behavioural` |
+| DT-5 | CEILING | a mutation's subfield contract cannot be proven without a payload that writes | argument validation fires first on 48/52 legs | same shape; a valid payload would write rows to a read-only host | `rust/parity/dto-field-parity/dto-behavior-probes-2026-12-06.json` | `none — unobservable` |
+| DT-6 | CLOSED | the 760/52 were a charge, not a discovery — `1dab0dcbd` moved the skip into `total`/`mismatched` | n/a (instrument history) | n/a | `rust/tools/api-surface-diff.py:5268-5274` | `none — instrument` |
+| DT-7 | CLOSED | the published ratios reproduce against the running plane, not only the source parse | 372 field-bearing reference types on `/metadata` | source replay equals served replay on both halves | `rust/tools/api-surface-diff.py:5217`, `rust/parity/dto-field-parity/paired-vs-unpaired-2026-12-06.json` | `none — instrument` |
+| DT-8 | CLOSED | premise correction: live root membership is `163/309/5`, shallow probes read `162/299/5` | 162 query fields probed shallowly | the served plane carries one extra root per query root | `rust/tools/api-surface-diff.py:5293-5315` | `none — premise` |
+| DT-9 | CLOSED | roots served with no `returnNamedType` — 60 of the 477 shared roots pre-fold | names a type for 60/60 | 8/60 after the fold; the 52 that flipped are exactly the 52 the differ charged | `rust/parity/dto-field-parity/served-return-type-postfold-2026-12-06.md` | `root-return-type` (proposed) |
+| DT-10 | OPEN | the type/nullability sub-layer is unmeasured: 933 of 2,140 port fields publish no usable type text (43.6%) | publishes a type node per field | 933 fields carry no resolvable type text | `rust/parity/dto-field-parity/type-layer-census-2026-12-06.json` | `dto-field-type` |
+| DT-11 | CLOSED | no nullability or type mismatch was found in the 52-pair slice — the layer is unproven, not divergent | — | — | `rust/parity/dto-field-parity/dto-live-verdicts-2026-12-06.json` | `dto-field-type` |
+| DT-12 | CLOSED | the 760 are not missing fields — over the linkable roots, name parity is total | 3,802 reference field names in scope | 3,802/3,802 name hits pre-fold, 4,562/4,562 now | `rust/tools/api-surface-diff.py:5276-5281` | `dto-field-missing` |
+| DT-13 | OPEN | the row leg and the coverage leg pair differently, so 647 of the 760 units were a pairing gap rather than a field gap | one contract per type | two legs, two pairing rules | `rust/tools/api-surface-diff.py:4573-4613`, `:5224` | `dto-field-missing` |
+| DT-14 | OPEN | the 5 Subscription roots never enter the DTO field row leg | serves 5 subscription roots | same 5, but the leg iterates `("Query","Mutation")` only | `rust/tools/api-surface-diff.py:4574` | `dto-field-missing` |
+| DT-15 | OPEN | `dto-field-type` is structurally unreachable for 91.9% of the source half — both sides must resolve a named type | resolves every field type | 933/2,140 port fields publish no type text, so the comparison never runs | `rust/tools/api-surface-diff.py:4595-4596` | `dto-field-type` |
+| DT-16 | CLOSED | the instrument's stated premise that the port serves no `/metadata` introspection is overstated | — | the plane answers `__type(name:)` fully; only the bulk `__schema { types { fields } }` is hollow | `rust/tools/api-surface-diff.py:4560-4562`, `rust/parity/dto-field-parity/instrument-verdict-2026-12-06.md` | `none — premise` |
+| DT-17 | OPEN | no ledger row names a root whose return type the port fails to resolve; the cost reads as anonymous field units | names a type per root | `rust/tools/dto-field-parity-rootleg.py` emits a `ROW <Kind>/<op>` line per unlinked root — still unwired into the batch | `rust/tools/dto-field-parity-rootleg.py`, `rust/tools/api-surface-diff.py:5268-5274` | `root-return-type` (proposed) |
+| DT-18 | OPEN | the coverage denominator depends on the live membership probe | 477 shared root names | `--no-live` scores `richRoots=395 fieldUnits=4522` against the published `409`/`4562`: 14 roots and 40 units are membership-only | `rust/tools/api-surface-diff.py:5000`, `:5312` | `dto-field-missing` |
+| DT-19 | CLOSED | a per-line count of `ROOT_TYPE_TEXTS` under-reports the table the differ reads by 63 entries | n/a (method) | the parser sees 469 entries where a regex saw 406 | `rust/tools/api-surface-diff.py:635-639`, `rust/crates/server/src/metadata/api/selection.rs:4896-5559` | `none — method` |
+| DT-20 | CLOSED | the ledger cells were stale in both directions: the block narrative carried the pre-fold reading under a fresh table row | `4562/4562`, `409/409` published | the leg now derives its expectations from the published row instead of a constant | `rust/UI_PARITY.md:6934`, `rust/tools/dto-field-parity-rootleg.py` | `none — instrument` |
+| DT-22 | OPEN | the grammar instrument cannot see this family, so the 21 rows above are counted by `ledger-open-rows.py` only | n/a (instrument) | n/a (instrument) | `rust/tools/check-ledger-grammar.py:35` (no `DT` in the id alternation) | `none — instrument` |
+| DT-21 | OPEN | 8 served roots publish no return type where the reference names a scalar, and the row leg skips them silently | `deleteOneRole -> String`, 7 more `-> Boolean` | `type: null` on all 8; zero ledger weight because the OBJECT/INTERFACE guard drops them | `rust/tools/api-surface-diff.py:4563-4569` (skip at `:4566`), `:5255` | `root-return-type` (proposed) |
 
 ---
 
@@ -12570,6 +12670,19 @@ database.
 
 owner: meta-converge — this follows from DT-1/DT-2; it is a behavioural consequence, so the row
 should not be closed by source registration alone without re-running the behavioural leg.
+
+**Re-measured 2026-12-06 on the folded tree, and it still reproduces** (`recapture-and-wiring-2026-12-06.md`,
+port binary `sha=905ac49e8b52a1c6`, workspace `9840ea7c-a2ff-4810-8a4f-e1c1ee1119d7`). Three roots, both
+planes, one bogus subfield, no writes: `getRoles` — reference 2 errors (`Cannot query field "name" on type
+"Role."`, `Cannot query field "definitelyNotAFieldXyz" on type "Role."`), port **0 errors, rows returned**;
+`navigationMenuItem` — reference `Cannot query field "definitelyNotAFieldXyz" on type "NavigationMenuItem"`,
+port reaches the resolver (`Navigation menu item not found` for the invented id, i.e. the selection was
+accepted); `webhooks` — reference `Cannot query field ... on type "Webhook"`, port answers an empty list
+with no error. The type link is no longer the variable: `getRoles` and `navigationMenuItem` both name their
+type on the served plane now (`returnNamedType` present in `dto-port-live-metadata-2026-12-06-recap.json`)
+and the port's declared `Role` carries 27 fields identical to the reference's — no `name`, no bogus field —
+so the divergence is in the executor's projection, not the registry. The row stays OPEN and DT-1/DT-2's
+closure does not subsume it.
 
 ### DT-5 | CEILING
 
@@ -12929,7 +13042,7 @@ anchor: `rust/parity/dto-field-parity/root-leg-remeasure-2026-12-06.json`
 owner: coordinator — worth restating inside your own census artifact so the next batch does not re-derive
 406 and conclude two edges are outstanding.
 
-### DT-20 | CLOSED (both legs measured)
+### DT-20 | CLOSED
 
 divergence: **the DTO cells are now fresh on main, but the served-plane half of this lane's evidence
 is still a pre-fold reading.** Resolved since I filed this row: batch BM12 ran the canonical instrument
