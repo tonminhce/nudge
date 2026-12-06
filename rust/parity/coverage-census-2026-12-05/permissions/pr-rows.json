@@ -16,16 +16,16 @@
       "note": "leg=at-limit-100: no port plane reproduces the reference - ref {'status': '200', 'rows': 2, 'codes': [], 'errors': 0, 'words': None} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None}",
       "reference": "{'status': '200', 'rows': 2, 'codes': [], 'errors': 0, 'words': None}",
       "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None}",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:28",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:58",
       "id": "PR-2"
     },
     {
       "key": "legs-record-permissions-contract.txt|at-limit-100|core",
-      "state": "CEILING",
-      "note": "leg=at-limit-100: the port's CORE plane answers {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None} and this file carries no reference frame taken off the core plane, so the pair cannot decide the wording - the root-presence half IS settled two-sided (`mcp-ai/ref-roots-full.json`: the reference's core plane declares 116 query roots and `recordPermissions` is not one of them, matching the port's 116); the metadata-plane row for this leg compares the reference against the port's metadata answer {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None}",
-      "reference": "\u2014",
+      "state": "OPEN",
+      "note": "leg=at-limit-100: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None} vs core {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None}",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None}",
       "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None}",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:35",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:65",
       "id": "PR-3"
     },
     {
@@ -34,16 +34,16 @@
       "note": "leg=duplicate-target: no port plane reproduces the reference - ref {'status': '200', 'rows': 1, 'codes': [], 'errors': 0, 'words': None} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None}",
       "reference": "{'status': '200', 'rows': 1, 'codes': [], 'errors': 0, 'words': None}",
       "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None}",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:23",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:53",
       "id": "PR-4"
     },
     {
       "key": "legs-record-permissions-contract.txt|duplicate-target|core",
-      "state": "CEILING",
-      "note": "leg=duplicate-target: the port's CORE plane answers {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None} and this file carries no reference frame taken off the core plane, so the pair cannot decide the wording - the root-presence half IS settled two-sided (`mcp-ai/ref-roots-full.json`: the reference's core plane declares 116 query roots and `recordPermissions` is not one of them, matching the port's 116); the metadata-plane row for this leg compares the reference against the port's metadata answer {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None}",
-      "reference": "\u2014",
+      "state": "OPEN",
+      "note": "leg=duplicate-target: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None} vs core {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None}",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None}",
       "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None}",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:30",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:60",
       "id": "PR-5"
     },
     {
@@ -52,16 +52,16 @@
       "note": "leg=empty-entry: the port's METADATA plane reproduces the reference frame (400, rows=None, codes=['BAD_USER_INPUT'], same quoted wording)",
       "reference": "{'status': '400', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 2, 'words': None}",
       "port": "{'status': '400', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 2, 'words': None}",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:26",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:56",
       "id": "PR-6"
     },
     {
       "key": "legs-record-permissions-contract.txt|empty-entry|core",
-      "state": "CEILING",
-      "note": "leg=empty-entry: the port's CORE plane answers {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None} and this file carries no reference frame taken off the core plane, so the pair cannot decide the wording - the root-presence half IS settled two-sided (`mcp-ai/ref-roots-full.json`: the reference's core plane declares 116 query roots and `recordPermissions` is not one of them, matching the port's 116); the metadata-plane row for this leg compares the reference against the port's metadata answer {'status': '400', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 2, 'words': None}",
-      "reference": "\u2014",
+      "state": "OPEN-PLANE",
+      "note": "leg=empty-entry: the port's CORE plane answers {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None} where the reference answers {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None} - the other plane agrees, so this is the stub-root plane split, not a behaviour gap",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None}",
       "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None}",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:33",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:63",
       "id": "PR-7"
     },
     {
@@ -70,16 +70,16 @@
       "note": "leg=interleaved-objects: no port plane reproduces the reference - ref {'status': '200', 'rows': 2, 'codes': [], 'errors': 0, 'words': None} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None}",
       "reference": "{'status': '200', 'rows': 2, 'codes': [], 'errors': 0, 'words': None}",
       "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None}",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:25",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:55",
       "id": "PR-8"
     },
     {
       "key": "legs-record-permissions-contract.txt|interleaved-objects|core",
-      "state": "CEILING",
-      "note": "leg=interleaved-objects: the port's CORE plane answers {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None} and this file carries no reference frame taken off the core plane, so the pair cannot decide the wording - the root-presence half IS settled two-sided (`mcp-ai/ref-roots-full.json`: the reference's core plane declares 116 query roots and `recordPermissions` is not one of them, matching the port's 116); the metadata-plane row for this leg compares the reference against the port's metadata answer {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None}",
-      "reference": "\u2014",
+      "state": "OPEN",
+      "note": "leg=interleaved-objects: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None} vs core {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None}",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None}",
       "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None}",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:32",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:62",
       "id": "PR-9"
     },
     {
@@ -88,16 +88,16 @@
       "note": "leg=non-uuid-string: no port plane reproduces the reference - ref {'status': '400', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None}",
       "reference": "{'status': '400', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None}",
       "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None}",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:29",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:59",
       "id": "PR-10"
     },
     {
       "key": "legs-record-permissions-contract.txt|non-uuid-string|core",
-      "state": "CEILING",
-      "note": "leg=non-uuid-string: the port's CORE plane answers {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None} and this file carries no reference frame taken off the core plane, so the pair cannot decide the wording - the root-presence half IS settled two-sided (`mcp-ai/ref-roots-full.json`: the reference's core plane declares 116 query roots and `recordPermissions` is not one of them, matching the port's 116); the metadata-plane row for this leg compares the reference against the port's metadata answer {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None}",
-      "reference": "\u2014",
+      "state": "OPEN",
+      "note": "leg=non-uuid-string: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None} vs core {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None}",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None}",
       "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None}",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:36",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:66",
       "id": "PR-11"
     },
     {
@@ -106,16 +106,16 @@
       "note": "leg=over-limit-101: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1, 'words': None} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None}",
       "reference": "{'status': '200', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1, 'words': None}",
       "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None}",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:27",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:57",
       "id": "PR-12"
     },
     {
       "key": "legs-record-permissions-contract.txt|over-limit-101|core",
-      "state": "CEILING",
-      "note": "leg=over-limit-101: the port's CORE plane answers {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None} and this file carries no reference frame taken off the core plane, so the pair cannot decide the wording - the root-presence half IS settled two-sided (`mcp-ai/ref-roots-full.json`: the reference's core plane declares 116 query roots and `recordPermissions` is not one of them, matching the port's 116); the metadata-plane row for this leg compares the reference against the port's metadata answer {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None}",
-      "reference": "\u2014",
+      "state": "OPEN",
+      "note": "leg=over-limit-101: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None} vs core {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None}",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None}",
       "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None}",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:34",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:64",
       "id": "PR-13"
     },
     {
@@ -124,16 +124,16 @@
       "note": "leg=same-object-two-records: no port plane reproduces the reference - ref {'status': '200', 'rows': 2, 'codes': [], 'errors': 0, 'words': None} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None}",
       "reference": "{'status': '200', 'rows': 2, 'codes': [], 'errors': 0, 'words': None}",
       "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None}",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:24",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:54",
       "id": "PR-14"
     },
     {
       "key": "legs-record-permissions-contract.txt|same-object-two-records|core",
-      "state": "CEILING",
-      "note": "leg=same-object-two-records: the port's CORE plane answers {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None} and this file carries no reference frame taken off the core plane, so the pair cannot decide the wording - the root-presence half IS settled two-sided (`mcp-ai/ref-roots-full.json`: the reference's core plane declares 116 query roots and `recordPermissions` is not one of them, matching the port's 116); the metadata-plane row for this leg compares the reference against the port's metadata answer {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None}",
-      "reference": "\u2014",
+      "state": "OPEN",
+      "note": "leg=same-object-two-records: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None} vs core {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None}",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None}",
       "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None}",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:31",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:61",
       "id": "PR-15"
     },
     {
@@ -178,7 +178,7 @@
       "note": "leg=rp-bogus-subfield: the port's METADATA plane reproduces the reference frame (200, rows=None, codes=['GRAPHQL_VALIDATION_FAILED'], same quoted wording)",
       "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': ['RecordPermissionsDTO', 'notAFlag']}",
       "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': ['RecordPermissionsDTO', 'notAFlag']}",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:25",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:106",
       "id": "PR-20"
     },
     {
@@ -187,7 +187,7 @@
       "note": "leg=rp-empty-list-sub: the port's METADATA plane reproduces the reference frame (200, rows=0, codes=none, same quoted wording)",
       "reference": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': []}",
       "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': []}",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:24",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:105",
       "id": "PR-21"
     },
     {
@@ -196,34 +196,34 @@
       "note": "leg=rp-leaf-no-subfields: the port's METADATA plane reproduces the reference frame (200, rows=None, codes=['GRAPHQL_VALIDATION_FAILED'], same quoted wording)",
       "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': ['RecordPermissionsDTO!', 'permissions', 'permissions { ... }']}",
       "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': ['RecordPermissionsDTO!', 'permissions', 'permissions { ... }']}",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:23",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:104",
       "id": "PR-22"
     },
     {
       "key": "legs-record-permissions-nesting.txt|rp-real-pair-sub|core",
-      "state": "CEILING",
-      "note": "leg=rp-real-pair-sub: the port's CORE plane answers {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': ['Query', 'recordPermissions']} and this file carries no reference frame taken off the core plane, so the pair cannot decide the wording - the root-presence half IS settled two-sided (`mcp-ai/ref-roots-full.json`: the reference's core plane declares 116 query roots and `recordPermissions` is not one of them, matching the port's 116); the metadata-plane row for this leg compares the reference against the port's metadata answer {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': []}",
-      "reference": "\u2014",
+      "state": "OPEN",
+      "note": "leg=rp-real-pair-sub: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED', 'None,GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': ['Query', 'RecordTargetInput', 'recordPermissions']} vs core {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': ['Query', 'recordPermissions']}",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED', 'None,GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': ['Query', 'RecordTargetInput', 'recordPermissions']}",
       "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': ['Query', 'recordPermissions']}",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:29",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:110",
       "id": "PR-23"
     },
     {
       "key": "legs-record-permissions-nesting.txt|rp-real-pair-sub|metadata",
       "state": "OPEN",
-      "note": "leg=rp-real-pair-sub: no port plane reproduces the reference - ref {'status': '400', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': []} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': []}",
-      "reference": "{'status': '400', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': []}",
+      "note": "leg=rp-real-pair-sub: no port plane reproduces the reference - ref {'status': '200', 'rows': 1, 'codes': [], 'errors': 0, 'words': []} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': []}",
+      "reference": "{'status': '200', 'rows': 1, 'codes': [], 'errors': 0, 'words': []}",
       "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': []}",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:27",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:108",
       "id": "PR-24"
     },
     {
       "key": "legs-record-permissions-nesting.txt|rp-unknown-pair-sub|core",
-      "state": "CEILING",
-      "note": "leg=rp-unknown-pair-sub: the port's CORE plane answers {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': ['Query', 'recordPermissions']} and this file carries no reference frame taken off the core plane, so the pair cannot decide the wording - the root-presence half IS settled two-sided (`mcp-ai/ref-roots-full.json`: the reference's core plane declares 116 query roots and `recordPermissions` is not one of them, matching the port's 116); the metadata-plane row for this leg compares the reference against the port's metadata answer {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': []}",
-      "reference": "\u2014",
+      "state": "OPEN",
+      "note": "leg=rp-unknown-pair-sub: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED', 'None,GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': ['Query', 'RecordTargetInput', 'recordPermissions']} vs core {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': ['Query', 'recordPermissions']}",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED', 'None,GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': ['Query', 'RecordTargetInput', 'recordPermissions']}",
       "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': ['Query', 'recordPermissions']}",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:28",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:109",
       "id": "PR-25"
     },
     {
@@ -232,7 +232,7 @@
       "note": "leg=rp-unknown-pair-sub: no port plane reproduces the reference - ref {'status': '200', 'rows': 1, 'codes': [], 'errors': 0, 'words': []} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': []}",
       "reference": "{'status': '200', 'rows': 1, 'codes': [], 'errors': 0, 'words': []}",
       "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': []}",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:26",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:107",
       "id": "PR-26"
     },
     {
@@ -312,16 +312,16 @@
       "state": "CLOSED",
       "note": "the ref census is unchanged across the legs (objects=38 records=11 -> objects=38 records=11): the probes are read-only, which is what lets this file be re-run in a gate",
       "reference": "objects=38 records=11",
-      "port": "objects=10 records=2",
+      "port": "objects=0 records=0",
       "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:1",
       "id": "PR-35"
     },
     {
       "key": "nesting|readonly|port",
-      "state": "CLOSED",
-      "note": "the port census is unchanged across the legs (objects=10 records=2 -> objects=10 records=2): the probes are read-only, which is what lets this file be re-run in a gate, counted by objects-root+people-list rather than by the reference's `objectRecordCounts`",
+      "state": "CEILING",
+      "note": "the port census reads objects=0 records=0 before and objects=0 records=0 after the legs, so the probe wrote nothing - but objects=0 means there was nothing to write either, so this is NOT evidence of write-safety on that side",
       "reference": "objects=38 records=11",
-      "port": "objects=10 records=2",
+      "port": "objects=0 records=0",
       "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:1",
       "id": "PR-36"
     },
@@ -329,18 +329,18 @@
       "key": "nesting|resolve|port",
       "state": "CLOSED",
       "note": "RESOLVE_PORT resolved a genuine pair (record=6c32b320-2767-4105-9616-1cb67502542a), so that side's `rp-real-pair-sub` leg asks with real ids and its verdict scores nesting, not UUID coercion",
-      "reference": "unresolved",
+      "reference": "5ce57075-dffa-4c86-9703-1b6cf6c5fdf7",
       "port": "6c32b320-2767-4105-9616-1cb67502542a",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:21",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:103",
       "id": "PR-38"
     },
     {
       "key": "nesting|resolve|ref",
-      "state": "CEILING",
-      "note": "RESOLVE_REF never found a real record (`record=unresolved`), so the `rp-real-pair-sub` leg on that side asked with the literal string 'unresolved' - it scores the UUID coercion phase split, not a real object/record pair's nesting",
-      "reference": "unresolved",
+      "state": "CLOSED",
+      "note": "RESOLVE_REF resolved a genuine pair (record=5ce57075-dffa-4c86-9703-1b6cf6c5fdf7), so that side's `rp-real-pair-sub` leg asks with real ids and its verdict scores nesting, not UUID coercion",
+      "reference": "5ce57075-dffa-4c86-9703-1b6cf6c5fdf7",
       "port": "6c32b320-2767-4105-9616-1cb67502542a",
-      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:2",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:93",
       "id": "PR-37"
     },
     {
@@ -348,7 +348,7 @@
       "state": "OPEN",
       "note": "the port census uses objects-root+people-list because the port's `objectRecordCounts` answers the empty list where the reference answers objects=38 records=11; the read-only proof still holds, but the two sides are not counted by the same root, which is itself the gap",
       "reference": "objects=38 records=11",
-      "port": "objects=10 records=2",
+      "port": "objects=0 records=0",
       "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:1",
       "id": "PR-96"
     },

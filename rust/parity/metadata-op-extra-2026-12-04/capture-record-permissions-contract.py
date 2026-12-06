@@ -11,13 +11,18 @@ Queries only, with random UUIDs, so no target resolves and nothing is written.
 """
 
 import json
+import os
 import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
 
-REF = "http://127.0.0.1:3001"
-PORT = "http://127.0.0.1:3095"
+# Every one of these was a literal before: a lane that owns its own booted port (never the gate's) could not
+# re-capture this file at all, so the nine `|core` rows stayed CEILING across batches even with a live reference.
+REF = os.environ.get("NUDGE_REF_ORIGIN", "http://127.0.0.1:3001")
+PORT = os.environ.get("NUDGE_PORT_ORIGIN", "http://127.0.0.1:3095")
+REF_TOKEN = os.environ.get("NUDGE_REF_TOKEN_FILE", "/tmp/mc-az-ref-token.json")
+PORT_TOKEN = os.environ.get("NUDGE_PORT_TOKEN_FILE", "/tmp/mc-az-tok-3095.json")
 SUBS = "objectMetadataId recordId permissions { canRead canUpdate canDelete canSoftDelete }"
 QUERY = "query RP($targets: [RecordTargetInput!]!) { recordPermissions(targets: $targets) { %s } }" % SUBS
 A = str(uuid.uuid4())
@@ -25,12 +30,17 @@ B = str(uuid.uuid4())
 
 
 def headers(token, origin):
-    return {
+    head = {
         "Content-Type": "application/json",
         "Origin": origin,
-        "Host": urllib.parse.urlsplit(token["origin"]).netloc,
         "Authorization": "Bearer " + token["token"],
     }
+    # A port token written by the local mint has no `origin` to mirror into `Host`; the reference's does, and that
+    # one is required because the container routes by it. Refusing to send the header at all is what made this
+    # script unusable against a lane's own booted port.
+    if token.get("origin"):
+        head["Host"] = urllib.parse.urlsplit(token["origin"]).netloc
+    return head
 
 
 def ask(base, path, variables, token, origin):
@@ -61,9 +71,14 @@ LEGS = (
 )
 
 SIDES = (
-    ("ref", REF, "/metadata", "/tmp/mc-az-ref-token.json", REF),
-    ("port", PORT, "/metadata", "/tmp/mc-az-tok-3095.json", PORT),
-    ("port-core", PORT, "/graphql", "/tmp/mc-az-tok-3095.json", PORT),
+    ("ref", REF, "/metadata", REF_TOKEN, REF),
+    ("port", PORT, "/metadata", PORT_TOKEN, PORT),
+    ("port-core", PORT, "/graphql", PORT_TOKEN, PORT),
+    # The fourth side is what the nine `|core` CEILING rows were missing: the port's CORE-plane answer had no
+    # same-plane counterpart anywhere in the tracked captures, so the emitter could only report the root-presence
+    # half (`mcp-ai/ref-roots-full.json`: 116 reference query roots, `recordPermissions` not among them) and never
+    # the wording. Queries only, same random UUIDs, so the read-only reference is not written by this side either.
+    ("ref-core", REF, "/graphql", REF_TOKEN, REF),
 )
 
 for label, base, path, key, origin in SIDES:
