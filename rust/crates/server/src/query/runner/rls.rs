@@ -2791,4 +2791,120 @@ mod tests {
         assert!(sql.contains("NOT") && sql.contains("FALSE"), "{sql}");
         assert_eq!(lock.params.len(), 0, "{sql}");
     }
+
+    /// An RLS rule may only narrow the served set. Each arm pins one way the engine could have widened it
+    /// instead: a predicate dropped before it reaches SQL, a rule carrying no predicate read as "no
+    /// restriction", and a predicate naming a field the schema does not have read as "no restriction".
+    #[tokio::test]
+    async fn a_row_level_rule_can_only_narrow_never_widen() {
+        let workspace_id = Uuid::new_v4();
+        let object_id = Uuid::new_v4();
+        let title = field(object_id, "title");
+        let fields = vec![field(object_id, "id"), title.clone()];
+        let mut field_maps = crate::metadata::flat::FlatEntityMaps::default();
+        for item in &fields {
+            field_maps.add(
+                item.id.to_string(),
+                item.clone(),
+                item.id.to_string(),
+                workspace_id.to_string(),
+            );
+        }
+        let pool = sqlx::postgres::PgPoolOptions::new()
+            .connect_lazy("postgres://localhost/nudge")
+            .expect("lazy narrow pin pool");
+        let read_schema = |predicates: Vec<Value>| {
+            let mut permissions = crate::permissions::RoleRecordsPermissions {
+                objects: [(object_id.to_string(), Default::default())]
+                    .into_iter()
+                    .collect(),
+                ..Default::default()
+            };
+            let object_permission = permissions
+                .objects
+                .get_mut(&object_id.to_string())
+                .expect("object permission");
+            object_permission.object_metadata_id = object_id.to_string();
+            object_permission.row_level_records_permissions = Some(vec![rule(predicates)]);
+            RunnerSchema::build_with_permissions(
+                &workspace_id,
+                &[object(workspace_id, object_id, "task", &fields)],
+                &field_maps,
+                &crate::metadata::flat::FlatEntityMaps::default(),
+                permissions,
+                None,
+            )
+            .expect("narrow pin schema")
+        };
+
+        let unmatched = row_access_filter(
+            &pool,
+            &read_schema(vec![json!({
+                "id": Uuid::new_v4().to_string(),
+                "fieldMetadataId": title.id.to_string(),
+                "objectMetadataId": object_id.to_string(),
+                "operand": "IS",
+                "value": "PR-LEG-NO-SUCH-VALUE"
+            })]),
+            "task",
+            ObjectRecordsOperationType::Read,
+            &mut Suffixes::new(),
+        )
+        .await
+        .expect("unmatched predicate access")
+        .expect("unmatched predicate filter");
+        let sql = unmatched.render();
+
+        assert!(sql.contains("\"title\""), "{sql}");
+        assert!(
+            unmatched
+                .params
+                .iter()
+                .any(|(_, value)| value.to_string().contains("PR-LEG-NO-SUCH-VALUE")),
+            "{sql} {:?}",
+            unmatched.params
+        );
+
+        let bare_schema = read_schema(vec![]);
+        let bare = row_access_filter(
+            &pool,
+            &bare_schema,
+            "task",
+            ObjectRecordsOperationType::Read,
+            &mut Suffixes::new(),
+        )
+        .await
+        .expect("bare rule access")
+        .expect("bare rule filter");
+        assert_eq!(bare.render(), "(FALSE)");
+        assert_eq!(bare.params.len(), 0);
+
+        let orphan_schema = read_schema(vec![json!({
+            "id": Uuid::new_v4().to_string(),
+            "fieldMetadataId": Uuid::new_v4().to_string(),
+            "objectMetadataId": object_id.to_string(),
+            "operand": "IS",
+            "value": "whatever"
+        })]);
+        let orphan = row_access_filter(
+            &pool,
+            &orphan_schema,
+            "task",
+            ObjectRecordsOperationType::Read,
+            &mut Suffixes::new(),
+        )
+        .await
+        .expect_err("a predicate on an unknown field must not serve rows");
+        let message = match &orphan {
+            RunnerError::Code { code, message, .. } => {
+                assert_eq!(*code, "RECORD_PERMISSION_QUERY_INVALID");
+                message.clone()
+            }
+            other => panic!("expected a permission code error, got {other:?}"),
+        };
+        assert!(
+            message.contains("Field metadata not found"),
+            "{message}"
+        );
+    }
 }
