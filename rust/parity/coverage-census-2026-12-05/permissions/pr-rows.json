@@ -556,6 +556,213 @@
       "port": "\u2014",
       "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-typerefs.txt",
       "id": "PR-62"
+    },
+    {
+      "key": "live|mutation|createOneRole",
+      "state": "CLOSED",
+      "note": "reference declares mutation `createOneRole`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-63"
+    },
+    {
+      "key": "live|mutation|deleteOneRole",
+      "state": "CLOSED",
+      "note": "reference declares mutation `deleteOneRole`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-64"
+    },
+    {
+      "key": "live|mutation|updateOneRole",
+      "state": "CLOSED",
+      "note": "reference declares mutation `updateOneRole`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-65"
+    },
+    {
+      "key": "live|mutation|updateWorkspaceMemberRole",
+      "state": "CLOSED",
+      "note": "reference declares mutation `updateWorkspaceMemberRole`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-66"
+    },
+    {
+      "key": "live|mutation|updateWorkspaceMemberSettings",
+      "state": "CLOSED",
+      "note": "reference declares mutation `updateWorkspaceMemberSettings`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-67"
+    },
+    {
+      "key": "live|mutation|upsertRowLevelPermissionRules",
+      "state": "CLOSED",
+      "note": "reference declares mutation `upsertRowLevelPermissionRules`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-68"
+    },
+    {
+      "key": "live|mutation|upsertObjectPermissions",
+      "state": "CLOSED",
+      "note": "reference declares mutation `upsertObjectPermissions`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-69"
+    },
+    {
+      "key": "live|mutation|upsertFieldPermissions",
+      "state": "CLOSED",
+      "note": "reference declares mutation `upsertFieldPermissions`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-70"
+    },
+    {
+      "key": "live|mutation|upsertPermissionFlags",
+      "state": "CLOSED",
+      "note": "reference declares mutation `upsertPermissionFlags`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-71"
+    },
+    {
+      "key": "live|mutation|assignRoleToAgent",
+      "state": "CLOSED",
+      "note": "reference declares mutation `assignRoleToAgent`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-72"
+    },
+    {
+      "key": "live|mutation|assignRoleToApiKey",
+      "state": "CLOSED",
+      "note": "reference declares mutation `assignRoleToApiKey`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-73"
+    },
+    {
+      "key": "live|mutation|removeRoleFromAgent",
+      "state": "CLOSED",
+      "note": "reference declares mutation `removeRoleFromAgent`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-74"
+    },
+    {
+      "key": "live|mutation|approveApplicationIframeMediaPermissions",
+      "state": "CLOSED",
+      "note": "reference declares mutation `approveApplicationIframeMediaPermissions`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-75"
+    },
+    {
+      "key": "live|mutation|updateWorkspaceIframeMediaPermissions",
+      "state": "CLOSED",
+      "note": "reference declares mutation `updateWorkspaceIframeMediaPermissions`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-76"
+    },
+    {
+      "key": "live|mutation|completeWorkspaceMemberProfilePictureUpload",
+      "state": "CLOSED",
+      "note": "reference declares mutation `completeWorkspaceMemberProfilePictureUpload`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-77"
+    },
+    {
+      "key": "live|query|getRole",
+      "state": "CLOSED",
+      "note": "reference declares query `getRole`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{queryType{fields{name}}}",
+      "id": "PR-78"
+    },
+    {
+      "key": "live|query|getRoles",
+      "state": "CLOSED",
+      "note": "reference declares query `getRoles`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{queryType{fields{name}}}",
+      "id": "PR-79"
+    },
+    {
+      "key": "live|query|getPermissionFlags",
+      "state": "CLOSED",
+      "note": "reference declares query `getPermissionFlags`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{queryType{fields{name}}}",
+      "id": "PR-80"
+    },
+    {
+      "key": "live|query|recordPermissions",
+      "state": "CLOSED",
+      "note": "reference declares query `recordPermissions`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{queryType{fields{name}}}",
+      "id": "PR-81"
+    },
+    {
+      "key": "live|query|agentChatChannelRoles",
+      "state": "CLOSED",
+      "note": "reference declares query `agentChatChannelRoles`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{queryType{fields{name}}}",
+      "id": "PR-82"
+    },
+    {
+      "key": "live|query|getApiKeyRoles",
+      "state": "CLOSED",
+      "note": "reference declares query `getApiKeyRoles`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{queryType{fields{name}}}",
+      "id": "PR-83"
+    },
+    {
+      "key": "live|query|workspaceApplicationConnectedMemberCounts",
+      "state": "CLOSED",
+      "note": "reference declares query `workspaceApplicationConnectedMemberCounts`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{queryType{fields{name}}}",
+      "id": "PR-84"
+    },
+    {
+      "key": "live|rls-behaviour",
+      "state": "CEILING",
+      "note": "no row-level-rule BEHAVIOUR leg exists: upsertRowLevelPermissionRules writes, so it needs a seeded workspace, a record census before/after, and a restore",
+      "reference": "measured shapes only",
+      "port": "shapes pinned in tests, behaviour unrun",
+      "anchor": "rust/UI_PARITY.md:10546",
+      "id": "PR-85"
     }
   ]
 }

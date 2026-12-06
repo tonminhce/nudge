@@ -48,7 +48,7 @@ grep -q '^BIN_FRESH=1' "$MEASURE_LOG" || { echo "ABORT: BIN_FRESH is not 1 — a
 # ledger-grammar defect in this batch's own tooling, so it also warns rather than aborting - the published rows
 # simply stay as they were, which is stale but not wrong.
 echo "== row-family legs =="
-grep -E '^(KS|MO|PR)_(LEG_RC|LEG_ABSENT|MOVEMENT|VERDICT|REGRESSION|ROW_NO_LONGER_EMITTED|BLOCK_)' "$MEASURE_LOG" || echo "ROW_FAMILY_STAMPS=0 - the instrument did not run the legs, so this batch has no UI/engine reading"
+grep -E '^(KS|MO|PR)_(LEG_RC|LEG_ABSENT|MOVEMENT|VERDICT|REGRESSION|CEILINGED|ROW_NO_LONGER_EMITTED|BLOCK_)' "$MEASURE_LOG" || echo "ROW_FAMILY_STAMPS=0 - the instrument did not run the legs, so this batch has no UI/engine reading"
 rf_line=$(grep -m1 '^ROW_FAMILY_LEGS=' "$MEASURE_LOG" || true)
 rf_reg=$(printf '%s' "$rf_line" | sed -nE 's/.*ROW_FAMILY_REGRESSION=([0-9]+).*/\1/p')
 rf_unj=$(printf '%s' "$rf_line" | sed -nE 's/.*ROW_FAMILY_UNJUDGED=([0-9]+).*/\1/p')
@@ -66,7 +66,28 @@ done
 grep -E '^(KS|MO|PR)_BLOCK_(UNMARKED|EMPTY|LEDGER_MISSING)=1' "$MEASURE_LOG" && \
   echo "WARN: a row-family region was not written (marker pair or empty emitter output) - the published rows for that family are a paste, not a measurement"
 rf_unwritten=$(grep -cE '^(KS|MO|PR)_BLOCK_(UNMARKED|EMPTY|LEDGER_MISSING)=1' "$MEASURE_LOG")
-echo "ROW_FAMILY_VERDICT=regression=${rf_reg:-unread} unjudged=${rf_unj:-unread} unwritten_regions=$rf_unwritten"
+# closed_to_ceiling: rows the published ledger scores CLOSED that this run could not ASK (no booted port, capture
+# absent). Not a code verdict - but a batch where the number is large published a ledger that quietly lost readings.
+# Measured before the deferral existed: an offline-only PR pass rewrote 22 live-resolved CLOSED rows to CEILING with
+# every pre-existing movement term still reading 0, because the row COUNT never changed.
+rf_ceilinged=$(grep -hE '^(KS|MO|PR)_MOVEMENT ' "$MEASURE_LOG" | sed -nE 's/.*closed_to_ceiling=([0-9]+).*/\1/p' | awk '{s += $1} END {print s + 0}')
+# The PR root surface is only resolvable inside the seeded window, so a measure whose live pass never ran leaves the
+# region at its last reading - stale-but-honest, and it has to be named rather than looked like a clean leg.
+# Keyed on PR_LIVE_LEG_RC rather than on ROW_FAMILY_LIVE_REGRESSION: the no-port early exit also prints
+# `ROW_FAMILY_LIVE_REGRESSION=0`, so grepping that stamp alone reads a skipped pass as a clean one (measured on the
+# offline case log: the absence WARN never fired).
+if grep -q '^PR_LIVE_LEG_RC=' "$MEASURE_LOG"; then
+  rf_live=$(grep -m1 '^ROW_FAMILY_LIVE_REGRESSION=' "$MEASURE_LOG" | sed -nE 's/.*=([0-9]+).*/\1/p')
+  if [ "${rf_live:-unread}" != "0" ]; then
+    echo "ABORT: ROW_FAMILY_LIVE_REGRESSION=${rf_live:-unread} - a CLOSED root-surface row reads open on the live port. Publishing nothing."
+    exit 1
+  fi
+else
+  rf_live=absent
+  echo "WARN: PR_LIVE_LEG_RC is absent - the in-window root-surface pass did not run, so the PR region is the last live reading, not this batch's"
+fi
+[ "${rf_ceilinged:-0}" = 0 ] || echo "WARN: closed_to_ceiling=$rf_ceilinged across the three legs - that many CLOSED rows lost their READING this run (no port/capture), which is an environment miss, not a parity regression"
+echo "ROW_FAMILY_VERDICT=regression=${rf_reg:-unread} live_regression=${rf_live:-unread} unjudged=${rf_unj:-unread} unwritten_regions=$rf_unwritten closed_to_ceiling=${rf_ceilinged:-unread}"
 
 mkdir -p "rust/parity/batch-$LOWER"
 cp "$MEASURE_LOG" "rust/parity/batch-$LOWER/measure-ledger-$LOWER.log"

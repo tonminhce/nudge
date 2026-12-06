@@ -21,7 +21,11 @@ The contract here separates the two axes:
 
 Printed line (so the batch log carries the evidence, not just the rc):
 
-  <PREFIX>_MOVEMENT closed_to_open=N open_to_closed=M untracked_new=K tracked_absent=J
+  <PREFIX>_MOVEMENT closed_to_open=N open_to_closed=M untracked_new=K tracked_absent=J closed_to_ceiling=C
+
+`closed_to_ceiling` never changes the rc (a CEILING is not an OPEN), but it is printed with one
+`<PREFIX>_CEILINGED <id>` line per row: a leg that could not ask its question must not look like a clean
+measurement of the same rows.
 
 `--check` is deliberately absent from every rule above: it only stops the id map from being written.
 """
@@ -69,6 +73,9 @@ def exit_code(rows, prefix, ledger_path, stream, owned=None, strict_improvement=
         print(f"{prefix}_REGRESSION {i}: ledger CLOSED -> measured {measured[i]}", file=stream)
     for i in detail["tracked_absent"]:
         print(f"{prefix}_ROW_NO_LONGER_EMITTED {i}: ledger {tracked[i]} -> not produced", file=stream)
+    for i in detail["closed_to_ceiling"]:
+        print(f"{prefix}_CEILINGED {i}: ledger CLOSED -> measured CEILING - this run could not ask the "
+              f"question, which is a lost reading, not a regression", file=stream)
     return rc
 
 
@@ -83,8 +90,14 @@ def verdict(tracked, measured, prefix, strict_improvement=False):
                           if is_open(s) and measured.get(i) == "CLOSED")
     new = sorted(set(measured) - set(tracked))
     absent = sorted(set(tracked) - set(measured))
+    # A CLOSED row the same measurement now reads CEILING lost its READING, not its parity: the leg could not
+    # ask the question (no booted port, capture absent). Not a code verdict, but invisible unless it is named -
+    # measured: an offline-only PR pass rewrote 22 live-resolved CLOSED rows to CEILING with every existing term
+    # still reading 0, so the ledger quietly downgraded while the batch reported a clean leg.
+    ceilinged = sorted(i for i, s in measured.items()
+                       if tracked.get(i) == "CLOSED" and s == "CEILING")
     line = (f"{prefix}_MOVEMENT closed_to_open={len(regressions)} open_to_closed={len(improvements)} "
-            f"untracked_new={len(new)} tracked_absent={len(absent)}")
+            f"untracked_new={len(new)} tracked_absent={len(absent)} closed_to_ceiling={len(ceilinged)}")
     if regressions:
         rc = 1
     elif improvements and strict_improvement:
@@ -92,4 +105,5 @@ def verdict(tracked, measured, prefix, strict_improvement=False):
     else:
         rc = 0
     return rc, line, {"closed_to_open": regressions, "open_to_closed": improvements,
-                      "untracked_new": new, "tracked_absent": absent}
+                      "untracked_new": new, "tracked_absent": absent,
+                      "closed_to_ceiling": ceilinged}

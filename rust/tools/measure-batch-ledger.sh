@@ -74,38 +74,14 @@ case "$ROW_LEDGER" in
   *) ROW_LEDGER_PATH=$WORKTREE/$ROW_LEDGER ;;
 esac
 ROW_WRITE=${ROW_FAMILIES_WRITE:-1}
-regression_legs=0
-unjudged_legs=0
-for spec in "KS:hotkeys:emit-hotkey-rows.py" "MO:motion:emit-motion-rows.py" "PR:permissions:emit-permission-rows.py"; do
-  fam=${spec%%:*}                      # the ledger id prefix and the marker slug owner: KS, MO, PR
-  rest=${spec#*:}
-  dir=${rest%%:*}                      # the tier directory: hotkeys, motion, permissions
-  script=${rest#*:}
-  slug=$(printf '%s' "$fam" | tr 'A-Z' 'a-z')
-  [ -r "$WORKTREE/$ROW_DIR/$dir/$script" ] || { say "${fam}_LEG_ABSENT=$ROW_DIR/$dir/$script"; unjudged_legs=$((unjudged_legs + 1)); continue; }
-  rows_out=$(mktemp)
-  leg_err=$(mktemp)
-  # ROW_FAMILY_LEDGER is an author knob, and it redirects BOTH halves - the judgement the emitter makes and
-  # the region the rows are written into - so a scratch copy can exercise the failure branches without a batch
-  # ever having to lie about which ledger it measured.
-  if [ -n "${ROW_FAMILY_LEDGER:-}" ]; then
-    ( cd "$WORKTREE" && python3 "$ROW_DIR/$dir/$script" --json "$ROW_DIR/$dir/$slug-rows.json" \
-        --ledger "$ROW_LEDGER_PATH" ) >"$rows_out" 2>"$leg_err"
-  else
-    ( cd "$WORKTREE" && python3 "$ROW_DIR/$dir/$script" --json "$ROW_DIR/$dir/$slug-rows.json" ) \
-      >"$rows_out" 2>"$leg_err"
-  fi
-  leg_rc=$?
-  grep -hE "^${fam}_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED)" "$rows_out" "$leg_err" >>"$LOG"
-  say "${fam}_LEG_RC=$leg_rc"
-  case "$leg_rc" in
-    0) : ;;
-    1) regression_legs=$((regression_legs + 1)); say "${fam}_VERDICT=a row the published ledger scores CLOSED reads open in this measurement" ;;
-    2) unjudged_legs=$((unjudged_legs + 1)); say "${fam}_VERDICT=could not judge (environment event, not a code verdict)" ;;
-    *) unjudged_legs=$((unjudged_legs + 1)); say "${fam}_VERDICT=unexpected rc, treated as not-judged" ;;
-  esac
-  if [ "$ROW_WRITE" = 1 ]; then
-    python3 - "$fam" "$slug" "$ROW_LEDGER_PATH" "$rows_out" <<'PY' >>"$LOG" 2>&1
+
+# write_region <FAM> <slug> <rows_file> - replace the family's marker-delimited region in the ledger source
+# with the rows this run printed. Refused unless the file holds exactly one whole-line pair for that family
+# (batch rule 3) and the emitter actually produced rows, so a crashed or renamed emitter cannot delete the
+# family's published rows.
+write_region() {
+  fam=$1; slug=$2; rows_file=$3
+  python3 - "$fam" "$slug" "$ROW_LEDGER_PATH" "$rows_file" <<'PY' >>"$LOG" 2>&1
 import os
 import re
 import sys
@@ -135,7 +111,7 @@ if not rows:
     print("%s_BLOCK_EMPTY=1 the emitter printed no | %s- rows, so the region is left untouched" % (fam, fam))
     sys.exit(0)
 i = text.index(BEGIN)
-j = text.index(END) + len(END)
+j = text.index(END, i) + len(END)
 current = text[i:j].splitlines()[1:-1]
 if current == rows:
     print("%s_BLOCK_UNCHANGED=1 rows=%d" % (fam, len(rows)))
@@ -144,9 +120,49 @@ new = BEGIN + "\n" + "\n".join(rows) + "\n" + END
 open(ledger, "w", encoding="utf8").write(text[:i].rstrip("\n") + "\n" + new + "\n" + text[j:].lstrip("\n"))
 print("%s_BLOCK_WRITTEN=1 rows_before=%d rows_now=%d" % (fam, len(current), len(rows)))
 PY
-    say "${fam}_BLOCK_STEP_RC=$?"
+  say "${fam}_BLOCK_STEP_RC=$?"
+}
+
+regression_legs=0
+unjudged_legs=0
+live_regressions=0   # the in-window PR --live pass, counted apart from the pre-build legs
+for spec in "KS:hotkeys:emit-hotkey-rows.py" "MO:motion:emit-motion-rows.py" "PR:permissions:emit-permission-rows.py"; do
+  fam=${spec%%:*}                      # the ledger id prefix and the marker slug owner: KS, MO, PR
+  rest=${spec#*:}
+  dir=${rest%%:*}                      # the tier directory: hotkeys, motion, permissions
+  script=${rest#*:}
+  slug=$(printf '%s' "$fam" | tr 'A-Z' 'a-z')
+  [ -r "$WORKTREE/$ROW_DIR/$dir/$script" ] || { say "${fam}_LEG_ABSENT=$ROW_DIR/$dir/$script"; unjudged_legs=$((unjudged_legs + 1)); continue; }
+  rows_out=$(mktemp)
+  leg_err=$(mktemp)
+  # ROW_FAMILY_LEDGER is an author knob, and it redirects BOTH halves - the judgement the emitter makes and
+  # the region the rows are written into - so a scratch copy can exercise the failure branches without a batch
+  # ever having to lie about which ledger it measured.
+  if [ -n "${ROW_FAMILY_LEDGER:-}" ]; then
+    ( cd "$WORKTREE" && python3 "$ROW_DIR/$dir/$script" --json "$ROW_DIR/$dir/$slug-rows.json" \
+        --ledger "$ROW_LEDGER_PATH" ) >"$rows_out" 2>"$leg_err"
   else
+    ( cd "$WORKTREE" && python3 "$ROW_DIR/$dir/$script" --json "$ROW_DIR/$dir/$slug-rows.json" ) \
+      >"$rows_out" 2>"$leg_err"
+  fi
+  leg_rc=$?
+  grep -hE "^${fam}_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED)" "$rows_out" "$leg_err" >>"$LOG"
+  say "${fam}_LEG_RC=$leg_rc"
+  case "$leg_rc" in
+    0) : ;;
+    1) regression_legs=$((regression_legs + 1)); say "${fam}_VERDICT=a row the published ledger scores CLOSED reads open in this measurement" ;;
+    2) unjudged_legs=$((unjudged_legs + 1)); say "${fam}_VERDICT=could not judge (environment event, not a code verdict)" ;;
+    *) unjudged_legs=$((unjudged_legs + 1)); say "${fam}_VERDICT=unexpected rc, treated as not-judged" ;;
+  esac
+  if [ "$ROW_WRITE" != 1 ]; then
     say "${fam}_BLOCK_WRITE_SKIPPED=1 ROW_FAMILIES_WRITE=$ROW_WRITE"
+  elif [ "$fam" = PR ]; then
+    # PR is written by the --live pass below, never here. Measured: this leg, run without a booted port,
+    # printed PR_BLOCK_WRITTEN rows_before=84 rows_now=84 while turning 22 live-resolved CLOSED rows back into
+    # CEILING - the same row count, so every existing movement term read 0 and the ledger downgraded silently.
+    say "PR_BLOCK_WRITE_DEFERRED=1 the region belongs to the in-window --live pass; this leg only judges"
+  else
+    write_region "$fam" "$slug" "$rows_out"
   fi
   rm -f "$rows_out" "$leg_err"
 done
@@ -155,6 +171,7 @@ say "ROW_FAMILY_LEDGER=$ROW_LEDGER_PATH"
 
 if [ "${ROW_FAMILIES_ONLY:-0}" = 1 ]; then
   say "ROW_FAMILIES_ONLY=1 - no build, no seed, no measure: the three legs above need no binary, port or database"
+  say "ROW_FAMILY_LIVE_REGRESSION=0 PR_LIVE_PASS=skipped (ROW_FAMILIES_ONLY has no booted port)"
   say "END=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   exit 0
 fi
@@ -357,6 +374,38 @@ if [ -n "$PSQL" ]; then
   say "PROBE_IDENTITY_ROLES=$PROBE_ROLE_STATE"
 fi
 
+
+# The PR tier's live legs (the role/permission ROOT SURFACE: 15 reference mutations + 7 queries) need a booted
+# port with a valid token, and this seeded instance is the only port this instrument owns. The port answers
+# __schema only for a signed request - measured on a stale token it returns `GraphQL introspection has been
+# disabled...` unsigned and `Token has expired.` signed, and the emitter turns either reading into CEILING rows
+# naming the reason rather than into OPEN rows, so an environment miss can never look like a divergence. The
+# emitted key set is constant, so this pass changes states and never the size of the region.
+if [ "${PR_LIVE_PASS:-1}" = 1 ]; then
+  live_out=$(mktemp)
+  live_err=$(mktemp)
+  ( cd "$WORKTREE" && NUDGE_PORT_ORIGIN="http://127.0.0.1:$SEED_PORT" \
+      NUDGE_PORT_TOKEN_FILE="${NUDGE_PORT_TOKEN_FILE:-/tmp/nudge-token-mine.json}" \
+      python3 "$ROW_DIR/permissions/emit-permission-rows.py" --live \
+      --json "$ROW_DIR/permissions/pr-rows.json" --ledger "$ROW_LEDGER_PATH" ) >"$live_out" 2>"$live_err"
+  live_rc=$?
+  grep -hE '^PR_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED|LIVE)' "$live_out" "$live_err" >>"$LOG"
+  say "PR_LIVE_LEG_RC=$live_rc"
+  case "$live_rc" in
+    0) : ;;
+    1) live_regressions=$((live_regressions + 1)); say "PR_LIVE_VERDICT=a CLOSED root-surface row reads open on the live port" ;;
+    2) say "PR_LIVE_VERDICT=refused (a canonical leg is live) or not judgeable - the offline rows stand, and this batch has no root-surface reading" ;;
+    *) say "PR_LIVE_VERDICT=unexpected rc, treated as not-judged" ;;
+  esac
+  if [ "$ROW_WRITE" = 1 ] && [ "$live_rc" != 2 ]; then
+    write_region PR pr "$live_out"
+  else
+    say "PR_REGION_UNREFRESHED=1 rc=$live_rc ROW_FAMILIES_WRITE=$ROW_WRITE - the published PR rows are the"
+    say "PR_REGION_UNREFRESHED_NOTE=last live reading, not this run's; the root surface is unmeasured in this batch"
+  fi
+  rm -f "$live_out" "$live_err"
+  say "ROW_FAMILY_LIVE_REGRESSION=$live_regressions"
+fi
 kill "$SEED_PID" 2>/dev/null || true
 wait "$SEED_PID" 2>/dev/null || true
 SEED_STOPPED_RC=$?

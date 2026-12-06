@@ -259,7 +259,9 @@ def main():
             print(f"PR_LIVE=REFUSED harness={harness or 'none'} gate={gate or 'none'} - a canonical leg is "
                   f"live and this leg needs nudge_ui_parity; the offline rows above still stand.")
             return 2
-        rows.extend(live_legs())
+    # Emitted on EVERY run, live or not: the key set is constant, so the region does not change size when the
+    # batch gains or loses a booted port. `--live` only decides whether the answers are real or CEILING.
+    rows.extend(live_legs(live))
 
     for r in rows:
         if r["key"] not in ids:
@@ -342,55 +344,75 @@ def roots_rows():
     return out
 
 
-def live_legs():
-    """The two legs no tracked capture covers: the port's role/permission root surface, and RLS behaviour.
+def live_legs(asked_live):
+    """The legs no tracked capture covers: the port's role/permission root surface, and RLS behaviour.
 
-    Reads the port origin and token from the environment the harness already exports; never writes to the
+    Reads the port origin and token from the environment the batch already exports; never writes to the
     reference. The RLS leg is intentionally NOT automated here - upsertRowLevelPermissionRules persists
     rows, so it needs its own seeded workspace plus a before/after record census and a restore, which is
     the thing PR-1 says is missing. It is emitted as a CEILING naming exactly that.
+
+    The KEY SET IS CONSTANT: 15 mutations + 7 queries + the RLS ceiling, whether or not a port answered.
+    A row whose answer is unavailable is `CEILING` with the reason, never a missing row. This is deliberate
+    (batch rule 5 - assert a property, not a snapshot): an earlier shape returned the two `live|schema`
+    placeholders when no origin was set and 22 per-name rows when one was, so the region would grow and
+    shrink with the environment and a run without a booted port would read as 20 deleted rows.
     """
-    origin = __import__("os").environ.get("NUDGE_PORT_ORIGIN")
+    origin = __import__("os").environ.get("NUDGE_PORT_ORIGIN") if asked_live else None
     token_file = __import__("os").environ.get("NUDGE_PORT_TOKEN_FILE", "/tmp/nudge-token-mine.json")
+    rls = {"key": "live|rls-behaviour", "state": "CEILING",
+           "note": "no row-level-rule BEHAVIOUR leg exists: upsertRowLevelPermissionRules writes, so "
+                   "it needs a seeded workspace, a record census before/after, and a restore",
+           "reference": "measured shapes only", "port": "shapes pinned in tests, behaviour unrun",
+           "anchor": "rust/UI_PARITY.md:10546"}
+    anchor_ref = "rust/parity/coverage-census-2026-12-05/backend/cc-ref-schema-metadata.json"
+    muts = None
+    qrys = None
+    why = ""
     if not origin:
-        return [{"key": "live|schema", "state": "CEILING",
-                 "note": "--live needs NUDGE_PORT_ORIGIN (a booted port); without it the role surface is "
-                         "unasserted. A source grep of selection.rs is NOT a contract.",
-                 "reference": f"{len(REF_MUTATIONS)} mutations / {len(REF_QUERIES)} queries (tracked "
-                              "backend/cc-ref-schema-metadata.json)", "port": "not queried",
-                 "anchor": "rust/parity/coverage-census-2026-12-05/backend/cc-ref-schema-metadata.json"},
-                {"key": "live|rls-behaviour", "state": "CEILING",
-                 "note": "no row-level-rule BEHAVIOUR leg exists: upsertRowLevelPermissionRules writes, so "
-                         "it needs a seeded workspace, a record census before/after, and a restore",
-                 "reference": "measured shapes only", "port": "shapes pinned in tests, behaviour unrun",
-                 "anchor": "rust/UI_PARITY.md:10546"}]
-    tok = json.load(open(token_file, encoding="utf8")).get("token")
-    body = json.dumps({"query": "query{__schema{mutationType{fields{name}} queryType{fields{name}}}}"})
-    req = urllib.request.Request(f"{origin}/metadata", data=body.encode(),
-                                 headers={"content-type": "application/json",
-                                          "authorization": f"Bearer {tok}"})
-    try:
-        doc = json.loads(urllib.request.urlopen(req, timeout=30).read())
-    except Exception as e:  # noqa: BLE001
-        return [{"key": "live|schema", "state": "CEILING", "note": f"live __schema failed: {e!r}",
-                 "reference": "tracked", "port": "unqueried", "anchor": origin}]
-    muts = {f["name"] for f in ((doc.get("data") or {}).get("__schema", {}).get("mutationType") or {}).get("fields", [])}
-    qrys = {f["name"] for f in ((doc.get("data") or {}).get("__schema", {}).get("queryType") or {}).get("fields", [])}
+        why = ("--live was not passed, so the root surface was not queried" if not asked_live else
+               "NUDGE_PORT_ORIGIN unset - no port booted for this run, and a source grep of selection.rs "
+               "is not a contract")
+    else:
+        try:
+            tok = json.load(open(token_file, encoding="utf8")).get("token")
+            body = json.dumps({"query": "query{__schema{mutationType{fields{name}} queryType{fields{name}}}}"})
+            req = urllib.request.Request(f"{origin}/metadata", data=body.encode(),
+                                         headers={"content-type": "application/json",
+                                                  "authorization": f"Bearer {tok}"})
+            doc = json.loads(urllib.request.urlopen(req, timeout=30).read())
+            muts = {f["name"] for f in ((doc.get("data") or {}).get("__schema", {})
+                                        .get("mutationType") or {}).get("fields", [])}
+            qrys = {f["name"] for f in ((doc.get("data") or {}).get("__schema", {})
+                                        .get("queryType") or {}).get("fields", [])}
+            if not muts and not qrys:
+                why = (f"{origin}/metadata answered but named no root fields - a dead token or an "
+                       "unauthenticated /metadata is not an absence of the surface")
+                muts = None
+                qrys = None
+        except Exception as e:  # noqa: BLE001
+            why = f"live __schema failed: {e!r}"
+    print(f"PR_LIVE origin={origin or 'none'} answered={'yes' if muts is not None else 'no'}"
+          f" mutation_fields={len(muts) if muts is not None else '-'}"
+          f" query_fields={len(qrys) if qrys is not None else '-'} reason={why or 'ok'}", file=sys.stderr)
+    answered = muts is not None
     out = []
-    for name in REF_MUTATIONS:
-        out.append({"key": f"live|mutation|{name}",
-                    "state": "CLOSED" if name in muts else "OPEN",
-                    "note": f"reference declares mutation `{name}`; port __schema "
-                            f"{'serves it' if name in muts else 'does not declare it'}",
-                    "reference": "declared", "port": "declared" if name in muts else "absent",
-                    "anchor": "live __schema{mutationType{fields{name}}}"})
-    for name in REF_QUERIES:
-        out.append({"key": f"live|query|{name}",
-                    "state": "CLOSED" if name in qrys else "OPEN",
-                    "note": f"reference declares query `{name}`; port __schema "
-                            f"{'serves it' if name in qrys else 'does not declare it'}",
-                    "reference": "declared", "port": "declared" if name in qrys else "absent",
-                    "anchor": "live __schema{queryType{fields{name}}}"})
+    for kind, names, got in (("mutation", REF_MUTATIONS, muts), ("query", REF_QUERIES, qrys)):
+        for name in names:
+            if not answered:
+                out.append({"key": f"live|{kind}|{name}", "state": "CEILING",
+                            "note": f"reference declares {kind} `{name}`; the port's answer is unasserted this "
+                                    f"run ({why}). A source grep of selection.rs is not a contract.",
+                            "reference": "declared", "port": "not queried", "anchor": anchor_ref})
+                continue
+            has = name in got
+            out.append({"key": f"live|{kind}|{name}",
+                        "state": "CLOSED" if has else "OPEN",
+                        "note": f"reference declares {kind} `{name}`; port __schema "
+                                f"{'serves it' if has else 'does not declare it'}",
+                        "reference": "declared", "port": "declared" if has else "absent",
+                        "anchor": "live __schema{%sType{fields{name}}}" % kind})
+    out.append(rls)
     return out
 
 

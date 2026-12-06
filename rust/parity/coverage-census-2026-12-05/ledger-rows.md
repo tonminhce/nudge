@@ -948,8 +948,8 @@ ROW_FAMILY_REGRESSION=<n> ROW_FAMILY_UNJUDGED=<m>` are the summary stamps: a `1`
 that family and the emitter actually printed rows - rule 3, and a guard against a silently renamed id prefix
 deleting every published row for the family. Measured on this tree with the tracked ledger:
 `KS_LEG_RC=0 KS_BLOCK_UNCHANGED=1 rows=30`, `MO_LEG_RC=0 MO_BLOCK_UNCHANGED=1 rows=13`,
-`PR_LEG_RC=0 PR_BLOCK_UNCHANGED=1 rows=61`, `ROW_FAMILY_REGRESSION=0 ROW_FAMILY_UNJUDGED=0` - the emitters
-reproduce the published rows byte-for-byte, so the wiring adds no open rows; it only makes drift visible. Those
+`PR_BLOCK_WRITE_DEFERRED=1`, `ROW_FAMILY_REGRESSION=0 ROW_FAMILY_UNJUDGED=0` - the emitters reproduce the
+published KS/MO rows byte-for-byte, so the wiring adds no open rows; it only makes drift visible. Those
 three regions between the `census-ks-rows` / `census-mo-rows` / `census-pr-rows` markers are now
 instrument-owned: hand-edits inside them are overwritten by the next batch run, so prose goes outside. Those
 markers deliberately omit the word `GENERATED`: `fold.sh` splices this whole file into the
@@ -958,6 +958,32 @@ first `END GENERATED` line it meets. Measured with the word present - the publis
 `lines=893 STATE_ROWS=50` and counted `census-ks-rows`/`census-mo-rows`/`census-pr-rows` as sibling blocks, so
 the fold looked like it had deleted 104 rows. With the plain `<!-- BEGIN census-ks-rows -->` form the block
 reads whole and the nested comments are inert.
+
+**PR is written by its own pass inside the seeded window, never by the pre-build leg.** That leg reads captures only,
+so it scores the 22 role/permission root-surface rows `CEILING`; the in-window pass boots the port and asks
+`__schema{mutationType{fields{name}}}` plus the query twin for real, then rewrites those rows `CLOSED` -
+`PR_LIVE origin=http://127.0.0.1:3080 answered=yes mutation_fields=299 query_fields=162 reason=ok`,
+`PR_TALLY rows=84 CLOSED=58 OPEN=6 OPEN-PLANE=10 CEILING=10 live=1`, `PR_BLOCK_WRITTEN=1`. Before the deferral the
+pre-build leg overwrote that region right after: measured `PR_BLOCK_WRITTEN=1 rows_before=84 rows_now=84` while the
+resolved-answer phrasing went from 22 to 0 - the same row count, so every movement term that then existed read `0`
+and the ledger downgraded silently. Two changes make that class visible rather than merely forbidden: the leg now
+stamps `PR_BLOCK_WRITE_DEFERRED=1` (and `PR_REGION_UNREFRESHED=1` when the live pass is refused), and the shared
+contract gained a `closed_to_ceiling=<n>` term with one `<FAM>_CEILINGED <id>` line per row - it reads `21` for an
+offline PR pass and `0` for the live one. A CEILING is still not a regression, so `publish.sh` warns on it instead of
+aborting, and aborts on `ROW_FAMILY_LIVE_REGRESSION=1`.
+
+**Each branch is reproduced, not asserted.** The proof driver runs the wiring against scratch copies of this file:
+(A) a `KS-2` flipped to `CLOSED` in the copy gives `KS_MOVEMENT closed_to_open=1`, `KS_REGRESSION KS-2`, `KS_LEG_RC=1`,
+and the write puts the row back as `OPEN`; (B) deleting the whole-line `BEGIN` marker gives
+`KS_BLOCK_UNMARKED=1 pairs=0/1 rows_not_written=30` with the copy byte-identical; (C) deleting the published `KS-31`
+row gives `untracked_new=1` and `KS_BLOCK_WRITTEN=1 rows_before=29 rows_now=30`; (D) pointing `ROW_DIR` at a
+nonexistent tier gives three `<FAM>_LEG_ABSENT` lines and `ROW_FAMILY_UNJUDGED=3`; (E) marking a live-resolved `PR-63`
+row `OPEN` in the copy leaves that file byte-identical after an offline run with `PR_BLOCK_WRITE_DEFERRED=1` stamped
+while `KS_BLOCK_UNCHANGED`/`MO_BLOCK_UNCHANGED` still fire - the deferral is PR-only. Two of the proofs needed fixing
+before they proved anything: B first asserted on the pre-rename `BEGIN GENERATED` text, so it mutated nothing and its
+"copy unchanged" line was vacuous (this file also quotes the marker form in prose, so the count has to be whole-line,
+like `write_region` does), and the publish-gate test keyed the live-pass-absence check on `ROW_FAMILY_LIVE_REGRESSION`,
+which the no-port early exit also prints - so a skipped pass read as a clean one; it now keys on `PR_LIVE_LEG_RC`.
 
 ---
 
@@ -1075,8 +1101,30 @@ port and REFUSES to run while a canonical leg is live (`PR_LIVE=REFUSED`), becau
 | PR-60 | CLOSED | `workspaceApplicationConnectedMemberCounts`: declared on the SAME plane (metadata) by both sides | reference declared on metadata | port declared on metadata | rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port) |
 | PR-61 | CEILING | legs-record-permissions-dto.txt: 4 reference DTO/typeref shapes declared (RecordPermissionsObjectDTO absent on the reference), reference-only capture - the same __type legs have never been taken on the port, so nothing here scores parity yet | reference RecordPermissionsResult, RecordPermissionsDTO, RecordPermissionsObjectDTO, RecordTargetInput | port — | rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-dto.txt |
 | PR-62 | CEILING | legs-record-permissions-typerefs.txt: 3 reference DTO/typeref shapes declared, reference-only capture - the same __type legs have never been taken on the port, so nothing here scores parity yet | reference RecordPermissionsResult, RecordPermissionsDTO, RecordTargetInput | port — | rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-typerefs.txt |
+| PR-63 | CLOSED | reference declares mutation `createOneRole`; port __schema serves it | reference declared | port declared | live __schema{mutationType{fields{name}}} |
+| PR-64 | CLOSED | reference declares mutation `deleteOneRole`; port __schema serves it | reference declared | port declared | live __schema{mutationType{fields{name}}} |
+| PR-65 | CLOSED | reference declares mutation `updateOneRole`; port __schema serves it | reference declared | port declared | live __schema{mutationType{fields{name}}} |
+| PR-66 | CLOSED | reference declares mutation `updateWorkspaceMemberRole`; port __schema serves it | reference declared | port declared | live __schema{mutationType{fields{name}}} |
+| PR-67 | CLOSED | reference declares mutation `updateWorkspaceMemberSettings`; port __schema serves it | reference declared | port declared | live __schema{mutationType{fields{name}}} |
+| PR-68 | CLOSED | reference declares mutation `upsertRowLevelPermissionRules`; port __schema serves it | reference declared | port declared | live __schema{mutationType{fields{name}}} |
+| PR-69 | CLOSED | reference declares mutation `upsertObjectPermissions`; port __schema serves it | reference declared | port declared | live __schema{mutationType{fields{name}}} |
+| PR-70 | CLOSED | reference declares mutation `upsertFieldPermissions`; port __schema serves it | reference declared | port declared | live __schema{mutationType{fields{name}}} |
+| PR-71 | CLOSED | reference declares mutation `upsertPermissionFlags`; port __schema serves it | reference declared | port declared | live __schema{mutationType{fields{name}}} |
+| PR-72 | CLOSED | reference declares mutation `assignRoleToAgent`; port __schema serves it | reference declared | port declared | live __schema{mutationType{fields{name}}} |
+| PR-73 | CLOSED | reference declares mutation `assignRoleToApiKey`; port __schema serves it | reference declared | port declared | live __schema{mutationType{fields{name}}} |
+| PR-74 | CLOSED | reference declares mutation `removeRoleFromAgent`; port __schema serves it | reference declared | port declared | live __schema{mutationType{fields{name}}} |
+| PR-75 | CLOSED | reference declares mutation `approveApplicationIframeMediaPermissions`; port __schema serves it | reference declared | port declared | live __schema{mutationType{fields{name}}} |
+| PR-76 | CLOSED | reference declares mutation `updateWorkspaceIframeMediaPermissions`; port __schema serves it | reference declared | port declared | live __schema{mutationType{fields{name}}} |
+| PR-77 | CLOSED | reference declares mutation `completeWorkspaceMemberProfilePictureUpload`; port __schema serves it | reference declared | port declared | live __schema{mutationType{fields{name}}} |
+| PR-78 | CLOSED | reference declares query `getRole`; port __schema serves it | reference declared | port declared | live __schema{queryType{fields{name}}} |
+| PR-79 | CLOSED | reference declares query `getRoles`; port __schema serves it | reference declared | port declared | live __schema{queryType{fields{name}}} |
+| PR-80 | CLOSED | reference declares query `getPermissionFlags`; port __schema serves it | reference declared | port declared | live __schema{queryType{fields{name}}} |
+| PR-81 | CLOSED | reference declares query `recordPermissions`; port __schema serves it | reference declared | port declared | live __schema{queryType{fields{name}}} |
+| PR-82 | CLOSED | reference declares query `agentChatChannelRoles`; port __schema serves it | reference declared | port declared | live __schema{queryType{fields{name}}} |
+| PR-83 | CLOSED | reference declares query `getApiKeyRoles`; port __schema serves it | reference declared | port declared | live __schema{queryType{fields{name}}} |
+| PR-84 | CLOSED | reference declares query `workspaceApplicationConnectedMemberCounts`; port __schema serves it | reference declared | port declared | live __schema{queryType{fields{name}}} |
+| PR-85 | CEILING | no row-level-rule BEHAVIOUR leg exists: upsertRowLevelPermissionRules writes, so it needs a seeded workspace, a record census before/after, and a restore | reference measured shapes only | port shapes pinned in tests, behaviour unrun | rust/UI_PARITY.md:10546 |
 <!-- END census-pr-rows -->
-
 PR_TALLY rows=61 CLOSED=36 OPEN=6 OPEN-PLANE=10 CEILING=9 leg_files=6 live=0
 PR_IDS new=0 persisted=False path=rust/parity/coverage-census-2026-12-05/permissions/permission-row-ids.json
 
