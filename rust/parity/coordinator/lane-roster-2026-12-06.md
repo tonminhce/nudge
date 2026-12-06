@@ -31,3 +31,28 @@ inherited uncommitted work is read and kept.
 Two standing rules for every lane in this wave:
 - DO NOT edit `rust/crates/server/src/query/entry/selection.rs` — the meta-converge lane owns it.
 - DO NOT edit `rust/UI_PARITY.md` — the coordinator owns it and splices the generated blocks.
+
+### The session ids of the lanes in this wave
+
+A lane that dies must be REPLACED, not revived: create a new session on the SAME worktree and branch,
+tell it to read the inherited work and NOT to `git reset --hard`, and give it the brief it was
+briefed with. The first session for the PR block (`e12a15e0-5055-5165-ae8b-3a3ad8a4c841`) is gone: it
+sat on a permission prompt with two queued messages and never ran again, so it was replaced.
+
+| block | session id |
+| --- | --- |
+| motion (MO) | `0a3a2f1d-7132-531e-a6ad-c5b8564d1d4e` |
+| row-level permission (PR) | `8dc3da27-b8e4-5eec-aacd-68301bc314a2` (replaces the dead `e12a15e0-…`) |
+| workflow (WF) | `a9c1c2c4-6412-5209-a62e-c09d1251ac9e` |
+| DTO fields (DT) | `792a0d5b-84c0-5e62-a591-02213e350c2f` |
+| REST surface (route-extra) | `14344600-750e-50cc-a557-36e39f5e1709` |
+| census (CC / UI / FO) | `aa0c35f8-046b-53f3-a7c6-d018b8169fc1` |
+| front-ui (KS hotkeys, UI rows) | `d92b12a3-15df-5e78-a894-3fad131c6c6e` |
+| meta-converge (CC-30 / CC-31) | `9162a9af-e1bd-5528-abb8-df5b61a2a8ff` |
+| coordinator (CO) | this conversation |
+
+The coordinator's supervisor is `/tmp/supervisor-v5.sh` (log `/tmp/supervisor-v5.log`). It folds every
+lane tip that is not yet an ancestor of main, re-splices the five ledger blocks from the MERGED tree,
+runs ONE canonical gate, publishes it, and loops. A batch that comes back RED leaves
+`/tmp/needs-gate` behind, so the next cycle gates the tree even when no lane tip arrived — a batch
+that was never gated must not sit unpublished forever.
