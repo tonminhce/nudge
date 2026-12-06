@@ -109,11 +109,14 @@ use crate::record_filters::build_record_filter;
 use crate::record_filters::combine_filters;
 use crate::record_filters::FilterOperator;
 use crate::record_filters::FilterRule;
+use crate::record_merge::merge_gate_message;
 use crate::record_merge::next_merge_refresh_revision;
 use crate::record_merge::object_allows_merge;
 use crate::record_merge::object_for_route;
 use crate::record_merge::refresh_selection_permissions;
 use crate::record_merge::selection_allows_merge;
+use crate::record_merge::selection_merge_gate;
+use crate::record_merge::MergeGate;
 use crate::record_merge::RecordMergeDialog;
 use crate::record_merge::MAX_MERGE_RECORDS;
 use crate::record_order::get_order_by_field_for_object;
@@ -3526,20 +3529,21 @@ pub fn RecordIndexPage() -> impl IntoView {
                 &selected_records.get(),
             )
     });
-    let selection_access_denied_access = access.clone();
-    let selection_access_denied = Memo::new(move |_| {
+    let selection_gate_access = access.clone();
+    let selection_merge_gate_signal = Memo::new(move |_| {
         let selected = selected_records.get();
         let Some(object) = merge_object.get() else {
-            return false;
+            return MergeGate::Allowed;
         };
-        !selection_permissions_loading.get()
-            && selected.len() >= 2
-            && object_allows_merge(&selection_access_denied_access.permissions.get(), &object)
-            && !selection_allows_merge(
-                &selection_access_denied_access.permissions.get(),
-                &object,
-                &selected,
-            )
+        // Silent unless the object grant is good and there is a real multi-selection: an object that
+        // does not support merge, or a single row, is the toolbar's concern, not a record-level alert.
+        if selection_permissions_loading.get()
+            || selected.len() < 2
+            || !object_allows_merge(&selection_gate_access.permissions.get(), &object)
+        {
+            return MergeGate::Allowed;
+        }
+        selection_merge_gate(&selection_gate_access.permissions.get(), &object, &selected)
     });
     let all_visible_selected = Memo::new(move |_| {
         records.with(|visible| {
@@ -4921,7 +4925,8 @@ pub fn RecordIndexPage() -> impl IntoView {
                     </div>
                     {move || selection_permissions_loading.get().then(|| view! { <span role="status">"Checking record permissions..."</span> })}
                     {move || selection_permissions_error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
-                    {move || selection_access_denied.get().then(|| view! { <div class="record-error" role="alert">"Every selected record must allow both update and permanent delete to merge."</div> })}
+                    {move || selection_merge_gate_signal.get().is_denied().then(|| view! { <div class="record-error" role="alert">{merge_gate_message(MergeGate::Denied)}</div> })}
+                    {move || selection_merge_gate_signal.get().is_unavailable().then(|| view! { <div class="record-error" role="alert">{merge_gate_message(MergeGate::Unavailable)}</div> })}
                 </div>
             </Show>
             <Show when=move || rename_view_open.get() fallback=|| view! { <span /> }>
