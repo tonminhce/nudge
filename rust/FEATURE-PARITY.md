@@ -7836,3 +7836,27 @@ Ownership notes that were wrong on my side and are corrected here:
   `selection.rs:6318` registration, `service.rs:13977-13981`, `api.rs:951` validation pass) is
   granted to the coverage-census lane: implementing it for real needs a file set no other lane named,
   and the lane has asked for it explicitly.
+
+### Coordinator-side ledger hygiene (2026-12-06 10:45Z)
+
+Three corrections to the ledger's own structure, all found by running the census lane's
+`check-ledger-grammar.py` against the PUBLISHED ledger rather than reading it by eye.
+
+1. **`CO-3` had six columns where its region declares five.** The checker's rule (`region_width`) takes
+   the width the region's own rows agree on, or the header's width when a separator row is present;
+   `coordinator-rows` is a five-column table. A row with a surplus column does not fail loudly - it
+   simply stops being counted, which is the same failure mode as a prose state cell. `CO-3`'s two
+   trailing cells are now merged into its description cell.
+2. **The coordinator's tier rows are renamed `CO-KS-1`, `CO-MO-1`, `CO-PR-1`, `CO-UI-1`.** The census
+   lane's four machine-written families use the ids `KS-1`, `MO-1`, `PR-1` and `FO-1` inside
+   `coverage-census-rows`; two different findings under one id is how a tally double-counts or hides a
+   row. The coordinator's rows are headings in a different region, so they never collided as table rows,
+   but a reader could not tell which `KS-1` was which.
+3. **The fold script spliced the census block from the LANE WORKTREE instead of the merged tree.** The
+   worktree copy can be older than the pushed tip, and it was: the published ledger carried 45 scored
+   rows where the merged tree carries 230. Re-splicing from `rust/parity/coverage-census-2026-12-05/ledger-rows.md`
+   in the merged tree restored the hotkey / motion / permission / app-behaviour families, and the
+   grammar violations fell from 23 to 10.
+
+What the remaining ten are, and who owns them: seven are COLUMN-WIDTH mismatches inside
+`coverage-census-rows` (`CC-18a` 7, `CC-29` 9, `KS-1` 7, `MO-1` 7, `PR-1` 8, `KS-1g` 7, `KS-1h` 6 against a five-column header - the census lane's own files), and three are prose state cells on `CC-11`, `CC-12`, `CC-13` in the front-ui lane's copies of rows the census lane also files.
