@@ -1764,8 +1764,11 @@ records keep their own order inside a group).
 passed. `metadata::api::handlers::tests::the_metadata_record_permissions_root_resolves_each_target_the_reference_groups`
 is db-backed: it returns early when `NUDGE_TEST_DATABASE_URL` is unset, so its `ok` outside a harness is
 NOT a verdict. Grep that name in the batch harness log for the leg lines (grouped order, dedupe, empty
-list, the 100/101 cap, the inline frame, the anonymous frame). Flip legs are recorded in
-`record-permissions-2026-12-06/FLIPS.md`.
+list, the 100/101 cap, the inline frame, the anonymous frame). Flip legs are measured in
+`record-permissions-2026-12-06/FLIPS.md`: the marker and the inline message flips both bite
+(`RC=101`, panics at `selection.rs:19294` and `handlers.rs:11736`), while the dispatch-arm and
+`MAX_TARGETS` flips do not bite on the non-db set — those pins call the helpers directly, so the arm and
+the cap boundary belong to the db leg above.
 
 **Left deliberately open, for the census lane to score.** (1) The strict form rule is scoped to
 `RecordTargetInput`, the one input type captured two-sided; the reference's rule is a scalar rule, so
