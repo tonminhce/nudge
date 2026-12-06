@@ -166,3 +166,7 @@ git ls-remote --heads origin main | cut -c1-8
 echo "local=$(git rev-parse --short HEAD)"
 date -u +%FT%TZ > "/tmp/gate-$LETTER-done"
 echo "wrote /tmp/gate-$LETTER-done"
+
+echo "== reclaim build cache =="
+bash rust/tools/reclaim-build-cache.sh
+echo "RECLAIM_RC=$?"
