@@ -69,9 +69,12 @@ TFA_ACCESS="$(md_token_field accessOrWorkspaceAgnosticToken)"
 check_value "  access token present" "$([ -n "$TFA_ACCESS" ] && echo 1 || echo 0)"
 
 TFA_OTP="$(totp_code_at "$TFA_SECRET" 0)"
-post /auth/otp/verify "{\"otp\":\"$TFA_OTP\"}" -H "authorization: Bearer $TFA_ACCESS"
+md_verify_otp "$TFA_OTP" -H "authorization: Bearer $TFA_ACCESS"
 check "otp verify enrolls" 200 "$STATUS"
-TFA_METHOD_ID="$(extract twoFactorAuthenticationMethodId)"
+check_value "  verify answered without error" "$([ -z "$(graphql_error_code)" ] && echo 1 || echo 0)"
+# The reference's verify DTO is {success, backupCodes} and carries no method id, so the id the next
+# legs need comes from the same row find_verified_method_id selects.
+TFA_METHOD_ID="$(e2e_psql_tA "SELECT m.id FROM core.\"twoFactorAuthenticationMethod\" m JOIN core.\"userWorkspace\" uw ON uw.id = m.\"userWorkspaceId\" WHERE m.\"workspaceId\" = '$TFA_WORKSPACE' AND m.status = 'VERIFIED' AND m.\"deletedAt\" IS NULL AND uw.\"userId\" = '$TFA_USER_ID' LIMIT 1" | tr -d '[:space:]')"
 BACKUP_CODES="$(printf '%s' "$BODY" | grep -o '"backupCodes":\[[^]]*\]')"
 FIRST_BACKUP_CODE="$(printf '%s' "$BACKUP_CODES" | grep -o "\"$CODE_PATTERN\"" | head -1 | tr -d '"')"
 SECOND_BACKUP_CODE="$(printf '%s' "$BACKUP_CODES" | grep -o "\"$CODE_PATTERN\"" | sed -n 2p | tr -d '"')"
@@ -130,14 +133,19 @@ check_value "  invalid recovery code" "$([ "$(error_sub_code)" = "INVALID_RECOVE
 check_value "  no token issued for a spent code" "$([ -z "$(md_token_field accessOrWorkspaceAgnosticToken)" ] && echo 1 || echo 0)"
 
 TFA_OTP="$(totp_code_at "$TFA_SECRET" 0)"
-post /auth/otp/recovery/generate "{\"userId\":\"$TFA_USER_ID\",\"otp\":\"$TFA_OTP\"}" -H "authorization: Bearer $RECOVERY_ACCESS"
-check "recovery code for self rejected" 403 "$STATUS"
-check_value "  target not allowed" "$([ "$(error_code)" = "RECOVERY_CODE_TARGET_NOT_ALLOWED" ] && echo 1 || echo 0)"
+md_otp_recovery_code "$TFA_USER_ID" "$TFA_OTP" -H "authorization: Bearer $RECOVERY_ACCESS"
+check "recovery code for self rejected" 200 "$STATUS"
+# The refusal survives the plane shift, only its carrier changes: REST answered 403 with the code in
+# the body's error cell, the metadata plane answers 200 with the same refusal text. The
+# RECOVERY_CODE_TARGET_NOT_ALLOWED token itself is lost by the carrier's error mapping, so the leg
+# names the message rather than the flattened INTERNAL_SERVER_ERROR code.
+check_value "  self-target refusal" "$(printf '%s' "$BODY" | grep -c 'recovery code cannot be generated for yourself')"
 
 sleep $(( 61 - $(date +%s) % 30 ))
 TFA_OTP="$(totp_code_at "$TFA_SECRET" 0)"
-post /auth/otp/backup-codes "{\"otp\":\"$TFA_OTP\"}" -H "authorization: Bearer $RECOVERY_ACCESS"
+md_otp_backup_codes "$TFA_OTP" -H "authorization: Bearer $RECOVERY_ACCESS"
 check "backup codes regenerated" 200 "$STATUS"
+check_value "  regeneration answered without error" "$([ -z "$(graphql_error_code)" ] && echo 1 || echo 0)"
 NEW_FIRST_CODE="$(printf '%s' "$BODY" | grep -o "\"$CODE_PATTERN\"" | head -1 | tr -d '"')"
 check_value "  fresh code differs" "$([ -n "$NEW_FIRST_CODE" ] && [ "$NEW_FIRST_CODE" != "$FIRST_BACKUP_CODE" ] && echo 1 || echo 0)"
 
@@ -169,9 +177,12 @@ md_exchange "$TFA_LOGIN_TOKEN"
 check "exchange works after disable" 200 "$STATUS"
 TFA_ACCESS="$(md_token_field accessOrWorkspaceAgnosticToken)"
 
-post /auth/otp/verify "{\"otp\":\"000000\"}" -H "authorization: Bearer $RECOVERY_ACCESS"
-check "verify without method rejected" 403 "$STATUS"
-check_value "  method not found" "$([ "$(error_code)" = "INVALID_CONFIGURATION" ] && echo 1 || echo 0)"
+md_verify_otp "000000" -H "authorization: Bearer $RECOVERY_ACCESS"
+check "verify without method rejected" 200 "$STATUS"
+# Same plane shift as the self-target leg above: REST answered 403 with INVALID_CONFIGURATION in the
+# body's error cell; the carrier's mapping flattens that token, so the leg pins the refusal text the
+# method lookup produces.
+check_value "  method-not-found refusal" "$(printf '%s' "$BODY" | grep -c 'Two Factor Authentication Method not found')"
 
 md_provision_user -H "authorization: Bearer $TFA_ACCESS"
 check "authenticated provisioning" 200 "$STATUS"

@@ -1,15 +1,12 @@
 use aes_gcm::aead::{Aead, Payload};
 use aes_gcm::{Aes256Gcm, KeyInit, Nonce};
-use axum::extract::State;
-use axum::routing::post;
-use axum::{Json, Router};
+use axum::Router;
 use base32::Alphabet;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine;
 use chrono::{DateTime, TimeZone, Utc};
 use hmac::{Hmac, Mac};
 use rand::RngCore;
-use serde::Deserialize;
 use serde_json::{json, Value};
 use sha1::Sha1;
 use sha2::{Digest, Sha256};
@@ -18,7 +15,6 @@ use uuid::Uuid;
 use super::crypto;
 use super::error::{AuthError, AuthResult};
 use super::jwt_service::TokenType;
-use super::middleware::AuthContext;
 use super::tokens::{self, AuthProvider, IssuedTokenPair};
 use crate::state::AppState;
 
@@ -90,20 +86,6 @@ pub struct RedemptionResult {
 
 pub struct OtpExchangeResult {
     pub tokens: IssuedTokenPair,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct VerifyMethodInput {
-    pub otp: String,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct RecoveryTargetInput {
-    pub user_id: Uuid,
-    #[serde(default)]
-    pub otp: Option<String>,
 }
 
 pub fn percent_encode_component(input: &str) -> String {
@@ -1472,79 +1454,8 @@ pub async fn generate_recovery_code_for_target(
     Ok((code, expires_at))
 }
 
-fn authenticated_user_id(context: &AuthContext) -> AuthResult<Uuid> {
-    context
-        .user_id
-        .ok_or_else(|| AuthError::unauthenticated("Token invalid."))
-}
-
-async fn verify_method(
-    State(state): State<AppState>,
-    context: AuthContext,
-    Json(input): Json<VerifyMethodInput>,
-) -> AuthResult<Json<serde_json::Value>> {
-    let user_id = authenticated_user_id(&context)?;
-    let workspace_id = super::api_keys::workspace_id_from(&context)?;
-
-    let validated = validate_strategy(&state, user_id, &input.otp, workspace_id).await?;
-
-    let backup_codes = if validated.has_completed_enrollment {
-        Some(issue_backup_codes(&state, user_id, workspace_id, validated.method_id).await?)
-    } else {
-        None
-    };
-
-    Ok(Json(json!({
-        "success": true,
-        "backupCodes": backup_codes,
-        "twoFactorAuthenticationMethodId": validated.method_id,
-    })))
-}
-
-async fn backup_codes_generate(
-    State(state): State<AppState>,
-    context: AuthContext,
-    Json(input): Json<VerifyMethodInput>,
-) -> AuthResult<Json<serde_json::Value>> {
-    let user_id = authenticated_user_id(&context)?;
-    let workspace_id = super::api_keys::workspace_id_from(&context)?;
-
-    let validated = assert_fresh_step_up(&state, user_id, workspace_id, Some(&input.otp)).await?;
-
-    let backup_codes =
-        issue_backup_codes(&state, user_id, workspace_id, validated.method_id).await?;
-
-    Ok(Json(json!({ "backupCodes": backup_codes })))
-}
-
-async fn recovery_generate(
-    State(state): State<AppState>,
-    context: AuthContext,
-    Json(input): Json<RecoveryTargetInput>,
-) -> AuthResult<Json<serde_json::Value>> {
-    let actor_user_id = authenticated_user_id(&context)?;
-    let workspace_id = super::api_keys::workspace_id_from(&context)?;
-
-    let (recovery_code, expires_at) = generate_recovery_code_for_target(
-        &state,
-        actor_user_id,
-        workspace_id,
-        input.user_id,
-        input.otp.as_deref(),
-    )
-    .await?;
-
-    Ok(Json(json!({
-        "recoveryCode": recovery_code,
-        "expiresAt": expires_at.to_rfc3339(),
-    })))
-}
-
 pub fn router() -> Router<AppState> {
     Router::new()
-        .route("/auth/otp/verify", post(verify_method))
-        .route("/auth/otp/backup-codes", post(backup_codes_generate))
-        .route("/auth/otp/recovery/generate", post(recovery_generate))
 }
 
 #[cfg(test)]
@@ -1969,5 +1880,72 @@ mod tests {
             dispatcher.contains("async fn initiate_otp_provisioning_root("),
             "the carrier root the REST route migrated onto must exist"
         );
+    }
+
+    #[test]
+    fn the_otp_verify_backup_code_and_recovery_flows_are_routed_on_the_metadata_plane_only() {
+        let source = include_str!("two_factor.rs");
+        let product = source.split("#[cfg(test)]").next().expect("product region");
+        let start = product.find("pub fn router()").expect("router");
+        let router = &product[start..start + product[start..].find("\n}").expect("router end")];
+        let dispatcher = include_str!("../metadata/api/handlers.rs");
+
+        for dropped in [
+            "/auth/otp/verify",
+            "/auth/otp/backup-codes",
+            "/auth/otp/recovery/generate",
+        ] {
+            assert!(
+                !router.contains(dropped),
+                "the REST {dropped} route must stay dropped: the metadata carrier answers the same \
+                 flow and the reference 404s the path with \
+                 {{\"message\":\"Cannot POST {dropped}\",\"error\":\"Not Found\",\"statusCode\":404}} \
+                 (parity/auth-transport-2/drop-4-2026-12-05/ref-18-paths-2026-12-05.txt)"
+            );
+        }
+        for dead in [
+            "async fn verify_method(",
+            "async fn backup_codes_generate(",
+            "async fn recovery_generate(",
+            "pub struct VerifyMethodInput",
+            "pub struct RecoveryTargetInput",
+            "fn authenticated_user_id(",
+        ] {
+            assert!(
+                !product.contains(dead),
+                "{dead} existed only to serve the dropped REST routes"
+            );
+        }
+        for arm in [
+            "\"verifyTwoFactorAuthenticationMethodForAuthenticatedUser\" if !ctx.is_query =>",
+            "\"generateTwoFactorAuthenticationBackupCodes\" if !ctx.is_query =>",
+            "\"generateTwoFactorAuthenticationRecoveryCode\" if !ctx.is_query =>",
+        ] {
+            assert!(
+                dispatcher.contains(arm),
+                "the route was dropped in favour of this carrier arm: {arm}"
+            );
+        }
+        for root in [
+            "async fn verify_two_factor_method_root(",
+            "async fn generate_two_factor_backup_codes_root(",
+            "async fn generate_two_factor_recovery_code_root(",
+        ] {
+            assert!(
+                dispatcher.contains(root),
+                "the carrier root the REST route migrated onto must exist: {root}"
+            );
+        }
+        for shared in [
+            "pub async fn validate_strategy(",
+            "pub(crate) async fn assert_fresh_step_up(",
+            "pub async fn issue_backup_codes(",
+            "pub async fn generate_recovery_code_for_target(",
+        ] {
+            assert!(
+                product.contains(shared),
+                "the shared implementation the metadata carrier calls must survive the REST drop: {shared}"
+            );
+        }
     }
 }
