@@ -8026,3 +8026,27 @@ in one batch so the gate proves both together.
 Note the naming discipline this follows, and it is worth keeping: the pin's name says what the behaviour
 MUST be, not what the implementation does, and the flip script proves the pin is load-bearing instead of
 merely present.
+
+### Published measurement after BM17 (`origin/main 8ca7158b`)
+
+The re-measure after the batch, read from the published tree rather than from a local artifact:
+
+    /metadata      477/477 operations, 569/569 arguments, 92/92 argument order,
+                   4562/4562 DTO fields, 409/409 DTO types
+    core /graphql  534/534 operations, 1296/1296 arguments, 268/268 argument order,
+                   15226/15226 DTO fields, 534/534 DTO types
+    route-extra rows: 14
+
+Ledger inventory in the published tree: **277 scored rows, 145 open**, by family -
+`PR-*` 114 scored / 36 open, `CC-*` 50 / 21, `KS-*` 39 / 31, `UI-*` 19 / 17, `WF-*` 18 / 10,
+`MO-*` 17 / 15, `FO-*` 16 / 14, `CO-*` 4 / 1.
+
+That is the number the objective's stopping condition is written against. Two of the four api-plane
+columns that were open a few hours ago are now closed, and the four tier families that carried no state
+at all are counted; what remains is 145 real findings, each with a file:line anchor and a capture
+behind it, concentrated in row-level permission (36), hotkeys (31), cross-cutting (21), the UI tier
+(17), motion (15), app behaviour (14) and the workflow tier (10).
+
+BM18 (in flight) folds the workflow-tier tip and re-splices its rows block, which is where the
+`WF-*` family comes from - including `WF-17`, the Handlebars variable-resolution leg that the objective
+names explicitly and that is still `NOT_MEASURED`.
