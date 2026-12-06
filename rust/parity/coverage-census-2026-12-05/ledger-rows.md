@@ -475,7 +475,10 @@ bullets now, and each quotes the markers of a `ROW_FAMILIES_ONLY=1` run of
   judgement prints `PR_MOVEMENT closed_to_ceiling=31` - thirty-one rows the published region scores CLOSED
   are CEILING to a run with no booted port, which is the reason this leg never writes its region offline.
   The tier stays a CEILING on the reference half: scoring enforcement on `twenty_ref` needs a permission
-  WRITE and the reference is read-only by rule. Rows `PR-1`..`PR-114`.
+  WRITE and the reference is read-only by rule. Rows `PR-2`..`PR-116` printed as 114: `PR-85` is the
+  `live|rls-behaviour` claim, which only the in-window `--live` pass emits, so an offline region holds the id in
+  its map (`permissions/permission-row-ids.json` keys 115 claims, numbers 2..116 with none reused) and prints no
+  row for it.
 
 
 Coordinator filed this tier at `766244e0` (inside the `coordinator-rows` block of
@@ -507,9 +510,9 @@ install the actual handlers. One hand-rolled keydown listener at
 `aria-keyshortcuts` attribute on the kanban card at `record_views.rs:1309` lists
 `Space Enter Escape ArrowLeft ArrowRight ArrowUp ArrowDown x shift+x ctrl+a meta+a`.
 
-### KS-1 row family proposal (where a future batch should score these)
+### KS-1 row family proposal (design history, not counted rows)
 
-*Superseded by the generated family further down: `emit-hotkey-rows.py` scores this tier as `KS-2`..`KS-31`, so this heading is design history. The shipped shape differs from the proposal in one way worth naming — its rows key on **combos**, not on actions, because the reference registers combos (`ref-hotkey-registry-2026-12-06.json`: 31 unique combos across 99 registration sites) and an action-keyed row could never compare against it.*
+*Superseded by the generated family further down: `emit-hotkey-rows.py` scores this tier as `KS-2`..`KS-40`, so this heading is design history. The shipped shape differs from the proposal in one way worth naming — its rows key on **combos**, not on actions, because the reference registers combos (`ref-hotkey-registry-2026-12-06.json`: 31 unique combos across 99 registration sites) and an action-keyed row could never compare against it.*
 
 **Shape** — one generated row per action, keyed `hotkey-<action-slug>`, columns
 `(action, port_combos, ref_combos, port_dom_delta, ref_dom_delta, verdict)`. A
@@ -853,7 +856,7 @@ Fifteen names closed between the 129-name capture and this one, and the full lis
 surviving 114-name list is tracked at `backend/ref-only-post-bm12.txt`; per-name kinds are in
 `backend/measure-bm12.json` → `port_schema`.
 
-### Cross-lane id ownership — who owns CC-4..CC-9, CC-26..CC-30 and the `FU-` family
+### Cross-lane id ownership — who owns CC-4..CC-9, CC-26..CC-30 and the `FU-` family (a report about other files, not counted rows)
 
 Two lanes numbered the same findings, which is how a ledger drifts. Measured on this tree, ownership is:
 
@@ -888,18 +891,38 @@ own gap count:
 
 ```
 this file  : EXTERNAL_POINTERS=18 POINTER_RESOLVED=16 POINTER_UNRESOLVED=2 FU-7 FU-9
-             EXTERNAL_PROSE_MENTIONS=5 PROSE_UNCOUNTABLE_THERE=5 FU-8 FU-18 FU-19 FU-20 FU-26
+             EXTERNAL_PROSE_MENTIONS=7 PROSE_RESOLVED=1 PROSE_UNCOUNTABLE_THERE=6 FU-8 FU-18 FU-19 FU-20 FU-26 FU-28
              IDS_WITHOUT_COUNTABLE_ROW=1 UI-1        ID_ROW_DUPLICATES=(empty)
+             STATE_ROWS=314 UNCOUNTED_STATE_CELLS=0 PROSE_PADDED_CELLS=0
+             HISTORY_EXEMPT_IDS=19  MINTED_NOT_EMITTED=4 PR-85 UI-3 UI-10 UI-17
 their file : EXTERNAL_POINTERS=17 POINTER_RESOLVED=17 POINTER_UNRESOLVED=0
-             STATE_ROWS=21 {'CLOSED': 8, 'CEILING': 1, 'OPEN': 12}   IDS_WITHOUT_COUNTABLE_ROW=1 UI-1
+             STATE_ROWS=19 {'CLOSED': 8, 'CEILING': 1, 'OPEN': 10}   IDS_WITHOUT_COUNTABLE_ROW=1 UI-1
+             UNCOUNTED_STATE_CELLS=20   PROSE_PADDED_CELLS=11
 ```
 
 `FU-7` and `FU-9` are the only two pointers that do not resolve, and they fail for the reason this instrument
 exists to catch: their state cells are prose-padded — `OPEN (narrowed to 2 nodes)`, `OPEN (magnitude corrected,
-mechanism found)`. The same is true of five more rows that my prose merely names rather than points at.
-Counting their source with my counter reads **7 `FU-` rows invisible to a batch** — `FU-7`, `FU-8`, `FU-9`,
-`FU-18`, `FU-19`, `FU-20`, `FU-26` — all under `PROSE_PADDED_CELLS=7`, while only 21 of their rows are
-countable. `UI-1` resolves in neither lane's source: its row lives in the spliced `ui-parity-diff` block, so it
+mechanism found)`. The same is true of six more rows that my prose merely names rather than points at.
+Counting their source with my counter reads **`PROSE_PADDED_CELLS=11`** on their side and only 19 of their rows
+countable, while `UNCOUNTED_STATE_CELLS=20` are rows whose second cell is not a state at all — and that is where
+the duplicate `CC-` ids come from, measured rather than asserted:
+
+* `CC-11`, `CC-12`, `CC-13` appear TWICE in the published `rust/UI_PARITY.md`: once in my spliced block
+  (`coverage-census-rows@8901`, `@8902`, `@8903`, six-cell rows with a real state cell) and once in theirs
+  (`front-ui-rows@9894`, `@9893`, `@9895`). Their source rows are
+  `.worktrees/front-ui/rust/parity/frontui/2026-12-05-ledger-rows.md:366-368`, and the table they sit in has the
+  header `| row | census wording | measured state | ledger operation |` at line 365 — four columns, claim in
+  column 2. So the collision is not two lanes disagreeing about a finding, it is their *narrative* table reusing
+  my *scored* ids, and the grammar checker reads their claim as a state cell (`CC-12:port toast \`z-index
+  2147483647\` vs refer…`).
+* their source file carries **no** `<!-- BEGIN census-*-rows -->` markers, which is why the whole file is spliced:
+  `batch/fold.sh` wraps whatever it reads (`block = open(src).read()` then the `GENERATED front-ui-rows` pair), so
+  every narrative table in it becomes region content.
+* the fourth duplicate the checker prints, `CC-18` (`coverage-census-rows@9203` and `@9253`), is inside MY
+  published snapshot only. This file has `cc_rows=35 cc_ids=35 dup={}` and `ID_ROW_DUPLICATES=` empty, so the
+  next fold removes that one without any edit to `rust/UI_PARITY.md`.
+
+`UI-1` resolves in neither lane's source: its row lives in the spliced `ui-parity-diff` block, so it
 is not a dangling pointer.
 
 **The pointer path was proved, not trusted.** Deleting exactly two rows (`| FU-15 |`, `| FU-21 |`) from a scratch
@@ -910,7 +933,7 @@ scratch copy was deleted after the reading.
 Fixing their cells is front-ui's edit in their file — their own note says the lane cannot renumber unilaterally
 — so it is filed here for the coordinator to order, not made here.
 
-### Row grammar: what a strict counter sees, before and after this pass
+### Row grammar: what a strict counter sees (instrument readings, not counted rows)
 
 `ledger-state-tally.py` was itself part of the problem: it matched state cells with a **prefix** regex, so
 six cells shaped like `OPEN (systematic)`, `CLOSED measured-equal`, `CLOSED — premise correction (…)` read
@@ -920,30 +943,47 @@ six cells (plus the CC-13/CC-23/CC-27 narrative states and the CC-2/CC-19/CC-20/
 `ORDER-DIVERGENT → see …` states) were rewritten into vocabulary tokens with the prose moved into the
 divergence column.
 
-| strict-counter reading | `HEAD` = published `9307903d` | this file after the pass |
-| --- | --- | --- |
-| countable state rows | 28 | **151** |
-| uncounted state cells | 14 | **0** |
-| prose-padded cells (prefix-match only) | 8 | **0** |
-| ids mentioned with no countable row | 2 (`CC-10`, `KS-1`) | **0** |
-| duplicate id rows | `CC-18` ×2 (→ `CC-18a`) | **none** |
-| headings / headings with no row under them | 33 / 25 | 39 / 26 |
-| of those, pure-narrative headings | 13 | **11** |
-| headings naming an id that has no row | 0 | **0** |
+| strict-counter reading | published `9307903d` | after the BM12 pass | today (this tree) |
+| --- | --- | --- | --- |
+| countable state rows | 28 | 151 | **314** |
+| uncounted state cells | 14 | **0** | **0** |
+| prose-padded cells (prefix-match only) | 8 | **0** | **0** |
+| duplicate id rows | `CC-18` ×2 (→ `CC-18a`) | **none** | `ID_ROW_DUPLICATES=` (empty) |
+| ids named with no countable row | 2 (`CC-10`, `KS-1`) | **0** | **1** (`UI-1`) |
+| headings / with no row under them / pure-narrative | 33 / 25 / 13 | 39 / 26 / 11 | 60 / 43 / 10 |
 
-**The heading answer the coordinator asked for: 26 of 39 headings carry no state row directly under them,
-and none of the 26 hides an unscored finding.** 11 are narrative by construction — `Reference core-plane
-surfaces`, `Workflow READ surface — … a closure, not a row`, `Newly measured this block (reach-expansion) —
-NOT divergences`, the four `TIER 6/7/8/9` surface inventories (they enumerate reference roots/types; their
-divergences are scored as `CC-19`..`CC-22`, `CC-29`, and the `PR-*` family), `KS-1 row family proposal`, the
-`BM8 post-fold measurement pass` heading, `Artifacts`, `Sanity checks`. The other 15 are layout: the tally
-attributes a row to its **nearest preceding heading**, so a tier heading whose rows live in the consolidated
-numbered tables reads empty. `HEADINGS_WITH_AN_ID_THAT_HAS_NO_ROW=0` and `IDS_WITHOUT_COUNTABLE_ROW=0` are
-the two lines that assert this — no id named anywhere in the file lacks a row. The instrument now prints
-that split instead of a bare count, so a future heading can be added without inflating an apparent gap.
-No row was invented to lower the heading number.
+**The 151 → 314 step is not 163 rows of new findings, and saying so is the point.** Two instrument changes
+landed in the same commit as this table:
 
-### The region writer searched for its marker as a substring and ate 402 lines of history (2026-12-06)
+* the tally's id class was `(FU|CC|UI|MO|PR|KS|DB|A)` while `rust/tools/check-ledger-grammar.py` had already
+  grown `WF`, `AI`, `AB`, `FO` - so the four newest families were invisible to this script and visible to the
+  grammar checker, and the two numbers were never comparable. `ID_CLASS` is now shared by `ID_ROW` and
+  `ID_ANYWHERE` in this file's own tally (the checker's `bad_cells`/`inside_rows` were measured with the wider
+  class all along: `regions=9 inside_rows=279 bad_state=0 bad_cells=0`).
+* the tier's own regions grew as families were wired: `WF=18 AI=11 AB=21 FO=16` rows, which is the 66-row
+  difference between the old class and the new one (`STATE_ROWS` read 248 immediately before the class was
+  widened and 314 after, on the same file).
+
+**`IDS_WITHOUT_COUNTABLE_ROW=1` today, and the survivor is explained rather than dropped.** `UI-1` is the
+coordinator's tier-level claim row; it lives in the spliced `ui-parity-diff` block, so it resolves in neither
+lane's source and the tally counts it as a mention without a row here by design. `KS-1` left the list when its
+two census sections declared themselves history: that id is a superseded proposal heading, not a row anyone owes.
+The candidates that used to inflate this line are separated into their own stamps instead of being subtracted
+silently: `HISTORY_EXEMPT_IDS=19` (ids named only inside a section whose own heading says "not counted rows" -
+the demoted `KS-1a`..`KS-1l` census labels, `KS-1`, `PR-85`, and the five `FU-` ids that appear nowhere but the
+cross-lane report) and `MINTED_NOT_EMITTED=4` (`PR-85`, `UI-3`,
+`UI-10`, `UI-17` - numbers a tracked `*/*row-ids.json` holds while the current mode prints no row). A family
+directory that is not in `ID_MAP_FAMILIES` is reported as `unmapped_dirs=...`, so a new emitter cannot quietly
+widen the exemption.
+
+`HEADINGS_WITH_NO_STATE_ROW=43` of 60 is layout plus history, not 43 unscored findings: the tally attributes a row
+to its **nearest preceding heading**, so a tier heading whose rows live in the consolidated numbered tables reads
+empty, and `NARRATIVE_HEADINGS=10` are headings that enumerate reference surfaces rather than divergences. The two
+lines that assert the strong version of that claim are `HEADINGS_WITH_AN_ID_THAT_HAS_NO_ROW=2` - both of the two
+left name `UI-1` and nothing else - and `ID_ROW_DUPLICATES=` empty. No row was invented to lower a
+number in this table; the 151 → 314 pair is the instrument seeing rows it had been told to ignore.
+
+### The region writer searched for its marker as a substring and ate 402 lines of history (2026-12-06, instrument note, not counted rows)
 
 `write_region()` in `rust/tools/measure-batch-ledger.sh` counted its markers with an anchored regex
 (`^<!-- BEGIN census-ks-rows -->$`, `re.M`) but then located the span with `text.index(BEGIN)`, which is
@@ -2012,7 +2052,7 @@ which was the point; five of those rows changed state cell and note only.
 Two things this rewrite nearly got wrong, both worth recording:
 
 * **Re-keying the rows would have faked movement.** The first run keyed the new rows `…|hidden-label`, so the id
-  map minted `MO-19`..`MO-23` and retired `MO-2/4/6/8/15`: `MO_MOVEMENT untracked_new=5 tracked_absent=5` for
+  map minted five fresh numbers in the `MO` series (19 through 23) and retired `MO-2/4/6/8/15`: `MO_MOVEMENT untracked_new=5 tracked_absent=5` for
   five rows that never left the tier. A ledger id should track the claim, not the wording of the claim, so the
   `|tag` id is reused whenever that surface's whole kind claim was the false one, and `|hidden-label` only when a
   surface genuinely carries both a real flip and an undecided pairing. The corrected run reports `MO_IDS new=0`

@@ -7,7 +7,7 @@ lives in a heading is invisible to a gate - it cannot go red, so it can regress 
 answers, per heading, whether the finding under it is countable, and which ids appear only in a heading.
 
 Vocabulary is copied from the tracked instrument so the two numbers are comparable, NOT re-invented:
-  STATE_ROW id class  : (FU|CC|UI|MO|PR|KS|DB|A)-<digits>[a-z]?
+  STATE_ROW id class  : (CC|KS|MO|PR|UI|FU|WF|AI|AB|FO|DB|A)-<digits>[a-z]?  (same class as the grammar checker)
   state cell          : OPEN | OPEN-<UPPER> | CLOSED | CEILING
 Anything else in the state cell (SPLIT, REFAMED, ORDER-DIVERGENT, PARTIAL) is NOT counted - that is the
 `UNCOUNTED_STATE_CELLS` line this script prints, and it is the bug this script exists to catch.
@@ -27,16 +27,48 @@ PATH = os.environ.get(
     "LEDGER_PATH", "rust/parity/coverage-census-2026-12-05/ledger-rows.md"
 )
 HEADING = re.compile(r"^(#{2,4}) (.*)$")
-ID_ROW = re.compile(
-    r"^\|\s*((?:FU|CC|UI|MO|PR|KS|DB|A)-[0-9]+[a-z]?)\s*\|\s*([^|]*?)\s*\|", re.MULTILINE
-)
+# `WF`, `AI`, `AB` and `FO` were missing from this class while `rust/tools/check-ledger-grammar.py` counted them,
+# so the two instruments disagreed about the same file: the census tier's four newest families had 66 rows the
+# grammar checker saw and this tally did not. `AI` is listed before `A` because the api plane's one-letter prefix
+# would otherwise shadow it.
+ID_CLASS = r"(?:CC|KS|MO|PR|UI|FU|WF|AI|AB|FO|DB|A)-[0-9]+[a-z]?"
+ID_ROW = re.compile(r"^\|\s*(%s)\s*\|\s*([^|]*?)\s*\|" % ID_CLASS, re.MULTILINE)
+ID_ANYWHERE = re.compile(r"\b(%s)\b" % ID_CLASS)
 # STRICT: the whole state cell must be one vocabulary token. A lenient prefix match let
 # `OPEN (systematic)` and `CLOSED — premise correction (…)` read as counted rows here while a batch
 # counter grepping `| ID | OPEN |` never saw them at all - the exact failure this instrument exists to
 # catch, reproduced inside the instrument. Prefix-only cells are now reported separately.
 COUNTABLE = re.compile(r"^(OPEN(?:-[A-Z]+)?|CLOSED|CEILING)$")
 COUNTABLE_LENIENT = re.compile(r"^(OPEN(?:-[A-Z]+)?|CLOSED|CEILING)\b")
-ID_ANYWHERE = re.compile(r"\b((?:CC|KS|MO|PR|UI|FU|DB|A)-[0-9]+[a-z]?)\b")
+
+# The number an emitter minted for a claim, read from the tracked id map next to this ledger. Used only to tell
+# "named in prose with no trace of ever existing" apart from "minted by an instrument, not emitted in this mode":
+# `PR-85` is the live RLS row an offline region cannot write, and `UI-3`/`UI-10`/`UI-17` are the selector-pair
+# keys the current captures stopped producing. A directory whose family is unknown is REPORTED, never skipped
+# silently, or a new emitter would quietly widen the exemption.
+ID_MAP_FAMILIES = {"app-behavior": "AB", "backend": "DB", "field-order": "FO", "hotkeys": "KS",
+                   "mcp-ai": "AI", "motion": "MO", "permissions": "PR", "ui": "UI", "workflow": "WF"}
+
+
+def minted_ids():
+    """({PR-85, ...}, [unmapped dirs]) from every `*/  *row-ids.json` tracked beside the ledger."""
+    import json
+    out, unmapped = set(), []
+    root = Path(PATH).parent
+    for path in sorted(root.glob("*/*row-ids.json")):
+        fam = path.parent.name
+        if fam not in ID_MAP_FAMILIES:
+            unmapped.append(fam)
+            continue
+        try:
+            values = json.loads(path.read_text(encoding="utf8"))
+        except (OSError, ValueError) as exc:
+            unmapped.append("%s:%s" % (fam, type(exc).__name__))
+            continue
+        for v in (values.values() if isinstance(values, dict) else values):
+            if isinstance(v, int):
+                out.add("%s-%d" % (ID_MAP_FAMILIES[fam], v))
+    return out, unmapped
 
 # Id families whose ROWS live in another lane's tracked source, referenced here by cross-reference only.
 # Without this the moment a row in this file points at another lane's id, the tally reads that pointer as an
@@ -144,7 +176,31 @@ def main():
         ext_resolved, ext_unresolved, ext_missing = resolve_external(pointed, ext_prefixes)
         prose_resolved, prose_unresolved, _ = resolve_external(prose_ext, ext_prefixes)
         all_ext = {i for i in mentioned if i.startswith(ext_prefixes)}
-        heading_only = sorted(mentioned - ids_counted - {c[0] for c in uncounted_all} - all_ext)
+        # A section that SAYS it carries no counted rows is a report about how something was measured, not a claim
+        # that a row exists. `### KS-1 census findings (history, not counted rows)` names `KS-1a`..`KS-1l`, which
+        # were census labels demoted to bullets when `emit-hotkey-rows.py` took the tier over, and the tier-wiring
+        # section names `KS-1`/`MO-1`/`PR-1` while explaining that their meta rows became prose. Only ids that
+        # appear NOWHERE ELSE are excused, so a live paragraph asserting an id cannot be hidden by one mention of
+        # the same id inside a history section.
+        starts_all = [s["line"] for s in sections] + [len(lines) + 1]
+        hist_ids, live_ids = set(), set()
+        for idx, s in enumerate(sections):
+            found = set(ID_ANYWHERE.findall("\n".join([s["text"]] + lines[s["line"]:starts_all[idx + 1] - 1])))
+            (hist_ids if "not counted rows" in s["text"].lower() else live_ids).update(found)
+        history_exempt = hist_ids - live_ids
+        # An id the emitter minted but did not print in this mode is a visible hole in a tracked artifact, not a
+        # claim this file invented - subtract it and say so, keeping `IDS_WITHOUT_COUNTABLE_ROW` meaning "named
+        # with no trace of ever existing".
+        minted, unmapped_dirs = minted_ids()
+        minted_gap = {i for i in minted if i in mentioned and i not in ids_counted
+                      and i not in {c[0] for c in uncounted_all}}
+        heading_only = sorted(mentioned - ids_counted - {c[0] for c in uncounted_all} - all_ext
+                              - history_exempt - minted_gap)
+        if history_exempt:
+            print("HISTORY_EXEMPT_IDS=%d %s" % (len(history_exempt), " ".join(sorted(history_exempt)[:24])))
+        if minted_gap or unmapped_dirs:
+            print("MINTED_NOT_EMITTED=%d %s unmapped_dirs=%s"
+                  % (len(minted_gap), " ".join(sorted(minted_gap)[:24]), " ".join(unmapped_dirs) or "(none)"))
         if pointed or prose_ext or ext_missing:
             print(f"EXTERNAL_POINTERS={len(pointed)} POINTER_RESOLVED={len(ext_resolved)} "
                   f"POINTER_UNRESOLVED={len(ext_unresolved)} " + " ".join(ext_unresolved))
@@ -174,7 +230,7 @@ def main():
 
         narrative = [s for s in empty if not set(ID_ANYWHERE.findall(body(s)))]
         unscored = [s for s in empty
-                    if set(ID_ANYWHERE.findall(body(s))) - ids_counted_all - all_ext]
+                    if set(ID_ANYWHERE.findall(body(s))) - ids_counted_all - all_ext - history_exempt]
         print(f"NARRATIVE_HEADINGS={len(narrative)} " +
               ", ".join(f"L{s['line']}:{s['text'][:40]}" for s in narrative))
         print(f"HEADINGS_WITH_AN_ID_THAT_HAS_NO_ROW={len(unscored)} " +
