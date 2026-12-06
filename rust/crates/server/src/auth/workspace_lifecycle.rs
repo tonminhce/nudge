@@ -1579,8 +1579,6 @@ pub(crate) async fn stop_impersonation(
 pub fn router() -> Router<AppState> {
     Router::new()
         .route("/auth/workspace", post(create_workspace))
-        .route("/auth/workspace/activate", post(activate_workspace))
-        .route("/auth/impersonate", post(impersonate))
         .route("/auth/impersonation/tokens", post(impersonation_tokens))
         .route("/auth/stop-impersonation", post(stop_impersonation))
 }

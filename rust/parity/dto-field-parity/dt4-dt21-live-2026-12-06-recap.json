@@ -1,0 +1,330 @@
+{
+ "dt21": [
+  {
+   "equal": true,
+   "port": "String!",
+   "portLeaf": "String",
+   "refLeaf": "String",
+   "reference": "String!",
+   "root": "deleteOneRole"
+  },
+  {
+   "equal": true,
+   "port": "Boolean!",
+   "portLeaf": "Boolean",
+   "refLeaf": "Boolean",
+   "reference": "Boolean!",
+   "root": "deleteView"
+  },
+  {
+   "equal": true,
+   "port": "Boolean!",
+   "portLeaf": "Boolean",
+   "refLeaf": "Boolean",
+   "reference": "Boolean!",
+   "root": "deleteViewFilterGroup"
+  },
+  {
+   "equal": true,
+   "port": "Boolean!",
+   "portLeaf": "Boolean",
+   "refLeaf": "Boolean",
+   "reference": "Boolean!",
+   "root": "deleteViewSort"
+  },
+  {
+   "equal": true,
+   "port": "Boolean!",
+   "portLeaf": "Boolean",
+   "refLeaf": "Boolean",
+   "reference": "Boolean!",
+   "root": "destroyView"
+  },
+  {
+   "equal": true,
+   "port": "Boolean!",
+   "portLeaf": "Boolean",
+   "refLeaf": "Boolean",
+   "reference": "Boolean!",
+   "root": "destroyViewFilterGroup"
+  },
+  {
+   "equal": true,
+   "port": "Boolean!",
+   "portLeaf": "Boolean",
+   "refLeaf": "Boolean",
+   "reference": "Boolean!",
+   "root": "destroyViewSort"
+  },
+  {
+   "equal": true,
+   "port": "Boolean!",
+   "portLeaf": "Boolean",
+   "refLeaf": "Boolean",
+   "reference": "Boolean!",
+   "root": "updateWorkspaceMemberSettings"
+  }
+ ],
+ "dt21EqualCount": 8,
+ "dt4": [
+  {
+   "port": [
+    "Cannot query field \"zzzBogusDt4\" on type \"Role\"."
+   ],
+   "portMessageMatchesReference": true,
+   "portRejects": true,
+   "refRejects": true,
+   "reference": [
+    "Cannot query field \"zzzBogusDt4\" on type \"Role\"."
+   ],
+   "root": "getRoles",
+   "type": "Role"
+  },
+  {
+   "port": [
+    "Cannot query field \"zzzBogusDt4\" on type \"Role\"."
+   ],
+   "portMessageMatchesReference": true,
+   "portRejects": true,
+   "refRejects": true,
+   "reference": [
+    "Cannot query field \"zzzBogusDt4\" on type \"Role\"."
+   ],
+   "root": "getRole",
+   "type": "Role"
+  },
+  {
+   "port": [
+    "Cannot query field \"zzzBogusDt4\" on type \"Webhook\"."
+   ],
+   "portMessageMatchesReference": true,
+   "portRejects": true,
+   "refRejects": true,
+   "reference": [
+    "Cannot query field \"zzzBogusDt4\" on type \"Webhook\"."
+   ],
+   "root": "webhooks",
+   "type": "Webhook"
+  },
+  {
+   "port": [
+    "Cannot query field \"zzzBogusDt4\" on type \"ValidationRule\"."
+   ],
+   "portMessageMatchesReference": true,
+   "portRejects": true,
+   "refRejects": true,
+   "reference": [
+    "Cannot query field \"zzzBogusDt4\" on type \"ValidationRule\"."
+   ],
+   "root": "validationRules",
+   "type": "ValidationRule"
+  },
+  {
+   "port": [
+    "Cannot query field \"zzzBogusDt4\" on type \"NavigationMenuItem\"."
+   ],
+   "portMessageMatchesReference": true,
+   "portRejects": true,
+   "refRejects": true,
+   "reference": [
+    "Cannot query field \"zzzBogusDt4\" on type \"NavigationMenuItem\"."
+   ],
+   "root": "navigationMenuItem",
+   "type": "NavigationMenuItem"
+  },
+  {
+   "port": [
+    "Cannot query field \"zzzBogusDt4\" on type \"FieldConnection\"."
+   ],
+   "portMessageMatchesReference": true,
+   "portRejects": true,
+   "refRejects": true,
+   "reference": [
+    "Cannot query field \"zzzBogusDt4\" on type \"FieldConnection\"."
+   ],
+   "root": "fields",
+   "type": "FieldConnection"
+  }
+ ],
+ "dt4BothReject": 6,
+ "dt4MessageAgree": 6,
+ "dt4ResidueShapes": [
+  {
+   "port:": {
+    "fieldCount": null,
+    "kind": null,
+    "messages": []
+   },
+   "portType": "[!]!",
+   "reference:": {
+    "fieldCount": null,
+    "kind": null,
+    "messages": []
+   },
+   "referenceType": "[!]!",
+   "root": "getRoles"
+  },
+  {
+   "port:": {
+    "fieldCount": null,
+    "kind": null,
+    "messages": []
+   },
+   "portType": "[!]!",
+   "reference:": {
+    "fieldCount": null,
+    "kind": null,
+    "messages": []
+   },
+   "referenceType": "[!]!",
+   "root": "webhooks"
+  },
+  {
+   "port:Role": {
+    "fieldCount": 27,
+    "kind": "OBJECT",
+    "messages": []
+   },
+   "portType": "Role!",
+   "reference:Role": {
+    "fieldCount": 27,
+    "kind": "OBJECT",
+    "messages": []
+   },
+   "referenceType": "Role!",
+   "root": "getRole"
+  },
+  {
+   "port:": {
+    "fieldCount": null,
+    "kind": null,
+    "messages": []
+   },
+   "portType": "[!]!",
+   "reference:": {
+    "fieldCount": null,
+    "kind": null,
+    "messages": []
+   },
+   "referenceType": "[!]!",
+   "root": "validationRules"
+  },
+  {
+   "port:NavigationMenuItem": {
+    "fieldCount": 23,
+    "kind": "OBJECT",
+    "messages": []
+   },
+   "portType": "NavigationMenuItem",
+   "reference:NavigationMenuItem": {
+    "fieldCount": 23,
+    "kind": "OBJECT",
+    "messages": []
+   },
+   "referenceType": "NavigationMenuItem",
+   "root": "navigationMenuItem"
+  }
+ ],
+ "measuredAt": "2026-12-06T13:17:15Z",
+ "pinLegs": [
+  {
+   "expects": [],
+   "label": "fields_edges_selection",
+   "port": [],
+   "portAgrees": true,
+   "query": "query { fields { edges { node { id name } } } }",
+   "reference": [],
+   "referenceAgrees": true
+  },
+  {
+   "expects": [
+    "Field \"edges\" of type \"[FieldEdge!]!\" must have a selection of subfields."
+   ],
+   "label": "fields_edges_bare",
+   "port": [
+    "Field \"edges\" of type \"[FieldEdge!]!\" must have a selection of subfields. Did you mean \"edges { ... }\"?"
+   ],
+   "portAgrees": true,
+   "query": "query { fields { edges } }",
+   "reference": [
+    "Field \"edges\" of type \"[FieldEdge!]!\" must have a selection of subfields. Did you mean \"edges { ... }\"?"
+   ],
+   "referenceAgrees": true
+  },
+  {
+   "expects": [
+    "Cannot query field \"zzzBogusDt4\" on type \"PageInfo\"."
+   ],
+   "label": "fields_pageinfo_bogus",
+   "port": [
+    "Cannot query field \"zzzBogusDt4\" on type \"PageInfo\"."
+   ],
+   "portAgrees": true,
+   "query": "query { fields { pageInfo { zzzBogusDt4 } } }",
+   "reference": [
+    "Cannot query field \"zzzBogusDt4\" on type \"PageInfo\"."
+   ],
+   "referenceAgrees": true
+  },
+  {
+   "expects": [
+    "Cannot query field \"zzzBogusDt4\" on type \"FieldConnection\"."
+   ],
+   "label": "fields_connection_bogus",
+   "port": [
+    "Cannot query field \"zzzBogusDt4\" on type \"FieldConnection\"."
+   ],
+   "portAgrees": true,
+   "query": "query { fields { zzzBogusDt4 } }",
+   "reference": [
+    "Cannot query field \"zzzBogusDt4\" on type \"FieldConnection\"."
+   ],
+   "referenceAgrees": true
+  },
+  {
+   "expects": [
+    "Cannot query field \"accessToken\" on type \"AvailableWorkspacesAndAccessTokens\"."
+   ],
+   "label": "signin_bogus_subfield",
+   "port": [
+    "Field \"signIn\" argument \"email\" of type \"String!\" is required, but it was not provided.",
+    "Field \"signIn\" argument \"password\" of type \"String!\" is required, but it was not provided.",
+    "Cannot query field \"accessToken\" on type \"AvailableWorkspacesAndAccessTokens\"."
+   ],
+   "portAgrees": true,
+   "query": "mutation { signIn { accessToken } }",
+   "reference": [
+    "Cannot query field \"accessToken\" on type \"AvailableWorkspacesAndAccessTokens\".",
+    "Field \"signIn\" argument \"email\" of type \"String!\" is required, but it was not provided.",
+    "Field \"signIn\" argument \"password\" of type \"String!\" is required, but it was not provided."
+   ],
+   "referenceAgrees": true
+  },
+  {
+   "expects": [
+    "Cannot query field \"zzzq\" on type \"Webhook\"."
+   ],
+   "label": "delete_webhook_escape",
+   "port": [
+    "Cannot query field \"zzzq\" on type \"Webhook\"."
+   ],
+   "portAgrees": true,
+   "query": "mutation { deleteWebhook(id: \"00000000-0000-0000-0000-000000000000\") { zzzq } }",
+   "reference": [
+    "Cannot query field \"zzzq\" on type \"Webhook\"."
+   ],
+   "referenceAgrees": true
+  }
+ ],
+ "pinLegsBothAgree": 6,
+ "portAlive": true,
+ "portErrors": [],
+ "portMutationFieldCount": 299,
+ "portOrigin": "http://127.0.0.1:3102",
+ "refAlive": true,
+ "refErrors": [],
+ "refHost": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "refMutationFieldCount": 299,
+ "refOrigin": "http://127.0.0.1:3001",
+ "tip": "19501e25e492022c9a792f7564927217d106913e"
+}

@@ -1,0 +1,114 @@
+{
+ "capturedAt": "2026-12-06T12:16:25Z",
+ "plane": "/metadata",
+ "queryShape": "query T($n:String!){ __type(name:$n){ kind inputFields(includeDeprecated:true){ name isDeprecated } } }",
+ "side": "reference (twenty-ref, read-only)",
+ "types": {
+  "CreateNavigationMenuItemInput": {
+   "capturedWith": "includeDeprecated:true",
+   "deprecated": [
+    "folderId"
+   ],
+   "kind": "INPUT_OBJECT",
+   "order": [
+    "id",
+    "userWorkspaceId",
+    "targetRecordId",
+    "targetObjectMetadataId",
+    "viewId",
+    "type",
+    "name",
+    "link",
+    "nativePageKey",
+    "builtInSectionKey",
+    "icon",
+    "color",
+    "parentId",
+    "folderId",
+    "pageLayoutId",
+    "agentChatChannelId",
+    "workflowId",
+    "agentId",
+    "position"
+   ]
+  },
+  "EnqueueJobsInput": {
+   "capturedWith": "includeDeprecated:true",
+   "deprecated": [
+    "payloads"
+   ],
+   "kind": "INPUT_OBJECT",
+   "order": [
+    "logicFunctionUniversalIdentifier",
+    "payloads",
+    "jobs",
+    "retryLimit",
+    "delayMs"
+   ]
+  },
+  "ListAppConnectionsInput": {
+   "capturedWith": "includeDeprecated:true",
+   "deprecated": [
+    "visibility"
+   ],
+   "kind": "INPUT_OBJECT",
+   "order": [
+    "providerName",
+    "userWorkspaceId",
+    "scope",
+    "visibility"
+   ]
+  },
+  "RunAgentInput": {
+   "capturedWith": "includeDeprecated:true",
+   "deprecated": [
+    "prompt",
+    "messages"
+   ],
+   "kind": "INPUT_OBJECT",
+   "order": [
+    "agentUniversalIdentifier",
+    "prompt",
+    "runAsWorkspaceMemberId",
+    "messages",
+    "input",
+    "additionalInstructions",
+    "responseFormat",
+    "thread",
+    "waitForCompletion"
+   ]
+  },
+  "UpdateNavigationMenuItemInput": {
+   "capturedWith": "includeDeprecated:true",
+   "deprecated": [
+    "folderId"
+   ],
+   "kind": "INPUT_OBJECT",
+   "order": [
+    "parentId",
+    "folderId",
+    "position",
+    "name",
+    "link",
+    "icon",
+    "color",
+    "pageLayoutId",
+    "isActive"
+   ]
+  },
+  "UpdateViewFieldGroupInputUpdates": {
+   "capturedWith": "includeDeprecated:true",
+   "deprecated": [
+    "deletedAt"
+   ],
+   "kind": "INPUT_OBJECT",
+   "order": [
+    "name",
+    "position",
+    "isVisible",
+    "deletedAt"
+   ]
+  }
+ },
+ "why": "the tracked ref-field-order.json asks `inputFields { name }` (deprecated omitted), so a type whose authored array carries deprecated args is never set-equal with the capture and the order pin skips it; these six needed the deprecated-inclusive order to be reordered correctly"
+}

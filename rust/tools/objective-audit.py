@@ -33,6 +33,11 @@ def state_of(cell):
     return cell.split()[0].upper() if cell else ""
 
 
+def batch_key(path):
+    m = re.search(r"batch-([a-z]+)(\d+)", path)
+    return (m.group(1), int(m.group(2))) if m else ("", 0)
+
+
 def main():
     text = published(LEDGER)
     if not text:
@@ -95,10 +100,6 @@ def main():
     gates = [q for q in sh("git", "ls-files", "rust/parity").splitlines()
              if q.endswith("chain.log") and "/batch-" in q]
 
-    def batch_key(q):
-        m = re.search(r"batch-([a-z]+)(\d+)", q)
-        return (m.group(1), int(m.group(2))) if m else ("", 0)
-
     gates.sort(key=batch_key)
     if gates:
         log = published(gates[-1])
@@ -148,6 +149,32 @@ def main():
     if unscored:
         print("   UNSCORED CLAUSES (no ledger row scores them): %s" % ", ".join(unscored))
     print()
+
+    # A row whose LAST measurement could not ask the question is not verified, even when the ledger
+    # still scores it CLOSED from an earlier capture. The measure log names those rows as
+    # "<FAM>_CEILINGED <id>"; they must be visible in the audit, or a closed claim reads as proof it
+    # does not have.
+    measure_logs = [q for q in sh("git", "ls-files", "rust/parity").splitlines()
+                    if q.endswith(".log") and "/batch-" in q and "measure" in q]
+    measure_logs.sort(key=batch_key)
+    lost = []
+    if measure_logs:
+        log = published(measure_logs[-1])
+        for line in log.splitlines():
+            m = re.match(r"^([A-Z]{2,4})_CEILINGED ([A-Z]{1,4}-\d+[a-z]?):", line)
+            if m:
+                lost.append((m.group(1), m.group(2)))
+    if lost:
+        print("LOST READINGS - the last measurement could not ask the question for these rows;")
+        print("             a CLOSED state here is an EARLIER capture, not a fresh verification")
+        by_family = collections.Counter(f for f, _ in lost)
+        print("   %s" % ", ".join("%s=%d" % (f, n) for f, n in sorted(by_family.items())))
+        for fam, rid in lost[:12]:
+            state = next((r["state"] for r in rows if r["id"] == rid), "?")
+            print("   %-8s %-8s ledger state=%s" % (fam, rid, state or "?"))
+        if len(lost) > 12:
+            print("   ... and %d more" % (len(lost) - 12))
+        print()
 
     verdict = "NOT COMPLETE" if open_rows else "every scored row is closed"
     print("VERDICT: %s (%d rows still open) - no clause may be called done while its rows are open."
