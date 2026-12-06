@@ -437,6 +437,42 @@ mod tests {
     }
 
     #[test]
+    fn the_impersonate_and_activate_flows_are_routed_on_the_metadata_plane_only() {
+        let source = include_str!("workspace_lifecycle.rs");
+        let product = source.split("#[cfg(test)]").next().expect("product region");
+        let start = product.find("pub fn router()").expect("router");
+        let router = &product[start..start + product[start..].find("\n}").expect("router end")];
+        let dispatcher = include_str!("../metadata/api/handlers.rs");
+
+        assert!(
+            !router.contains("/auth/impersonate"),
+            "the REST impersonate route must stay dropped: metadata impersonate carries it"
+        );
+        assert!(
+            !router.contains("/auth/workspace/activate"),
+            "the REST workspace-activate route must stay dropped: metadata activateWorkspace carries it"
+        );
+        assert!(
+            dispatcher.contains("\"impersonate\" if !ctx.is_query => impersonate_root(ctx).await"),
+            "impersonate loses its metadata dispatch arm while the REST route is gone"
+        );
+        assert!(
+            dispatcher.contains(
+                "\"activateWorkspace\" if !ctx.is_query => activate_workspace_root(ctx).await"
+            ),
+            "activateWorkspace loses its metadata dispatch arm while the REST route is gone"
+        );
+        assert!(
+            dispatcher.contains("crate::auth::workspace_lifecycle::impersonate("),
+            "the impersonate carrier no longer projects the shared handler it reused"
+        );
+        assert!(
+            dispatcher.contains("crate::auth::workspace_lifecycle::activate_workspace("),
+            "the activateWorkspace carrier no longer projects the shared handler it reused"
+        );
+    }
+
+    #[test]
     fn a_dropped_auth_path_answers_the_reference_cannot_route_frame() {
         let auth_routers = [
             include_str!("routes.rs"),
@@ -467,6 +503,8 @@ mod tests {
             "/auth/roles",
             "/auth/sso/exchange-token",
             "/auth/sign-up",
+            "/auth/impersonate",
+            "/auth/workspace/activate",
         ] {
             let registration = format!(".route(\"{dropped}\"");
             for router in &auth_routers {
@@ -621,6 +659,22 @@ mod tests {
         let app = frame_probe_app();
         for method in [axum::http::Method::GET, axum::http::Method::POST] {
             assert_cannot_route_frame(&app, method, "/auth/workspace-invitations/delete").await;
+        }
+    }
+
+    #[tokio::test]
+    async fn auth_impersonate_answers_the_reference_frame() {
+        let app = frame_probe_app();
+        for method in [axum::http::Method::GET, axum::http::Method::POST] {
+            assert_cannot_route_frame(&app, method, "/auth/impersonate").await;
+        }
+    }
+
+    #[tokio::test]
+    async fn auth_workspace_activate_answers_the_reference_frame() {
+        let app = frame_probe_app();
+        for method in [axum::http::Method::GET, axum::http::Method::POST] {
+            assert_cannot_route_frame(&app, method, "/auth/workspace/activate").await;
         }
     }
 
@@ -817,8 +871,6 @@ mod tests {
             (Method::POST, "/auth/token"),
             (Method::POST, "/auth/sign-out"),
             (Method::POST, "/auth/workspace"),
-            (Method::POST, "/auth/workspace/activate"),
-            (Method::POST, "/auth/impersonate"),
             (Method::POST, "/auth/impersonation/tokens"),
             (Method::POST, "/auth/stop-impersonation"),
         ] {

@@ -56,8 +56,7 @@ IMP_FOUNDER_SESSION="$(grep -o 'twenty-session=sess_[A-Za-z0-9_-]*' "$IMP_HDRS" 
 IMP_ADMIN_TOKEN="$(extract accessToken)"
 check_value "  admin session cookie" "$([ -n "$IMP_FOUNDER_SESSION" ] && echo 1 || echo 0)"
 
-post /auth/impersonate "{\"workspaceId\":\"$IMP_TARGET_WORKSPACE\",\"userId\":\"$IMP_TARGET_ID\"}" \
-  -H "authorization: Bearer $IMP_ADMIN_TOKEN"
+md_impersonate "$IMP_TARGET_ID" "$IMP_TARGET_WORKSPACE" -H "authorization: Bearer $IMP_ADMIN_TOKEN"
 check "founder impersonates target cross workspace" 200 "$STATUS"
 IMP_LOGIN_TOKEN="$(extract loginToken)"
 

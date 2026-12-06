@@ -409,6 +409,11 @@ for name in names:
                 # preloads inside <head> - so a page-structure reading has to come from this pair.
                 "bodyNodes": fp.get("bodyNodeCount"),
                 "headNodes": fp.get("headNodeCount"),
+                # The two waits this instrument can prove from the artifact alone: `settleMs` is the one the
+                # capture applied, `ready` is the outcome of the scenario's own readiness poll. A row about
+                # whether the page had time to mount has to cite these, not a constant read out of the source.
+                "settleMs": meta.get("settleMs"),
+                "ready": ready or "-",
             }
     if "reference" in row_counts or "nudge" in row_counts:
         ref_rows = row_counts.get("reference", "-")

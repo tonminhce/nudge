@@ -246,10 +246,10 @@ That sums to 20, which is the artifact's `differenceCount`, and the `password` (
   (`psql -tA`, one person row each; port `nudge_ui_parity` / `workspace_arolhryth7zrh8shtzk5jhv0w`,
   reference `twenty_ref` / `workspace_17jjf9u2w16ju9hkk0noxopgi`):
 
-  | side | `createdBySource` | `createdByName` | member | column default |
-  | --- | --- | --- | --- | --- |
-  | port | `MANUAL` | `'System'` (len 6) | NULL | `'System'::text` |
-  | reference | `MANUAL` | `' '` — **one space**, `is null` false, len 1 | `6e5b7f0a-8832-4b66-8452-e7f3309ba7d1` | `'System'::text` |
+| side | `createdBySource` | `createdByName` | member | column default |
+| --- | --- | --- | --- | --- |
+| port | `MANUAL` | `'System'` (len 6) | NULL | `'System'::text` |
+| reference | `MANUAL` | `' '` — **one space**, `is null` false, len 1 | `6e5b7f0a-8832-4b66-8452-e7f3309ba7d1` | `'System'::text` |
 
   That corrects both earlier readings of the reference row: it is not `''` and it is not NULL, it is a
   single space, which is what a `-tA` dump shows as a blank field. Both schemas carry the same
@@ -685,7 +685,7 @@ from 45: the `motion-transitionDuration` family (28 rows) is closed by one decla
 re-captured port leg. Each family, with what it actually is:
 
 | family | rows | what it is | port site |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `motion-transitionDuration` | 0 (was 28) | **closed**: the menu item's **background** transition is the reference's `0.1s` on both sides. The port's shared `.t-menu-item` rule used `--t-animation-duration-instant` (0.075s) where the port's own `--t-clickable-element-background-transition` (`background 0.1s ease`) already carried the reference's value — one declaration, one writer | `crates/front-app/assets/primitives.css:394` (`.t-menu-item`) — now `transition: var(--t-clickable-element-background-transition)`; the re-captured port rows read `0.1s` on the `Company`, `Created by`, `Creation date`, `Emails`, `Job Title`, `Linkedin` and `Phones` menu items |
 | `motion-animated-node-tag` | 4 | the reference renders the column menu item as a `div`, the port as a `button` (the grip-focusability change) — a DOM-shape difference, not a style one | `crates/crates/front-app/assets/primitives.css:394` (the same `.t-menu-item` button) |
 | `motion-animated-element-set` | 4 + 1 | the port renders animated nodes the reference does not (`All People`, `All PeoplePerson Record Page`, `Attachments`, `Avatar`, …; `Change Password`, `Companies`, `Dashboards`, `Delete account`, …) — the port's shell carries more animated surfaces than the reference's | the port's own node set |
@@ -746,7 +746,7 @@ Fold and push state, measured:
 Flip verdicts (all legs carry their own log, all stamps are the leg's own `test result:` line):
 
 | suite | base | flip | restore |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `census-flip.sh` | `BASE_RC=0` | `C1_RC=101` (2 upload pins + the record-permissions pin), `C2_RC=101` (`the_command_menu_carries_no_listbox_or_option_roles`), `C3_RC=101` (`the_name_cell_opens_the_full_record_page_like_the_reference`) | `C1_RESTORE_RC=0`, `C2_RESTORE_RC=0`, `C3_RESTORE_RC=0`, `FLIP_DONE`, exit 0 |
 | `created-by/flip-created-by.sh` | `BASE_RC=0` (2 passed) | `C1_RC=101` — both `a_created_by_cell_keeps_a_whitespace_only_actor_name_raw` and `a_created_by_cell_renders_the_dash_and_the_raw_actor_name` FAILED | `C1_RESTORE_RC=0`, `FLIP_DONE`, exit 0 |
 
@@ -893,7 +893,7 @@ Measured, all reference-side:
 | click the row on `/objects/people` | `reference-panel-click.json` | the reference navigates to `/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed` — the panel parameter carries a **singular** `/object/<singular>/<id>` path |
 | deep-link `/objects/people/bc41a498-…` (plural, index-style) | `reference-record-plural-id-404.json` | the not-found shell: `The page you're seeking is either gone or never was`, body innerText 2130 chars. Not a code verdict on the port — this route is simply not the reference's |
 | deep-link `/object/person/bc41a498-…` (singular) | `reference-singular-route.json`, `reference-singular-body.json` | the route is served: no 404, breadcrumb `People / Bob Diaz`, pager `(1/1)`. But `[data-record-show-page-body]` is an empty container (`<div data-record-show-page-body><div class="s1n20cjt"></div></div>`, 85 chars) and body innerText is 83 chars — the field rows are not in the DOM at ~16 s of settle |
-| the opened panel's own root | `reference-panel-aside.json` | `aside.s1kdkk32` sized by `--side-panel-width`, carrying `data-record-show-page-body`, `data-side-panel-page-info`, `data-page-surface`, a 48px header row, and innerText `B \| Bob Diaz` (10 chars) — the record's field labels (`Email`, `Job title`, `Company`) are absent from its 4153-char markup |
+| the opened panel's own root | `reference-panel-aside.json` | `aside.s1kdkk32` sized by `--side-panel-width`, carrying `data-record-show-page-body`, `data-side-panel-page-info`, `data-page-surface`, a 48px header row, and innerText `B \ | Bob Diaz` (10 chars) — the record's field labels (`Email`, `Job title`, `Company`) are absent from its 4153-char markup |
 
 So the reference's record surface is the **panel over the index with a singular-path parameter**, and on a
 cold deep-link its field area renders empty inside the documented body marker. Two consequences, both
@@ -929,10 +929,10 @@ the reference even has a row to test that against:
 | schema | table | rows | NULL | len 1 | blank after btrim | non-blank |
 | --- | --- | --- | --- | --- | --- | --- |
 | `workspace_17jjf9u2w16ju9hkk0noxopgi` (the capture origin's) | person | 1 | 0 | 1 | 1 | **0** |
-| | company | 10 | 8 | 2 | 10 | **0** |
-| | task / note / opportunity | 0 | — | — | — | **0** |
+|  | company | 10 | 8 | 2 | 10 | **0** |
+|  | task / note / opportunity | 0 | — | — | — | **0** |
 | `workspace_bs1q9gshl7viwnh7q29z7gi5q` (8 people) | person | 8 | 0 | 8 | 8 | **0** |
-| | company | 9 | 1 | 8 | 9 | **0** |
+|  | company | 9 | 1 | 8 | 9 | **0** |
 
 Distinct non-null names across both schemas: `[ ]` — one space, nothing else. So there is **no non-blank
 creator row anywhere the parity account can read**, and the "name alone, no leading dash" half of the

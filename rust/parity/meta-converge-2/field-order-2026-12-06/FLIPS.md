@@ -52,3 +52,42 @@ Recording them because a suite that only shows the greens proves nothing:
 - The MCP pin (CC-2's wire frame) witnesses `McpServerTool` (flip 2, `rc=101`).
 - Non-interference: flip 1 leaves the MCP pin green, which is what an ordered comparison should do -
   changing one list must not make an unrelated list pass or fail.
+
+## Suite 5 - the six-input leg (drivers `/tmp/mc-fo-flips6.sh`, `/tmp/mc-fo-flip2.py`)
+
+Run after the reorder was committed (`366d3b73`), so `git checkout --` restores the witnessed tree instead
+of destroying uncommitted work. Base legs: both pins green in one invocation
+(`rc=0`, `2 passed; 0 failed`), `cargo fmt --all --check` `rc=0`, `metadata::api::` `428 passed; 0 failed`.
+
+| flip | what it changes | order pin | `…publishes_input_field_deprecation` |
+| ---- | --------------- | --------- | ------------------------------------ |
+| `runagent_pair_swap` | swaps the two adjacent NON-deprecated arguments `additionalInstructions` / `responseFormat` of `RunAgentInput` (`selection.rs:10838,10839`) | **`rc=101`** `1 failed`, panic at `:17271` = the projection leg | `rc=0` (relative `prompt`/`messages` order unchanged) |
+| `runagent_deprecated_slot_swap` | swaps the deprecated `prompt` against its live neighbour `runAsWorkspaceMemberId` (`:10824,10825`), which leaves the filtered projection **byte-identical** | **`rc=101`** `1 failed`, panic at `:17328` = the full-order leg, message `full argument order, deprecated included` | `rc=0` |
+
+The second row is the one that matters. A flip the OLD pin could not see - the projection is unchanged by
+it - now fails a leg by name, so the new capture-backed leg carries its own obligation instead of
+restating the projection's. The first row shows the two legs are not redundant in the other direction
+either: an ordinary pair swap is caught by the projection leg, which needs no extra artifact.
+
+Both flips restore to clean (`RESTORED clean=0`), each red leg reports `0 passed; 1 failed; … 2768 filtered
+out`, so one test ran and the failure is the flip rather than a compile error.
+
+## Suite 6 - the root order (`/tmp/mc-root-flips.sh`, `/tmp/mc-root-flip.py`)
+
+The change lives in `operation_kind.rs`, and it was uncommitted at flip time, so the driver snapshots the
+file to `/tmp/mc-root-opkind-snapshot.rs` and restores the SNAPSHOT - `git checkout --` would have thrown
+the unit away. Base: `metadata::` as a whole `516 passed; 0 failed`, which is the wider sweep this flip
+needed because the root lists surface through introspection frames elsewhere in the module.
+
+| flip | what it changes | order pin |
+| ---- | --------------- | --------- |
+| `root_query_pair_swap` | swaps `getPageLayoutWidget` / `getPageLayoutTabs` inside the `Query` row of `ROOT_DECLARATION_ORDER` (`operation_kind.rs:245,246`) | **`rc=101`** `1 failed`, panic at `selection.rs:17355`, message `…must publish the reference's root declaration order` |
+| (restored) | snapshot copied back, `cmp` confirms identical | `rc=0` `1 passed` |
+
+Two things the panic location establishes. The red is the ROOT leg specifically, not one of the registry
+legs the earlier suites already witnessed - so the authored root table is what decides the answer now.
+And the same leg carries `assert_ne!(alphabetical, served)`, which is the guard that turns the deleted
+`names.sort_unstable()` into a claim rather than a coincidence: if the sort came back, the list would
+still be set-equal and only this assertion would notice.
+
+

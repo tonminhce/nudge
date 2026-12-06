@@ -116,6 +116,27 @@ VERIFY_OTP_QUERY='{"query":"mutation($otp: String!) { verifyTwoFactorAuthenticat
 OTP_BACKUP_CODES_QUERY='{"query":"mutation($otp: String) { generateTwoFactorAuthenticationBackupCodes(otp: $otp) { backupCodes } }","variables":{"otp":"%s"}}'
 OTP_RECOVERY_QUERY='{"query":"mutation($userId: UUID!, $otp: String) { generateTwoFactorAuthenticationRecoveryCode(userId: $userId, otp: $otp) { recoveryCode expiresAt } }","variables":{"userId":"%s","otp":"%s"}}'
 
+# Metadata carriers for the dropped REST /auth/workspace/activate and /auth/impersonate
+# registrations. Each root reuses the same handler the REST route called, so the projected
+# node carries the REST body's fields: activateWorkspace returns the workspace node with
+# activationStatus, impersonate returns loginToken plus workspace.id.
+ACTIVATE_WORKSPACE_QUERY='{"query":"mutation($data: ActivateWorkspaceInput!) { activateWorkspace(data: $data) { id displayName subdomain activationStatus } }","variables":{"data":{"displayName":"%s"}}}'
+IMPERSONATE_QUERY='{"query":"mutation($userId: UUID!, $workspaceId: UUID!) { impersonate(userId: $userId, workspaceId: $workspaceId) { loginToken workspace { id } } }","variables":{"userId":"%s","workspaceId":"%s"}}'
+IMPERSONATE_REFUSE_QUERY='{"query":"mutation($userId: UUID!, $workspaceId: UUID!) { impersonate(userId: $userId, workspaceId: $workspaceId) { __typename } }","variables":{"userId":"%s","workspaceId":"%s"}}'
+
+md_activate_workspace() {
+  meta_post "$(printf "$ACTIVATE_WORKSPACE_QUERY" "$1")" "${@:2}"
+}
+
+# $1 userId, $2 workspaceId, remaining args are curl headers.
+md_impersonate() {
+  meta_post "$(printf "$IMPERSONATE_QUERY" "$1" "$2")" "${@:3}"
+}
+
+md_impersonate_refuse() {
+  meta_post "$(printf "$IMPERSONATE_REFUSE_QUERY" "$1" "$2")" "${@:3}"
+}
+
 md_reset_link() {
   meta_post "$(printf "$RESET_LINK_QUERY" "$1")"
 }

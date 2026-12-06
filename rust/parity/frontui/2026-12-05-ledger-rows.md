@@ -10,7 +10,7 @@ Four operations, all in the lane's own region of the ledger (nothing here touche
 marker pair except operation 1, which replaces prose inside the `ui-parity-diff` block):
 
 | # | operation | ledger location | source section below |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | **REPLACE** the five-line bullet claiming a second frontend lane (`feature/front-ui-redo`, `.worktrees/front-ui-redo`, `85a68c56`) — verbatim target and replacement text below | inside the ledger's `ui-parity-diff` generated block, the last bullet of the *Instrument state* list (`origin/main` `rust/UI_PARITY.md:7559`–`:7563`, immediately before the blank line and `## Next block`) | the retraction text is in `rust/parity/frontui/ui-parity-diff.md`, same list |
 | 2 | **REPLACE** *The created-by cell … the actor name is trimmed* | the section heading reads `### The created-by cell (front-ui lane, 2026-12-05) — the actor name is trimmed; the two-sided bytes are measured` | *The created-by cell … rendered raw* |
 | 3 | **REPLACE** *The motion tier — `GENERATED motion-parity-diff`* (the version whose table reads 11/11/11/21 and whose last paragraph says the build window was closed) | the section ending before *The objects family* | *The motion tier* |
@@ -39,8 +39,8 @@ that hid it are in the next section.
 Two-sided capture under `rust/parity/frontui/created-by/` (`capture-created-by.mjs`; the reference is
 read-only at `:3001`, the port on its own instance on `:3093`):
 
-| | created-by cell text | codepoints | length |
-|---|---|---|---|
+|  | created-by cell text | codepoints | length |
+| --- | --- | --- | --- |
 | reference | `- ` (the dash plus the raw name) | `[45, 32]` | 2 |
 | port, before this change | `-` (the dash only, the fixture wrote `createdByName = ''`) | `[45]` | 1 |
 | port, after this change | `- ` (the dash plus the raw name) | `[45, 32]` | 2 |
@@ -68,7 +68,7 @@ actor. Both bite on the trim; the flip proof is `rust/parity/frontui/created-by/
 `objects` scenario, the same selector map, both sides, `tolerance: 0`:
 
 | renderer | run | `objects` divergences | actor text legs |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | trimmed label (`name.trim()`) | `rust/parity/ui-tier/2026-12-05-87b286d0-actor` | **20** | `selectors.rowFirst.text` = `'BBob Diaz- 7 days ago'` (reference) vs `'BBob Diaz-7 days ago'` (port); `selectors.container.children[1].text` the same pair |
 | raw label (this tip) | `rust/parity/ui-tier/2026-12-05-fdfffdad-ui` | **18** | both paths **absent** from the difference list |
 
@@ -99,7 +99,7 @@ renderer puts the initial in front of the raw name, measured on the live referen
 codepoints. Reference, people grid row 1 and companies grid rows 1–2, against the port's people row 1:
 
 | side | object | name cell | created-by cell |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | reference | people | `'BBob Diaz'` `[66,66,111,98,32,68,105,97,122]` | `'- '` `[45,32]` |
 | reference | companies | `'IInitech'` `[73,73,…]`, `'AAcme Corp'` `[65,65,…]` | `'- '` `[45,32]` (both rows) |
 | port | people | `'BBob Diaz'` — identical codepoints | `'- '` `[45,32]` |
@@ -221,7 +221,7 @@ reaches the reference's record route, but the live click shows the two sides enc
 (last table row below). The rest, with why each stays open:
 
 | divergence | port site | why it stays open |
-|---|---|---|
+| --- | --- | --- |
 | name cell: the reference overlays the record, the port replaces the page | `rust/crates/front-app/src/record_index.rs`, the `record_show_path` call in the name-cell click | measured on this tip: reference pathname `/objects/people` with `?panel=%2Fobject%2Fperson%2F<uuid>` and title `All People - People`; port pathname `/object/person/<uuid>` and title `Bob Diaz - Person`. The census read the inner path, so the port matches that and not the reference's URL shape. Choosing between `?panel=` and the port's route-addressed panel is the open decision |
 | create-record toolbar button | `rust/crates/front-app/src/record_index.rs:1812`, `:5236` | the reference has no `Add New` button (the census: `hasAddNewButton: false`, `openDialogs: 0`) and creates through the command menu and an inline empty row; the port's command menu already carries a `create:{object}` command (`command_menu.rs:346`), but the port's visible affordance is a labelled button that opens a dialog. Closing the row means shipping the reference's inline row form, not deleting a working path |
 | `/home` empty title | `rust/crates/front-app/src/pages/utility.rs:78` | the port's `/home` is a redirect gate (`data-route-gate="home"`), and the census never captured the reference's `/home` — its reference list holds `/workflows`, `/agents`, `/chat`, `/inbox` and two settings routes, so the reference's home surface is unmeasured. Matching it needs that measurement first |
@@ -250,7 +250,7 @@ and a `KeyboardEvent` did not open either surface) and counts the list-semantics
 is open:
 
 | leg, menu open | reference (`opened-reference.json`) | port (`opened-port.json`) |
-|---|---|---|
+| --- | --- | --- |
 | `[role="listbox"]` | 0 | 0 |
 | `[role="option"]` | 0 | 0 |
 | `[aria-selected]` | 0 | 0 |
@@ -303,7 +303,7 @@ difference.** Clicking the first name cell on each side (`capture-command-menu-a
 in `aria-{port,reference}.json`):
 
 | after the name-cell click | reference | port |
-|---|---|---|
+| --- | --- | --- |
 | `location.pathname` | `/objects/people` (the index stays mounted) | `/object/person/bc41a498-…` |
 | full URL | `/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-…` | `/object/person/bc41a498-…` |
 | `document.title` | `All People - People` | `Bob Diaz - Person` |
@@ -340,7 +340,7 @@ two-sided click to prove, and it is not part of the block this batch was asked f
 log `rust/parity/frontui/census-flip.log`, one log per leg in `rust/parity/frontui/`):
 
 | leg | change | rc | pin that went red |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | base | nothing | `BASE_RC=0` | — (4 legs green) |
 | C1 | both upload callers + the record-permissions carrier back on `Endpoint::Core` | `C1_RC=101` | `completion_uses_the_existing_graphql_mutation_payload`, `create_upload_uses_the_existing_graphql_mutation_payload` (`C1-core.log`, 8 passed / 2 failed), `the_record_permissions_query_rides_the_metadata_plane` (`C1-merge.log`) |
 | C1 restore | snapshot restored (`cmp -s` clean) | `C1_RESTORE_RC=0` | — |
@@ -362,11 +362,11 @@ measurements and the refuted claims are in `ui-parity-diff.md` (section "CC-11 /
 with one un-cut selector"); what the ledger itself should say:
 
 | row | census wording | measured state | ledger operation |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | census CC-12 | port toast `z-index 2147483647` vs reference `10002` | the toaster is **equal** — both compute `10002` (`style.css:158` sheet rule vs `2026-12-05-5acc3433-ui/toast-reference.json` inline `style="z-index: 10002;"`). The divergence was the token: port `--t-last-layer-z-index: 2147483647` vs reference `2147480000`, live on `:root` and in both served sheets | **CLOSE as a token row, not a toast row.** The token moves to `2147480000` in `front-ui/src/tokens/generated.rs` (both schemes) and all six derived sheets; pinned by `tokens::tests::the_last_layer_token_matches_the_value_the_reference_serves`, both arms flip-proven red (`flip-last-layer-token.sh`, `rc=101` ×2, census `173 filtered out`, restores byte-identical) |
 | census CC-11 | port attaches `cell-drag` to 4 handles; reference lacks `…-gater-for-drag-scroll` | handles are **equal in population** (`columnDragDropClass 3 == 3`, grips `8 == 8`, `[data-dnd-sortable-handle] 7 == 7`); the surviving deltas are the class hook (`cell-drag 3 vs 0`) and an **inert** wrapper (`gater-for-drag-select 0 vs 1`, every computed value at its initial). The census's spellings were wrong: 3 not 4, `-drag-select` not `-drag-scroll` | **KEEP OPEN, narrowed** to those two nodes. No fix is warranted for the wrapper: the instrument cannot observe it, and adding a `<div>` that changes no computed value would be a capture-shaped change, not parity |
 | census CC-13 | port `121 focusable / 61 negative` vs reference `35 / 5`; kebab `tabindex=null` vs `0` | magnitudes refuted: `71 / 30 / 19(zero)` vs `52 / 3 / 44(zero)`; the tabindex-attribute leg closed earlier this session (`button[tabindex=0] 7 == 7`) | **KEEP OPEN, magnitude corrected.** The mechanism is the port's eagerly-mounted menu DOM (24 `button[tabindex=-1][role=menuitem]` + 6 `[role=menuitemradio]` present where the reference mounts none), not tabindex values |
-| new (this round) | — | `draggableAttr` `0` port vs `2` reference on `/objects/people`, and the port's `.record-column-drag-clone` (`record-table.css:395`) sits at the int32 ceiling with **no measured reference counterpart** (the reference's single `2147483647` is `.react-datepicker__portal`) | **OPEN a row** for the HTML5 `draggable` attribute, naming its subject correctly: the reference's two draggable
+| new (this round) | — | `draggableAttr` `0` port vs `2` reference on `/objects/people`, and the port's `.record-column-drag-clone` (`record-table.css:395`) sits at the int32 ceiling with **no measured reference counterpart** (the reference's single `2147483647` is `.react-datepicker__portal`) | **OPEN a row** for the HTML5 `draggable` attribute, naming its subject correctly: the reference's two draggable |
 nodes are both `navigation-drawer-item  ssah544` — **nav-drawer reordering**, not the table. The reference's
 column handles carry no `draggable` at all (`header-cell record-table-column-drag-and-drop`,
 `table-cell record-table-column-drag-and-drop`, `record-table-column-drag-and-drop`), so this is not a CC-11
@@ -396,7 +396,7 @@ re-probed with the same direct selector on both surfaces before anything was edi
 "CC-4..CC-9 re-measured two-sided on the current tip".
 
 | row | census wording | measured state | ledger operation |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | census CC-4 | port emits `role=listbox` / `role=option` | the roles were already gone; the live deltas were three combobox attributes on the input (`aria-activedescendant`, `aria-autocomplete`, `aria-controls`) against the reference's `aria-label class data-focus-ring data-testid data-variant id placeholder value`, and four `div.command-menu-section[role=group][aria-label=<section>]` wrappers that the reference does not have — its `aside.s1kdkk32` subtree (n=113) exposes `{"button":7,"div":34,"input":1,"path":21,"span":41,"svg":9}`, **no group role** | **CLOSED for menu semantics.** Input attributes dropped, flip-proven (`f5`/`f6`/`f7` `rc=101`); section group roles dropped and the pin's fifth arm flip-proven (`g5-section-group-role-back` `rc=101`). The reference's per-button `aria-disabled=false` (6 nodes) was measured and **not** copied: absent and `false` are the same state to AT, so adding it chases the capture, not the tree. The record-index toolbar's `34` `menu`/`menuitem`/`menuitemradio` nodes (reference: `0`), and the same trigger-shape class inside the menu (`button.command-menu-filter[aria-label=…]` vs the reference's unnamed `div[role=button][aria-haspopup=dialog]`), move out to **CC-26** |
 | census CC-5 | port opens an in-page dialog, reference navigates to the record page | **the URL protocol is already identical** — both write `?panel=%2Fobject%2Fperson%2F<uuid>` on `/objects/people`; the reference opens only from the name cell (`row-centre`: url unchanged, `+54` els; `third-cell`: `+0`), the port opened from all three (`dialogs 0→1` each) | **CLOSE as a trigger row, split the rest.** Row-click activation removed (`record_index.rs:2548`), pinned by `a_row_click_does_not_open_the_record_panel`, three arms each flip-proven (`g2`/`g3`/`g4` `rc=101`). Panel `role=dialog` semantics → **CC-27**; the reference's `<a href="/object/person/<id>?viewId=…">` name cell → **CC-28**. Pin renamed with the refactor it forced: `panel_routes_keep_plural_and_record_ids` → `panel_history_navigates_to_the_record_route_it_was_opened_with` (`side_panel.rs:1309`), and `parse_panel_overlay` now returns a `PanelTarget` so a singular panel value decodes instead of falling through — both new arms (`the_reference_spells_the_panel_value_with_the_record_route`, `either_object_spelling_resolves_the_panel_record`) flip-proven (`f10`, `f11` `rc=101`) |
 | census CC-6 | reference has no toolbar Add-New button | refuted: both sides render 4 "Add New" nodes at `y=154/162` (`paird-port.json` `button.record-table-add-new`, `paird-reference.json` `div.sr6iurn`/`div.s1q977n`/`span.s1heixcv`). Surviving delta is the element type, and the port's own toolbar has no Add-New either | **CEILING for the behaviour half, OPEN for the element half.** What the reference's Add New *does* is un-capturable: clicking it persists an empty person row on a read-only reference host (the api-surface battery already wrote 4 people that way). No click-result artifact exists for the reference side by design |
@@ -433,7 +433,7 @@ Converted from the headings above and in `ui-parity-diff.md` at the coordinator'
 `rust/parity/frontui/block-state-tally-2026-12-06.log`:
 
 | block | lines | table rows | **state rows** | CLOSED | OPEN | CEILING | prose tokens |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | `ui-parity-diff` | 1482 | 186 | **0** | 0 | 0 | 0 | 1 |
 | `front-ui-rows` | 355 | 42 | **0** | 0 | 0 | 0 | 0 |
 | `motion-parity-diff` | 31 | 7 | **0** | 0 | 0 | 0 | 0 |
@@ -474,7 +474,7 @@ cross-references, and the spliced prose in `ui-parity-diff.md` is corrected forw
 in `f7828aba`.
 
 | ID | state | divergence | reference | port | file:line | rows |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | FU-1 | CLOSED | CC-4 — command-menu list semantics: `role=group` section wrappers + `aria-activedescendant`/`aria-autocomplete`/`aria-controls` on the search input | `sem-reference.json`: 0 `role=group` nodes in the menu subtree, 0 combobox attributes | pre-fix 4 group nodes (`Results`/`Create`/`Objects`/`Workspace`) + 3 combobox attrs; post-fix `sem-port.json`: **0 and 0** | `rust/crates/front-app/src/command_menu.rs` (section roles + input attrs removed); pins in `rust/crates/front-app/src/main.rs`; flips `rust/parity/frontui/cc4-9/flip-cc4-9-pins.py` legs `f5`/`f6`/`f7`/`g5` all `rc=101` | 0 |
 | FU-2 | CLOSED | CC-5 (trigger half) — the port opened the record from **any** cell, not from the name cell | row-centre and third-cell clicks: url unchanged, `dialogs 0→0` | pre-fix `dialogs 0→1` + a panel url on both legs; post-fix `panel=no`, `els 658→658`, `dialogs 0→0` | `rust/crates/front-app/src/record_index.rs:2548` (activation out of the row click); pin `record_index.rs:7371` `a_row_click_does_not_open_the_record_panel` (three arms, flips `g2`/`g3`/`g4` `bite=yes rc=101`) | 0 |
 | FU-3 | CEILING | CC-6 — create-record affordance is a `<button>` on the port, a `div` chain on the reference; what the reference's affordance *does* cannot be measured. The element-type half of this row is not closed by the ceiling — it is carried as FU-3b below the table | `div.sr6iurn`/`div.s1q977n` "Add New" `y=154`, `span.s1heixcv` `y=162`, no `button`, no `role` (`cc4-9/paird-reference.json`) | `button.record-table-add-new` "Add New" `y=154`, `div.record-table-add-new-cell`, `span.record-table-add-new-label` `y=162` (`cc4-9/paird-port.json`) | `rust/crates/front-app/src/record_index.rs:1855` (the button), rule at `:6785`. **Measured reason for the ceiling:** clicking the reference's Add New persists an empty person row, and `twenty-ref` is read-only — the api-surface battery already wrote 4 people that way, so no click-result artifact exists for the reference half by design | 0 |
@@ -531,7 +531,7 @@ defects, and the paste-ready counted text for the census lane's `CC-13` row, are
 So the tally can exclude them rather than read them as clean:
 
 | heading | line | character |
-|---|---|---|
+| --- | --- | --- |
 | *How to splice this file into `rust/UI_PARITY.md`* | `:2` | narrative — splice instructions (operations 1–4), no finding |
 | *The created-by cell …* | `:37` | finding, now carried as **FU-20** |
 | *The caret colour …* | `:142` | finding, now **FU-4** |

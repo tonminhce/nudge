@@ -143,7 +143,7 @@ python3 - <<'PYEOF'
 import re, sys
 text = open("rust/UI_PARITY.md", encoding="utf-8").read()
 kinds = ["api-surface-diff", "ui-parity-diff", "motion-parity-diff", "coverage-census",
-         "coverage-census-rows", "front-ui-rows"]
+         "coverage-census-rows", "front-ui-rows", "dto-field-rows"]
 bad = []
 for kind in kinds:
     begins = len(re.findall(r"^<!-- BEGIN GENERATED %s -->$" % re.escape(kind), text, re.M))
@@ -166,3 +166,7 @@ git ls-remote --heads origin main | cut -c1-8
 echo "local=$(git rev-parse --short HEAD)"
 date -u +%FT%TZ > "/tmp/gate-$LETTER-done"
 echo "wrote /tmp/gate-$LETTER-done"
+
+echo "== reclaim build cache =="
+bash rust/tools/reclaim-build-cache.sh
+echo "RECLAIM_RC=$?"

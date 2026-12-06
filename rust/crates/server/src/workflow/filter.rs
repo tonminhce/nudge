@@ -56,8 +56,23 @@ impl std::fmt::Display for FilterError {
 
 impl std::error::Error for FilterError {}
 
-pub fn resolve_input(value: &Value, context: &Value) -> Value {
-    variable::resolve::resolve_input(value, context).unwrap_or_null()
+fn resolve_input(value: &Value, context: &Value) -> Option<Value> {
+    variable::resolve::resolve_input(value, context)
+        .as_json()
+        .cloned()
+}
+
+fn is_defined(value: Option<&Value>) -> bool {
+    matches!(
+        value,
+        Some(
+            Value::Number(_)
+                | Value::String(_)
+                | Value::Bool(_)
+                | Value::Array(_)
+                | Value::Object(_)
+        )
+    )
 }
 
 fn emptiness_operand(operand: &str) -> Option<&'static str> {
@@ -74,11 +89,11 @@ fn resolve_filter_value_and_operand(
     value: &Value,
     operand: &str,
     context: &Value,
-) -> (Value, String) {
+) -> (Option<Value>, String) {
     let resolved = variable::resolve::resolve_input(value, context);
     let switches_to_emptiness = variable::resolve::is_variable_reference(value)
         && matches!(resolved.as_json(), Some(Value::Null));
-    let resolved_value = resolved.unwrap_or_null();
+    let resolved_value = resolved.as_json().cloned();
 
     if !switches_to_emptiness {
         return (resolved_value, operand.to_string());
@@ -92,110 +107,376 @@ fn resolve_filter_value_and_operand(
     )
 }
 
-fn is_not_empty_text_or_array(value: &Value) -> bool {
+fn is_not_empty_text_or_array(value: Option<&Value>) -> bool {
     match value {
-        Value::String(text) => !text.is_empty(),
-        Value::Array(values) => !values.is_empty(),
+        Some(Value::String(text)) => !text.is_empty(),
+        Some(Value::Array(values)) => !values.is_empty(),
         _ => false,
     }
 }
 
-fn contains(left: &Value, right: &Value) -> bool {
-    if let (Value::Array(left), Value::Array(right)) = (left, right) {
+fn is_non_empty_string(value: Option<&Value>) -> bool {
+    matches!(value, Some(Value::String(text)) if !text.is_empty())
+}
+
+fn js_string(value: Option<&Value>) -> String {
+    match value {
+        None => String::from("undefined"),
+        Some(value) => variable::value::js_to_string(value),
+    }
+}
+
+fn js_number(value: Option<&Value>) -> f64 {
+    match value {
+        None => f64::NAN,
+        Some(Value::Null) => 0.0,
+        Some(Value::Bool(flag)) => {
+            if *flag {
+                1.0
+            } else {
+                0.0
+            }
+        }
+        Some(Value::Number(number)) => number.as_f64().unwrap_or(f64::NAN),
+        Some(Value::String(text)) => {
+            let trimmed = text.trim();
+            if trimmed.is_empty() {
+                return 0.0;
+            }
+
+            trimmed.parse::<f64>().unwrap_or(f64::NAN)
+        }
+        Some(Value::Array(values)) => match values.len() {
+            0 => 0.0,
+            1 => js_number(values.first()),
+            _ => f64::NAN,
+        },
+        Some(Value::Object(_)) => f64::NAN,
+    }
+}
+
+fn parse_json(value: &str) -> Option<Value> {
+    if value.is_empty() {
+        return None;
+    }
+
+    match serde_json::from_str::<Value>(format!("[{value}]").as_str()) {
+        Ok(Value::Array(values)) => values.into_iter().next(),
+        _ => None,
+    }
+}
+
+fn js_is_equal(left: Option<&Value>, right: Option<&Value>) -> bool {
+    match (left, right) {
+        (None, None) => true,
+        (Some(left), Some(right)) => left == right,
+        _ => false,
+    }
+}
+
+fn js_strict_eq(left: Option<&Value>, right: Option<&Value>) -> bool {
+    match (left, right) {
+        (None, None) => true,
+        (Some(Value::Array(_)), Some(_)) | (Some(Value::Object(_)), Some(_)) => false,
+        (Some(_), Some(Value::Array(_))) | (Some(_), Some(Value::Object(_))) => false,
+        (Some(left), Some(right)) => left == right,
+        _ => false,
+    }
+}
+
+fn to_primitive(value: Option<&Value>) -> Option<Value> {
+    match value {
+        Some(Value::Array(values)) => Some(Value::String(
+            values
+                .iter()
+                .map(|entry| js_string(Some(entry)))
+                .collect::<Vec<_>>()
+                .join(","),
+        )),
+        Some(Value::Object(_)) => Some(Value::String(String::from("[object Object]"))),
+        other => other.cloned(),
+    }
+}
+
+fn js_number_of_text(text: &str) -> f64 {
+    js_number(Some(&Value::String(text.to_string())))
+}
+
+fn js_loose_eq(left: Option<&Value>, right: Option<&Value>) -> bool {
+    let left = to_primitive(left);
+    let right = to_primitive(right);
+
+    match (left.as_ref(), right.as_ref()) {
+        (None | Some(Value::Null), None | Some(Value::Null)) => return true,
+        (None | Some(Value::Null), Some(_)) | (Some(_), None | Some(Value::Null)) => return false,
+        _ => {}
+    }
+
+    match (left.as_ref(), right.as_ref()) {
+        (Some(Value::Bool(flag)), Some(Value::Bool(other))) => flag == other,
+        (Some(Value::Number(left)), Some(Value::Number(right))) => left.as_f64() == right.as_f64(),
+        (Some(Value::String(left)), Some(Value::String(right))) => left == right,
+        (Some(Value::Number(left)), Some(Value::String(right))) => {
+            left.as_f64().unwrap_or(f64::NAN) == js_number_of_text(right)
+        }
+        (Some(Value::String(left)), Some(Value::Number(right))) => {
+            js_number_of_text(left) == right.as_f64().unwrap_or(f64::NAN)
+        }
+        (Some(Value::Bool(flag)), Some(other)) => js_number(Some(other)) == f64::from(*flag),
+        (Some(other), Some(Value::Bool(flag))) => js_number(Some(other)) == f64::from(*flag),
+        _ => false,
+    }
+}
+
+fn contains(left: Option<&Value>, right: Option<&Value>) -> bool {
+    if let (Some(Value::Array(left)), Some(Value::Array(right))) = (left, right) {
         return left
             .iter()
             .any(|item| right.iter().any(|candidate| candidate == item));
     }
 
-    if let (Value::String(left), Value::String(right)) = (left, right) {
-        return left.contains(right.as_str());
-    }
+    if let Some(Value::String(right_text)) = right {
+        let parsed = parse_json(right_text.as_str());
 
-    if let Value::Array(left) = left {
-        return left.iter().any(|item| item == right);
-    }
-
-    if let Value::String(left) = left {
-        if let Some(right) = right.as_str() {
-            return left.contains(right);
+        match left {
+            Some(Value::Array(left)) => {
+                return match parsed {
+                    Some(Value::Array(options)) => options.iter().any(|item| left.contains(item)),
+                    _ => left.iter().any(|item| Some(item) == right),
+                }
+            }
+            Some(Value::String(left)) => {
+                return match parsed {
+                    Some(Value::Array(options)) => options.iter().any(|item| {
+                        let text = js_string(Some(item));
+                        left.contains(text.as_str())
+                    }),
+                    _ => left.contains(right_text.as_str()),
+                }
+            }
+            _ => {}
         }
     }
 
-    to_text(left).contains(&to_text(right))
+    js_string(left).contains(js_string(right).as_str())
 }
 
-fn to_text(value: &Value) -> String {
+fn is_null_equivalent_text(value: Option<&Value>) -> bool {
     match value {
-        Value::Null => String::from("null"),
-        Value::String(text) => text.clone(),
-        Value::Bool(value) => String::from(if *value { "true" } else { "false" }),
-        Value::Number(number) => number.to_string(),
-        other => other.to_string(),
+        Some(Value::Null) => true,
+        Some(Value::String(text)) => text.is_empty(),
+        _ => false,
     }
 }
 
-fn to_number(value: &Value) -> Option<f64> {
+fn is_null_equivalent_array(value: Option<&Value>) -> bool {
     match value {
-        Value::Number(number) => number.as_f64(),
-        Value::String(text) => text.trim().parse::<f64>().ok(),
-        Value::Bool(value) => Some(if *value { 1.0 } else { 0.0 }),
+        Some(Value::Array(values)) => values.is_empty(),
+        Some(Value::Null) => true,
+        _ => false,
+    }
+}
+
+fn default_null_equivalent_value(
+    value: Option<&Value>,
+    field_metadata_type: &str,
+    key: Option<&str>,
+) -> Option<Value> {
+    let text = || is_null_equivalent_text(value).then(|| Value::String(String::new()));
+    let array = || is_null_equivalent_array(value).then(|| Value::Array(Vec::new()));
+
+    match field_metadata_type {
+        "TEXT" => text(),
+        "MULTI_SELECT" | "ARRAY" => array(),
+        "ACTOR" => match key {
+            Some("name") => text(),
+            _ => None,
+        },
+        "ADDRESS" => match key {
+            Some("addressStreet1")
+            | Some("addressStreet2")
+            | Some("addressCity")
+            | Some("addressState")
+            | Some("addressPostcode")
+            | Some("addressCountry") => text(),
+            _ => None,
+        },
+        "EMAILS" => match key {
+            Some("primaryEmail") => text(),
+            Some("additionalEmails") => array(),
+            _ => None,
+        },
+        "LINKS" => match key {
+            Some("primaryLinkUrl") | Some("primaryLinkLabel") => text(),
+            Some("secondaryLinks") => array(),
+            _ => None,
+        },
+        "PHONES" => match key {
+            Some("primaryPhoneNumber")
+            | Some("primaryPhoneCountryCode")
+            | Some("primaryPhoneCallingCode") => text(),
+            Some("additionalPhones") => array(),
+            _ => None,
+        },
+        "RICH_TEXT" => match key {
+            Some("markdown") => text(),
+            _ => None,
+        },
+        "FULL_NAME" => match key {
+            Some("firstName") | Some("lastName") => text(),
+            _ => None,
+        },
         _ => None,
     }
 }
 
-fn parse_instant(value: &Value) -> Option<DateTime<Utc>> {
-    match value {
-        Value::String(text) => DateTime::parse_from_rfc3339(text)
-            .ok()
-            .map(|date_time| date_time.with_timezone(&Utc)),
-        _ => None,
-    }
+fn parse_instant(value: Option<&Value>) -> Option<DateTime<Utc>> {
+    let text = js_string(value);
+
+    DateTime::parse_from_rfc3339(text.as_str())
+        .ok()
+        .map(|date_time| date_time.with_timezone(&Utc))
 }
 
-fn parse_plain_date(value: &Value) -> Option<NaiveDate> {
-    match value {
-        Value::String(text) => NaiveDate::parse_from_str(text, "%Y-%m-%d").ok(),
-        _ => None,
-    }
+fn parse_plain_date(value: Option<&Value>) -> Option<NaiveDate> {
+    let text = js_string(value);
+
+    NaiveDate::parse_from_str(text.as_str(), "%Y-%m-%d").ok()
 }
 
-fn evaluate_number_filter(left: &Value, right: &Value, operand: &str) -> Result<bool, FilterError> {
-    let is_left_empty = matches!(left, Value::Null) || left.as_str() == Some("");
+fn parse_date_operand(value: Option<&Value>) -> Option<DateTime<Utc>> {
+    parse_instant(value).or_else(|| {
+        parse_plain_date(value)
+            .and_then(|date| date.and_hms_opt(0, 0, 0))
+            .map(|date_time| date_time.and_utc())
+    })
+}
+
+fn evaluate_number_filter(
+    left: Option<&Value>,
+    right: Option<&Value>,
+    operand: &str,
+) -> Result<bool, FilterError> {
+    let is_left_empty =
+        !is_defined(left) || matches!(left, Some(Value::String(text)) if text.is_empty());
+    let left_number = js_number(left);
+    let right_number = js_number(right);
 
     match operand {
-        "IS_EMPTY" => return Ok(is_left_empty),
-        "IS_NOT_EMPTY" => return Ok(!is_left_empty),
-        _ => {}
-    }
-
-    let Some(left_number) = to_number(left) else {
-        return Ok(false);
-    };
-    let Some(right_number) = to_number(right) else {
-        return Ok(false);
-    };
-
-    match operand {
-        "GREATER_THAN_OR_EQUAL" => Ok(left_number >= right_number),
-        "LESS_THAN_OR_EQUAL" => Ok(left_number <= right_number),
-        "IS" => Ok(left_number == right_number),
-        "IS_NOT" => Ok(left_number != right_number),
+        "GREATER_THAN_OR_EQUAL" => Ok(!is_left_empty && left_number >= right_number),
+        "LESS_THAN_OR_EQUAL" => Ok(!is_left_empty && left_number <= right_number),
+        "IS_EMPTY" => Ok(is_left_empty),
+        "IS_NOT_EMPTY" => Ok(!is_left_empty),
+        "IS" => Ok(!is_left_empty && left_number == right_number),
+        "IS_NOT" => Ok(is_left_empty || left_number != right_number),
         _ => Err(FilterError {
             message: format!("Operand {operand} not supported for number filter"),
         }),
     }
 }
 
-fn evaluate_text_and_array_filter(
-    left: &Value,
-    right: &Value,
+fn parse_rating_rank(value: Option<&Value>) -> Option<f64> {
+    match value {
+        Some(Value::Number(number)) => number.as_f64().filter(|number| number.is_finite()),
+        Some(Value::String(text)) if !text.is_empty() => {
+            if let Some(rank) = text.strip_prefix("RATING_") {
+                if !rank.is_empty() && rank.chars().all(|character| character.is_ascii_digit()) {
+                    return rank.parse::<f64>().ok();
+                }
+            }
+
+            let number = js_number_of_text(text.as_str());
+            number.is_finite().then_some(number)
+        }
+        _ => None,
+    }
+}
+
+fn evaluate_rating_filter(
+    left: Option<&Value>,
+    right: Option<&Value>,
     operand: &str,
 ) -> Result<bool, FilterError> {
+    let left_rank = parse_rating_rank(left);
+    let right_rank = parse_rating_rank(right);
+    let ranks = left_rank.zip(right_rank);
+
     match operand {
-        "CONTAINS" => Ok(contains(left, right)),
-        "DOES_NOT_CONTAIN" => Ok(!contains(left, right)),
-        "IS" => Ok(left == right),
-        "IS_NOT" => Ok(left != right),
+        "IS" => Ok(left_rank.is_some() && left_rank == right_rank),
+        "IS_NOT" => Ok(left_rank.is_none() || left_rank != right_rank),
+        "GREATER_THAN_OR_EQUAL" => Ok(ranks.is_some_and(|(left, right)| left >= right)),
+        "LESS_THAN_OR_EQUAL" => Ok(ranks.is_some_and(|(left, right)| left <= right)),
+        "IS_EMPTY" => Ok(left_rank.is_none()),
+        "IS_NOT_EMPTY" => Ok(left_rank.is_some()),
+        _ => Err(FilterError {
+            message: format!("Operand {operand} not supported for rating filter"),
+        }),
+    }
+}
+
+fn parse_raw_json_operand(value: Option<&Value>) -> Option<Value> {
+    match value {
+        Some(Value::String(text)) if text.trim() == "null" => None,
+        Some(Value::String(text)) => match parse_json(text.as_str()) {
+            Some(Value::Null) | None => Some(Value::String(text.to_string())),
+            Some(parsed) => Some(parsed),
+        },
+        other => other.cloned(),
+    }
+}
+
+fn evaluate_raw_json_filter(
+    left: Option<&Value>,
+    right: Option<&Value>,
+    operand: &str,
+) -> Result<bool, FilterError> {
+    let json_value = parse_raw_json_operand(left);
+    let is_empty = !is_defined(json_value.as_ref())
+        || matches!(&json_value, Some(Value::String(text)) if text.is_empty());
+    let search_text = match right {
+        None | Some(Value::Null) => String::new(),
+        Some(value) => js_string(Some(value)),
+    };
+    let serialized = match &json_value {
+        Some(value) => serde_json::to_string(value).unwrap_or_default(),
+        None => String::from("undefined"),
+    };
+    let contains_search = !is_empty
+        && serialized
+            .to_lowercase()
+            .contains(search_text.to_lowercase().as_str());
+
+    match operand {
+        "CONTAINS" => Ok(contains_search),
+        "DOES_NOT_CONTAIN" => Ok(!contains_search),
+        "IS_EMPTY" => Ok(is_empty),
+        "IS_NOT_EMPTY" => Ok(!is_empty),
+        _ => Err(FilterError {
+            message: format!("Operand {operand} not supported for raw JSON filter"),
+        }),
+    }
+}
+
+fn evaluate_text_and_array_filter(
+    left: Option<&Value>,
+    right: Option<&Value>,
+    operand: &str,
+    field_metadata_type: &str,
+    composite_field_sub_field_name: Option<&str>,
+) -> Result<bool, FilterError> {
+    let null_equivalent =
+        default_null_equivalent_value(right, field_metadata_type, composite_field_sub_field_name)
+            .is_some();
+
+    match operand {
+        "CONTAINS" => {
+            Ok(contains(left, right) || (null_equivalent && !is_not_empty_text_or_array(left)))
+        }
+        "DOES_NOT_CONTAIN" => {
+            Ok(!contains(left, right) || (null_equivalent && is_not_empty_text_or_array(left)))
+        }
+        "IS" => Ok(js_is_equal(left, right)),
+        "IS_NOT" => Ok(!js_is_equal(left, right)),
         "IS_EMPTY" => Ok(!is_not_empty_text_or_array(left)),
         "IS_NOT_EMPTY" => Ok(is_not_empty_text_or_array(left)),
         _ => Err(FilterError {
@@ -204,97 +485,107 @@ fn evaluate_text_and_array_filter(
     }
 }
 
+fn parse_boolean_from_string_value(value: Option<&Value>) -> Option<Value> {
+    match value {
+        Some(Value::String(text)) if text == "true" => Some(Value::Bool(true)),
+        Some(Value::String(text)) if text == "false" => Some(Value::Bool(false)),
+        other => other.cloned(),
+    }
+}
+
 fn evaluate_boolean_filter(
-    left: &Value,
-    right: &Value,
+    left: Option<&Value>,
+    right: Option<&Value>,
     operand: &str,
 ) -> Result<bool, FilterError> {
-    let parse = |value: &Value| -> Option<bool> {
-        match value {
-            Value::Bool(value) => Some(*value),
-            Value::String(text) => match text.as_str() {
-                "true" | "TRUE" | "True" | "1" => Some(true),
-                "false" | "FALSE" | "False" | "0" => Some(false),
-                _ => None,
-            },
-            Value::Number(number) => number.as_f64().map(|number| number != 0.0),
-            _ => None,
-        }
-    };
+    let left = parse_boolean_from_string_value(left);
+    let right = parse_boolean_from_string_value(right);
 
     match operand {
-        "IS" => Ok(parse(left) == parse(right)),
+        "IS" => Ok(js_strict_eq(left.as_ref(), right.as_ref())),
         _ => Err(FilterError {
             message: format!("Operand {operand} not supported for boolean filter"),
         }),
     }
 }
 
-fn evaluate_uuid_filter(left: &Value, right: &Value, operand: &str) -> Result<bool, FilterError> {
+fn evaluate_uuid_filter(
+    left: Option<&Value>,
+    right: Option<&Value>,
+    operand: &str,
+) -> Result<bool, FilterError> {
     match operand {
-        "IS" => Ok(left == right),
-        "IS_NOT" => Ok(left != right),
-        "IS_EMPTY" => Ok(!left.as_str().is_some_and(|text| !text.is_empty())),
-        "IS_NOT_EMPTY" => Ok(left.as_str().is_some_and(|text| !text.is_empty())),
+        "IS" => Ok(js_strict_eq(left, right)),
+        "IS_NOT" => Ok(!js_strict_eq(left, right)),
+        "IS_EMPTY" => Ok(!is_non_empty_string(left)),
+        "IS_NOT_EMPTY" => Ok(is_non_empty_string(left)),
         _ => Err(FilterError {
             message: format!("Operand {operand} not supported for uuid filter"),
         }),
     }
 }
 
+fn relation_identifier(value: Option<&Value>) -> Option<&Value> {
+    match value {
+        Some(Value::Object(fields)) => fields.get("id").or(value),
+        other => other,
+    }
+}
+
 fn evaluate_relation_filter(
-    left: &Value,
-    right: &Value,
+    left: Option<&Value>,
+    right: Option<&Value>,
     operand: &str,
 ) -> Result<bool, FilterError> {
-    let identifier = |value: &Value| -> Value {
-        value
-            .as_object()
-            .and_then(|fields| fields.get("id"))
-            .cloned()
-            .unwrap_or_else(|| value.clone())
-    };
-
-    let left = identifier(left);
-    let right = identifier(right);
+    let left = relation_identifier(left);
+    let right = relation_identifier(right);
 
     match operand {
-        "IS" => Ok(left == right),
-        "IS_NOT" => Ok(left != right),
-        "IS_EMPTY" => Ok(!left.as_str().is_some_and(|text| !text.is_empty())),
-        "IS_NOT_EMPTY" => Ok(left.as_str().is_some_and(|text| !text.is_empty())),
+        "IS" => Ok(js_strict_eq(left, right)),
+        "IS_NOT" => Ok(!js_strict_eq(left, right)),
+        "IS_EMPTY" => Ok(!is_non_empty_string(left)),
+        "IS_NOT_EMPTY" => Ok(is_non_empty_string(left)),
         _ => Err(FilterError {
             message: format!("Operand {operand} not supported for relation filter"),
         }),
     }
 }
 
-fn evaluate_date_filter(left: &Value, right: &Value, operand: &str) -> Result<bool, FilterError> {
+fn evaluate_currency_code_filter(
+    left: Option<&Value>,
+    right: Option<&Value>,
+    operand: &str,
+) -> Result<bool, FilterError> {
     match operand {
-        "IS_EMPTY" => {
-            return Ok(matches!(left, Value::Null) || left.as_str() == Some(""));
-        }
-        "IS_NOT_EMPTY" => {
-            return Ok(!matches!(left, Value::Null) && left.as_str() != Some(""));
-        }
+        "IS" => Ok(contains(left, right)),
+        "IS_NOT" => Ok(!contains(left, right)),
+        "IS_EMPTY" => Ok(!is_non_empty_string(left)),
+        "IS_NOT_EMPTY" => Ok(is_non_empty_string(left)),
+        _ => Err(FilterError {
+            message: format!("Operand {operand} not supported for currency filter"),
+        }),
+    }
+}
+
+fn evaluate_date_filter(
+    left: Option<&Value>,
+    right: Option<&Value>,
+    operand: &str,
+) -> Result<bool, FilterError> {
+    let is_left_empty =
+        !is_defined(left) || matches!(left, Some(Value::String(text)) if text.is_empty());
+
+    match operand {
+        "IS_EMPTY" => return Ok(is_left_empty),
+        "IS_NOT_EMPTY" => return Ok(!is_left_empty),
         _ => {}
     }
 
-    let left_instant = parse_instant(left).or_else(|| {
-        parse_plain_date(left)
-            .and_then(|date| date.and_hms_opt(0, 0, 0))
-            .map(|date_time| date_time.and_utc())
-    });
-
-    let Some(left_instant) = left_instant else {
+    let Some(left_instant) = parse_date_operand(left) else {
         return Ok(false);
     };
 
-    let right_instant = parse_instant(right).or_else(|| {
-        parse_plain_date(right)
-            .and_then(|date| date.and_hms_opt(0, 0, 0))
-            .map(|date_time| date_time.and_utc())
-    });
+    let right_instant = parse_date_operand(right);
 
     match operand {
         "IS" => Ok(match right_instant {
@@ -318,14 +609,18 @@ fn evaluate_date_filter(left: &Value, right: &Value, operand: &str) -> Result<bo
     }
 }
 
-fn evaluate_select_filter(left: &Value, right: &Value, operand: &str) -> Result<bool, FilterError> {
-    let options = |value: &Value| -> Vec<String> {
+fn evaluate_select_filter(
+    left: Option<&Value>,
+    right: Option<&Value>,
+    operand: &str,
+) -> Result<bool, FilterError> {
+    let options = |value: Option<&Value>| -> Vec<String> {
         match value {
-            Value::Array(values) => values
+            Some(Value::Array(values)) => values
                 .iter()
                 .filter_map(|value| value.as_str().map(|text| text.to_string()))
                 .collect(),
-            Value::String(text) => match serde_json::from_str::<Value>(text) {
+            Some(Value::String(text)) => match serde_json::from_str::<Value>(text) {
                 Ok(Value::Array(values)) => values
                     .iter()
                     .filter_map(|value| value.as_str().map(|text| text.to_string()))
@@ -337,19 +632,24 @@ fn evaluate_select_filter(left: &Value, right: &Value, operand: &str) -> Result<
     };
 
     let matches_option = |options: &[String]| -> bool {
-        let left_text = left.as_str().map(|text| text.to_string());
+        let non_empty = options
+            .iter()
+            .filter(|option| !option.is_empty())
+            .cloned()
+            .collect::<Vec<_>>();
+        let has_empty_option = non_empty.len() != options.len();
 
-        if let Value::Array(values) = left {
+        if let Some(Value::Array(values)) = left {
             return values.iter().any(|value| {
                 value
                     .as_str()
-                    .is_some_and(|text| options.iter().any(|option| option == text))
-            }) || (values.is_empty() && options.iter().any(|option| option.is_empty()));
+                    .is_some_and(|text| non_empty.iter().any(|option| option == text))
+            }) || (has_empty_option && values.is_empty());
         }
 
-        match left_text {
-            Some(text) => options.iter().any(|option| option == &text),
-            None => options.iter().any(|option| option.is_empty()),
+        match left.and_then(Value::as_str) {
+            Some(text) => non_empty.iter().any(|option| option == text),
+            None => has_empty_option,
         }
     };
 
@@ -367,25 +667,22 @@ fn evaluate_select_filter(left: &Value, right: &Value, operand: &str) -> Result<
 }
 
 fn evaluate_default_filter(
-    left: &Value,
-    right: &Value,
+    left: Option<&Value>,
+    right: Option<&Value>,
     operand: &str,
+    filter_type: &str,
 ) -> Result<bool, FilterError> {
     match operand {
-        "IS" => Ok(left == right),
-        "IS_NOT" => Ok(left != right),
+        "IS" => Ok(js_loose_eq(left, right)),
+        "IS_NOT" => Ok(!js_loose_eq(left, right)),
         "IS_EMPTY" => Ok(!is_not_empty_text_or_array(left)),
         "IS_NOT_EMPTY" => Ok(is_not_empty_text_or_array(left)),
         "CONTAINS" => Ok(contains(left, right)),
         "DOES_NOT_CONTAIN" => Ok(!contains(left, right)),
-        "GREATER_THAN_OR_EQUAL" => {
-            Ok(to_number(left).unwrap_or(f64::NAN) >= to_number(right).unwrap_or(f64::NAN))
-        }
-        "LESS_THAN_OR_EQUAL" => {
-            Ok(to_number(left).unwrap_or(f64::NAN) <= to_number(right).unwrap_or(f64::NAN))
-        }
+        "GREATER_THAN_OR_EQUAL" => Ok(js_number(left) >= js_number(right)),
+        "LESS_THAN_OR_EQUAL" => Ok(js_number(left) <= js_number(right)),
         _ => Err(FilterError {
-            message: format!("Operand {operand} not supported for this filter type"),
+            message: format!("Operand {operand} not supported for {filter_type} filter type"),
         }),
     }
 }
@@ -393,24 +690,30 @@ fn evaluate_default_filter(
 fn evaluate_filter(
     filter_type: &str,
     composite_field_sub_field_name: Option<&str>,
-    left: &Value,
-    right: &Value,
+    left: Option<&Value>,
+    right: Option<&Value>,
     operand: &str,
 ) -> Result<bool, FilterError> {
     match filter_type {
         "NUMBER" | "NUMERIC" | "number" => evaluate_number_filter(left, right, operand),
         "DATE" | "DATE_TIME" => evaluate_date_filter(left, right, operand),
         "TEXT" | "MULTI_SELECT" | "FULL_NAME" | "EMAILS" | "PHONES" | "ADDRESS" | "LINKS"
-        | "ARRAY" | "array" => evaluate_text_and_array_filter(left, right, operand),
-        "RAW_JSON" => evaluate_default_filter(left, right, operand),
+        | "ARRAY" | "array" => evaluate_text_and_array_filter(
+            left,
+            right,
+            operand,
+            filter_type,
+            composite_field_sub_field_name,
+        ),
+        "RAW_JSON" => evaluate_raw_json_filter(left, right, operand),
         "SELECT" => evaluate_select_filter(left, right, operand),
         "BOOLEAN" | "boolean" => evaluate_boolean_filter(left, right, operand),
         "UUID" => evaluate_uuid_filter(left, right, operand),
-        "RATING" => evaluate_number_filter(left, right, operand),
+        "RATING" => evaluate_rating_filter(left, right, operand),
         "RELATION" => evaluate_relation_filter(left, right, operand),
         "CURRENCY" => {
             if composite_field_sub_field_name == Some("currencyCode") {
-                evaluate_text_and_array_filter(left, right, operand)
+                evaluate_currency_code_filter(left, right, operand)
             } else {
                 evaluate_number_filter(left, right, operand)
             }
@@ -418,17 +721,23 @@ fn evaluate_filter(
         "ACTOR" => match composite_field_sub_field_name {
             Some("source") => evaluate_select_filter(left, right, operand),
             Some("workspaceMemberId") => evaluate_relation_filter(left, right, operand),
-            _ => evaluate_text_and_array_filter(left, right, operand),
+            _ => evaluate_text_and_array_filter(
+                left,
+                right,
+                operand,
+                "TEXT",
+                composite_field_sub_field_name,
+            ),
         },
-        _ => evaluate_default_filter(left, right, operand),
+        _ => evaluate_default_filter(left, right, operand, filter_type),
     }
 }
 
 struct ResolvedFilter<'a> {
     filter: &'a StepFilter,
     operand: String,
-    left_operand: Value,
-    right_operand: Value,
+    left_operand: Option<Value>,
+    right_operand: Option<Value>,
 }
 
 fn evaluate_filter_group(
@@ -461,8 +770,8 @@ fn evaluate_filter_group(
             evaluate_filter(
                 filter.filter.filter_type.as_str(),
                 filter.filter.composite_field_sub_field_name.as_deref(),
-                &filter.left_operand,
-                &filter.right_operand,
+                filter.left_operand.as_ref(),
+                filter.right_operand.as_ref(),
                 filter.operand.as_str(),
             )
         })
@@ -541,8 +850,8 @@ pub fn evaluate_step_filters(
             results.push(evaluate_filter(
                 filter.filter.filter_type.as_str(),
                 filter.filter.composite_field_sub_field_name.as_deref(),
-                &filter.left_operand,
-                &filter.right_operand,
+                filter.left_operand.as_ref(),
+                filter.right_operand.as_ref(),
                 filter.operand.as_str(),
             )?);
         }
@@ -605,25 +914,29 @@ mod tests {
     #[test]
     fn a_variable_reference_keeps_its_type() {
         let resolved = resolve_input(&json!("{{trigger.recordId}}"), &context());
-        assert_eq!(resolved, json!("record-1"));
+        assert_eq!(resolved, Some(json!("record-1")));
     }
 
     #[test]
     fn a_nested_variable_reference_reads_the_record() {
         let resolved = resolve_input(&json!("{{trigger.properties.after.employees}}"), &context());
-        assert_eq!(resolved, json!(500));
+        assert_eq!(resolved, Some(json!(500)));
     }
 
     #[test]
     fn a_template_around_a_variable_is_stringified() {
         let resolved = resolve_input(&json!("id-{{trigger.recordId}}"), &context());
-        assert_eq!(resolved, json!("id-record-1"));
+        assert_eq!(resolved, Some(json!("id-record-1")));
     }
 
     #[test]
-    fn a_missing_path_resolves_to_null() {
+    fn a_missing_path_reaches_the_filter_undefined() {
         let resolved = resolve_input(&json!("{{trigger.properties.after.nope}}"), &context());
-        assert_eq!(resolved, json!(null));
+        assert_eq!(resolved, None);
+        assert!(
+            !is_defined(resolved.as_ref()),
+            "the reference answers undefined for an unresolved reference, which is not the json null a literal null reaches the filter as"
+        );
     }
 
     fn reference_capture() -> Value {
@@ -666,6 +979,13 @@ mod tests {
             }
             Value::Array(values) => Value::Array(values.iter().map(sort_keys).collect()),
             other => other.clone(),
+        }
+    }
+
+    fn surface(value: Option<&Value>) -> String {
+        match value {
+            None => String::from("undefined"),
+            Some(value) => sort_keys(value).to_string(),
         }
     }
 
@@ -749,17 +1069,17 @@ mod tests {
                 row.get("isReference").and_then(Value::as_bool) == Some(true),
                 "{id} isVariableReference for {input}"
             );
-            let flattened = answer(row, "resolved")
+            let expected_surface = answer(row, "resolved")
                 .map(|expected| match expected {
-                    RefAnswer::Undefined => Value::Null,
-                    RefAnswer::Json(value) => value,
+                    RefAnswer::Undefined => None,
+                    RefAnswer::Json(value) => Some(value),
                 })
                 .unwrap_or_else(|| panic!("{id} carries no resolved leg in the reference capture"));
 
             assert_eq!(
-                sort_keys(&resolve_input(&input, &context)),
-                sort_keys(&flattened),
-                "{id} step-filter surface for {input}: an unresolved reference reaches the filter as null"
+                surface(resolve_input(&input, &context).as_ref()),
+                surface(expected_surface.as_ref()),
+                "{id} step-filter surface for {input}: the filter seam must not collapse undefined into null"
             );
 
             if let Value::String(text) = &input {
@@ -804,8 +1124,8 @@ mod tests {
             let (pair_value, switched) = resolve_filter_value_and_operand(&input, "IS", &context);
 
             assert_eq!(
-                sort_keys(&pair_value),
-                sort_keys(&flattened),
+                surface(pair_value.as_ref()),
+                surface(expected_surface.as_ref()),
                 "{id} value slot of the operand pair for {input}"
             );
             assert_eq!(
@@ -1214,12 +1534,12 @@ mod tests {
 
             assert_eq!(
                 resolve_input(&json!(template), &context),
-                json!(answer),
+                Some(json!(answer)),
                 "the reference path {token} does not resolve through the port's run context"
             );
             assert_eq!(
                 resolve_input(&json!(format!("ref-{template}-end")), &context),
-                json!(format!("ref-{answer}-end")),
+                Some(json!(format!("ref-{answer}-end"))),
                 "the reference path {token} does not render inside surrounding text"
             );
             checked += 1;
@@ -1266,7 +1586,7 @@ mod tests {
                 &json!("{{00000000-0000-0000-0000-000000000000.field}}"),
                 &context
             ),
-            json!(null),
+            None,
             "a step root that never produced a result must not resolve"
         );
     }
@@ -1275,7 +1595,7 @@ mod tests {
     /// artifact so the agreement cannot rot into a source-read claim again.
     fn wf17_artifact(name: &str) -> Value {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../../parity/workflow/handlebars")
+            .join("../../parity/workflow/handlebars")
             .join(name);
         let text = std::fs::read_to_string(&path).unwrap_or_else(|error| {
             panic!(
@@ -1378,7 +1698,7 @@ mod tests {
             .expect("the verdict artifact names its mechanisms");
         for (name, bucket) in mechanisms {
             assert!(
-                allowed.contains(&name),
+                allowed.contains(&name.as_str()),
                 "the sweep found an unledgered divergence family {name} ({bucket}), so a WF row is \
                  missing or the artifact was hand-edited"
             );

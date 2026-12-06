@@ -2,7 +2,7 @@
   "byGroup": {
     "decision": {
       "cases": 30,
-      "divergent": 4
+      "divergent": 0
     },
     "format": {
       "cases": 6,
@@ -10,7 +10,7 @@
     },
     "operand": {
       "cases": 15,
-      "divergent": 2
+      "divergent": 0
     },
     "sweep:ARRAY": {
       "cases": 60,
@@ -26,11 +26,11 @@
     },
     "sweep:NUMBER": {
       "cases": 60,
-      "divergent": 15
+      "divergent": 0
     },
     "sweep:RAW_JSON": {
       "cases": 60,
-      "divergent": 14
+      "divergent": 0
     },
     "sweep:TEXT": {
       "cases": 60,
@@ -411,7 +411,7 @@
       "id": "O10"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "operand",
       "id": "O11"
     },
@@ -431,7 +431,7 @@
       "id": "O14"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "operand",
       "id": "O15"
     },
@@ -441,7 +441,7 @@
       "id": "D01"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "decision",
       "id": "D02"
     },
@@ -521,7 +521,7 @@
       "id": "D17"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "decision",
       "id": "D18"
     },
@@ -541,7 +541,7 @@
       "id": "D21"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "decision",
       "id": "D22"
     },
@@ -571,7 +571,7 @@
       "id": "D27"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "decision",
       "id": "D28"
     },
@@ -911,7 +911,7 @@
       "id": "S-NUMBER-IS_NOT-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:NUMBER",
       "id": "S-NUMBER-IS_NOT-undefined"
     },
@@ -926,7 +926,7 @@
       "id": "S-NUMBER-IS_NOT_NULL-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:NUMBER",
       "id": "S-NUMBER-IS_NOT_NULL-undefined"
     },
@@ -971,7 +971,7 @@
       "id": "S-NUMBER-CONTAINS-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:NUMBER",
       "id": "S-NUMBER-CONTAINS-undefined"
     },
@@ -986,7 +986,7 @@
       "id": "S-NUMBER-DOES_NOT_CONTAIN-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:NUMBER",
       "id": "S-NUMBER-DOES_NOT_CONTAIN-undefined"
     },
@@ -1001,7 +1001,7 @@
       "id": "S-NUMBER-IN-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:NUMBER",
       "id": "S-NUMBER-IN-undefined"
     },
@@ -1016,7 +1016,7 @@
       "id": "S-NUMBER-NOT_IN-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:NUMBER",
       "id": "S-NUMBER-NOT_IN-undefined"
     },
@@ -1061,7 +1061,7 @@
       "id": "S-NUMBER-IS_BEFORE-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:NUMBER",
       "id": "S-NUMBER-IS_BEFORE-undefined"
     },
@@ -1076,7 +1076,7 @@
       "id": "S-NUMBER-IS_AFTER-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:NUMBER",
       "id": "S-NUMBER-IS_AFTER-undefined"
     },
@@ -1091,7 +1091,7 @@
       "id": "S-NUMBER-IS_RELATIVE-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:NUMBER",
       "id": "S-NUMBER-IS_RELATIVE-undefined"
     },
@@ -1106,7 +1106,7 @@
       "id": "S-NUMBER-IS_IN_PAST-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:NUMBER",
       "id": "S-NUMBER-IS_IN_PAST-undefined"
     },
@@ -1121,7 +1121,7 @@
       "id": "S-NUMBER-IS_IN_FUTURE-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:NUMBER",
       "id": "S-NUMBER-IS_IN_FUTURE-undefined"
     },
@@ -1136,7 +1136,7 @@
       "id": "S-NUMBER-IS_TODAY-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:NUMBER",
       "id": "S-NUMBER-IS_TODAY-undefined"
     },
@@ -1151,7 +1151,7 @@
       "id": "S-NUMBER-VECTOR_SEARCH-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:NUMBER",
       "id": "S-NUMBER-VECTOR_SEARCH-undefined"
     },
@@ -1166,7 +1166,7 @@
       "id": "S-NUMBER-BETWEEN-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:NUMBER",
       "id": "S-NUMBER-BETWEEN-undefined"
     },
@@ -1181,7 +1181,7 @@
       "id": "S-NUMBER-END_WITH-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:NUMBER",
       "id": "S-NUMBER-END_WITH-undefined"
     },
@@ -2086,32 +2086,32 @@
       "id": "S-ARRAY-END_WITH-undefined"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:RAW_JSON",
       "id": "S-RAW_JSON-IS-defined-match"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:RAW_JSON",
       "id": "S-RAW_JSON-IS-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:RAW_JSON",
       "id": "S-RAW_JSON-IS-undefined"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:RAW_JSON",
       "id": "S-RAW_JSON-IS_NOT-defined-match"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:RAW_JSON",
       "id": "S-RAW_JSON-IS_NOT-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:RAW_JSON",
       "id": "S-RAW_JSON-IS_NOT-undefined"
     },
@@ -2171,7 +2171,7 @@
       "id": "S-RAW_JSON-CONTAINS-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:RAW_JSON",
       "id": "S-RAW_JSON-CONTAINS-undefined"
     },
@@ -2186,7 +2186,7 @@
       "id": "S-RAW_JSON-DOES_NOT_CONTAIN-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:RAW_JSON",
       "id": "S-RAW_JSON-DOES_NOT_CONTAIN-undefined"
     },
@@ -2221,32 +2221,32 @@
       "id": "S-RAW_JSON-NOT_IN-undefined"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:RAW_JSON",
       "id": "S-RAW_JSON-LESS_THAN_OR_EQUAL-defined-match"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:RAW_JSON",
       "id": "S-RAW_JSON-LESS_THAN_OR_EQUAL-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:RAW_JSON",
       "id": "S-RAW_JSON-LESS_THAN_OR_EQUAL-undefined"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:RAW_JSON",
       "id": "S-RAW_JSON-GREATER_THAN_OR_EQUAL-defined-match"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:RAW_JSON",
       "id": "S-RAW_JSON-GREATER_THAN_OR_EQUAL-defined-miss"
     },
     {
-      "agree": false,
+      "agree": true,
       "group": "sweep:RAW_JSON",
       "id": "S-RAW_JSON-GREATER_THAN_OR_EQUAL-undefined"
     },
@@ -2387,416 +2387,14 @@
     }
   ],
   "counts": {
-    "agree": 425,
+    "agree": 460,
     "casesCompared": 463,
     "checks": 796,
-    "divergent": 38,
+    "divergent": 3,
     "fieldsPerTemplateCase": 7,
     "unscoredIds": []
   },
   "divergences": [
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "resolved",
-          "port": {
-            "state": "json",
-            "value": null
-          },
-          "reference": {
-            "state": "undefined"
-          }
-        }
-      ],
-      "group": "operand",
-      "id": "O11",
-      "input": "{{trigger.absent}}",
-      "mechanism": "undefined-in-answer"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "resolved",
-          "port": {
-            "state": "json",
-            "value": null
-          },
-          "reference": {
-            "state": "undefined"
-          }
-        }
-      ],
-      "group": "operand",
-      "id": "O15",
-      "input": "{{trigger.false}}",
-      "mechanism": "undefined-in-answer"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": true
-          },
-          "reference": {
-            "state": "json",
-            "value": false
-          }
-        }
-      ],
-      "group": "decision",
-      "id": "D02",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "json",
-            "value": true
-          }
-        }
-      ],
-      "group": "decision",
-      "id": "D18",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "decision",
-      "id": "D22",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "decision",
-      "id": "D28",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "json",
-            "value": true
-          }
-        }
-      ],
-      "group": "sweep:NUMBER",
-      "id": "S-NUMBER-IS_NOT-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:NUMBER",
-      "id": "S-NUMBER-IS_NOT_NULL-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:NUMBER",
-      "id": "S-NUMBER-CONTAINS-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:NUMBER",
-      "id": "S-NUMBER-DOES_NOT_CONTAIN-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:NUMBER",
-      "id": "S-NUMBER-IN-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:NUMBER",
-      "id": "S-NUMBER-NOT_IN-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:NUMBER",
-      "id": "S-NUMBER-IS_BEFORE-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:NUMBER",
-      "id": "S-NUMBER-IS_AFTER-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:NUMBER",
-      "id": "S-NUMBER-IS_RELATIVE-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:NUMBER",
-      "id": "S-NUMBER-IS_IN_PAST-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:NUMBER",
-      "id": "S-NUMBER-IS_IN_FUTURE-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:NUMBER",
-      "id": "S-NUMBER-IS_TODAY-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:NUMBER",
-      "id": "S-NUMBER-VECTOR_SEARCH-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:NUMBER",
-      "id": "S-NUMBER-BETWEEN-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:NUMBER",
-      "id": "S-NUMBER-END_WITH-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
     {
       "agree": false,
       "diffs": [
@@ -2853,322 +2451,16 @@
       "id": "S-DATE_TIME-IS_RELATIVE-undefined",
       "input": null,
       "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:RAW_JSON",
-      "id": "S-RAW_JSON-IS-defined-match",
-      "input": null,
-      "mechanism": "operand-accepted-by-port-only"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:RAW_JSON",
-      "id": "S-RAW_JSON-IS-defined-miss",
-      "input": null,
-      "mechanism": "operand-accepted-by-port-only"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:RAW_JSON",
-      "id": "S-RAW_JSON-IS-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": true
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:RAW_JSON",
-      "id": "S-RAW_JSON-IS_NOT-defined-match",
-      "input": null,
-      "mechanism": "operand-accepted-by-port-only"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": true
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:RAW_JSON",
-      "id": "S-RAW_JSON-IS_NOT-defined-miss",
-      "input": null,
-      "mechanism": "operand-accepted-by-port-only"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": true
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:RAW_JSON",
-      "id": "S-RAW_JSON-IS_NOT-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "json",
-            "value": true
-          }
-        }
-      ],
-      "group": "sweep:RAW_JSON",
-      "id": "S-RAW_JSON-CONTAINS-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": true
-          },
-          "reference": {
-            "state": "json",
-            "value": false
-          }
-        }
-      ],
-      "group": "sweep:RAW_JSON",
-      "id": "S-RAW_JSON-DOES_NOT_CONTAIN-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:RAW_JSON",
-      "id": "S-RAW_JSON-LESS_THAN_OR_EQUAL-defined-match",
-      "input": null,
-      "mechanism": "operand-accepted-by-port-only"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:RAW_JSON",
-      "id": "S-RAW_JSON-LESS_THAN_OR_EQUAL-defined-miss",
-      "input": null,
-      "mechanism": "operand-accepted-by-port-only"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:RAW_JSON",
-      "id": "S-RAW_JSON-LESS_THAN_OR_EQUAL-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:RAW_JSON",
-      "id": "S-RAW_JSON-GREATER_THAN_OR_EQUAL-defined-match",
-      "input": null,
-      "mechanism": "operand-accepted-by-port-only"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:RAW_JSON",
-      "id": "S-RAW_JSON-GREATER_THAN_OR_EQUAL-defined-miss",
-      "input": null,
-      "mechanism": "operand-accepted-by-port-only"
-    },
-    {
-      "agree": false,
-      "diffs": [
-        {
-          "field": "answer",
-          "port": {
-            "state": "json",
-            "value": false
-          },
-          "reference": {
-            "state": "error"
-          }
-        }
-      ],
-      "group": "sweep:RAW_JSON",
-      "id": "S-RAW_JSON-GREATER_THAN_OR_EQUAL-undefined",
-      "input": null,
-      "mechanism": "nothing-resolves-to-null"
     }
   ],
   "item": "workflow template-variable family + filter operand resolution (WF-17)",
   "matrix": "rust/parity/workflow/template-matrix-2026-12-06.json",
-  "measuredAt": "2026-12-06T11:43:17+00:00",
+  "measuredAt": "2026-12-06T12:56:04+00:00",
   "mechanisms": {
     "nothing-resolves-to-null": {
-      "cases": 26,
+      "cases": 1,
       "ids": [
-        "D02",
-        "D18",
-        "D22",
-        "D28",
-        "S-NUMBER-IS_NOT-undefined",
-        "S-NUMBER-IS_NOT_NULL-undefined",
-        "S-NUMBER-CONTAINS-undefined",
-        "S-NUMBER-DOES_NOT_CONTAIN-undefined",
-        "S-NUMBER-IN-undefined",
-        "S-NUMBER-NOT_IN-undefined",
-        "S-NUMBER-IS_BEFORE-undefined",
-        "S-NUMBER-IS_AFTER-undefined",
-        "S-NUMBER-IS_RELATIVE-undefined",
-        "S-NUMBER-IS_IN_PAST-undefined",
-        "S-NUMBER-IS_IN_FUTURE-undefined",
-        "S-NUMBER-IS_TODAY-undefined",
-        "S-NUMBER-VECTOR_SEARCH-undefined",
-        "S-NUMBER-BETWEEN-undefined",
-        "S-NUMBER-END_WITH-undefined",
-        "S-DATE_TIME-IS_RELATIVE-undefined",
-        "S-RAW_JSON-IS-undefined",
-        "S-RAW_JSON-IS_NOT-undefined",
-        "S-RAW_JSON-CONTAINS-undefined",
-        "S-RAW_JSON-DOES_NOT_CONTAIN-undefined",
-        "S-RAW_JSON-LESS_THAN_OR_EQUAL-undefined",
-        "S-RAW_JSON-GREATER_THAN_OR_EQUAL-undefined"
-      ]
-    },
-    "operand-accepted-by-port-only": {
-      "cases": 8,
-      "ids": [
-        "S-RAW_JSON-IS-defined-match",
-        "S-RAW_JSON-IS-defined-miss",
-        "S-RAW_JSON-IS_NOT-defined-match",
-        "S-RAW_JSON-IS_NOT-defined-miss",
-        "S-RAW_JSON-LESS_THAN_OR_EQUAL-defined-match",
-        "S-RAW_JSON-LESS_THAN_OR_EQUAL-defined-miss",
-        "S-RAW_JSON-GREATER_THAN_OR_EQUAL-defined-match",
-        "S-RAW_JSON-GREATER_THAN_OR_EQUAL-defined-miss"
+        "S-DATE_TIME-IS_RELATIVE-undefined"
       ]
     },
     "operand-supported-by-reference-only": {
@@ -3176,13 +2468,6 @@
       "ids": [
         "S-DATE_TIME-IS_RELATIVE-defined-match",
         "S-DATE_TIME-IS_RELATIVE-defined-miss"
-      ]
-    },
-    "undefined-in-answer": {
-      "cases": 2,
-      "ids": [
-        "O11",
-        "O15"
       ]
     }
   },
@@ -3196,9 +2481,9 @@
   ],
   "portArtifact": "rust/parity/workflow/handlebars/template-family.port-2026-12-06.json",
   "portProvenance": {
-    "gitHead": "847a8acc23b095221970c0f0af7540865ce4a43d",
+    "gitHead": "8347af83892b78597e3693b81672c26be9205a2b",
     "sourceMd5": {
-      "filter": "203f56f6954d756ba9579c4e6e7419ee",
+      "filter": "7e15ea23fc7dbcc666616f6d56432c48",
       "path": "08bf0b54f5850f6a815216cde8abddbb",
       "resolve": "4d7d3099a9e3546b5f662b3cd26057a9",
       "template": "dca8425b61e4cce1925ca7f9b160745b",
