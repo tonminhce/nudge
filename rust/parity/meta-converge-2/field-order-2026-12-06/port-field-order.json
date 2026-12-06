@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-06T12:14:04Z",
+ "capturedAt": "2026-12-06T12:29:26Z",
  "entryCount": 474,
  "origin": "http://127.0.0.1:3077/metadata",
  "plane": "/metadata",
@@ -1425,24 +1425,24 @@
   "CreateNavigationMenuItemInput": {
    "fields": [],
    "inputFields": [
-    "agentChatChannelId",
-    "agentId",
-    "builtInSectionKey",
-    "color",
-    "icon",
     "id",
-    "link",
-    "name",
-    "nativePageKey",
-    "pageLayoutId",
-    "parentId",
-    "position",
-    "targetObjectMetadataId",
-    "targetRecordId",
-    "type",
     "userWorkspaceId",
+    "targetRecordId",
+    "targetObjectMetadataId",
     "viewId",
-    "workflowId"
+    "type",
+    "name",
+    "link",
+    "nativePageKey",
+    "builtInSectionKey",
+    "icon",
+    "color",
+    "parentId",
+    "pageLayoutId",
+    "agentChatChannelId",
+    "workflowId",
+    "agentId",
+    "position"
    ],
    "kind": "INPUT_OBJECT"
   },
@@ -1992,10 +1992,10 @@
   "EnqueueJobsInput": {
    "fields": [],
    "inputFields": [
-    "delayMs",
-    "jobs",
     "logicFunctionUniversalIdentifier",
-    "retryLimit"
+    "jobs",
+    "retryLimit",
+    "delayMs"
    ],
    "kind": "INPUT_OBJECT"
   },
@@ -2582,8 +2582,8 @@
    "fields": [],
    "inputFields": [
     "providerName",
-    "scope",
-    "userWorkspaceId"
+    "userWorkspaceId",
+    "scope"
    ],
    "kind": "INPUT_OBJECT"
   },
@@ -4055,11 +4055,11 @@
   "RunAgentInput": {
    "fields": [],
    "inputFields": [
-    "additionalInstructions",
     "agentUniversalIdentifier",
-    "input",
-    "responseFormat",
     "runAsWorkspaceMemberId",
+    "input",
+    "additionalInstructions",
+    "responseFormat",
     "thread",
     "waitForCompletion"
    ],
@@ -4941,14 +4941,14 @@
   "UpdateNavigationMenuItemInput": {
    "fields": [],
    "inputFields": [
-    "color",
-    "icon",
-    "isActive",
-    "link",
-    "name",
-    "pageLayoutId",
     "parentId",
-    "position"
+    "position",
+    "name",
+    "link",
+    "icon",
+    "color",
+    "pageLayoutId",
+    "isActive"
    ],
    "kind": "INPUT_OBJECT"
   },
@@ -5170,9 +5170,9 @@
   "UpdateViewFieldGroupInputUpdates": {
    "fields": [],
    "inputFields": [
-    "isVisible",
     "name",
-    "position"
+    "position",
+    "isVisible"
    ],
    "kind": "INPUT_OBJECT"
   },
@@ -6039,5 +6039,5 @@
   }
  },
  "walkSet": "the 480 shared type names of backend/cc-field-shapes-{ref,port}.json",
- "writtenAt": "2026-12-06T12:14:07Z"
+ "writtenAt": "2026-12-06T12:29:38Z"
 }

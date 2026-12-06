@@ -106,4 +106,51 @@ in the reference's order) and the removed blind spot in the pin - a row closing 
 prediction above is wrong, not that the fix over-delivered. The rows that can flip are the root ones, and
 those need `operation_kind.rs:194`.
 
+## Measured - every row-level claim held, the movement claim was against the wrong baseline
+
+Second walk (`/tmp/mc-fo-recap2.sh`: rebuild, restart the lane server, mint both tokens and probe them,
+one capture run, offline recount). Reference `Workspace` and port `Workspace` both answered 63 fields at
+the probe, `EMPTY_PROBES=0`, so neither half is a dead-token frame.
+
+```
+reference: names=480 resolved=480 answered_null=0 member_less=0 listed=730
+port:      names=480 resolved=474 answered_null=6 member_less=0 listed=620
+WINDOW|2026-12-06T12:28:56Z|2026-12-06T12:29:26Z
+FO_TALLY rows=15 CLOSED=6 OPEN=9 pairs_divergent=3 pairs_walked=474 member_set_diffs=2 non_alphabetical=0
+         selection_sort_sites=11 field_path_sort_sites=0
+FO_XCHECK shared=474 ref_only=6 port_only=0 window_delta_s=30 anchors_missing=(none)
+FO_MOVEMENT closed_to_open=0 open_to_closed=4 untracked_new=0 tracked_absent=1 closed_to_ceiling=0
+FO_ROW_NO_LONGER_EMITTED FO-11: ledger OPEN -> not produced
+```
+
+| predicted | measured | |
+| --- | --- | --- |
+| `pairs_divergent` 9 -> **3** | 3 | right - recomputed from the halves, the three are exactly `Mutation.fields`, `Query.fields`, `Subscription.fields` |
+| FO-2 3 of 249 | 3 of 249 | right (unchanged: roots are not tables) |
+| FO-3 8 -> **2** | 2 of 225 | right - what remains is the two member divergences |
+| FO-10 7 -> **1** | 1 | right - the residue is `Subscription`, which is not a `PINNED` name |
+| FO-1/12/13/14 stay OPEN | OPEN | right |
+| FO-15 CLOSED | CLOSED, `window_delta_s=30` | right - the bound is 300 s; the port walk costs 30 s because it is one round-trip per name |
+| **`open_to_closed=0`** | **4** | **wrong, and the reason is the baseline** |
+
+`FO_MOVEMENT` compares against the PUBLISHED ledger (`ledger-rows.md` on `origin/main`), which still
+carries the states measured from the pre-reorder capture. Those 4 are FO-6/7/8/9 - the closures from the
+*first* re-capture, which no batch has spliced yet - not closures this fix produced. My prediction
+compared the two recounts to each other, where the row-level deltas did land exactly as written. The
+reading `EMIT_RC=0` is the contract's "no regression" verdict (`closed_to_open=0`), not "nothing moved", so
+it is consistent with `open_to_closed=4`; `parity_row_contract.exit_code` only returns 1 for a row the
+ledger scores CLOSED that now measures open.
+
+`selection_sort_sites` went 4 -> 11 while `field_path_sort_sites` stayed 0: the eleven are suggestion and
+candidate lists elsewhere in the file, and the emission path still has no runtime sort, so the alphabetical
+output remained what it was all along - authored.
+
+What the tier now needs is the root order, which is a different mechanism in a different file: the three
+root lists come from `operation_kind::roots_of_kind`, which ends in `names.sort_unstable()`
+(`operation_kind.rs:194`). Its tables already carry the reference's 477 roots set-equal (163 Query,
+309 Mutation, 5 Subscription - verified against this capture, zero names served that the reference lacks
+and zero the reference has that the port does not), so closing FO-4/FO-5 and the residue is an ordering
+decision, not a membership one.
+
+
 
