@@ -92,6 +92,23 @@ def main():
     print()
 
     art = [p for p in sh("git", "ls-files", "rust/parity").splitlines() if p.endswith((".json", ".md"))]
+    gates = [q for q in sh("git", "ls-files", "rust/parity").splitlines()
+             if q.endswith("chain.log") and "/batch-" in q]
+
+    def batch_key(q):
+        m = re.search(r"batch-([a-z]+)(\d+)", q)
+        return (m.group(1), int(m.group(2))) if m else ("", 0)
+
+    gates.sort(key=batch_key)
+    if gates:
+        log = published(gates[-1])
+        print("PUBLISHED GATE - the last batch's chain log, read from the PUBLISHED tree")
+        print("   %s" % gates[-1])
+        for marker in ("GATE_DONE", "GATE_RED", "HARNESS_RC=0", "HARNESS_DB_STATE=reachable",
+                       "HARNESS_REDIS_REFUSALS=0", "HARNESS_DB_LOSS_LINES=0"):
+            print("   %-28s %s" % (marker, "yes" if re.search(r"^%s" % re.escape(marker), log, re.M) else "no"))
+        print()
+
     print("CAPTURE INVENTORY: %d tracked parity artifacts under rust/parity/" % len(art))
     for fam, pattern in (("hotkeys", "hotkeys/"), ("motion", "motion/"), ("permissions", "permissions/"),
                          ("app-behaviour", "app-behavior/"), ("dto", "dto-field-parity/"),
