@@ -320,3 +320,43 @@ reads `errors=1` there, the fix did not reach that plane — a code verdict, not
 unrun `.rs` fix. The tree is backed up forward-only to `origin/feature/permissions-parity-wip` so it survives
 session death without becoming foldable.
 
+
+## Re-captured on the fixed binary (13:29Z) — the block moved, and the shared .rs is contested
+
+`BIN_MTIME=20:28:02` (=13:28:02Z) is **after** the fix commit `c93bb917`, so the earlier line here
+("the binary predates the fix by 18 minutes, so `c93bb917` has never been compiled") is superseded:
+the fix is built, booted on :3112, and re-measured four-sided.
+
+Narrowing applied on top of `c93bb917`: `core_validation_errors` now returns `variable_use_errors`
+alone for any classification that is not `Core`, because the live core plane answers a served
+workspace root with **no type diagnostic at all** (`probe-core-universe.py`, three ctrl legs,
+`errors=0` on both sides). The old shape applied the *metadata* type map to served core roots and
+invented `Unknown type "ObjectRecordFilterInput"`.
+
+Frames battery re-run (52 legs): metadata `shape_equal` 32→44, core 27→50, and the
+`unknown_type_only` family is **gone from both planes**. Ledger re-scored offline from these
+artifacts: rows=116 CLOSED 52→76, OPEN 10→5, OPEN-PLANE 13→0, CEILING 40→34.
+
+Two flips, both red and both restored by byte snapshot (`run-type-flips.sh`, `AFTER_HASH==BASE_HASH`):
+forcing the metadata `known_type` closure to always-known reddens the metadata pins; disabling the
+non-`Core` gate reddens `a_served_workspace_root_reports_no_unknown_variable_type`.
+
+New measured divergences, neither of them the unknown-type rule:
+- metadata `/metadata`: the reference suggests for a served root field (`Cannot query field
+  "findManyPeople" on type "Query". Did you mean "findManyAgents"?`) and for `WorkspaceWhereInput`
+  (`Did you mean "WorkspaceNameAndId"?`); the port emits the bare sentence — the root/type candidate
+  sets, not the rule (`probe-pin-doc.py`).
+- core `/graphql`: the reference's `__type(name:)` answers null for **every** name tested including
+  `Workspace`, so the core type universe that decides which variable types it flags is not
+  enumerable from the reference; the port matches the reference's verdict on every leg captured, and
+  the residual is its `Did you mean` candidate list. That is a CEILING with this reason, not an open row.
+
+Write collision: another session is live in this worktree on
+`rust/crates/server/src/query/entry/graphql.rs` and `.../metadata/api/graphql.rs` (file mtimes moved
+under me; `HEAD` gained `3199ffb4`/`69cd5453` while I was capturing). It reverted my corrected
+expectation in `the_core_type_universe_covers_declared_input_types_not_only_scalars` back to
+`["Variable \"$f\" is never used."]`, which is **red** against both the port and the reference frame:
+the measured pair is `["Cannot query field \"findManyPeople\" on type \"Query\".", "Variable \"$f\" is never used."]`.
+I stopped editing that file rather than race it. The other five pins are green on
+`303cf919973e`; on the current tree content the count is 5 passed / 1 failed, and the failure is that
+stale expectation alone.

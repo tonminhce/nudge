@@ -1,5 +1,13 @@
-# re-capture 2026-12-06T12:30:13Z by rust/parity/permissions/2026-12-06/capture-all.sh: minted ref token, lane port on 3074 against nudge_ui_parity, queries only, random unresolvable ids, the read-only reference was not written
+# re-capture 2026-12-06T13:35:26Z by rust/parity/permissions/2026-12-06/capture-all.sh: minted ref token, lane port on 3112 against nudge_ui_parity, queries only, random unresolvable ids, the read-only reference was not written
 REF leg=uuid-leaf-with-selection http=200 bytes=436 errors=2 msgs=Field "objectMetadataId" must not have a selection since type "UUID!" has no subfields. || Field "permissions" of type "RecordPermissionsDTO!" must have a selection of subfields. Did you mean "permissions { ... }"?
 REF leg=dto-leaf-with-selection http=200 bytes=199 errors=1 msgs=Field "canRead" must not have a selection since type "Boolean!" has no subfields.
 REF leg=dto-all-flags http=200 bytes=33 errors=0 msgs=
 REF leg=dto-typo-suggest http=200 bytes=203 errors=1 msgs=Cannot query field "canRed" on type "RecordPermissionsDTO". Did you mean "canRead"?
+PORT leg=uuid-leaf-with-selection http=200 bytes=436 errors=2 msgs=Field "objectMetadataId" must not have a selection since type "UUID!" has no subfields. || Field "permissions" of type "RecordPermissionsDTO!" must have a selection of subfields. Did you mean "permissions { ... }"?
+NOTE port-core leg=uuid-leaf-with-selection http=200 errors=1 msgs=Cannot query field "recordPermissions" on type "Query".
+PORT leg=dto-leaf-with-selection http=200 bytes=199 errors=1 msgs=Field "canRead" must not have a selection since type "Boolean!" has no subfields.
+NOTE port-core leg=dto-leaf-with-selection http=200 errors=1 msgs=Cannot query field "recordPermissions" on type "Query".
+PORT leg=dto-all-flags http=200 bytes=33 errors=0 msgs=
+NOTE port-core leg=dto-all-flags http=200 errors=1 msgs=Cannot query field "recordPermissions" on type "Query".
+PORT leg=dto-typo-suggest http=200 bytes=203 errors=1 msgs=Cannot query field "canRed" on type "RecordPermissionsDTO". Did you mean "canRead"?
+NOTE port-core leg=dto-typo-suggest http=200 errors=1 msgs=Cannot query field "recordPermissions" on type "Query".

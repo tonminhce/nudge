@@ -375,7 +375,7 @@ def main():
                 with_labels = [t for t in enums if isinstance(t.get("enumValues"), list)]
                 total = sum(len(t.get("enumValues") or []) for t in enums)
                 verdict = "PROJ leg=%s side=%s http=%d enums=%d enums_with_labels=%d labels_total=%d" % (
-                    leg, label, len(enums), len(with_labels), total)
+                    leg, label, status, len(enums), len(with_labels), total)
                 frames.setdefault(leg, {})[label] = {
                     "enums": len(enums), "enums_with_labels": len(with_labels),
                     "labels_total": total,
