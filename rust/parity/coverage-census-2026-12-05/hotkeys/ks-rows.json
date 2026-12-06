@@ -354,7 +354,7 @@
       "state": "CLOSED",
       "note": "every input this instrument reads was parseable this run",
       "reference": "registry readable, dialog table 3 groups parsed",
-      "port": "13 combos bound, 11 tokens aria tokens, 8 rows in the modal",
+      "port": "13 combos bound, 11 aria tokens, 8 modal rows",
       "anchor": "rust/parity/coverage-census-2026-12-05/hotkeys"
     }
   ]

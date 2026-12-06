@@ -86,6 +86,12 @@ def region_width(rows):
     return mode, widths, "mode"
 
 
+def is_separator(line):
+    """A markdown `| --- | :--: |` row: it carries the column count of the header directly above it."""
+    s = line.strip()
+    return s.startswith("|") and "-" in s and set(s.replace("|", "").replace(" ", "")) <= {"-", ":"}
+
+
 def scan(path):
     try:
         lines = open(path, encoding="utf8").read().splitlines()
@@ -97,12 +103,6 @@ def scan(path):
     outside = {"rows": 0, "bad_state": 0}
     seen = {}
     for name, _, start, stop in blocks:
-        header = None
-        for j in range(start, stop):
-            s = lines[j].strip()
-            if s.startswith("|") and "-" in s and set(s.replace("|", "").replace(" ", "")) <= {"-", ":"}:
-                header = len(cells(lines[j]))
-                break
         body = []
         for j in range(start, stop):
             if not lines[j].startswith("|"):
@@ -110,12 +110,24 @@ def scan(path):
             c = cells(lines[j])
             if c and ID.match(c[0]):
                 body.append((j, len(c)))
-        want, widths, how = region_width(body) if body else (None, {}, "empty")
-        if header is not None:
-            want, how = header, "header"
+        mode, _widths, _how = region_width(body) if body else (None, {}, "empty")
+        # The expectation is PER TABLE, which is what the docstring promises. Measured why it matters: a
+        # region-wide "first separator wins" rule reads the five-column CC table at the top of
+        # `ledger-rows.md` and then calls every six-column row the emitters write a width violation - 244
+        # false positives waiting for the next fold - while also missing a genuinely ragged table whose
+        # header appears mid-region.
+        header = None
+        want_of = {}
+        for j in range(start, stop):
+            if is_separator(lines[j]):
+                header = len(cells(lines[j]))
+                continue
+            if j in {k for k, _ in body}:
+                want_of[j] = (header, "table") if header is not None else (mode, "mode")
         for j, w in body:
             line_cells = cells(lines[j])
             rid = line_cells[0]
+            want, how = want_of[j]
             inside["rows"] += 1
             seen[rid] = seen.get(rid, 0) + 1
             if not STATE.match(line_cells[1] if len(line_cells) > 1 else ""):

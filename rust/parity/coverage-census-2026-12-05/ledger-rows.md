@@ -451,12 +451,32 @@ in the union of the two `__schema.types` walks.
 
 
 
-## KS-1 — the hotkey tier has no instrument (2026-12-06, this pass)
+## Tier wiring status (prose, not counted rows)
 
-| KS-1 | CLOSED | The tier has an instrument and the batch runs it: the row-family legs sit in `rust/tools/measure-batch-ledger.sh` BEFORE the build leg (`ROW_FAMILIES_ONLY=1` runs them with no binary, port or database), and `rust/tools/batch/publish.sh` aborts a publish when `KS_LEG_RC` is absent from the measure log. The grep this row cited now reads `grep -icE 'hotkey\|shortcut' rust/tools/measure-batch-ledger.sh` → 4. Measured on this tree (`LOG=/tmp/wire/legs-run5.log`): `KS_LEG_RC=0`, `KS_MOVEMENT closed_to_open=0 open_to_closed=0 untracked_new=0 tracked_absent=0 tracked_rows=30 measured_rows=30`, `KS_BLOCK_UNCHANGED=1 rows=30`. The instrument scores 30 combos two-sided (reference bundle registry vs the port's three registration sources) and finds 17 combos the reference registers that the port binds nowhere, 10 bound but undocumented in the help modal, 2 fully closed, 1 port-only. | 31 unique combos across 99 registration sites in the shipped bundle | 8 `HotkeySpec::parse` sites + 3 raw `keydown` listener files + 8 documented help-modal rows | `rust/parity/coverage-census-2026-12-05/hotkeys/emit-hotkey-rows.py` (rows `KS-2`..`KS-31` below) | rows: 30 |
+These three statements used to be table rows with seven cells, so no tally counted them while the file
+still looked like it was making a verdict - and the numbers inside them were the ones pasted at authoring
+time, not the ones the legs print (the KS line still said `rows=30` and the PR line `rows=94`). They are
+bullets now, and each quotes the markers of a `ROW_FAMILIES_ONLY=1` run of
+`bash rust/tools/measure-batch-ledger.sh`, which any reader can reproduce:
 
-| MO-1 | CLOSED | The motion instrument is scored AND wired: the leg runs before the build, and `publish.sh` aborts when `MO_LEG_RC` is missing. The grep this row cited now reads `grep -icE 'motion\|anim' rust/tools/measure-batch-ledger.sh` → 4. Measured on this tree: `MO_LEG_RC=0`, `MO_PAIR pair=base … rows=12` + `MO_PAIR pair=tooltip … restatements_skipped=5 rows=2`, `MO_MOVEMENT … tracked_rows=17 measured_rows=17`, `MO_BLOCK_UNCHANGED=1 rows=17`, `MO_XCHECK tracked_table=AGREES tracked=('6', '7', '6')`. A transition regression can fail a gate from the next batch onward, and the leg still bites: flipping `MO-15`/`MO-17` to `CLOSED` in a scratch ledger copy prints `MO_MOVEMENT closed_to_open=2` and `MO_LEG_RC=1`. The instrument scores 17 rows from BOTH tracked capture pairs and is `--check`-runnable with no server, token or database | 6 surfaces on the base capture, 6 on the tooltip capture | 7 surfaces on the base capture, 6 on the tooltip capture; `/objects/people:tooltip` was port-only in the base pair, and the tooltip pair produces it on both sides, so it is now scored (`MO-15`, `MO-16`) rather than left `CEILING` | `rust/parity/coverage-census-2026-12-05/motion/emit-motion-rows.py` (rows `MO-2`..`MO-18` below) | rows: 17 |
-| PR-1 | CEILING | The tier now HAS behavioural legs - one round trip for row-level rules and one for the per-field masks - so the residual is the reference half rather than the missing instrument. `emit-permission-rows.py --live` drives enforcement through the running port and scores ten legs carrying nine pass/fail verdicts; measured on this tree (`PR_RLS legs=5 … verdicts=deny:PASS control:PASS narrow:PASS restore:PASS`, `PR_FIELD legs=5 … verdicts=mask:PASS reject:PASS write:PASS label:PASS restore:PASS`): with the acting role's person-object read switched off and no rules the port answers `403 PERMISSION_DENIED` while 4 rows are live in SQL (`deny`), a rule `jobTitle IS <mark>` serves exactly the 2 marked rows out of 4 (`narrow`), the same rule aimed at a value no row carries serves 0 (`control` — without it `narrow` cannot be told from a filter the engine ignores), the leg then undoes itself with the census back at baseline (`restore`), and on the field side one `canReadFieldValue=false` row drops the key from every served record while the row count and all siblings survive, `?fields=` naming it answers 400 with the field named, `canUpdateFieldValue=false` makes its `PATCH` a 403 while a sibling write on the same record answers 200, and a read-off on the label identifier field is converted into an update restriction instead of hiding the label. It stays a CEILING rather than a parity result because scoring the same behaviour on `twenty_ref` needs a permission WRITE, and the reference is read-only by rule; the tracked reference dump `backend/cc-ref-schema-metadata.json` is name-only, so even the `rules[].predicates = null` echo has no reference half to compare against. The ceiling is now stated per plane: with the port halves of the four root-surface captures and reference frames matched plane for plane, the tier reads `PR_TALLY rows=94 CLOSED=68 OPEN=13 OPEN-PLANE=2 CEILING=11 live=1`. Nine CEILINGs (`PR-3`…`PR-15` odd, `PR-23`, `PR-25`) are legs whose port core frame has no reference core frame in the same file - closing them needs a reference-side core capture, which needs a live token; two (`PR-37`, `PR-90`) are reference-side by construction. The scoring half landed earlier: the leg runs in `rust/tools/measure-batch-ledger.sh` (`PR_LIVE_LEG_RC=0`, `grep -icE 'permission|row-level' measure-batch-ledger.sh` → 7) and the region is written only by the in-window `--live` pass (`PR_BLOCK_WRITE_DEFERRED=1`) | reference behaviour unaskable — needs `upsertObjectPermissions` + `upsertRowLevelPermissionRules` + `upsertFieldPermissions` on a read-only host | enforcement measured live on `nudge_ui_parity`: `denied=403(PERMISSION_DENIED) control=0 narrow=2/4 restore=2/2` and `mask=3/0 write=403 label=3/3 restore=2/2 left_perm=0`, `EMITTER_RC=0` | `rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py` (`rls_legs` + `field_legs`, rows `live\|rls-behaviour\|*` and `live\|field-behaviour\|*` below) | rows: 94 |
+- `KS` - the leg runs BEFORE the build (`ROW_FAMILIES_ONLY=1` needs no binary, port or database) and
+  `rust/tools/batch/publish.sh` aborts a publish when `KS_LEG_RC` is absent from the measure log.
+  Measured: `KS_LEG_RC=0`, `KS_BLOCK_UNCHANGED=1 rows=39`,
+  `KS_TALLY rows=39 combos=30 CLOSED=8 OPEN=21 OPEN-DOC=5 OPEN-PORT=1 OPEN-ALT=1 OPEN-SCOPE=1 CEILING=2`.
+  Rows `KS-2`..`KS-40`.
+- `MO` - same wiring; a transition regression can fail a gate from the next batch onward, and the leg
+  still bites (`MO-15`/`MO-17` flipped to CLOSED in a scratch ledger copy print `MO_MOVEMENT
+  closed_to_open=2` with `MO_LEG_RC=1`). Measured: `MO_LEG_RC=0`, `MO_BLOCK_UNCHANGED=1 rows=17`,
+  `MO_TALLY rows=17 CLOSED=2 OPEN=7 OPEN-VIS=5 OPEN-COUNT=1 CEILING=2 pairs=2 surfaces_ref=6
+  surfaces_port=7 shared=6`, `MO_XCHECK tracked_table=AGREES`. Rows `MO-2`..`MO-18`.
+- `PR` - the scoring half landed earlier; the region is written only by the in-window `--live` pass, so an
+  offline run judges without rewriting it (`PR_BLOCK_WRITE_DEFERRED=1`). Measured: `PR_LEG_RC=0`,
+  `PR_TALLY rows=114 CLOSED=47 OPEN=29 OPEN-PLANE=3 CEILING=35 leg_files=8 live=0`, and the offline
+  judgement prints `PR_MOVEMENT closed_to_ceiling=31` - thirty-one rows the published region scores CLOSED
+  are CEILING to a run with no booted port, which is the reason this leg never writes its region offline.
+  The tier stays a CEILING on the reference half: scoring enforcement on `twenty_ref` needs a permission
+  WRITE and the reference is read-only by rule. Rows `PR-1`..`PR-114`.
+
 
 Coordinator filed this tier at `766244e0` (inside the `coordinator-rows` block of
 `rust/UI_PARITY.md`) — 0 rows across every `BEGIN GENERATED`/`END GENERATED` region
@@ -923,6 +943,27 @@ the two lines that assert this — no id named anywhere in the file lacks a row.
 that split instead of a bare count, so a future heading can be added without inflating an apparent gap.
 No row was invented to lower the heading number.
 
+### The region writer searched for its marker as a substring and ate 402 lines of history (2026-12-06)
+
+`write_region()` in `rust/tools/measure-batch-ledger.sh` counted its markers with an anchored regex
+(`^<!-- BEGIN census-ks-rows -->$`, `re.M`) but then located the span with `text.index(BEGIN)`, which is
+unanchored. The `### KS-1 census findings` section above quotes that very marker in backticks, so the first
+substring hit is that sentence, not the block. Measured on this tree: the KS leg printed
+`KS_BLOCK_WRITTEN=1 rows_before=442 rows_now=39` as a success while deleting every line between the quoted
+mention and the real END marker - the whole `KS-1 census findings` bullet list, `## BM8 post-fold measurement
+pass` and `## BM12 post-fold re-measure` - 402 lines, none of them rows. `rows_before=442` is the tell: the
+region held 39 rows, so a writer that counted 442 lines as "the old region" was never inside the region.
+
+Fixed by resolving both markers with the same anchored search and requiring the END to follow the BEGIN
+(`KS_BLOCK_ORDER=1` refuses the write otherwise). Proof the fix bites, same file and same emitter input both
+times: before `KS_BLOCK_WRITTEN=1 rows_before=442` and the file went 2436 → 2034 lines; after, the run prints
+`KS_BLOCK_UNCHANGED=1 rows=39` and the file is still 2436 lines with `ROW_FAMILY_LEGS=9
+ROW_FAMILY_REGRESSION=0 ROW_FAMILY_UNJUDGED=0`. `rust/UI_PARITY.md` has the same hazard waiting: the
+api-surface-diff section quotes `<!-- END GENERATED api-surface-diff -->` in prose at line 15668, and
+`batch/fold.sh` spliced with unanchored `text.index` for both the UI block and the rows blocks - now anchored
+there too (measured today it happens to land correctly because the real marker is earlier in the file, at line
+6981; ordering is not a safety property).
+
 ---
 
 ## KS tier — generated scored rows
@@ -972,7 +1013,7 @@ port's three registration sources; `--json` writes `hotkeys/ks-rows.json`). Ids 
 | KS-37 | OPEN | files with a raw keydown listener and no parse site: `auth_pages`, `command_menu` - whatever they bind is invisible to a `HotkeySpec::parse` census, so a combo this instrument reports as unbound may be bound by hand | reference 99 registration sites across 966 chunks scanned | port 3 raw listener files, 2 with no parse site | rust/crates/front-app/src/auth_pages.rs:526 |
 | KS-38 | CEILING | the reference registry was committed 6h before the last commit touching the port front-end sources - the CLOSED rows in this region are then claims about a reference state that is no longer current, so they need a re-capture rather than a code fix | reference registry last committed 2026-12-06 | port sources last committed 2026-12-06 | rust/parity/coverage-census-2026-12-05/hotkeys/ref-hotkey-registry-2026-12-06.json |
 | KS-40 | CEILING | the reference dialog's group headings are recorded as hashed message ids (3 hashed ids of 3 headings) and the tracked capture has no decoded English text, so the label half of help-modal parity cannot be judged offline - closing it needs a catalog fetch or a browser snapshot of the opened dialog, not a port-side change | reference 3 hashed ids, 0 decoded headings | port titles `Table`, `Side Panel`, `General` | rust/parity/coverage-census-2026-12-05/hotkeys/README.md:47 + rust/crates/front-app/src/hotkeys.rs:199 |
-| KS-39 | CLOSED | every input this instrument reads was parseable this run | reference registry readable, dialog table 3 groups parsed | port 13 combos bound, 11 tokens aria tokens, 8 rows in the modal | rust/parity/coverage-census-2026-12-05/hotkeys |
+| KS-39 | CLOSED | every input this instrument reads was parseable this run | reference registry readable, dialog table 3 groups parsed | port 13 combos bound, 11 aria tokens, 8 modal rows | rust/parity/coverage-census-2026-12-05/hotkeys |
 <!-- END census-ks-rows -->
 KS_TALLY combos=30 CLOSED=2 OPEN=17 OPEN-DOC=10 OPEN-PORT=1 raw_listener_files=3 ref_registry_combos=29
 KS_IDS map=created new=30 path=rust/parity/coverage-census-2026-12-05/hotkeys/hotkey-row-ids.json

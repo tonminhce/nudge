@@ -122,8 +122,19 @@ if not rows:
     # "successfully" delete every published row for this family.
     print("%s_BLOCK_EMPTY=1 the emitter printed no | %s- rows, so the region is left untouched" % (fam, fam))
     sys.exit(0)
-i = text.index(BEGIN)
-j = text.index(END, i) + len(END)
+# Whole-line anchors, not `text.index(BEGIN)`. The ledger's narrative sections quote the marker inside backticks
+# (`the region between \`<!-- BEGIN census-ks-rows -->\` and its END marker`), and an unanchored substring search
+# lands on that prose. Measured on the KS family: `i` fell on the quoted mention, `j` on the real END line, and
+# the write replaced 442 lines - the whole `KS-1 census findings`, `BM8 post-fold` and `BM12 post-fold` history -
+# with the 39 row lines, while still printing `KS_BLOCK_WRITTEN=1 rows_now=39` as a success.
+b = re.search(r"^%s$" % re.escape(BEGIN), text, re.M)
+e = re.search(r"^%s$" % re.escape(END), text, re.M)
+if not e or e.start() <= b.start():
+    print("%s_BLOCK_ORDER=1 begin=%d end=%s rows_not_written=%d - the marker pair does not enclose a body, so the "
+          "region is left untouched" % (fam, b.start(), e.start() if e else "none", len(rows)))
+    sys.exit(0)
+i = b.start()
+j = e.end()
 current = text[i:j].splitlines()[1:-1]
 if current == rows:
     print("%s_BLOCK_UNCHANGED=1 rows=%d" % (fam, len(rows)))
