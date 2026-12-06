@@ -7968,3 +7968,22 @@ ledger is closed by measured evidence. The two api-surface planes are already at
 and the first port-only REST route is closed, so what remains is concentrated in the four tier
 families and the cross-cutting `CC-*` rows - and every one of those rows now has a file:line anchor and
 a capture behind it, which is what was missing before this batch.
+
+### Independent confirmation of the DTO plane (the dto lane's own leg, post-fold, two-sided)
+
+`rust/parity/dto-field-parity/root-return-type-leg-406-2026-12-06.json` (measured 08:43+0700 on the
+post-fold tree) carries the totals the lane's leg computed from BOTH captures:
+
+    richRoots 409 | paired 409 | fieldUnits 4562 | nameHits 4562 | chargedUnits 0 | unpaired 0
+
+`chargedUnits = 0` is the number that matters: nothing is left charged against the port, and no root is
+left unpaired. This is the same conclusion the published block reaches from the other side
+(`4562/4562` DTO fields, `409/409` DTO types on `/metadata`, and `core /graphql` 100% on every column),
+but it comes from the lane's own replay of a live port capture against a reference capture, so the two
+numbers are independent of each other.
+
+For the record, the sequence that produced it: the meta-converge tip added 42 root-to-type edges to
+`ROOT_TYPE_TEXTS`, the table went from 364 to 469 entries (the 406 figure I first published counted
+only the single-line entries, because a regex that required the closing parenthesis right after the
+second string skipped every entry rustfmt had split across lines), and the DTO plane closed from
+`3802/4562` + `357/409` to `4562/4562` + `409/409` in one step.
