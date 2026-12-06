@@ -7678,3 +7678,28 @@ And the DTO gap moved: the `ROOT_TYPE_TEXTS` table on the folded tree holds **40
 (`upsertRowLevelPermissionRules -> UpsertRowLevelPermissionRulesResult`,
 `accessGroupPropagationProgress -> AccessGroupPropagationProgress`), and the port declares both type
 names. Verified artifact: `rust/parity/coordinator/root-type-edges-verified-2026-12-06.json`.
+
+### Dated open-row inventory across the seven generated blocks (2026-12-06 01:27Z, tree `c128280e`)
+
+| block | lines | OPEN | CLOSED | distinct ids |
+| --- | --- | --- | --- | --- |
+| `api-surface-diff` | 61 | 0 | 0 | 0 (its 15 rows are table rows; state is their presence) |
+| `ui-parity-diff` | 1607 | 0 | 1 | 3 |
+| `motion-parity-diff` | 32 | 0 | 0 | 0 |
+| `coverage-census` | 123 | 0 | 0 | 0 (an overview; its rows live in the block below) |
+| `coverage-census-rows` | 659 | 28 | 9 | 43 |
+| `front-ui-rows` | 374 | 0 | 0 | 3 |
+| `dto-field-rows` | 423 | 11 | 6 | 18 |
+| `workflow-rows` | 138 | 0 | 0 | 0 |
+| `coordinator-rows` | 106 | 5 | 2 | 8 |
+
+44 OPEN/SPLIT rows in total, and the distribution is the finding: the state lives in
+`coverage-census-rows` (28), `dto-field-rows` (11) and `coordinator-rows` (5), while `ui-parity-diff`
+(1607 lines), `motion-parity-diff`, `front-ui-rows` and `workflow-rows` still carry almost no state.
+That is the honest picture of items (2) and (3) of the objective: the frontend, motion and
+app-behavior tiers are NARRATIVE, and no row in them can fail a batch.
+
+One concrete drift found while counting: `coverage-census-rows` still lists CC-4..CC-9 as OPEN while the
+front-ui lane closed them with two-sided captures (CC-4, CC-7, CC-8, CC-9 CLOSED; CC-5 split into
+CC-27/CC-28; CC-6 premise-corrected into CEILING + OPEN). Two lanes filing the same rows is what
+makes the copies disagree - the fix is to reconcile or de-duplicate, not to leave both.
