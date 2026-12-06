@@ -146,8 +146,25 @@ core-side `type_errors` replaced by an empty Vec (both core pins must go 101) an
 wrapped in `if false` (the ordering pin must go 101), each restored with `git checkout HEAD -- <that one
 file>` — safe because the fix is committed, so HEAD is the version to return to.
 
-**Fleet observation, not mine to fix:** two `gate-batch.sh BM040` processes ran concurrently
-(pid 969 → harness 27409 at 25:35 elapsed, pid 27390 → harness 34110) while `docker info` returned rc=1 and
+**Fleet observation, not mine to fix:** two `gate-batch.sh BM040` processes ran concurrently (pid 969 →
+harness 27409 at 25:35 elapsed, pid 27390 → harness 34110) while `docker info` returned rc=1 and
 nothing listened on 5432/6379/3001. Two legs of the same batch, both with no database — reported to the
 coordinator as environment events that must not be published from.
+
+## The rows file's column count is six, not seven (measured)
+
+`AGENTS.md` gives the canonical shape as `| id | state | divergence | reference | port | file:line | rows |`
+(seven cells), and that header does exist in `rust/UI_PARITY.md:9958`. But the published `PR-*` rows sit in a
+later sub-table headed `| id | state | divergence | reference | port | anchor |` — `UI_PARITY.md:10545`, 7
+pipes / 6 cells, with `PR-2` at :10548 confirming it. A seven-cell row in that region disagrees with its own
+region width, which is the silent-drop failure the ledger rules are about. So `render-rows-md.py` emits six
+cells, refuses to invent a seventh, and prints the state of every row it writes.
+
+Format-tested offline against the 19:30 preview artifact (an OFFLINE pass, so its 40 CEILINGS are the expected
+offline reading rather than a verdict): `ROWS=114 PIPE_FIXUPS=6 BAD_STATE=0 WIDTHS=[8]`, and
+`check-ledger-grammar.py` on the rendered file returns `rows=114 bad_state=0 bad_cells=0` with
+`LEDGER_GRAMMAR_TOTAL|violations=0`. Six notes (PR-110..PR-114, PR-116) carry a literal pipe from their
+`file|leg` keys; the renderer replaces it with a middle dot and names each row on stderr rather than
+`\|`-escaping, because these files are grepped. `PR-1` is the tier row and is not in `pr-rows.json` (the
+emitter's ids start at `PR-2`), so it is written by hand beside the rendered block.
 
