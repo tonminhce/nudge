@@ -140,7 +140,7 @@ def main():
     #        the leg cannot be quoting the instrument's source constant instead of the artifact. `expect()`
     #        restores the pristine artifacts after every read, so each stamping has to be re-applied in the same
     #        pass as the leg it is testing.
-    expect("no wait stamp in artifacts", "UI-26", "OPEN-EVIDENCE", "carry an `appliedWaits` stamp")
+    expect("no wait stamp in artifacts", "UI-26", "OPEN-EVIDENCE", "carries an `appliedWaits` stamp")
 
     def stamp_all(settle_val):
         for p in caps:
@@ -148,13 +148,23 @@ def main():
                 "postNavigationSettleMs": settle_val, "readyPollCeilingMs": 30000,
                 "readyPollApplied": d.get("ready") not in (None, "not-required")}))
 
+    # Only a run covering the whole family can close the row, and the primary run is the one that does - the
+    # control dir holds just `objects`, so its two stamped sides would read as a partial family.
+    pcaps = [p for p in caps if p.parent.name == TIER]
+    # 5d. coverage is judged on the family, not on what a run happened to capture: a run that stamped only the
+    #     `objects` pair is fully stamped on its own two sides and must still read open.
+    for p in [q for q in pcaps if q.name.startswith("objects-")]:
+        patch(p, lambda d: d.update(appliedWaits={"postNavigationSettleMs": 1200,
+                                                 "readyPollCeilingMs": 30000, "readyPollApplied": True}))
+    expect("partial run stays open", "UI-26", "OPEN-EVIDENCE", "names both waits on 2/10 sides")
     stamp_all(1200)
-    expect(f"every side names both waits ({len(caps)} caps)", "UI-26", "CLOSED", f"1200/30000 x{len(caps)}")
+    expect(f"family covered and stamped ({len(pcaps)} sides)", "UI-26", "CLOSED",
+           f"1200/30000 x{len(pcaps)}")
     stamp_all(7777)
-    expect("flipped applied wait repeats by name", "UI-26", "CLOSED", f"7777/30000 x{len(caps)}")
+    expect("flipped applied wait repeats by name", "UI-26", "CLOSED", f"7777/30000 x{len(pcaps)}")
     stamp_all(1200)
-    patch(caps[0], lambda d: d.pop("appliedWaits"))
-    expect("one stamp removed re-opens", "UI-26", "OPEN-EVIDENCE", f"{len(caps) - 1}/{len(caps)} sides")
+    patch(pcaps[0], lambda d: d.pop("appliedWaits"))
+    expect("one stamp removed re-opens", "UI-26", "OPEN-EVIDENCE", f"{len(pcaps) - 1}/{len(pcaps)} sides")
 
     # 6. the fingerprint pin: each half of the new field must be required.
     harness = root / "rust/tools/ui-parity-harness.mjs"
