@@ -773,3 +773,68 @@ under it, including `:172` and the `"PR:permissions:emit-permission-rows.py"` sp
 the PR rows into this lane's region, the census copy is an emitter with no region to write - so a batch keeps running
 the copy without `setup_landed` and without the token probe. Either point the PR spec at `rust/parity/permissions/`, or
 tell me to port the three edits into the census copy and I will.
+
+## 22:05Z local - the tip is on the remote and contains main; the published PR tier reads 8 non-closed
+
+The supervisor reported `origin/feature/permissions-parity - not something we can merge`, which was true of no state
+this lane saw: `git ls-remote --heads origin feature/permissions-parity` returned `19cc5d9a` before the merge and
+`f2d6f753` after it. `f2d6f753` is `19cc5d9a` plus `git merge origin/main`, and it CONTAINS main (`BEHIND=0`,
+`merge-base --is-ancestor origin/main HEAD` = yes, `AHEAD_MAIN=2`), so the fold step can resolve the ref. The merge
+brought no `.rs` change against my first parent (`git diff --name-only HEAD^1 HEAD -- '*.rs'` is empty): main's
+`4ad57990` rustfmt collapsed the same `assert!` my commit did, so both sides converged on identical text and there
+was no region to keep. `merge-tree` vs `origin/main`: rc 0, 0 CONFLICT.
+
+Re-ran the row-level legs on the merged tree: 6 legs matched the `row_level` filter and `MERGED_RC=101`, but the one
+FAILED leg is NOT this lane's - `permissions::access_group::db_tests::relation_filters_fold_the_target_objects_row_level_permissions`
+panicked at `access_group.rs:3309` with `access group database tests require the isolated workspace test database:
+NotPresent`. That leg panics instead of skipping when `NUDGE_TEST_DATABASE_URL` is unset, and this lane unsets it on
+purpose (a lane must not touch `nudge_workspace_test` while a canonical leg is live), so the red is an environment
+reading, not a code verdict. That panic is deliberate - a db_test that silently skipped without its database would
+turn a gate leg into a false green - so this lane leaves it and simply refuses to read an env-stripped filtered
+`--lib` run as a verdict on that leg. My legs came back ok: the rls SQL pin, the events snapshot pin, the `webhook::dispatch`
+row-level leg, and both `workflow::dispatcher` legs (those two return immediately without the env - `dispatcher.rs:1789`).
+
+What the published ledger says on this tip - measured, not inherited from the brief:
+
+```
+rust/UI_PARITY.md  PR_ROWS=120  CLOSED=112 OPEN=5 OPEN-WORDING=1 CEILING=2
+rust/UI_PARITY.md  ALL_ROWS=410 CLOSED=259 CEILING=32 open-family=119
+census ledger-rows.md PR_ROWS=0   (9ce8a789 moved the region; the census emitter has nothing left to write)
+PR-88 row: | PR-88 | CLOSED | a rule matching no row serves nothing, ...
+```
+
+So the "39 PR open rows" the coordinator is working against is a pre-fold figure: the PR tier is 120 rows with 8
+non-closed, and PR-88's CLOSED is already in the published file. `check-ledger-grammar.py` on the merged tree reports
+`violations=0 files=2`, and the lane region reads `inside_rows=120 bad_state=0 bad_cells=0 dups=0`.
+
+## 22:30Z local - BM064's two clippy errors: they were this lane's, and they are already gone
+
+`/tmp/gate-BM064-clippy.log` (mtime 20:54) names `query/entry/graphql.rs:504` (`redundant closure`) and
+`metadata/api/graphql.rs:2364-2366` (`E0277: serde_json::Value == Vec<({integer}, usize)>`). Both line numbers exist on
+the snapshot the coordinator pushed at 20:40:
+
+```
+git grep -c '\.map(|spec| spec_name(spec))' 6d13c201 -- .../query/entry/graphql.rs   = 1
+git grep -c 'vec!\[(1, "query Q'           6d13c201 -- .../metadata/api/graphql.rs   = 1
+```
+
+and both are removed by this lane's `898956949` (21:10, "Widen the core variable-type universe…"), which touches
+exactly those two files and is an ancestor of BOTH `HEAD` and `origin/main`. On the current tip:
+
+- `metadata/api/graphql.rs:2366` reads `json!([{ "line": 1, "column": "query Q($x: ".chars().count() + 1 }])` - the
+  same shape as its sibling at `:2088`, so the assertion compares `Value` with `Value`. The expectation was the wrong
+  type, never the production code;
+- the `.map(|spec| spec_name(spec))` site no longer exists (the function it lived in was deleted by the
+  `CORE_VARIABLE_TYPE_NAMES` work). The five remaining `spec_name(spec)` uses are inside comparison closures
+  (`== name`, `!= "Query"`), which is not the `redundant_closure` shape.
+
+Gate legs run on this tip with the lane's own target dir (`CLIPPY_RC=0`, 0 error, 0 warning, `Finished dev profile in
+1m 45s`; `FMT_RC=0` for `cargo fmt --all --check`). The fold was also checked rather than asserted:
+`git merge-tree --write-tree origin/main HEAD` = `1dc860bd`, rc 0, and grepping THAT tree gives
+`redundant=0 tuple=0`. `HEAD..origin/main` is empty, so there was nothing to merge and no force-push was possible or
+needed: the remote tip is `131d1557` and it contains main.
+
+Attribution worth keeping for the batch: the same two strings still exist on `origin/feature/meta-converge-2`
+(`:504`, `:2366`) and `origin/feature/coverage-census`, because those branches are 78 and 66 commits behind main and
+neither contains `898956949`. A batch that folds one of THOSE tips without first merging main reproduces both errors
+on a tree where they were already fixed.

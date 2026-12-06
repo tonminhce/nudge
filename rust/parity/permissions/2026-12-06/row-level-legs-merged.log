@@ -1,0 +1,27 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.34s
+     Running unittests src/lib.rs (/tmp/nudge-target-permissions-parity/debug/deps/nudge_server-55f4afadf9c128da)
+
+running 6 tests
+test workflow::dispatcher::db_tests::a_condition_reading_a_field_hidden_by_a_row_level_rule_matches_no_event ... ok
+test workflow::dispatcher::db_tests::a_person_hidden_by_a_row_level_rule_never_opens_a_run ... ok
+test permissions::access_group::db_tests::relation_filters_fold_the_target_objects_row_level_permissions ... FAILED
+test events::record::tests::a_row_level_rule_that_cannot_be_evaluated_admits_no_record_event ... ok
+test webhook::dispatch::tests::a_webhook_role_only_receives_the_records_its_row_level_rules_allow ... ok
+test query::runner::rls::tests::a_row_level_rule_can_only_narrow_never_widen ... ok
+
+failures:
+
+---- permissions::access_group::db_tests::relation_filters_fold_the_target_objects_row_level_permissions stdout ----
+
+thread 'permissions::access_group::db_tests::relation_filters_fold_the_target_objects_row_level_permissions' (59443913) panicked at crates/server/src/permissions/access_group.rs:3309:14:
+access group database tests require the isolated workspace test database: NotPresent
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    permissions::access_group::db_tests::relation_filters_fold_the_target_objects_row_level_permissions
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 2787 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+MERGED_RC=101
