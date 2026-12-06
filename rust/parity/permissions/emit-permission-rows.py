@@ -1836,17 +1836,26 @@ def _rls_run(origin, token):
 
     flip = _http(origin, "/metadata", token, payload={
         "query": "mutation($i:UpsertObjectPermissionsInput!){ upsertObjectPermissions"
-                 "(upsertObjectPermissionsInput:$i){ id objectMetadataId canReadObjectRecords } }",
+                 "(upsertObjectPermissionsInput:$i){ objectMetadataId canReadObjectRecords } }",
         "variables": {"i": {"roleId": role, "objectPermissions": [{
             "objectMetadataId": obj, "canReadObjectRecords": False, "canUpdateObjectRecords": False,
             "canSoftDeleteObjectRecords": False, "canDestroyObjectRecords": False}]}}})
-    perm_ids = [p.get("id") for p in ((flip[1].get("data") or {}).get("upsertObjectPermissions") or []) if p.get("id")]
+    # `id` is deliberately NOT in the selection: the reference's `ObjectPermission` declares nine fields and
+    # `id` is not one of them (measured 2026-12-06, `ref-object-permission-type.txt`). Asking for it makes the
+    # whole document fail validation, so the read-off never landed and every enforcement census below described
+    # an unrestricted workspace - which is how PR-86/87/88 published a product-looking OPEN
+    # (`err=Cannot query field "id" on type "ObjectPermission".`, `perm_write rows=0`). Persistence is proven
+    # from SQL instead, the same witness the rule leg already uses for its predicate value.
+    perm_landed, perm_landed_err = _pg(db, 'select count(*) from core."objectPermission" where "roleId"::text'
+                                           '=\'%s\' and "objectMetadataId"::text=\'%s\''
+                                           ' and "canReadObjectRecords"=false;' % (role, obj))
     denied = census()
     res["denied"] = denied
-    res["perm_ids"] = perm_ids
+    res["perm_landed"] = perm_landed
+    res["perm_landed_sql_err"] = (perm_landed_err or "")[:60]
     # The refusal text is part of the measurement. Every enforcement assertion below presupposes this row exists,
     # so a leg that silently continued after a refused write reported a filter regression that was never set up.
-    res["perm_leg"] = {"http": flip[0], "rows": len(perm_ids), "err": _frame_err(flip[1])}
+    res["perm_leg"] = {"http": flip[0], "rows": perm_landed or "0", "err": _frame_err(flip[1])}
 
     def add_rule(value):
         # `predicates{}` is deliberately NOT in the response selection. The port now refuses that subfield exactly
@@ -1864,16 +1873,28 @@ def _rls_run(origin, token):
         return {"http": st, "rules": len(rules.get("rules") or []), "echoed": None,
                 "err": _frame_err(body)}
 
+    def persisted(value):
+        """(rule rows on this object, predicate rows carrying this value) read from SQL.
+
+        Counted at the moment each census runs, not once at the end: the census alone cannot tell a refused
+        write from an engine that serves everything, and each `add_rule` upsert REPLACES this role+object's rule
+        set, so a single tail count would describe the allow rule only and leave the control census unproven."""
+        rules, _ = _pg(db, 'select count(*) from core."rowLevelPermissionRule" where "workspaceId"::text=\'%s\''
+                             ' and "objectMetadataId"::text=\'%s\';' % (ws, obj))
+        # An f-string, not %-formatting: the LIKE pattern is full of literal `%`, which %-formatting reads as a
+        # conversion (that is exactly what made this leg raise ValueError instead of answering).
+        preds, _ = _pg(db, f'select count(*) from core."rowLevelPermissionPredicate" where "workspaceId"::text'
+                           f'=\'{ws}\' and "value"::text like \'%{value}%\';')
+        return rules, preds
+
     ctrl = add_rule(RLS_UNMATCHED)
     res["control_leg"] = ctrl
+    res["ctrl_rule_sql"], res["ctrl_pred_sql"] = persisted(RLS_UNMATCHED)
     res["control"] = census()
     alw = add_rule(RLS_MARK)
     res["allow_leg"] = alw
+    res["allow_rule_sql"], res["pred_sql"] = persisted(RLS_MARK)
     res["allow"] = census()
-    # An f-string, not %-formatting: the LIKE pattern is full of literal `%`, which %-formatting reads as a
-    # conversion (that is exactly what made this leg raise ValueError instead of answering).
-    res["pred_sql"], _ = _pg(db, f'select count(*) from core."rowLevelPermissionPredicate" where "value"::text'
-                                 f' like \'%{RLS_MARK}%\';')
     res["rule_sql"], _ = _pg(db, 'select count(*) from core."rowLevelPermissionRule" where "workspaceId"::text'
                                  '=\'%s\';' % ws)
     tgt_before, _ = _pg(db, 'select count(*) from core."roleTarget" where "userWorkspaceId"::text=\'%s\';' % uw)
@@ -1881,8 +1902,14 @@ def _rls_run(origin, token):
         "query": "mutation($i:UpsertRowLevelPermissionRulesInput!){ upsertRowLevelPermissionRules(input:$i)"
                  "{ rules{ id canReadRecords } } }",
         "variables": {"i": {"roleId": role, "objectMetadataId": obj, "rules": []}}})
-    for pid in perm_ids:
-        _pg(db, 'delete from core."objectPermission" where id::text=\'%s\';' % pid)
+    # Undo by identity, not by echoed id: the reference declares no `id` on `ObjectPermission`, so the leg has no
+    # id to carry. The triple (role, object, all-four-flags-false) is exactly what this leg wrote, and the
+    # pre-flight `other_restricted` guard above proves no one else's row matches it.
+    undo_perm, _ = _pg(db, 'delete from core."objectPermission" where "roleId"::text=\'%s\' and'
+                           ' "objectMetadataId"::text=\'%s\' and "canReadObjectRecords"=false'
+                           ' and "canUpdateObjectRecords"=false and "canSoftDeleteObjectRecords"=false'
+                           ' and "canDestroyObjectRecords"=false returning id;' % (role, obj))
+    res["perm_undone"] = str(len(_rows(undo_perm)))
     for pid in ids:
         _http(origin, "/rest/people/" + pid, token, method="DELETE")
     _pg(db, f'delete from "{schema}".person where "jobTitle"=\'{RLS_MARK}\';')
@@ -1985,10 +2012,27 @@ def rls_legs(asked_live, origin, token_file):
                   and len(set(res["target"].split("->"))) == 1)
     echo = res["allow_leg"].get("echoed")
     pl, alw = res.get("perm_leg") or {}, res["allow_leg"]
+
+    def excluded(c):
+        """Live rows in SQL minus rows the record list actually served - the enforcement's own output."""
+        try:
+            return int(int(c["live"]) - int(c["rows"]))
+        except (TypeError, ValueError):
+            return "n/a"
+    excl_ctrl, excl_narrow = excluded(ct), excluded(al)
     # The record censuses cannot tell a refused write from a workspace that simply allows everything - both serve
     # every row - so the SQL counts are the precondition for all four enforcement assertions, and the port's own
-    # refusal text is what names it. Without this a refused write scored as a filter regression.
-    setup_landed = res["rule_sql"] not in ("0", "", None) and res["pred_sql"] not in ("0", "", None)
+    # refusal text is what names it. Without this a refused write scored as a filter regression. The read-off is
+    # part of the precondition: with `canReadObjectRecords` still true the engine returns NO filter at all
+    # (`rls.rs:368`, `object.operation_allowed`), so every rule census below would describe an unrestricted
+    # workspace and the row would read as a product verdict when the setup never applied.
+    missing = [name for name, val in (("object read-off row", res.get("perm_landed")),
+                                      ("control rule row", res.get("ctrl_rule_sql")),
+                                      ("control predicate row", res.get("ctrl_pred_sql")),
+                                      ("allow rule row", res.get("allow_rule_sql")),
+                                      ("allow predicate row", res.get("pred_sql")))
+               if str(val) in ("0", "", "None") or val is None]
+    setup_landed = not missing
     refused_txt = " and ".join(
         f"{name} http={frame.get('http')} rows={frame.get('rules', frame.get('rows'))}"
         f"{' err=' + frame['err'] if frame.get('err') else ''}"
@@ -2005,6 +2049,18 @@ def rls_legs(asked_live, origin, token_file):
              alw.get("http"), alw.get("rules"), alw.get("err") or "-", setup_landed,
              "PASS" if deny_ok else "FAIL", "PASS" if control_ok else "FAIL",
              "PASS" if narrow_ok else "FAIL", "PASS" if restore_ok else "FAIL"), file=sys.stderr)
+    # The two numbers that separate the coordinator's two causes, on their own line so a log reader cannot miss
+    # them: what the setup PERSISTED and what the enforcement EXCLUDED.
+    print("PR_RLS_PERSISTED obj_perm_read_off=%s ctrl_rules=%s ctrl_preds=%s allow_rules=%s allow_preds=%s"
+          " sql_err=%s" % (res.get("perm_landed"), res.get("ctrl_rule_sql"), res.get("ctrl_pred_sql"),
+                           res.get("allow_rule_sql"), res.get("pred_sql"), res.get("perm_landed_sql_err") or "-"),
+          file=sys.stderr)
+    print("PR_RLS_EXCLUDED control=%s narrow=%s served=%s/%s live=%s"
+          % (excl_ctrl, excl_narrow, ct["rows"], al["rows"], al["live"]), file=sys.stderr)
+    print("PR_RLS_CAUSE=%s" % ("setup_write_did_not_persist:" + ",".join(missing) if missing else
+                               ("runtime_admits_what_the_rule_excludes"
+                                if (excl_ctrl == 0 or excl_narrow == 0) and not (control_ok and narrow_ok) else
+                                "enforcement_answers")), file=sys.stderr)
     if res.get("swept_detail"):
         # A clean end-state census followed by a non-empty sweep on the NEXT run is the signature of residue the
         # leg does not account for, so the ids and their timestamps are printed rather than silently removed.
@@ -2045,9 +2101,11 @@ def rls_legs(asked_live, origin, token_file):
                              " so the next batch measures a restricted workspace"}),
     }
     out = []
-    blocked = (f"the permission writes this leg depends on persisted nothing - {refused_txt}. With no rule row and"
-               " no read-off row in SQL every record census describes an unrestricted workspace, so this"
-               " assertion was not actually tested; the refusal is scored by its own `setup-refused` row")
+    blocked = (f"the permission state this leg depends on never reached SQL - missing [{', '.join(missing)}]"
+               f" | frames: {refused_txt}. With no rule row or no read-off row in SQL every record census"
+               " describes an unrestricted workspace (`rls.rs:368` returns no filter when the object read is"
+               " allowed), so this assertion was not actually tested; the refusal is scored by its own"
+               " `setup-refused` row")
     for key in RLS_LEGS:
         if key == "predicate-echo":
             out.append(predicate_subfield_row(res))
@@ -2073,8 +2131,10 @@ def rls_legs(asked_live, origin, token_file):
                          " `\"workspaceId\" = ctx.workspace_id`, so either the role the token resolves is not the"
                          " one the insert can name, or the frame carries an error the row below prints verbatim"),
                 "reference": "unaskable - the reference is read-only, so only the port's write behaviour is observed",
-                "port": f"rule_rows_in_sql={res['rule_sql']} predicate_rows={res['pred_sql']}"
-                        f" object_permission_rows_written={len(res['perm_ids'])} | {refused_txt}",
+                "port": f"rule_rows_in_sql={res['ctrl_rule_sql']}/{res['allow_rule_sql']}"
+                        f" predicate_rows={res['ctrl_pred_sql']}/{res['pred_sql']}"
+                        f" object_permission_read_off_rows={res.get('perm_landed')}"
+                        f" undone={res.get('perm_undone')} | {refused_txt}",
                 "anchor": "rust/crates/server/src/metadata/api/roles.rs:1343 (upsert_row_level_permission_rules)"})
     return out
 

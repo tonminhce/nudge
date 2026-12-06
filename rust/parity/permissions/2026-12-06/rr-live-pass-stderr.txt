@@ -1,0 +1,12 @@
+PR_LIVE_TOKEN initial=alive minted=no reused=299/162
+PR_LIVE origin=http://127.0.0.1:3114 answered=yes mutation_fields=299 query_fields=162 reason=ok
+PR_RLS legs=5 live=1/3 marked=2/2 denied=200(-) control=3 narrow=3/3 restore=1/1 rule_sql=1 pred_sql=1 swept_persons=0 swept_perm=0 swept_rules=0 target=1->1 echo=None perm_write=http=200 rows=0 err=Cannot query field "id" on type "ObjectPermission"./GRAPHQL_VALIDATION_FAILED rule_write=http=200 rules=1 err=- setup_landed=True verdicts=deny:FAIL control:FAIL narrow:FAIL restore:PASS
+PR_RLS_SWEPT persons=[-] perms=[-] pred_rules=[-] perm_sql_err=[]
+PR_FIELD legs=5 base=1/1 mask=2/0 ask=400('fields' parameter invalid. Unknown or unreada) clean=200 write=403(PERMISSION_DENIED) sibling=200 read_on=2/2 write_after_read_on=403 label=2/2 label_ask=200 label_write=403 restore=1/1 left_perm=0 swept_perms=0 swept_persons=0 target=1->1 verdicts=mask:PASS reject:PASS write:PASS label:PASS restore:PASS
+PR_FIELD_SWEPT perms=[-]
+PR_PRECONDITION PR-99 reason=the reference refuses the list it declares: `Row level permission predicate feature is disabled` where the port answers `Role not found`. The gates differ but the difference is not scoreable as a divergence: the refusal is not workspace fea
+PR_PRECONDITION PR-115 reason=`WorkflowStepStatus` answers `__type: null` with no errors on 4 of 4 sides (port/core, port/metadata, reference/core, reference/metadata) - so the label set is not public on either implementation, and parity of the VALUES is unscoreable thr
+PR_PRECONDITION_ROWS=2
+PR_REGRESSION PR-86: ledger CLOSED -> measured OPEN
+PR_REGRESSION PR-87: ledger CLOSED -> measured OPEN
+PR_REGRESSION PR-88: ledger CLOSED -> measured OPEN

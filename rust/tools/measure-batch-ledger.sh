@@ -108,13 +108,17 @@ case "$PR_LEG_LEDGER" in
   *) PR_LEG_LEDGER_PATH=$WORKTREE/$PR_LEG_LEDGER ;;
 esac
 
-# write_region <FAM> <slug> <rows_file> - replace the family's marker-delimited region in the ledger source
-# with the rows this run printed. Refused unless the file holds exactly one whole-line pair for that family
+# write_region <FAM> <slug> <rows_file> [ledger] - replace the family's marker-delimited region in the ledger
+# source with the rows this run printed. The ledger defaults to `$ROW_LEDGER_PATH`; a family whose rows live in
+# another file passes its own, otherwise the writer looks for the marker pair in the census file, finds none, and
+# the region is never written (measured on BM121: `PR_BLOCK_UNMARKED=1 pairs=0/0 rows_not_written=120` while the
+# `census-pr-rows` pair sat intact in `rust/parity/permissions/ledger-rows.md:17`). Refused unless the file holds
+# exactly one whole-line pair for that family
 # (batch rule 3) and the emitter actually produced rows, so a crashed or renamed emitter cannot delete the
 # family's published rows.
 write_region() {
-  fam=$1; slug=$2; rows_file=$3
-  python3 - "$fam" "$slug" "$ROW_LEDGER_PATH" "$rows_file" <<'PY' >>"$LOG" 2>&1
+  fam=$1; slug=$2; rows_file=$3; target_ledger=${4:-$ROW_LEDGER_PATH}
+  python3 - "$fam" "$slug" "$target_ledger" "$rows_file" <<'PY' >>"$LOG" 2>&1
 import os
 import re
 import sys
@@ -194,7 +198,8 @@ pr_live_pass() {
     *) say "PR_LIVE_VERDICT=unexpected rc, treated as not-judged" ;;
   esac
   if [ "$ROW_WRITE" = 1 ] && [ "$live_rc" != 2 ]; then
-    write_region PR pr "$live_out"
+    say "PR_REGION_TARGET=$PR_LEG_LEDGER_PATH"
+    write_region PR pr "$live_out" "$PR_LEG_LEDGER_PATH"
   else
     say "PR_REGION_UNREFRESHED=1 rc=$live_rc ROW_FAMILIES_WRITE=$ROW_WRITE - the published PR rows are the"
     say "PR_REGION_UNREFRESHED_NOTE=last live reading, not this run's; the root surface is unmeasured in this batch"
@@ -281,6 +286,8 @@ say "ROW_FAMILY_LEDGER=$ROW_LEDGER_PATH"
 # and other lanes, so the batch reports the number rather than failing on it.
 python3 "$WORKTREE/rust/tools/check-ledger-grammar.py" "$ROW_LEDGER_PATH" "$WORKTREE/rust/UI_PARITY.md" \
   >>"$LOG" 2>&1 || say "LEDGER_GRAMMAR_NONZERO rc=$? - rows sit inside generated regions that the tally cannot count"
+python3 "$WORKTREE/rust/tools/check-ledger-grammar.py" "$PR_LEG_LEDGER_PATH" "$WORKTREE/rust/UI_PARITY.md" \
+  >>"$LOG" 2>&1 || say "PR_LEDGER_GRAMMAR_NONZERO rc=$? - the lane's own rows file has rows the tally cannot count"
 
 if [ "${ROW_FAMILIES_ONLY:-0}" = 1 ]; then
   if [ -n "${ROW_FAMILIES_LIVE_ORIGIN:-}" ]; then

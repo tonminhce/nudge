@@ -1,0 +1,7 @@
+PR_BLOCK_UNMARKED=1 pairs=0/0 rows_not_written=120
+PR_BLOCK_NOTE=the ledger source has no single marker pair for this family, so the batch refuses to write it rather than splice beside a partial marker (rule 3)
+16:09:05 PR_BLOCK_STEP_RC=0
+PR_BLOCK_UNCHANGED=1 rows=120
+16:09:05 PR_BLOCK_STEP_RC=0
+PR_BLOCK_WRITTEN=1 rows_before=119 rows_now=120
+16:09:05 PR_BLOCK_STEP_RC=0
