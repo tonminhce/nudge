@@ -109,11 +109,14 @@ use crate::record_filters::build_record_filter;
 use crate::record_filters::combine_filters;
 use crate::record_filters::FilterOperator;
 use crate::record_filters::FilterRule;
+use crate::record_merge::merge_gate_message;
 use crate::record_merge::next_merge_refresh_revision;
 use crate::record_merge::object_allows_merge;
 use crate::record_merge::object_for_route;
 use crate::record_merge::refresh_selection_permissions;
 use crate::record_merge::selection_allows_merge;
+use crate::record_merge::selection_merge_gate;
+use crate::record_merge::MergeGate;
 use crate::record_merge::RecordMergeDialog;
 use crate::record_merge::MAX_MERGE_RECORDS;
 use crate::record_order::get_order_by_field_for_object;
@@ -1768,6 +1771,24 @@ pub fn record_show_path(singular: &str, record_id: &str) -> String {
     format!("/object/{singular}/{record_id}")
 }
 
+/// The URL a record click must produce: the list route keeps its path and the record's own show route
+/// travels percent-encoded in the `panel` query, which is what the reference writes.
+pub fn record_panel_target(list_plural: &str, record_route: &str) -> String {
+    crate::side_panel::panel_overlay_route(&format!("/objects/{list_plural}"), record_route)
+}
+
+/// The document title the reference puts on a record index: the selected view's name, then the object's
+/// plural label. `/home` redirects to the default view of an object, so the same rule produces both
+/// measured readings ("All People - People" and "All Probes - Probes").
+pub fn record_index_document_title(view_name: &str, label_plural: &str) -> String {
+    let view_name = view_name.trim();
+    if view_name.is_empty() || view_name == label_plural {
+        label_plural.to_string()
+    } else {
+        format!("{view_name} - {label_plural}")
+    }
+}
+
 fn record_table_empty_cell() -> AnyView {
     view! { <span>{String::new()}</span> }.into_any()
 }
@@ -2457,7 +2478,6 @@ fn record_table_head(
 fn record_table_row(
     index: usize,
     record: Value,
-    plural: String,
     singular: String,
     state: RecordTableState,
     row_drag: RowDragState,
@@ -2468,13 +2488,10 @@ fn record_table_row(
 ) -> AnyView {
     let record_id = record["id"].as_str().unwrap_or_default().to_string();
     let show_path = record_show_path(&singular, &record_id);
+    let keyboard_show_path = show_path.clone();
     let on_show_cell = UnsyncCallback::new(move |_: ()| {
         on_show.run(show_path.clone());
     });
-    let click_plural = plural.clone();
-    let row_route_id = record_id.clone();
-    let keyboard_plural = plural;
-    let row_keyboard_id = record_id.clone();
     let checkbox_id = StoredValue::new_local(record_id.clone());
     let row_dataset_id = record_id.clone();
     let row_selectable_id = record_id.clone();
@@ -2534,10 +2551,7 @@ fn record_table_row(
             on:click=move |_| {
                 if row_drag.suppress_click.get_untracked() {
                     row_drag.suppress_click.set(false);
-                    return;
                 }
-                let path = format!("/objects/{click_plural}/{row_route_id}");
-                on_activate.run(path);
             }
             on:keydown=move |event| {
                 let target_is_control = event
@@ -2546,8 +2560,7 @@ fn record_table_row(
                     .is_some_and(|target| target.closest("input,button,a").ok().flatten().is_some());
                 if row_keydown_activates(event.key().as_str(), target_is_control) {
                     event.prevent_default();
-                    let path = format!("/objects/{keyboard_plural}/{row_keyboard_id}");
-                    on_activate.run(path);
+                    on_activate.run(keyboard_show_path.clone());
                 }
             }
         >
@@ -3516,20 +3529,21 @@ pub fn RecordIndexPage() -> impl IntoView {
                 &selected_records.get(),
             )
     });
-    let selection_access_denied_access = access.clone();
-    let selection_access_denied = Memo::new(move |_| {
+    let selection_gate_access = access.clone();
+    let selection_merge_gate_signal = Memo::new(move |_| {
         let selected = selected_records.get();
         let Some(object) = merge_object.get() else {
-            return false;
+            return MergeGate::Allowed;
         };
-        !selection_permissions_loading.get()
-            && selected.len() >= 2
-            && object_allows_merge(&selection_access_denied_access.permissions.get(), &object)
-            && !selection_allows_merge(
-                &selection_access_denied_access.permissions.get(),
-                &object,
-                &selected,
-            )
+        // Silent unless the object grant is good and there is a real multi-selection: an object that
+        // does not support merge, or a single row, is the toolbar's concern, not a record-level alert.
+        if selection_permissions_loading.get()
+            || selected.len() < 2
+            || !object_allows_merge(&selection_gate_access.permissions.get(), &object)
+        {
+            return MergeGate::Allowed;
+        }
+        selection_merge_gate(&selection_gate_access.permissions.get(), &object, &selected)
     });
     let all_visible_selected = Memo::new(move |_| {
         records.with(|visible| {
@@ -3628,15 +3642,12 @@ pub fn RecordIndexPage() -> impl IntoView {
             .map(|object| object.name_singular)
             .unwrap_or_default()
     };
-    let on_row_show = UnsyncCallback::new(move |path: String| {
-        navigate.with_value(|navigate| navigate(&path, Default::default()));
-    });
-    let on_row_activate = UnsyncCallback::new(move |path: String| {
-        let list_route = path
-            .rsplit_once('/')
-            .map(|(head, _)| head.to_string())
-            .unwrap_or_else(|| path.clone());
-        let target = crate::side_panel::panel_overlay_route(&list_route, &path);
+    // Measured two-sided on /objects/people (parity/frontui/cc4-9/paird-{port,reference}.json): a record
+    // click keeps the reference's list route mounted and writes the record's own show route into the
+    // query (`?panel=%2Fobject%2Fperson%2F<id>`). The port used to navigate the whole page away.
+    let on_row_panel = UnsyncCallback::new(move |path: String| {
+        let list_plural = params.get().get("plural").unwrap_or_default();
+        let target = record_panel_target(&list_plural, &path);
         navigate.with_value(|navigate| navigate(&target, Default::default()));
     });
     let on_reset_selection = UnsyncCallback::new(move |_: ()| {
@@ -4868,7 +4879,8 @@ pub fn RecordIndexPage() -> impl IntoView {
             />
             {move || metadata.get().and_then(|metadata| metadata.objects.first().map(|object| {
                 let label = object.label_plural.clone();
-                view! { <PageTitle title=move || label.clone() /> }
+                let view_label = selected_view_label;
+                view! { <PageTitle title=move || record_index_document_title(&view_label.get(), &label) /> }
             }))}
             <header class="record-index-header">
                 {move || {
@@ -4913,7 +4925,8 @@ pub fn RecordIndexPage() -> impl IntoView {
                     </div>
                     {move || selection_permissions_loading.get().then(|| view! { <span role="status">"Checking record permissions..."</span> })}
                     {move || selection_permissions_error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
-                    {move || selection_access_denied.get().then(|| view! { <div class="record-error" role="alert">"Every selected record must allow both update and permanent delete to merge."</div> })}
+                    {move || selection_merge_gate_signal.get().is_denied().then(|| view! { <div class="record-error" role="alert">{merge_gate_message(MergeGate::Denied)}</div> })}
+                    {move || selection_merge_gate_signal.get().is_unavailable().then(|| view! { <div class="record-error" role="alert">{merge_gate_message(MergeGate::Unavailable)}</div> })}
                 </div>
             </Show>
             <Show when=move || rename_view_open.get() fallback=|| view! { <span /> }>
@@ -5232,8 +5245,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                         >
                         <For each=rows key=|(index, _)| *index let((index, record))>
                             {
-                                let row_plural = plural();
-                                record_table_row(index, record, row_plural, row_singular(), table_state, row_drag_state, on_row_activate, on_row_show, on_row_toggle, false)
+                                record_table_row(index, record, row_singular(), table_state, row_drag_state, on_row_panel, on_row_panel, on_row_toggle, false)
                             }
                         </For>
                         {move || {
@@ -5243,8 +5255,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                             let Some(record) = records.get().get(drag.source).cloned() else {
                                 return view! { <span /> }.into_any();
                             };
-                            let row_plural = plural();
-                            record_table_row(drag.source, record, row_plural, row_singular(), table_state, row_drag_state, on_row_activate, on_row_show, on_row_toggle, true)
+                            record_table_row(drag.source, record, row_singular(), table_state, row_drag_state, on_row_panel, on_row_panel, on_row_toggle, true)
                         }}
                         {record_table_add_new_row(add_new)}
                     </div>
@@ -6213,7 +6224,6 @@ mod tests {
             let source = record_table_row(
                 0,
                 record.clone(),
-                String::from("people"),
                 String::from("person"),
                 state,
                 drag,
@@ -6227,7 +6237,6 @@ mod tests {
             let clone = record_table_row(
                 0,
                 record.clone(),
-                String::from("people"),
                 String::from("person"),
                 state,
                 drag,
@@ -6241,7 +6250,6 @@ mod tests {
             let below = record_table_row(
                 1,
                 record,
-                String::from("people"),
                 String::from("person"),
                 state,
                 drag,
@@ -6301,7 +6309,6 @@ mod tests {
             let row = record_table_row(
                 0,
                 record.clone(),
-                String::from("people"),
                 String::from("person"),
                 state,
                 row_drag_fixture(),
@@ -6315,7 +6322,6 @@ mod tests {
             let clone = record_table_row(
                 0,
                 record,
-                String::from("people"),
                 String::from("person"),
                 state,
                 row_drag_fixture(),
@@ -6334,7 +6340,6 @@ mod tests {
             let first_focused = record_table_row(
                 0,
                 serde_json::json!({"id": "record-1", "name": "Ada"}),
-                String::from("people"),
                 String::from("person"),
                 state,
                 row_drag_fixture(),
@@ -6348,7 +6353,6 @@ mod tests {
             let second_focused = record_table_row(
                 1,
                 serde_json::json!({"id": "record-2", "name": "Ada"}),
-                String::from("people"),
                 String::from("person"),
                 state,
                 row_drag_fixture(),
@@ -6425,7 +6429,6 @@ mod tests {
                         "id": "person-1",
                         "name": {"firstName": "Ada", "lastName": "Lovelace"}
                     }),
-                    String::from("people"),
                     String::from("person"),
                     state,
                     row_drag_fixture(),
@@ -7045,16 +7048,23 @@ mod tests {
     }
 
     #[test]
-    fn the_name_cell_opens_the_full_record_page_like_the_reference() {
+    fn the_name_cell_carries_the_record_route_into_the_panel_query() {
         assert_eq!(
             record_show_path("person", "record-1"),
             "/object/person/record-1",
-            "the reference's name cell navigates to the full record page"
+            "the reference names the object in its singular form on the record route"
         );
         assert_eq!(
             record_show_path("", "record-1"),
             "/object//record-1",
             "a missing singular still produces the reference's route shape"
+        );
+        // Captured byte-for-byte from the reference's address bar after a name-cell click on
+        // /objects/people (parity/frontui/cc4-9/paird-reference.json): the list route stays mounted.
+        assert_eq!(
+            record_panel_target("people", &record_show_path("person", "record-1")),
+            "/objects/people?panel=%2Fobject%2Fperson%2Frecord-1",
+            "the click must open the side panel over the list, not navigate the page away"
         );
     }
 
@@ -7341,6 +7351,56 @@ mod tests {
         for (case, field_type, html) in &dumps {
             println!("--- {case} [{field_type}] ---\n{html}\n");
         }
+    }
+
+    #[test]
+    fn the_record_index_title_names_the_view_and_the_object() {
+        assert_eq!(
+            record_index_document_title("All People", "People"),
+            "All People - People"
+        );
+        assert_eq!(
+            record_index_document_title("All Probes", "Probes"),
+            "All Probes - Probes"
+        );
+        assert_eq!(record_index_document_title("", "People"), "People");
+        assert_eq!(record_index_document_title("People", "People"), "People");
+        let page = include_str!("record_index.rs")
+            .split("fn RecordIndexPage(")
+            .nth(1)
+            .and_then(|rest| rest.split("\nfn ").next())
+            .expect("the record index page builder");
+        assert!(
+            page.contains("record_index_document_title(&view_label.get(), &label)"),
+            "the record index pushes the view-and-object title instead of the bare object label"
+        );
+    }
+
+    #[test]
+    fn a_row_click_does_not_open_the_record_panel() {
+        let source = include_str!("record_index.rs");
+        let row = source
+            .split("fn record_table_row(")
+            .nth(1)
+            .and_then(|rest| rest.split("\nfn ").next())
+            .expect("the record row builder");
+        let click = row
+            .split("on:click=")
+            .nth(1)
+            .and_then(|rest| rest.split("on:keydown=").next())
+            .expect("the row's click handler");
+        assert!(
+            !click.contains("on_activate.run"),
+            "the reference opens the record surface only from the name cell, so a row click must not activate it"
+        );
+        assert!(
+            click.contains("suppress_click"),
+            "the row still consumes the click a row drag leaves suppressed"
+        );
+        assert!(
+            row.contains("on_activate.run(keyboard_show_path"),
+            "keyboard activation on the row still opens the record"
+        );
     }
 
     #[test]

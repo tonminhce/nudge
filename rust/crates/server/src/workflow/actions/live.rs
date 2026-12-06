@@ -24,9 +24,10 @@ use crate::workflow::runner::machine::{ActionOutput, RunMachine};
 use crate::workflow::runner::state::build_iterator_reset_patch;
 use crate::workflow::variable::value::js_to_string;
 
-use super::action_type::{step_id_of, step_type_of, WorkflowActionType};
+use super::action_type::{raw_step_type_of, step_id_of, step_type_of, WorkflowActionType};
 use super::email_document::email_document_to_plain_text;
 use super::email_document::get_full_html_email_if_whole_body;
+use super::error::WorkflowStepExecutorErrorCode;
 use super::exec::{
     action_type_not_enabled_message, ai_agent_input, ai_agent_plan,
     build_create_calendar_event_step_log, build_email_step_log, build_http_request_step_log,
@@ -39,14 +40,14 @@ use super::exec::{
     iterator_action_output, least_loaded_index, logic_function_step_plan, order_records_by_id,
     parse_comma_separated_emails, pick_default_calendar_account, pick_record_plan,
     recipients_error, record_id_text, record_mutation_output, record_request, round_robin_index,
-    run_context, send_chat_message_plan, wait_for_event_action_output, AiAgentPlan,
-    CalendarChannelAccount, CalendarEventPlan, CalendarToolOutput, ClassifyPlan, EmailPlan,
-    EmailToolOutput, HttpToolOutput, PickRecordLoadBalance, PickRecordPlan, RecordRequest,
-    AI_AGENT_RUN_UNAVAILABLE, CALENDAR_ACCOUNT_ID_NOT_UUID_MESSAGE,
-    CALENDAR_ACCOUNT_WRITE_UNAVAILABLE, CALENDAR_NO_SYNCED_ACCOUNT_MESSAGE,
-    CHAT_AWAITED_TOOL_CALL_MESSAGE, CHAT_METADATA_MESSAGE, CLASSIFY_MODEL_UNAVAILABLE_MESSAGE,
-    LOAD_BALANCED_STRATEGY, NO_RECIPIENTS_SPECIFIED, NO_VALID_RECIPIENTS_SPECIFIED,
-    PICK_FAILED_TO_COUNT_MESSAGE, PICK_MISSING_LOAD_BALANCE_MESSAGE,
+    run_context, send_chat_message_plan, step_executor_not_found_message,
+    wait_for_event_action_output, AiAgentPlan, CalendarChannelAccount, CalendarEventPlan,
+    CalendarToolOutput, ClassifyPlan, EmailPlan, EmailToolOutput, HttpToolOutput,
+    PickRecordLoadBalance, PickRecordPlan, RecordRequest, AI_AGENT_RUN_UNAVAILABLE,
+    CALENDAR_ACCOUNT_ID_NOT_UUID_MESSAGE, CALENDAR_ACCOUNT_WRITE_UNAVAILABLE,
+    CALENDAR_NO_SYNCED_ACCOUNT_MESSAGE, CHAT_AWAITED_TOOL_CALL_MESSAGE, CHAT_METADATA_MESSAGE,
+    CLASSIFY_MODEL_UNAVAILABLE_MESSAGE, LOAD_BALANCED_STRATEGY, NO_RECIPIENTS_SPECIFIED,
+    NO_VALID_RECIPIENTS_SPECIFIED, PICK_FAILED_TO_COUNT_MESSAGE, PICK_MISSING_LOAD_BALANCE_MESSAGE,
     PICK_RECORDS_NOT_FOUND_MESSAGE, ROUND_ROBIN_CURSOR_KEY_PREFIX, ROUND_ROBIN_CURSOR_TTL_SECONDS,
     ROUND_ROBIN_STRATEGY,
 };
@@ -367,9 +368,10 @@ impl LiveStepRunner {
             .await
         {
             Ok(true) => None,
-            Ok(false) => Some(ActionOutput::user_failure(action_type_not_enabled_message(
-                kind,
-            ))),
+            Ok(false) => Some(ActionOutput::refused(
+                action_type_not_enabled_message(kind),
+                WorkflowStepExecutorErrorCode::InvalidStepType,
+            )),
             Err(error) => Some(ActionOutput::system_failure(error.message)),
         }
     }
@@ -1104,7 +1106,10 @@ impl StepActionRunner for LiveStepRunner {
     fn run_step<'a>(&'a self, step: &'a Value, machine: &'a RunMachine) -> StepRunFuture<'a> {
         Box::pin(async move {
             let Some(kind) = step_type_of(step) else {
-                return ActionOutput::user_failure("Step has no action type");
+                return ActionOutput::refused(
+                    step_executor_not_found_message(&raw_step_type_of(step)),
+                    WorkflowStepExecutorErrorCode::InvalidStepType,
+                );
             };
 
             if let Some(refused) = self.refuse_disabled_action(kind).await {
@@ -1153,6 +1158,7 @@ mod live_step_db_tests {
     use uuid::Uuid;
 
     use crate::query::runner::test_support::DB_TEST_LOCK;
+    use crate::workflow::actions::error::WorkflowStepExecutorErrorCode;
     use crate::workflow::actions::exec::{
         ai_agent_no_prompt_message, calendar_account_not_found_message,
         calendar_missing_channel_message, calendar_missing_scopes_message,
@@ -1286,9 +1292,15 @@ mod live_step_db_tests {
     async fn run_pick(workspace: &WorkflowWorkspace, input: Value) -> Value {
         let machine = RunMachine::new("run-1", "RUNNING", json!({}));
 
-        runner_of(workspace)
+        let output = runner_of(workspace)
             .run_step(&pick_step(input), &machine)
-            .await
+            .await;
+        assert!(
+            output.error.is_none(),
+            "the pick step reported a failure: {:?}",
+            output.error
+        );
+        output
             .result
             .expect("the pick step should return the record it chose")
     }
@@ -1747,6 +1759,11 @@ mod live_step_db_tests {
             output.is_user_error,
             "the reference refuses a disabled action type as a user error, so the run stops instead of retrying"
         );
+        assert_eq!(
+            output.code,
+            Some(WorkflowStepExecutorErrorCode::InvalidStepType),
+            "the enabled guard throws INVALID_STEP_TYPE, so the refusal carries the code the reference names"
+        );
 
         drop_workflow_workspace(&workspace).await;
     }
@@ -1786,6 +1803,11 @@ mod live_step_db_tests {
         );
         assert_eq!(output.result, None);
         assert!(output.is_user_error);
+        assert_eq!(
+            output.code,
+            Some(WorkflowStepExecutorErrorCode::InvalidStepType),
+            "the chat refusal lands on the same INVALID_STEP_TYPE code the reference raises for a gated type"
+        );
 
         let schema = workspace.schema_name();
         let threads: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
@@ -1835,6 +1857,11 @@ mod live_step_db_tests {
         );
         assert_eq!(output.result, None);
         assert!(output.is_user_error);
+        assert_eq!(
+            output.code,
+            Some(WorkflowStepExecutorErrorCode::InvalidStepType),
+            "the gate lands on the code before the server lookup, which is why the refusal carries it"
+        );
 
         drop_workflow_workspace(&workspace).await;
     }
@@ -3106,6 +3133,101 @@ mod live_step_db_tests {
         assert!(stranger.is_user_error);
         assert_eq!(stranger.result, None);
         assert!(stranger.step_log.is_none());
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_step_of_an_unknown_type_reports_the_reference_frame() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let machine = RunMachine::new("run-1", "RUNNING", json!({}));
+        let step = json!({
+            "id": STEP,
+            "name": "Run a step the executor does not know",
+            "type": "NOT_A_STEP_TYPE",
+            "valid": true,
+            "settings": { "input": {} },
+        });
+        let output = runner_of(&workspace).run_step(&step, &machine).await;
+
+        assert_eq!(
+            output.error.as_deref(),
+            Some("Workflow step executor not found for step type 'NOT_A_STEP_TYPE'"),
+            "the reference factory throws this message for a type outside its switch"
+        );
+        assert_eq!(
+            output.code,
+            Some(WorkflowStepExecutorErrorCode::InvalidStepType),
+            "the refusal is the INVALID_STEP_TYPE exception, not a generic step failure"
+        );
+        assert!(
+            output.is_user_error,
+            "INVALID_STEP_TYPE is on the user-facing list, so the reference refuses without retrying"
+        );
+        assert_eq!(output.result, None);
+
+        let patch = output.step_info_patch();
+        let mut keys = patch
+            .as_object()
+            .expect("the step info patch is an object")
+            .keys()
+            .collect::<Vec<&String>>();
+        keys.sort();
+
+        assert_eq!(
+            keys,
+            vec![&String::from("error"), &String::from("status")],
+            "the reference persists status and error only and keeps the code in the thrown exception"
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_step_without_an_action_type_keeps_the_reference_wording() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let runner = runner_of(&workspace);
+        let machine = RunMachine::new("run-1", "RUNNING", json!({}));
+        let missing = runner
+            .run_step(
+                &json!({ "id": STEP, "name": "A step with no type", "valid": true }),
+                &machine,
+            )
+            .await;
+        let null_type = runner
+            .run_step(
+                &json!({
+                    "id": STEP,
+                    "name": "A step with a null type",
+                    "type": Value::Null,
+                    "valid": true,
+                }),
+                &machine,
+            )
+            .await;
+
+        assert_eq!(
+            missing.error.as_deref(),
+            Some("Workflow step executor not found for step type 'undefined'"),
+            "the reference interpolates an absent stepType, so the nameless step reads undefined"
+        );
+        assert_eq!(
+            null_type.error.as_deref(),
+            Some("Workflow step executor not found for step type 'null'"),
+            "an explicit null type renders as null rather than falling back to the parser"
+        );
 
         drop_workflow_workspace(&workspace).await;
     }

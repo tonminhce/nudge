@@ -11,13 +11,18 @@ Queries only, with random UUIDs, so no target resolves and nothing is written.
 """
 
 import json
+import os
 import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
 
-REF = "http://127.0.0.1:3001"
-PORT = "http://127.0.0.1:3095"
+# Every one of these was a literal before: a lane that owns its own booted port (never the gate's) could not
+# re-capture this file at all, so the nine `|core` rows stayed CEILING across batches even with a live reference.
+REF = os.environ.get("NUDGE_REF_ORIGIN", "http://127.0.0.1:3001")
+PORT = os.environ.get("NUDGE_PORT_ORIGIN", "http://127.0.0.1:3095")
+REF_TOKEN = os.environ.get("NUDGE_REF_TOKEN_FILE", "/tmp/mc-az-ref-token.json")
+PORT_TOKEN = os.environ.get("NUDGE_PORT_TOKEN_FILE", "/tmp/mc-az-tok-3095.json")
 SUBS = "objectMetadataId recordId permissions { canRead canUpdate canDelete canSoftDelete }"
 QUERY = "query RP($targets: [RecordTargetInput!]!) { recordPermissions(targets: $targets) { %s } }" % SUBS
 A = str(uuid.uuid4())
@@ -25,12 +30,17 @@ B = str(uuid.uuid4())
 
 
 def headers(token, origin):
-    return {
+    head = {
         "Content-Type": "application/json",
         "Origin": origin,
-        "Host": urllib.parse.urlsplit(token["origin"]).netloc,
         "Authorization": "Bearer " + token["token"],
     }
+    # A port token written by the local mint has no `origin` to mirror into `Host`; the reference's does, and that
+    # one is required because the container routes by it. Refusing to send the header at all is what made this
+    # script unusable against a lane's own booted port.
+    if token.get("origin"):
+        head["Host"] = urllib.parse.urlsplit(token["origin"]).netloc
+    return head
 
 
 def ask(base, path, variables, token, origin):
@@ -61,16 +71,41 @@ LEGS = (
 )
 
 SIDES = (
-    ("ref", REF, "/metadata", "/tmp/mc-az-ref-token.json", REF),
-    ("port", PORT, "/metadata", "/tmp/mc-az-tok-3095.json", PORT),
-    ("port-core", PORT, "/graphql", "/tmp/mc-az-tok-3095.json", PORT),
+    ("ref", REF, "/metadata", REF_TOKEN, REF),
+    ("port", PORT, "/metadata", PORT_TOKEN, PORT),
+    ("port-core", PORT, "/graphql", PORT_TOKEN, PORT),
+    # The fourth side is what the nine `|core` CEILING rows were missing: the port's CORE-plane answer had no
+    # same-plane counterpart anywhere in the tracked captures, so the emitter could only report the root-presence
+    # half (`mcp-ai/ref-roots-full.json`: 116 reference query roots, `recordPermissions` not among them) and never
+    # the wording. Queries only, same random UUIDs, so the read-only reference is not written by this side either.
+    ("ref-core", REF, "/graphql", REF_TOKEN, REF),
 )
+
+def entry_count(doc):
+    """`data.recordPermissions` length read from the FULL frame, plus the permission key set.
+
+    The `body=` field below is sliced to 420 chars to keep the tracked file reviewable, and a leg's real answer is
+    100 entries at 199 bytes each. Counting `"objectMetadataId"` inside the slice therefore reports 2 for a frame
+    that served 100, which is a property of the printer and not of either side. This is the independent counter.
+    """
+    try:
+        rows = json.loads(doc.decode("utf8", "replace"))["data"]["recordPermissions"]
+    except Exception:
+        return "", ""
+    if not isinstance(rows, list):
+        return "", ""
+    keys = sorted({k for r in rows if isinstance(r, dict) for k in (r.get("permissions") or {})})
+    return len(rows), ",".join(keys)
+
 
 for label, base, path, key, origin in SIDES:
     token = json.load(open(key))
     for name, variables in LEGS:
         status, doc = ask(base, path, variables, token, origin)
+        n, pkeys = entry_count(doc)
+        stamp = "rcount=%d " % n if n != "" else ""
+        stamp += "pkeys=%s " % pkeys if pkeys else ""
         print(
-            "RAW side=%s leg=%s http=%s bytes=%d body=%s"
-            % (label, name, status, len(doc), doc.decode("utf8", "replace")[:420])
+            "RAW side=%s leg=%s http=%s bytes=%d %sbody=%s"
+            % (label, name, status, len(doc), stamp, doc.decode("utf8", "replace")[:420])
         )

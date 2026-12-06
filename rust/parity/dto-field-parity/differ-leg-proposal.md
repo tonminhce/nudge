@@ -6,8 +6,14 @@ touched it. Every number is measured with the instruments in this directory
 
 ## What the current leg cannot see
 
-`compute_coverage` (`rust/tools/api-surface-diff.py:5087`, DTO branch `:5121-5149`) charges a whole
-reference type's field list when the port side does not resolve (`:5138-5144`). Measured against
+> Status 2026-12-06: the numbers below are the **pre-fold** reading that motivated the leg. The 42-edge
+> batch landed and batch BM12 published `dtoFields 4562/4562` / `dtoTypes 409/409`, so this proposal now
+> buys attribution, not coverage — with the gap at zero, a `dto-field-*` row can only appear by deletion,
+> and the `dto-root-return-type` leg is what makes a future edge loss visible per root instead of as 760
+> anonymous units.
+
+`compute_coverage` (`rust/tools/api-surface-diff.py:5217`, DTO branch `:5251-5281`) charges a whole
+reference type's field list when the port side does not resolve (`:5272-5274`). Measured against
 2026-12-06 artifacts that yields `dtoFields 3802/4562 (83.3%)`, `dtoTypes 357/409 (87.3%)`, and the
 numerator turns out to be *definitionally* the field volume behind the 357 pairable roots
 (`paired-vs-unpaired-2026-12-06.json`: paired units `3802`, name hits `3802` → `100.0%`). Two
@@ -30,8 +36,8 @@ consequences make the single ratio uninformative:
   today). Numerator = those where the port's root names a type **and** that type resolves with a
   non-empty field list (357 today).
 - **Output:** `dtoRootLink 357/409 (87.3%)` plus a closed-set miss census that must sum to the
-  denominator difference: `noEdge=46`, `edgeNamesUndeclaredType=6` (`selection.rs:4605/4610/4614/
-  4616/4621/4626` — the served text is the bare `"!"`), `scalarReturnSkipped=8` (the `:5125` guard
+  denominator difference: `noEdge=46`, `edgeNamesUndeclaredType=6` (`selection.rs:4902/4907/4911/
+  4913/4918/4923` — the served text is the bare `"!"`), `scalarReturnSkipped=8` (the `:5255` guard
   hides `deleteView -> Boolean` and 7 siblings, DT-9), `unattributed=0`.
 
 ### `dtoFields` — keep the denominator, split the numerator's provenance

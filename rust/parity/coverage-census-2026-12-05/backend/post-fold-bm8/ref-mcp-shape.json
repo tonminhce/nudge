@@ -1,0 +1,18 @@
+{
+  "kind": "OBJECT",
+  "present": true,
+  "fields": [
+    {
+      "name": "name"
+    },
+    {
+      "name": "description"
+    },
+    {
+      "name": "inputSchema"
+    },
+    {
+      "name": "annotations"
+    }
+  ]
+}

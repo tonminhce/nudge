@@ -1,0 +1,13 @@
+{
+ "McpServer|field-names": 2,
+ "McpServer|field-order": 4,
+ "McpServer|field-types": 3,
+ "capture|duplicate-half": 10,
+ "capture|no-behaviour-evidence": 11,
+ "mcpServers-root|flag-gated": 5,
+ "roots|mcp-metadata-reference-half": 9,
+ "roots|mcp-plane": 8,
+ "runAgent|location-breadth": 7,
+ "runAgent|messages-equal": 6,
+ "types|presence": 1
+}

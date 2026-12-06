@@ -1,0 +1,992 @@
+{
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "stylesheets": [
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/AvatarOrIcon-DhjOxekd.css",
+      "bytes": 522,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/LinkChip-LUcq_Nbe.css",
+      "bytes": 65,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/isFieldSelect-BlMsJW2T.css",
+      "bytes": 442,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/AppChip-zlLqayRk.css",
+      "bytes": 184,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/FileIcon-eUduEYoV.css",
+      "bytes": 323,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/LinkifiedText-CoN1zlRv.css",
+      "bytes": 203,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/EllipsisDisplay-CEC8aEOu.css",
+      "bytes": 93,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/TimeZoneAbbreviation-Zhh8SH8z.css",
+      "bytes": 153,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/DateTimeDisplay-Cub0mdEc.css",
+      "bytes": 40,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/OverlayContainer-DCzQHu-6.css",
+      "bytes": 305,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/ExpandedFieldDisplay-YXRFT-w9.css",
+      "bytes": 209,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/recordIndexGroupAggregateOperationComponentState-1xo_evOD.css",
+      "bytes": 1332,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/canCreateRecordsForObjectMetadataItem-C_JgT97b.css",
+      "bytes": 90,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/CommandMenuContextProvider-1-TUeWg8.css",
+      "bytes": 976,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/SkeletonLine-Cudr3-Ai.css",
+      "bytes": 68,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/TextInput-B_s_r2fA.css",
+      "bytes": 2830,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/DropdownRoot-B6lAXQEc.css",
+      "bytes": 27,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/SelectControl-B5ICkon2.css",
+      "bytes": 781,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/Select-DronbGrl.css",
+      "bytes": 306,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/DateTimePicker-zJY3GgGG.css",
+      "bytes": 2348,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/NavigationDrawerCollapseButton-BkNkqjlc.css",
+      "bytes": 635,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/DatePicker-DdTh3q6I.css",
+      "bytes": 548,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/ScrollWrapper-so3jtMLa.css",
+      "bytes": 171,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/MultiItemFieldTextInput-ph7GGR2_.css",
+      "bytes": 1071,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/LightCopyIconButton-CCvp0K2d.css",
+      "bytes": 39,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/TextInput-BkApPk0x.css",
+      "bytes": 819,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/DropdownMenuItemsContainer-DmmXkzH9.css",
+      "bytes": 1400,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/StyledOverlayPortalLayer-Dxu9WZ-b.css",
+      "bytes": 48,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/Dropdown-ChWweGhh.css",
+      "bytes": 1849,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/OverlayMenuList-BN_4GwuY.css",
+      "bytes": 768,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/OverlayMenuListSeparator-DlKWfPiX.css",
+      "bytes": 81,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/moveArrayItem-BrJmmwpm.css",
+      "bytes": 2229,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/MultipleRecordPicker-C6eJ2xza.css",
+      "bytes": 331,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/useTabListMeasurements-Bz6IFo6n.css",
+      "bytes": 78,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/FieldInputContainer-DdO_NfE2.css",
+      "bytes": 127,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/AnimatedPlaceholder-CH1QHh7D.css",
+      "bytes": 732,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/EmptyState-Bis8OyuQ.css",
+      "bytes": 962,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/RecordIndexEmptyStateDisplay-CZYUH3vG.css",
+      "bytes": 34,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/useCombinedFindManyRecords-DRiuGYsD.css",
+      "bytes": 41423,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/useTextVariableEditor-B0iXDuiG.css",
+      "bytes": 1347,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/useRemoveFocusItemFromFocusStackOnUnmount-CUOpBnaV.css",
+      "bytes": 56,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/MultiSelectDisplay-BXWeOCeY.css",
+      "bytes": 119,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/FormBooleanFieldInput-wWaNdnt4.css",
+      "bytes": 3223,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/FormSingleRecordPicker-AblBPcpo.css",
+      "bytes": 801,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/dist-hu0fApFC.css",
+      "bytes": 14191,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/PageHeader-BzlZn2yM.css",
+      "bytes": 1676,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/useFullScreenModal-CpvwmGGJ.css",
+      "bytes": 454,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/buildFullRichTextExtensions-BkqTpLyd.css",
+      "bytes": 849,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/FormRichTextFieldInput-CHFDgL8f.css",
+      "bytes": 600,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/FormRawJsonFieldInput-CouLVHyD.css",
+      "bytes": 18,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/buildRecordRichTextExtensions-DJ7MKj24.css",
+      "bytes": 309,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/FormFieldInput-C4PRSskz.css",
+      "bytes": 109,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/WidgetCardContent-SaNCM0TH.css",
+      "bytes": 2545,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/limitToDocumentIframeMediaPermissions-DxFraLVz.css",
+      "bytes": 175,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/getSubscriptionPlanKey-DU6KvMx8.css",
+      "bytes": 80,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/PageCardLayout-DYj3b5ZJ.css",
+      "bytes": 2362,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/LazyMarkdownRenderer-_YUG4SRx.css",
+      "bytes": 3829,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/style-CHpVij2M.css",
+      "bytes": 15395,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/WorkflowNodeTitle-CAnBMo8r.css",
+      "bytes": 1212,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/recordShowPageWidgetHeaderCommandMenuItemsState-Ew8X5Xg1.css",
+      "bytes": 2986,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/AdvancedTextEditorBlockHandle-DFQgvlHS.css",
+      "bytes": 847,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/TextArea-8MOsHW6Z.css",
+      "bytes": 56,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/AiModelTierIndicator-Y9kC5Mje.css",
+      "bytes": 167,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/useCanSendAiChatMessage-Bn9TqFKq.css",
+      "bytes": 2654,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/FrontComponentSkeletonLoader-BJGHGIiB.css",
+      "bytes": 55,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/TabList-CNIwOghh.css",
+      "bytes": 921,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/TabListRoot-CuNxjYmN.css",
+      "bytes": 27,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/UndecoratedLink-BK632wgx.css",
+      "bytes": 60,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/WidgetContentContainer-Sg9PWTgf.css",
+      "bytes": 192,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/useOpenCalendarEventInSidePanel-DZumtsKD.css",
+      "bytes": 457,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/WidgetSkeletonLoader-C71tnD1-.css",
+      "bytes": 89,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/ErrorState-VBMUAcnA.css",
+      "bytes": 640,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/TabListHeight-BDPq_E9L.css",
+      "bytes": 80468,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/DropdownMenuInnerSelect-CbQbwz3g.css",
+      "bytes": 3220,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/useValidationRuleFields-ivwQgAo7.css",
+      "bytes": 2742,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/getProviderIcon-C4gNn703.css",
+      "bytes": 29,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/AiModelPinSelect-CysN-MaJ.css",
+      "bytes": 240,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/SubTitle-CSN7mU6R.css",
+      "bytes": 65,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/Title-Bbxb5qfr.css",
+      "bytes": 874,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/OnboardingLayout-B7H3r5Xa.css",
+      "bytes": 2000,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/InputLabel-B5Mxlruj.css",
+      "bytes": 147,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/WorkflowEditActionCodeFields-WW61lijb.css",
+      "bytes": 786,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/StyledAuthContent-BbD0Ioa-.css",
+      "bytes": 122,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/OnboardingStepPageLoader-CTV7oey6.css",
+      "bytes": 41,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/OnboardingVerifyLayout-DkO2NddG.css",
+      "bytes": 468,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/InboxThreadListFetchMoreTrigger-EQ7XGtmp.css",
+      "bytes": 48,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/useIdentifyActiveNavigationMenuItems--za3W4DZ.css",
+      "bytes": 3834,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/useNavigationSection-KpHfgMkM.css",
+      "bytes": 980,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/NavigationDrawerInboxThreadSection-93G_Vask.css",
+      "bytes": 79,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/NavigationMenuItemSortableItem-D5-3u2od.css",
+      "bytes": 41,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/NavigationDrawerFixedContent-UblYqZvM.css",
+      "bytes": 2826,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/WorkspaceRouteUnavailable-CJhe6yGX.css",
+      "bytes": 155,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/SaveAndCancelButtons-DiIceBUS.css",
+      "bytes": 65,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/SettingsPageContainer-DsUW-VUN.css",
+      "bytes": 346,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/SettingsSectionSkeletonLoader-BrDEHTb2.css",
+      "bytes": 187,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/TitleInput-DkFlErDJ.css",
+      "bytes": 302,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/SettingsPageLayout-DsDgoopb.css",
+      "bytes": 327,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/Table-Bw9wVpAz.css",
+      "bytes": 359,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/TableCell-ejyNoH_3.css",
+      "bytes": 468,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/TableHeader-DPDAsnWF.css",
+      "bytes": 442,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/TableRow-CJK8O3QP.css",
+      "bytes": 798,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/SettingsDnsRecordsTable-BAEdGHDx.css",
+      "bytes": 535,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/useSearchableObjectNameSingulars-CB345rtL.css",
+      "bytes": 418,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/IconPicker-Cr1J1kpr.css",
+      "bytes": 186,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/useNavigationMenuContainerReorderOptions-CbwIgZd6.css",
+      "bytes": 168,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/prepareIfElseStepWithNewBranch-DKjX9PTx.css",
+      "bytes": 57,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/InputHint-BVQyuSQg.css",
+      "bytes": 191,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/FormRelativeDatePicker-YHycgmAr.css",
+      "bytes": 69,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/DraggableList-D2E0-lW2.css",
+      "bytes": 22,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/InboxThreadDetailsDropdown-DeyI0a9h.css",
+      "bytes": 468,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/SidePanelOptionsDropdown-CcLEfEor.css",
+      "bytes": 302,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/setNestedValue-BcBkb8v7.css",
+      "bytes": 866,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/SettingsListItemCardContent-DuSRUNSm.css",
+      "bytes": 861,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/LogicFunctionLogs-DQxmMKUj.css",
+      "bytes": 773,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/SettingsBillingCardField-0ylTLMyI.css",
+      "bytes": 1152,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/SortOrFilterChip-WGAgRbJV.css",
+      "bytes": 1173,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/SettingsEmptyPlaceholder-D8DE0jDg.css",
+      "bytes": 98,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/SettingsNameCellSecondaryLabel-DoqRs44y.css",
+      "bytes": 264,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/SettingsObjectItemTableRowStyledComponents-f9_Fwqkn.css",
+      "bytes": 105,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/SettingsCardContentBase-9j3XRM76.css",
+      "bytes": 806,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/SettingsOptionIconCustomizer-BkhLzO4c.css",
+      "bytes": 325,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/SettingsOptionCardContentButton-B6QhU9HN.css",
+      "bytes": 42,
+      "last_layer": [],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/index-CU0Df6zP.css",
+      "bytes": 393434,
+      "last_layer": [
+        "2147480000",
+        "2147480000"
+      ],
+      "toast_rules": [],
+      "count_2147483647": 1,
+      "count_10002": 1
+    }
+  ]
+}

@@ -1,0 +1,6112 @@
+{
+ "capturedAt": "2026-12-06T03:39:17Z",
+ "writtenAt": "2026-12-06T03:41:39Z",
+ "side": "reference (twenty-ref, read-only)",
+ "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "plane": "/metadata",
+ "queryShape": "one single-root `__type(name:)` per type: fields(includeDeprecated: true){name} + inputFields{name}; names only, no type chains",
+ "walkSet": "the 480 shared type names of backend/cc-field-shapes-{ref,port}.json",
+ "schemaNestedAggregate": {
+  "typesListed": 730,
+  "uniqueNames": 730,
+  "duplicatedNames": [],
+  "entriesWithResolvedFields": 378,
+  "entriesWithResolvedInputFields": 225
+ },
+ "rootFieldCounts": {
+  "Query": {
+   "withoutDeprecated": 162,
+   "withDeprecated": 163
+  },
+  "Mutation": {
+   "withoutDeprecated": 299,
+   "withDeprecated": 309
+  },
+  "Subscription": {
+   "withoutDeprecated": 5,
+   "withDeprecated": 5
+  }
+ },
+ "entryCount": 480,
+ "types": {
+  "ActivateWorkspaceInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "displayName"
+   ]
+  },
+  "AddQuerySubscriptionInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "eventStreamId",
+    "queryId",
+    "operationSignature"
+   ]
+  },
+  "Agent": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "name",
+    "label",
+    "icon",
+    "avatarColor",
+    "avatarShape",
+    "description",
+    "prompt",
+    "modelId",
+    "responseFormat",
+    "roleId",
+    "isSystem",
+    "isActive",
+    "isPrivate",
+    "applicationId",
+    "createdAt",
+    "updatedAt",
+    "modelConfiguration",
+    "triggers",
+    "isCustom"
+   ],
+   "inputFields": []
+  },
+  "AgentChatChannel": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "name",
+    "icon",
+    "color",
+    "position",
+    "roleIds",
+    "applicationId",
+    "isAccessible",
+    "isCustom"
+   ],
+   "inputFields": []
+  },
+  "AgentChatChannelRole": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "label",
+    "icon",
+    "canAccessAllAgentChatChannels"
+   ],
+   "inputFields": []
+  },
+  "AgentChatChannelSummary": {
+   "kind": "OBJECT",
+   "fields": [
+    "channelId",
+    "openCount",
+    "needsInputCount",
+    "mentionedCount",
+    "assignedToMeCount",
+    "assignedCount",
+    "unassignedCount",
+    "snoozedCount",
+    "doneCount",
+    "hasUnreadOpen",
+    "hasUnreadAssignedToMe"
+   ],
+   "inputFields": []
+  },
+  "AgentChatChannelThreadIds": {
+   "kind": "OBJECT",
+   "fields": [
+    "threadIds",
+    "hasNextPage",
+    "endCursor"
+   ],
+   "inputFields": []
+  },
+  "AgentChatEvent": {
+   "kind": "OBJECT",
+   "fields": [
+    "threadId",
+    "event"
+   ],
+   "inputFields": []
+  },
+  "AgentChatOpenThreadsSummary": {
+   "kind": "OBJECT",
+   "fields": [
+    "openThreadCount",
+    "unreadOpenThreadCount",
+    "needsInputThreadCount",
+    "mentionThreadCount",
+    "assignedToMeThreadCount",
+    "assignedThreadCount",
+    "unassignedThreadCount",
+    "hasUnreadOpenThread",
+    "hasUnreadMentionThread",
+    "hasUnreadAssignedThread"
+   ],
+   "inputFields": []
+  },
+  "AgentChatThread": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "title",
+    "isAssistantParticipant",
+    "totalCacheReadTokens",
+    "totalInputTokens",
+    "totalOutputTokens",
+    "contextWindowTokens",
+    "conversationSize",
+    "totalInputCredits",
+    "totalOutputCredits",
+    "createdAt",
+    "updatedAt",
+    "deletedAt"
+   ],
+   "inputFields": []
+  },
+  "AgentChatThreadParticipant": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "threadId",
+    "lastReadAt",
+    "archivedAt",
+    "snoozedUntil",
+    "isSubscribed",
+    "lastMentionedAt",
+    "mentionsResolvedAt",
+    "updatedAt"
+   ],
+   "inputFields": []
+  },
+  "AgentIdInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id"
+   ]
+  },
+  "AgentMessage": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "threadId",
+    "turnId",
+    "agentId",
+    "isBuiltInAssistant",
+    "senderApplicationId",
+    "senderUserWorkspaceId",
+    "senderWorkspaceMemberId",
+    "role",
+    "status",
+    "parts",
+    "reactions",
+    "processedAt",
+    "createdAt"
+   ],
+   "inputFields": []
+  },
+  "AgentMessageReactionSummary": {
+   "kind": "OBJECT",
+   "fields": [
+    "emoji",
+    "workspaceMemberIds",
+    "agentIds",
+    "hasAssistantReacted"
+   ],
+   "inputFields": []
+  },
+  "AgentRun": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "threadId",
+    "threadTitle",
+    "canReadThread",
+    "status",
+    "errorMessage",
+    "createdAt",
+    "startedAt",
+    "endedAt",
+    "modelId",
+    "inputTokens",
+    "outputTokens",
+    "credits",
+    "creatorSource",
+    "creatorName",
+    "input",
+    "reply",
+    "toolNames"
+   ],
+   "inputFields": []
+  },
+  "AgentRunInsights": {
+   "kind": "OBJECT",
+   "fields": [
+    "agentId",
+    "runCount",
+    "tokenCount",
+    "credits",
+    "averageDurationInMs",
+    "dailyRunCounts"
+   ],
+   "inputFields": []
+  },
+  "AgentRunSummary": {
+   "kind": "OBJECT",
+   "fields": [
+    "agentId",
+    "runCountLast14Days",
+    "recentRuns"
+   ],
+   "inputFields": []
+  },
+  "AiChatAssistantProfile": {
+   "kind": "OBJECT",
+   "fields": [
+    "displayName",
+    "avatarShape",
+    "avatarColor",
+    "avatarFace",
+    "isAvatarAnimated"
+   ],
+   "inputFields": []
+  },
+  "AiChatAssistantProfileInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "displayName",
+    "avatarShape",
+    "avatarColor",
+    "avatarFace",
+    "isAvatarAnimated"
+   ]
+  },
+  "AiChatUsage": {
+   "kind": "OBJECT",
+   "fields": [
+    "limitValue",
+    "consumedValue",
+    "periodEnd",
+    "kind"
+   ],
+   "inputFields": []
+  },
+  "AiChatUserCreditsUsage": {
+   "kind": "OBJECT",
+   "fields": [
+    "limitValue",
+    "consumedValue",
+    "periodEnd"
+   ],
+   "inputFields": []
+  },
+  "AiDataPolicy": {
+   "kind": "OBJECT",
+   "fields": [
+    "requiredDataResidencyRegion",
+    "isZeroDataRetentionRequired",
+    "isProductImprovementDataSharingEnabled"
+   ],
+   "inputFields": []
+  },
+  "AiDataPolicyInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "requiredDataResidencyRegion",
+    "isZeroDataRetentionRequired",
+    "isProductImprovementDataSharingEnabled"
+   ]
+  },
+  "AiSystemPromptPreview": {
+   "kind": "OBJECT",
+   "fields": [
+    "sections",
+    "estimatedTokenCount"
+   ],
+   "inputFields": []
+  },
+  "Analytics": {
+   "kind": "OBJECT",
+   "fields": [
+    "success"
+   ],
+   "inputFields": []
+  },
+  "ApiKey": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "name",
+    "expiresAt",
+    "revokedAt",
+    "createdAt",
+    "updatedAt",
+    "role"
+   ],
+   "inputFields": []
+  },
+  "ApiKeyForRole": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "name",
+    "expiresAt",
+    "revokedAt"
+   ],
+   "inputFields": []
+  },
+  "ApiKeyToken": {
+   "kind": "OBJECT",
+   "fields": [
+    "token"
+   ],
+   "inputFields": []
+  },
+  "AppConnection": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "providerName",
+    "name",
+    "handle",
+    "externalAccountId",
+    "scope",
+    "visibility",
+    "userWorkspaceId",
+    "workspaceMemberId",
+    "providerType",
+    "accessToken",
+    "scopes",
+    "authFailedAt",
+    "authFailedReason"
+   ],
+   "inputFields": []
+  },
+  "AppKeyValue": {
+   "kind": "OBJECT",
+   "fields": [
+    "key",
+    "value",
+    "scope"
+   ],
+   "inputFields": []
+  },
+  "AppMessageAttachmentInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "fileId",
+    "label"
+   ]
+  },
+  "AppMessageFolderInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "externalId",
+    "name",
+    "isSynced"
+   ]
+  },
+  "AppMessageInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "externalId",
+    "threadExternalId",
+    "subject",
+    "text",
+    "receivedAt",
+    "participants",
+    "folderExternalIds",
+    "attachments"
+   ]
+  },
+  "AppMessageParticipantInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "role",
+    "handle",
+    "displayName",
+    "personId",
+    "workspaceMemberId"
+   ]
+  },
+  "Application": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "name",
+    "description",
+    "logoFileId",
+    "version",
+    "universalIdentifier",
+    "packageJsonChecksum",
+    "packageJsonFileId",
+    "yarnLockChecksum",
+    "yarnLockFileId",
+    "availablePackages",
+    "applicationRegistrationId",
+    "canBeUninstalled",
+    "autoUpgrade",
+    "createdAt",
+    "requestedRoleId",
+    "settingsCustomTabFrontComponentId",
+    "healthCheckLogicFunctionId",
+    "runHealthCheckOnUserPreferences",
+    "defaultLogicFunctionRole",
+    "agents",
+    "frontComponents",
+    "commandMenuItems",
+    "settingsMenuItems",
+    "logicFunctions",
+    "objects",
+    "applicationVariables",
+    "content",
+    "applicationRegistration",
+    "requestedIframeMediaPermissions",
+    "grantedIframeMediaPermissions",
+    "logoUrl",
+    "grantRoleId",
+    "defaultRoleId",
+    "isUninstallBlockedByOtherWorkspaceInstallations"
+   ],
+   "inputFields": []
+  },
+  "ApplicationAuthorization": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "applicationId",
+    "workspaceId",
+    "userId",
+    "applicationName",
+    "applicationUniversalIdentifier",
+    "marketplaceAppUniversalIdentifier",
+    "scopes",
+    "lastAuthorizedAt",
+    "lastUsedAt",
+    "createdAt"
+   ],
+   "inputFields": []
+  },
+  "ApplicationCapabilityGrant": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "grantedCapabilities"
+   ],
+   "inputFields": []
+  },
+  "ApplicationConnectedAccountDTO": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "handle",
+    "provider",
+    "lastCredentialsRefreshedAt",
+    "authFailedAt",
+    "authFailedReason",
+    "archivedAt",
+    "handleAliases",
+    "scopes",
+    "lastSignedInAt",
+    "userWorkspaceId",
+    "connectionProviderId",
+    "applicationId",
+    "name",
+    "scope",
+    "visibility",
+    "createdAt",
+    "updatedAt",
+    "connectionParameters",
+    "isOwnedByCurrentUser"
+   ],
+   "inputFields": []
+  },
+  "ApplicationConnectedMemberCount": {
+   "kind": "OBJECT",
+   "fields": [
+    "applicationId",
+    "connectedMemberCount"
+   ],
+   "inputFields": []
+  },
+  "ApplicationConnectionProvider": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "applicationId",
+    "type",
+    "name",
+    "displayName",
+    "scope",
+    "oauth",
+    "logoUrl"
+   ],
+   "inputFields": []
+  },
+  "ApplicationContent": {
+   "kind": "OBJECT",
+   "fields": [
+    "objects",
+    "fields",
+    "indexes",
+    "views",
+    "viewFields",
+    "pageLayouts",
+    "pageLayoutTabs",
+    "navigationMenuItems",
+    "commandMenuItems",
+    "frontComponents",
+    "workflows",
+    "logicFunctions",
+    "agents",
+    "skills",
+    "roles",
+    "permissionFlags",
+    "connectionProviders",
+    "mcpServers",
+    "publicAssets",
+    "translations"
+   ],
+   "inputFields": []
+  },
+  "ApplicationContentItem": {
+   "kind": "OBJECT",
+   "fields": [
+    "universalIdentifier",
+    "id",
+    "label",
+    "icon",
+    "color",
+    "description",
+    "objectUniversalIdentifier",
+    "parentLabel",
+    "parentUniversalIdentifier",
+    "fieldUniversalIdentifier",
+    "tag",
+    "count",
+    "position",
+    "timeoutSeconds"
+   ],
+   "inputFields": []
+  },
+  "ApplicationExport": {
+   "kind": "OBJECT",
+   "fields": [
+    "application",
+    "manifest",
+    "coverage",
+    "files"
+   ],
+   "inputFields": []
+  },
+  "ApplicationFileUploadRequestInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "fileFolder",
+    "filePath",
+    "size"
+   ]
+  },
+  "ApplicationHealthCheckResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "status",
+    "title",
+    "description",
+    "action"
+   ],
+   "inputFields": []
+  },
+  "ApplicationMonitoring": {
+   "kind": "OBJECT",
+   "fields": [
+    "periodStart",
+    "periodEnd",
+    "bucketSizeInSeconds",
+    "lookbackInHours",
+    "runCount",
+    "failedRunCount",
+    "lifecycleFailureCount",
+    "rateLimitEventCount",
+    "creditsUsed",
+    "activity",
+    "lifecycle",
+    "creditUsage",
+    "issues",
+    "versions",
+    "functions"
+   ],
+   "inputFields": []
+  },
+  "ApplicationPreferences": {
+   "kind": "OBJECT",
+   "fields": [
+    "applicationId",
+    "settingsMenuItems",
+    "variables",
+    "connectionProviders"
+   ],
+   "inputFields": []
+  },
+  "ApplicationRegistration": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "universalIdentifier",
+    "name",
+    "oAuthClientId",
+    "oAuthRedirectUris",
+    "oAuthScopes",
+    "ownerWorkspaceId",
+    "sourceType",
+    "sourcePackage",
+    "latestAvailableVersion",
+    "isListed",
+    "isPreInstalled",
+    "createdAt",
+    "updatedAt",
+    "isConfigured",
+    "logoUrl",
+    "galleryImagesUrls"
+   ],
+   "inputFields": []
+  },
+  "ApplicationRegistrationStats": {
+   "kind": "OBJECT",
+   "fields": [
+    "totalCreditsUsed",
+    "creditsUsedBreakdown",
+    "activeInstalls",
+    "autoUpdateEnabled",
+    "suspendedInstalls",
+    "mostInstalledVersion",
+    "versionDistribution"
+   ],
+   "inputFields": []
+  },
+  "ApplicationRegistrationSummary": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "latestAvailableVersion",
+    "sourceType",
+    "logoUrl"
+   ],
+   "inputFields": []
+  },
+  "ApplicationRegistrationVariable": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "key",
+    "value",
+    "description",
+    "isSecret",
+    "isRequired",
+    "isDeprecated",
+    "isFilled",
+    "type",
+    "options",
+    "createdAt",
+    "updatedAt"
+   ],
+   "inputFields": []
+  },
+  "ApplicationTokenPair": {
+   "kind": "OBJECT",
+   "fields": [
+    "applicationAccessToken",
+    "applicationRefreshToken"
+   ],
+   "inputFields": []
+  },
+  "ApplicationVariable": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "key",
+    "value",
+    "description",
+    "label",
+    "isSecret",
+    "isDeprecated",
+    "isRequired",
+    "type",
+    "options",
+    "scope"
+   ],
+   "inputFields": []
+  },
+  "ApprovedAccessDomain": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "domain",
+    "isValidated",
+    "createdAt"
+   ],
+   "inputFields": []
+  },
+  "ArchiveInboxThreadInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "threadId",
+    "workspaceMemberIds"
+   ]
+  },
+  "AuthToken": {
+   "kind": "OBJECT",
+   "fields": [
+    "token",
+    "expiresAt"
+   ],
+   "inputFields": []
+  },
+  "AuthTokens": {
+   "kind": "OBJECT",
+   "fields": [
+    "tokens"
+   ],
+   "inputFields": []
+  },
+  "AuthorizeApp": {
+   "kind": "OBJECT",
+   "fields": [
+    "redirectUrl"
+   ],
+   "inputFields": []
+  },
+  "AutocompleteResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "text",
+    "placeId"
+   ],
+   "inputFields": []
+  },
+  "AvailableWorkspace": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "displayName",
+    "loginToken",
+    "personalInviteToken",
+    "inviteHash",
+    "workspaceUrls",
+    "logo",
+    "sso"
+   ],
+   "inputFields": []
+  },
+  "AvailableWorkspaces": {
+   "kind": "OBJECT",
+   "fields": [
+    "availableWorkspacesForSignIn",
+    "availableWorkspacesForSignUp"
+   ],
+   "inputFields": []
+  },
+  "AvailableWorkspacesAndAccessTokens": {
+   "kind": "OBJECT",
+   "fields": [
+    "tokens",
+    "availableWorkspaces"
+   ],
+   "inputFields": []
+  },
+  "BarChartData": {
+   "kind": "OBJECT",
+   "fields": [
+    "data",
+    "indexBy",
+    "keys",
+    "series",
+    "xAxisLabel",
+    "yAxisLabel",
+    "showLegend",
+    "showDataLabels",
+    "layout",
+    "groupMode",
+    "hasTooManyGroups",
+    "formattedToRawLookup"
+   ],
+   "inputFields": []
+  },
+  "BarChartDataInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "objectMetadataId",
+    "configuration"
+   ]
+  },
+  "BarChartSeries": {
+   "kind": "OBJECT",
+   "fields": [
+    "key",
+    "label"
+   ],
+   "inputFields": []
+  },
+  "BillingCustomer": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "hasPaymentMethod",
+    "userCreditsFallback"
+   ],
+   "inputFields": []
+  },
+  "BillingEndTrialPeriod": {
+   "kind": "OBJECT",
+   "fields": [
+    "status",
+    "hasPaymentMethod",
+    "billingPortalUrl",
+    "currentBillingSubscription",
+    "billingSubscriptions"
+   ],
+   "inputFields": []
+  },
+  "BillingEntitlement": {
+   "kind": "OBJECT",
+   "fields": [
+    "key",
+    "value"
+   ],
+   "inputFields": []
+  },
+  "BillingPartnerCode": {
+   "kind": "OBJECT",
+   "fields": [
+    "partnerCode",
+    "isEditable"
+   ],
+   "inputFields": []
+  },
+  "BillingPaymentIntent": {
+   "kind": "OBJECT",
+   "fields": [
+    "clientSecret",
+    "paymentIntentType"
+   ],
+   "inputFields": []
+  },
+  "BillingPlan": {
+   "kind": "OBJECT",
+   "fields": [
+    "planKey",
+    "isSellable",
+    "isCheckoutDefault",
+    "upgradePlanKeys",
+    "downgradePlanKeys",
+    "baseProducts",
+    "resourceCreditProducts"
+   ],
+   "inputFields": []
+  },
+  "BillingResourceCreditUsage": {
+   "kind": "OBJECT",
+   "fields": [
+    "productKey",
+    "periodStart",
+    "periodEnd",
+    "workspaceCreditsUsed",
+    "userCreditsUsed",
+    "workspaceCreditsGranted",
+    "workspaceCreditsGrantedForSeats",
+    "workspaceCreditsSeats",
+    "workspaceCreditsExtraGranted",
+    "workspaceCreditsTotalGranted",
+    "unitPriceCents"
+   ],
+   "inputFields": []
+  },
+  "BillingSession": {
+   "kind": "OBJECT",
+   "fields": [
+    "url"
+   ],
+   "inputFields": []
+  },
+  "BillingSubscription": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "status",
+    "interval",
+    "billingSubscriptionItems",
+    "currentPeriodEnd",
+    "metadata",
+    "phases",
+    "cancelAt",
+    "collectionMethod",
+    "hasUserCredits"
+   ],
+   "inputFields": []
+  },
+  "BillingUpdate": {
+   "kind": "OBJECT",
+   "fields": [
+    "currentBillingSubscription",
+    "billingSubscriptions"
+   ],
+   "inputFields": []
+  },
+  "BooleanFieldComparison": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "is",
+    "isNot"
+   ]
+  },
+  "CalendarChannel": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "handle",
+    "syncStatus",
+    "syncStage",
+    "visibility",
+    "isContactAutoCreationEnabled",
+    "contactAutoCreationPolicy",
+    "excludePrivateEvents",
+    "isSyncEnabled",
+    "syncedAt",
+    "syncStageStartedAt",
+    "throttleFailureCount",
+    "connectedAccountId",
+    "createdAt",
+    "updatedAt",
+    "connectedAccount"
+   ],
+   "inputFields": []
+  },
+  "CampaignAudiencePreviewDTO": {
+   "kind": "OBJECT",
+   "fields": [
+    "totalMembers",
+    "withoutEmail",
+    "duplicateEmails",
+    "hardSuppressed",
+    "globallyUnsubscribed",
+    "topicUnsubscribed",
+    "trackingRefused",
+    "sendable"
+   ],
+   "inputFields": []
+  },
+  "CancelMessageCampaignInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "campaignId"
+   ]
+  },
+  "CancelMessageCampaignOutputDTO": {
+   "kind": "OBJECT",
+   "fields": [
+    "campaignId",
+    "canceledMessageCount"
+   ],
+   "inputFields": []
+  },
+  "ChannelSyncSuccess": {
+   "kind": "OBJECT",
+   "fields": [
+    "success"
+   ],
+   "inputFields": []
+  },
+  "ChatStreamCatchupChunks": {
+   "kind": "OBJECT",
+   "fields": [
+    "chunks",
+    "maxSeq",
+    "error"
+   ],
+   "inputFields": []
+  },
+  "CheckUserExist": {
+   "kind": "OBJECT",
+   "fields": [
+    "exists",
+    "availableWorkspacesCount",
+    "isEmailVerified"
+   ],
+   "inputFields": []
+  },
+  "ClaimableApplicationRegistration": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "universalIdentifier",
+    "name",
+    "sourcePackage",
+    "logoUrl",
+    "description",
+    "author",
+    "isOwned"
+   ],
+   "inputFields": []
+  },
+  "CollectionHash": {
+   "kind": "OBJECT",
+   "fields": [
+    "collectionName",
+    "hash"
+   ],
+   "inputFields": []
+  },
+  "CommandMenuItem": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "workflowVersionId",
+    "coreWorkflowVersionId",
+    "frontComponentId",
+    "frontComponent",
+    "engineComponentKey",
+    "label",
+    "icon",
+    "shortLabel",
+    "position",
+    "isPinned",
+    "availabilityType",
+    "payload",
+    "hotKeys",
+    "conditionalAvailabilityExpression",
+    "conditionalPinnedExpression",
+    "availabilityObjectMetadataId",
+    "availabilityCoreObjectName",
+    "navigationTargetObjectMetadataId",
+    "pageLayoutId",
+    "universalIdentifier",
+    "applicationId",
+    "isActive",
+    "createdAt",
+    "updatedAt"
+   ],
+   "inputFields": []
+  },
+  "CompleteApplicationFileUploadsResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "files",
+    "errors"
+   ],
+   "inputFields": []
+  },
+  "ConnectApplicationWithApiKeyInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "applicationId",
+    "providerName",
+    "apiKey",
+    "reconnectingConnectedAccountId"
+   ]
+  },
+  "ConnectedAccountPublicDTO": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "handle",
+    "provider",
+    "lastCredentialsRefreshedAt",
+    "authFailedAt",
+    "authFailedReason",
+    "archivedAt",
+    "handleAliases",
+    "scopes",
+    "lastSignedInAt",
+    "userWorkspaceId",
+    "connectionProviderId",
+    "applicationId",
+    "name",
+    "scope",
+    "visibility",
+    "createdAt",
+    "updatedAt",
+    "connectionParameters"
+   ],
+   "inputFields": []
+  },
+  "ConnectedImapSmtpCaldavAccount": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "handle",
+    "provider",
+    "userWorkspaceId",
+    "connectionParameters"
+   ],
+   "inputFields": []
+  },
+  "ConnectionParametersInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "host",
+    "port",
+    "username",
+    "password",
+    "connectionSecurity"
+   ]
+  },
+  "CreateAgentChatChannelInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "name",
+    "icon",
+    "color",
+    "roleIds"
+   ]
+  },
+  "CreateAgentInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "name",
+    "label",
+    "icon",
+    "avatarColor",
+    "avatarShape",
+    "description",
+    "prompt",
+    "modelId",
+    "roleId",
+    "responseFormat",
+    "modelConfiguration",
+    "triggers",
+    "isPrivate"
+   ]
+  },
+  "CreateApiKeyInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "name",
+    "expiresAt",
+    "revokedAt",
+    "roleId"
+   ]
+  },
+  "CreateAppMessageChannelInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "connectedAccountId",
+    "handle",
+    "displayName",
+    "visibility",
+    "participantHandleFieldUniversalIdentifier",
+    "messagingProviderUniversalIdentifier"
+   ]
+  },
+  "CreateApplicationFileUploadsResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "targets",
+    "errors"
+   ],
+   "inputFields": []
+  },
+  "CreateApplicationRegistration": {
+   "kind": "OBJECT",
+   "fields": [
+    "applicationRegistration",
+    "clientSecret"
+   ],
+   "inputFields": []
+  },
+  "CreateApplicationRegistrationInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "name",
+    "universalIdentifier",
+    "oAuthRedirectUris",
+    "oAuthScopes"
+   ]
+  },
+  "CreateApprovedAccessDomainInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "domain",
+    "email"
+   ]
+  },
+  "CreateCalendarEventInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "connectedAccountId",
+    "title",
+    "description",
+    "location",
+    "startsAt",
+    "endsAt",
+    "isFullDay",
+    "timeZone",
+    "attendees",
+    "sendInvitations",
+    "addConferencing"
+   ]
+  },
+  "CreateCalendarEventOutput": {
+   "kind": "OBJECT",
+   "fields": [
+    "success",
+    "iCalUid",
+    "calendarEventId",
+    "conferenceLink",
+    "error"
+   ],
+   "inputFields": []
+  },
+  "CreateCommandMenuItemInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "workflowVersionId",
+    "coreWorkflowVersionId",
+    "frontComponentId",
+    "engineComponentKey",
+    "label",
+    "icon",
+    "shortLabel",
+    "position",
+    "isPinned",
+    "availabilityType",
+    "hotKeys",
+    "conditionalAvailabilityExpression",
+    "conditionalPinnedExpression",
+    "availabilityObjectMetadataId",
+    "availabilityCoreObjectName",
+    "payload",
+    "navigationTargetObjectMetadataId",
+    "pageLayoutId"
+   ]
+  },
+  "CreateEmailGroupChannelInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "handle",
+    "displayName"
+   ]
+  },
+  "CreateEmailGroupChannelOutput": {
+   "kind": "OBJECT",
+   "fields": [
+    "messageChannel",
+    "forwardingAddress"
+   ],
+   "inputFields": []
+  },
+  "CreateEmailingDomainInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "domain"
+   ]
+  },
+  "CreateFieldInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "type",
+    "name",
+    "label",
+    "description",
+    "icon",
+    "isActive",
+    "isSystem",
+    "isUIEditable",
+    "isUIReadOnly",
+    "isNullable",
+    "isUnique",
+    "isSearchable",
+    "isAuditLogged",
+    "defaultValue",
+    "options",
+    "settings",
+    "objectMetadataId",
+    "isLabelSyncedWithName",
+    "isRemoteCreation",
+    "relationCreationPayload",
+    "morphRelationsCreationPayload"
+   ]
+  },
+  "CreateFrontComponentInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "name",
+    "description",
+    "sourceComponentPath",
+    "builtComponentPath",
+    "componentName",
+    "builtComponentChecksum"
+   ]
+  },
+  "CreateIndexFieldInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "fieldMetadataId",
+    "subFieldName"
+   ]
+  },
+  "CreateIndexInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "objectMetadataId",
+    "fields",
+    "indexType"
+   ]
+  },
+  "CreateLogicFunctionFromSourceInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "universalIdentifier",
+    "name",
+    "description",
+    "timeoutSeconds",
+    "source",
+    "cronTriggerSettings",
+    "databaseEventTriggerSettings",
+    "httpRouteTriggerSettings",
+    "serverRouteTriggerSettings",
+    "toolTriggerSettings",
+    "workflowActionTriggerSettings"
+   ]
+  },
+  "CreateMcpServerInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "name",
+    "label",
+    "url",
+    "connectionProviderId",
+    "isActive",
+    "signInScope"
+   ]
+  },
+  "CreateMessageSuppressionInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "emailAddress",
+    "unsubscribeTopicId"
+   ]
+  },
+  "CreateNavigationMenuItemInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "userWorkspaceId",
+    "targetRecordId",
+    "targetObjectMetadataId",
+    "viewId",
+    "type",
+    "name",
+    "link",
+    "nativePageKey",
+    "builtInSectionKey",
+    "icon",
+    "color",
+    "parentId",
+    "pageLayoutId",
+    "agentChatChannelId",
+    "workflowId",
+    "agentId",
+    "position"
+   ]
+  },
+  "CreateObjectInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "nameSingular",
+    "namePlural",
+    "labelSingular",
+    "labelPlural",
+    "description",
+    "icon",
+    "shortcut",
+    "color",
+    "skipNameField",
+    "isRemote",
+    "primaryKeyColumnType",
+    "primaryKeyFieldMetadataSettings",
+    "isLabelSyncedWithName"
+   ]
+  },
+  "CreateOneFieldMetadataInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "field"
+   ]
+  },
+  "CreateOneIndexInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "index"
+   ]
+  },
+  "CreateOneObjectInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "object"
+   ]
+  },
+  "CreatePageLayoutInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "name",
+    "type",
+    "objectMetadataId"
+   ]
+  },
+  "CreatePageLayoutTabInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "title",
+    "position",
+    "pageLayoutId",
+    "layoutMode"
+   ]
+  },
+  "CreatePageLayoutWidgetInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "pageLayoutTabId",
+    "title",
+    "type",
+    "objectMetadataId",
+    "position",
+    "configuration"
+   ]
+  },
+  "CreateRecordExportInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "objectMetadataId",
+    "fieldMetadataIds",
+    "filter",
+    "orderBy"
+   ]
+  },
+  "CreateRelatedRecordPathInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "objectMetadataId",
+    "firstFieldMetadataId",
+    "secondFieldMetadataId",
+    "thirdFieldMetadataId",
+    "isInherent"
+   ]
+  },
+  "CreateRoleInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "label",
+    "description",
+    "icon",
+    "canUpdateAllSettings",
+    "canAccessAllTools",
+    "canAccessAllAgentChatChannels",
+    "canReadAllObjectRecords",
+    "canUpdateAllObjectRecords",
+    "canSoftDeleteAllObjectRecords",
+    "canDestroyAllObjectRecords",
+    "canBeAssignedToUsers",
+    "canBeAssignedToAgents",
+    "canBeAssignedToApiKeys"
+   ]
+  },
+  "CreateSkillInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "name",
+    "label",
+    "icon",
+    "description",
+    "content"
+   ]
+  },
+  "CreateUnsubscribeTopicInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "name",
+    "description",
+    "visibility"
+   ]
+  },
+  "CreateUsageLimitInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "resourceType",
+    "operationType",
+    "spenderType",
+    "spenderId",
+    "limitKind",
+    "periodCount",
+    "periodUnit",
+    "unit",
+    "limitValue",
+    "burstValue"
+   ]
+  },
+  "CreateValidationRuleInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "objectMetadataId",
+    "errorFieldMetadataId",
+    "name",
+    "description",
+    "icon",
+    "expression",
+    "message",
+    "isActive"
+   ]
+  },
+  "CreateViewFieldGroupInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "name",
+    "viewId",
+    "position",
+    "isVisible"
+   ]
+  },
+  "CreateViewFieldInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "fieldMetadataId",
+    "viewId",
+    "isVisible",
+    "isCanonical",
+    "size",
+    "position",
+    "aggregateOperation",
+    "viewFieldGroupId",
+    "relationTargetFieldMetadataId"
+   ]
+  },
+  "CreateViewFilterGroupInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "parentViewFilterGroupId",
+    "logicalOperator",
+    "positionInViewFilterGroup",
+    "viewId"
+   ]
+  },
+  "CreateViewFilterInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "fieldMetadataId",
+    "operand",
+    "value",
+    "viewFilterGroupId",
+    "positionInViewFilterGroup",
+    "subFieldName",
+    "relationTargetFieldMetadataId",
+    "viewId"
+   ]
+  },
+  "CreateViewGroupInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "isVisible",
+    "fieldValue",
+    "position",
+    "viewId"
+   ]
+  },
+  "CreateViewInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "name",
+    "objectMetadataId",
+    "type",
+    "key",
+    "icon",
+    "position",
+    "isCompact",
+    "shouldHideEmptyGroups",
+    "shouldDisplayGroupsAsTabs",
+    "kanbanColumnWidth",
+    "groupLoadLimit",
+    "openRecordIn",
+    "kanbanAggregateOperation",
+    "kanbanAggregateOperationFieldMetadataId",
+    "anyFieldFilterValue",
+    "calendarLayout",
+    "calendarFieldMetadataId",
+    "calendarEndFieldMetadataId",
+    "mainGroupByFieldMetadataId",
+    "visibility"
+   ]
+  },
+  "CreateViewSortInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "fieldMetadataId",
+    "direction",
+    "subFieldName",
+    "relationTargetFieldMetadataId",
+    "viewId"
+   ]
+  },
+  "CreateWebhookInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "targetUrl",
+    "operations",
+    "description",
+    "secret",
+    "roleId"
+   ]
+  },
+  "CursorPaging": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "before",
+    "after",
+    "first",
+    "last"
+   ]
+  },
+  "DeleteApprovedAccessDomainInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id"
+   ]
+  },
+  "DeleteOneFieldInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id"
+   ]
+  },
+  "DeleteOneIndexInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id"
+   ]
+  },
+  "DeleteOneObjectInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id"
+   ]
+  },
+  "DeleteSso": {
+   "kind": "OBJECT",
+   "fields": [
+    "identityProviderId"
+   ],
+   "inputFields": []
+  },
+  "DeleteSsoInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "identityProviderId"
+   ]
+  },
+  "DeleteTwoFactorAuthenticationMethod": {
+   "kind": "OBJECT",
+   "fields": [
+    "success"
+   ],
+   "inputFields": []
+  },
+  "DeleteViewFieldGroupInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id"
+   ]
+  },
+  "DeleteViewFieldInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id"
+   ]
+  },
+  "DeleteViewFilterInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id"
+   ]
+  },
+  "DeleteViewGroupInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id"
+   ]
+  },
+  "DeleteViewSortInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id"
+   ]
+  },
+  "DeletedWorkspaceMember": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "name",
+    "userEmail",
+    "avatarUrl",
+    "userWorkspaceId"
+   ],
+   "inputFields": []
+  },
+  "DestroyViewFieldGroupInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id"
+   ]
+  },
+  "DestroyViewFieldInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id"
+   ]
+  },
+  "DestroyViewFilterInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id"
+   ]
+  },
+  "DestroyViewGroupInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id"
+   ]
+  },
+  "DestroyViewSortInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id"
+   ]
+  },
+  "DevelopmentApplication": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "universalIdentifier"
+   ],
+   "inputFields": []
+  },
+  "DomainValidRecords": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "domain",
+    "records",
+    "isCustomDomainEnabled"
+   ],
+   "inputFields": []
+  },
+  "DuplicatedDashboard": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "title",
+    "pageLayoutId",
+    "position",
+    "createdAt",
+    "updatedAt"
+   ],
+   "inputFields": []
+  },
+  "DuplicatedMessageList": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "name",
+    "description",
+    "position",
+    "memberCount",
+    "createdAt",
+    "updatedAt"
+   ],
+   "inputFields": []
+  },
+  "EditSso": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "type",
+    "issuer",
+    "name",
+    "status"
+   ],
+   "inputFields": []
+  },
+  "EditSsoInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "status"
+   ]
+  },
+  "EmailAccountConnectionParameters": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "name",
+    "IMAP",
+    "SMTP",
+    "CALDAV"
+   ]
+  },
+  "EmailPasswordResetLink": {
+   "kind": "OBJECT",
+   "fields": [
+    "success"
+   ],
+   "inputFields": []
+  },
+  "EmailingDomain": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "createdAt",
+    "updatedAt",
+    "domain",
+    "status",
+    "tenantStatus",
+    "unsubscribeHostnameStatus",
+    "verificationRecords",
+    "verifiedAt"
+   ],
+   "inputFields": []
+  },
+  "EnqueueJobInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "logicFunctionUniversalIdentifier",
+    "payload",
+    "jobId",
+    "retryLimit",
+    "delayMs"
+   ]
+  },
+  "EnqueueJobItemInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "payload",
+    "jobId"
+   ]
+  },
+  "EnqueueJobResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "enqueued",
+    "logicFunctionUniversalIdentifier",
+    "jobId"
+   ],
+   "inputFields": []
+  },
+  "EnqueueJobsInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "logicFunctionUniversalIdentifier",
+    "jobs",
+    "retryLimit",
+    "delayMs"
+   ]
+  },
+  "EnqueueJobsResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "enqueued",
+    "logicFunctionUniversalIdentifier",
+    "enqueuedJobsCount",
+    "jobIds",
+    "jobs",
+    "availableBytes"
+   ],
+   "inputFields": []
+  },
+  "EnterpriseLicenseInfoDTO": {
+   "kind": "OBJECT",
+   "fields": [
+    "isValid",
+    "licensee",
+    "expiresAt",
+    "subscriptionId"
+   ],
+   "inputFields": []
+  },
+  "EnterpriseSubscriptionStatusDTO": {
+   "kind": "OBJECT",
+   "fields": [
+    "status",
+    "licensee",
+    "expiresAt",
+    "cancelAt",
+    "currentPeriodEnd",
+    "isCancellationScheduled"
+   ],
+   "inputFields": []
+  },
+  "EventLogDateRangeInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "start",
+    "end"
+   ]
+  },
+  "EventLogFieldFilterInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "field",
+    "operand",
+    "values"
+   ]
+  },
+  "EventLogFiltersInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "eventType",
+    "userWorkspaceId",
+    "dateRange",
+    "recordId",
+    "objectMetadataId",
+    "fieldFilters"
+   ]
+  },
+  "EventLogQueryInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "table",
+    "filters",
+    "first",
+    "after"
+   ]
+  },
+  "EventLogQueryResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "records",
+    "totalCount",
+    "pageInfo"
+   ],
+   "inputFields": []
+  },
+  "EventLogRecord": {
+   "kind": "OBJECT",
+   "fields": [
+    "event",
+    "timestamp",
+    "userId",
+    "properties",
+    "recordId",
+    "objectMetadataId",
+    "isCustom"
+   ],
+   "inputFields": []
+  },
+  "EventSubscription": {
+   "kind": "OBJECT",
+   "fields": [
+    "eventStreamId",
+    "objectRecordEventsWithQueryIds",
+    "metadataEvents",
+    "queueJobEvents"
+   ],
+   "inputFields": []
+  },
+  "ExecuteOneLogicFunctionInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "payload"
+   ]
+  },
+  "FeatureFlag": {
+   "kind": "OBJECT",
+   "fields": [
+    "key",
+    "value"
+   ],
+   "inputFields": []
+  },
+  "Field": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "universalIdentifier",
+    "type",
+    "name",
+    "label",
+    "description",
+    "icon",
+    "isActive",
+    "isSystem",
+    "isUIEditable",
+    "isSystemSideEffect",
+    "disabledFieldPermissionActions",
+    "isUIReadOnly",
+    "isNullable",
+    "isUnique",
+    "isSearchable",
+    "isAuditLogged",
+    "defaultValue",
+    "options",
+    "settings",
+    "objectMetadataId",
+    "isLabelSyncedWithName",
+    "morphId",
+    "createdAt",
+    "updatedAt",
+    "applicationId",
+    "object",
+    "relation",
+    "morphRelations"
+   ],
+   "inputFields": []
+  },
+  "FieldEdge": {
+   "kind": "OBJECT",
+   "fields": [
+    "node",
+    "cursor"
+   ],
+   "inputFields": []
+  },
+  "FieldFilter": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "and",
+    "or",
+    "id",
+    "isActive",
+    "isSystem",
+    "isUIEditable",
+    "isUIReadOnly",
+    "objectMetadataId"
+   ]
+  },
+  "FieldPermission": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "objectMetadataId",
+    "fieldMetadataId",
+    "roleId",
+    "rowLevelPermissionPredicateGroupId",
+    "canReadFieldValue",
+    "canUpdateFieldValue"
+   ],
+   "inputFields": []
+  },
+  "FieldPermissionInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "objectMetadataId",
+    "fieldMetadataId",
+    "rowLevelPermissionPredicateGroupId",
+    "canReadFieldValue",
+    "canUpdateFieldValue"
+   ]
+  },
+  "File": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "path",
+    "size",
+    "createdAt"
+   ],
+   "inputFields": []
+  },
+  "FileAttachmentInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "filename"
+   ]
+  },
+  "FileUploadTarget": {
+   "kind": "OBJECT",
+   "fields": [
+    "fileId",
+    "uploadUrl",
+    "contentType",
+    "expiresAt"
+   ],
+   "inputFields": []
+  },
+  "FileWithSignedUrl": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "path",
+    "size",
+    "createdAt",
+    "url"
+   ],
+   "inputFields": []
+  },
+  "FindAvailableSSOIDP": {
+   "kind": "OBJECT",
+   "fields": [
+    "type",
+    "id",
+    "issuer",
+    "name",
+    "status",
+    "workspace"
+   ],
+   "inputFields": []
+  },
+  "FindMessageSuppressionsInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "reason",
+    "searchTerm",
+    "unsubscribeTopicId",
+    "limit",
+    "offset"
+   ]
+  },
+  "FrontComponent": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "name",
+    "description",
+    "sourceComponentPath",
+    "builtComponentPath",
+    "componentName",
+    "builtComponentChecksum",
+    "universalIdentifier",
+    "applicationId",
+    "createdAt",
+    "updatedAt",
+    "isHeadless",
+    "widgetAvailability",
+    "usesSdkClient",
+    "applicationTokenPair",
+    "applicationVariables",
+    "frontComponentSharedDependenciesChecksum",
+    "applicationName",
+    "applicationGrantedCapabilities",
+    "applicationGrantedIframeMediaPermissions"
+   ],
+   "inputFields": []
+  },
+  "FrontComponentWidgetAvailability": {
+   "kind": "OBJECT",
+   "fields": [
+    "pageLayoutType",
+    "objectMetadataId"
+   ],
+   "inputFields": []
+  },
+  "FullName": {
+   "kind": "OBJECT",
+   "fields": [
+    "firstName",
+    "lastName"
+   ],
+   "inputFields": []
+  },
+  "GenerateInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "input",
+    "instructions",
+    "modelId",
+    "responseFormat",
+    "scope",
+    "runId"
+   ]
+  },
+  "GenerateResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "success",
+    "text",
+    "object",
+    "error",
+    "runId",
+    "usage"
+   ],
+   "inputFields": []
+  },
+  "GetApiKeyInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id"
+   ]
+  },
+  "GetAuthorizationUrlForSSO": {
+   "kind": "OBJECT",
+   "fields": [
+    "authorizationURL",
+    "type",
+    "id"
+   ],
+   "inputFields": []
+  },
+  "GetAuthorizationUrlForSSOInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "identityProviderId",
+    "workspaceInviteHash",
+    "workspacePersonalInviteToken"
+   ]
+  },
+  "GettingStartedProgress": {
+   "kind": "OBJECT",
+   "fields": [
+    "steps",
+    "completedStepActionKeys",
+    "selectedStepActionKey",
+    "snoozedUntil",
+    "isHidden"
+   ],
+   "inputFields": []
+  },
+  "GettingStartedWorkflow": {
+   "kind": "OBJECT",
+   "fields": [
+    "workflowId",
+    "versionId"
+   ],
+   "inputFields": []
+  },
+  "GettingStartedWorkflowPreview": {
+   "kind": "OBJECT",
+   "fields": [
+    "stepActionKey",
+    "trigger",
+    "actions"
+   ],
+   "inputFields": []
+  },
+  "GrantApplicationCapabilitiesInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "applicationId",
+    "capabilities"
+   ]
+  },
+  "GridPosition": {
+   "kind": "OBJECT",
+   "fields": [
+    "row",
+    "column",
+    "rowSpan",
+    "columnSpan"
+   ],
+   "inputFields": []
+  },
+  "IframeMediaPermission": {
+   "kind": "OBJECT",
+   "fields": [
+    "origin",
+    "microphone",
+    "camera"
+   ],
+   "inputFields": []
+  },
+  "IframeMediaPermissionInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "origin",
+    "microphone",
+    "camera"
+   ]
+  },
+  "ImapSmtpCaldavConnectionSuccess": {
+   "kind": "OBJECT",
+   "fields": [
+    "success",
+    "connectedAccountId"
+   ],
+   "inputFields": []
+  },
+  "Impersonate": {
+   "kind": "OBJECT",
+   "fields": [
+    "loginToken",
+    "workspace"
+   ],
+   "inputFields": []
+  },
+  "InboxThreadRecordInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "threadId",
+    "objectNameSingular",
+    "recordId"
+   ]
+  },
+  "Index": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "name",
+    "isUnique",
+    "applicationId",
+    "isSystemSideEffect",
+    "indexWhereClause",
+    "indexType",
+    "createdAt",
+    "updatedAt",
+    "isCustom",
+    "indexFieldMetadataList"
+   ],
+   "inputFields": []
+  },
+  "IndexEdge": {
+   "kind": "OBJECT",
+   "fields": [
+    "node",
+    "cursor"
+   ],
+   "inputFields": []
+  },
+  "IndexField": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "fieldMetadataId",
+    "order",
+    "subFieldName",
+    "createdAt",
+    "updatedAt"
+   ],
+   "inputFields": []
+  },
+  "IndexFilter": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "and",
+    "or",
+    "id"
+   ]
+  },
+  "IngestAppMessagesInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "messageChannelId",
+    "messages"
+   ]
+  },
+  "IngestAppMessagesOutput": {
+   "kind": "OBJECT",
+   "fields": [
+    "messages"
+   ],
+   "inputFields": []
+  },
+  "InitiateTwoFactorAuthenticationProvisioning": {
+   "kind": "OBJECT",
+   "fields": [
+    "uri"
+   ],
+   "inputFields": []
+  },
+  "InvalidatePassword": {
+   "kind": "OBJECT",
+   "fields": [
+    "success"
+   ],
+   "inputFields": []
+  },
+  "InviteSuggestion": {
+   "kind": "OBJECT",
+   "fields": [
+    "email",
+    "displayName"
+   ],
+   "inputFields": []
+  },
+  "JobStatus": {
+   "kind": "OBJECT",
+   "fields": [
+    "jobId",
+    "state",
+    "attemptsMade",
+    "failedReason",
+    "progress",
+    "enqueuedAt",
+    "startedAt",
+    "finishedAt"
+   ],
+   "inputFields": []
+  },
+  "LineChartData": {
+   "kind": "OBJECT",
+   "fields": [
+    "series",
+    "xAxisLabel",
+    "yAxisLabel",
+    "showLegend",
+    "showDataLabels",
+    "hasTooManyGroups",
+    "formattedToRawLookup"
+   ],
+   "inputFields": []
+  },
+  "LineChartDataInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "objectMetadataId",
+    "configuration"
+   ]
+  },
+  "LineChartDataPoint": {
+   "kind": "OBJECT",
+   "fields": [
+    "x",
+    "y"
+   ],
+   "inputFields": []
+  },
+  "LineChartSeries": {
+   "kind": "OBJECT",
+   "fields": [
+    "key",
+    "label",
+    "data"
+   ],
+   "inputFields": []
+  },
+  "ListAppConnectionsInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "providerName",
+    "userWorkspaceId",
+    "scope"
+   ]
+  },
+  "ListAppMessageChannelsInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "connectedAccountId"
+   ]
+  },
+  "ListAppMessageFoldersInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "messageChannelId"
+   ]
+  },
+  "LogicFunction": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "name",
+    "description",
+    "runtime",
+    "timeoutSeconds",
+    "executionMode",
+    "sourceHandlerPath",
+    "handlerName",
+    "cronTriggerSettings",
+    "databaseEventTriggerSettings",
+    "httpRouteTriggerSettings",
+    "toolTriggerSettings",
+    "workflowActionTriggerSettings",
+    "applicationId",
+    "universalIdentifier",
+    "createdAt",
+    "updatedAt",
+    "canRunOnDemand"
+   ],
+   "inputFields": []
+  },
+  "LogicFunctionExecutionResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "data",
+    "logs",
+    "duration",
+    "status",
+    "error"
+   ],
+   "inputFields": []
+  },
+  "LogicFunctionIdInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id"
+   ]
+  },
+  "LogicFunctionLogs": {
+   "kind": "OBJECT",
+   "fields": [
+    "logs",
+    "name",
+    "universalIdentifier"
+   ],
+   "inputFields": []
+  },
+  "LogicFunctionLogsInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "applicationId",
+    "applicationUniversalIdentifier",
+    "name",
+    "id",
+    "universalIdentifier"
+   ]
+  },
+  "LoginToken": {
+   "kind": "OBJECT",
+   "fields": [
+    "loginToken"
+   ],
+   "inputFields": []
+  },
+  "MarkAppChannelThreadAsReadInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "messageChannelId",
+    "messageThreadId"
+   ]
+  },
+  "MarketplaceApp": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "name",
+    "description",
+    "author",
+    "category",
+    "logoUrl",
+    "sourcePackage",
+    "connectUrl",
+    "isListed",
+    "hasMcpServers"
+   ],
+   "inputFields": []
+  },
+  "MarketplaceAppDetail": {
+   "kind": "OBJECT",
+   "fields": [
+    "universalIdentifier",
+    "id",
+    "name",
+    "sourceType",
+    "sourcePackage",
+    "latestAvailableVersion",
+    "isListed",
+    "description",
+    "author",
+    "category",
+    "logoUrl",
+    "websiteUrl",
+    "connectUrl",
+    "aboutDescription",
+    "pricingDescription",
+    "termsUrl",
+    "emailSupport",
+    "issueReportUrl",
+    "screenshots",
+    "galleryImages",
+    "installCount",
+    "defaultRoleUniversalIdentifier",
+    "roles",
+    "objects",
+    "requestedCapabilities",
+    "requestedIframeMediaPermissions",
+    "billsCredits",
+    "content",
+    "manifest"
+   ],
+   "inputFields": []
+  },
+  "McpServer": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "name",
+    "label",
+    "url",
+    "connectionProviderId",
+    "signInScope",
+    "isActive",
+    "tools",
+    "toolsSyncedAt",
+    "toolsSyncError",
+    "applicationId",
+    "createdAt",
+    "updatedAt"
+   ],
+   "inputFields": []
+  },
+  "MessageChannel": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "visibility",
+    "handle",
+    "displayName",
+    "type",
+    "participantHandleFieldUniversalIdentifier",
+    "isContactAutoCreationEnabled",
+    "contactAutoCreationPolicy",
+    "messageFolderImportPolicy",
+    "excludeNonProfessionalEmails",
+    "excludeGroupEmails",
+    "pendingGroupEmailsAction",
+    "isSyncEnabled",
+    "syncedAt",
+    "syncStatus",
+    "syncStage",
+    "syncStageStartedAt",
+    "throttleFailureCount",
+    "throttleRetryAfter",
+    "connectedAccountId",
+    "messagingProviderUniversalIdentifier",
+    "createdAt",
+    "updatedAt",
+    "importProgress",
+    "connectedAccount"
+   ],
+   "inputFields": []
+  },
+  "MessageFolder": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "name",
+    "isSentFolder",
+    "isSynced",
+    "parentFolderId",
+    "externalId",
+    "pendingSyncAction",
+    "messageChannelId",
+    "createdAt",
+    "updatedAt"
+   ],
+   "inputFields": []
+  },
+  "MessageSuppression": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "createdAt",
+    "emailAddress",
+    "reason",
+    "source",
+    "unsubscribeTopicId"
+   ],
+   "inputFields": []
+  },
+  "MessageSuppressionList": {
+   "kind": "OBJECT",
+   "fields": [
+    "records",
+    "totalCount"
+   ],
+   "inputFields": []
+  },
+  "MetadataTranslation": {
+   "kind": "OBJECT",
+   "fields": [
+    "metadataName",
+    "recordId",
+    "objectMetadataId",
+    "property",
+    "locale",
+    "sourceValue",
+    "canonicalValue",
+    "value",
+    "provenance"
+   ],
+   "inputFields": []
+  },
+  "MetadataTranslationOverrideInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "locale",
+    "property",
+    "value"
+   ]
+  },
+  "MetadataTranslationsInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "objectMetadataId",
+    "fieldMetadataId",
+    "locale"
+   ]
+  },
+  "MinimalMetadata": {
+   "kind": "OBJECT",
+   "fields": [
+    "objectMetadataItems",
+    "views",
+    "collectionHashes"
+   ],
+   "inputFields": []
+  },
+  "MinimalObjectMetadata": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "nameSingular",
+    "namePlural",
+    "labelSingular",
+    "labelPlural",
+    "icon",
+    "color",
+    "isActive",
+    "isSystem",
+    "isRemote"
+   ],
+   "inputFields": []
+  },
+  "MinimalView": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "type",
+    "key",
+    "objectMetadataId"
+   ],
+   "inputFields": []
+  },
+  "Mutation": {
+   "kind": "OBJECT",
+   "fields": [
+    "addQueryToEventStream",
+    "removeQueryFromEventStream",
+    "createPageLayoutWidget",
+    "updatePageLayoutWidget",
+    "destroyPageLayoutWidget",
+    "createPageLayoutTab",
+    "updatePageLayoutTab",
+    "destroyPageLayoutTab",
+    "createPageLayout",
+    "updatePageLayout",
+    "destroyPageLayout",
+    "updatePageLayoutWithTabsAndWidgets",
+    "resetPageLayoutToDefault",
+    "resetPageLayoutWidgetToDefault",
+    "resetPageLayoutTabToDefault",
+    "createView",
+    "updateView",
+    "deleteView",
+    "destroyView",
+    "upsertViewWidget",
+    "updateViewField",
+    "createViewField",
+    "createManyViewFields",
+    "deleteViewField",
+    "destroyViewField",
+    "updateViewFieldGroup",
+    "createViewFieldGroup",
+    "createManyViewFieldGroups",
+    "deleteViewFieldGroup",
+    "destroyViewFieldGroup",
+    "upsertFieldsWidget",
+    "setRecordPrivate",
+    "setRecordShare",
+    "removeRecordShare",
+    "createApiKey",
+    "updateApiKey",
+    "revokeApiKey",
+    "assignRoleToApiKey",
+    "revokeApplicationAuthorization",
+    "revokeWorkspaceApplicationAuthorization",
+    "revokeUserSession",
+    "revokeAllOtherUserSessions",
+    "refreshEnterpriseValidityToken",
+    "releaseEnterpriseServerBinding",
+    "setEnterpriseKey",
+    "setBillingPartnerCode",
+    "checkoutSession",
+    "createSubscriptionPaymentIntent",
+    "createBillingPaymentMethodSetupIntent",
+    "switchSubscriptionInterval",
+    "switchBillingPlan",
+    "cancelSwitchBillingPlan",
+    "cancelSwitchBillingInterval",
+    "setResourceCreditSubscriptionPrice",
+    "updateUserCreditsFallback",
+    "endSubscriptionTrialPeriod",
+    "cancelSwitchResourceCreditPrice",
+    "createUsageLimit",
+    "updateUsageLimit",
+    "deleteUsageLimit",
+    "createViewFilterGroup",
+    "updateViewFilterGroup",
+    "deleteViewFilterGroup",
+    "destroyViewFilterGroup",
+    "createViewFilter",
+    "updateViewFilter",
+    "deleteViewFilter",
+    "destroyViewFilter",
+    "createFileUpload",
+    "completeFileUpload",
+    "uploadWorkspaceLogo",
+    "uploadWorkspaceMemberProfilePicture",
+    "completeWorkspaceLogoUpload",
+    "completeWorkspaceMemberProfilePictureUpload",
+    "skipSyncEmailOnboardingStep",
+    "completeBookCallOnboardingStep",
+    "goBackToPreviousOnboardingStep",
+    "connectApplicationWithApiKey",
+    "deleteWorkspaceInvitation",
+    "resendWorkspaceInvitation",
+    "sendInvitations",
+    "updateGettingStarted",
+    "syncMarketplaceCatalog",
+    "createApplicationRegistration",
+    "updateApplicationRegistration",
+    "deleteApplicationRegistration",
+    "rotateApplicationRegistrationClientSecret",
+    "updateApplicationRegistrationVariable",
+    "completeAppTarballUpload",
+    "uploadAppTarball",
+    "claimApplicationRegistrationOwnership",
+    "transferApplicationRegistrationOwnership",
+    "deleteConnectedAccount",
+    "disconnectConnectedAccount",
+    "createApprovedAccessDomain",
+    "deleteApprovedAccessDomain",
+    "validateApprovedAccessDomain",
+    "generateFrontComponentApplicationTokenPair",
+    "createFrontComponent",
+    "updateFrontComponent",
+    "deleteFrontComponent",
+    "updateOneApplicationVariable",
+    "updateMyUserApplicationVariable",
+    "createManyNavigationMenuItems",
+    "createNavigationMenuItem",
+    "updateManyNavigationMenuItems",
+    "updateNavigationMenuItem",
+    "deleteManyNavigationMenuItems",
+    "deleteNavigationMenuItem",
+    "createOneAgent",
+    "updateOneAgent",
+    "deleteOneAgent",
+    "runAgent",
+    "generate",
+    "stopGenerate",
+    "sendMessageCampaign",
+    "cancelMessageCampaign",
+    "sendMessageCampaignTest",
+    "duplicateMessageList",
+    "triggerAddPeopleToMessageListJob",
+    "createMessageSuppression",
+    "deleteMessageSuppression",
+    "createUnsubscribeTopic",
+    "updateUnsubscribeTopic",
+    "deleteUnsubscribeTopic",
+    "updateMessageChannel",
+    "createEmailGroupChannel",
+    "updateEmailGroupChannel",
+    "deleteEmailGroupChannel",
+    "createAppMessageChannel",
+    "updateAppMessageChannel",
+    "deleteAppMessageChannel",
+    "syncAppMessageFolders",
+    "ingestAppMessages",
+    "markAppChannelThreadAsRead",
+    "sendAppChannelMessage",
+    "uploadFilesFieldFileByUniversalIdentifier",
+    "createEmailingDomain",
+    "deleteEmailingDomain",
+    "verifyEmailingDomain",
+    "createValidationRule",
+    "updateValidationRule",
+    "deleteValidationRule",
+    "createOneField",
+    "updateOneField",
+    "deleteOneField",
+    "createViewGroup",
+    "createManyViewGroups",
+    "updateViewGroup",
+    "updateManyViewGroups",
+    "deleteViewGroup",
+    "destroyViewGroup",
+    "createOneObject",
+    "deleteOneObject",
+    "updateOneObject",
+    "updateManyObjects",
+    "createOneIndex",
+    "deleteOneIndex",
+    "updateWorkspaceMemberRole",
+    "createOneRole",
+    "updateOneRole",
+    "deleteOneRole",
+    "upsertObjectPermissions",
+    "upsertPermissionFlags",
+    "upsertFieldPermissions",
+    "upsertRowLevelPermissionRules",
+    "assignRoleToAgent",
+    "removeRoleFromAgent",
+    "createWebhook",
+    "updateWebhook",
+    "deleteWebhook",
+    "createViewSort",
+    "updateViewSort",
+    "deleteViewSort",
+    "destroyViewSort",
+    "createSkill",
+    "updateSkill",
+    "deleteSkill",
+    "activateSkill",
+    "deactivateSkill",
+    "deleteOneLogicFunction",
+    "createOneLogicFunction",
+    "executeOneLogicFunction",
+    "updateOneLogicFunction",
+    "createCommandMenuItem",
+    "updateCommandMenuItem",
+    "resetCommandMenuItem",
+    "deleteCommandMenuItem",
+    "updateMessageFolder",
+    "updateMessageFolders",
+    "updateCalendarChannel",
+    "createMcpServer",
+    "updateMcpServer",
+    "syncMcpServerTools",
+    "deleteMcpServer",
+    "runMyApplicationHealthCheck",
+    "runApplicationHealthCheck",
+    "setAppKeyValue",
+    "deleteAppKeyValue",
+    "enqueueJob",
+    "enqueueJobs",
+    "reportAppConnectionAuthFailure",
+    "openDirectMessage",
+    "createChatThread",
+    "sendChatMessage",
+    "retryChatMessage",
+    "stopAgentChatStream",
+    "deleteQueuedChatMessage",
+    "createAgentChatChannel",
+    "updateAgentChatChannel",
+    "deleteAgentChatChannel",
+    "moveAgentChatThreadToChannel",
+    "markAgentChatThreadAsDoneInChannel",
+    "snoozeAgentChatThreadInChannel",
+    "reopenAgentChatThreadInChannel",
+    "updateAgentChatThreadInboxState",
+    "assignAgentChatThread",
+    "addAgentChatMessageReaction",
+    "removeAgentChatMessageReaction",
+    "startWorkspaceSetupChat",
+    "sendInboxMessage",
+    "archiveInboxThread",
+    "attachRecordToInboxThread",
+    "detachRecordFromInboxThread",
+    "upsertWebPushSubscription",
+    "updateFocusedTab",
+    "updateInboxNotificationSettings",
+    "createRelatedRecordPath",
+    "deleteRelatedRecordPath",
+    "updateTimelineActivityType",
+    "resetTimelineActivityType",
+    "getAuthorizationUrlForSSO",
+    "getLoginTokenFromCredentials",
+    "signIn",
+    "verifyEmailAndGetLoginToken",
+    "verifyEmailAndGetWorkspaceAgnosticToken",
+    "getAuthTokensFromOTP",
+    "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
+    "signUp",
+    "signUpInWorkspace",
+    "signUpInNewWorkspace",
+    "uploadNewWorkspaceLogo",
+    "createNewWorkspaceLogoUpload",
+    "completeNewWorkspaceLogoUpload",
+    "generateTransientToken",
+    "getAuthTokensFromLoginToken",
+    "getAuthTokensFromSSOExchangeToken",
+    "authorizeApp",
+    "renewToken",
+    "signOut",
+    "generateApiKeyToken",
+    "generatePlaygroundToken",
+    "emailPasswordResetLink",
+    "updatePasswordViaResetToken",
+    "initiateOTPProvisioning",
+    "initiateOTPProvisioningForAuthenticatedUser",
+    "deleteTwoFactorAuthenticationMethod",
+    "verifyTwoFactorAuthenticationMethodForAuthenticatedUser",
+    "generateTwoFactorAuthenticationBackupCodes",
+    "generateTwoFactorAuthenticationRecoveryCode",
+    "revokeTwoFactorAuthenticationRecoveryCode",
+    "deleteUser",
+    "deleteUserFromWorkspace",
+    "updateWorkspaceMemberSettings",
+    "updateUserEmail",
+    "resendEmailVerificationToken",
+    "activateWorkspace",
+    "updateWorkspace",
+    "updateWorkspaceAllowedEmbeddingOrigins",
+    "updateWorkspaceIframeMediaPermissions",
+    "deleteCurrentWorkspace",
+    "checkCustomDomainValidRecords",
+    "resetAiChatAssistantProfile",
+    "enrichWorkspaceCompany",
+    "triggerUpgradeApplication",
+    "grantApplicationCapabilities",
+    "approveApplicationIframeMediaPermissions",
+    "installMarketplaceApp",
+    "installApplication",
+    "triggerInstallApplication",
+    "triggerUninstallApplication",
+    "triggerInstallApplicationJob",
+    "triggerUninstallApplicationJob",
+    "updateApplication",
+    "uninstallApplication",
+    "createOIDCIdentityProvider",
+    "createSAMLIdentityProvider",
+    "deleteSSOIdentityProvider",
+    "editSSOIdentityProvider",
+    "createObjectEvent",
+    "trackAnalytics",
+    "impersonate",
+    "stopImpersonation",
+    "saveImapSmtpCaldavAccount",
+    "updateLabPublicFeatureFlag",
+    "prepareGettingStartedWorkflow",
+    "createPublicDomain",
+    "deletePublicDomain",
+    "checkPublicDomainValidRecords",
+    "createDevelopmentApplication",
+    "syncApplication",
+    "uploadApplicationFile",
+    "createApplicationFileUploads",
+    "completeApplicationFileUploads",
+    "renewApplicationToken",
+    "sendEmail",
+    "duplicateDashboard",
+    "createCalendarEvent",
+    "startChannelSync"
+   ],
+   "inputFields": []
+  },
+  "NavigationMenuItem": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "userWorkspaceId",
+    "targetRecordId",
+    "targetObjectMetadataId",
+    "viewId",
+    "type",
+    "name",
+    "link",
+    "nativePageKey",
+    "builtInSectionKey",
+    "icon",
+    "color",
+    "parentId",
+    "folderId",
+    "pageLayoutId",
+    "agentChatChannelId",
+    "workflowId",
+    "agentId",
+    "position",
+    "applicationId",
+    "isActive",
+    "createdAt",
+    "updatedAt",
+    "targetRecordIdentifier"
+   ],
+   "inputFields": []
+  },
+  "Object": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "universalIdentifier",
+    "nameSingular",
+    "namePlural",
+    "labelSingular",
+    "labelPlural",
+    "description",
+    "icon",
+    "shortcut",
+    "color",
+    "isRemote",
+    "isActive",
+    "isSystem",
+    "isAuditLogged",
+    "isUIEditable",
+    "isUICreatable",
+    "isUIReadOnly",
+    "isSearchable",
+    "openRecordIn",
+    "disabledObjectPermissionActions",
+    "applicationId",
+    "createdAt",
+    "updatedAt",
+    "labelIdentifierFieldMetadataId",
+    "imageIdentifierFieldMetadataId",
+    "isLabelSyncedWithName",
+    "duplicateCriteria",
+    "fields",
+    "indexMetadatas",
+    "fieldsList",
+    "indexMetadataList",
+    "searchFieldMetadataList"
+   ],
+   "inputFields": []
+  },
+  "ObjectConnection": {
+   "kind": "OBJECT",
+   "fields": [
+    "pageInfo",
+    "edges"
+   ],
+   "inputFields": []
+  },
+  "ObjectEdge": {
+   "kind": "OBJECT",
+   "fields": [
+    "node",
+    "cursor"
+   ],
+   "inputFields": []
+  },
+  "ObjectFieldsConnection": {
+   "kind": "OBJECT",
+   "fields": [
+    "pageInfo",
+    "edges"
+   ],
+   "inputFields": []
+  },
+  "ObjectFilter": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "and",
+    "or",
+    "id",
+    "universalIdentifier",
+    "isActive",
+    "isRemote",
+    "isSearchable",
+    "isSystem",
+    "isUICreatable",
+    "isUIEditable",
+    "isUIReadOnly"
+   ]
+  },
+  "ObjectIndexMetadatasConnection": {
+   "kind": "OBJECT",
+   "fields": [
+    "pageInfo",
+    "edges"
+   ],
+   "inputFields": []
+  },
+  "ObjectPermission": {
+   "kind": "OBJECT",
+   "fields": [
+    "objectMetadataId",
+    "canReadObjectRecords",
+    "canUpdateObjectRecords",
+    "canSoftDeleteObjectRecords",
+    "canDestroyObjectRecords",
+    "restrictedFields",
+    "unreadableFields",
+    "uneditableFields",
+    "rowLevelPermissionPredicates",
+    "rowLevelPermissionPredicateGroups"
+   ],
+   "inputFields": []
+  },
+  "ObjectPermissionInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "objectMetadataId",
+    "canReadObjectRecords",
+    "canUpdateObjectRecords",
+    "canSoftDeleteObjectRecords",
+    "canDestroyObjectRecords"
+   ]
+  },
+  "ObjectRecordCount": {
+   "kind": "OBJECT",
+   "fields": [
+    "objectNamePlural",
+    "totalCount"
+   ],
+   "inputFields": []
+  },
+  "ObjectRecordsPermissions": {
+   "kind": "OBJECT",
+   "fields": [
+    "objectMetadataId",
+    "canCreateAllRecords",
+    "canReadAllRecords",
+    "canUpdateAllRecords",
+    "canSoftDeleteAllRecords",
+    "canDestroyAllRecords",
+    "restrictedFields",
+    "unreadableFields",
+    "uneditableFields",
+    "rowLevelRecordsPermissions",
+    "canReadSomeRecords"
+   ],
+   "inputFields": []
+  },
+  "OnboardingStepNavigation": {
+   "kind": "OBJECT",
+   "fields": [
+    "onboardingStatus",
+    "previousOnboardingStatus"
+   ],
+   "inputFields": []
+  },
+  "OnboardingStepSuccess": {
+   "kind": "OBJECT",
+   "fields": [
+    "success"
+   ],
+   "inputFields": []
+  },
+  "PageInfo": {
+   "kind": "OBJECT",
+   "fields": [
+    "hasNextPage",
+    "hasPreviousPage",
+    "startCursor",
+    "endCursor"
+   ],
+   "inputFields": []
+  },
+  "PageLayout": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "name",
+    "type",
+    "objectMetadataId",
+    "tabs",
+    "defaultTabToFocusOnMobileAndSidePanelId",
+    "universalIdentifier",
+    "applicationId",
+    "isSystemSideEffect",
+    "isFirstTabPinned",
+    "createdAt",
+    "updatedAt",
+    "deletedAt"
+   ],
+   "inputFields": []
+  },
+  "PageLayoutTab": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "universalIdentifier",
+    "isSystemSideEffect",
+    "applicationId",
+    "title",
+    "position",
+    "pageLayoutId",
+    "widgets",
+    "icon",
+    "layoutMode",
+    "createdAt",
+    "updatedAt",
+    "isActive",
+    "deletedAt",
+    "isOverridden"
+   ],
+   "inputFields": []
+  },
+  "PageLayoutWidget": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "universalIdentifier",
+    "isSystemSideEffect",
+    "applicationId",
+    "pageLayoutTabId",
+    "title",
+    "type",
+    "objectMetadataId",
+    "gridPosition",
+    "position",
+    "configuration",
+    "conditionalDisplay",
+    "conditionalAvailabilityExpression",
+    "createdAt",
+    "updatedAt",
+    "isActive",
+    "deletedAt",
+    "isOverridden",
+    "applicationName",
+    "applicationGrantedIframeMediaPermissions"
+   ],
+   "inputFields": []
+  },
+  "PieChartData": {
+   "kind": "OBJECT",
+   "fields": [
+    "data",
+    "showLegend",
+    "showDataLabels",
+    "showCenterMetric",
+    "hasTooManyGroups",
+    "formattedToRawLookup"
+   ],
+   "inputFields": []
+  },
+  "PieChartDataInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "objectMetadataId",
+    "configuration"
+   ]
+  },
+  "PieChartDataItem": {
+   "kind": "OBJECT",
+   "fields": [
+    "key",
+    "value"
+   ],
+   "inputFields": []
+  },
+  "PlaceDetailsResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "street",
+    "state",
+    "postcode",
+    "city",
+    "country",
+    "location"
+   ],
+   "inputFields": []
+  },
+  "PreviewMessageCampaignAudienceInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "listId",
+    "unsubscribeTopicId"
+   ]
+  },
+  "PreviewMessageCampaignSendInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "campaignId",
+    "scheduledAt"
+   ]
+  },
+  "PreviewMessageCampaignSendOutputDTO": {
+   "kind": "OBJECT",
+   "fields": [
+    "audience",
+    "blockers"
+   ],
+   "inputFields": []
+  },
+  "PublicApplicationRegistration": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "name",
+    "logoUrl",
+    "websiteUrl",
+    "oAuthScopes",
+    "isVerified",
+    "isClaimingVerifiedClientName"
+   ],
+   "inputFields": []
+  },
+  "PublicCalendarChannel": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "handle",
+    "visibility",
+    "connectedAccountId",
+    "connectedAccount"
+   ],
+   "inputFields": []
+  },
+  "PublicConnectionParametersOutput": {
+   "kind": "OBJECT",
+   "fields": [
+    "host",
+    "port",
+    "username",
+    "connectionSecurity"
+   ],
+   "inputFields": []
+  },
+  "PublicDomain": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "domain",
+    "isValidated",
+    "applicationId",
+    "createdAt"
+   ],
+   "inputFields": []
+  },
+  "PublicImapSmtpCaldavConnectionParameters": {
+   "kind": "OBJECT",
+   "fields": [
+    "IMAP",
+    "SMTP",
+    "CALDAV"
+   ],
+   "inputFields": []
+  },
+  "PublicWorkspaceData": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "authProviders",
+    "authBypassProviders",
+    "logo",
+    "displayName",
+    "workspaceUrls"
+   ],
+   "inputFields": []
+  },
+  "PublicWorkspaceDataSummary": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "logo",
+    "displayName"
+   ],
+   "inputFields": []
+  },
+  "Query": {
+   "kind": "OBJECT",
+   "fields": [
+    "applicationSdkClientChecksums",
+    "isApplicationStopped",
+    "getPageLayoutWidgets",
+    "getPageLayoutWidget",
+    "getPageLayoutTabs",
+    "getPageLayoutTab",
+    "getPageLayouts",
+    "getPageLayout",
+    "getViews",
+    "getView",
+    "getViewFields",
+    "getViewField",
+    "getViewFieldGroups",
+    "getViewFieldGroup",
+    "recordSharing",
+    "apiKeys",
+    "getApiKeyRoles",
+    "apiKey",
+    "currentUserApplicationAuthorizations",
+    "workspaceApplicationAuthorizations",
+    "workspaceApplicationConnectedMemberCounts",
+    "currentUserSessions",
+    "enterprisePortalSession",
+    "enterpriseCheckoutSession",
+    "enterpriseSubscriptionStatus",
+    "getUsageAnalytics",
+    "billingPortalSession",
+    "billingPartnerCode",
+    "billingPlans",
+    "listPlans",
+    "getResourceCreditUsage",
+    "usageLimits",
+    "usageQuotasWithConsumption",
+    "usageQuotaDefinitions",
+    "usageQuotaScopeConsumption",
+    "getViewFilterGroups",
+    "getViewFilterGroup",
+    "getViewFilters",
+    "getViewFilter",
+    "getInviteSuggestions",
+    "applicationConnectionProviders",
+    "findWorkspaceInvitations",
+    "gettingStartedProgress",
+    "findManyMarketplaceApps",
+    "findMarketplaceAppDetail",
+    "publicMarketplaceApps",
+    "publicMarketplaceAppDetail",
+    "findApplicationRegistrationByUniversalIdentifier",
+    "findManyApplicationRegistrations",
+    "findOneApplicationRegistration",
+    "findApplicationRegistrationStats",
+    "findApplicationRegistrationVariables",
+    "applicationRegistrationTarballUrl",
+    "findClaimableApplicationRegistration",
+    "githubClaimAuthorizationUrl",
+    "myConnectedAccounts",
+    "applicationConnectedAccounts",
+    "getApprovedAccessDomains",
+    "frontComponents",
+    "frontComponent",
+    "myUserApplicationVariables",
+    "navigationMenuItems",
+    "navigationMenuItem",
+    "findManyAgents",
+    "findOneAgent",
+    "getToolIndex",
+    "getToolInputSchema",
+    "previewMessageCampaignAudience",
+    "previewMessageCampaignSend",
+    "messageSuppressions",
+    "unsubscribeTopics",
+    "myMessageChannels",
+    "appMessageChannels",
+    "appMessageFolders",
+    "getEmailingDomains",
+    "validationRules",
+    "validationRulesReadingField",
+    "fields",
+    "field",
+    "getViewGroups",
+    "getViewGroup",
+    "objects",
+    "object",
+    "objectRecordCounts",
+    "mostlyEmptyFieldMetadataIds",
+    "getRoles",
+    "getRole",
+    "accessGroupPropagationProgress",
+    "webhooks",
+    "webhook",
+    "getViewSorts",
+    "getViewSort",
+    "skills",
+    "skill",
+    "findOneLogicFunction",
+    "findManyLogicFunctions",
+    "getAvailablePackages",
+    "getLogicFunctionSourceCode",
+    "commandMenuItems",
+    "commandMenuItem",
+    "myMessageFolders",
+    "myCalendarChannels",
+    "calendarChannels",
+    "mcpServers",
+    "mcpServer",
+    "getPermissionFlags",
+    "minimalMetadata",
+    "myApplicationPreferences",
+    "appKeyValue",
+    "getJobs",
+    "appConnections",
+    "appConnection",
+    "findWorkspaceAiStats",
+    "aiChatUsage",
+    "aiChatUserCreditsUsage",
+    "chatThread",
+    "getAiSystemPromptPreview",
+    "chatMessages",
+    "chatStreamCatchupChunks",
+    "agentChatChannelThreadIds",
+    "agentChatChannelSummaries",
+    "agentChatChannels",
+    "agentChatChannelRoles",
+    "agentChatOpenThreadsSummary",
+    "agentRuns",
+    "agentRunSummaries",
+    "agentRunInsights",
+    "relatedRecordPaths",
+    "timelineActivityTypes",
+    "metadataTranslations",
+    "recordPermissions",
+    "checkUserExists",
+    "checkWorkspaceInviteHashIsValid",
+    "findWorkspaceFromInviteHash",
+    "checkWorkspaceSubdomainAvailability",
+    "getWorkspaceCreationDefaults",
+    "validatePasswordResetToken",
+    "findApplicationRegistrationByClientId",
+    "twoFactorAuthenticationBackupCodeStatus",
+    "twoFactorAuthenticationRecoveryStatus",
+    "currentUser",
+    "currentWorkspace",
+    "getPublicWorkspaceDataByDomain",
+    "getPublicWorkspaceDataById",
+    "findUpgradeApplicationJobStatus",
+    "findManyApplications",
+    "findOneApplication",
+    "findInstallApplicationJobStatus",
+    "findUninstallApplicationJobStatus",
+    "getSSOIdentityProviders",
+    "eventLogs",
+    "getConnectedImapSmtpCaldavAccount",
+    "getAutoCompleteAddress",
+    "getAddressDetails",
+    "gettingStartedWorkflowPreviews",
+    "findManyPublicDomains",
+    "exportApplication",
+    "applicationCoreGraphqlSchema",
+    "findApplicationRegistrationMonitoring",
+    "pieChartData",
+    "lineChartData",
+    "barChartData",
+    "callRecordingIdForCalendarEvent"
+   ],
+   "inputFields": []
+  },
+  "RecordExport": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "filename",
+    "progress",
+    "errorMessage",
+    "downloadPath"
+   ],
+   "inputFields": []
+  },
+  "RecordIdentifier": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "labelIdentifier",
+    "imageIdentifier"
+   ],
+   "inputFields": []
+  },
+  "RecordPermissionsDTO": {
+   "kind": "OBJECT",
+   "fields": [
+    "canRead",
+    "canUpdate",
+    "canDelete",
+    "canSoftDelete"
+   ],
+   "inputFields": []
+  },
+  "RecordPermissionsResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "objectMetadataId",
+    "recordId",
+    "permissions"
+   ],
+   "inputFields": []
+  },
+  "RecordSharePrincipalInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "workspaceMemberId",
+    "roleId"
+   ]
+  },
+  "RecordSharingDTO": {
+   "kind": "OBJECT",
+   "fields": [
+    "isShareable",
+    "isPrivate",
+    "canManageSharing",
+    "permissions",
+    "hasManagedGeneralAccess",
+    "roles",
+    "shares"
+   ],
+   "inputFields": []
+  },
+  "RecordTargetInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "objectMetadataId",
+    "recordId"
+   ]
+  },
+  "RelatedRecordPath": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "objectMetadataId",
+    "firstFieldMetadataId",
+    "secondFieldMetadataId",
+    "thirdFieldMetadataId",
+    "isInherent"
+   ],
+   "inputFields": []
+  },
+  "Relation": {
+   "kind": "OBJECT",
+   "fields": [
+    "type",
+    "sourceObjectMetadata",
+    "targetObjectMetadata",
+    "sourceFieldMetadata",
+    "targetFieldMetadata"
+   ],
+   "inputFields": []
+  },
+  "RemoveQueryFromEventStreamInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "eventStreamId",
+    "queryId"
+   ]
+  },
+  "ReportAppConnectionAuthFailureInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "reason"
+   ]
+  },
+  "ResendEmailVerificationToken": {
+   "kind": "OBJECT",
+   "fields": [
+    "success"
+   ],
+   "inputFields": []
+  },
+  "RevokeApiKeyInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id"
+   ]
+  },
+  "RichTextBody": {
+   "kind": "OBJECT",
+   "fields": [
+    "blocknote",
+    "markdown",
+    "tiptap"
+   ],
+   "inputFields": []
+  },
+  "Role": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "universalIdentifier",
+    "applicationId",
+    "label",
+    "description",
+    "icon",
+    "isEditable",
+    "canBeAssignedToUsers",
+    "canBeAssignedToAgents",
+    "canBeAssignedToApiKeys",
+    "workspaceMembers",
+    "agents",
+    "apiKeys",
+    "canUpdateAllSettings",
+    "canAccessAllTools",
+    "canAccessAllAgentChatChannels",
+    "canReadAllObjectRecords",
+    "canUpdateAllObjectRecords",
+    "canSoftDeleteAllObjectRecords",
+    "canDestroyAllObjectRecords",
+    "permissionFlags",
+    "objectPermissions",
+    "fieldPermissions",
+    "rowLevelPermissionFieldPermissions",
+    "rowLevelPermissionPredicates",
+    "rowLevelPermissionPredicateGroups",
+    "rowLevelPermissionRules"
+   ],
+   "inputFields": []
+  },
+  "RolePermissionFlag": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "roleId",
+    "flag"
+   ],
+   "inputFields": []
+  },
+  "RotateClientSecret": {
+   "kind": "OBJECT",
+   "fields": [
+    "clientSecret"
+   ],
+   "inputFields": []
+  },
+  "RowLevelPermissionPredicate": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "fieldMetadataId",
+    "relationFieldMetadataId",
+    "objectMetadataId",
+    "operand",
+    "subFieldName",
+    "workspaceMemberFieldMetadataId",
+    "workspaceMemberSubFieldName",
+    "workspaceMemberRelationFieldMetadataId",
+    "rowLevelPermissionPredicateGroupId",
+    "positionInRowLevelPermissionPredicateGroup",
+    "roleId",
+    "value",
+    "rowLevelPermissionRuleId"
+   ],
+   "inputFields": []
+  },
+  "RowLevelPermissionPredicateGroup": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "parentRowLevelPermissionPredicateGroupId",
+    "logicalOperator",
+    "positionInRowLevelPermissionPredicateGroup",
+    "canReadRecords",
+    "canUpdateRecords",
+    "canSoftDeleteRecords",
+    "canDestroyRecords",
+    "roleId",
+    "objectMetadataId",
+    "rowLevelPermissionRuleId"
+   ],
+   "inputFields": []
+  },
+  "RowLevelPermissionRule": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "objectMetadataId",
+    "canCreateRecords",
+    "canReadRecords",
+    "canUpdateRecords",
+    "canSoftDeleteRecords",
+    "canDestroyRecords"
+   ],
+   "inputFields": []
+  },
+  "RowLevelPermissionRuleInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "canReadRecords",
+    "canCreateRecords",
+    "canUpdateRecords",
+    "canSoftDeleteRecords",
+    "canDestroyRecords",
+    "predicates",
+    "predicateGroups"
+   ]
+  },
+  "RowLevelPermissionRulePredicateGroupInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "logicalOperator",
+    "position",
+    "predicates",
+    "predicateGroups"
+   ]
+  },
+  "RowLevelPermissionRulePredicateInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "fieldMetadataId",
+    "relationFieldMetadataId",
+    "operand",
+    "value",
+    "subFieldName",
+    "workspaceMemberFieldMetadataId",
+    "workspaceMemberSubFieldName",
+    "workspaceMemberRelationFieldMetadataId",
+    "position"
+   ]
+  },
+  "RowLevelRecordsPermissions": {
+   "kind": "OBJECT",
+   "fields": [
+    "ruleId",
+    "canCreateRecords",
+    "canReadRecords",
+    "canUpdateRecords",
+    "canSoftDeleteRecords",
+    "canDestroyRecords",
+    "predicates",
+    "predicateGroups",
+    "unreadableFields",
+    "uneditableFields"
+   ],
+   "inputFields": []
+  },
+  "RunAgentInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "agentUniversalIdentifier",
+    "runAsWorkspaceMemberId",
+    "input",
+    "additionalInstructions",
+    "responseFormat",
+    "thread",
+    "waitForCompletion"
+   ]
+  },
+  "RunAgentMessageAttachmentInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "fileId",
+    "filename"
+   ]
+  },
+  "RunAgentMessageInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "role",
+    "content",
+    "attachments"
+   ]
+  },
+  "RunAgentResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "threadId",
+    "runId",
+    "status",
+    "result",
+    "error",
+    "success"
+   ],
+   "inputFields": []
+  },
+  "RunAgentThreadInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "key",
+    "title"
+   ]
+  },
+  "SdkClientChecksums": {
+   "kind": "OBJECT",
+   "fields": [
+    "core",
+    "metadata"
+   ],
+   "inputFields": []
+  },
+  "SearchField": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "fieldMetadataId",
+    "tsVectorFieldMetadataId",
+    "position",
+    "createdAt",
+    "updatedAt"
+   ],
+   "inputFields": []
+  },
+  "SendAppChannelMessageAttachmentInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "name"
+   ]
+  },
+  "SendAppChannelMessageEmailInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "to",
+    "cc",
+    "bcc",
+    "subject",
+    "body",
+    "inReplyTo"
+   ]
+  },
+  "SendAppChannelMessageInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "messageChannelId",
+    "messageThreadId",
+    "text",
+    "email",
+    "idempotencyKey",
+    "attachments"
+   ]
+  },
+  "SendAppChannelMessageOutput": {
+   "kind": "OBJECT",
+   "fields": [
+    "messageId",
+    "messageThreadId"
+   ],
+   "inputFields": []
+  },
+  "SendChatMessageResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "messageId",
+    "queued",
+    "streamId",
+    "mentionedParticipantWorkspaceMemberIds",
+    "recipientParticipantWorkspaceMemberIds"
+   ],
+   "inputFields": []
+  },
+  "SendEmailAttachmentInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "name"
+   ]
+  },
+  "SendEmailInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "connectedAccountId",
+    "fromHandle",
+    "to",
+    "cc",
+    "bcc",
+    "subject",
+    "body",
+    "inReplyTo",
+    "draftMessageId",
+    "files",
+    "targetRecord"
+   ]
+  },
+  "SendEmailOutput": {
+   "kind": "OBJECT",
+   "fields": [
+    "success",
+    "error",
+    "messageThreadId"
+   ],
+   "inputFields": []
+  },
+  "SendEmailTargetRecordInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "objectNameSingular",
+    "recordId"
+   ]
+  },
+  "SendEmailViaDomainOutput": {
+   "kind": "OBJECT",
+   "fields": [
+    "messageId"
+   ],
+   "inputFields": []
+  },
+  "SendInboxMessageInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "workspaceMemberIds",
+    "threadKey",
+    "idempotencyKey",
+    "title",
+    "text",
+    "toolCall"
+   ]
+  },
+  "SendInboxMessageResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "threadId"
+   ],
+   "inputFields": []
+  },
+  "SendInvitations": {
+   "kind": "OBJECT",
+   "fields": [
+    "success",
+    "errors",
+    "result"
+   ],
+   "inputFields": []
+  },
+  "SendMessageCampaignInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "campaignId",
+    "scheduledAt"
+   ]
+  },
+  "SendMessageCampaignOutputDTO": {
+   "kind": "OBJECT",
+   "fields": [
+    "campaignId",
+    "queuedCount",
+    "audience"
+   ],
+   "inputFields": []
+  },
+  "SendMessageCampaignTestInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "toAddress",
+    "unsubscribeTopicId",
+    "subject",
+    "body",
+    "fromAddress"
+   ]
+  },
+  "SetAppKeyValueInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "key",
+    "value",
+    "scope"
+   ]
+  },
+  "SettingsMenuItem": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "frontComponentId",
+    "title",
+    "icon",
+    "position",
+    "scope",
+    "slug",
+    "universalIdentifier",
+    "applicationId",
+    "createdAt",
+    "updatedAt"
+   ],
+   "inputFields": []
+  },
+  "SetupOIDCSsoInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "name",
+    "issuer",
+    "clientID",
+    "clientSecret"
+   ]
+  },
+  "SetupSAMLSsoInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "name",
+    "issuer",
+    "id",
+    "ssoURL",
+    "certificate",
+    "fingerprint"
+   ]
+  },
+  "SetupSso": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "type",
+    "issuer",
+    "name",
+    "status"
+   ],
+   "inputFields": []
+  },
+  "SignUp": {
+   "kind": "OBJECT",
+   "fields": [
+    "loginToken",
+    "workspace"
+   ],
+   "inputFields": []
+  },
+  "SignUpInNewWorkspaceInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "displayName",
+    "subdomain",
+    "affiliatePartnerName",
+    "captchaToken"
+   ]
+  },
+  "Skill": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "name",
+    "label",
+    "icon",
+    "description",
+    "content",
+    "isSystem",
+    "isActive",
+    "applicationId",
+    "createdAt",
+    "updatedAt",
+    "isCustom"
+   ],
+   "inputFields": []
+  },
+  "StartWorkspaceSetupChatResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "outcome",
+    "thread"
+   ],
+   "inputFields": []
+  },
+  "StopGenerateInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "runId"
+   ]
+  },
+  "StopImpersonation": {
+   "kind": "OBJECT",
+   "fields": [
+    "canRestoreImpersonatorSession"
+   ],
+   "inputFields": []
+  },
+  "SubdomainAvailabilityDTO": {
+   "kind": "OBJECT",
+   "fields": [
+    "isValid",
+    "available",
+    "suggestedSubdomain",
+    "suggestedSubdomains"
+   ],
+   "inputFields": []
+  },
+  "Subscription": {
+   "kind": "OBJECT",
+   "fields": [
+    "onEventSubscription",
+    "logicFunctionLogs",
+    "onAgentChatEvent",
+    "eventLogsLive",
+    "exportRecords"
+   ],
+   "inputFields": []
+  },
+  "SyncAppMessageFoldersInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "messageChannelId",
+    "folders"
+   ]
+  },
+  "TimelineActivityType": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "universalIdentifier",
+    "name",
+    "label",
+    "emit",
+    "action",
+    "icon",
+    "frontComponentUniversalIdentifier",
+    "objectUniversalIdentifier",
+    "replacesTimelineActivityTypeUniversalIdentifier",
+    "isActive",
+    "applicationId",
+    "createdAt",
+    "updatedAt"
+   ],
+   "inputFields": []
+  },
+  "ToolIndexEntry": {
+   "kind": "OBJECT",
+   "fields": [
+    "name",
+    "label",
+    "description",
+    "category",
+    "objectName",
+    "icon",
+    "widgetName",
+    "frontComponentId",
+    "inputSchema"
+   ],
+   "inputFields": []
+  },
+  "TransientToken": {
+   "kind": "OBJECT",
+   "fields": [
+    "transientToken"
+   ],
+   "inputFields": []
+  },
+  "TriggerAddPeopleToMessageListJobInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "messageListId",
+    "personFilter"
+   ]
+  },
+  "TriggerAddPeopleToMessageListJobResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "jobId"
+   ],
+   "inputFields": []
+  },
+  "TriggerInstallApplicationInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "universalIdentifier"
+   ]
+  },
+  "TriggerInstallApplicationJobInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "universalIdentifier"
+   ]
+  },
+  "TriggerInstallApplicationJobResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "jobId"
+   ],
+   "inputFields": []
+  },
+  "TriggerInstallApplicationResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "jobId"
+   ],
+   "inputFields": []
+  },
+  "TriggerUninstallApplicationInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "universalIdentifier"
+   ]
+  },
+  "TriggerUninstallApplicationJobInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "universalIdentifier"
+   ]
+  },
+  "TriggerUninstallApplicationJobResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "jobId"
+   ],
+   "inputFields": []
+  },
+  "TriggerUninstallApplicationResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "jobId"
+   ],
+   "inputFields": []
+  },
+  "TriggerUpgradeApplicationInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "universalIdentifier",
+    "targetVersion"
+   ]
+  },
+  "TriggerUpgradeApplicationResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "jobId"
+   ],
+   "inputFields": []
+  },
+  "TwoFactorAuthenticationBackupCodeStatus": {
+   "kind": "OBJECT",
+   "fields": [
+    "remainingBackupCodeCount"
+   ],
+   "inputFields": []
+  },
+  "TwoFactorAuthenticationBackupCodes": {
+   "kind": "OBJECT",
+   "fields": [
+    "backupCodes"
+   ],
+   "inputFields": []
+  },
+  "TwoFactorAuthenticationMethodSummary": {
+   "kind": "OBJECT",
+   "fields": [
+    "twoFactorAuthenticationMethodId",
+    "status",
+    "strategy"
+   ],
+   "inputFields": []
+  },
+  "TwoFactorAuthenticationRecoveryCode": {
+   "kind": "OBJECT",
+   "fields": [
+    "recoveryCode",
+    "expiresAt"
+   ],
+   "inputFields": []
+  },
+  "TwoFactorAuthenticationRecoveryCodeRedemption": {
+   "kind": "OBJECT",
+   "fields": [
+    "tokens",
+    "provisioningUri",
+    "isTwoFactorAuthenticationReset"
+   ],
+   "inputFields": []
+  },
+  "TwoFactorAuthenticationRecoveryStatus": {
+   "kind": "OBJECT",
+   "fields": [
+    "hasVerifiedTwoFactorAuthenticationMethod",
+    "isAwaitingRecoveryEnrollment",
+    "pendingRecoveryCodeExpiresAt"
+   ],
+   "inputFields": []
+  },
+  "UUIDFilterComparison": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "is",
+    "isNot",
+    "eq",
+    "neq",
+    "gt",
+    "gte",
+    "lt",
+    "lte",
+    "like",
+    "notLike",
+    "iLike",
+    "notILike",
+    "in",
+    "notIn"
+   ]
+  },
+  "UnsubscribeTopic": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "createdAt",
+    "updatedAt",
+    "name",
+    "description",
+    "visibility"
+   ],
+   "inputFields": []
+  },
+  "UpdateAgentChatChannelInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "name",
+    "icon",
+    "color",
+    "position",
+    "roleIds"
+   ]
+  },
+  "UpdateAgentInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "name",
+    "label",
+    "icon",
+    "avatarColor",
+    "avatarShape",
+    "description",
+    "prompt",
+    "modelId",
+    "roleId",
+    "responseFormat",
+    "modelConfiguration",
+    "isActive",
+    "isPrivate",
+    "triggers"
+   ]
+  },
+  "UpdateApiKeyInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "name",
+    "expiresAt",
+    "revokedAt"
+   ]
+  },
+  "UpdateAppMessageChannelInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "displayName",
+    "visibility",
+    "isSyncEnabled",
+    "messagingProviderUniversalIdentifier"
+   ]
+  },
+  "UpdateApplicationInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "autoUpgrade"
+   ]
+  },
+  "UpdateApplicationRegistrationInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "update"
+   ]
+  },
+  "UpdateApplicationRegistrationPayload": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "name",
+    "oAuthRedirectUris",
+    "oAuthScopes"
+   ]
+  },
+  "UpdateApplicationRegistrationVariableInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "update"
+   ]
+  },
+  "UpdateApplicationRegistrationVariablePayload": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "value",
+    "resetValue",
+    "description"
+   ]
+  },
+  "UpdateCalendarChannelInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "update"
+   ]
+  },
+  "UpdateCalendarChannelInputUpdates": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "visibility",
+    "isContactAutoCreationEnabled",
+    "contactAutoCreationPolicy",
+    "excludePrivateEvents",
+    "isSyncEnabled"
+   ]
+  },
+  "UpdateCommandMenuItemInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "label",
+    "icon",
+    "shortLabel",
+    "position",
+    "isPinned",
+    "availabilityType",
+    "availabilityObjectMetadataId",
+    "availabilityCoreObjectName",
+    "engineComponentKey",
+    "hotKeys",
+    "pageLayoutId"
+   ]
+  },
+  "UpdateEmailGroupChannelInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "displayName"
+   ]
+  },
+  "UpdateFieldInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "universalIdentifier",
+    "name",
+    "label",
+    "description",
+    "icon",
+    "isActive",
+    "isSystem",
+    "isUIEditable",
+    "isUIReadOnly",
+    "isNullable",
+    "isUnique",
+    "isSearchable",
+    "isAuditLogged",
+    "defaultValue",
+    "options",
+    "settings",
+    "objectMetadataId",
+    "isLabelSyncedWithName",
+    "morphRelationsUpdatePayload",
+    "translations"
+   ]
+  },
+  "UpdateFocusedTabInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "tabId",
+    "isFocused"
+   ]
+  },
+  "UpdateFrontComponentInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "update"
+   ]
+  },
+  "UpdateFrontComponentInputUpdates": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "name",
+    "description"
+   ]
+  },
+  "UpdateGettingStartedInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "selectedStepActionKey",
+    "snoozedUntil",
+    "isHidden",
+    "completedStepActionKey",
+    "completedStepChatThreadId"
+   ]
+  },
+  "UpdateInboxNotificationSettingsInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "inboxNotificationLevel",
+    "isInboxNotificationPreviewEnabled"
+   ]
+  },
+  "UpdateLabPublicFeatureFlagInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "publicFeatureFlag",
+    "value"
+   ]
+  },
+  "UpdateLogicFunctionFromSourceInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "update"
+   ]
+  },
+  "UpdateLogicFunctionFromSourceInputUpdates": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "name",
+    "description",
+    "timeoutSeconds",
+    "sourceHandlerCode",
+    "handlerName",
+    "sourceHandlerPath",
+    "cronTriggerSettings",
+    "databaseEventTriggerSettings",
+    "httpRouteTriggerSettings",
+    "toolTriggerSettings",
+    "workflowActionTriggerSettings"
+   ]
+  },
+  "UpdateMcpServerInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "update"
+   ]
+  },
+  "UpdateMcpServerInputUpdates": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "name",
+    "label",
+    "url",
+    "connectionProviderId",
+    "isActive",
+    "signInScope"
+   ]
+  },
+  "UpdateMessageChannelInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "update"
+   ]
+  },
+  "UpdateMessageChannelInputUpdates": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "visibility",
+    "isContactAutoCreationEnabled",
+    "contactAutoCreationPolicy",
+    "messageFolderImportPolicy",
+    "isSyncEnabled",
+    "excludeNonProfessionalEmails",
+    "excludeGroupEmails"
+   ]
+  },
+  "UpdateMessageFolderInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "update"
+   ]
+  },
+  "UpdateMessageFolderInputUpdates": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "isSynced"
+   ]
+  },
+  "UpdateMessageFoldersInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "ids",
+    "update"
+   ]
+  },
+  "UpdateNavigationMenuItemInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "parentId",
+    "position",
+    "name",
+    "link",
+    "icon",
+    "color",
+    "pageLayoutId",
+    "isActive"
+   ]
+  },
+  "UpdateObjectPayload": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "labelSingular",
+    "labelPlural",
+    "nameSingular",
+    "namePlural",
+    "description",
+    "icon",
+    "shortcut",
+    "color",
+    "isActive",
+    "labelIdentifierFieldMetadataId",
+    "imageIdentifierFieldMetadataId",
+    "isLabelSyncedWithName",
+    "isSearchable",
+    "openRecordIn",
+    "translations"
+   ]
+  },
+  "UpdateOneFieldMetadataInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "update"
+   ]
+  },
+  "UpdateOneNavigationMenuItemInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "update"
+   ]
+  },
+  "UpdateOneObjectInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "update",
+    "id"
+   ]
+  },
+  "UpdatePageLayoutInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "name",
+    "type",
+    "objectMetadataId"
+   ]
+  },
+  "UpdatePageLayoutTabInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "title",
+    "position",
+    "icon",
+    "layoutMode"
+   ]
+  },
+  "UpdatePageLayoutTabWithWidgetsInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "title",
+    "position",
+    "icon",
+    "layoutMode",
+    "widgets"
+   ]
+  },
+  "UpdatePageLayoutWidgetInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "pageLayoutTabId",
+    "title",
+    "type",
+    "objectMetadataId",
+    "position",
+    "configuration",
+    "conditionalDisplay",
+    "conditionalAvailabilityExpression",
+    "isActive"
+   ]
+  },
+  "UpdatePageLayoutWidgetWithIdInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "pageLayoutTabId",
+    "title",
+    "type",
+    "objectMetadataId",
+    "position",
+    "configuration",
+    "conditionalDisplay",
+    "conditionalAvailabilityExpression"
+   ]
+  },
+  "UpdatePageLayoutWithTabsInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "name",
+    "type",
+    "objectMetadataId",
+    "isFirstTabPinned",
+    "tabs"
+   ]
+  },
+  "UpdateRoleInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "update",
+    "id"
+   ]
+  },
+  "UpdateRolePayload": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "label",
+    "description",
+    "icon",
+    "canUpdateAllSettings",
+    "canAccessAllTools",
+    "canAccessAllAgentChatChannels",
+    "canReadAllObjectRecords",
+    "canUpdateAllObjectRecords",
+    "canSoftDeleteAllObjectRecords",
+    "canDestroyAllObjectRecords",
+    "canBeAssignedToUsers",
+    "canBeAssignedToAgents",
+    "canBeAssignedToApiKeys"
+   ]
+  },
+  "UpdateSkillInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "name",
+    "label",
+    "icon",
+    "description",
+    "content",
+    "isActive"
+   ]
+  },
+  "UpdateTimelineActivityTypeInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "label",
+    "icon",
+    "isActive",
+    "translations"
+   ]
+  },
+  "UpdateUnsubscribeTopicInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "name",
+    "description",
+    "visibility"
+   ]
+  },
+  "UpdateUsageLimitInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "payload"
+   ]
+  },
+  "UpdateValidationRuleInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "update"
+   ]
+  },
+  "UpdateValidationRuleInputUpdates": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "errorFieldMetadataId",
+    "name",
+    "description",
+    "icon",
+    "expression",
+    "message",
+    "isActive"
+   ]
+  },
+  "UpdateViewFieldGroupInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "update"
+   ]
+  },
+  "UpdateViewFieldGroupInputUpdates": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "name",
+    "position",
+    "isVisible"
+   ]
+  },
+  "UpdateViewFieldInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "update"
+   ]
+  },
+  "UpdateViewFieldInputUpdates": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "isVisible",
+    "size",
+    "position",
+    "aggregateOperation",
+    "viewFieldGroupId",
+    "relationTargetFieldMetadataId"
+   ]
+  },
+  "UpdateViewFilterGroupInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "parentViewFilterGroupId",
+    "logicalOperator",
+    "positionInViewFilterGroup",
+    "viewId"
+   ]
+  },
+  "UpdateViewFilterInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "update"
+   ]
+  },
+  "UpdateViewFilterInputUpdates": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "fieldMetadataId",
+    "operand",
+    "value",
+    "viewFilterGroupId",
+    "positionInViewFilterGroup",
+    "subFieldName",
+    "relationTargetFieldMetadataId"
+   ]
+  },
+  "UpdateViewGroupInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "update"
+   ]
+  },
+  "UpdateViewGroupInputUpdates": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "fieldMetadataId",
+    "isVisible",
+    "fieldValue",
+    "position"
+   ]
+  },
+  "UpdateViewInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "name",
+    "type",
+    "icon",
+    "position",
+    "isCompact",
+    "openRecordIn",
+    "kanbanAggregateOperation",
+    "kanbanAggregateOperationFieldMetadataId",
+    "anyFieldFilterValue",
+    "calendarLayout",
+    "calendarFieldMetadataId",
+    "calendarEndFieldMetadataId",
+    "visibility",
+    "mainGroupByFieldMetadataId",
+    "shouldHideEmptyGroups",
+    "shouldDisplayGroupsAsTabs",
+    "kanbanColumnWidth",
+    "groupLoadLimit",
+    "translations"
+   ]
+  },
+  "UpdateViewSortInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "update"
+   ]
+  },
+  "UpdateViewSortInputUpdates": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "direction",
+    "subFieldName",
+    "relationTargetFieldMetadataId"
+   ]
+  },
+  "UpdateWebhookInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "update"
+   ]
+  },
+  "UpdateWebhookInputUpdates": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "targetUrl",
+    "operations",
+    "description",
+    "secret",
+    "roleId"
+   ]
+  },
+  "UpdateWorkspaceAllowedEmbeddingOriginsInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "operation",
+    "origin"
+   ]
+  },
+  "UpdateWorkspaceIframeMediaPermissionsInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "origin",
+    "microphone",
+    "camera"
+   ]
+  },
+  "UpdateWorkspaceInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "subdomain",
+    "customDomain",
+    "displayName",
+    "logo",
+    "inviteHash",
+    "isPublicInviteLinkEnabled",
+    "isCampaignClickTrackingEnabled",
+    "isCampaignOpenTrackingEnabled",
+    "workspaceDiscoverability",
+    "allowImpersonation",
+    "isGoogleAuthEnabled",
+    "isMicrosoftAuthEnabled",
+    "isPasswordAuthEnabled",
+    "isGoogleAuthBypassEnabled",
+    "isMicrosoftAuthBypassEnabled",
+    "isPasswordAuthBypassEnabled",
+    "defaultRoleId",
+    "isTwoFactorAuthenticationEnforced",
+    "trashRetentionDays",
+    "eventLogRetentionDays",
+    "aiChatModelTier",
+    "aiAgentModelTier",
+    "isAutoModelSelectionEnabled",
+    "aiModelIdByTier",
+    "aiEvaluationModelId",
+    "aiChatDirectMessageAssistantMode",
+    "aiChatInboxAssistantMode",
+    "aiChatAssistantProfile",
+    "aiAdditionalInstructions",
+    "aiDataPolicy",
+    "editableProfileFields",
+    "isInternalMessagesImportEnabled",
+    "isInternalImportEnabled"
+   ]
+  },
+  "UpdateWorkspaceMemberSettingsInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "workspaceMemberId",
+    "update"
+   ]
+  },
+  "UpsertFieldPermissionsInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "roleId",
+    "fieldPermissions"
+   ]
+  },
+  "UpsertFieldsWidgetFieldInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "viewFieldId",
+    "fieldMetadataId",
+    "isVisible",
+    "position"
+   ]
+  },
+  "UpsertFieldsWidgetGroupInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "name",
+    "position",
+    "isVisible",
+    "fields"
+   ]
+  },
+  "UpsertFieldsWidgetInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "widgetId",
+    "groups",
+    "fields"
+   ]
+  },
+  "UpsertObjectPermissionsInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "roleId",
+    "objectPermissions"
+   ]
+  },
+  "UpsertPermissionFlagsInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "roleId",
+    "permissionFlagKeys"
+   ]
+  },
+  "UpsertRowLevelPermissionRulesInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "roleId",
+    "objectMetadataId",
+    "rules"
+   ]
+  },
+  "UpsertViewWidgetInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "widgetId",
+    "view",
+    "viewFields",
+    "viewFilters",
+    "viewFilterGroups",
+    "viewSorts"
+   ]
+  },
+  "UpsertViewWidgetViewFieldInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "viewFieldId",
+    "fieldMetadataId",
+    "isVisible",
+    "position",
+    "size",
+    "aggregateOperation"
+   ]
+  },
+  "UpsertViewWidgetViewFilterGroupInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "parentViewFilterGroupId",
+    "logicalOperator",
+    "positionInViewFilterGroup"
+   ]
+  },
+  "UpsertViewWidgetViewFilterInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "fieldMetadataId",
+    "operand",
+    "value",
+    "viewFilterGroupId",
+    "positionInViewFilterGroup",
+    "subFieldName",
+    "relationTargetFieldMetadataId"
+   ]
+  },
+  "UpsertViewWidgetViewSettingsInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "type",
+    "mainGroupByFieldMetadataId",
+    "shouldHideEmptyGroups",
+    "openRecordIn",
+    "kanbanAggregateOperation",
+    "kanbanAggregateOperationFieldMetadataId",
+    "kanbanColumnWidth",
+    "calendarLayout",
+    "calendarFieldMetadataId",
+    "calendarEndFieldMetadataId"
+   ]
+  },
+  "UpsertViewWidgetViewSortInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "id",
+    "fieldMetadataId",
+    "direction"
+   ]
+  },
+  "UpsertWebPushSubscriptionInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "endpoint",
+    "browserPublicKey",
+    "browserAuthSecret",
+    "vapidPublicKey"
+   ]
+  },
+  "UsageAnalytics": {
+   "kind": "OBJECT",
+   "fields": [
+    "usageByUser",
+    "usageByOperationType",
+    "usageByApplication",
+    "usageByModel",
+    "timeSeries",
+    "periodStart",
+    "periodEnd",
+    "userDailyUsage"
+   ],
+   "inputFields": []
+  },
+  "UsageAnalyticsInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "periodStart",
+    "periodEnd",
+    "userWorkspaceId",
+    "operationTypes"
+   ]
+  },
+  "UsageLimit": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "resourceType",
+    "operationType",
+    "spenderType",
+    "spenderId",
+    "limitKind",
+    "periodCount",
+    "periodUnit",
+    "unit",
+    "limitValue",
+    "burstValue",
+    "createdAt",
+    "updatedAt"
+   ],
+   "inputFields": []
+  },
+  "UsageQuotaDefinitions": {
+   "kind": "OBJECT",
+   "fields": [
+    "definitions",
+    "isIntraWorkspaceLimitEntitled",
+    "hasAllowancePeriod"
+   ],
+   "inputFields": []
+  },
+  "UsageQuotaScopeConsumption": {
+   "kind": "OBJECT",
+   "fields": [
+    "consumedValue",
+    "periodStart",
+    "periodEnd"
+   ],
+   "inputFields": []
+  },
+  "UsageQuotaScopeInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "resourceType",
+    "operationType",
+    "spenderType",
+    "spenderId",
+    "periodUnit",
+    "unit"
+   ]
+  },
+  "UsageQuotaWithConsumption": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "resourceType",
+    "operationType",
+    "spenderType",
+    "spenderId",
+    "spenderLabel",
+    "periodUnit",
+    "unit",
+    "limitValue",
+    "isEnforced",
+    "consumedValue",
+    "remainingValue",
+    "periodStart",
+    "periodEnd"
+   ],
+   "inputFields": []
+  },
+  "User": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "firstName",
+    "lastName",
+    "email",
+    "isEmailVerified",
+    "disabled",
+    "canImpersonate",
+    "canAccessFullAdminPanel",
+    "createdAt",
+    "updatedAt",
+    "deletedAt",
+    "locale",
+    "workspaceMember",
+    "userWorkspaces",
+    "onboardingStatus",
+    "previousOnboardingStatus",
+    "currentWorkspace",
+    "currentUserWorkspace",
+    "userVars",
+    "workspaceMembers",
+    "deletedWorkspaceMembers",
+    "hasPassword",
+    "supportUserHash",
+    "isWorkspaceCreator",
+    "workspaces",
+    "availableWorkspaces"
+   ],
+   "inputFields": []
+  },
+  "UserSession": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "workspaceId",
+    "authProvider",
+    "isImpersonating",
+    "userAgent",
+    "ipAddress",
+    "country",
+    "region",
+    "city",
+    "createdAt",
+    "lastActiveAt",
+    "expiresAt",
+    "isCurrent"
+   ],
+   "inputFields": []
+  },
+  "UserWorkspace": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "user",
+    "userId",
+    "locale",
+    "inboxNotificationLevel",
+    "isInboxNotificationPreviewEnabled",
+    "createdAt",
+    "updatedAt",
+    "deletedAt",
+    "permissionFlags",
+    "objectRecordsPermissions",
+    "twoFactorAuthenticationMethodSummary",
+    "isImpersonating"
+   ],
+   "inputFields": []
+  },
+  "ValidateApprovedAccessDomainInput": {
+   "kind": "INPUT_OBJECT",
+   "fields": [],
+   "inputFields": [
+    "validationToken",
+    "approvedAccessDomainId"
+   ]
+  },
+  "ValidatePasswordResetToken": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "email",
+    "hasPassword"
+   ],
+   "inputFields": []
+  },
+  "VerifyEmailAndGetLoginToken": {
+   "kind": "OBJECT",
+   "fields": [
+    "loginToken",
+    "workspaceUrls"
+   ],
+   "inputFields": []
+  },
+  "VerifyTwoFactorAuthenticationMethod": {
+   "kind": "OBJECT",
+   "fields": [
+    "success",
+    "backupCodes"
+   ],
+   "inputFields": []
+  },
+  "View": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "universalIdentifier",
+    "applicationId",
+    "isSystemSideEffect",
+    "name",
+    "objectMetadataId",
+    "type",
+    "key",
+    "icon",
+    "position",
+    "isCompact",
+    "openRecordIn",
+    "kanbanAggregateOperation",
+    "kanbanAggregateOperationFieldMetadataId",
+    "mainGroupByFieldMetadataId",
+    "shouldHideEmptyGroups",
+    "shouldDisplayGroupsAsTabs",
+    "kanbanColumnWidth",
+    "groupLoadLimit",
+    "calendarFieldMetadataId",
+    "calendarEndFieldMetadataId",
+    "workspaceId",
+    "anyFieldFilterValue",
+    "calendarLayout",
+    "createdAt",
+    "updatedAt",
+    "deletedAt",
+    "viewFields",
+    "viewFilters",
+    "viewFilterGroups",
+    "viewSorts",
+    "viewGroups",
+    "viewFieldGroups",
+    "visibility",
+    "createdByUserWorkspaceId",
+    "isActive",
+    "isCustom"
+   ],
+   "inputFields": []
+  },
+  "ViewField": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "universalIdentifier",
+    "applicationId",
+    "isSystemSideEffect",
+    "isCanonical",
+    "fieldMetadataId",
+    "isVisible",
+    "size",
+    "position",
+    "aggregateOperation",
+    "viewId",
+    "viewFieldGroupId",
+    "relationTargetFieldMetadataId",
+    "workspaceId",
+    "createdAt",
+    "updatedAt",
+    "isActive",
+    "deletedAt",
+    "isOverridden"
+   ],
+   "inputFields": []
+  },
+  "ViewFieldGroup": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "name",
+    "position",
+    "isVisible",
+    "viewId",
+    "workspaceId",
+    "createdAt",
+    "updatedAt",
+    "isActive",
+    "deletedAt",
+    "viewFields",
+    "isOverridden"
+   ],
+   "inputFields": []
+  },
+  "ViewFilter": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "fieldMetadataId",
+    "operand",
+    "value",
+    "viewFilterGroupId",
+    "positionInViewFilterGroup",
+    "subFieldName",
+    "relationTargetFieldMetadataId",
+    "viewId",
+    "workspaceId",
+    "createdAt",
+    "updatedAt",
+    "deletedAt"
+   ],
+   "inputFields": []
+  },
+  "ViewFilterGroup": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "parentViewFilterGroupId",
+    "logicalOperator",
+    "positionInViewFilterGroup",
+    "viewId",
+    "workspaceId",
+    "createdAt",
+    "updatedAt",
+    "deletedAt"
+   ],
+   "inputFields": []
+  },
+  "ViewGroup": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "isVisible",
+    "fieldValue",
+    "position",
+    "viewId",
+    "workspaceId",
+    "createdAt",
+    "updatedAt",
+    "deletedAt"
+   ],
+   "inputFields": []
+  },
+  "ViewSort": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "fieldMetadataId",
+    "direction",
+    "subFieldName",
+    "relationTargetFieldMetadataId",
+    "viewId",
+    "workspaceId",
+    "createdAt",
+    "updatedAt",
+    "deletedAt"
+   ],
+   "inputFields": []
+  },
+  "Workspace": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "displayName",
+    "logo",
+    "logoFileId",
+    "inviteHash",
+    "deletedAt",
+    "createdAt",
+    "updatedAt",
+    "allowImpersonation",
+    "isPublicInviteLinkEnabled",
+    "isCampaignClickTrackingEnabled",
+    "isCampaignOpenTrackingEnabled",
+    "workspaceDiscoverability",
+    "trashRetentionDays",
+    "eventLogRetentionDays",
+    "workspaceMembersCount",
+    "activationStatus",
+    "views",
+    "viewFields",
+    "viewFilters",
+    "viewFilterGroups",
+    "viewGroups",
+    "viewSorts",
+    "metadataVersion",
+    "databaseSchema",
+    "subdomain",
+    "customDomain",
+    "isGoogleAuthEnabled",
+    "isGoogleAuthBypassEnabled",
+    "isTwoFactorAuthenticationEnforced",
+    "isPasswordAuthEnabled",
+    "isPasswordAuthBypassEnabled",
+    "isMicrosoftAuthEnabled",
+    "isMicrosoftAuthBypassEnabled",
+    "isCustomDomainEnabled",
+    "isInternalMessagesImportEnabled",
+    "allowedEmbeddingOrigins",
+    "iframeMediaPermissions",
+    "editableProfileFields",
+    "defaultRole",
+    "aiChatModelTier",
+    "aiAgentModelTier",
+    "isAutoModelSelectionEnabled",
+    "aiModelIdByTier",
+    "aiEvaluationModelId",
+    "aiChatDirectMessageAssistantMode",
+    "aiChatInboxAssistantMode",
+    "aiChatAssistantProfile",
+    "aiAdditionalInstructions",
+    "workspaceCustomApplication",
+    "featureFlags",
+    "isInternalImportEnabled",
+    "aiDataPolicy",
+    "billingSubscriptions",
+    "installedApplications",
+    "currentBillingSubscription",
+    "isTrialAvailable",
+    "billingCustomer",
+    "billingEntitlements",
+    "hasValidSignedEnterpriseKey",
+    "hasValidEnterpriseValidityToken",
+    "workspaceUrls",
+    "workspaceCustomApplicationId"
+   ],
+   "inputFields": []
+  },
+  "WorkspaceAiStats": {
+   "kind": "OBJECT",
+   "fields": [
+    "conversationsCount",
+    "skillsCount",
+    "toolsCount"
+   ],
+   "inputFields": []
+  },
+  "WorkspaceCompanyEnrichmentResult": {
+   "kind": "OBJECT",
+   "fields": [
+    "outcome",
+    "enrichment",
+    "personOutcome",
+    "personEnrichment",
+    "isBookCallOnboardingStepPending"
+   ],
+   "inputFields": []
+  },
+  "WorkspaceCreationDefaultsDTO": {
+   "kind": "OBJECT",
+   "fields": [
+    "displayName",
+    "subdomain"
+   ],
+   "inputFields": []
+  },
+  "WorkspaceFromInviteHash": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "displayName",
+    "logo",
+    "allowImpersonation"
+   ],
+   "inputFields": []
+  },
+  "WorkspaceInvitation": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "email",
+    "roleId",
+    "expiresAt"
+   ],
+   "inputFields": []
+  },
+  "WorkspaceInviteHashValid": {
+   "kind": "OBJECT",
+   "fields": [
+    "isValid"
+   ],
+   "inputFields": []
+  },
+  "WorkspaceMember": {
+   "kind": "OBJECT",
+   "fields": [
+    "id",
+    "name",
+    "userEmail",
+    "colorScheme",
+    "uiScale",
+    "openRecordIn",
+    "avatarUrl",
+    "locale",
+    "calendarStartDay",
+    "timeZone",
+    "dateFormat",
+    "timeFormat",
+    "roles",
+    "userId",
+    "userWorkspaceId",
+    "numberFormat"
+   ],
+   "inputFields": []
+  },
+  "WorkspaceMemberApplicationVariables": {
+   "kind": "OBJECT",
+   "fields": [
+    "userWorkspaceId",
+    "workspaceMemberId",
+    "variables"
+   ],
+   "inputFields": []
+  },
+  "WorkspaceMigration": {
+   "kind": "OBJECT",
+   "fields": [
+    "applicationUniversalIdentifier",
+    "actions"
+   ],
+   "inputFields": []
+  },
+  "WorkspaceUrls": {
+   "kind": "OBJECT",
+   "fields": [
+    "customUrl",
+    "subdomainUrl"
+   ],
+   "inputFields": []
+  },
+  "__Directive": {
+   "kind": "OBJECT",
+   "fields": [
+    "name",
+    "description",
+    "isRepeatable",
+    "locations",
+    "args",
+    "isDeprecated",
+    "deprecationReason"
+   ],
+   "inputFields": []
+  },
+  "__EnumValue": {
+   "kind": "OBJECT",
+   "fields": [
+    "name",
+    "description",
+    "isDeprecated",
+    "deprecationReason"
+   ],
+   "inputFields": []
+  },
+  "__Field": {
+   "kind": "OBJECT",
+   "fields": [
+    "name",
+    "description",
+    "args",
+    "type",
+    "isDeprecated",
+    "deprecationReason"
+   ],
+   "inputFields": []
+  },
+  "__InputValue": {
+   "kind": "OBJECT",
+   "fields": [
+    "name",
+    "description",
+    "type",
+    "defaultValue",
+    "isDeprecated",
+    "deprecationReason"
+   ],
+   "inputFields": []
+  },
+  "__Schema": {
+   "kind": "OBJECT",
+   "fields": [
+    "description",
+    "types",
+    "queryType",
+    "mutationType",
+    "subscriptionType",
+    "directives"
+   ],
+   "inputFields": []
+  },
+  "__Type": {
+   "kind": "OBJECT",
+   "fields": [
+    "kind",
+    "name",
+    "description",
+    "specifiedByURL",
+    "fields",
+    "interfaces",
+    "possibleTypes",
+    "enumValues",
+    "inputFields",
+    "ofType",
+    "isOneOf"
+   ],
+   "inputFields": []
+  }
+ }
+}

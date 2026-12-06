@@ -96,6 +96,7 @@ pub const ROOT_KINDS: &[(&str, OperationKind)] = &[
     ("navigationMenuItem", OperationKind::Query),
     ("navigationMenuItems", OperationKind::Query),
     ("object", OperationKind::Query),
+    ("objectRecordCounts", OperationKind::Query),
     ("objects", OperationKind::Query),
     ("onAgentChatEvent", OperationKind::Subscription),
     ("onEventSubscription", OperationKind::Subscription),

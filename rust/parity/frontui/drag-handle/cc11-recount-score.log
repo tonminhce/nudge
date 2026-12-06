@@ -1,0 +1,6 @@
+SIDE port origin http://127.0.0.1:3093 capturedAt 2026-12-05T17:47:05.528Z
+  objects-people       cellDrag=3 anyDragClass=3 anyHandleClass=0 sortableHandleAttr=7 draggableAttr=0 gripRoledescription=8 columnDragDropClass=3 gaterAny=0 gaterDragSelect=0 gaterDragScroll=0 recordHeaderCell=8 focusables=71 negativeTabindex=30
+  settings-profile     cellDrag=0 anyDragClass=0 anyHandleClass=0 sortableHandleAttr=0 draggableAttr=0 gripRoledescription=0 columnDragDropClass=0 gaterAny=0 gaterDragSelect=0 gaterDragScroll=0 recordHeaderCell=0 focusables=43 negativeTabindex=0
+SIDE reference origin http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001 capturedAt 2026-12-05T17:47:16.959Z
+  objects-people       cellDrag=0 anyDragClass=4 anyHandleClass=0 sortableHandleAttr=7 draggableAttr=2 gripRoledescription=8 columnDragDropClass=3 gaterAny=1 gaterDragSelect=1 gaterDragScroll=0 recordHeaderCell=0 focusables=52 negativeTabindex=3
+  settings-profile     cellDrag=0 anyDragClass=0 anyHandleClass=0 sortableHandleAttr=0 draggableAttr=11 gripRoledescription=0 columnDragDropClass=0 gaterAny=0 gaterDragSelect=0 gaterDragScroll=0 recordHeaderCell=0 focusables=1302 negativeTabindex=1

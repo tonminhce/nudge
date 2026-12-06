@@ -29,3 +29,17 @@ They live here so the next session can reproduce a batch without re-inventing th
    when the instrument re-measures it.
 5. The instrument must assert the property it cares about, never a snapshot of the tree (a hardcoded
    root count, a filter that matches no test, a threshold the machine cannot satisfy).
+6. The three row-family legs (`KS`, `MO`, `PR`) run before the build from tracked captures only, so they
+   cost no binary, port or database: each must print `<FAM>_LEG_RC` (absence means the wiring was removed,
+   not skipped), `ROW_FAMILY_REGRESSION=0` is required, an rc of 1 names a published `CLOSED` row the tree
+   now measures open and blocks the publish, and an rc of 2 warns as an environment event. `closed_to_ceiling`
+   is a lost reading, never a regression - so the region a leg may write is fixed: the offline `PR` pass writes
+   a scratch copy, because the tracked `pr-rows.json` holds the LIVE reading and only the in-window `--live`
+   pass may replace it.
+7. The ledger row-grammar stamp is gated by owner. A row inside a machine-written region whose state cell is
+   prose counts as neither open nor closed, so offenders in the row ledger abort the publish
+   (`bad_state`, `bad_cells`, `dups` all zero); offenders in `rust/UI_PARITY.md` belong to other lanes' spans
+   and are echoed as `LEDGER_GRAMMAR_PUBLISHED` without gating - a batch cannot fix them and must not be
+   starved by them. The three census regions are marked `census-<slug>-rows`, deliberately not `GENERATED`:
+   `fold.sh` splices that whole file into a `GENERATED` span, and a whole-span reader stops at the first
+   `END GENERATED`, which had silently dropped 104 rows from the published tally.

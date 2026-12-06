@@ -1,0 +1,87 @@
+BASE_RC=0
+
+running 20 tests
+....................
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 530 filtered out; finished in 0.02s
+
+BASE_FAILED=0
+BASE_RESULT=test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 530 filtered out; finished in 0.02s
+FLIP_A_LANDED=yes
+FLIP_A_RC=101
+
+running 20 tests
+................. 17/20
+record_merge::tests::an_unanswered_target_gates_as_unavailable_not_denied --- FAILED
+..
+failures:
+
+---- record_merge::tests::an_unanswered_target_gates_as_unavailable_not_denied stdout ----
+
+thread 'record_merge::tests::an_unanswered_target_gates_as_unavailable_not_denied' (58137673) panicked at crates/front-app/src/record_merge.rs:1698:9:
+assertion `left == right` failed
+  left: Denied
+ right: Unavailable
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    record_merge::tests::an_unanswered_target_gates_as_unavailable_not_denied
+
+test result: FAILED. 19 passed; 1 failed; 0 ignored; 0 measured; 530 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p nudge-front-app --bin nudge-front-app`
+FLIP_A_FAILED=2
+FLIP_A_RESULT=test result: FAILED. 19 passed; 1 failed; 0 ignored; 0 measured; 530 filtered out; finished in 0.01s
+RESTORE_A_CLEAN=yes
+RESTORE_A_RC=0
+
+running 20 tests
+....................
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 530 filtered out; finished in 0.01s
+
+RESTORE_A_FAILED=0
+RESTORE_A_RESULT=test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 530 filtered out; finished in 0.01s
+FLIP_B_LANDED=yes
+FLIP_B_RC=101
+warning: constant `MERGE_UNAVAILABLE_MESSAGE` is never used
+   --> crates/front-app/src/record_merge.rs:250:11
+    |
+250 | pub const MERGE_UNAVAILABLE_MESSAGE: &str =
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+
+running 20 tests
+................. 17/20
+record_merge::tests::an_unanswered_target_gates_as_unavailable_not_denied --- FAILED
+..
+failures:
+
+---- record_merge::tests::an_unanswered_target_gates_as_unavailable_not_denied stdout ----
+
+thread 'record_merge::tests::an_unanswered_target_gates_as_unavailable_not_denied' (58139953) panicked at crates/front-app/src/record_merge.rs:1706:9:
+Every selected record must allow both update and permanent delete to merge.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    record_merge::tests::an_unanswered_target_gates_as_unavailable_not_denied
+
+test result: FAILED. 19 passed; 1 failed; 0 ignored; 0 measured; 530 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p nudge-front-app --bin nudge-front-app`
+FLIP_B_FAILED=2
+FLIP_B_RESULT=test result: FAILED. 19 passed; 1 failed; 0 ignored; 0 measured; 530 filtered out; finished in 0.01s
+RESTORE_B_CLEAN=yes
+RESTORE_B_RC=0
+
+running 20 tests
+....................
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 530 filtered out; finished in 0.01s
+
+RESTORE_B_FAILED=0
+RESTORE_B_RESULT=test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 530 filtered out; finished in 0.01s
+PIN_RED_TOTAL=2
+TREE_CLEAN=NO
+FLIP_DONE

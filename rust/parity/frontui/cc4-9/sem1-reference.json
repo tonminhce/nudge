@@ -1,0 +1,3054 @@
+{
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "capturedAt": "2026-12-05T20:21:44.152Z",
+  "theme": "dark",
+  "pages": {
+    "/settings/communications": {
+      "body": {
+        "path": "/settings/communications",
+        "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/communications",
+        "elCount": 1662,
+        "top": [
+          "noscript|0",
+          "div|494",
+          "div._root_1q2cc_1[role=region][aria-label=Notifications]|0"
+        ],
+        "dialogs": 0,
+        "recordAria": [],
+        "headings": [
+          "H2._heading_t1hsp_1 Channels",
+          "H2._heading_t1hsp_1 Sync",
+          "H2._heading_t1hsp_1 Blocklist",
+          "H2._heading_t1hsp_1 Tracking",
+          "H2._heading_t1hsp_1 Unsubscribe"
+        ],
+        "layers": [
+          {
+            "d": "div.s1d81ouv",
+            "pos": "absolute",
+            "attrs": "class",
+            "aria": "",
+            "n": 0,
+            "z": "1",
+            "rect": {
+              "x": 1441,
+              "y": 0,
+              "w": 399,
+              "h": 900
+            },
+            "head": ""
+          }
+        ],
+        "inputs": [
+          {
+            "d": "input",
+            "attrs": "aria-hidden id style tabindex type",
+            "caret": "rgb(255, 255, 255)",
+            "color": "rgb(255, 255, 255)",
+            "type": "checkbox",
+            "size": "1x1"
+          },
+          {
+            "d": "input",
+            "attrs": "aria-hidden id style tabindex type",
+            "caret": "rgb(255, 255, 255)",
+            "color": "rgb(255, 255, 255)",
+            "type": "checkbox",
+            "size": "1x1"
+          },
+          {
+            "d": "input",
+            "attrs": "aria-hidden id style tabindex type",
+            "caret": "rgb(255, 255, 255)",
+            "color": "rgb(255, 255, 255)",
+            "type": "checkbox",
+            "size": "1x1"
+          },
+          {
+            "d": "input",
+            "attrs": "aria-hidden id style tabindex type",
+            "caret": "rgb(255, 255, 255)",
+            "color": "rgb(255, 255, 255)",
+            "type": "checkbox",
+            "size": "1x1"
+          },
+          {
+            "d": "input.scmhdsd",
+            "attrs": "class type",
+            "caret": "color(display-p3 0.922 0.922 0.922)",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "type": "file",
+            "size": "0x0"
+          }
+        ],
+        "labels": [
+          "Logs",
+          "Sync Internal Emails",
+          "Include emails where all parti",
+          "Track opens",
+          "Count opens with an invisible ",
+          "Track link clicks",
+          "Count clicks by routing campai"
+        ],
+        "documentTitle": "Twenty"
+      },
+      "named": {
+        "word": "Communication",
+        "path": "/settings/communications",
+        "count": 10,
+        "hits": [
+          {
+            "tag": "div",
+            "cls": "s1jqciu",
+            "role": null,
+            "vis": true,
+            "x": 8,
+            "y": 436,
+            "parent": "div.sj4nbwo"
+          },
+          {
+            "tag": "a",
+            "cls": "navigation-drawer-item.ssah544",
+            "role": null,
+            "vis": true,
+            "x": 8,
+            "y": 436,
+            "parent": "div.s1jqciu"
+          },
+          {
+            "tag": "div",
+            "cls": "navigation-drawer-item-label.senc9ls",
+            "role": null,
+            "vis": true,
+            "x": 37,
+            "y": 442,
+            "parent": "div.s1eultq7"
+          },
+          {
+            "tag": "div",
+            "cls": "_typography_qms7s_1._truncate_qms7s_44",
+            "role": null,
+            "vis": true,
+            "x": 37,
+            "y": 442,
+            "parent": "div.navigation-drawer-item-label.senc9ls"
+          },
+          {
+            "tag": "span",
+            "cls": "salp3gg",
+            "role": null,
+            "vis": true,
+            "x": 37,
+            "y": 442,
+            "parent": "div._typography_qms7s_1._truncate_qms7s_44"
+          },
+          {
+            "tag": "span",
+            "cls": "_content_1iwl8_36",
+            "role": null,
+            "vis": true,
+            "x": 319,
+            "y": 16,
+            "parent": "li._item_1iwl8_25"
+          },
+          {
+            "tag": "div",
+            "cls": "s1a1o676.s9pz9l0",
+            "role": null,
+            "vis": true,
+            "x": 776,
+            "y": 12,
+            "parent": "div.skbu4f7"
+          },
+          {
+            "tag": "div",
+            "cls": "ssqafm0",
+            "role": null,
+            "vis": true,
+            "x": 776,
+            "y": 12,
+            "parent": "div.s1a1o676.s9pz9l0"
+          },
+          {
+            "tag": "div",
+            "cls": "s1y5bthx",
+            "role": null,
+            "vis": true,
+            "x": 776,
+            "y": 12,
+            "parent": "div.ssqafm0"
+          },
+          {
+            "tag": "div",
+            "cls": "_typography_qms7s_1._truncate_qms7s_44",
+            "role": null,
+            "vis": true,
+            "x": 781,
+            "y": 16,
+            "parent": "div.s1y5bthx"
+          }
+        ]
+      }
+    },
+    "/settings/profile": {
+      "body": {
+        "path": "/settings/profile",
+        "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/profile",
+        "elCount": 24901,
+        "top": [
+          "noscript|0",
+          "div|23730",
+          "div._root_1q2cc_1[role=region][aria-label=Notifications]|0"
+        ],
+        "dialogs": 0,
+        "recordAria": [],
+        "headings": [
+          "H2._heading_t1hsp_1 Picture",
+          "H2._heading_t1hsp_1 Name",
+          "H2._heading_t1hsp_1 Email",
+          "H2._heading_t1hsp_1 Two Factor Authentication",
+          "H2._heading_t1hsp_1 Change Password",
+          "H2._heading_t1hsp_1 Devices",
+          "H2._heading_t1hsp_1 Danger zone"
+        ],
+        "layers": [
+          {
+            "d": "div.s1d81ouv",
+            "pos": "absolute",
+            "attrs": "class",
+            "aria": "",
+            "n": 0,
+            "z": "1",
+            "rect": {
+              "x": 1441,
+              "y": 0,
+              "w": 399,
+              "h": 900
+            },
+            "head": ""
+          }
+        ],
+        "inputs": [
+          {
+            "d": "input",
+            "attrs": "aria-hidden id style tabindex type",
+            "caret": "rgb(255, 255, 255)",
+            "color": "rgb(255, 255, 255)",
+            "type": "checkbox",
+            "size": "1x1"
+          },
+          {
+            "d": "input._fileInput_u3myi_48[aria-label=Upload]",
+            "attrs": "accept aria-describedby aria-label class disabled hidden type",
+            "caret": "rgb(170, 170, 170)",
+            "color": "rgb(170, 170, 170)",
+            "type": "file",
+            "size": "0x0"
+          },
+          {
+            "d": "input.s1hpd1gt",
+            "attrs": "autocomplete class disabled id maxlength placeholder style tabindex value",
+            "caret": "color(display-p3 0.506 0.506 0.506)",
+            "color": "color(display-p3 0.506 0.506 0.506)",
+            "type": null,
+            "size": "340x32"
+          },
+          {
+            "d": "input.s1hpd1gt",
+            "attrs": "autocomplete class disabled id maxlength placeholder style tabindex value",
+            "caret": "color(display-p3 0.506 0.506 0.506)",
+            "color": "color(display-p3 0.506 0.506 0.506)",
+            "type": null,
+            "size": "340x32"
+          },
+          {
+            "d": "input.s1hpd1gt",
+            "attrs": "autocomplete class disabled id style tabindex type value",
+            "caret": "color(display-p3 0.506 0.506 0.506)",
+            "color": "color(display-p3 0.506 0.506 0.506)",
+            "type": "email",
+            "size": "656x32"
+          },
+          {
+            "d": "input.scmhdsd",
+            "attrs": "class type",
+            "caret": "color(display-p3 0.922 0.922 0.922)",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "type": "file",
+            "size": "0x0"
+          }
+        ],
+        "labels": [
+          "Logs",
+          "First Name",
+          "Last Name"
+        ],
+        "documentTitle": "Profile - Settings"
+      },
+      "named": {
+        "word": "Communication",
+        "path": "/settings/profile",
+        "count": 5,
+        "hits": [
+          {
+            "tag": "div",
+            "cls": "s1jqciu",
+            "role": null,
+            "vis": true,
+            "x": 8,
+            "y": 436,
+            "parent": "div.sj4nbwo"
+          },
+          {
+            "tag": "a",
+            "cls": "navigation-drawer-item.ssah544",
+            "role": null,
+            "vis": true,
+            "x": 8,
+            "y": 436,
+            "parent": "div.s1jqciu"
+          },
+          {
+            "tag": "div",
+            "cls": "navigation-drawer-item-label.senc9ls",
+            "role": null,
+            "vis": true,
+            "x": 37,
+            "y": 442,
+            "parent": "div.s1eultq7"
+          },
+          {
+            "tag": "div",
+            "cls": "_typography_qms7s_1._truncate_qms7s_44",
+            "role": null,
+            "vis": true,
+            "x": 37,
+            "y": 442,
+            "parent": "div.navigation-drawer-item-label.senc9ls"
+          },
+          {
+            "tag": "span",
+            "cls": "salp3gg",
+            "role": null,
+            "vis": true,
+            "x": 37,
+            "y": 442,
+            "parent": "div._typography_qms7s_1._truncate_qms7s_44"
+          }
+        ]
+      }
+    },
+    "/home": {
+      "body": {
+        "path": "/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+        "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+        "elCount": 1567,
+        "top": [
+          "noscript|0",
+          "div|372",
+          "div._root_1q2cc_1[role=region][aria-label=Notifications]|0",
+          "div|0",
+          "div[role=status]|0",
+          "div|0",
+          "div[role=status]|0"
+        ],
+        "dialogs": 0,
+        "recordAria": [],
+        "headings": [],
+        "layers": [
+          {
+            "d": "div.s1d81ouv",
+            "pos": "absolute",
+            "attrs": "class",
+            "aria": "",
+            "n": 0,
+            "z": "1",
+            "rect": {
+              "x": 1441,
+              "y": 0,
+              "w": 399,
+              "h": 900
+            },
+            "head": ""
+          }
+        ],
+        "inputs": [
+          {
+            "d": "input",
+            "attrs": "aria-hidden id style tabindex type",
+            "caret": "rgb(255, 255, 255)",
+            "color": "rgb(255, 255, 255)",
+            "type": "checkbox",
+            "size": "1x1"
+          },
+          {
+            "d": "input",
+            "attrs": "aria-hidden id style tabindex type",
+            "caret": "rgb(255, 255, 255)",
+            "color": "rgb(255, 255, 255)",
+            "type": "checkbox",
+            "size": "1x1"
+          },
+          {
+            "d": "input.scmhdsd",
+            "attrs": "class type",
+            "caret": "color(display-p3 0.922 0.922 0.922)",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "type": "file",
+            "size": "0x0"
+          }
+        ],
+        "labels": [],
+        "documentTitle": "All Probes - Probes"
+      },
+      "named": {
+        "word": "Communication",
+        "path": "/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+        "count": 0,
+        "hits": []
+      }
+    }
+  },
+  "clicks": {
+    "name-cell": {
+      "before": {
+        "elCount": 1667,
+        "top": [
+          "noscript|0",
+          "div|474",
+          "div._root_1q2cc_1[role=region][aria-label=Notifications]|0",
+          "div|0",
+          "div[role=status]|0",
+          "div|0",
+          "div[role=status]|0"
+        ],
+        "dialogs": 0,
+        "path": "/objects/people",
+        "layers": [
+          {
+            "d": "div.s1d81ouv",
+            "pos": "absolute",
+            "attrs": "class",
+            "aria": "",
+            "n": 0,
+            "z": "1",
+            "rect": {
+              "x": 1441,
+              "y": 0,
+              "w": 399,
+              "h": 900
+            },
+            "head": ""
+          }
+        ]
+      },
+      "probe": {
+        "found": true,
+        "selector": ".record-table-cell-display",
+        "matches": 8,
+        "index": 0,
+        "self": "div.record-table-cell-display.s1efidhj",
+        "selfAttrs": "class data-testid",
+        "selfAria": "",
+        "point": {
+          "x": 366,
+          "y": 137
+        },
+        "hitSelf": "div.sx4wx53",
+        "hitChain": [
+          "div.sx4wx53",
+          "div.record-table-cell-display.s1efidhj",
+          "div.record-table-cell-content.s1w973iz",
+          "div.table-cell-0-0.record-table-column-field-0",
+          "div.slojy2m"
+        ],
+        "hitIsSameNode": false,
+        "urlBefore": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people"
+      },
+      "after": {
+        "elCount": 1732,
+        "top": [
+          "noscript|0",
+          "div|532",
+          "div._root_1q2cc_1[role=region][aria-label=Notifications]|0",
+          "div|0",
+          "div[role=status]|0",
+          "div|0",
+          "div[role=status]|0"
+        ],
+        "dialogs": 0,
+        "recordAria": [
+          "Resize side panel",
+          "Expand record",
+          "Close side panel"
+        ],
+        "path": "/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+      },
+      "urlAfter": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "newTop": [
+        "div|532"
+      ],
+      "countDelta": 65
+    },
+    "row-centre": {
+      "before": {
+        "elCount": 1667,
+        "top": [
+          "noscript|0",
+          "div|474",
+          "div._root_1q2cc_1[role=region][aria-label=Notifications]|0",
+          "div|0",
+          "div[role=status]|0",
+          "div|0",
+          "div[role=status]|0"
+        ],
+        "dialogs": 0,
+        "path": "/objects/people",
+        "layers": [
+          {
+            "d": "div.s1d81ouv",
+            "pos": "absolute",
+            "attrs": "class",
+            "aria": "",
+            "n": 0,
+            "z": "1",
+            "rect": {
+              "x": 1441,
+              "y": 0,
+              "w": 399,
+              "h": 900
+            },
+            "head": ""
+          }
+        ]
+      },
+      "probe": {
+        "found": true,
+        "selector": "[data-testid^=\"row-id-\"]",
+        "matches": 1,
+        "index": 0,
+        "self": "div.slojy2m",
+        "selfAttrs": "class data-active data-focused data-selectable-id data-testid style",
+        "selfAria": "data-focused=false",
+        "point": {
+          "x": 887,
+          "y": 138
+        },
+        "hitSelf": "div.sx4wx53",
+        "hitChain": [
+          "div.sx4wx53",
+          "div.record-table-cell-display.s1efidhj",
+          "div.record-table-cell-content.s1w973iz",
+          "div.table-cell.record-table-column-field-3",
+          "div.slojy2m"
+        ],
+        "hitIsSameNode": false,
+        "urlBefore": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people"
+      },
+      "after": {
+        "elCount": 1721,
+        "top": [
+          "noscript|0",
+          "div|480",
+          "div._root_1q2cc_1[role=region][aria-label=Notifications]|0",
+          "div|0",
+          "div[role=status]|0",
+          "div|0",
+          "div[role=status]|0",
+          "div|47"
+        ],
+        "dialogs": 0,
+        "recordAria": [],
+        "path": "/objects/people"
+      },
+      "urlAfter": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "newTop": [
+        "div|480",
+        "div|47"
+      ],
+      "countDelta": 54
+    },
+    "third-cell": {
+      "before": {
+        "elCount": 1667,
+        "top": [
+          "noscript|0",
+          "div|474",
+          "div._root_1q2cc_1[role=region][aria-label=Notifications]|0",
+          "div|0",
+          "div[role=status]|0",
+          "div|0",
+          "div[role=status]|0"
+        ],
+        "dialogs": 0,
+        "path": "/objects/people",
+        "layers": [
+          {
+            "d": "div.s1d81ouv",
+            "pos": "absolute",
+            "attrs": "class",
+            "aria": "",
+            "n": 0,
+            "z": "1",
+            "rect": {
+              "x": 1441,
+              "y": 0,
+              "w": 399,
+              "h": 900
+            },
+            "head": ""
+          }
+        ]
+      },
+      "probe": {
+        "found": true,
+        "selector": "[data-testid=\"editable-cell-display-mode\"]",
+        "matches": 8,
+        "index": 2,
+        "self": "div.record-table-cell-display.s1efidhj",
+        "selfAttrs": "class data-testid",
+        "selfAria": "",
+        "point": {
+          "x": 696,
+          "y": 137
+        },
+        "hitSelf": "div.sx4wx53",
+        "hitChain": [
+          "div.sx4wx53",
+          "div.record-table-cell-display.s1efidhj",
+          "div.record-table-cell-content.s1w973iz",
+          "div.table-cell.record-table-column-field-2",
+          "div.slojy2m"
+        ],
+        "hitIsSameNode": false,
+        "urlBefore": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people"
+      },
+      "after": {
+        "elCount": 1667,
+        "top": [
+          "noscript|0",
+          "div|474",
+          "div._root_1q2cc_1[role=region][aria-label=Notifications]|0",
+          "div|0",
+          "div[role=status]|0",
+          "div|0",
+          "div[role=status]|0"
+        ],
+        "dialogs": 0,
+        "recordAria": [],
+        "path": "/objects/people"
+      },
+      "urlAfter": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "newTop": [],
+      "countDelta": 0
+    }
+  },
+  "menu": {
+    "opened": {
+      "found": true,
+      "path": "/objects/people",
+      "levels": [
+        {
+          "depth": 1,
+          "d": "div.spyay0b",
+          "pos": "static",
+          "n": 1,
+          "rect": {
+            "x": 1049,
+            "y": 16,
+            "w": 339,
+            "h": 16
+          },
+          "ariaChildren": 1
+        },
+        {
+          "depth": 2,
+          "d": "div.sg7cuz1",
+          "pos": "relative",
+          "n": 11,
+          "rect": {
+            "x": 1041,
+            "y": 0,
+            "w": 399,
+            "h": 48
+          },
+          "ariaChildren": 3
+        },
+        {
+          "depth": 3,
+          "d": "div",
+          "pos": "static",
+          "n": 12,
+          "rect": {
+            "x": 1041,
+            "y": 0,
+            "w": 399,
+            "h": 48
+          },
+          "ariaChildren": 3
+        },
+        {
+          "depth": 4,
+          "d": "div.s1ur235h",
+          "pos": "static",
+          "n": 111,
+          "rect": {
+            "x": 1041,
+            "y": 0,
+            "w": 399,
+            "h": 900
+          },
+          "ariaChildren": 10
+        },
+        {
+          "depth": 5,
+          "d": "aside.s1kdkk32",
+          "pos": "relative",
+          "n": 113,
+          "rect": {
+            "x": 1040,
+            "y": 0,
+            "w": 400,
+            "h": 900
+          },
+          "ariaChildren": 10
+        },
+        {
+          "depth": 6,
+          "d": "div.sobflnn",
+          "pos": "static",
+          "n": 114,
+          "rect": {
+            "x": 1040,
+            "y": 0,
+            "w": 400,
+            "h": 900
+          },
+          "ariaChildren": 10
+        },
+        {
+          "depth": 7,
+          "d": "div.s1v80ks3",
+          "pos": "static",
+          "n": 460,
+          "rect": {
+            "x": 220,
+            "y": 0,
+            "w": 1220,
+            "h": 900
+          },
+          "ariaChildren": 71
+        },
+        {
+          "depth": 8,
+          "d": "div.s1yw1b4p",
+          "pos": "static",
+          "n": 461,
+          "rect": {
+            "x": 220,
+            "y": 0,
+            "w": 1220,
+            "h": 900
+          },
+          "ariaChildren": 71
+        },
+        {
+          "depth": 9,
+          "d": "div.scyij79",
+          "pos": "static",
+          "n": 574,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "ariaChildren": 85
+        },
+        {
+          "depth": 10,
+          "d": "div.sxgdxmx",
+          "pos": "relative",
+          "n": 575,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "ariaChildren": 85
+        }
+      ],
+      "roots": {
+        "parent": {
+          "root": "div.spyay0b",
+          "attrs": "class",
+          "aria": "",
+          "n": 1,
+          "rect": {
+            "x": 1049,
+            "y": 16,
+            "w": 339,
+            "h": 16
+          },
+          "roleCounts": {
+            "input": 1
+          },
+          "ariaNodes": [
+            {
+              "d": "input._input_9s89k_1._sm_9s89k_64[aria-label=Search]",
+              "a": "aria-label=Search data-focus-ring=false",
+              "t": "",
+              "vis": true
+            }
+          ]
+        },
+        "farFixed": null,
+        "portal": {
+          "root": "div",
+          "attrs": "id",
+          "aria": "",
+          "n": 577,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "roleCounts": {
+            "div": 287,
+            "div[role=button]": 29,
+            "span": 98,
+            "svg": 34,
+            "path": 84,
+            "button": 15,
+            "div[role=group]": 1,
+            "a": 3,
+            "div[role=separator]": 18,
+            "style": 1,
+            "span[role=checkbox]": 2,
+            "input": 4,
+            "aside": 1
+          },
+          "ariaNodes": [
+            {
+              "d": "div.s1jucczu[role=button]",
+              "a": "aria-expanded=false aria-haspopup=menu role=button",
+              "t": "MMy Workspace",
+              "vis": true
+            },
+            {
+              "d": "span._fallback_1bbob_107",
+              "a": "aria-hidden=true",
+              "t": "M",
+              "vis": true
+            },
+            {
+              "d": "div.sliumw4",
+              "a": "aria-hidden=false",
+              "t": "My Workspace",
+              "vis": true
+            },
+            {
+              "d": "button._button_1tycy_1._button_1qwl0_1[aria-label=Search]",
+              "a": "aria-label=Search",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "span._icon_1tycy_223",
+              "a": "aria-hidden=true",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "button._button_1tycy_1._button_1qwl0_1[aria-label=Collapse sidebar]",
+              "a": "aria-label=Collapse sidebar",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "span._icon_1tycy_223",
+              "a": "aria-hidden=true",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.s1359mz0[role=group][aria-label=Navigation modes]",
+              "a": "aria-label=Navigation modes role=group",
+              "t": "HomeSettings",
+              "vis": true
+            },
+            {
+              "d": "button.s1uu8zwp[aria-label=Home]",
+              "a": "aria-current=true aria-disabled=false aria-label=Home",
+              "t": "Home",
+              "vis": true
+            },
+            {
+              "d": "button.s1uu8zwp[aria-label=Settings]",
+              "a": "aria-disabled=false aria-label=Settings",
+              "t": "Settings",
+              "vis": true
+            },
+            {
+              "d": "a.navigation-drawer-item.ssah544",
+              "a": "aria-current=page",
+              "t": "People",
+              "vis": true
+            },
+            {
+              "d": "button._button_1tycy_1._button_1qwl0_1[aria-label=Edit navigation]",
+              "a": "aria-label=Edit navigation",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "span._icon_1tycy_223",
+              "a": "aria-hidden=true",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div._area_y24an_1[role=separator][aria-label=Resize navigation drawer]",
+              "a": "aria-keyshortcuts=Enter Space aria-label=Resize navigation drawer aria-orientation=vertical aria-valuemax=350 aria-valuemin=180 aria-valuenow=220 role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.s1cjc50x[role=button]",
+              "a": "aria-controls=view-picker-people-538996b0- aria-expanded=false aria-haspopup=true role=button",
+              "t": "All People· 1",
+              "vis": true
+            },
+            {
+              "d": "div.s1cjc50x[role=button]",
+              "a": "aria-controls=view-bar-main-filter-dropdow aria-expanded=false aria-haspopup=true role=button",
+              "t": "Filter",
+              "vis": true
+            },
+            {
+              "d": "button._button_1tycy_1._button_k3e4y_1",
+              "a": "aria-expanded=false aria-haspopup=dialog",
+              "t": "Sort",
+              "vis": true
+            },
+            {
+              "d": "div.s1cjc50x[role=button]",
+              "a": "aria-controls=object-options-dropdown-id-p aria-expanded=false aria-haspopup=true role=button",
+              "t": "Options",
+              "vis": true
+            },
+            {
+              "d": "span._root_xrjjl_1._sm_xrjjl_36[role=checkbox][aria-label=Select all rows]",
+              "a": "aria-checked=false aria-label=Select all rows role=checkbox",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "input",
+              "a": "aria-hidden=true",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=menu role=button",
+              "t": "NameContact's name",
+              "vis": true
+            },
+            {
+              "d": "span.s1ahrbok",
+              "a": "aria-describedby=_r_47_",
+              "t": "Name",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.s15hjodz[role=button]",
+              "a": "aria-describedby=dnd-kit-description-1 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+              "t": "EmailsContact's Emails",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=menu role=button",
+              "t": "EmailsContact's Emails",
+              "vis": true
+            },
+            {
+              "d": "span.s1ahrbok",
+              "a": "aria-describedby=_r_4b_",
+              "t": "Emails",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.s15hjodz[role=button]",
+              "a": "aria-describedby=dnd-kit-description-1 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+              "t": "Created byThe creator ",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=menu role=button",
+              "t": "Created byThe creator ",
+              "vis": true
+            },
+            {
+              "d": "span.s1ahrbok",
+              "a": "aria-describedby=_r_4f_",
+              "t": "Created by",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.s15hjodz[role=button]",
+              "a": "aria-describedby=dnd-kit-description-1 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+              "t": "CompanyContact's compa",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=menu role=button",
+              "t": "CompanyContact's compa",
+              "vis": true
+            },
+            {
+              "d": "span.s1ahrbok",
+              "a": "aria-describedby=_r_4j_",
+              "t": "Company",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.s15hjodz[role=button]",
+              "a": "aria-describedby=dnd-kit-description-1 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+              "t": "PhonesContact's phone ",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=menu role=button",
+              "t": "PhonesContact's phone ",
+              "vis": true
+            },
+            {
+              "d": "span.s1ahrbok",
+              "a": "aria-describedby=_r_4n_",
+              "t": "Phones",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.s15hjodz[role=button]",
+              "a": "aria-describedby=dnd-kit-description-1 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+              "t": "Creation dateCreation ",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=menu role=button",
+              "t": "Creation dateCreation ",
+              "vis": true
+            },
+            {
+              "d": "span.s1ahrbok",
+              "a": "aria-describedby=_r_4r_",
+              "t": "Creation date",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.s15hjodz[role=button]",
+              "a": "aria-describedby=dnd-kit-description-1 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+              "t": "Job TitleContact's job",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=menu role=button",
+              "t": "Job TitleContact's job",
+              "vis": true
+            },
+            {
+              "d": "span.s1ahrbok",
+              "a": "aria-describedby=_r_4v_",
+              "t": "Job Title",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.s15hjodz[role=button]",
+              "a": "aria-describedby=dnd-kit-description-1 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+              "t": "LinkedinContact's Link",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=menu role=button",
+              "t": "LinkedinContact's Link",
+              "vis": true
+            },
+            {
+              "d": "span.s1ahrbok",
+              "a": "aria-describedby=_r_53_",
+              "t": "Linkedin",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.s153snif[role=button][aria-label=Add column]",
+              "a": "aria-expanded=false aria-haspopup=dialog aria-label=Add column role=button",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.slojy2m",
+              "a": "data-focused=false",
+              "t": "BBob Diaz- 8 days ago",
+              "vis": true
+            },
+            {
+              "d": "div.s1f5mhhy[role=button]",
+              "a": "aria-describedby=dnd-kit-description-2 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "span._root_xrjjl_1._sm_xrjjl_36[role=checkbox][aria-label=Select row]",
+              "a": "aria-checked=false aria-label=Select row role=checkbox",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "input",
+              "a": "aria-hidden=true",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "span._fallback_1bbob_107",
+              "a": "aria-hidden=true",
+              "t": "B",
+              "vis": true
+            },
+            {
+              "d": "span._fallback_1bbob_107",
+              "a": "aria-hidden=true",
+              "t": "-",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=dialog role=button",
+              "t": "Calculate",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=dialog role=button",
+              "t": "Unique of Emails0",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=dialog role=button",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=dialog role=button",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=dialog role=button",
+              "t": "Empty of Phones100%",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=dialog role=button",
+              "t": "Earliest of Creation d",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=dialog role=button",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=dialog role=button",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div._area_y24an_1[role=separator][aria-label=Resize side panel]",
+              "a": "aria-keyshortcuts=Enter Space aria-label=Resize side panel aria-orientation=vertical aria-valuemax=600 aria-valuemin=320 aria-valuenow=400 role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "input._input_9s89k_1._sm_9s89k_64[aria-label=Search]",
+              "a": "aria-label=Search data-focus-ring=false",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "button._button_1tycy_1._button_1qwl0_1[aria-label=Close side panel]",
+              "a": "aria-label=Close side panel",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "span._icon_1tycy_223",
+              "a": "aria-hidden=true",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "span._fallback_1bbob_107",
+              "a": "aria-hidden=true",
+              "t": "M",
+              "vis": true
+            },
+            {
+              "d": "button._root_fylp5_2",
+              "a": "aria-disabled=false",
+              "t": "Collapse sidebar",
+              "vis": true
+            },
+            {
+              "d": "button._root_fylp5_2",
+              "a": "aria-disabled=false",
+              "t": "Copy link to page",
+              "vis": true
+            },
+            {
+              "d": "button._root_fylp5_2",
+              "a": "aria-disabled=false",
+              "t": "Change theme to dark",
+              "vis": true
+            },
+            {
+              "d": "button._root_fylp5_2",
+              "a": "aria-disabled=false",
+              "t": "Change theme to light",
+              "vis": true
+            },
+            {
+              "d": "button._root_fylp5_2",
+              "a": "aria-disabled=false",
+              "t": "Go to Probes",
+              "vis": true
+            },
+            {
+              "d": "button._root_fylp5_2",
+              "a": "aria-disabled=false",
+              "t": "Show logs",
+              "vis": true
+            }
+          ]
+        }
+      },
+      "input": {
+        "d": "input._input_9s89k_1._sm_9s89k_64[aria-label=Search]",
+        "attrs": "aria-label class data-focus-ring data-testid data-variant id placeholder value",
+        "aria": "aria-label=Search data-focus-ring=false",
+        "caret": "color(display-p3 0.922 0.922 0.922)",
+        "color": "color(display-p3 0.922 0.922 0.922)",
+        "value": "",
+        "parentId": "div.spyay0b"
+      }
+    },
+    "typed": {
+      "found": true,
+      "path": "/objects/people",
+      "levels": [
+        {
+          "depth": 1,
+          "d": "div.spyay0b",
+          "pos": "static",
+          "n": 1,
+          "rect": {
+            "x": 1049,
+            "y": 16,
+            "w": 339,
+            "h": 16
+          },
+          "ariaChildren": 1
+        },
+        {
+          "depth": 2,
+          "d": "div.sg7cuz1",
+          "pos": "relative",
+          "n": 11,
+          "rect": {
+            "x": 1041,
+            "y": 0,
+            "w": 399,
+            "h": 48
+          },
+          "ariaChildren": 3
+        },
+        {
+          "depth": 3,
+          "d": "div",
+          "pos": "static",
+          "n": 12,
+          "rect": {
+            "x": 1041,
+            "y": 0,
+            "w": 399,
+            "h": 48
+          },
+          "ariaChildren": 3
+        },
+        {
+          "depth": 4,
+          "d": "div.s1ur235h",
+          "pos": "static",
+          "n": 17,
+          "rect": {
+            "x": 1041,
+            "y": 0,
+            "w": 399,
+            "h": 900
+          },
+          "ariaChildren": 3
+        },
+        {
+          "depth": 5,
+          "d": "aside.s1kdkk32",
+          "pos": "relative",
+          "n": 19,
+          "rect": {
+            "x": 1040,
+            "y": 0,
+            "w": 400,
+            "h": 900
+          },
+          "ariaChildren": 3
+        },
+        {
+          "depth": 6,
+          "d": "div.sobflnn",
+          "pos": "static",
+          "n": 20,
+          "rect": {
+            "x": 1040,
+            "y": 0,
+            "w": 400,
+            "h": 900
+          },
+          "ariaChildren": 3
+        },
+        {
+          "depth": 7,
+          "d": "div.s1v80ks3",
+          "pos": "static",
+          "n": 366,
+          "rect": {
+            "x": 220,
+            "y": 0,
+            "w": 1220,
+            "h": 900
+          },
+          "ariaChildren": 64
+        },
+        {
+          "depth": 8,
+          "d": "div.s1yw1b4p",
+          "pos": "static",
+          "n": 367,
+          "rect": {
+            "x": 220,
+            "y": 0,
+            "w": 1220,
+            "h": 900
+          },
+          "ariaChildren": 64
+        },
+        {
+          "depth": 9,
+          "d": "div.scyij79",
+          "pos": "static",
+          "n": 480,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "ariaChildren": 78
+        },
+        {
+          "depth": 10,
+          "d": "div.sxgdxmx",
+          "pos": "relative",
+          "n": 481,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "ariaChildren": 78
+        }
+      ],
+      "roots": {
+        "parent": {
+          "root": "div.spyay0b",
+          "attrs": "class",
+          "aria": "",
+          "n": 1,
+          "rect": {
+            "x": 1049,
+            "y": 16,
+            "w": 339,
+            "h": 16
+          },
+          "roleCounts": {
+            "input": 1
+          },
+          "ariaNodes": [
+            {
+              "d": "input._input_9s89k_1._sm_9s89k_64[aria-label=Search]",
+              "a": "aria-label=Search data-focus-ring=false",
+              "t": "",
+              "vis": true
+            }
+          ]
+        },
+        "farFixed": null,
+        "portal": {
+          "root": "div",
+          "attrs": "id",
+          "aria": "",
+          "n": 483,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "roleCounts": {
+            "div": 264,
+            "div[role=button]": 29,
+            "span": 60,
+            "svg": 26,
+            "path": 65,
+            "button": 9,
+            "div[role=group]": 1,
+            "a": 3,
+            "div[role=separator]": 18,
+            "style": 1,
+            "span[role=checkbox]": 2,
+            "input": 4,
+            "aside": 1
+          },
+          "ariaNodes": [
+            {
+              "d": "div.s1jucczu[role=button]",
+              "a": "aria-expanded=false aria-haspopup=menu role=button",
+              "t": "MMy Workspace",
+              "vis": true
+            },
+            {
+              "d": "span._fallback_1bbob_107",
+              "a": "aria-hidden=true",
+              "t": "M",
+              "vis": true
+            },
+            {
+              "d": "div.sliumw4",
+              "a": "aria-hidden=false",
+              "t": "My Workspace",
+              "vis": true
+            },
+            {
+              "d": "button._button_1tycy_1._button_1qwl0_1[aria-label=Search]",
+              "a": "aria-label=Search",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "span._icon_1tycy_223",
+              "a": "aria-hidden=true",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "button._button_1tycy_1._button_1qwl0_1[aria-label=Collapse sidebar]",
+              "a": "aria-label=Collapse sidebar",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "span._icon_1tycy_223",
+              "a": "aria-hidden=true",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.s1359mz0[role=group][aria-label=Navigation modes]",
+              "a": "aria-label=Navigation modes role=group",
+              "t": "HomeSettings",
+              "vis": true
+            },
+            {
+              "d": "button.s1uu8zwp[aria-label=Home]",
+              "a": "aria-current=true aria-disabled=false aria-label=Home",
+              "t": "Home",
+              "vis": true
+            },
+            {
+              "d": "button.s1uu8zwp[aria-label=Settings]",
+              "a": "aria-disabled=false aria-label=Settings",
+              "t": "Settings",
+              "vis": true
+            },
+            {
+              "d": "a.navigation-drawer-item.ssah544",
+              "a": "aria-current=page",
+              "t": "People",
+              "vis": true
+            },
+            {
+              "d": "button._button_1tycy_1._button_1qwl0_1[aria-label=Edit navigation]",
+              "a": "aria-label=Edit navigation",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "span._icon_1tycy_223",
+              "a": "aria-hidden=true",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div._area_y24an_1[role=separator][aria-label=Resize navigation drawer]",
+              "a": "aria-keyshortcuts=Enter Space aria-label=Resize navigation drawer aria-orientation=vertical aria-valuemax=350 aria-valuemin=180 aria-valuenow=220 role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.s1cjc50x[role=button]",
+              "a": "aria-controls=view-picker-people-538996b0- aria-expanded=false aria-haspopup=true role=button",
+              "t": "All People· 1",
+              "vis": true
+            },
+            {
+              "d": "div.s1cjc50x[role=button]",
+              "a": "aria-controls=view-bar-main-filter-dropdow aria-expanded=false aria-haspopup=true role=button",
+              "t": "Filter",
+              "vis": true
+            },
+            {
+              "d": "button._button_1tycy_1._button_k3e4y_1",
+              "a": "aria-expanded=false aria-haspopup=dialog",
+              "t": "Sort",
+              "vis": true
+            },
+            {
+              "d": "div.s1cjc50x[role=button]",
+              "a": "aria-controls=object-options-dropdown-id-p aria-expanded=false aria-haspopup=true role=button",
+              "t": "Options",
+              "vis": true
+            },
+            {
+              "d": "span._root_xrjjl_1._sm_xrjjl_36[role=checkbox][aria-label=Select all rows]",
+              "a": "aria-checked=false aria-label=Select all rows role=checkbox",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "input",
+              "a": "aria-hidden=true",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=menu role=button",
+              "t": "NameContact's name",
+              "vis": true
+            },
+            {
+              "d": "span.s1ahrbok",
+              "a": "aria-describedby=_r_47_",
+              "t": "Name",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.s15hjodz[role=button]",
+              "a": "aria-describedby=dnd-kit-description-1 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+              "t": "EmailsContact's Emails",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=menu role=button",
+              "t": "EmailsContact's Emails",
+              "vis": true
+            },
+            {
+              "d": "span.s1ahrbok",
+              "a": "aria-describedby=_r_4b_",
+              "t": "Emails",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.s15hjodz[role=button]",
+              "a": "aria-describedby=dnd-kit-description-1 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+              "t": "Created byThe creator ",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=menu role=button",
+              "t": "Created byThe creator ",
+              "vis": true
+            },
+            {
+              "d": "span.s1ahrbok",
+              "a": "aria-describedby=_r_4f_",
+              "t": "Created by",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.s15hjodz[role=button]",
+              "a": "aria-describedby=dnd-kit-description-1 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+              "t": "CompanyContact's compa",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=menu role=button",
+              "t": "CompanyContact's compa",
+              "vis": true
+            },
+            {
+              "d": "span.s1ahrbok",
+              "a": "aria-describedby=_r_4j_",
+              "t": "Company",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.s15hjodz[role=button]",
+              "a": "aria-describedby=dnd-kit-description-1 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+              "t": "PhonesContact's phone ",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=menu role=button",
+              "t": "PhonesContact's phone ",
+              "vis": true
+            },
+            {
+              "d": "span.s1ahrbok",
+              "a": "aria-describedby=_r_4n_",
+              "t": "Phones",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.s15hjodz[role=button]",
+              "a": "aria-describedby=dnd-kit-description-1 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+              "t": "Creation dateCreation ",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=menu role=button",
+              "t": "Creation dateCreation ",
+              "vis": true
+            },
+            {
+              "d": "span.s1ahrbok",
+              "a": "aria-describedby=_r_4r_",
+              "t": "Creation date",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.s15hjodz[role=button]",
+              "a": "aria-describedby=dnd-kit-description-1 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+              "t": "Job TitleContact's job",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=menu role=button",
+              "t": "Job TitleContact's job",
+              "vis": true
+            },
+            {
+              "d": "span.s1ahrbok",
+              "a": "aria-describedby=_r_4v_",
+              "t": "Job Title",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.s15hjodz[role=button]",
+              "a": "aria-describedby=dnd-kit-description-1 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+              "t": "LinkedinContact's Link",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=menu role=button",
+              "t": "LinkedinContact's Link",
+              "vis": true
+            },
+            {
+              "d": "span.s1ahrbok",
+              "a": "aria-describedby=_r_53_",
+              "t": "Linkedin",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.cursor-col-resize.s16amq26[role=separator]",
+              "a": "aria-orientation=vertical role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.s153snif[role=button][aria-label=Add column]",
+              "a": "aria-expanded=false aria-haspopup=dialog aria-label=Add column role=button",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div.slojy2m",
+              "a": "data-focused=false",
+              "t": "BBob Diaz- 8 days ago",
+              "vis": true
+            },
+            {
+              "d": "div.s1f5mhhy[role=button]",
+              "a": "aria-describedby=dnd-kit-description-2 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "span._root_xrjjl_1._sm_xrjjl_36[role=checkbox][aria-label=Select row]",
+              "a": "aria-checked=false aria-label=Select row role=checkbox",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "input",
+              "a": "aria-hidden=true",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "span._fallback_1bbob_107",
+              "a": "aria-hidden=true",
+              "t": "B",
+              "vis": true
+            },
+            {
+              "d": "span._fallback_1bbob_107",
+              "a": "aria-hidden=true",
+              "t": "-",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=dialog role=button",
+              "t": "Calculate",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=dialog role=button",
+              "t": "Unique of Emails0",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=dialog role=button",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=dialog role=button",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=dialog role=button",
+              "t": "Empty of Phones100%",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=dialog role=button",
+              "t": "Earliest of Creation d",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=dialog role=button",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div[role=button]",
+              "a": "aria-expanded=false aria-haspopup=dialog role=button",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "div._area_y24an_1[role=separator][aria-label=Resize side panel]",
+              "a": "aria-keyshortcuts=Enter Space aria-label=Resize side panel aria-orientation=vertical aria-valuemax=600 aria-valuemin=320 aria-valuenow=400 role=separator",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "input._input_9s89k_1._sm_9s89k_64[aria-label=Search]",
+              "a": "aria-label=Search data-focus-ring=false",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "button._button_1tycy_1._button_1qwl0_1[aria-label=Close side panel]",
+              "a": "aria-label=Close side panel",
+              "t": "",
+              "vis": true
+            },
+            {
+              "d": "span._icon_1tycy_223",
+              "a": "aria-hidden=true",
+              "t": "",
+              "vis": true
+            }
+          ]
+        }
+      },
+      "input": {
+        "d": "input._input_9s89k_1._sm_9s89k_64[aria-label=Search]",
+        "attrs": "aria-label class data-focus-ring data-testid data-variant id placeholder value",
+        "aria": "aria-label=Search data-focus-ring=false",
+        "caret": "color(display-p3 0.922 0.922 0.922)",
+        "color": "color(display-p3 0.922 0.922 0.922)",
+        "value": "bob",
+        "parentId": "div.spyay0b"
+      }
+    }
+  },
+  "toolbar": {
+    "path": "/objects/people",
+    "rows": [
+      {
+        "tag": "button",
+        "role": null,
+        "text": "Home",
+        "cls": "s1uu8zwp",
+        "cursor": "pointer",
+        "x": 8,
+        "y": 54,
+        "aria": "aria-current=true aria-disabled=false aria-label=Home",
+        "testid": null
+      },
+      {
+        "tag": "button",
+        "role": null,
+        "text": "Settings",
+        "cls": "s1uu8zwp",
+        "cursor": "pointer",
+        "x": 79,
+        "y": 54,
+        "aria": "aria-disabled=false aria-label=Settings",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": "button",
+        "text": "All People· 1",
+        "cls": "s1cjc50x",
+        "cursor": "auto",
+        "x": 233,
+        "y": 56,
+        "aria": "aria-controls=view-picker-people-538996b0- aria-expanded=false aria-haspopup=true role=button",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "All People· 1",
+        "cls": "sx5718n",
+        "cursor": "pointer",
+        "x": 233,
+        "y": 56,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": "button",
+        "text": "Filter",
+        "cls": "s1cjc50x",
+        "cursor": "auto",
+        "x": 1270,
+        "y": 56,
+        "aria": "aria-controls=view-bar-main-filter-dropdow aria-expanded=false aria-haspopup=true role=button",
+        "testid": null
+      },
+      {
+        "tag": "button",
+        "role": null,
+        "text": "Filter",
+        "cls": "_button_1tycy_1._button_k3e4y_1",
+        "cursor": "pointer",
+        "x": 1270,
+        "y": 56,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "button",
+        "role": null,
+        "text": "Sort",
+        "cls": "_button_1tycy_1._button_k3e4y_1",
+        "cursor": "pointer",
+        "x": 1321,
+        "y": 56,
+        "aria": "aria-expanded=false aria-haspopup=dialog",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": "button",
+        "text": "Options",
+        "cls": "s1cjc50x",
+        "cursor": "auto",
+        "x": 1366,
+        "y": 56,
+        "aria": "aria-controls=object-options-dropdown-id-p aria-expanded=false aria-haspopup=true role=button",
+        "testid": null
+      },
+      {
+        "tag": "button",
+        "role": null,
+        "text": "Options",
+        "cls": "_button_1tycy_1._button_k3e4y_1",
+        "cursor": "pointer",
+        "x": 1366,
+        "y": 56,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "",
+        "cls": "s1j1cjwt",
+        "cursor": "pointer",
+        "x": 14,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "svg",
+        "role": null,
+        "text": "",
+        "cls": "tabler-icon.tabler-icon-home",
+        "cursor": "pointer",
+        "x": 14,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "Home",
+        "cls": "s5v93od",
+        "cursor": "pointer",
+        "x": 34,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "",
+        "cls": "s1j1cjwt",
+        "cursor": "pointer",
+        "x": 85,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "svg",
+        "role": null,
+        "text": "",
+        "cls": "tabler-icon.tabler-icon-settings",
+        "cursor": "pointer",
+        "x": 85,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "",
+        "cls": "s1nibxrs",
+        "cursor": "pointer",
+        "x": 237,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "svg",
+        "role": null,
+        "text": "",
+        "cls": "tabler-icon.tabler-icon-table",
+        "cursor": "pointer",
+        "x": 237,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "All People",
+        "cls": "s1eg28jl",
+        "cursor": "pointer",
+        "x": 257,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "All People",
+        "cls": "_typography_qms7s_1._truncate_qms7s_44",
+        "cursor": "pointer",
+        "x": 257,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "· 1",
+        "cls": "s1oavrdv",
+        "cursor": "pointer",
+        "x": 323,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "Filter",
+        "cls": "_content_1tycy_208",
+        "cursor": "pointer",
+        "x": 1279,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "Filter",
+        "cls": "_label_1tycy_217",
+        "cursor": "pointer",
+        "x": 1279,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "Sort",
+        "cls": "_content_1tycy_208",
+        "cursor": "pointer",
+        "x": 1330,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "Sort",
+        "cls": "_label_1tycy_217",
+        "cursor": "pointer",
+        "x": 1330,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "Options",
+        "cls": "_content_1tycy_208",
+        "cursor": "pointer",
+        "x": 1375,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "Options",
+        "cls": "_label_1tycy_217",
+        "cursor": "pointer",
+        "x": 1375,
+        "y": 60,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "svg",
+        "role": null,
+        "text": "",
+        "cls": "tabler-icon.tabler-icon-chevron-down",
+        "cursor": "pointer",
+        "x": 340,
+        "y": 61,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "path",
+        "role": null,
+        "text": "",
+        "cls": "",
+        "cursor": "pointer",
+        "x": 16,
+        "y": 62,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "path",
+        "role": null,
+        "text": "",
+        "cls": "",
+        "cursor": "pointer",
+        "x": 87,
+        "y": 62,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "path",
+        "role": null,
+        "text": "",
+        "cls": "",
+        "cursor": "pointer",
+        "x": 239,
+        "y": 62,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "path",
+        "role": null,
+        "text": "",
+        "cls": "",
+        "cursor": "pointer",
+        "x": 91,
+        "y": 66,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "path",
+        "role": null,
+        "text": "",
+        "cls": "",
+        "cursor": "pointer",
+        "x": 343,
+        "y": 66,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "path",
+        "role": null,
+        "text": "",
+        "cls": "",
+        "cursor": "pointer",
+        "x": 17,
+        "y": 68,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "path",
+        "role": null,
+        "text": "",
+        "cls": "",
+        "cursor": "pointer",
+        "x": 20,
+        "y": 68,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "header-cell.record-table-column-drag-and-drop",
+        "cursor": "pointer",
+        "x": 221,
+        "y": 88,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "header-cell.record-table-column-checkbox",
+        "cursor": "pointer",
+        "x": 233,
+        "y": 88,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "shonl4a",
+        "cursor": "pointer",
+        "x": 233,
+        "y": 88,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "NameContact's name",
+        "cls": "header-cell.record-table-column-field-0",
+        "cursor": "pointer",
+        "x": 261,
+        "y": 88,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": "button",
+        "text": "NameContact's name",
+        "cls": "",
+        "cursor": "pointer",
+        "x": 261,
+        "y": 88,
+        "aria": "aria-expanded=false aria-haspopup=menu role=button",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "NameContact's name",
+        "cls": "record-table-cell-content.spk8ud6",
+        "cursor": "pointer",
+        "x": 261,
+        "y": 88,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "EmailsContact's Emails",
+        "cls": "header-cell.record-table-column-field-1",
+        "cursor": "pointer",
+        "x": 471,
+        "y": 88,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": "button",
+        "text": "EmailsContact's Emails",
+        "cls": "s15hjodz",
+        "cursor": "grab",
+        "x": 471,
+        "y": 88,
+        "aria": "aria-describedby=dnd-kit-description-1 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": "button",
+        "text": "EmailsContact's Emails",
+        "cls": "",
+        "cursor": "grab",
+        "x": 471,
+        "y": 88,
+        "aria": "aria-expanded=false aria-haspopup=menu role=button",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "CompanyContact's company",
+        "cls": "header-cell.record-table-column-field-3",
+        "cursor": "pointer",
+        "x": 771,
+        "y": 88,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": "button",
+        "text": "CompanyContact's company",
+        "cls": "s15hjodz",
+        "cursor": "grab",
+        "x": 771,
+        "y": 88,
+        "aria": "aria-describedby=dnd-kit-description-1 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": "button",
+        "text": "CompanyContact's company",
+        "cls": "",
+        "cursor": "grab",
+        "x": 771,
+        "y": 88,
+        "aria": "aria-expanded=false aria-haspopup=menu role=button",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "PhonesContact's phone numbers",
+        "cls": "header-cell.record-table-column-field-4",
+        "cursor": "pointer",
+        "x": 921,
+        "y": 88,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": "button",
+        "text": "PhonesContact's phone numbers",
+        "cls": "s15hjodz",
+        "cursor": "grab",
+        "x": 921,
+        "y": 88,
+        "aria": "aria-describedby=dnd-kit-description-1 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": "button",
+        "text": "PhonesContact's phone numbers",
+        "cls": "",
+        "cursor": "grab",
+        "x": 921,
+        "y": 88,
+        "aria": "aria-expanded=false aria-haspopup=menu role=button",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "Creation dateCreation date",
+        "cls": "header-cell.record-table-column-field-5",
+        "cursor": "pointer",
+        "x": 1071,
+        "y": 88,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": "button",
+        "text": "Creation dateCreation date",
+        "cls": "s15hjodz",
+        "cursor": "grab",
+        "x": 1071,
+        "y": 88,
+        "aria": "aria-describedby=dnd-kit-description-1 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": "button",
+        "text": "Creation dateCreation date",
+        "cls": "",
+        "cursor": "grab",
+        "x": 1071,
+        "y": 88,
+        "aria": "aria-expanded=false aria-haspopup=menu role=button",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "Job TitleContact's job title",
+        "cls": "header-cell.record-table-column-field-6",
+        "cursor": "pointer",
+        "x": 1221,
+        "y": 88,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": "button",
+        "text": "Job TitleContact's job title",
+        "cls": "s15hjodz",
+        "cursor": "grab",
+        "x": 1221,
+        "y": 88,
+        "aria": "aria-describedby=dnd-kit-description-1 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": "button",
+        "text": "Job TitleContact's job title",
+        "cls": "",
+        "cursor": "grab",
+        "x": 1221,
+        "y": 88,
+        "aria": "aria-expanded=false aria-haspopup=menu role=button",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "LinkedinContact's Linkedin account",
+        "cls": "header-cell.record-table-column-field-7",
+        "cursor": "pointer",
+        "x": 1371,
+        "y": 88,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": "button",
+        "text": "LinkedinContact's Linkedin account",
+        "cls": "s15hjodz",
+        "cursor": "grab",
+        "x": 1371,
+        "y": 88,
+        "aria": "aria-describedby=dnd-kit-description-1 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": "button",
+        "text": "LinkedinContact's Linkedin account",
+        "cls": "",
+        "cursor": "grab",
+        "x": 1371,
+        "y": 88,
+        "aria": "aria-expanded=false aria-haspopup=menu role=button",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "header-cell.record-table-column-add-column-button",
+        "cursor": "pointer",
+        "x": 1521,
+        "y": 88,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "sd8bg2s",
+        "cursor": "pointer",
+        "x": 1521,
+        "y": 88,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": "button",
+        "text": "Add column",
+        "cls": "s153snif",
+        "cursor": "pointer",
+        "x": 1521,
+        "y": 88,
+        "aria": "aria-expanded=false aria-haspopup=dialog aria-label=Add column role=button",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": "checkbox",
+        "text": "Select all rows",
+        "cls": "_root_xrjjl_1._sm_xrjjl_36",
+        "cursor": "pointer",
+        "x": 233,
+        "y": 92,
+        "aria": "aria-checked=false aria-label=Select all rows role=checkbox",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "s1huc87v",
+        "cursor": "pointer",
+        "x": 269,
+        "y": 96,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "svg",
+        "role": null,
+        "text": "",
+        "cls": "tabler-icon.tabler-icon-user",
+        "cursor": "pointer",
+        "x": 269,
+        "y": 96,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "Name",
+        "cls": "s1ahrbok",
+        "cursor": "pointer",
+        "x": 289,
+        "y": 96,
+        "aria": "aria-describedby=_r_51_",
+        "testid": null
+      },
+      {
+        "tag": "svg",
+        "role": null,
+        "text": "",
+        "cls": "tabler-icon.tabler-icon-plus",
+        "cursor": "pointer",
+        "x": 1529,
+        "y": 96,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "path",
+        "role": null,
+        "text": "",
+        "cls": "",
+        "cursor": "pointer",
+        "x": 274,
+        "y": 98,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "path",
+        "role": null,
+        "text": "",
+        "cls": "",
+        "cursor": "pointer",
+        "x": 273,
+        "y": 106,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": "button",
+        "text": "",
+        "cls": "s1f5mhhy",
+        "cursor": "grab",
+        "x": 221,
+        "y": 121,
+        "aria": "aria-describedby=dnd-kit-description-2 aria-disabled=false aria-grabbed=false aria-pressed=false aria-roledescription=draggable role=button",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "s14u39ux",
+        "cursor": "pointer",
+        "x": 233,
+        "y": 121,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "BBob Diaz",
+        "cls": "record-table-cell-content.s1w973iz",
+        "cursor": "pointer",
+        "x": 261,
+        "y": 121,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "BBob Diaz",
+        "cls": "record-table-cell-display.s1efidhj",
+        "cursor": "pointer",
+        "x": 261,
+        "y": 121,
+        "aria": "",
+        "testid": "editable-cell-display-mode"
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "BBob Diaz",
+        "cls": "sx4wx53",
+        "cursor": "pointer",
+        "x": 269,
+        "y": 121,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "record-table-cell-content.s1w973iz",
+        "cursor": "pointer",
+        "x": 471,
+        "y": 121,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "record-table-cell-display.s1efidhj",
+        "cursor": "pointer",
+        "x": 471,
+        "y": 121,
+        "aria": "",
+        "testid": "editable-cell-display-mode"
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "sx4wx53",
+        "cursor": "pointer",
+        "x": 479,
+        "y": 121,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "record-table-cell-content.s1w973iz",
+        "cursor": "pointer",
+        "x": 771,
+        "y": 121,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "record-table-cell-display.s1efidhj",
+        "cursor": "pointer",
+        "x": 771,
+        "y": 121,
+        "aria": "",
+        "testid": "editable-cell-display-mode"
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "sx4wx53",
+        "cursor": "pointer",
+        "x": 779,
+        "y": 121,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "record-table-cell-content.s1w973iz",
+        "cursor": "pointer",
+        "x": 921,
+        "y": 121,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "record-table-cell-display.s1efidhj",
+        "cursor": "pointer",
+        "x": 921,
+        "y": 121,
+        "aria": "",
+        "testid": "editable-cell-display-mode"
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "sx4wx53",
+        "cursor": "pointer",
+        "x": 929,
+        "y": 121,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "record-table-cell-content.s1w973iz",
+        "cursor": "pointer",
+        "x": 1221,
+        "y": 121,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "record-table-cell-display.s1efidhj",
+        "cursor": "pointer",
+        "x": 1221,
+        "y": 121,
+        "aria": "",
+        "testid": "editable-cell-display-mode"
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "sx4wx53",
+        "cursor": "pointer",
+        "x": 1229,
+        "y": 121,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "record-table-cell-content.s1w973iz",
+        "cursor": "pointer",
+        "x": 1371,
+        "y": 121,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "record-table-cell-display.s1efidhj",
+        "cursor": "pointer",
+        "x": 1371,
+        "y": 121,
+        "aria": "",
+        "testid": "editable-cell-display-mode"
+      },
+      {
+        "tag": "div",
+        "role": null,
+        "text": "",
+        "cls": "sx4wx53",
+        "cursor": "pointer",
+        "x": 1379,
+        "y": 121,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": "checkbox",
+        "text": "Select row",
+        "cls": "_root_xrjjl_1._sm_xrjjl_36",
+        "cursor": "pointer",
+        "x": 233,
+        "y": 125,
+        "aria": "aria-checked=false aria-label=Select row role=checkbox",
+        "testid": null
+      },
+      {
+        "tag": "a",
+        "role": null,
+        "text": "People",
+        "cls": "navigation-drawer-item.ssah544",
+        "cursor": "pointer",
+        "x": 8,
+        "y": 126,
+        "aria": "aria-current=page",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "BBob Diaz",
+        "cls": "l1ms3w10",
+        "cursor": "pointer",
+        "x": 269,
+        "y": 127,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "a",
+        "role": null,
+        "text": "BBob Diaz",
+        "cls": "_chip_i928o_1",
+        "cursor": "pointer",
+        "x": 269,
+        "y": 127,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "Bob Diaz",
+        "cls": "_typography_qms7s_1._truncate_qms7s_44",
+        "cursor": "pointer",
+        "x": 291,
+        "y": 129,
+        "aria": "",
+        "testid": null
+      },
+      {
+        "tag": "span",
+        "role": null,
+        "text": "B",
+        "cls": "_root_1bbob_1",
+        "cursor": "pointer",
+        "x": 273,
+        "y": 130,
+        "aria": "",
+        "testid": null
+      }
+    ]
+  }
+}

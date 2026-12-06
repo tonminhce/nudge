@@ -1,0 +1,6 @@
+wrote /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/cc4-9/aria-reference.json
+inputs_before {"count":0,"placeholder":null} openedBy trusted-mouse
+opened_chain ["0:INPUT buttons=0 roles={}","1:DIV buttons=0 roles={}","2:DIV buttons=1 roles={}","3:DIV buttons=1 roles={}","4:DIV buttons=7 roles={}","5:ASIDE buttons=7 roles={}","6:DIV buttons=7 roles={}","7:DIV buttons=10 roles={\"button\":28,\"checkbox\":2,\"separator\":17}","8:DIV buttons=10 roles={\"button\":28,\"checkbox\":2,\"separator\":17}"]
+opened_documentRoles {"button":29,"group":1,"separator":18,"checkbox":2,"region":1,"status":2} ownerTotal 0
+typed_items ["BUTTON sel=null parent=button text=Filter","BUTTON sel=null parent=DIV text=Sort","BUTTON sel=null parent=button text=Options","A sel=null parent=SPAN text=BBob Diaz","BUTTON sel=null parent=DIV text="]
+typed_documentRoles {"button":29,"group":1,"separator":18,"checkbox":2,"region":1,"status":2}

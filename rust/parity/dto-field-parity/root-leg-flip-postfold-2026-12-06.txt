@@ -1,0 +1,30 @@
+# dto-field-parity-rootleg.py flip suite, lane head 1ace994b (differ byte-identical to main 6286978d), 2026-12-06
+# inputs held: ref-artifact=dto-reference-metadata-2026-12-06.json, live-artifact=dto-port-live-metadata-2026-12-06.json
+
+## A. live membership, pre-fold published cells as the expectation (the flip)
+FLIP_LIVE_RC=3
+REPLAY richRoots=409 paired=409 unpaired=0 fieldUnits=4562 nameHits=4562 chargedUnits=0
+PARSER ops=477 withResolvedName=469 registryKeys=263 liveMembership=on
+TIE_OUT_FAIL paired=409 != published dtoTypes numerator 357
+TIE_OUT_FAIL unpaired=0 != 52
+TIE_OUT_FAIL chargedUnits=0 != published dtoFields gap 760
+TIE_OUT_FAIL fieldUnits=4562 nameHits=4562 != published dtoFields numerator 3802
+TIE_OUT_OK=false
+
+## B. live membership, folded-tree cells as the expectation (the pass)
+PASS_RC=0 expect=409/409,4562/4562 recorded 08:29 on tip 06b9ba2c
+REPLAY richRoots=409 paired=409 unpaired=0 fieldUnits=4562 nameHits=4562 chargedUnits=0
+PARSER ops=477 withResolvedName=469 registryKeys=263 liveMembership=on
+TIE_OUT_OK=true
+ROW_LEG distinctTypePairs=203 dtoFieldMissing=0 dtoFieldExtra=0 dtoFieldType=0 sameNamedPairs=1443 bothResolveNamedType=114
+
+## C. source-only membership (--no-live), same expectation as A
+SOURCE_MEMBERSHIP_RC=3
+REPLAY richRoots=395 paired=395 unpaired=0 fieldUnits=4522 nameHits=4522 chargedUnits=0
+PARSER ops=477 withResolvedName=469 registryKeys=263 liveMembership=off
+TIE_OUT_FAIL richRoots=395 != published dtoTypes denominator 409
+TIE_OUT_FAIL paired=395 != published dtoTypes numerator 357
+TIE_OUT_FAIL unpaired=0 != 52
+TIE_OUT_FAIL chargedUnits=0 != published dtoFields gap 760
+TIE_OUT_FAIL fieldUnits=4522 nameHits=4522 != published dtoFields numerator 3802
+TIE_OUT_OK=false

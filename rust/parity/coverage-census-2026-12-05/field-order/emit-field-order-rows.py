@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""FO instrument: score the metadata field-ORDER tier as ledger rows, offline, from tracked captures.
+
+Why this file exists: the ledger carried CC-30 as "one mechanism, 10 names" - a count taken from the twelve
+types a single batch had happened to register. The two fresh halves this instrument reads show the same
+mechanism on **294 type/plane pairs** (190 OBJECT `fields` + 104 INPUT_OBJECT `inputFields`), and CC-30's
+stated cause ("every field list is stored as a `BTreeMap` or built with a `.sort()`") is not what the tree
+does: `selection.rs` has four `.sort*` call sites today and all four build SUGGESTION lists
+(`known_type_names`, `enum_suggestion_from`, `did_you_mean`, `union_fragment_suggestion`), none of them on a
+field-list path. `type_fields_answer` emits `fields.to_vec()` - the order the static registry array is
+WRITTEN in - so the alphabetical output is authored, not sorted at runtime. Both facts are re-measured here
+every batch: the pair counts from the captures, the sort inventory from the source.
+
+Sources read (all tracked, no server, no token, no database):
+  field-order/ref-field-order.json   480 shared names, reference `/metadata`, captured 2026-12-06 in one window
+  field-order/port-field-order.json  the same names on the port, same window, same single-root `__type(name:)` shape
+
+Each half also carries the aggregate-path reading (`__schema{types{fields}}`) and the root field counts with
+and without `includeDeprecated`, because those are the two ways this tier's numbers could silently stop
+comparing like-for-like.
+
+Exit contract (shared with KS/MO/PR, implemented in ../parity_row_contract.py): 0 = nothing moved,
+1 = a row the published ledger scores CLOSED measures open, 2 = could not judge.
+
+Usage: python3 rust/parity/coverage-census-2026-12-05/field-order/emit-field-order-rows.py [--json <out>]
+                                                                                          [--check] [--ledger <path>]
+"""
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = next(p for p in [HERE.parents[3], HERE.parents[2]] if (p / "rust" / "tools").is_dir())
+sys.path.insert(0, str(HERE.parent))  # the contract module sits one level up, beside ledger-rows.md
+import parity_row_contract as contract  # noqa: E402  (not a package import: these run by path)
+LEDGER = REPO / "rust/parity/coverage-census-2026-12-05/ledger-rows.md"
+if "--ledger" in sys.argv:  # author-only: point the comparison at another copy, to prove rc 1 is reachable
+    LEDGER = Path(sys.argv[sys.argv.index("--ledger") + 1])
+REF_ART = HERE / "ref-field-order.json"
+PORT_ART = HERE / "port-field-order.json"
+ID_MAP = HERE / "fo-row-ids.json"
+SELECTION = "rust/crates/server/src/metadata/api/selection.rs"
+SORT_SITES = re.compile(r"^\s*\w[\w.]*\.sort(_unstable|_by)?\(", re.M)
+# The six widest divergent surfaces at capture time, pinned BY NAME rather than recomputed as "top 6":
+# a lane that fixes `Mutation` must close FO-4, not rotate the list so the ledger reads `tracked_absent`.
+# `Company`/`Person` are not in the walk set at all (the 480 names come from the tracked shape pair), so the
+# pins are taken from what both planes actually resolve.
+PINNED = [("Mutation", "fields"), ("Query", "fields"), ("Workspace", "fields"),
+          ("View", "fields"), ("Application", "fields"), ("UpdateWorkspaceInput", "inputFields")]
+WINDOW_SECONDS = 5 * 60
+
+
+def parse_stamp(text):
+    from datetime import datetime
+    return datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ")
+
+
+def names(side, type_name, plane):
+    entry = (side["types"].get(type_name) or {})
+    return list(entry.get(plane) or [])
+
+
+def first_diff(a, b):
+    for i, (x, y) in enumerate(zip(a, b)):
+        if x != y:
+            return i
+    return min(len(a), len(b))
+
+
+def head(lst, n=6):
+    return "[" + ", ".join(lst[:n]) + (", ...]" if len(lst) > n else "]")
+
+
+def main():
+    out_json = None
+    if "--json" in sys.argv:
+        out_json = sys.argv[sys.argv.index("--json") + 1]
+    check = "--check" in sys.argv
+    for art in (REF_ART, PORT_ART):
+        if not art.is_file():
+            print(f"FO_LEG_BROKEN={art.name} absent - the tier cannot be judged without both halves")
+            return 2
+    try:
+        ref = json.load(open(REF_ART, encoding="utf8"))
+        port = json.load(open(PORT_ART, encoding="utf8"))
+    except (OSError, ValueError) as exc:
+        print(f"FO_LEG_BROKEN={type(exc).__name__} - not a code verdict")
+        return 2
+    ids = json.load(open(ID_MAP, encoding="utf8")) if ID_MAP.exists() else {}
+    # The mechanism claim is measured from the tree, not remembered: everything between `type_fields_answer`
+    # and `introspected_type_ref_answer` is the field-list emission path, and a `.sort` appearing there means
+    # the alphabetical order became a runtime sort - which changes what a fix has to touch.
+    src = (REPO / SELECTION).read_text(encoding="utf8", errors="replace")
+    path_start = src.find("fn type_fields_answer")
+    path_stop = src.find("fn introspected_type_ref_answer")
+    field_path = src[path_start:path_stop] if -1 not in (path_start, path_stop) and path_stop > path_start else ""
+    field_sort_sites = len(re.findall(r"\.sort(?:_unstable|_by)?\(", field_path))
+    sort_sites = len(SORT_SITES.findall(src))
+
+    def line_of(needle):
+        """Resolve an anchor to its CURRENT line, so the region never publishes a number that rotted."""
+        pos = src.find(needle)
+        return src.count("\n", 0, pos) + 1 if pos != -1 else 0
+
+    anchors = {
+        "type_fields": line_of("fn type_fields_answer"),
+        "input_fields": line_of("fn input_fields_answer"),
+        "vec_emit": line_of("let mut names: Vec<&'static str> = fields.to_vec();"),
+        "ref_answer": line_of("fn introspected_type_ref_answer"),
+        "schema_answer": line_of("fn introspection_schema_answer"),
+        "include_dep": line_of("let keep = include_deprecated(selection);"),
+    }
+    missing_anchors = [k for k, v in anchors.items() if not v]
+    next_id = max([0] + [int(v) for v in ids.values()]) + 1
+    new_keys = []
+
+    def rid(key):
+        nonlocal next_id
+        if key not in ids:
+            ids[key] = next_id
+            new_keys.append(key)
+            next_id += 1
+        return f"FO-{ids[key]}"
+
+    shared = sorted(set(ref["types"]) & set(port["types"]))
+    divergent, setdiffs = [], []
+    for n in shared:
+        for plane in ("fields", "inputFields"):
+            r, p = names(ref, n, plane), names(port, n, plane)
+            if not r or not p:
+                continue
+            if sorted(r) == sorted(p):
+                if r != p:
+                    divergent.append((n, plane, ref["types"][n]["kind"], p == sorted(p), len(p)))
+            elif set(r) != set(p):
+                setdiffs.append((n, plane, sorted(set(p) - set(r)), sorted(set(r) - set(p))))
+    # One bucket per (kind, plane) pair the walk can actually decide on both sides. `total` counts a type
+    # whose list resolves on BOTH planes - a type the port returns null for is not an agreement, so it must
+    # not silently lower the divergence rate.
+    by_plane = {}
+    for n in shared:
+        kind = ref["types"][n].get("kind") or port["types"][n].get("kind")
+        for plane in ("fields", "inputFields"):
+            r, p = names(ref, n, plane), names(port, n, plane)
+            if not r or not p:
+                continue
+            b = by_plane.setdefault(f"{kind}|{plane}", {"total": 0, "div": 0})
+            b["total"] += 1
+            if r != p:
+                b["div"] += 1
+
+    rows = []
+    rows.append({
+        "id": rid("tier"), "key": "tier", "state": "CLOSED" if not divergent else "OPEN",
+        "note": f"the port's /metadata field lists are authored alphabetically while the reference keeps "
+                f"declaration order - {len(divergent)} type/plane pairs measured, and the emission path "
+                f"carries {field_sort_sites} runtime sort(s)"
+                + ("" if field_path else " (anchor missing, so the mechanism is UNVERIFIED this run)"),
+        "reference": f"{len(shared)} shared names walked, {head(names(ref, 'User', 'fields'))}",
+        "port": f"{port['entryCount']} of {ref['entryCount']} names resolve on the port, "
+                f"{head(names(port, 'User', 'fields'))}",
+        "anchor": f"{SELECTION}:{anchors['vec_emit']} `type_fields_answer` emits `fields.to_vec()` "
+                f"(registry array order), {sort_sites} `.sort` sites elsewhere in the file",
+    })
+    for bucket in ("OBJECT|fields", "INPUT_OBJECT|inputFields"):
+        kind, plane = bucket.split("|")
+        b = by_plane.get(bucket, {"total": 0, "div": 0})
+        rows.append({
+            "id": rid(f"plane:{bucket}"), "key": f"plane:{bucket}",
+            "state": "CLOSED" if b["div"] == 0 else "OPEN",
+            "note": f"every {kind} `{plane}` list that both planes resolve",
+            "reference": f"{b['total']} {kind} types resolvable on both sides",
+            "port": f"{b['div']} of {b['total']} return a different order",
+            "anchor": f"{SELECTION}:{anchors['type_fields']} `type_fields_answer` / "
+                    f":{anchors['input_fields']} `input_fields_answer`",
+        })
+    for type_name, plane in PINNED:
+        r, p = names(ref, type_name, plane), names(port, type_name, plane)
+        if not r or not p:
+            rows.append({"id": rid(f"type:{type_name}|{plane}"), "key": f"type:{type_name}|{plane}",
+                         "state": "CEILING",
+                         "note": f"`{type_name}.{plane}` is not resolved in both tracked halves, so the "
+                                 f"comparison cannot be asked this run",
+                         "reference": f"{len(r)} names" if r else "(absent from the reference half)",
+                         "port": f"{len(p)} names" if p else "(absent from the port half)",
+                         "anchor": f"{SELECTION}:{anchors['ref_answer']} `introspection_type_answer` path"})
+            continue
+        same = r == p
+        rows.append({
+            "id": rid(f"type:{type_name}|{plane}"), "key": f"type:{type_name}|{plane}",
+            "state": "CLOSED" if same else "OPEN",
+            "note": f"`{type_name}.{plane}` order - first differing index {first_diff(r, p)} of {len(r)}",
+            "reference": head(r), "port": head(p),
+            "anchor": f"{SELECTION}:{anchors['vec_emit']} (object emission) / "
+                    f":{anchors['input_fields']} (input emission)",
+        })
+    divergent_pairs = {(n, pl) for n, pl, *_ in divergent}
+    pinned_div = sum(1 for t, pl in PINNED if (t, pl) in divergent_pairs)
+    rest = len(divergent) - pinned_div
+    rows.append({
+        "id": rid("residue"), "key": "residue",
+        "state": "CLOSED" if rest <= 0 else "OPEN",
+        "note": f"the remaining {max(rest, 0)} divergent pairs, not individually pinned",
+        "reference": f"{len(shared)} shared names walked",
+        "port": f"{len(divergent)} divergent pairs in total",
+        "anchor": f"field-order/ref-field-order.json + port-field-order.json",
+    })
+    non_alpha = [x for x in divergent if not x[3]]
+    for n, plane, kind, _is_alpha, cnt in non_alpha:
+        rows.append({
+            "id": rid(f"non-alphabetical:{n}|{plane}"), "key": f"non-alphabetical:{n}|{plane}",
+            "state": "OPEN",
+            "note": f"`{n}.{plane}` is the one divergent list on the port that is not even alphabetical, so "
+                    f"fixing the authored order alone does not close it - a second mechanism",
+            "reference": head(names(ref, n, plane)), "port": head(names(port, n, plane)),
+            "anchor": f"{SELECTION}:{anchors['type_fields']} `TYPE_REGISTRY` entry for `{n}`",
+        })
+    for n, plane, extra, missing in setdiffs:
+        rows.append({
+            "id": rid(f"set-diff:{n}|{plane}"), "key": f"set-diff:{n}|{plane}", "state": "OPEN",
+            "note": f"`{n}.{plane}` differs by MEMBERS, not order (port +{len(extra)} / -{len(missing)})",
+            "reference": f"ref_only={' '.join(missing[:4]) or '(none)'} ({len(names(ref, n, plane))} fields)",
+            "port": f"port_only={' '.join(extra[:4]) or '(none)'} ({len(names(port, n, plane))} fields)",
+            "anchor": f"{SELECTION}:{anchors['input_fields']} `INPUT_TYPES` entry for `{n}`",
+        })
+    rf, pf = ref["schemaNestedAggregate"], port["schemaNestedAggregate"]
+    agg_open = pf["entriesWithResolvedFields"] < rf["entriesWithResolvedFields"]
+    rows.append({
+        "id": rid("aggregate-path"), "key": "aggregate-path",
+        "state": "OPEN" if agg_open else "CLOSED",
+        "note": "the aggregate `__schema{types{fields}}` walk resolves nothing on the port, so this tier is "
+                "only measurable as one `__type(name:)` round-trip per type",
+        "reference": f"{rf['entriesWithResolvedFields']}/{rf['typesListed']} types list fields, "
+                     f"{rf['entriesWithResolvedInputFields']} list inputFields",
+        "port": f"{pf['entriesWithResolvedFields']}/{pf['typesListed']} types list fields, "
+                f"{pf['entriesWithResolvedInputFields']} list inputFields",
+        "anchor": f"{SELECTION}:{anchors['schema_answer']} `introspection_schema_answer`",
+    })
+    delta = abs((parse_stamp(ref["capturedAt"]) - parse_stamp(port["capturedAt"])).total_seconds())
+    rows.append({
+        "id": rid("capture-window"), "key": "capture-window",
+        "state": "CLOSED" if delta <= WINDOW_SECONDS else "OPEN",
+        "note": "instrument property: the two halves are contemporaneous, so a row here is a two-sided "
+                "reading and not a port answer compared against last week's reference",
+        "reference": f"capturedAt {ref['capturedAt']}", "port": f"capturedAt {port['capturedAt']}",
+        "anchor": "field-order/README.md capture recipe",
+    })
+    roots = sorted(set(ref["rootFieldCounts"]) | set(port["rootFieldCounts"]))
+    asym = [r for r in roots if ref["rootFieldCounts"].get(r) != port["rootFieldCounts"].get(r)]
+    rows.append({
+        "id": rid("deprecated-symmetry"), "key": "deprecated-symmetry",
+        "state": "CLOSED" if not asym else "OPEN",
+        "note": "instrument property: `includeDeprecated` moves the same number of root fields on both "
+                "planes, so the order comparison is not filtered on one side only",
+        "reference": ", ".join(f"{r} {ref['rootFieldCounts'].get(r, {}).get('withoutDeprecated')}->"
+                               f"{ref['rootFieldCounts'].get(r, {}).get('withDeprecated')}" for r in roots),
+        "port": ", ".join(f"{r} {port['rootFieldCounts'].get(r, {}).get('withoutDeprecated')}->"
+                          f"{port['rootFieldCounts'].get(r, {}).get('withDeprecated')}" for r in roots),
+        "anchor": f"{SELECTION}:{anchors['include_dep']} `include_deprecated(selection)`",
+    })
+    rows.sort(key=lambda r: int(r["id"].split("-")[1]))
+    for r in rows:
+        print(f"| {r['id']} | {r['state']} | {r['note']} | {r['reference']} | {r['port']} | {r['anchor']} |")
+    open_n = sum(1 for r in rows if r["state"].startswith("OPEN"))
+    print(f"FO_TALLY rows={len(rows)} CLOSED={sum(1 for r in rows if r['state'] == 'CLOSED')} OPEN={open_n} "
+          f"CEILING={sum(1 for r in rows if r['state'] == 'CEILING')} pairs_divergent={len(divergent)} "
+          f"pairs_walked={len(shared)} member_set_diffs={len(setdiffs)} non_alphabetical={len(non_alpha)} "
+          f"selection_sort_sites={sort_sites} field_path_sort_sites={field_sort_sites}")
+    # A missing anchor is not a code verdict: it means `selection.rs` renamed the emission path this tier
+    # quotes, so every anchor line number in the region would be a guess.
+    print(f"FO_XCHECK shared={len(shared)} ref_only={len(set(ref['types']) - set(port['types']))} "
+          f"port_only={len(set(port['types']) - set(ref['types']))} "
+          f"window_delta_s={int(delta)} aggregate_resolved_port={pf['entriesWithResolvedFields']} "
+          f'anchors_missing={" ".join(missing_anchors) or "(none)"}')
+    print(f"FO_IDS map={'would_create' if new_keys and check else 'created'} new={len(new_keys)} "
+          f"path={ID_MAP.relative_to(REPO)}")
+    if new_keys and not check:
+        json.dump(ids, open(ID_MAP, "w", encoding="utf8"), indent=2, sort_keys=True)
+    if out_json:
+        json.dump({"reference": str(REF_ART.relative_to(REPO)), "port": str(PORT_ART.relative_to(REPO)),
+                   "capturedAt": {"ref": ref["capturedAt"], "port": port["capturedAt"]},
+                   "pairs_divergent": len(divergent), "rows": rows},
+                  open(out_json, "w", encoding="utf8"), indent=2)
+    return contract.exit_code(rows, "FO", LEDGER, sys.stderr,
+                              owned={f"FO-{v}" for v in ids.values()})
+
+
+sys.exit(main())

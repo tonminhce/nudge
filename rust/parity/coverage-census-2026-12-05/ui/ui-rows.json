@@ -1,0 +1,184 @@
+{
+  "primary_run": "2026-12-05-fdfffdad-ui",
+  "control_run": "2026-12-05-fdfffdad-raw",
+  "scenarios": [
+    "objects",
+    "password",
+    "signin",
+    "toast",
+    "welcome"
+  ],
+  "rows": [
+    {
+      "key": "objects|verdict",
+      "state": "OPEN",
+      "note": "18 difference(s), 18 of them between like-for-like nodes: container.style.minWidth; container.text; headerActor.children[1].rect.bottom ...",
+      "reference": "1667 nodes",
+      "port": "658 nodes",
+      "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/objects-*.json",
+      "id": "UI-2"
+    },
+    {
+      "key": "objects|ignore",
+      "state": "OPEN-SCOPE",
+      "note": "the verdict above is bounded by 59 ignored path(s) across 11 selector name(s) and 4 document paths (top classes: class x11, for x11, id x11, style x11) - each one is a property the two sides could have disagreed on and did not get asked, so the surface is not compared in full whatever the verdict says",
+      "reference": "1667 nodes",
+      "port": "658 nodes",
+      "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/objects-*.json",
+      "id": "UI-21"
+    },
+    {
+      "key": "objects|node-scope",
+      "state": "CEILING",
+      "note": "the document-wide node census differs (1667 ref vs 658 port) while the selector-scoped path census does not (813 vs 814) - the two numbers measure different scopes, so a row keyed on `nodes` alone would be a scope error in either direction",
+      "reference": "1667 nodes",
+      "port": "658 nodes",
+      "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/objects-*.json",
+      "id": "UI-4"
+    },
+    {
+      "key": "password|verdict",
+      "state": "OPEN",
+      "note": "6 difference(s), 3 of them between like-for-like nodes: email.attributes.value; email.style.border; password.attributes.value (and 3 under a selector that resolved to a different element per side - see the selector-pair row)",
+      "reference": "1246 nodes",
+      "port": "82 nodes",
+      "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/password-*.json",
+      "id": "UI-5"
+    },
+    {
+      "key": "password|ignore",
+      "state": "OPEN-SCOPE",
+      "note": "the verdict above is bounded by 79 ignored path(s) across 11 selector name(s) and 4 document paths (top classes: aria-describedby x9, class x9, for x9, id x9) - each one is a property the two sides could have disagreed on and did not get asked, so the surface is not compared in full whatever the verdict says",
+      "reference": "1246 nodes",
+      "port": "82 nodes",
+      "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/password-*.json",
+      "id": "UI-22"
+    },
+    {
+      "key": "password|selector-pair",
+      "state": "CEILING",
+      "note": "1 selector name(s) resolved to different elements per side, so every path under them compares two nodes: focused: ref INPUT ph='Password' type='password' vs port INPUT ph='Email' type='' - these are not passes and not divergences; the scenario driver needs a side-agnostic selector before the geometry under this name can be scored",
+      "reference": "1246 nodes",
+      "port": "82 nodes",
+      "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/password-*.json",
+      "id": "UI-6"
+    },
+    {
+      "key": "password|value-slot",
+      "state": "CEILING",
+      "note": "2 path(s) differ only in `attributes.value` (email.attributes.value; password.attributes.value) and the capture records the attribute slot only - rust/tools/ui-parity-harness.mjs:90-91 (node.attributes only, no node.value) - so an empty port attribute cannot separate 'the field never received the text' from 'the framework writes the property, not the attribute'. Not a divergence and not a pass until a property slot is captured",
+      "reference": "1246 nodes",
+      "port": "82 nodes",
+      "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/password-*.json",
+      "id": "UI-7"
+    },
+    {
+      "key": "password|node-scope",
+      "state": "CEILING",
+      "note": "the document-wide node census differs (1246 ref vs 82 port) while the selector-scoped path census does not (687 vs 678) - the two numbers measure different scopes, so a row keyed on `nodes` alone would be a scope error in either direction",
+      "reference": "1246 nodes",
+      "port": "82 nodes",
+      "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/password-*.json",
+      "id": "UI-8"
+    },
+    {
+      "key": "signin|verdict",
+      "state": "CEILING",
+      "note": "the harness labels this scenario a restatement of `welcome`: the port side carries the same dom fingerprint (052ac4ed) as that scenario's port capture (052ac4ed), while the two reference halves do differ (4cee9a5e vs b914dd00) - so the 1 difference(s) here rest on a port DOM that was already measured",
+      "reference": "1237 nodes",
+      "port": "75 nodes",
+      "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/signin-*.json",
+      "id": "UI-9"
+    },
+    {
+      "key": "signin|ignore",
+      "state": "OPEN-SCOPE",
+      "note": "the verdict above is bounded by 31 ignored path(s) across 6 selector name(s) and 4 document paths (top classes: class x5, for x5, id x5, style x5) - each one is a property the two sides could have disagreed on and did not get asked, so the surface is not compared in full whatever the verdict says",
+      "reference": "1237 nodes",
+      "port": "75 nodes",
+      "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/signin-*.json",
+      "id": "UI-23"
+    },
+    {
+      "key": "signin|value-slot",
+      "state": "CEILING",
+      "note": "1 path(s) differ only in `attributes.value` (input.attributes.value) and the capture records the attribute slot only - rust/tools/ui-parity-harness.mjs:90-91 (node.attributes only, no node.value) - so an empty port attribute cannot separate 'the field never received the text' from 'the framework writes the property, not the attribute'. Not a divergence and not a pass until a property slot is captured",
+      "reference": "1237 nodes",
+      "port": "75 nodes",
+      "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/signin-*.json",
+      "id": "UI-11"
+    },
+    {
+      "key": "signin|node-scope",
+      "state": "CEILING",
+      "note": "the document-wide node census differs (1237 ref vs 75 port) while the selector-scoped path census does not (384 vs 381) - the two numbers measure different scopes, so a row keyed on `nodes` alone would be a scope error in either direction",
+      "reference": "1237 nodes",
+      "port": "75 nodes",
+      "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/signin-*.json",
+      "id": "UI-12"
+    },
+    {
+      "key": "toast|verdict",
+      "state": "CLOSED",
+      "note": "0 differences across 817 reference / 816 port exposed paths; the scenario is labelled `measured` and every one of the 11 shared selector names resolves to the same element kind and field on both sides",
+      "reference": "1264 nodes",
+      "port": "101 nodes",
+      "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/toast-*.json",
+      "id": "UI-13"
+    },
+    {
+      "key": "toast|ignore",
+      "state": "OPEN-SCOPE",
+      "note": "the verdict above is bounded by 81 ignored path(s) across 11 selector name(s) and 4 document paths (top classes: animationDuration x11, animationName x11, class x11, for x11) - each one is a property the two sides could have disagreed on and did not get asked, so the surface is not compared in full whatever the verdict says",
+      "reference": "1264 nodes",
+      "port": "101 nodes",
+      "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/toast-*.json",
+      "id": "UI-14"
+    },
+    {
+      "key": "toast|node-scope",
+      "state": "CEILING",
+      "note": "the document-wide node census differs (1264 ref vs 101 port) while the selector-scoped path census does not (817 vs 816) - the two numbers measure different scopes, so a row keyed on `nodes` alone would be a scope error in either direction",
+      "reference": "1264 nodes",
+      "port": "101 nodes",
+      "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/toast-*.json",
+      "id": "UI-15"
+    },
+    {
+      "key": "welcome|verdict",
+      "state": "CLOSED",
+      "note": "0 differences across 1154 reference / 1153 port exposed paths; the scenario is labelled `measured` and every one of the 16 shared selector names resolves to the same element kind and field on both sides",
+      "reference": "1237 nodes",
+      "port": "75 nodes",
+      "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/welcome-*.json",
+      "id": "UI-16"
+    },
+    {
+      "key": "welcome|ignore",
+      "state": "OPEN-SCOPE",
+      "note": "the verdict above is bounded by 86 ignored path(s) across 16 selector name(s) and 4 document paths (top classes: class x16, for x16, id x16, style x16) - each one is a property the two sides could have disagreed on and did not get asked, so the surface is not compared in full whatever the verdict says",
+      "reference": "1237 nodes",
+      "port": "75 nodes",
+      "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/welcome-*.json",
+      "id": "UI-20"
+    },
+    {
+      "key": "welcome|node-scope",
+      "state": "CEILING",
+      "note": "the document-wide node census differs (1237 ref vs 75 port) while the selector-scoped path census does not (1154 vs 1153) - the two numbers measure different scopes, so a row keyed on `nodes` alone would be a scope error in either direction",
+      "reference": "1237 nodes",
+      "port": "75 nodes",
+      "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui/welcome-*.json",
+      "id": "UI-18"
+    },
+    {
+      "key": "objects|stability",
+      "state": "OPEN-CAP",
+      "note": "two runs of the SAME port build report 18 and 20 differences: only the 2026-12-05-fdfffdad-raw run compares selectors.container.children[0].textLen, selectors.container.textLen - the count is a property of the capture mode, so neither number retires or confirms the divergence on its own",
+      "reference": "18 paths in 2026-12-05-fdfffdad-ui vs 20 in 2026-12-05-fdfffdad-raw",
+      "port": "dom fd9bf626",
+      "anchor": "rust/parity/ui-tier/2026-12-05-fdfffdad-ui vs 2026-12-05-fdfffdad-raw",
+      "id": "UI-19"
+    }
+  ]
+}

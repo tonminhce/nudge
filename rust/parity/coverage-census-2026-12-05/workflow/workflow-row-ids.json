@@ -1,0 +1,20 @@
+{
+ "action-type|two-sided": 1,
+ "aggregate|enum-labels-null": 6,
+ "aggregate|enum-name-set": 7,
+ "capture|empty-dirs": 18,
+ "dry-run|no-root": 16,
+ "handlebars|verdict": 17,
+ "named-probes|two-sided": 9,
+ "roots|agent-denominators": 14,
+ "roots|core-families": 12,
+ "roots|metadata-skill": 13,
+ "roots|settings-signals": 15,
+ "run-status|core-count": 2,
+ "run-status|metadata-plane-absent": 3,
+ "step-status|no-enum": 10,
+ "trigger-enum|no-anchor": 5,
+ "trigger-type|null-both": 4,
+ "type-total|port-metadata": 8,
+ "variable-form|metadata-plane": 11
+}

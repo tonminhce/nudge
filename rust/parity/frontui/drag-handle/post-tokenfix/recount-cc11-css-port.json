@@ -1,0 +1,25 @@
+{
+  "origin": "http://127.0.0.1:3093",
+  "stylesheets": [
+    {
+      "url": "http://127.0.0.1:3093/tokens-light-b12147e953177bfe.css",
+      "bytes": 66714,
+      "last_layer": [
+        "2147480000"
+      ],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 0
+    },
+    {
+      "url": "http://127.0.0.1:3093/tokens-dark-6e61fe0023f7bf69.css",
+      "bytes": 88395,
+      "last_layer": [
+        "2147480000"
+      ],
+      "toast_rules": [],
+      "count_2147483647": 0,
+      "count_10002": 1
+    }
+  ]
+}

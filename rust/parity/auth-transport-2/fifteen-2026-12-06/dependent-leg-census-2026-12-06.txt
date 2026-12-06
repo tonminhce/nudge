@@ -1,0 +1,21 @@
+# dependent-leg census for the fifteen rest-route-extra paths, 2026-12-06T02:45Z
+# globs are quoted and precede the pattern: grep -rn --include='*.sh' <pat> <dir>
+# rs    = rust/crates/**/*.rs  (includes this lane's own pin sites in auth/*.rs)
+# battery = rust/tools/**/*.sh (auth-e2e.sh + e2e/*.inc.sh; CI at .github/workflows/ci.yml:168,181)
+# tools = rust/tools/**/*.py + rust/parity/**/*.{py,json}
+PATH                                        rs  battery  tools
+/auth/otp/provision                          5        3   1074
+/auth/workspace-invitations                  9       21   2079
+/auth/workspace-invitations/accept           2        6    524
+/auth/sign-up                                3       15    608
+/auth/tokens                                 2        4    638
+/auth/token                                  4        7   1194
+/auth/sign-out                               2        1    551
+/auth/otp/verify                             2        2    543
+/auth/otp/backup-codes                       5        3   1067
+/auth/otp/recovery/generate                  2        1    539
+/auth/workspace                             15       29   4756
+/auth/workspace/activate                     2        2    542
+/auth/impersonate                            2        8   1054
+/auth/impersonation/tokens                   2        2    545
+/auth/stop-impersonation                     2        4    555

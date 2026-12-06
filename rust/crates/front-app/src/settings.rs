@@ -3639,7 +3639,7 @@ mod tests {
     }
 
     #[test]
-    fn section_gating_keeps_profile_experience_and_community_open_and_fails_closed_without_flags() {
+    fn section_gating_keeps_profile_experience_communication_and_community_open() {
         let config = ClientConfig::default();
         for section in SettingsSection::ALL {
             assert_eq!(
@@ -3648,8 +3648,12 @@ mod tests {
                     section,
                     SettingsSection::Profile
                         | SettingsSection::Experience
+                        | SettingsSection::Communication
                         | SettingsSection::Community
-                )
+                ),
+                "{section:?} must fail closed without flags unless the reference serves it ungated — \
+                 the reference renders /settings/communications for an account whose permissionFlags \
+                 carry no CONNECTED_ACCOUNTS entry (parity/frontui/cc4-9/perm-flags-compare.py)"
             );
         }
         assert!(section_allowed(
@@ -3662,6 +3666,7 @@ mod tests {
             vec![
                 SettingsSection::Profile,
                 SettingsSection::Experience,
+                SettingsSection::Communication,
                 SettingsSection::Community
             ]
         );
@@ -3679,7 +3684,6 @@ mod tests {
             (SettingsSection::Layout, "LAYOUTS"),
             (SettingsSection::Apps, "APPLICATIONS"),
             (SettingsSection::Ai, "AI_SETTINGS"),
-            (SettingsSection::Communication, "CONNECTED_ACCOUNTS"),
         ];
         for (section, flag) in cases {
             assert!(!section_allowed(
@@ -3703,8 +3707,37 @@ mod tests {
                 SettingsSection::Experience,
                 SettingsSection::DataModel,
                 SettingsSection::Members,
+                SettingsSection::Communication,
                 SettingsSection::Community
             ]
+        );
+    }
+
+    #[test]
+    fn the_communication_section_needs_no_connected_accounts_flag() {
+        let config = ClientConfig::default();
+        assert_eq!(
+            parse_settings_section("/communications"),
+            Some(SettingsSection::Communication),
+            "the reference nav links /settings/communications, so the slug must resolve"
+        );
+        assert!(
+            section_allowed(SettingsSection::Communication, None, &config),
+            "an account with no permission payload at all still gets the section, as the reference does"
+        );
+        let without_connected_accounts = permissions(&["DATA_MODEL"]);
+        assert!(
+            section_allowed(
+                SettingsSection::Communication,
+                Some(&without_connected_accounts),
+                &config
+            ),
+            "CONNECTED_ACCOUNTS is not what gates this route: {without_connected_accounts:?}"
+        );
+        let visible = allowed_settings_sections(Some(&without_connected_accounts), &config);
+        assert!(
+            visible.contains(&SettingsSection::Communication),
+            "the nav must carry the entry, not only the route: {visible:?}"
         );
     }
 
@@ -3761,8 +3794,11 @@ mod tests {
             labeled,
             vec![
                 ("User", vec!["Profile", "Experience"]),
+                ("Workspace", vec!["Communication"]),
                 ("Other", vec!["Community"]),
-            ]
+            ],
+            "the Workspace group is only empty while the port gates Communications behind a flag the \
+             reference never asks for, so the nav must carry it"
         );
         assert!(groups
             .iter()

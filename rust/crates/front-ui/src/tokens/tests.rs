@@ -443,3 +443,29 @@ fn committed_generated_sheets_match_the_emitter() {
         );
     }
 }
+
+#[test]
+fn the_last_layer_token_matches_the_value_the_reference_serves() {
+    for scheme in [Scheme::Light, Scheme::Dark] {
+        assert_eq!(
+            token(scheme, "--t-last-layer-z-index").map(str::trim),
+            Some("2147480000"),
+            "{scheme:?} token table"
+        );
+    }
+    let assets = format!("{}/../front-app/assets", env!("CARGO_MANIFEST_DIR"));
+    for name in ["tokens-light.css", "tokens-dark.css"] {
+        let path = format!("{assets}/{name}");
+        let sheet = std::fs::read_to_string(&path)
+            .unwrap_or_else(|e| panic!("cannot read served sheet {path}: {e}"));
+        assert_eq!(
+            sheet.matches("--t-last-layer-z-index: 2147480000;").count(),
+            1,
+            "{path}"
+        );
+        assert!(
+            !sheet.contains("--t-last-layer-z-index: 2147483647;"),
+            "{path} still stacks the last layer at the int32 ceiling"
+        );
+    }
+}

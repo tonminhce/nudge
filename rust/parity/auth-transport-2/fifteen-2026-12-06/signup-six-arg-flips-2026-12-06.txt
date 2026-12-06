@@ -1,0 +1,8 @@
+=== FLIP_1 missing-arg rc=101
+test auth::tests::the_sign_up_call_requests_the_metadata_root_with_its_own_label ... FAILED
+test result: FAILED. 49 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+=== FLIP_2 missing-variable rc=101
+test auth::tests::the_sign_up_call_requests_the_metadata_root_with_its_own_label ... FAILED
+test result: FAILED. 49 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.01s
+=== RESTORE rc=0
+test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s

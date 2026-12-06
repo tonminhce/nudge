@@ -1436,3 +1436,341 @@ the sign-in pair it is the cookie the REST plane provides, and for `signUpInWork
 
 
 
+
+
+## 2026-12-06 second pass: the three cheapest paths were registered, dropped, and proven to reach the frame
+
+Attempted (c)+(d) for `/auth/tokens`, `/auth/token`, `/auth/sign-out` (the three whose carrier twins the census
+reported as real arms: `handlers.rs:2352`, `:2556`, `:1480`). Registrations removed from `auth/routes.rs:18-21`,
+handlers `auth_tokens`/`renew_token`/`sign_out` deleted, and `service.rs:46-57` (`RenewTokenInput`, `SignOutInput`)
+deleted because nothing constructs them once the REST bodies go - clippy runs `-D warnings`, so a never-constructed
+DTO fails the gate. `grep -rn "RenewTokenInput|SignOutInput" --include=*.rs rust/crates rust/tests` = the two
+declarations only, so the delete is total. The whole change (+97/-97 across the two files) is kept as
+`drop-3-patch-2026-12-06.diff` next to this file, ready to re-apply.
+
+Measured verdict while the BM harness held the port-3040 mutex (`cargo test -j 1 -p nudge-server --lib
+auth::routes::tests`, own target dir): `TEST_RC=0`, `test result: ok. 32 passed; 0 failed; 2716 filtered out`.
+New pins that ran green: `auth_tokens_answers_the_reference_frame`, `auth_token_answers_the_reference_frame`,
+`auth_sign_out_answers_the_reference_frame` (each GET+POST through `assert_cannot_route_frame`), plus
+`the_login_token_exchange_flow_is_routed_on_the_metadata_plane_only`,
+`the_token_renewal_flow_is_routed_on_the_metadata_plane_only`,
+`the_sign_out_flow_is_routed_on_the_metadata_plane_only`. The dropped-path loop and the still-mounted list were
+both updated, and `every_still_mounted_auth_path_answers_a_handler_frame_not_the_cannot_route_one` stayed green,
+so the other thirteen paths still answer a handler frame.
+
+Flip proofs from the same tree (`/tmp/at-flips.log`, three legs, each restoring the file afterwards):
+
+- **FLIP_A** re-registered `.route("/auth/tokens", get(...))`: `rc=101`, `28 passed; 4 failed`, failing
+  `a_dropped_auth_path_answers_the_reference_cannot_route_frame`,
+  `the_login_token_exchange_flow_is_routed_on_the_metadata_plane_only`,
+  `the_token_renewal_flow_is_routed_on_the_metadata_plane_only`, `auth_tokens_answers_the_reference_frame`.
+- **FLIP_B** deleted the `SIGN_OUT_FIELD => sign_out(state, selection, variables).await,` dispatch arm:
+  `rc=101`, `31 passed; 1 failed` - `the_sign_out_flow_is_routed_on_the_metadata_plane_only`.
+- `auth_token_answers_the_reference_frame` stayed green under FLIP_A, which is the correct reading: Axum matches
+  the exact path, so `/auth/token` and `/auth/tokens` are separately pinned despite the shared prefix.
+
+So the routing machinery is NOT the blocker: once a registration leaves the product region, `routes/mod.rs`'s
+`cannot_route_response` reproduces the reference's three-key 404 for these paths with no other change, and both
+pin families bite when the contract moves.
+
+## Why the three drops were reverted anyway: the consumers carry the capability, not the ledger
+
+Two measured facts, both new today:
+
+1. `/auth/tokens` is the only password-credential route that issues a `twenty-session` cookie. The carrier
+   cannot replace it: every reference auth root answers `set-cookie=None` - `signUp`, `signOut`, `renewToken`,
+   `getAuthTokensFromLoginToken`, `getAuthTokensFromOTP`, `initiateOTPProvisioning` and the query form are all
+   recorded that way in `rust/parity/auth-transport-2/drop-4-2026-12-05/ref-carrier-cookies-2026-12-05.txt`.
+   Three suites take their session cookie from that route: `auth-e2e.sh:410,432` (and the supersession, bridge
+   and renewal legs `:417-448` that consume `NEW_SESSION_COOKIE`), `e2e/workspace-lifecycle.inc.sh:139`
+   (`WL_COOKIE_NEW_SESSION` feeding `:141-148`), and `e2e/impersonation-success.inc.sh:52`
+   (`IMP_FOUNDER_SESSION`/`IMP_ADMIN_TOKEN` feeding the whole impersonation tier). Re-homing those to the carrier
+   deletes the opt-in session-cookie plane's coverage rather than moving it.
+2. The carrier `sign_out` root at `metadata/api/handlers.rs:2903` calls
+   `crate::auth::session::sign_out(state, None, refresh_token.as_deref())` - the session-token argument is a
+   literal `None`, so a carrier sign-out cannot revoke a session established by cookie. Dropping `/auth/sign-out`
+   therefore removes the port's only cookie-revocation path, and `auth-e2e.sh:450-457` is the leg that proves it.
+
+Six local capture tools also mint through `/auth/tokens` (not in CI, not in the gate):
+`rust/tools/user-shape-probe.py:68`, `record-validation-live.py:140`, `email-flow-e2e.py:156,201`,
+`access-group-parity.py:146`, `perf-mint-token.py:48`, and `reference-command-menu-items-probe.py:81` uses
+`/auth/token`. `rust/tools/build-rest-route-artifact.py:47-49` maps all three paths to their carrier ops, so the
+instrument already names the twins.
+
+`auth-e2e.sh` is not a harness leg: `grep -c e2e rust/tools/test-workspace.sh` = 0. It runs in GitHub Actions
+(`.github/workflows/ci.yml:168,181`), so a broken re-home is invisible to the batch gate and lands as a CI red.
+
+## What (c) needs before any of the fifteen can close
+
+- A carrier-side session-cookie story, or an explicit product decision to delete the `x-twenty-session-cookie`
+  plane (the reference has none). Until then `/auth/tokens`, `/auth/sign-out`, `/auth/impersonation/tokens` and
+  the otp exchange paths are the plane's only entry points.
+- Real (non-stub) carrier arms for the seven `STUB_ROOTS` twins named in the census table above:
+  `verifyTwoFactorAuthenticationMethodForAuthenticatedUser`, `generateTwoFactorAuthenticationBackupCodes`,
+  `generateTwoFactorAuthenticationRecoveryCode`, `impersonate`, `stopImpersonation`, `signUpInNewWorkspace`,
+  `activateWorkspace`.
+- The front-app caller is already off `/auth/sign-up` (commit `d58c2e99`, carrier `signUp` root), so that row is
+  one registration away once the display-name/subdomain question is answered: the reference's `signUp` takes no
+  workspace name (arg-contract capture `ref-arg-contract-2026-12-06.txt`), and the port's battery passes
+  `workspaceDisplayName`+`subdomain` in eleven legs, so `/auth/sign-up` cannot drop until the battery's fixture
+  naming moves to `signUpInNewWorkspace`/`updateWorkspace`, both of which are stubs today.
+
+Because the three blockers above are product decisions rather than this lane's edits, the working tree was
+restored after the measurement (`git checkout -- rust/crates/server/src/auth/routes.rs
+rust/crates/server/src/auth/service.rs`; verified: five `/auth` registrations, fourteen frame pins and both DTOs
+back, `git status --porcelain` clean apart from this patch file). Nothing shipped from this pass changes routing;
+the patch and the verdicts above are the deliverable.
+
+## 2026-12-06 reference input-field oracle (read-only, no row written)
+
+`rust/parity/auth-transport-2/fifteen-2026-12-06/ref-input-fields-2026-12-06.txt` (rc=0, 34 lines, no token sent,
+so every accepted field stopped at the auth guard). Measured accepted sets:
+
+- `Mutation.signUpInNewWorkspace(input: SignUpInNewWorkspaceInput!)`: `displayName`, `captchaToken`,
+  `affiliatePartnerName`.
+- `Mutation.updateWorkspace(data: UpdateWorkspaceInput!)`: `displayName`, `inviteHash`, `customDomain`.
+- `Mutation.signUpInWorkspace` has **no `input` argument at all** - every candidate answered
+  `Unknown argument "input" on field "Mutation.signUpInWorkspace"`, so its signature is flat arguments. This
+  corrects the assumption that the invite-signup root mirrors the input-object shape.
+
+Limitation, stated so the next reader does not over-read it: the script stamps the fields a type accepts; for the
+two input types above it emitted no row for the candidates a type rejects (the `ABSENT` branch produced only its
+legend line), so "not listed" is not a measured absence. `subdomain` was never in the candidate list, so the
+port-only `subdomain` field on `SignUpInput` remains unmeasured against the reference.
+
+Consequence for the blocker plan: the carrier can express workspace naming through `signUpInNewWorkspace(input:
+{displayName})` or `updateWorkspace(data: {displayName})`, both of which the reference defines - but on the port
+both roots are `STUB_ROOTS` entries (`metadata/api/service.rs:14529` and `:14784`), so the battery's eleven
+`workspaceDisplayName` fixtures can only move after one of those two roots is implemented for real.
+
+Re-run of the census with the globs quoted and placed before the pattern; the first pass put
+them after --, so grep read them as file operands and inflated the shell/tools columns. The
+tracked table is dependent-leg-census-2026-12-06.txt. Battery legs per path: sign-up 15,
+workspace 29, workspace-invitations 21, token 7, impersonate 8, tokens 4, stop-impersonation 4,
+accept 6, otp/provision 3, otp/backup-codes 3, workspace/activate 2, otp/verify 2,
+impersonation/tokens 2, sign-out 1, otp/recovery/generate 1. Every one of the fifteen has at
+least one battery leg, so no row closes by deleting a dead route.
+
+## 2026-12-06 (d) - carrier-parity map for the fifteen, measured on the lane tip
+
+The brief assumed a removed REST route is replaced by its metadata twin. Measured, that holds for the
+routes whose twin has a real dispatch arm and fails for six of them. Three discriminators were checked
+per route, all from source:
+
+* **armed** - the twin has an explicit dispatch arm before the stub fallback
+  (`metadata/api/handlers.rs:285`, `name if service::stub_root(name).is_some() => stub_root(ctx)`).
+  Arms by `*_FIELD` const live at `handlers.rs:1398-1407` and `:1466-1483`; arms by literal name in
+  the match at `handlers.rs:267-281` (104 literal arms total, `/tmp/arms-literal.txt`).
+* **stub-declared** - the name appears in `service::STUB_ROOTS`
+  (`metadata/api/service.rs:13182-14888`, 341 entries). A stub that is *also* armed is served for real
+  (arm wins, it precedes the fallback); a stub with no arm answers `stub_root_value`
+  (`service.rs:14894-14914`) - `{"__typename": T}` / `""` / `false` / `0` - which is a shape, not a
+  capability.
+* **cookie plane** - whether the handler is the only place the flow grants a `twenty-session` cookie.
+
+| route | twin | armed | stub-declared | cookie | verdict if the route is deleted today |
+|---|---|---|---|---|---|
+| POST /auth/sign-up | signUp | yes | no | issues (`routes.rs:59`) | works, but `signUp` ignores `workspaceDisplayName`/`subdomain` (`ref-input-fields-2026-12-06.txt`) and `updateWorkspace`/`activateWorkspace` have no arm |
+| POST /auth/login/password | signIn | yes | no | - | closes |
+| POST /auth/tokens | getAuthTokensFromLoginToken | yes | yes | **issues** (`:90`) | closes on the carrier; the cookie grant disappears because the carrier body issues no `set-cookie` |
+| POST /auth/token | renewToken | yes | no | **issues** (`:113`) | same split: pair returns, cookie does not |
+| POST /auth/sign-out | signOut | yes | yes | clears (`:140`) | **regression** - the carrier body is `session::sign_out(state, None, refresh_token)` (`handlers.rs:2911`) and `session.rs:975-989` revokes a session only `if let Some(session_token)`, so a cookie session survives carrier logout |
+| POST /auth/workspace-invitations | sendInvitations | yes (`:281`) | yes | - | closes |
+| GET /auth/workspace-invitations | findWorkspaceInvitations | **no arm** | yes | - | listing lost - the twin answers a synthetic node |
+| POST /auth/workspace-invitations/accept | acceptWorkspaceInvitation | **no arm** | no | - | **no carrier root at all** (`Cannot query field`) |
+| POST /auth/otp/provision | initiateOTPProvisioning | yes (`handlers.rs` arm) | yes | - | closes |
+| POST /auth/otp/verify | verifyTwoFactorAuthenticationMethodForAuthenticatedUser | **no arm** | yes | - | verification lost |
+| POST /auth/otp/backup-codes | generateTwoFactorAuthenticationBackupCodes | **no arm** | yes | - | backup codes lost |
+| POST /auth/otp/recovery/generate | generateTwoFactorAuthenticationRecoveryCode | **no arm** | yes | - | recovery codes lost |
+| POST /auth/workspace | createWorkspace | **no arm** | no | - | **no carrier root at all** |
+| POST /auth/impersonation/tokens | getAuthTokensFromLoginToken | yes | yes | **issues** (`workspace_lifecycle.rs:1455`) | pair returns, cookie does not |
+| POST /auth/impersonate / stop-impersonation / workspace/activate | impersonate / stopImpersonation / activateWorkspace | **no arm** | yes | issues/clears | all three lost |
+
+Six routes have no working carrier twin: `/auth/workspace-invitations` (GET),
+`/auth/workspace-invitations/accept`, `/auth/otp/verify`, `/auth/otp/backup-codes`,
+`/auth/otp/recovery/generate`, plus `/auth/workspace`. For those, deleting the REST registration makes
+the flow unservable while the ledger row reads closed. `/auth/sign-out` is worse than unservable: it
+silently stops revoking.
+
+### Battery surface (why a drop is not a one-line retarget)
+
+`rust/tools/auth-e2e.sh` plus `rust/tools/e2e/*.inc.sh` make 103 auth calls, of which 38 capture
+`set-cookie`, spread over 22 routes; the routes in this table carry these legs:
+`/auth/otp/verify` 2 (`e2e/two-factor.inc.sh:69,:169`), `/auth/otp/recovery/generate` 1 (`:130`),
+`/auth/otp/backup-codes` 1 (`:136`), `/auth/otp/provision` 3, `/auth/workspace-invitations` 21
+(POST+GET, the invitation suite is the setup primitive for the acceptance flows),
+`/auth/sign-up` 7, `/auth/tokens` 8, `/auth/token` 2, `/auth/sign-out` 2, `/auth/impersonation/tokens` 4.
+There is no cookie-minting helper on the metadata plane in the harness, so every cookie row also needs
+a battery change, not only a route change.
+
+### What would actually close the rows, in order of cost
+
+1. Arm `acceptWorkspaceInvitation` and `createWorkspace` in `metadata/api/handlers.rs` (two roots, no
+   stub involved) - owned by meta-converge right now, so this is a coordination item, not a lane edit.
+2. One-line carrier fix for revocation: pass the presented session token instead of the literal `None`
+   at `handlers.rs:2911`; `session.rs:975-989` already handles it.
+3. Real roots for the four OTP/invitation stubs (`findWorkspaceInvitations`,
+   `verifyTwoFactorAuthenticationMethodForAuthenticatedUser`,
+   `generateTwoFactorAuthenticationBackupCodes`, `generateTwoFactorAuthenticationRecoveryCode`).
+4. Only then delete the registrations and move the paths from the still-mounted list at
+   `auth/routes.rs:749-764` into `a_dropped_auth_path_answers_the_reference_cannot_route_frame`
+   (`auth/routes.rs:471-508`).
+
+### Delivered this cycle (nothing was deleted)
+
+* `d58c2e99` - step (b): the one real frontend caller, `front-app/src/auth.rs:396`, now posts
+  `mutation SignUp` to `/metadata`; `cargo test -p nudge-front-app auth` -> 50 passed / 0 failed.
+* `65ac9cc4` - step (c) run for real on `/auth/tokens` + `/auth/token` + `/auth/sign-out`: with the
+  three registrations removed, `cannot_route_response` (`routes/mod.rs:103-140`) reproduces the exact
+  reference frame - 32 passed / 0 failed, and both pin families bite (FLIP_A `rc=101` with four named
+  failures, FLIP_B `rc=101` on the sign-out survival pin). The change was reverted on measurement, not
+  on doubt: `routes.rs:90` and `:113` are the port's only password-login cookie issuers and the carrier
+  cannot revoke a session (`handlers.rs:2911`). The patch is preserved at
+  `../fifteen-2026-12-06/drop-3-patch-2026-12-06.diff` for the batch that also moves the cookie suites.
+* `91bc1450` - the read-only reference input-field oracle and its output (`ref-input-fields-2026-12-06.txt`).
+* `1b4f5e2e` - the caller census: one frontend caller in the fleet, fifteen paths all live in the battery.
+
+`rust/UI_PARITY.md` untouched; no ledger file written from this lane; the reference was only read.
+
+## 2026-12-06 (e) - step (b) corrected to the reference's six-argument signUp
+
+The coordinator's live introspection gives `Mutation.signUp(email!, password!, captchaToken!,
+locale!, verifyEmailRedirectPath!, affiliatePartnerName!)`, recorded in
+`rust/parity/auth-transport-2/reference-auth-mutation-contracts.md` at `4375f1f8` (on the coordinator's
+local `main`; `origin/main` is still `316c2363`, so this lane tip does not yet carry that file - the
+pin message cites the path, which resolves once that commit lands). `d58c2e99` had shipped a
+three-argument document (`email`, `password`, `locale`), which the port accepts because it declares the
+other three optional - so the leg stayed green while the shape was not the reference's. Corrected in
+`crates/front-app/src/auth.rs:395-405`: the document now declares all six variables as `String!` and
+supplies `captchaToken: ""`, `verifyEmailRedirectPath: "/verify"`, `affiliatePartnerName: ""`.
+
+Pin `the_sign_up_call_requests_the_metadata_root_with_its_own_label` (`auth.rs:692`) now asserts
+each of the six arguments individually, the non-null declaration, and that each of the three new
+variables is present in the `variables` object. Proven: `cargo test -j 1 -p nudge-front-app auth` ->
+`50 passed; 0 failed`; FLIP_1 (drop `affiliatePartnerName: $affiliatePartnerName` from the root call)
+-> `rc=101`, that pin FAILED; FLIP_2 (drop `"verifyEmailRedirectPath": "/verify"` from the variables)
+-> `rc=101`, same pin; RESTORE -> `rc=0`.
+
+### Two answers to the coordinator's findings
+
+* **`authenticate` is not a metadata root anywhere in the port.** `grep -rn '"authenticate"'
+  rust/crates/server/src --include='*.rs'` returns no line, and the metadata dispatcher has no arm or
+  const for it, so there is nothing to reconcile against the core plane.
+* **One real shape divergence in the reference contract, in the file meta-converge owns.** The port
+  declares the four non-credential `signUp` arguments as nullable optional
+  (`metadata/api/selection.rs:6911-6919`: `("captchaToken", "String", false, "")` and the same for
+  `locale`, `verifyEmailRedirectPath`, `affiliatePartnerName`), where the reference types them
+  `String!`. The argument NAMES match, so a six-argument document validates on both planes; the
+  nullability differs, which is visible to introspection and therefore to the parity instrument.
+  Noted here rather than edited.
+
+The carrier's `sign_up` root still reads only `email`, `password`, `locale`
+(`metadata/api/handlers.rs:2718-2726`) and hardcodes `workspace_display_name: None, subdomain: None`,
+so a signed-up account gets the generated workspace name on both planes only if that root is extended -
+also a `metadata/api/*` item.
+
+## 2026-12-06 (f) - /auth/otp/provision removed from the REST plane
+
+The coordinator's carrier-root map made the argument list for every one of the fifteen measurable, and
+the port-side arm check settles which removals preserve capability. Arms were counted by resolving each
+twin name to either a literal dispatch arm or a `*_FIELD` const in `metadata/api/handlers.rs`:
+
+* **armed on the port carrier**: `signUp`, `signIn`, `getAuthTokensFromLoginToken` (`:1453`),
+  `renewToken` (`:1481`), `signOut` (`:1480`), `signUpInNewWorkspace`, `initiateOTPProvisioning`
+  (`:1466`), `getAuthTokensFromOTP` (`:1459`),
+  `getAuthTokensFromTwoFactorAuthenticationRecoveryCode` (`:1460`), `sendInvitations` (`:281`),
+  `checkWorkspaceInviteHashIsValid` (`:1474`), `findWorkspaceFromInviteHash` (`:1477`).
+* **no arm, so only the `STUB_ROOTS` fallback answers** (`handlers.rs:285` ->
+  `service.rs:14894-14914`): `verifyTwoFactorAuthenticationMethodForAuthenticatedUser`,
+  `generateTwoFactorAuthenticationBackupCodes`, `impersonate`, `stopImpersonation`, `activateWorkspace`.
+
+`/auth/otp/provision` sits in the armed list, so the removal landed:
+
+* `auth/two_factor.rs` - the `.route("/auth/otp/provision", post(provision))` registration, the
+  `provision` handler, `ProvisionInput`, and the two items that only it used
+  (`assert_enrollment_not_reserved_for_recovery` and `RECOVERY_ENROLLMENT_RESTRICTED_MESSAGE`) are gone.
+  The shared `pub async fn initiate_provisioning(` stays: it is what the carrier root `:2488` calls, and
+  the carrier derives the workspace from the login token
+  (`workspace_id_from_login_token`) instead of taking a `workspaceId` field.
+* `auth/routes.rs` - `(Method::POST, "/auth/otp/provision")` moved out of the still-mounted list into the
+  `dropped` array of `a_dropped_auth_path_answers_the_reference_cannot_route_frame`, plus
+  `auth_otp_provision_answers_the_reference_frame` (`assert_cannot_route_frame` over GET and POST) and
+  `the_login_token_provisioning_flow_is_routed_on_the_metadata_plane_only` in `two_factor.rs`, which
+  asserts the region before `#[cfg(test)]` so the test module's own needle cannot satisfy it.
+* `rust/tools/auth-e2e.sh` - `PROVISION_QUERY` (the root's two measured arguments, `loginToken` and
+  `origin`, selecting `uri`) and the `md_provision` wrapper beside `md_exchange`;
+  `rust/tools/e2e/two-factor.inc.sh:51,:59` now call `md_provision "$TFA_LOGIN_TOKEN"` instead of the
+  REST route, keeping the `check ... 200` plus the existing data assertions
+  (`uri present`, `secret extracted`, `same uri`), which is the house idiom for a plane that always
+  answers 200.
+
+Verdicts: `cargo test -j 1 -p nudge-server --lib auth::routes::tests` -> `27 passed; 0 failed`;
+`--lib auth::two_factor::tests` -> `20 passed; 0 failed`; `cargo check -j 1 -p nudge-server --all-targets`
+-> no warning, so nothing dead was left behind for the `-D warnings` leg; `cargo fmt -p nudge-server
+--check` rc 0; `sh -n` clean on both battery files. Flip proofs (`/tmp/at-provision-flips.log`):
+FLIP_1 restores `.route("/auth/otp/provision", post(verify_method))` -> `rc=101` with
+`auth_otp_provision_answers_the_reference_frame` and
+`the_login_token_provisioning_flow_is_routed_on_the_metadata_plane_only` FAILED; FLIP_2 revives
+`struct ProvisionInput` and `async fn provision(` -> `rc=101` with the metadata-plane pin FAILED;
+RESTORE -> `rc=0`, `8 passed; 0 failed`.
+
+UNMEASURED: the two re-homed battery legs were not executed - `auth-e2e.sh` needs a booted server and
+the canonical harness leg was live throughout, so only the shell syntax and the port-side arm were
+verified. The next CI run of the two-factor suite is the first live read of those legs.
+
+Still open in the thirteen: `/auth/otp/verify`, `/auth/otp/backup-codes`, `/auth/impersonate`,
+`/auth/stop-impersonation`, `/auth/workspace/activate` have no carrier arm, so removing them makes the
+flow unservable rather than migrated; `/auth/tokens`, `/auth/token`, `/auth/sign-out`,
+`/auth/impersonation/tokens` are armed but are the port's only cookie grant/revoke sites, and the
+carrier `signOut` body passes `None` as the session token (`handlers.rs:2911`).
+
+## 2026-12-06 (g) - per-row blocker for the twelve that remain after /auth/otp/provision
+
+The coordinator's `carrier-root-map-2026-12-06.md` (`1032101b`) lists the REFERENCE's root for all
+fifteen and states that the mapping judgement belongs to this lane. So each remaining row was scored
+against three port-side measurements: does the port carrier arm the root at all; does the reference's
+argument list match what the port root reads; and how many tool sites consume the REST path.
+
+Counts are `grep -rn <path> rust/tools --include='*.sh' --include='*.py'` (all tool sites) and the same
+pattern restricted to `api-surface-diff.py`, `seed-parity-fixture.py`, `measure-batch-ledger.sh`
+(instrument + fixture). Arm status is the resolved dispatch check: literal arm, or the root's
+`*_FIELD` const, in `metadata/api/handlers.rs`; the negative cases were re-checked repo-wide and each of
+those eight names occurs ONLY in the `STUB_ROOTS` table in `metadata/api/service.rs` - no arm, no root
+function anywhere in `rust/crates/server/src`.
+
+| row | port carrier | args match | tool sites (instr/fixture) | what actually blocks the deletion |
+|---|---|---|---|---|
+| POST /auth/tokens | `GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD` armed `handlers.rs:1453` | yes (`loginToken`, `origin`) | 11 / 0 | it is a `set-cookie` issuer (`routes.rs:90`); the carrier body issues none, and the reference sets no cookie on any auth root |
+| POST /auth/token | `RENEW_TOKEN_FIELD` armed `:1481` | yes (`appToken`) | 16 / 0 | same: cookie renewal lives only on this route (`routes.rs:113`) |
+| POST /auth/sign-out | `SIGN_OUT_FIELD` armed `:1480` | yes (`refreshToken`) | 2 / 0 | `handlers.rs:2911` calls `session::sign_out(state, None, refresh_token)`, and `session.rs:975-989` revokes a session only when a session token is present - so the carrier cannot express the revocation leg at `auth-e2e.sh:455-457` without changing what that leg asserts |
+| POST /auth/sign-up | `SIGN_UP_FIELD` armed `:1482` | six args now sent by the caller | 25 / **6** | `/auth/sign-up` is the fixture and instrument primitive: `seed-parity-fixture.py:319` provisions the parity workspace through it, `api-surface-diff.py:2253` and `:2484` read its routing state, `parity-compare.py:294`/`:511`, `email-flow-e2e.py:100`, `access-group-parity.py:160`, `capture-event-bus-two-process.sh:95` create accounts through it, and six e2e includes sign users up with `workspaceDisplayName`/`subdomain` that `signUp` ignores |
+| POST /auth/otp/verify | none - `verifyTwoFactorAuthenticationMethodForAuthenticatedUser` is stub-only | - | 3 / 0 | the carrier answers only the stub shape (`service.rs:14894-14914`); the flow has no implementation off the REST plane |
+| POST /auth/otp/backup-codes | none - `generateTwoFactorAuthenticationBackupCodes` stub-only | - | 5 / 0 | same |
+| POST /auth/otp/recovery/generate | none - `generateTwoFactorAuthenticationRecoveryCode` stub-only; the armed `getAuthTokensFromTwoFactorAuthenticationRecoveryCode` (`:1460`) exchanges a code for tokens, it does not mint one | no | 2 / 0 | the map's root is the next step in the flow, not this one |
+| POST /auth/workspace | none named `signUpInNewWorkspace` (stub-only `service.rs:14529`); the port arms `signUpInWorkspace` (`:1408`, `:1483`) | no - different root name | 40 / 0 | largest battery surface of the set, and the root the coordinator maps is not the root the port serves |
+| POST /auth/workspace/activate | none - `activateWorkspace` stub-only `service.rs:13759` | - | 3 / 0 | activation would have no implementation |
+| POST+GET /auth/workspace-invitations | `sendInvitations` armed `:281`, but `findWorkspaceInvitations` stub-only `service.rs:13474` | POST yes | 26 / 0 | one registration serves both methods (`account_tokens.rs:57-60`), so the path cannot leave the router while the GET has no carrier implementation |
+| POST /auth/workspace-invitations/accept | no root at all: `acceptWorkspaceInvitation` appears nowhere in `rust/crates/server/src`; the armed `checkWorkspaceInviteHashIsValid` `:1474` / `findWorkspaceFromInviteHash` `:1477` only validate a hash | no | (path shares the invitation registration) | accepting an invitation has no carrier equivalent |
+| POST /auth/impersonate, POST /auth/stop-impersonation | none - both stub-only (`service.rs:14279`, `:14569`) | - | 11 / 2 and 6 / 1 | the instrument itself probes these paths, so they move as a pair with the instrument's expectation |
+| POST /auth/impersonation/tokens | `getAuthTokensFromLoginToken` armed, but the map names `impersonate` (stub-only) | no | 4 / 1 | cookie issuer (`workspace_lifecycle.rs:1455`) plus the name mismatch |
+
+### The two edits that would unlock eight of these rows, both in the file meta-converge owns
+
+1. `handlers.rs:2911` - pass the presented session token instead of the literal `None` so carrier logout
+   revokes a session. Unblocks `/auth/sign-out`.
+2. Real roots (arm + implementation) for `signUpInNewWorkspace`, `activateWorkspace`, `impersonate`,
+   `stopImpersonation`, `findWorkspaceInvitations`, `acceptWorkspaceInvitation`,
+   `verifyTwoFactorAuthenticationMethodForAuthenticatedUser`,
+   `generateTwoFactorAuthenticationBackupCodes`, `generateTwoFactorAuthenticationRecoveryCode`. That is
+   product capability, not routing.
+
+And one this lane can do with a grant over the tool files: move `seed-parity-fixture.py:319`,
+`parity-compare.py:294`, `email-flow-e2e.py:100`, `access-group-parity.py:160` and
+`capture-event-bus-two-process.sh:95` onto the carrier `signUp`, then re-anchor the differ's own
+`/auth/sign-up` probes at `api-surface-diff.py:2253`/`:2484`. Until that happens, deleting the sign-up
+route leaves the parity fixture unable to provision a workspace - the failure mode already documented at
+`measure-batch-ledger.sh:109` and `differ-fidelity-run.sh:51` (the fixture has no workspace, the
+instrument then has nothing to measure).
+
+Nothing was deleted in this section. The lane keeps `/auth/otp/provision` as the one closed row: armed
+twin, matching arguments, no cookie plane, two battery legs moved onto `md_provision`.
