@@ -137,14 +137,29 @@ exactly one `fn` definition in the crate; all five new pin names appear exactly 
 clean.
 
 **`/tmp/pr-lane/verify-and-flip.sh`** holds the whole unattended chain for when the ports answer: an abort
-if `pgrep -f 'test-workspac[e].sh'` prints anything, the `-j 1` build into
-`/tmp/nudge-target-permissions-parity`, the five pins by `--exact` full path (both `mod tests` are at file
+if a canonical leg is in play — the `test-workspace.sh` wrapper, a live `gate-batch.sh`, or a test binary
+running out of the main tree's `rust/target/debug/deps/nudge_server-*` (the last one catches the orphan case
+measured at 20:09: pid 39874, PPID 1, 31:54 elapsed, still appending `... ok` lines to
+`/tmp/gate-BM040-harness.log` with nothing listening on 5432/6379/3001. A bare `pgrep -x cargo` condition was
+deliberately NOT used: sibling lanes build continuously, so a guard that can never open starves the chain.
+The `-j 1` build goes into `/tmp/nudge-target-permissions-parity`, with the five pins by `--exact` full path
+(both `mod tests` are at file
 top level, so the paths are `metadata::api::graphql::tests::*` and `query::entry::graphql::tests::*`), then
 the neighbour legs filtered by the `::tests` module prefixes — deliberately NOT by the loose word
 `variable`, which also matches `db_tests` legs and those want the gate's shared database. Two flips follow:
 core-side `type_errors` replaced by an empty Vec (both core pins must go 101) and the metadata-side call
 wrapped in `if false` (the ordering pin must go 101), each restored with `git checkout HEAD -- <that one
 file>` — safe because the fix is committed, so HEAD is the version to return to.
+
+Both guards were exercised rather than assumed, while the environment was still down: running
+`verify-and-flip.sh` exits **9** with `LIVE_HARNESS=none GATE_WRAPPER=969 73711 CANONICAL_TEST_BINARY=39874`
+and later `GATE_WRAPPER=none CANONICAL_TEST_BINARY=39874` — i.e. it refused on the orphaned binary alone,
+which is the case a `test-workspace.sh`-only check misses (the wrappers died at ~20:10 and the log kept
+growing). Two stamps in that script were also wrong and are fixed: the `vm_stat` parser dropped every value
+because macOS terminates each count with a period (it printed `USABLE_GIB=` empty, then `0.0`), and the real
+reading is **4.16 GiB usable** on a 16 GiB box with 5.4 GiB of swap used, computed as
+(free 4034 + inactive 252867 + speculative 16248) × 16384. A sibling poller reporting `avail_gib=33` is
+reading disk, not RAM — the two must not be confused when deciding whether a cold `-j 1` build is safe.
 
 **Fleet observation, not mine to fix:** two `gate-batch.sh BM040` processes ran concurrently (pid 969 →
 harness 27409 at 25:35 elapsed, pid 27390 → harness 34110) while `docker info` returned rc=1 and
