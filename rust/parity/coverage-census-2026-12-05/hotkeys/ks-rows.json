@@ -30,26 +30,26 @@
       "state": "CLOSED",
       "note": "the port binds it and lists it in the help modal",
       "reference": "registry lists `arrowdown`; dialog shows it",
-      "port": "bind rust/crates/front-app/src/record_index.rs:3743, modal label Move through list items, aria `rust/crates/front-app/src/record_views.rs:1309`",
-      "anchor": "rust/crates/front-app/src/record_index.rs:3743"
+      "port": "bind rust/crates/front-app/src/hotkeys.rs:165, rust/crates/front-app/src/record_index.rs:3743, modal label Move through list items, aria `rust/crates/front-app/src/record_views.rs:1318`",
+      "anchor": "rust/crates/front-app/src/hotkeys.rs:165"
     },
     {
       "id": "KS-5",
       "key": "arrowleft",
-      "state": "OPEN",
-      "note": "the reference registers it, the port has no `HotkeySpec::parse` binding",
+      "state": "CLOSED",
+      "note": "the port binds it and lists it in the help modal",
       "reference": "registry lists `arrowleft`; dialog shows it",
-      "port": "bind (none), modal label Move left, aria `rust/crates/front-app/src/record_views.rs:1309`",
-      "anchor": "rust/parity/coverage-census-2026-12-05/hotkeys/ref-hotkey-registry-2026-12-06.json"
+      "port": "bind rust/crates/front-app/src/hotkeys.rs:165, modal label Move left, aria `rust/crates/front-app/src/record_views.rs:1318`",
+      "anchor": "rust/crates/front-app/src/hotkeys.rs:165"
     },
     {
       "id": "KS-6",
       "key": "arrowright",
-      "state": "OPEN",
-      "note": "the reference registers it, the port has no `HotkeySpec::parse` binding",
+      "state": "CLOSED",
+      "note": "the port binds it and lists it in the help modal",
       "reference": "registry lists `arrowright`; dialog shows it",
-      "port": "bind (none), modal label Move right, aria `rust/crates/front-app/src/record_views.rs:1309`",
-      "anchor": "rust/parity/coverage-census-2026-12-05/hotkeys/ref-hotkey-registry-2026-12-06.json"
+      "port": "bind rust/crates/front-app/src/hotkeys.rs:165, modal label Move right, aria `rust/crates/front-app/src/record_views.rs:1318`",
+      "anchor": "rust/crates/front-app/src/hotkeys.rs:165"
     },
     {
       "id": "KS-7",
@@ -57,8 +57,8 @@
       "state": "CLOSED",
       "note": "the port binds it and lists it in the help modal",
       "reference": "registry lists `arrowup`; dialog shows it",
-      "port": "bind rust/crates/front-app/src/record_index.rs:208, modal label Move through list items, aria `rust/crates/front-app/src/record_views.rs:1309`",
-      "anchor": "rust/crates/front-app/src/record_index.rs:208"
+      "port": "bind rust/crates/front-app/src/hotkeys.rs:165, rust/crates/front-app/src/record_index.rs:208, modal label Move through list items, aria `rust/crates/front-app/src/record_views.rs:1318`",
+      "anchor": "rust/crates/front-app/src/hotkeys.rs:165"
     },
     {
       "id": "KS-8",
@@ -75,7 +75,7 @@
       "state": "CLOSED",
       "note": "the port binds it; the reference dialog never teaches it, so the help modal omits it too - the binding is the parity surface here",
       "reference": "registry lists `ctrl+a`; dialog omits it",
-      "port": "bind rust/crates/front-app/src/record_index.rs:3737, rust/crates/front-app/src/record_views.rs:1038, modal label (not listed), aria `rust/crates/front-app/src/record_views.rs:1309`",
+      "port": "bind rust/crates/front-app/src/record_index.rs:3737, rust/crates/front-app/src/record_views.rs:1040, modal label (not listed), aria `rust/crates/front-app/src/record_views.rs:1318`",
       "anchor": "rust/crates/front-app/src/record_index.rs:3737"
     },
     {
@@ -129,7 +129,7 @@
       "state": "CLOSED",
       "note": "the port binds it and lists it in the help modal",
       "reference": "registry lists `enter`; dialog shows it",
-      "port": "bind rust/crates/front-app/src/record_index.rs:191, modal label Open selected list item, aria `rust/crates/front-app/src/record_views.rs:1309`",
+      "port": "bind rust/crates/front-app/src/record_index.rs:191, modal label Open selected list item, aria `rust/crates/front-app/src/record_views.rs:1318`",
       "anchor": "rust/crates/front-app/src/record_index.rs:191"
     },
     {
@@ -138,7 +138,7 @@
       "state": "CLOSED",
       "note": "the port binds it and lists it in the help modal",
       "reference": "registry lists `escape`; dialog shows it",
-      "port": "bind rust/crates/front-app/src/command_menu.rs:687, rust/crates/front-app/src/record_index.rs:3738, modal label Clear selection, Clear search, go back, or close, aria `rust/crates/front-app/src/record_views.rs:1309`",
+      "port": "bind rust/crates/front-app/src/command_menu.rs:687, rust/crates/front-app/src/record_index.rs:3738, modal label Clear selection, Clear search, go back, or close, aria `rust/crates/front-app/src/record_views.rs:1318`",
       "anchor": "rust/crates/front-app/src/command_menu.rs:687"
     },
     {
@@ -174,7 +174,7 @@
       "state": "CLOSED",
       "note": "the port binds it; the reference dialog never teaches it, so the help modal omits it too - the binding is the parity surface here",
       "reference": "registry lists `meta+a`; dialog omits it",
-      "port": "bind rust/crates/front-app/src/record_index.rs:3737, rust/crates/front-app/src/record_views.rs:1038, modal label (not listed), aria `rust/crates/front-app/src/record_views.rs:1309`",
+      "port": "bind rust/crates/front-app/src/record_index.rs:3737, rust/crates/front-app/src/record_views.rs:1040, modal label (not listed), aria `rust/crates/front-app/src/record_views.rs:1318`",
       "anchor": "rust/crates/front-app/src/record_index.rs:3737"
     },
     {
@@ -246,7 +246,7 @@
       "state": "CLOSED",
       "note": "the port binds it; the reference dialog never teaches it, so the help modal omits it too - the binding is the parity surface here",
       "reference": "registry lists `shift+x`; dialog omits it",
-      "port": "bind rust/crates/front-app/src/record_index.rs:3736, rust/crates/front-app/src/record_views.rs:1037, modal label (not listed), aria `rust/crates/front-app/src/record_views.rs:1309`",
+      "port": "bind rust/crates/front-app/src/record_index.rs:3736, rust/crates/front-app/src/record_views.rs:1039, modal label (not listed), aria `rust/crates/front-app/src/record_views.rs:1318`",
       "anchor": "rust/crates/front-app/src/record_index.rs:3736"
     },
     {
@@ -255,7 +255,7 @@
       "state": "OPEN-PORT",
       "note": "the port binds it through parse, the reference registry has no such combo",
       "reference": "registry has `space`; dialog omits it",
-      "port": "bind rust/crates/front-app/src/record_index.rs:191, modal label (not listed), aria `rust/crates/front-app/src/record_views.rs:1309`",
+      "port": "bind rust/crates/front-app/src/record_index.rs:191, modal label (not listed), aria `rust/crates/front-app/src/record_views.rs:1318`",
       "anchor": "rust/crates/front-app/src/record_index.rs:191"
     },
     {
@@ -273,7 +273,7 @@
       "state": "CLOSED",
       "note": "the port binds it; the reference dialog never teaches it, so the help modal omits it too - the binding is the parity surface here",
       "reference": "registry lists `x`; dialog omits it",
-      "port": "bind rust/crates/front-app/src/record_index.rs:3735, rust/crates/front-app/src/record_views.rs:1036, modal label (not listed), aria `rust/crates/front-app/src/record_views.rs:1309`",
+      "port": "bind rust/crates/front-app/src/record_index.rs:3735, rust/crates/front-app/src/record_views.rs:1038, modal label (not listed), aria `rust/crates/front-app/src/record_views.rs:1318`",
       "anchor": "rust/crates/front-app/src/record_index.rs:3735"
     },
     {
@@ -282,7 +282,7 @@
       "state": "OPEN",
       "note": "the reference dialog renders 1 glyph that the bundle registry this instrument reads never registers (`shift+f`) - either the dialog teaches a key the shipped registration enumeration does not carry, or the enumeration missed a site; both readings keep the combo rows above from closing it",
       "reference": "dialog 10 glyphs / 3 groups, registry 29 combos",
-      "port": "modal 8 rows / 3 groups, 25 combos bound",
+      "port": "modal 8 rows / 3 groups, 27 combos bound",
       "anchor": "rust/parity/coverage-census-2026-12-05/hotkeys/README.md:47"
     },
     {
@@ -292,16 +292,16 @@
       "note": "the two help surfaces teach different key sets: 0 combos the port modal lists that the reference dialog never renders (none), and 1 combo the reference renders that the port modal omits (`shift+f`) - so a modal row is not evidence about the other side's modal",
       "reference": "3 groups / 10 glyphs (`arrowdown`, `arrowleft`, `arrowright`, `arrowup` (+5 more))",
       "port": "3 groups / 8 rows (`arrowdown`, `arrowleft`, `arrowright`, `arrowup` (+4 more))",
-      "anchor": "rust/crates/front-app/src/hotkeys.rs:263 + rust/parity/coverage-census-2026-12-05/hotkeys/README.md:47"
+      "anchor": "rust/crates/front-app/src/hotkeys.rs:268 + rust/parity/coverage-census-2026-12-05/hotkeys/README.md:47"
     },
     {
       "id": "KS-34",
       "key": "#aria-advertises-unbound",
-      "state": "OPEN",
-      "note": "tokens in the port's own `aria-keyshortcuts` with no `HotkeySpec::parse` site: `arrowleft`, `arrowright` - assistive tech is told a shortcut exists that the parser cannot find bound",
+      "state": "CLOSED",
+      "note": "every aria-advertised token has a parse-site binding",
       "reference": "dialog shows `arrowdown`, `arrowleft`, `arrowright`, `arrowup` (+5 more); the bundle has no aria-keyshortcuts leg in this census",
-      "port": "11 aria tokens, 2 unbound",
-      "anchor": "rust/crates/front-app/src/record_views.rs:1309"
+      "port": "11 aria tokens, 0 unbound",
+      "anchor": "rust/crates/front-app/src"
     },
     {
       "id": "KS-35",
@@ -310,7 +310,7 @@
       "note": "both sides accept the same alternates for the shortcut dialog",
       "reference": "registers `meta+?`, `shift+?`",
       "port": "binds/lists `meta+?`, `shift+?`",
-      "anchor": "rust/parity/coverage-census-2026-12-05/hotkeys/ref-hotkey-registry-2026-12-06.json + rust/crates/front-app/src/hotkeys.rs:263"
+      "anchor": "rust/parity/coverage-census-2026-12-05/hotkeys/ref-hotkey-registry-2026-12-06.json + rust/crates/front-app/src/hotkeys.rs:268"
     },
     {
       "id": "KS-36",
@@ -334,7 +334,7 @@
       "id": "KS-38",
       "key": "#reference-artifact-age",
       "state": "CEILING",
-      "note": "the reference registry was committed 16h before the last commit touching the port front-end sources - the CLOSED rows in this region are then claims about a reference state that is no longer current, so they need a re-capture rather than a code fix",
+      "note": "the reference registry was committed 19h before the last commit touching the port front-end sources - the CLOSED rows in this region are then claims about a reference state that is no longer current, so they need a re-capture rather than a code fix",
       "reference": "registry last committed 2026-12-06",
       "port": "sources last committed 2026-12-06",
       "anchor": "rust/parity/coverage-census-2026-12-05/hotkeys/ref-hotkey-registry-2026-12-06.json"
@@ -346,7 +346,7 @@
       "note": "the reference dialog's group headings are recorded as hashed message ids (3 hashed ids of 3 headings) and the tracked capture has no decoded English text, so the label half of help-modal parity cannot be judged offline - closing it needs a catalog fetch or a browser snapshot of the opened dialog, not a port-side change",
       "reference": "3 hashed ids, 0 decoded headings",
       "port": "titles `Table`, `Side Panel`, `General`",
-      "anchor": "rust/parity/coverage-census-2026-12-05/hotkeys/README.md:47 + rust/crates/front-app/src/hotkeys.rs:263"
+      "anchor": "rust/parity/coverage-census-2026-12-05/hotkeys/README.md:47 + rust/crates/front-app/src/hotkeys.rs:268"
     },
     {
       "id": "KS-39",
@@ -354,7 +354,7 @@
       "state": "CLOSED",
       "note": "every input this instrument reads was parseable this run",
       "reference": "registry readable, dialog table 3 groups parsed",
-      "port": "25 combos bound, 11 aria tokens, 8 modal rows",
+      "port": "27 combos bound, 11 aria tokens, 8 modal rows",
       "anchor": "rust/parity/coverage-census-2026-12-05/hotkeys"
     }
   ]

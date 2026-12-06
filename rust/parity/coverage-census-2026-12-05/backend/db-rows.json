@@ -36,6 +36,7 @@
     "cc-field-enum-divergences.md",
     "cc-field-shapes-port.json",
     "cc-field-shapes-ref.json",
+    "cc-halves-stamp.json",
     "cc-port-core-cols.txt",
     "cc-port-core-tables.txt",
     "cc-port-job.json",
@@ -91,7 +92,7 @@
     {
       "key": "core|tables",
       "state": "OPEN",
-      "note": "the core table sets differ: port-only databaseEvent, messageView, queueJob (+1 more); ref-only _typeorm_generated_columns_and_materialized_views, _typeorm_migrations - these are plane-level additions/absences, so the workspace parity rows above do not cover them. Same four port-only and two reference-only tables CC-17 lists, but the shared set measured here is 80 where CC-17's row says 81, so one of the two counts is stale against these tracked files",
+      "note": "the core table sets differ: port-only databaseEvent, messageView, queueJob (+1 more); ref-only _typeorm_generated_columns_and_materialized_views, _typeorm_migrations - these are plane-level additions/absences, so the workspace parity rows above do not cover them. The shared set is 80 tables. the halves are a `pg_class` relkind r/p census, so a core VIEW is not a table here - and deferredWorkspaceMigrationAction is a view BOTH planes declare, which is why a filter that admits views reads one more shared name than this one does",
       "reference": "82 core tables",
       "port": "84 core tables",
       "anchor": "rust/parity/coverage-census-2026-12-05/backend/cc-{port,ref}-core-tables.txt",
@@ -226,7 +227,7 @@
     {
       "key": "capture|age",
       "state": "CLOSED",
-      "note": "the tracked halves are 0.8 days old, under the 14-day threshold, so the CLOSED rows in this family are a current reading; past the threshold this row goes OPEN-STALE on its own and the batch has to re-capture",
+      "note": "the tracked halves are 0.9 days old, under the 14-day threshold, so the CLOSED rows in this family are a current reading; past the threshold this row goes OPEN-STALE on its own and the batch has to re-capture",
       "reference": "reference half 2026-12-05T17:55:50Z",
       "port": "port half 2026-12-05T17:55:50Z",
       "anchor": "rust/parity/coverage-census-2026-12-05/backend/cc-{port,ref}-measured-at.json",

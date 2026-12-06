@@ -2,109 +2,109 @@
   "reference": "rust/parity/coverage-census-2026-12-05/field-order/ref-field-order.json",
   "port": "rust/parity/coverage-census-2026-12-05/field-order/port-field-order.json",
   "capturedAt": {
-    "ref": "2026-12-06T03:39:17Z",
-    "port": "2026-12-06T03:39:17Z"
+    "ref": "2026-12-06T14:19:44Z",
+    "port": "2026-12-06T14:19:47Z"
   },
-  "pairs_divergent": 294,
+  "pairs_divergent": 0,
   "rows": [
     {
       "id": "FO-1",
       "key": "tier",
-      "state": "OPEN",
-      "note": "294 of 474 type/plane field lists come back in a different ORDER than the reference (293 of them are the port answering alphabetically), and the TYPE emission path carries 0 runtime sort(s) - so a type's order is the order the registry arrays are written in (the ROOT lists are separate: 1 runtime sort at `operation_kind:194`)",
-      "reference": "474 shared names walked, [id, firstName, lastName, email, isEmailVerified, disabled, ...]",
-      "port": "474 of 480 names resolve on the port, [availableWorkspaces, canAccessFullAdminPanel, canImpersonate, createdAt, currentUserWorkspace, currentWorkspace, ...]",
-      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13619 `type_fields_answer` emits `fields.to_vec()` (registry array order), 13 `.sort` sites elsewhere in the file"
+      "state": "CLOSED",
+      "note": "0 of 480 type/plane field lists come back in a different ORDER than the reference (0 of them are the port answering alphabetically), and the TYPE emission path carries 0 runtime sort(s) - so a type's order is the order the registry arrays are written in (the ROOT lists are separate: 1 runtime sort at `operation_kind:194`)",
+      "reference": "480 shared names walked, [id, firstName, lastName, email, isEmailVerified, disabled, ...]",
+      "port": "480 of 480 names resolve on the port, [id, firstName, lastName, email, isEmailVerified, disabled, ...]",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13640 `type_fields_answer` emits `fields.to_vec()` (registry array order), 13 `.sort` sites elsewhere in the file"
     },
     {
       "id": "FO-2",
       "key": "plane:OBJECT|fields",
-      "state": "OPEN",
-      "note": "every OBJECT `fields` list that both planes resolve",
-      "reference": "249 OBJECT types resolvable on both sides",
-      "port": "190 of 249 return a different order",
-      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13610 `type_fields_answer` / :13677 `input_fields_answer`"
+      "state": "CLOSED",
+      "note": "every OBJECT `fields` list that both planes resolve agrees with the reference, in members and in order (a member-set disagreement counts here too and is pinned individually by its own id below, so it is never reported as an order gap)",
+      "reference": "255 OBJECT types resolvable on both sides",
+      "port": "0 of 255 differ by ORDER, 0 by MEMBERS",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13631 `type_fields_answer` / :13698 `input_fields_answer`"
     },
     {
       "id": "FO-3",
       "key": "plane:INPUT_OBJECT|inputFields",
       "state": "OPEN",
-      "note": "every INPUT_OBJECT `inputFields` list that both planes resolve",
+      "note": "every INPUT_OBJECT `inputFields` list that both planes resolve agrees with the reference, in members and in order (a member-set disagreement counts here too and is pinned individually by its own id below, so it is never reported as an order gap)",
       "reference": "225 INPUT_OBJECT types resolvable on both sides",
-      "port": "106 of 225 return a different order",
-      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13610 `type_fields_answer` / :13677 `input_fields_answer`"
+      "port": "0 of 225 differ by ORDER, 2 by MEMBERS",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13631 `type_fields_answer` / :13698 `input_fields_answer`"
     },
     {
       "id": "FO-4",
       "key": "type:Mutation|fields",
-      "state": "OPEN",
-      "note": "`Mutation.fields` order - first differing index 0 of 309; members agree (309 of 309 shared, 309 served) so only the sort separates them - port list alphabetical=True, reference alphabetical=False",
+      "state": "CLOSED",
+      "note": "`Mutation.fields` order - first differing index 309 of 309; members agree (309 of 309 shared, 309 served) so only the sort separates them - port list alphabetical=False, reference alphabetical=False",
       "reference": "[addQueryToEventStream, removeQueryFromEventStream, createPageLayoutWidget, updatePageLayoutWidget, destroyPageLayoutWidget, createPageLayoutTab, ...]",
-      "port": "[activateSkill, activateWorkspace, addAgentChatMessageReaction, addQueryToEventStream, approveApplicationIframeMediaPermissions, archiveInboxThread, ...]",
+      "port": "[addQueryToEventStream, removeQueryFromEventStream, createPageLayoutWidget, updatePageLayoutWidget, destroyPageLayoutWidget, createPageLayoutTab, ...]",
       "anchor": "rust/crates/server/src/metadata/api/operation_kind.rs:194 `roots_of_kind` merges `ROOT_KINDS` + `service::STUB_ROOTS` then `served.sort_unstable` (1 runtime sort(s) in the function)"
     },
     {
       "id": "FO-5",
       "key": "type:Query|fields",
-      "state": "OPEN",
-      "note": "`Query.fields` order - first differing index 0 of 163; members agree (163 of 163 shared, 163 served) so only the sort separates them - port list alphabetical=True, reference alphabetical=False",
+      "state": "CLOSED",
+      "note": "`Query.fields` order - first differing index 163 of 163; members agree (163 of 163 shared, 163 served) so only the sort separates them - port list alphabetical=False, reference alphabetical=False",
       "reference": "[applicationSdkClientChecksums, isApplicationStopped, getPageLayoutWidgets, getPageLayoutWidget, getPageLayoutTabs, getPageLayoutTab, ...]",
-      "port": "[accessGroupPropagationProgress, agentChatChannelRoles, agentChatChannelSummaries, agentChatChannelThreadIds, agentChatChannels, agentChatOpenThreadsSummary, ...]",
+      "port": "[applicationSdkClientChecksums, isApplicationStopped, getPageLayoutWidgets, getPageLayoutWidget, getPageLayoutTabs, getPageLayoutTab, ...]",
       "anchor": "rust/crates/server/src/metadata/api/operation_kind.rs:194 `roots_of_kind` merges `ROOT_KINDS` + `service::STUB_ROOTS` then `served.sort_unstable` (1 runtime sort(s) in the function)"
     },
     {
       "id": "FO-6",
       "key": "type:Workspace|fields",
-      "state": "OPEN",
-      "note": "`Workspace.fields` order - first differing index 0 of 63",
+      "state": "CLOSED",
+      "note": "`Workspace.fields` order - first differing index 63 of 63",
       "reference": "[id, displayName, logo, logoFileId, inviteHash, deletedAt, ...]",
-      "port": "[activationStatus, aiAdditionalInstructions, aiAgentModelTier, aiChatAssistantProfile, aiChatDirectMessageAssistantMode, aiChatInboxAssistantMode, ...]",
-      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13619 (object emission) / :13677 (input emission)"
+      "port": "[id, displayName, logo, logoFileId, inviteHash, deletedAt, ...]",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13640 (object emission) / :13698 (input emission)"
     },
     {
       "id": "FO-7",
       "key": "type:View|fields",
-      "state": "OPEN",
-      "note": "`View.fields` order - first differing index 0 of 37",
+      "state": "CLOSED",
+      "note": "`View.fields` order - first differing index 37 of 37",
       "reference": "[id, universalIdentifier, applicationId, isSystemSideEffect, name, objectMetadataId, ...]",
-      "port": "[anyFieldFilterValue, applicationId, calendarEndFieldMetadataId, calendarFieldMetadataId, calendarLayout, createdAt, ...]",
-      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13619 (object emission) / :13677 (input emission)"
+      "port": "[id, universalIdentifier, applicationId, isSystemSideEffect, name, objectMetadataId, ...]",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13640 (object emission) / :13698 (input emission)"
     },
     {
       "id": "FO-8",
       "key": "type:Application|fields",
-      "state": "OPEN",
-      "note": "`Application.fields` order - first differing index 0 of 35",
+      "state": "CLOSED",
+      "note": "`Application.fields` order - first differing index 35 of 35",
       "reference": "[id, name, description, logoFileId, version, universalIdentifier, ...]",
-      "port": "[agents, applicationRegistration, applicationRegistrationId, applicationVariables, autoUpgrade, availablePackages, ...]",
-      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13619 (object emission) / :13677 (input emission)"
+      "port": "[id, name, description, logoFileId, version, universalIdentifier, ...]",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13640 (object emission) / :13698 (input emission)"
     },
     {
       "id": "FO-9",
       "key": "type:UpdateWorkspaceInput|inputFields",
-      "state": "OPEN",
-      "note": "`UpdateWorkspaceInput.inputFields` order - first differing index 0 of 33",
+      "state": "CLOSED",
+      "note": "`UpdateWorkspaceInput.inputFields` order - first differing index 33 of 33",
       "reference": "[subdomain, customDomain, displayName, logo, inviteHash, isPublicInviteLinkEnabled, ...]",
-      "port": "[aiAdditionalInstructions, aiAgentModelTier, aiChatAssistantProfile, aiChatDirectMessageAssistantMode, aiChatInboxAssistantMode, aiChatModelTier, ...]",
-      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13619 (object emission) / :13677 (input emission)"
+      "port": "[subdomain, customDomain, displayName, logo, inviteHash, isPublicInviteLinkEnabled, ...]",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13640 (object emission) / :13698 (input emission)"
     },
     {
       "id": "FO-10",
       "key": "residue",
-      "state": "OPEN",
-      "note": "the remaining 288 divergent pairs, not individually pinned",
-      "reference": "474 shared names walked",
-      "port": "294 divergent pairs in total",
+      "state": "CLOSED",
+      "note": "the remaining 0 divergent pairs, not individually pinned",
+      "reference": "480 shared names walked",
+      "port": "0 divergent pairs in total",
       "anchor": "field-order/ref-field-order.json + port-field-order.json"
     },
     {
       "id": "FO-11",
       "key": "non-alphabetical:UserWorkspace|fields",
-      "state": "OPEN",
-      "note": "`UserWorkspace.fields` is the one divergent list on the port that is not even alphabetical, so fixing the authored order alone does not close it - a second mechanism",
+      "state": "CLOSED",
+      "note": "`UserWorkspace.fields` was filed as the divergence that an authored-order fix alone would not clear; this window measures the lists order-equal (first differing index 13 of 13, members 13 shared of 13) - the second mechanism is gone, measured",
       "reference": "[id, user, userId, locale, inboxNotificationLevel, isInboxNotificationPreviewEnabled, ...]",
-      "port": "[createdAt, deletedAt, id, inboxNotificationLevel, isInboxNotificationPreviewEnabled, isImpersonating, ...]",
-      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13610 `TYPE_REGISTRY` entry for `UserWorkspace`"
+      "port": "[id, user, userId, locale, inboxNotificationLevel, isInboxNotificationPreviewEnabled, ...]",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13640 (object emission) / :13698 (input emission)"
     },
     {
       "id": "FO-12",
@@ -113,7 +113,7 @@
       "note": "`CreateViewInput.inputFields` differs by MEMBERS, not order (port +3 / -0)",
       "reference": "ref_only=(none) (21 fields)",
       "port": "port_only=isPrivate isSystemSideEffect universalIdentifier (24 fields)",
-      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13677 `INPUT_TYPES` entry for `CreateViewInput`"
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13698 `INPUT_TYPES` entry for `CreateViewInput`"
     },
     {
       "id": "FO-13",
@@ -122,7 +122,7 @@
       "note": "`UpdateViewInput.inputFields` differs by MEMBERS, not order (port +1 / -0)",
       "reference": "ref_only=(none) (20 fields)",
       "port": "port_only=isPrivate (21 fields)",
-      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13677 `INPUT_TYPES` entry for `UpdateViewInput`"
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13698 `INPUT_TYPES` entry for `UpdateViewInput`"
     },
     {
       "id": "FO-14",
@@ -130,16 +130,16 @@
       "state": "OPEN",
       "note": "the aggregate `__schema{types{fields}}` walk resolves nothing on the port, so this tier is only measurable as one `__type(name:)` round-trip per type",
       "reference": "378/730 types list fields, 225 list inputFields",
-      "port": "0/620 types list fields, 0 list inputFields",
-      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13499 `introspection_schema_answer`"
+      "port": "0/618 types list fields, 0 list inputFields",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13520 `introspection_schema_answer`"
     },
     {
       "id": "FO-15",
       "key": "capture-window",
       "state": "CLOSED",
       "note": "instrument property: the two halves are contemporaneous, so a row here is a two-sided reading and not a port answer compared against last week's reference",
-      "reference": "capturedAt 2026-12-06T03:39:17Z",
-      "port": "capturedAt 2026-12-06T03:39:17Z",
+      "reference": "capturedAt 2026-12-06T14:19:44Z",
+      "port": "capturedAt 2026-12-06T14:19:47Z",
       "anchor": "field-order/README.md capture recipe"
     },
     {
@@ -149,16 +149,16 @@
       "note": "instrument property: `includeDeprecated` moves the same number of root fields on both planes, so the order comparison is not filtered on one side only",
       "reference": "Mutation 299->309, Query 162->163, Subscription 5->5",
       "port": "Mutation 299->309, Query 162->163, Subscription 5->5",
-      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13643 `include_deprecated(selection)`"
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13664 `include_deprecated(selection)`"
     },
     {
       "id": "FO-17",
       "key": "halves-vs-registry",
-      "state": "OPEN-EVIDENCE",
-      "note": "the tracked halves predate the newest change inside the authored field lists (`366d3b73`, 2026-12-06T12:25:29Z, read by `git log -L`) by 526 min, so the order rows here describe a tree that has since been reordered - the projection below says how far it moved and is DERIVED, so it closes nothing",
-      "reference": "halves captured 2026-12-06T03:39:17Z / 2026-12-06T03:39:17Z",
+      "state": "CLOSED",
+      "note": "instrument property: both halves are newer than the last change inside the authored field lists (`366d3b73` via `git log -L`), so an order row here is a reading of this tree and not of a superseded one",
+      "reference": "halves captured 2026-12-06T14:19:44Z / 2026-12-06T14:19:47Z",
       "port": "authored order last changed 2026-12-06T12:25:29Z; projection objects 246/246 equal (0 still alphabetical), inputs 216/225 equal (0 still alphabetical)",
-      "anchor": "rust/crates/server/src/metadata/api/selection.rs:35 `TYPE_REGISTRY` / :9213 `INPUT_TYPES`"
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:35 `TYPE_REGISTRY` / :9226 `INPUT_TYPES`"
     }
   ]
 }

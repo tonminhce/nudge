@@ -1,7 +1,7 @@
 {
-  "derivedAt": "2026-12-06T13:52:41Z",
+  "derivedAt": "2026-12-06T15:22:12Z",
   "rootFieldsTable": "rust/crates/server/src/metadata/api/selection.rs",
-  "parsedEntries": 413,
+  "parsedEntries": 415,
   "query": {
     "declared": 162,
     "absent": [
@@ -12,8 +12,7 @@
       "getRole",
       "accessGroupPropagationProgress",
       "webhook",
-      "commandMenuItem",
-      "getPermissionFlags"
+      "commandMenuItem"
     ]
   },
   "mutation": {
@@ -61,7 +60,6 @@
       "upsertObjectPermissions",
       "upsertPermissionFlags",
       "upsertFieldPermissions",
-      "upsertRowLevelPermissionRules",
       "createWebhook",
       "updateWebhook",
       "deleteWebhook",
@@ -76,6 +74,6 @@
       "trackAnalytics"
     ]
   },
-  "rootFieldsLine": 4323,
-  "validatedRootLine": 13844
+  "rootFieldsLine": 4330,
+  "validatedRootLine": 13865
 }
