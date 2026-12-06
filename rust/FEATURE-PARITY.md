@@ -8050,3 +8050,27 @@ behind it, concentrated in row-level permission (36), hotkeys (31), cross-cuttin
 BM18 (in flight) folds the workflow-tier tip and re-splices its rows block, which is where the
 `WF-*` family comes from - including `WF-17`, the Handlebars variable-resolution leg that the objective
 names explicitly and that is still `NOT_MEASURED`.
+
+### Published measurement after BM18 (`origin/main ccfd4d6d`)
+
+BM18 folded the workflow-tier tip, re-spliced every block from the merged tree, and published:
+`HARNESS_RC=0`, `HARNESS_RESULT_LINES=11`, `HARNESS_REDIS_REFUSALS=0`, `GATE_DONE`, `PUBLISH_RC=0`.
+
+    /metadata      477/477 operations, 569/569 arguments, 92/92 argument order,
+                   4562/4562 DTO fields, 409/409 DTO types
+    core /graphql  534/534, 1296/1296, 268/268, 15226/15226, 534/534
+    route-extra rows: 14
+
+Ledger inventory: **292 scored rows, 150 open** - `PR-*` 114/36, `CC-*` 60/22, `KS-*` 39/31, `WF-*` 23/14,
+`UI-*` 19/17, `MO-*` 17/15, `FO-*` 16/14, `CO-*` 4/1. The workflow family grew from 18 to 23 scored rows
+because the workflow lane's rows landed in the ledger for the first time - the count rose because the
+tier became countable, not because anything diverged.
+
+Open owners, as of this publication: row-level permission 36 (coverage-census for the rules,
+meta-converge for the `recordPermissions` resolver, front-ui for the merge-gate consumer), hotkeys 31
+(front-ui-2, seventeen missing bindings and five missing from the help modal), cross-cutting 22
+(front-ui for the prose state cells and the duplicated ids, workflow for the MCP_TOOL ceiling and the
+trigger-kind question, dto for the type-shape rows), the UI tier 17 (front-ui), motion 15
+(coverage-census for the scored rows, front-ui-2 for the measured behaviour), app behaviour 14
+(coverage-census), workflow 14 (the Handlebars leg that is still NOT_MEASURED, and three capture dirs
+that hold no tracks), coordinator 1.
