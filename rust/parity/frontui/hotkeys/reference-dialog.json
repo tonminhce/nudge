@@ -1,0 +1,269 @@
+{
+  "url": "http://127.0.0.1:3001/objects/people",
+  "dialogCls": "_popup_aak4r_30",
+  "dialogRole": "dialog",
+  "headings": [
+    {
+      "text": "Keyboard shortcuts",
+      "cls": "_heading_t1hsp_1 _title_yzpck_1 smjo1jz"
+    },
+    {
+      "text": "Table",
+      "cls": "_heading_t1hsp_1"
+    },
+    {
+      "text": "Side Panel",
+      "cls": "_heading_t1hsp_1"
+    },
+    {
+      "text": "General",
+      "cls": "_heading_t1hsp_1"
+    }
+  ],
+  "leaves": [
+    {
+      "i": 0,
+      "tag": "h2",
+      "cls": "_heading_t1hsp_1 _title_yzpck_1 smjo1jz",
+      "text": "Keyboard shortcuts",
+      "chain": [
+        "h2._heading_t1hsp_1",
+        "div._header_aak4r_82"
+      ]
+    },
+    {
+      "i": 1,
+      "tag": "h3",
+      "cls": "_heading_t1hsp_1",
+      "text": "Table",
+      "chain": [
+        "h3._heading_t1hsp_1",
+        "div.sludmgf",
+        "div.siwp7e5",
+        "div._body_aak4r_91"
+      ]
+    },
+    {
+      "i": 2,
+      "tag": "kbd",
+      "cls": "_key_1bu7l_41",
+      "text": "→",
+      "chain": [
+        "kbd._key_1bu7l_41",
+        "span.",
+        "span._content_1bu7l_31",
+        "span._root_1bu7l_1",
+        "span.s5b8sfv",
+        "div.s3hegtu"
+      ]
+    },
+    {
+      "i": 3,
+      "tag": "kbd",
+      "cls": "_key_1bu7l_41",
+      "text": "←",
+      "chain": [
+        "kbd._key_1bu7l_41",
+        "span.",
+        "span._content_1bu7l_31",
+        "span._root_1bu7l_1",
+        "span.s5b8sfv",
+        "div.s3hegtu"
+      ]
+    },
+    {
+      "i": 4,
+      "tag": "kbd",
+      "cls": "_key_1bu7l_41",
+      "text": "esc",
+      "chain": [
+        "kbd._key_1bu7l_41",
+        "span.",
+        "span._content_1bu7l_31",
+        "span._root_1bu7l_1",
+        "span.s5b8sfv",
+        "div.s3hegtu"
+      ]
+    },
+    {
+      "i": 5,
+      "tag": "h3",
+      "cls": "_heading_t1hsp_1",
+      "text": "Side Panel",
+      "chain": [
+        "h3._heading_t1hsp_1",
+        "div.sludmgf",
+        "div.siwp7e5",
+        "div._body_aak4r_91"
+      ]
+    },
+    {
+      "i": 6,
+      "tag": "kbd",
+      "cls": "_key_1bu7l_41",
+      "text": "esc",
+      "chain": [
+        "kbd._key_1bu7l_41",
+        "span.",
+        "span._content_1bu7l_31",
+        "span._root_1bu7l_1",
+        "span.s5b8sfv",
+        "div.s3hegtu"
+      ]
+    },
+    {
+      "i": 7,
+      "tag": "kbd",
+      "cls": "_key_1bu7l_41",
+      "text": "⌫",
+      "chain": [
+        "kbd._key_1bu7l_41",
+        "span.",
+        "span._content_1bu7l_31",
+        "span._root_1bu7l_1",
+        "span.s5b8sfv",
+        "div.s3hegtu"
+      ]
+    },
+    {
+      "i": 8,
+      "tag": "kbd",
+      "cls": "_key_1bu7l_41",
+      "text": "↑",
+      "chain": [
+        "kbd._key_1bu7l_41",
+        "span.",
+        "span._content_1bu7l_31",
+        "span._root_1bu7l_1",
+        "span.s5b8sfv",
+        "div.s3hegtu"
+      ]
+    },
+    {
+      "i": 9,
+      "tag": "kbd",
+      "cls": "_key_1bu7l_41",
+      "text": "↓",
+      "chain": [
+        "kbd._key_1bu7l_41",
+        "span.",
+        "span._content_1bu7l_31",
+        "span._root_1bu7l_1",
+        "span.s5b8sfv",
+        "div.s3hegtu"
+      ]
+    },
+    {
+      "i": 10,
+      "tag": "kbd",
+      "cls": "_key_1bu7l_41",
+      "text": "↵",
+      "chain": [
+        "kbd._key_1bu7l_41",
+        "span.",
+        "span._content_1bu7l_31",
+        "span._root_1bu7l_1",
+        "span.s5b8sfv",
+        "div.s3hegtu"
+      ]
+    },
+    {
+      "i": 11,
+      "tag": "h3",
+      "cls": "_heading_t1hsp_1",
+      "text": "General",
+      "chain": [
+        "h3._heading_t1hsp_1",
+        "div.sludmgf",
+        "div.siwp7e5",
+        "div._body_aak4r_91"
+      ]
+    },
+    {
+      "i": 12,
+      "tag": "kbd",
+      "cls": "_key_1bu7l_41",
+      "text": "⌘",
+      "chain": [
+        "kbd._key_1bu7l_41",
+        "span.",
+        "span._content_1bu7l_31",
+        "span._root_1bu7l_1",
+        "span.s5b8sfv",
+        "div.s3hegtu"
+      ]
+    },
+    {
+      "i": 13,
+      "tag": "kbd",
+      "cls": "_key_1bu7l_41",
+      "text": "K",
+      "chain": [
+        "kbd._key_1bu7l_41",
+        "span.",
+        "span._content_1bu7l_31",
+        "span._root_1bu7l_1",
+        "span.s5b8sfv",
+        "div.s3hegtu"
+      ]
+    },
+    {
+      "i": 14,
+      "tag": "kbd",
+      "cls": "_key_1bu7l_41",
+      "text": "⇧",
+      "chain": [
+        "kbd._key_1bu7l_41",
+        "span.",
+        "span._content_1bu7l_31",
+        "span._root_1bu7l_1",
+        "span.s5b8sfv",
+        "div.s3hegtu"
+      ]
+    },
+    {
+      "i": 15,
+      "tag": "kbd",
+      "cls": "_key_1bu7l_41",
+      "text": "F",
+      "chain": [
+        "kbd._key_1bu7l_41",
+        "span.",
+        "span._content_1bu7l_31",
+        "span._root_1bu7l_1",
+        "span.s5b8sfv",
+        "div.s3hegtu"
+      ]
+    }
+  ],
+  "outerLength": 4214,
+  "outerHtml": "<div data-open=\"\" id=\"_r_2_\" role=\"dialog\" tabindex=\"-1\" data-base-ui-focusable=\"\" dir=\"ltr\" data-size=\"md\" class=\"_popup_aak4r_30\" aria-labelledby=\"base-ui-_r_dq_\" style=\"--nested-dialogs: 0;\"><div class=\"_header_aak4r_82 s1i68j3g\"><h2 id=\"base-ui-_r_dq_\" data-size=\"lg\" data-color=\"primary\" class=\"_heading_t1hsp_1 _title_yzpck_1 smjo1jz\">Keyboard shortcuts</h2><button type=\"button\" tabindex=\"0\" aria-label=\"Close keyboard shortcuts\" data-icon-size=\"md\" data-shape=\"square\" data-variant=\"ghost\" data-color=\"neutral\" data-size=\"md\" class=\"_button_1tycy_1 _button_1qwl0_1\"><span class=\"_content_1tycy_208\"><span class=\"_icon_1tycy_223\" aria-hidden=\"true\"><span class=\"_icon_1qwl0_33\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"tabler-icon tabler-icon-x \"><path d=\"M18 6l-12 12\"></path><path d=\"M6 6l12 12\"></path></svg></span></span></span></button></div><div class=\"_body_aak4r_91\"><div class=\"siwp7e5\"><div role=\"group\" aria-labelledby=\"_r_dr_\" class=\"sludmgf\"><h3 id=\"_r_dr_\" data-size=\"md\" data-color=\"tertiary\" class=\"_heading_t1hsp_1\">Table</h3><div class=\"s3hegtu\">Move right<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Arrow right\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">→</kbd></span></span></span></span></div><div class=\"s3hegtu\">Move left<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Arrow left\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">←</kbd></span></span></span></span></div><div class=\"s3hegtu\">Clear selection<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Escape\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">esc</kbd></span></span></span></span></div></div><div role=\"group\" aria-labelledby=\"_r_ds_\" class=\"sludmgf\"><h3 id=\"_r_ds_\" data-size=\"md\" data-color=\"tertiary\" class=\"_heading_t1hsp_1\">Side Panel</h3><div class=\"s3hegtu\">Clear search, go back, or close<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Escape\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">esc</kbd></span></span></span></span></div><div class=\"s3hegtu\">Go back when search is empty<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Backspace\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">⌫</kbd></span></span></span></span></div><div class=\"s3hegtu\">Move through list items<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Arrow up\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">↑</kbd></span></span></span>or<span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Arrow down\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">↓</kbd></span></span></span></span></div><div class=\"s3hegtu\">Open selected list item<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Enter\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">↵</kbd></span></span></span></span></div></div><div role=\"group\" aria-labelledby=\"_r_dt_\" class=\"sludmgf\"><h3 id=\"_r_dt_\" data-size=\"md\" data-color=\"tertiary\" class=\"_heading_t1hsp_1\">General</h3><div class=\"s3hegtu\">Open search<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Command + K\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">⌘</kbd><kbd class=\"_key_1bu7l_41\">K</kbd></span></span></span></span></div><div class=\"s3hegtu\">Mark as favourite<span class=\"s5b8sfv\"><span class=\"_root_1bu7l_1\" data-variant=\"keys\" role=\"img\" aria-label=\"Shift + F\"><span class=\"_content_1bu7l_31\" aria-hidden=\"true\"><span><kbd class=\"_key_1bu7l_41\">⇧</kbd><kbd class=\"_key_1bu7l_41\">F</kbd></span></span></span></span></div></div></div></div></div>",
+  "triggers": [
+    {
+      "via": "key:shift+/",
+      "hasWords": false,
+      "overlayCount": 0,
+      "overlayTexts": [],
+      "dialogRole": 0
+    },
+    {
+      "via": "key:shift+?",
+      "hasWords": true,
+      "overlayCount": 4,
+      "overlayTexts": [
+        "",
+        "Keyboard shortcutsTableMove right→Move left←Clear selectionescSide PanelClear search, go back, or closeescGo back when search is empty⌫Move through list items↑or↓Open selected list item↵GeneralOpen search⌘KMark as favourite⇧F",
+        "",
+        "Keyboard shortcutsTableMove right→Move left←Clear selectionescSide PanelClear search, go back, or closeescGo back when search is empty⌫Move through list items↑or↓Open selected list item↵GeneralOpen search⌘KMark as favourite⇧F"
+      ],
+      "dialogRole": 1
+    }
+  ],
+  "tokenProbe": "token_probe http=200 countable_fields=162 errors=false",
+  "runLog": [
+    "token_probe http=200 countable_fields=162 errors=false",
+    "landed: /objects/people",
+    "key shift+/: {\"hasWords\":false,\"overlayCount\":0,\"overlayTexts\":[],\"dialogRole\":0}",
+    "key shift+?: {\"hasWords\":true,\"overlayCount\":4,\"overlayTexts\":[\"\",\"Keyboard shortcutsTableMove right→Move left←Clear selectionescSide PanelClear search, go back, or closeescGo back when search is empty⌫Move through list items↑or↓Open selected list item↵GeneralOpen search⌘KMark as favourite⇧F\",\"\",\"Keyboard shortcutsTableMove right→Move left←Clear selectionescSide PanelClear search, go back, or closeescGo back when search is empty⌫Move through list items↑or↓Open selected list item↵GeneralOpen search⌘KMark as favourite⇧F\"],\"dialogRole\":1}"
+  ]
+}
