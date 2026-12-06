@@ -27,7 +27,10 @@ import sys
 # `FO` is the fourth machine-written family (metadata field ORDER). Without it in this alternation the FO rows
 # sit inside a `census-fo-rows` region that the checker skips and match no id pattern, so the region is invisible
 # to BOTH counters - inside_rows and outside_rows - and a prose state cell there would never be reported.
-ID = re.compile(r"^(?:FU|CC|UI|MO|PR|KS|FO|DB|A)-[0-9]+[a-z]?$")
+# `DB` (the backend/schema plane), `UI` (the DOM captures), `WF` (the workflow engine tier) and `AI` (the
+# MCP/AI tier) are the families added the same way. `AI` precedes `A` so the one-letter API prefix cannot
+# shadow it.
+ID = re.compile(r"^(?:FU|CC|UI|MO|PR|KS|FO|DB|AI|A|WF)-[0-9]+[a-z]?$")
 STATE = re.compile(r"^(?:OPEN|CLOSED|CEILING|OPEN-[A-Z]+)$")
 DEFAULTS = (
     "rust/parity/coverage-census-2026-12-05/ledger-rows.md",

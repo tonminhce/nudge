@@ -11,10 +11,10 @@
 # and is spliced into rust/UI_PARITY.md by hand; a run never rewrites the shared copy unless
 # SYNC_UI_PARITY=1 is set while no other lane is editing it.
 #
-# Besides the API plane, this runner is also what keeps the six UI/engine/metadata row families honest: KS
+# Besides the API plane, this runner is also what keeps the seven UI/engine/metadata row families honest: KS
 # (hotkeys), MO (motion), PR (row-level permissions), FO (`/metadata` field ORDER), UI (the DOM/geometry
-# captures under `rust/parity/ui-tier`) and DB (the backend schema/GraphQL plane, from the tracked captures
-# under `rust/parity/coverage-census-2026-12-05/backend`) are re-measured from
+# captures under `rust/parity/ui-tier`), DB (the backend schema/GraphQL plane) and WF (the workflow/AI schema
+# tier, from the tracked captures under `rust/parity/coverage-census-2026-12-05/workflow`) are re-measured from
 # tracked source and tracked captures on every run, and each leg refreshes its own marker-delimited region in
 # the census ledger source (see the row-family section below).
 # `ROW_FAMILIES_ONLY=1` runs those legs and nothing else - no build, no port, no database. Add
@@ -170,7 +170,7 @@ pr_live_pass() {
 
 for spec in "KS:hotkeys:emit-hotkey-rows.py" "MO:motion:emit-motion-rows.py" "PR:permissions:emit-permission-rows.py" \
             "FO:field-order:emit-field-order-rows.py" "UI:ui:emit-ui-rows.py" \
-            "DB:backend:emit-db-rows.py"; do
+            "DB:backend:emit-db-rows.py" "WF:workflow:emit-workflow-rows.py"; do
   fam=${spec%%:*}                      # the ledger id prefix and the marker slug owner: KS, MO, PR, FO, UI, DB
   rest=${spec#*:}
   dir=${rest%%:*}                      # the tier directory: hotkeys, motion, permissions, field-order, ui
