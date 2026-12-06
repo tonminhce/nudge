@@ -121,3 +121,36 @@ the renderer labels its two-sided cells since `65f82177` (`emit-permission-rows.
 `reference <cell>` / `port <cell>`, present in 120/120 new rows and 0/120 file rows), and the emitter's row order
 puts `PR-38` before `PR-37` and `PR-96` after them. A simulated write of the new rows keeps the region legal:
 `regions=2|nested=1|inside_rows=120|bad_state=0|bad_cells=0|dups=0[]`, ids unique over `PR-2..PR-122`.
+
+## BM126's refusal was a timing artifact, and the leg now self-answers the three objections
+
+BM126's measure ran `16:16:46Z-16:17:12Z` against `TIP=9eabae2e` and printed
+`perm_write=http=200 rows=0 err=Cannot query field "id" on type "ObjectPermission".` - the pre-fix flip document.
+`fe19bc61` reached main in `90ee7b13` at 23:17:34 local (16:17:34Z), twenty-two seconds after that leg finished.
+The same minute, RR2 measured the fixed emitter and read `perm_write rows=1 err=-`, `denied=403(PERMISSION_DENIED)`,
+`control=0 narrow=2/3` - so the refusal could not have seen the fix, and no `PR_RLS_PERSISTED` line exists in
+BM126's log at all (`grep -c` on the file: 0).
+
+The three objections are still answered in code, because each one was a reasonable thing to ask a stamp to prove:
+
+1. The enforcement legs now mint their own token instead of trusting the handed file (`emit-permission-rows.py`,
+   `_ensure_live_token` called from `rls_legs`), and the stamp names what it used:
+   `PR_LIVE_TOKEN initial=alive minted=yes used=minted verdict=minted_countable reask=299/162 token_file=… token_fp=<sha256/10>`.
+   `token_fp` is a digest, never the secret. Reuse survives only as a labelled fallback when the mint fails
+   (`used=handed verdict=minted_refused_fallback_handed_alive`).
+2. `swept_*` is now printed as `preflight_swept_*`, because it is the residue sweep taken BEFORE the fixture is
+   written (`:1793-1817`), so 0 is the clean-start reading; the material that makes a verdict possible is on its
+   own line: `PR_RLS_MATERIAL live_rows=3 marked_rows=2 rule_rows=2 pred_rows=2 perm_rows=1 has_material=yes`.
+   When it is absent the legs become CEILING, never OPEN, so the publish's CLOSED->OPEN regression cannot fire on
+   an empty fixture: `PR_RLS_LEGS planned=5 judged=0 unjudged=deny/control/narrow/restore reason=no_material` and
+   `PR_RLS_CAUSE=nothing_to_measure`.
+3. The ambiguous `live=1/3` (which reads like a leg count but is the person census before/after seeding) is now
+   `census_base/seeded=1/3`, and `PR_RLS_LEGS planned=5 judged=4 unjudged=none reason=ok` states which legs ran.
+
+Proof without a port: `dt-rls-stamp-test.py` drives four synthetic shapes - refused write, sterile seed, admitting
+engine, answering engine - and asserts each produces its own cause plus the right row states:
+`DISTINCT_CAUSES=4`, `WANT=… -> OK` x4, `TOKEN_LINES=4 MINTED_YES=4 USED_MINTED=4 DISTINCT_FP=4`, and for the
+sterile case every enforcement row is CEILING with no OPEN. Two facts that test had to learn the hard way: the
+stub may only intercept `mint-port-token.py` (swallowing the module's own `pgrep` guard and `nudge_psql` makes the
+leg look aborted and prints nothing), and the fake mint token must be a decodable JWT because `_rls_run` reads the
+payload to find the acting role.
