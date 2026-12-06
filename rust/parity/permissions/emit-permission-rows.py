@@ -557,6 +557,15 @@ def main():
     if out_json:
         json.dump({"sources": [str(f.relative_to(REPO)) for f in files], "rows": rows},
                   open(out_json, "w", encoding="utf8"), indent=2)
+    # The shared contract names a lost reading as `<PREFIX>_CEILINGED <id>` with one generic reason for every
+    # row, and that module belongs to the census lane. The precondition that actually failed is already in each
+    # row's own note, so this leg prints it beside the same id: without it a reader cannot tell "no booted port"
+    # from "no live reference token" from "no tracked capture", and each needs a different fix.
+    ceilings = [r for r in rows if r["state"] == "CEILING"]
+    for r in ceilings:
+        print("PR_PRECONDITION %s reason=%s" % (r["id"], " ".join(str(r.get("note", "")).split())[:240]),
+              file=sys.stderr)
+    print(f"PR_PRECONDITION_ROWS={len(ceilings)}", file=sys.stderr)
     # Same contract as the KS/MO legs: rc 1 only for a CLOSED -> OPEN regression against the
     # published ledger. `--check` never enters this decision.
     return contract.exit_code(rows, "PR", LEDGER, sys.stderr,

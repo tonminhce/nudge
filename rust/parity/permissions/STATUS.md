@@ -35,3 +35,32 @@ lacked `--ledger`, so it judged against the empty census baseline; added and re-
 
 Evidence: `rule-predicates-shape.md`, `probe-rule-write-surface.sh`, `probe-predicates-shape.sh`,
 `ref-rule-write-surface.txt`, `ref-rule-tree-kinds.txt`, `pr-wiring-offline-leg.txt`.
+
+## 22:2x local (15:2xZ) - the diagnostic pins, the 28 lost readings, and main's fold
+
+- Flip witness for the variable-validation diagnostic landed in
+  `2026-12-06/diag-flips-and-re-score.md`: base 11/0, blind `known_type` 10/1 at
+  `metadata/api/graphql.rs:2354`, empty candidate list 11/4, restored 15/0, `FMT_RC=0`. All non-db: the
+  canonical gate was live for the whole session (`pgrep -f 'test-workspac[e].sh'` = 2).
+- My own relayed count was wrong and is corrected: `objective-audit.py` caps its LOST READINGS listing at
+  twelve ids (`lost[:12]`), the family's real number is **28** (`dt-lost-readings-full.py`, identical on
+  HEAD and origin/main, source log `batch-bm063/measure-ledger-bm063.log`).
+- `emit-permission-rows.py` now prints `PR_PRECONDITION <id> reason=...` + `PR_PRECONDITION_ROWS=<n>` so a
+  lost reading names its precondition (22 root-surface / 5 field-level / 1 row-level behaviour). Measured:
+  34 ceilings, 26 distinct reasons. The generic `PR_CEILINGED` text stays in the census lane's shared
+  `parity_row_contract.py`, which this lane does not edit.
+- `origin/main` advanced to `1b15cb12` and folded the lane; the lane then merged main back clean
+  (`MERGE_RC=0`, tip `d64cd4db`, 0/2), pins re-run green on the merged tip.
+
+## 22:30 local (15:30Z) - the live pass landed: PR is 112 CLOSED / 5 OPEN / 2 CEILING, closed_to_open=0
+
+- The waiter's 15:23:01Z pass ran off the merged build and printed
+  `PR_TALLY rows=120 CLOSED=112 OPEN=5 OPEN-PLANE=0 CEILING=2 live=1` with
+  `closed_to_open=0 tracked_absent=0 closed_to_ceiling=0`: the 28 lost readings are resolved, and the five
+  field-level legs reported `verdicts=mask:PASS reject:PASS write:PASS label:PASS restore:PASS`.
+- Only `PR-99` (reference refuses the list it declares, port answers `Role not found`) and `PR-115`
+  (`WorkflowStepStatus` `__type: null` on all four sides) stay CEILING, each with its reason in the row.
+- `rust/parity/permissions/ledger-rows.md` already carries this live reading; `check-ledger-grammar.py` on
+  it: `inside_rows=120 bad_state=0 bad_cells=0 dups=0[] violations=0`.
+- Caveats in `2026-12-06/diag-flips-and-re-score.md` (5b): the pass pre-dates the `PR_PRECONDITION` commit,
+  and the driver wrapper died after `CLEAR` while its child's artifacts completed - no `LIVE_DONE` line.

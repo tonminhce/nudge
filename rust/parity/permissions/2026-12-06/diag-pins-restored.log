@@ -1,0 +1,24 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/permissions-parity/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.73s
+     Running unittests src/lib.rs (/tmp/nudge-target-permissions-parity/debug/deps/nudge_server-55f4afadf9c128da)
+
+running 15 tests
+test metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing ... ok
+test auth::middleware::tests::an_unknown_type_claim_is_the_reference_invalid_token ... ok
+test metadata::api::graphql::tests::a_truncated_variable_type_expects_a_name ... ok
+test query::entry::graphql::tests::a_served_workspace_root_reports_no_unknown_variable_type ... ok
+test metadata::api::selection::tests::variable_type_mismatches_carry_the_definition_and_use_locations ... ok
+test metadata::api::selection::tests::a_declared_variable_type_mismatch_is_static_and_hides_coercion ... ok
+test query::entry::graphql::tests::the_core_unknown_type_error_points_at_the_type_token_rather_than_the_variable ... ok
+test query::entry::graphql::tests::the_core_plane_names_the_unknown_variable_type_before_the_unserved_root ... ok
+test workflow::actions::live::live_step_db_tests::a_live_step_of_an_unknown_type_reports_the_reference_frame ... ok
+test query::entry::graphql::tests::the_core_variable_type_universe_is_the_measured_names_and_not_the_declared_schema ... ok
+test metadata::api::selection::tests::command_menu_item_payload_selections_are_validated_against_the_union_members ... ok
+test metadata::api::selection::tests::a_union_member_fragment_is_validated_against_that_member ... ok
+test metadata::api::selection::tests::configuration_requires_a_member_selection ... ok
+test metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column ... ok
+test metadata::api::graphql::tests::an_undeclared_variable_type_is_named_before_the_unused_variable ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 2778 filtered out; finished in 0.02s
+
+RESTORED_RC=0

@@ -1,0 +1,7 @@
+LEDGER_GRAMMAR|file=parity/permissions/ledger-rows.md|regions=1|nested=0|stray_end=0|dup_begin=0|inside_rows=120|bad_state=0|bad_cells=0|dups=0[]
+LEDGER_GRAMMAR_DETAIL|file=parity/permissions/ledger-rows.md|clean
+LEDGER_GRAMMAR_OUTSIDE|file=parity/permissions/ledger-rows.md|rows=0|bad_state=0|bad_cells=0
+LEDGER_GRAMMAR|file=UI_PARITY.md|regions=21|nested=9|stray_end=0|dup_begin=0|inside_rows=415|bad_state=0|bad_cells=0|dups=0[]
+LEDGER_GRAMMAR_DETAIL|file=UI_PARITY.md|clean
+LEDGER_GRAMMAR_OUTSIDE|file=UI_PARITY.md|rows=0|bad_state=0|bad_cells=0
+LEDGER_GRAMMAR_TOTAL|violations=0|files=2

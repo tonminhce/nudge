@@ -1,0 +1,11 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running unittests src/lib.rs (/tmp/nudge-target-permissions-parity/debug/deps/nudge_server-55f4afadf9c128da)
+
+running 4 tests
+test metadata::api::selection::tests::a_union_member_fragment_is_validated_against_that_member ... ok
+test metadata::api::selection::tests::command_menu_item_payload_selections_are_validated_against_the_union_members ... ok
+test metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column ... ok
+test metadata::api::graphql::tests::an_undeclared_variable_type_is_named_before_the_unused_variable ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 2792 filtered out; finished in 0.01s
+
