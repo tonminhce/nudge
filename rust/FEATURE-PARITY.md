@@ -8486,3 +8486,25 @@ permissions lane): either drop that row from `OBJECT_FIELD_TYPES`, or make the l
 enum registry first (`ENUM_VALUES`, which `known_type` at `:12028` already consults) so an enum-typed
 field never demands a selection. Either way the port must accept the reference's own query shape, and
 the pin must stay exactly as it is.
+
+### Twelve published regions, and what the publish's own WARN meant
+
+The published ledger now carries twelve generated regions: `api-surface-diff`, `ui-parity-diff`,
+`motion-parity-diff`, `coverage-census`, `coverage-census-rows` (187 rows: AB/AI/CC/DB/FO/KS/UI/WF),
+`front-ui-rows` (47 FU), `dto-field-rows` (24 DT), `workflow-rows` (12 WF), `coordinator-rows` (4 CO),
+`motion-parity-rows` (20 MO), `permissions-rows` (120 PR) and `field-renderers-rows` (5 FR).
+
+Two readings of the publish's own output, so neither is mistaken for a defect later:
+
+- `MO_MOVEMENT tracked_rows=0 owned=17` / `PR_MOVEMENT tracked_rows=0 owned=115` with the note "this
+  family has no published row yet - nothing to regress against, so 0 by contract" was an ORDERING
+  effect, not a missing measurement: the measure runs BEFORE the splice, and in that batch the MO and PR
+  regions did not yet exist in the published tree. The next batch's leg sees them (20 and 120 rows) and
+  regresses against them properly.
+- `WARN: a row-family region was not written (marker pair or empty emitter output) - the published rows
+  for that family are a paste, not a measurement` is about the FR family: the batch's emitter loop has
+  no FR spec and its `ROW_DIR` still points at the census directory, so the five cell-renderer rows are
+  spliced rather than emitted. The census lane has identified exactly that and is fixing the emitter;
+  until the FR spec lands, the FR rows are honest MEASUREMENTS but not yet emitted by the batch's own
+  instrument — the difference between "measured and pasted" and "measured and emitted", and the ledger
+  says which.
