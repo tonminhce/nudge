@@ -65,6 +65,18 @@ SUBCODE_RE = re.compile(r'"subCode"\s*:\s*"([A-Z_0-9]+)"')
 CODES_SUMMARY_RE = re.compile(r"codes=\[([^\]]*)\]")
 ERR_N_RE = re.compile(r"\berrors=(\d+)")
 RP_ROWS_RE = re.compile(r"recordPermissions\[(\d+)\]")
+# `msgs=` is the part of a validation frame the ledger actually claims: the reference's SCALAR_FIELD_TYPES
+# rows exist to reproduce a wording, so two sides that both answer 200-with-one-error are NOT in agreement if
+# one says `Did you mean "canRead"?` and the other names a different field.
+MSGS_RE = re.compile(r"\bmsgs=(.*)$")
+QUOTED_RE = re.compile(r'"([^"]{1,80})"')
+# The nesting capture scores both of the port's planes, so its rows carry a plane suffix (that is what
+# PR-23..PR-26 are). Every other file is scored on the reference's own plane, where the root lives, and keeps
+# the leg-level id: re-keying a published row just because a second plane was queried would retire it instead
+# of resolving it. The rule is read off the PUBLISHED id map rather than a hardcoded list, so a file that was
+# published per-plane stays per-plane and one that was published per-leg never silently re-keys.
+
+
 
 
 def norm_side(raw, legacy=None, plane=None):
@@ -80,11 +92,14 @@ def norm_side(raw, legacy=None, plane=None):
 
 
 def frame_sig(text, http):
-    """(status, resolved row count, error codes, error count) - what a parity reader actually compares.
+    """(status, resolved row count, error codes, error count, quoted wording) - what a parity reader compares.
 
     A leg that answers 200 with one error and a leg that answers 200 with an empty list are NOT the same
-    frame, so the error count is part of the signature, not just the code.
+    frame, so the error count is part of the signature, not just the code. The quoted tokens in `msgs=` are
+    carried separately because an envelope match is not a message match: `eq` below treats them as a second,
+    stricter test, and a leg that agrees on the envelope alone is reported as a wording divergence.
     """
+
     codes = sorted(set(CODE_RE.findall(text or "")) | {f"sub:{c}" for c in SUBCODE_RE.findall(text or "")})
     for grp in CODES_SUMMARY_RE.findall(text or ""):
         for part in grp.split("/"):
@@ -106,7 +121,9 @@ def frame_sig(text, http):
     en = ERR_N_RE.findall(text or "")
     if en:
         err_n = max(int(x) for x in en)
-    return {"status": http, "rows": rows, "codes": codes, "errors": err_n}
+    mm = MSGS_RE.findall(text or "")
+    words = sorted(set(QUOTED_RE.findall(" ".join(mm)))) if mm else None
+    return {"status": http, "rows": rows, "codes": codes, "errors": err_n, "words": words}
 
 
 def parse(path):
@@ -129,6 +146,39 @@ def parse(path):
     return out
 
 
+def shape_half(path):
+    """One `TYPE ...` capture as {name: kind/members/absent}, last reading per name winning.
+
+    Both tracked dialects collapse into one shape: `legs-record-permissions-dto.txt` puts the member list on
+    the TYPE line (`fields=[a:UUID b:Boolean]`), `legs-record-permissions-typerefs.txt` on indented
+    `FIELD`/`INPUT` lines carrying the nullability chain. Members keep their served order so a pure ordering
+    difference stays visible separately from a real member or type gap.
+    """
+    out = {}
+    cur = None
+    if not path.exists():
+        return out
+    for line in path.read_text(encoding="utf8", errors="replace").splitlines():
+        s = line.strip()
+        m = re.match(r"^(?:PORT\s+)?TYPE (\S+)\s*(.*)$", s)
+        if m:
+            cur, decl = m.group(1), m.group(2)
+            members = []
+            for slot, grp in (("fields", re.search(r"fields=\[([^\]]*)\]", decl)),
+                              ("inputFields", re.search(r"inputFields=\[([^\]]*)\]", decl))):
+                for tok in (grp.group(1).split() if grp else []):
+                    name, _, ty = tok.partition(":")
+                    members.append((slot, name, ty))
+            kind = (re.search(r"kind=(\S+)", decl) or ["", ""])[1]
+            out[cur] = {"kind": kind, "members": members, "absent": decl.startswith("absent")}
+            continue
+        m = re.match(r"^(FIELD|INPUT) (\S+) -> (\S+) \((\S+)\)$", s)
+        if m and cur:
+            out[cur]["members"].append(("fields" if m.group(1) == "FIELD" else "inputFields",
+                                        m.group(2), m.group(3)))
+    return out
+
+
 def main():
     out_json = sys.argv[sys.argv.index("--json") + 1] if "--json" in sys.argv else None
     check, live = "--check" in sys.argv, "--live" in sys.argv
@@ -145,18 +195,24 @@ def main():
         for side, leg, sig, ln, size, raw in parse(f):
             legs.setdefault(leg, {})[side] = (sig, ln, size, raw)
         rel = f.relative_to(REPO)
+        plane_keys = {k for k in ids if k.startswith(f"{f.name}|") and k.rsplit("|", 1)[-1] in ("metadata", "core")}
         for leg, sides in sorted(legs.items()):
+
             ref = sides.get("ref") or sides.get("ref-metadata") or sides.get("ref-core")
             ports = [k for k in sides if k.startswith("port")]
-            key = f"{f.name}|{leg}"
+            base = f"{f.name}|{leg}"
+            # Split by plane when the leg has no published plane-less row, or when its per-plane rows are
+            # already published; otherwise the plane belongs in the note, not in the id.
+            split = base not in ids or f"{base}|metadata" in plane_keys or f"{base}|core" in plane_keys
+
             if not ref:
-                rows.append({"key": key, "state": "CEILING",
+                rows.append({"key": base, "state": "CEILING",
                              "note": f"{f.name} leg={leg}: captured on the port side only - the reference "
                                      f"frame for this leg is not in the tracked file, so parity is undecidable",
                              "reference": "—", "port": ",".join(sorted(sides)), "anchor": f"{rel}"})
                 continue
             if not ports:
-                rows.append({"key": key, "state": "CEILING",
+                rows.append({"key": base, "state": "CEILING",
                              "note": f"{f.name} leg={leg}: reference-only capture - no port frame tracked",
                              "reference": str(ref[0]), "port": "—", "anchor": f"{rel}:{ref[1]}"})
                 continue
@@ -165,23 +221,52 @@ def main():
                 return (a["status"] == b["status"] and a["rows"] == b["rows"]
                         and a["codes"] == b["codes"] and a["errors"] == b["errors"])
 
+            def wording(a, b):
+                """True when the two frames quote the same identifiers, or when neither frame carries a message.
+
+                A validation leg's whole claim is the message, so an envelope match alone is not parity.
+                """
+                if a.get("words") is None or b.get("words") is None:
+                    return True
+                return a["words"] == b["words"]
+
+            def agrees(a, b):
+                return eq(a, b) and wording(a, b)
+
             # The reference's `recordPermissions` root lives on its METADATA plane, so every ref frame here
             # is the metadata-plane contract. Each port plane is scored on its own: scoring only the agreeing
             # plane is how a leg can read CLOSED while the plane the root is MOVING to answers something else
             # (`empty-entry`: metadata 400 like the reference, core 200 with a different code).
-            for pk in sorted(ports):
+            scored = ports
+            if not split:
+                scored = [sorted(ports, key=lambda k: (not k.endswith("metadata"), k))[0]]
+            for pk in sorted(scored):
                 plane = "core" if pk.endswith("core") else "metadata"
+                key = f"{base}|{plane}" if split else base
                 pv = sides[pk]
-                agree = eq(ref[0], pv[0])
-                other_agree = any(eq(ref[0], sides[k][0]) for k in ports if k != pk)
-                if agree:
-                    rows.append({"key": f"{key}|{plane}", "state": "CLOSED",
+
+                frame = eq(ref[0], pv[0])
+                other_agree = any(agrees(ref[0], sides[k][0]) for k in ports if k != pk)
+                folded = "" if ports == scored else (
+                    "; the other plane is folded into this note rather than split into its own row: "
+                    + ", ".join(f"{k.split('-')[-1]} {sides[k][0]}" for k in sorted(set(ports) - set(scored))))
+                if frame and agrees(ref[0], pv[0]):
+                    rows.append({"key": key, "state": "CLOSED",
                                  "note": f"leg={leg}: the port's {plane.upper()} plane reproduces the "
                                          f"reference frame ({ref[0]['status']}, rows={ref[0]['rows']}, "
-                                         f"codes={ref[0]['codes'] or 'none'})",
+                                         f"codes={ref[0]['codes'] or 'none'}, same quoted wording)" + folded,
+                                 "reference": str(ref[0]), "port": str(pv[0]), "anchor": f"{rel}:{pv[1]}"})
+                elif frame:
+                    rows.append({"key": key, "state": "OPEN-WORDING",
+                                 "note": f"leg={leg}: the port's {plane.upper()} plane matches the "
+                                         f"reference's ENVELOPE ({ref[0]['status']}, errors={ref[0]['errors']}) "
+                                         f"but not its wording - ref quotes "
+                                         f"{sorted(set(ref[0]['words'] or ()))} against the port's "
+                                         f"{sorted(set(pv[0]['words'] or ()))}, so a caller that matches on "
+                                         f"the message does not see parity" + folded,
                                  "reference": str(ref[0]), "port": str(pv[0]), "anchor": f"{rel}:{pv[1]}"})
                 elif other_agree:
-                    rows.append({"key": f"{key}|{plane}", "state": "OPEN-PLANE",
+                    rows.append({"key": key, "state": "OPEN-PLANE",
                                  "note": f"leg={leg}: the port's {plane.upper()} plane answers {pv[0]} where "
                                          f"the reference answers {ref[0]} - the other plane agrees, so this is "
                                          f"the stub-root plane split, not a behaviour gap",
@@ -190,25 +275,37 @@ def main():
                     has_meta = any(k in sides for k in ("port", "port-metadata"))
                     has_core = "port-core" in sides
                     missing = [p for p, ok in (("METADATA", has_meta), ("CORE", has_core)) if not ok]
-                    rows.append({"key": f"{key}|{plane}", "state": "OPEN",
+                    rows.append({"key": key, "state": "OPEN",
                                  "note": f"leg={leg}: no port plane reproduces the reference - ref {ref[0]} "
                                          f"vs {plane} {pv[0]}"
                                          + (f"; the {'/'.join(missing)} plane is never captured for this leg, "
-                                            f"so whether the move fixes it is unmeasured" if missing else ""),
+                                            f"so whether the move fixes it is unmeasured" if missing else "")
+                                         + folded,
                                  "reference": str(ref[0]), "port": str(pv[0]), "anchor": f"{rel}:{pv[1]}"})
+
 
     # Context the leg rows cannot carry on their own, taken from the same file's census lines.
     nest = SRC / "legs-record-permissions-nesting.txt"
     if nest.exists():
         text = nest.read_text(encoding="utf8", errors="replace")
         rel = nest.relative_to(REPO)
-        cen = dict(re.findall(r"CENSUS_(\w+_(?:BEFORE|AFTER))=(.+)", text))
+        # The artifact is append-only history: a re-run appends its lines rather than editing the old ones, so
+        # the LAST reading per key is the verdict. Reading every match is what kept `PR-36` in CEILING on an
+        # `objects=0` census from a workspace that has since been seeded.
+        cen = {}
+        for k, v in re.findall(r"CENSUS_(\w+_(?:BEFORE|AFTER))=(.+)", text):
+            cen[k] = v.strip()
+        mech = (re.findall(r"CENSUS_PORT_MECH=(.+)", text) or [None])[-1]
+        ref_head = cen.get("REF_BEFORE", "nothing tracked")
         lines = text.splitlines()
+        cen_ref, cen_port = cen.get("REF_BEFORE"), cen.get("PORT_BEFORE")
         for side in ("REF", "PORT"):
             b, a = cen.get(f"{side}_BEFORE"), cen.get(f"{side}_AFTER")
             if b is None or a is None:
                 continue
             empty = b.startswith("objects=0")
+            counted = (f", counted by {mech} rather than by the reference's `objectRecordCounts`"
+                       if side == "PORT" and mech and mech != "objectRecordCounts" else "")
             rows.append({"key": f"nesting|readonly|{side.lower()}",
                          "state": "CEILING" if empty else "CLOSED",
                          "note": (f"the {side.lower()} census reads {b} before and {a} after the legs, so the "
@@ -216,41 +313,100 @@ def main():
                                   f"write either, so this is NOT evidence of write-safety on that side"
                                   if empty else
                                   f"the {side.lower()} census is unchanged across the legs ({b} -> {a}): "
-                                  f"the probes are read-only, which is what lets this file be re-run in a gate"),
-                         "reference": b, "port": a, "anchor": f"{rel}:1"})
-        unresolved = re.findall(r"RESOLVE_(\w+)[^\n]*record=(\S+)", text)
-        for side, rec in unresolved:
-            if rec != "unresolved":
-                continue
-            at = next((i for i, l in enumerate(lines, 1) if l.startswith(f"RESOLVE_{side}")), 1)
-            rows.append({"key": f"nesting|resolve|{side.lower()}", "state": "CEILING",
-                         "note": f"RESOLVE_{side} never found a real record (`record=unresolved`), so the "
-                                 f"`rp-real-pair-sub` leg on that side asked with the literal string "
-                                 f"'unresolved' - it scores the UUID coercion phase split, not a real "
-                                 f"object/record pair's nesting",
-                         "reference": "record=unresolved" if side == "REF" else "see note",
-                         "port": "record=unresolved" if side == "PORT" else "see note",
+                                  f"the probes are read-only, which is what lets this file be re-run in a "
+                                  f"gate{counted}"),
+                         # The columns name the SIDE, not the before/after order: a one-sided proof still has to
+                         # say what each side counts, or `reference objects=38` gets published from the ref
+                         # side's own AFTER line as if the port had answered it.
+                         "reference": cen_ref or "—", "port": cen_port or "—", "anchor": f"{rel}:1"})
+        resolved = {}
+        for side, rec in re.findall(r"RESOLVE_(\w+)[^\n]*record=(\S+)", text):
+            resolved[side.upper()] = rec
+        for side, rec in sorted(resolved.items()):
+            at = max((i for i, l in enumerate(lines, 1) if l.startswith(f"RESOLVE_{side}")), default=1)
+            rows.append({"key": f"nesting|resolve|{side.lower()}",
+                         "state": "CEILING" if rec == "unresolved" else "CLOSED",
+                         "note": (f"RESOLVE_{side} never found a real record (`record=unresolved`), so the "
+                                  f"`rp-real-pair-sub` leg on that side asked with the literal string "
+                                  f"'unresolved' - it scores the UUID coercion phase split, not a real "
+                                  f"object/record pair's nesting"
+                                  if rec == "unresolved" else
+                                  f"RESOLVE_{side} resolved a genuine pair (record={rec}), so that side's "
+                                  f"`rp-real-pair-sub` leg asks with real ids and its verdict scores "
+                                  f"nesting, not UUID coercion"),
+                         "reference": resolved.get("REF", "—"), "port": resolved.get("PORT", "—"),
                          "anchor": f"{rel}:{at}"})
+        # A shared instrument has to count the same way on both sides, and that is a scored fact rather than a
+        # footnote: the port declares `objectRecordCounts` and answers the empty list for a workspace holding
+        # objects and seeded records, so the port census falls back to another root.
+        rows.append({"key": "nesting|census-root|port",
+                     "state": "CLOSED" if mech in (None, "objectRecordCounts") else "OPEN",
+                     "note": (f"the port census uses {mech} because the port's `objectRecordCounts` answers "
+                             f"the empty list where the reference answers {ref_head}; the read-only proof "
+                             f"still holds, but the two sides are not counted by the same root, which is "
+                             f"itself the gap"
+
+                             if mech and mech != "objectRecordCounts" else
+                             "both sides are counted by the same `objectRecordCounts` root, so the "
+                             "before/after census is a like-for-like read"),
+                     "reference": cen.get("REF_BEFORE", "—"), "port": cen.get("PORT_BEFORE", "—"),
+                     "anchor": f"{rel}:1"})
+
 
     # The role/permission ROOT SURFACE, scored from two tracked live `__schema` captures rather than from a
     # source grep: ci-schema-roots.json is the port's own introspection (metadata + core planes) and
     # ci-ref-census.json is the reference's. This is what `PR-1` was missing - a contract, not a search.
     rows.extend(roots_rows())
 
-    # Shape artifacts: these two files carry `TYPE ...` lines and were captured against the reference only
-    # (see capture-record-permissions-dto.py:15-32 - a single REF base url, no port leg).
+    # Shape artifacts: the reference halves were captured alone (`capture-record-permissions-dto.py:15` pins
+    # one REF base url, no port leg). The port halves now sit beside them as `*-port.txt`, produced by
+    # `capture-port-permission-shapes.py`, so the same `__type` legs are two-sided and this row carries a
+    # verdict instead of a ceiling.
     for f in (SRC / "legs-record-permissions-dto.txt", SRC / "legs-record-permissions-typerefs.txt"):
         if not f.exists():
             continue
-        names = re.findall(r"^TYPE (\S+)", f.read_text(encoding="utf8", errors="replace"), re.M)
-        absent = re.findall(r"^TYPE (\S+) absent", f.read_text(encoding="utf8", errors="replace"), re.M)
-        rows.append({"key": f"{f.name}|shape", "state": "CEILING",
-                     "note": f"{f.name}: {len(names)} reference DTO/typeref shapes declared"
-                             f"{' (' + ','.join(absent) + ' absent on the reference)' if absent else ''}, "
-                             f"reference-only capture - the same __type legs have never been taken on the "
-                             f"port, so nothing here scores parity yet",
+        ref_t = shape_half(f)
+        names = list(ref_t)
+        absent = [n for n, d in ref_t.items() if d["absent"]]
+        port_t = shape_half(f.with_name(f.stem + "-port.txt"))
+        if not port_t:
+            rows.append({"key": f"{f.name}|shape", "state": "CEILING",
+                         "note": f"{f.name}: {len(names)} reference DTO/typeref shapes declared"
+                                 f"{' (' + ','.join(absent) + ' absent on the reference)' if absent else ''}, "
+                                 f"reference-only capture - the same __type legs have never been taken on the "
+                                 f"port, so nothing here scores parity yet",
+                         "reference": ", ".join(names[:6]) + (" ..." if len(names) > 6 else ""),
+                         "port": "—", "anchor": f"{f.relative_to(REPO)}"})
+            continue
+        both = sorted(set(ref_t) & set(port_t))
+        name_gap = sorted(set(ref_t) ^ set(port_t))
+        kind_gap = [n for n in both if ref_t[n]["kind"] != port_t[n]["kind"]]
+        absent_gap = [n for n in both if ref_t[n]["absent"] != port_t[n]["absent"]]
+        member_gap, type_gap, order_gap = [], [], []
+        for n in both:
+            rf, pf = ref_t[n]["members"], port_t[n]["members"]
+            if {(s, x) for s, x, _ in rf} != {(s, x) for s, x, _ in pf}:
+                member_gap.append(n)
+                continue
+            rmap = {x: t for _, x, t in rf}
+            pmap = {x: t for _, x, t in pf}
+            if rmap != pmap:
+                type_gap.append(f"{n}({','.join(sorted(f'{k}:{rmap.get(k)}!={pmap.get(k)}' for k in set(rmap) | set(pmap) if rmap.get(k) != pmap.get(k)))})")
+            elif rf != pf:
+                order_gap.append(n)
+        gaps = name_gap + kind_gap + absent_gap + member_gap + type_gap
+
+        rows.append({"key": f"{f.name}|shape", "state": "OPEN" if gaps else "CLOSED",
+                     "note": f"{f.name}: {len(names)} reference shapes vs {len(port_t)} port shapes - "
+                             + (f"divergent: {'; '.join(gaps[:5])}" if gaps else
+                                "the port declares the same types, kinds and field types as the reference")
+                             + (f", declared in a different order on {'/'.join(order_gap)} (same members, "
+                                f"different introspection order - not scored as a gap)" if order_gap else "")
+                             + (f"; {','.join(absent)} is absent on both sides" if absent else ""),
                      "reference": ", ".join(names[:6]) + (" ..." if len(names) > 6 else ""),
-                     "port": "—", "anchor": f"{f.relative_to(REPO)}"})
+                     "port": ", ".join(list(port_t)[:6]) + (" ..." if len(port_t) > 6 else ""),
+                     "anchor": f"{f.relative_to(REPO)}"})
+
 
     if live:
         harness = subprocess.run(["pgrep", "-f", "test-workspac[e].sh"], capture_output=True, text=True).stdout.strip()

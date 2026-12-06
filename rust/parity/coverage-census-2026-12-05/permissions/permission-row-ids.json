@@ -67,6 +67,7 @@
   "live|rls-behaviour|narrow": 87,
   "live|rls-behaviour|predicate-echo": 90,
   "live|rls-behaviour|restore": 89,
+  "nesting|census-root|port": 96,
   "nesting|readonly|port": 36,
   "nesting|readonly|ref": 35,
   "nesting|resolve|port": 38,

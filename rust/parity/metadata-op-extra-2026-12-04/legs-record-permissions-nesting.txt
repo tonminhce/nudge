@@ -16,3 +16,15 @@ side=port plane=metadata leg=rp-real-pair-sub http=200 ct=application/json; char
 side=port plane=core leg=rp-unknown-pair-sub http=200 ct=application/json; charset=utf-8 len=232 data:recordPermissions[1]{['objectMetadataId', 'permissions', 'recordId'],permissions{canDelete=False,canRead=False,canSoftDelete=False,canUpdate=False}} errors=0 codes=[] msgs=
 side=port plane=core leg=rp-real-pair-sub http=200 ct=application/json; charset=utf-8 len=123 data:recordPermissions=NoneType errors=1 codes=[BAD_USER_INPUT/None] msgs=recordId must be a UUID
 CENSUS_PORT_AFTER=objects=0 records=0
+
+CENSUS_PORT_BEFORE=objects=10 records=2
+RESOLVE_PORT object=edb71167-5e91-4fad-8549-7a8fdd41d021 plural=people record=6c32b320-2767-4105-9616-1cb67502542a via=metadata(namePlural)+graphql
+CENSUS_PORT_MECH=objects-root+people-list
+side=port plane=metadata leg=rp-leaf-no-subfields http=200 ct=application/json; charset=utf-8 len=243 data:data=None errors=1 codes=[GRAPHQL_VALIDATION_FAILED/None] msgs=Field "permissions" of type "RecordPermissionsDTO!" must have a selection of subfields. Did you mean "permissions { ... }"?
+side=port plane=metadata leg=rp-empty-list-sub http=200 ct=application/json; charset=utf-8 len=33 data:recordPermissions[0]{} errors=0 codes=[] msgs=
+side=port plane=metadata leg=rp-bogus-subfield http=200 ct=application/json; charset=utf-8 len=179 data:data=None errors=1 codes=[GRAPHQL_VALIDATION_FAILED/None] msgs=Cannot query field "notAFlag" on type "RecordPermissionsDTO".
+side=port plane=metadata leg=rp-unknown-pair-sub http=200 ct=application/json; charset=utf-8 len=33 data:recordPermissions[0]{} errors=0 codes=[] msgs=
+side=port plane=metadata leg=rp-real-pair-sub http=200 ct=application/json; charset=utf-8 len=33 data:recordPermissions[0]{} errors=0 codes=[] msgs=
+side=port plane=core leg=rp-unknown-pair-sub http=200 ct=application/json; charset=utf-8 len=173 data:data=None errors=1 codes=[GRAPHQL_VALIDATION_FAILED/None] msgs=Cannot query field "recordPermissions" on type "Query".
+side=port plane=core leg=rp-real-pair-sub http=200 ct=application/json; charset=utf-8 len=173 data:data=None errors=1 codes=[GRAPHQL_VALIDATION_FAILED/None] msgs=Cannot query field "recordPermissions" on type "Query".
+CENSUS_PORT_AFTER=objects=10 records=2

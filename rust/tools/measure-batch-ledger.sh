@@ -14,12 +14,18 @@
 # Besides the API plane, this runner is also what keeps the three UI/engine row families honest: KS (hotkeys),
 # MO (motion) and PR (row-level permissions) are re-measured from tracked source on every run, and each leg
 # refreshes its own marker-delimited region in the census ledger source (see the row-family section below).
-# `ROW_FAMILIES_ONLY=1` runs those legs and nothing else - no build, no port, no database.
+# `ROW_FAMILIES_ONLY=1` runs those legs and nothing else - no build, no port, no database. Add
+# `ROW_FAMILIES_LIVE_ORIGIN=http://127.0.0.1:<port>` (with `NUDGE_PORT_TOKEN_FILE`) to also run the PR tier's
+# live pass against a port the caller already booted, which is the only writer of the PR region.
 set -u
 
 WORKTREE=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
-BIN=$WORKTREE/rust/target/debug/nudge-server
-DEPINFO=$WORKTREE/rust/target/debug/nudge-server.d
+# Overridable because a lane may not build into the gate's `rust/target` (AGENTS.md): with SKIP_BUILD=1 a lane
+# points these at its own CARGO_TARGET_DIR and the freshness guard below still reads THAT build's depfile, so
+# an override cannot smuggle a stale binary past BIN_FRESH.
+BIN=${BIN:-$WORKTREE/rust/target/debug/nudge-server}
+DEPINFO=${DEPINFO:-$WORKTREE/rust/target/debug/nudge-server.d}
+
 DIST=$WORKTREE/rust/crates/front-app/dist
 ENV_FILE=${NUDGE_MEASURE_ENV:-/tmp/nudge-server.env}
 SEED_PORT=${SEED_PORT:-3027}
@@ -126,6 +132,37 @@ PY
 regression_legs=0
 unjudged_legs=0
 live_regressions=0   # the in-window PR --live pass, counted apart from the pre-build legs
+
+pr_live_pass() {
+  # The emitter's --live pass, and the only writer of the PR region. The origin is the port this instrument
+  # seeded, unless a caller that owns its own booted port hands one over: a lane may not build into the gate's
+  # `rust/target`, so it can still publish its rows without dragging the whole api-surface battery along.
+  origin=${ROW_FAMILIES_LIVE_ORIGIN:-http://127.0.0.1:$SEED_PORT}
+  live_out=$(mktemp)
+  live_err=$(mktemp)
+  ( cd "$WORKTREE" && NUDGE_PORT_ORIGIN="$origin" \
+      NUDGE_PORT_TOKEN_FILE="${NUDGE_PORT_TOKEN_FILE:-/tmp/nudge-token-mine.json}" \
+      python3 "$ROW_DIR/permissions/emit-permission-rows.py" --live \
+      --json "$ROW_DIR/permissions/pr-rows.json" --ledger "$ROW_LEDGER_PATH" ) >"$live_out" 2>"$live_err"
+  live_rc=$?
+  grep -hE '^PR_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED|LIVE|RLS|FIELD)' "$live_out" "$live_err" >>"$LOG"
+  say "PR_LIVE_LEG_RC=$live_rc"
+  case "$live_rc" in
+    0) : ;;
+    1) live_regressions=$((live_regressions + 1)); say "PR_LIVE_VERDICT=a CLOSED root-surface row reads open on the live port" ;;
+    2) say "PR_LIVE_VERDICT=refused (a canonical leg is live) or not judgeable - the offline rows stand, and this batch has no root-surface reading" ;;
+    *) say "PR_LIVE_VERDICT=unexpected rc, treated as not-judged" ;;
+  esac
+  if [ "$ROW_WRITE" = 1 ] && [ "$live_rc" != 2 ]; then
+    write_region PR pr "$live_out"
+  else
+    say "PR_REGION_UNREFRESHED=1 rc=$live_rc ROW_FAMILIES_WRITE=$ROW_WRITE - the published PR rows are the"
+    say "PR_REGION_UNREFRESHED_NOTE=last live reading, not this run's; the root surface is unmeasured in this batch"
+  fi
+  rm -f "$live_out" "$live_err"
+  say "ROW_FAMILY_LIVE_REGRESSION=$live_regressions"
+}
+
 for spec in "KS:hotkeys:emit-hotkey-rows.py" "MO:motion:emit-motion-rows.py" "PR:permissions:emit-permission-rows.py"; do
   fam=${spec%%:*}                      # the ledger id prefix and the marker slug owner: KS, MO, PR
   rest=${spec#*:}
@@ -170,8 +207,16 @@ say "ROW_FAMILY_LEGS=3 ROW_FAMILY_REGRESSION=$regression_legs ROW_FAMILY_UNJUDGE
 say "ROW_FAMILY_LEDGER=$ROW_LEDGER_PATH"
 
 if [ "${ROW_FAMILIES_ONLY:-0}" = 1 ]; then
-  say "ROW_FAMILIES_ONLY=1 - no build, no seed, no measure: the three legs above need no binary, port or database"
-  say "ROW_FAMILY_LIVE_REGRESSION=0 PR_LIVE_PASS=skipped (ROW_FAMILIES_ONLY has no booted port)"
+  if [ -n "${ROW_FAMILIES_LIVE_ORIGIN:-}" ]; then
+    # The caller owns the booted port (a lane measuring against its own CARGO_TARGET_DIR, never the gate's
+    # rust/target), so the PR region can still be refreshed from a live reading here - and the api-surface
+    # battery, which needs a reference token this run does not have, is not run at all.
+    say "ROW_FAMILIES_ONLY=1 ROW_FAMILIES_LIVE_ORIGIN=$ROW_FAMILIES_LIVE_ORIGIN - no build, no seed, no api-surface measure"
+    pr_live_pass
+  else
+    say "ROW_FAMILIES_ONLY=1 - no build, no seed, no measure: the three legs above need no binary, port or database"
+    say "ROW_FAMILY_LIVE_REGRESSION=0 PR_LIVE_PASS=skipped (ROW_FAMILIES_ONLY has no booted port)"
+  fi
   say "END=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   exit 0
 fi
@@ -374,7 +419,6 @@ if [ -n "$PSQL" ]; then
   say "PROBE_IDENTITY_ROLES=$PROBE_ROLE_STATE"
 fi
 
-
 # The PR tier's live legs (the role/permission ROOT SURFACE: 15 reference mutations + 7 queries) need a booted
 # port with a valid token, and this seeded instance is the only port this instrument owns. The port answers
 # __schema only for a signed request - measured on a stale token it returns `GraphQL introspection has been
@@ -382,30 +426,9 @@ fi
 # naming the reason rather than into OPEN rows, so an environment miss can never look like a divergence. The
 # emitted key set is constant, so this pass changes states and never the size of the region.
 if [ "${PR_LIVE_PASS:-1}" = 1 ]; then
-  live_out=$(mktemp)
-  live_err=$(mktemp)
-  ( cd "$WORKTREE" && NUDGE_PORT_ORIGIN="http://127.0.0.1:$SEED_PORT" \
-      NUDGE_PORT_TOKEN_FILE="${NUDGE_PORT_TOKEN_FILE:-/tmp/nudge-token-mine.json}" \
-      python3 "$ROW_DIR/permissions/emit-permission-rows.py" --live \
-      --json "$ROW_DIR/permissions/pr-rows.json" --ledger "$ROW_LEDGER_PATH" ) >"$live_out" 2>"$live_err"
-  live_rc=$?
-  grep -hE '^PR_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED|LIVE|RLS|FIELD)' "$live_out" "$live_err" >>"$LOG"
-  say "PR_LIVE_LEG_RC=$live_rc"
-  case "$live_rc" in
-    0) : ;;
-    1) live_regressions=$((live_regressions + 1)); say "PR_LIVE_VERDICT=a CLOSED root-surface row reads open on the live port" ;;
-    2) say "PR_LIVE_VERDICT=refused (a canonical leg is live) or not judgeable - the offline rows stand, and this batch has no root-surface reading" ;;
-    *) say "PR_LIVE_VERDICT=unexpected rc, treated as not-judged" ;;
-  esac
-  if [ "$ROW_WRITE" = 1 ] && [ "$live_rc" != 2 ]; then
-    write_region PR pr "$live_out"
-  else
-    say "PR_REGION_UNREFRESHED=1 rc=$live_rc ROW_FAMILIES_WRITE=$ROW_WRITE - the published PR rows are the"
-    say "PR_REGION_UNREFRESHED_NOTE=last live reading, not this run's; the root surface is unmeasured in this batch"
-  fi
-  rm -f "$live_out" "$live_err"
-  say "ROW_FAMILY_LIVE_REGRESSION=$live_regressions"
+  pr_live_pass
 fi
+
 kill "$SEED_PID" 2>/dev/null || true
 wait "$SEED_PID" 2>/dev/null || true
 SEED_STOPPED_RC=$?
