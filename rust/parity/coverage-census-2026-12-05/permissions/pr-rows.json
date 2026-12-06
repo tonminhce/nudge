@@ -551,6 +551,33 @@
       "id": "PR-60"
     },
     {
+      "key": "rls-schema|result-shape",
+      "state": "CLOSED",
+      "note": "the reference declares predicates as a SIBLING list, not under the rule, and the port declares the same three lists with the same wrapper chains (`NON_NULL->LIST->NON_NULL->OBJECT:RowLevelPermission*`), with the same seven fields on `RowLevelPermissionRule`. PR-90's premise - that a null `rules[].predicates` is a missing field - is withdrawn: neither schema carries that field, so the shape is conformant and this leg is what keeps it that way",
+      "reference": "3 result lists, rule type 7 fields, nested predicates=absent",
+      "port": "3 result lists, rule type 7 fields, nested predicates=absent",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/rls-schema-contract.json",
+      "id": "PR-97"
+    },
+    {
+      "key": "rls-schema|payload-subfield-validation",
+      "state": "OPEN",
+      "note": "the port schema-validates a mutation PAYLOAD's subfields nowhere: `rules{ notAFieldAtAll }` reaches execution and answers `Role not found`, while the reference answers `Cannot query field \"notAFieldAtAll\" on type \"RowLevelPermissionRule\".`. This is not a validator that checks nothing - the same unknown subfield under `__type` is refused by both sides (`ref: Cannot query field \"notAFieldAtAll\" on type \"__Type\".` / `port: Cannot query field \"notAFieldAtAll\" on type \"__Type\".`) and so is an unknown root - it is the payload position specifically, which is why PR-90 could read a null echo for a field neither schema declares. Fix site: extend `unknown_root_rejection`'s check into the selection set the resolver walks, so an undeclared payload subfield is refused before execution",
+      "reference": "http=200 Cannot query field \"notAFieldAtAll\" on type \"RowLevelPermissionRule\".",
+      "port": "http=200 Role not found (control: __type subfield refused on both)",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/rls-schema-contract.json + rust/crates/server/src/metadata/api.rs:1100 (`unknown_root_rejection` - root fields only)",
+      "id": "PR-98"
+    },
+    {
+      "key": "rls-schema|sibling-predicates-gate",
+      "state": "CEILING",
+      "note": "the reference refuses the list it declares: `Row level permission predicate feature is disabled` where the port answers `Role not found`. The gates differ but the difference is not scoreable as a divergence: the refusal is not workspace feature DATA - a read-only SELECT of the reference's core.featureFlag returns 6 rows (IS_ACCESS_GROUPS_ENABLED, IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED, IS_GETTING_STARTED_ENABLED, IS_INTERNAL_IMPORT_) and none names RLS or predicates, so the flag lives in the reference engine's code/env and cannot be read from a read-only reference. Until its state is known, `port serves predicates without the gate` and `port has the gate on` are the same observation",
+      "reference": "http=200 Row level permission predicate feature is disabled",
+      "port": "http=200 Role not found",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/rls-schema-contract.json (`referenceFeatureFlagCensus`)",
+      "id": "PR-99"
+    },
+    {
       "key": "legs-record-permissions-dto.txt|shape",
       "state": "CLOSED",
       "note": "legs-record-permissions-dto.txt: 4 reference shapes vs 4 port shapes - the port declares the same types, kinds and field types as the reference, declared in a different order on RecordPermissionsDTO/RecordPermissionsResult (same members, different introspection order - not scored as a gap); RecordPermissionsObjectDTO is absent on both sides",
@@ -805,8 +832,8 @@
     {
       "key": "live|rls-behaviour|predicate-echo",
       "state": "CEILING",
-      "note": "upsertRowLevelPermissionRules answers `rules[].predicates = null` while the predicate row is in SQL (1 row(s)) and demonstrably filters - a real shape gap, but the tracked reference dump names types without fields, so no artifact says what the reference answers there",
-      "reference": "unmeasured (cc-ref-schema-metadata.json asked `name` only)",
+      "note": "upsertRowLevelPermissionRules answers `rules[].predicates = null` while the predicate row is in SQL (1 row(s)) and demonstrably filters. The reference half is now MEASURED and it changes the question, not the answer: the reference declares no `predicates` field inside `RowLevelPermissionRule` and REFUSES this very selection with `Cannot query field \"predicates\" on type \"RowLevelPermissionRule\"` (permissions/rls-schema-contract.json), so there is no reference echo to compare against - the port answered only because it does not schema-validate payload subfields, which the `payload-subfield-validation` row below scores",
+      "reference": "refuses the selection: no `predicates` field on RowLevelPermissionRule (measured two-sided in rls-schema-contract.json)",
       "port": "rules[].predicates = null with 1 predicate row persisted",
       "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
       "id": "PR-90"

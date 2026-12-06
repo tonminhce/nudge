@@ -398,6 +398,10 @@ def main():
     # ci-ref-census.json is the reference's. This is what `PR-1` was missing - a contract, not a search.
     rows.extend(roots_rows())
 
+    # The declared-shape legs, from one tracked two-sided `__type` capture: they settle PR-90's premise and score
+    # the mutation-payload validation gap the same window exposed. Offline on purpose - no token, no port.
+    rows.extend(rls_schema_legs())
+
     # Shape artifacts: the reference halves were captured alone (`capture-record-permissions-dto.py:15` pins
     # one REF base url, no port leg). The port halves now sit beside them as `*-port.txt`, produced by
     # `capture-port-permission-shapes.py`, so the same `__type` legs are two-sided and this row carries a
@@ -537,6 +541,145 @@ def roots_rows():
                             "note": f"`{name}`: the port declares it on {'/'.join(in_port)} where the "
                                     f"reference declares it on {'/'.join(in_ref)} - present, wrong plane",
                             "reference": cell_r, "port": cell_p, "anchor": anchor})
+    return out
+
+
+# The three declared-shape keys, scored from one tracked two-sided capture. The key set is constant: a run
+# without the artifact or with a dead half emits the same three keys as CEILING with the reason, so the region
+# never grows and shrinks with the environment.
+RLS_SCHEMA_KEYS = ("result-shape", "payload-subfield-validation", "sibling-predicates-gate")
+RLS_SCHEMA_ARTIFACT = HERE / "rls-schema-contract.json"
+RLS_SCHEMA_ANCHOR = "rust/parity/coverage-census-2026-12-05/permissions/rls-schema-contract.json"
+PORT_PAYLOAD_VALIDATOR = "rust/crates/server/src/metadata/api.rs:1100 (`unknown_root_rejection` - root fields only)"
+
+
+def rls_schema_legs():
+    """PR-90's premise, settled two-sided, plus the one real divergence the same window exposed.
+
+    PR-90 was filed CEILING because no tracked artifact said whether the REFERENCE nests predicates under a
+    rule. It does not, and neither does the port: `upsertRowLevelPermissionRules` answers three SIBLING lists
+    (`rules`, `predicates`, `predicateGroups`) on both planes, with identical wrapper chains, and
+    `RowLevelPermissionRule` carries the same seven fields on both sides. So `rules[].predicates = null` - the
+    reading PR-90 was built on - is not a schema gap. The shape leg below is what makes that claim regress-
+    able: if either side nests predicates under a rule, or the three sibling lists stop matching, it goes OPEN.
+
+    The real divergence is one level up. The port accepts ANY subfield inside a mutation payload selection:
+    `rules{ notAFieldAtAll }` reaches execution and answers `Role not found`, where the reference answers
+    `Cannot query field "notAFieldAtAll" on type "RowLevelPermissionRule"`. The capture carries the control that
+    keeps this from being read as "the port validates nothing": the same unknown subfield under `__type` is
+    refused by BOTH planes with the same message, and an unknown ROOT field is refused by both. So the gap is
+    specifically the mutation-payload position, which is where `metadata/api.rs::unknown_root_rejection` stops.
+
+    The third leg stays CEILING on purpose. The reference answers the sibling `predicates{ id }` list with
+    `Row level permission predicate feature is disabled`, and a read-only census of the reference's
+    `core.featureFlag` (six rows, none naming RLS/predicates/permissions - recorded in the artifact as
+    `referenceFeatureFlagCensus`) shows the gate is not workspace feature DATA I can read. The port answers
+    `Role not found` instead, so the pair shows the gates differ but cannot say whether the port is missing a
+    gate or simply has the feature on. Deciding it needs the reference engine's gate state, which a read-only
+    reference cannot give.
+    """
+    def ceiling(key, why):
+        return {"key": f"rls-schema|{key}", "state": "CEILING", "note": why,
+                "reference": "not captured", "port": "not captured", "anchor": RLS_SCHEMA_ANCHOR}
+
+    if not RLS_SCHEMA_ARTIFACT.exists():
+        why = ("`permissions/rls-schema-contract.json` is absent - regenerate it with "
+               "`python3 permissions/capture-rls-schema-contract.py` (needs a live reference token and a booted "
+               "port; the script refuses to overwrite the artifact when either half is not verifiable)")
+        return [ceiling(k, why) for k in RLS_SCHEMA_KEYS]
+    art = json.load(open(RLS_SCHEMA_ARTIFACT, encoding="utf8"))
+    sides = art.get("sides") or {}
+    dead = [s for s in ("reference", "port") if not (sides.get(s) or {}).get("alive")]
+    if dead:
+        return [ceiling(k, f"the {','.join(dead)} half of the capture was not verifiable when it was taken "
+                           f"(capturedAt={art.get('capturedAt')}), so no side may be judged against it")
+                for k in RLS_SCHEMA_KEYS]
+    ref, port = sides["reference"], sides["port"]
+    out = []
+
+    def fields(side, type_name):
+        t = side["types"].get(type_name) or {}
+        return {f["name"]: f for f in (t.get("fields") or [])} if t.get("resolved") else {}
+
+    res_r, res_p = fields(ref, "UpsertRowLevelPermissionRulesResult"), fields(port, "UpsertRowLevelPermissionRulesResult")
+    rule_r, rule_p = fields(ref, "RowLevelPermissionRule"), fields(port, "RowLevelPermissionRule")
+    same_lists = set(res_r) == set(res_p) == {"rules", "predicates", "predicateGroups"}
+    same_chains = all(res_r[k]["chain"] == res_p[k]["chain"] for k in res_r if k in res_p)
+    rule_parity = set(rule_r) == set(rule_p) and "predicates" not in rule_r and "predicates" not in rule_p
+    if same_lists and same_chains and rule_parity:
+        out.append({"key": "rls-schema|result-shape", "state": "CLOSED",
+                    "note": "the reference declares predicates as a SIBLING list, not under the rule, and the port "
+                            "declares the same three lists with the same wrapper chains "
+                            "(`NON_NULL->LIST->NON_NULL->OBJECT:RowLevelPermission*`), with the same seven fields on "
+                            "`RowLevelPermissionRule`. PR-90's premise - that a null `rules[].predicates` is a "
+                            "missing field - is withdrawn: neither schema carries that field, so the shape is "
+                            "conformant and this leg is what keeps it that way",
+                    "reference": f"{len(res_r)} result lists, rule type {len(rule_r)} fields, nested predicates=absent",
+                    "port": f"{len(res_p)} result lists, rule type {len(rule_p)} fields, nested predicates=absent",
+                    "anchor": RLS_SCHEMA_ANCHOR})
+    else:
+        out.append({"key": "rls-schema|result-shape", "state": "OPEN",
+                    "note": f"REGRESSION: the result-type lists or the rule type no longer agree two-sided "
+                            f"(ref {sorted(res_r)}/rule {sorted(rule_r)} vs port {sorted(res_p)}/rule "
+                            f"{sorted(rule_p)}, chainsMatch={same_chains})",
+                    "reference": f"{len(res_r)} lists, rule {len(rule_r)} fields",
+                    "port": f"{len(res_p)} lists, rule {len(rule_p)} fields",
+                    "anchor": RLS_SCHEMA_ANCHOR})
+
+    def frame(side, tag):
+        leg = side.get(tag) or {}
+        return leg.get("http"), "; ".join(e["message"][:90] for e in (leg.get("errors") or [])) or "(no errors)"
+
+    ref_bogus = frame(ref, "bogusSubfieldInPayload")
+    port_bogus = frame(port, "bogusSubfieldInPayload")
+    ref_ctrl = frame(ref, "typeBogusSubfield")
+    port_ctrl = frame(port, "typeBogusSubfield")
+    ref_refuses = "Cannot query field" in ref_bogus[1]
+    port_refuses = "Cannot query field" in port_bogus[1]
+    both_validate = "Cannot query field" in ref_ctrl[1] and "Cannot query field" in port_ctrl[1]
+    if ref_refuses and port_refuses and ref_bogus[1] == port_bogus[1]:
+        out.append({"key": "rls-schema|payload-subfield-validation", "state": "CLOSED",
+                    "note": "both planes refuse an undeclared subfield inside the mutation payload with the same "
+                            "message, so the payload position is schema-validated on the port too",
+                    "reference": f"http={ref_bogus[0]} {ref_bogus[1]}",
+                    "port": f"http={port_bogus[0]} {port_bogus[1]}",
+                    "anchor": f"{RLS_SCHEMA_ANCHOR} + {PORT_PAYLOAD_VALIDATOR}"})
+    elif ref_refuses and not port_refuses:
+        out.append({"key": "rls-schema|payload-subfield-validation", "state": "OPEN",
+                    "note": "the port schema-validates a mutation PAYLOAD's subfields nowhere: "
+                            f"`rules{{ notAFieldAtAll }}` reaches execution and answers `{port_bogus[1]}`, while the "
+                            f"reference answers `{ref_bogus[1]}`. This is not a validator that checks nothing - the "
+                            f"same unknown subfield under `__type` is refused by both sides (`ref: {ref_ctrl[1]}` / "
+                            f"`port: {port_ctrl[1]}`) and so is an unknown root - it is the payload position "
+                            "specifically, which is why PR-90 could read a null echo for a field neither schema "
+                            "declares. Fix site: extend `unknown_root_rejection`'s check into the selection set the "
+                            "resolver walks, so an undeclared payload subfield is refused before execution",
+                    "reference": f"http={ref_bogus[0]} {ref_bogus[1]}",
+                    "port": f"http={port_bogus[0]} {port_bogus[1]} (control: __type subfield refused on both)",
+                    "anchor": f"{RLS_SCHEMA_ANCHOR} + {PORT_PAYLOAD_VALIDATOR}"})
+    else:
+        out.append({"key": "rls-schema|payload-subfield-validation", "state": "CEILING",
+                    "note": f"the reference did not answer the expectation this leg asserts "
+                            f"(ref `{ref_bogus[1]}`, port `{port_bogus[1]}`), so neither side can be judged",
+                    "reference": f"http={ref_bogus[0]} {ref_bogus[1]}",
+                    "port": f"http={port_bogus[0]} {port_bogus[1]}",
+                    "anchor": RLS_SCHEMA_ANCHOR})
+
+    ref_sib = frame(ref, "siblingPredicatesList")
+    port_sib = frame(port, "siblingPredicatesList")
+    flags = art.get("referenceFeatureFlagCensus") or {}
+    out.append({"key": "rls-schema|sibling-predicates-gate", "state": "CEILING",
+                "note": f"the reference refuses the list it declares: `{ref_sib[1]}` where the port answers "
+                        f"`{port_sib[1]}`. The gates differ but the difference is not scoreable as a divergence: "
+                        f"the refusal is not workspace feature DATA - a read-only SELECT of the reference's "
+                        f"core.featureFlag returns {flags.get('count', '?')} rows "
+                        f"({', '.join(flags.get('keys') or [])[:120]}) and none names RLS or predicates, so the "
+                        "flag lives in the reference engine's code/env and cannot be read from a read-only "
+                        "reference. Until its state is known, `port serves predicates without the gate` and "
+                        "`port has the gate on` are the same observation",
+                "reference": f"http={ref_sib[0]} {ref_sib[1]}",
+                "port": f"http={port_sib[0]} {port_sib[1]}",
+                "anchor": f"{RLS_SCHEMA_ANCHOR} (`referenceFeatureFlagCensus`)"})
     return out
 
 
@@ -824,11 +967,12 @@ def rls_legs(asked_live, origin, token_file):
                 counts and the membership's roleTarget cardinality. This is the property that makes the leg
                 safe to run inside a gate: v2 deleted the fixture's own Admin roleTarget and the workspace then
                 answered PERMISSION_DENIED for batches after it.
-      predicate-echo - a shape reading, kept CEILING: the mutation answers `rules[].predicates = null` while the
-                predicate row is demonstrably in SQL. The tracked reference capture
-                (backend/cc-ref-schema-metadata.json) is a NAME-ONLY type dump - `fields` was never asked - so
-                whether the reference resolves that list is unmeasured, and a port-side gap with no reference
-                half is a CEILING, never an OPEN divergence.
+      predicate-echo - a shape reading, kept CEILING for a different reason than it was filed. The mutation answers
+                `rules[].predicates = null` while the predicate row is demonstrably in SQL. The reference half is now
+                measured (`permissions/rls-schema-contract.json`, two-sided on `/metadata`): the reference declares
+                NO `predicates` field inside `RowLevelPermissionRule` and refuses this selection outright, so there
+                is no reference echo to score against. The port answers it only because payload subfields are not
+                schema-validated - a divergence with its own row, `rls-schema|payload-subfield-validation`.
 
     Four assertions score CLOSED/OPEN on the PORT alone: scoring the reference half needs a permission WRITE to
     the read-only `twenty_ref`, which AGENTS.md forbids. The tier's parity claim is therefore PR-1's CEILING,
@@ -929,9 +1073,15 @@ def rls_legs(asked_live, origin, token_file):
                 out.append({"key": f"live|rls-behaviour|{key}", "state": "CEILING",
                             "note": "upsertRowLevelPermissionRules answers `rules[].predicates = null` while the"
                                     f" predicate row is in SQL ({res['pred_sql']} row(s)) and demonstrably"
-                                    " filters - a real shape gap, but the tracked reference dump names types"
-                                    " without fields, so no artifact says what the reference answers there",
-                            "reference": "unmeasured (cc-ref-schema-metadata.json asked `name` only)",
+                                    " filters. The reference half is now MEASURED and it changes the question, not"
+                                    " the answer: the reference declares no `predicates` field inside"
+                                    " `RowLevelPermissionRule` and REFUSES this very selection with `Cannot query"
+                                    " field \"predicates\" on type \"RowLevelPermissionRule\"`"
+                                    " (permissions/rls-schema-contract.json), so there is no reference echo to"
+                                    " compare against - the port answered only because it does not schema-validate"
+                                    " payload subfields, which the `payload-subfield-validation` row below scores",
+                            "reference": "refuses the selection: no `predicates` field on RowLevelPermissionRule"
+                                         " (measured two-sided in rls-schema-contract.json)",
                             "port": "rules[].predicates = null with 1 predicate row persisted",
                             "anchor": RLS_ANCHOR})
             continue
