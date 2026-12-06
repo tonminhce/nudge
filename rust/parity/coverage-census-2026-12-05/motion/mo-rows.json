@@ -27,8 +27,8 @@
   "rows": [
     {
       "key": "/objects/people|tag",
-      "state": "OPEN-TAG",
-      "note": "7 animated node(s) change element kind: Company: ref div vs port button; Created by: ref div vs port button ...",
+      "state": "OPEN-VIS",
+      "note": "7 label(s) differ only because the two sides matched DIFFERENT components on an accessible name, so this pair cannot decide their element kind: Company: ref s5e6ds0 visible vs port t-menu-item not visible; Created by: ref s5e6ds0 visible vs port t-menu-item not visible ... - the port's node is `visible: false` (a closed field picker) and the reference's is the visible record-table cell. This is not a pass: the animated-node sets of the two surfaces really do differ, and a capture that reaches the port's open menu would compare like with like",
       "reference": "23 labels (23 nodes)",
       "port": "48 labels (51 nodes)",
       "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
@@ -45,8 +45,8 @@
     },
     {
       "key": "/objects/people:command-menu|tag",
-      "state": "OPEN-TAG",
-      "note": "7 animated node(s) change element kind: Company: ref div vs port button; Created by: ref div vs port button ...",
+      "state": "OPEN-VIS",
+      "note": "7 label(s) differ only because the two sides matched DIFFERENT components on an accessible name, so this pair cannot decide their element kind: Company: ref s5e6ds0 visible vs port t-menu-item not visible; Created by: ref s5e6ds0 visible vs port t-menu-item not visible ... - the port's node is `visible: false` (a closed field picker) and the reference's is the visible record-table cell. This is not a pass: the animated-node sets of the two surfaces really do differ, and a capture that reaches the port's open menu would compare like with like",
       "reference": "31 labels (31 nodes)",
       "port": "48 labels (51 nodes)",
       "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
@@ -63,8 +63,8 @@
     },
     {
       "key": "/objects/people:row-hover|tag",
-      "state": "OPEN-TAG",
-      "note": "7 animated node(s) change element kind: Company: ref div vs port button; Created by: ref div vs port button ...",
+      "state": "OPEN-VIS",
+      "note": "7 label(s) differ only because the two sides matched DIFFERENT components on an accessible name, so this pair cannot decide their element kind: Company: ref s5e6ds0 visible vs port t-menu-item not visible; Created by: ref s5e6ds0 visible vs port t-menu-item not visible ... - the port's node is `visible: false` (a closed field picker) and the reference's is the visible record-table cell. This is not a pass: the animated-node sets of the two surfaces really do differ, and a capture that reaches the port's open menu would compare like with like",
       "reference": "25 labels (25 nodes)",
       "port": "48 labels (51 nodes)",
       "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
@@ -81,8 +81,8 @@
     },
     {
       "key": "/objects/people:side-panel|tag",
-      "state": "OPEN-TAG",
-      "note": "7 animated node(s) change element kind: Company: ref div vs port button; Created by: ref div vs port button ...",
+      "state": "OPEN-VIS",
+      "note": "7 label(s) differ only because the two sides matched DIFFERENT components on an accessible name, so this pair cannot decide their element kind: Company: ref s5e6ds0 visible vs port t-menu-item not visible; Created by: ref s5e6ds0 visible vs port t-menu-item not visible ... - the port's node is `visible: false` (a closed field picker) and the reference's is the visible record-table cell. This is not a pass: the animated-node sets of the two surfaces really do differ, and a capture that reaches the port's open menu would compare like with like",
       "reference": "29 labels (29 nodes)",
       "port": "51 labels (55 nodes)",
       "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
@@ -135,8 +135,8 @@
     },
     {
       "key": "tooltip:/objects/people:tooltip|tag",
-      "state": "OPEN-TAG",
-      "note": "7 animated node(s) change element kind: Company: ref div vs port button; Created by: ref div vs port button ...",
+      "state": "OPEN-VIS",
+      "note": "7 label(s) differ only because the two sides matched DIFFERENT components on an accessible name, so this pair cannot decide their element kind: Company: ref s5e6ds0 visible vs port t-menu-item not visible; Created by: ref s5e6ds0 visible vs port t-menu-item not visible ... - the port's node is `visible: false` (a closed field picker) and the reference's is the visible record-table cell. This is not a pass: the animated-node sets of the two surfaces really do differ, and a capture that reaches the port's open menu would compare like with like",
       "reference": "23 labels (23 nodes)",
       "port": "48 labels (51 nodes)",
       "anchor": "rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-port-2026-12-05.json",

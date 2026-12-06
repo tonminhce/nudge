@@ -199,7 +199,9 @@ for spec in "KS:hotkeys:emit-hotkey-rows.py" "MO:motion:emit-motion-rows.py" "PR
   fi
   # MO_PAIR/PR_PAIR name which capture pairs actually contributed rows this run: without them the log shows
   # the tier total only, and a pair that silently disappeared from disk would read as "the tier got shorter".
-  grep -hE "^${fam}_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED|RLS|FIELD|PAIR|LEG_BROKEN)" "$rows_out" "$leg_err" >>"$LOG"
+  # MO_KINDSCAN is the MO tier's independent recount of its own element-kind claim, kept out of the row text so
+  # a capture that starts producing real kind flips shows up as a number rather than as five identical notes.
+  grep -hE "^${fam}_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED|RLS|FIELD|PAIR|KINDSCAN|LEG_BROKEN)" "$rows_out" "$leg_err" >>"$LOG"
   say "${fam}_LEG_RC=$leg_rc"
   case "$leg_rc" in
     0) : ;;

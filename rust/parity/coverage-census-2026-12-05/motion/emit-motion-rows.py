@@ -33,7 +33,9 @@ tooltip capture), which is exactly the reading a single capture cannot retire.
 States:
   CLOSED      every compared prop equal on every shared label, and the surface fingerprint is distinct
   OPEN        a prop value differs  |  the animated-element sets differ beyond the known label noise
-  OPEN-TAG    the animated node is a different element kind
+  OPEN-TAG    the animated node is a different element kind, same component on both sides
+  OPEN-VIS    the labels match but the components do not, and one side's node is not visible - the pair
+              cannot decide the kind, which is a capture gap rather than a divergence or a pass
   OPEN-COUNT  the values match but the multiplicities do not (one port node answers where the reference
               has two) - equal bytes, different coverage, so it must not read as CLOSED
   CEILING     the pair cannot decide: the surface exists on only one side, or the label is ambiguous
@@ -122,6 +124,39 @@ def pair_surface_names(ref, port):
     return set(ref["surfaces"]) & set(port["surfaces"])
 
 
+def kind_scan(pairs):
+    """Independent recount of the element-kind claim, read straight from the capture nodes.
+
+    `score_pair` mints the rows, so a number computed inside it could not contradict that function's own
+    guard. This walks the raw nodes again and sorts every element-kind mismatch into three buckets: labels
+    visible on BOTH sides with disjoint selector classes (the divergence an `OPEN-TAG` row asserts), labels
+    where the port node is hidden and the reference node visible (the pairing decides nothing), and anything
+    else (mixed visibility or a shared class) so the two functions cannot disagree silently.
+    """
+    readings, flips, undecided, other = 0, 0, 0, 0
+    for prefix, ref, port in pairs:
+        for name in sorted(pair_surface_names(ref, port)):
+            rl = by_label(ref["surfaces"][name].get("rows"))
+            pl = by_label(port["surfaces"][name].get("rows"))
+            readings += 1
+            for lb in set(rl) & set(pl) - set(COLLISION_LABELS):
+                rt = {str(x.get("desc", "").split("#")[0]) for x in rl[lb]}
+                pt = {str(x.get("desc", "").split("#")[0]) for x in pl[lb]}
+                if rt == pt:
+                    continue
+                rv = {bool(x.get("visible")) for x in rl[lb]}
+                pv = {bool(x.get("visible")) for x in pl[lb]}
+                rc = {str(x.get("selectorClass") or "") for x in rl[lb]}
+                pc = {str(x.get("selectorClass") or "") for x in pl[lb]}
+                if rv == pv == {True} and not (rc & pc):
+                    flips += 1          # the claim an `OPEN-TAG` row is supposed to carry
+                elif pv == {False} and rv == {True} and not (rc & pc):
+                    undecided += 1      # one node is closed: the pairing decides nothing
+                else:
+                    other += 1          # neither rule: visible-but-sharing-a-class, or mixed visibility
+    return readings, flips, undecided, other
+
+
 def profiles(rows, prefix):
     """Per-surface verdict fingerprint for one pair: (class, state, leading count).
 
@@ -170,7 +205,7 @@ def score_pair(ref, port, prefix, ref_json, port_json, skip=(), other_decides=()
             continue
         rl, pl = by_label(r_s.get("rows")), by_label(p_s.get("rows"))
         shared = sorted(set(rl) & set(pl) - set(COLLISION_LABELS))
-        diffs, counts, tags = [], [], []
+        diffs, counts, tags, hidden = [], [], [], []
         for lb in shared:
             for prop in PROPS + TOKENS:
                 rv = sorted({str(x.get(prop)) for x in rl[lb] if x.get(prop) is not None})
@@ -184,7 +219,24 @@ def score_pair(ref, port, prefix, ref_json, port_json, skip=(), other_decides=()
             rtags = {str(x.get("desc", "").split("#")[0]) for x in rl[lb]}
             ptags = {str(x.get("desc", "").split("#")[0]) for x in pl[lb]}
             if rtags != ptags:
-                tags.append(f"{lb}: ref {'/'.join(sorted(rtags))} vs port {'/'.join(sorted(ptags))}")
+                # A label match is not a component match. Measured on `/objects/people`: all seven of this
+                # pair's `OPEN-TAG` claims compared a visible reference `div.s5e6ds0` (the record-table cell)
+                # with a port `button.t-menu-item[role=menuitem]` whose `visible` is false - two different
+                # components that share an accessible name because the field picker lists the field names.
+                # Claiming "the animated node changed element kind" from that compares the port's hidden menu
+                # against the reference's table cell, and it made five rows of this tier read as one
+                # divergence class that no capture shows. So a kind claim needs the same component: same
+                # selector class on at least one node, or both sides visible. Otherwise the label is recorded
+                # as undecided-by-this-pair, which is a fact about the capture, not a pass.
+                rc = {str(x.get("selectorClass") or "") for x in rl[lb]}
+                pc = {str(x.get("selectorClass") or "") for x in pl[lb]}
+                port_hidden = {bool(x.get("visible")) for x in pl[lb]} == {False}
+                ref_visible = {bool(x.get("visible")) for x in rl[lb]} == {True}
+                if port_hidden and ref_visible and not (rc & pc):
+                    hidden.append(f"{lb}: ref {'/'.join(sorted(rc)) or '?'} visible vs port "
+                                  f"{'/'.join(sorted(pc)) or '?'} not visible")
+                else:
+                    tags.append(f"{lb}: ref {'/'.join(sorted(rtags))} vs port {'/'.join(sorted(ptags))}")
         # The animated-element SET is a real divergence class: the reference pairs fewer animated nodes
         # than the port renders, so an element the reference animates can be missing outright.
         ref_only = sorted(set(rl) - set(pl))
@@ -200,6 +252,21 @@ def score_pair(ref, port, prefix, ref_json, port_json, skip=(), other_decides=()
             rows.append(dict(key=f"{prefix}{name}|tag", state="OPEN-TAG",
                              note=f"{len(tags)} animated node(s) change element kind: "
                                   + "; ".join(tags[:2]) + (" ..." if len(tags) > 2 else ""), **base))
+        if hidden:
+            # Reuse the `|tag` id when this surface's whole kind claim was the false one: re-keying would
+            # retire five ledger rows and mint five new ones for the same surface, so the fold would read as
+            # five closures plus five additions instead of one state correction.
+            hkey = f"{prefix}{name}|tag" if not tags else f"{prefix}{name}|hidden-label"
+            rows.append(dict(key=hkey, state="OPEN-VIS",
+                             note=f"{len(hidden)} label(s) differ only because the two sides matched "
+                                  "DIFFERENT components on an accessible name, so this pair cannot decide "
+                                  "their element kind: " + "; ".join(hidden[:2])
+                                  + (" ..." if len(hidden) > 2 else "")
+                                  + " - the port's node is `visible: false` (a closed field picker) and the "
+                                    "reference's is the visible record-table cell. This is not a pass: the "
+                                    "animated-node sets of the two surfaces really do differ, and a capture "
+                                    "that reaches the port's open menu would compare like with like",
+                             **base))
         if counts:
             rows.append(dict(key=f"{prefix}{name}|count", state="OPEN-COUNT",
                              note=f"values equal, multiplicities differ on {len(counts)} label/prop pair(s): "
@@ -253,6 +320,10 @@ def main():
     if not pairs:
         print("MO_LEG_BROKEN=1 - no tracked capture pair is readable, so there is no evidence to score")
         return 2
+    # Printed before any row so a leg that dies mid-scoring still shows what the captures contain.
+    readings, flips, undecided, other = kind_scan(pairs)
+    print(f"MO_KINDSCAN readings={readings} both_visible_kind_flips={flips} "
+          f"hidden_port_labels={undecided} other_mismatch={other}")
     decidable = {p: pair_surface_names(r, q) for p, r, q in pairs}
     rows = []
     full = {}
@@ -309,15 +380,19 @@ def main():
                  "reference": ".15 / .3 / .075", "port": "0.15 / 0.3 / 0.075",
                  "anchor": "crates/front-app/assets/drawer-tabs.css:213"})
 
+    def cell(text):
+        return str(text).replace("|", "/")
+
     for r in rows:
         r["id"] = rid(r["key"])
-        print(f"| {r['id']} | {r['state']} | {r['note']} | reference {r['reference']} | port {r['port']} | "
-              f"{r['anchor']} |")
+        print(f'| {r["id"]} | {r["state"]} | {cell(r["note"])} | reference {cell(r["reference"])} | '
+              f'port {cell(r["port"])} | {cell(r["anchor"])} |')
     opens = [r for r in rows if r["state"].startswith("OPEN")]
     shared_surfaces = len(set(ref["surfaces"]) & set(port["surfaces"]))
     print(f"MO_TALLY rows={len(rows)} CLOSED={sum(1 for r in rows if r['state'] == 'CLOSED')} "
           f"OPEN={sum(1 for r in rows if r['state'] == 'OPEN')} "
           f"OPEN-TAG={sum(1 for r in rows if r['state'] == 'OPEN-TAG')} "
+          f"OPEN-VIS={sum(1 for r in rows if r['state'] == 'OPEN-VIS')} "
           f"OPEN-COUNT={sum(1 for r in rows if r['state'] == 'OPEN-COUNT')} "
           f"CEILING={sum(1 for r in rows if r['state'] == 'CEILING')} "
           f"pairs={len(pairs)} unstable={len(unstable)} "

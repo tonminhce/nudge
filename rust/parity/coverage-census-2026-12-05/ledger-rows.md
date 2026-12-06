@@ -1171,19 +1171,19 @@ tracked `motion-parity-diff.md` (`MO_XCHECK`, which reads AGREES: ref 6, port 7,
 | id | state | divergence | reference | port | anchor |
 | --- | --- | --- | --- | --- | --- |
 <!-- BEGIN census-mo-rows -->
-| MO-2 | OPEN-TAG | 7 animated node(s) change element kind: Company: ref div vs port button; Created by: ref div vs port button ... | reference 23 labels (23 nodes) | port 48 labels (51 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
+| MO-2 | OPEN-VIS | 7 label(s) differ only because the two sides matched DIFFERENT components on an accessible name, so this pair cannot decide their element kind: Company: ref s5e6ds0 visible vs port t-menu-item not visible; Created by: ref s5e6ds0 visible vs port t-menu-item not visible ... - the port's node is `visible: false` (a closed field picker) and the reference's is the visible record-table cell. This is not a pass: the animated-node sets of the two surfaces really do differ, and a capture that reaches the port's open menu would compare like with like | reference 23 labels (23 nodes) | port 48 labels (51 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
 | MO-3 | OPEN | 7 animated label(s) the reference has and the port does not: Command Menu, M My Workspace Home Settings, Opened People, icon.s19ruk3m ... | reference 23 labels (23 nodes) | port 48 labels (51 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
-| MO-4 | OPEN-TAG | 7 animated node(s) change element kind: Company: ref div vs port button; Created by: ref div vs port button ... | reference 31 labels (31 nodes) | port 48 labels (51 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
+| MO-4 | OPEN-VIS | 7 label(s) differ only because the two sides matched DIFFERENT components on an accessible name, so this pair cannot decide their element kind: Company: ref s5e6ds0 visible vs port t-menu-item not visible; Created by: ref s5e6ds0 visible vs port t-menu-item not visible ... - the port's node is `visible: false` (a closed field picker) and the reference's is the visible record-table cell. This is not a pass: the animated-node sets of the two surfaces really do differ, and a capture that reaches the port's open menu would compare like with like | reference 31 labels (31 nodes) | port 48 labels (51 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
 | MO-5 | OPEN | 15 animated label(s) the reference has and the port does not: - Workspace Member, A Acme Corp Company, B Bob Diaz Emails Created by, B Bob Diaz Person ... | reference 31 labels (31 nodes) | port 48 labels (51 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
-| MO-6 | OPEN-TAG | 7 animated node(s) change element kind: Company: ref div vs port button; Created by: ref div vs port button ... | reference 25 labels (25 nodes) | port 48 labels (51 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
+| MO-6 | OPEN-VIS | 7 label(s) differ only because the two sides matched DIFFERENT components on an accessible name, so this pair cannot decide their element kind: Company: ref s5e6ds0 visible vs port t-menu-item not visible; Created by: ref s5e6ds0 visible vs port t-menu-item not visible ... - the port's node is `visible: false` (a closed field picker) and the reference's is the visible record-table cell. This is not a pass: the animated-node sets of the two surfaces really do differ, and a capture that reaches the port's open menu would compare like with like | reference 25 labels (25 nodes) | port 48 labels (51 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
 | MO-7 | OPEN | 9 animated label(s) the reference has and the port does not: Command Menu, Edit field, M My Workspace Home Settings, Opened People ... | reference 25 labels (25 nodes) | port 48 labels (51 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
-| MO-8 | OPEN-TAG | 7 animated node(s) change element kind: Company: ref div vs port button; Created by: ref div vs port button ... | reference 29 labels (29 nodes) | port 51 labels (55 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
+| MO-8 | OPEN-VIS | 7 label(s) differ only because the two sides matched DIFFERENT components on an accessible name, so this pair cannot decide their element kind: Company: ref s5e6ds0 visible vs port t-menu-item not visible; Created by: ref s5e6ds0 visible vs port t-menu-item not visible ... - the port's node is `visible: false` (a closed field picker) and the reference's is the visible record-table cell. This is not a pass: the animated-node sets of the two surfaces really do differ, and a capture that reaches the port's open menu would compare like with like | reference 29 labels (29 nodes) | port 51 labels (55 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
 | MO-9 | OPEN-COUNT | values equal, multiplicities differ on 11 label/prop pair(s): Options.transitionProperty: ref x1 vs port x2 | reference 29 labels (29 nodes) | port 51 labels (55 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
 | MO-10 | OPEN | 13 animated label(s) the reference has and the port does not: A Acme Corp, Add New, Command Menu, Edit field ... | reference 29 labels (29 nodes) | port 51 labels (55 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
 | MO-11 | CEILING | only the port capture produced this surface - the pair cannot decide - the other tracked pair does produce it on both sides, so the rows keyed under that pair decide this surface, not this CEILING | reference — | port present | unmeasured (ref mode=reference, port mode=nudge) |
 | MO-12 | OPEN | 8 animated label(s) the reference has and the port does not: Community Documentation Logo, General Data model Layout Me, Logs, M My Workspace Home Settings ... | reference 12 labels (12 nodes) | port 19 labels (19 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
 | MO-13 | CLOSED | 3 shared labels x 11 props equal and no animated-label loss; fingerprints unique within each side | reference 3 labels (3 nodes) | port 3 labels (3 nodes) | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json |
-| MO-15 | OPEN-TAG | 7 animated node(s) change element kind: Company: ref div vs port button; Created by: ref div vs port button ... | reference 23 labels (23 nodes) | port 48 labels (51 nodes) | rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-port-2026-12-05.json |
+| MO-15 | OPEN-VIS | 7 label(s) differ only because the two sides matched DIFFERENT components on an accessible name, so this pair cannot decide their element kind: Company: ref s5e6ds0 visible vs port t-menu-item not visible; Created by: ref s5e6ds0 visible vs port t-menu-item not visible ... - the port's node is `visible: false` (a closed field picker) and the reference's is the visible record-table cell. This is not a pass: the animated-node sets of the two surfaces really do differ, and a capture that reaches the port's open menu would compare like with like | reference 23 labels (23 nodes) | port 48 labels (51 nodes) | rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-port-2026-12-05.json |
 | MO-16 | OPEN | 7 animated label(s) the reference has and the port does not: Command Menu, M My Workspace Home Settings, Opened People, icon.s19ruk3m ... | reference 23 labels (23 nodes) | port 48 labels (51 nodes) | rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-port-2026-12-05.json |
 | MO-17 | OPEN | 2 captures of this surface disagree: base [all:CLOSEDx3] vs tooltip [ref-only:OPENx2] - one of the two readings is capture noise, so neither retires the divergence on its own | reference 2 captures (base, tooltip) | port verdict profiles differ | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json vs rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-ref-2026-12-05.json |
 | MO-18 | CLOSED | 4 surface(s) scored by both capture pairs carry identical verdict profiles (/objects/people, /objects/people:command-menu, /objects/people:row-hover, /objects/people:side-panel) - the divergence or parity reading is reproducible | reference 2 captures agree | port 2 captures agree | rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-ref-2026-12-05.json |
@@ -1784,3 +1784,64 @@ Two traps this capture exists because of:
   `__type(name: $n)` on both planes; the tracked capture sends the same query and both sides answer. The earlier
   reading was the heredoc eating the quotes. The control leg is kept in the artifact (`variableForm`) so the next
   person gets the measurement instead of my conclusion.
+
+## The MO tier's five element-kind rows compared two different components (2026-12-06)
+
+`MO-2`, `MO-4`, `MO-6`, `MO-8` and `MO-15` all read `OPEN-TAG` with byte-identical divergence text: *"7 animated
+node(s) change element kind: Company: ref div vs port button; Created by: ref div vs port button …"*. One note for
+five surfaces is the first tell, and the raw nodes are the second. The reference node for `Company` is
+
+```json
+{"kind":"transition","selectorClass":"s5e6ds0","desc":"div#s5e6ds0#Company","visible":true}
+```
+
+and the port node the row was paired with is
+
+```json
+{"kind":"transition","selectorClass":"t-menu-item","desc":"button#t-menu-item#menuitem#Company","visible":false}
+```
+
+That is not the record-table cell rendered with a different tag. It is the field picker's menu item — visible
+`false`, because the capture never opened it — matching the table cell only because the picker lists the field
+names. `div` vs `button` was an artifact of comparing a cell to a closed menu, and every one of the tier's
+`OPEN-TAG` rows was that artifact.
+
+Recounted straight from the tracked captures, over the 12 surface readings the two pairs can decide
+(`MO_PAIR base decidable=6`, `MO_PAIR tooltip decidable=6`): **0** labels are visible on both sides while built
+from disjoint element kinds, and **63** are the mispairing — 7 on each of the 9 readings that touch a `/objects/…`
+surface, 0 on `/settings`, `welcome` (twice) and the tooltip-only reading. So the tier carried no evidence of an
+animated node changing kind at all.
+
+`emit-motion-rows.py` now refuses the claim on its own inputs: a `|tag` row needs a `selectorClass` shared by at
+least one node on each side, or both sides visible. Otherwise the label is filed `OPEN-VIS` — undecided by this
+pairing, which is a fact about the capture and explicitly not a pass. `MO_KINDSCAN` is an independent recount
+inside the same leg (`readings=12 both_visible_kind_flips=0 hidden_port_labels=63 other_mismatch=0`) so the
+number does not merely restate the guard that produced the rows; `other_mismatch` is the bucket that would grow
+if the two ever disagreed. Wired into the batch through the family grep in
+[rust/tools/measure-batch-ledger.sh:202](file:///Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/coverage-census/rust/tools/measure-batch-ledger.sh#L202).
+
+Measured on the rewrite run: `MO_TALLY rows=17 CLOSED=2 OPEN=7 OPEN-TAG=0 OPEN-VIS=5 OPEN-COUNT=1 CEILING=2`,
+`MO_MOVEMENT closed_to_open=0 open_to_closed=0 untracked_new=0 tracked_absent=0 closed_to_ceiling=0
+tracked_rows=17 measured_rows=17`, `MO_IDS new=0`, `ROW_FAMILY_REGRESSION=0`, grammar
+`regions=4 inside_rows=177 bad_state=0 bad_cells=0 dups=0`. Openness was preserved as `OPEN-VIS`, not cleared —
+which was the point; five of those rows changed state cell and note only.
+
+Two things this rewrite nearly got wrong, both worth recording:
+
+* **Re-keying the rows would have faked movement.** The first run keyed the new rows `…|hidden-label`, so the id
+  map minted `MO-19`..`MO-23` and retired `MO-2/4/6/8/15`: `MO_MOVEMENT untracked_new=5 tracked_absent=5` for
+  five rows that never left the tier. A ledger id should track the claim, not the wording of the claim, so the
+  `|tag` id is reused whenever that surface's whole kind claim was the false one, and `|hidden-label` only when a
+  surface genuinely carries both a real flip and an undecided pairing. The corrected run reports `MO_IDS new=0`
+  with every movement term zero.
+* **The state cell is machine-read, so a new state is a schema change.** `OPEN-VIS` follows the `OPEN-<UPPER>`
+  class the grammar checker accepts (`check-ledger-grammar.py` returns `bad_state=0`), and the emitter's
+  `States:` list plus `MO_TALLY` were extended in the same commit — a state that prints rows but no tally term
+  is a row that disappears from the batch count.
+
+What remains open in this tier after the correction is the part the mispairing never touched: `MO-3`, `MO-5`,
+`MO-7`, `MO-10`, `MO-12`, `MO-16` (animated labels the reference captures and the port does not), `MO-9`
+(equal values, different multiplicities on 11 label/prop pairs), `MO-17` (the two pairs disagree on `welcome`),
+and `MO-11` (CEILING, the tooltip pair has no reference half for that surface). Closing the five `OPEN-VIS` rows
+needs a capture that opens the port's field picker so both sides contribute a record-table cell — that is a
+capture-protocol change, not a product fix, and no row here claims the product is correct.
