@@ -1,11 +1,11 @@
 Running workspace tests against the shared database nudge_workspace_test on 127.0.0.1:5432 (recreated by the next run), redis 6385 and metadata redis redis://127.0.0.1:6385/15
    Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/server)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 24.47s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 32.18s
    Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/server)
    Compiling nudge-front-core v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-core)
    Compiling nudge-front-ui v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-ui)
    Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-app)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 43.55s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 56.79s
      Running unittests src/lib.rs (target/debug/deps/nudge_core-00f8b03e3db2d58f)
 
 running 5 tests
@@ -926,7 +926,7 @@ test tokens::tests::squircle_radii_double ... ok
 test tokens::tests::the_last_layer_token_matches_the_value_the_reference_serves ... ok
 test tokens::tests::token_counts_match_upstream ... ok
 
-test result: ok. 174 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 174 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
 
      Running unittests src/bin/gen-tokens.rs (target/debug/deps/gen_tokens-d97eb8007f69004f)
 
@@ -936,7 +936,7 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
      Running unittests src/lib.rs (target/debug/deps/nudge_server-69198dc0f6a80ab9)
 
-running 2763 tests
+running 2764 tests
 test ai::access::db_tests::a_record_share_reaches_a_thread_the_role_cannot_see ... ok
 test ai::access::db_tests::an_owner_of_a_private_thread_needs_the_owner_share ... ok
 test ai::access::db_tests::the_role_leg_needs_the_ai_flag_and_skips_private_threads ... ok
@@ -1785,6 +1785,7 @@ test metadata::api::graphql::tests::two_data_roots_are_rejected_even_with_a_type
 test metadata::api::graphql::tests::unknown_operation_name_is_reported ... ok
 test metadata::api::graphql::tests::variable_validation_runs_before_variable_coercion ... ok
 test metadata::api::graphql::tests::variable_without_value_is_undefined ... ok
+test metadata::api::handlers::object_record_count_tests::object_record_counts_answer_one_entry_per_declared_object_counting_deleted_rows ... ok
 test metadata::api::handlers::tests::an_auth_code_without_a_friendly_message_publishes_the_rendered_string ... ok
 test metadata::api::handlers::tests::bare_hosts_fall_back_to_the_default_workspace_lookup ... ok
 test metadata::api::handlers::tests::check_user_exists_answers_absent_for_a_malformed_address_and_refuses_an_empty_one ... ok
@@ -3511,7 +3512,7 @@ test workflow::queue::tests::the_job_id_is_the_workflow_run_id ... ok
 test workflow::queue::tests::the_retry_delay_grows_and_is_capped ... ok
 test workflow::recovery::db_tests::a_not_started_run_is_matched_through_the_text_status_comparison ... ok
 test workflow::recovery::db_tests::a_run_with_a_live_queue_job_is_left_for_its_job ... ok
-test workflow::recovery::db_tests::a_schema_held_by_another_session_answers_instead_of_blocking_the_leg ... HARNESS_LOCK_WAIT| 308223|00:00:02|DROP SCHEMA IF EXISTS "workspace_9z8vh7b2h8luswn8v1ghmil3k" CASCADE|308225|idle in transaction|00:00:08|SELECT id FROM "workspace_9z8vh7b2h8luswn8v1ghmil3k"."workflowRun" LIMIT 1
+test workflow::recovery::db_tests::a_schema_held_by_another_session_answers_instead_of_blocking_the_leg ... HARNESS_LOCK_WAIT| 370182|00:00:00|DROP SCHEMA IF EXISTS "workspace_4ouneyay5j9mfwg0r93zl4sg5" CASCADE|370184|idle in transaction|00:00:07|SELECT id FROM "workspace_4ouneyay5j9mfwg0r93zl4sg5"."workflowRun" LIMIT 1
 ok
 test workflow::recovery::db_tests::a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized ... ok
 test workflow::recovery::db_tests::a_stuck_stopping_run_is_finalized_as_stopped ... ok
@@ -3702,7 +3703,7 @@ test workspace_migrations::tsvector::tests::uuid_columns_cast_to_text ... ok
 test workspace_migrations::worker::tests::backoff_gate_blocks_only_until_the_delay_elapses ... ok
 test workspace_migrations::worker::tests::poll_constants_match_the_upstream_cadence_scale ... ok
 
-test result: ok. 2763 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 442.61s
+test result: ok. 2764 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 605.43s
 
      Running unittests src/main.rs (target/debug/deps/nudge_server-68d2afb443daf286)
 
