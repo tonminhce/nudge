@@ -7860,3 +7860,36 @@ Three corrections to the ledger's own structure, all found by running the census
 
 What the remaining ten are, and who owns them: seven are COLUMN-WIDTH mismatches inside
 `coverage-census-rows` (`CC-18a` 7, `CC-29` 9, `KS-1` 7, `MO-1` 7, `PR-1` 8, `KS-1g` 7, `KS-1h` 6 against a five-column header - the census lane's own files), and three are prose state cells on `CC-11`, `CC-12`, `CC-13` in the front-ui lane's copies of rows the census lane also files.
+
+### The four objective tiers now carry scored state (measured on the BM11 tree, 10:46Z)
+
+Items (2), (3) and (4) of the objective - frontend surface, animation parity, app behaviour - and the
+row-level permission rules were, until this batch, NARRATIVE: the ledger held their evidence but no
+countable row, so a regression inside them could not fail a gate. After the census lane's emitters
+(`emit-{ab,db,cc}-rows.py`) and their four family legs ran, the published ledger carries:
+
+| tier | id family | rows | states |
+| --- | --- | --- | --- |
+| hotkeys | `KS-*` | 43 | OPEN 29, CLOSED 3, OPEN-DOC 10, OPEN-PORT 1 |
+| motion | `MO-*` | 18 | OPEN 7, CLOSED 3, OPEN-TAG 5, OPEN-COUNT 1, CEILING 2 |
+| row-level permission | `PR-*` | 99 | CLOSED 69, OPEN 23, CEILING 4, OPEN-PLANE 3 |
+| app behaviour | `FO-*` | 16 | OPEN 14, CLOSED 2 |
+| coordinator | `CO-*` | 4 | CLOSED 3, OPEN 1 |
+| cross-cutting | `CC-*` | 47 | spread over `coverage-census-rows` (35), `ui-parity-diff` (9), `front-ui-rows` (3) |
+
+227 scored rows in total, all inside generated regions, with the state cell in the vocabulary the
+grammar checker accepts (a bare token, optionally with a suffix such as `OPEN-DOC` or `OPEN-PLANE`).
+The machine-written family artifacts behind them are `rust/parity/coverage-census-2026-12-05/{hotkeys/ks-rows.json,
+motion/mo-rows.json, permissions/pr-rows.json, field-order/fo-rows.json}`.
+
+What is still true and worth stating plainly: this is the tier becoming COUNTED, not the tier being
+CLOSED. The open counts are real - 29 hotkey rows, 23 permission rows, 14 app-behaviour rows and 7
+motion rows are open, each with a file:line anchor and a capture behind it. What changed is that they
+now fail a gate when they regress, and that the census lane's PR-96 work (the `objectRecordCounts`
+stub that reports a clean empty workspace while the port holds records) is a product fix inside the
+99-row permission tier.
+
+Remaining grammar violations, ten, all in other lanes' files: seven COLUMN-WIDTH mismatches in
+`coverage-census-rows` (the census lane's own rows: `CC-18a` 7 columns, `CC-29` 9, `KS-1` 7, `MO-1` 7,
+`PR-1` 8, `KS-1g` 7, `KS-1h` 6 against a five-column header), and three prose state cells on `CC-11`,
+`CC-12`, `CC-13` in the front-ui copies of rows the census lane also files - one id, one owner.
