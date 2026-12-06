@@ -7,7 +7,17 @@ These follow the ledger open-task convention. One row per divergence, with the p
 
 State legend: `OPEN` = a measured two-sided difference that needs product work to close;
 `OPEN-EVIDENCE` = a measured difference whose fix may be a fixture/seed or a client-side
-decision rather than a wire change.
+decision rather than a wire change. `CLOSED`, `CEILING` and any `OPEN-<TOKEN>` are the only other
+cells the tally reads — a state cell holding prose (`CLOSED by BM8`, `SPLIT: …`) counts as neither
+open nor closed, so the explanation belongs in the row's description cell.
+
+`CC-` is this file's family: `CC-1`..`CC-30` are written here and scored by the census legs. Nine of
+those ids — `CC-4`..`CC-9` and `CC-11`..`CC-13` — also exist as rows in
+`rust/parity/frontui/2026-12-05-ledger-rows.md`, where they are that lane's verification notes for the
+same findings (each is already folded into the row here, which is why these state cells read
+`CLOSED`/`OPEN-DOM` rather than prose). After a fold both copies score, so the published tally counts
+those nine ids twice. The surviving rows are the ones in this file; the front-ui copies need re-keying
+to its own `FU-` family, which it already uses for `FU-1`..`FU-28`.
 
 | # | state | measured divergence | anchor | who can close it |
 | --- | --- | --- | --- | --- |
