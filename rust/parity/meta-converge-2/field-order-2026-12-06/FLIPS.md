@@ -52,3 +52,23 @@ Recording them because a suite that only shows the greens proves nothing:
 - The MCP pin (CC-2's wire frame) witnesses `McpServerTool` (flip 2, `rc=101`).
 - Non-interference: flip 1 leaves the MCP pin green, which is what an ordered comparison should do -
   changing one list must not make an unrelated list pass or fail.
+
+## Suite 5 - the six-input leg (drivers `/tmp/mc-fo-flips6.sh`, `/tmp/mc-fo-flip2.py`)
+
+Run after the reorder was committed (`366d3b73`), so `git checkout --` restores the witnessed tree instead
+of destroying uncommitted work. Base legs: both pins green in one invocation
+(`rc=0`, `2 passed; 0 failed`), `cargo fmt --all --check` `rc=0`, `metadata::api::` `428 passed; 0 failed`.
+
+| flip | what it changes | order pin | `…publishes_input_field_deprecation` |
+| ---- | --------------- | --------- | ------------------------------------ |
+| `runagent_pair_swap` | swaps the two adjacent NON-deprecated arguments `additionalInstructions` / `responseFormat` of `RunAgentInput` (`selection.rs:10838,10839`) | **`rc=101`** `1 failed`, panic at `:17271` = the projection leg | `rc=0` (relative `prompt`/`messages` order unchanged) |
+| `runagent_deprecated_slot_swap` | swaps the deprecated `prompt` against its live neighbour `runAsWorkspaceMemberId` (`:10824,10825`), which leaves the filtered projection **byte-identical** | **`rc=101`** `1 failed`, panic at `:17328` = the full-order leg, message `full argument order, deprecated included` | `rc=0` |
+
+The second row is the one that matters. A flip the OLD pin could not see - the projection is unchanged by
+it - now fails a leg by name, so the new capture-backed leg carries its own obligation instead of
+restating the projection's. The first row shows the two legs are not redundant in the other direction
+either: an ordinary pair swap is caught by the projection leg, which needs no extra artifact.
+
+Both flips restore to clean (`RESTORED clean=0`), each red leg reports `0 passed; 1 failed; … 2768 filtered
+out`, so one test ran and the failure is the flip rather than a compile error.
+
