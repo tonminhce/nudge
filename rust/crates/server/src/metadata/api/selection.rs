@@ -5556,10 +5556,6 @@ const ROOT_TYPE_TEXTS: &[(&str, &str)] = &[
     ("validationRules", "[ValidationRule!]!"),
     ("validationRulesReadingField", "[ValidationRule!]!"),
     ("webhook", "Webhook"),
-    (
-        "upsertRowLevelPermissionRules",
-        "UpsertRowLevelPermissionRulesResult!",
-    ),
 ];
 
 const ARG_SPECS: &[ArgSet] = &[
