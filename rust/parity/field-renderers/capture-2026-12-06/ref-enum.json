@@ -1,0 +1,86 @@
+{
+ "http": 200,
+ "payload": {
+  "data": {
+   "__type": {
+    "enumValues": [
+     {
+      "name": "ACTOR"
+     },
+     {
+      "name": "ADDRESS"
+     },
+     {
+      "name": "ARRAY"
+     },
+     {
+      "name": "BOOLEAN"
+     },
+     {
+      "name": "CURRENCY"
+     },
+     {
+      "name": "DATE"
+     },
+     {
+      "name": "DATE_TIME"
+     },
+     {
+      "name": "EMAILS"
+     },
+     {
+      "name": "FILES"
+     },
+     {
+      "name": "FULL_NAME"
+     },
+     {
+      "name": "LINKS"
+     },
+     {
+      "name": "MORPH_RELATION"
+     },
+     {
+      "name": "MULTI_SELECT"
+     },
+     {
+      "name": "NUMBER"
+     },
+     {
+      "name": "NUMERIC"
+     },
+     {
+      "name": "PHONES"
+     },
+     {
+      "name": "POSITION"
+     },
+     {
+      "name": "RATING"
+     },
+     {
+      "name": "RAW_JSON"
+     },
+     {
+      "name": "RELATION"
+     },
+     {
+      "name": "RICH_TEXT"
+     },
+     {
+      "name": "SELECT"
+     },
+     {
+      "name": "TEXT"
+     },
+     {
+      "name": "TS_VECTOR"
+     },
+     {
+      "name": "UUID"
+     }
+    ]
+   }
+  }
+ }
+}

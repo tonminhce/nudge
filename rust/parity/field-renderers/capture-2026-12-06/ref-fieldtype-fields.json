@@ -1,0 +1,95 @@
+{
+ "http": 200,
+ "payload": {
+  "data": {
+   "__type": {
+    "fields": [
+     {
+      "name": "id"
+     },
+     {
+      "name": "universalIdentifier"
+     },
+     {
+      "name": "type"
+     },
+     {
+      "name": "name"
+     },
+     {
+      "name": "label"
+     },
+     {
+      "name": "description"
+     },
+     {
+      "name": "icon"
+     },
+     {
+      "name": "isActive"
+     },
+     {
+      "name": "isSystem"
+     },
+     {
+      "name": "isUIEditable"
+     },
+     {
+      "name": "isSystemSideEffect"
+     },
+     {
+      "name": "disabledFieldPermissionActions"
+     },
+     {
+      "name": "isNullable"
+     },
+     {
+      "name": "isUnique"
+     },
+     {
+      "name": "isSearchable"
+     },
+     {
+      "name": "isAuditLogged"
+     },
+     {
+      "name": "defaultValue"
+     },
+     {
+      "name": "options"
+     },
+     {
+      "name": "settings"
+     },
+     {
+      "name": "objectMetadataId"
+     },
+     {
+      "name": "isLabelSyncedWithName"
+     },
+     {
+      "name": "morphId"
+     },
+     {
+      "name": "createdAt"
+     },
+     {
+      "name": "updatedAt"
+     },
+     {
+      "name": "applicationId"
+     },
+     {
+      "name": "object"
+     },
+     {
+      "name": "relation"
+     },
+     {
+      "name": "morphRelations"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,279 @@
+{
+ "http": 200,
+ "payload": {
+  "data": {
+   "__type": {
+    "fields": [
+     {
+      "name": "id",
+      "type": {
+       "name": null,
+       "kind": "NON_NULL",
+       "ofType": {
+        "name": "UUID",
+        "kind": "SCALAR",
+        "fields": null
+       }
+      }
+     },
+     {
+      "name": "universalIdentifier",
+      "type": {
+       "name": null,
+       "kind": "NON_NULL",
+       "ofType": {
+        "name": "String",
+        "kind": "SCALAR",
+        "fields": null
+       }
+      }
+     },
+     {
+      "name": "type",
+      "type": {
+       "name": null,
+       "kind": "NON_NULL",
+       "ofType": {
+        "name": "FieldMetadataType",
+        "kind": "ENUM",
+        "fields": null
+       }
+      }
+     },
+     {
+      "name": "name",
+      "type": {
+       "name": null,
+       "kind": "NON_NULL",
+       "ofType": {
+        "name": "String",
+        "kind": "SCALAR",
+        "fields": null
+       }
+      }
+     },
+     {
+      "name": "label",
+      "type": {
+       "name": null,
+       "kind": "NON_NULL",
+       "ofType": {
+        "name": "String",
+        "kind": "SCALAR",
+        "fields": null
+       }
+      }
+     },
+     {
+      "name": "description",
+      "type": {
+       "name": "String",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     },
+     {
+      "name": "icon",
+      "type": {
+       "name": "String",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     },
+     {
+      "name": "isActive",
+      "type": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     },
+     {
+      "name": "isSystem",
+      "type": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     },
+     {
+      "name": "isUIEditable",
+      "type": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     },
+     {
+      "name": "isSystemSideEffect",
+      "type": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     },
+     {
+      "name": "disabledFieldPermissionActions",
+      "type": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL",
+        "fields": null
+       }
+      }
+     },
+     {
+      "name": "isNullable",
+      "type": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     },
+     {
+      "name": "isUnique",
+      "type": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     },
+     {
+      "name": "isSearchable",
+      "type": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     },
+     {
+      "name": "isAuditLogged",
+      "type": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     },
+     {
+      "name": "defaultValue",
+      "type": {
+       "name": "JSON",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     },
+     {
+      "name": "options",
+      "type": {
+       "name": "JSON",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     },
+     {
+      "name": "settings",
+      "type": {
+       "name": "JSON",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     },
+     {
+      "name": "objectMetadataId",
+      "type": {
+       "name": null,
+       "kind": "NON_NULL",
+       "ofType": {
+        "name": "UUID",
+        "kind": "SCALAR",
+        "fields": null
+       }
+      }
+     },
+     {
+      "name": "isLabelSyncedWithName",
+      "type": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     },
+     {
+      "name": "morphId",
+      "type": {
+       "name": "UUID",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     },
+     {
+      "name": "createdAt",
+      "type": {
+       "name": null,
+       "kind": "NON_NULL",
+       "ofType": {
+        "name": "DateTime",
+        "kind": "SCALAR",
+        "fields": null
+       }
+      }
+     },
+     {
+      "name": "updatedAt",
+      "type": {
+       "name": null,
+       "kind": "NON_NULL",
+       "ofType": {
+        "name": "DateTime",
+        "kind": "SCALAR",
+        "fields": null
+       }
+      }
+     },
+     {
+      "name": "applicationId",
+      "type": {
+       "name": null,
+       "kind": "NON_NULL",
+       "ofType": {
+        "name": "UUID",
+        "kind": "SCALAR",
+        "fields": null
+       }
+      }
+     },
+     {
+      "name": "object",
+      "type": {
+       "name": "Object",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     },
+     {
+      "name": "relation",
+      "type": {
+       "name": "Relation",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     },
+     {
+      "name": "morphRelations",
+      "type": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL",
+        "fields": null
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+}

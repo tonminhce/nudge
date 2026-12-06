@@ -1,0 +1,68 @@
+{
+ "side": "port",
+ "origin": "http://127.0.0.1:3076",
+ "route": "agentChatThreads",
+ "measuredAt": "2026-12-06T11:13:21.335Z",
+ "auth": {
+  "method": "localstorage-seed",
+  "workspaceId": "b1fa472b-8c1b-41d1-88fd-aa85a49b884d"
+ },
+ "terms": [
+  "Credits",
+  "Notes"
+ ],
+ "credsFile": "/tmp/fr-port-token.json",
+ "recon": {
+  "path": "/objects/agentChatThreads",
+  "headerCells": 0,
+  "labelledHeaders": [],
+  "labelledHeaderCount": 0,
+  "triggerCount": 0,
+  "triggers": [],
+  "emptyHeaderCells": 0,
+  "counts": {
+   "dialog": 0,
+   "menu": 2,
+   "option": 1,
+   "menuItemClass": 19,
+   "checkbox": 0,
+   "search": 0
+  }
+ },
+ "trigger": {
+  "error": "no-add-column-trigger",
+  "headerCount": 0
+ },
+ "menu": {
+  "skipped": "no-trigger"
+ },
+ "scrollPasses": [],
+ "typed": [],
+ "after": {
+  "overlayCountAfter": 2,
+  "headerCountAfter": 0,
+  "labelledCountAfter": 0,
+  "labelledAfter": []
+ },
+ "geometry": {
+  "path": "/objects/agentChatThreads",
+  "rowCount": 0,
+  "rows": [],
+  "headers": [],
+  "headerCount": 0,
+  "resizers": 0,
+  "dragElements": {
+   "count": 0,
+   "sample": []
+  },
+  "panel": {
+   "attrs": {
+    "class": "navigation-drawer"
+   },
+   "textLen": 99,
+   "text": "M My Workspace Home Settings Workspace Companies Dashboards Notes Opportunities People Probes Tasks",
+   "hasPosition": false,
+   "hasSearchVector": false
+  }
+ }
+}

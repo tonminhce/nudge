@@ -183,3 +183,55 @@ instrument can score it instead.
 5. Anchor the assertions on rendered text and control identity, never on attribute order (the port's
    `to_html()` emits `class` last) and never on the presence of an attribute (an empty `attr=""` is dropped
    by the DOM serializer on one side only).
+
+## 5. Phase 2 measured (2026-12-06, two-sided DOM)
+
+Raw artifacts are committed under [`capture-2026-12-06/`](capture-2026-12-06) (39 files, 2.7 MB, JSON +
+PNG, each with its own `measuredAt`). The verdicts are the FR rows in
+[`ledger-rows.md`](ledger-rows.md): FR-1 POSITION CLOSED, FR-2 TS_VECTOR CLOSED, FR-3 NUMERIC CEILING,
+FR-4 RATING CEILING, FR-5 OPEN (the tier is unscored).
+
+What the browser pass actually established, beyond the source inventory:
+
+- **Surfacing arithmetic, not cell bytes, is what closes these rows.** On the reference `people` grid at
+  11:04:31Z the union of displayed headers and add-column picker offers accounts for 24 of 27 fields, and
+  the residual is exactly `id`, `position`, `searchVector`; the port at 11:05:23Z produces the same 8 shown
+  + 16 offered + same three unsurfaced. `companies`: 7 + 13 + the same three on both sides. That identity is
+  the measurement — the `position`/TS_VECTOR cell branches are dead code on both sides because nothing
+  surfaces those types.
+- **Two independent confirmations that no `viewField` of these types exists anywhere**: the DB join across
+  all 67 reference workspaces returns 0 POSITION and 0 TS_VECTOR viewFields (11:09:06Z), control-probed by
+  re-running the same join for RELATION/TEXT/FULL_NAME → 2013/1731/129; and the metadata census says 1821
+  POSITION and 29 TS_VECTOR fields exist with 0 displayed. A 0 with no control is not a measurement.
+- **The reference serves no route that renders NUMERIC** (11:10:57Z, 11:12:02Z: `/objects/agentChatThreads`
+  and `/objects/agentTurns` return 0 labelled headers, 0 grid rows, no add-column trigger), while the port
+  does serve `/objects/agentTurns` with `Input Credits`/`Output Credits` in its picker (11:13:26Z). So the
+  port surfaces a type the reference has no route to surface — recorded as a ceiling, because the reference
+  half would take a `viewField` write.
+- **Row drag geometry is two-sided and equal**: 4 row drag handles on `people`, both sides. Header geometry
+  on `people` matched column-for-column (210/150 px for all 8 labelled columns).
+
+Traps found while doing it, in the order they cost me a reading:
+
+1. `core."objectMetadata".namePlural` values are lowercase-first (`people`, `companies`,
+   `agentChatThreads`). A `WHERE "namePlural" = 'People'` filter returns 0 rows and looks like absence.
+2. A dead token yields HTTP 200 with `errors:[{message:"Token invalid.",code:"UNAUTHENTICATED"}]` and a
+   well-formed artifact over an empty read. The port plane hit this mid-pass (the server had restarted with
+   a new signing key); verdicts come from `data` plus the absence of `errors`.
+3. A picker 0-match is not an absence. `city`/`address` returned 0 matches on the reference `people` object
+   because that object has no such field (27 fields, none named city) — the instrument was right and the
+   control was wrong. Fixed by set arithmetic instead of term matching.
+4. `optionCount=0` with non-empty `rootText` was instrument blindness: the reference rows are
+   `button._root_*` inside `[role="group"]`, which the generic row selector missed. A scroller height of
+   550 against a 176 client height, then no new rows after a scroll-merge, is how the 16-row list was shown
+   complete rather than clipped.
+5. Two readings were withdrawn before they became rows: the ref-vs-port picker 16-vs-17 delta (a
+   `Customize fields` footer scoping artifact) and the port `companies` grid rendering 0 rows (fixture state:
+   the port workspace has 0 company rows, the reference has 10).
+6. The reference DOM session signed in as the pre-existing parity account from `/tmp/nudge-ref-creds.json`;
+   no field, view, row or DDL was written. The row census is stamped in the status section of
+   `ledger-rows.md`, and the picker was opened and typed in but never clicked, so `labelledAfter` stayed 8/7.
+7. Creating a NUMERIC or RATING column on the port to make its half observable would be a DDL write into
+   `nudge_ui_parity`, which other lanes and a canonical gate are using. That is why FR-3/FR-4 are ceilings
+   with a named reason rather than rows closed against a fixture only one side can see.
+
