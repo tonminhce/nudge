@@ -537,7 +537,7 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         &["pageInfo", "edges"],
         &[("edges", "ObjectEdge"), ("pageInfo", "PageInfo")],
     ),
-    ("ObjectEdge", &["cursor", "node"], &[("node", "Object")]),
+    ("ObjectEdge", &["node", "cursor"], &[("node", "Object")]),
     (
         "PageInfo",
         &["hasNextPage", "hasPreviousPage", "startCursor", "endCursor"],
@@ -700,7 +700,7 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
             ("relation", "Relation"),
         ],
     ),
-    ("FieldEdge", &["cursor", "node"], &[("node", "Field")]),
+    ("FieldEdge", &["node", "cursor"], &[("node", "Field")]),
     (
         "GridPosition",
         &["row", "column", "rowSpan", "columnSpan"],
@@ -723,7 +723,7 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         ],
         &[("indexFieldMetadataList", "IndexField")],
     ),
-    ("IndexEdge", &["cursor", "node"], &[("node", "Index")]),
+    ("IndexEdge", &["node", "cursor"], &[("node", "Index")]),
     (
         "IndexField",
         &[
@@ -1056,7 +1056,7 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         ],
         &[],
     ),
-    ("RolePermissionFlag", &["flag", "id", "roleId"], &[]),
+    ("RolePermissionFlag", &["id", "roleId", "flag"], &[]),
     (
         "PublicConnectionParametersOutput",
         &["host", "port", "username", "connectionSecurity"],
@@ -1101,7 +1101,7 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         ],
         &[],
     ),
-    ("AuthToken", &["expiresAt", "token"], &[]),
+    ("AuthToken", &["token", "expiresAt"], &[]),
     (
         "ApplicationContentItem",
         &[
@@ -1493,7 +1493,7 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         &["threadIds", "hasNextPage", "endCursor"],
         &[],
     ),
-    ("AgentChatEvent", &["event", "threadId"], &[]),
+    ("AgentChatEvent", &["threadId", "event"], &[]),
     (
         "AgentChatOpenThreadsSummary",
         &[
@@ -1664,7 +1664,7 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         ],
         &[],
     ),
-    ("AppKeyValue", &["key", "scope", "value"], &[]),
+    ("AppKeyValue", &["key", "value", "scope"], &[]),
     (
         "ApplicationAuthorization",
         &[
@@ -1834,7 +1834,7 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
     ),
     ("AuthTokens", &["tokens"], &[]),
     ("AuthorizeApp", &["redirectUrl"], &[]),
-    ("AutocompleteResult", &["placeId", "text"], &[]),
+    ("AutocompleteResult", &["text", "placeId"], &[]),
     (
         "AvailableWorkspacesAndAccessTokens",
         &["tokens", "availableWorkspaces"],
@@ -1851,7 +1851,7 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         ],
         &[],
     ),
-    ("BillingPartnerCode", &["isEditable", "partnerCode"], &[]),
+    ("BillingPartnerCode", &["partnerCode", "isEditable"], &[]),
     (
         "BillingPaymentIntent",
         &["clientSecret", "paymentIntentType"],
@@ -2033,7 +2033,7 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         ],
         &[],
     ),
-    ("EditSso", &["id", "issuer", "name", "status", "type"], &[]),
+    ("EditSso", &["id", "type", "issuer", "name", "status"], &[]),
     ("EmailPasswordResetLink", &["success"], &[]),
     (
         "EmailingDomain",
@@ -2112,7 +2112,7 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         ],
         &[],
     ),
-    ("File", &["createdAt", "id", "path", "size"], &[]),
+    ("File", &["id", "path", "size", "createdAt"], &[]),
     (
         "FileUploadTarget",
         &["fileId", "uploadUrl", "contentType", "expiresAt"],
@@ -2149,7 +2149,7 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         ],
         &[],
     ),
-    ("GettingStartedWorkflow", &["versionId", "workflowId"], &[]),
+    ("GettingStartedWorkflow", &["workflowId", "versionId"], &[]),
     (
         "GettingStartedWorkflowPreview",
         &["stepActionKey", "trigger", "actions"],
@@ -2164,7 +2164,7 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
     ("IngestAppMessagesOutput", &["messages"], &[]),
     ("InitiateTwoFactorAuthenticationProvisioning", &["uri"], &[]),
     ("InvalidatePassword", &["success"], &[]),
-    ("InviteSuggestion", &["displayName", "email"], &[]),
+    ("InviteSuggestion", &["email", "displayName"], &[]),
     (
         "JobStatus",
         &[
@@ -2478,13 +2478,13 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
     ),
     ("SendEmailViaDomainOutput", &["messageId"], &[]),
     ("SendInboxMessageResult", &["threadId"], &[]),
-    ("SendInvitations", &["errors", "result", "success"], &[]),
+    ("SendInvitations", &["success", "errors", "result"], &[]),
     (
         "SendMessageCampaignOutputDTO",
         &["campaignId", "queuedCount", "audience"],
         &[],
     ),
-    ("SetupSso", &["id", "issuer", "name", "status", "type"], &[]),
+    ("SetupSso", &["id", "type", "issuer", "name", "status"], &[]),
     ("SignUp", &["loginToken", "workspace"], &[]),
     (
         "Skill",
@@ -17175,20 +17175,20 @@ mod tests {
             "../../../../../parity/coverage-census-2026-12-05/field-order/ref-field-order.json"
         ))
         .expect("the reference field-order capture parses");
-        let types = capture["types"].as_object().expect("capture has a types map");
+        let types = capture["types"]
+            .as_object()
+            .expect("capture has a types map");
 
-        let member_names = |entry: &Value, key: &str| -> Vec<&str> {
-            entry[key]
-                .as_array()
-                .map_or_else(Vec::new, |rows| {
-                    rows.iter()
-                        .filter_map(|row| {
-                            row.as_str()
-                                .or_else(|| row.get("name").and_then(Value::as_str))
-                        })
-                        .collect()
-                })
-        };
+        fn member_names<'a>(entry: &'a Value, key: &str) -> Vec<&'a str> {
+            entry[key].as_array().map_or_else(Vec::new, |rows| {
+                rows.iter()
+                    .filter_map(|row| {
+                        row.as_str()
+                            .or_else(|| row.get("name").and_then(Value::as_str))
+                    })
+                    .collect()
+            })
+        }
 
         let mut object_comparable = 0usize;
         let mut input_comparable = 0usize;
@@ -17206,14 +17206,15 @@ mod tests {
                 continue;
             }
             object_comparable += 1;
+            let served = *fields;
             assert_eq!(
-                fields,
-                &wanted[..],
+                served,
+                wanted.as_slice(),
                 "{name}.fields must publish the reference's declaration order"
             );
-            let mut alphabetical = fields.to_vec();
+            let mut alphabetical = served.to_vec();
             alphabetical.sort_unstable();
-            if fields != &alphabetical[..] {
+            if served != alphabetical.as_slice() {
                 order_witnesses += 1;
             }
         }
@@ -17232,8 +17233,7 @@ mod tests {
             }
             input_comparable += 1;
             assert_eq!(
-                served,
-                wanted,
+                served, wanted,
                 "{name}.inputFields must publish the reference's declaration order"
             );
             let mut alphabetical = served.clone();
