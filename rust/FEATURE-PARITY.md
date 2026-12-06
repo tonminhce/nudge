@@ -7703,3 +7703,53 @@ One concrete drift found while counting: `coverage-census-rows` still lists CC-4
 front-ui lane closed them with two-sided captures (CC-4, CC-7, CC-8, CC-9 CLOSED; CC-5 split into
 CC-27/CC-28; CC-6 premise-corrected into CEILING + OPEN). Two lanes filing the same rows is what
 makes the copies disagree - the fix is to reconcile or de-duplicate, not to leave both.
+
+## RESUME (2026-12-06 01:30Z, supersedes the 19:53Z resume note)
+
+Where the tree is: `origin/main` is still `316c2363` (batch BM6) because no batch has published since
+- every batch since BM6 was red on ONE test, the two-factor carrier's recovery guard, which the
+meta-converge lane's tip `0254a465` now addresses. Local main carries: the BM9/BM10/BM11/BM12 folds
+(meta-converge, workflow-tier, front-ui, coverage-census, dto-field-parity, auth-transport), five
+spliced ledger blocks, and the harness fixes (one private redis with three database indexes and a
+1024 accept backlog, `nudge_pg_recreate` refusing to drop the harness database under a live leg, the
+bounded aggregate drop) plus the pin re-anchors and the pin-count guard.
+
+BM12 is gating the folded tree as of 01:24:54Z; the leg was at 2260 lines with 0 failures and 0
+refusals. `bash /tmp/gate-bm12.sh` publishes it automatically when the gate is green: the publish
+requires `GATE_DONE` + `HARNESS_RC=0`, then re-measures, splices the api-surface block, commits the
+verdict and the gate logs, and pushes (`git push origin main`, `PUSH_RC`). `/tmp/bm11-queue.sh` is the
+supervisor: it folds every lane tip that is not yet an ancestor of main, gates it, publishes it, and
+loops - so a lane push needs no coordinator action.
+
+Measured since the last note:
+- **The DTO gap moved.** `ROOT_TYPE_TEXTS` on the folded tree holds 406 entries, up from 364: the
+  meta-converge tip added **42 of the 44** missing root-to-type edges. Two remain
+  (`upsertRowLevelPermissionRules -> UpsertRowLevelPermissionRulesResult`,
+  `accessGroupPropagationProgress -> AccessGroupPropagationProgress`), and the port declares both type
+  names. Artifact: `rust/parity/coordinator/root-type-edges-verified-2026-12-06.json`. The published
+  `dtoFields 83.3%` / `dtoTypes 87.3%` are STALE until the publish re-measures - the dto-field-parity
+  lane owns that re-measure.
+- **The workflow pick leg is closed by evidence**, not by argument: it passes in a leg with
+  `redis_refusals=0` and `db_loss_lines=0`. It was the redis outage, never the executor refactor.
+- **The ledger's open-row inventory is dated** (01:27Z): 44 OPEN/SPLIT rows, concentrated in
+  `coverage-census-rows` (28), `dto-field-rows` (11) and `coordinator-rows` (5); `ui-parity-diff`
+  (1607 lines), `motion-parity-diff`, `front-ui-rows` and `workflow-rows` still carry almost no state.
+- **Drift found:** `coverage-census-rows` still lists CC-4..CC-9 as OPEN while the front-ui lane
+  closed them with two-sided captures; the census lane owns the reconciliation.
+
+What each lane owes, with the file that carries the answer:
+- meta-converge: the 2 remaining edges; the recovery-guard mechanism (file:line); the intent of the
+  differ's `+259/-16` (three constants, four functions, no denominator moved).
+- auth-transport: remove the 13 remaining port-only route registrations, using the measured carrier
+  map at `rust/parity/auth-transport-2/carrier-root-map-2026-12-06.md`, re-anchoring each pin into
+  `assert_cannot_route_frame` against the captured 404 frame, and moving the battery legs in
+  `rust/tools/**/*.sh` with them.
+- coverage-census: re-measure CC-19..CC-22 per type and CC-23 on the folded tree; one scored row
+  family each for KS-1, MO-1 and PR-1; reconcile the duplicated CC rows; apply the row grammar to
+  their own headings.
+- dto-field-parity: the new `dtoFields`/`dtoTypes` numbers from a run, and whether their leg still
+  charges the old 703 units on a tree that now carries the edges.
+- workflow-tier: where the trigger kinds live on each side (the reference database exposes no trigger
+  enum at all) and what the MCP_TOOL ceiling (CC-1) is now.
+- front-ui: CC-13 focusables, with the reachability split (a `hidden` node is not a tab stop); CC-11
+  residue and the rest of its queue.
