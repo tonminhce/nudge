@@ -12,7 +12,8 @@
 set -u
 WT=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/permissions-parity
 CAPS=$WT/rust/parity/permissions/2026-12-06
-LOG=/tmp/dt-rr2.log
+TAG=${RUN_TAG:-rr2}
+LOG=/tmp/dt-$TAG.log
 LANE_PORT=${LANE_PORT:-3114}
 : > "$LOG"
 say() { printf '%s %s\n' "$(date -u +%H:%M:%S)" "$*" | tee -a "$LOG"; }
@@ -54,14 +55,14 @@ export NUDGE_PARITY_DB=nudge_ui_parity
 
 python3 "$WT/rust/parity/permissions/emit-permission-rows.py" --check --live \
   --ledger "$WT/rust/parity/permissions/ledger-rows.md" \
-  --json /tmp/dt-rr2-rows.json > /tmp/dt-rr2-rows.md 2>/tmp/dt-rr2-rows-err.txt
-say "EMIT_RC=$? $(grep -o 'PR_TALLY.*' /tmp/dt-rr2-rows.md | head -1)"
-grep -E '^PR_LIVE |^PR_LIVE_TOKEN |^PR_RLS|^PR_FIELD |^PR_CEILINGED|^PR_PRECONDITION_ROWS' /tmp/dt-rr2-rows-err.txt \
+  --json /tmp/dt-$TAG-rows.json > /tmp/dt-$TAG-rows.md 2>/tmp/dt-$TAG-rows-err.txt
+say "EMIT_RC=$? $(grep -o 'PR_TALLY.*' /tmp/dt-$TAG-rows.md | head -1)"
+grep -E '^PR_LIVE |^PR_LIVE_TOKEN |^PR_RLS|^PR_FIELD |^PR_CEILINGED|^PR_PRECONDITION_ROWS' /tmp/dt-$TAG-rows-err.txt \
   | while read -r l; do say "STAMP ${l:0:300}"; done
-python3 - <<'PY' >> "$LOG" 2>&1
-import json
+ROWS_JSON=/tmp/dt-$TAG-rows.json python3 - <<'PY' >> "$LOG" 2>&1
+import json, os
 want = {"PR-86", "PR-87", "PR-88", "PR-89", "PR-90", "PR-122"}
-rows = json.load(open("/tmp/dt-rr2-rows.json"))
+rows = json.load(open(os.environ["ROWS_JSON"]))
 rows = rows.get("rows") if isinstance(rows, dict) else rows
 tally = {}
 for r in rows or []:
@@ -74,8 +75,8 @@ for r in rows or []:
 print("ROWS_TOTAL=%s TALLY=%s" % (len(rows or []), tally))
 PY
 python3 "$WT/rust/tools/check-ledger-grammar.py" "$WT/rust/parity/permissions/ledger-rows.md" \
-  > /tmp/dt-rr2-grammar.txt 2>&1
-say "GRAMMAR_RC=$? $(grep '^LEDGER_GRAMMAR|' /tmp/dt-rr2-grammar.txt | head -1)"
+  > /tmp/dt-$TAG-grammar.txt 2>&1
+say "GRAMMAR_RC=$? $(grep '^LEDGER_GRAMMAR|' /tmp/dt-$TAG-grammar.txt | head -1)"
 pid=$(listening "$LANE_PORT")
 [ -n "$pid" ] && kill "$pid" 2>>"$LOG" && say "PORT_STOPPED=$pid"
 say "RR2_DONE"

@@ -1562,7 +1562,7 @@ def _ensure_live_token(origin, token_file):
     failed (no creds file, sign-in refused, port silent) - never an old state left standing. The caller's file is
     never overwritten; a fresh token goes to a sibling path this leg owns.
     """
-    stamp = {"initial": "absent", "minted": "no", "reused": "-"}
+    stamp = {"initial": "absent", "minted": "no", "reused": "-", "verdict": "not_judged_yet"}
     mine = Path(token_file)
     if mine.exists():
         try:
@@ -1572,13 +1572,18 @@ def _ensure_live_token(origin, token_file):
             stamp["initial"] = f"unreadable({e!r})"
         counts = _root_counts(origin, tok)
         if counts[0] is not None:
-            stamp.update(initial="alive", reused=f"{counts[0]}/{counts[1]}")
+            # The reuse is conditional on the token ANSWERING a countable request, so `minted=no` is not the
+            # silent-dead-token shape: the leg proved it has a voice before it trusted the handed file.
+            stamp.update(initial="alive", reused=f"{counts[0]}/{counts[1]}",
+                         verdict=f"reused_after_countable_probe roots={counts[0]}/{counts[1]}")
             print("PR_LIVE_TOKEN " + " ".join(f"{k}={v}" for k, v in stamp.items()), file=sys.stderr)
             return token_file
         stamp["initial"] = "dead"
+        stamp["verdict"] = "handed_token_dead_minting_instead"
     creds_path = Path(__import__("os").environ.get("NUDGE_PARITY_CREDS", "/tmp/nudge-parity-creds.json"))
     if not creds_path.exists():
-        stamp.update(minted="no", why=f"creds file {creds_path} is absent - the leg cannot sign in")
+        stamp.update(minted="no", verdict="cannot_mint_no_creds",
+                     why=f"creds file {creds_path} is absent - the leg cannot sign in")
         print("PR_LIVE_TOKEN " + " ".join(f"{k}={v}" for k, v in stamp.items()), file=sys.stderr)
         return token_file
     out = mine.with_name(mine.stem + "-pr" + mine.suffix)
@@ -1591,19 +1596,23 @@ def _ensure_live_token(origin, token_file):
                         capture_output=True, text=True)
     minted = out.exists() and rc.returncode == 0
     counts = _root_counts(origin, json.load(open(out, encoding="utf8")).get("token") if minted else None)
+    mint_ok = bool(minted and counts[0] is not None)
     stamp.update(minted="yes" if minted else f"no(rc={rc.returncode})",
                  reask="-" if counts[0] is None else f"{counts[0]}/{counts[1]}",
                  token_file=str(out),
-                 **({"why": f"the leg minted a token but the port still named no root field (mint rc="
-                           f"{rc.returncode}, tail: {(rc.stdout + rc.stderr).strip()[-120:] or 'none'}) - a port "
-                           f"up without an authenticated schema is not an absence of the surface"}
+                 verdict=("minted_countable" if mint_ok else
+                          "minted_but_port_names_no_roots" if minted else
+                          "mint_refused"))
+    stamp["why"] = (f"the leg minted a token but the port still named no root field (mint rc="
+                    f"{rc.returncode}, tail: {(rc.stdout + rc.stderr).strip()[-120:] or 'none'}) - a port "
+                    "up without an authenticated schema is not an absence of the surface"
                     if minted and counts[0] is None else
-                    {"why": f"mint refused (rc={rc.returncode}, tail: {(rc.stdout + rc.stderr).strip()[-120:] or 'none'})"
-                     if not minted else ""}))
+                    f"mint refused (rc={rc.returncode}, tail: {(rc.stdout + rc.stderr).strip()[-120:] or 'none'})"
+                    if not minted else "")
     if not stamp.get("why"):
         stamp.pop("why", None)
     print("PR_LIVE_TOKEN " + " ".join(f"{k}={v}" for k, v in stamp.items()), file=sys.stderr)
-    return str(out) if (minted and counts[0] is not None) else token_file
+    return str(out) if mint_ok else token_file
 
 
 def live_legs(asked_live):

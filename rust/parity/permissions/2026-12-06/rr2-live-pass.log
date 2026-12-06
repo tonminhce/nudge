@@ -1,0 +1,36 @@
+16:12:42 RR2_START pid=78659 port=3114 tip=c06cd24f tree_dirty=0
+16:12:43 PLANE docker_info_rc=0 pg=0 ref3001=200
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.58s
+16:12:44 BUILD_RC=0 bin_mtime=22:35:23 operand_in_object=0 operand_in_scalar=1
+16:14:14 HEARTBEAT polls=4 marker=present gate=2 harness=2
+16:16:14 HEARTBEAT polls=8 marker=present gate=2 harness=2
+16:17:14 CLEAR polls=9 - booting the lane port
+CORE_TABLES=85 REDIS=redis://127.0.0.1:6379 PORT=3114
+PORT_PID=81389 PORT_READY=1
+PORT_TOKEN=1 REF_TOKEN=1 CREDS=/tmp/nudge-ledger-creds.json
+REF_PROBE_OBJECTS=38 PORT_PROBE_OBJECTS=38
+REF_PROBE_OK=1
+16:17:17 BOOT_RC=0 listener=81389
+16:17:19 EMIT_RC=0 PR_TALLY rows=120 CLOSED=112 OPEN=5 OPEN-PLANE=0 CEILING=2 leg_files=8 live=1
+16:17:19 STAMP PR_LIVE_TOKEN initial=alive minted=no reused=299/162
+16:17:19 STAMP PR_LIVE origin=http://127.0.0.1:3114 answered=yes mutation_fields=299 query_fields=162 reason=ok
+16:17:19 STAMP PR_RLS legs=5 live=1/3 marked=2/2 denied=403(PERMISSION_DENIED) control=0 narrow=2/3 restore=1/1 rule_sql=1 pred_sql=1 swept_persons=0 swept_perm=0 swept_rules=0 target=1->1 echo=None perm_write=http=200 rows=1 err=- rule_write=http=200 rules=1 err=- setup_landed=True verdicts=deny:PASS control:PASS
+16:17:19 STAMP PR_RLS_PERSISTED obj_perm_read_off=1 ctrl_rules=1 ctrl_preds=1 allow_rules=1 allow_preds=1 sql_err=-
+16:17:19 STAMP PR_RLS_EXCLUDED control=3 narrow=1 served=0/2 live=3
+16:17:19 STAMP PR_RLS_CAUSE=enforcement_answers
+16:17:19 STAMP PR_RLS_SWEPT persons=[-] perms=[-] pred_rules=[-] perm_sql_err=[]
+16:17:19 STAMP PR_FIELD legs=5 base=1/1 mask=2/0 ask=400('fields' parameter invalid. Unknown or unreada) clean=200 write=403(PERMISSION_DENIED) sibling=200 read_on=2/2 write_after_read_on=403 label=2/2 label_ask=200 label_write=403 restore=1/1 left_perm=0 swept_perms=0 swept_persons=0 target=1->1 verdicts=mask:PAS
+16:17:19 STAMP PR_PRECONDITION_ROWS=2
+ROW PR-86 CLOSED | object-level read-off with no rules: the port refuses the record list even though the same role carries canReadAllObject
+   PORT http=403 code=PERMISSION_DENIED while 3 rows are live in SQL
+ROW PR-87 CLOSED | row-level permission rules filter records at read time: `jobTitle IS <mark>` narrows the served set to exactly the match
+   PORT served=2 == marked=2 of live=3
+ROW PR-88 CLOSED | a rule matching no row serves nothing, which is the control that makes the narrow leg decisive: the predicate VALUE reac
+   PORT served=0 of live=3 with value=PR-LEG-NO-SUCH-VALUE
+ROW PR-89 CLOSED | the leg undoes itself and proves it - this is what makes an enforcement leg safe to run inside a gate (v2 left the fixtu
+ROW PR-90 CLOSED | the port refuses `rules{ predicates }` with the reference's own validation message, so the rule payload is schema-valida
+ROW PR-122 CLOSED | both permission writes land: the object read-off row and the row-level rule row exist in SQL after their mutations, whic
+ROWS_TOTAL=120 TALLY={'CLOSED': 112, 'CEILING': 2, 'OPEN': 5, 'OPEN-WORDING': 1}
+16:17:19 GRAMMAR_RC=0 LEDGER_GRAMMAR|file=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/permissions-parity/rust/parity/permissions/ledger-rows.md|regions=2|nested=1|stray_end=0|dup_begin=0|inside_rows=120|bad_state=0|bad_cells=0|dups=0[]
+16:17:19 PORT_STOPPED=81389
+16:17:19 RR2_DONE
