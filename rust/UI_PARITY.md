@@ -6920,12 +6920,12 @@ recorded in the batch AS verdict (`rust/parity/batch-as/gate-2026-12-04-round1/G
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-05-b7aa1472-seeded, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-05-9eabae2e-seeded, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **10** (10 API divergences, 0 data-derived), collapsed into **10 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-b7aa1472-seeded.json`.
+Rows: **10** (10 API divergences, 0 data-derived), collapsed into **10 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-9eabae2e-seeded.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -20455,9 +20455,22 @@ This region supersedes the `census-pr-rows` block in
 region, so a fold that splices both publishes every `PR-*` twice and the tally counts them in both
 directions.
 
+The column order is `id`, `state`, `divergence`, `reference`, `port`, `anchor`. The table header stays OUTSIDE
+the marker pairs below on purpose: `rust/tools/measure-batch-ledger.sh`'s `write_region` replaces that region
+with exactly the row lines it is handed, so a header inside the pair is erased by the first batch write
+(measured on copies: `PR_BLOCK_WRITTEN=1 rows_before=122 rows_now=120`, and with the header moved out the same
+run reads `PR_BLOCK_UNCHANGED=1 rows=120`).
+
+Two pairs wrap the same 120 rows, and each belongs to a different instrument. The outer
+`GENERATED permissions-rows` pair is the name the published ledger uses (`rust/tools/batch/supervisor-v11.sh:37`
+maps that region to this file); the inner `census-pr-rows` pair is what the batch's own writer targets
+(`rust/tools/measure-batch-ledger.sh:131-132` builds `census-<slug>-rows`, and on BM120-BM124 it looked for the
+pair in the CENSUS ledger, which is why the publish said `PR_BLOCK_UNMARKED=1 pairs=0/0 rows_not_written=114`).
+Both splicers strip an inner `GENERATED` pair before inserting, and a nested pair is legal input to the grammar
+instrument (`check-ledger-grammar.py:65`), so the outer pair costs nothing and makes the region self-describing.
+
+
 <!-- BEGIN census-pr-rows -->
-| id | state | divergence | reference | port | anchor |
-| --- | --- | --- | --- | --- | --- |
 | PR-2 | CLOSED | leg=at-limit-100: the port's METADATA plane reproduces the reference frame (200, rows=100, codes=none, same quoted wording) | {'status': '200', 'rows': 100, 'codes': [], 'errors': 0, 'words': None, 'pkeys': ['canDelete', 'canRead', 'canSoftDelete', 'canUpdate']} | {'status': '200', 'rows': 100, 'codes': [], 'errors': 0, 'words': None, 'pkeys': ['canDelete', 'canRead', 'canSoftDelete', 'canUpdate']} | rust/parity/permissions/2026-12-06/legs-record-permissions-contract.txt:14 |
 | PR-3 | CLOSED | leg=at-limit-100: the port's CORE plane reproduces the reference frame (200, rows=None, codes=['GRAPHQL_VALIDATION_FAILED'], same quoted wording) | {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None} | {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None} | rust/parity/permissions/2026-12-06/legs-record-permissions-contract.txt:21 |
 | PR-4 | CLOSED | leg=duplicate-target: the port's METADATA plane reproduces the reference frame (200, rows=1, codes=none, same quoted wording) | {'status': '200', 'rows': 1, 'codes': [], 'errors': 0, 'words': None, 'pkeys': ['canDelete', 'canRead', 'canSoftDelete', 'canUpdate']} | {'status': '200', 'rows': 1, 'codes': [], 'errors': 0, 'words': None, 'pkeys': ['canDelete', 'canRead', 'canSoftDelete', 'canUpdate']} | rust/parity/permissions/2026-12-06/legs-record-permissions-contract.txt:9 |

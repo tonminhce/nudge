@@ -1,0 +1,37 @@
+{
+ "divergences": [],
+ "fails": [],
+ "inputs": {
+  "port": "rust/parity/dto-field-parity/dto-port-live-metadata-2026-12-06-recap.json",
+  "portBinary": "sha=905ac49e8b52a1c6 built=2026-12-06T17:45:01 tree=gate-batch-BM13-candidate",
+  "portCapturedAt": "2026-12-06T17:53:30+0700",
+  "reference": "rust/parity/dto-field-parity/dto-reference-metadata-2026-12-06-recap.json",
+  "referenceCapturedAt": "2026-12-06T17:52:56+0700"
+ },
+ "pairUnits": 208,
+ "perRoot": {
+  "fields": 4562,
+  "roots": 409,
+  "types": 409
+ },
+ "provableUnits": 616,
+ "skipped": {
+  "portWithoutNamedType": 0,
+  "scalarOrMissingRefType": 68
+ },
+ "sourceRegistryView": {
+  "fieldUnits": 1464,
+  "keys": 263,
+  "withoutNamedType": 1350
+ },
+ "totals": {
+  "comparableUnits": 1464,
+  "nameHits": 1464,
+  "namedTypeDivergences": 0,
+  "portFieldWithoutTypeNode": 848,
+  "refFieldAbsentOnPort": 0,
+  "typeTextDivergences": 0,
+  "unprovablePairTypes": 0
+ },
+ "typeLayerHollowTypes": 183
+}
