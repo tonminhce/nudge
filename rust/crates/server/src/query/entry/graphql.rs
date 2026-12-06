@@ -501,7 +501,7 @@ fn core_validation_errors(
 fn core_type_names(schema: &WorkspaceSchema) -> BTreeSet<String> {
     schema_type_specs(schema)
         .iter()
-        .map(|spec| spec_name(spec))
+        .map(spec_name)
         .filter(|name| !name.is_empty() && !core_hidden_introspection_type(name))
         .map(str::to_string)
         .collect()
