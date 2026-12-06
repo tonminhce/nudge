@@ -6,6 +6,12 @@ touched it. Every number is measured with the instruments in this directory
 
 ## What the current leg cannot see
 
+> Status 2026-12-06: the numbers below are the **pre-fold** reading that motivated the leg. The 42-edge
+> batch landed and batch BM12 published `dtoFields 4562/4562` / `dtoTypes 409/409`, so this proposal now
+> buys attribution, not coverage — with the gap at zero, a `dto-field-*` row can only appear by deletion,
+> and the `dto-root-return-type` leg is what makes a future edge loss visible per root instead of as 760
+> anonymous units.
+
 `compute_coverage` (`rust/tools/api-surface-diff.py:5217`, DTO branch `:5251-5281`) charges a whole
 reference type's field list when the port side does not resolve (`:5272-5274`). Measured against
 2026-12-06 artifacts that yields `dtoFields 3802/4562 (83.3%)`, `dtoTypes 357/409 (87.3%)`, and the

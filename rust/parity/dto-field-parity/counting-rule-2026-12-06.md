@@ -188,3 +188,9 @@ node at all** for them.
 Re-scoping recommendation: keep `dtoFields 3802/4562` for continuity but add the two legs in
 `differ-leg-proposal.md` (`dtoRootLink 357/409`, `dtoFieldsOverDeclared 2140/2140`), so the
 reachable-vs-reachable distinction is a number the fleet scores instead of a sentence in a doc.
+
+Continuity was overtaken: batch BM12 published `4562/4562` / `409/409` for these columns, so the
+`dtoRootLink` cell lands at `409/409` and the argument for the legs is attribution rather than a
+baseline — a lost edge now moves a named root's row, not 760 anonymous units. The `60/60` vs `0/60`
+served-schema sentence under *The decisive question, answered* is DT-9's **pre-fold** reading and is
+being re-probed.

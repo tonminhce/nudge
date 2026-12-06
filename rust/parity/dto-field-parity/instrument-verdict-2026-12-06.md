@@ -9,7 +9,9 @@ nothing) and still 7,358 lines. No build, no server, no token mint.
 
 The block at `rust/UI_PARITY.md:6921-6982` carries **15 rows, all `rest | route-extra`**, and
 `0` rows of any `dto-field-*` kind, next to `DTO fields 3802/4562 (83.3%)` and
-`DTO types 357/409 (87.3%)` (`rust/UI_PARITY.md:6934`). So your framing holds: the instrument does
+`DTO types 357/409 (87.3%)` — the cells `rust/UI_PARITY.md:6934` held when this was written. Batch BM12
+has since published `4562/4562 (100.0%)` and `409/409 (100.0%)` at that same line, and the
+`dto-field-*` family is still at `0` rows on both readings. So your framing holds: the instrument does
 compare fields, and nothing in that family is open.
 
 ## Why the two numbers can both be true — they use different pairing rules

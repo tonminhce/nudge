@@ -8,7 +8,9 @@ directory. Port server: `/tmp/nudge-target-dto-field-parity` binary `sha=69f8c4e
 the shared `infra-redis-1`. Reference read through `/metadata` by introspection only, plus one
 write-safe behavioural leg.
 
-The published row is `dtoFields 3802/4562 (83.3%)`, `dtoTypes 357/409 (87.3%)`. The 760 field
+The published row read `dtoFields 3802/4562 (83.3%)`, `dtoTypes 357/409 (87.3%)` when this ledger was
+written; on `6286978d` the same cell reads `4562/4562` / `409/409` (DT-20 — the 42 edges closed the
+source-side gap, and only the served-plane half is still un-re-proven). The 760 field
 units and 52 type units decompose as `703 + 57` fields and `46 + 6` types over 52 `(root, type)`
 pairs touching 20 distinct reference types. One mechanism produces all of it: the port cannot tell
 a client what 52 roots return. Over the roots it *can* link, field-name parity is
@@ -400,10 +402,15 @@ Delivered as a runnable prototype rather than a request:
 `rust/tools/dto-field-parity-rootleg.py` loads the differ's **own** `parse_port_metadata()` by
 `importlib` (no copy of the rule, so it cannot drift when `:635`/`:863` change), replays the pairing at
 `:5251-5281`, and emits one row per penalised root carrying `root`, `kind`, `refType`, `refFieldUnits`,
-`portReturnNamedType`, `cause`, `typeInPortRegistry`, `sourceEdgeLine`. Measured output reproduces the
-published cells exactly — `REPLAY richRoots=409 paired=357 unpaired=52 fieldUnits=3802 nameHits=3802
+`portReturnNamedType`, `cause`, `typeInPortRegistry`, `sourceEdgeLine`. On the pre-fold tip it
+reproduced the then-published cells exactly — `REPLAY richRoots=409 paired=357 unpaired=52 fieldUnits=3802 nameHits=3802
 chargedUnits=760`, `CAUSE noEdge roots=46 fieldUnits=703 types=20`, `CAUSE edgeNamesUndeclaredType
-roots=6 fieldUnits=57 types=2`, `TIE_OUT_OK=true`. Suggested splice into the differ (additive, keeps the
+roots=6 fieldUnits=57 types=2`, `TIE_OUT_OK=true`. **Re-run on the folded tip it reads
+`paired=409 unpaired=0 chargedUnits=0 fieldUnits=nameHits=4562` and exits 0 against
+`--expect-types 409/409 --expect-fields 4562/4562`; the canonical instrument agrees — batch BM12
+published `dtoFields 4562/4562 (100.0%)` and `dtoTypes 409/409 (100.0%)` at
+`rust/UI_PARITY.md:6934` on `6286978d`, so the replay is tied out by the instrument, not only by my
+offline read.** Suggested splice into the differ (additive, keeps the
 old cells comparable across batches): an `add(..., "dto-root-return-type")` inside the `:5268` branch
 before the `continue`, plus a `dtoRootLinks` counter beside `:5267`/`:5275` rendered as
 `DTO root links 357/409 (87.3%)`.
@@ -411,9 +418,13 @@ before the `continue`, plus a `dtoRootLinks` counter beside `:5267`/`:5275` rend
 The leg asserts a property, not a snapshot: `unpairedRoots == dtoTypesDenominator -
 dtoTypesNumerator`, `chargedUnits == dtoFieldsDenominator - dtoFieldsNumerator`,
 `sum(rows.refFieldUnits) == chargedUnits`, `fieldUnits == nameHits == dtoFieldsNumerator`; broken
-identities exit 3. Flip proof run today: `--expect-types 409/409 --expect-fields 4562/4562` →
-`FLIP_RC=3` with 4 `TIE_OUT_FAIL` lines (`unpaired=52 != 0`, `chargedUnits=760 != 0`,
-`fieldUnits=3802 nameHits=3802 != 4562`).
+identities exit 3. **Flip re-derived on the folded tip (`root-leg-flip-postfold-2026-12-06.txt`):
+with the live-membership input held constant and only the expectation moved back to the pre-fold
+cells, the leg goes `FLIP_RC=3` on 4 identities (`paired=409 != 357`, `unpaired=0 != 52`,
+`chargedUnits=0 != 760`, `fieldUnits=4562 != 3802`) — so the pin still bites, in the opposite
+direction.** A third reading came out of the same suite: with `--no-live` the denominator itself drops
+to `richRoots=395 paired=395 fieldUnits=nameHits=4522`, i.e. **14 roots and 40 field units are
+membership-only**, which is DT-18's claim reproduced on the folded tree (409−395=14, 4562−4522=40).
 
 anchor: `rust/parity/dto-field-parity/root-return-type-leg-2026-12-06.json` (`totals`, `byCause`,
 `rows[52]`, `tieOutFails=[]`), `rust/parity/dto-field-parity/root-link-cause-2026-12-06.json`
@@ -478,24 +489,35 @@ anchor: `rust/parity/dto-field-parity/root-leg-remeasure-2026-12-06.json`
 owner: coordinator — worth restating inside your own census artifact so the next batch does not re-derive
 406 and conclude two edges are outstanding.
 
-### DT-20 | OPEN
+### DT-20 | OPEN (one leg closed by BM12, the served-plane leg remains)
 
-divergence: **the ledger's `/metadata` DTO cells are stale against the folded tree, and nothing in the
-fleet has re-measured them with the canonical instrument.** `rust/UI_PARITY.md:6934` publishes
-`dtoFields 3802/4562 (83.3%)` and `dtoTypes 357/409 (87.3%)`, measured on `316c2363`. On `c128280e`
-(which contains the 42-edge batch) my replay of the same rule gives **409/409** and **4562/4562** with
-`chargedUnits=0`, and the row leg reaches 203 distinct type pairs while still filing 0 rows. Two things
-must happen before that goes into the block: (1) a `measure-batch-ledger.sh` run on the folded tree,
-since the published cells are the instrument's output and mine is an offline replay of its rule; (2) a
-served-plane membership re-probe against the **new** binary — my denominator input is
-`dto-port-live-metadata-2026-12-06.json` from `sha=69f8c4e54427cc46`, so DT-9's `60 roots with type:
-null` and DT-18's 14 membership-dependent roots are both pre-fold readings. If the edges also made the
-served schema publish return types, DT-9 closes; if they only moved the Rust table, DT-9 stays open and
-the client-visible divergence remains.
+divergence: **the DTO cells are now fresh on main, but the served-plane half of this lane's evidence
+is still a pre-fold reading.** Resolved since I filed this row: batch BM12 ran the canonical instrument
+on the folded tree and `rust/UI_PARITY.md:6934` on `6286978d` (run label
+`2026-12-05-ee768905-seeded`) publishes `dtoFields 4562/4562 (100.0%)` and `dtoTypes 409/409 (100.0%)`
+— the same cells my offline replay produced, so the ratio leg needs no further argument. What is still
+pre-fold: my membership input `dto-port-live-metadata-2026-12-06.json` was probed against binary
+`sha=69f8c4e54427cc46`, so DT-9's `60 roots with type: null` and DT-18's 14 membership-dependent roots
+are readings of the old server. If the 42 edges also made the served schema publish return types, DT-9
+closes; if they only moved the Rust table, DT-9 stays open and the client-visible divergence remains.
+The folded tree does confirm DT-18's size independently of that probe: the same rule with source-only
+membership gives `richRoots=395 paired=395 fieldUnits=nameHits=4522` against the live half's
+`409/4562` — 14 roots and 40 units are membership-only, and `343/395`, `3762/4522` were the pre-fold
+source-half cells at `rust/UI_PARITY.md:10063`.
 
-anchor: `rust/parity/dto-field-parity/root-return-type-leg-406-2026-12-06.json` (0 rows, 0 byCause) and
-`rust/parity/dto-field-parity/root-leg-remeasure-2026-12-06.json`; stale cells at
-`rust/UI_PARITY.md:6934`; the un-re-proven legs are DT-9 and DT-18 in this file.
+Second half of this row, for the coordinator: **main's `dto-field-rows` block is entirely pre-fold.**
+Between `<!-- BEGIN GENERATED dto-field-rows -->` (`rust/UI_PARITY.md:9904`) and its END (`:10327`) the
+text still cites `api-surface-diff.py:5137`, `:5137-5141`, `:5121-5147`, `:5134`/`:5142` and asserts
+`3802/4562 (83.3%)` / `357/409 (87.3%)` (`:9915`, `:9960`, `:10048`, `:10266`, `:10280-10282`) while the
+table nearly three thousand lines above it reads `4562/4562` / `409/409`. My commit `1ace994b`
+re-anchors and
+re-numbers the source file this block is spliced from, so the next batch's splice replaces it; nothing
+else in the fleet touches those lines.
+
+anchor: `rust/parity/dto-field-parity/root-return-type-leg-406-2026-12-06.json` (0 rows, 0 byCause),
+`rust/parity/dto-field-parity/root-leg-remeasure-2026-12-06.json`, and
+`rust/parity/dto-field-parity/root-leg-flip-postfold-2026-12-06.txt` (the three readings above); the
+un-re-proven legs are DT-9 and DT-18 in this file.
 
 owner: coordinator for the canonical re-measure (a batch publish is the only place that number is
 authored); this lane for the served-plane re-probe once the harness releases the machine.
