@@ -468,3 +468,61 @@ Blocked until a build window (a harness leg is live now, so nothing here can be 
   front-ui lane already measured for `/settings/workflows` and `/settings/ai-templates` (CC-14/CC-15), so the
   attribution may already exist in their file and only needs pointing at.
 
+
+## Stamps for the filter round — `c2e76c02`, taken 2026-12-06T12:58Z
+
+All readings below are from this round, and the instrument output is quoted rather than described.
+
+- **Product change**: one file, `rust/crates/server/src/workflow/filter.rs`, `+486/−166` (1424 → 1744 lines) inside a 15-path
+  commit totalling `+1707/−1061`; the rest is captures, the two lane scripts, and this rows file. `rustfmt --edition 2021 --check`
+  reads `rc=0, 0 lines` on the committed file; the same call on the unformatted working copy read `rc=1,
+  124 lines`, and the pre-change file read `rc=0, 0 lines` — so the format leg of the next gate is locked.
+  Committed file is 1744 lines, md5 `7e15ea23fc7dbcc666616f6d56432c48`.
+- **Pins, standalone leg** (`python3 rust/parity/workflow/run-filter-pins.py`, a generated bin crate that
+  borrows rlibs read-only from `/tmp/nudge-target-workflow-tier/debug/deps`): `test result: ok. 13 passed;
+  0 failed`, and `PINS_SKIPPED=2` naming
+  `the_port_accepts_the_step_definitions_the_reference_ships` and
+  `the_reference_shipped_templates_resolve_through_the_run_context_seam`. Neither of those two calls a helper
+  this round changed (they read action-type names and step ids), so the crate-wide compile risk is limited to
+  call sites of `evaluate_step_filters`, whose public signature is unchanged. **The `cargo test -p
+  nudge-server` leg is UNPROVEN and was deliberately not run** — see the environment block; a red or green
+  from this window would not be a measurement.
+- **Two-sided oracle, re-run after the format pass**: `VERDICT=MEASURED-DIVERGENT COMPARED=463 AGREE=460
+  DIVERGENT=3 CHECKS=796 UNSCORED=0`, `measuredAt=2026-12-06T12:56:04+00:00`. Group readings: every
+  `template:*` group, `format`, `operand`, `decision`, and the `TEXT`/`NUMBER`/`ARRAY`/`BOOLEAN`/`RAW_JSON`
+  sweeps are `divergent=0`; only `sweep:DATE_TIME cases=60 divergent=3`. Mechanisms now number 2 (was 5):
+  `nothing-resolves-to-null` = 1 case (`S-DATE_TIME-IS_RELATIVE-undefined`), `operand-supported-by-reference-only`
+  = 2 cases (`S-DATE_TIME-IS_RELATIVE-defined-match`, `-defined-miss`). Port provenance stamps `gitHead`
+  `8347af83` with the five source md5s; `template.rs` `dca8425b61e4cce1925ca7f9b160745b` and `resolve.rs`
+  `4d7d3099a9e3546b5f662b3cd26057a9` are unchanged, so WF-23's closure does not depend on this round.
+- **Ledger instrument**: `check-ledger-grammar.py` on this file and main's `rust/UI_PARITY.md` reads
+  `rows=12 bad_state=0 bad_cells=0` and `inside_rows=360 bad_state=0 bad_cells=0 dups=0[]`, total
+  `violations=0`. WF-25 lost a literal `||` from its description cell (it widened the row to 8 cells), every
+  `filter.rs:` anchor was re-derived from the formatted file and verified to resolve to the function it names,
+  and WF-23's stale head sha `847a8acc` became `8347af83`.
+- **Foldability**: `git merge-tree --write-tree origin/main HEAD` → rc `0`, tree `a2b20fc2c2ef`, `CONFLICT`
+  count `0` against `origin/main 61f96aca`. `git merge-base --is-ancestor origin/feature/workflow-tier HEAD`
+  is true, so the push is a fast-forward from `14fc4506`.
+
+## Environment block — read this before using any workflow-tier db leg from this window
+
+At 12:58Z the shared containers are gone and the gate is still running:
+
+- `lsof -nP -iTCP -sTCP:LISTEN` has **no** listener on `3001` (reference), `5432` (`infra-db-1`) or `6379`
+  (`infra-redis-1`); it has exactly one on `3040`, held by `nudge-ser` pid `34082`. `nc -z` agrees on all
+  three closed ports. `docker exec` returns `Error response from daemon: Docker Desktop is unable to start`.
+- `pgrep -f 'test-workspac[e].sh'` returns `27409` and `34110` (alive 28–32 min) and
+  `pgrep -f 'gate-batc[h].sh'` returns `969` and `27390` for batch **BM040**. A harness whose database port
+  has no listener cannot produce a code verdict on its db legs, so BM040's remaining legs are an
+  environment event: publish nothing from it, and re-run once `infra-db-1` and `infra-redis-1` answer.
+- The live harness did **not** write `/tmp/nudge-harness-live` (`test -e` = absent). That marker guard exists
+  on `origin/main` in `rust/tools/pg-shared.sh` (0 hits at this lane's tip, which is 4 commits behind), so the
+  running leg was most likely started from a checkout older than the guard. Worth confirming, because the
+  marker is now the thing that refuses a recreate — a `pgrep` pattern is not.
+- `usable_kib=5276` MiB free, so this is not memory pressure; nothing in this round built through
+  `rust/target` and nothing touched `nudge_workspace_test`.
+- **Consequence for these rows**: WF-26 keeps its `OPEN` state on purpose. The matrix carries no parseable
+  relative-date string, the `relativeDateFilter` `direction` × `unit` value set was never captured (the probe
+  after 12:50:56Z failed with the daemon message above), and WF-19/20/21/22 need live servers on both planes.
+  Those four stay `OPEN` with their blockers named; WF-23/24/25/27/29 are `CLOSED` on captures taken while the
+  reference was reachable.
