@@ -280,6 +280,15 @@ against `c93bb917`'s and aborts when the binary is older. Without those two, a f
 pre-fix binary and the whole re-capture reads as post-fix — the exact false verdict this section exists to
 prevent.
 
+The two earlier drafts of that chain, `verify-and-flip.sh` (build, pins, flips) and `post-recovery.sh` (boot,
+capture, live score, render), are deleted by this commit: `verify-fix.sh` is their union plus the window wait
+and the two aborts, and three drivers for one sequence is how a later run executes the wrong one. Their
+content stays readable in `59e3a22b`. One guard they had and `verify-fix.sh` did not is now moved over: the
+window also refuses while a canonical test binary is live (`pgrep -f 'debug/deps/nudge_server'`), which is the
+case that caught this lane at ~13:10Z (line 155: `LIVE_HARNESS=none`, an orphan outliving its wrapper). `run-rls.sh` survives because it regenerates a different artifact (`rls-schema-contract.json`);
+the refusal quoted at line 155 stays a valid reading of what happened, only the script that produced it is
+gone.
+
 **A published anchor pointed outside the repo.** `rust/UI_PARITY.md` and the census `ledger-rows.md` each cite
 `rust/parity/permissions/unvalidated-roots.json` while the file existed only in this worktree (untracked). It
 is tracked now; before this commit a fold that spliced those rows published an anchor to a path the
@@ -291,7 +300,10 @@ repository does not have.
 by the docker forwarder pid 81733) and disk read `avail_gib=100` after the coordinator's reclaim. A
 `gate-batch.sh BM04` leg started at 13:14:33Z, so the build window was not open when the lane parked.
 The 51 minutes between those two probes are also why the first BM04 attempt ran with no database: per
-AGENTS.md its harness leg is an environment event, not a code verdict.
+AGENTS.md its harness leg is an environment event, not a code verdict. Ninety seconds after the new leg
+started the same probe read `gate=2 harness=2 canonical_binary=1 live_marker=present docker_rc=0` (13:19Z), so
+the canonical harness was mid-leg at park time and this lane deliberately holds no port, no builder and no
+database write.
 
 **To resume**, in this order, only when `gate-batch`/`test-workspace` are both absent, the live marker file is
 gone, and `:5432`/`:3001` answer:

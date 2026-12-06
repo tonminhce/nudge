@@ -26,18 +26,22 @@ polls=0
 while :; do
   gate=$(pgrep -f 'gate-batc[h].sh' | wc -l | tr -d ' ')
   harness=$(pgrep -f 'test-workspac[e].sh' | wc -l | tr -d ' ')
+  # An orphaned canonical test binary is the case a harness-only check misses: the wrapper can die and leave
+  # the `nudge_server` test process owning `nudge_workspace_test`. Measured on this lane - the refusal fired on
+  # this count alone while `harness=0`.
+  canon=$(pgrep -f 'debug/deps/nudge_server' | wc -l | tr -d ' ')
   marker=absent; [ -f /tmp/nudge-harness-live ] && marker=present
   avail=$(df -k /Users/tonminh-mac | awk 'NR==2{print int($4/1048576)}')
   docker_rc=1; docker info >/dev/null 2>&1 && docker_rc=0
-  say "POLL gate=$gate harness=$harness live_marker=$marker avail_gib=$avail docker_rc=$docker_rc pg=$(listening 5432) ref=$(listening 3001)"
-  if [ "$gate" -eq 0 ] && [ "$harness" -eq 0 ] && [ "$marker" = absent ] && [ "$avail" -ge 6 ] \
+  say "POLL gate=$gate harness=$harness canonical_binary=$canon live_marker=$marker avail_gib=$avail docker_rc=$docker_rc pg=$(listening 5432) ref=$(listening 3001)"
+  if [ "$gate" -eq 0 ] && [ "$harness" -eq 0 ] && [ "$canon" -eq 0 ] && [ "$marker" = absent ] && [ "$avail" -ge 6 ] \
      && [ "$docker_rc" -eq 0 ] && [ -n "$(listening 5432)" ] && [ -n "$(listening 3001)" ]; then
     say "WINDOW_OPEN avail_gib=$avail"
     break
   fi
   polls=$((polls + 1))
   if [ "$polls" -ge 45 ]; then
-    say "ABORT WINDOW_TIMEOUT polls=$polls gate=$gate harness=$harness marker=$marker avail=$avail docker=$docker_rc pg=$(listening 5432) ref=$(listening 3001)"
+    say "ABORT WINDOW_TIMEOUT polls=$polls gate=$gate harness=$harness canonical_binary=$canon marker=$marker avail=$avail docker=$docker_rc pg=$(listening 5432) ref=$(listening 3001)"
     exit 6
   fi
   sleep 60
