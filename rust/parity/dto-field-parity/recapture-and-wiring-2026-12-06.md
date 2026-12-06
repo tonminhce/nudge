@@ -1,0 +1,143 @@
+# The leg is refreshed: re-capture on the current tree, derived expectations, and the wiring line
+
+Written 2026-12-06 in the `dto-field-parity` worktree at merge `bfb652d4` (lane tip `fd8da9a0` merged
+into `main` `9aec4a8f`). No build: the port half was captured with the binary the running gate had
+just produced, copied out of `rust/target` into this lane's own target dir. No reference write — the
+reference was reached by introspection and by selection queries whose subfields do not exist.
+
+## 1. Both halves re-captured on the current tree
+
+`rust/parity/dto-field-parity/dto-reference-metadata-2026-12-06-recap.json` (725,569 B,
+`capturedAt=2026-12-06T17:52:56+0700`, `tokenExp=1796556171`) and
+`rust/parity/dto-field-parity/dto-port-live-metadata-2026-12-06-recap.json` (524,819 B,
+`capturedAt=2026-12-06T17:53:30+0700`, `binary=sha=905ac49e8b52a1c6 built=2026-12-06T17:45:01`).
+
+The token is minted by this lane, not shared, and **probed before anything was written** — the
+AGENTS.md rule that a dead token produces a well-formed artifact over an empty read:
+
+```
+python3 rust/tools/mint-reference-token.py /tmp/nudge-ref-creds.json /tmp/ref-token-dto.json
+  -> wrote /tmp/ref-token-dto.json token_len 668 workspaces 1
+python3 /tmp/dto-ref-probe.py /tmp/ref-token-dto.json
+  -> PROBE url=http://127.0.0.1:3001/metadata errors=none queryFields=162 mutationFields=299
+     types=730 richTypesWithFields=378 ; PROBE_HOLLOW=false
+```
+
+162/299/730/378 is the reference's own shape (the same numbers the backend census published), so the
+read is countable, not hollow. The capture tool refuses to write a hollow half anyway
+(`capture_reference` raises when no OBJECT/INTERFACE carries fields).
+
+Why the port half needed **no build**: `git diff --name-only e288e521 main -- rust/tools/dto-field-parity-rootleg.py
+rust/parity/dto-field-parity/ rust/tools/api-surface-diff.py` is empty, `git log --since="2026-12-06 08:30"
+-- rust/crates` is empty, and the two load-bearing blobs are identical between my tip and main —
+`selection.rs` `8fc8850cc472aef9…`, `api-surface-diff.py` `04ebf2dee019c527…`. The gate's 17:45 binary is
+therefore built from the same server sources as the tree being measured, and no `rust/crates/*.rs` in this
+worktree is newer than it. Boot env: `PORT=3101`, `PG_DATABASE_URL=nudge_ui_parity` through
+`pg-shared.sh`, `REDIS_URL=nudge_redis_url_live`, `SKIP_MIGRATIONS=true`; the listener PID was killed and
+`3101` is free again.
+
+## 2. The fresh numbers, and what moved
+
+```
+PUBLISHED line=6934 run=2026-12-05-c5979c15-seeded operations=477/477 arguments=569/569
+          argOrder=92/92 dtoFields=4562/4562 dtoTypes=409/409
+EXPECT dtoTypes=409/409 dtoFields=4562/4562 source=published_row(line 6934, run …)
+REPLAY richRoots=409 paired=409 unpaired=0 fieldUnits=4562 nameHits=4562 chargedUnits=0
+PARSER ops=477 withResolvedName=469 registryKeys=263 liveMembership=on
+TIE_OUT_OK=true
+```
+
+Yes, they moved, and the direction the ledger took: **`357/409` → `409/409`** on types and
+**`3802/4562` → `4562/4562`** on fields. The 52 unpaired roots and the 760 charged field units are
+gone from the pairing, which is the meta-converge edges landing — the same 469 the coordinator
+counted appears here independently as `PARSER withResolvedName=469`, the number of ops whose return
+type the differ resolves from `ROOT_TYPE_TEXTS`.
+
+`477` root names, `163/309/5` served membership and `ENUM 110 / INPUT_OBJECT 225 / OBJECT 264 /
+SCALAR 10 / UNION 3` are unchanged from the pre-fold capture, so the movement is the type links, not
+the surface.
+
+## 3. Expectations now follow the measurement
+
+`rust/tools/dto-field-parity-rootleg.py` no longer carries a historical constant. Defaults were
+`--expect-types 357/409`, `--expect-fields 3802/4562`; both flags still exist, but with no flag the
+leg reads the `/metadata` coverage row out of `--published` (default `rust/UI_PARITY.md`) and derives
+`n/d` from the cells it finds (`published_cells()`, which accepts only a six-cell row whose first
+cell is `/metadata` and whose remaining cells all match `n/d (p%)`). It is not a tautology: the port
+registries are re-parsed from the working tree at replay time, so a removed edge makes `paired` drop
+under a published row that still says 100%.
+
+Exit codes follow the batch's row-family idiom (`measure-batch-ledger.sh`'s `case "$leg_rc"`): **1** =
+the tie-out is broken (a regression in code or ledger), **2** = the input is unusable, **0** = it ties.
+
+Three refusals were added so a bad environment cannot read as a code verdict:
+
+- `ARTIFACT_MISSING` → rc 2 (a missing half is never scored as zero divergence);
+- `HOLLOW ref richTypes=0 < 100` → rc 2 (the dead-token class);
+- `PUBLISHED_ROW=unparsable` → rc 2, and `STALE_INPUT=1` → rc 2 when the row's run label is dated
+  later than the reference half being replayed against it.
+
+Every run also stamps the inputs: `INPUT ref path=… bytes=… mtime=… capturedAt=… roots=… richTypes=…`
+and the same line for the live half including its `binary` provenance, so a log shows which artifact
+answered.
+
+## 4. The flip suite on the refreshed leg
+
+| leg | command variation | verdict |
+| --- | --- | --- |
+| A | defaults on the merged tree | `TIE_OUT_OK=true`, rc 0 — derived from `409/409` + `4562/4562` |
+| B | `--no-live` | rc 1, `richRoots=395 paired=395 fieldUnits=4522` — the live membership half carries 14 roots and 40 units (DT-18) |
+| C | `--expect-types 357/409 --expect-fields 3802/4562` | rc 1 on 4 identities — hand-supplied cells still bite |
+| D | `PORT_SELECTION_RS=/tmp/dto-flip-selection.rs` (one `ROOT_TYPE_TEXTS` line deleted from a **copy**, made by `sed '5540d' rust/crates/server/src/metadata/api/selection.rs > /tmp/dto-flip-selection.rs`) | rc 1, `paired=408 unpaired=1 chargedUnits=24`, `CAUSE noEdge roots=1 fieldUnits=24`, `ROW Query/navigationMenuItem refType=NavigationMenuItem units=24 portNamed=''` — a lost edge becomes a named root, and `withResolvedName` drops 469 → 468 |
+| E | reference half replaced by `{"roots":{},"types":{}}` | rc 2, `HOLLOW ref richTypes=0 < 100` |
+| F | `--published` at a file with no coverage row | rc 2, `PUBLISHED_ROW=unparsable` |
+
+Leg D is the one that matters for the fleet: the flip lives in a `/tmp` copy reached through
+`PORT_SELECTION_RS`, so `rust/crates` was never edited and the lane stays foldable while a gate is live.
+
+## 5. The wiring line for `rust/tools/measure-batch-ledger.sh`
+
+Needs **no booted port and no build** — it reads two tracked artifacts plus the Rust sources — so it
+can sit anywhere. Placement **after** the api-surface measure, because the row it derives from is the
+one that measure splices (`SYNC_UI_PARITY=1 … sh rust/tools/differ-fidelity-run.sh`, script tail):
+
+```sh
+# The DTO root-link tie-out: re-derives compute_coverage's pairing from the tracked halves and the
+# working tree, and asserts the /metadata row this batch just published is what the tree supports.
+( cd "$WORKTREE" && python3 rust/tools/dto-field-parity-rootleg.py \
+    --out "rust/parity/dto-field-parity/root-leg-batch-$RUN_LABEL.json" ) >>"$LOG" 2>&1
+say "DTO_ROOTLEG_RC=$?"
+```
+
+Run it after `MEASURE_RC=$?` (`rust/tools/measure-batch-ledger.sh:503`) and before
+`SEEDED_MEASURE_DONE=1` (`:504`). Placed there it inherits the batch's
+own run label; the defaults already name the artifacts, so the line is complete as written. If it
+runs **before** the api-surface measure, pass `--published` a file that cannot parse and it exits 2
+rather than judging this batch against last batch's row.
+
+Two more hooks make the region self-maintaining, and both are missing today, which is how the
+published `dto-field-rows` block kept pre-fold cells under a fresh table row:
+
+- `rust/tools/batch/fold.sh:96` — add `"dto-field-rows:rust/parity/dto-field-parity/ledger-rows.md"`
+  to the spec list. Use the **merged-tree** path, not `.worktrees/dto-field-parity/…`, per the
+  worktree rule; the splice runs after the lane merges, so the file is already there.
+- `rust/tools/batch/publish.sh:145` — add `"dto-field-rows"` to `kinds` so the marker-pair guard
+  covers the block.
+- `rust/tools/check-ledger-grammar.py:35` — the id alternation has no `DT`, so this family is
+  invisible to that instrument (`regions=1|inside_rows=0` while
+  `ledger-open-rows.py` reports `scored_rows=22 open_rows=10`). Filed as DT-22.
+
+## 6. Residual charge: none, so no new row
+
+The fourth ask does not fire: `unpaired=0` and `chargedUnits=0` on both halves of the fresh pair, so
+no root is counted without a return type and there is nothing to name. The two residues that do exist
+were already filed and are re-stamped here rather than duplicated — DT-21 (8 scalar-returning roots
+the guard at `api-surface-diff.py:5255` drops, zero ledger weight) and DT-18 (14 roots / 40 units
+that only the live membership probe keeps).
+
+DT-4 moved the other way and this run is what showed it: re-measured on the folded binary, the port
+still projects a subfield the reference rejects (`getRoles` answers rows carrying
+`definitelyNotAFieldXyz`, `navigationMenuItem` reaches the resolver, `webhooks` answers `[]`), even
+though both roots now name their type on the served plane and the port's declared `Role` matches the
+reference's 27 fields exactly. The link is not the variable, the executor's projection is. Row stays
+OPEN with the new reading in `ledger-rows.md`.

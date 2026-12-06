@@ -1,6 +1,6 @@
 {
- "measuredAt": "2026-12-06T17:56:39+0700",
- "tip": "e288e521",
+ "measuredAt": "2026-12-06T18:02:30+0700",
+ "tip": "bfb652d4",
  "inputs": {
   "refArtifact": "rust/parity/dto-field-parity/dto-reference-metadata-2026-12-06-recap.json",
   "liveArtifact": "rust/parity/dto-field-parity/dto-port-live-metadata-2026-12-06-recap.json",
@@ -15,14 +15,14 @@
    "dtoTypes": "409/409",
    "rawFields": "4562/4562 (100.0%)",
    "rawTypes": "409/409 (100.0%)",
-   "run": "2026-12-05-c1705d0a-seeded",
+   "run": "2026-12-05-c5979c15-seeded",
    "line": 6934
   }
  },
  "expect": {
   "dtoTypes": "409/409",
   "dtoFields": "4562/4562",
-  "source": "published_row(line 6934, run 2026-12-05-c1705d0a-seeded)"
+  "source": "published_row(line 6934, run 2026-12-05-c5979c15-seeded)"
  },
  "totals": {
   "richRoots": 409,
