@@ -10740,8 +10740,8 @@ const INPUT_TYPES: &[InputEntry] = &[
     (
         "RecordTargetInput",
         &[
-            ("objectMetadataId", "UUID!", true, ""),
-            ("recordId", "UUID!", true, ""),
+            ("objectMetadataId", "UUID!", true, "UUID"),
+            ("recordId", "UUID!", true, "UUID"),
         ],
     ),
     (
@@ -12857,9 +12857,74 @@ fn validate_input_value(
         return;
     }
 
+    if kind == "UUID" && from_var {
+        if let Some(error) = uuid_variable_refusal(&lit.value) {
+            outcome.coercion.push(error);
+        }
+
+        return;
+    }
+
     if let Some(message) = scalar_message(named_type(type_ref), &lit.value) {
         push(outcome, from_var, message, position);
     }
+}
+
+/// The reference's `UUID` scalar rejects a variable before the operation executes, which is why the
+/// answer is a pre-execution frame: http 400, no `data` key, `GRAPHQL_VALIDATION_FAILED`, and the
+/// offending document in `value` only when the value was a string. An inline literal is refused
+/// inside execution instead — see `handlers::record_permissions_root`.
+///
+/// Measured frames: `rust/parity/meta-converge-2/record-permissions-2026-12-06/ref-frames.json`.
+fn uuid_variable_refusal(value: &Value) -> Option<GraphQlError> {
+    let Some(raw) = value.as_str() else {
+        return Some(
+            GraphQlError::validation("UUID must be a string").with_extensions(json!({
+                "http": { "status": 400 },
+                "userFriendlyMessage": "An error occurred.",
+            })),
+        );
+    };
+
+    if is_canonical_uuid(raw) {
+        return None;
+    }
+
+    Some(
+        GraphQlError::validation(format!("Invalid UUID: '{raw}'")).with_extensions(json!({
+            "value": raw,
+            "http": { "status": 400 },
+            "userFriendlyMessage": "An error occurred.",
+        })),
+    )
+}
+
+/// Measured against the live reference: the hyphenated 36-character form, a version nibble of 1-8 and a
+/// variant nibble of 8/9/a/b, with the all-zero nil UUID accepted as the one version-0 exception. The
+/// simple (dashless), urn and braced spellings are refused even though they parse as UUIDs.
+pub(crate) fn is_canonical_uuid(raw: &str) -> bool {
+    let bytes = raw.as_bytes();
+
+    if bytes.len() != 36 {
+        return false;
+    }
+
+    for (index, byte) in bytes.iter().enumerate() {
+        if matches!(index, 8 | 13 | 18 | 23) {
+            if *byte != b'-' {
+                return false;
+            }
+        } else if !byte.is_ascii_hexdigit() {
+            return false;
+        }
+    }
+
+    if raw.eq_ignore_ascii_case("00000000-0000-0000-0000-000000000000") {
+        return true;
+    }
+
+    (b'1'..=b'8').contains(&bytes[14].to_ascii_lowercase())
+        && matches!(bytes[19].to_ascii_lowercase(), b'8' | b'9' | b'a' | b'b')
 }
 
 fn validate_input_object(
@@ -19200,6 +19265,101 @@ mod tests {
                 json!({"targets": []})
             ),
             Vec::<String>::new()
+        );
+    }
+
+    /// The frames, the accepted spellings and the refused spellings come from the live reference:
+    /// `rust/parity/meta-converge-2/record-permissions-2026-12-06/ref-frames.json`.
+    #[test]
+    fn a_record_permissions_uuid_target_refuses_before_the_operation_runs() {
+        let document = "query RecordPermissions($targets: [RecordTargetInput!]!) { recordPermissions(targets: $targets) { objectMetadataId recordId permissions { canRead canUpdate canDelete canSoftDelete } } }";
+        let good = "3fa85f64-5717-4562-b3fc-2c963f66afa6";
+        let nil = "00000000-0000-0000-0000-000000000000";
+        let targets = |object: Value, record: Value| json!({ "targets": [{ "objectMetadataId": object, "recordId": record }] });
+        let frames = |variables: Value| {
+            outcome_of(document, variables)
+                .errors
+                .iter()
+                .map(|error| {
+                    (
+                        error.code.to_string(),
+                        error.message.clone(),
+                        (*error.extensions).clone(),
+                        error.locations.is_some(),
+                    )
+                })
+                .collect::<Vec<_>>()
+        };
+
+        assert!(
+            outcome_of(document, targets(json!("not-a-uuid"), json!(good))).coerce,
+            "the reference answers http 400, which is the pre-execution status"
+        );
+        assert_eq!(
+            frames(targets(json!("not-a-uuid"), json!(good))),
+            vec![(
+                "GRAPHQL_VALIDATION_FAILED".to_string(),
+                "Invalid UUID: 'not-a-uuid'".to_string(),
+                json!({
+                    "value": "not-a-uuid",
+                    "http": { "status": 400 },
+                    "userFriendlyMessage": "An error occurred.",
+                }),
+                false,
+            )],
+            "the refusal names the offending document, carries no location, and lands on the field that failed"
+        );
+        assert_eq!(
+            frames(targets(json!("nope"), json!("nah")))
+                .into_iter()
+                .map(|(_, message, _, _)| message)
+                .collect::<Vec<_>>(),
+            vec!["Invalid UUID: 'nope'", "Invalid UUID: 'nah'"],
+            "both bad fields refuse in declaration order rather than only the first"
+        );
+        assert_eq!(
+            frames(targets(json!(5), json!(good))),
+            vec![(
+                "GRAPHQL_VALIDATION_FAILED".to_string(),
+                "UUID must be a string".to_string(),
+                json!({
+                    "http": { "status": 400 },
+                    "userFriendlyMessage": "An error occurred.",
+                }),
+                false,
+            )],
+            "a non-string has no string document, so the reference omits `value`"
+        );
+
+        for accepted in [good.to_string(), good.to_uppercase(), nil.to_string()] {
+            assert!(
+                messages(document, targets(json!(&accepted), json!(good))).is_empty(),
+                "{accepted} is a spelling the reference's scalar accepts"
+            );
+        }
+
+        for refused in [
+            "3fa85f6457174562b3fc2c963f66afa6",
+            "urn:uuid:3fa85f64-5717-4562-b3fc-2c963f66afa6",
+            "{3fa85f64-5717-4562-b3fc-2c963f66afa6}",
+            "00000000-0000-4000-0000-000000000000",
+            "ffffffff-ffff-ffff-bfff-ffffffffffff",
+            "",
+        ] {
+            assert_eq!(
+                messages(document, targets(json!(refused), json!(good))),
+                vec![format!("Invalid UUID: '{refused}'")],
+                "the reference's scalar refuses {refused} even where it parses as a UUID"
+            );
+        }
+
+        assert!(
+            messages(
+                "query{ recordPermissions(targets: [{objectMetadataId: \"not-a-uuid\", recordId: \"not-a-uuid\"}]) { objectMetadataId recordId permissions { canRead canUpdate canDelete canSoftDelete } } }",
+                json!({})
+            )
+            .is_empty(),
+            "an inline literal is refused in the resolver phase, which the reference answers at http 200, so the gate must stay silent on it"
         );
     }
 

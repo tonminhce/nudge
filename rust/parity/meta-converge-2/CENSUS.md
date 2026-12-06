@@ -1710,3 +1710,74 @@ rust/tools`); the `+259/−16` figure is the same region measured against the fo
 
 No row kind was added or dropped, `CORE_ROOT_FIELDS` is still 3 and `UNION_REGISTRY` is still 0, so
 the published percentages remain comparable run to run.
+
+## w) recordPermissions: the root was a stub, and the two refusal phases answer different frames
+
+The census lane measured the resolver as dead and handed it over. The cause is dispatch order:
+`metadata/api/handlers.rs` reaches `name if super::service::stub_root(name).is_some() => stub_root(ctx)`
+before any core helper, and `recordPermissions` was declared only in `STUB_ROOTS`
+(`service.rs:14018`), so the stub answered `[]` for every document and the cap plus the two UUID
+coercions in `query/entry/graphql.rs:4015-4031` had no caller. The fix follows the house idiom for an
+implemented root: keep the `STUB_ROOTS` declaration (the 477-root pin in `operation_kind.rs:255` and the
+introspection legs quote it) and add an explicit arm ahead of the fallback — `handlers.rs:292`.
+
+**Reference frames, captured two-sided** (`record-permissions-2026-12-06/ref-frames.json`, probed with a
+lane-minted token that returned 10 `objects` rows before any leg was written):
+
+| leg | reference |
+| --- | --- |
+| `interleaved-4` | 4 entries, grouped by object in first-appearance order, not document order |
+| `duplicate-target` | 1 entry for a repeated `(objectMetadataId, recordId)` pair |
+| `empty-list` | `[]` |
+| `at-limit-100` | 100 entries, all four flags `false` |
+| `cap-101` | http 200, `Too many permission targets`, `BAD_USER_INPUT`, `"data":null` |
+| `bad-object-uuid` / `bad-record-uuid` / `two-bad-uuids` | http 400, `Invalid UUID: '<raw>'`, `GRAPHQL_VALIDATION_FAILED`, extensions `{value, http:{status:400}, userFriendlyMessage}`, one error per bad field |
+| `numeric-object-id` | http 400, `UUID must be a string`, same frame without `value` |
+| `cap-and-bad-uuid` | http 400 — the coercion runs before the cap |
+| inline literal, quoted | http 200, `Invalid UUID: '<raw>'`, `INTERNAL_SERVER_ERROR`, extensions `{userFriendlyMessage}`, no location, only the first bad value |
+| anonymous | http 200, `Missing authentication token`, `UNAUTHENTICATED` + `subCode`, `"data":null` |
+| real pair | **all four flags `true`** for an object/record the admin token can read |
+
+Two claims in the handover needed correcting against that capture. The reference does not answer
+all-false "including a real seeded object/record pair" — the all-false reading belongs to targets that
+resolve to nothing, so a consumer cannot treat it as the fixed answer; and the refusal is not one
+frame: the variable path is refused pre-execution at http 400 with no `data` key, while an inline
+literal is refused inside execution at http 200 with `"data":null`. Because the served status is
+chosen by `metadata/api.rs:639-668` from the gate outcome, only the first belongs in
+`selection::validate`; a UUID guard raised in my dispatch arm would have answered 200 and read as a
+green leg against a 400 reference.
+
+**What the port now does.** `selection.rs` carries the strict form rule (`is_canonical_uuid`) and the
+variable-frame builder (`uuid_variable_refusal`), reached through the registry: the two
+`RecordTargetInput` fields now declare kind `"UUID"` (`selection.rs:10743-10744`), which is the shape
+the walker already uses for `E:`/`I:` markers. `handlers.rs:2611` (`record_permission_target_form`)
+carries the inline refusal with the execution-phase frame, and `service.rs:2431`
+(`record_permission_null_data_root`) makes every refusal of this root propagate `"data": null`, which
+is what all three measured refusal codes do. The emission order in `graphql.rs:4018-4047` changed from
+document order to the reference's object grouping (stable sort on first-appearance object rank, so
+records keep their own order inside a group).
+
+**Pins.** `metadata::api::selection::tests::a_record_permissions_uuid_target_refuses_before_the_operation_runs`,
+`metadata::api::handlers::tests::an_inline_record_permissions_target_refuses_in_the_resolver_phase`,
+`metadata::api::handlers::tests::the_record_permissions_cap_refusal_keeps_the_reference_descriptor`
+— all three non-db, all three ran in `-j 1` against `/tmp/nudge-target-meta-converge` on 2026-12-06 and
+passed. `metadata::api::handlers::tests::the_metadata_record_permissions_root_resolves_each_target_the_reference_groups`
+is db-backed: it returns early when `NUDGE_TEST_DATABASE_URL` is unset, so its `ok` outside a harness is
+NOT a verdict. Grep that name in the batch harness log for the leg lines (grouped order, dedupe, empty
+list, the 100/101 cap, the inline frame, the anonymous frame). Flip legs are measured in
+`record-permissions-2026-12-06/FLIPS.md`: the marker and the inline message flips both bite
+(`RC=101`, panics at `selection.rs:19294` and `handlers.rs:11736`), while the dispatch-arm and
+`MAX_TARGETS` flips do not bite on the non-db set — those pins call the helpers directly, so the arm and
+the cap boundary belong to the db leg above.
+
+**Left deliberately open, for the census lane to score.** (1) The strict form rule is scoped to
+`RecordTargetInput`, the one input type captured two-sided; the reference's rule is a scalar rule, so
+`recordSharing`/`setRecordShare`/`removeRecordShare` (same DTO) and the roots with a bare `UUID!`
+argument probably refuse too, but none of those legs were probed. Widening means adding the `"UUID"`
+kind marker row by row as each is measured. (2) The port's general variable-coercion frames lack the
+reference's `http`/`userFriendlyMessage` extensions (visible in `missing-both`, `null-item`,
+`unknown-field`); my four legs build the reference extensions directly instead of going through
+`push(from_var = true)`, so no existing leg's expectation moved. (3) The inline non-string case cannot
+be observed: an unquoted value there is a parse error before any scalar runs. (4) A permission-denied
+leg for a real pair needs a member whose role cannot read the object, which cannot be produced on the
+read-only reference without writing — that is a CEILING with the reason named, not a row to close.

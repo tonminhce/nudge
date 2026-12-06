@@ -137,3 +137,58 @@ and the control are written up in `CENSUS.md` sections (r) and (s).
 
 
 Correction after the fold: the two shas this draft first named, `4d745c1c` and `c0894036`, are not commits in this branch and do not exist in this clone (`git cat-file -t` reports MISSING for both, as it does for `f6842009`). They were taken from the coordinator message rather than from `git log origin/main..HEAD`, which is the mistake the rest of this file is written to avoid.
+
+## f) The server half of `PR-MERGE-GATE` is pushed — what the census instrument will now read differently
+
+The fix is `9b53137e` (product) with `cbf9a83f` (the flip write-up) on `feature/meta-converge-2`, both
+pushed. The row itself lives in the census lane's region
+(`rust/parity/coverage-census-2026-12-05/ledger-rows.md`), so nothing here edits it — this is only the
+note of which port answers moved, because those rows are instrument-scored and need a re-run rather
+than a hand-edit:
+
+- `:1274` "the port's `/metadata` `recordPermissions` resolver … answers
+  `{"data":{"recordPermissions":[]}}` (`http=200 bytes=33`)" no longer describes the tip. The root is
+  served, so the metadata half answers one entry per deduped target grouped by first-appearance object.
+- `:535` "none of the eight closes until the port's `recordPermissions` resolver stops answering one
+  empty list" — that condition is now met on this branch; whether any of the eight closes is the
+  re-measure's answer, not mine.
+- `PR-23` / `PR-25` are a different plane: they are core `/graphql` legs where the reference itself
+  answers `GRAPHQL_VALIDATION_FAILED` with `RecordTargetInput` in its words, and the port refuses
+  because `recordPermissions` is a metadata carrier only. That is pinned on purpose at
+  `query/entry/graphql.rs:8896`
+  (`the_core_query_table_publishes_no_record_permissions_because_the_carrier_is_metadata`), so the
+  surviving difference in those two rows is error count and word list, not root presence.
+
+Two of the four flip legs were deferred because their witness is the db-backed root pin, which cannot
+run while a harness holds `nudge_workspace_test`. The gate should therefore show, for
+`the_metadata_record_permissions_root_resolves_each_target_the_reference_groups`: grouped order +
+dedupe, the empty list, the 101-target cap, the inline execution-phase frame, and the anonymous
+`UNAUTHENTICATED` frame. A red on that pin is the cap/order legs, not the helper pins — those three are
+green here with `RUNNING=1` each.
+
+## g) The 44-root `ROOT_TYPE_TEXTS` list is closed on `origin/main` already, and it was 43
+
+Re-ran the coordinator's own comparison (`/tmp/mc-edge-check.py`, corrected in
+`/tmp/mc-edge-control.out`) on three trees, so the reading is two-sided rather than one green number:
+
+| tree | roots in the table | of the 44 listed |
+| --- | --- | --- |
+| `6f0cafd3` (the sha the list was measured on) | 426 | present 1, **missing 43** |
+| `origin/main` now | 469 | present 44, missing 0 |
+| this lane's tip `fa8ac21b` | 469 | present 44, missing 0 |
+
+So the fold that produced the current `origin/main` carried the edges, and the tier needs no further
+commit from this lane.
+
+Two things about the list itself:
+
+- the 44th row, `upsertRowLevelPermissionRules` → `UpsertRowLevelPermissionRulesResult`, was **not
+  missing** at `6f0cafd3` — it was there twice. `0d375482` dropped the duplicate; the edge remains at
+  `metadata/api/selection.rs:4926-4929`. That is the whole difference between `MISSING_ON_MAIN=44` and
+  the 43 this parse reports.
+- the same class of parse miss as the flip driver above: an entry rustfmt wrapped as
+  `(` / `"root",` / `"Type!",` / `)` with a trailing comma does not match a one-line
+  `("root", "Type")` regex. `MAIN_TABLE_ENTRIES=364` against this parse's 426 at the same sha is that
+  difference, not a change in the file. Normalising `[`, `]` and `!` matters too — the list roots
+  (`getRoles`, `validationRules`, every `createMany…`) are legitimately `[Type!]!` where the
+  reference's row names the element type.
