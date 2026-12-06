@@ -2771,17 +2771,16 @@ const UNION_REGISTRY: &[UnionEntry] = &[
     (
         "CommandMenuItemPayload",
         &[
+            ("PathCommandMenuItemPayload", &["path"]),
             (
                 "ObjectMetadataCommandMenuItemPayload",
                 &["objectMetadataItemId"],
             ),
-            ("PathCommandMenuItemPayload", &["path"]),
         ],
     ),
     (
         "PageLayoutWidgetPosition",
         &[
-            ("PageLayoutWidgetCanvasPosition", &["layoutMode"]),
             (
                 "PageLayoutWidgetGridPosition",
                 &["column", "columnSpan", "layoutMode", "row", "rowSpan"],
@@ -2790,6 +2789,7 @@ const UNION_REGISTRY: &[UnionEntry] = &[
                 "PageLayoutWidgetVerticalListPosition",
                 &["heightBehavior", "index", "layoutMode"],
             ),
+            ("PageLayoutWidgetCanvasPosition", &["layoutMode"]),
         ],
     ),
     (
@@ -2813,6 +2813,68 @@ const UNION_REGISTRY: &[UnionEntry] = &[
                     "timezone",
                 ],
             ),
+            (
+                "StandaloneRichTextConfiguration",
+                &["body", "configurationType"],
+            ),
+            (
+                "PieChartConfiguration",
+                &[
+                    "aggregateFieldMetadataId",
+                    "aggregateOperation",
+                    "color",
+                    "configurationType",
+                    "dateGranularity",
+                    "description",
+                    "displayDataLabel",
+                    "displayLegend",
+                    "filter",
+                    "firstDayOfTheWeek",
+                    "groupByFieldMetadataId",
+                    "groupBySubFieldName",
+                    "hideEmptyCategory",
+                    "manualSortOrder",
+                    "numberFormat",
+                    "orderBy",
+                    "showCenterMetric",
+                    "splitMultiValueFields",
+                    "timezone",
+                ],
+            ),
+            (
+                "LineChartConfiguration",
+                &[
+                    "aggregateFieldMetadataId",
+                    "aggregateOperation",
+                    "axisNameDisplay",
+                    "color",
+                    "configurationType",
+                    "description",
+                    "displayDataLabel",
+                    "displayLegend",
+                    "filter",
+                    "firstDayOfTheWeek",
+                    "isCumulative",
+                    "isStacked",
+                    "numberFormat",
+                    "omitNullValues",
+                    "primaryAxisDateGranularity",
+                    "primaryAxisGroupByFieldMetadataId",
+                    "primaryAxisGroupBySubFieldName",
+                    "primaryAxisManualSortOrder",
+                    "primaryAxisOrderBy",
+                    "rangeMax",
+                    "rangeMin",
+                    "secondaryAxisGroupByDateGranularity",
+                    "secondaryAxisGroupByFieldMetadataId",
+                    "secondaryAxisGroupBySubFieldName",
+                    "secondaryAxisManualSortOrder",
+                    "secondaryAxisOrderBy",
+                    "splitMultiValueFields",
+                    "timezone",
+                ],
+            ),
+            ("IframeConfiguration", &["configurationType", "url"]),
             (
                 "BarChartConfiguration",
                 &[
@@ -2848,15 +2910,28 @@ const UNION_REGISTRY: &[UnionEntry] = &[
                 ],
             ),
             ("CalendarConfiguration", &["configurationType"]),
+            (
+                "FrontComponentConfiguration",
+                &[
+                    "configurationType",
+                    "frontComponentId",
+                    "headerCommandMenuItemUniversalIdentifiers",
+                ],
+            ),
+            ("EmailsConfiguration", &["configurationType"]),
+            ("EmailThreadConfiguration", &["configurationType"]),
             ("CallRecordingSummaryConfiguration", &["configurationType"]),
             (
                 "CallRecordingTranscriptConfiguration",
                 &["configurationType"],
             ),
-            ("ChatConfiguration", &["configurationType"]),
             ("ChatThreadsConfiguration", &["configurationType"]),
-            ("EmailThreadConfiguration", &["configurationType"]),
-            ("EmailsConfiguration", &["configurationType"]),
+            ("ChatConfiguration", &["configurationType"]),
+            ("MessageCampaignBodyConfiguration", &["configurationType"]),
+            (
+                "MessageCampaignDetailsConfiguration",
+                &["configurationType"],
+            ),
             (
                 "FieldConfiguration",
                 &[
@@ -2878,94 +2953,19 @@ const UNION_REGISTRY: &[UnionEntry] = &[
                     "viewId",
                 ],
             ),
-            ("FilesConfiguration", &["configurationType"]),
             (
                 "FormFieldConfiguration",
                 &["configurationType", "fieldMetadataId"],
             ),
-            (
-                "FrontComponentConfiguration",
-                &[
-                    "configurationType",
-                    "frontComponentId",
-                    "headerCommandMenuItemUniversalIdentifiers",
-                ],
-            ),
-            ("IframeConfiguration", &["configurationType", "url"]),
-            (
-                "LineChartConfiguration",
-                &[
-                    "aggregateFieldMetadataId",
-                    "aggregateOperation",
-                    "axisNameDisplay",
-                    "color",
-                    "configurationType",
-                    "description",
-                    "displayDataLabel",
-                    "displayLegend",
-                    "filter",
-                    "firstDayOfTheWeek",
-                    "isCumulative",
-                    "isStacked",
-                    "numberFormat",
-                    "omitNullValues",
-                    "primaryAxisDateGranularity",
-                    "primaryAxisGroupByFieldMetadataId",
-                    "primaryAxisGroupBySubFieldName",
-                    "primaryAxisManualSortOrder",
-                    "primaryAxisOrderBy",
-                    "rangeMax",
-                    "rangeMin",
-                    "secondaryAxisGroupByDateGranularity",
-                    "secondaryAxisGroupByFieldMetadataId",
-                    "secondaryAxisGroupBySubFieldName",
-                    "secondaryAxisManualSortOrder",
-                    "secondaryAxisOrderBy",
-                    "splitMultiValueFields",
-                    "timezone",
-                ],
-            ),
-            ("MessageCampaignBodyConfiguration", &["configurationType"]),
-            (
-                "MessageCampaignDetailsConfiguration",
-                &["configurationType"],
-            ),
+            ("FilesConfiguration", &["configurationType"]),
             ("NotesConfiguration", &["configurationType"]),
-            (
-                "PieChartConfiguration",
-                &[
-                    "aggregateFieldMetadataId",
-                    "aggregateOperation",
-                    "color",
-                    "configurationType",
-                    "dateGranularity",
-                    "description",
-                    "displayDataLabel",
-                    "displayLegend",
-                    "filter",
-                    "firstDayOfTheWeek",
-                    "groupByFieldMetadataId",
-                    "groupBySubFieldName",
-                    "hideEmptyCategory",
-                    "manualSortOrder",
-                    "numberFormat",
-                    "orderBy",
-                    "showCenterMetric",
-                    "splitMultiValueFields",
-                    "timezone",
-                ],
-            ),
+            ("TasksConfiguration", &["configurationType"]),
+            ("TimelineConfiguration", &["configurationType"]),
+            ("ViewConfiguration", &["configurationType"]),
             (
                 "RecordTableConfiguration",
                 &["configurationType", "isUIEditable", "recordLimit", "viewId"],
             ),
-            (
-                "StandaloneRichTextConfiguration",
-                &["body", "configurationType"],
-            ),
-            ("TasksConfiguration", &["configurationType"]),
-            ("TimelineConfiguration", &["configurationType"]),
-            ("ViewConfiguration", &["configurationType"]),
             ("WorkflowConfiguration", &["configurationType"]),
             ("WorkflowRunConfiguration", &["configurationType"]),
             ("WorkflowVersionConfiguration", &["configurationType"]),
@@ -19388,19 +19388,19 @@ mod tests {
         assert_eq!(
             union_member_types("CommandMenuItemPayload"),
             Some(vec![
-                "ObjectMetadataCommandMenuItemPayload",
-                "PathCommandMenuItemPayload"
+                "PathCommandMenuItemPayload",
+                "ObjectMetadataCommandMenuItemPayload"
             ]),
-            "CommandMenuItemPayload keeps both members in registry order"
+            "CommandMenuItemPayload keeps both members in the reference's declaration order"
         );
         assert_eq!(
             union_member_types("PageLayoutWidgetPosition"),
             Some(vec![
-                "PageLayoutWidgetCanvasPosition",
                 "PageLayoutWidgetGridPosition",
-                "PageLayoutWidgetVerticalListPosition"
+                "PageLayoutWidgetVerticalListPosition",
+                "PageLayoutWidgetCanvasPosition"
             ]),
-            "PageLayoutWidgetPosition keeps its three position members"
+            "PageLayoutWidgetPosition keeps its three position members in that order"
         );
         let widget_members = union_member_types("WidgetConfiguration")
             .expect("WidgetConfiguration is a declared union");
@@ -19479,24 +19479,90 @@ mod tests {
             "the union the dashboard reads has 29 members"
         );
 
-        let (second, _) = selected_operation(
-            "query T { __type(name: \"PageLayoutWidgetPosition\") { kind possibleTypes { name } } }",
-        );
-        let position = introspection_type_answer(second.argument("name"), &second.selection);
-        let position_members = position["possibleTypes"]
-            .as_array()
-            .expect("PageLayoutWidgetPosition answers a list");
-        assert_eq!(
-            position_members
+        // The member ORDER is the second half of CC-31. `union_members` answers in registry order, so a
+        // registry authored alphabetically answers a list the reference never served. The expected lists
+        // below are the live reference `possibleTypes` order captured at
+        // rust/parity/meta-converge-2/cc31-28-2026-12-06/ref-probe.json (2026-12-06T13:22:14Z), and the
+        // anti-sort leg proves the table is not merely an alphabetical list renamed.
+        let reference_order: &[(&str, &[&str])] = &[
+            (
+                "CommandMenuItemPayload",
+                &[
+                    "PathCommandMenuItemPayload",
+                    "ObjectMetadataCommandMenuItemPayload",
+                ],
+            ),
+            (
+                "PageLayoutWidgetPosition",
+                &[
+                    "PageLayoutWidgetGridPosition",
+                    "PageLayoutWidgetVerticalListPosition",
+                    "PageLayoutWidgetCanvasPosition",
+                ],
+            ),
+            (
+                "WidgetConfiguration",
+                &[
+                    "AggregateChartConfiguration",
+                    "StandaloneRichTextConfiguration",
+                    "PieChartConfiguration",
+                    "LineChartConfiguration",
+                    "IframeConfiguration",
+                    "BarChartConfiguration",
+                    "CalendarConfiguration",
+                    "FrontComponentConfiguration",
+                    "EmailsConfiguration",
+                    "EmailThreadConfiguration",
+                    "CallRecordingSummaryConfiguration",
+                    "CallRecordingTranscriptConfiguration",
+                    "ChatThreadsConfiguration",
+                    "ChatConfiguration",
+                    "MessageCampaignBodyConfiguration",
+                    "MessageCampaignDetailsConfiguration",
+                    "FieldConfiguration",
+                    "FieldRichTextConfiguration",
+                    "FieldsConfiguration",
+                    "FormFieldConfiguration",
+                    "FilesConfiguration",
+                    "NotesConfiguration",
+                    "TasksConfiguration",
+                    "TimelineConfiguration",
+                    "ViewConfiguration",
+                    "RecordTableConfiguration",
+                    "WorkflowConfiguration",
+                    "WorkflowRunConfiguration",
+                    "WorkflowVersionConfiguration",
+                ],
+            ),
+        ];
+        let mut unions_compared = 0usize;
+        for (union, declared) in reference_order {
+            let (probe, _) = selected_operation(&format!(
+                "query T {{ __type(name: \"{union}\") {{ kind possibleTypes {{ name }} }} }}"
+            ));
+            let answer = introspection_type_answer(probe.argument("name"), &probe.selection);
+            let served: Vec<&str> = answer["possibleTypes"]
+                .as_array()
+                .unwrap_or_else(|| panic!("{union} must answer a possibleTypes list"))
                 .iter()
                 .map(|node| node["name"].as_str().expect("a named member"))
-                .collect::<Vec<_>>(),
-            vec![
-                "PageLayoutWidgetCanvasPosition",
-                "PageLayoutWidgetGridPosition",
-                "PageLayoutWidgetVerticalListPosition"
-            ],
-            "every declared union answers its own list, not the first union's"
+                .collect();
+            assert_eq!(
+                served, *declared,
+                "{union} answers possibleTypes in the reference's declaration order"
+            );
+            let mut alphabetical = declared.to_vec();
+            alphabetical.sort();
+            assert_ne!(
+                *declared, &alphabetical[..],
+                "{union}'s expected list is the reference's declaration order, not that list renamed \
+                 from an alphabetical one - otherwise the equality above would be satisfiable by a sort"
+            );
+            unions_compared += 1;
+        }
+        assert_eq!(
+            unions_compared, 3,
+            "every declared union is walked, so no union can drop out of the comparison silently"
         );
 
         let (object, _) = selected_operation(

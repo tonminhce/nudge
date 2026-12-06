@@ -1,0 +1,150 @@
+{
+ "aggregate": {
+  "duplicateNames": [],
+  "length": 730,
+  "unique": 730
+ },
+ "measuredAt": "2026-12-06T13:33:01Z",
+ "meta": {
+  "__Directive": {
+   "count": 7,
+   "errors": [],
+   "kind": "OBJECT",
+   "names": [
+    "name",
+    "description",
+    "isRepeatable",
+    "locations",
+    "args",
+    "isDeprecated",
+    "deprecationReason"
+   ]
+  },
+  "__EnumValue": {
+   "count": 4,
+   "errors": [],
+   "kind": "OBJECT",
+   "names": [
+    "name",
+    "description",
+    "isDeprecated",
+    "deprecationReason"
+   ]
+  },
+  "__Field": {
+   "count": 6,
+   "errors": [],
+   "kind": "OBJECT",
+   "names": [
+    "name",
+    "description",
+    "args",
+    "type",
+    "isDeprecated",
+    "deprecationReason"
+   ]
+  },
+  "__InputValue": {
+   "count": 6,
+   "errors": [],
+   "kind": "OBJECT",
+   "names": [
+    "name",
+    "description",
+    "type",
+    "defaultValue",
+    "isDeprecated",
+    "deprecationReason"
+   ]
+  },
+  "__Schema": {
+   "count": 6,
+   "errors": [],
+   "kind": "OBJECT",
+   "names": [
+    "description",
+    "types",
+    "queryType",
+    "mutationType",
+    "subscriptionType",
+    "directives"
+   ]
+  },
+  "__Type": {
+   "count": 11,
+   "errors": [],
+   "kind": "OBJECT",
+   "names": [
+    "kind",
+    "name",
+    "description",
+    "specifiedByURL",
+    "fields",
+    "interfaces",
+    "possibleTypes",
+    "enumValues",
+    "inputFields",
+    "ofType",
+    "isOneOf"
+   ]
+  }
+ },
+ "plane": "reference",
+ "unions": {
+  "CommandMenuItemPayload": {
+   "count": 2,
+   "errors": [],
+   "kind": "UNION",
+   "members": [
+    "PathCommandMenuItemPayload",
+    "ObjectMetadataCommandMenuItemPayload"
+   ]
+  },
+  "PageLayoutWidgetPosition": {
+   "count": 3,
+   "errors": [],
+   "kind": "UNION",
+   "members": [
+    "PageLayoutWidgetGridPosition",
+    "PageLayoutWidgetVerticalListPosition",
+    "PageLayoutWidgetCanvasPosition"
+   ]
+  },
+  "WidgetConfiguration": {
+   "count": 29,
+   "errors": [],
+   "kind": "UNION",
+   "members": [
+    "AggregateChartConfiguration",
+    "StandaloneRichTextConfiguration",
+    "PieChartConfiguration",
+    "LineChartConfiguration",
+    "IframeConfiguration",
+    "BarChartConfiguration",
+    "CalendarConfiguration",
+    "FrontComponentConfiguration",
+    "EmailsConfiguration",
+    "EmailThreadConfiguration",
+    "CallRecordingSummaryConfiguration",
+    "CallRecordingTranscriptConfiguration",
+    "ChatThreadsConfiguration",
+    "ChatConfiguration",
+    "MessageCampaignBodyConfiguration",
+    "MessageCampaignDetailsConfiguration",
+    "FieldConfiguration",
+    "FieldRichTextConfiguration",
+    "FieldsConfiguration",
+    "FormFieldConfiguration",
+    "FilesConfiguration",
+    "NotesConfiguration",
+    "TasksConfiguration",
+    "TimelineConfiguration",
+    "ViewConfiguration",
+    "RecordTableConfiguration",
+    "WorkflowConfiguration",
+    "WorkflowRunConfiguration",
+    "WorkflowVersionConfiguration"
+   ]
+  }
+ }
+}
