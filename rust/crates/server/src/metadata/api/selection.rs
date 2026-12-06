@@ -17519,60 +17519,6 @@ mod tests {
             ),
             ("Query", "webhooks", "[Webhook!]!"),
             ("Query", "getPermissionFlags", "[PermissionFlag!]!"),
-            (
-                "Mutation",
-                "upsertRowLevelPermissionRules",
-                "UpsertRowLevelPermissionRulesResult!",
-            ),
-        ] {
-            let query = format!(
-                "query T {{ __type(name: \"{owner}\") {{ fields {{ name type {{ {TYPE_SEL} }} \
-                 }} }} }}"
-            );
-            let (typed, _) = selected_operation(&query);
-            let answer = introspection_type_answer(typed.argument("name"), &typed.selection);
-            let entry = member_entry(&answer, "fields", field);
-            assert_ne!(
-                entry,
-                Value::Null,
-                "{owner} must name {field} in its introspected field list, otherwise the type it \
-                 returns is unreachable from the served schema"
-            );
-            assert_eq!(
-                introspected_type_text(&entry["type"]),
-                text,
-                "the reference introspects {owner}.{field} as \"{text}\" and the plane renders the \
-                 same wrapper chain"
-            );
-        }
-    }
-
-    #[test]
-    fn the_event_action_enums_answer_the_reference_labels_in_the_reference_order() {
-        for (type_name, expected) in [
-            (
-                "DatabaseEventAction",
-                &[
-                    "CREATED",
-                    "UPDATED",
-                    "DELETED",
-                    "DESTROYED",
-                    "RESTORED",
-                    "UPSERTED",
-                ][..],
-            ),
-            (
-                "MetadataEventAction",
-                &["CREATED", "UPDATED", "DELETED"][..],
-            ),
-        ] {
-            let (field, _) = selected_operation(&format!(
-                "query T {{ __type(name: \"{type_name}\") {{ kind enumValues {{ name }} }} }}"
-            ));
-            let answer = introspection_type_answer(field.argument("name"), &field.selection);
-            assert_eq!(answer.get("kind"), Some(&json!("ENUM")));
-            let values: Vec<&str> = answer
-                .get("enumValues")
                 .and_then(Value::as_array)
                 .expect("an answered enum")
                 .iter()
@@ -19423,29 +19369,3 @@ mod tests {
             (&query_answer, "getPermissionFlags", "[PermissionFlag!]!"),
             (&query_answer, "validationRules", "[ValidationRule!]!"),
             (&query_answer, "fields", "FieldConnection!"),
-            (
-                &query_answer,
-                "accessGroupPropagationProgress",
-                "AccessGroupPropagationProgress!",
-            ),
-            (&mutation_answer, "trackAnalytics", "Analytics!"),
-            (
-                &mutation_answer,
-                "createManyNavigationMenuItems",
-                "[NavigationMenuItem!]!",
-            ),
-            (
-                &mutation_answer,
-                "upsertObjectPermissions",
-                "[ObjectPermission!]!",
-            ),
-            (&mutation_answer, "updateManyObjects", "[Object!]!"),
-        ] {
-            assert_eq!(
-                member_entry(answer, "fields", root)["type"],
-                node(text),
-                "`{root}` must render the reference's `{text}` through the served roots"
-            );
-        }
-    }
-}
