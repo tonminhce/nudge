@@ -498,10 +498,8 @@ def main():
     settle = Counter()
     readies = Counter()
     unstamped = 0
-    waits = Counter()
     wait_named = 0
     wait_total = 0
-    poll_applied = 0
     for run in (PRIMARY, CONTROL):
         stat = status if run == PRIMARY else cstat
         for scen in SCEN:
@@ -527,10 +525,37 @@ def main():
                     if (aw.get("postNavigationSettleMs") is not None
                             and aw.get("readyPollCeilingMs") is not None):
                         wait_named += 1
-                        waits[f"{aw['postNavigationSettleMs']}/{aw['readyPollCeilingMs']}"] += 1
-                        if aw.get("readyPollApplied"):
-                            poll_applied += 1
-    wait_closed = wait_total > 0 and wait_named == wait_total
+    # The closing evidence has to come from a capture the stamped instrument produced. Every run dir under
+    # `rust/parity/ui-tier` whose artifacts carry `appliedWaits` is a candidate and the one naming the most sides
+    # wins; the row closes only when that candidate covers the WHOLE family (every scenario, both sides), so a
+    # run that threw on three scenarios cannot read as a fully stamped tier.
+    family = 2 * len(SCEN)
+    cand = None
+    for run_dir in sorted(p for p in TIERS.iterdir() if p.is_dir()):
+        c_named = c_total = c_applied = 0
+        c_pairs = Counter()
+        for scen in SCEN:
+            for side in ("reference", "nudge"):
+                art = load(run_dir / f"{scen}-{side}.json")
+                if not art:
+                    continue
+                c_total += 1
+                aw = art.get("appliedWaits") or {}
+                if (aw.get("postNavigationSettleMs") is not None
+                        and aw.get("readyPollCeilingMs") is not None):
+                    c_named += 1
+                    c_pairs[f"{aw['postNavigationSettleMs']}/{aw['readyPollCeilingMs']}"] += 1
+                    if aw.get("readyPollApplied"):
+                        c_applied += 1
+        if c_named and (cand is None or c_named > cand[1]):
+            cand = (run_dir.name, c_named, c_total, c_pairs, c_applied)
+    wait_closed = bool(cand) and cand[1] == family and cand[2] == family
+    stamp_txt = (
+        f"the stamped run `{cand[0]}` names both waits on {cand[1]}/{cand[2]} sides, {cand[4]} of them a "
+        "declared readiness poll, applied pairs " + ", ".join(f"{k} x{v}" for k, v in cand[3].most_common())
+        if cand else
+        f"no run under rust/parity/ui-tier carries an `appliedWaits` stamp - the tracked "
+        f"{wait_total} sides read {wait_named}/{wait_total}")
     rows.append(dict(
         key="tier|settle-stamp", state="CLOSED" if wait_closed else "OPEN-EVIDENCE",
         note="one of the four candidate causes for the non-determinism - a missing wait for the app to settle - "
@@ -547,24 +572,22 @@ def main():
                  "declares one (:337-340). Both waits are now NAMED constants (:13-14, the literals unchanged) "
                  "and stamped into every capture as `appliedWaits.postNavigationSettleMs`, "
                  "`appliedWaits.readyPollCeilingMs` and `appliedWaits.readyPollApplied` (:363-367) before "
-                 "saveCapture (:369), so the artifact states the wait that carried the reading instead of the "
-                 "row quoting source. Measured on the tracked artifacts: "
-                 + (f"{wait_named}/{wait_total} sides name both waits, {poll_applied} of them declaring a "
-                    f"readiness poll; applied pairs "
-                    + ", ".join(f"{k} x{v}" for k, v in waits.most_common())
-                    if waits else f"0/{wait_total} sides carry an `appliedWaits` stamp")
-                 + "; ready " + ", ".join(f"{k} x{v}" for k, v in readies.most_common())
-                 + ". The state follows the artifact, not the source: it closes when every side of the family "
-                   "names both waits and stays open while any side predates the stamp, because a capture whose "
-                   "wait budget is unknown cannot support the verdicts taken from it. The 2026-12-05 captures "
-                   "also report the body/head census as `null` because they predate those fields.",
+                 "saveCapture (:369), so an artifact states the wait that carried its own reading instead of a "
+                 f"row quoting source. Measured: {stamp_txt}; ready "
+                 + ", ".join(f"{k} x{v}" for k, v in readies.most_common())
+                 + ". The state follows the artifact, not the source: it closes only when one run names both "
+                   f"waits on all {family} sides of the family and stays open while any side predates the stamp, "
+                   "because a capture whose wait budget is unknown cannot support the verdicts taken from it. "
+                   "The 2026-12-05 captures also report the body/head census as `null` because they predate "
+                   "those fields.",
         reference="toast declares settleMs 250; every artifact stamps settle "
                   + str(settle.most_common(1)[0][0] if settle else "unset")
-                  + f"; appliedWaits named on {wait_named}/{wait_total} sides",
+                  + (f"; appliedWaits named on {cand[1]}/{cand[2]} sides in `{cand[0]}`" if cand else
+                     f"; appliedWaits named on 0/{wait_total} tracked sides"),
         port=f"{sum(settle.values())} side-stamps, {len(settle)} distinct settle value(s), "
              f"{len(readies)} readiness outcome(s)"
              + (f", {unstamped} with no settle stamp" if unstamped else "")
-             + f", waits {', '.join(f'{k} x{v}' for k, v in waits.most_common()) or 'UNSTAMPED'}",
+             + f", waits {', '.join(f'{k} x{v}' for k, v in (cand[3].most_common() if cand else [])) or 'UNSTAMPED'}",
         anchor="rust/tools/measure-ui-parity.sh:410-416; "
                "rust/tools/ui-parity-scenarios.mjs:13-14,188,335,337-340,354,363-367,369,393-400"))
 
