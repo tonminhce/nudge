@@ -64,3 +64,35 @@ Evidence: `rule-predicates-shape.md`, `probe-rule-write-surface.sh`, `probe-pred
   it: `inside_rows=120 bad_state=0 bad_cells=0 dups=0[] violations=0`.
 - Caveats in `2026-12-06/diag-flips-and-re-score.md` (5b): the pass pre-dates the `PR_PRECONDITION` commit,
   and the driver wrapper died after `CLEAR` while its child's artifacts completed - no `LIVE_DONE` line.
+
+## 22:40 local (15:40Z) - the batch blocker was a pre-fix snapshot; the row is already in the leaf table
+
+- `8979434a` (the `operand` move) is not an ancestor of the tip the coordinator measured (`97e98d67`) and is
+  five minutes newer than BM118's harness leg, whose red is
+  `Field "operand" ... must have a selection of subfields` at `selection.rs:16378`.
+- Pin witness on this tip: green `1 passed; 0 failed` (`PIN_RC=0`); restoring the row into
+  `OBJECT_FIELD_TYPES` reproduces BM118's message exactly (`FLIP_RC=101`, panic at `:16379`); reverted,
+  `DIRTY=0`. Details and the corrected walk numbers in `2026-12-06/operand-table-flip.md`.
+- Premise corrections from the tracked contract: the reference's operand enum is **16** members (not 17) and
+  both sides answer 16 via `__type` (`PR-112` CLOSED); the port's empty `membersViaSchemaWalk` is the whole
+  `__schema` node map (0/110 enums, 0/272 objects vs the reference's 112/112, 378/378) and is already scored
+  OPEN as `PR-101`, not an operand-specific defect.
+- The 15:23:05Z live pass booted a binary dated 21:18:40 local, i.e. pre-move. `dt-pr-rr.sh` now builds
+  `-j 1` into the lane target dir, stamps `BUILD_RC`/`bin_mtime`/`operand_in_object`, then re-asks
+  `PR-86/87/88/89/90/122`.
+
+## 22:45 local (15:45Z) - the spec-meta pin is green here, and it is not a db leg at all
+
+- `metadata::api::selection::tests::every_spec_meta_type_resolves_as_an_object_and_answers_its_own_field_list`
+  (`selection.rs:19680`) is a plain `#[test]` with no `await`, pool or `test_support` call in its body
+  (checked over `:19680-19760`), so it never needed Postgres: running it here with the plane healthy gives
+  `1 passed; 0 failed`, `SPECMETA_RC=0` (specmeta-pin-on-tip.log). Any red another session saw on it while the
+  Docker VM was down cannot have come from this leg's own dependencies.
+- `measure-batch-ledger.sh:188` now forwards `PR_PRECONDITION` into the published batch log (measured: old
+  pattern 5 lines vs new 40 from the same capture), otherwise the audit keeps printing 28 lost readings with no
+  reason attached even after the wiring lands.
+- `dt-pr-rr.sh` rebuilt the lane server (`Finished dev profile ... 1m 15s`, binary `22:35:23`, tree shows
+  `operand_in_object=0 operand_in_scalar=1`). Its own `BUILD_RC=1` marker is a script bug: the
+  `operand_in_object=$(... | grep -c ...)` assignment immediately above the `say` line returns 1 on a zero
+  count, so `$?` at `say` time is grep's, not cargo's. The fix is to capture `build_rc=$?` right after the
+  subshell; deliberately NOT edited while that process is mid-run (bash reads scripts as it executes).
