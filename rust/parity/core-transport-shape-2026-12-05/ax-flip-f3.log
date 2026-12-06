@@ -1,0 +1,22 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/core-transport/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.70s
+     Running unittests src/lib.rs (/tmp/nudge-target-core-transport/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test query::entry::graphql::tests::every_json_body_refusal_answers_the_document_the_reference_writes ... FAILED
+
+failures:
+
+---- query::entry::graphql::tests::every_json_body_refusal_answers_the_document_the_reference_writes stdout ----
+
+thread 'query::entry::graphql::tests::every_json_body_refusal_answers_the_document_the_reference_writes' (45140049) panicked at crates/server/src/query/entry/graphql.rs:13272:17:
+"" must be refused by the transport
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    query::entry::graphql::tests::every_json_body_refusal_answers_the_document_the_reference_writes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2677 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-server --lib`

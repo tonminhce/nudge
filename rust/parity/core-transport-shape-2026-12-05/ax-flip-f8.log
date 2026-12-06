@@ -1,0 +1,33 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/core-transport/rust/crates/server)
+warning: unused variable: `operation_name`
+   --> crates/server/src/query/entry/graphql.rs:296:18
+    |
+296 |     if let (Some(operation_name), Some(document)) = (
+    |                  ^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_operation_name`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `nudge-server` (lib test) generated 1 warning (run `cargo fix --lib -p nudge-server --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.45s
+     Running unittests src/lib.rs (/tmp/nudge-target-core-transport/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test query::entry::graphql::tests::a_body_document_and_a_search_string_disagree_on_an_empty_query ... FAILED
+
+failures:
+
+---- query::entry::graphql::tests::a_body_document_and_a_search_string_disagree_on_an_empty_query stdout ----
+
+thread 'query::entry::graphql::tests::a_body_document_and_a_search_string_disagree_on_an_empty_query' (45136458) panicked at crates/server/src/query/entry/graphql.rs:13428:9:
+assertion `left == right` failed: a name that matches nothing
+  left: "{\"errors\":[{\"message\":\"Unknown operation named \\\"missing\\\".\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+ right: "{\"errors\":[{\"message\":\"Could not determine what operation to execute.\",\"extensions\":{\"code\":\"OPERATION_RESOLUTION_FAILURE\"}}]}"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    query::entry::graphql::tests::a_body_document_and_a_search_string_disagree_on_an_empty_query
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2677 filtered out; finished in 3.01s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
