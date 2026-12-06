@@ -1,0 +1,32 @@
+SHAPE_PARSE=ok
+/objects/people    ready=true path=/objects/people dragHits=8 grips=7 rows(testid/class/role)=0/0/0 focusables=67 tabindex=48 neg=30
+  dragTokens={"cell-drag":1,"record-table-column-drag-and-drop":1,"aria-roledescription=draggable":7}
+  tabindexTally={"button[tabindex=0]":8,"div[tabindex=0][role=button]":8,"button[tabindex=-1][role=menuitemradio]":6,"button[tabindex=0][role=menuitemradio]":1,"button[tabindex=0][role=menuitem]":1,"button[tabindex=-1][role=menuitem]":24}
+  selectorCounts={"cellDrag":1,"anyDragClass":1,"anyHandleClass":0,"sortableHandleAttr":7,"draggableAttr":0,"gripRoledescription":7,"columnDragDropClass":1,"gaterAny":0,"gaterDragSelect":0,"gaterDragScroll":0,"recordHeaderCell":8,"anyHeaderCell":12,"anyTableCell":0,"thElement":0,"roleRow":0,"roleSeparator":18,"recordTitleKebab":1,"searchControls":5,"toastViewport":1,"focusables":67,"anyTabindex":48,"negativeTabindex":30,"zeroTabindex":18}
+  cellDragClasses=["cell-drag header-cell record-table-column-drag-and-drop"]
+  gaterDump=[]
+  toastDump=[{"tag":"div","cls":"t-toast-viewport","zIndex":"10002","position":"fixed","parentChain":"div.t-toast-viewport < div.workspace-shell < div. < body. < html.light"}]
+  cssTokens={"lastLayerZ":"2147480000","maxZ":null,"styleElements":536,"lastLayerInStyleTags":[],"toastZFromStyleTags":[]}
+  dragPropsTally={"propTrue":0,"attrTrue":0,"attrPresent":0,"propTrueNoAttr":0,"cellDragAttrNodes":0,"cellDragClassNodes":1,"roleButtons":8,"roleButtonsDraggable":0,"roleButtonsTabbable":8,"dndHandles":7,"dndHandlesDraggable":0}
+  shape={"headerCells":12,"rows":0,"cells":0,"columnTitles":["NameContact's name","EmailsContact's Emails","Created byThe creator of","CompanyContact's company","PhonesContact's phone nu","Creation dateCreation da","Job TitleContact's job t","LinkedinContact's Linked"]}
+  regionFocus={"page-header":5,"search":1,"nav-rail":15,"main-other":5,"menu":32,"table-header":9}
+  regionFocusReachable={"nav-rail":13,"page-header":1,"main-other":5,"table-header":9}
+  regionTabindexReachable={"nav-rail":2,"page-header":1,"main-other":3,"table-header":8}
+  regionDrag={"table-header":8}
+  menuInert=2 dialogInert=0
+/settings/profile  ready=true path=/settings/profile dragHits=0 grips=0 rows(testid/class/role)=0/0/0 focusables=43 tabindex=4 neg=0
+  dragTokens={}
+  tabindexTally={"button[tabindex=0]":3,"div[tabindex=0][role=button]":1}
+  selectorCounts={"cellDrag":0,"anyDragClass":0,"anyHandleClass":0,"sortableHandleAttr":0,"draggableAttr":0,"gripRoledescription":0,"columnDragDropClass":0,"gaterAny":0,"gaterDragSelect":0,"gaterDragScroll":0,"recordHeaderCell":0,"anyHeaderCell":0,"anyTableCell":0,"thElement":0,"roleRow":0,"roleSeparator":0,"recordTitleKebab":0,"searchControls":5,"toastViewport":1,"focusables":43,"anyTabindex":4,"negativeTabindex":0,"zeroTabindex":4}
+  cellDragClasses=[]
+  gaterDump=[]
+  toastDump=[{"tag":"div","cls":"t-toast-viewport","zIndex":"10002","position":"fixed","parentChain":"div.t-toast-viewport < div.workspace-shell < div. < body. < html.light"}]
+  cssTokens={"lastLayerZ":"2147480000","maxZ":null,"styleElements":536,"lastLayerInStyleTags":[],"toastZFromStyleTags":[]}
+  dragPropsTally={"propTrue":0,"attrTrue":0,"attrPresent":0,"propTrueNoAttr":0,"cellDragAttrNodes":0,"cellDragClassNodes":0,"roleButtons":1,"roleButtonsDraggable":0,"roleButtonsTabbable":1,"dndHandles":0,"dndHandlesDraggable":0}
+  shape={"headerCells":0,"rows":0,"cells":0,"columnTitles":[]}
+  regionFocus={"page-header":4,"search":1,"nav-rail":14,"settings-content":24}
+  regionFocusReachable={"nav-rail":12,"settings-content":24}
+  regionTabindexReachable={"nav-rail":2}
+  regionDrag={}
+  menuInert=0 dialogInert=0
+wrote rust/parity/frontui/drag-handle/dragfocus4-port.json

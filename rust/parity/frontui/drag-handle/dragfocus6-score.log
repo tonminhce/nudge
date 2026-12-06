@@ -1,0 +1,11 @@
+ARTIFACT|port|path=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/drag-handle/dragfocus6-port.json|capturedAt=2026-12-06T01:50:21.025Z|origin=http://127.0.0.1:3093
+ARTIFACT|reference|path=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/drag-handle/dragfocus6-reference.json|capturedAt=2026-12-06T01:50:33.129Z|origin=http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001
+ROUTES_COMPARED=origin,capturedAt,selector,surfaces
+Traceback (most recent call last):
+  File "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/drag-handle/score-drag-props.py", line 150, in <module>
+    main()
+    ~~~~^^
+  File "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/drag-handle/score-drag-props.py", line 40, in main
+    s = routes(arts[side])[route]
+        ~~~~~~~~~~~~~~~~~~^^^^^^^
+KeyError: 'origin'
