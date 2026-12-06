@@ -10,6 +10,13 @@ nudge_pg_port="${NUDGE_TEST_DATABASE_PORT:-5432}"
 nudge_pg_user="${NUDGE_TEST_DATABASE_USER:-postgres}"
 nudge_parity_db="${NUDGE_PARITY_DATABASE_NAME:-nudge_ui_parity}"
 nudge_harness_db="${NUDGE_TEST_DATABASE_NAME:-nudge_workspace_test}"
+# The harness database has a FIXED name (AGENTS.md allows exactly two writable databases). The
+# variable above is overridable from the environment, so a lane that set NUDGE_TEST_DATABASE_NAME
+# used to make the guard below compare against its own name and drop the harness database with no
+# refusal at all. The guard compares against this constant, never against an override.
+nudge_harness_db_name="nudge_workspace_test"
+nudge_parity_db_name="nudge_ui_parity"
+nudge_harness_live_marker="${NUDGE_HARNESS_LIVE_MARKER:-/tmp/nudge-harness-live}"
 
 nudge_pg_die() {
   printf '%s\n' "$1" >&2
@@ -17,9 +24,28 @@ nudge_pg_die() {
 }
 
 # Only these two names may be created, dropped or reset by the tooling.
+# Proof that the caller IS the harness: a live pid whose own argv names the harness script. A bare
+# "1" was not proof - any lane could set it and take the database away from a live leg.
+nudge_harness_owns_db() {
+  local token="${NUDGE_HARNESS_OWNS_DB:-}"
+  case "$token" in
+    ""|1) return 1 ;;
+    *[!0-9]*) return 1 ;;
+  esac
+  kill -0 "$token" 2>/dev/null || return 1
+  ps -o args= -p "$token" 2>/dev/null | grep -q 'test-workspace\.sh' || return 1
+  return 0
+}
+
+# The harness marks the shared database as live for the whole leg. A marker file cannot be confused
+# with the lane's own argv the way a pgrep pattern can: pgrep -f matches ANY process whose command
+# line contains the pattern, including a lane's own script.
+nudge_harness_mark_live() { : >"$nudge_harness_live_marker"; }
+nudge_harness_mark_dead() { rm -f "$nudge_harness_live_marker"; }
+
 nudge_pg_assert_writable() {
   case "$1" in
-    "$nudge_parity_db"|"$nudge_harness_db") : ;;
+    "$nudge_parity_db_name"|"$nudge_harness_db_name") : ;;
     twenty_ref|postgres|template0|template1)
       nudge_pg_die "refusing to touch $1: it is not a Nudge test database (see AGENTS.md)" ;;
     *)
@@ -88,17 +114,13 @@ nudge_pg_recreate() {
   # is live takes the database away from that leg, and the leg dies with "database does not exist ...
   # It seems to have just been dropped or renamed" - which reads as a red but is an environment
   # event. Refuse instead of letting it happen, and say what to wait for.
-  if [ "$db" = "${nudge_harness_db:-nudge_workspace_test}" ] && [ "${NUDGE_HARNESS_OWNS_DB:-}" != "1" ]; then
-    local harness_callers
-    harness_callers=$(caller 2>/dev/null | head -4)
-    case "$harness_callers" in
-      *test-workspace.sh*) : ;;
-      *)
-        if pgrep -f 'test-workspac[e].sh' >/dev/null 2>&1; then
-          nudge_pg_die "a canonical harness leg is running and owns $db; recreating it now would drop the database under that leg - wait for the gate to finish"
-        fi
-        ;;
-    esac
+  if [ "$db" = "$nudge_harness_db_name" ] && ! nudge_harness_owns_db; then
+    if [ -f "$nudge_harness_live_marker" ]; then
+      nudge_pg_die "a canonical harness leg is live (marker $nudge_harness_live_marker) and owns $db; recreating it now would drop the database under that leg - wait for the gate to finish"
+    fi
+    if pgrep -f 'test-workspac[e].sh' >/dev/null 2>&1; then
+      nudge_pg_die "a canonical harness leg is running and owns $db; recreating it now would drop the database under that leg - wait for the gate to finish"
+    fi
   fi
   nudge_pg_up || nudge_pg_die "no Postgres answers on $nudge_pg_host:$nudge_pg_port (state: $(nudge_pg_state)) - start the container, do not initdb a new cluster"
   docker exec "$nudge_pg_container" psql -U "$nudge_pg_user" -v ON_ERROR_STOP=1 -q \
