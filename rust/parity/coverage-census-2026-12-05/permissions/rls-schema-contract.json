@@ -1,8 +1,8 @@
 {
-  "capturedAt": "2026-12-06T04:01:19Z",
+  "capturedAt": "2026-12-06T04:10:47Z",
   "plane": "/metadata",
-  "why": "PR-90's reference half plus the two port-side schema gaps found in the same window.",
-  "writeSafety": "queries only; the one mutation leg carries all-zero UUIDs and an empty rules array, so it cannot resolve a target, and the record census is printed before and after on both sides",
+  "why": "PR-90's reference half, the two port-side schema gaps found in the same window, and the two-sided `objectRecordCounts` evidence behind PR-96.",
+  "writeSafety": "queries only; the one mutation leg carries all-zero UUIDs and an empty rules array, so it cannot resolve a target, and the record census is printed before and after on both sides through three independent views (the counts root, the objects root, and the core plane's per-object totalCount) so a side whose counts root always answers `[]` cannot produce a tautological noWrite",
   "sides": {
     "reference": {
       "base": "http://127.0.0.1:3001",
@@ -10,7 +10,29 @@
       "tokenLen": 668,
       "alive": true,
       "mutationFieldCount": 299,
-      "censusBefore": "objects=38 records=11",
+      "censusBefore": "counts=38/11 objects=38 core=companies:2,people:1",
+      "censusViewsBefore": {
+        "countsRoot": {
+          "served": true,
+          "rows": 38,
+          "records": 11,
+          "zeroRows": 36,
+          "perObject": {
+            "companies": 10,
+            "people": 1
+          }
+        },
+        "objectsRoot": {
+          "served": true,
+          "rows": 38
+        },
+        "coreRecords": {
+          "people": 1,
+          "companies": 2
+        },
+        "countsMatchesObjects": true,
+        "line": "counts=38/11 objects=38 core=companies:2,people:1"
+      },
       "typeCount": 730,
       "schemaWalkControl": {
         "kindCounts": {
@@ -899,7 +921,30 @@
         ],
         "dataKeys": []
       },
-      "censusAfter": "objects=38 records=11",
+      "censusAfter": "counts=38/11 objects=38 core=companies:2,people:1",
+      "censusViewsAfter": {
+        "countsRoot": {
+          "served": true,
+          "rows": 38,
+          "records": 11,
+          "zeroRows": 36,
+          "perObject": {
+            "companies": 10,
+            "people": 1
+          }
+        },
+        "objectsRoot": {
+          "served": true,
+          "rows": 38
+        },
+        "coreRecords": {
+          "people": 1,
+          "companies": 2
+        },
+        "countsMatchesObjects": true,
+        "line": "counts=38/11 objects=38 core=companies:2,people:1"
+      },
+      "countsRootEmptied": false,
       "noWrite": true
     },
     "port": {
@@ -908,7 +953,26 @@
       "tokenLen": 590,
       "alive": true,
       "mutationFieldCount": 299,
-      "censusBefore": "objects=0 records=0",
+      "censusBefore": "counts=0/0 objects=38 core=companies:0,people:1",
+      "censusViewsBefore": {
+        "countsRoot": {
+          "served": true,
+          "rows": 0,
+          "records": 0,
+          "zeroRows": 0,
+          "perObject": {}
+        },
+        "objectsRoot": {
+          "served": true,
+          "rows": 38
+        },
+        "coreRecords": {
+          "people": 1,
+          "companies": 0
+        },
+        "countsMatchesObjects": false,
+        "line": "counts=0/0 objects=38 core=companies:0,people:1"
+      },
       "typeCount": 620,
       "schemaWalkControl": {
         "kindCounts": {
@@ -1672,22 +1736,59 @@
         ],
         "dataKeys": []
       },
-      "censusAfter": "objects=0 records=0",
+      "censusAfter": "counts=0/0 objects=38 core=companies:0,people:1",
+      "censusViewsAfter": {
+        "countsRoot": {
+          "served": true,
+          "rows": 0,
+          "records": 0,
+          "zeroRows": 0,
+          "perObject": {}
+        },
+        "objectsRoot": {
+          "served": true,
+          "rows": 38
+        },
+        "coreRecords": {
+          "people": 1,
+          "companies": 0
+        },
+        "countsMatchesObjects": false,
+        "line": "counts=0/0 objects=38 core=companies:0,people:1"
+      },
+      "countsRootEmptied": true,
       "noWrite": true
     }
   },
-  "referenceFeatureFlagCensus": {
-    "how": "read-only psql SELECT against twenty_ref (AGENTS.md: the reference database is read-only, never written)",
-    "count": 6,
-    "keys": [
-      "IS_ACCESS_GROUPS_ENABLED",
-      "IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED",
-      "IS_GETTING_STARTED_ENABLED",
-      "IS_INTERNAL_IMPORT_COLUMN_ENABLED",
-      "IS_MESSAGE_ATTACHMENT_ENABLED",
-      "IS_REST_METADATA_API_NEW_FORMAT_DIRECT"
-    ],
-    "why": "the reference refuses `upsertRowLevelPermissionRules{predicates{id}}` with `Row level permission predicate feature is disabled`. If that gate were a workspace feature flag, the flag row would be here and the pair would be decidable as DATA. It is not: none of the six flags names RLS, predicates, or permissions, so the refusal comes from a code/env gate inside the reference engine and the port's behaviour on the same call cannot be scored against it.",
-    "verdict": "the sibling-predicates gate difference is a CEILING, not a divergence"
+  "censusRoot": {
+    "reference": {
+      "countsRows": 38,
+      "records": 11,
+      "zeroCountEntries": 36,
+      "objectsRows": 38,
+      "entryPerDeclaredObject": true
+    },
+    "port": {
+      "countsRows": 0,
+      "objectsRows": 38,
+      "corePlaneRecords": {
+        "people": 1,
+        "companies": 0
+      },
+      "workspaceHasRecords": true
+    },
+    "portStubDefault": {
+      "registration": "rust/crates/server/src/metadata/api/service.rs:13977",
+      "value": "rust/crates/server/src/metadata/api/service.rs:15218",
+      "validation": "rust/crates/server/src/metadata/api.rs:951",
+      "why": "`objectRecordCounts` is registered as a StubRoot with return_type `[ObjectRecordCount!]!`; `stub_root_value` returns `json!([])` for every list-typed stub root; and api.rs:951 accepts the name as a root, so the response is a clean empty list rather than an error."
+    },
+    "referenceCountsExceedVisibleRows": {
+      "companies": {
+        "countsRoot": 10,
+        "corePlane": 2
+      }
+    },
+    "verdict": "open"
   }
 }

@@ -379,18 +379,36 @@ def main():
         # A shared instrument has to count the same way on both sides, and that is a scored fact rather than a
         # footnote: the port declares `objectRecordCounts` and answers the empty list for a workspace holding
         # objects and seeded records, so the port census falls back to another root.
+        cr = census_root_evidence()
+        stub = (cr or {}).get("portStubDefault") or {}
+        core_txt = " ".join(f"{k}:{v}" for k, v in sorted(((cr or {}).get("port") or {}).get("corePlaneRecords", {}).items()))
         rows.append({"key": "nesting|census-root|port",
                      "state": "CLOSED" if mech in (None, "objectRecordCounts") else "OPEN",
-                     "note": (f"the port census uses {mech} because the port's `objectRecordCounts` answers "
-                             f"the empty list where the reference answers {ref_head}; the read-only proof "
-                             f"still holds, but the two sides are not counted by the same root, which is "
-                             f"itself the gap"
-
-                             if mech and mech != "objectRecordCounts" else
-                             "both sides are counted by the same `objectRecordCounts` root, so the "
-                             "before/after census is a like-for-like read"),
-                     "reference": cen.get("REF_BEFORE", "—"), "port": cen.get("PORT_BEFORE", "—"),
-                     "anchor": f"{rel}:1"})
+                     "note": (f"the port declares `objectRecordCounts` but never implements it: it is registered as "
+                              f"a `StubRoot`, and `stub_root_value` answers every list-typed stub root with "
+                              f"`json!([])`, so the port returns {cr['port']['countsRows']} entries where the "
+                              f"reference returns {cr['reference']['countsRows']} - {cr['reference']['zeroCountEntries']} "
+                              f"of which carry `totalCount: 0`, so an entry is not conditioned on rows existing - "
+                              f"while the port's own core plane counts records ({core_txt}). api.rs:951 accepts the "
+                              f"name as a root, so a client sees a clean empty workspace instead of an error. The "
+                              f"port census therefore falls back to {mech}, which is not like-for-like with the "
+                              f"reference until a real resolver exists"
+                              if (cr and mech and mech != "objectRecordCounts") else
+                              (f"the port census uses {mech} because the port's `objectRecordCounts` answers "
+                               f"the empty list where the reference answers {ref_head}; the read-only proof "
+                               f"still holds, but the two sides are not counted by the same root, which is "
+                               f"itself the gap"
+                               if mech and mech != "objectRecordCounts" else
+                               "both sides are counted by the same `objectRecordCounts` root, so the "
+                               "before/after census is a like-for-like read")),
+                     # Cells name the SIDE, and with the live block they are measured from one window on both
+                     # hosts instead of from the port's own (empty) root.
+                     "reference": (f"objects={cr['reference']['objectsRows']} entries={cr['reference']['countsRows']} "
+                                   f"records={cr['reference']['records']} "
+                                   f"zeroEntries={cr['reference']['zeroCountEntries']}") if cr else (cen_ref or "—"),
+                     "port": (f"objects={cr['port']['objectsRows']} entries={cr['port']['countsRows']} "
+                              f"core={core_txt}") if cr else (cen_port or "—"),
+                     "anchor": (stub.get("registration") or f"{rel}:1") if cr else f"{rel}:1"})
 
 
     # The role/permission ROOT SURFACE, scored from two tracked live `__schema` captures rather than from a
@@ -551,6 +569,28 @@ RLS_SCHEMA_KEYS = ("result-shape", "payload-subfield-validation", "sibling-predi
 RLS_SCHEMA_ARTIFACT = HERE / "rls-schema-contract.json"
 RLS_SCHEMA_ANCHOR = "rust/parity/coverage-census-2026-12-05/permissions/rls-schema-contract.json"
 PORT_PAYLOAD_VALIDATOR = "rust/crates/server/src/metadata/api.rs:1100 (`unknown_root_rejection` - root fields only)"
+
+
+def census_root_evidence():
+    """The two-sided `objectRecordCounts` reading from the same tracked capture, or None.
+
+    `nesting|census-root|port` (PR-96) was written from `legs-record-permissions-nesting.txt`, an append-only log
+    whose port line came from the empty root itself. The capture now carries the refutation: the reference emits one
+    entry per declared object and 36 of 38 say `totalCount: 0`, so an entry is not conditioned on rows; and the port's
+    core plane reports real records while its counts root answers `[]`. When that block is present the row states the
+    mechanism and the fix site instead of only the counting asymmetry.
+    """
+    if not RLS_SCHEMA_ARTIFACT.exists():
+        return None
+    try:
+        block = json.load(open(RLS_SCHEMA_ARTIFACT, encoding="utf8")).get("censusRoot")
+    except Exception:  # noqa: BLE001
+        return None
+    if not block or not block.get("reference") or not block.get("port"):
+        return None
+    if block.get("verdict") != "open":
+        return None
+    return block
 
 
 def rls_schema_legs():

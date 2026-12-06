@@ -20,8 +20,10 @@ The same window measured two real gaps and one parser limit, which is what the o
 
 Read-only by construction. Everything except `selection-on-undeclared-nested-field` is a query. That one leg sends
 the nested selection as a MUTATION with an input that cannot resolve on either side (all-zero UUIDs), so
-validation is reached without execution; `census-before`/`census-after` (`objectRecordCounts`) is printed on both
-sides to prove the reference was not written, and the reference is never sent an input that could persist.
+validation is reached without execution. A three-view record census (`objectRecordCounts`, `objects(paging:)`, and
+the core plane's per-object `totalCount`) is printed before and after on both sides to prove nothing was written -
+the port's counts root alone would read `0 -> 0` on any workspace, including one holding rows, which is what the
+`censusRoot` block in the output measures and PR-96 scores. The reference is never sent an input that could persist.
 
 Origins and token files come from the environment so a lane that boots its own port can re-capture this:
   NUDGE_REF_ORIGIN (default http://127.0.0.1:3001)   NUDGE_REF_TOKEN_FILE  (default /tmp/ref-token-new.json)
@@ -77,6 +79,16 @@ BOGUS_SUB = ("mutation($i:UpsertRowLevelPermissionRulesInput!){ upsertRowLevelPe
 SIBLING = ("mutation($i:UpsertRowLevelPermissionRulesInput!){ upsertRowLevelPermissionRules(input:$i)"
            "{ predicates{ id } } }")
 TYPE_BOGUS = 'query{ __type(name:"RowLevelPermissionRule"){ notAFieldAtAll } }'
+# The record census cannot rest on the one root whose emptiness PR-96 scores: `objectRecordCounts` answers `[]` on
+# the port for a workspace that provably holds rows, so `censusBefore == censusAfter == "objects=0 records=0"` would
+# be a tautology and the `noWrite` flag would mean nothing on that side. `objects(paging:)` (metadata plane) and the
+# per-object `totalCount` (core plane) are two independent tallies that both answer on the port.
+COUNTS_QUERY = "query{ objectRecordCounts{ objectNamePlural totalCount } }"
+OBJECTS_QUERY = "query{ objects(paging: {first: 200}){ edges{ node{ namePlural } } } }"
+# The objects the parity fixture seeds, asked one root per query because the port's metadata parser refuses a
+# multi-root selection. Names are intersected with what each side actually declares, so a side missing one object
+# reads as absent rather than as zero.
+CORE_OBJECTS = ("people", "companies")
 
 
 def headers(tok, base):
@@ -122,12 +134,56 @@ def errors(doc):
              "code": (e.get("extensions") or {}).get("code")} for e in (doc.get("errors") or [])]
 
 
-def census(base, head):
-    st, doc = post(base, "/metadata", "query{ objectRecordCounts{ objectNamePlural totalCount } }", None, head)
+def counts_view(base, head):
+    st, doc = post(base, "/metadata", COUNTS_QUERY, None, head)
     rows = (doc.get("data") or {}).get("objectRecordCounts")
     if not isinstance(rows, list):
-        return "unavailable(http=%s errors=%s)" % (st, [e["message"][:60] for e in errors(doc)])
-    return "objects=%d records=%d" % (len(rows), sum(int(r.get("totalCount") or 0) for r in rows))
+        return {"served": False, "http": st, "errors": [e["message"][:60] for e in errors(doc)]}
+    totals = [int(r.get("totalCount") or 0) for r in rows]
+    return {"served": True, "rows": len(rows), "records": sum(totals),
+            "zeroRows": sum(1 for t in totals if t == 0),
+            "perObject": {r.get("objectNamePlural"): r.get("totalCount") for r in rows
+                          if int(r.get("totalCount") or 0)},
+            "names": sorted(str(r.get("objectNamePlural")) for r in rows)}
+
+
+def objects_view(base, head):
+    st, doc = post(base, "/metadata", OBJECTS_QUERY, None, head)
+    edges = ((doc.get("data") or {}).get("objects") or {}).get("edges")
+    if not isinstance(edges, list):
+        return {"served": False, "http": st, "errors": [e["message"][:60] for e in errors(doc)]}
+    return {"served": True, "rows": len(edges),
+            "names": sorted(str((e.get("node") or {}).get("namePlural")) for e in edges)}
+
+
+def core_view(base, head):
+    """Per-object record totals read off the core plane, so a port-side empty counts root cannot masquerade as an
+    empty workspace."""
+    out = {}
+    for obj in CORE_OBJECTS:
+        st, doc = post(base, "/graphql", "query{ %s{ totalCount } }" % obj, None, head)
+        node = (doc.get("data") or {}).get(obj)
+        if isinstance(node, dict) and node.get("totalCount") is not None:
+            out[obj] = int(node["totalCount"])
+        else:
+            out[obj] = "refused(http=%s %s)" % (st, [e["message"][:50] for e in errors(doc)])
+    return out
+
+
+def census(base, head):
+    views = {"countsRoot": counts_view(base, head), "objectsRoot": objects_view(base, head),
+             "coreRecords": core_view(base, head)}
+    c, o = views["countsRoot"], views["objectsRoot"]
+    # The name lists are folded into a flag and dropped here: the artifact is tracked, and 38 names x 2 roots x 2
+    # views x 2 sides was most of its size while `entryPerDeclaredObject` is the only thing the leg asserts.
+    views["countsMatchesObjects"] = bool(c.get("names")) and c.get("names") == o.get("names")
+    for view in (c, o):
+        view.pop("names", None)
+    views["line"] = "counts=%s objects=%s core=%s" % (
+        "%d/%d" % (c.get("rows", -1), c.get("records", -1)) if c.get("served") else "unserved",
+        o.get("rows") if o.get("served") else "unserved",
+        ",".join("%s:%s" % (k, v) for k, v in sorted(views["coreRecords"].items())))
+    return views
 
 
 def side(base, key_file, label):
@@ -142,7 +198,9 @@ def side(base, key_file, label):
     if not out["alive"]:
         out["refusedReason"] = "no countable __schema answer (http=%s errors=%s)" % (alive_st, errors(alive))
         return out
-    out["censusBefore"] = census(base, head)
+    before = census(base, head)
+    out["censusBefore"] = before["line"]
+    out["censusViewsBefore"] = before
     # A variable-free `__schema` walk: this is the shape a codegen consumes, and it answers a DIFFERENT question
     # from `__type(name:)` - the port's two RLS enums resolve to 16 / 2 members through `__type` but show ZERO
     # members inside `__schema.types`. The control beneath it (how many enums in the same walk carry any members)
@@ -199,9 +257,52 @@ def side(base, key_file, label):
                           ("typeBogusSubfield", TYPE_BOGUS, None)):
         st, doc = post(base, "/metadata", q, vars_, head)
         out[tag] = {"http": st, "errors": errors(doc), "dataKeys": sorted((doc.get("data") or {}) or [])}
-    out["censusAfter"] = census(base, head)
+    after = census(base, head)
+    out["censusAfter"] = after["line"]
+    out["censusViewsAfter"] = after
+    out["countsRootEmptied"] = not (before.get("countsRoot") or {}).get("rows")
     out["noWrite"] = out["censusBefore"] == out["censusAfter"]
     return out
+
+
+def census_root_pair(art):
+    """Score the `objectRecordCounts` difference from one window's bytes on both sides.
+
+    The claim has to survive the obvious objection: "the port workspace is just empty". Three measured facts rule it
+    out - the reference emits one entry per declared object and 36 of its 38 carry `totalCount: 0` (so an entry is
+    not conditioned on rows existing), the port declares the same root with the same return type, and the port's own
+    core plane reports records. The `portStubDefault` keys name why the answer is empty in code.
+    """
+    ref, port = art["sides"]["reference"], art["sides"]["port"]
+    rv, pv = ref.get("censusViewsBefore") or {}, port.get("censusViewsBefore") or {}
+    rc, ro = rv.get("countsRoot") or {}, rv.get("objectsRoot") or {}
+    pc, po, pc_recs = pv.get("countsRoot") or {}, pv.get("objectsRoot") or {}, pv.get("coreRecords") or {}
+    core_ints = {k: v for k, v in pc_recs.items() if isinstance(v, int)}
+    r_core = {k: v for k, v in (rv.get("coreRecords") or {}).items() if isinstance(v, int)}
+    invisible = {}
+    for name, total in (rc.get("perObject") or {}).items():
+        if name in r_core and int(total) != r_core[name]:
+            invisible[name] = {"countsRoot": total, "corePlane": r_core[name]}
+    return {
+        "reference": {"countsRows": rc.get("rows"), "records": rc.get("records"),
+                      "zeroCountEntries": rc.get("zeroRows"), "objectsRows": ro.get("rows"),
+                      "entryPerDeclaredObject": sorted(rc.get("names") or []) == sorted(ro.get("names") or [])},
+        "port": {"countsRows": pc.get("rows"), "objectsRows": po.get("rows"),
+                 "corePlaneRecords": core_ints,
+                 "workspaceHasRecords": bool(sum(core_ints.values()))},
+        "portStubDefault": {
+            "registration": "rust/crates/server/src/metadata/api/service.rs:13977",
+            "value": "rust/crates/server/src/metadata/api/service.rs:15218",
+            "validation": "rust/crates/server/src/metadata/api.rs:951",
+            "why": "`objectRecordCounts` is registered as a StubRoot with return_type `[ObjectRecordCount!]!`; "
+                   "`stub_root_value` returns `json!([])` for every list-typed stub root; and api.rs:951 accepts "
+                   "the name as a root, so the response is a clean empty list rather than an error.",
+        },
+        # The reference's own numbers disagree across planes, which constrains any port implementation that tries to
+        # close the row by returning the API-visible list.
+        "referenceCountsExceedVisibleRows": invisible,
+        "verdict": ("open" if rc.get("rows") and not pc.get("rows") and sum(core_ints.values()) > 0 else "unjudged"),
+    }
 
 
 def main():
@@ -210,10 +311,13 @@ def main():
         out_path = sys.argv[sys.argv.index("--out") + 1]
     art = {"capturedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "plane": "/metadata",
-           "why": "PR-90's reference half plus the two port-side schema gaps found in the same window.",
+           "why": "PR-90's reference half, the two port-side schema gaps found in the same window, and the "
+                  "two-sided `objectRecordCounts` evidence behind PR-96.",
            "writeSafety": "queries only; the one mutation leg carries all-zero UUIDs and an empty rules array, so "
                           "it cannot resolve a target, and the record census is printed before and after on both "
-                          "sides",
+                          "sides through three independent views (the counts root, the objects root, and the core "
+                          "plane's per-object totalCount) so a side whose counts root always answers `[]` cannot "
+                          "produce a tautological noWrite",
            "sides": {}}
     for label, base, key in (("reference", REF, REF_TOKEN), ("port", PORT, PORT_TOKEN)):
         art["sides"][label] = side(base, key, label)
@@ -244,6 +348,14 @@ def main():
             leg = s[tag]
             print("   %-24s http=%s dataKeys=%s errors=%s"
                   % (tag, leg["http"], leg["dataKeys"], [e["message"][:78] for e in leg["errors"]]))
+    if all(art["sides"][s].get("alive") for s in ("reference", "port")):
+        art["censusRoot"] = census_root_pair(art)
+        cr = art["censusRoot"]
+        print("censusRoot ref rows=%s records=%s zeroEntries=%s entryPerObject=%s | port rows=%s coreRecords=%s "
+              "wsHasRecords=%s | refCountsExceedVisible=%s verdict=%s"
+              % (cr["reference"]["countsRows"], cr["reference"]["records"], cr["reference"]["zeroCountEntries"],
+                 cr["reference"]["entryPerDeclaredObject"], cr["port"]["countsRows"], cr["port"]["corePlaneRecords"],
+                 cr["port"]["workspaceHasRecords"], cr["referenceCountsExceedVisibleRows"], cr["verdict"]))
     staged = out_path + ".new"
     json.dump(art, open(staged, "w", encoding="utf8"), indent=2, ensure_ascii=False)
     open(staged, "a", encoding="utf8").write("\n")
