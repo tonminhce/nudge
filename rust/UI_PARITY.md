@@ -6920,12 +6920,12 @@ recorded in the batch AS verdict (`rust/parity/batch-as/gate-2026-12-04-round1/G
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-05-f527080c-seeded, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-05-f704a7a5-seeded, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **10** (10 API divergences, 0 data-derived), collapsed into **10 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-f527080c-seeded.json`.
+Rows: **10** (10 API divergences, 0 data-derived), collapsed into **10 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-f704a7a5-seeded.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -10691,7 +10691,7 @@ field-order/emit-field-order-rows.py` now scores it from `ref-field-order.json` 
 (both captured 2026-12-06T03:39:17Z, one window, one single-root `__type(name:)` per name on each side), and
 `measure-batch-ledger.sh` refreshes the region below on every batch, so the numbers here cannot rot into prose.
 <!-- BEGIN census-fo-rows -->
-| FO-1 | OPEN | 294 of 474 type/plane field lists come back in a different ORDER than the reference (293 of them are the port answering alphabetically), and the TYPE emission path carries 0 runtime sort(s) - so a type's order is the order the registry arrays are written in (the ROOT lists are separate: 1 runtime sort at `operation_kind:194`) | 474 shared names walked, [id, firstName, lastName, email, isEmailVerified, disabled, ...] | 474 of 480 names resolve on the port, [availableWorkspaces, canAccessFullAdminPanel, canImpersonate, createdAt, currentUserWorkspace, currentWorkspace, ...] | rust/crates/server/src/metadata/api/selection.rs:13619 `type_fields_answer` emits `fields.to_vec()` (registry array order), 12 `.sort` sites elsewhere in the file |
+| FO-1 | OPEN | 294 of 474 type/plane field lists come back in a different ORDER than the reference (293 of them are the port answering alphabetically), and the TYPE emission path carries 0 runtime sort(s) - so a type's order is the order the registry arrays are written in (the ROOT lists are separate: 1 runtime sort at `operation_kind:194`) | 474 shared names walked, [id, firstName, lastName, email, isEmailVerified, disabled, ...] | 474 of 480 names resolve on the port, [availableWorkspaces, canAccessFullAdminPanel, canImpersonate, createdAt, currentUserWorkspace, currentWorkspace, ...] | rust/crates/server/src/metadata/api/selection.rs:13619 `type_fields_answer` emits `fields.to_vec()` (registry array order), 13 `.sort` sites elsewhere in the file |
 | FO-2 | OPEN | every OBJECT `fields` list that both planes resolve | 249 OBJECT types resolvable on both sides | 190 of 249 return a different order | rust/crates/server/src/metadata/api/selection.rs:13610 `type_fields_answer` / :13677 `input_fields_answer` |
 | FO-3 | OPEN | every INPUT_OBJECT `inputFields` list that both planes resolve | 225 INPUT_OBJECT types resolvable on both sides | 106 of 225 return a different order | rust/crates/server/src/metadata/api/selection.rs:13610 `type_fields_answer` / :13677 `input_fields_answer` |
 | FO-4 | OPEN | `Mutation.fields` order - first differing index 0 of 309; members agree (309 of 309 shared, 309 served) so only the sort separates them - port list alphabetical=True, reference alphabetical=False | [addQueryToEventStream, removeQueryFromEventStream, createPageLayoutWidget, updatePageLayoutWidget, destroyPageLayoutWidget, createPageLayoutTab, ...] | [activateSkill, activateWorkspace, addAgentChatMessageReaction, addQueryToEventStream, approveApplicationIframeMediaPermissions, archiveInboxThread, ...] | rust/crates/server/src/metadata/api/operation_kind.rs:194 `roots_of_kind` merges `ROOT_KINDS` + `service::STUB_ROOTS` then `served.sort_unstable` (1 runtime sort(s) in the function) |

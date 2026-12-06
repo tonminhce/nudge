@@ -1,0 +1,8 @@
+# source: /tmp/mc-cc31o2-expectation-alphabetized.log  (verdict-bearing lines only)
+# leg: registry block AND expectation alphabetized together, so served == declared holds
+# expected: 0 passed; 1 failed on `left != right` on the expectation leg only - the leg that decides ordering
+
+thread 'metadata::api::selection::tests::a_declared_union_answers_possible_types_and_is_listed_once_in_the_schema_universe' (58834574) panicked at crates/server/src/metadata/api/selection.rs:19538:13:
+assertion `left != right` failed: PageLayoutWidgetPosition's expected list is the reference's declaration order, not that list renamed from an alphabetical one - otherwise the equality above would be satisfiable by a sort
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2770 filtered out; finished in 0.00s
+error: test failed, to rerun pass `-p nudge-server --lib`

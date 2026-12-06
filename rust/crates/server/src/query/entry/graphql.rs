@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::collections::BTreeSet;
 use std::collections::HashMap;
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -34,6 +35,8 @@ use crate::file::FileUrlSigner;
 use crate::metadata::api::errors::GraphQlError;
 use crate::metadata::api::graphql::parse_request_lenient;
 use crate::metadata::api::graphql::select_operation;
+use crate::metadata::api::graphql::unknown_variable_type_errors;
+use crate::metadata::api::graphql::variable_use_errors;
 use crate::metadata::api::graphql::variable_validation_errors;
 use crate::metadata::api::graphql::ExecutionRequest;
 use crate::metadata::api::graphql::FieldSelection;
@@ -369,7 +372,8 @@ async fn execute_graphql(
     }
 
     let classification = classify_root(&selected.field.name, schema);
-    let variable_errors = core_validation_errors(&selected, &execution_request, classification);
+    let variable_errors =
+        core_validation_errors(&selected, &execution_request, classification, schema);
 
     if !variable_errors.is_empty() {
         if verb_guarded
@@ -459,18 +463,48 @@ fn core_validation_errors(
     selected: &SelectedOperation,
     request: &ExecutionRequest,
     classification: RootClassification,
+    schema: &WorkspaceSchema,
 ) -> Vec<GraphQlError> {
-    let variable_errors = variable_validation_errors(request);
+    if classification != RootClassification::Core {
+        return variable_validation_errors(request);
+    }
 
-    if classification == RootClassification::Core && !core_root_field(&selected.field.name) {
-        let mut errors = vec![cannot_query_core_field(&selected.field, selected.kind)];
+    // A variable's type resolves against the plane answering the request, and the measured reference
+    // frames the unknown type ahead of the unserved root, which is ahead of the variable use checks.
+    let names: std::cell::OnceCell<BTreeSet<String>> = std::cell::OnceCell::new();
+    let known = |name: &str| names.get_or_init(|| core_type_names(schema)).contains(name);
+    let candidates = || {
+        names
+            .get_or_init(|| core_type_names(schema))
+            .iter()
+            .cloned()
+            .collect()
+    };
+    let type_errors = unknown_variable_type_errors(request, &known, &candidates);
+    let use_errors = variable_use_errors(request);
 
-        errors.extend(variable_errors);
+    if core_root_field(&selected.field.name) {
+        let mut errors = type_errors;
+
+        errors.extend(use_errors);
 
         return errors;
     }
 
-    variable_errors
+    let mut errors = type_errors;
+
+    errors.push(cannot_query_core_field(&selected.field, selected.kind));
+    errors.extend(use_errors);
+    errors
+}
+
+fn core_type_names(schema: &WorkspaceSchema) -> BTreeSet<String> {
+    schema_type_specs(schema)
+        .iter()
+        .map(|spec| spec_name(spec))
+        .filter(|name| !name.is_empty() && !core_hidden_introspection_type(name))
+        .map(str::to_string)
+        .collect()
 }
 
 fn has_workspace_field(request: &ExecutionRequest, schema: &WorkspaceSchema) -> bool {
@@ -13240,8 +13274,9 @@ mod tests {
     fn core_messages(query: &str, classification: RootClassification) -> Vec<String> {
         let request = core_request(query);
         let selected = select_operation(&request).expect("one root field");
+        let schema = empty_schema();
 
-        core_validation_errors(&selected, &request, classification)
+        core_validation_errors(&selected, &request, classification, &schema)
             .iter()
             .map(|error| error.message.clone())
             .collect()
@@ -13279,7 +13314,12 @@ mod tests {
     fn an_unknown_mutation_root_names_the_mutation_type_and_carries_the_field_location() {
         let request = core_request("mutation{ updateOnePerson }");
         let selected = select_operation(&request).expect("one root field");
-        let errors = core_validation_errors(&selected, &request, RootClassification::Core);
+        let errors = core_validation_errors(
+            &selected,
+            &request,
+            RootClassification::Core,
+            &empty_schema(),
+        );
 
         assert_eq!(errors.len(), 1);
         assert_eq!(
@@ -13303,7 +13343,12 @@ mod tests {
     fn an_unknown_query_root_reports_the_query_type_with_its_own_location() {
         let request = core_request("query{ updateOnePerson }");
         let selected = select_operation(&request).expect("one root field");
-        let errors = core_validation_errors(&selected, &request, RootClassification::Core);
+        let errors = core_validation_errors(
+            &selected,
+            &request,
+            RootClassification::Core,
+            &empty_schema(),
+        );
         let body = errors[0].to_json();
 
         assert_eq!(
@@ -13313,6 +13358,55 @@ mod tests {
                 "locations": [{ "line": 1, "column": 8 }],
                 "extensions": { "code": "GRAPHQL_VALIDATION_FAILED" },
             })
+        );
+    }
+
+    #[test]
+    fn the_core_plane_names_the_unknown_variable_type_before_the_unserved_root() {
+        assert_eq!(
+            core_messages(
+                "query RP($targets: [RecordTargetInput!]!) { recordPermissions(targets: $targets) { objectMetadataId recordId permissions { canRead canUpdate canDelete canSoftDelete } } }",
+                RootClassification::Core,
+            ),
+            [
+                "Unknown type \"RecordTargetInput\".",
+                "Cannot query field \"recordPermissions\" on type \"Query\".",
+            ]
+        );
+    }
+
+    #[test]
+    fn the_core_unknown_type_error_points_at_the_type_token_rather_than_the_variable() {
+        let request = core_request(
+            "query RP($targets: [RecordTargetInput!]!) { recordPermissions(targets: $targets) { objectMetadataId } }",
+        );
+        let selected = select_operation(&request).expect("one root field");
+        let errors = core_validation_errors(
+            &selected,
+            &request,
+            RootClassification::Core,
+            &empty_schema(),
+        );
+        let body = errors[0].to_json();
+
+        assert_eq!(
+            body,
+            json!({
+                "message": "Unknown type \"RecordTargetInput\".",
+                "locations": [{ "line": 1, "column": 21 }],
+                "extensions": { "code": "GRAPHQL_VALIDATION_FAILED" },
+            })
+        );
+    }
+
+    #[test]
+    fn the_core_type_universe_covers_declared_input_types_not_only_scalars() {
+        assert_eq!(
+            core_messages(
+                "query($f:FilterIs!){ findManyPeople(limit:1){ id } }",
+                RootClassification::Core,
+            ),
+            ["Variable \"$f\" is never used."]
         );
     }
 

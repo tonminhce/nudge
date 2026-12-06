@@ -1,0 +1,37 @@
+PROBE leg=unknown-WorkspaceMember plane=graphql side=ref bytes=459 errors=3 unknown_type=yes detail=Unknown type "WorkspaceMember".
+PROBE leg=unknown-WorkspaceMember plane=graphql side=port bytes=324 errors=2 unknown_type=no detail=Cannot query field "definitelyNotARoot" on type "Query".
+PROBE leg=unknown-WorkspaceMember plane=metadata side=ref bytes=487 errors=3 unknown_type=no detail=Variable "$x" cannot be non-input type "WorkspaceMember".
+PROBE leg=unknown-WorkspaceMember plane=metadata side=port bytes=324 errors=2 unknown_type=no detail=Cannot query field "definitelyNotARoot" on type "Query".
+PROBE leg=unknown-WorkspaceNameAndId plane=graphql side=ref bytes=462 errors=3 unknown_type=yes detail=Unknown type "WorkspaceNameAndId".
+PROBE leg=unknown-WorkspaceNameAndId plane=graphql side=port bytes=523 errors=3 unknown_type=yes detail=Unknown type "WorkspaceNameAndId". Did you mean "WorkspaceMember" or "WorkspaceMemberEdge"?
+PROBE leg=unknown-WorkspaceNameAndId plane=metadata side=ref bytes=490 errors=3 unknown_type=no detail=Variable "$x" cannot be non-input type "WorkspaceNameAndId".
+PROBE leg=unknown-WorkspaceNameAndId plane=metadata side=port bytes=570 errors=3 unknown_type=yes detail=Unknown type "WorkspaceNameAndId". Did you mean "WorkspaceMember", "WorkspaceAiStats", "WorkspaceInvitation", or "Worksp
+PROBE leg=unknown-WorkspaceUrls plane=graphql side=ref bytes=457 errors=3 unknown_type=yes detail=Unknown type "WorkspaceUrls".
+PROBE leg=unknown-WorkspaceUrls plane=graphql side=port bytes=491 errors=3 unknown_type=yes detail=Unknown type "WorkspaceUrls". Did you mean "WorkspaceMember"?
+PROBE leg=unknown-WorkspaceUrls plane=metadata side=ref bytes=485 errors=3 unknown_type=no detail=Variable "$x" cannot be non-input type "WorkspaceUrls".
+PROBE leg=unknown-WorkspaceUrls plane=metadata side=port bytes=324 errors=2 unknown_type=no detail=Cannot query field "definitelyNotARoot" on type "Query".
+PROBE leg=class-PersonFilterInput plane=graphql side=ref bytes=461 errors=3 unknown_type=yes detail=Unknown type "PersonFilterInput".
+PROBE leg=class-PersonFilterInput plane=graphql side=port bytes=324 errors=2 unknown_type=no detail=Cannot query field "definitelyNotARoot" on type "Query".
+PROBE leg=class-PersonFilterInput plane=metadata side=ref bytes=500 errors=3 unknown_type=yes detail=Unknown type "PersonFilterInput". Did you mean "EventLogFiltersInput"?
+PROBE leg=class-PersonFilterInput plane=metadata side=port bytes=500 errors=3 unknown_type=yes detail=Unknown type "PersonFilterInput". Did you mean "EventLogFiltersInput"?
+PROBE leg=class-PageInfo plane=graphql side=ref bytes=452 errors=3 unknown_type=yes detail=Unknown type "PageInfo".
+PROBE leg=class-PageInfo plane=graphql side=port bytes=324 errors=2 unknown_type=no detail=Cannot query field "definitelyNotARoot" on type "Query".
+PROBE leg=class-PageInfo plane=metadata side=ref bytes=480 errors=3 unknown_type=no detail=Variable "$x" cannot be non-input type "PageInfo".
+PROBE leg=class-PageInfo plane=metadata side=port bytes=324 errors=2 unknown_type=no detail=Cannot query field "definitelyNotARoot" on type "Query".
+PROBE leg=class-JSONObject plane=graphql side=ref bytes=454 errors=3 unknown_type=yes detail=Unknown type "JSONObject".
+PROBE leg=class-JSONObject plane=graphql side=port bytes=483 errors=3 unknown_type=yes detail=Unknown type "JSONObject". Did you mean "FileObject"?
+PROBE leg=class-JSONObject plane=metadata side=ref bytes=324 errors=2 unknown_type=no detail=Cannot query field "definitelyNotARoot" on type "Query".
+PROBE leg=class-JSONObject plane=metadata side=port bytes=479 errors=3 unknown_type=yes detail=Unknown type "JSONObject". Did you mean "Object"?
+PROBE leg=control-String plane=graphql side=ref bytes=324 errors=2 unknown_type=no detail=Cannot query field "definitelyNotARoot" on type "Query".
+PROBE leg=control-String plane=graphql side=port bytes=324 errors=2 unknown_type=no detail=Cannot query field "definitelyNotARoot" on type "Query".
+PROBE leg=control-String plane=metadata side=ref bytes=324 errors=2 unknown_type=no detail=Cannot query field "definitelyNotARoot" on type "Query".
+PROBE leg=control-String plane=metadata side=port bytes=324 errors=2 unknown_type=no detail=Cannot query field "definitelyNotARoot" on type "Query".
+PROBE leg=control-ID plane=graphql side=ref bytes=446 errors=3 unknown_type=yes detail=Unknown type "ID".
+PROBE leg=control-ID plane=graphql side=port bytes=324 errors=2 unknown_type=no detail=Cannot query field "definitelyNotARoot" on type "Query".
+PROBE leg=control-ID plane=metadata side=ref bytes=324 errors=2 unknown_type=no detail=Cannot query field "definitelyNotARoot" on type "Query".
+PROBE leg=control-ID plane=metadata side=port bytes=324 errors=2 unknown_type=no detail=Cannot query field "definitelyNotARoot" on type "Query".
+PROBE leg=control-String-on-served-root plane=graphql side=ref bytes=264 errors=1 unknown_type=no detail=Sub field "eq" not found for composite type: FULL_NAME. Available sub fields: fi
+PROBE leg=control-String-on-served-root plane=graphql side=port bytes=162 errors=1 unknown_type=no detail=Variable "$x" is never used in operation "Q".
+PROBE leg=control-String-on-served-root plane=metadata side=ref bytes=312 errors=2 unknown_type=no detail=Cannot query field "people" on type "Query".
+PROBE leg=control-String-on-served-root plane=metadata side=port bytes=312 errors=2 unknown_type=no detail=Cannot query field "people" on type "Query".
+PROBE_DONE 
