@@ -825,7 +825,7 @@
       "state": "CLOSED",
       "note": "object-level read-off with no rules: the port refuses the record list even though the same role carries canReadAllObjectRecords=true, so the RLS filter is applied and not short-circuited by the role flag",
       "reference": "unaskable without a permission write to twenty_ref (read-only)",
-      "port": "http=403 code=PERMISSION_DENIED while 4 rows are live in SQL",
+      "port": "http=403 code=PERMISSION_DENIED while 3 rows are live in SQL",
       "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
       "id": "PR-86"
     },
@@ -834,7 +834,7 @@
       "state": "CLOSED",
       "note": "row-level permission rules filter records at read time: `jobTitle IS <mark>` narrows the served set to exactly the matching rows",
       "reference": "unaskable without a permission write to twenty_ref (read-only)",
-      "port": "served=2 == marked=2 of live=4",
+      "port": "served=2 == marked=2 of live=3",
       "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
       "id": "PR-87"
     },
@@ -843,7 +843,7 @@
       "state": "CLOSED",
       "note": "a rule matching no row serves nothing, which is the control that makes the narrow leg decisive: the predicate VALUE reaches SQL rather than the rule's mere presence",
       "reference": "unaskable without a permission write to twenty_ref (read-only)",
-      "port": "served=0 of live=4 with value=PR-LEG-NO-SUCH-VALUE",
+      "port": "served=0 of live=3 with value=PR-LEG-NO-SUCH-VALUE",
       "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
       "id": "PR-88"
     },
@@ -852,7 +852,7 @@
       "state": "CLOSED",
       "note": "the leg undoes itself and proves it - this is what makes an enforcement leg safe to run inside a gate (v2 left the fixture without its Admin roleTarget)",
       "reference": "unaskable without a permission write to twenty_ref (read-only)",
-      "port": "2 live rows back to baseline 2, rule_rows=0, predicate_rows=0, denied_perm_rows=0, roleTarget=1->1",
+      "port": "1 live rows back to baseline 1, rule_rows=0, predicate_rows=0, denied_perm_rows=0, roleTarget=1->1",
       "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
       "id": "PR-89"
     },
@@ -870,7 +870,7 @@
       "state": "CLOSED",
       "note": "one canReadFieldValue=false row removes the field from the record list rather than denying the list: every sibling key and the row count survive, so the mask is applied per column at selection time",
       "reference": "unaskable without a permission write to twenty_ref (read-only)",
-      "port": "3 records served with jobTitle on 0 of them (baseline 2/2), keys/record 15 vs 16, label still on 3",
+      "port": "2 records served with jobTitle on 0 of them (baseline 1/1), keys/record 15 vs 16, label still on 2",
       "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
       "id": "PR-91"
     },
@@ -879,7 +879,7 @@
       "state": "CLOSED",
       "note": "asking for the hidden field by name is refused and the refusal NAMES the field: the port folds unreadable into the same 400 as unknown, so a caller cannot tell a masked field from a misspelled one - the shape the ledger has no row for until now",
       "reference": "unaskable without a permission write to twenty_ref (read-only)",
-      "port": "?fields=id,jobTitle,position -> http=400 \"'fields' parameter invalid. Unknown or unreadable fields on 'person': \" while ?fields=id,position -> 200 (3 rows); before the flip the hidden selection answered 200",
+      "port": "?fields=id,jobTitle,position -> http=400 \"'fields' parameter invalid. Unknown or unreadable fields on 'person': \" while ?fields=id,position -> 200 (2 rows); before the flip the hidden selection answered 200",
       "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
       "id": "PR-92"
     },
@@ -888,7 +888,7 @@
       "state": "CLOSED",
       "note": "canUpdateFieldValue=false is enforced per field on the write path, independently of the read flag: the hidden write is refused with the field named, a sibling write on the same record succeeds, and the read/write flags do not substitute for each other",
       "reference": "unaskable without a permission write to twenty_ref (read-only)",
-      "port": "PATCH jobTitle -> 403 PERMISSION_DENIED \"Entity performing the request does not have permission: no permission \", PATCH position on the same record -> 200; with read back ON and write OFF the field is served again (3/3) and PATCH still -> 403",
+      "port": "PATCH jobTitle -> 403 PERMISSION_DENIED \"Entity performing the request does not have permission: no permission \", PATCH position on the same record -> 200; with read back ON and write OFF the field is served again (2/2) and PATCH still -> 403",
       "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
       "id": "PR-93"
     },
@@ -897,7 +897,7 @@
       "state": "CLOSED",
       "note": "the object's label identifier field cannot be hidden from reads: the port turns a read-off on it into an update restriction (restrict.rs:67-71), measured as the label still served while the write to it is refused with the field named",
       "reference": "unaskable without a permission write to twenty_ref (read-only)",
-      "port": "read-off on the label field name: still served on 3/3 records, ?fields=id,name -> 200, PATCH name -> 403",
+      "port": "read-off on the label field name: still served on 2/2 records, ?fields=id,name -> 200, PATCH name -> 403",
       "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
       "id": "PR-94"
     },
@@ -906,7 +906,7 @@
       "state": "CLOSED",
       "note": "the field legs undo themselves: the mask is lifted through the mutation (the permission cache is version-keyed, so a bare row delete would leave the mask answering), the rows are removed, and the census proves the workspace is back to what it was",
       "reference": "unaskable without a permission write to twenty_ref (read-only)",
-      "port": "2 records back to the 2-row baseline with jobTitle on 2, fieldPermission rows for this role+object=0, roleTarget=1->1, swept at entry: 0 perm(s), 0 marker person(s)",
+      "port": "1 records back to the 1-row baseline with jobTitle on 1, fieldPermission rows for this role+object=0, roleTarget=1->1, swept at entry: 0 perm(s), 0 marker person(s)",
       "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
       "id": "PR-95"
     },
