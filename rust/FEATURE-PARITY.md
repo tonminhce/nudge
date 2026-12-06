@@ -7943,3 +7943,28 @@ The carrier map for all fifteen is at `rust/parity/auth-transport-2/carrier-root
 One caveat for whoever removes the next one: the differ keeps counting a route-extra row until the PORT
 stops answering the path, so the pin has to assert the reference's exact 404 frame rather than only that
 the route is absent - otherwise the row clears for the wrong reason.
+
+### The completion-audit baseline: 227 scored rows, 121 open (10:48Z)
+
+`python3 rust/tools/ledger-open-rows.py` lists the ledger's open rows per row rather than per tally, so a
+batch can be judged on the rows themselves. On the tree that carries the BM11 fold, the published
+ledger holds **227 scored rows** across 9 regions and **121 of them are open**:
+
+| family | tier | open | states |
+| --- | --- | --- | --- |
+| `KS-*` | hotkeys | 40 | OPEN 29, OPEN-DOC 10, OPEN-PORT 1 |
+| `PR-*` | row-level permission | 30 | OPEN 23, CEILING 4, OPEN-PLANE 3 |
+| `FO-*` | app behaviour | 14 | OPEN 14 |
+| `CC-*` | cross-cutting | 21 | OPEN 7, CEILING 6, OPEN-ORDER 4, OPEN-EVIDENCE 3, OPEN-DOM 1 |
+| `MO-*` | motion | 15 | OPEN 7, OPEN-TAG 5, CEILING 2, OPEN-COUNT 1 |
+| `CO-*` | coordinator | 1 | OPEN 1 |
+
+Eight ids appear in more than one region - `CC-11`, `CC-12`, `CC-13`, `CC-4`, `CC-6`, `CC-7`, `CC-8`,
+`CC-9` - because the front-ui lane's narrative lines inside the generated `ui-parity-diff` region reuse
+ids the census lane's machine-written rows already own. One id, one owner, one region.
+
+This is the number the objective's stopping condition is written against: stop when every row in the
+ledger is closed by measured evidence. The two api-surface planes are already at 100% on every column
+and the first port-only REST route is closed, so what remains is concentrated in the four tier
+families and the cross-cutting `CC-*` rows - and every one of those rows now has a file:line anchor and
+a capture behind it, which is what was missing before this batch.
