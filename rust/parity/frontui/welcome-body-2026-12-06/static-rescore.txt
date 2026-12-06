@@ -1,0 +1,34 @@
+# static re-score proof (no browser): the scorer replayed from the tracked halves, twice
+# generated 2026-12-06T14:32:38Z
+run=1 viewport=1440x900
+  BODY_TOTAL port=31 ref=36 delta=-5
+  CHAIN_TO_FORM port=BODY/DIV/DIV/DIV/DIV/FORM wrappers=4
+  CHAIN_TO_FORM ref =BODY/DIV/DIV/DIV/DIV/DIV/DIV/DIV/DIV/FORM wrappers=8
+  LANDMARKS port=14 ref=12 kinds=16 count_mismatch=6 geometry_diffs=0
+  ANON_DIV port=15 ref=23 delta=-8
+  ANON_DIV_INERT port=13 ref=19 painted port=2 ref=4
+  VERDICT landmark-shape-divergent anon_div_delta=-8 landmark_geometry_diffs=0 landmark_count_mismatch=6 body_delta=-5
+run=1 viewport=768x1024
+  BODY_TOTAL port=31 ref=36 delta=-5
+  CHAIN_TO_FORM port=BODY/DIV/DIV/DIV/DIV/FORM wrappers=4
+  CHAIN_TO_FORM ref =BODY/DIV/DIV/DIV/DIV/DIV/DIV/DIV/DIV/FORM wrappers=8
+  LANDMARKS port=14 ref=12 kinds=16 count_mismatch=6 geometry_diffs=9
+  ANON_DIV port=15 ref=23 delta=-8
+  ANON_DIV_INERT port=13 ref=19 painted port=2 ref=4
+  VERDICT landmark-shape-divergent anon_div_delta=-8 landmark_geometry_diffs=9 landmark_count_mismatch=6 body_delta=-5
+run=2 viewport=1440x900
+  BODY_TOTAL port=31 ref=36 delta=-5
+  CHAIN_TO_FORM port=BODY/DIV/DIV/DIV/DIV/FORM wrappers=4
+  CHAIN_TO_FORM ref =BODY/DIV/DIV/DIV/DIV/DIV/DIV/DIV/DIV/FORM wrappers=8
+  LANDMARKS port=14 ref=12 kinds=16 count_mismatch=6 geometry_diffs=0
+  ANON_DIV port=15 ref=23 delta=-8
+  ANON_DIV_INERT port=13 ref=19 painted port=2 ref=4
+  VERDICT landmark-shape-divergent anon_div_delta=-8 landmark_geometry_diffs=0 landmark_count_mismatch=6 body_delta=-5
+run=2 viewport=768x1024
+  BODY_TOTAL port=31 ref=36 delta=-5
+  CHAIN_TO_FORM port=BODY/DIV/DIV/DIV/DIV/FORM wrappers=4
+  CHAIN_TO_FORM ref =BODY/DIV/DIV/DIV/DIV/DIV/DIV/DIV/DIV/FORM wrappers=8
+  LANDMARKS port=14 ref=12 kinds=16 count_mismatch=6 geometry_diffs=9
+  ANON_DIV port=15 ref=23 delta=-8
+  ANON_DIV_INERT port=13 ref=19 painted port=2 ref=4
+  VERDICT landmark-shape-divergent anon_div_delta=-8 landmark_geometry_diffs=9 landmark_count_mismatch=6 body_delta=-5

@@ -1,0 +1,23 @@
+SIDES port=http://127.0.0.1:3076 ref=http://127.0.0.1:3001
+VIEWPORT port=1440x900 ref=1440x900
+MOUNT port curve=150:31 400:31 700:31 1200:31 2500:31 4000:31 firstBodyAboveShell=150 finalBody=31 form=True
+MOUNT ref curve=150:2 400:2 700:2 1200:9 2500:36 4000:36 firstBodyAboveShell=1200 finalBody=36 form=True
+LATE_MOUNT ref body<=2 at 150,400,700 ms, first node above the shell at 1200 ms, the settled count of 36 reached at 2500 ms: a reference sample taken before that point measures a partial page, so the port must not be blamed for the delta - and a fixed settle inside the window is a race, not a wait
+BODY_TOTAL port=31 ref=36 delta=-5
+BODY_HIST DIV -8 (24 ref vs 16 port) | A +0 (3 ref vs 3 port) | BUTTON +0 (1 ref vs 1 port) | FORM +0 (1 ref vs 1 port) | INPUT +0 (1 ref vs 1 port) | NOSCRIPT +0 (1 ref vs 1 port) | SPAN +1 (5 ref vs 6 port) | SCRIPT +2 (0 ref vs 2 port)
+CHAIN_TO_FORM port=BODY/DIV/DIV/DIV/DIV/FORM wrappers=4
+CHAIN_TO_FORM ref =BODY/DIV/DIV/DIV/DIV/DIV/DIV/DIV/DIV/FORM wrappers=8
+LANDMARK_GEOMETRY DIV text='welcome' port=575,404 291x24 ref=593,404 253x24
+BUNDLER_NODE SCRIPT text='' port=2 ref=0
+LANDMARK_GEOMETRY SPAN text='' port=735,322 13x16 ref=736,322 12x16
+LANDMARKS port=14 ref=12 kinds=12 real_missing=0 bundler_only=1 geometry_diffs=2
+ANON_DIV port=15 ref=23 delta=-8
+ANON_DIV_INERT port=13 ref=19 painted port=2 ref=4
+PAINTED_WRAPPER PORT BODY/DIV/DIV/DIV/DIV/A/DIV 696,284 48x48 bg=rgba(0, 0, 0, 0) image=set shadow=- border=0px
+PAINTED_WRAPPER PORT BODY/DIV/DIV/DIV/DIV/DIV 728,316 28x28 bg=color(display-p3 0.09 0.09 0.09) image=- shadow=- border=0px
+PAINTED_WRAPPER REF BODY/DIV/DIV 0,0 1440x900 bg=color(display-p3 0.106 0.106 0.106) image=- shadow=- border=0px
+PAINTED_WRAPPER REF BODY/DIV/DIV/DIV/DIV/DIV 0,0 1440x900 bg=color(display-p3 0.106 0.106 0.106) image=- shadow=- border=0px
+PAINTED_WRAPPER REF BODY/DIV/DIV/DIV/DIV/DIV/DIV/DIV/DIV/A/DIV 696,284 48x48 bg=rgba(0, 0, 0, 0) image=set shadow=- border=0px
+PAINTED_WRAPPER REF BODY/DIV/DIV/DIV/DIV/DIV/DIV/DIV/DIV/DIV 728,316 28x28 bg=color(display-p3 0.09 0.09 0.09) image=- shadow=- border=0px
+TAG_NOTE SCRIPT port=2 ref=0 -> bundler-injected in <body>, not a rendered component
+VERDICT landmark-shape-equal anon_div_delta=-8 landmark_geometry_diffs=2 landmark_count_mismatch=0 body_delta=-5

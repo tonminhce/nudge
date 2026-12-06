@@ -1,0 +1,32 @@
+SIDES port=http://127.0.0.1:3076 ref=http://127.0.0.1:3001
+VIEWPORT port=768x1024 ref=768x1024
+MOUNT port curve=150:31 400:31 700:31 1200:31 2500:31 4000:31 firstBodyAboveShell=150 finalBody=31 form=True
+MOUNT ref curve=150:2 400:2 700:2 1200:9 2500:36 4000:36 firstBodyAboveShell=1200 finalBody=36 form=True
+LATE_MOUNT ref body<=2 at 150,400,700 ms, first node above the shell at 1200 ms, the settled count of 36 reached at 2500 ms: a reference sample taken before that point measures a partial page, so the port must not be blamed for the delta - and a fixed settle inside the window is a race, not a wait
+BODY_TOTAL port=31 ref=36 delta=-5
+BODY_HIST DIV -8 (24 ref vs 16 port) | A +0 (3 ref vs 3 port) | BUTTON +0 (1 ref vs 1 port) | FORM +0 (1 ref vs 1 port) | INPUT +0 (1 ref vs 1 port) | NOSCRIPT +0 (1 ref vs 1 port) | SPAN +1 (5 ref vs 6 port) | SCRIPT +2 (0 ref vs 2 port)
+CHAIN_TO_FORM port=BODY/DIV/DIV/DIV/DIV/FORM wrappers=4
+CHAIN_TO_FORM ref =BODY/DIV/DIV/DIV/DIV/DIV/DIV/DIV/DIV/FORM wrappers=8
+LANDMARK_GEOMETRY A text='' port=351,373 52x52 ref=358,334 52x52
+LANDMARK_GEOMETRY A text='privacy policy' port=270,731 85x15 ref=277,692 85x15
+LANDMARK_GEOMETRY A text='terms of service' port=379,731 104x15 ref=387,692 104x15
+LANDMARK_GEOMETRY BODY text='' port=0,0 753x1103 ref=0,0 768x1024
+LANDMARK_GEOMETRY BUTTON text='' port=140,636 474x34 ref=147,597 474x34
+LANDMARK_GEOMETRY DIV text='welcome' port=220,502 313x26 ref=248,464 272x26
+LANDMARK_GEOMETRY FORM text='' port=140,589 474x82 ref=147,550 474x82
+LANDMARK_GEOMETRY INPUT text='' port=140,589 474x34 ref=147,550 474x34
+BUNDLER_NODE SCRIPT text='' port=2 ref=0
+LANDMARK_GEOMETRY SPAN text='' port=393,414 14x17 ref=401,375 13x17
+LANDMARK_GEOMETRY SPAN text='' port=364,731 7x15 ref=371,692 7x15
+LANDMARK_GEOMETRY SPAN text='continue' port=346,645 61x17 ref=353,606 61x17
+LANDMARKS port=14 ref=12 kinds=12 real_missing=0 bundler_only=1 geometry_diffs=11
+ANON_DIV port=15 ref=23 delta=-8
+ANON_DIV_INERT port=13 ref=19 painted port=2 ref=4
+PAINTED_WRAPPER PORT BODY/DIV/DIV/DIV/DIV/A/DIV 351,373 52x52 bg=rgba(0, 0, 0, 0) image=set shadow=- border=0px
+PAINTED_WRAPPER PORT BODY/DIV/DIV/DIV/DIV/DIV 385,408 30x30 bg=color(display-p3 0.09 0.09 0.09) image=- shadow=- border=0px
+PAINTED_WRAPPER REF BODY/DIV/DIV 0,0 768x1024 bg=color(display-p3 0.106 0.106 0.106) image=- shadow=- border=0px
+PAINTED_WRAPPER REF BODY/DIV/DIV/DIV/DIV/DIV 0,0 768x1024 bg=color(display-p3 0.106 0.106 0.106) image=- shadow=- border=0px
+PAINTED_WRAPPER REF BODY/DIV/DIV/DIV/DIV/DIV/DIV/DIV/DIV/A/DIV 358,334 52x52 bg=rgba(0, 0, 0, 0) image=set shadow=- border=0px
+PAINTED_WRAPPER REF BODY/DIV/DIV/DIV/DIV/DIV/DIV/DIV/DIV/DIV 393,369 30x30 bg=color(display-p3 0.09 0.09 0.09) image=- shadow=- border=0px
+TAG_NOTE SCRIPT port=2 ref=0 -> bundler-injected in <body>, not a rendered component
+VERDICT landmark-shape-equal anon_div_delta=-8 landmark_geometry_diffs=11 landmark_count_mismatch=0 body_delta=-5
