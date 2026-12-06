@@ -6920,12 +6920,12 @@ recorded in the batch AS verdict (`rust/parity/batch-as/gate-2026-12-04-round1/G
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-05-9307903d-seeded, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-05-c1705d0a-seeded, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **14** (14 API divergences, 0 data-derived), collapsed into **14 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-9307903d-seeded.json`.
+Rows: **14** (14 API divergences, 0 data-derived), collapsed into **14 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-05-c1705d0a-seeded.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -10611,6 +10611,19 @@ reference core plane never served `recordPermissions` either (116 core query roo
 matches the reference. The false claim sits in a pushed commit, so the retraction is a follow-up
 commit (`f440c63f`), not an edit.
 <!-- END GENERATED coordinator-rows -->
+
+<!-- BEGIN GENERATED census-ks-rows -->
+<!-- END GENERATED census-ks-rows -->
+
+<!-- BEGIN GENERATED census-mo-rows -->
+<!-- END GENERATED census-mo-rows -->
+
+<!-- BEGIN GENERATED census-pr-rows -->
+<!-- END GENERATED census-pr-rows -->
+
+<!-- BEGIN GENERATED census-fo-rows -->
+<!-- END GENERATED census-fo-rows -->
+
 
 The managed block is the batch U pre-merge snapshot (2026-12-03, artifact
 `rust/parity/backend/api-surface-diff-2026-12-03-batchU-seeded.json`), measured the way
