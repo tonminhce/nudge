@@ -8573,3 +8573,20 @@ That narrows the open question to two, and the leg must say which in its stamp:
 Measured on 2026-12-06 the second shape was the one observed (`rule_sql=0`). Whichever it is, the fix
 belongs to the permissions lane, and the publish stays refused until the live leg reads those three
 rows CLOSED — a green gate that cannot publish is the system working, not failing.
+
+### The cleanup pass: what was reclaimed and what was deliberately kept
+
+The coordinator ran the repo's own rule over the fleet: `rust/tools/reclaim-build-cache.sh` (folded
+branch + no process holding the directory + nothing written into it for 180 minutes) plus the
+worktrees of finished lanes. Reclaimed **63.5 GiB** — the largest single item was the auth
+transport lane's build cache at 61 GiB — and the volume went from ~92 GiB free to **149 GiB free**.
+Three finished worktrees were removed with their local branches: `auth-transport`
+(`feature/auth-transport-2`), `core-introspection` (`feature/core-introspection-2`) and `front-ui-2`
+(`feature/front-ui-2`); each was already an ancestor of `origin/main`, idle, and clean. The auth
+transport lane was told to recreate its worktree from the REMOTE branch, which still exists.
+
+Kept on purpose, with the reason: `coverage-census`, `dto-field-parity`, `field-renderers`,
+`front-ui`, `meta-converge`, `motion-parity`, `workflow-tier` and `permissions-parity` all have files
+written inside the last 180 minutes or a process holding them — live lanes, not rubbish. The
+`chat-surface-2` and `core-transport` worktrees are kept because their branches are NOT folded yet.
+`rust/target/debug/incremental` is the gate's and was left alone (a cargo process was alive).
