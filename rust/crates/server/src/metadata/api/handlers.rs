@@ -9793,6 +9793,7 @@ mod tests {
         let admin_role_id: Uuid = sqlx::query_scalar(
             "INSERT INTO core.\"role\" (label, \"workspaceId\", \"universalIdentifier\", \
              \"applicationId\", \"canUpdateAllSettings\") VALUES ('ADMIN', $1, $2, $3, true) \
+             ON CONFLICT (label, \"workspaceId\") DO UPDATE SET \"canUpdateAllSettings\" = true \
              RETURNING id",
         )
         .bind(workspace_id)
@@ -9803,7 +9804,9 @@ mod tests {
         .expect("granting the settings role");
         sqlx::query(
             "INSERT INTO core.\"roleTarget\" (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \
-             \"universalIdentifier\", \"applicationId\") VALUES ($1, $2, $3, $4, $5)",
+             \"universalIdentifier\", \"applicationId\") VALUES ($1, $2, $3, $4, $5) \
+             ON CONFLICT (\"workspaceId\", \"userWorkspaceId\") WHERE \"isSystemSideEffect\" = false \
+             DO UPDATE SET \"roleId\" = EXCLUDED.\"roleId\"",
         )
         .bind(workspace_id)
         .bind(admin_role_id)
