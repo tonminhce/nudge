@@ -1,7 +1,7 @@
 {
- "capturedAt": "2026-12-06T14:19:47Z",
+ "capturedAt": "2026-12-06T15:43:10Z",
  "entryCount": 480,
- "origin": "http://127.0.0.1:3146/metadata",
+ "origin": "http://127.0.0.1:3097/metadata",
  "plane": "/metadata",
  "queryShape": "one single-root `__type(name:)` per type: fields(includeDeprecated: true){name} + inputFields{name}; names only, no type chains",
  "rootFieldCounts": {
@@ -6112,5 +6112,5 @@
   }
  },
  "walkSet": "the 480 shared type names of backend/cc-field-shapes-{ref,port}.json",
- "writtenAt": "2026-12-06T14:19:49Z"
+ "writtenAt": "2026-12-06T15:43:12Z"
 }
