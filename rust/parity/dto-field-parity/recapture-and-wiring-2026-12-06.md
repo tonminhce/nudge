@@ -357,3 +357,72 @@ version - the misread needs the parenthesised group at tuple depth.
 `MUTATION_TYPE_STATUS=200 fields_returned=0` with `pool timed out while waiting for an open connection`,
 so the VM had not come back when this lane pushed. The rows stay as filed: DT-4 and DT-21 OPEN with their
 served legs owed, and nothing in either row claims a two-sided number that was not captured.
+
+## 11. The served legs landed — and two environment findings that explain why the first re-run could not (13:17:15Z)
+
+The VM came back without any disk cleanup. `df -k /System/Volumes/Data` read `avail_gib=2` at 12:56:13Z,
+which is why section 10's disk suspicion looked plausible; by 13:12:07Z it read `avail_gib=31` at 93%
+after something outside this lane reclaimed ~29 GiB, so no `/tmp/nudge-target-*` cache was deleted. The
+daemon was the fault: `quit app "Docker"` (rc 0) then `open -a Docker` answered
+`DAEMON_UP ver=29.7.2 after=2` at 13:14:10Z, and `docker start infra-db-1 infra-redis-1 twenty-ref`
+returned rc=0 for all three, giving `port_5432_listeners=1`, `port_6379_listeners=1`,
+`port_3001_listeners=1`. The first `psql` probe read `FATAL: the database system is starting up`, which
+is a startup race, not a refusal. Log: `/tmp/dt-docker-restart.log`.
+
+**Finding one, mine:** a `cargo` command run from the worktree root dies in under a second with
+`error: could not find Cargo.toml` and `BUILD_RC=101`. The workspace lives in `rust/`, and the rc looks
+like a compile failure. It was: the chained script built before its own `cd`, so the boot used the
+17:45 binary and measured nothing new.
+
+**Finding two, the fleet's:** the port token mint failed with
+`no encryption key matches the envelope key id`. A batch had re-seeded `nudge_ui_parity` with a different
+signing secret, so this lane's `/tmp/nudge-server-ui-parity.env` (dated Dec 4 20:41) no longer decrypts
+the DB's `core.signingKey`. `rust/tools/measure-batch-ledger.sh:350` already handles this through
+`nudge_app_secret_env`, which scans the `/tmp` env files for the one whose `APP_SECRET` fingerprint
+matches the key id the database carries; it names `/tmp/acs-lane.env`. Booting with that secret plus the
+URLs derived from `pg-shared.sh` (`nudge_pg_url nudge_ui_parity`, `nudge_redis_url_live`) made
+`{ __typename }` answer and the mint return a 693-byte token. A lane env file is not a durable
+credential - a re-seed invalidates it, and the fingerprint probe is the way back.
+
+The clean chain, `/tmp/dt-recap2.log`:
+
+```
+BUILD_RC=0                (cargo build -j 1 --bin nudge-server, from rust/)
+LISTENING after=2         (:3102, SECRET_ENV=/tmp/acs-lane.env)
+PORT_TOKEN_RC=0           (693 bytes)
+REF_TOKEN_RC=0            (token_len 668, workspaces 1)
+REMEASURE_RC=0
+```
+
+and `/tmp/dt-recap2-stdout.log`:
+
+```
+ALIVE ref=True(299) port=True(299)
+DT21_EQUAL=8/8
+DT4_BOTH_REJECT=6/6 DT4_MESSAGE_AGREE=6/6
+PIN_LEGS_BOTH_AGREE=6/6
+WROTE=rust/parity/dto-field-parity/dt4-dt21-live-2026-12-06-recap.json
+```
+
+Artifact measured 13:17:15Z against tip `19501e25`, `portOrigin=http://127.0.0.1:3102`, reference
+299 mutation fields and port 299 mutation fields. Every DT-4 leg rejects the same invented subfield with
+the same bytes on both planes - `Cannot query field "zzzBogusDt4" on type "Role".` for `getRoles` and
+`getRole`, `"Webhook"` for `webhooks`, `"ValidationRule"`, `"NavigationMenuItem"`, `"FieldConnection"`
+for the rest - and the six pin legs (the `edges` selection, the bare `edges`, a bogus `pageInfo`, a bogus
+connection field, the `signIn` subfield naming `AvailableWorkspacesAndAccessTokens`, and the
+`deleteWebhook` escape) agree on both sides. DT-21's eight roots publish the reference's own expression:
+`deleteOneRole -> String!`, and `Boolean!` for `deleteView`, `deleteViewFilterGroup`, `deleteViewSort`,
+`destroyView`, `destroyViewFilterGroup`, `destroyViewSort`, `updateWorkspaceMemberSettings`.
+
+**The flip section 10 held back has now been run**, because by then the branch was pushed and
+`selection.rs` carried no uncommitted work. `("destroyViewSort", "Boolean!")` at `:5569` was widened to
+`"Boolean2!"` - same table length, so no sibling fixed-size assertion is disturbed - and
+`scalar_roots_render_the_reference_scalar_type_the_way_the_reference_names_it` went
+`FLIP_RC=101` with a real verdict line (`test result: FAILED. 0 passed; 1 failed; 2778 filtered out`),
+then `git checkout --` restored `UNFLIP_RC=0` (`1 passed`). Logs: `/tmp/dt-flip-scalar.log`,
+`/tmp/dt-unflip-scalar.log`. The pin's sensitivity is measured, not argued.
+
+Both rows are therefore CLOSED on the re-measure rather than on the fix, which is what the delegation
+asked for. The lane is still open on the instrument rows: DT-10, DT-13, DT-14, DT-15, DT-17, DT-18,
+DT-23, with DT-5 the named ceiling. Counted form: `ROWS=24 OPEN=7 CLOSED=16 CEILING=1`, and passed as
+its own argument the instruments read `scored_rows=24 open_rows=8` with `violations=0`.
