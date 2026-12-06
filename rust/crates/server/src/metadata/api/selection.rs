@@ -10282,30 +10282,30 @@ const INPUT_TYPES: &[InputEntry] = &[
     (
         "CreateNavigationMenuItemInput",
         &[
-            ("agentChatChannelId", "UUID", false, ""),
-            ("agentId", "UUID", false, ""),
-            ("builtInSectionKey", "String", false, ""),
-            ("color", "String", false, ""),
-            ("folderId", "UUID", false, ""),
-            ("icon", "String", false, ""),
             ("id", "UUID", false, ""),
-            ("link", "String", false, ""),
-            ("name", "String", false, ""),
-            ("nativePageKey", "String", false, ""),
-            ("pageLayoutId", "UUID", false, ""),
-            ("parentId", "UUID", false, ""),
-            ("position", "Float", false, ""),
-            ("targetObjectMetadataId", "UUID", false, ""),
+            ("userWorkspaceId", "UUID", false, ""),
             ("targetRecordId", "UUID", false, ""),
+            ("targetObjectMetadataId", "UUID", false, ""),
+            ("viewId", "UUID", false, ""),
             (
                 "type",
                 "NavigationMenuItemType!",
                 true,
                 "E:NavigationMenuItemType",
             ),
-            ("userWorkspaceId", "UUID", false, ""),
-            ("viewId", "UUID", false, ""),
+            ("name", "String", false, ""),
+            ("link", "String", false, ""),
+            ("nativePageKey", "String", false, ""),
+            ("builtInSectionKey", "String", false, ""),
+            ("icon", "String", false, ""),
+            ("color", "String", false, ""),
+            ("parentId", "UUID", false, ""),
+            ("folderId", "UUID", false, ""),
+            ("pageLayoutId", "UUID", false, ""),
+            ("agentChatChannelId", "UUID", false, ""),
             ("workflowId", "UUID", false, ""),
+            ("agentId", "UUID", false, ""),
+            ("position", "Float", false, ""),
         ],
     ),
     (
@@ -10503,16 +10503,16 @@ const INPUT_TYPES: &[InputEntry] = &[
     (
         "EnqueueJobsInput",
         &[
-            ("delayMs", "Int", false, ""),
+            ("logicFunctionUniversalIdentifier", "String!", true, ""),
+            ("payloads", "[JSON!]", false, ""),
             (
                 "jobs",
                 "[EnqueueJobItemInput!]",
                 false,
                 "I:EnqueueJobItemInput",
             ),
-            ("logicFunctionUniversalIdentifier", "String!", true, ""),
-            ("payloads", "[JSON!]", false, ""),
             ("retryLimit", "Int", false, ""),
+            ("delayMs", "Int", false, ""),
         ],
     ),
     (
@@ -10662,13 +10662,13 @@ const INPUT_TYPES: &[InputEntry] = &[
         "ListAppConnectionsInput",
         &[
             ("providerName", "String", false, ""),
+            ("userWorkspaceId", "String", false, ""),
             (
                 "scope",
                 "ConnectedAccountScope",
                 false,
                 "E:ConnectedAccountScope",
             ),
-            ("userWorkspaceId", "String", false, ""),
             ("visibility", "String", false, ""),
         ],
     ),
@@ -10820,23 +10820,23 @@ const INPUT_TYPES: &[InputEntry] = &[
     (
         "RunAgentInput",
         &[
-            ("additionalInstructions", "String", false, ""),
             ("agentUniversalIdentifier", "String!", true, ""),
-            (
-                "input",
-                "[RunAgentMessageInput!]",
-                false,
-                "I:RunAgentMessageInput",
-            ),
+            ("prompt", "String", false, ""),
+            ("runAsWorkspaceMemberId", "UUID", false, ""),
             (
                 "messages",
                 "[RunAgentMessageInput!]",
                 false,
                 "I:RunAgentMessageInput",
             ),
-            ("prompt", "String", false, ""),
+            (
+                "input",
+                "[RunAgentMessageInput!]",
+                false,
+                "I:RunAgentMessageInput",
+            ),
+            ("additionalInstructions", "String", false, ""),
             ("responseFormat", "JSON", false, ""),
-            ("runAsWorkspaceMemberId", "UUID", false, ""),
             (
                 "thread",
                 "RunAgentThreadInput",
@@ -11406,15 +11406,15 @@ const INPUT_TYPES: &[InputEntry] = &[
     (
         "UpdateNavigationMenuItemInput",
         &[
-            ("color", "String", false, ""),
-            ("folderId", "UUID", false, ""),
-            ("icon", "String", false, ""),
-            ("isActive", "Boolean", false, ""),
-            ("link", "String", false, ""),
-            ("name", "String", false, ""),
-            ("pageLayoutId", "UUID", false, ""),
             ("parentId", "UUID", false, ""),
+            ("folderId", "UUID", false, ""),
             ("position", "Float", false, ""),
+            ("name", "String", false, ""),
+            ("link", "String", false, ""),
+            ("icon", "String", false, ""),
+            ("color", "String", false, ""),
+            ("pageLayoutId", "UUID", false, ""),
+            ("isActive", "Boolean", false, ""),
         ],
     ),
     (
@@ -11522,10 +11522,10 @@ const INPUT_TYPES: &[InputEntry] = &[
     (
         "UpdateViewFieldGroupInputUpdates",
         &[
-            ("deletedAt", "String", false, ""),
-            ("isVisible", "Boolean", false, ""),
             ("name", "String", false, ""),
             ("position", "Float", false, ""),
+            ("isVisible", "Boolean", false, ""),
+            ("deletedAt", "String", false, ""),
         ],
     ),
     (
@@ -17165,10 +17165,12 @@ mod tests {
     /// two-sided capture the ledger scores
     /// (rust/parity/coverage-census-2026-12-05/field-order/emit-field-order-rows.py), and the
     /// instrument reads a live server, so nothing but this pin keeps the authored lists in
-    /// declaration order between measurements. Only name-set comparable types are checked - a set
-    /// divergence is a different tier's row. Measured on this tree: 184 object + 98 input
-    /// comparable lists from the halves, all in the reference's order, 240 of them non-alphabetical,
-    /// so reverting any reordered list to the old alphabetical default turns this red.
+    /// declaration order between measurements. Only name-set comparable lists are checked - a set
+    /// divergence belongs to another row - and for `INPUT_TYPES` the comparable form is the
+    /// non-deprecated projection, because the walk never asks for the omitted arguments. The three
+    /// counters below are the coverage claim: they fail the leg if the captures stop deciding the
+    /// tables, and `order_witnesses` is how many of the compared lists actually carry an order
+    /// obligation rather than agreeing with the alphabetical default.
     #[test]
     fn the_metadata_registry_publishes_field_lists_in_the_reference_declaration_order() {
         let capture: Value = serde_json::from_str(include_str!(
@@ -17207,6 +17209,14 @@ mod tests {
             })
         }
 
+        let same_set = |a: &[&str], b: &[&str]| {
+            let mut x = a.to_vec();
+            let mut y = b.to_vec();
+            x.sort_unstable();
+            y.sort_unstable();
+            x == y
+        };
+
         let mut object_comparable = 0usize;
         let mut input_comparable = 0usize;
         let mut order_witnesses = 0usize;
@@ -17240,12 +17250,21 @@ mod tests {
                 continue;
             };
             let wanted = member_names(entry, "inputFields");
-            let served: Vec<&str> = specs.iter().map(|(field, _, _, _)| *field).collect();
-            let mut sorted_wanted = wanted.clone();
-            sorted_wanted.sort_unstable();
-            let mut sorted_served = served.clone();
-            sorted_served.sort_unstable();
-            if wanted.is_empty() || sorted_wanted != sorted_served {
+            let full: Vec<&str> = specs.iter().map(|(field, _, _, _)| *field).collect();
+            // The tracked walk asks `inputFields { name }`, which omits deprecated arguments, while the
+            // authored array keeps them so the plane can still serve them on request. An input type with
+            // a deprecated argument is therefore never set-equal with its own capture, and a raw compare
+            // skips it - six were skipped that way and stayed alphabetical. Compare the projection the
+            // capture actually measured whenever only that matches.
+            let served = if same_set(&full, &wanted) {
+                full.clone()
+            } else {
+                full.iter()
+                    .copied()
+                    .filter(|field| input_field_deprecation(*name, field).is_none())
+                    .collect()
+            };
+            if wanted.is_empty() || !same_set(&served, &wanted) {
                 continue;
             }
             input_comparable += 1;
@@ -17284,12 +17303,48 @@ mod tests {
             );
         }
 
+        // The projection compare above cannot decide where a DEPRECATED argument sits, so the six types it
+        // exists for are also checked against the reference's full declaration order - captured live with
+        // `inputFields(includeDeprecated: true)`, which is the shape the FO walk never asks for.
+        let input_capture: Value = serde_json::from_str(include_str!(
+            "../../../../../parity/meta-converge-2/field-order-2026-12-06/ref-input-full.json"
+        ))
+        .expect("the reference deprecated-inclusive input capture parses");
+        let input_types = input_capture["types"]
+            .as_object()
+            .expect("capture has a types map");
+        let mut full_input_compared = 0usize;
+        for (name, entry) in input_types {
+            let wanted = member_names(entry, "order");
+            let (_, specs) = INPUT_TYPES
+                .iter()
+                .find(|(tabled, _)| *tabled == name.as_str())
+                .unwrap_or_else(|| panic!("{name} is tabled in INPUT_TYPES"));
+            let full: Vec<&str> = specs.iter().map(|(field, _, _, _)| *field).collect();
+            assert!(
+                !wanted.is_empty() && same_set(&full, &wanted),
+                "{name}: the capture must decide this array, got authored={full:?} reference={wanted:?}"
+            );
+            assert_eq!(
+                full, wanted,
+                "{name} must publish the reference's full argument order, deprecated included"
+            );
+            full_input_compared += 1;
+        }
+        assert_eq!(
+            full_input_compared, 6,
+            "the six deprecated-carrying inputs must all be compared"
+        );
+
+        // Floors sit below the current reading (objects=257 inputs=223 witnesses=335) by enough slack that a
+        // wider capture set cannot trip them, but high enough that a leg which silently stops comparing —
+        // a universe that stops resolving, a filter that skips every entry — goes red instead of green.
         assert!(
-            object_comparable >= 150 && input_comparable >= 80,
+            object_comparable >= 245 && input_comparable >= 210,
             "the leg must actually compare the tables: got objects={object_comparable} inputs={input_comparable}"
         );
         assert!(
-            order_witnesses >= 200,
+            order_witnesses >= 320,
             "the compared lists must carry a real order obligation: got {order_witnesses} non-alphabetical lists"
         );
     }
@@ -18116,14 +18171,17 @@ mod tests {
         let answer = introspection_type_answer(asked.argument("name"), &asked.selection);
         assert_eq!(
             deprecated_members(&answer, "inputFields"),
+            // Declaration order, not alphabetical: the reference declares `prompt` before `messages` in
+            // `RunAgentInput`, and the registry array now preserves that, so the deprecated pair surfaces
+            // prompt-first. Pinning the pair order is what makes an accidental re-sort visible here.
             vec![
-                format!(
-                    "messages={}",
-                    input_field_deprecation("RunAgentInput", "messages").unwrap_or_default()
-                ),
                 format!(
                     "prompt={}",
                     input_field_deprecation("RunAgentInput", "prompt").unwrap_or_default()
+                ),
+                format!(
+                    "messages={}",
+                    input_field_deprecation("RunAgentInput", "messages").unwrap_or_default()
                 ),
             ]
         );
