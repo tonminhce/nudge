@@ -96,3 +96,23 @@ Evidence: `rule-predicates-shape.md`, `probe-rule-write-surface.sh`, `probe-pred
   `operand_in_object=$(... | grep -c ...)` assignment immediately above the `say` line returns 1 on a zero
   count, so `$?` at `say` time is grep's, not cargo's. The fix is to capture `build_rc=$?` right after the
   subshell; deliberately NOT edited while that process is mid-run (bash reads scripts as it executes).
+
+## 2026-12-06 23:1x local - the enforcement leg's cause, the stamps, the marker pair
+
+- PR-86/87/88 read OPEN because the leg's own `upsertObjectPermissions` document selected `id`, which the
+  reference does not declare (`ref-object-permission-type.txt`, 9 fields) and the port does not declare
+  (`selection.rs:3778-3784` + `:3177-3186`). The write never landed, `canReadObjectRecords` stayed true, and
+  `rls.rs:368` returned no filter - every record census described an unrestricted workspace. Fixed the document
+  and made `setup_landed` require all five persisted counts, so a leg that cannot ask emits CEILING.
+- New stamps `PR_RLS_PERSISTED` / `PR_RLS_EXCLUDED` / `PR_RLS_CAUSE`, proved across three scenarios with a
+  deterministic fake of the SQL/HTTP surface (`dt-rls-stamp-test.py` -> `rls-stamp-test-out.txt`,
+  `DISTINCT_CAUSES=3`).
+- `ledger-rows.md` wraps its 120 rows in `GENERATED permissions-rows` (:31/:154) around `census-pr-rows`
+  (:32/:153) with the table header outside; `measure-batch-ledger.sh`'s `write_region` now takes the family's
+  ledger as a fourth argument and the PR call site passes `$PR_LEG_LEDGER_PATH`, which is what BM120-BM124's
+  `PR_BLOCK_UNMARKED=1 pairs=0/0 rows_not_written=114` was actually missing. Branch proof in
+  `wr-branch-test.log`.
+- No product edit yet: the enforcement path was never exercised. If the live re-measure says
+  `runtime_admits_what_the_rule_excludes`, the fail-closed sites are `rls.rs:364-365`/`:164` (missing object
+  permission row admits when `deny_missing` is false) and the absent `operand_supported` guard in
+  `compile_predicate` (`rls.rs:545+`, compare `:1028-1030`).

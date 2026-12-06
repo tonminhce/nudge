@@ -1,0 +1,81 @@
+15:34:07 RR_START pid=92808 port=3114 tip=7633767c tree_clean=1
+15:34:07 PLANE docker_info_rc=0 pg=0 ref3001=200
+   Compiling serde v1.0.229
+   Compiling smallvec v1.16.6
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling zerovec v0.11.9
+   Compiling parking_lot_core v0.9.12
+   Compiling parking_lot v0.12.5
+   Compiling tokio v1.54.1
+   Compiling tinystr v0.8.5
+   Compiling icu_locale_core v2.4.0
+   Compiling potential_utf v0.1.6
+   Compiling zerotrie v0.2.5
+   Compiling icu_provider v2.4.0
+   Compiling futures-util v0.3.34
+   Compiling icu_collections v2.4.0
+   Compiling tracing v0.1.44
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling url v2.5.9
+   Compiling either v1.19.0
+   Compiling chrono v0.4.45
+   Compiling hyper v1.13.0
+   Compiling tokio-stream v0.1.19
+   Compiling futures-intrusive v0.5.0
+   Compiling hyper-util v0.1.21
+   Compiling sqlx-core v0.9.1
+   Compiling tower v0.5.3
+   Compiling futures-executor v0.3.34
+   Compiling tokio-util v0.7.20
+   Compiling sqlx-postgres v0.9.1
+   Compiling combine v4.6.9
+   Compiling futures v0.3.34
+   Compiling serde_urlencoded v0.7.1
+   Compiling itertools v0.13.0
+   Compiling tokio-rustls v0.26.6
+   Compiling axum-core v0.5.6
+   Compiling redis v0.27.6
+   Compiling hyper-rustls v0.27.10
+   Compiling sqlx v0.9.1
+   Compiling icu_locale_fallback v2.4.0
+   Compiling tower-http v0.6.11
+   Compiling axum v0.8.9
+   Compiling tracing-subscriber v0.3.23
+   Compiling async-stream v0.3.6
+   Compiling reqwest v0.12.28
+   Compiling icu_collator v2.4.0
+   Compiling chrono-tz v0.10.4
+   Compiling nudge-core v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/permissions-parity/rust/crates/core)
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/permissions-parity/rust/crates/server)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 15s
+15:35:23 BUILD_RC=1 bin_mtime=22:35:23 operand_in_object=0 operand_in_scalar=1
+15:36:53 HEARTBEAT polls=4 marker=present gate=2 harness=2
+15:38:53 HEARTBEAT polls=8 marker=present gate=2 harness=2
+15:40:53 HEARTBEAT polls=12 marker=present gate=2 harness=2
+15:42:23 CLEAR polls=14 - booting the lane port
+CORE_TABLES=85 REDIS=redis://127.0.0.1:6379 PORT=3114
+PORT_PID=1145 PORT_READY=1
+PORT_TOKEN=1 REF_TOKEN=1 CREDS=/tmp/nudge-ledger-creds.json
+REF_PROBE_OBJECTS=38 PORT_PROBE_OBJECTS=38
+REF_PROBE_OK=1
+15:42:26 BOOT_RC=0 listener=1145
+15:42:28 EMIT_RC=1 PR_TALLY rows=120 CLOSED=109 OPEN=8 OPEN-PLANE=0 CEILING=2 leg_files=8 live=1
+15:42:28 STAMP PR_LIVE_TOKEN initial=alive minted=no reused=299/162
+15:42:28 STAMP PR_LIVE origin=http://127.0.0.1:3114 answered=yes mutation_fields=299 query_fields=162 reason=ok
+15:42:28 STAMP PR_RLS legs=5 live=1/3 marked=2/2 denied=200(-) control=3 narrow=3/3 restore=1/1 rule_sql=1 pred_sql=1 swept_persons=0 swept_perm=0 swept_rules=0 target=1->1 echo=None perm_write=http=200 rows=0 err=Cannot query field "i
+15:42:28 STAMP PR_FIELD legs=5 base=1/1 mask=2/0 ask=400('fields' parameter invalid. Unknown or unreada) clean=200 write=403(PERMISSION_DENIED) sibling=200 read_on=2/2 write_after_read_on=403 label=2/2 label_ask=200 label_write=403 res
+15:42:28 STAMP PR_PRECONDITION_ROWS=2
+ROW PR-86 OPEN | REGRESSION: the port served records that its own object permission says are unreadable - the read-off no longer reaches 
+ROW PR-87 OPEN | REGRESSION: the marked rows and the served rows no longer agree, so the rule is not being compiled into the record query
+ROW PR-88 OPEN | REGRESSION: an unmatched row-level predicate no longer filters, so the engine is treating the rule as allow-all
+ROW PR-89 CLOSED | the leg undoes itself and proves it - this is what makes an enforcement leg safe to run inside a gate (v2 left the fixtu
+ROW PR-90 CLOSED | the port refuses `rules{ predicates }` with the reference's own validation message, so the rule payload is schema-valida
+ROW PR-122 CLOSED | both permission writes land: the object read-off row and the row-level rule row exist in SQL after their mutations, whic
+ROWS_TOTAL=120
+15:42:28 GRAMMAR_RC=0 LEDGER_GRAMMAR|file=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/permissions-parity/rust/parity/permissions/ledger-rows.md|regions=1|nested=0|stray_end=0|dup_begin=0|inside_rows=120|bad_state=0|bad_cells=0|dups=0[]
+15:42:28 PORT_STOPPED=1145
+15:42:28 RR_DONE

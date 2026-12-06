@@ -14,9 +14,22 @@ This region supersedes the `census-pr-rows` block in
 region, so a fold that splices both publishes every `PR-*` twice and the tally counts them in both
 directions.
 
+The column order is `id`, `state`, `divergence`, `reference`, `port`, `anchor`. The table header stays OUTSIDE
+the marker pairs below on purpose: `rust/tools/measure-batch-ledger.sh`'s `write_region` replaces that region
+with exactly the row lines it is handed, so a header inside the pair is erased by the first batch write
+(measured on copies: `PR_BLOCK_WRITTEN=1 rows_before=122 rows_now=120`, and with the header moved out the same
+run reads `PR_BLOCK_UNCHANGED=1 rows=120`).
+
+Two pairs wrap the same 120 rows, and each belongs to a different instrument. The outer
+`GENERATED permissions-rows` pair is the name the published ledger uses (`rust/tools/batch/supervisor-v11.sh:37`
+maps that region to this file); the inner `census-pr-rows` pair is what the batch's own writer targets
+(`rust/tools/measure-batch-ledger.sh:131-132` builds `census-<slug>-rows`, and on BM120-BM124 it looked for the
+pair in the CENSUS ledger, which is why the publish said `PR_BLOCK_UNMARKED=1 pairs=0/0 rows_not_written=114`).
+Both splicers strip an inner `GENERATED` pair before inserting, and a nested pair is legal input to the grammar
+instrument (`check-ledger-grammar.py:65`), so the outer pair costs nothing and makes the region self-describing.
+
+<!-- BEGIN GENERATED permissions-rows -->
 <!-- BEGIN census-pr-rows -->
-| id | state | divergence | reference | port | anchor |
-| --- | --- | --- | --- | --- | --- |
 | PR-2 | CLOSED | leg=at-limit-100: the port's METADATA plane reproduces the reference frame (200, rows=100, codes=none, same quoted wording) | {'status': '200', 'rows': 100, 'codes': [], 'errors': 0, 'words': None, 'pkeys': ['canDelete', 'canRead', 'canSoftDelete', 'canUpdate']} | {'status': '200', 'rows': 100, 'codes': [], 'errors': 0, 'words': None, 'pkeys': ['canDelete', 'canRead', 'canSoftDelete', 'canUpdate']} | rust/parity/permissions/2026-12-06/legs-record-permissions-contract.txt:14 |
 | PR-3 | CLOSED | leg=at-limit-100: the port's CORE plane reproduces the reference frame (200, rows=None, codes=['GRAPHQL_VALIDATION_FAILED'], same quoted wording) | {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None} | {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None} | rust/parity/permissions/2026-12-06/legs-record-permissions-contract.txt:21 |
 | PR-4 | CLOSED | leg=duplicate-target: the port's METADATA plane reproduces the reference frame (200, rows=1, codes=none, same quoted wording) | {'status': '200', 'rows': 1, 'codes': [], 'errors': 0, 'words': None, 'pkeys': ['canDelete', 'canRead', 'canSoftDelete', 'canUpdate']} | {'status': '200', 'rows': 1, 'codes': [], 'errors': 0, 'words': None, 'pkeys': ['canDelete', 'canRead', 'canSoftDelete', 'canUpdate']} | rust/parity/permissions/2026-12-06/legs-record-permissions-contract.txt:9 |
@@ -138,3 +151,4 @@ directions.
 | PR-121 | OPEN | 4 of 24 metadata-plane names disagree on accept-vs-unknown: BigInt(ref=ACCEPT/port=UNKNOWN), ConnectionCursor(ref=ACCEPT/port=UNKNOWN), JSONObject(ref=ACCEPT/port=UNKNOWN), Upload(ref=ACCEPT/port=UNKNOWN). This is not the core fix - the metadata plane resolves names through the metadata schema, whose type set differs from the reference's (730 types vs 618 types here), so the gap belongs to the metadata name universe, not to CORE_VARIABLE_TYPE_NAMES | metadata plane 730 types; 24 names classified | metadata plane 618 types; 4 of them answered differently | rust/parity/permissions/2026-12-06/legs-universe.txt; rust/crates/server/src/metadata/api/selection.rs |
 | PR-122 | CLOSED | both permission writes land: the object read-off row and the row-level rule row exist in SQL after their mutations, which is what makes the four enforcement assertions above decidable rather than vacuous | unaskable - the reference is read-only, so only the port's write behaviour is observed | rule_rows_in_sql=1 predicate_rows=1 object_permission_rows_written=1 · both writes answered rows | rust/crates/server/src/metadata/api/roles.rs:1343 (upsert_row_level_permission_rules) |
 <!-- END census-pr-rows -->
+<!-- END GENERATED permissions-rows -->
