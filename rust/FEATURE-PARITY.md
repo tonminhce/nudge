@@ -8508,3 +8508,22 @@ Two readings of the publish's own output, so neither is mistaken for a defect la
   until the FR spec lands, the FR rows are honest MEASUREMENTS but not yet emitted by the batch's own
   instrument — the difference between "measured and pasted" and "measured and emitted", and the ledger
   says which.
+
+### Two corrections the permissions lane forced, recorded so they are not re-litigated
+
+(1) THE GATE GUARD MUST KEY ON THE GATE'S OWN FOOTPRINT, not on "is any cargo running". The lane
+shipped a guard that refuses while the `test-workspace.sh` wrapper is alive, while a live
+`gate-batch.sh` exists, or while any process runs out of the main tree's
+`rust/target/debug/deps/nudge_server-*` — and it exits 9 on an ORPHANED test binary even when the
+wrapper is already gone (`GATE_WRAPPER=none CANONICAL_TEST_BINARY=39874` ⇒ still refuses). That is
+the right predicate for two reasons: a sibling lane's build must not block the batch (a rule that can
+never open starves the whole fleet), and a wrapper that died while its test binary keeps writing the
+gate's log is exactly the case a `test-workspace.sh`-only check misses. The coordinator's earlier
+"do not start while `pgrep -x cargo` is nonzero" was wrong for that reason and is withdrawn.
+
+(2) THE MEMORY FIGURE IS DISK, NOT RAM. `vm_stat` on this 16 GiB box reports **4.16 GiB usable**
+((free 4034 + inactive 252867 + speculative 16248) x 16384) with 5.4 GiB of swap already in use.
+A sibling poller printing `avail_gib=33` was reading `df`, not memory — and a cold lane build that
+decides on a 33 GiB figure is deciding on disk space. `df -k /Users/<you>` for disk, and
+`(free + inactive + speculative) x 16384` for usable RAM; the `vm_stat` counters end with a PERIOD,
+so an unstripped `int()` silently reads 0.
