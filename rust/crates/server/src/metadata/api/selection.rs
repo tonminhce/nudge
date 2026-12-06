@@ -17262,7 +17262,7 @@ mod tests {
             } else {
                 full.iter()
                     .copied()
-                    .filter(|field| input_field_deprecation(*name, field).is_none())
+                    .filter(|field| input_field_deprecation(name, field).is_none())
                     .collect()
             };
             if wanted.is_empty() || !same_set(&served, &wanted) {
