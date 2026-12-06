@@ -39,13 +39,27 @@ a metadata-plane blindness cannot show up there.
 
 ## (3) merge outcome in `metadata/api/selection.rs`
 
-No merge was needed - the tip is already on main's history (`BEHIND_MAIN=0`).
-`git merge-tree --write-tree origin/main HEAD` rc 0 with 0 CONFLICT lines, and
-`git diff --stat origin/main..HEAD -- rust/crates/server/src/metadata/api/selection.rs` reads
-`1 file changed, 5 insertions(+), 5 deletions(-)` - only the
-`RowLevelPermissionPredicate.operand` leaf move. Both sides survived without a union: main carries the
-meta-converge reorder and `c93bb917`'s +26 diagnostic lines
-(`git show origin/main:rust/crates/server/src/metadata/api/selection.rs | grep -c unknown_type_error_on` = 2).
+Measured twice, because `origin/main` moved while this was being written.
+
+- At the time the coordinator ruled, the lane tip `fdf8ed26` already contained `origin/main 541979b8`
+  (`BEHIND_MAIN=0`, `git merge-tree --write-tree origin/main HEAD` rc 0, 0 CONFLICT), and
+  `git diff --stat origin/main..HEAD -- rust/crates/server/src/metadata/api/selection.rs` read
+  `1 file changed, 5 insertions(+), 5 deletions(-)` - only the `RowLevelPermissionPredicate.operand` leaf
+  move. No merge was needed and no union was taken.
+- Re-measured at 15:24Z: `origin/main` had advanced to `1b15cb12` and had already folded this lane
+  (`git merge-base --is-ancestor HEAD origin/main` rc 0, `origin/main...HEAD` = 11/0), so the file is now
+  byte-identical on both sides - `git diff --stat origin/main..HEAD -- .../selection.rs` prints NOTHING and
+  `git diff --stat fdf8ed26..origin/main -- .../selection.rs` prints NOTHING, i.e. main took no competing
+  hunk in that file. `unknown_type_error_on` reads 2 in main and 2 in HEAD; the operand leaf string reads 2.
+- The lane then merged `origin/main` (`git merge origin/main`, explicit ref): `MERGE_RC=0`, tip `d64cd4db`,
+  `origin/main...HEAD` = 0/2, and the lane's own work survived - `PR_PRECONDITION` 2 hits in
+  `emit-permission-rows.py`, `PR_LEG` 9 hits in `measure-batch-ledger.sh`.
+- Pins re-run on the merged tip, non-db (`-u NUDGE_TEST_DATABASE_URL -u NUDGE_REQUIRE_REDIS_TESTS`, `-j 1`,
+  lane target dir): `11 passed; 0 failed` (`LEG_A_RC=0`, dt-merged-pins-a.log) and the four
+  diagnostic/suggestion legs `4 passed; 0 failed` (`LEG_B_RC=0`, dt-merged-pins-b.log), `FMT_RC=0`.
+
+Both sides' changes are present; nothing was dropped and no union edit was required.
+
 
 ## (5) re-score of the `PR-*` family
 

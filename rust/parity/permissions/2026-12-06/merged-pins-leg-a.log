@@ -1,0 +1,18 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.36s
+     Running unittests src/lib.rs (/tmp/nudge-target-permissions-parity/debug/deps/nudge_server-55f4afadf9c128da)
+
+running 11 tests
+test metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing ... ok
+test auth::middleware::tests::an_unknown_type_claim_is_the_reference_invalid_token ... ok
+test query::entry::graphql::tests::a_served_workspace_root_reports_no_unknown_variable_type ... ok
+test metadata::api::graphql::tests::a_truncated_variable_type_expects_a_name ... ok
+test metadata::api::selection::tests::variable_type_mismatches_carry_the_definition_and_use_locations ... ok
+test query::entry::graphql::tests::the_core_plane_names_the_unknown_variable_type_before_the_unserved_root ... ok
+test metadata::api::selection::tests::a_declared_variable_type_mismatch_is_static_and_hides_coercion ... ok
+test workflow::actions::live::live_step_db_tests::a_live_step_of_an_unknown_type_reports_the_reference_frame ... ok
+test query::entry::graphql::tests::the_core_unknown_type_error_points_at_the_type_token_rather_than_the_variable ... ok
+test query::entry::graphql::tests::the_core_variable_type_universe_is_the_measured_names_and_not_the_declared_schema ... ok
+test metadata::api::graphql::tests::an_undeclared_variable_type_is_named_before_the_unused_variable ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 2785 filtered out; finished in 0.01s
+

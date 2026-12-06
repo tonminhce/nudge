@@ -35,3 +35,19 @@ lacked `--ledger`, so it judged against the empty census baseline; added and re-
 
 Evidence: `rule-predicates-shape.md`, `probe-rule-write-surface.sh`, `probe-predicates-shape.sh`,
 `ref-rule-write-surface.txt`, `ref-rule-tree-kinds.txt`, `pr-wiring-offline-leg.txt`.
+
+## 22:2x local (15:2xZ) - the diagnostic pins, the 28 lost readings, and main's fold
+
+- Flip witness for the variable-validation diagnostic landed in
+  `2026-12-06/diag-flips-and-re-score.md`: base 11/0, blind `known_type` 10/1 at
+  `metadata/api/graphql.rs:2354`, empty candidate list 11/4, restored 15/0, `FMT_RC=0`. All non-db: the
+  canonical gate was live for the whole session (`pgrep -f 'test-workspac[e].sh'` = 2).
+- My own relayed count was wrong and is corrected: `objective-audit.py` caps its LOST READINGS listing at
+  twelve ids (`lost[:12]`), the family's real number is **28** (`dt-lost-readings-full.py`, identical on
+  HEAD and origin/main, source log `batch-bm063/measure-ledger-bm063.log`).
+- `emit-permission-rows.py` now prints `PR_PRECONDITION <id> reason=...` + `PR_PRECONDITION_ROWS=<n>` so a
+  lost reading names its precondition (22 root-surface / 5 field-level / 1 row-level behaviour). Measured:
+  34 ceilings, 26 distinct reasons. The generic `PR_CEILINGED` text stays in the census lane's shared
+  `parity_row_contract.py`, which this lane does not edit.
+- `origin/main` advanced to `1b15cb12` and folded the lane; the lane then merged main back clean
+  (`MERGE_RC=0`, tip `d64cd4db`, 0/2), pins re-run green on the merged tip.
