@@ -1968,3 +1968,56 @@ at 19:38 local (reference :3001, `infra-db-1` :5432 and `infra-redis-1` :6379 al
 "Docker Desktop is unable to start"), so no re-capture exists and CC-31 stays OPEN in the ledger until the
 instrument reads both halves. The numbers above are what the coordinator needs to flip it once the
 reference answers again.
+
+## (aa) CC-28: the six spec meta types now resolve, and the one name the port is short of stays named
+
+**What the row measured.** All six GraphQL spec meta OBJECTs (`__Schema`, `__Type`, `__Field`,
+`__InputValue`, `__EnumValue`, `__Directive`) appear in the port's aggregate `__schema{types}` walk, but a
+per-type probe `__type(name:"__Type")` returned `{"data":{"__type":null}}` on the port while the reference
+resolved all six with field lists of 6 / 11 / 7 / 6 / 4 / 7. The differ cannot see this class because it
+excludes `__`-prefixed names on both sides, which is exactly why it survived as its own row.
+
+**The cause was one missing probe, not a missing table.** `META_TYPES` already holds every one of the six
+with its field names and type references, and `schema_type_universe` pushes them as OBJECT rows - that is
+why the aggregate list had them. But `resolve_introspected_type` consulted `ENUM_VALUES`, `SCALAR_TYPES`,
+the roots, `UNION_REGISTRY`, `TYPE_REGISTRY`, union members and `INPUT_TYPES`, and never `META_TYPES`, so
+every per-type lookup answered `None` and `introspection_type_answer` returned null before it could reach
+a field list. The fix is the missing probe plus one branch in `type_fields_answer` that takes the entries
+from `meta_fields`; the `declared` chain needed its own case because meta types are not in
+`OBJECT_FIELD_TYPES`, and the existing `introspected_type_ref_answer` does the rest - `__Type.fields`
+carries `type { kind name ofType { kind } }` through the same path the object plane already uses.
+
+**The pin** (`every_spec_meta_type_resolves_as_an_object_and_answers_its_own_field_list`) asks kind, name
+and `fields { name type { kind name ofType { kind } } }` for the five types whose counts the row records -
+`__Schema` 6, `__Type` 11, `__InputValue` 6, `__EnumValue` 4, `__Directive` 7 - and requires every field to
+answer a non-null type node with a kind, which is the leg the earlier lane flagged as the port's weak
+point (`rust/parity/meta-converge/LEDGER-ROWS.md:336`: `member_answer`'s catch-all answered null for
+`__Field.type`).
+
+**`__Field` is the honest remainder.** The row measured the reference at **7** fields; the port's table has
+6 (`name`, `description`, `args`, `type`, `isDeprecated`, `deprecationReason`). No tracked artifact holds
+the reference's seventh NAME - `rust/parity/core-intro-2/search-publication/ref-core-schema-full.json`
+carries kind only, and the union captures carry none - and the reference cannot be asked while the daemon
+is down. So the pin asserts the port's six with the message naming the gap instead of asserting the
+reference's seven and being wrong, and instead of quietly dropping the type from the loop. That leg turns
+red the moment the seventh name is registered, which is the marker to close CC-28 rather than a claim that
+it is closed.
+
+**Three flips, each biting its own leg** (line numbers quoted on the restored tree; a flip that deletes
+lines reports the panic a few lines earlier in its own copy):
+
+| flip | authored value changed | message the pin failed on | restored-tree anchor |
+| --- | --- | --- | --- |
+| g1 | META_TYPES probe removed from `resolve_introspected_type` | "__Schema resolves as the OBJECT the reference gives it" | `selection.rs:19596` |
+| g2 | the `meta_fields` branch in `type_fields_answer` made unreachable | "__Schema must answer a field list" | `selection.rs:19604` |
+| g3 | one authored name deleted from `__EnumValue`'s field list | "__EnumValue answers the field count the reference reports" | `selection.rs:19605` |
+| base | none (snapshot restored, `same=yes`) | - | `1 passed; 0 failed` |
+
+g1 and g2 separate the two halves of the row - resolving the name and answering its fields - and g3 shows
+the count leg tracks the authored list rather than any list the code happens to produce. Each red reported
+`0 passed; 1 failed; 2770 filtered out`, so no leg leans on a compile error.
+
+**Suite state:** `metadata::` 517 passed / 1 failed, the failure being
+`redis_collection_tokens_are_opaque_scoped_and_rotate_on_mutation` (`NotPresent` at `events.rs:825`) which
+cannot pass while `infra-redis-1` is unreachable; `cargo fmt --all --check` and `cargo clippy -p
+nudge-server --all-targets -- -D warnings` both clean.

@@ -13568,6 +13568,12 @@ fn resolve_introspected_type(name: &str) -> Option<(&'static str, &'static str)>
         return Some(("OBJECT", *candidate));
     }
 
+    // `__schema.types` already lists these six (the universe loop pushes META_TYPES as OBJECT), so a
+    // `__type(name: "__Type")` that answered null was resolving less than the list it belongs to.
+    if let Some((candidate, _)) = META_TYPES.iter().find(|(candidate, _)| *candidate == name) {
+        return Some(("OBJECT", *candidate));
+    }
+
     if let Some((member, _)) = UNION_REGISTRY
         .iter()
         .flat_map(|(_, members)| members.iter())
@@ -13608,6 +13614,11 @@ fn type_fields_answer(type_name: &str, selection: &FieldSelection) -> Value {
             .into_iter()
             .map(|name| (name, field_deprecation(type_name, name)))
             .collect()
+    } else if let Some(fields) = meta_fields(type_name) {
+        // The six spec meta types are authored in `META_TYPES` with their field lists and their type
+        // references, so an OBJECT answer for them comes from the same table the aggregate `__schema`
+        // list already uses. None of them carries a deprecated member, which is why the reason is None.
+        fields.iter().map(|(name, _)| (*name, None)).collect()
     } else if let Some(fields) = union_member_fields(type_name) {
         fields
             .iter()
@@ -13628,6 +13639,11 @@ fn type_fields_answer(type_name: &str, selection: &FieldSelection) -> Value {
                     ROOT_TYPE_TEXTS
                         .iter()
                         .find(|(root, _)| *root == name)
+                        .map(|(_, text)| *text)
+                } else if let Some(fields) = meta_fields(type_name) {
+                    fields
+                        .iter()
+                        .find(|(field, _)| *field == name)
                         .map(|(_, text)| *text)
                 } else {
                     object_field_type(type_name, name)
@@ -19553,6 +19569,77 @@ mod tests {
                 "{union} is listed as the kind the single-type lookup answers"
             );
         }
+    }
+
+    #[test]
+    fn every_spec_meta_type_resolves_as_an_object_and_answers_its_own_field_list() {
+        // CC-28 measured the reference resolving all six spec meta types into full field lists. The port
+        // listed them in `__schema{types}` but `__type(name: ...)` answered null for every one of them, so
+        // the same name resolved less than the list it appeared in. The counts below are the reference's.
+        for (name, reference_fields) in [
+            ("__Schema", 6usize),
+            ("__Type", 11),
+            ("__InputValue", 6),
+            ("__EnumValue", 4),
+            ("__Directive", 7),
+        ] {
+            let (asked, _) = selected_operation(&format!(
+                "query T {{ __type(name: \"{name}\") {{ kind name fields {{ name type {{ kind name ofType {{ kind }} }} }} }} }}"
+            ));
+            let answer = introspection_type_answer(asked.argument("name"), &asked.selection);
+            assert_eq!(
+                answer["kind"],
+                json!("OBJECT"),
+                "{name} resolves as the OBJECT the reference gives it"
+            );
+            assert_eq!(answer["name"], json!(name), "{name} echoes the asked name");
+            let fields = answer["fields"]
+                .as_array()
+                .unwrap_or_else(|| panic!("{name} must answer a field list"));
+            assert_eq!(
+                fields.len(),
+                reference_fields,
+                "{name} answers the field count the reference reports"
+            );
+            for field in fields {
+                let label = field["name"].as_str().unwrap_or("?");
+                let declared = &field["type"];
+                assert_ne!(
+                    declared,
+                    &Value::Null,
+                    "{name}.{label} must answer its declared type, not the catch-all null"
+                );
+                assert!(
+                    declared["kind"].is_string(),
+                    "{name}.{label} carries a type kind"
+                );
+            }
+        }
+
+        // `__Field` is the one name where the port's table is short: the reference measured 7 fields, no
+        // tracked capture holds the seventh name, and the reference is unreachable while the docker daemon
+        // is down. The gap is pinned at the port's own list rather than asserted away - this leg goes red
+        // the moment the name lands, which is the reminder to close CC-28, not a claim that it is closed.
+        let (asked, _) =
+            selected_operation("query T { __type(name: \"__Field\") { fields { name } } }");
+        let answer = introspection_type_answer(asked.argument("name"), &asked.selection);
+        assert_eq!(
+            answer["fields"]
+                .as_array()
+                .expect("__Field answers a field list")
+                .iter()
+                .map(|field| field["name"].as_str().expect("a named field"))
+                .collect::<Vec<_>>(),
+            vec![
+                "name",
+                "description",
+                "args",
+                "type",
+                "isDeprecated",
+                "deprecationReason"
+            ],
+            "__Field answers the port's six names until the reference's seventh is captured"
+        );
     }
     #[test]
     fn every_reference_located_metadata_error_reports_the_same_line_and_column() {
