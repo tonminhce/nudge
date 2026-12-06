@@ -2003,3 +2003,106 @@ own re-measures under `FU-` ids (measured: 30 rows `FU-1`..`FU-28`, plus `FU-3b`
 and this file cites `FU-17` and `FU-3b` by name in `CC-6`/`CC-8`), so the three `CC-` rows there are the residue
 of the pre-`FU` numbering. Re-keying or dropping them is front-ui's edit in front-ui's file; it is recorded here
 because the batch is what publishes the collision, and this lane does not write `rust/UI_PARITY.md`.
+
+## The DB family — the backend plane, scored offline from the tracked `backend/` captures
+
+Everything below is computed from files already in the repo (`cc-*.txt`, `cc-*.json`, `union-census.json`,
+`rust/baseline/workspace-schema-2.61.0.sql`) by
+`rust/parity/coverage-census-2026-12-05/backend/emit-db-rows.py`, registered as the `DB:backend` family in
+`rust/tools/measure-batch-ledger.sh`. No server, no database, no token is contacted: the plane already had
+captures and no counted rows, so this turns an existing evidence set into movement.
+<!-- BEGIN census-db-rows -->
+| DB-1 | CLOSED | the two live planes expose an identical 41-tables set - compared by name, not by count (the instrumented half of CC-16, which stays OPEN on its baseline-dump reason: this row re-measures the set every batch, CC-16 cannot) | reference 41 tables | port 41 tables | rust/parity/coverage-census-2026-12-05/backend/cc-{port,ref}-ws-tables.txt |
+| DB-2 | CLOSED | the two live planes expose an identical 880-columns set - compared by name, not by count | reference 880 columns | port 880 columns | rust/parity/coverage-census-2026-12-05/backend/cc-{port,ref}-ws-cols.txt |
+| DB-3 | CLOSED | all 880 columns both planes declare agree on type, nullability and default (not just on name - the 880/880 totals alone would also hold if every type disagreed), and the whole-column-set membership agrees too | reference 880 column signatures | port 880 column signatures | rust/parity/coverage-census-2026-12-05/backend/cc-{port,ref}-sig.txt |
+| DB-4 | OPEN | the core table sets differ: port-only databaseEvent, messageView, queueJob (+1 more); ref-only _typeorm_generated_columns_and_materialized_views, _typeorm_migrations - these are plane-level additions/absences, so the workspace parity rows above do not cover them. Same four port-only and two reference-only tables CC-17 lists, but the shared set measured here is 80 where CC-17's row says 81, so one of the two counts is stale against these tracked files | reference 82 core tables | port 84 core tables | rust/parity/coverage-census-2026-12-05/backend/cc-{port,ref}-core-tables.txt |
+| DB-5 | CLOSED | the 80 core tables shared by both planes carry identical column sets; the totals come from the tables only one side has, which is the core-table-set row above, not a column-level divergence | reference 1229 core columns | port 1280 core columns | rust/parity/coverage-census-2026-12-05/backend/cc-{port,ref}-core-cols.txt |
+| DB-6 | CLOSED | the 1280 vs 1229 core-column totals are fully attributed: 60 columns sit under port-only tables, 9 under ref-only tables, and the shared tables contribute 1220 on both sides (1220 ref) - a total difference with no residue is not an unexplained drift | reference 1229 core columns | port 1280 core columns | rust/parity/coverage-census-2026-12-05/backend/cc-{port,ref}-core-cols.txt |
+| DB-7 | CLOSED | all 110 shared enum names resolve to identical label lists in identical order; the only set difference is __DirectiveLocation, __TypeKind, which are GraphQL spec-meta pseudo-enums the reference's introspection lists and the port does not, not product enums | reference 110 shared enum names | port divergent 0 | rust/parity/coverage-census-2026-12-05/backend/cc-enum-divergences.json |
+| DB-8 | OPEN | 200 of the 249 field-bearing shared OBJECT types (480 shared names total) have at least one field whose TYPE the port cannot resolve (160 types resolve NONE, 40 resolve some) - the port emits {"kind":"NON_NULL","name":null,"ofType":null} when a name is absent from `schema_type_specs()`, which is the single mechanism behind CC-19..CC-22 counted instead of exemplified; e.g. Agent (20 fields, 1 null), Application (35 fields, 1 null) | reference 480 shared /metadata names, 249 of them field-bearing | port 200 of 249 types with an unresolved field type | rust/parity/coverage-census-2026-12-05/backend/cc-field-enum-divergences.json |
+| DB-9 | OPEN-SCOPE | only 49 of 480 shared types are fully resolved on both sides, so the zero type-divergence readings below are statements about that subset - the census cannot currently compare field TYPES for the other 200 types at all | reference 480 shared /metadata names, 249 of them field-bearing | port 200 of 249 types with an unresolved field type | rust/parity/coverage-census-2026-12-05/backend/cc-field-enum-divergences.json |
+| DB-24 | OPEN-SCOPE | the whole tier compares 3737 names on both sides (2140 fields, 570 args, 1027 input fields); the port leaves 940 of them without a resolvable type (930 fields, 6 args, 4 input fields) while the reference half resolves 0, so the zero-type-divergence rows are statements about 2797 names, not 3737 - and the type-name gap row is likewise a name-set fact: nothing in these artifacts says whether any of those names is reachable from a query, so neither a source grep nor this leg can retire it | reference 3737 names compared, 0 unresolved | port 940 of 3737 names unresolved (25.2%) | rust/parity/coverage-census-2026-12-05/backend/cc-field-shapes-{port,ref}.json |
+| DB-10 | OPEN | the port lists 6 GraphQL spec-meta OBJECTs in its `__schema.types` aggregate but `__type(name:)` returns null for every one of them (__Directive, __EnumValue, __Field (+3 more)) - an introspection client that walks by name gets nothing, which is a different failure from a missing type | reference 6 spec-meta types listed in the aggregate | port per-type __type() answers null | rust/parity/coverage-census-2026-12-05/backend/cc-field-enum-divergences.json |
+| DB-11 | OPEN | 13 argument(s) differ by NAME between the two planes - ref-only: Object.indexMetadatas(filter), Object.indexMetadatas(paging); port-only: Application.objects(filter), Application.objects(paging), ApplicationContent.fields(filter) (+8 more) | reference 2 argument(s) the port lacks | port 11 argument(s) only the port has | rust/parity/coverage-census-2026-12-05/backend/cc-field-enum-divergences.json |
+| DB-12 | OPEN | 4 input field(s) differ by NAME between the two planes - port-only: CreateViewInput.isPrivate, CreateViewInput.isSystemSideEffect, CreateViewInput.universalIdentifier (+1 more) (the same members FO-12/FO-13 name from `field-order/*-field-order.json`; kept as a second measurement of one divergence, not a second divergence - the two halves were captured on different days, so a row here can go CLOSED while FO still reads open) | reference 0 input field(s) the port lacks | port 4 input field(s) only the port has | rust/parity/coverage-census-2026-12-05/backend/cc-field-enum-divergences.json |
+| DB-13 | CLOSED | on every shared type both planes list the same field NAMES (0 missing, 0 extra) - so the field-shape divergence is resolution, not membership | reference 0 field name(s) the port lacks | port 0 port-only field name(s) | rust/parity/coverage-census-2026-12-05/backend/cc-field-enum-divergences.json |
+| DB-14 | CLOSED | where a field type IS resolved on both sides, 0 diverge and 0 input types diverge, across the 49 fully-resolved types - bounded by types/comparable-scope, so this is not tier-wide type parity | reference 0 field-type + 0 input-type divergence(s) | port 49 of 480 names comparable on type | rust/parity/coverage-census-2026-12-05/backend/cc-field-enum-divergences.json |
+| DB-15 | OPEN | 49 mutation field(s) name a return type the port cannot resolve (createCommandMenuItem returns CommandMenuItem!, createManyNavigationMenuItems returns [NavigationMenuItem!]!, createManyViewFieldGroups returns [ViewFieldGroup!]! (+46 more)) - the declared wrapper is present, the element type is missing | reference 49 mutation return types | port resolves to NON_NULL(name=null) | rust/crates/server/src/metadata/api/selection.rs (census lines 14, 20, 106, 108) |
+| DB-16 | OPEN | the port's `/metadata` parser rejects a document with more than one root field ("Operation "query" has more than one root field.") where the reference answers 6 named types from the same document (enqueueRes, evtLive, jobState (+3 more)) - so every multi-root backend leg has to be captured as one request per type on the port, which is why the port halves of this tier cost 480 round-trips and the reference halves 1 | reference answers 6 type(s) in one document | port refuses the document, returns no data | rust/parity/coverage-census-2026-12-05/backend/cc-{port,ref}-job.json |
+| DB-17 | CLOSED | both halves of the field-shape and enum census carry the same timestamp, so every row above is a two-sided reading rather than a port answer compared against an older reference | reference captured 2026-12-05T17:55:50Z | port captured 2026-12-05T17:55:50Z | rust/parity/coverage-census-2026-12-05/backend/cc-{port,ref}-measured-at.json |
+| DB-23 | CLOSED | the tracked halves are 0.5 days old, under the 14-day threshold, so the CLOSED rows in this family are a current reading; past the threshold this row goes OPEN-STALE on its own and the batch has to re-capture | reference reference half 2026-12-05T17:55:50Z | port port half 2026-12-05T17:55:50Z | rust/parity/coverage-census-2026-12-05/backend/cc-{port,ref}-measured-at.json |
+| DB-18 | CLOSED | the tracked provenance files carry a `tokenFile` PATH on both sides (a .json-terminated path) and no token value - asserted as a row so a re-capture that starts writing the secret itself fails the batch instead of committing a credential | reference tokenFile is a path | port tokenFile is a path | rust/parity/coverage-census-2026-12-05/backend/cc-{port,ref}-measured-at.json |
+| DB-19 | OPEN | 129 type names the reference declares and the port does not (first: AccessGroupPropagationProgress, AgentDailyRunCount, AgentMessagePart (+126 more)), against 2 port-only (Timestamp, Void) - this is the scalar-count claim CC-19..CC-22 exemplified, carried as one counted number so a fold can move it | reference 730 type names (live, 2026-12-06T01:44:21Z) | port 603 type names | rust/parity/coverage-census-2026-12-05/backend/ref-typenames-live-bm12.txt + port-typenames.txt |
+| DB-20 | OPEN | the port's own type list contains 2 name(s) more than once (PageLayoutWidgetPosition, WidgetConfiguration) while the reference list is unique - a name declared twice resolves to whichever registration wins, so the aggregate and the per-type answer can disagree | reference list 730 / unique 730 | port list 620 / unique 618 | rust/parity/coverage-census-2026-12-05/backend/union-census.json |
+| DB-21 | OPEN | the two tracked port type lists disagree: `union-census.json` records 620 and `port-typenames.txt` holds 603 - different captures of the same plane, so the missing-type count above is reported from the name list and the duplicate-name claim from the census that computed it | reference 730 ref names | port 620 vs 603 | rust/parity/coverage-census-2026-12-05/backend/union-census.json vs port-typenames.txt |
+| DB-22 | CEILING | the tracked baseline dump declares 39 `CREATE TABLE` while both live planes serve 41 workspace tables - the dump is a fixture, not the contract, so a schema row scored against it (CC-16's original premise) measures a document that has drifted; closing this means regenerating the dump, not editing a row | reference 41 live workspace tables | port 39 CREATE TABLE in 2.61.0.sql | rust/baseline/workspace-schema-2.61.0.sql |
+<!-- END census-db-rows -->
+DB_TALLY rows=24 CLOSED=11 OPEN=10 OPEN-SCOPE=2 CEILING=1 shared_types=480 unresolved_types=200 ref_only_types=129
+DB_XCHECK type_list_port=603 union_port=620 ws_rows=41 core_rows=84
+DB_IDS new=0 persisted=False path=rust/parity/coverage-census-2026-12-05/backend/db-row-ids.json
+DB_MOVEMENT closed_to_open=0 open_to_closed=0 untracked_new=0 tracked_absent=0 closed_to_ceiling=0 tracked_rows=24 measured_rows=24
+
+**One mechanism, 200 types.** `DB-8` is the row this family exists to count: of the 249 shared OBJECT types that
+carry fields, 200 have at least one field whose TYPE the port cannot resolve (160 resolve none, 40 resolve some).
+The raw capture is `{"kind":"NON_NULL","name":null,"ofType":null}` — the wrapper is there, the element name is not,
+which is what the port's resolver does with a name missing from `schema_type_specs()`. CC-19 through CC-22 each
+name one surface of that (Webhook, the five event payload types, EnqueueJob, the four permission types); here it is
+one number that a fold can move. `DB-9` is its type-granular bound: only 49 of the 480 shared names are comparable
+on type at all. `DB-24` is the same bound in names, recounted from the two shape halves rather than copied from the
+bucket file — 3,737 names compared on both sides (2,140 fields, 570 args, 1,027 input fields), of which the port
+leaves 940 without a resolvable type (930 fields, 6 args, 4 input fields) while the reference half leaves 0. So the
+zero-divergence rows (`DB-13`, `DB-14`) are statements about 2,797 names, and the type-name gap row (`DB-19`) is a
+name-set fact: nothing in these artifacts records whether a declared name is reachable from any query.
+
+**What the schema plane does agree on.** The workspace plane is identical by name and by signature — 41 tables
+(`DB-1`), 880 columns (`DB-2`), and all 880 agreeing on type/nullability/default (`DB-3`, which the totals alone
+would not prove). The core plane agrees on every one of the 80 tables both sides have (`DB-5`) and the 1280-vs-1229
+column totals are fully attributed with no residue (`DB-6`: 60 columns under port-only tables, 9 under reference-only).
+All 110 shared enum names carry identical label lists in identical order (`DB-7`).
+
+**Three disagreements with rows that already exist, kept rather than harmonised.**
+- `DB-4` vs `CC-17`: same four port-only core tables and same two reference-only ones, but the shared set measures
+  **80** here against `CC-17`'s **81** (`ledger-rows.md:331`). Both claim the same artifact files, so one count is
+  stale; the row says so instead of picking a winner.
+- `DB-12` vs `FO-12`/`FO-13`: the same four port-only input fields (`CreateViewInput.isPrivate`,
+  `.isSystemSideEffect`, `.universalIdentifier`, `UpdateViewInput.isPrivate`) measured from a second capture taken
+  on a different day. Deliberately a duplicate — one row can go CLOSED while the other still reads open, which is
+  the capture drift itself, not two divergences.
+- `DB-1` vs `CC-16`: `CC-16` is scored against the shipped baseline dump and stays OPEN on that document reason;
+  `DB-1` re-measures the live pair every batch. `DB-22` is the gap between them stated as a row: the dump declares
+  39 `CREATE TABLE`, both live planes serve 41.
+
+**The rows go stale on purpose.** Every artifact here is a frozen capture, so a fold that changes the schema moves
+none of them until `backend/` is re-captured. `DB-17` asks whether the two halves were contemporaneous, and `DB-23`
+asks how old they are against a stated 14-day threshold — it was 0.5 days old when this family was written, so the
+family reads honest today and reads `OPEN-STALE` on its own in two weeks rather than staying green on a stale
+snapshot. `DB-18` is the credential guard: the provenance files must keep `tokenFile` a path, so a re-capture that
+starts recording the token value itself fails the batch instead of committing a secret. That row's assertion is
+checked on the field SHAPE (a `.json`-terminated path) and never on its value — printing what the field holds would
+defeat the row's own purpose.
+
+**Two claims the artifacts do not let me settle, kept visible as rows.** `DB-19` counts 129 reference-only type
+names against 2 port-only, but `DB-21` records that the two tracked port lists disagree with each other (603 in
+`port-typenames.txt` vs 620 in `union-census.json`), so the missing-name count is reported from the name list and the
+duplicate-name claim (`DB-20`, two port names registered twice) from the census that computed it — not averaged. And
+the scope limit (`DB-24`) is measured, not asserted: 3,737 names are compared across the 480 shared types, and the
+artifact set carries no row- or query-level reachability data at all, so "the reference declares 129 types the port
+does not" is a name-set fact. It is not evidence that any of them is reachable, which is exactly why a source grep
+cannot retire `DB-19` either — a name may be reachable through a field the census never enumerated.
+
+**How the legs got their teeth.** Two CLOSED rows were flipped and re-measured, with the region write suppressed
+(`ROW_FAMILIES_WRITE=0`) so the regression judged without rewriting the published rows:
+- `DB-1` with `workflowRun` removed from `cc-ref-ws-tables.txt` (41 → 40 rows): `DB_LEG_RC=1`,
+  `DB_REGRESSION DB-1: ledger CLOSED -> measured OPEN`, `DB_MOVEMENT closed_to_open=1`,
+  `DB_TALLY rows=24 CLOSED=10 OPEN=11 OPEN-SCOPE=2 CEILING=1`.
+- `DB-7` with `cc-enum-divergences.json` `divergent` set `0 → 1` and one label appended to the `AuditType` entry:
+  `DB_LEG_RC=1`, `DB_REGRESSION DB-7: ledger CLOSED -> measured OPEN`, `DB_MOVEMENT closed_to_open=1`,
+  `DB_TALLY rows=24 CLOSED=10 OPEN=11 OPEN-SCOPE=2 CEILING=1`.
+
+Both artifacts were restored with `git checkout --` (`git status` clean on both paths) and the re-run printed
+`DB_BLOCK_UNCHANGED=1 rows=24` with `DB-1`/`DB-7` back to CLOSED, so the region on disk is the un-flipped measurement.
+
+**Idempotence.** Two consecutive `ROW_FAMILIES_ONLY=1` runs of `rust/tools/measure-batch-ledger.sh` produced
+`DB_BLOCK_WRITTEN=1 rows_before=22 rows_now=23` then `DB_BLOCK_UNCHANGED=1 rows=23`, with
+`DB_IDS new=1 persisted=True` on the first and `new=0` on the second — the id map at
+`backend/db-row-ids.json` is the only mutable state, and it is tracked so a re-capture cannot renumber the family.
