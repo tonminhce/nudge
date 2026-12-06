@@ -10612,6 +10612,19 @@ matches the reference. The false claim sits in a pushed commit, so the retractio
 commit (`f440c63f`), not an edit.
 <!-- END GENERATED coordinator-rows -->
 
+<!-- BEGIN GENERATED census-ks-rows -->
+<!-- END GENERATED census-ks-rows -->
+
+<!-- BEGIN GENERATED census-mo-rows -->
+<!-- END GENERATED census-mo-rows -->
+
+<!-- BEGIN GENERATED census-pr-rows -->
+<!-- END GENERATED census-pr-rows -->
+
+<!-- BEGIN GENERATED census-fo-rows -->
+<!-- END GENERATED census-fo-rows -->
+
+
 The managed block is the batch U pre-merge snapshot (2026-12-03, artifact
 `rust/parity/backend/api-surface-diff-2026-12-03-batchU-seeded.json`), measured the way
 `differ-fidelity-run.sh` prescribes: `rust/target/debug/nudge-server` built 17:54 (the tree is main
