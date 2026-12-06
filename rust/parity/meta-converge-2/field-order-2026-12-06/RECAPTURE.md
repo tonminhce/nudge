@@ -81,3 +81,29 @@ cannot close them and they were not reordered. `FO-14` is the aggregate `__schem
 nothing on the port. The three root lists need an authored root order plus the `sort_unstable` removed,
 which is the next unit - and it is what keeps `FO-1`, `FO-2`, `FO-4`, `FO-5` and `FO-10` open.
 
+## Second prediction, written before the six-input re-capture
+
+The nine order pairs were then attributed exhaustively, from the two fresh halves rather than from
+memory: 3 roots (`Query` 163, `Mutation` 309, `Subscription` 5) and exactly the 6 inputs whose lists the
+projection could not decide. All nine read `p == sorted(p)`, i.e. every remaining divergence is still
+"the port authored it alphabetically" - no third mechanism hides behind them.
+
+With the six arrays reordered, the next port-side walk should read:
+
+| row | now | predicted | reason |
+| --- | --- | --- | --- |
+| `pairs_divergent` | 9 | **3** | only the root lists are left |
+| FO-2 `OBJECT\|fields` | 3 of 249 | 3 of 249 | untouched by this fix - roots live in `operation_kind` |
+| FO-3 `INPUT_OBJECT\|inputFields` | 8 of 225 | **2 of 225** | the 2 are the member diffs, which the bucket also counts as `r != p` |
+| FO-10 `residue` | 7 | **1** | 9 minus the 2 pinned roots leaves `Subscription`, which is not pinned |
+| FO-1 tier | OPEN | OPEN | 3 pairs still diverge |
+| FO-12/13/14 | OPEN | OPEN | members and the aggregate path, not order |
+| FO-15 `capture-window` | CLOSED | CLOSED only if both halves walk in one run | same constraint as above |
+
+So the honest expectation is **`open_to_closed=0`**: this fix moves numbers inside two rows that stay
+OPEN, it does not close a row. Its value is the product divergence itself (six argument lists now answer
+in the reference's order) and the removed blind spot in the pin - a row closing here would mean the
+prediction above is wrong, not that the fix over-delivered. The rows that can flip are the root ones, and
+those need `operation_kind.rs:194`.
+
+
