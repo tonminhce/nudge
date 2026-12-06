@@ -563,3 +563,81 @@ PR-119 gets a real verdict.
 Tree state: `944ab847` (evidence, 0 `.rs`) is pushed to `feature/permissions-parity`; the `.rs` universe fix
 is `89895694` and the driver fix `89ea8077`, both pushed only to the neutral
 `feature/permissions-parity-wip` ref until run #6 prints a green BASE and four biting flips.
+
+## 14:26Z - run #6 verdicts, and why the enforcement family lost its readings
+
+Run #6 (`/tmp/pr-verify.log`, window opened 14:18:32Z with `usable_gib=3 page_bytes=16384`, gate legs 0):
+
+```
+BUILD_RC=0 JOBS=2 WORK_REV=7a3f2be8 BINARY_CONTAINS_FIX=yes
+BOOT_RC=0 CAPTURE_RC=0 DONE_MARKERS=2
+UNIVERSE_RC=0 legs=58 agree=46 diverge=12
+BASE RC=0 RESULTS=1 FAILED=0 RAN=7
+FLIP_CORE_SUPPRESS / FLIP_CORE_BLIND / FLIP_META_SUPPRESS / FLIP_META_LOCATION: all red_expected=yes, sha_match=yes
+```
+
+So the core variable-type widening (`89895694`) is proven: seven base pins green on the tree that carries it, and
+all four flips turn that green to red with the working tree restored byte-for-byte. The post-fix universe half
+moved `44 AGREE / 14 DIVERGE -> 46 / 12`, which is PR-119 CLOSED and the residual PR-120/PR-121 OPEN.
+
+The same run then answered the coordinator's "31 rows lost their readings" question, and the answer is two
+different mechanism, neither of them the reference token:
+
+1. **The batch's 31-CEILING block is the measure's own earlier OFFLINE pass.** `/tmp/measure-ledger-bm042.log`
+   prints `PR_TALLY ... live=0` with 31 `PR_CEILINGED` lines at lines 22-58 (before the seed/boot), then a live
+   pass at 146-161 with `PR_LIVE ... answered=yes`. What published is the live reading: `origin/main`
+   `census-pr-rows` holds 114 rows scoring `CEILING=4 CLOSED=75 OPEN=32 OPEN-PLANE=3`. The 31 never reached the
+   ledger - they were superseded inside the same run.
+2. **The three genuine losses (PR-86/87/88 CLOSED -> OPEN) are a broken leg, not a broken engine.** The live pass
+   printed `PR_RLS ... denied=200(-) control=3 narrow=3/3 rule_sql=0 pred_sql=0 echo=None`. Read only through the
+   record censuses that looks like "the port stopped enforcing". The SQL counts say otherwise: the leg's own
+   `upsertRowLevelPermissionRules` persisted nothing, so no enforcement state existed to be enforced. The reason
+   was invisible because the leg captured the mutation's error text into `res["allow_leg"]["err"]` and never
+   printed it.
+
+### The leg, fixed and re-measured (14:25Z, `/tmp/pr-recheck.log`)
+
+`add_rule()` asked for `rules{ id canReadRecords predicates{ id operand value } }`. The port now refuses the
+`predicates` subfield with the reference's own message (`legs-pr-frames.txt`, leg `rls-rule-predicates-sub`:
+`ref http=200 codes=[GRAPHQL_VALIDATION_FAILED] "Cannot query field \"predicates\" on type
+\"RowLevelPermissionRule\"."` == `port`, byte-for-byte at 184 bytes), so the whole mutation document was rejected
+before execution and no rule row was written. The enforcement censuses then described an unrestricted workspace,
+which the row templates read as a filter regression.
+
+Three changes, all in the instrument, none in an assertion:
+
+- the write selection drops `predicates{}`; predicate persistence is proven from SQL (`pred_sql`), which is the
+  stronger witness anyway - it shows the value reached the row rather than the field echoing itself back;
+- the stamp prints its own preconditions: `perm_write=http=… rows=… err=… rule_write=http=… rules=… err=…
+  setup_landed=…`;
+- when `setup_landed` is false the four enforcement rows score **CEILING naming the refusal** instead of OPEN
+  "REGRESSION", and a new always-emitted row `live|rls-behaviour|setup-refused` (PR-122) carries the write-path
+  claim itself - CLOSED when both writes land, OPEN with `metadata/api/roles.rs:1343` when they do not. A row that
+  only exists while the defect exists is how ids silently leave the ledger, so this one is emitted either way.
+
+Measured before/after in the same lane, same build, one window (`WINDOW gate=0 harness=0 measure=0 canonical=0
+marker=absent`, port 3112 against `nudge_ui_parity`, reference probe 38/38):
+
+```
+before  rule_sql=0 pred_sql=0 echo=None  verdicts=deny:FAIL control:FAIL narrow:FAIL restore:FAIL -> 4 CEILING + PR-122 OPEN
+after   rule_sql=1 pred_sql=1 setup_landed=True perm_write=http=200 rows=1 rule_write=http=200 rules=1
+        verdicts=deny:PASS control:PASS narrow:PASS restore:PASS   CEILINGED_COUNT=0
+        PR_TALLY rows=120 CLOSED=112 OPEN=5 OPEN-PLANE=0 CEILING=2   GRAMMAR_RC=0 bad_state=0 bad_cells=0 dups=0
+```
+
+PR-86/87/88/89 are CLOSED again on their own measurements, PR-90 (`predicate-echo`) is CLOSED because the question
+it can now decide is whether the two refusals match - they do - and PR-98 flipped CLOSED from the refreshed
+`rls-schema-contract.json`: the port refuses `rules{ notAFieldAtAll }` with the reference's message on this root,
+so the payload position is validated (`payloadWalk` still answers data for `webhooks` alone, which is PR-100's
+business and unchanged).
+
+### The remaining instrument hazard, for the coordinator
+
+Two emitters write the same region. The batch runs
+`rust/tools/measure-batch-ledger.sh:170` -> `rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py`
+with that directory's own `permission-row-ids.json`; this lane's copy is
+`rust/parity/permissions/emit-permission-rows.py` with a different id map. Both target
+`<!-- BEGIN census-pr-rows -->`, so the same claim can be published under two ids and the counted region depends
+on which script spliced last. One of them has to be declared the owner; the three fixes above are in the lane copy
+and port to the census copy as a one-line patch each (`_frame_err`, the `setup_landed` gate, the shortened
+`add_rule` selection).

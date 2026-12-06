@@ -1,7 +1,6 @@
-# universe legs captured 2026-12-06T13:2xZ by probe-universe-both-sides.py (both sides, both planes,
-# port side booted against the 4-name CORE_VARIABLE_TYPE_NAMES build). PRE-FIX reading: it is the
-# witness for the regression this block argues about, and capture-universe-legs.sh replaces it with the
-# post-fix two-sided pass, which is the measurement PR-119 must see before it reads CLOSED.
+# universe legs 2026-12-06T14:18:46Z by capture-universe-legs.sh: every name the reference core path declares was posted
+# as query Q($x: <T>) { definitelyNotARoot { id } } on both planes and both sides, port on 3112 against
+# nudge_ui_parity and the read-only reference under one freshly minted token; nothing was written.
 SCHEMA side=ref plane=graphql http=200 types=664 scalars=['BigFloat', 'Boolean', 'ConnectionCursor', 'Cursor', 'DateTime', 'Float', 'ID', 'Int', 'JSON', 'Position', 'String', 'TSVector', 'UUID']
   known_probe=String,Int,Float,Boolean,ID,UUID,JSON,DateTime,BigFloat,Cursor,ConnectionCursor,Position,TSVector,Person,PersonFilterInput,CompanyFilterInput,PersonCreateInput,PageInfo,WorkspaceMember,FilterIs,WorkflowRunStatusEnum,Query,Mutation,__Type
   not_declared=JSONObject,BigInt,Upload,Time,Decimal
@@ -13,10 +12,10 @@ LEG plane=graphql name=Int                    ref=ACCEPT | port=ACCEPT -> AGREE
 LEG plane=graphql name=Float                  ref=ACCEPT | port=ACCEPT -> AGREE
 LEG plane=graphql name=Boolean                ref=ACCEPT | port=ACCEPT -> AGREE
 LEG plane=graphql name=ID                     ref=UNKNOWN | port=UNKNOWN -> AGREE
-LEG plane=graphql name=UUID                   ref=ACCEPT | port=UNKNOWN -> DIVERGE
-LEG plane=graphql name=JSON                   ref=ACCEPT | port=UNKNOWN -> DIVERGE
+LEG plane=graphql name=UUID                   ref=ACCEPT | port=ACCEPT -> AGREE
+LEG plane=graphql name=JSON                   ref=ACCEPT | port=ACCEPT -> AGREE
 LEG plane=graphql name=JSONObject             ref=UNKNOWN | port=UNKNOWN -> AGREE
-LEG plane=graphql name=DateTime               ref=ACCEPT | port=UNKNOWN -> DIVERGE
+LEG plane=graphql name=DateTime               ref=ACCEPT | port=ACCEPT -> AGREE
 LEG plane=graphql name=BigFloat               ref=UNKNOWN | port=UNKNOWN -> AGREE
 LEG plane=graphql name=BigInt                 ref=UNKNOWN | port=UNKNOWN -> AGREE
 LEG plane=graphql name=Cursor                 ref=UNKNOWN | port=UNKNOWN -> AGREE
@@ -32,8 +31,8 @@ LEG plane=graphql name=CompanyFilterInput     ref=UNKNOWN | port=UNKNOWN -> AGRE
 LEG plane=graphql name=PersonCreateInput      ref=UNKNOWN | port=UNKNOWN -> AGREE
 LEG plane=graphql name=PageInfo               ref=UNKNOWN | port=UNKNOWN -> AGREE
 LEG plane=graphql name=WorkspaceMember        ref=UNKNOWN | port=UNKNOWN -> AGREE
-LEG plane=graphql name=FilterIs               ref=ACCEPT | port=UNKNOWN -> DIVERGE
-LEG plane=graphql name=WorkflowRunStatusEnum  ref=ACCEPT | port=UNKNOWN -> DIVERGE
+LEG plane=graphql name=FilterIs               ref=ACCEPT | port=ACCEPT -> AGREE
+LEG plane=graphql name=WorkflowRunStatusEnum  ref=ACCEPT | port=ACCEPT -> AGREE
 LEG plane=graphql name=Query                  ref=NON_INPUT | port=UNKNOWN -> DIVERGE
 LEG plane=graphql name=Mutation               ref=NON_INPUT | port=UNKNOWN -> DIVERGE
 LEG plane=graphql name=__Type                 ref=NON_INPUT | port=UNKNOWN -> DIVERGE

@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-06T04:35:56Z",
+  "capturedAt": "2026-12-06T14:25:43Z",
   "plane": "/metadata",
   "why": "PR-90's reference half, the two port-side schema gaps found in the same window, and the two-sided `objectRecordCounts` evidence behind PR-96.",
   "writeSafety": "queries only; the one mutation leg carries all-zero UUIDs and an empty rules array, so it cannot resolve a target, and the record census is printed before and after on both sides through three independent views (the counts root, the objects root, and the core plane's per-object totalCount) so a side whose counts root always answers `[]` cannot produce a tautological noWrite",
@@ -1014,7 +1014,7 @@
       "noWrite": true
     },
     "port": {
-      "base": "http://127.0.0.1:3079",
+      "base": "http://127.0.0.1:3112",
       "plane": "/metadata",
       "tokenLen": 590,
       "alive": true,
@@ -1487,11 +1487,11 @@
           "kind": "OBJECT",
           "fields": [
             {
-              "name": "predicateGroups",
-              "chain": "NON_NULL:None->LIST:None->NON_NULL:None->OBJECT:RowLevelPermissionPredicateGroup",
+              "name": "rules",
+              "chain": "NON_NULL:None->LIST:None->NON_NULL:None->OBJECT:RowLevelPermissionRule",
               "typeNull": false,
               "leafKind": "OBJECT",
-              "leaf": "RowLevelPermissionPredicateGroup"
+              "leaf": "RowLevelPermissionRule"
             },
             {
               "name": "predicates",
@@ -1501,11 +1501,11 @@
               "leaf": "RowLevelPermissionPredicate"
             },
             {
-              "name": "rules",
-              "chain": "NON_NULL:None->LIST:None->NON_NULL:None->OBJECT:RowLevelPermissionRule",
+              "name": "predicateGroups",
+              "chain": "NON_NULL:None->LIST:None->NON_NULL:None->OBJECT:RowLevelPermissionPredicateGroup",
               "typeNull": false,
               "leafKind": "OBJECT",
-              "leaf": "RowLevelPermissionRule"
+              "leaf": "RowLevelPermissionPredicateGroup"
             }
           ]
         },
@@ -1513,41 +1513,6 @@
           "resolved": true,
           "kind": "OBJECT",
           "fields": [
-            {
-              "name": "canCreateRecords",
-              "chain": "NON_NULL:None->SCALAR:Boolean",
-              "typeNull": false,
-              "leafKind": "SCALAR",
-              "leaf": "Boolean"
-            },
-            {
-              "name": "canDestroyRecords",
-              "chain": "NON_NULL:None->SCALAR:Boolean",
-              "typeNull": false,
-              "leafKind": "SCALAR",
-              "leaf": "Boolean"
-            },
-            {
-              "name": "canReadRecords",
-              "chain": "NON_NULL:None->SCALAR:Boolean",
-              "typeNull": false,
-              "leafKind": "SCALAR",
-              "leaf": "Boolean"
-            },
-            {
-              "name": "canSoftDeleteRecords",
-              "chain": "NON_NULL:None->SCALAR:Boolean",
-              "typeNull": false,
-              "leafKind": "SCALAR",
-              "leaf": "Boolean"
-            },
-            {
-              "name": "canUpdateRecords",
-              "chain": "NON_NULL:None->SCALAR:Boolean",
-              "typeNull": false,
-              "leafKind": "SCALAR",
-              "leaf": "Boolean"
-            },
             {
               "name": "id",
               "chain": "NON_NULL:None->SCALAR:UUID",
@@ -1561,6 +1526,41 @@
               "typeNull": false,
               "leafKind": "SCALAR",
               "leaf": "UUID"
+            },
+            {
+              "name": "canCreateRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "canReadRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "canUpdateRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "canSoftDeleteRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "canDestroyRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
             }
           ]
         },
@@ -1569,6 +1569,13 @@
           "kind": "OBJECT",
           "fields": [
             {
+              "name": "id",
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
               "name": "fieldMetadataId",
               "chain": "NON_NULL:None->SCALAR:String",
               "typeNull": false,
@@ -1576,8 +1583,8 @@
               "leaf": "String"
             },
             {
-              "name": "id",
-              "chain": "NON_NULL:None->SCALAR:String",
+              "name": "relationFieldMetadataId",
+              "chain": "SCALAR:String",
               "typeNull": false,
               "leafKind": "SCALAR",
               "leaf": "String"
@@ -1591,45 +1598,10 @@
             },
             {
               "name": "operand",
-              "chain": "",
-              "typeNull": true,
-              "leafKind": null,
-              "leaf": null
-            },
-            {
-              "name": "positionInRowLevelPermissionPredicateGroup",
-              "chain": "SCALAR:Float",
+              "chain": "NON_NULL:None->ENUM:RowLevelPermissionPredicateOperand",
               "typeNull": false,
-              "leafKind": "SCALAR",
-              "leaf": "Float"
-            },
-            {
-              "name": "relationFieldMetadataId",
-              "chain": "SCALAR:String",
-              "typeNull": false,
-              "leafKind": "SCALAR",
-              "leaf": "String"
-            },
-            {
-              "name": "roleId",
-              "chain": "NON_NULL:None->SCALAR:String",
-              "typeNull": false,
-              "leafKind": "SCALAR",
-              "leaf": "String"
-            },
-            {
-              "name": "rowLevelPermissionPredicateGroupId",
-              "chain": "SCALAR:String",
-              "typeNull": false,
-              "leafKind": "SCALAR",
-              "leaf": "String"
-            },
-            {
-              "name": "rowLevelPermissionRuleId",
-              "chain": "SCALAR:String",
-              "typeNull": false,
-              "leafKind": "SCALAR",
-              "leaf": "String"
+              "leafKind": "ENUM",
+              "leaf": "RowLevelPermissionPredicateOperand"
             },
             {
               "name": "subFieldName",
@@ -1639,14 +1611,14 @@
               "leaf": "String"
             },
             {
-              "name": "value",
-              "chain": "SCALAR:JSON",
+              "name": "workspaceMemberFieldMetadataId",
+              "chain": "SCALAR:String",
               "typeNull": false,
               "leafKind": "SCALAR",
-              "leaf": "JSON"
+              "leaf": "String"
             },
             {
-              "name": "workspaceMemberFieldMetadataId",
+              "name": "workspaceMemberSubFieldName",
               "chain": "SCALAR:String",
               "typeNull": false,
               "leafKind": "SCALAR",
@@ -1660,69 +1632,7 @@
               "leaf": "String"
             },
             {
-              "name": "workspaceMemberSubFieldName",
-              "chain": "SCALAR:String",
-              "typeNull": false,
-              "leafKind": "SCALAR",
-              "leaf": "String"
-            }
-          ]
-        },
-        "RowLevelPermissionPredicateGroup": {
-          "resolved": true,
-          "kind": "OBJECT",
-          "fields": [
-            {
-              "name": "canDestroyRecords",
-              "chain": "NON_NULL:None->SCALAR:Boolean",
-              "typeNull": false,
-              "leafKind": "SCALAR",
-              "leaf": "Boolean"
-            },
-            {
-              "name": "canReadRecords",
-              "chain": "NON_NULL:None->SCALAR:Boolean",
-              "typeNull": false,
-              "leafKind": "SCALAR",
-              "leaf": "Boolean"
-            },
-            {
-              "name": "canSoftDeleteRecords",
-              "chain": "NON_NULL:None->SCALAR:Boolean",
-              "typeNull": false,
-              "leafKind": "SCALAR",
-              "leaf": "Boolean"
-            },
-            {
-              "name": "canUpdateRecords",
-              "chain": "NON_NULL:None->SCALAR:Boolean",
-              "typeNull": false,
-              "leafKind": "SCALAR",
-              "leaf": "Boolean"
-            },
-            {
-              "name": "id",
-              "chain": "NON_NULL:None->SCALAR:String",
-              "typeNull": false,
-              "leafKind": "SCALAR",
-              "leaf": "String"
-            },
-            {
-              "name": "logicalOperator",
-              "chain": "",
-              "typeNull": true,
-              "leafKind": null,
-              "leaf": null
-            },
-            {
-              "name": "objectMetadataId",
-              "chain": "NON_NULL:None->SCALAR:String",
-              "typeNull": false,
-              "leafKind": "SCALAR",
-              "leaf": "String"
-            },
-            {
-              "name": "parentRowLevelPermissionPredicateGroupId",
+              "name": "rowLevelPermissionPredicateGroupId",
               "chain": "SCALAR:String",
               "typeNull": false,
               "leafKind": "SCALAR",
@@ -1737,6 +1647,96 @@
             },
             {
               "name": "roleId",
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "value",
+              "chain": "SCALAR:JSON",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "JSON"
+            },
+            {
+              "name": "rowLevelPermissionRuleId",
+              "chain": "SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            }
+          ]
+        },
+        "RowLevelPermissionPredicateGroup": {
+          "resolved": true,
+          "kind": "OBJECT",
+          "fields": [
+            {
+              "name": "id",
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "parentRowLevelPermissionPredicateGroupId",
+              "chain": "SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "logicalOperator",
+              "chain": "",
+              "typeNull": true,
+              "leafKind": null,
+              "leaf": null
+            },
+            {
+              "name": "positionInRowLevelPermissionPredicateGroup",
+              "chain": "SCALAR:Float",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Float"
+            },
+            {
+              "name": "canReadRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "canUpdateRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "canSoftDeleteRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "canDestroyRecords",
+              "chain": "NON_NULL:None->SCALAR:Boolean",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Boolean"
+            },
+            {
+              "name": "roleId",
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
+            },
+            {
+              "name": "objectMetadataId",
               "chain": "NON_NULL:None->SCALAR:String",
               "typeNull": false,
               "leafKind": "SCALAR",
@@ -1757,17 +1757,17 @@
           "fields": [
             {
               "name": "objectNamePlural",
-              "chain": "",
-              "typeNull": true,
-              "leafKind": null,
-              "leaf": null
+              "chain": "NON_NULL:None->SCALAR:String",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "String"
             },
             {
               "name": "totalCount",
-              "chain": "",
-              "typeNull": true,
-              "leafKind": null,
-              "leaf": null
+              "chain": "NON_NULL:None->SCALAR:Int",
+              "typeNull": false,
+              "leafKind": "SCALAR",
+              "leaf": "Int"
             }
           ]
         }
@@ -1793,8 +1793,8 @@
         "http": 200,
         "errors": [
           {
-            "message": "Role not found",
-            "code": "NOT_FOUND"
+            "message": "Cannot query field \"predicates\" on type \"RowLevelPermissionRule\".",
+            "code": "GRAPHQL_VALIDATION_FAILED"
           }
         ],
         "dataKeys": []
@@ -1803,8 +1803,8 @@
         "http": 200,
         "errors": [
           {
-            "message": "Role not found",
-            "code": "NOT_FOUND"
+            "message": "Cannot query field \"notAFieldAtAll\" on type \"RowLevelPermissionRule\".",
+            "code": "GRAPHQL_VALIDATION_FAILED"
           }
         ],
         "dataKeys": []
@@ -1832,19 +1832,19 @@
       "payloadWalk": {
         "getPermissionFlags": {
           "http": 200,
-          "refused": false,
-          "errors": [],
-          "dataKeys": [
-            "getPermissionFlags"
-          ]
+          "refused": true,
+          "errors": [
+            "Cannot query field \"notAFieldAtAll\" on type \"PermissionFlag\"."
+          ],
+          "dataKeys": []
         },
         "getRoles": {
           "http": 200,
-          "refused": false,
-          "errors": [],
-          "dataKeys": [
-            "getRoles"
-          ]
+          "refused": true,
+          "errors": [
+            "Cannot query field \"notAFieldAtAll\" on type \"Role\"."
+          ],
+          "dataKeys": []
         },
         "webhooks": {
           "http": 200,
@@ -1864,9 +1864,9 @@
         },
         "rlsMutation": {
           "http": 200,
-          "refused": false,
+          "refused": true,
           "errors": [
-            "Role not found"
+            "Cannot query field \"notAFieldAtAll\" on type \"RowLevelPermissionRule\"."
           ],
           "dataKeys": []
         }
@@ -1944,7 +1944,7 @@
         "fieldsWithNullType": 0
       },
       "verdict": "open",
-      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13392"
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13478"
     },
     "typeResolve": {
       "reference": {
@@ -1953,9 +1953,9 @@
       },
       "port": {
         "resolved": true,
-        "shape": "objectNamePlural:null totalCount:null"
+        "shape": "objectNamePlural:NON_NULL:None->SCALAR:String totalCount:NON_NULL:None->SCALAR:Int"
       },
-      "verdict": "open",
+      "verdict": "closed",
       "anchor": "rust/crates/server/src/metadata/api/handlers.rs:144"
     }
   }
