@@ -48,10 +48,10 @@ def main():
             if not t.startswith("|"):
                 continue
             cells = [c.strip().strip("`") for c in t.strip("|").split("|")]
-            if len(cells) < 2 or not re.match(r"^(CC|CO|DT|KS|MO|PR|FO|UI|WF)-\d+[a-z]?$", cells[0]):
+            if len(cells) < 2 or not re.match(r"^(CC|CO|DT|FU|KS|MO|PR|FO|UI|WF)-\d+[a-z]?$", cells[0]):
                 continue
             rows.append({"id": cells[0], "state": state_of(cells[1]), "region": name,
-                         "note": cells[2] if len(cells) > 2 else ""})
+                         "note": cells[2] if len(cells) > 2 else "", "text": t})
 
     open_rows = [r for r in rows if r["state"].startswith(("OPEN", "CEILING"))]
     by_family = collections.Counter(r["id"].split("-")[0] for r in open_rows)
@@ -99,9 +99,45 @@ def main():
         n = len([p for p in art if pattern in p])
         print("   %-14s %3d artifacts" % (fam, n))
     print()
+
+    clauses = [
+        ("REST routes + error contract", ("route-extra", "rest-")),
+        ("GraphQL operations", ("root-op-extra", "op-extra")),
+        ("permission rules", ("permission",)),
+        ("migrations", ("migration",)),
+        ("webhooks / events / job queue", ("webhook", "event", "queue")),
+        ("workflow: 23 action types", ("action type", "action-type", "action_type")),
+        ("workflow: trigger kinds", ("trigger",)),
+        ("workflow: Handlebars variables", ("template", "handlebars", "variable")),
+        ("AI agents / skills / MCP", ("agent", "skill", "mcp")),
+        ("frontend pages / panels / settings", ("empty state", "settings", "panel")),
+        ("cell renderers", ("renderer",)),
+        ("filter / sort UI", ("filter", "sort")),
+        ("keyboard shortcuts", ("hotkey", "shortcut", "chord")),
+        ("focus flow", ("focus", "tabindex")),
+        ("animation: transition / duration / easing", ("transition", "duration", "easing", "animation")),
+        ("icons: colour + behavioural state", ("icon",)),
+        ("app behaviour: modal / toast / panel / menu / drag", ("modal", "toast", "command menu", "drag")),
+    ]
+    print("CLAUSE COVERAGE - every clause the objective names, and what scores it")
+    unscored = []
+    for label, keys in clauses:
+        scored = [r for r in rows if any(k in r["text"].lower() for k in keys)]
+        artifacts = [p for p in art if any(k in p.lower() for k in keys)]
+        verdict = "SCORED" if scored else "UNSCORED"
+        if not scored:
+            unscored.append(label)
+        print("   %-4s %-46s rows=%-3d artifacts=%-3d" % (verdict, label, len(scored), len(artifacts)))
+    if unscored:
+        print("   UNSCORED CLAUSES (no ledger row scores them): %s" % ", ".join(unscored))
+    print()
+
     verdict = "NOT COMPLETE" if open_rows else "every scored row is closed"
     print("VERDICT: %s (%d rows still open) - no clause may be called done while its rows are open."
           % (verdict, len(open_rows)))
+    if unscored:
+        print("        %d clause(s) have no scored row at all, so this objective is not auditable yet."
+              % len(unscored))
     return 0
 
 
