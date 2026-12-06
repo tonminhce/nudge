@@ -113,3 +113,41 @@ environment event and does not by itself single out a lane's db test.
   (`TYPE_REGISTRY`/`INPUT_TYPES`/`ENUM_VALUES`). So the port can match the envelope and the quoted type name but
   not the suggestion, which is OPEN-WORDING rather than CLOSED. The type-absence half belongs to the
   `type-absent-310-2026-12-04` family, not to this block.
+
+## Added while the environment stayed down (12:54Z)
+
+**The six shape CEILINGS were a wiring bug in my own pass, not a ceiling.** `emit-permission-rows.py:470`
+pairs a shape artifact with a SIBLING file named `<stem>-port.txt`; the :3074 pass only ever wrote
+`legs-record-permissions-dto.txt` and `legs-record-permissions-typerefs.txt`, so `port_t` was empty and the
+row fell to the CEILING branch at :471. `capture-all.sh` now also runs
+`rust/parity/coverage-census-2026-12-05/permissions/capture-port-permission-shapes.py` with
+`SECTION=dto` → `legs-record-permissions-dto-port.txt`, `SECTION=shape` + `SECTION=planeprobe` →
+`legs-record-permissions-typerefs-port.txt`, and `SECTION=leaf` APPENDED to
+`legs-record-permissions-leaf-selection.txt` (the leaf legs pair by leg name inside one file, so a sibling
+would score as a port-only CEILING instead). The contract and nesting scripts already take both sides —
+`capture-record-permissions-contract.py:73` has a `SIDES` tuple, `capture-record-permissions-nesting.py:233`
+prints `side=%s plane=metadata` — so they needed nothing.
+
+**Static checks that stand in for a compiler, all clean.** `git log origin/main ^HEAD --` the three edited
+`.rs` files is empty (main never touched them since my base, so no lane collision);
+`git merge-tree --write-tree origin/main HEAD` rc=0 with 0 CONFLICT; each of `core_type_names`,
+`core_validation_errors`, `unknown_variable_type_errors`, `variable_use_errors`, `unknown_type_error_on` has
+exactly one `fn` definition in the crate; all five new pin names appear exactly once and none exist on
+`origin/main` (0 hits), so the pins are new work rather than a duplicate symbol. `sh -n capture-all.sh` is
+clean.
+
+**`/tmp/pr-lane/verify-and-flip.sh`** holds the whole unattended chain for when the ports answer: an abort
+if `pgrep -f 'test-workspac[e].sh'` prints anything, the `-j 1` build into
+`/tmp/nudge-target-permissions-parity`, the five pins by `--exact` full path (both `mod tests` are at file
+top level, so the paths are `metadata::api::graphql::tests::*` and `query::entry::graphql::tests::*`), then
+the neighbour legs filtered by the `::tests` module prefixes — deliberately NOT by the loose word
+`variable`, which also matches `db_tests` legs and those want the gate's shared database. Two flips follow:
+core-side `type_errors` replaced by an empty Vec (both core pins must go 101) and the metadata-side call
+wrapped in `if false` (the ordering pin must go 101), each restored with `git checkout HEAD -- <that one
+file>` — safe because the fix is committed, so HEAD is the version to return to.
+
+**Fleet observation, not mine to fix:** two `gate-batch.sh BM040` processes ran concurrently
+(pid 969 → harness 27409 at 25:35 elapsed, pid 27390 → harness 34110) while `docker info` returned rc=1 and
+nothing listened on 5432/6379/3001. Two legs of the same batch, both with no database — reported to the
+coordinator as environment events that must not be published from.
+

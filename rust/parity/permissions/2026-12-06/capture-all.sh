@@ -83,6 +83,26 @@ stamp > "$OUT/legs-record-permissions-leaf-selection.txt"
 SECTION=leaf python3 capture-record-permissions-shape.py >> "$OUT/legs-record-permissions-leaf-selection.txt" 2>&1
 echo "LEAF_RC=$? lines=$(wc -l < "$OUT/legs-record-permissions-leaf-selection.txt")"
 
+PORTSH="$WORKTREE/rust/parity/coverage-census-2026-12-05/permissions/capture-port-permission-shapes.py"
+PORTDIR="$WORKTREE/rust/parity/coverage-census-2026-12-05/permissions"
+
+# The emitter pairs a shape artifact with a sibling named <stem>-port.txt (emit-permission-rows.py:470), so the
+# port half must land in that exact name, not appended to the reference file. Six PR rows sit CEILING only
+# because the dated dir has the reference halves alone.
+stamp > "$OUT/legs-record-permissions-dto-port.txt"
+( cd "$PORTDIR" && SECTION=dto python3 "$PORTSH" ) >> "$OUT/legs-record-permissions-dto-port.txt" 2>&1
+echo "DTO_PORT_RC=$? lines=$(wc -l < "$OUT/legs-record-permissions-dto-port.txt")"
+
+stamp > "$OUT/legs-record-permissions-typerefs-port.txt"
+( cd "$PORTDIR" && SECTION=shape python3 "$PORTSH" ) >> "$OUT/legs-record-permissions-typerefs-port.txt" 2>&1
+echo "TYPEREFS_PORT_RC=$? lines=$(wc -l < "$OUT/legs-record-permissions-typerefs-port.txt")"
+( cd "$PORTDIR" && SECTION=planeprobe python3 "$PORTSH" ) >> "$OUT/legs-record-permissions-typerefs-port.txt" 2>&1
+echo "PLANEPROBE_RC=$? lines=$(wc -l < "$OUT/legs-record-permissions-typerefs-port.txt")"
+
+# The leaf legs pair by leg name inside ONE file, so the port half is appended rather than siblingled.
+( cd "$PORTDIR" && SECTION=leaf python3 "$PORTSH" ) >> "$OUT/legs-record-permissions-leaf-selection.txt" 2>&1
+echo "LEAF_PORT_RC=$? lines=$(wc -l < "$OUT/legs-record-permissions-leaf-selection.txt")"
+
 stamp > "$OUT/legs-record-permissions-raw.txt"
 python3 "$WORKTREE/rust/parity/permissions/2026-12-06/capture-record-permissions-raw.py" \
   >> "$OUT/legs-record-permissions-raw.txt" 2>&1
