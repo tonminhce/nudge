@@ -1635,6 +1635,21 @@ def _http(origin, path, token, method="POST", payload=None):
         return -1, {"__error": repr(e)}
 
 
+def _frame_err(body):
+    """The refusal a mutation frame carries, or "" when it answered data.
+
+    A refused write and a landed one look the same from the record census alone - both leave the workspace
+    unrestricted - so the leg keeps the port's own message. That string is what turns an enforcement FAIL into a
+    named precondition."""
+    if not isinstance(body, dict):
+        return str(body)[:120]
+    errs = body.get("errors") or []
+    if errs and isinstance(errs[0], dict):
+        code = ((errs[0].get("extensions") or {}).get("code") or "")
+        return (errs[0].get("message", "") or "")[:110] + (f"/{code}" if code else "")
+    return str((body.get("extensions") or {}).get("code") or body.get("code") or "")
+
+
 def _rls_run(origin, token):
     """The enforcement round-trip, and the restore that makes it gate-safe.
 
@@ -1742,19 +1757,25 @@ def _rls_run(origin, token):
     denied = census()
     res["denied"] = denied
     res["perm_ids"] = perm_ids
+    # The refusal text is part of the measurement. Every enforcement assertion below presupposes this row exists,
+    # so a leg that silently continued after a refused write reported a filter regression that was never set up.
+    res["perm_leg"] = {"http": flip[0], "rows": len(perm_ids), "err": _frame_err(flip[1])}
 
     def add_rule(value):
+        # `predicates{}` is deliberately NOT in the response selection. The port now refuses that subfield exactly
+        # as the reference does (`legs-pr-frames.txt`, leg `rls-rule-predicates-sub`), so a document carrying it is
+        # rejected before execution and the rule persisted nothing - which is what made three enforcement rows
+        # read as a filter regression. The predicate's own value is proven from SQL instead (`pred_sql` below),
+        # which is the stronger witness: it shows the value reached the row, not just the echo.
         st, body = _http(origin, "/metadata", token, payload={
             "query": "mutation($i:UpsertRowLevelPermissionRulesInput!){ upsertRowLevelPermissionRules(input:$i)"
-                     "{ rules{ id canReadRecords predicates{ id operand value } } } }",
+                     "{ rules{ id canReadRecords } } }",
             "variables": {"i": {"roleId": role, "objectMetadataId": obj,
                                 "rules": [{"canReadRecords": True, "predicates": [
                                     {"fieldMetadataId": field, "operand": "IS", "value": value}]}]}}})
         rules = ((body or {}).get("data") or {}).get("upsertRowLevelPermissionRules") or {}
-        err = (body or {}).get("errors") or []
-        echoed = [(r.get("predicates") is not None) for r in (rules.get("rules") or [])]
-        return {"http": st, "rules": len(rules.get("rules") or []), "echoed": all(echoed) if echoed else None,
-                "err": err[0].get("message", "")[:120] if err else ""}
+        return {"http": st, "rules": len(rules.get("rules") or []), "echoed": None,
+                "err": _frame_err(body)}
 
     ctrl = add_rule(RLS_UNMATCHED)
     res["control_leg"] = ctrl
@@ -1789,6 +1810,37 @@ def _rls_run(origin, token):
     return res
 
 
+def predicate_subfield_row(res):
+    """Whether `rules{ predicates }` is refused identically on both sides - what this row can actually decide.
+
+    The echo it used to score no longer exists on either plane: the reference never declares the subfield, and the
+    port now refuses it with the same validation message. So the decidable claim is the agreement of the two
+    refusals, taken from the four-sided frames window, and predicate persistence is proven from SQL instead."""
+    frames = frame_planes() or {}
+    leg = frames.get("rls-rule-predicates-sub") or {}
+    ref, port = leg.get(("ref", "metadata")), leg.get(("port", "metadata"))
+    anchor = "rust/parity/permissions/2026-12-06/legs-pr-frames.txt (leg rls-rule-predicates-sub)"
+    key = "live|rls-behaviour|predicate-echo"
+    if not ref or not port:
+        return {"key": key, "state": "CEILING",
+                "note": "the four-sided frames window has no `rls-rule-predicates-sub` leg, so neither side's "
+                        "answer to `rules{ predicates }` was observed this run",
+                "reference": "-", "port": f"rule_rows_in_sql={res.get('rule_sql')}", "anchor": anchor}
+    ref_msg = (ref.get("msgs") or ["-"])[0]
+    port_msg = (port.get("msgs") or ["-"])[0]
+    agree = ref["codes"] == port["codes"] and ref_msg == port_msg
+    return {"key": key, "state": "CLOSED" if agree else "OPEN",
+            "note": ("the port refuses `rules{ predicates }` with the reference's own validation message, so the "
+                     "rule payload is schema-validated on this root; the enforcement leg therefore proves the "
+                     "predicate through the SQL census rather than through an echo neither plane declares"
+                     if agree else
+                     f"the refusals differ - ref: {ref_msg} | port: {port_msg}"),
+            "reference": f"http={ref['http']} codes={ref['codes']} msgs=[{ref_msg}]",
+            "port": f"http={port['http']} codes={port['codes']} msgs=[{port_msg}]"
+                    f" rule_rows_in_sql={res.get('rule_sql')}",
+            "anchor": anchor}
+
+
 def rls_legs(asked_live, origin, token_file):
     """The five row-level-permission behaviour rows - the tier PR-1 said had no behavioural leg.
 
@@ -1804,12 +1856,11 @@ def rls_legs(asked_live, origin, token_file):
                 counts and the membership's roleTarget cardinality. This is the property that makes the leg
                 safe to run inside a gate: v2 deleted the fixture's own Admin roleTarget and the workspace then
                 answered PERMISSION_DENIED for batches after it.
-      predicate-echo - a shape reading, kept CEILING for a different reason than it was filed. The mutation answers
-                `rules[].predicates = null` while the predicate row is demonstrably in SQL. The reference half is now
-                measured (`permissions/rls-schema-contract.json`, two-sided on `/metadata`): the reference declares
-                NO `predicates` field inside `RowLevelPermissionRule` and refuses this selection outright, so there
-                is no reference echo to score against. The port answers it only because payload subfields are not
-                schema-validated - a divergence with its own row, `rls-schema|payload-subfield-validation`.
+      predicate-echo - now scores the AGREEMENT of the two refusals rather than an echo. The port used to answer
+                `rules[].predicates = null` because payload subfields were not schema-validated on this root; it
+                now refuses the subfield with the reference's own message (`legs-pr-frames.txt`, leg
+                `rls-rule-predicates-sub`), so neither plane has an echo to compare and the row is decided by
+                whether the two refusals match. The predicate's effect is proven from SQL by the four legs above.
 
     Four assertions score CLOSED/OPEN on the PORT alone: scoring the reference half needs a permission WRITE to
     the read-only `twenty_ref`, which AGENTS.md forbids. The tier's parity claim is therefore PR-1's CEILING,
@@ -1846,12 +1897,25 @@ def rls_legs(asked_live, origin, token_file):
                   and res["left_pred"] == "0" and res["left_perm"] == "0"
                   and len(set(res["target"].split("->"))) == 1)
     echo = res["allow_leg"].get("echoed")
+    pl, alw = res.get("perm_leg") or {}, res["allow_leg"]
+    # The record censuses cannot tell a refused write from a workspace that simply allows everything - both serve
+    # every row - so the SQL counts are the precondition for all four enforcement assertions, and the port's own
+    # refusal text is what names it. Without this a refused write scored as a filter regression.
+    setup_landed = res["rule_sql"] not in ("0", "", None) and res["pred_sql"] not in ("0", "", None)
+    refused_txt = " and ".join(
+        f"{name} http={frame.get('http')} rows={frame.get('rules', frame.get('rows'))}"
+        f"{' err=' + frame['err'] if frame.get('err') else ''}"
+        for name, frame in (("upsertObjectPermissions", pl), ("upsertRowLevelPermissionRules", alw))
+        if not frame.get("rules", frame.get("rows"))) or "both writes answered rows"
     print("PR_RLS legs=5 live=%s/%s marked=%s/%s denied=%s(%s) control=%s narrow=%s/%s restore=%s/%s"
-          " rule_sql=%s pred_sql=%s swept_persons=%s swept_perm=%s swept_rules=%s target=%s echo=%s verdicts=deny:%s"
+          " rule_sql=%s pred_sql=%s swept_persons=%s swept_perm=%s swept_rules=%s target=%s echo=%s"
+          " perm_write=http=%s rows=%s err=%s rule_write=http=%s rules=%s err=%s setup_landed=%s verdicts=deny:%s"
           " control:%s narrow:%s restore:%s"
           % (base["live"], seeded["live"], seeded["marked"], al["marked"], dn["http"], dn["code"] or "-",
              ct["rows"], al["rows"], al["live"], rs["live"], rs["rows"], res["rule_sql"], res["pred_sql"],
              res["swept_persons"], res["swept_perm"], res["swept_rules"], res["target"], echo,
+             pl.get("http"), pl.get("rows"), pl.get("err") or "-",
+             alw.get("http"), alw.get("rules"), alw.get("err") or "-", setup_landed,
              "PASS" if deny_ok else "FAIL", "PASS" if control_ok else "FAIL",
              "PASS" if narrow_ok else "FAIL", "PASS" if restore_ok else "FAIL"), file=sys.stderr)
     if res.get("swept_detail"):
@@ -1894,39 +1958,37 @@ def rls_legs(asked_live, origin, token_file):
                              " so the next batch measures a restricted workspace"}),
     }
     out = []
+    blocked = (f"the permission writes this leg depends on persisted nothing - {refused_txt}. With no rule row and"
+               " no read-off row in SQL every record census describes an unrestricted workspace, so this"
+               " assertion was not actually tested; the refusal is scored by its own `setup-refused` row")
     for key in RLS_LEGS:
         if key == "predicate-echo":
-            if echo is None:
-                out.append(ceiling(key, "the rule mutation never answered, so the echo was not observed "
-                                        f"(error={res['allow_leg'].get('err') or 'none'})"))
-            elif echo:
-                out.append({"key": f"live|rls-behaviour|{key}", "state": "CLOSED",
-                            "note": "the rule mutation echoes its own predicates back, so the write is readable"
-                                    " through the same call that made it",
-                            "reference": "name-only capture, fields never asked",
-                            "port": f"predicates non-null ({res['pred_sql']} predicate row(s) in SQL)",
-                            "anchor": RLS_ANCHOR})
-            else:
-                out.append({"key": f"live|rls-behaviour|{key}", "state": "CEILING",
-                            "note": "upsertRowLevelPermissionRules answers `rules[].predicates = null` while the"
-                                    f" predicate row is in SQL ({res['pred_sql']} row(s)) and demonstrably"
-                                    " filters. The reference half is now MEASURED and it changes the question, not"
-                                    " the answer: the reference declares no `predicates` field inside"
-                                    " `RowLevelPermissionRule` and REFUSES this very selection with `Cannot query"
-                                    " field \"predicates\" on type \"RowLevelPermissionRule\"`"
-                                    " (permissions/rls-schema-contract.json), so there is no reference echo to"
-                                    " compare against - the port answered only because it does not schema-validate"
-                                    " payload subfields, which the `payload-subfield-validation` row below scores",
-                            "reference": "refuses the selection: no `predicates` field on RowLevelPermissionRule"
-                                         " (measured two-sided in rls-schema-contract.json)",
-                            "port": "rules[].predicates = null with 1 predicate row persisted",
-                            "anchor": RLS_ANCHOR})
+            out.append(predicate_subfield_row(res))
             continue
         passed = {"deny": deny_ok, "control": control_ok, "narrow": narrow_ok, "restore": restore_ok}[key]
+        if not setup_landed:
+            # Including `restore`: an undo of nothing is not the property the row claims to prove.
+            out.append(ceiling(key, blocked))
+            continue
         chosen = measured[key][0 if passed else 1]
         out.append({"key": f"live|rls-behaviour|{key}", "state": chosen["state"], "note": chosen["note"],
                     "reference": "unaskable without a permission write to twenty_ref (read-only)",
                     "port": chosen["port"], "anchor": RLS_ANCHOR})
+    out.append({"key": "live|rls-behaviour|setup-refused", "state": "CLOSED" if setup_landed else "OPEN",
+                "note": ("both permission writes land: the object read-off row and the row-level rule row exist in"
+                         " SQL after their mutations, which is what makes the four enforcement assertions above"
+                         " decidable rather than vacuous"
+                         if setup_landed else
+                         "the port refuses to persist its own permission state: the mutations answer but no rule row"
+                         " and no predicate row appear, so no enforcement state can be set through the API the"
+                         " ledger identity uses and the enforcement legs are blocked behind this. The refusal is a"
+                         " write-path defect, not an engine result - `roles.rs:1343` inserts with"
+                         " `\"workspaceId\" = ctx.workspace_id`, so either the role the token resolves is not the"
+                         " one the insert can name, or the frame carries an error the row below prints verbatim"),
+                "reference": "unaskable - the reference is read-only, so only the port's write behaviour is observed",
+                "port": f"rule_rows_in_sql={res['rule_sql']} predicate_rows={res['pred_sql']}"
+                        f" object_permission_rows_written={len(res['perm_ids'])} | {refused_txt}",
+                "anchor": "rust/crates/server/src/metadata/api/roles.rs:1343 (upsert_row_level_permission_rules)"})
     return out
 
 

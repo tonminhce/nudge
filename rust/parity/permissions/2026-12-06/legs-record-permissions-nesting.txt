@@ -1,4 +1,4 @@
-# re-capture 2026-12-06T13:59:04Z by rust/parity/permissions/2026-12-06/capture-all.sh: minted ref token, lane port on 3112 against nudge_ui_parity, queries only, random unresolvable ids, the read-only reference was not written
+# re-capture 2026-12-06T14:18:44Z by rust/parity/permissions/2026-12-06/capture-all.sh: minted ref token, lane port on 3112 against nudge_ui_parity, queries only, random unresolvable ids, the read-only reference was not written
 CENSUS_REF_BEFORE=objects=38 records=11
 RESOLVE_REF object=104186ab-334c-4834-9f20-02fecd86a734 plural=companies record=5ce57075-dffa-4c86-9703-1b6cf6c5fdf7 via=query{ companies{ edges{ node{ id } } } }+/graphql
 side=ref plane=metadata leg=rp-leaf-no-subfields http=200 ct=application/json; charset=utf-8 len=243 data:data=None errors=1 codes=[GRAPHQL_VALIDATION_FAILED/None] msgs=Field "permissions" of type "RecordPermissionsDTO!" must have a selection of subfields. Did you mean "permissions { ... }"?
