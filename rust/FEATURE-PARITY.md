@@ -7753,3 +7753,26 @@ What each lane owes, with the file that carries the answer:
   enum at all) and what the MCP_TOOL ceiling (CC-1) is now.
 - front-ui: CC-13 focusables, with the reachability split (a `hidden` node is not a tab stop); CC-11
   residue and the rest of its queue.
+
+## PUBLISHED: batch BM12 — the `/metadata` DTO plane is closed (2026-12-06 01:34Z)
+
+`origin/main = 6286978d` "Batch BM12: fold the lane tips, publish the measured ledger and the gate
+verdict". Gate stamps: `FMT_RC=0`, `CLIPPY_RC=0`, three wasm legs `0`, `HARNESS_RC=0`,
+`HARNESS_RESULT_LINES=11`, `HARNESS_REDIS_REFUSALS=0`, `GATE_DONE`. Publish stamps: `BUILD_RC=0`,
+`BIN_FRESH=1`, `SEED_RC=0`, `MEASURE_RC=0`, and the push landed.
+
+The measured movement on the `/metadata` plane, old to new, from the published block:
+
+| plane | operations | arguments | argument order | DTO fields | DTO types |
+| --- | --- | --- | --- | --- | --- |
+| BM6 `316c2363` | 477/477 (100.0%) | 569/569 (100.0%) | 92/92 (100.0%) | 3802/4562 (**83.3%**) | 357/409 (**87.3%**) |
+| BM12 `6286978d` | 477/477 (100.0%) | 569/569 (100.0%) | 92/92 (100.0%) | **4562/4562 (100.0%)** | **409/409 (100.0%)** |
+
+`core /graphql` is unchanged and still 100% on every column (534/534, 1296/1296, 268/268,
+15226/15226, 534/534).
+
+This is what the 42 `ROOT_TYPE_TEXTS` edges bought: 703 field units and 46 type units, closed by one
+table, and the gap was never 760 separate field defects - it was one registration table. The
+published 15 remaining rows are all `rest-route-extra` (the port's extra REST auth routes), owned by
+the auth-transport lane, and the reference's carrier root for each of them is measured at
+`rust/parity/auth-transport-2/carrier-root-map-2026-12-06.md`.
