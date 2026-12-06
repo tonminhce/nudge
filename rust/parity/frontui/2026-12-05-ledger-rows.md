@@ -810,3 +810,48 @@ says otherwise.
 | FU-82 | CEILING | **The side-panel chords are outside the instrument's counted fields.** | `ctrl+o` and `meta+o` score SILENT-BOTH: the reference consumes neither and `asides` stays 1, so the instrument cannot distinguish "the panel closed" from "nothing is bound". | the port binds both, and the legs move nothing countable either. Closing this needs a field that records the panel's open state, not a new chord run. | `side_panel.rs:567` (parse), `capture-chords.mjs` snapshot field list | 0 |
 | FU-83 | OPEN | **The tier still rests on one screen and one pre-fix dist.** command-menu has no pair at all: the `13:54Z` reference half reached 5 legs, the port half failed sign-in because the batch recreated `nudge_ui_parity` mid-run. people-table's raw port artifact is the matching stub, and every row above was measured against the bundle served before the `FU-70` fix was built. | the reference half of the people-table pair is intact and dated; the command-menu chords (`Escape`, `Backspace`, arrows, `Enter`) have no reference behaviour recorded. | the rows above are the pre-fix port reading; a post-fix run is needed to move `FU-70` to CLOSED, and the `meta+Enter` leg needs the primed state to be state-matched. | `rust/parity/hotkeys/run-chord-pair.sh`, `people-table/2026-12-06/{ref.json,score.txt}` | 0 |
 
+
+## UI-25: the /welcome body census is two-sided now (2026-12-06)
+
+Instrument `rust/parity/frontui/welcome-body-census.mjs` (per-sample body/head counts, per-tag body histogram,
+and a BODY-rooted outline carrying geometry + paint for every node), scored by
+`rust/parity/frontui/score-body-census.py`. Four halves captured 14:32:03Z-14:32:22Z in one process against
+`:3001` (reference, page-load only) and `:3076` (port) at two viewports, under
+`rust/parity/frontui/welcome-body-2026-12-06/`. At 1440x900:
+
+    BODY_TOTAL port=31 ref=36 delta=-5
+    CHAIN_TO_FORM port=BODY/DIV/DIV/DIV/DIV/FORM wrappers=4
+    CHAIN_TO_FORM ref =BODY/DIV/DIV/DIV/DIV/DIV/DIV/DIV/DIV/FORM wrappers=8
+    ANON_DIV port=15 ref=23 delta=-8 ; ANON_DIV_INERT port=13 ref=19 painted port=2 ref=4
+    LANDMARKS port=14 ref=12 kinds=12 real_missing=0 bundler_only=1 geometry_diffs=2
+    VERDICT landmark-shape-equal anon_div_delta=-8 geometry_diffs=2 count_mismatch=0 body_delta=-5
+
+The census lane's `div -8` is real and it is wholly **anonymous wrapper depth**: the reference nests eight
+BODY-to-FORM levels where the port nests four, and 19 of its 23 textless divs paint nothing (13 of the port's
+15). The two painted ref-only wrappers and the two painted port-only ones are full-viewport background
+containers - the port applies the same background one level up, so the paint lands without the extra nodes.
+The rest of the count noise is trunk: `BUNDLER_NODE SCRIPT` (2 port-only loader scripts) and `SPAN +1`.
+Every node a user can see or reach exists on both sides (`real_missing=0`), and the only geometry differences
+at 1440x900 are the heading width and the avatar-initial glyph, both from the served workspace name - the
+scorer keys landmarks on the tokens present on BOTH sides so a fixture identity cannot masquerade as DOM
+divergence. Copying the eight empty wrappers would move the count without moving the page, so UI-25 is
+answered by attribution, not by a product edit; the markup owner is auth-transport
+(`front-app/src/auth.rs:84`), which is why the row change is routed to the coordinator rather than written here.
+
+Reference mount race, measured in the same run: body counts `150:2 400:2 700:2 1200:9 2500:36 4000:36`. The
+settled 36 is reached only after the UI tier's fixed 1200 ms post-navigation settle, so a reference half read
+at 1200 ms measures a partial page. That is the UI-26 LATE_MOUNT evidence and the reason the wait is stamped
+rather than silently lengthened.
+
+At 768x1024 the landmark set still pairs (`real_missing=0`) but 11 geometry diffs appear. A box probe
+(`html/body/#root/.auth-layout`: offsetHeight, clientHeight, rect, computed height, box-sizing, zoom) shows
+why they are not a renderer verdict: the CDP device override puts `zoom=1.07692` on **both** sides at that
+size, the port's `body { min-height: 100vh }` (`front-app/assets/style.css:18`) lays out at 1024 CSS px while
+the reference's body carries no min-height and lays out at 950.86 px; under that zoom the port document reaches
+1103 px, gets a vertical scrollbar, loses 15 px of width, and every landmark shifts x-7/y+39. At 1440x900
+`zoom=1` and the same chain fits exactly. `score-768x1024.txt` therefore records one measurement-condition
+artifact plus one real rule difference, filed as FU-84.
+
+| ID | state | divergence | reference | port | file:line | rows |
+| --- | --- | --- | --- | --- | --- | --- |
+| FU-84 | OPEN | **`body { min-height: 100vh }` overflows the layout viewport under page zoom, so the whole auth page loses a scrollbar's width.** The rule is correct at zoom 1 and wrong at the 1.07692 zoom Chrome applies at 768 CSS px: min-height is resolved against `vh`, not against the zoomed layout box. | body has no `min-height` (`minH=0px`), lays out at 950.86 px, document `768x1024`, `scrollHeight=1024`, no scrollbar. | `minH=1024px`, document rect `753x1103`, `scrollHeight=1103` - a 15 px vertical scrollbar and every landmark moved x-7 / y+39 at the same `zoom=1.07692`. | rust/crates/front-app/assets/style.css:18 | 2 sides x 2 viewports; `welcome-body-2026-12-06/{port,ref}-768x1024.json` |
