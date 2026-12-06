@@ -1191,7 +1191,8 @@ tracked `motion-parity-diff.md` (`MO_XCHECK`, which reads AGREES: ref 6, port 7,
 <!-- END census-mo-rows -->
 MO_PAIR pair=base ref_surfaces=6 port_surfaces=7 decidable=6 restatements_skipped=0 rows=12
 MO_PAIR pair=tooltip ref_surfaces=6 port_surfaces=6 decidable=6 restatements_skipped=5 rows=2
-MO_TALLY rows=17 CLOSED=2 OPEN=7 OPEN-TAG=5 OPEN-COUNT=1 CEILING=2 pairs=2 unstable=1 surfaces_ref=6 surfaces_port=7 shared=6
+MO_KINDSCAN readings=12 both_visible_kind_flips=0 hidden_port_labels=63 other_mismatch=0
+MO_TALLY rows=17 CLOSED=2 OPEN=7 OPEN-TAG=0 OPEN-VIS=5 OPEN-COUNT=1 CEILING=2 pairs=2 unstable=1 surfaces_ref=6 surfaces_port=7 shared=6
 MO_XCHECK tracked_table=AGREES tracked=('6', '7', '6')
 MO_IDS new=0 persisted=False path=rust/parity/coverage-census-2026-12-05/motion/motion-row-ids.json
 
@@ -1454,6 +1455,97 @@ the fresh halves, and `FO-15` fails the batch if the two halves ever stop being 
 movement rather than a green-by-default: `FO-15` with one half's `capturedAt` moved 10 minutes, and `FO-16`
 with one root's `withDeprecated` count changed on one side only. See the flip block in
 `field-order/README.md` for the exact edits and the rc each produced.
+
+## The UI family — DOM/geometry parity, scored offline from the tracked `ui-tier` runs
+
+This tier had no counted row at all: `rust/UI_PARITY.md` carries a 1483-line `GENERATED ui-parity-diff` block
+that is a lane narrative (no state cell, no id), and `measure-batch-ledger.sh` named no UI family, so nothing
+in the gate could go red when a capture got worse. `ui/emit-ui-rows.py` scores the three tracked runs under
+`rust/parity/ui-tier/` offline — no browser, no port, no token — and the batch refreshes the region below on
+every run. One naming reconciliation first: **`UI-1` is not in this region.** It is the coordinator's
+tier-level claim ("the DOM tier is unscored", `ui-parity-diff` block) and the emitter seeds its counter above
+it deliberately, so the instrument's ids and that claim never collide.
+<!-- BEGIN census-ui-rows -->
+| UI-2 | OPEN | 18 difference(s), 18 of them between like-for-like nodes: container.style.minWidth; container.text; headerActor.children[1].rect.bottom ... | reference 1667 nodes | port 658 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/objects-*.json |
+| UI-21 | OPEN-SCOPE | the verdict above is bounded by 59 ignored path(s) across 11 selector name(s) and 4 document paths (top classes: class x11, for x11, id x11, style x11) - each one is a property the two sides could have disagreed on and did not get asked, so the surface is not compared in full whatever the verdict says | reference 1667 nodes | port 658 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/objects-*.json |
+| UI-4 | CEILING | the document-wide node census differs (1667 ref vs 658 port) while the selector-scoped path census does not (813 vs 814) - the two numbers measure different scopes, so a row keyed on `nodes` alone would be a scope error in either direction | reference 1667 nodes | port 658 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/objects-*.json |
+| UI-5 | OPEN | 6 difference(s), 3 of them between like-for-like nodes: email.attributes.value; email.style.border; password.attributes.value (and 3 under a selector that resolved to a different element per side - see the selector-pair row) | reference 1246 nodes | port 82 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/password-*.json |
+| UI-22 | OPEN-SCOPE | the verdict above is bounded by 79 ignored path(s) across 11 selector name(s) and 4 document paths (top classes: aria-describedby x9, class x9, for x9, id x9) - each one is a property the two sides could have disagreed on and did not get asked, so the surface is not compared in full whatever the verdict says | reference 1246 nodes | port 82 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/password-*.json |
+| UI-6 | CEILING | 1 selector name(s) resolved to different elements per side, so every path under them compares two nodes: focused: ref INPUT ph='Password' type='password' vs port INPUT ph='Email' type='' - these are not passes and not divergences; the scenario driver needs a side-agnostic selector before the geometry under this name can be scored | reference 1246 nodes | port 82 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/password-*.json |
+| UI-7 | CEILING | 2 path(s) differ only in `attributes.value` (email.attributes.value; password.attributes.value) and the capture records the attribute slot only - rust/tools/ui-parity-harness.mjs:90-91 (node.attributes only, no node.value) - so an empty port attribute cannot separate 'the field never received the text' from 'the framework writes the property, not the attribute'. Not a divergence and not a pass until a property slot is captured | reference 1246 nodes | port 82 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/password-*.json |
+| UI-8 | CEILING | the document-wide node census differs (1246 ref vs 82 port) while the selector-scoped path census does not (687 vs 678) - the two numbers measure different scopes, so a row keyed on `nodes` alone would be a scope error in either direction | reference 1246 nodes | port 82 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/password-*.json |
+| UI-9 | CEILING | the harness labels this scenario a restatement of `welcome`: the port side carries the same dom fingerprint (052ac4ed) as that scenario's port capture (052ac4ed), while the two reference halves do differ (4cee9a5e vs b914dd00) - so the 1 difference(s) here rest on a port DOM that was already measured | reference 1237 nodes | port 75 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/signin-*.json |
+| UI-23 | OPEN-SCOPE | the verdict above is bounded by 31 ignored path(s) across 6 selector name(s) and 4 document paths (top classes: class x5, for x5, id x5, style x5) - each one is a property the two sides could have disagreed on and did not get asked, so the surface is not compared in full whatever the verdict says | reference 1237 nodes | port 75 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/signin-*.json |
+| UI-11 | CEILING | 1 path(s) differ only in `attributes.value` (input.attributes.value) and the capture records the attribute slot only - rust/tools/ui-parity-harness.mjs:90-91 (node.attributes only, no node.value) - so an empty port attribute cannot separate 'the field never received the text' from 'the framework writes the property, not the attribute'. Not a divergence and not a pass until a property slot is captured | reference 1237 nodes | port 75 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/signin-*.json |
+| UI-12 | CEILING | the document-wide node census differs (1237 ref vs 75 port) while the selector-scoped path census does not (384 vs 381) - the two numbers measure different scopes, so a row keyed on `nodes` alone would be a scope error in either direction | reference 1237 nodes | port 75 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/signin-*.json |
+| UI-13 | CLOSED | 0 differences across 817 reference / 816 port exposed paths; the scenario is labelled `measured` and every one of the 11 shared selector names resolves to the same element kind and field on both sides | reference 1264 nodes | port 101 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/toast-*.json |
+| UI-14 | OPEN-SCOPE | the verdict above is bounded by 81 ignored path(s) across 11 selector name(s) and 4 document paths (top classes: animationDuration x11, animationName x11, class x11, for x11) - each one is a property the two sides could have disagreed on and did not get asked, so the surface is not compared in full whatever the verdict says | reference 1264 nodes | port 101 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/toast-*.json |
+| UI-15 | CEILING | the document-wide node census differs (1264 ref vs 101 port) while the selector-scoped path census does not (817 vs 816) - the two numbers measure different scopes, so a row keyed on `nodes` alone would be a scope error in either direction | reference 1264 nodes | port 101 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/toast-*.json |
+| UI-16 | CLOSED | 0 differences across 1154 reference / 1153 port exposed paths; the scenario is labelled `measured` and every one of the 16 shared selector names resolves to the same element kind and field on both sides | reference 1237 nodes | port 75 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/welcome-*.json |
+| UI-20 | OPEN-SCOPE | the verdict above is bounded by 86 ignored path(s) across 16 selector name(s) and 4 document paths (top classes: class x16, for x16, id x16, style x16) - each one is a property the two sides could have disagreed on and did not get asked, so the surface is not compared in full whatever the verdict says | reference 1237 nodes | port 75 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/welcome-*.json |
+| UI-18 | CEILING | the document-wide node census differs (1237 ref vs 75 port) while the selector-scoped path census does not (1154 vs 1153) - the two numbers measure different scopes, so a row keyed on `nodes` alone would be a scope error in either direction | reference 1237 nodes | port 75 nodes | rust/parity/ui-tier/2026-12-05-fdfffdad-ui/welcome-*.json |
+| UI-19 | OPEN-CAP | two runs of the SAME port build report 18 and 20 differences: only the 2026-12-05-fdfffdad-raw run compares selectors.container.children[0].textLen, selectors.container.textLen - the count is a property of the capture mode, so neither number retires or confirms the divergence on its own | reference 18 paths in 2026-12-05-fdfffdad-ui vs 20 in 2026-12-05-fdfffdad-raw | port dom fd9bf626 | rust/parity/ui-tier/2026-12-05-fdfffdad-ui vs 2026-12-05-fdfffdad-raw |
+<!-- END census-ui-rows -->
+UI_TALLY rows=19 CLOSED=2 OPEN=2 OPEN-SCOPE=5 OPEN-CAP=1 CEILING=9 scenarios=5 runs=2
+UI_SCOPES primary=2026-12-05-fdfffdad-ui control=2026-12-05-fdfffdad-raw control_scenarios=1
+UI_IDS new=0 persisted=False path=rust/parity/coverage-census-2026-12-05/ui/ui-row-ids.json
+UI_MOVEMENT closed_to_open=0 open_to_closed=0 untracked_new=0 tracked_absent=0 closed_to_ceiling=0 tracked_rows=19 measured_rows=19
+
+**Nine of the nineteen rows are CEILING, and that is the finding.** The DOM tier is not "mostly passing with two
+divergences" - the tracked captures cannot decide most of what they record. Three separate reasons, each measured
+off the artifacts rather than inferred:
+
+* **A scenario can be a restatement of another.** `surface-status.json` labels `signin` `duplicate_of:welcome`, and
+  the two port halves carry the same dom fingerprint `052ac4ed` while the two reference halves genuinely differ
+  (`4cee9a5e` vs `b914dd00`). So `signin`'s 1 difference (`UI-9`) rests on a port DOM that `welcome` already
+  measured - scoring it OPEN would double-count one capture.
+* **A selector name is not a selector match.** On `password`, `focused` resolves to the reference's password input
+  (`type='password'`) and to the port's email input (no `type`) - so `UI-5`'s 6 differences contain 3 like-for-like
+  ones, and the geometry under `focused` decides nothing (`UI-6`). Pairing is checked over *every* shared selector
+  name, not only the ones that differ: a scenario reporting 0 differences while a name lands on two elements has a
+  **vacuous** pass, which is why the CLOSED branch asserts the pairing rather than trusting `matched`.
+* **The capture reads the ATTRIBUTE slot only.** `rust/tools/ui-parity-harness.mjs:90-91` maps `node.attributes`
+  and never `node.value`, so an empty port `attributes.value` against a filled reference one cannot separate "the
+  field never received the text" from "the framework writes the property, not the attribute" (`UI-7`, `UI-11`).
+  That gap is filed as a CEILING with its anchor instead of being fixed here: adding a `value` read would
+  invalidate every tracked capture half and collide with the lanes that own that harness.
+
+**The node census is a different scope from the path census, and neither retires the other.** `objects` is 1667
+reference nodes vs 658 port nodes document-wide, while its selector-scoped exposed paths are 813 vs 814 - five
+`CEILING` rows (`UI-4`, `UI-8`, `UI-12`, `UI-15`, `UI-18`, one per scenario) exist purely so a future batch cannot
+key a verdict on `nodes` alone in either direction. The reference app shell renders more DOM than the port's, which
+is true and is not the parity claim.
+
+**One divergence count is a property of the capture mode.** `2026-12-05-fdfffdad-ui` and
+`2026-12-05-fdfffdad-raw` are the same day, the same port build (identical dom fingerprint), and report 18 vs 20
+differences for `objects`. The whole delta is the raw mode's extra `…children[0].textLen` / `…textLen` paths
+(`UI-19`, `OPEN-CAP`) - so neither number confirms or retires the divergence on its own.
+
+**The two CLOSED rows are the honest ones.** `toast` (817 ref / 816 port exposed paths, 11 shared selector names,
+zero mispaired) and `welcome` (1154 / 1153, 16 names) each report 0 differences with like-for-like pairing, and
+both are cross-checked against a second tracked run. What would still change them: the ignore lists below.
+
+**Five `OPEN-SCOPE` rows bound every verdict.** The ignore lists hold 59 / 79 / 31 / 81 / 86 paths across the five
+scenarios (`class`, `for`, `id`, `style`, plus `animationDuration` / `animationName` on `toast`) - properties the
+two sides could have disagreed on and were never asked. The first version of the instrument emitted this row only
+for a scenario with `differenceCount == 0`; the flip leg caught it. Adding one difference to `toast` made the row
+vanish (`UI_ROW_NO_LONGER_EMITTED UI-14`) - the un-compared surface stopped being tracked at the exact moment the
+scenario also had a real divergence. The condition is now "any non-empty ignore list", which is why the tier reads
+5 OPEN-SCOPE rather than 2.
+
+**How the family got its teeth.** `toast-diff.json` was flipped in the worktree (`matched`→false, `differenceCount`
+0→1, one `selectors.toast.rect.width` row), the leg re-run with `ROW_FAMILIES_WRITE=0`, and it returned
+`UI_LEG_RC=1` with `UI_REGRESSION UI-13: ledger CLOSED -> measured OPEN` - the CLOSED rows are held by the gate,
+not by prose. The artifact was restored with `git checkout --` and the second clean run reads `UI_BLOCK_UNCHANGED=1`.
+
+**Id grammar, stated rather than left to be rediscovered:** `UI-1` is not emitted here - it is the coordinator's
+tier-level claim heading (`UI-1 | OPEN — the frontend tiers carry narrative, not state`), and the emitter seeds its
+counter above it so the instrument's ids never collide with it. Ids `UI-3`, `UI-10` and `UI-17` are held by the
+`objects|selector-pair`, `signin|selector-pair` and `welcome|selector-pair` keys, which the current captures do not
+emit: the first version of `identity()` compared `attributes.id` too, and since the port renders no element ids
+that flagged *every* selector. Dropping `id` removed those three rows and left `password`/`focused` as the only real
+mispairing. The keys stay reserved so that if a future capture does produce them, they come back under their
+original ids instead of reading as five closures plus five additions.
 
 ## PR family movement 2026-12-06 — the reference core plane is now captured
 

@@ -11,8 +11,9 @@
 # and is spliced into rust/UI_PARITY.md by hand; a run never rewrites the shared copy unless
 # SYNC_UI_PARITY=1 is set while no other lane is editing it.
 #
-# Besides the API plane, this runner is also what keeps the four UI/engine/metadata row families honest: KS
-# (hotkeys), MO (motion), PR (row-level permissions) and FO (`/metadata` field ORDER) are re-measured from
+# Besides the API plane, this runner is also what keeps the five UI/engine/metadata row families honest: KS
+# (hotkeys), MO (motion), PR (row-level permissions), FO (`/metadata` field ORDER) and UI (the DOM/geometry
+# captures under `rust/parity/ui-tier`) are re-measured from
 # tracked source and tracked captures on every run, and each leg refreshes its own marker-delimited region in
 # the census ledger source (see the row-family section below).
 # `ROW_FAMILIES_ONLY=1` runs those legs and nothing else - no build, no port, no database. Add
@@ -56,9 +57,10 @@ done
 [ -d "$DIST" ] || say "DIST_MISSING=$DIST (the REST leg needs the app-shell dist)"
 
 # ---------------------------------------------------------------------------
-# Row-family legs: KS (hotkeys), MO (motion), PR (row-level permissions), FO (`/metadata` field order).
+# Row-family legs: KS (hotkeys), MO (motion), PR (row-level permissions), FO (`/metadata` field order),
+# UI (the DOM/geometry captures under `rust/parity/ui-tier`).
 #
-# These three tiers are scored from TRACKED SOURCE and TRACKED CAPTURES, so they need no binary, no token and
+# These tiers are scored from TRACKED SOURCE and TRACKED CAPTURES, so they need no binary, no token and
 # no database - they run before the build so a batch still gets them when the build leg is skipped, and
 # ROW_FAMILIES_ONLY=1 runs nothing else. Each emitter prints its ledger rows on stdout and the
 # `<P>_MOVEMENT` comparison on stderr, and returns the shared exit rule from
@@ -166,10 +168,10 @@ pr_live_pass() {
 }
 
 for spec in "KS:hotkeys:emit-hotkey-rows.py" "MO:motion:emit-motion-rows.py" "PR:permissions:emit-permission-rows.py" \
-            "FO:field-order:emit-field-order-rows.py"; do
-  fam=${spec%%:*}                      # the ledger id prefix and the marker slug owner: KS, MO, PR, FO
+            "FO:field-order:emit-field-order-rows.py" "UI:ui:emit-ui-rows.py"; do
+  fam=${spec%%:*}                      # the ledger id prefix and the marker slug owner: KS, MO, PR, FO, UI
   rest=${spec#*:}
-  dir=${rest%%:*}                      # the tier directory: hotkeys, motion, permissions, field-order
+  dir=${rest%%:*}                      # the tier directory: hotkeys, motion, permissions, field-order, ui
   script=${rest#*:}
   slug=$(printf '%s' "$fam" | tr 'A-Z' 'a-z')
   legs_run=$((legs_run + 1))
@@ -201,7 +203,7 @@ for spec in "KS:hotkeys:emit-hotkey-rows.py" "MO:motion:emit-motion-rows.py" "PR
   # the tier total only, and a pair that silently disappeared from disk would read as "the tier got shorter".
   # MO_KINDSCAN is the MO tier's independent recount of its own element-kind claim, kept out of the row text so
   # a capture that starts producing real kind flips shows up as a number rather than as five identical notes.
-  grep -hE "^${fam}_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED|RLS|FIELD|PAIR|KINDSCAN|LEG_BROKEN)" "$rows_out" "$leg_err" >>"$LOG"
+  grep -hE "^${fam}_(MOVEMENT|TALLY|IDS|XCHECK|REGRESSION|ROW_NO_LONGER_EMITTED|CEILINGED|RLS|FIELD|PAIR|KINDSCAN|SCOPES|SELFCONTRADICTION|LEG_BROKEN)" "$rows_out" "$leg_err" >>"$LOG"
   say "${fam}_LEG_RC=$leg_rc"
   case "$leg_rc" in
     0) : ;;
