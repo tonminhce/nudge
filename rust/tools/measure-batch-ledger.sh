@@ -11,9 +11,10 @@
 # and is spliced into rust/UI_PARITY.md by hand; a run never rewrites the shared copy unless
 # SYNC_UI_PARITY=1 is set while no other lane is editing it.
 #
-# Besides the API plane, this runner is also what keeps the three UI/engine row families honest: KS (hotkeys),
-# MO (motion) and PR (row-level permissions) are re-measured from tracked source on every run, and each leg
-# refreshes its own marker-delimited region in the census ledger source (see the row-family section below).
+# Besides the API plane, this runner is also what keeps the four UI/engine/metadata row families honest: KS
+# (hotkeys), MO (motion), PR (row-level permissions) and FO (`/metadata` field ORDER) are re-measured from
+# tracked source and tracked captures on every run, and each leg refreshes its own marker-delimited region in
+# the census ledger source (see the row-family section below).
 # `ROW_FAMILIES_ONLY=1` runs those legs and nothing else - no build, no port, no database. Add
 # `ROW_FAMILIES_LIVE_ORIGIN=http://127.0.0.1:<port>` (with `NUDGE_PORT_TOKEN_FILE`) to also run the PR tier's
 # live pass against a port the caller already booted, which is the only writer of the PR region.
@@ -55,7 +56,7 @@ done
 [ -d "$DIST" ] || say "DIST_MISSING=$DIST (the REST leg needs the app-shell dist)"
 
 # ---------------------------------------------------------------------------
-# Row-family legs: KS (hotkeys), MO (motion), PR (row-level permissions).
+# Row-family legs: KS (hotkeys), MO (motion), PR (row-level permissions), FO (`/metadata` field order).
 #
 # These three tiers are scored from TRACKED SOURCE and TRACKED CAPTURES, so they need no binary, no token and
 # no database - they run before the build so a batch still gets them when the build leg is skipped, and
@@ -131,6 +132,7 @@ PY
 
 regression_legs=0
 unjudged_legs=0
+legs_run=0             # counted, not hardcoded: the stamp once read `LEGS=3` after a fourth family was added
 live_regressions=0   # the in-window PR --live pass, counted apart from the pre-build legs
 
 pr_live_pass() {
@@ -163,12 +165,14 @@ pr_live_pass() {
   say "ROW_FAMILY_LIVE_REGRESSION=$live_regressions"
 }
 
-for spec in "KS:hotkeys:emit-hotkey-rows.py" "MO:motion:emit-motion-rows.py" "PR:permissions:emit-permission-rows.py"; do
-  fam=${spec%%:*}                      # the ledger id prefix and the marker slug owner: KS, MO, PR
+for spec in "KS:hotkeys:emit-hotkey-rows.py" "MO:motion:emit-motion-rows.py" "PR:permissions:emit-permission-rows.py" \
+            "FO:field-order:emit-field-order-rows.py"; do
+  fam=${spec%%:*}                      # the ledger id prefix and the marker slug owner: KS, MO, PR, FO
   rest=${spec#*:}
-  dir=${rest%%:*}                      # the tier directory: hotkeys, motion, permissions
+  dir=${rest%%:*}                      # the tier directory: hotkeys, motion, permissions, field-order
   script=${rest#*:}
   slug=$(printf '%s' "$fam" | tr 'A-Z' 'a-z')
+  legs_run=$((legs_run + 1))
   [ -r "$WORKTREE/$ROW_DIR/$dir/$script" ] || { say "${fam}_LEG_ABSENT=$ROW_DIR/$dir/$script"; unjudged_legs=$((unjudged_legs + 1)); continue; }
   rows_out=$(mktemp)
   leg_err=$(mktemp)
@@ -219,7 +223,7 @@ for spec in "KS:hotkeys:emit-hotkey-rows.py" "MO:motion:emit-motion-rows.py" "PR
   # introduced it (measured: `git status` showed both as `D`).
   [ "$fam" = PR ] && rm -f "$rows_json"
 done
-say "ROW_FAMILY_LEGS=3 ROW_FAMILY_REGRESSION=$regression_legs ROW_FAMILY_UNJUDGED=$unjudged_legs"
+say "ROW_FAMILY_LEGS=$legs_run ROW_FAMILY_REGRESSION=$regression_legs ROW_FAMILY_UNJUDGED=$unjudged_legs"
 say "ROW_FAMILY_LEDGER=$ROW_LEDGER_PATH"
 
 # The row grammar of the machine-written regions, measured every run. A prose state cell inside one of them is not
@@ -237,7 +241,7 @@ if [ "${ROW_FAMILIES_ONLY:-0}" = 1 ]; then
     say "ROW_FAMILIES_ONLY=1 ROW_FAMILIES_LIVE_ORIGIN=$ROW_FAMILIES_LIVE_ORIGIN - no build, no seed, no api-surface measure"
     pr_live_pass
   else
-    say "ROW_FAMILIES_ONLY=1 - no build, no seed, no measure: the three legs above need no binary, port or database"
+    say "ROW_FAMILIES_ONLY=1 - no build, no seed, no measure: the legs above need no binary, port or database"
     say "ROW_FAMILY_LIVE_REGRESSION=0 PR_LIVE_PASS=skipped (ROW_FAMILIES_ONLY has no booted port)"
   fi
   say "END=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
