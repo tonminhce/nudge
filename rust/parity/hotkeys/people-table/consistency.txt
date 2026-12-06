@@ -1,0 +1,15 @@
+# Chord tier repeatability, people-table, tip 939c5452.
+# Three independent two-sided runs on the same binary (built 14:42Z) and the same seeded fixture:
+#   2026-12-06 (tracked pair), 2026-12-06-r2 (deleted after hashing), 2026-12-06-confirm (kept pair).
+# Each run: legs_port=62 legs_ref=62, TALLY MATCH=13 MATCH-PARTIAL=7 PORT-ONLY=1
+#   REF-QUIET-CONSUME=7 SILENT-BOTH=22 SKIPPED-READ-ONLY=1 SWALLOWED-BOTH=7 UNBOUND-PORT=4
+
+CHORD_KEYS_IDENTICAL=True
+CHORD_CLASS_DIFFS_between_tracked_and_confirm=0
+CHORD_BODY_DIFFS=2 -> [('Enter', 'gridfocus'), ('meta+Enter', 'raw')]
+SELECT_ALL_MATCH_LEGS=6/6
+UNBOUND_PORT_CHORDS=['Enter', 'ctrl+j', 'meta+Enter']
+
+# Body diffs are reference-side region-delta sets only (which DOM nodes the ref mutated on Enter):
+# port side stays d=none and the class stays UNBOUND-PORT, so the verdict is stable. Score files can
+# never hash equal because their first line carries the capture timestamps.
