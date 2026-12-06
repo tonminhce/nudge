@@ -7987,3 +7987,23 @@ For the record, the sequence that produced it: the meta-converge tip added 42 ro
 only the single-line entries, because a regex that required the closing parenthesis right after the
 second string skipped every entry rustfmt had split across lines), and the DTO plane closed from
 `3802/4562` + `357/409` to `4562/4562` + `409/409` in one step.
+
+### The re-splice found where the prose state cells actually live (10:58Z)
+
+BM11 went green (`HARNESS_RC=0`, 11 result lines, `HARNESS_REDIS_REFUSALS=0`, `GATE_DONE`) and its
+measure ran the family legs for the first time inside a batch: `ROW_FAMILY_LEGS=10`,
+`ROW_FAMILY_REGRESSION=0`, `ROW_FAMILY_UNJUDGED=0`. The census lane's own row file is now CLEAN
+(`regions=9, inside_rows=279, bad_state=0, bad_cells=0, dups=0`), so the grammar defects moved out of
+their file and into the OTHER lanes' files.
+
+Re-splicing all five blocks from the merged tree raised the scored inventory from **227 rows / 121 open**
+to **286 rows / 145 open** - more findings are now counted, which is the point, and the open count rose
+because previously-invisible rows became countable rather than because anything regressed. The
+remaining violations in the published ledger are 26 prose state cells, 3 column-width mismatches and 9
+duplicated ids, and they are NOT in the census file: they are in the dto-field-parity row file
+(`rust/parity/dto-field-parity/ledger-rows.md`, the `DT-*` rows) and the front-ui row file
+(`rust/parity/frontui/2026-12-05-ledger-rows.md`, the `CC-*` rows), plus the nine narrative lines the
+front-ui lane still keeps inside the generated `ui-parity-diff` region (`CC-4`, `CC-5`, `CC-6`, `CC-7`,
+`CC-8`, `CC-9`, `CC-11`, `CC-12`, `CC-13`). A state cell that holds prose counts as NEITHER open NOR
+closed, so those rows print and then vanish from the tally - they are the rows that made a tier look
+clean while it was not.
