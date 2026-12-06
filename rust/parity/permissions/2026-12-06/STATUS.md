@@ -669,3 +669,51 @@ frame, unchanged).
 `live|rls-behaviour|setup-refused` -> **PR-122** is now written into `permission-row-ids.json` (the live re-measure ran
 `--check`, which assigns ids without persisting them: `PR_IDS … persisted=False`). Claiming it here stops the batch's
 next live pass handing 122 to a different key - or, given the two-emitter hazard above, to a different lane.
+
+## 15:05Z - the coordinator's "PR-88 is a fail-open bug": the batch's own stamp says otherwise
+
+BM042's live stamp (`/tmp/measure-ledger-bm042.log:150`) reads
+`PR_RLS legs=5 live=1/3 marked=2/2 denied=200(-) control=3 narrow=3/3 restore=1/1 rule_sql=0 pred_sql=0 … echo=None
+verdicts=deny:FAIL control:FAIL narrow:FAIL restore:PASS`. `rule_sql=0 pred_sql=0` are SQL censuses of
+`core."rowLevelPermissionRule"` / `core."rowLevelPermissionPredicate"` for the leg's workspace, taken after both
+`add_rule` calls: **no rule and no predicate ever existed**. So `control=3` is not "an unmatched predicate served
+everything", it is the unfiltered baseline. The reason is in the same published block one row down (PR-90): the
+mutation was refused with `Cannot query field "predicates" on type "RowLevelPermissionRule".`, and that selection is
+still what the batch's emitter sends - `measure-batch-ledger.sh:89` sets `ROW_DIR=rust/parity/coverage-census-2026-12-05`
+and `:172` runs that copy, whose `add_rule` (main tip `:1506-1507`) asks for `predicates{ id operand value }`. The
+lane copy is fixed; the census copy is not, and main now has **0** `| PR-` rows in the census ledger file, so that
+emitter is a writer with no region left to write. Full handover:
+`rust/parity/permissions/2026-12-06/bm042-pr88-instrument-defect.md`.
+
+### The engine is fail-closed, and the pin proves it with teeth
+
+Read-path doors, all on this lane tip (`origin/main` folded, merged as `9e62292c` + `1a299f98`-era tree):
+`rls.rs:361-363` absent permission payload -> no filter (the loader's contract, the only widening door);
+`:368-369` operation allowed -> no filter; `:371-373` rules empty -> `unsatisfiable_filter()`; `:457-491` rule ->
+`combine_compiled_filters(And, …)`, and `:822-825` an empty vector -> `unsatisfiable_filter()`; `:561-567`,
+`:579-581`, `:599-601` hop-disabled / null member value / empty array -> `unsatisfiable_filter()`; `:1282-1290`
+`unsatisfiable_filter()` is a literal `FALSE` AND-clause with zero params.
+
+New pin `query::runner::rls::tests::a_row_level_rule_can_only_narrow_never_widen` (three arms, DB-free - the pool is
+`connect_lazy`, nothing acquires a connection, so it is safe beside a live harness):
+1. an `IS` predicate carrying `PR-LEG-NO-SUCH-VALUE` still renders the `"title"` comparison and binds that value -
+   the predicate is not dropped;
+2. a rule with an empty predicate list renders exactly `(FALSE)` with zero params - absence denies;
+3. a predicate naming an unknown field returns `RunnerError::Code { code: "RECORD_PERMISSION_QUERY_INVALID", …
+   "Field metadata not found…" }` rather than serving rows.
+
+Verdicts (`/tmp/pr88-pin.log`, `/tmp/pr88-flip.log`, `/tmp/pr88-restore.log`; flip log tracked as
+`rls-narrow-flip.log`): base `test result: ok. 1 passed; 0 failed`; with `compile_rule`'s empty case rewritten to a
+trivially-true `1 = 1`, `FLIP_RC=101` - `18 passed; 1 failed`, and the single FAILED leg is this pin, panicking at
+`rls.rs:2888` (arm 2). So the pin is the exact witness for the alleged defect: if the engine ever did treat an
+unmatched/empty predicate as allow-all, this leg goes red, and no sibling leg was disturbed by the flip. Restore
+came back `+116/-0` only (the test itself), `1 = 1` count 0.
+
+### Live re-measure on the merged build
+
+Armed as `rust/parity/permissions/2026-12-06/dt-pr88-live-when-clear.sh` (port 3114, heartbeats to
+`/tmp/dt-pr88-live.log`, refuses to run while `/tmp/nudge-harness-live` or any `gate-batch`/`test-workspace`/
+`measure-batch-ledger`/canonical `nudge_server` process is alive). A canonical leg was live at 22:0x local, so PR-88's
+state on today's code is not yet re-measured - this lane's last live reading remains
+`setup_landed=True … rule_sql=1 pred_sql=1 verdicts=deny:PASS control:PASS narrow:PASS restore:PASS` with
+`served=0 of live=3` on the no-match leg.

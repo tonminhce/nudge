@@ -1,0 +1,43 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/permissions-parity/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 33.31s
+     Running unittests src/lib.rs (/tmp/nudge-target-permissions-parity/debug/deps/nudge_server-55f4afadf9c128da)
+
+running 19 tests
+test query::runner::rls::tests::predicate_fields_wrap_exactly_once ... ok
+test query::runner::rls::tests::relation_exists_keeps_target_scope_in_the_same_query ... ok
+test query::runner::rls::tests::member_relation_hops_are_denied_when_the_feature_is_disabled ... ok
+test query::runner::rls::tests::relation_hop_applies_target_read_scope_for_to_many ... ok
+test query::runner::rls::tests::relation_hop_applies_target_read_scope_for_to_one ... ok
+test query::runner::rls::tests::morph_operands_use_selected_ids_and_the_correct_join_columns ... ok
+test query::runner::rls::tests::field_lock_denies_rows_matching_the_rule_that_locks_the_written_field ... ok
+test query::runner::rls::tests::field_lock_denies_every_row_when_all_rules_lock_the_written_field ... ok
+test query::runner::rls::tests::relation_hop_is_denied_until_both_feature_flags_are_enabled ... ok
+test query::runner::rls::tests::root_and_nested_filters_use_the_group_operator ... ok
+test query::runner::rls::tests::field_lock_is_absent_when_no_written_field_is_rule_restricted ... ok
+test query::runner::rls::tests::scalar_set_and_contains_operands_match_record_filters ... ok
+test query::runner::rls::tests::text_predicates_reject_upstream_unsupported_operands ... ok
+test query::runner::rls::tests::a_row_level_rule_can_only_narrow_never_widen ... FAILED
+test query::runner::rls::tests::update_scope_keeps_locked_field_rules_out_of_the_row_predicate ... ok
+test query::runner::rls::tests::value_less_date_operands_match_upstream_boundaries ... ok
+test query::runner::rls::tests::to_one_relation_filters_join_the_target_objects_row_access_predicate ... ok
+test query::runner::rls::tests::to_many_relation_filters_fold_the_target_predicate_into_the_exists ... ok
+test query::runner::rls::tests::relative_date_predicate_compiles_to_a_top_level_range ... ok
+
+failures:
+
+---- query::runner::rls::tests::a_row_level_rule_can_only_narrow_never_widen stdout ----
+
+thread 'query::runner::rls::tests::a_row_level_rule_can_only_narrow_never_widen' (59360517) panicked at crates/server/src/query/runner/rls.rs:2888:9:
+assertion `left == right` failed
+  left: "(1 = 1)"
+ right: "(FALSE)"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    query::runner::rls::tests::a_row_level_rule_can_only_narrow_never_widen
+
+test result: FAILED. 18 passed; 1 failed; 0 ignored; 0 measured; 2773 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RC=101
