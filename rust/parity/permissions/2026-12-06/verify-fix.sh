@@ -136,6 +136,14 @@ else
 fi
 
 # --- the pins, then the two flips that prove they bite
+# `--live` alone does not make the enforcement legs ask: the emitter reads the port it drives through
+# NUDGE_PORT_ORIGIN (emit-permission-rows.py:1540) and its token from NUDGE_PORT_TOKEN_FILE. Without them the
+# row-level and field legs score CEILING with "NUDGE_PORT_ORIGIN is unset" while the run still prints
+# `live=1` - which is how a green-looking pass loses a whole family's readings. Same names the batch instrument
+# exports (measure-batch-ledger.sh:170).
+export NUDGE_PORT_ORIGIN="http://127.0.0.1:$LANE_PORT"
+export NUDGE_PORT_TOKEN_FILE="${LANE_PORT_TOKEN:-/tmp/pr-lane/port-token.json}"
+say "LIVE_ENV origin=$NUDGE_PORT_ORIGIN token=$NUDGE_PORT_TOKEN_FILE token_present=$([ -f "$NUDGE_PORT_TOKEN_FILE" ] && echo yes || echo NO)"
 METADATA_PINS="metadata::api::graphql::tests::an_undeclared_variable_type_is_named_before_the_unused_variable metadata::api::graphql::tests::the_metadata_plane_still_declares_the_input_type_its_own_root_takes"
 CONTROL_PIN=query::entry::graphql::tests::a_served_workspace_root_reports_no_unknown_variable_type
 CORE_PINS="query::entry::graphql::tests::the_core_plane_names_the_unknown_variable_type_before_the_unserved_root query::entry::graphql::tests::the_core_unknown_type_error_points_at_the_type_token_rather_than_the_variable query::entry::graphql::tests::the_core_plane_names_a_workspace_input_type_as_unknown query::entry::graphql::tests::the_core_variable_type_universe_is_the_measured_names_and_not_the_declared_schema $CONTROL_PIN"
@@ -237,9 +245,19 @@ say "TREE_DIRTY_RS=$(git -C "$WT" status --porcelain -- '*.rs' | wc -l | tr -d '
 python3 "$WT/rust/parity/permissions/emit-permission-rows.py" --check $LIVE_FLAG \
   --json /tmp/pr-rows-r2.json > /tmp/pr-rows-r2.md 2>/tmp/pr-rows-r2-err.txt
 say "EMIT_RC=$? $(grep '^PR_TALLY' /tmp/pr-rows-r2.md)"
+# The stamps that say WHETHER the live legs actually asked, printed with the count of rows this pass lost against
+# the tracked file. A `PR_TALLY` line alone hid the fact that a whole family went CEILING because no origin was set.
+say "EMIT_CEILINGED_ROWS=$(grep -c '^PR_CEILINGED' /tmp/pr-rows-r2-err.txt)"
+grep -E '^PR_LIVE |^PR_RLS |^PR_RLS_ABORTED=|^PR_RLS_RUN_FAILED=|^PR_FIELD ' /tmp/pr-rows-r2-err.txt | while read -r l; do say "LIVE_STAMP $l"; done
+if [ "$LIVE_FLAG" != "--live" ]; then
+  # An offline pass cannot improve the tracked rows - it can only replace measured states with CEILINGs, which is
+  # the exact artifact the coordinator was handed. Keep the measurement, print the reason, render nothing.
+  say "RENDER_SKIPPED_OFFLINE=1 - tracked ledger-rows.md left at its last live reading"
+else
 python3 "$CAPS/render-rows-md.py" /tmp/pr-rows-r2.json "$WT/rust/parity/permissions/ledger-rows.md" \
   > /tmp/pr-render-r2.txt 2>&1
 say "RENDER_RC=$? $(grep '^TALLY' /tmp/pr-render-r2.txt)"
+fi
 python3 "$WT/rust/tools/check-ledger-grammar.py" "$WT/rust/parity/permissions/ledger-rows.md" \
   > /tmp/pr-grammar-r2.txt 2>&1
 say "GRAMMAR_RC=$? $(grep '^LEDGER_GRAMMAR|' /tmp/pr-grammar-r2.txt)"
