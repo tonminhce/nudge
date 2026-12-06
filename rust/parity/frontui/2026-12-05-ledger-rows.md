@@ -497,6 +497,8 @@ in `f7828aba`.
 | FU-27 | OPEN | The record-row body half of CC-13: the reference makes each value inside a row tabbable, the port makes the row itself tabbable | `table-body` reachable **12** at one rendered row — `div.s1f5mhhy[role=button][tabindex=0]` (row grip), `span[role=checkbox][tabindex=0]`, `a._chip_i928o_1` (the name, focusable because it is an anchor), plus one `div[role=button][tabindex=0]` per multi-value cell; `reachableTabindexTally` `div[tabindex=0][role=button]` 26 | `table-body` reachable **4** at one rendered row — `div.record-table-row.record-row-link[tabindex=0]`, `div.record-row-grip[role=button][tabindex=0]`, `button.record-table-add-new`, and an `input[type=checkbox]` with no tabindex; `div[tabindex=0][role=button]` 9, `span[tabindex=0]` **0** | `record_index.rs:1602` (header grip) and the row/cell composition in the same file (class sites `:1850`/`:2399`/`:2565`/`:2651`); the name-cell half is **FU-16**, which is the same root cause seen from the anchor side — closing FU-16 (name as an anchor) closes two of these four tab stops, the rest is per-value cell buttons | 0 |
 | FU-28 | CLOSED | Refutation: the classifier, not the product. The "navigation chrome lost 11 tab stops" reading of CC-13 does not survive the equal-shape pair | reachable `nav-rail 2` + `document-other 11` = **13** — the reference's drawer items carry hashed classes (`a.navigation-drawer-item ssah544`), so the region rule puts most of its own chrome in `document-other` | reachable `nav-rail 13` == **13** once the two buckets are folded; the port's chrome is named (`drawer-header-button`, `drawer-tab`, `a.drawer-item`, `t-popover-trigger`) | instrument `rust/parity/frontui/drag-handle/probe-drag-and-focus.mjs` `REGION_RULES` (the `nav, aside, [class*="sidebar"] … [class*="drawer-item"]` arm) and `nav-rail` sample lines in `dragfocus9-{port,reference}` logs. Recorded so a later batch cannot file `2 vs 13` as a divergence: the two sides are equal and the labels are not | 0 |
 
+| FU-29 | CLOSED | The port's merge gate reported an unanswered target as a refusal. `record_allows_merge_permissions` tested `can_update` and `can_delete` against `Some(true)`, which folds `None` (the server never answered for this target) and `Some(false)` (the server refused) into one answer, so while `/metadata` `recordPermissions` returned one empty list for every target the UI told every reader that their records lacked permission | no reference leg exists for this state, and the row says so rather than pretending one: the reference answers one explicit boolean per target (100 rows for 100 targets, leg `at-limit-100`), so it never holds an unknown to word | pre-fix: the alert "Every selected record must allow both update and permanent delete to merge" on any 2-plus selection whose object grant allows merge. Post-fix: an unanswered selection renders "Record permissions could not be loaded for the selected records", and the action still refuses | `rust/crates/front-app/src/record_merge.rs:208` (the branch), `:282` and `:290` (`unwrap_or_default()` makes an absent target a `None`), `record_index.rs:3530` and `:4924` (memo plus alert); pins `an_unanswered_target_gates_as_unavailable_not_denied`, `an_explicit_refusal_still_gates_as_denied`, `a_fully_answered_grant_opens_the_gate`; flip log `rust/parity/frontui/merge-gate/flip.log` — `BASE_RC=0`, both legs `rc=101` reddening exactly that one pin, both restores `rc=0`, tree byte-identical to the snapshot | 0 — the server half (`PR-2`, `PR-4`, `PR-8`, `PR-10`, `PR-12`, `PR-14`, `PR-24`, `PR-26`) stays OPEN with the census lane; this row closes only the wording defect |
+
 ### How these rows count
 
 The state cell holds exactly one state word so a tally can read it; where a row has two halves the other
@@ -616,6 +618,99 @@ defect, and `seed-port-rows.sh` is this lane's workaround — it writes only int
 State count from the tracked instrument
 (`LEDGER_PATH=rust/parity/frontui/2026-12-05-ledger-rows.md python3 rust/parity/frontui/block-state-tally.py
 origin/main WORKTREE`): `origin/main` **28 state rows [CEILING 2, CLOSED 12, OPEN 14]**, this worktree
-**30 [CEILING 2, CLOSED 13, OPEN 15]** — +1 OPEN (`FU-27`, the body half) and +1 CLOSED (`FU-28`, the chrome
-refutation). `FU-7`, `FU-9`, `FU-10`, `FU-11`, `FU-12` keep their state words and were rewritten onto the
-equal-shape numbers; nothing was closed by arithmetic.
+**31 [CEILING 2, CLOSED 14, OPEN 15]** — +1 OPEN (`FU-27`, the body half), +1 CLOSED (`FU-28`, the chrome
+refutation) and +1 CLOSED (`FU-29`, the merge-gate wording), and every one of the 31 now carries a bare state
+token: `check-ledger-grammar.py` reads `bad_state=0 bad_cells=0 dups=0` on this file, where it read
+`bad_state=20 bad_cells=3` before the rewrite. `FU-7`, `FU-9`, `FU-10`, `FU-11`, `FU-12` keep their state words
+and were rewritten onto the equal-shape numbers; nothing was closed by arithmetic.
+
+## The merge gate against a dead `recordPermissions` resolver (front-ui lane, 2026-12-06)
+
+The coordinator's report says the port's `/metadata` `recordPermissions` answers one empty list for every
+target. That lands in this lane as a wrong word to the reader, so this section records exactly what my
+consumer reads today and exactly what the server has to emit, for meta-converge to build against.
+
+### What my consumer reads today
+
+`RECORD_PERMISSIONS_QUERY` (`record_merge.rs:30`) asks the metadata plane for
+`recordPermissions(targets: $targets) { objectMetadataId recordId permissions { canRead canUpdate canDelete canSoftDelete } }`,
+with each target built as `{"objectMetadataId": <object id>, "recordId": <record id>}` at `:243-251`. The
+response is consumed at `:260-279`: the array is walked, an entry is kept only when its
+`objectMetadataId` equals the requested object's (`:265`) and it carries a `recordId` string (`:268`), and
+the map is keyed on that `recordId` with `canUpdate`/`canDelete` read as `as_bool()`. So order does not
+matter to me (it is a lookup, not a zip) and the selection set I send is already the reference's four keys.
+
+Three consequences of one empty list, all in my files:
+
+1. `:260` treats `[]` as success. `.as_array()` on an empty array is `Some([])`, so the
+   `"returned no permissions"` error never fires and `fetch_record_permissions` returns an empty map.
+2. `apply_record_permissions` (`:290`) does `unwrap_or_default()` for a target missing from that map, and
+   `RecordAccessPermissions` is `Option<bool>` + `Default` (`front-core/src/access_context.rs:57-61`), so
+   every selected record gets `{"canUpdate": null, "canDelete": null}` written into it.
+3. The gate then reads `null` as `no`. `record_allows_merge_permissions` (`record_merge.rs:208-210`, before
+   this round) was `can_update == Some(true) && can_delete == Some(true)`, and
+   `PermissionContext::allows_merge_records` (`access_context.rs:138-149`) applies the same test per record.
+   `None` and `Some(false)` are the same answer there, so an unanswered target and a refused one render
+   identically: `selection_access_denied` true (`record_index.rs:3530`), the alert
+   "Every selected record must allow both update and permanent delete to merge" (`:4924`), and the same
+   sentence out of `PreviewFailed` / `MergeFailed` (`:748`, `:825`).
+
+This is pinned by my own `missing_record_permission_results_fail_closed` (`:1652`), which asserts the
+refusal for a missing entry **even when the object-level grant says
+`canUpdateAllRecords: true, canDestroyAllRecords: true`**. That part is right and stays: merge is destructive
+and unknown must not enable it. What was wrong is that the refusal was reported as a denial.
+
+### What the server must emit
+
+Answered per point, with the reference's own measured frames as the target (`PR-*` legs, captures in
+`rust/parity/metadata-op-extra-2026-12-04/`, all read by the census lane):
+
+1. **One entry per requested target, never a single empty list for a non-empty request.** Reference:
+   `at-limit-100` → 100 rows; `interleaved-objects` → 3 rows; `rp-real-pair-sub` → 1 row. Port today: 0 rows
+   on every leg. This is the whole fix — everything below is what makes it usable rather than accidental.
+2. **`objectMetadataId` and `recordId` echoed byte-for-byte as sent.** My consumer drops an entry whose
+   `objectMetadataId` differs (`:265`) or whose `recordId` is not a string (`:268`), so a normalised,
+   case-folded, or re-hyphenated UUID reads exactly like a target that was never answered.
+3. **`canUpdate` and `canDelete` as JSON booleans, never `null`.** The reference's per-entry payload keys are
+   exactly `canDelete, canRead, canSoftDelete, canUpdate` with values present. A `null` in my map is
+   indistinguishable from a missing entry, which is the state I now have to call "unavailable".
+4. **A visible refusal is `false`, not an absent row.** For a record the caller can address but not destroy,
+   answer with the entry and `canDelete: false`. Reserve the missing entry for "this target was not
+   evaluated at all" — that is the only way my tri-state gate can tell the two apart.
+5. **Over-cap: refuse with an error frame, do not truncate.** Reference `over-limit-101` answers
+   `400` with `extensions.code = BAD_USER_INPUT`, one error. If the port instead returns the first 100 rows,
+   my map silently lacks the tail and the UI says "could not be loaded" for a request the server chose to
+   trim. An error is correct here: `BrowserGraphQLClient::execute_data` turns it into `Err`, which
+   `refresh_selection_permissions` surfaces through `selection_permissions_error` (`record_index.rs:4923`) —
+   a different, honest message.
+6. **Non-UUID target: same treatment.** Reference `non-uuid-string` answers `400` /
+   `GRAPHQL_VALIDATION_FAILED`, one error; the port today answers `200` with 0 rows.
+7. **`empty-entry` and `empty` list legs already match** (`PR-6`, `PR-28` are CLOSED on the metadata plane) —
+   keep those frames, they are the reason the empty-request case is not the bug.
+8. **Tell me the field name for permanent delete.** I read `canDelete`. `canSoftDelete` must not be coerced
+   into it: my pin `merge_gate_follows_destroy_permission_and_never_soft_delete` (`:1596`) asserts a record
+   that can only be soft-deleted cannot be merged, so if the resolver ends up answering `canSoftDelete` into
+   `canDelete`, that pin has to be the thing that goes red rather than the feature going quiet.
+9. **No client-side cap is being added.** `ordered_record_ids` (`:120`) dedupes and requires ids but does not
+   limit length, so if the cap is a server rule I want the server's refusal, not a port-side truncation that
+   diverges from the reference's.
+
+### What I changed on my side
+
+`MergePermissionDecision` (`Allowed` / `Denied` / `Unknown`) and `MergeGate`
+(`Allowed` / `Denied` / `Unavailable`) in `record_merge.rs:212-280`, with
+`record_allows_merge_permissions` delegating to the decision so the action still refuses on unknown.
+`selection_merge_gate` classifies a selection; `merge_gate_message` words it. The list page now renders two
+different alerts (`record_index.rs:3529-3545`, `:4928-4929`), and `PreviewFailed` / `MergeFailed` / the
+conflict-priority alert all take the gate's message instead of a literal. The old memo's silence conditions
+are preserved exactly: no alert while the fetch is in flight, for a single selected record, or when the
+object grant itself disallows merge.
+
+Three pins, one per branch: `an_unanswered_target_gates_as_unavailable_not_denied`,
+`an_explicit_refusal_still_gates_as_denied`, `a_fully_answered_grant_opens_the_gate`. Flip suite
+`rust/parity/frontui/merge-gate/flip-merge-gate.sh`, log `rust/parity/frontui/merge-gate/flip.log`.
+
+Once the resolver emits per-target entries, the empty-map path stops being reachable from a healthy
+response, and `PR-2`/`PR-4`/`PR-8`/`PR-10`/`PR-12`/`PR-14`/`PR-24`/`PR-26` close on the census lane's
+re-measure — not here. `FU-29` is this lane's half and is scored separately.
+
