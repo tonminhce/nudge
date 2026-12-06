@@ -10586,7 +10586,7 @@ const INPUT_TYPES: &[InputEntry] = &[
     ),
     (
         "FileAttachmentInput",
-        &[("filename", "String!", true, ""), ("id", "UUID!", true, "")],
+        &[("id", "UUID!", true, ""), ("filename", "String!", true, "")],
     ),
     (
         "FindMessageSuppressionsInput",
