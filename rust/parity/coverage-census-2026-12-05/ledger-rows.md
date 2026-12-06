@@ -2164,6 +2164,14 @@ source and only the splice lags. `dups=0` for this file confirms it.
 carried 131 duplicated ids as a result (measured: `check-ledger-grammar.py` against `origin/main` reads
 `dups=131[MO-10 MO-11 MO-12 …]` before the change, `dups=0` on the simulated splice after it). The two migration
 notes where the regions used to sit record the id-set proof and the state disagreement, so the history stays.
+The removal also survives a real batch: run with the write ENABLED against a scratch copy
+(`ROW_FAMILIES_ONLY=1 ROW_FAMILIES_WRITE=1 ROW_FAMILY_LEDGER=/tmp/led-copy-write.md`), the legs print
+`MO_BLOCK_UNMARKED=1 pairs=0/0 rows_not_written=17`, `PR_BLOCK_WRITE_DEFERRED=1`, `MO_LEG_RC=0`, `PR_LEG_RC=0` and
+the copy comes back byte-identical (`md5` before = after, `| MO-`/`| PR-` lines 0, marker lines 0) — `write_region`
+refuses a ledger without exactly one whole-line pair, so the duplicates cannot come back on their own. The cost is
+in the `MOVEMENT` line: `tracked_rows=0 owned=17` / `owned=115` with the contract note "no published row yet",
+which means these two legs judge nothing any more, because the rows they asserted against now live in files this
+lane may not write.
 
 **The collision a re-splice cannot fix is a cross-file one.** `CC-11`, `CC-12`, `CC-13` exist as row lines in
 BOTH `GENERATED coverage-census-rows` (`rust/UI_PARITY.md:8901`, `:8902`, `:8903`) and `GENERATED front-ui-rows`
