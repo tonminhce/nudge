@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-06T13:53:41Z",
+ "capturedAt": "2026-12-06T14:19:44Z",
  "entryCount": 480,
  "origin": "http://127.0.0.1:3001/metadata",
  "plane": "/metadata",
@@ -6108,5 +6108,5 @@
   }
  },
  "walkSet": "the 480 shared type names of backend/cc-field-shapes-{ref,port}.json",
- "writtenAt": "2026-12-06T13:53:42Z"
+ "writtenAt": "2026-12-06T14:19:47Z"
 }
