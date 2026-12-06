@@ -176,3 +176,65 @@ the same invented subfield has to come back rejected on both planes with the ref
 shape. `/tmp/dt-remeasure.py` does exactly that pair of reads and writes
 `rust/parity/dto-field-parity/dt4-dt21-live-2026-12-06.json`; it refuses to write when either plane
 answers an error frame.
+
+## 8. The reference half, captured live (2026-12-06, 19:34Z)
+
+`rust/parity/dto-field-parity/reference-two-sided-2026-12-06.json`, written by
+`/tmp/dt-ref-capture.py` against the running `twenty-ref` with a lane-minted token
+(`rust/tools/mint-reference-token.py` → `/tmp/ref-token-dto.json`). The script aborts unless the
+liveness read answers countably first, because an expired token returns HTTP 200 over an
+`UNAUTHENTICATED` frame and every selector below would match nothing at rc 0. Liveness:
+`liveness_mutation_field_count=299`. No token value is in the artifact (scanned: 0 token-shaped
+strings).
+
+DT-21, the reference's own `Field.type` rendering for the eight roots — identical to the texts
+tabled at `rust/crates/server/src/metadata/api/selection.rs:5561-5568`:
+
+| root | reference |
+| --- | --- |
+| `deleteOneRole` | `String!` |
+| `deleteView`, `deleteViewFilterGroup`, `deleteViewSort`, `destroyView`, `destroyViewFilterGroup`, `destroyViewSort`, `updateWorkspaceMemberSettings` | `Boolean!` |
+
+DT-4, the reference rejecting an invented subfield under a root the port carries only in
+`ROOT_TYPE_TEXTS` (`zzzBogusDt4`): `getRoles`/`getRole` → `Cannot query field "zzzBogusDt4" on type
+"Role".`; `webhooks` → `... on type "Webhook".`; `validationRules` → `... on type
+"ValidationRule".`; `navigationMenuItem` → `... on type "NavigationMenuItem".`; and the escape pin's
+own case, `mutation { deleteWebhook(id: "00000000-…") { zzzq } }` → `Cannot query field "zzzq" on
+type "Webhook".` Three of those five legs arrive paired with a missing-required-argument message,
+which is the reference's normal behaviour for a bare root, not a refusal to answer.
+
+The `FieldConnection` question that the red pins raised, measured rather than argued:
+
+| leg | reference |
+| --- | --- |
+| `query { fields { edges { node { id name } } } }` | 0 errors |
+| `query { fields { edges } }` | `Field "edges" of type "[FieldEdge!]!" must have a selection of subfields. Did you mean "edges { ... }"?` |
+| `query { fields { pageInfo { hasNextPage } } }` | 0 errors |
+| `query { fields { pageInfo { zzzBogusDt4 } } }` | `Cannot query field "zzzBogusDt4" on type "PageInfo".` |
+| `query { fields { zzzBogusDt4 } }` | `Cannot query field "zzzBogusDt4" on type "FieldConnection".` |
+| `mutation { signIn { accessToken } }` | 3 errors, one of them `Cannot query field "accessToken" on type "AvailableWorkspacesAndAccessTokens".` |
+
+So `FieldConnection.edges`/`pageInfo` are object-typed on the reference: a selection under them must
+validate, and a bare `edges` must be told to select subfields. The port had both triples in
+`SCALAR_FIELD_TYPES` (`selection.rs:4318-4319` on `8b9b119c`), which `scalar_field_type()` consults
+at `:12645`, so the descent turned `fields { edges { node { id } } }` into
+`Field "edges" must not have a selection since type "[FieldEdge!]!" has no subfields.` — the port
+rejecting a shape the reference accepts. Both triples moved to `OBJECT_FIELD_TYPES` (`:3126-3127`),
+where the `:12631` branch produces the reference's own "must have a selection" text instead.
+
+Three pins asserted the pre-descent behaviour and are moved to the reference's answer, each cited by
+the capture above — the counts went up, not down, so no assertion is relaxed:
+`mutation_arguments_keep_their_required_contract` (`:16132`) two `GRAPHQL_VALIDATION_FAILED` → three
+plus the `accessToken` message; `a_root_missing_from_the_validation_table_escapes_the_selection_gate`
+(`:17829`) empty → `Cannot query field "zzzq" on type "Webhook".`;
+`every_metadata_query_the_frontend_emits_meets_the_selection_validator` (`:19224`)
+`subfield_unverified` 12 → the 4-item residue the leg actually reports.
+
+Coordination note: `selection.rs` gained edits at 19:37:59 from a second writer in this worktree (the
+`signIn` pin above arrived that way). The content matches the reference capture, so it is kept rather
+than reverted, but it is recorded here so the fold does not read it as unexplained drift.
+
+Still owed after this section: the port half of the same questions (boot the rebuilt bin on 3078,
+`rust/tools/dto-field-parity-token.py`, `/tmp/dt-remeasure.py` — its `pinLegs` block now asks all six
+reference legs above against the running port), and the filtered unit-leg verdict for the tree as it
+now stands.

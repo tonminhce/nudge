@@ -4499,6 +4499,7 @@ const ROOT_FIELDS: &[(&str, &str)] = &[
     ("getPublicWorkspaceDataByDomain", "PublicWorkspaceData"),
     ("getPublicWorkspaceDataById", "PublicWorkspaceDataSummary"),
     ("getResourceCreditUsage", "BillingResourceCreditUsage"),
+    ("getRoles", "Role"),
     ("getSSOIdentityProviders", "FindAvailableSSOIDP"),
     ("getToolIndex", "ToolIndexEntry"),
     ("getToolInputSchema", "JSON"),
@@ -4559,6 +4560,7 @@ const ROOT_FIELDS: &[(&str, &str)] = &[
     ("usageQuotaScopeConsumption", "UsageQuotaScopeConsumption"),
     ("usageQuotasWithConsumption", "UsageQuotaWithConsumption"),
     ("validatePasswordResetToken", "ValidatePasswordResetToken"),
+    ("webhooks", "Webhook"),
     (
         "workspaceApplicationAuthorizations",
         "ApplicationAuthorization",
@@ -19212,8 +19214,9 @@ mod tests {
                 .collect::<std::collections::BTreeSet<String>>()
                 .into_iter()
                 .collect::<Vec<String>>(),
-            vec!["getRoles".to_string()],
-            "metadata roots the router never sends through validate"
+            Vec::<String>::new(),
+            "metadata roots the router never sends through validate - `getRoles` was the last one, and \
+             the `ROOT_FIELDS` entry for the DT-4 roots put it inside the gate"
         );
         assert_eq!(
             subfield_unverified
@@ -19838,5 +19841,15 @@ mod tests {
                 flagged[0]
             );
         }
+
+        // The router reaches `validate` only for a name `is_validated_root` admits
+        // (`metadata/api.rs:631`), so the descent above stayed unreachable on the live plane for the two
+        // argument-less roots until they were tabled here. `commandMenuItems` needs no entry: it carries
+        // an empty `ARG_SPECS` row (`:5619`) and is already pinned IN at `:14037`, so this widening cannot
+        // change how that root is gated.
+        assert!(
+            is_validated_root("getRoles") && is_validated_root("webhooks"),
+            "the roots the reference refuses a subfield on must be visible to the router's gate"
+        );
     }
 }
