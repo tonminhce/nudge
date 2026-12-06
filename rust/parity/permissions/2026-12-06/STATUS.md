@@ -806,3 +806,35 @@ PR-88 row: | PR-88 | CLOSED | a rule matching no row serves nothing, ...
 So the "39 PR open rows" the coordinator is working against is a pre-fold figure: the PR tier is 120 rows with 8
 non-closed, and PR-88's CLOSED is already in the published file. `check-ledger-grammar.py` on the merged tree reports
 `violations=0 files=2`, and the lane region reads `inside_rows=120 bad_state=0 bad_cells=0 dups=0`.
+
+## 22:30Z local - BM064's two clippy errors: they were this lane's, and they are already gone
+
+`/tmp/gate-BM064-clippy.log` (mtime 20:54) names `query/entry/graphql.rs:504` (`redundant closure`) and
+`metadata/api/graphql.rs:2364-2366` (`E0277: serde_json::Value == Vec<({integer}, usize)>`). Both line numbers exist on
+the snapshot the coordinator pushed at 20:40:
+
+```
+git grep -c '\.map(|spec| spec_name(spec))' 6d13c201 -- .../query/entry/graphql.rs   = 1
+git grep -c 'vec!\[(1, "query Q'           6d13c201 -- .../metadata/api/graphql.rs   = 1
+```
+
+and both are removed by this lane's `898956949` (21:10, "Widen the core variable-type universe…"), which touches
+exactly those two files and is an ancestor of BOTH `HEAD` and `origin/main`. On the current tip:
+
+- `metadata/api/graphql.rs:2366` reads `json!([{ "line": 1, "column": "query Q($x: ".chars().count() + 1 }])` - the
+  same shape as its sibling at `:2088`, so the assertion compares `Value` with `Value`. The expectation was the wrong
+  type, never the production code;
+- the `.map(|spec| spec_name(spec))` site no longer exists (the function it lived in was deleted by the
+  `CORE_VARIABLE_TYPE_NAMES` work). The five remaining `spec_name(spec)` uses are inside comparison closures
+  (`== name`, `!= "Query"`), which is not the `redundant_closure` shape.
+
+Gate legs run on this tip with the lane's own target dir (`CLIPPY_RC=0`, 0 error, 0 warning, `Finished dev profile in
+1m 45s`; `FMT_RC=0` for `cargo fmt --all --check`). The fold was also checked rather than asserted:
+`git merge-tree --write-tree origin/main HEAD` = `1dc860bd`, rc 0, and grepping THAT tree gives
+`redundant=0 tuple=0`. `HEAD..origin/main` is empty, so there was nothing to merge and no force-push was possible or
+needed: the remote tip is `131d1557` and it contains main.
+
+Attribution worth keeping for the batch: the same two strings still exist on `origin/feature/meta-converge-2`
+(`:504`, `:2366`) and `origin/feature/coverage-census`, because those branches are 78 and 66 commits behind main and
+neither contains `898956949`. A batch that folds one of THOSE tips without first merging main reproduces both errors
+on a tree where they were already fixed.
