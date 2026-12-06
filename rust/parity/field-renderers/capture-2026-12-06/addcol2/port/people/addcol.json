@@ -1,0 +1,2826 @@
+{
+ "side": "port",
+ "origin": "http://127.0.0.1:3076",
+ "route": "people",
+ "measuredAt": "2026-12-06T11:05:23.942Z",
+ "auth": {
+  "method": "localstorage-seed",
+  "workspaceId": "b1fa472b-8c1b-41d1-88fd-aa85a49b884d"
+ },
+ "terms": [
+  "Position",
+  "Search vector",
+  "Rating",
+  "Number",
+  "Notes"
+ ],
+ "credsFile": "/tmp/fr-port-token.json",
+ "recon": {
+  "path": "/objects/people",
+  "headerCells": 12,
+  "labelledHeaders": [
+   "Name",
+   "Emails",
+   "Created by",
+   "Company",
+   "Phones",
+   "Creation date",
+   "Job Title",
+   "Linkedin"
+  ],
+  "labelledHeaderCount": 8,
+  "triggerCount": 4,
+  "triggers": [
+   {
+    "tag": "div",
+    "attrs": {
+     "class": "header-cell record-table-column-add-column-button"
+    },
+    "text": "",
+    "box": {
+     "x": 1537,
+     "y": 104,
+     "w": 32,
+     "h": 32,
+     "top": 88
+    }
+   },
+   {
+    "tag": "div",
+    "attrs": {
+     "class": "table-cell record-table-column-add-column-button"
+    },
+    "text": "",
+    "box": {
+     "x": 1537,
+     "y": 137.5,
+     "w": 32,
+     "h": 33,
+     "top": 121
+    }
+   },
+   {
+    "tag": "div",
+    "attrs": {
+     "class": "table-cell record-table-column-add-column-button"
+    },
+    "text": "",
+    "box": {
+     "x": 1537,
+     "y": 170.5,
+     "w": 32,
+     "h": 33,
+     "top": 154
+    }
+   },
+   {
+    "tag": "div",
+    "attrs": {
+     "class": "table-cell record-table-column-add-column-placeholder"
+    },
+    "text": "",
+    "box": {
+     "x": 1537,
+     "y": 235,
+     "w": 32,
+     "h": 32,
+     "top": 219
+    }
+   }
+  ],
+  "emptyHeaderCells": 4,
+  "counts": {
+   "dialog": 0,
+   "menu": 2,
+   "option": 25,
+   "menuItemClass": 103,
+   "checkbox": 3,
+   "search": 0
+  }
+ },
+ "trigger": {
+  "box": {
+   "x": 1424,
+   "y": 104,
+   "w": 32,
+   "h": 32,
+   "top": 88
+  },
+  "kind": "class-match",
+  "attrs": {
+   "class": "header-cell record-table-column-add-column-button"
+  },
+  "innerHtml": "<div class=\"record-column-resize record-column-resize-leading\" role=\"separator\" aria-orientation=\"vertical\" data-dnd-drag-disable=\"true\"><!----></div><div class=\"t-popover record-column-add-popover\" data-state=\"closed\"><button class=\"t-popover-trigger\" id=\"t-popover-7-trigger\" type=\"button\" tabindex=\"0\" aria-haspopup=\"dialog\" aria-expanded=\"false\"><span class=\"record-column-add-icon\" role=\"img\" ar",
+  "headerCountBefore": 0
+ },
+ "menu": {
+  "path": "/objects/people",
+  "rootAttrs": {
+   "class": "t-popover-content record-column-add-popover",
+   "id": "t-popover-7-content",
+   "role": "dialog",
+   "tabindex": "-1",
+   "aria-labelledby": "t-popover-7-trigger",
+   "data-open": "",
+   "data-dropdown-content": "",
+   "data-type": "dialog",
+   "data-side": "bottom",
+   "data-align": "end"
+  },
+  "rootBox": {
+   "x": 1335,
+   "y": 256,
+   "w": 200,
+   "h": 256,
+   "top": 128
+  },
+  "rowCount": 17,
+  "rows": [
+   {
+    "text": "Avatar File",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "0"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 186,
+     "w": 175,
+     "h": 32,
+     "top": 170
+    }
+   },
+   {
+    "text": "Lists",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 220,
+     "w": 175,
+     "h": 32,
+     "top": 204
+    }
+   },
+   {
+    "text": "Deleted at",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 254,
+     "w": 175,
+     "h": 32,
+     "top": 238
+    }
+   },
+   {
+    "text": "Last update",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 288,
+     "w": 175,
+     "h": 32,
+     "top": 272
+    }
+   },
+   {
+    "text": "Notes",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 322,
+     "w": 175,
+     "h": 32,
+     "top": 306
+    }
+   },
+   {
+    "text": "Opportunities",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 356,
+     "w": 175,
+     "h": 32,
+     "top": 340
+    }
+   },
+   {
+    "text": "Tasks",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 390,
+     "w": 175,
+     "h": 32,
+     "top": 374
+    }
+   },
+   {
+    "text": "Attachments",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 424,
+     "w": 175,
+     "h": 32,
+     "top": 408
+    }
+   },
+   {
+    "text": "Events",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 458,
+     "w": 175,
+     "h": 32,
+     "top": 442
+    }
+   },
+   {
+    "text": "Calendar events",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 492,
+     "w": 175,
+     "h": 32,
+     "top": 476
+    }
+   },
+   {
+    "text": "Emails",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 526,
+     "w": 175,
+     "h": 32,
+     "top": 510
+    }
+   },
+   {
+    "text": "Calendar Event Participants",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 560,
+     "w": 175,
+     "h": 32,
+     "top": 544
+    }
+   },
+   {
+    "text": "Chats",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 594,
+     "w": 175,
+     "h": 32,
+     "top": 578
+    }
+   },
+   {
+    "text": "Updated by",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 628,
+     "w": 175,
+     "h": 32,
+     "top": 612
+    }
+   },
+   {
+    "text": "Avatar",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 662,
+     "w": 175,
+     "h": 32,
+     "top": 646
+    }
+   },
+   {
+    "text": "Message Participants",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 696,
+     "w": 175,
+     "h": 32,
+     "top": 680
+    }
+   },
+   {
+    "text": "Customize fields",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 1335,
+     "y": 363,
+     "w": 190,
+     "h": 32,
+     "top": 347
+    }
+   }
+  ],
+  "groupCount": 1,
+  "groupRows": [
+   {
+    "attrs": {
+     "class": "record-column-add-group",
+     "role": "group",
+     "data-scrollable": "true"
+    },
+    "childTags": [
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button"
+    ],
+    "texts": [
+     "Avatar File",
+     "Lists",
+     "Deleted at",
+     "Last update",
+     "Notes",
+     "Opportunities",
+     "Tasks",
+     "Attachments",
+     "Events",
+     "Calendar events",
+     "Emails",
+     "Calendar Event Participants",
+     "Chats",
+     "Updated by",
+     "Avatar",
+     "Message Participants"
+    ]
+   }
+  ],
+  "scroller": {
+   "cls": "record-column-add-group",
+   "scrollHeight": 550,
+   "clientHeight": 176
+  },
+  "hasSearch": true,
+  "searchAttrs": {
+   "class": "record-column-add-search-input",
+   "type": "search",
+   "autocomplete": "off",
+   "placeholder": "Search fields",
+   "aria-label": "Search fields",
+   "data-dropdown-search": "",
+   "data-variant": "plain"
+  },
+  "rootText": "Avatar File Lists Deleted at Last update Notes Opportunities Tasks Attachments Events Calendar events Emails Calendar Event Participants Chats Updated by Avatar Message Participants Customize fields",
+  "footerText": [
+   "Avatar File Lists Deleted at Last update Notes Opportunities Tasks Attachments Events Cale",
+   "Customize fields"
+  ],
+  "mergedRowCount": 17,
+  "mergedRows": [
+   "Avatar File",
+   "Lists",
+   "Deleted at",
+   "Last update",
+   "Notes",
+   "Opportunities",
+   "Tasks",
+   "Attachments",
+   "Events",
+   "Calendar events",
+   "Emails",
+   "Calendar Event Participants",
+   "Chats",
+   "Updated by",
+   "Avatar",
+   "Message Participants",
+   "Customize fields"
+  ]
+ },
+ "scrollPasses": [
+  {
+   "pass": 0,
+   "scrollTop": 158,
+   "scrollHeight": 550,
+   "added": []
+  },
+  {
+   "pass": 1,
+   "scrollTop": 316,
+   "scrollHeight": 550,
+   "added": []
+  },
+  {
+   "pass": 2,
+   "scrollTop": 374,
+   "scrollHeight": 550,
+   "added": []
+  },
+  {
+   "pass": 3,
+   "moved": false,
+   "before": 374,
+   "after": 374,
+   "scrollHeight": 550,
+   "clientHeight": 176
+  }
+ ],
+ "typed": [
+  {
+   "term": "Position",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Position"
+   },
+   "rowCount": 1,
+   "rows": [
+    "Customize fields"
+   ],
+   "rootText": "No results Customize fields"
+  },
+  {
+   "term": "Search vector",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Search vector"
+   },
+   "rowCount": 1,
+   "rows": [
+    "Customize fields"
+   ],
+   "rootText": "No results Customize fields"
+  },
+  {
+   "term": "Rating",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Rating"
+   },
+   "rowCount": 1,
+   "rows": [
+    "Customize fields"
+   ],
+   "rootText": "No results Customize fields"
+  },
+  {
+   "term": "Number",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Number"
+   },
+   "rowCount": 1,
+   "rows": [
+    "Customize fields"
+   ],
+   "rootText": "No results Customize fields"
+  },
+  {
+   "term": "Notes",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Notes"
+   },
+   "rowCount": 2,
+   "rows": [
+    "Notes",
+    "Customize fields"
+   ],
+   "rootText": "Notes Customize fields"
+  }
+ ],
+ "after": {
+  "overlayCountAfter": 2,
+  "headerCountAfter": 12,
+  "labelledCountAfter": 8,
+  "labelledAfter": [
+   "Name",
+   "Emails",
+   "Created by",
+   "Company",
+   "Phones",
+   "Creation date",
+   "Job Title",
+   "Linkedin"
+  ]
+ },
+ "geometry": {
+  "path": "/objects/people",
+  "rowCount": 2,
+  "rows": [
+   {
+    "attrs": {
+     "style": "top: 0px",
+     "class": "record-table-row record-row-link",
+     "tabindex": "0",
+     "data-testid": "row-id-bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+     "data-selectable-id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+     "data-active": "false",
+     "data-focused": "false",
+     "data-record-id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+     "data-row-index": "0"
+    },
+    "box": {
+     "x": 774,
+     "y": 137.5,
+     "w": 1332,
+     "h": 33,
+     "top": 121
+    },
+    "handle": [
+     {
+      "tag": "div",
+      "attrs": {
+       "class": "cell-drag table-cell record-table-column-drag-and-drop"
+      },
+      "box": {
+       "x": 114,
+       "y": 137.5,
+       "w": 12,
+       "h": 33,
+       "top": 121
+      },
+      "cursor": "auto"
+     }
+    ],
+    "cells": [
+     {
+      "text": "B Bob Diaz",
+      "box": {
+       "x": 253,
+       "y": 137.5,
+       "w": 210,
+       "h": 33,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "block",
+       "align-items": "normal",
+       "padding": "0px",
+       "height": "33px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><div class=\"t-chip\" data-variant=\"soft\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-wei"
+     },
+     {
+      "text": "B Bob Diaz",
+      "box": {
+       "x": 252.5,
+       "y": 137,
+       "w": 209,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><div class=\"t-chip\" data-variant=\"soft\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-weight=\"regular\"><span style=\"display: fle"
+     },
+     {
+      "text": "B Bob Diaz",
+      "box": {
+       "x": 252.5,
+       "y": 137,
+       "w": 209,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-inner\"><div class=\"t-chip\" data-variant=\"soft\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-weight=\"regular\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidde"
+     },
+     {
+      "text": "B Bob Diaz",
+      "box": {
+       "x": 256.5,
+       "y": 137,
+       "w": 201,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "nowrap",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"t-chip\" data-variant=\"soft\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-weight=\"regular\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; block-size: 14px; inline-size: 14p"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 433,
+       "y": 137.5,
+       "w": 150,
+       "h": 33,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "block",
+       "align-items": "normal",
+       "padding": "0px",
+       "height": "33px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span></span></div></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 432.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span></span></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 432.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-inner\"><span></span></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 436.5,
+       "y": 137,
+       "w": 141,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "nowrap",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<span></span>"
+     },
+     {
+      "text": "-",
+      "box": {
+       "x": 583,
+       "y": 137.5,
+       "w": 150,
+       "h": 33,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "block",
+       "align-items": "normal",
+       "padding": "0px",
+       "height": "33px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><div class=\"t-chip\" data-variant=\"plain\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-we"
+     },
+     {
+      "text": "-",
+      "box": {
+       "x": 582.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><div class=\"t-chip\" data-variant=\"plain\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-weight=\"regular\"><span style=\"display: fl"
+     },
+     {
+      "text": "-",
+      "box": {
+       "x": 582.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-inner\"><div class=\"t-chip\" data-variant=\"plain\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-weight=\"regular\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidd"
+     },
+     {
+      "text": "-",
+      "box": {
+       "x": 586.5,
+       "y": 137,
+       "w": 141,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "nowrap",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"t-chip\" data-variant=\"plain\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-weight=\"regular\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; block-size: 14px; inline-size: 14"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 733,
+       "y": 137.5,
+       "w": 150,
+       "h": 33,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "block",
+       "align-items": "normal",
+       "padding": "0px",
+       "height": "33px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span></span></div></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 732.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span></span></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 732.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-inner\"><span></span></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 736.5,
+       "y": 137,
+       "w": 141,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "nowrap",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<span></span>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 883,
+       "y": 137.5,
+       "w": 150,
+       "h": 33,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "block",
+       "align-items": "normal",
+       "padding": "0px",
+       "height": "33px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span></span></div></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 882.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span></span></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 882.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-inner\"><span></span></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 886.5,
+       "y": 137,
+       "w": 141,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "nowrap",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<span></span>"
+     },
+     {
+      "text": "8 days ago",
+      "box": {
+       "x": 1033,
+       "y": 137.5,
+       "w": 150,
+       "h": 33,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "block",
+       "align-items": "normal",
+       "padding": "0px",
+       "height": "33px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span>8 days ago</span></div></div></div>"
+     },
+     {
+      "text": "8 days ago",
+      "box": {
+       "x": 1032.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span>8 days ago</span></div></div>"
+     },
+     {
+      "text": "8 days ago",
+      "box": {
+       "x": 1032.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-inner\"><span>8 days ago</span></div>"
+     },
+     {
+      "text": "8 days ago",
+      "box": {
+       "x": 1036.5,
+       "y": 137,
+       "w": 141,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "nowrap",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<span>8 days ago</span>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 1183,
+       "y": 137.5,
+       "w": 150,
+       "h": 33,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "block",
+       "align-items": "normal",
+       "padding": "0px",
+       "height": "33px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span></span></div></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 1182.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span></span></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 1182.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-inner\"><span></span></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 1186.5,
+       "y": 137,
+       "w": 141,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "nowrap",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<span></span>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 1333,
+       "y": 137.5,
+       "w": 150,
+       "h": 33,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "block",
+       "align-items": "normal",
+       "padding": "0px",
+       "height": "33px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span></span></div></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 1332.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span></span></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 1332.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-inner\"><span></span></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 1336.5,
+       "y": 137,
+       "w": 141,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "nowrap",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<span></span>"
+     }
+    ]
+   },
+   {
+    "attrs": {
+     "style": "top: 33px",
+     "class": "record-table-row record-row-link",
+     "tabindex": "0",
+     "data-testid": "row-id-6c32b320-2767-4105-9616-1cb67502542a",
+     "data-selectable-id": "6c32b320-2767-4105-9616-1cb67502542a",
+     "data-active": "false",
+     "data-focused": "false",
+     "data-record-id": "6c32b320-2767-4105-9616-1cb67502542a",
+     "data-row-index": "1"
+    },
+    "box": {
+     "x": 774,
+     "y": 170.5,
+     "w": 1332,
+     "h": 33,
+     "top": 154
+    },
+    "handle": [
+     {
+      "tag": "div",
+      "attrs": {
+       "class": "cell-drag table-cell record-table-column-drag-and-drop"
+      },
+      "box": {
+       "x": 114,
+       "y": 170.5,
+       "w": 12,
+       "h": 33,
+       "top": 154
+      },
+      "cursor": "auto"
+     }
+    ],
+    "cells": [
+     {
+      "text": "P Probe Row_1",
+      "box": {
+       "x": 253,
+       "y": 170.5,
+       "w": 210,
+       "h": 33,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "block",
+       "align-items": "normal",
+       "padding": "0px",
+       "height": "33px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><div class=\"t-chip\" data-variant=\"soft\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-wei"
+     },
+     {
+      "text": "P Probe Row_1",
+      "box": {
+       "x": 252.5,
+       "y": 170,
+       "w": 209,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><div class=\"t-chip\" data-variant=\"soft\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-weight=\"regular\"><span style=\"display: fle"
+     },
+     {
+      "text": "P Probe Row_1",
+      "box": {
+       "x": 252.5,
+       "y": 170,
+       "w": 209,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-inner\"><div class=\"t-chip\" data-variant=\"soft\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-weight=\"regular\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidde"
+     },
+     {
+      "text": "P Probe Row_1",
+      "box": {
+       "x": 256.5,
+       "y": 170,
+       "w": 201,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "nowrap",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"t-chip\" data-variant=\"soft\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-weight=\"regular\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; block-size: 14px; inline-size: 14p"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 433,
+       "y": 170.5,
+       "w": 150,
+       "h": 33,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "block",
+       "align-items": "normal",
+       "padding": "0px",
+       "height": "33px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span></span></div></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 432.5,
+       "y": 170,
+       "w": 149,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span></span></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 432.5,
+       "y": 170,
+       "w": 149,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-inner\"><span></span></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 436.5,
+       "y": 170,
+       "w": 141,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "nowrap",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<span></span>"
+     },
+     {
+      "text": "S System",
+      "box": {
+       "x": 583,
+       "y": 170.5,
+       "w": 150,
+       "h": 33,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "block",
+       "align-items": "normal",
+       "padding": "0px",
+       "height": "33px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><div class=\"t-chip\" data-variant=\"plain\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-we"
+     },
+     {
+      "text": "S System",
+      "box": {
+       "x": 582.5,
+       "y": 170,
+       "w": 149,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><div class=\"t-chip\" data-variant=\"plain\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-weight=\"regular\"><span style=\"display: fl"
+     },
+     {
+      "text": "S System",
+      "box": {
+       "x": 582.5,
+       "y": 170,
+       "w": 149,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-inner\"><div class=\"t-chip\" data-variant=\"plain\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-weight=\"regular\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidd"
+     },
+     {
+      "text": "S System",
+      "box": {
+       "x": 586.5,
+       "y": 170,
+       "w": 141,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "nowrap",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"t-chip\" data-variant=\"plain\" data-shape=\"square\" data-size=\"sm\" data-color=\"primary\" data-weight=\"regular\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; block-size: 14px; inline-size: 14"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 733,
+       "y": 170.5,
+       "w": 150,
+       "h": 33,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "block",
+       "align-items": "normal",
+       "padding": "0px",
+       "height": "33px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span></span></div></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 732.5,
+       "y": 170,
+       "w": 149,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span></span></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 732.5,
+       "y": 170,
+       "w": 149,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-inner\"><span></span></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 736.5,
+       "y": 170,
+       "w": 141,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "nowrap",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<span></span>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 883,
+       "y": 170.5,
+       "w": 150,
+       "h": 33,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "block",
+       "align-items": "normal",
+       "padding": "0px",
+       "height": "33px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span></span></div></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 882.5,
+       "y": 170,
+       "w": 149,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span></span></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 882.5,
+       "y": 170,
+       "w": 149,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-inner\"><span></span></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 886.5,
+       "y": 170,
+       "w": 141,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "nowrap",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<span></span>"
+     },
+     {
+      "text": "about 9 hours ago",
+      "box": {
+       "x": 1033,
+       "y": 170.5,
+       "w": 150,
+       "h": 33,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "block",
+       "align-items": "normal",
+       "padding": "0px",
+       "height": "33px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span>about 9 hours ago</span></div></div></div>"
+     },
+     {
+      "text": "about 9 hours ago",
+      "box": {
+       "x": 1032.5,
+       "y": 170,
+       "w": 149,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span>about 9 hours ago</span></div></div>"
+     },
+     {
+      "text": "about 9 hours ago",
+      "box": {
+       "x": 1032.5,
+       "y": 170,
+       "w": 149,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-inner\"><span>about 9 hours ago</span></div>"
+     },
+     {
+      "text": "about 9 hours ago",
+      "box": {
+       "x": 1036.5,
+       "y": 170,
+       "w": 141,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "nowrap",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<span>about 9 hours ago</span>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 1183,
+       "y": 170.5,
+       "w": 150,
+       "h": 33,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "block",
+       "align-items": "normal",
+       "padding": "0px",
+       "height": "33px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span></span></div></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 1182.5,
+       "y": 170,
+       "w": 149,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span></span></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 1182.5,
+       "y": 170,
+       "w": 149,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-inner\"><span></span></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 1186.5,
+       "y": 170,
+       "w": 141,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "nowrap",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<span></span>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 1333,
+       "y": 170.5,
+       "w": 150,
+       "h": 33,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "block",
+       "align-items": "normal",
+       "padding": "0px",
+       "height": "33px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-content\"><div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span></span></div></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 1332.5,
+       "y": 170,
+       "w": 149,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display\" data-testid=\"editable-cell-display-mode\"><div class=\"record-table-cell-inner\"><span></span></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 1332.5,
+       "y": 170,
+       "w": 149,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-inner\"><span></span></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 1336.5,
+       "y": 170,
+       "w": 141,
+       "h": 32,
+       "top": 154
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.2 0.2 0.2)",
+       "text-align": "left",
+       "white-space": "nowrap",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<span></span>"
+     }
+    ]
+   }
+  ],
+  "headers": [
+   {
+    "text": "",
+    "box": {
+     "x": 227,
+     "y": 104,
+     "w": 12,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "class": "cell-drag header-cell record-table-column-drag-and-drop"
+    },
+    "style": {
+     "text-align": "start",
+     "width": "12px"
+    }
+   },
+   {
+    "text": "",
+    "box": {
+     "x": 247,
+     "y": 104,
+     "w": 28,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "class": "cell-checkbox header-cell record-table-column-checkbox"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "28px"
+    }
+   },
+   {
+    "text": "Name",
+    "box": {
+     "x": 366,
+     "y": 104,
+     "w": 210,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "style": "min-width: var(--record-field-width-name); max-width: var(--record-field-width-name); width: var(--record-field-width-name)",
+     "class": "record-header-cell header-cell record-table-column-field-0"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "210px"
+    }
+   },
+   {
+    "text": "Emails",
+    "box": {
+     "x": 433,
+     "y": 104,
+     "w": 150,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "style": "min-width: var(--record-field-width-emails); max-width: var(--record-field-width-emails); width: var(--record-field-width-emails)",
+     "class": "record-header-cell header-cell record-table-column-field-1"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "150px"
+    }
+   },
+   {
+    "text": "Created by",
+    "box": {
+     "x": 583,
+     "y": 104,
+     "w": 150,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "style": "min-width: var(--record-field-width-createdBy); max-width: var(--record-field-width-createdBy); width: var(--record-field-width-createdBy)",
+     "class": "record-header-cell header-cell record-table-column-field-2"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "150px"
+    }
+   },
+   {
+    "text": "Company",
+    "box": {
+     "x": 733,
+     "y": 104,
+     "w": 150,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "style": "min-width: var(--record-field-width-company); max-width: var(--record-field-width-company); width: var(--record-field-width-company)",
+     "class": "record-header-cell header-cell record-table-column-field-3"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "150px"
+    }
+   },
+   {
+    "text": "Phones",
+    "box": {
+     "x": 883,
+     "y": 104,
+     "w": 150,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "style": "min-width: var(--record-field-width-phones); max-width: var(--record-field-width-phones); width: var(--record-field-width-phones)",
+     "class": "record-header-cell header-cell record-table-column-field-4"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "150px"
+    }
+   },
+   {
+    "text": "Creation date",
+    "box": {
+     "x": 1033,
+     "y": 104,
+     "w": 150,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "style": "min-width: var(--record-field-width-createdAt); max-width: var(--record-field-width-createdAt); width: var(--record-field-width-createdAt)",
+     "class": "record-header-cell header-cell record-table-column-field-5"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "150px"
+    }
+   },
+   {
+    "text": "Job Title",
+    "box": {
+     "x": 1183,
+     "y": 104,
+     "w": 150,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "style": "min-width: var(--record-field-width-jobTitle); max-width: var(--record-field-width-jobTitle); width: var(--record-field-width-jobTitle)",
+     "class": "record-header-cell header-cell record-table-column-field-6"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "150px"
+    }
+   },
+   {
+    "text": "Linkedin",
+    "box": {
+     "x": 1333,
+     "y": 104,
+     "w": 150,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "style": "min-width: var(--record-field-width-linkedinLink); max-width: var(--record-field-width-linkedinLink); width: var(--record-field-width-linkedinLink)",
+     "class": "record-header-cell header-cell record-table-column-field-7"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "150px"
+    }
+   },
+   {
+    "text": "",
+    "box": {
+     "x": 1424,
+     "y": 104,
+     "w": 32,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "class": "header-cell record-table-column-add-column-button"
+    },
+    "style": {
+     "text-align": "start",
+     "width": "32px"
+    }
+   },
+   {
+    "text": "",
+    "box": {
+     "x": 1440,
+     "y": 104,
+     "w": 0,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "class": "header-cell record-table-column-last-empty-column"
+    },
+    "style": {
+     "text-align": "start",
+     "width": "0px"
+    }
+   }
+  ],
+  "headerCount": 12,
+  "resizers": 16,
+  "dragElements": {
+   "count": 4,
+   "sample": [
+    {
+     "tag": "div",
+     "cls": "cell-drag.header-cell.record-table-column-drag-and-drop",
+     "draggable": null,
+     "aria": null,
+     "box": {
+      "x": 227,
+      "y": 104,
+      "w": 12,
+      "h": 32,
+      "top": 88
+     }
+    },
+    {
+     "tag": "div",
+     "cls": "cell-drag.table-cell.record-table-column-drag-and-drop",
+     "draggable": null,
+     "aria": null,
+     "box": {
+      "x": 114,
+      "y": 137.5,
+      "w": 12,
+      "h": 33,
+      "top": 121
+     }
+    },
+    {
+     "tag": "div",
+     "cls": "cell-drag.table-cell.record-table-column-drag-and-drop",
+     "draggable": null,
+     "aria": null,
+     "box": {
+      "x": 114,
+      "y": 170.5,
+      "w": 12,
+      "h": 33,
+      "top": 154
+     }
+    },
+    {
+     "tag": "div",
+     "cls": "cell-drag.record-table-column-drag-and-drop",
+     "draggable": null,
+     "aria": null,
+     "box": {
+      "x": 114,
+      "y": 203,
+      "w": 12,
+      "h": 32,
+      "top": 187
+     }
+    }
+   ]
+  },
+  "panel": {
+   "attrs": {
+    "class": "navigation-drawer"
+   },
+   "textLen": 113,
+   "text": "M My Workspace Home Settings Opened People Workspace Companies Dashboards Notes Opportunities People Probes Tasks",
+   "hasPosition": false,
+   "hasSearchVector": false
+  }
+ }
+}

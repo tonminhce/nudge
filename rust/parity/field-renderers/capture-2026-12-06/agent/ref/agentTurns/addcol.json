@@ -1,0 +1,87 @@
+{
+ "side": "ref",
+ "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "route": "agentTurns",
+ "measuredAt": "2026-12-06T11:12:02.650Z",
+ "auth": {
+  "method": "ui-sign-in",
+  "loginOk": true
+ },
+ "terms": [
+  "Credits",
+  "Notes",
+  "Position"
+ ],
+ "credsFile": "/tmp/nudge-ref-creds.json",
+ "recon": {
+  "path": "/objects/agentTurns",
+  "headerCells": 0,
+  "labelledHeaders": [],
+  "labelledHeaderCount": 0,
+  "triggerCount": 0,
+  "triggers": [],
+  "emptyHeaderCells": 0,
+  "counts": {
+   "dialog": 0,
+   "menu": 0,
+   "option": 0,
+   "menuItemClass": 0,
+   "checkbox": 0,
+   "search": 0
+  }
+ },
+ "trigger": {
+  "error": "no-add-column-trigger",
+  "headerCount": 0
+ },
+ "menu": {
+  "skipped": "no-trigger"
+ },
+ "scrollPasses": [],
+ "typed": [],
+ "after": {
+  "overlayCountAfter": 0,
+  "headerCountAfter": 0,
+  "labelledCountAfter": 0,
+  "labelledAfter": []
+ },
+ "geometry": {
+  "path": "/objects/agentTurns",
+  "rowCount": 0,
+  "rows": [],
+  "headers": [],
+  "headerCount": 0,
+  "resizers": 1,
+  "dragElements": {
+   "count": 1,
+   "sample": [
+    {
+     "tag": "div",
+     "cls": "record-index-container-gater-for-drag-select.s6ifxqw",
+     "draggable": null,
+     "aria": null,
+     "box": {
+      "x": 830.5,
+      "y": 494,
+      "w": 1219,
+      "h": 812,
+      "top": 88
+     }
+    }
+   ]
+  },
+  "panel": {
+   "attrs": {
+    "data-shrink-from-full-width": "false",
+    "data-side-panel": "",
+    "data-click-outside-id": "side-panel",
+    "class": "sobflnn",
+    "style": "--sobflnn-0: width calc(var(--t-animation-duration-normal) * 1s); --sobflnn-1: 0px;"
+   },
+   "textLen": 0,
+   "text": "",
+   "hasPosition": false,
+   "hasSearchVector": false
+  }
+ }
+}

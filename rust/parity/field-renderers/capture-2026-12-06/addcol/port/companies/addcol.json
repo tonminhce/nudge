@@ -1,0 +1,554 @@
+{
+ "side": "port",
+ "origin": "http://127.0.0.1:3076",
+ "route": "companies",
+ "measuredAt": "2026-12-06T11:02:24.030Z",
+ "auth": {
+  "method": "localstorage-seed",
+  "workspaceId": "b1fa472b-8c1b-41d1-88fd-aa85a49b884d"
+ },
+ "terms": [
+  "Position",
+  "Search vector",
+  "Rating",
+  "Number",
+  "Notes"
+ ],
+ "credsFile": "/tmp/fr-port-token.json",
+ "recon": {
+  "path": "/objects/companies",
+  "headerCells": 11,
+  "labelledHeaders": [
+   "Name",
+   "Domain Name",
+   "Created by",
+   "Account Owner",
+   "Creation date",
+   "Linkedin",
+   "Address"
+  ],
+  "labelledHeaderCount": 7,
+  "triggerCount": 1,
+  "triggers": [
+   {
+    "tag": "div",
+    "attrs": {
+     "class": "header-cell record-table-column-add-column-button"
+    },
+    "text": "",
+    "box": {
+     "x": 269,
+     "y": 168,
+     "w": 32,
+     "h": 32,
+     "top": 152
+    }
+   }
+  ],
+  "emptyHeaderCells": 4,
+  "counts": {
+   "dialog": 0,
+   "menu": 2,
+   "option": 21,
+   "menuItemClass": 87,
+   "checkbox": 1,
+   "search": 0
+  }
+ },
+ "trigger": {
+  "box": {
+   "x": 269,
+   "y": 168,
+   "w": 32,
+   "h": 32,
+   "top": 152
+  },
+  "kind": "class-match",
+  "attrs": {
+   "class": "header-cell record-table-column-add-column-button"
+  },
+  "innerHtml": "<div class=\"record-column-resize record-column-resize-leading\" role=\"separator\" aria-orientation=\"vertical\" data-dnd-drag-disable=\"true\"><!----></div><div class=\"t-popover record-column-add-popover\" data-state=\"closed\"><button class=\"t-popover-trigger\" id=\"t-popover-23-trigger\" type=\"button\" tabindex=\"0\" aria-haspopup=\"dialog\" aria-expanded=\"false\"><span class=\"record-column-add-icon\" role=\"img\" a",
+  "headerCountBefore": 0
+ },
+ "menu": {
+  "path": "/objects/companies",
+  "rootAttrs": {
+   "class": "t-popover-content record-column-add-popover",
+   "id": "t-popover-23-content",
+   "role": "dialog",
+   "tabindex": "-1",
+   "aria-labelledby": "t-popover-23-trigger",
+   "data-open": "",
+   "data-dropdown-content": "",
+   "data-type": "dialog",
+   "data-side": "bottom",
+   "data-align": "end"
+  },
+  "rootBox": {
+   "x": 185,
+   "y": 320,
+   "w": 200,
+   "h": 256,
+   "top": 192
+  },
+  "rowCount": 14,
+  "rows": [
+   {
+    "text": "Calendar events",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "0"
+    },
+    "box": {
+     "x": 177.5,
+     "y": 250,
+     "w": 175,
+     "h": 32,
+     "top": 234
+    }
+   },
+   {
+    "text": "Annual Revenue",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 177.5,
+     "y": 284,
+     "w": 175,
+     "h": 32,
+     "top": 268
+    }
+   },
+   {
+    "text": "Updated by",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 177.5,
+     "y": 318,
+     "w": 175,
+     "h": 32,
+     "top": 302
+    }
+   },
+   {
+    "text": "Timeline Activities",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 177.5,
+     "y": 352,
+     "w": 175,
+     "h": 32,
+     "top": 336
+    }
+   },
+   {
+    "text": "Emails",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 177.5,
+     "y": 386,
+     "w": 175,
+     "h": 32,
+     "top": 370
+    }
+   },
+   {
+    "text": "Opportunities",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 177.5,
+     "y": 420,
+     "w": 175,
+     "h": 32,
+     "top": 404
+    }
+   },
+   {
+    "text": "Tasks",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 177.5,
+     "y": 454,
+     "w": 175,
+     "h": 32,
+     "top": 438
+    }
+   },
+   {
+    "text": "Attachments",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 177.5,
+     "y": 488,
+     "w": 175,
+     "h": 32,
+     "top": 472
+    }
+   },
+   {
+    "text": "Notes",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 177.5,
+     "y": 522,
+     "w": 175,
+     "h": 32,
+     "top": 506
+    }
+   },
+   {
+    "text": "Chats",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 177.5,
+     "y": 556,
+     "w": 175,
+     "h": 32,
+     "top": 540
+    }
+   },
+   {
+    "text": "Last update",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 177.5,
+     "y": 590,
+     "w": 175,
+     "h": 32,
+     "top": 574
+    }
+   },
+   {
+    "text": "Deleted at",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 177.5,
+     "y": 624,
+     "w": 175,
+     "h": 32,
+     "top": 608
+    }
+   },
+   {
+    "text": "People",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 177.5,
+     "y": 658,
+     "w": 175,
+     "h": 32,
+     "top": 642
+    }
+   },
+   {
+    "text": "Customize fields",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 185,
+     "y": 427,
+     "w": 190,
+     "h": 32,
+     "top": 411
+    }
+   }
+  ],
+  "groupCount": 1,
+  "groupRows": [
+   {
+    "attrs": {
+     "class": "record-column-add-group",
+     "role": "group",
+     "data-scrollable": "true"
+    },
+    "childTags": [
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button"
+    ],
+    "texts": [
+     "Calendar events",
+     "Annual Revenue",
+     "Updated by",
+     "Timeline Activities",
+     "Emails",
+     "Opportunities",
+     "Tasks",
+     "Attachments",
+     "Notes",
+     "Chats",
+     "Last update",
+     "Deleted at",
+     "People"
+    ]
+   }
+  ],
+  "scroller": {
+   "cls": "record-column-add-group",
+   "scrollHeight": 448,
+   "clientHeight": 176
+  },
+  "hasSearch": true,
+  "searchAttrs": {
+   "class": "record-column-add-search-input",
+   "type": "search",
+   "autocomplete": "off",
+   "placeholder": "Search fields",
+   "aria-label": "Search fields",
+   "data-dropdown-search": "",
+   "data-variant": "plain"
+  },
+  "rootText": "Calendar events Annual Revenue Updated by Timeline Activities Emails Opportunities Tasks Attachments Notes Chats Last update Deleted at People Customize fields",
+  "footerText": [
+   "Calendar events Annual Revenue Updated by Timeline Activities Emails Opportunities Tasks A",
+   "Customize fields"
+  ],
+  "mergedRowCount": 14,
+  "mergedRows": [
+   "Calendar events",
+   "Annual Revenue",
+   "Updated by",
+   "Timeline Activities",
+   "Emails",
+   "Opportunities",
+   "Tasks",
+   "Attachments",
+   "Notes",
+   "Chats",
+   "Last update",
+   "Deleted at",
+   "People",
+   "Customize fields"
+  ]
+ },
+ "scrollPasses": [
+  {
+   "pass": 0,
+   "scrollTop": 158,
+   "scrollHeight": 448,
+   "added": []
+  },
+  {
+   "pass": 1,
+   "scrollTop": 272,
+   "scrollHeight": 448,
+   "added": []
+  },
+  {
+   "pass": 2,
+   "moved": false,
+   "before": 272,
+   "after": 272,
+   "scrollHeight": 448,
+   "clientHeight": 176
+  }
+ ],
+ "typed": [
+  {
+   "term": "Position",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Position"
+   },
+   "rowCount": 1,
+   "rows": [
+    "Customize fields"
+   ],
+   "rootText": "No results Customize fields"
+  },
+  {
+   "term": "Search vector",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Search vector"
+   },
+   "rowCount": 1,
+   "rows": [
+    "Customize fields"
+   ],
+   "rootText": "No results Customize fields"
+  },
+  {
+   "term": "Rating",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Rating"
+   },
+   "rowCount": 1,
+   "rows": [
+    "Customize fields"
+   ],
+   "rootText": "No results Customize fields"
+  },
+  {
+   "term": "Number",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Number"
+   },
+   "rowCount": 1,
+   "rows": [
+    "Customize fields"
+   ],
+   "rootText": "No results Customize fields"
+  },
+  {
+   "term": "Notes",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Notes"
+   },
+   "rowCount": 2,
+   "rows": [
+    "Notes",
+    "Customize fields"
+   ],
+   "rootText": "Notes Customize fields"
+  }
+ ],
+ "after": {
+  "overlayCountAfter": 2,
+  "headerCountAfter": 11,
+  "labelledCountAfter": 7,
+  "labelledAfter": [
+   "Name",
+   "Domain Name",
+   "Created by",
+   "Account Owner",
+   "Creation date",
+   "Linkedin",
+   "Address"
+  ]
+ }
+}

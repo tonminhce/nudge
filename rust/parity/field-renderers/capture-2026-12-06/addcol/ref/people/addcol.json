@@ -1,0 +1,728 @@
+{
+ "side": "ref",
+ "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "route": "people",
+ "measuredAt": "2026-12-06T11:01:02.382Z",
+ "auth": {
+  "method": "ui-sign-in",
+  "loginOk": true
+ },
+ "terms": [
+  "Position",
+  "Search vector",
+  "Rating",
+  "Number",
+  "Notes"
+ ],
+ "credsFile": "/tmp/nudge-ref-creds.json",
+ "recon": {
+  "path": "/objects/people",
+  "headerCells": 13,
+  "labelledHeaders": [
+   "Name",
+   "Emails",
+   "Created by",
+   "Company",
+   "Phones",
+   "Creation date",
+   "Job Title",
+   "Linkedin"
+  ],
+  "labelledHeaderCount": 8,
+  "triggerCount": 2,
+  "triggers": [
+   {
+    "tag": "div",
+    "attrs": {
+     "class": "header-cell record-table-column-add-column-button sil5uss",
+     "style": "--sil5uss-0: 1px solid var(--t-border-color-light);"
+    },
+    "text": "",
+    "box": {
+     "x": 1537,
+     "y": 104,
+     "w": 32,
+     "h": 32,
+     "top": 88
+    }
+   },
+   {
+    "tag": "div",
+    "attrs": {
+     "data-without-right-border": "true",
+     "class": "table-cell record-table-column-add-column-button s1e51d2w"
+    },
+    "text": "",
+    "box": {
+     "x": 1537,
+     "y": 137.5,
+     "w": 32,
+     "h": 33,
+     "top": 121
+    }
+   }
+  ],
+  "emptyHeaderCells": 5,
+  "counts": {
+   "dialog": 0,
+   "menu": 0,
+   "option": 0,
+   "menuItemClass": 0,
+   "checkbox": 4,
+   "search": 0
+  }
+ },
+ "trigger": {
+  "box": {
+   "x": 1424,
+   "y": 104,
+   "w": 32,
+   "h": 32,
+   "top": 88
+  },
+  "kind": "class-match",
+  "attrs": {
+   "class": "header-cell record-table-column-add-column-button sil5uss",
+   "style": "--sil5uss-0: 1px solid var(--t-border-color-light);"
+  },
+  "innerHtml": "<div class=\"cursor-col-resize s16amq26\" role=\"separator\" aria-orientation=\"vertical\" data-dnd-drag-disable=\"true\" style=\"--s16amq26-0: auto; --s16amq26-1: -1px; --s16amq26-2: none;\"></div><div class=\"sd8bg2s\"><div role=\"button\" tabindex=\"0\" data-base-ui-click-trigger=\"\" id=\"base-ui-_r_71_\" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-label=\"Add column\" class=\"s153snif\"><svg xmlns=\"http://www.",
+  "headerCountBefore": 0
+ },
+ "menu": {
+  "path": "/objects/people",
+  "rootAttrs": {
+   "data-open": "",
+   "data-side": "bottom",
+   "data-align": "end",
+   "id": "_r_70_",
+   "role": "dialog",
+   "tabindex": "-1",
+   "data-base-ui-focusable": "",
+   "aria-labelledby": "base-ui-_r_71_",
+   "data-dropdown-content": "",
+   "data-type": "picker",
+   "class": "_popup_zlrze_5 _content_wvat8_1",
+   "style": "width: 200px;"
+  },
+  "rootBox": {
+   "x": 1335,
+   "y": 248,
+   "w": 200,
+   "h": 256,
+   "top": 120
+  },
+  "rowCount": 16,
+  "rows": [
+   {
+    "text": "Calendar events",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "0",
+     "id": "_r_fj_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 178,
+     "w": 175,
+     "h": 32,
+     "top": 162
+    }
+   },
+   {
+    "text": "Notes",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_fm_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 212,
+     "w": 175,
+     "h": 32,
+     "top": 196
+    }
+   },
+   {
+    "text": "Message Participants",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_fp_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 246,
+     "w": 175,
+     "h": 32,
+     "top": 230
+    }
+   },
+   {
+    "text": "Calendar Event Participants",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_fs_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 280,
+     "w": 175,
+     "h": 32,
+     "top": 264
+    }
+   },
+   {
+    "text": "Opportunities",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_fv_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 314,
+     "w": 175,
+     "h": 32,
+     "top": 298
+    }
+   },
+   {
+    "text": "Avatar File",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_g2_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 348,
+     "w": 175,
+     "h": 32,
+     "top": 332
+    }
+   },
+   {
+    "text": "Avatar",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_g5_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 382,
+     "w": 175,
+     "h": 32,
+     "top": 366
+    }
+   },
+   {
+    "text": "Events",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_g8_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 416,
+     "w": 175,
+     "h": 32,
+     "top": 400
+    }
+   },
+   {
+    "text": "Updated by",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_gb_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 450,
+     "w": 175,
+     "h": 32,
+     "top": 434
+    }
+   },
+   {
+    "text": "Attachments",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_ge_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 484,
+     "w": 175,
+     "h": 32,
+     "top": 468
+    }
+   },
+   {
+    "text": "Lists",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_gh_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 518,
+     "w": 175,
+     "h": 32,
+     "top": 502
+    }
+   },
+   {
+    "text": "Last update",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_gk_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 552,
+     "w": 175,
+     "h": 32,
+     "top": 536
+    }
+   },
+   {
+    "text": "Chats",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_gn_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 586,
+     "w": 175,
+     "h": 32,
+     "top": 570
+    }
+   },
+   {
+    "text": "Deleted at",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_gq_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 620,
+     "w": 175,
+     "h": 32,
+     "top": 604
+    }
+   },
+   {
+    "text": "Tasks",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_gt_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 654,
+     "w": 175,
+     "h": 32,
+     "top": 638
+    }
+   },
+   {
+    "text": "Emails",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_h0_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 688,
+     "w": 175,
+     "h": 32,
+     "top": 672
+    }
+   }
+  ],
+  "groupCount": 2,
+  "groupRows": [
+   {
+    "attrs": {
+     "role": "group",
+     "data-scrollable": "true",
+     "class": "_group_wvat8_28 _section_wvat8_50"
+    },
+    "childTags": [
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button"
+    ],
+    "texts": [
+     "Calendar events",
+     "Notes",
+     "Message Participants",
+     "Calendar Event Participants",
+     "Opportunities",
+     "Avatar File",
+     "Avatar",
+     "Events",
+     "Updated by",
+     "Attachments",
+     "Lists",
+     "Last update",
+     "Chats",
+     "Deleted at",
+     "Tasks",
+     "Emails"
+    ]
+   },
+   {
+    "attrs": {
+     "role": "group",
+     "class": "_group_wvat8_28 _section_wvat8_50"
+    },
+    "childTags": [
+     "a"
+    ],
+    "texts": []
+   }
+  ],
+  "scroller": {
+   "cls": "_group_wvat8_28._section_wvat8_50",
+   "scrollHeight": 550,
+   "clientHeight": 176
+  },
+  "hasSearch": true,
+  "searchAttrs": {
+   "id": "base-ui-_r_fi_",
+   "autocomplete": "off",
+   "placeholder": "Search fields",
+   "aria-label": "Search fields",
+   "data-dropdown-search": "",
+   "data-variant": "plain",
+   "data-focus-ring": "false",
+   "class": "_input_9s89k_1 _md_9s89k_68 _search_wvat8_100",
+   "type": "search",
+   "value": ""
+  },
+  "rootText": "Calendar events Notes Message Participants Calendar Event Participants Opportunities Avatar File Avatar Events Updated by Attachments Lists Last update Chats Deleted at Tasks Emails Customize fields",
+  "footerText": [
+   "Calendar events Notes Message Participants Calendar Event Participants Opportunities Avata",
+   "Customize fields"
+  ],
+  "mergedRowCount": 16,
+  "mergedRows": [
+   "Calendar events",
+   "Notes",
+   "Message Participants",
+   "Calendar Event Participants",
+   "Opportunities",
+   "Avatar File",
+   "Avatar",
+   "Events",
+   "Updated by",
+   "Attachments",
+   "Lists",
+   "Last update",
+   "Chats",
+   "Deleted at",
+   "Tasks",
+   "Emails"
+  ]
+ },
+ "scrollPasses": [
+  {
+   "pass": 0,
+   "scrollTop": 158,
+   "scrollHeight": 550,
+   "added": []
+  },
+  {
+   "pass": 1,
+   "scrollTop": 316,
+   "scrollHeight": 550,
+   "added": []
+  },
+  {
+   "pass": 2,
+   "scrollTop": 374,
+   "scrollHeight": 550,
+   "added": []
+  },
+  {
+   "pass": 3,
+   "moved": false,
+   "before": 374,
+   "after": 374,
+   "scrollHeight": 550,
+   "clientHeight": 176
+  }
+ ],
+ "typed": [
+  {
+   "term": "Position",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Position"
+   },
+   "rowCount": 0,
+   "rows": [],
+   "rootText": "No results Customize fields"
+  },
+  {
+   "term": "Search vector",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Search vector"
+   },
+   "rowCount": 0,
+   "rows": [],
+   "rootText": "No results Customize fields"
+  },
+  {
+   "term": "Rating",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Rating"
+   },
+   "rowCount": 0,
+   "rows": [],
+   "rootText": "No results Customize fields"
+  },
+  {
+   "term": "Number",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Number"
+   },
+   "rowCount": 0,
+   "rows": [],
+   "rootText": "No results Customize fields"
+  },
+  {
+   "term": "Notes",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Notes"
+   },
+   "rowCount": 1,
+   "rows": [
+    "Notes"
+   ],
+   "rootText": "Notes Customize fields"
+  }
+ ],
+ "after": {
+  "overlayCountAfter": 0,
+  "headerCountAfter": 12,
+  "labelledCountAfter": 8,
+  "labelledAfter": [
+   "Name",
+   "Emails",
+   "Created by",
+   "Company",
+   "Phones",
+   "Creation date",
+   "Job Title",
+   "Linkedin"
+  ]
+ }
+}

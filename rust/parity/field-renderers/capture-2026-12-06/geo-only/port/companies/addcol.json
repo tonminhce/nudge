@@ -1,0 +1,322 @@
+{
+ "side": "port",
+ "origin": "http://127.0.0.1:3076",
+ "route": "companies",
+ "measuredAt": "2026-12-06T11:06:43.836Z",
+ "auth": {
+  "method": "localstorage-seed",
+  "workspaceId": "b1fa472b-8c1b-41d1-88fd-aa85a49b884d"
+ },
+ "terms": [
+  "Position",
+  "Search vector",
+  "Rating",
+  "Percent",
+  "Number"
+ ],
+ "credsFile": "/tmp/fr-port-token.json",
+ "recon": {
+  "path": "/objects/companies",
+  "headerCells": 11,
+  "labelledHeaders": [
+   "Name",
+   "Domain Name",
+   "Created by",
+   "Account Owner",
+   "Creation date",
+   "Linkedin",
+   "Address"
+  ],
+  "labelledHeaderCount": 7,
+  "triggerCount": 1,
+  "triggers": [
+   {
+    "tag": "div",
+    "attrs": {
+     "class": "header-cell record-table-column-add-column-button"
+    },
+    "text": "",
+    "box": {
+     "x": 269,
+     "y": 168,
+     "w": 32,
+     "h": 32,
+     "top": 152
+    }
+   }
+  ],
+  "emptyHeaderCells": 4,
+  "counts": {
+   "dialog": 0,
+   "menu": 2,
+   "option": 21,
+   "menuItemClass": 87,
+   "checkbox": 1,
+   "search": 0
+  }
+ },
+ "trigger": {
+  "box": {
+   "x": 269,
+   "y": 168,
+   "w": 32,
+   "h": 32,
+   "top": 152
+  },
+  "kind": "class-match",
+  "attrs": {
+   "class": "header-cell record-table-column-add-column-button"
+  },
+  "innerHtml": "<div class=\"record-column-resize record-column-resize-leading\" role=\"separator\" aria-orientation=\"vertical\" data-dnd-drag-disable=\"true\"><!----></div><div class=\"t-popover record-column-add-popover\" data-state=\"closed\"><button class=\"t-popover-trigger\" id=\"t-popover-23-trigger\" type=\"button\" tabindex=\"0\" aria-haspopup=\"dialog\" aria-expanded=\"false\"><span class=\"record-column-add-icon\" role=\"img\" a",
+  "headerCountBefore": 0
+ },
+ "menu": {
+  "skipped": "menu-pass-disabled"
+ },
+ "scrollPasses": [],
+ "typed": [],
+ "after": {
+  "overlayCountAfter": 2,
+  "headerCountAfter": 11,
+  "labelledCountAfter": 7,
+  "labelledAfter": [
+   "Name",
+   "Domain Name",
+   "Created by",
+   "Account Owner",
+   "Creation date",
+   "Linkedin",
+   "Address"
+  ]
+ },
+ "geometry": {
+  "path": "/objects/companies",
+  "rowCount": 0,
+  "rows": [],
+  "headers": [
+   {
+    "text": "",
+    "box": {
+     "x": 227,
+     "y": 104,
+     "w": 12,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "class": "cell-drag header-cell record-table-column-drag-and-drop"
+    },
+    "style": {
+     "text-align": "center",
+     "width": "12px"
+    }
+   },
+   {
+    "text": "",
+    "box": {
+     "x": 358,
+     "y": 104,
+     "w": 210,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "class": "cell-checkbox header-cell record-table-column-checkbox"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "210px"
+    }
+   },
+   {
+    "text": "Name",
+    "box": {
+     "x": 538,
+     "y": 104,
+     "w": 150,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "style": "min-width: var(--record-field-width-name); max-width: var(--record-field-width-name); width: var(--record-field-width-name)",
+     "class": "record-header-cell header-cell record-table-column-field-0"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "150px"
+    }
+   },
+   {
+    "text": "Domain Name",
+    "box": {
+     "x": 629,
+     "y": 104,
+     "w": 32,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "style": "min-width: var(--record-field-width-domainName); max-width: var(--record-field-width-domainName); width: var(--record-field-width-domainName)",
+     "class": "record-header-cell header-cell record-table-column-field-1"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "32px"
+    }
+   },
+   {
+    "text": "Created by",
+    "box": {
+     "x": 237,
+     "y": 136,
+     "w": 32,
+     "h": 32,
+     "top": 120
+    },
+    "attrs": {
+     "style": "min-width: var(--record-field-width-createdBy); max-width: var(--record-field-width-createdBy); width: var(--record-field-width-createdBy)",
+     "class": "record-header-cell header-cell record-table-column-field-2"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "32px"
+    }
+   },
+   {
+    "text": "Account Owner",
+    "box": {
+     "x": 358,
+     "y": 136,
+     "w": 210,
+     "h": 32,
+     "top": 120
+    },
+    "attrs": {
+     "style": "min-width: var(--record-field-width-accountOwner); max-width: var(--record-field-width-accountOwner); width: var(--record-field-width-accountOwner)",
+     "class": "record-header-cell header-cell record-table-column-field-3"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "210px"
+    }
+   },
+   {
+    "text": "Creation date",
+    "box": {
+     "x": 538,
+     "y": 136,
+     "w": 150,
+     "h": 32,
+     "top": 120
+    },
+    "attrs": {
+     "style": "min-width: var(--record-field-width-createdAt); max-width: var(--record-field-width-createdAt); width: var(--record-field-width-createdAt)",
+     "class": "record-header-cell header-cell record-table-column-field-4"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "150px"
+    }
+   },
+   {
+    "text": "Linkedin",
+    "box": {
+     "x": 629,
+     "y": 136,
+     "w": 32,
+     "h": 32,
+     "top": 120
+    },
+    "attrs": {
+     "style": "min-width: var(--record-field-width-linkedinLink); max-width: var(--record-field-width-linkedinLink); width: var(--record-field-width-linkedinLink)",
+     "class": "record-header-cell header-cell record-table-column-field-5"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "32px"
+    }
+   },
+   {
+    "text": "Address",
+    "box": {
+     "x": 237,
+     "y": 168,
+     "w": 32,
+     "h": 32,
+     "top": 152
+    },
+    "attrs": {
+     "style": "min-width: var(--record-field-width-address); max-width: var(--record-field-width-address); width: var(--record-field-width-address)",
+     "class": "record-header-cell header-cell record-table-column-field-6"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "32px"
+    }
+   },
+   {
+    "text": "",
+    "box": {
+     "x": 269,
+     "y": 168,
+     "w": 32,
+     "h": 32,
+     "top": 152
+    },
+    "attrs": {
+     "class": "header-cell record-table-column-add-column-button"
+    },
+    "style": {
+     "text-align": "center",
+     "width": "32px"
+    }
+   },
+   {
+    "text": "",
+    "box": {
+     "x": 463,
+     "y": 168,
+     "w": 0,
+     "h": 32,
+     "top": 152
+    },
+    "attrs": {
+     "class": "header-cell record-table-column-last-empty-column"
+    },
+    "style": {
+     "text-align": "center",
+     "width": "0px"
+    }
+   }
+  ],
+  "headerCount": 11,
+  "resizers": 14,
+  "dragElements": {
+   "count": 1,
+   "sample": [
+    {
+     "tag": "div",
+     "cls": "cell-drag.header-cell.record-table-column-drag-and-drop",
+     "draggable": null,
+     "aria": null,
+     "box": {
+      "x": 227,
+      "y": 104,
+      "w": 12,
+      "h": 32,
+      "top": 88
+     }
+    }
+   ]
+  },
+  "panel": {
+   "attrs": {
+    "class": "navigation-drawer"
+   },
+   "textLen": 116,
+   "text": "M My Workspace Home Settings Opened Companies Workspace Companies Dashboards Notes Opportunities People Probes Tasks",
+   "hasPosition": false,
+   "hasSearchVector": false
+  }
+ }
+}

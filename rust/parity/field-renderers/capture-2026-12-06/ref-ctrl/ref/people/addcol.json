@@ -1,0 +1,1515 @@
+{
+ "side": "ref",
+ "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "route": "people",
+ "measuredAt": "2026-12-06T11:07:33.132Z",
+ "auth": {
+  "method": "ui-sign-in",
+  "loginOk": true
+ },
+ "terms": [
+  "City",
+  "Address",
+  "Description",
+  "Workflow",
+  "Position",
+  "Notes"
+ ],
+ "credsFile": "/tmp/nudge-ref-creds.json",
+ "recon": {
+  "path": "/objects/people",
+  "headerCells": 13,
+  "labelledHeaders": [
+   "Name",
+   "Emails",
+   "Created by",
+   "Company",
+   "Phones",
+   "Creation date",
+   "Job Title",
+   "Linkedin"
+  ],
+  "labelledHeaderCount": 8,
+  "triggerCount": 2,
+  "triggers": [
+   {
+    "tag": "div",
+    "attrs": {
+     "class": "header-cell record-table-column-add-column-button sil5uss",
+     "style": "--sil5uss-0: 1px solid var(--t-border-color-light);"
+    },
+    "text": "",
+    "box": {
+     "x": 1537,
+     "y": 104,
+     "w": 32,
+     "h": 32,
+     "top": 88
+    }
+   },
+   {
+    "tag": "div",
+    "attrs": {
+     "data-without-right-border": "true",
+     "class": "table-cell record-table-column-add-column-button s1e51d2w"
+    },
+    "text": "",
+    "box": {
+     "x": 1537,
+     "y": 137.5,
+     "w": 32,
+     "h": 33,
+     "top": 121
+    }
+   }
+  ],
+  "emptyHeaderCells": 5,
+  "counts": {
+   "dialog": 0,
+   "menu": 0,
+   "option": 0,
+   "menuItemClass": 0,
+   "checkbox": 4,
+   "search": 0
+  }
+ },
+ "trigger": {
+  "box": {
+   "x": 1424,
+   "y": 104,
+   "w": 32,
+   "h": 32,
+   "top": 88
+  },
+  "kind": "class-match",
+  "attrs": {
+   "class": "header-cell record-table-column-add-column-button sil5uss",
+   "style": "--sil5uss-0: 1px solid var(--t-border-color-light);"
+  },
+  "innerHtml": "<div class=\"cursor-col-resize s16amq26\" role=\"separator\" aria-orientation=\"vertical\" data-dnd-drag-disable=\"true\" style=\"--s16amq26-0: auto; --s16amq26-1: -1px; --s16amq26-2: none;\"></div><div class=\"sd8bg2s\"><div role=\"button\" tabindex=\"0\" data-base-ui-click-trigger=\"\" id=\"base-ui-_r_6e_\" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-label=\"Add column\" class=\"s153snif\"><svg xmlns=\"http://www.",
+  "headerCountBefore": 0
+ },
+ "menu": {
+  "path": "/objects/people",
+  "rootAttrs": {
+   "data-open": "",
+   "data-side": "bottom",
+   "data-align": "end",
+   "id": "_r_6d_",
+   "role": "dialog",
+   "tabindex": "-1",
+   "data-base-ui-focusable": "",
+   "aria-labelledby": "base-ui-_r_6e_",
+   "data-dropdown-content": "",
+   "data-type": "picker",
+   "class": "_popup_zlrze_5 _content_wvat8_1",
+   "style": "width: 200px;"
+  },
+  "rootBox": {
+   "x": 1335,
+   "y": 248,
+   "w": 200,
+   "h": 256,
+   "top": 120
+  },
+  "rowCount": 16,
+  "rows": [
+   {
+    "text": "Calendar events",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "0",
+     "id": "_r_f0_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 178,
+     "w": 175,
+     "h": 32,
+     "top": 162
+    }
+   },
+   {
+    "text": "Notes",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_f3_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 212,
+     "w": 175,
+     "h": 32,
+     "top": 196
+    }
+   },
+   {
+    "text": "Message Participants",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_f6_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 246,
+     "w": 175,
+     "h": 32,
+     "top": 230
+    }
+   },
+   {
+    "text": "Calendar Event Participants",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_f9_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 280,
+     "w": 175,
+     "h": 32,
+     "top": 264
+    }
+   },
+   {
+    "text": "Opportunities",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_fc_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 314,
+     "w": 175,
+     "h": 32,
+     "top": 298
+    }
+   },
+   {
+    "text": "Avatar File",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_ff_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 348,
+     "w": 175,
+     "h": 32,
+     "top": 332
+    }
+   },
+   {
+    "text": "Avatar",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_fi_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 382,
+     "w": 175,
+     "h": 32,
+     "top": 366
+    }
+   },
+   {
+    "text": "Events",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_fl_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 416,
+     "w": 175,
+     "h": 32,
+     "top": 400
+    }
+   },
+   {
+    "text": "Updated by",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_fo_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 450,
+     "w": 175,
+     "h": 32,
+     "top": 434
+    }
+   },
+   {
+    "text": "Attachments",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_fr_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 484,
+     "w": 175,
+     "h": 32,
+     "top": 468
+    }
+   },
+   {
+    "text": "Lists",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_fu_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 518,
+     "w": 175,
+     "h": 32,
+     "top": 502
+    }
+   },
+   {
+    "text": "Last update",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_g1_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 552,
+     "w": 175,
+     "h": 32,
+     "top": 536
+    }
+   },
+   {
+    "text": "Chats",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_g4_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 586,
+     "w": 175,
+     "h": 32,
+     "top": 570
+    }
+   },
+   {
+    "text": "Deleted at",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_g7_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 620,
+     "w": 175,
+     "h": 32,
+     "top": 604
+    }
+   },
+   {
+    "text": "Tasks",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_ga_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 654,
+     "w": 175,
+     "h": 32,
+     "top": 638
+    }
+   },
+   {
+    "text": "Emails",
+    "tag": "button",
+    "attrs": {
+     "type": "button",
+     "data-color": "neutral",
+     "data-indicator": "none",
+     "tabindex": "-1",
+     "id": "_r_gd_",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-actions-visibility": "hover",
+     "data-actions-placement": "auto",
+     "data-description-placement": "inline",
+     "data-selection-appearance": "default",
+     "class": "_root_fylp5_2"
+    },
+    "box": {
+     "x": 1327.5,
+     "y": 688,
+     "w": 175,
+     "h": 32,
+     "top": 672
+    }
+   }
+  ],
+  "groupCount": 2,
+  "groupRows": [
+   {
+    "attrs": {
+     "role": "group",
+     "data-scrollable": "true",
+     "class": "_group_wvat8_28 _section_wvat8_50"
+    },
+    "childTags": [
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button"
+    ],
+    "texts": [
+     "Calendar events",
+     "Notes",
+     "Message Participants",
+     "Calendar Event Participants",
+     "Opportunities",
+     "Avatar File",
+     "Avatar",
+     "Events",
+     "Updated by",
+     "Attachments",
+     "Lists",
+     "Last update",
+     "Chats",
+     "Deleted at",
+     "Tasks",
+     "Emails"
+    ]
+   },
+   {
+    "attrs": {
+     "role": "group",
+     "class": "_group_wvat8_28 _section_wvat8_50"
+    },
+    "childTags": [
+     "a"
+    ],
+    "texts": []
+   }
+  ],
+  "scroller": {
+   "cls": "_group_wvat8_28._section_wvat8_50",
+   "scrollHeight": 550,
+   "clientHeight": 176
+  },
+  "hasSearch": true,
+  "searchAttrs": {
+   "id": "base-ui-_r_ev_",
+   "autocomplete": "off",
+   "placeholder": "Search fields",
+   "aria-label": "Search fields",
+   "data-dropdown-search": "",
+   "data-variant": "plain",
+   "data-focus-ring": "false",
+   "class": "_input_9s89k_1 _md_9s89k_68 _search_wvat8_100",
+   "type": "search",
+   "value": ""
+  },
+  "rootText": "Calendar events Notes Message Participants Calendar Event Participants Opportunities Avatar File Avatar Events Updated by Attachments Lists Last update Chats Deleted at Tasks Emails Customize fields",
+  "footerText": [
+   "Calendar events Notes Message Participants Calendar Event Participants Opportunities Avata",
+   "Customize fields"
+  ],
+  "mergedRowCount": 16,
+  "mergedRows": [
+   "Calendar events",
+   "Notes",
+   "Message Participants",
+   "Calendar Event Participants",
+   "Opportunities",
+   "Avatar File",
+   "Avatar",
+   "Events",
+   "Updated by",
+   "Attachments",
+   "Lists",
+   "Last update",
+   "Chats",
+   "Deleted at",
+   "Tasks",
+   "Emails"
+  ]
+ },
+ "scrollPasses": [
+  {
+   "pass": 0,
+   "scrollTop": 158,
+   "scrollHeight": 550,
+   "added": []
+  },
+  {
+   "pass": 1,
+   "scrollTop": 316,
+   "scrollHeight": 550,
+   "added": []
+  },
+  {
+   "pass": 2,
+   "scrollTop": 374,
+   "scrollHeight": 550,
+   "added": []
+  }
+ ],
+ "typed": [
+  {
+   "term": "City",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "City"
+   },
+   "rowCount": 0,
+   "rows": [],
+   "rootText": "No results Customize fields"
+  },
+  {
+   "term": "Address",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Address"
+   },
+   "rowCount": 0,
+   "rows": [],
+   "rootText": "No results Customize fields"
+  },
+  {
+   "term": "Description",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Description"
+   },
+   "rowCount": 0,
+   "rows": [],
+   "rootText": "No results Customize fields"
+  },
+  {
+   "term": "Workflow",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Workflow"
+   },
+   "rowCount": 0,
+   "rows": [],
+   "rootText": "No results Customize fields"
+  },
+  {
+   "term": "Position",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Position"
+   },
+   "rowCount": 0,
+   "rows": [],
+   "rootText": "No results Customize fields"
+  },
+  {
+   "term": "Notes",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Notes"
+   },
+   "rowCount": 1,
+   "rows": [
+    "Notes"
+   ],
+   "rootText": "Notes Customize fields"
+  }
+ ],
+ "after": {
+  "overlayCountAfter": 0,
+  "headerCountAfter": 12,
+  "labelledCountAfter": 8,
+  "labelledAfter": [
+   "Name",
+   "Emails",
+   "Created by",
+   "Company",
+   "Phones",
+   "Creation date",
+   "Job Title",
+   "Linkedin"
+  ]
+ },
+ "geometry": {
+  "path": "/objects/people",
+  "rowCount": 1,
+  "rows": [
+   {
+    "attrs": {
+     "class": "slojy2m",
+     "data-active": "false",
+     "data-focused": "false",
+     "data-testid": "row-id-bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+     "data-selectable-id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+     "style": "--slojy2m-0: none;"
+    },
+    "box": {
+     "x": 774,
+     "y": 137.5,
+     "w": 1332,
+     "h": 33,
+     "top": 121
+    },
+    "handle": [
+     {
+      "tag": "div",
+      "attrs": {
+       "data-without-right-border": "true",
+       "data-without-bottom-border": "true",
+       "data-select-disable": "true",
+       "class": "table-cell record-table-column-drag-and-drop s1e51d2w"
+      },
+      "box": {
+       "x": 227,
+       "y": 137.5,
+       "w": 12,
+       "h": 33,
+       "top": 121
+      },
+      "cursor": "auto"
+     }
+    ],
+    "cells": [
+     {
+      "text": "B Bob Diaz",
+      "box": {
+       "x": 365.5,
+       "y": 137,
+       "w": 209,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.922 0.922 0.922)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display s1efidhj\" data-testid=\"editable-cell-display-mode\"><div class=\"sx4wx53\"><span class=\"l1ms3w10\"><a href=\"/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed?viewId=538996b0-c9a9-5aa3-984b-d089e618e53e\" data-click-outside-id"
+     },
+     {
+      "text": "B Bob Diaz",
+      "box": {
+       "x": 365.5,
+       "y": 137,
+       "w": 209,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.922 0.922 0.922)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"sx4wx53\"><span class=\"l1ms3w10\"><a href=\"/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed?viewId=538996b0-c9a9-5aa3-984b-d089e618e53e\" data-click-outside-id=\"link-chip-click-outside-id\" data-size=\"sm\" data-variant=\"soft\" data-color=\"primary\" dat"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 432.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.922 0.922 0.922)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display s1efidhj\" data-testid=\"editable-cell-display-mode\"><div class=\"sx4wx53\"><div class=\"stt6umb\"></div></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 432.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.922 0.922 0.922)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"sx4wx53\"><div class=\"stt6umb\"></div></div>"
+     },
+     {
+      "text": "-",
+      "box": {
+       "x": 582.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.922 0.922 0.922)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display s1efidhj\" data-testid=\"editable-cell-display-mode\"><div class=\"sx4wx53\"><div data-size=\"sm\" data-variant=\"plain\" data-color=\"primary\" data-shape=\"square\" data-weight=\"regular\" data-truncate=\"\" class=\"_chip_i928o_1\"><span d"
+     },
+     {
+      "text": "-",
+      "box": {
+       "x": 582.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.922 0.922 0.922)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"sx4wx53\"><div data-size=\"sm\" data-variant=\"plain\" data-color=\"primary\" data-shape=\"square\" data-weight=\"regular\" data-truncate=\"\" class=\"_chip_i928o_1\"><span data-size=\"sm\" data-shape=\"circle\" class=\"_root_1bbob_1\" style=\"--tw-avatar-color: color(d"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 732.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.922 0.922 0.922)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display s1efidhj\" data-testid=\"editable-cell-display-mode\"><div class=\"sx4wx53\"></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 732.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.922 0.922 0.922)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"sx4wx53\"></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 882.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.922 0.922 0.922)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display s1efidhj\" data-testid=\"editable-cell-display-mode\"><div class=\"sx4wx53\"><div class=\"s1lk6xwm\"></div></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 882.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.922 0.922 0.922)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"sx4wx53\"><div class=\"s1lk6xwm\"></div></div>"
+     },
+     {
+      "text": "8 days ago",
+      "box": {
+       "x": 1032.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.922 0.922 0.922)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display s1efidhj\" data-testid=\"editable-cell-display-mode\"><div class=\"sx4wx53\"><div class=\"_typography_qms7s_1 _truncate_qms7s_44 ephh3hc\">8 days ago<span></span><span class=\"s1vd6b5j\"></span></div></div></div>"
+     },
+     {
+      "text": "8 days ago",
+      "box": {
+       "x": 1032.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.922 0.922 0.922)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"sx4wx53\"><div class=\"_typography_qms7s_1 _truncate_qms7s_44 ephh3hc\">8 days ago<span></span><span class=\"s1vd6b5j\"></span></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 1182.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.922 0.922 0.922)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display s1efidhj\" data-testid=\"editable-cell-display-mode\"><div class=\"sx4wx53\"><div class=\"cfc6unv fcpp0lv\"><div dir=\"auto\" class=\"_typography_qms7s_1 _lineClamp_qms7s_50 _overflowingMultilineText_1fi6s_1\" style=\"--text-line-clam"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 1182.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.922 0.922 0.922)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"sx4wx53\"><div class=\"cfc6unv fcpp0lv\"><div dir=\"auto\" class=\"_typography_qms7s_1 _lineClamp_qms7s_50 _overflowingMultilineText_1fi6s_1\" style=\"--text-line-clamp: 1;\"></div></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 1332.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.922 0.922 0.922)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "visible",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"record-table-cell-display s1efidhj\" data-testid=\"editable-cell-display-mode\"><div class=\"sx4wx53\"><div tabindex=\"-1\" class=\"_root_eheyl_1\"><div class=\"_items_eheyl_11\"></div></div></div></div>"
+     },
+     {
+      "text": "",
+      "box": {
+       "x": 1332.5,
+       "y": 137,
+       "w": 149,
+       "h": 32,
+       "top": 121
+      },
+      "style": {
+       "font-family": "Inter, sans-serif",
+       "font-size": "13px",
+       "font-weight": "400",
+       "color": "color(display-p3 0.922 0.922 0.922)",
+       "text-align": "left",
+       "white-space": "normal",
+       "text-overflow": "clip",
+       "overflow": "hidden",
+       "display": "flex",
+       "align-items": "center",
+       "padding": "0px 0px 0px 8px",
+       "height": "32px",
+       "line-height": "normal",
+       "justify-content": "normal",
+       "gap": "normal"
+      },
+      "html": "<div class=\"sx4wx53\"><div tabindex=\"-1\" class=\"_root_eheyl_1\"><div class=\"_items_eheyl_11\"></div></div></div>"
+     }
+    ]
+   }
+  ],
+  "headers": [
+   {
+    "text": "",
+    "box": {
+     "x": 227,
+     "y": 104,
+     "w": 12,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "class": "header-cell record-table-column-drag-and-drop s107y1s8",
+     "style": "--s107y1s8-0: color(display-p3 .09 .09 .09); --s107y1s8-1: 1px solid var(--t-background-primary);"
+    },
+    "style": {
+     "text-align": "start",
+     "width": "12px"
+    }
+   },
+   {
+    "text": "",
+    "box": {
+     "x": 247,
+     "y": 104,
+     "w": 28,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "class": "header-cell record-table-column-checkbox szzho71"
+    },
+    "style": {
+     "text-align": "start",
+     "width": "28px"
+    }
+   },
+   {
+    "text": "Name",
+    "box": {
+     "x": 366,
+     "y": 104,
+     "w": 210,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "class": "header-cell record-table-column-field-0 s1jglerr",
+     "style": "--s1jglerr-0: 1px solid var(--t-border-color-light); --s1jglerr-1: pointer; --s1jglerr-2: var(--t-background-secondary); --s1jglerr-3: var(--t-background-tertiary);"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "210px"
+    }
+   },
+   {
+    "text": "Emails",
+    "box": {
+     "x": 433,
+     "y": 104,
+     "w": 150,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "class": "header-cell record-table-column-field-1 s1jglerr",
+     "style": "--s1jglerr-0: 1px solid var(--t-border-color-light); --s1jglerr-1: pointer; --s1jglerr-2: var(--t-background-secondary); --s1jglerr-3: var(--t-background-tertiary);"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "150px"
+    }
+   },
+   {
+    "text": "Created by",
+    "box": {
+     "x": 583,
+     "y": 104,
+     "w": 150,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "class": "header-cell record-table-column-field-2 s1jglerr",
+     "style": "--s1jglerr-0: 1px solid var(--t-border-color-light); --s1jglerr-1: pointer; --s1jglerr-2: var(--t-background-secondary); --s1jglerr-3: var(--t-background-tertiary);"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "150px"
+    }
+   },
+   {
+    "text": "Company",
+    "box": {
+     "x": 733,
+     "y": 104,
+     "w": 150,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "class": "header-cell record-table-column-field-3 s1jglerr",
+     "style": "--s1jglerr-0: 1px solid var(--t-border-color-light); --s1jglerr-1: pointer; --s1jglerr-2: var(--t-background-secondary); --s1jglerr-3: var(--t-background-tertiary);"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "150px"
+    }
+   },
+   {
+    "text": "Phones",
+    "box": {
+     "x": 883,
+     "y": 104,
+     "w": 150,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "class": "header-cell record-table-column-field-4 s1jglerr",
+     "style": "--s1jglerr-0: 1px solid var(--t-border-color-light); --s1jglerr-1: pointer; --s1jglerr-2: var(--t-background-secondary); --s1jglerr-3: var(--t-background-tertiary);"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "150px"
+    }
+   },
+   {
+    "text": "Creation date",
+    "box": {
+     "x": 1033,
+     "y": 104,
+     "w": 150,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "class": "header-cell record-table-column-field-5 s1jglerr",
+     "style": "--s1jglerr-0: 1px solid var(--t-border-color-light); --s1jglerr-1: pointer; --s1jglerr-2: var(--t-background-secondary); --s1jglerr-3: var(--t-background-tertiary);"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "150px"
+    }
+   },
+   {
+    "text": "Job Title",
+    "box": {
+     "x": 1183,
+     "y": 104,
+     "w": 150,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "class": "header-cell record-table-column-field-6 s1jglerr",
+     "style": "--s1jglerr-0: 1px solid var(--t-border-color-light); --s1jglerr-1: pointer; --s1jglerr-2: var(--t-background-secondary); --s1jglerr-3: var(--t-background-tertiary);"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "150px"
+    }
+   },
+   {
+    "text": "Linkedin",
+    "box": {
+     "x": 1333,
+     "y": 104,
+     "w": 150,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "class": "header-cell record-table-column-field-7 s1jglerr",
+     "style": "--s1jglerr-0: 1px solid var(--t-border-color-light); --s1jglerr-1: pointer; --s1jglerr-2: var(--t-background-secondary); --s1jglerr-3: var(--t-background-tertiary);"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "150px"
+    }
+   },
+   {
+    "text": "",
+    "box": {
+     "x": 1424,
+     "y": 104,
+     "w": 32,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "class": "header-cell record-table-column-add-column-button sil5uss",
+     "style": "--sil5uss-0: 1px solid var(--t-border-color-light);"
+    },
+    "style": {
+     "text-align": "start",
+     "width": "32px"
+    }
+   },
+   {
+    "text": "",
+    "box": {
+     "x": 1440,
+     "y": 104,
+     "w": 0,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "class": "header-cell record-table-column-last-empty-column s7gou53",
+     "style": "--s7gou53-0: 1px solid var(--t-border-color-light);"
+    },
+    "style": {
+     "text-align": "start",
+     "width": "0px"
+    }
+   }
+  ],
+  "headerCount": 12,
+  "resizers": 17,
+  "dragElements": {
+   "count": 4,
+   "sample": [
+    {
+     "tag": "div",
+     "cls": "record-index-container-gater-for-drag-select.s6ifxqw",
+     "draggable": null,
+     "aria": null,
+     "box": {
+      "x": 830.5,
+      "y": 494,
+      "w": 1219,
+      "h": 812,
+      "top": 88
+     }
+    },
+    {
+     "tag": "div",
+     "cls": "header-cell.record-table-column-drag-and-drop.s107y1s8",
+     "draggable": null,
+     "aria": null,
+     "box": {
+      "x": 227,
+      "y": 104,
+      "w": 12,
+      "h": 32,
+      "top": 88
+     }
+    },
+    {
+     "tag": "div",
+     "cls": "table-cell.record-table-column-drag-and-drop.s1e51d2w",
+     "draggable": null,
+     "aria": null,
+     "box": {
+      "x": 227,
+      "y": 137.5,
+      "w": 12,
+      "h": 33,
+      "top": 121
+     }
+    },
+    {
+     "tag": "div",
+     "cls": "record-table-column-drag-and-drop.s1fq0cyi",
+     "draggable": null,
+     "aria": null,
+     "box": {
+      "x": 227,
+      "y": 170,
+      "w": 12,
+      "h": 32,
+      "top": 154
+     }
+    }
+   ]
+  },
+  "panel": {
+   "attrs": {
+    "data-shrink-from-full-width": "false",
+    "data-side-panel": "",
+    "data-click-outside-id": "side-panel",
+    "class": "sobflnn",
+    "style": "--sobflnn-0: width calc(var(--t-animation-duration-normal) * 1s); --sobflnn-1: 0px;"
+   },
+   "textLen": 0,
+   "text": "",
+   "hasPosition": false,
+   "hasSearchVector": false
+  }
+ }
+}

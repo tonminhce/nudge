@@ -1,0 +1,703 @@
+{
+ "side": "port",
+ "origin": "http://127.0.0.1:3076",
+ "route": "agentTurns",
+ "measuredAt": "2026-12-06T11:13:26.991Z",
+ "auth": {
+  "method": "localstorage-seed",
+  "workspaceId": "b1fa472b-8c1b-41d1-88fd-aa85a49b884d"
+ },
+ "terms": [
+  "Credits",
+  "Notes"
+ ],
+ "credsFile": "/tmp/fr-port-token.json",
+ "recon": {
+  "path": "/objects/agentTurns",
+  "headerCells": 5,
+  "labelledHeaders": [
+   "Created At"
+  ],
+  "labelledHeaderCount": 1,
+  "triggerCount": 1,
+  "triggers": [
+   {
+    "tag": "div",
+    "attrs": {
+     "class": "header-cell record-table-column-add-column-button"
+    },
+    "text": "",
+    "box": {
+     "x": 629,
+     "y": 104,
+     "w": 32,
+     "h": 32,
+     "top": 88
+    }
+   }
+  ],
+  "emptyHeaderCells": 4,
+  "counts": {
+   "dialog": 0,
+   "menu": 2,
+   "option": 19,
+   "menuItemClass": 73,
+   "checkbox": 0,
+   "search": 0
+  }
+ },
+ "trigger": {
+  "box": {
+   "x": 629,
+   "y": 104,
+   "w": 32,
+   "h": 32,
+   "top": 88
+  },
+  "kind": "class-match",
+  "attrs": {
+   "class": "header-cell record-table-column-add-column-button"
+  },
+  "innerHtml": "<div class=\"record-column-resize record-column-resize-leading\" role=\"separator\" aria-orientation=\"vertical\" data-dnd-drag-disable=\"true\"><!----></div><div class=\"t-popover record-column-add-popover\" data-state=\"closed\"><button class=\"t-popover-trigger\" id=\"t-popover-11-trigger\" type=\"button\" tabindex=\"0\" aria-haspopup=\"dialog\" aria-expanded=\"false\"><span class=\"record-column-add-icon\" role=\"img\" a",
+  "headerCountBefore": 0
+ },
+ "menu": {
+  "path": "/objects/agentTurns",
+  "rootAttrs": {
+   "class": "t-popover-content record-column-add-popover",
+   "id": "t-popover-11-content",
+   "role": "dialog",
+   "tabindex": "-1",
+   "aria-labelledby": "t-popover-11-trigger",
+   "data-open": "",
+   "data-dropdown-content": "",
+   "data-type": "dialog",
+   "data-side": "bottom",
+   "data-align": "end"
+  },
+  "rootBox": {
+   "x": 545,
+   "y": 256,
+   "w": 200,
+   "h": 256,
+   "top": 128
+  },
+  "rowCount": 18,
+  "rows": [
+   {
+    "text": "Cache Creation Tokens",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "0"
+    },
+    "box": {
+     "x": 537.5,
+     "y": 186,
+     "w": 175,
+     "h": 32,
+     "top": 170
+    }
+   },
+   {
+    "text": "Input Tokens",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 537.5,
+     "y": 220,
+     "w": 175,
+     "h": 32,
+     "top": 204
+    }
+   },
+   {
+    "text": "Deleted At",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 537.5,
+     "y": 254,
+     "w": 175,
+     "h": 32,
+     "top": 238
+    }
+   },
+   {
+    "text": "Ended At",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 537.5,
+     "y": 288,
+     "w": 175,
+     "h": 32,
+     "top": 272
+    }
+   },
+   {
+    "text": "Started At",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 537.5,
+     "y": 322,
+     "w": 175,
+     "h": 32,
+     "top": 306
+    }
+   },
+   {
+    "text": "Error",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 537.5,
+     "y": 356,
+     "w": 175,
+     "h": 32,
+     "top": 340
+    }
+   },
+   {
+    "text": "Output Tokens",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 537.5,
+     "y": 390,
+     "w": 175,
+     "h": 32,
+     "top": 374
+    }
+   },
+   {
+    "text": "Agent ID",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 537.5,
+     "y": 424,
+     "w": 175,
+     "h": 32,
+     "top": 408
+    }
+   },
+   {
+    "text": "Created by",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 537.5,
+     "y": 458,
+     "w": 175,
+     "h": 32,
+     "top": 442
+    }
+   },
+   {
+    "text": "Thread",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 537.5,
+     "y": 492,
+     "w": 175,
+     "h": 32,
+     "top": 476
+    }
+   },
+   {
+    "text": "Output Credits",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 537.5,
+     "y": 526,
+     "w": 175,
+     "h": 32,
+     "top": 510
+    }
+   },
+   {
+    "text": "Model ID",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 537.5,
+     "y": 560,
+     "w": 175,
+     "h": 32,
+     "top": 544
+    }
+   },
+   {
+    "text": "Messages",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 537.5,
+     "y": 594,
+     "w": 175,
+     "h": 32,
+     "top": 578
+    }
+   },
+   {
+    "text": "Updated At",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 537.5,
+     "y": 628,
+     "w": 175,
+     "h": 32,
+     "top": 612
+    }
+   },
+   {
+    "text": "Input Credits",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 537.5,
+     "y": 662,
+     "w": 175,
+     "h": 32,
+     "top": 646
+    }
+   },
+   {
+    "text": "Cache Read Tokens",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 537.5,
+     "y": 696,
+     "w": 175,
+     "h": 32,
+     "top": 680
+    }
+   },
+   {
+    "text": "Status",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-dropdown-option-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 537.5,
+     "y": 730,
+     "w": 175,
+     "h": 32,
+     "top": 714
+    }
+   },
+   {
+    "text": "Customize fields",
+    "tag": "button",
+    "attrs": {
+     "class": "record-column-add-option",
+     "type": "button",
+     "data-dropdown-item": "",
+     "data-indicator": "none",
+     "tabindex": "-1"
+    },
+    "box": {
+     "x": 545,
+     "y": 363,
+     "w": 190,
+     "h": 32,
+     "top": 347
+    }
+   }
+  ],
+  "groupCount": 1,
+  "groupRows": [
+   {
+    "attrs": {
+     "class": "record-column-add-group",
+     "role": "group",
+     "data-scrollable": "true"
+    },
+    "childTags": [
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button",
+     "button"
+    ],
+    "texts": [
+     "Cache Creation Tokens",
+     "Input Tokens",
+     "Deleted At",
+     "Ended At",
+     "Started At",
+     "Error",
+     "Output Tokens",
+     "Agent ID",
+     "Created by",
+     "Thread",
+     "Output Credits",
+     "Model ID",
+     "Messages",
+     "Updated At",
+     "Input Credits",
+     "Cache Read Tokens",
+     "Status"
+    ]
+   }
+  ],
+  "scroller": {
+   "cls": "record-column-add-group",
+   "scrollHeight": 584,
+   "clientHeight": 176
+  },
+  "hasSearch": true,
+  "searchAttrs": {
+   "class": "record-column-add-search-input",
+   "type": "search",
+   "autocomplete": "off",
+   "placeholder": "Search fields",
+   "aria-label": "Search fields",
+   "data-dropdown-search": "",
+   "data-variant": "plain"
+  },
+  "rootText": "Cache Creation Tokens Input Tokens Deleted At Ended At Started At Error Output Tokens Agent ID Created by Thread Output Credits Model ID Messages Updated At Input Credits Cache Read Tokens Status Customize fields",
+  "footerText": [
+   "Cache Creation Tokens Input Tokens Deleted At Ended At Started At Error Output Tokens Agen",
+   "Customize fields"
+  ],
+  "mergedRowCount": 18,
+  "mergedRows": [
+   "Cache Creation Tokens",
+   "Input Tokens",
+   "Deleted At",
+   "Ended At",
+   "Started At",
+   "Error",
+   "Output Tokens",
+   "Agent ID",
+   "Created by",
+   "Thread",
+   "Output Credits",
+   "Model ID",
+   "Messages",
+   "Updated At",
+   "Input Credits",
+   "Cache Read Tokens",
+   "Status",
+   "Customize fields"
+  ]
+ },
+ "scrollPasses": [
+  {
+   "pass": 0,
+   "scrollTop": 158,
+   "scrollHeight": 584,
+   "added": []
+  },
+  {
+   "pass": 1,
+   "scrollTop": 316,
+   "scrollHeight": 584,
+   "added": []
+  },
+  {
+   "pass": 2,
+   "scrollTop": 408,
+   "scrollHeight": 584,
+   "added": []
+  }
+ ],
+ "typed": [
+  {
+   "term": "Credits",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Credits"
+   },
+   "rowCount": 3,
+   "rows": [
+    "Output Credits",
+    "Input Credits",
+    "Customize fields"
+   ],
+   "rootText": "Output Credits Input Credits Customize fields"
+  },
+  {
+   "term": "Notes",
+   "scoped": "dialog",
+   "res": {
+    "used": true,
+    "scoped": "dialog",
+    "placeholder": "Search fields",
+    "valueAfter": "Notes"
+   },
+   "rowCount": 1,
+   "rows": [
+    "Customize fields"
+   ],
+   "rootText": "No results Customize fields"
+  }
+ ],
+ "after": {
+  "overlayCountAfter": 2,
+  "headerCountAfter": 5,
+  "labelledCountAfter": 1,
+  "labelledAfter": [
+   "Created At"
+  ]
+ },
+ "geometry": {
+  "path": "/objects/agentTurns",
+  "rowCount": 0,
+  "rows": [],
+  "headers": [
+   {
+    "text": "",
+    "box": {
+     "x": 227,
+     "y": 104,
+     "w": 12,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "class": "cell-drag header-cell record-table-column-drag-and-drop"
+    },
+    "style": {
+     "text-align": "center",
+     "width": "12px"
+    }
+   },
+   {
+    "text": "",
+    "box": {
+     "x": 358,
+     "y": 104,
+     "w": 210,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "class": "cell-checkbox header-cell record-table-column-checkbox"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "210px"
+    }
+   },
+   {
+    "text": "Created At",
+    "box": {
+     "x": 538,
+     "y": 104,
+     "w": 150,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "style": "min-width: var(--record-field-width-createdAt); max-width: var(--record-field-width-createdAt); width: var(--record-field-width-createdAt)",
+     "class": "record-header-cell header-cell record-table-column-field-0"
+    },
+    "style": {
+     "text-align": "left",
+     "width": "150px"
+    }
+   },
+   {
+    "text": "",
+    "box": {
+     "x": 629,
+     "y": 104,
+     "w": 32,
+     "h": 32,
+     "top": 88
+    },
+    "attrs": {
+     "class": "header-cell record-table-column-add-column-button"
+    },
+    "style": {
+     "text-align": "center",
+     "width": "32px"
+    }
+   },
+   {
+    "text": "",
+    "box": {
+     "x": 221,
+     "y": 136,
+     "w": 0,
+     "h": 32,
+     "top": 120
+    },
+    "attrs": {
+     "class": "header-cell record-table-column-last-empty-column"
+    },
+    "style": {
+     "text-align": "center",
+     "width": "0px"
+    }
+   }
+  ],
+  "headerCount": 5,
+  "resizers": 2,
+  "dragElements": {
+   "count": 1,
+   "sample": [
+    {
+     "tag": "div",
+     "cls": "cell-drag.header-cell.record-table-column-drag-and-drop",
+     "draggable": null,
+     "aria": null,
+     "box": {
+      "x": 227,
+      "y": 104,
+      "w": 12,
+      "h": 32,
+      "top": 88
+     }
+    }
+   ]
+  },
+  "panel": {
+   "attrs": {
+    "class": "navigation-drawer"
+   },
+   "textLen": 99,
+   "text": "M My Workspace Home Settings Workspace Companies Dashboards Notes Opportunities People Probes Tasks",
+   "hasPosition": false,
+   "hasSearchVector": false
+  }
+ }
+}
