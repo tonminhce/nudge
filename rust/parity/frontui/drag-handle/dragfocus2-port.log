@@ -1,7 +1,18 @@
+SHAPE_PARSE=ok
 /objects/people    ready=true path=/objects/people dragHits=11 grips=8 rows(testid/class/role)=1/1/0 focusables=71 tabindex=49 neg=30
   dragTokens={"cell-drag":3,"record-table-column-drag-and-drop":3,"aria-roledescription=draggable":8,"record-row-grip":1}
   tabindexTally={"button[tabindex=0]":7,"div[tabindex=0][role=button]":9,"button[tabindex=-1][role=menuitemradio]":6,"button[tabindex=0][role=menuitemradio]":1,"button[tabindex=0][role=menuitem]":1,"button[tabindex=-1][role=menuitem]":24,"div[tabindex=0]":1}
-/settings/profile  ready=true path=/settings/profile dragHits=0 grips=0 rows(testid/class/role)=0/0/0 focusables=43 tabindex=4 neg=0
+  selectorCounts={"cellDrag":3,"anyDragClass":3,"anyHandleClass":0,"sortableHandleAttr":7,"draggableAttr":0,"gripRoledescription":8,"columnDragDropClass":3,"gaterAny":0,"gaterDragSelect":0,"gaterDragScroll":0,"recordHeaderCell":8,"anyHeaderCell":12,"anyTableCell":39,"thElement":0,"roleRow":0,"roleSeparator":18,"recordTitleKebab":1,"searchControls":5,"toastViewport":1,"focusables":71,"anyTabindex":49,"negativeTabindex":30,"zeroTabindex":19}
+  cellDragClasses=["cell-drag header-cell record-table-column-drag-and-drop","cell-drag table-cell record-table-column-drag-and-drop","cell-drag record-table-column-drag-and-drop"]
+  gaterDump=[]
+  toastDump=[{"tag":"div","cls":"t-toast-viewport","zIndex":"10002","position":"fixed","parentChain":"div.t-toast-viewport < div.workspace-shell < div. < body. < html.light"}]
+  cssTokens={"lastLayerZ":"2147480000","maxZ":null,"styleElements":536,"lastLayerInStyleTags":[],"toastZFromStyleTags":[]}
+/settings/profile  ready=true path=/settings/profile dragHits=0 grips=0 rows(testid/class/role)=0/0/0 focusables=44 tabindex=4 neg=0
   dragTokens={}
   tabindexTally={"button[tabindex=0]":3,"div[tabindex=0][role=button]":1}
+  selectorCounts={"cellDrag":0,"anyDragClass":0,"anyHandleClass":0,"sortableHandleAttr":0,"draggableAttr":0,"gripRoledescription":0,"columnDragDropClass":0,"gaterAny":0,"gaterDragSelect":0,"gaterDragScroll":0,"recordHeaderCell":0,"anyHeaderCell":0,"anyTableCell":0,"thElement":0,"roleRow":0,"roleSeparator":0,"recordTitleKebab":0,"searchControls":5,"toastViewport":1,"focusables":44,"anyTabindex":4,"negativeTabindex":0,"zeroTabindex":4}
+  cellDragClasses=[]
+  gaterDump=[]
+  toastDump=[{"tag":"div","cls":"t-toast-viewport","zIndex":"10002","position":"fixed","parentChain":"div.t-toast-viewport < div.workspace-shell < div. < body. < html.light"}]
+  cssTokens={"lastLayerZ":"2147480000","maxZ":null,"styleElements":536,"lastLayerInStyleTags":[],"toastZFromStyleTags":[]}
 wrote /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/front-ui/rust/parity/frontui/drag-handle/dragfocus2-port.json

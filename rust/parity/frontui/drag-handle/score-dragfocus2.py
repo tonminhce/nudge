@@ -34,9 +34,17 @@ for label, name in FILES:
         )
         print(f"  {route:20} hits={counts.get('dragSelectorHits')} "
               f"grips={counts.get('grips')} focusables={counts.get('focusables')} "
+              f"reachable={counts.get('focusablesReachable')} "
               f"tabindex={counts.get('explicitTabindex')} neg={counts.get('negativeTabindex')} "
+              f"negReach={counts.get('negativeTabindexReachable')} "
+              f"menu={counts.get('menuNodes')}/{counts.get('menuNodesReachable')}reachable "
               f"dragtoken_sum={handle_total}")
         print(f"    tabindexTally={json.dumps(seen.get('tabindexTally'), sort_keys=True)[:300]}")
+        # The reachability split is the part CC-13 turns on: a node counted by querySelectorAll but blocked
+        # by an ancestor [hidden]/[inert] is dead DOM, not a tab stop.
+        print(f"    reachable={json.dumps(seen.get('reachableTabindexTally'), sort_keys=True)[:300]}")
+        print(f"    unreachable={json.dumps(seen.get('unreachableTabindexTally'), sort_keys=True)[:300]}")
+        print(f"    gate={json.dumps(seen.get('gateTally'), sort_keys=True)[:300]}")
         print(f"    searchButtons={json.dumps(seen.get('searchButtons'))[:300]}")
         gater = seen.get("gater")
         print(f"    gater={json.dumps(gater)[:220]}")

@@ -116,6 +116,45 @@ const SHAPE = `(() => {
       + (node.getAttribute('role') ? '[role=' + node.getAttribute('role') + ']' : '');
     tokenTally[key] = (tokenTally[key] ?? 0) + 1;
   }
+  // CC-13 asks whether the port's eagerly-mounted menu nodes are reachable, and a raw count cannot answer
+  // that: querySelectorAll matches a node inside a [hidden] or [inert] subtree, so "more tab stops" and
+  // "more dead DOM" produce the same number. The same filter runs on both surfaces, so anything that
+  // survives it is behaviour rather than an artifact of the selector.
+  const unreach = (node) => {
+    const gate = node.closest('[hidden],[inert]');
+    if (gate) {
+      return gate.tagName.toLowerCase()
+        + (gate.getAttribute('role') ? '[role=' + gate.getAttribute('role') + ']' : '')
+        + (gate.hasAttribute('hidden') ? '[hidden]' : '')
+        + (gate.hasAttribute('inert') ? '[inert]' : '');
+    }
+    if (typeof node.checkVisibility === 'function'
+      && !node.checkVisibility({ opacityProperty: false, visibilityProperty: true, contentVisibilityAuto: true })) {
+      return 'css-invisible';
+    }
+    return null;
+  };
+  const reachableTally = {};
+  const unreachableTally = {};
+  const gateTally = {};
+  let negReachable = 0;
+  for (const node of allTabindex) {
+    const key = node.tagName.toLowerCase() + '[tabindex=' + (node.getAttribute('tabindex') ?? '') + ']'
+      + (node.getAttribute('role') ? '[role=' + node.getAttribute('role') + ']' : '');
+    const blocked = unreach(node);
+    if (blocked) {
+      unreachableTally[key] = (unreachableTally[key] ?? 0) + 1;
+      gateTally[blocked] = (gateTally[blocked] ?? 0) + 1;
+    } else {
+      reachableTally[key] = (reachableTally[key] ?? 0) + 1;
+      if (node.getAttribute('tabindex') === '-1') negReachable += 1;
+    }
+  }
+  const focusablesReachable = focusables.filter((node) => !unreach(node));
+  const menuNodes = [...document.querySelectorAll(
+    '[role="menu"], [role="menuitem"], [role="menuitemradio"], [role="listbox"], [role="option"]',
+  )];
+  const menuReachable = menuNodes.filter((node) => !unreach(node));
   const searchButtons = [...document.querySelectorAll('button, [role="button"]')]
     .filter((node) => /search|command/i.test(node.getAttribute('aria-label') ?? '')
       || /search|command/i.test(cls(node)))
@@ -224,11 +263,18 @@ const SHAPE = `(() => {
       roleRows: document.querySelectorAll('[role=row]').length,
       tableCells: document.querySelectorAll('[class*="table-cell"]').length,
       focusables: focusables.length,
+      focusablesReachable: focusablesReachable.length,
       explicitTabindex: document.querySelectorAll('[tabindex]').length,
       negativeTabindex: document.querySelectorAll('[tabindex="-1"]').length,
+      negativeTabindexReachable: negReachable,
+      menuNodes: menuNodes.length,
+      menuNodesReachable: menuReachable.length,
     },
     dragTokens: byToken,
     tabindexTally: tokenTally,
+    reachableTabindexTally: reachableTally,
+    unreachableTabindexTally: unreachableTally,
+    gateTally: gateTally,
     searchButtons,
     motion: motionNodes,
     toast: toastNode
