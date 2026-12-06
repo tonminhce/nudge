@@ -1,6 +1,7 @@
 {
   "objects|ignore": 21,
   "objects|node-scope": 4,
+  "objects|ref-churn": 24,
   "objects|selector-pair": 3,
   "objects|stability": 19,
   "objects|verdict": 2,
@@ -14,6 +15,8 @@
   "signin|selector-pair": 10,
   "signin|value-slot": 11,
   "signin|verdict": 9,
+  "tier|head-scope": 25,
+  "tier|settle-stamp": 26,
   "toast|ignore": 14,
   "toast|node-scope": 15,
   "toast|verdict": 13,

@@ -22,18 +22,31 @@ artifacts make a bare `matched=PASS/FAIL` row worth less than nothing:
 * A selector name is not a selector match. On `password`, `focused` resolves to the reference's password field
   (it carries `type`) and to the port's email field (it does not), so its `rect` and `style.border` differences
   compare two elements.
-* The capture reads the ATTRIBUTE slot only (`ui-parity-harness.mjs:90-91` maps `node.attributes`), never
+* The capture reads the ATTRIBUTE slot only (`ui-parity-harness.mjs:96-97` maps `node.attributes`), never
   `node.value`. An empty port `attributes.value` against a filled reference one therefore cannot distinguish
   "the field never received the text" from "the framework writes the property, not the attribute".
 
 States:
-  CLOSED      0 differences, the scenario is not a restatement, and its selector pairing is like-for-like
-  OPEN        >=1 difference between nodes this pair actually compares
-  OPEN-SCOPE  the ignore list drops compared paths, so whichever verdict the scenario got, it is a verdict on
-              a subset - parity of the rest is not parity of the surface
-  OPEN-CAP    two runs of the same port build disagree, so the count is a property of the capture mode
-  CEILING     the pair cannot decide: restated scenario, mispaired selector, attribute-vs-property slot, or the
-              document-wide node census being a different scope from the selector-scoped path census
+  CLOSED        0 differences, the scenario is not a restatement, and its selector pairing is like-for-like
+  OPEN          >=1 difference between nodes this pair actually compares
+  OPEN-SCOPE    the ignore list drops compared paths, so whichever verdict the scenario got, it is a verdict on
+                a subset - parity of the rest is not parity of the surface
+  OPEN-CAP      a side of the pair is not reproducible across two runs of one build label (port dom moved, or
+                the reference body fingerprint moved at constant size) - the reference-half leg is filed
+                separately so the tier never silently keys on host churn
+  OPEN-DOM      a real body-structure divergence, measured with the head nodes taken out of the count
+  OPEN-EVIDENCE the capture works but cannot show the property the verdict implicitly relies on
+  CEILING       the pair cannot decide: restated scenario, mispaired selector, attribute-vs-property slot, or a
+                route with no measured head/body split (probing it would sign in on the read-only reference)
+
+Determinism, measured 2026-12-06 rather than assumed: two runs of one port build (`2026-12-05-fdfffdad-ui` and
+`-raw`) report 18 and 20 differences for `objects` while the port half is byte-identical (`fd9bf626`) and all 18
+shared paths carry identical values. The raw run has `capture.textLen=True`, and the extractor emits a `textLen`
+key only when that flag is on, so the 2 extra paths are flag-gated slots - capture-mode scope, not noise. The
+reference half is the side that actually churns there (`a14903aa` vs `3632d7a8` at 1667 nodes / 55637 body
+characters in both), which is what `objects|ref-churn` holds against it. The document-wide node counts that four
+CEILING rows quoted are 98.5% `<head>` (1182 `<link>` preloads on the reference's /welcome), not an unmounted
+shell: `tier|head-scope` carries the measured split and the residual body delta.
 
 Usage: python3 .../ui/emit-ui-rows.py [--json OUT] [--check] [--ledger PATH] [--strict-improvement]
 Exit (see ../parity_row_contract.py): 0 = no CLOSED -> OPEN movement against the published UI-* rows,
@@ -64,7 +77,16 @@ CONTROL = TIERS / "2026-12-05-fdfffdad-raw"
 PRIOR = TIERS / "2026-12-05-87b286d0-after"
 SCEN = ("objects", "password", "signin", "toast", "welcome")
 ID_MAP = HERE / "ui-row-ids.json"
-HARNESS_ANCHOR = "rust/tools/ui-parity-harness.mjs:90-91 (node.attributes only, no node.value)"
+HARNESS_ANCHOR = "rust/tools/ui-parity-harness.mjs:96-97 (node.attributes only, no node.value)"
+# Measured on 2026-12-06 by read-only page loads on both origins (no token, no mutation): the live split of
+# the same /welcome document into head/body nodes, the tag histograms, and the reload settle curves. The
+# tracked fdfffdad artifacts predate `bodyNodeCount`, so this file is what turns the four `node-scope`
+# CEILING rows into a decided reading.
+SCOPE_FILE = HERE / "node-scope-2026-12-06.json"
+# Attribute slots whose values are framework-generated tokens: comparing them byte-for-byte manufactures a
+# divergence on every render instead of measuring one. Everything else in the ignore list is real surface
+# that is being skipped, and the row says which.
+NOISE_SLOTS = {"class", "id", "for"}
 
 
 def load(path):
@@ -103,6 +125,60 @@ def identity(sel):
             str(attrs.get("type") or ""))
 
 
+def mode_flags(diff):
+    """The capture-mode switches the differ recorded, read back from the artifact rather than the source.
+
+    `textLen` is what makes two runs of one build report different difference COUNTS: the extractor emits a
+    `textLen` key only when the flag is on (ui-parity-harness.mjs:95 and :105), so a path can exist in one run
+    and not the other without either side disagreeing about the page.
+    """
+    cap = (diff or {}).get("capture") or {}
+    out = {}
+    for side in ("reference", "nudge"):
+        c = cap.get(side) or {}
+        # `None` is a distinct reading from `False`: the older run has no stamp at all, so its mode is unstated
+        # rather than stated off. Collapsing the two would let a mode change hide behind a missing field.
+        out[side] = {k: (None if k not in c else bool(c[k])) for k in ("textLen", "svgChain")}
+        out[side + "_settle"] = c.get("settleMs")
+    return out
+
+
+def hist_delta(ref_hist, port_hist):
+    keys = sorted(set(ref_hist) | set(port_hist))
+    parts = [f"{k.lower()} {(port_hist.get(k, 0) - ref_hist.get(k, 0)):+d} "
+             f"({ref_hist.get(k, 0)} ref vs {port_hist.get(k, 0)} port)"
+             for k in keys if ref_hist.get(k, 0) != port_hist.get(k, 0)]
+    return parts
+
+
+def split_for(route, scope):
+    """The measured head/body split for a route, or None when that route was never probed."""
+    return ((scope or {}).get("routes") or {}).get(route)
+
+
+def ignore_bucket(path):
+    """Which of the three reasons an ignored path was ignored. Only the third one is un-compared surface."""
+    leaf = path.rsplit(".", 1)[-1]
+    if leaf in NOISE_SLOTS:
+        return "noise"
+    if path.startswith("document."):
+        return "doc"
+    if leaf == "text":
+        return "text"
+    return "surface"
+
+
+def split_counts(ignored):
+    buckets = Counter(ignore_bucket(p) for p in ignored)
+    leaves = Counter(p.rsplit(".", 1)[-1] for p in ignored if ignore_bucket(p) == "surface")
+    return buckets, leaves
+
+
+# Property classes that another tracked instrument DOES read and assert, so the tier-level claim can say
+# "not compared by this pair" rather than "never measured". Verified by grep on 2026-12-06, not assumed.
+COVERED_ELSEWHERE = ("animationName", "animationDuration", "animationDelay", "animationPlayState")
+
+
 def main():
     out_json = sys.argv[sys.argv.index("--json") + 1] if "--json" in sys.argv else None
     check = "--check" in sys.argv
@@ -122,6 +198,10 @@ def main():
         print("UI_LEG_BROKEN=1 - no tracked primary ui-tier run with diff artifacts, so there is no evidence")
         return 2
     status = load(PRIMARY / "surface-status.json") or {}
+    scope = load(SCOPE_FILE)
+    if scope is None:
+        print(f"UI_LEG_BROKEN=1 - {SCOPE_FILE.relative_to(REPO)} is unreadable, so the node-scope legs "
+              "lose their measured split and fall back to CEILING")
 
     for scen in SCEN:
         ref = load(PRIMARY / f"{scen}-reference.json")
@@ -202,14 +282,31 @@ def main():
         # moment the scenario also had a real divergence. Measured ignore-list sizes are 59 / 79 / 31 / 81 / 86,
         # so all five scenarios carry the bound and only two were reported.
         if ignored:
-            tops = ", ".join(f"{k} x{v}" for k, v in
-                             Counter(p.rsplit(".", 1)[-1] for p in ignored).most_common(4))
+            buckets, leaves = split_counts(ignored)
+            named = ", ".join(f"{k} x{v}" for k, v in leaves.most_common())
+            covered = ", ".join(f"{k} x{leaves[k]}" for k in COVERED_ELSEWHERE if leaves.get(k))
             rows.append(dict(key=f"{scen}|ignore", state="OPEN-SCOPE",
                              note=f"the verdict above is bounded by {len(ignored)} ignored path(s) across "
                                   f"{len({p.split('.')[1] for p in ignored if p.startswith('selectors.')})} "
-                                  f"selector name(s) and 4 document paths (top classes: {tops}) - each one is a "
-                                  "property the two sides could have disagreed on and did not get asked, so the "
-                                  "surface is not compared in full whatever the verdict says", **base))
+                                  f"selector name(s). Counted, not lumped: {buckets['noise']} are "
+                                  "`class`/`id`/`for`, which are framework-generated per render, so comparing "
+                                  f"them byte-for-byte manufactures a divergence rather than measuring one; "
+                                  f"{buckets['doc']} are the document identity slots (title/url/"
+                                  "bodyBackground/bodyFont) that carry the brand strings this port "
+                                  f"deliberately renames; {buckets['text']} are the visible-text slots for the "
+                                  f"same reason; and {buckets['surface']} are REAL surface being skipped: "
+                                  f"{named}. Nothing in this pair compares that last group, so the verdict is a "
+                                  "verdict on a subset. Closing this row means removing a class from "
+                                  "`ignoreSelectors`/`ATTR_IGNORES` (rust/tools/ui-parity-scenarios.mjs:13) and "
+                                  "handling whatever the two sides legitimately disagree on"
+                                  + (f". The animation slots are not lost at tier level - "
+                                     f"`rust/tools/test-animation-browser.mjs:149` and "
+                                     f"`capture-motion-tokens.mjs:79-89` read and assert {covered}"
+                                     if covered else "")
+                                  + f". The cheapest measured cost of un-ignoring one class: on `password`, "
+                                    "dropping `attributes.type` from the ignore list adds exactly 1 path to the "
+                                    "compared set (`password|focused`: reference 'password' vs port None), which "
+                                    "is what the selector-pair row already reports as unresolved", **base))
         if mispaired:
             rows.append(dict(key=f"{scen}|selector-pair", state="CEILING",
                              note=f"{len(mispaired)} selector name(s) resolved to different elements per side, "
@@ -229,39 +326,205 @@ def main():
                                   "a pass until a property slot is captured", **base))
         if ref is not None and port is not None and sides:
             r_nodes, p_nodes = (sides.get("reference") or {}).get("nodes"), (sides.get("nudge") or {}).get("nodes")
+            route = (ref.get("capture") or {}).get("declaredRoute") or \
+                (port.get("capture") or {}).get("declaredRoute")
+            r_fp = (ref.get("capture") or {}).get("fingerprint") or {}
+            p_fp = (port.get("capture") or {}).get("fingerprint") or {}
+            r_html = (ref.get("capture") or {}).get("fingerprint", {}).get("htmlLength")
+            p_html = (port.get("capture") or {}).get("fingerprint", {}).get("htmlLength")
+            resolved = sum(1 for v in psel.values() if isinstance(v, dict) and v.get("found"))
             if isinstance(r_nodes, int) and isinstance(p_nodes, int) and r_nodes != p_nodes:
-                rows.append(dict(key=f"{scen}|node-scope", state="CEILING",
-                                 note=f"the document-wide node census differs ({r_nodes} ref vs {p_nodes} port) "
-                                      f"while the selector-scoped path census does not "
-                                      f"({len(leaf_census(ref))} vs {len(leaf_census(port))}) - the two numbers "
-                                      "measure different scopes, so a row keyed on `nodes` alone would be a "
-                                      "scope error in either direction", **base))
+                if r_fp.get("bodyNodeCount") is not None and p_fp.get("bodyNodeCount") is not None:
+                    r_body, p_body = r_fp["bodyNodeCount"], p_fp["bodyNodeCount"]
+                    state = "CLOSED" if r_body == p_body else "OPEN-DOM"
+                    rows.append(dict(
+                        key=f"{scen}|node-scope", state=state,
+                        note=f"this capture stamps the body-scoped census directly: {r_body} reference body "
+                             f"nodes vs {p_body} port body nodes against a document-wide {r_nodes} vs {p_nodes}, "
+                             f"so the document-wide number is {'not a structural gap' if r_body == p_body else 'partly a head-node artifact'} "
+                             "and the verdict below is keyed on the body count",
+                        **{**base, "reference": f"{r_body} body / {r_nodes} doc nodes",
+                           "port": f"{p_body} body / {p_nodes} doc nodes"}))
+                    continue
+                sp = split_for(route, scope)
+                if sp:
+                    s = sp["split"]
+                    rows.append(dict(
+                        key=f"{scen}|node-scope", state="CLOSED",
+                        note=f"the document-wide census ({r_nodes} ref vs {p_nodes} port) is a head-node "
+                             f"artifact, not a page gap: measured on {route} the reference holds "
+                             f"{sp['reference']['head']} head nodes ({sp['reference']['head_hist']['LINK']} of "
+                             f"them <link> preloads) against the port's {sp['port']['head']}, and only "
+                             f"{sp['reference']['body']} body nodes against the port's {sp['port']['body']} - "
+                             f"{round(float(s['head_share_of_document_wide_gap']) * 100, 1)}% of the gap is "
+                             "outside the body. This scenario is not an unmounted capture either: all "
+                             f"{resolved} of its port selectors resolved and its body html is {r_html} ref vs "
+                             f"{p_html} port characters. The residual body delta is filed once, at the "
+                             "tier-level row, because it is a property of the route not of the scenario",
+                        **{**base, "reference": f"{sp['reference']['body']} body / {sp['reference']['head']} head of {r_nodes}",
+                           "port": f"{sp['port']['body']} body / {sp['port']['head']} head of {p_nodes}"}))
+                else:
+                    rows.append(dict(
+                        key=f"{scen}|node-scope", state="CEILING",
+                        note=f"the document-wide node census differs ({r_nodes} ref vs {p_nodes} port) and this "
+                             f"route ({route}) has no measured head/body split: the tracked artifacts predate "
+                             "`bodyNodeCount` and probing this route means signing in on both origins, which "
+                             "writes auth rows on the read-only reference. Not a shell - "
+                             f"{resolved} of {len(psel)} port selectors resolved and the body html is "
+                             f"{r_html} ref vs {p_html} port characters - but the size of the real gap is "
+                             "unknown until a capture stamps the split",
+                        **base))
 
     # Cross-run legs: the same scenario measured by more than one tracked run.
+    cstat = load(CONTROL / "surface-status.json") or {}
     for scen in SCEN:
         a, b = load(PRIMARY / f"{scen}-diff.json"), load(CONTROL / f"{scen}-diff.json")
         if a is None or b is None:
             continue
         sa = (status.get(scen) or {}).get("sides", {}).get("nudge", {}).get("dom")
-        cstat = load(CONTROL / "surface-status.json") or {}
         sb = (cstat.get(scen) or {}).get("sides", {}).get("nudge", {}).get("dom")
+        ra = (status.get(scen) or {}).get("sides", {}).get("reference", {}).get("dom")
+        rb = (cstat.get(scen) or {}).get("sides", {}).get("reference", {}).get("dom")
         pa, pb = set(diff_paths(a)), set(diff_paths(b))
+        fa, fb = mode_flags(a), mode_flags(b)
+        va = {d["path"]: (d.get("reference"), d.get("nudge")) for d in a.get("differences") or []}
+        vb = {d["path"]: (d.get("reference"), d.get("nudge")) for d in b.get("differences") or []}
+        shared = pa & pb
+        drift = sorted(p for p in shared if va.get(p) != vb.get(p))
+        mode_only = sorted((pb - pa) | (pa - pb))
         base = {"reference": f"{len(pa)} paths in {PRIMARY.name} vs {len(pb)} in {CONTROL.name}",
                 "port": f"dom {sa}" + ("" if sa == sb else f" vs {sb}"),
                 "anchor": f"rust/parity/ui-tier/{PRIMARY.name} vs {CONTROL.name}"}
-        if sa == sb and pa != pb:
-            rows.append(dict(key=f"{scen}|stability", state="OPEN-CAP",
-                             note=f"two runs of the SAME port build report {len(pa)} and {len(pb)} differences: "
-                                  f"only the {CONTROL.name} run compares "
-                                  + ", ".join(sorted(pb - pa)[:3])
-                                  + (f"; only {PRIMARY.name} compares " + ", ".join(sorted(pa - pb)[:3])
-                                     if pa - pb else "")
-                                  + " - the count is a property of the capture mode, so neither number retires "
-                                    "or confirms the divergence on its own", **base))
-        elif sa == sb and pa == pb:
+        if sa == sb and pa == pb:
             rows.append(dict(key=f"{scen}|stability", state="CLOSED",
                              note=f"two runs of the same port build (dom {sa}) report an identical "
                                   f"{len(pa)}-path difference set - the reading is reproducible", **base))
+        elif sa != sb:
+            rows.append(dict(key=f"{scen}|stability", state="OPEN-CAP",
+                             note=f"the port half itself carries a different DOM fingerprint across two runs of "
+                                  f"one build label ({sa} vs {sb}), so the page is not reproducible and neither "
+                                  "count retires the divergence", **base))
+        elif drift:
+            rows.append(dict(key=f"{scen}|stability", state="OPEN-CAP",
+                             note=f"same port dom ({sa}) and same path scope, but {len(drift)} shared path(s) "
+                                  "report different values across the two runs: " + "; ".join(drift[:3])
+                                  + (" ..." if len(drift) > 3 else "") + " - the reading is noise, not a verdict",
+                             **base))
+        elif mode_only and fa != fb:
+            fa_txt = " ".join(f"{k}={v}" for k, v in fa["nudge"].items()) + f" settleMs={fa['nudge_settle']}"
+            fb_txt = " ".join(f"{k}={v}" for k, v in fb["nudge"].items()) + f" settleMs={fb['nudge_settle']}"
+            rows.append(dict(key=f"{scen}|stability", state="CLOSED",
+                             note=f"the two runs report {len(pa)} and {len(pb)} differences because they capture "
+                                  f"different PATH SETS, not different pages. Each diff artifact stamps the "
+                                  f"switches the harness was called with, and they differ: {PRIMARY.name} runs "
+                                  f"({fa_txt}) against {CONTROL.name} ({fb_txt}) - a `None` there means the run "
+                                  "predates the stamp field, so its mode is unstated rather than switched off. "
+                                  "The extra "
+                                  f"{len(mode_only)} path(s) are exactly the flag-gated slots - "
+                                  f"{', '.join(mode_only)} - because the extractor emits a `textLen` key only "
+                                  "when the flag is on (rust/tools/ui-parity-harness.mjs:95 and :105) and the "
+                                  "flag is read from the environment, not the scenario table "
+                                  "(rust/tools/ui-parity-scenarios.mjs:350-351), so re-capturing under one mode "
+                                  "is an env change rather than a code change. Meanwhile "
+                                  f"the port half is byte-identical across both runs (dom {sa}) and all "
+                                  f"{len(shared)} paths the two runs have in common report the same reference "
+                                  "and port values, 0 drift. So the capture IS deterministic on a fixed build - "
+                                  "the count moved because the mode moved, and a gate keyed on the raw count "
+                                  "would flap. This leg compares the shared set only, so a run that differs "
+                                  "WITHIN one mode still reads OPEN-CAP here", **base))
+        else:
+            rows.append(dict(key=f"{scen}|stability", state="OPEN-CAP",
+                             note=f"same port dom ({sa}), same capture mode, yet the two runs report different "
+                                  f"path sets ({', '.join(mode_only[:3])}) with no flag difference and no value "
+                                  "drift to explain it - unattributed capture noise", **base))
+        if ra and rb and ra != rb:
+            rref = load(PRIMARY / f"{scen}-reference.json") or {}
+            rctl = load(CONTROL / f"{scen}-reference.json") or {}
+            rf = (rref.get("capture") or {}).get("fingerprint") or {}
+            cf = (rctl.get("capture") or {}).get("fingerprint") or {}
+            same_width = (rf.get("nodeCount") == cf.get("nodeCount")
+                          and rf.get("htmlLength") == cf.get("htmlLength"))
+            rows.append(dict(
+                key=f"{scen}|ref-churn", state="OPEN-CAP",
+                **{**base,
+                   "reference": f"dom {ra} vs {rb}",
+                   "port": f"dom {sa} (both runs)",
+                   "note": "the half that is NOT reproducible is the reference, not the port: its body "
+                           f"fingerprint is {ra} in {PRIMARY.name} and {rb} in {CONTROL.name}. "
+                           + ("Both halves carry the same node count ("
+                              f"{rf.get('nodeCount')}) and the same body html length ({rf.get('htmlLength')} "
+                              "characters), so the movement is a same-width value inside the body, not a "
+                              "structural change or a re-mount."
+                              if same_width else
+                              f"Its node count moved {rf.get('nodeCount')} to {cf.get('nodeCount')} and its body "
+                              f"html length {rf.get('htmlLength')} to {cf.get('htmlLength')} characters, so the "
+                              "reference did render a differently-sized body between the two runs.")
+                           + f" The port half is stable ({sa} in both runs), which is why every leg above keys "
+                             "on the port fingerprint and on path values: a leg keyed on reference dom equality "
+                             "would go red without either side changing its code. Reference-side churn is the "
+                             f"host's, not this tier's to fix, but the tier must not silently depend on it "
+                             f"(measured independently: rust/tools/ui-parity-harness.mjs stamps domHash per "
+                             "side, and the same shape appears in the live reload probe under "
+                             "node-scope-2026-12-06.json)"}))
+
+    # Tier-level legs: properties of the capture itself, filed once instead of per scenario.
+    wt = split_for("/welcome", scope)
+    if wt:
+        wr, wp, wsplit = wt["reference"], wt["port"], wt["split"]
+        xchk = wp.get("cross_check_3095") or {}
+        hist = hist_delta(wr["body_hist"], wp["body_hist"])
+        rows.append(dict(
+            key="tier|head-scope", state="OPEN-DOM",
+            note="what the four node-scope rows were really measuring is answered here, and the answer is not "
+                 "the port rendering a shell. Live two-sided probe of /welcome on 2026-12-06 (read-only page "
+                 f"loads, no token, no mutation): the reference document holds {wr['doc']} nodes of which "
+                 f"{wr['head']} are in <head> - {wr['head_hist']['LINK']} of those are <link> preloads - and "
+                 f"{wr['body']} in <body>; the port holds {wp['doc']} of which {wp['head']} are in <head> and "
+                 f"{wp['body']} in <body>. So {round(float(wsplit['head_share_of_document_wide_gap']) * 100, 1)}% "
+                 "of the document-wide gap lives outside the body, and the four CEILING rows retire as a metric "
+                 "scope error rather than as parity. What remains is a real and much smaller divergence the "
+                 f"front-ui lane owns: the port body carries {wsplit['body_delta']} fewer nodes than the "
+                 "reference, decomposed by tag as " + "; ".join(hist) + ". It stays OPEN-DOM because (a) the "
+                 "tracked artifacts predate `bodyNodeCount`, so the per-scenario body census has to be "
+                 "re-captured before any scenario row can be keyed on it, and (b) the DIV deficit is not yet "
+                 "attributed to a component. The instrument now carries the split: ui-parity-harness.mjs:57-64 "
+                 "stamps bodyNodeCount/headNodeCount and measure-ui-parity.sh writes them into "
+                 "surface-status.json",
+            reference=f"{wr['body']} body of {wr['doc']} doc nodes ({wr['head']} head)",
+            port=f"{wp['body']} body of {wp['doc']} doc nodes ({wp['head']} head)"
+                 + (f", {xchk.get('body')} body on the second port origin" if xchk else ""),
+            anchor="rust/parity/coverage-census-2026-12-05/ui/node-scope-2026-12-06.json; "
+                   "rust/tools/ui-parity-harness.mjs:57-64"))
+    settle = Counter()
+    for run in (PRIMARY, CONTROL):
+        stat = status if run == PRIMARY else cstat
+        for scen in SCEN:
+            for side in ("reference", "nudge"):
+                cap = ((load(run / f"{scen}-{side}.json") or {}).get("capture")) or {}
+                if cap.get("settleMs") is not None:
+                    settle[cap["settleMs"]] += 1
+    rows.append(dict(
+        key="tier|settle-stamp", state="OPEN-EVIDENCE",
+        note="one of the four candidate causes for the non-determinism - a missing wait for the app to settle - "
+             "is a live knob that has never been turned. `toast` declares `settleMs: 250` "
+             "(rust/tools/ui-parity-scenarios.mjs:183) and it is inert: runScenario calls captureSurface with "
+             "`settleMs: options.settleMs ?? 900` (:349) and the parseArgs block (:383-390) declares no "
+             "`settleMs` option, so neither the scenario table nor the CLI can set it. Measured across the two "
+             "tracked runs: " + ", ".join(f"{k} ms x{v}" for k, v in settle.most_common())
+             + " - every capture in the family used 900 ms. The 900 ms is not the whole wait budget and this row "
+               "does not claim it is: runScenario settles an unconditional 1200 ms per surface before capturing "
+               "(:330) and polls `scenario.ready` for up to 30 s when a scenario declares one (:332-335), so the "
+               "capture sits behind 2100 ms of waiting. No verdict above is shown to be corrupted by the inert "
+               "field (the toast geometry is pinned by pausing the animations at currentTime 1500 rather than by "
+               "the settle, and the reference re-mounts its body between 400 and 700 ms after a reload so the "
+               "wait clears it), but the artifacts stamp only the final 900 ms, so a row cannot show WHICH wait "
+               "carried it and a slower host would slip under the same flat default silently. Fix: thread "
+               "`settleMs` through parseArgs or delete the inert field, and stamp the per-surface settle "
+               "alongside it, then re-capture so each row states the waiting actually done",
+        reference="toast declares settleMs 250; every artifact stamps "
+                  + str(settle.most_common(1)[0][0] if settle else "unset"),
+        port=f"{sum(settle.values())} side-stamps, {len(settle)} distinct value(s)",
+        anchor="rust/tools/ui-parity-scenarios.mjs:183,330,332-335,349,383-390"))
 
     for r in rows:
         r["id"] = rid(r["key"])
@@ -272,9 +535,10 @@ def main():
         print(f'| {r["id"]} | {r["state"]} | {r["note"]} | reference {r["reference"]} | '
               f'port {r["port"]} | {r["anchor"]} |')
     tally = {s: sum(1 for r in rows if r["state"] == s)
-             for s in ("CLOSED", "OPEN", "OPEN-SCOPE", "OPEN-CAP", "CEILING")}
+             for s in ("CLOSED", "OPEN", "OPEN-SCOPE", "OPEN-CAP", "OPEN-DOM", "OPEN-EVIDENCE", "CEILING")}
     print(f"UI_TALLY rows={len(rows)} CLOSED={tally['CLOSED']} OPEN={tally['OPEN']} "
-          f"OPEN-SCOPE={tally['OPEN-SCOPE']} OPEN-CAP={tally['OPEN-CAP']} CEILING={tally['CEILING']} "
+          f"OPEN-SCOPE={tally['OPEN-SCOPE']} OPEN-CAP={tally['OPEN-CAP']} OPEN-DOM={tally['OPEN-DOM']} "
+          f"OPEN-EVIDENCE={tally['OPEN-EVIDENCE']} CEILING={tally['CEILING']} "
           f"scenarios={len(SCEN)} runs=2")
     print(f"UI_SCOPES primary={PRIMARY.name} control={CONTROL.name} "
           f"control_scenarios={len([s for s in SCEN if (CONTROL / f'{s}-diff.json').exists()])}")

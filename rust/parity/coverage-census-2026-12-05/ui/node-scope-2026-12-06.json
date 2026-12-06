@@ -1,0 +1,107 @@
+{
+  "what": "head/body node split for the ui-tier scenarios, plus the settle and reproducibility curves",
+  "why": "The UI family's CEILING rows quote `capture.fingerprint.nodeCount`, which is `document.querySelectorAll('*').length` (rust/tools/ui-parity-harness.mjs:57) - a DOCUMENT-WIDE count that includes every <link>/<style>/<script>/<meta> in <head> - while the sibling field `htmlLength` is `document.body.innerHTML` length only. This file measures the split on both sides so a 1237-vs-75 gap can be attributed instead of filed as a parity divergence.",
+  "how": "Read-only page loads driven through the Qoder in-app Browser: goto + evaluateScript, no credentials, no token, no mutation, no POST. The reference half is http://127.0.0.1:3001 (twenty-ref, GET only). The port half is a lane-owned nudge-server already listening on 127.0.0.1:3076, cross-checked on 127.0.0.1:3095.",
+  "measuredAt": "2026-12-06T11:20Z-11:35Z window",
+  "hashFunction": "FNV-1a over document.body.innerHTML, the same 32-bit hash the harness writes into domHash",
+  "routes": {
+    "/welcome": {
+      "reference": {
+        "url": "http://127.0.0.1:3001/welcome",
+        "doc": 1237,
+        "head": 1198,
+        "body": 36,
+        "htmlLength": 2564,
+        "domHash": "cc379080",
+        "head_hist": { "LINK": 1182, "META": 11, "SCRIPT": 3, "STYLE": 1, "TITLE": 1 },
+        "body_hist": { "DIV": 24, "SPAN": 5, "A": 3, "BUTTON": 1, "FORM": 1, "INPUT": 1, "NOSCRIPT": 1 }
+      },
+      "port": {
+        "url": "http://127.0.0.1:3076/welcome",
+        "doc": 75,
+        "head": 41,
+        "body": 31,
+        "htmlLength": 2417,
+        "domHash": "7ed34ab4",
+        "head_hist": { "LINK": 27, "META": 11, "SCRIPT": 1, "STYLE": 1, "TITLE": 1 },
+        "body_hist": { "DIV": 16, "SPAN": 6, "SCRIPT": 2, "A": 3, "BUTTON": 1, "FORM": 1, "INPUT": 1, "NOSCRIPT": 1 },
+        "cross_check_3095": { "doc": 76, "head": 41, "body": 32, "htmlLength": 2426 }
+      },
+      "split": {
+        "head_delta": 1157,
+        "head_link_delta": 1155,
+        "body_delta": 5,
+        "body_hist_delta": { "DIV": -8, "SPAN": 1, "SCRIPT": 2 },
+        "head_share_of_document_wide_gap": 0.985
+      },
+      "agrees_with_tracked_artifact": {
+        "port_doc": "75 measured live == 75 in 2026-12-05-fdfffdad-ui/welcome-nudge.json",
+        "port_htmlLength": "2417 measured live == 2417 in the same artifact",
+        "ref_doc": "1237 == 1237",
+        "ref_htmlLength": "2564 live vs 2565 in the artifact (one trailing character)"
+      }
+    }
+  },
+  "settle_curves": {
+    "reference_after_reload": [
+      { "t_ms": 150, "doc": 1113, "head": 1108, "body": 2, "htmlLength": 103, "domHash": "439307d8" },
+      { "t_ms": 400, "doc": 1113, "head": 1108, "body": 2, "htmlLength": 103, "domHash": "439307d8" },
+      { "t_ms": 700, "doc": 1237, "head": 1198, "body": 36, "htmlLength": 2564, "domHash": "cc379080" },
+      { "t_ms": 1000, "doc": 1237, "head": 1198, "body": 36, "htmlLength": 2564, "domHash": "cc379080" },
+      { "t_ms": 1500, "doc": 1237, "head": 1198, "body": 36, "htmlLength": 2564, "domHash": "cc379080" },
+      { "t_ms": 2500, "doc": 1237, "head": 1198, "body": 36, "htmlLength": 2564, "domHash": "cc379080" },
+      { "t_ms": 4000, "doc": 1237, "head": 1198, "body": 36, "htmlLength": 2564, "domHash": "cc379080" },
+      { "t_ms": 6000, "doc": 1237, "head": 1198, "body": 36, "htmlLength": 2564, "domHash": "cc379080" }
+    ],
+    "port_after_reload": [
+      { "t_ms": 150, "doc": 75, "head": 41, "body": 31, "htmlLength": 2417, "domHash": "7ed34ab4" },
+      { "t_ms": 400, "doc": 75, "head": 41, "body": 31, "htmlLength": 2417, "domHash": "7ed34ab4" },
+      { "t_ms": 700, "doc": 75, "head": 41, "body": 31, "htmlLength": 2417, "domHash": "7ed34ab4" },
+      { "t_ms": 1000, "doc": 75, "head": 41, "body": 31, "htmlLength": 2417, "domHash": "7ed34ab4" },
+      { "t_ms": 2000, "doc": 75, "head": 41, "body": 31, "htmlLength": 2417, "domHash": "7ed34ab4" }
+    ],
+    "port_fresh_load_stability": [
+      { "run": "A", "samples_ms": [150, 400, 700, 1200, 2500], "distinct_dom_hashes": ["7ed34ab4"] },
+      { "run": "B", "samples_ms": [150, 400, 700, 1200, 2500], "distinct_dom_hashes": ["7ed34ab4"] }
+    ],
+    "unreproduced_single_observation": {
+      "note": "On the FIRST port sample taken after arriving from the reference page, body=31 and htmlLength=2417 with hash ecc05a49, which became 7ed34ab4 by 900 ms and never differed again in 10 later samples. Same length and same node count, so the mechanism is a same-width value in the body, not a structure change. Recorded because it was seen; not claimed as a repeatable behaviour.",
+      "hash": "ecc05a49"
+    }
+  },
+  "consequences": [
+    "A document-wide node count is not a page-structure measure: 1182 of the reference's 1237 /welcome nodes are <link> preloads in <head>, and the two bodies differ by 5 nodes (36 vs 31).",
+    "An unmounted shell is invisible in the document-wide number: the reference reads doc=1113 while its body holds 2 nodes and 103 characters. Only a body-scoped count distinguishes 'not mounted yet' from 'rendered differently'.",
+    "The reference re-mounts its body between 400 ms and 700 ms after a reload; the port's server-rendered body is complete at 150 ms. The harness settles on a flat 900 ms after a `form`-present wait, so the driver's wait predicate - not the settle - is what protects these scenarios."
+  ],
+  "otherCausesRuledOut": {
+    "reused browser profile": "rust/tools/ui-parity-cdp.mjs:84 mkdtemp's a fresh --user-data-dir per session under the OS temp dir and :287 removes it on close, so no scenario inherits another's storage or cache.",
+    "stale bundle": "the port half of the objects pair is byte-identical across the two runs (domHash fd9bf626, 658 document nodes, 54114 body characters in both), so the bundle served was the same one.",
+    "dead or wrong-scoped token": "no token is involved - the captures are page loads, and every selector resolved on both sides in all five scenarios (52 of 52: objects 11, welcome 16, toast 11, password 9, signin 5), with body html within 3-24% of the reference, which a logged-out shell does not produce.",
+    "race in the port boot": "the port's own settle curve is flat from 150 ms to 2000 ms after a reload, and 10 fresh-load samples across two runs collapse to a single domHash.",
+    "missing settle wait": "PARTLY REAL but not what moved the counts: see the tier|settle-stamp row - `toast` declares settleMs 250 and the harness can never apply it, so all 12 side-stamps read 900."
+  },
+  "flipSuite": {
+    "runAt": "2026-12-06, against a copy of these artifacts - the tracked tree is never mutated",
+    "reproducer": "python3 rust/parity/coverage-census-2026-12-05/ui/flip-ui-legs.py prints UI_FLIP_SUITE checks=13 soft=0 and exits 0; it copies rust/parity/ui-tier, this directory and the two harness files into a temp root, breaks each leg, and cleans up",
+    "stabilityLeg": [
+      { "flip": "control run reports a different port value on a shared path", "expected": "OPEN-CAP", "observed": "OPEN-CAP - 'same port dom (fd9bf626) and same path scope, but 1 shared path(s) report different values'" },
+      { "flip": "control run's capture mode made identical to the primary", "expected": "OPEN-CAP", "observed": "OPEN-CAP - 'same capture mode, yet the two runs report different path sets ... with no flag difference and no value drift to explain it'" },
+      { "flip": "control run's port dom fingerprint changed", "expected": "OPEN-CAP", "observed": "OPEN-CAP - 'the port half itself carries a different DOM fingerprint across two runs of one build label (fd9bf626 vs deadbeef)'" },
+      { "flip": "restored", "expected": "CLOSED", "observed": "CLOSED" }
+    ],
+    "nodeScopeLeg": [
+      { "flip": "the /welcome route removed from this file", "expected": "CEILING", "observed": "CEILING - 'this route (/welcome) has no measured head/body split', and tier|head-scope stops being emitted (rows 22 -> 21, CLOSED 7 -> 3)" },
+      { "flip": "the same flip, read on the tier row", "expected": "no UI-25 row at all", "observed": "ABSENT - the tier row is emitted only when this file carries the route, so it cannot survive the probe being deleted" },
+      { "flip": "artifacts stamped bodyNodeCount 36 ref vs 29 port", "expected": "OPEN-DOM", "observed": "OPEN-DOM keyed on the body census, document-wide numbers still shown" },
+      { "flip": "artifacts stamped equal body counts", "expected": "CLOSED", "observed": "CLOSED" },
+      { "flip": "restored", "expected": "CLOSED", "observed": "CLOSED" }
+    ],
+    "fingerprintPin": [
+      { "flip": "browser-side bodyNodeCount stamp deleted from ui-parity-harness.mjs", "expected": "the capture-script pin goes red alone", "observed": "1 failing test: 'the capture script itself counts the body apart from the head'" },
+      { "flip": "captureSurface pass-through deleted", "expected": "both pins go red", "observed": "2 failing tests (propagation pin and capture-script pin)" },
+      { "flip": "restored", "expected": "4 pass / 0 fail", "observed": "pass=4 fail=0" }
+    ],
+    "note": "The propagation-only pin would have survived the first flip, so it is not the proof; the second pin runs the exact script string the harness sends into the page against a fake DOM and is what makes the split real."
+  }
+}

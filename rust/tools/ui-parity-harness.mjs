@@ -55,6 +55,12 @@ function browserExtractor(selectors) {
       hash: hash.toString(16).padStart(8, '0'),
       htmlLength: html.length,
       nodeCount: document.querySelectorAll('*').length,
+      // Measured on 2026-12-06 against the live reference: of its 1237 `nodeCount` nodes for /welcome, 1198
+      // are in <head> (1182 of them <link> preloads) and 36 in <body>, while the port's document-wide 75 is
+      // 41 + 31. A page-structure claim therefore has to be body-scoped; an unmounted shell is invisible in
+      // the document-wide number (the same reference reads 1113 while its body holds 2 nodes).
+      bodyNodeCount: document.body ? document.body.querySelectorAll('*').length : 0,
+      headNodeCount: document.head ? document.head.querySelectorAll('*').length : 0,
     };
   };
   const animationOf = (node) => node.getAnimations({ subtree: true }).map((animation) => ({
@@ -181,6 +187,8 @@ export async function captureSurface(tab, selectors, options = {}) {
         domHash: dom?.hash ?? null,
         htmlLength: dom?.htmlLength ?? null,
         nodeCount: dom?.nodeCount ?? null,
+        bodyNodeCount: dom?.bodyNodeCount ?? null,
+        headNodeCount: dom?.headNodeCount ?? null,
         pngSha256: screenshot ? createHash('sha256').update(screenshot).digest('hex') : null,
       },
     },
