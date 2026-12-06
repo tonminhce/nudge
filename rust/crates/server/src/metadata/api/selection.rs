@@ -3123,6 +3123,8 @@ const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("Field", "morphRelations", "[Relation!]"),
     ("Field", "object", "Object"),
     ("Field", "relation", "Relation"),
+    ("FieldConnection", "edges", "[FieldEdge!]!"),
+    ("FieldConnection", "pageInfo", "PageInfo!"),
     ("FieldEdge", "node", "Field!"),
     (
         "FrontComponent",
@@ -4315,8 +4317,6 @@ const SCALAR_FIELD_TYPES: &[(&str, &str, &str)] = &[
         "Int!",
     ),
     ("AccessGroupPropagationProgress", "totalRecordCount", "Int!"),
-    ("FieldConnection", "edges", "[FieldEdge!]!"),
-    ("FieldConnection", "pageInfo", "PageInfo!"),
 ];
 // rows: 594
 
@@ -16132,14 +16132,20 @@ mod tests {
         let (codes, coerce) = codes_and_coercion("mutation{ signIn{ accessToken } }", json!({}));
         assert_eq!(
             codes,
-            vec![GRAPHQL_VALIDATION_FAILED, GRAPHQL_VALIDATION_FAILED]
+            vec![
+                GRAPHQL_VALIDATION_FAILED,
+                GRAPHQL_VALIDATION_FAILED,
+                GRAPHQL_VALIDATION_FAILED
+            ],
+            "the two required arguments, and now the subfield the return type does not carry"
         );
         assert!(!coerce);
         assert_eq!(
             messages("mutation{ signIn{ accessToken } }", json!({})),
             vec![
                 "Field \"signIn\" argument \"email\" of type \"String!\" is required, but it was not provided.",
-                "Field \"signIn\" argument \"password\" of type \"String!\" is required, but it was not provided."
+                "Field \"signIn\" argument \"password\" of type \"String!\" is required, but it was not provided.",
+                "Cannot query field \"accessToken\" on type \"AvailableWorkspacesAndAccessTokens\"."
             ]
         );
     }
@@ -17823,9 +17829,9 @@ mod tests {
              { zzzq } }";
         assert_eq!(
             messages(outside, json!({})),
-            Vec::<String>::new(),
-            "Webhook is declared now, but its carriers are not validated roots, so the field list \
-             cannot gate them yet: port-only over-permission, recorded in CENSUS.md"
+            vec!["Cannot query field \"zzzq\" on type \"Webhook\"."],
+            "a root carried only by ROOT_TYPE_TEXTS reaches the same subfield gate the reference \
+             applies, so the Webhook declaration alone no longer leaves the invented field accepted"
         );
 
         assert_eq!(root_return_text("mcpServers"), Some("McpServer"));
@@ -19218,19 +19224,8 @@ mod tests {
             vec![
                 "crates/front-app/src/auth_pages/steps.rs::UPDATE_PROFILE_DOCUMENT".to_string(),
                 "crates/front-app/src/dashboard.rs::DESTROY_VIEW_MUTATION".to_string(),
-                "crates/front-app/src/pages/onboarding.rs::SIGN_IN_MUTATION".to_string(),
-                "crates/front-app/src/records.rs::CREATE_VIEW_FILTER_GROUP_MUTATION".to_string(),
-                "crates/front-app/src/records.rs::DESTROY_VIEW_FILTER_MUTATION".to_string(),
                 "crates/front-app/src/records.rs::DESTROY_VIEW_MUTATION".to_string(),
                 "crates/front-app/src/records.rs::DESTROY_VIEW_SORT_MUTATION".to_string(),
-                "crates/front-app/src/settings.rs::ROLES_QUERY".to_string(),
-                "crates/front-app/src/validation_rules.rs::CREATE_VALIDATION_RULE_MUTATION"
-                    .to_string(),
-                "crates/front-app/src/validation_rules.rs::DELETE_VALIDATION_RULE_MUTATION"
-                    .to_string(),
-                "crates/front-app/src/validation_rules.rs::UPDATE_VALIDATION_RULE_MUTATION"
-                    .to_string(),
-                "crates/front-app/src/validation_rules.rs::VALIDATION_RULES_QUERY".to_string(),
             ],
             "inventoried reads whose invented subfield the validator leaves unreported"
         );
@@ -19805,7 +19800,11 @@ mod tests {
         for (query, root, type_name) in [
             ("query T { getRoles { id zzzBogus } }", "getRoles", "Role"),
             ("query T { getRole { id zzzBogus } }", "getRole", "Role"),
-            ("query T { webhooks { id zzzBogus } }", "webhooks", "Webhook"),
+            (
+                "query T { webhooks { id zzzBogus } }",
+                "webhooks",
+                "Webhook",
+            ),
             (
                 "query T { validationRules { id zzzBogus } }",
                 "validationRules",
