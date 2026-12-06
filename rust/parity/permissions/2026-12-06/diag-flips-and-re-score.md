@@ -89,8 +89,49 @@ reach into it, `emit-permission-rows.py` now prints `PR_PRECONDITION <id> reason
 offline pass: 34 ceiling rows, 26 distinct reasons - the line is per-row, not a constant.
 
 Directions for the 28: the reference half is measured fresh today (`re-score-ref-side.txt`:
-`REF_MINT_RC=0`, `REF mut= 299 qry= 162`, all 12 sampled root names served, none absent). The port half is
-not yet asked - nothing was listening on 3114 at 15:17Z. The armed waiter
-(`dt-pr88-live-when-clear.sh`, pid 15730, heartbeat `15:20:00 HEARTBEAT polls=12 marker=present gate=2
-harness=2`) boots the lane port and runs the live pass against the lane ledger via the wiring added in
-`fdf8ed26`, and that pass is what converts these 28 lost readings into a fresh verdict.
+`REF_MINT_RC=0`, `REF mut= 299 qry= 162`, all 12 sampled root names served, none absent). The port half
+landed four minutes later, off the merged build.
+
+## (5b) the live pass - the 28 lost readings resolved
+
+The armed waiter printed `15:23:01 CLEAR polls=17 - running the merged-build live pass` and the pass
+artifacts completed at 15:23:05 (live-pass-rows.md, live-pass-stderr.txt):
+
+```
+PR_TALLY rows=120 CLOSED=112 OPEN=5 OPEN-PLANE=0 CEILING=2 leg_files=8 live=1
+PR_MOVEMENT closed_to_open=0 open_to_closed=0 untracked_new=0 tracked_absent=0 closed_to_ceiling=0
+            tracked_rows=120 measured_rows=120
+PR_LIVE origin=http://127.0.0.1:3114 / PR_LIVE_TOKEN initial=alive
+PR_FIELD legs=5 base=1/1 mask=2/0 ask=400('fields' parameter invalid. Unknown or unreada) clean=200
+         write=403(PERMISSION_DENIED) sibling=200 read_on=2/2 write_after_read_on=403 label=2/2
+         label_ask=200 label_write=403 restore=1/1 left_perm=0 swept_perms=0 swept_persons=0
+         target=1->1 verdicts=mask:PASS reject:PASS write:PASS label:PASS restore:PASS
+PR_RLS legs=5 live=1/3
+```
+
+So the family's live reading is **112 CLOSED / 5 OPEN / 2 CEILING over 120 rows with `closed_to_open=0`**,
+and the only rows still unable to answer are the two the ledger already names with their reason:
+
+- `PR-99` - the reference refuses the list it declares (`Row level permission predicate feature is
+  disabled`) where the port answers `Role not found`, so the gates differ but this pair cannot score it as a
+  parity divergence;
+- `PR-115` - `WorkflowStepStatus` answers `__type: null` with no errors on all four sides, so the label set
+  is not public on either plane.
+
+The five field-level rows (`PR-91`..`PR-95`) and the row-level behaviour row (`PR-89`) answered with verdicts
+instead of lost readings - that was the missing precondition. `ledger-rows.md` carries exactly this reading
+(112 CLOSED / 5 OPEN / 2 CEILING / 1 OPEN-WORDING = 120 rows) and the grammar instrument reports it clean:
+`bad_state=0 bad_cells=0 dups=0[] violations=0`, with the published file at `inside_rows=415 bad_state=0
+dups=0[]` (ledger-grammar.txt).
+
+Two caveats about this pass, recorded because they change what it proves:
+
+1. It ran at 15:23:05Z, i.e. **before** `PR_PRECONDITION` was committed (`07e799f0`, 15:24Z), so its own
+   stderr has no per-row precondition stamps - the generic `PR_CEILINGED` line was all it had. The stamp was
+   proved afterwards on an offline pass against this live ledger: `PR_PRECONDITION_ROWS=34`, 26 distinct
+   reasons (precondition-stamps-offline.txt). `--check` deliberately skips the contract decision, so that leg
+   prints no `PR_MOVEMENT` line.
+2. The driver logged `CLEAR` and then nothing - no `GRAMMAR_RC`, `PORT_STOPPED` or `LIVE_DONE`, and its
+   process was gone by 15:28Z, while the emitter's artifacts completed normally four seconds after the
+   launch. The measurement is the child's and is intact; the wrapper was killed mid-run. Nothing of mine is
+   left listening on 3114 (`lsof -nP -iTCP:3114 -sTCP:LISTEN -t` empty at 15:28Z).

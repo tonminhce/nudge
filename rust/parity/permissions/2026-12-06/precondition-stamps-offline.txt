@@ -34,3 +34,36 @@ PR_PRECONDITION PR-94 reason=the field-level permission leg did not answer this 
 PR_PRECONDITION PR-95 reason=the field-level permission leg did not answer this batch: --live was not passed, so no port was asked
 PR_PRECONDITION PR-115 reason=`WorkflowStepStatus` answers `__type: null` with no errors on 4 of 4 sides (port/core, port/metadata, reference/core, reference/metadata) - so the label set is not public on either implementation, and parity of the VALUES is unscoreable thr
 PR_PRECONDITION_ROWS=34
+PR_ROW_NO_LONGER_EMITTED PR-122: ledger CLOSED -> not produced
+PR_CEILINGED PR-63: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-64: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-65: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-66: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-67: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-68: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-69: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-70: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-71: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-72: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-73: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-74: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-75: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-76: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-77: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-78: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-79: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-80: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-81: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-82: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-83: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-84: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-86: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-87: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-88: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-89: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-90: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-91: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-92: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-93: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-94: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression
+PR_CEILINGED PR-95: ledger CLOSED -> measured CEILING - this run could not ask the question, which is a lost reading, not a regression

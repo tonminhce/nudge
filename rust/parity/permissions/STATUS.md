@@ -51,3 +51,16 @@ Evidence: `rule-predicates-shape.md`, `probe-rule-write-surface.sh`, `probe-pred
   `parity_row_contract.py`, which this lane does not edit.
 - `origin/main` advanced to `1b15cb12` and folded the lane; the lane then merged main back clean
   (`MERGE_RC=0`, tip `d64cd4db`, 0/2), pins re-run green on the merged tip.
+
+## 22:30 local (15:30Z) - the live pass landed: PR is 112 CLOSED / 5 OPEN / 2 CEILING, closed_to_open=0
+
+- The waiter's 15:23:01Z pass ran off the merged build and printed
+  `PR_TALLY rows=120 CLOSED=112 OPEN=5 OPEN-PLANE=0 CEILING=2 live=1` with
+  `closed_to_open=0 tracked_absent=0 closed_to_ceiling=0`: the 28 lost readings are resolved, and the five
+  field-level legs reported `verdicts=mask:PASS reject:PASS write:PASS label:PASS restore:PASS`.
+- Only `PR-99` (reference refuses the list it declares, port answers `Role not found`) and `PR-115`
+  (`WorkflowStepStatus` `__type: null` on all four sides) stay CEILING, each with its reason in the row.
+- `rust/parity/permissions/ledger-rows.md` already carries this live reading; `check-ledger-grammar.py` on
+  it: `inside_rows=120 bad_state=0 bad_cells=0 dups=0[] violations=0`.
+- Caveats in `2026-12-06/diag-flips-and-re-score.md` (5b): the pass pre-dates the `PR_PRECONDITION` commit,
+  and the driver wrapper died after `CLEAR` while its child's artifacts completed - no `LIVE_DONE` line.
