@@ -106,3 +106,80 @@ The reference half is valid: it ran with `/tmp/ref-token-creds.json` (freshly mi
 **CC-23 recount (fresh, two independent runs)**: pre-fold tracked artifact (`backend/cc-23-port-types-kinds.json`, ~17:xxZ on 2026-12-05) recomputes to **port=605** (the ledger's "603" was stale prose — corrected in the CC-23 row), ref=730, ref_only=129, port_only=2. Post-fold (this pass, 19:25Z on 2026-12-06): **port=615**, ref=730, **ref_only=117** (delta −12), port_only=2 unchanged. The 12 delta entries are the CC-19..CC-22 + CC-2 cluster; all 12 moved from ref-only → shared.
 
 No `.rs` code changed by this pass (pure measurement on the folded tree). Server killed after data capture (port 3079 released).
+
+
+## BM12 two-sided re-measure on the published fold (2026-12-06T01:42Z–01:45Z)
+
+The coordinator's directive was to take the numbers on the tree BM12 publishes. `origin/main` moved to `9307903d`
+("Publish the BM12 verdict") mid-pass, so the port was rebuilt from it (`-j 1`, `CARGO_TARGET_DIR=/tmp/nudge-target-coverage-census`,
+never `rust/target`) and everything below re-measured against that binary.
+
+- `measure-post-fold-types.py` — the instrument: 12 single-root live `__type` on the port + one aggregate `__schema{types{name}}`.
+- `measure-bm12.json` — the artifact. `port_tree = 9307903d7613402e7826162e4fa2d4d9d0fccfbb`, `measuredAt = 2026-12-06T01:42:55Z`.
+  10 `PORT_ORDER_DIFF` + 2 `PORT_MATCHES`; `port_schema` carries the 620-name list, the 114 ref-only names and `port_only = [Timestamp, Void]`.
+- `measure-bm12-port.log` — the run's stdout (per-type `ref=/port=` counts + `PORT_TYPES=620 REF_TYPES=730 REF_ONLY=114 PORT_ONLY=2`).
+- `seed-port-for-measure.sh` — recreate + seed `nudge_ui_parity` the way `measure-batch-ledger.sh` does and leave a server on `:3079`.
+  Records `PRE_SIGNINGKEY_ROWS`/`POST_SIGNINGKEY_ROWS` and `ACTIVE_KEY_ID` because an unseeded parity DB makes
+  `measure-batch-ledger.sh:110` exit 3 on `ENV_APP_SECRET_MISMATCH` (that is what BM12's own measure step would have hit).
+- `ref-live-halves.json` + `ref-typenames-live-bm12.txt` — **live reference halves** captured read-only at 01:44:21Z by `measure-ref-halves-live.py`.
+  12 type shapes + the 730-name aggregate + per-name kinds. 11/12 agree with the tracked halves on **set and order**
+  (`McpServerTool` has no half in `metadata-missing-types/ref-type-shapes.json` by design; it matches `post-fold-bm8/ref-mcp-shape.json`).
+- `measure-ref-halves-live.py` — the reference-side instrument. Gates on a countable read (`REF_GATE mutation_fields=299`) before
+  it captures anything, validates every half's own payload (a dead token answers HTTP 200 with an `UNAUTHENTICATED` frame),
+  writes to `/tmp` by default, and `--install` refuses unless all 12 halves came back clean and leaves `.bak-pre-bm12-live` copies.
+  Reference origin is `ws-<id>.localhost`, which does not resolve from here — the instrument goes to `127.0.0.1:3001` with a `host:` header.
+- `two-sided-summary-bm12.txt` — port-vs-reference per-type field lists with the first divergence index, and the set arithmetic.
+- `union-census.json` — **new finding (CC-31)**: the port answers `possibleTypes = 0` for all 3 UNION types
+  (`CommandMenuItemPayload`, `PageLayoutWidgetPosition`, `WidgetConfiguration`) where the reference answers 2 / 3 / 29, and 2 of those names
+  appear twice in the port's aggregate list (once `kind=UNION`, once `kind=OBJECT`) → port list 620 entries / **618 unique names**;
+  reference 730 / 730. Source anchors: `metadata/api/selection.rs:783`, `:986`, `:2782`, `:2796`, `:11965`.
+- `ref-only-post-bm12.txt` — the surviving 114-name ref-only list (byte-identical between the `ee768905` run and the `9307903d` run).
+
+**Why the fold could not move these numbers (proved, not assumed)**: `git diff --name-only ee768905..9307903d -- '*.rs'` = 3 files
+(`auth/routes.rs`, `auth/two_factor.rs`, `metadata/api/handlers.rs`); the only scored-plane hunk is inside `handlers.rs`'s `mod tests`
+(+4/−1, `ON CONFLICT` idempotency). `rust/crates/front-app/src/**` has 0 delta, so the KS/MO/PR instruments re-ran with identical
+tallies and `*_IDS new=0`.
+
+## Instrument families created for the unscored tiers (KS / MO / PR)
+
+Each lives in its own directory with its own row-id map so ids stay stable across batches, and each is `--check`-runnable with no
+server, token or database, so a batch can wire it into a gate without a port.
+
+- `../hotkeys/emit-hotkey-rows.py` → rows `KS-2`..`KS-31` (`KS_TALLY combos=30 CLOSED=2 OPEN=17 OPEN-DOC=10 OPEN-PORT=1 raw_listener_files=3`).
+  Scores the port's THREE registration sources (`HotkeySpec::parse`, raw `add_event_listener_with_callback("keydown")`, and the
+  documentation-only `SHORTCUT_GROUPS` table) against the tracked reference bundle registry.
+- `../motion/emit-motion-rows.py` → rows `MO-2`..`MO-14` (`MO_TALLY rows=13 CLOSED=1 OPEN=5 OPEN-TAG=4 OPEN-COUNT=1 CEILING=2`,
+  `MO_XCHECK tracked_table=AGREES`). Reads the front-ui lane's tracked captures read-only and downgrades a zero-difference surface whose
+  fingerprint repeats within its own side to `CEILING` (that is what `/objects/people` does — 4 captures, one fingerprint).
+- `../permissions/emit-permission-rows.py` → rows `PR-2`..`PR-62` (`PR_TALLY rows=61 CLOSED=36 OPEN=6 OPEN-PLANE=10 CEILING=9 leg_files=6 live=0`).
+  Scores the six tracked `../../metadata-op-extra-2026-12-04/legs-record-permissions-*.txt` leg files in both dialects on the frame signature
+  `(status, rows, codes, errors)` **per plane**, plus the `recordPermissions` root-surface rows. `--live` self-refuses while a canonical leg is running.
+- `../ledger-state-tally.py` — asserts the row grammar: strict state cells, no duplicate ids, every mentioned id has a row, and the
+  narrative-vs-layout split of headings. Run it as `python3 rust/parity/coverage-census-2026-12-05/ledger-state-tally.py HEAD WORKTREE`
+  to see movement between the published file and the working one. It takes `LEDGER_PATH=<file>`, so the same instrument judges any lane's
+  source; a prefix whose rows live in another lane's file is resolved there instead of being counted as a gap here (`EXTERNAL_LEDGERS=FU=<path>,CC=<path>`
+  overrides the default map). A **row** pointing at another lane's id is a dependency and must find a *countable* row; **prose** naming those
+  ids is a report about their file and is counted separately, otherwise writing about another lane's broken cells reads as this ledger's own
+  gap. Measured on this tree: this file `EXTERNAL_POINTERS=18 POINTER_RESOLVED=16 POINTER_UNRESOLVED=2` (`FU-7`, `FU-9`) and
+  `EXTERNAL_PROSE_MENTIONS=5 PROSE_UNCOUNTABLE_THERE=5`; their file `EXTERNAL_POINTERS=17 POINTER_RESOLVED=17 POINTER_UNRESOLVED=0`,
+  `STATE_ROWS=21 {CLOSED: 8, CEILING: 1, OPEN: 12}`, `PROSE_PADDED_CELLS=7`, `IDS_WITHOUT_COUNTABLE_ROW=1` (`UI-1`, whose row lives in the
+  spliced `ui-parity-diff` block, not in either lane's source). **The pointer path is non-vacuous**: deleting exactly `| FU-15 |` and
+  `| FU-21 |` from a scratch copy of the front-ui source moved `POINTER_RESOLVED` 16 → 14 and `POINTER_UNRESOLVED` 2 → 4 naming both ids,
+  with every other line of the tally unchanged; the scratch copy was deleted after the reading.
+- `../parity_row_contract.py` — the exit rule the three emitters above import, so one leg means one thing. Measured on this tree:
+
+  | leg | `--check` rc | bare rc | movement line |
+  | --- | --- | --- | --- |
+  | KS | 0 | 0 | `KS_MOVEMENT … tracked_rows=30 measured_rows=30` |
+  | MO | 0 | 0 | `MO_MOVEMENT … tracked_rows=13 measured_rows=13` |
+  | PR | 0 | 0 | `PR_MOVEMENT … tracked_rows=61 measured_rows=61` |
+  | any, `--ledger /nonexistent.md` | 2 | 2 | `*_MOVEMENT unavailable: … No such file` |
+
+  rc 0 = nothing moved, rc 1 = a row the published ledger scores `CLOSED` is open in the measurement, rc 2 = the leg could not judge.
+  `--check` deliberately does not appear in that decision: it only stops the id map being written. Both emitters that disagreed with this
+  (`motion` and `permissions` returned 1 **only** under `--check`, so a batch that forgot the flag got green from the same red rows) were
+  changed to it, and the `hotkeys` rule ("fail whenever a combo is unbound") was replaced too — the ledger already publishes those 17 rows
+  as `OPEN`, so that leg would have been red from the day it was wired and would have taught a batch nothing.
+  **Non-vacuity proved, not assumed**: with one ledger row rewritten `CLOSED` in a scratch copy (`--ledger`), each emitter returned rc 1 and
+  named the victim — `KS_REGRESSION KS-2`, `MO_REGRESSION MO-3`, `PR_REGRESSION PR-10` — then the scratch copies were deleted.
+

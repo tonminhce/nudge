@@ -238,6 +238,112 @@ const SHAPE = `(() => {
       })(),
     };
   });
+  // CC-11/CC-13 additions. Two questions the earlier artifact could not answer:
+  //   (a) CC-11 counted "cell-drag" as a CLASS token, and the reference's affordance rides on the
+  //       "draggable" attribute. An attribute count and the IDL property are different facts - a node can
+  //       carry draggable="false" (present, not draggable) or be made draggable imperatively. Both are named
+  //       per node here so a divergence can be attributed to one of them.
+  //   (b) CC-13: "52 vs 32 reachable tab stops" is not comparable until the nodes are placed in regions and
+  //       divided by the grid shape each page rendered (columns, rows, cells), which differ between surfaces.
+  const REGION_RULES = [
+    ['toast', '[class*="toast"], [class*="snack"]'],
+    ['dialog', '[role="dialog"], [class*="modal"], [class*="overlay"], [class*="drawer-panel"]'],
+    ['menu', '[role="menu"], [role="menuitem"], [role="menuitemradio"], [role="listbox"], [role="option"], [class*="menu-content"], [class*="dropdown"]'],
+    ['search', '[class*="global-search"], [class*="search-result"], [class*="command-menu"]'],
+    ['table-header', 'thead, [role="rowheader"], [class*="header-table"], [class*="table-header"], [class*="header-cell"], th'],
+    ['table-footer', 'tfoot, [class*="index-footer"], [class*="pagination"]'],
+    ['table-body', 'tbody, tr, [class*="table-body"], [class*="record-table"], [class*="table-cell"], [role="row"]'],
+    ['settings-content', '[class*="settings-content"], [class*="settings-page"], [class*="settings-container"], [class*="settings"]'],
+    // The reference's nav entries are "navigation-drawer-item" on an anchor inside a styled div, not a nav
+    // element, so a nav/aside-only rule put 13 identical nodes in document-other on one side and nav-rail on
+    // the other - that reads as a divergence and is only a classifier gap.
+    ['nav-rail', 'nav, aside, [class*="sidebar"], [class*="side-bar"], [class*="nav-drawer"], [class*="menu-drawer"], [class*="navigation-drawer"], [class*="drawer-item"]'],
+    ['page-header', 'header, [class*="page-header"], [class*="index-layout__header"], [class*="header-"]'],
+  ];
+  const regionOf = (node) => {
+    for (const rule of REGION_RULES) {
+      if (node.closest(rule[1])) return rule[0];
+    }
+    return node.closest('main') ? 'main-other' : 'document-other';
+  };
+  const DRAG_PROP_SELECTOR = '[draggable], [cell-drag], [class*="cell-drag"], [aria-roledescription], [data-dnd-sortable-handle]';
+  const dragPropNodes = [...document.querySelectorAll(DRAG_PROP_SELECTOR)];
+  const dragProps = dragPropNodes.slice(0, 70).map((node) => {
+    const style = getComputedStyle(node);
+    return {
+      tag: node.tagName.toLowerCase(),
+      cls: cls(node).slice(0, 140),
+      region: regionOf(node),
+      draggableProp: String(node.draggable),
+      draggableAttr: node.getAttribute('draggable'),
+      hasDraggableAttr: node.hasAttribute('draggable'),
+      cellDragAttr: node.getAttribute('cell-drag'),
+      hasCellDragAttr: node.hasAttribute('cell-drag'),
+      role: node.getAttribute('role'),
+      roledescription: node.getAttribute('aria-roledescription'),
+      tabindex: node.getAttribute('tabindex'),
+      reachable: unreach(node) ? 0 : 1,
+      cursor: style.cursor,
+      userSelect: style.userSelect,
+      attrNames: [...node.attributes].map((attr) => attr.name).sort().join(','),
+    };
+  });
+  const dragPropsTally = {
+    propTrue: dragPropNodes.filter((node) => node.draggable === true).length,
+    attrTrue: dragPropNodes.filter((node) => node.getAttribute('draggable') === 'true').length,
+    attrPresent: dragPropNodes.filter((node) => node.hasAttribute('draggable')).length,
+    propTrueNoAttr: dragPropNodes.filter((node) => node.draggable === true && !node.hasAttribute('draggable')).length,
+    cellDragAttrNodes: document.querySelectorAll('[cell-drag]').length,
+    cellDragClassNodes: document.querySelectorAll('[class~="cell-drag"]').length,
+    roleButtons: document.querySelectorAll('[role="button"]').length,
+    roleButtonsDraggable: [...document.querySelectorAll('[role="button"]')].filter((node) => node.draggable === true).length,
+    roleButtonsTabbable: [...document.querySelectorAll('[role="button"]')].filter((node) => !unreach(node) && node.tabIndex >= 0).length,
+    dndHandles: document.querySelectorAll('[data-dnd-sortable-handle]').length,
+    dndHandlesDraggable: [...document.querySelectorAll('[data-dnd-sortable-handle]')].filter((node) => node.draggable === true).length,
+  };
+  const shape = {
+    headerCells: document.querySelectorAll('[class*="header-cell"], th, [role="columnheader"]').length,
+    rows: document.querySelectorAll('[class*="table-row"], [role="row"], tr').length,
+    cells: document.querySelectorAll('[class*="table-cell"], td').length,
+    // The reference's row element carries a hashed class, so shape.rows is a port-only reading. These two
+    // anchors are the row count on each side: one name chip per record row on the reference, one row-reorder
+    // grip per row on the port.
+    nameAnchors: document.querySelectorAll('a[class*="_chip"], a[class*="name-"], [data-testid*="name-cell"] a').length,
+    rowGrips: document.querySelectorAll('[class*="row-grip"]').length,
+    columnTitles: [...document.querySelectorAll('[class*="column-title"], [class*="header-cell"], th, [role="columnheader"]')]
+      .map((node) => (node.textContent ?? '').trim().slice(0, 24))
+      .filter(Boolean)
+      .slice(0, 24),
+  };
+  const regionFocus = {};
+  const regionFocusReachable = {};
+  const regionTabindex = {};
+  const regionTabindexReachable = {};
+  const regionDrag = {};
+  const bump = (bag, key) => { bag[key] = (bag[key] ?? 0) + 1; };
+  for (const node of focusables) {
+    const region = regionOf(node);
+    bump(regionFocus, region);
+    if (!unreach(node)) bump(regionFocusReachable, region);
+  }
+  for (const node of allTabindex) {
+    const region = regionOf(node);
+    bump(regionTabindex, region);
+    if (!unreach(node)) bump(regionTabindexReachable, region);
+  }
+  for (const node of dragPropNodes) bump(regionDrag, regionOf(node));
+  // A region table alone cannot be audited: "document-other 13" says nothing about whether those 13 nodes
+  // are the other side's nav-rail 13. Seven named nodes per region travel with the counts.
+  const regionSample = {};
+  for (const node of focusables) {
+    const region = regionOf(node);
+    const bag = regionSample[region] ?? (regionSample[region] = []);
+    if (bag.length < 7) {
+      bag.push(node.tagName.toLowerCase() + '|' + cls(node).slice(0, 44) + '|'
+        + (node.getAttribute('role') ?? '') + '|ti=' + (node.getAttribute('tabindex') ?? '')
+        + (unreach(node) ? '|blocked' : '|reach'));
+    }
+  }
   const rootStyle = getComputedStyle(document.documentElement);
   const cssTokens = {
     lastLayerZ: rootStyle.getPropertyValue('--t-last-layer-z-index').trim() || null,
@@ -269,6 +375,8 @@ const SHAPE = `(() => {
       negativeTabindexReachable: negReachable,
       menuNodes: menuNodes.length,
       menuNodesReachable: menuReachable.length,
+      menuInert: document.querySelectorAll('[role="menu"][inert]').length,
+      dialogInert: document.querySelectorAll('[role="dialog"][inert]').length,
     },
     dragTokens: byToken,
     tabindexTally: tokenTally,
@@ -287,6 +395,15 @@ const SHAPE = `(() => {
     selectorClasses,
     gaterDump,
     toastDump,
+    dragPropsTally,
+    shape,
+    regionFocus,
+    regionFocusReachable,
+    regionTabindex,
+    regionTabindexReachable,
+    regionDrag,
+    regionSample,
+    dragProps,
     firstDrag: drag.slice(0, 6),
     dragSample: drag.slice(0, 40),
     focusSample: focusables.slice(0, 40).map((node) => node.tagName.toLowerCase() + '|' + cls(node).slice(0, 60) + '|' + (node.getAttribute('tabindex') ?? '')),
@@ -344,11 +461,14 @@ if (args.token) {
 const surfaces = {};
 for (const route of ROUTES) {
   await session.goto(`${origin}${route}`);
-  const ready = await wait(
-    'Boolean(document.querySelector(\'[class*="table-cell"], .settings-content, [class*="settings"]\'))',
-    25000,
-  ).catch(() => false);
-  await session.settle(1800);
+  // The old predicate matched "[class*=settings]" on every route, so a record index counted as ready while
+  // its body was still empty - which is how a 39-cell port grid was captured as a 0-cell one. A record
+  // route now waits for the grid itself, or for the empty state, and gets a longer settle.
+  const readyExpr = route.startsWith('/objects')
+    ? 'Boolean(document.querySelector(\'[class*="table-cell"]\') || document.querySelector(\'[class*="empty-state"], [class*="no-records"], [class*="index-empty"]\'))'
+    : 'Boolean(document.querySelector(\'[class*="table-cell"], .settings-content, [class*="settings"]\'))';
+  const ready = await wait(readyExpr, 30000).catch(() => false);
+  await session.settle(route.startsWith('/objects') ? 3200 : 1800);
   surfaces[route.replace(/^\//, '').replace(/\//g, '-')] = {
     ready,
     ...JSON.parse(await session.evaluate(SHAPE)),
@@ -366,6 +486,14 @@ for (const route of ROUTES) {
   console.log(`  gaterDump=${JSON.stringify(seen.gaterDump)}`);
   console.log(`  toastDump=${JSON.stringify(seen.toastDump)}`);
   console.log(`  cssTokens=${JSON.stringify(seen.cssTokens)}`);
+  console.log(`  dragPropsTally=${JSON.stringify(seen.dragPropsTally)}`);
+  console.log(`  shape=${JSON.stringify(seen.shape)}`);
+  console.log(`  regionFocus=${JSON.stringify(seen.regionFocus)}`);
+  console.log(`  regionFocusReachable=${JSON.stringify(seen.regionFocusReachable)}`);
+  console.log(`  regionTabindexReachable=${JSON.stringify(seen.regionTabindexReachable)}`);
+  console.log(`  regionDrag=${JSON.stringify(seen.regionDrag)}`);
+  console.log(`  regionSample=${JSON.stringify(seen.regionSample)}`);
+  console.log(`  menuInert=${seen.counts.menuInert} dialogInert=${seen.counts.dialogInert}`);
 }
 
 writeFileSync(

@@ -1,0 +1,155 @@
+{
+  "reference": "rust/parity/coverage-census-2026-12-05/field-order/ref-field-order.json",
+  "port": "rust/parity/coverage-census-2026-12-05/field-order/port-field-order.json",
+  "capturedAt": {
+    "ref": "2026-12-06T03:39:17Z",
+    "port": "2026-12-06T03:39:17Z"
+  },
+  "pairs_divergent": 294,
+  "rows": [
+    {
+      "id": "FO-1",
+      "key": "tier",
+      "state": "OPEN",
+      "note": "the port's /metadata field lists are authored alphabetically while the reference keeps declaration order - 294 type/plane pairs measured, and the emission path carries 0 runtime sort(s)",
+      "reference": "474 shared names walked, [id, firstName, lastName, email, isEmailVerified, disabled, ...]",
+      "port": "474 of 480 names resolve on the port, [availableWorkspaces, canAccessFullAdminPanel, canImpersonate, createdAt, currentUserWorkspace, currentWorkspace, ...]",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13494 `type_fields_answer` emits `fields.to_vec()` (registry array order), 4 `.sort` sites elsewhere in the file"
+    },
+    {
+      "id": "FO-2",
+      "key": "plane:OBJECT|fields",
+      "state": "OPEN",
+      "note": "every OBJECT `fields` list that both planes resolve",
+      "reference": "249 OBJECT types resolvable on both sides",
+      "port": "190 of 249 return a different order",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13485 `type_fields_answer` / :13542 `input_fields_answer`"
+    },
+    {
+      "id": "FO-3",
+      "key": "plane:INPUT_OBJECT|inputFields",
+      "state": "OPEN",
+      "note": "every INPUT_OBJECT `inputFields` list that both planes resolve",
+      "reference": "225 INPUT_OBJECT types resolvable on both sides",
+      "port": "106 of 225 return a different order",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13485 `type_fields_answer` / :13542 `input_fields_answer`"
+    },
+    {
+      "id": "FO-4",
+      "key": "type:Mutation|fields",
+      "state": "OPEN",
+      "note": "`Mutation.fields` order - first differing index 0 of 309",
+      "reference": "[addQueryToEventStream, removeQueryFromEventStream, createPageLayoutWidget, updatePageLayoutWidget, destroyPageLayoutWidget, createPageLayoutTab, ...]",
+      "port": "[activateSkill, activateWorkspace, addAgentChatMessageReaction, addQueryToEventStream, approveApplicationIframeMediaPermissions, archiveInboxThread, ...]",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13494 (object emission) / :13542 (input emission)"
+    },
+    {
+      "id": "FO-5",
+      "key": "type:Query|fields",
+      "state": "OPEN",
+      "note": "`Query.fields` order - first differing index 0 of 163",
+      "reference": "[applicationSdkClientChecksums, isApplicationStopped, getPageLayoutWidgets, getPageLayoutWidget, getPageLayoutTabs, getPageLayoutTab, ...]",
+      "port": "[accessGroupPropagationProgress, agentChatChannelRoles, agentChatChannelSummaries, agentChatChannelThreadIds, agentChatChannels, agentChatOpenThreadsSummary, ...]",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13494 (object emission) / :13542 (input emission)"
+    },
+    {
+      "id": "FO-6",
+      "key": "type:Workspace|fields",
+      "state": "OPEN",
+      "note": "`Workspace.fields` order - first differing index 0 of 63",
+      "reference": "[id, displayName, logo, logoFileId, inviteHash, deletedAt, ...]",
+      "port": "[activationStatus, aiAdditionalInstructions, aiAgentModelTier, aiChatAssistantProfile, aiChatDirectMessageAssistantMode, aiChatInboxAssistantMode, ...]",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13494 (object emission) / :13542 (input emission)"
+    },
+    {
+      "id": "FO-7",
+      "key": "type:View|fields",
+      "state": "OPEN",
+      "note": "`View.fields` order - first differing index 0 of 37",
+      "reference": "[id, universalIdentifier, applicationId, isSystemSideEffect, name, objectMetadataId, ...]",
+      "port": "[anyFieldFilterValue, applicationId, calendarEndFieldMetadataId, calendarFieldMetadataId, calendarLayout, createdAt, ...]",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13494 (object emission) / :13542 (input emission)"
+    },
+    {
+      "id": "FO-8",
+      "key": "type:Application|fields",
+      "state": "OPEN",
+      "note": "`Application.fields` order - first differing index 0 of 35",
+      "reference": "[id, name, description, logoFileId, version, universalIdentifier, ...]",
+      "port": "[agents, applicationRegistration, applicationRegistrationId, applicationVariables, autoUpgrade, availablePackages, ...]",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13494 (object emission) / :13542 (input emission)"
+    },
+    {
+      "id": "FO-9",
+      "key": "type:UpdateWorkspaceInput|inputFields",
+      "state": "OPEN",
+      "note": "`UpdateWorkspaceInput.inputFields` order - first differing index 0 of 33",
+      "reference": "[subdomain, customDomain, displayName, logo, inviteHash, isPublicInviteLinkEnabled, ...]",
+      "port": "[aiAdditionalInstructions, aiAgentModelTier, aiChatAssistantProfile, aiChatDirectMessageAssistantMode, aiChatInboxAssistantMode, aiChatModelTier, ...]",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13494 (object emission) / :13542 (input emission)"
+    },
+    {
+      "id": "FO-10",
+      "key": "residue",
+      "state": "OPEN",
+      "note": "the remaining 288 divergent pairs, not individually pinned",
+      "reference": "474 shared names walked",
+      "port": "294 divergent pairs in total",
+      "anchor": "field-order/ref-field-order.json + port-field-order.json"
+    },
+    {
+      "id": "FO-11",
+      "key": "non-alphabetical:UserWorkspace|fields",
+      "state": "OPEN",
+      "note": "`UserWorkspace.fields` is the one divergent list on the port that is not even alphabetical, so fixing the authored order alone does not close it - a second mechanism",
+      "reference": "[id, user, userId, locale, inboxNotificationLevel, isInboxNotificationPreviewEnabled, ...]",
+      "port": "[createdAt, deletedAt, id, inboxNotificationLevel, isInboxNotificationPreviewEnabled, isImpersonating, ...]",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13485 `TYPE_REGISTRY` entry for `UserWorkspace`"
+    },
+    {
+      "id": "FO-12",
+      "key": "set-diff:CreateViewInput|inputFields",
+      "state": "OPEN",
+      "note": "`CreateViewInput.inputFields` differs by MEMBERS, not order (port +3 / -0)",
+      "reference": "ref_only=(none) (21 fields)",
+      "port": "port_only=isPrivate isSystemSideEffect universalIdentifier (24 fields)",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13542 `INPUT_TYPES` entry for `CreateViewInput`"
+    },
+    {
+      "id": "FO-13",
+      "key": "set-diff:UpdateViewInput|inputFields",
+      "state": "OPEN",
+      "note": "`UpdateViewInput.inputFields` differs by MEMBERS, not order (port +1 / -0)",
+      "reference": "ref_only=(none) (20 fields)",
+      "port": "port_only=isPrivate (21 fields)",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13542 `INPUT_TYPES` entry for `UpdateViewInput`"
+    },
+    {
+      "id": "FO-14",
+      "key": "aggregate-path",
+      "state": "OPEN",
+      "note": "the aggregate `__schema{types{fields}}` walk resolves nothing on the port, so this tier is only measurable as one `__type(name:)` round-trip per type",
+      "reference": "378/730 types list fields, 225 list inputFields",
+      "port": "0/620 types list fields, 0 list inputFields",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13380 `introspection_schema_answer`"
+    },
+    {
+      "id": "FO-15",
+      "key": "capture-window",
+      "state": "CLOSED",
+      "note": "instrument property: the two halves are contemporaneous, so a row here is a two-sided reading and not a port answer compared against last week's reference",
+      "reference": "capturedAt 2026-12-06T03:39:17Z",
+      "port": "capturedAt 2026-12-06T03:39:17Z",
+      "anchor": "field-order/README.md capture recipe"
+    },
+    {
+      "id": "FO-16",
+      "key": "deprecated-symmetry",
+      "state": "CLOSED",
+      "note": "instrument property: `includeDeprecated` moves the same number of root fields on both planes, so the order comparison is not filtered on one side only",
+      "reference": "Mutation 299->309, Query 162->163, Subscription 5->5",
+      "port": "Mutation 299->309, Query 162->163, Subscription 5->5",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13513 `include_deprecated(selection)`"
+    }
+  ]
+}

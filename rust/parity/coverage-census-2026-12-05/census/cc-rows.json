@@ -1,0 +1,211 @@
+{
+  "ledger": "rust/parity/coverage-census-2026-12-05/ledger-rows.md",
+  "rows": [
+    {
+      "id": "CC-1",
+      "state_ledger": "OPEN",
+      "state_measured": "OPEN"
+    },
+    {
+      "id": "CC-2",
+      "state_ledger": "OPEN-ORDER",
+      "state_measured": "OPEN-ORDER"
+    },
+    {
+      "id": "CC-3",
+      "state_ledger": "OPEN",
+      "state_measured": "OPEN"
+    },
+    {
+      "id": "CC-4",
+      "state_ledger": "CLOSED",
+      "state_measured": "CLOSED"
+    },
+    {
+      "id": "CC-5",
+      "state_ledger": "CLOSED",
+      "state_measured": "CLOSED"
+    },
+    {
+      "id": "CC-6",
+      "state_ledger": "CEILING",
+      "state_measured": "CEILING"
+    },
+    {
+      "id": "CC-7",
+      "state_ledger": "CLOSED",
+      "state_measured": "CLOSED"
+    },
+    {
+      "id": "CC-8",
+      "state_ledger": "CLOSED",
+      "state_measured": "CLOSED"
+    },
+    {
+      "id": "CC-9",
+      "state_ledger": "CLOSED",
+      "state_measured": "CLOSED"
+    },
+    {
+      "id": "CC-11",
+      "state_ledger": "OPEN",
+      "state_measured": "OPEN"
+    },
+    {
+      "id": "CC-12",
+      "state_ledger": "CLOSED",
+      "state_measured": "CLOSED"
+    },
+    {
+      "id": "CC-13",
+      "state_ledger": "OPEN-DOM",
+      "state_measured": "OPEN-DOM"
+    },
+    {
+      "id": "CC-14",
+      "state_ledger": "CLOSED",
+      "state_measured": "CLOSED"
+    },
+    {
+      "id": "CC-15",
+      "state_ledger": "CLOSED",
+      "state_measured": "CLOSED"
+    },
+    {
+      "id": "CC-10",
+      "state_ledger": "CLOSED",
+      "state_measured": "CLOSED"
+    },
+    {
+      "id": "CC-16",
+      "state_ledger": "OPEN",
+      "state_measured": "OPEN"
+    },
+    {
+      "id": "CC-17",
+      "state_ledger": "OPEN-EVIDENCE",
+      "state_measured": "OPEN-EVIDENCE"
+    },
+    {
+      "id": "CC-18a",
+      "state_ledger": "CEILING",
+      "state_measured": "CEILING"
+    },
+    {
+      "id": "CC-19",
+      "state_ledger": "OPEN-ORDER",
+      "state_measured": "OPEN-ORDER"
+    },
+    {
+      "id": "CC-20",
+      "state_ledger": "OPEN-ORDER",
+      "state_measured": "OPEN-ORDER"
+    },
+    {
+      "id": "CC-21",
+      "state_ledger": "CLOSED",
+      "state_measured": "CLOSED"
+    },
+    {
+      "id": "CC-22",
+      "state_ledger": "OPEN-ORDER",
+      "state_measured": "OPEN-ORDER"
+    },
+    {
+      "id": "CC-23",
+      "state_ledger": "OPEN-EVIDENCE",
+      "state_measured": "OPEN-EVIDENCE"
+    },
+    {
+      "id": "CC-18",
+      "state_ledger": "CEILING",
+      "state_measured": "CEILING"
+    },
+    {
+      "id": "CC-24",
+      "state_ledger": "CEILING",
+      "state_measured": "CEILING"
+    },
+    {
+      "id": "CC-25",
+      "state_ledger": "CEILING",
+      "state_measured": "CEILING"
+    },
+    {
+      "id": "CC-26",
+      "state_ledger": "CLOSED",
+      "state_measured": "CLOSED"
+    },
+    {
+      "id": "CC-27",
+      "state_ledger": "OPEN-EVIDENCE",
+      "state_measured": "OPEN-EVIDENCE"
+    },
+    {
+      "id": "CC-28",
+      "state_ledger": "OPEN",
+      "state_measured": "OPEN"
+    },
+    {
+      "id": "CC-29",
+      "state_ledger": "CLOSED",
+      "state_measured": "CLOSED"
+    },
+    {
+      "id": "CC-31",
+      "state_ledger": "OPEN",
+      "state_measured": "OPEN"
+    },
+    {
+      "id": "CC-32",
+      "state_ledger": "CLOSED",
+      "state_measured": "CLOSED"
+    },
+    {
+      "id": "CC-33",
+      "state_ledger": "CLOSED",
+      "state_measured": "CLOSED"
+    },
+    {
+      "id": "CC-34",
+      "state_ledger": "CEILING",
+      "state_measured": "CEILING"
+    },
+    {
+      "id": "CC-30",
+      "state_ledger": "OPEN",
+      "state_measured": "OPEN"
+    }
+  ],
+  "dead_proofs": [],
+  "rows_with_dead_evidence": {},
+  "ids_cited": [
+    "FO-4",
+    "FO-9",
+    "FU-1",
+    "FU-10",
+    "FU-11",
+    "FU-14",
+    "FU-15",
+    "FU-16",
+    "FU-17",
+    "FU-2",
+    "FU-21",
+    "FU-23",
+    "FU-25",
+    "FU-3",
+    "FU-3b",
+    "FU-4",
+    "FU-5",
+    "FU-6",
+    "FU-7",
+    "FU-9"
+  ],
+  "ids_unresolved": [
+    "FU-7",
+    "FU-9"
+  ],
+  "narrative_rows": 7,
+  "anchors_checked": 80,
+  "capturedAt": "2026-12-06T06:16:10Z"
+}

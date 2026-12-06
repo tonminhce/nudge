@@ -1,0 +1,23 @@
+{
+ "cmd-menu|both-captures-collapsed": 11,
+ "cmd-menu|listbox-vocabulary": 10,
+ "cmd-menu|reference-half-conflict": 12,
+ "create-record|halves-are-different-questions": 13,
+ "drag|draggable-attribute": 2,
+ "drag|handle-count": 3,
+ "focus|computed-style-precision": 6,
+ "focus|probe-set-keys": 5,
+ "focus|tabstop-counts": 4,
+ "pairs|shared-key-coverage": 1,
+ "routes|inbox-capture-ended-on-chat": 20,
+ "routes|port-fallback-collapse": 18,
+ "routes|reference-heading-is-a-constant": 17,
+ "routes|settings-node-band": 19,
+ "routes|three-capture-formats": 21,
+ "routes|two-sided-coverage": 16,
+ "side-panel|empty-reference-body": 14,
+ "side-panel|port-only-subject-census": 15,
+ "toast|identity-cells": 7,
+ "toast|port-half-key-gaps": 9,
+ "toast|stacking": 8
+}

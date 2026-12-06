@@ -1621,3 +1621,92 @@ Two mis-reads in my own first pass, recorded because they cost a cycle each:
   :1663). The python aborted, nothing was written, and the `FLIP_RC=0` it printed was a run of the
   unflipped tree — a clean-tree control, not a no-bite verdict. The corrected driver checks
   `git diff --name-only` before reading any rc.
+
+## t) The recovery-guard leg: what actually fixed it, and the collision I found after
+
+The coordinator's red was `FORBIDDEN` / `FORBIDDEN_EXCEPTION` where the reference answers
+`BAD_USER_INPUT` / `STEP_UP_AUTHENTICATION_REQUIRED`. No commit of mine reorders anything: the port's
+order matches the reference. `eacf0afb` fixed it as a **fixture arm**, and the coordinator's diagnosis
+of the path is right about which check answered, wrong about it being a product defect:
+
+| what | where |
+| --- | --- |
+| the permission gate that refused first | `auth/two_factor.rs:1337` `assert_actor_has_security_flag`, reading `roleTarget -> role.canUpdateAllSettings` at `:1348` |
+| the step-up guard that was never reached | `auth/two_factor.rs:811` `assert_fresh_step_up`, raising the class at `:823` (missing OTP) and `:833` (no verified method) |
+| the class-to-frame mapping | `metadata/api.rs:114` — `INVALID_INPUT \| INVALID_OTP \| STEP_UP_AUTHENTICATION_REQUIRED => user_input`, subCode kept |
+| the arming the leg now does | `metadata/api/handlers.rs:9792-9812` — insert an `ADMIN` role with `canUpdateAllSettings = true` and target it at the caller |
+| the pins | `metadata/api/handlers.rs:9775` and `:9832` (both assert the `STEP_UP_AUTHENTICATION_REQUIRED` subCode); `:9752` is the sibling `INVALID_OTP` leg armed by `initiate_provisioning` |
+
+The sign-in fixture workspace had no role rows, so the carrier refused before the guard. A non-admin
+caller still gets `FORBIDDEN` from the port, and that is what the reference does for a non-admin caller
+too — the reference frame was captured through an admin.
+
+After that, re-reading my own arming block for the fold turned up a hazard the parity database cannot
+show. `core."role"` carries `IDX_ROLE_LABEL_WORKSPACE_ID_UNIQUE UNIQUE (label, "workspaceId")`
+(`migrations/core/20260101000100_core_baseline.sql:2332`) and `core."roleTarget"` carries
+`IDX_ROLE_TARGET_UNIQUE_ASSIGNED_USER_WORKSPACE ON ("workspaceId","userWorkspaceId") WHERE
+("isSystemSideEffect" = false)` (:3418, with `isSystemSideEffect boolean DEFAULT false` at :1626).
+My inserts were bare, so they pass only on a workspace that has no `ADMIN` role and no assigned target
+yet — which is exactly the parity fixture, and the opposite of `nudge_workspace_test`, where a
+workspace created through the app path already has both. On the harness database the leg would have
+failed with `23505`, the same class `03fb8957` removed from `activate_workspace`. Both inserts are now
+idempotent:
+
+    ON CONFLICT (label, "workspaceId") DO UPDATE SET "canUpdateAllSettings" = true RETURNING id
+    ON CONFLICT ("workspaceId", "userWorkspaceId") WHERE "isSystemSideEffect" = false
+        DO UPDATE SET "roleId" = EXCLUDED."roleId"
+
+`assert_actor_has_security_flag` asks `SELECT EXISTS(...)` and does not filter on
+`isSystemSideEffect`, so repointing the one assigned target at the settings-capable role grants the
+flag either way and keeps the row shape the reference has (the census showed 0 of 76 reference targets
+flagged as a system side effect). Compile proof while a canonical leg was live: `-j 1`, own target
+dir, `--no-run` so no db test executed — `COMPILE_ERRORS=0`, `Finished test profile in 17.51s`. The
+leg itself is not re-measured until the window opens.
+
+## u) The 44 edges are all in, and the two "missing" ones are a parse artifact
+
+Re-derived on the coordinator's own folded tree `f3491290`, not on my working copy. Three ways of
+reading the same file:
+
+| parser | entries seen | `upsertRowLevelPermissionRules` | `accessGroupPropagationProgress` |
+| --- | --- | --- | --- |
+| same-line regex (what `root-type-edges-verified-2026-12-06.json` reports as `table_entries: 406`) | 406 | absent | absent |
+| regex tolerant of a newline and a trailing comma | 469 | `UpsertRowLevelPermissionRulesResult!` | `AccessGroupPropagationProgress!` |
+| the tracked instrument (`const_block` + `tuples_at_depth`, `tools/api-surface-diff.py:635`) | 469 | present | present |
+
+The 63-entry difference is formatting: those tuples are written across four lines with a trailing
+comma after the type, which a per-line match cannot see. The two contested edges sit at
+`selection.rs:4926-4929` and `selection.rs:5513-5516` in that tree, verbatim:
+
+    (
+        "upsertRowLevelPermissionRules",
+        "UpsertRowLevelPermissionRulesResult!",
+    ),
+
+so no lines need adding and the DTO columns will not move from a fix that is already there. On the
+same instrument parser: `origin/main 316c2363` = 423, my tip = 469, the fold = 469 (+46 roots, all 44
+queue rows covered, 0 base-name mismatches, `type_name_not_found_in_port` is empty and correctly so —
+`AccessGroupPropagationProgress`, `FieldConnection`, `ValidationRule` are all edge targets in the
+table). The `364` and `406` figures in the queue and the verification artifact are the same
+same-line parse run at two different moments; neither is what the scorer reads.
+
+One real caveat the parse cannot dissolve: two of the added edges point at `JSON`
+(`getAvailablePackages`, `getToolInputSchema`, the literal at `selection.rs:72`). `JSON` is a scalar,
+so those two roots contribute type units but no field units, and the missing-field figure cannot
+close to zero by edges alone.
+
+## v) What each new differ leg scores
+
+`+275/−16` against the merge base (`git diff --numstat $(git merge-base origin/main HEAD)..HEAD --
+rust/tools`); the `+259/−16` figure is the same region measured against the folded tree.
+
+| addition | what it reads | what a row means |
+| --- | --- | --- |
+| `ERROR_ENVELOPE_FIELDS` (:5355) + `envelope_field_diffs` (:5360) | the ten measured keys of one refused call's frame: `http`, `code`, `subCode`, `extensionKeys`, `userFriendlyMessage`, `userFriendlyMessageKind`, `httpExtension`, `hasData`, `contentType`, `hasLocations` | a row `error-<field>` in the `<plane>/error` group, identity `<case>/<field>`, reference value vs port value — one row per field that differs, so a red names the key, not the request |
+| `SUB_CODE_RULE` (:5626) + `sub_code_rule_record` (:5629) | `(code, subCode is not None)` for both sides of every leg that scored an envelope, including the agreeing ones | not a row: an aggregate written to the JSON artifact as `subCodeRule` (:5037) — `legsCompared`, `legsAgreeing`, `byReferenceCode`. It answers "when the reference stamps a subCode, does the port stamp one for the same code", which a row list of differences cannot show |
+| `REFUSED_BEFORE_PERSISTENCE` (:5550) + `refusal_proof_missing` (:5561) | a named ref-anchored capture per excused write root, checked for the needles that prove the refusal and the non-write (`signUpInWorkspace` → `"code": "FORBIDDEN"`, `"subCode": "SIGNUP_DISABLED"`, `"changed": false`) | not a row: a pre-flight `SystemExit` (:5685) so an excused root cannot survive the removal of the capture that excuses it. `mutation_could_persist` (:5583) consults the same table |
+| `assert_excused_roots_are_exercised` (:5692) | the full battery case list | not a row: a `SystemExit` when a root is on the exemption table but no case exercises it, so an exemption cannot silently widen the write guard |
+| selftests (:3101-3106, :3239-3305) | synthetic pairs, no live traffic | both directions of the envelope comparison must report exactly `["subCode","extensionKeys"]`, an object-vs-string friendly message must report a kind delta, an object-vs-object control must not, and a cross-code pair must agree on the rule table |
+
+No row kind was added or dropped, `CORE_ROOT_FIELDS` is still 3 and `UNION_REGISTRY` is still 0, so
+the published percentages remain comparable run to run.

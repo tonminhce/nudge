@@ -1,0 +1,1040 @@
+{
+  "sources": [
+    "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt",
+    "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-dto-port.txt",
+    "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-dto.txt",
+    "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-leaf-selection.txt",
+    "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt",
+    "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-raw.txt",
+    "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-typerefs-port.txt",
+    "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-typerefs.txt"
+  ],
+  "rows": [
+    {
+      "key": "legs-record-permissions-contract.txt|at-limit-100|metadata",
+      "state": "OPEN",
+      "note": "leg=at-limit-100: no port plane reproduces the reference - ref {'status': '200', 'rows': 100, 'codes': [], 'errors': 0, 'words': None, 'pkeys': ['canDelete', 'canRead', 'canSoftDelete', 'canUpdate']} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None}",
+      "reference": "{'status': '200', 'rows': 100, 'codes': [], 'errors': 0, 'words': None, 'pkeys': ['canDelete', 'canRead', 'canSoftDelete', 'canUpdate']}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:14",
+      "id": "PR-2"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|at-limit-100|core",
+      "state": "OPEN",
+      "note": "leg=at-limit-100: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None} vs core {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None}",
+      "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:21",
+      "id": "PR-3"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|duplicate-target|metadata",
+      "state": "OPEN",
+      "note": "leg=duplicate-target: no port plane reproduces the reference - ref {'status': '200', 'rows': 1, 'codes': [], 'errors': 0, 'words': None, 'pkeys': ['canDelete', 'canRead', 'canSoftDelete', 'canUpdate']} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None}",
+      "reference": "{'status': '200', 'rows': 1, 'codes': [], 'errors': 0, 'words': None, 'pkeys': ['canDelete', 'canRead', 'canSoftDelete', 'canUpdate']}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:9",
+      "id": "PR-4"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|duplicate-target|core",
+      "state": "OPEN",
+      "note": "leg=duplicate-target: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None} vs core {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None}",
+      "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:16",
+      "id": "PR-5"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|empty-entry|metadata",
+      "state": "CLOSED",
+      "note": "leg=empty-entry: the port's METADATA plane reproduces the reference frame (400, rows=None, codes=['BAD_USER_INPUT'], same quoted wording)",
+      "reference": "{'status': '400', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 2, 'words': None, 'pkeys': None}",
+      "port": "{'status': '400', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 2, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:12",
+      "id": "PR-6"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|empty-entry|core",
+      "state": "OPEN-PLANE",
+      "note": "leg=empty-entry: the port's CORE plane answers {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None} where the reference answers {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None} - the other plane agrees, so this is the stub-root plane split, not a behaviour gap",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None}",
+      "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:19",
+      "id": "PR-7"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|interleaved-objects|metadata",
+      "state": "OPEN",
+      "note": "leg=interleaved-objects: no port plane reproduces the reference - ref {'status': '200', 'rows': 3, 'codes': [], 'errors': 0, 'words': None, 'pkeys': ['canDelete', 'canRead', 'canSoftDelete', 'canUpdate']} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None}",
+      "reference": "{'status': '200', 'rows': 3, 'codes': [], 'errors': 0, 'words': None, 'pkeys': ['canDelete', 'canRead', 'canSoftDelete', 'canUpdate']}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:11",
+      "id": "PR-8"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|interleaved-objects|core",
+      "state": "OPEN",
+      "note": "leg=interleaved-objects: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None} vs core {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None}",
+      "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:18",
+      "id": "PR-9"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|non-uuid-string|metadata",
+      "state": "OPEN",
+      "note": "leg=non-uuid-string: no port plane reproduces the reference - ref {'status': '400', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None}",
+      "reference": "{'status': '400', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:15",
+      "id": "PR-10"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|non-uuid-string|core",
+      "state": "OPEN",
+      "note": "leg=non-uuid-string: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None} vs core {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None}",
+      "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:22",
+      "id": "PR-11"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|over-limit-101|metadata",
+      "state": "OPEN",
+      "note": "leg=over-limit-101: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1, 'words': None, 'pkeys': None} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None}",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:13",
+      "id": "PR-12"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|over-limit-101|core",
+      "state": "OPEN",
+      "note": "leg=over-limit-101: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None} vs core {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None}",
+      "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:20",
+      "id": "PR-13"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|same-object-two-records|metadata",
+      "state": "OPEN",
+      "note": "leg=same-object-two-records: no port plane reproduces the reference - ref {'status': '200', 'rows': 2, 'codes': [], 'errors': 0, 'words': None, 'pkeys': ['canDelete', 'canRead', 'canSoftDelete', 'canUpdate']} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None}",
+      "reference": "{'status': '200', 'rows': 2, 'codes': [], 'errors': 0, 'words': None, 'pkeys': ['canDelete', 'canRead', 'canSoftDelete', 'canUpdate']}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:10",
+      "id": "PR-14"
+    },
+    {
+      "key": "legs-record-permissions-contract.txt|same-object-two-records|core",
+      "state": "OPEN",
+      "note": "leg=same-object-two-records: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None} vs core {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None}",
+      "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-contract.txt:17",
+      "id": "PR-15"
+    },
+    {
+      "key": "legs-record-permissions-leaf-selection.txt|dto-all-flags",
+      "state": "CLOSED",
+      "note": "leg=dto-all-flags: the port's METADATA plane reproduces the reference frame (200, rows=None, codes=none, same quoted wording)",
+      "reference": "{'status': '200', 'rows': None, 'codes': [], 'errors': 0, 'words': [], 'pkeys': None}",
+      "port": "{'status': '200', 'rows': None, 'codes': [], 'errors': 0, 'words': [], 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-leaf-selection.txt:10",
+      "id": "PR-16"
+    },
+    {
+      "key": "legs-record-permissions-leaf-selection.txt|dto-leaf-with-selection",
+      "state": "CLOSED",
+      "note": "leg=dto-leaf-with-selection: the port's METADATA plane reproduces the reference frame (200, rows=None, codes=none, same quoted wording)",
+      "reference": "{'status': '200', 'rows': None, 'codes': [], 'errors': 1, 'words': ['Boolean!', 'canRead'], 'pkeys': None}",
+      "port": "{'status': '200', 'rows': None, 'codes': [], 'errors': 1, 'words': ['Boolean!', 'canRead'], 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-leaf-selection.txt:8",
+      "id": "PR-17"
+    },
+    {
+      "key": "legs-record-permissions-leaf-selection.txt|dto-typo-suggest",
+      "state": "CLOSED",
+      "note": "leg=dto-typo-suggest: the port's METADATA plane reproduces the reference frame (200, rows=None, codes=none, same quoted wording)",
+      "reference": "{'status': '200', 'rows': None, 'codes': [], 'errors': 1, 'words': ['RecordPermissionsDTO', 'canRead', 'canRed'], 'pkeys': None}",
+      "port": "{'status': '200', 'rows': None, 'codes': [], 'errors': 1, 'words': ['RecordPermissionsDTO', 'canRead', 'canRed'], 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-leaf-selection.txt:12",
+      "id": "PR-18"
+    },
+    {
+      "key": "legs-record-permissions-leaf-selection.txt|uuid-leaf-with-selection",
+      "state": "CLOSED",
+      "note": "leg=uuid-leaf-with-selection: the port's METADATA plane reproduces the reference frame (200, rows=None, codes=none, same quoted wording)",
+      "reference": "{'status': '200', 'rows': None, 'codes': [], 'errors': 2, 'words': ['RecordPermissionsDTO!', 'UUID!', 'objectMetadataId', 'permissions', 'permissions { ... }'], 'pkeys': None}",
+      "port": "{'status': '200', 'rows': None, 'codes': [], 'errors': 2, 'words': ['RecordPermissionsDTO!', 'UUID!', 'objectMetadataId', 'permissions', 'permissions { ... }'], 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-leaf-selection.txt:6",
+      "id": "PR-19"
+    },
+    {
+      "key": "legs-record-permissions-nesting.txt|rp-bogus-subfield|metadata",
+      "state": "CLOSED",
+      "note": "leg=rp-bogus-subfield: the port's METADATA plane reproduces the reference frame (200, rows=None, codes=['GRAPHQL_VALIDATION_FAILED'], same quoted wording)",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': ['RecordPermissionsDTO', 'notAFlag'], 'pkeys': None}",
+      "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': ['RecordPermissionsDTO', 'notAFlag'], 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:106",
+      "id": "PR-20"
+    },
+    {
+      "key": "legs-record-permissions-nesting.txt|rp-empty-list-sub|metadata",
+      "state": "CLOSED",
+      "note": "leg=rp-empty-list-sub: the port's METADATA plane reproduces the reference frame (200, rows=0, codes=none, same quoted wording)",
+      "reference": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': [], 'pkeys': None}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': [], 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:105",
+      "id": "PR-21"
+    },
+    {
+      "key": "legs-record-permissions-nesting.txt|rp-leaf-no-subfields|metadata",
+      "state": "CLOSED",
+      "note": "leg=rp-leaf-no-subfields: the port's METADATA plane reproduces the reference frame (200, rows=None, codes=['GRAPHQL_VALIDATION_FAILED'], same quoted wording)",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': ['RecordPermissionsDTO!', 'permissions', 'permissions { ... }'], 'pkeys': None}",
+      "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': ['RecordPermissionsDTO!', 'permissions', 'permissions { ... }'], 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:104",
+      "id": "PR-22"
+    },
+    {
+      "key": "legs-record-permissions-nesting.txt|rp-real-pair-sub|core",
+      "state": "OPEN",
+      "note": "leg=rp-real-pair-sub: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED', 'None,GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': ['Query', 'RecordTargetInput', 'recordPermissions'], 'pkeys': None} vs core {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': ['Query', 'recordPermissions'], 'pkeys': None}",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED', 'None,GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': ['Query', 'RecordTargetInput', 'recordPermissions'], 'pkeys': None}",
+      "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': ['Query', 'recordPermissions'], 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:110",
+      "id": "PR-23"
+    },
+    {
+      "key": "legs-record-permissions-nesting.txt|rp-real-pair-sub|metadata",
+      "state": "OPEN",
+      "note": "leg=rp-real-pair-sub: no port plane reproduces the reference - ref {'status': '200', 'rows': 1, 'codes': [], 'errors': 0, 'words': [], 'pkeys': None} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': [], 'pkeys': None}",
+      "reference": "{'status': '200', 'rows': 1, 'codes': [], 'errors': 0, 'words': [], 'pkeys': None}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': [], 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:108",
+      "id": "PR-24"
+    },
+    {
+      "key": "legs-record-permissions-nesting.txt|rp-unknown-pair-sub|core",
+      "state": "OPEN",
+      "note": "leg=rp-unknown-pair-sub: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED', 'None,GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': ['Query', 'RecordTargetInput', 'recordPermissions'], 'pkeys': None} vs core {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': ['Query', 'recordPermissions'], 'pkeys': None}",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED', 'None,GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': ['Query', 'RecordTargetInput', 'recordPermissions'], 'pkeys': None}",
+      "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': ['Query', 'recordPermissions'], 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:109",
+      "id": "PR-25"
+    },
+    {
+      "key": "legs-record-permissions-nesting.txt|rp-unknown-pair-sub|metadata",
+      "state": "OPEN",
+      "note": "leg=rp-unknown-pair-sub: no port plane reproduces the reference - ref {'status': '200', 'rows': 1, 'codes': [], 'errors': 0, 'words': [], 'pkeys': None} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': [], 'pkeys': None}",
+      "reference": "{'status': '200', 'rows': 1, 'codes': [], 'errors': 0, 'words': [], 'pkeys': None}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': [], 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:107",
+      "id": "PR-26"
+    },
+    {
+      "key": "legs-record-permissions-raw.txt|empty|core",
+      "state": "OPEN-PLANE",
+      "note": "leg=empty: the port's CORE plane answers {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None} where the reference answers {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None} - the other plane agrees, so this is the stub-root plane split, not a behaviour gap",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None}",
+      "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-raw.txt:25",
+      "id": "PR-27"
+    },
+    {
+      "key": "legs-record-permissions-raw.txt|empty|metadata",
+      "state": "CLOSED",
+      "note": "leg=empty: the port's METADATA plane reproduces the reference frame (200, rows=0, codes=none, same quoted wording)",
+      "reference": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-raw.txt:21",
+      "id": "PR-28"
+    },
+    {
+      "key": "legs-record-permissions-raw.txt|null-entry|core",
+      "state": "OPEN-PLANE",
+      "note": "leg=null-entry: the port's CORE plane answers {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None} where the reference answers {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None} - the other plane agrees, so this is the stub-root plane split, not a behaviour gap",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None}",
+      "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-raw.txt:24",
+      "id": "PR-29"
+    },
+    {
+      "key": "legs-record-permissions-raw.txt|null-entry|metadata",
+      "state": "CLOSED",
+      "note": "leg=null-entry: the port's METADATA plane reproduces the reference frame (400, rows=None, codes=['BAD_USER_INPUT'], same quoted wording)",
+      "reference": "{'status': '400', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "port": "{'status': '400', 'rows': None, 'codes': ['BAD_USER_INPUT'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-raw.txt:20",
+      "id": "PR-30"
+    },
+    {
+      "key": "legs-record-permissions-raw.txt|one-unknown|core",
+      "state": "OPEN",
+      "note": "leg=one-unknown: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None} vs core {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None}",
+      "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-raw.txt:22",
+      "id": "PR-31"
+    },
+    {
+      "key": "legs-record-permissions-raw.txt|one-unknown|metadata",
+      "state": "OPEN",
+      "note": "leg=one-unknown: no port plane reproduces the reference - ref {'status': '200', 'rows': 1, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None}",
+      "reference": "{'status': '200', 'rows': 1, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-raw.txt:18",
+      "id": "PR-32"
+    },
+    {
+      "key": "legs-record-permissions-raw.txt|two-unknown|core",
+      "state": "OPEN",
+      "note": "leg=two-unknown: no port plane reproduces the reference - ref {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None} vs core {'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "reference": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 2, 'words': None, 'pkeys': None}",
+      "port": "{'status': '200', 'rows': None, 'codes': ['GRAPHQL_VALIDATION_FAILED'], 'errors': 1, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-raw.txt:23",
+      "id": "PR-33"
+    },
+    {
+      "key": "legs-record-permissions-raw.txt|two-unknown|metadata",
+      "state": "OPEN",
+      "note": "leg=two-unknown: no port plane reproduces the reference - ref {'status': '200', 'rows': 2, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None} vs metadata {'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None}",
+      "reference": "{'status': '200', 'rows': 2, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None}",
+      "port": "{'status': '200', 'rows': 0, 'codes': [], 'errors': 0, 'words': None, 'pkeys': None}",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-raw.txt:19",
+      "id": "PR-34"
+    },
+    {
+      "key": "nesting|readonly|ref",
+      "state": "CLOSED",
+      "note": "the ref census is unchanged across the legs (objects=38 records=11 -> objects=38 records=11): the probes are read-only, which is what lets this file be re-run in a gate",
+      "reference": "objects=38 records=11",
+      "port": "objects=0 records=0",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:1",
+      "id": "PR-35"
+    },
+    {
+      "key": "nesting|readonly|port",
+      "state": "CEILING",
+      "note": "the port census reads objects=0 records=0 before and objects=0 records=0 after the legs, so the probe wrote nothing - but objects=0 means there was nothing to write either, so this is NOT evidence of write-safety on that side",
+      "reference": "objects=38 records=11",
+      "port": "objects=0 records=0",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:1",
+      "id": "PR-36"
+    },
+    {
+      "key": "nesting|resolve|port",
+      "state": "CLOSED",
+      "note": "RESOLVE_PORT resolved a genuine pair (record=6c32b320-2767-4105-9616-1cb67502542a), so that side's `rp-real-pair-sub` leg asks with real ids and its verdict scores nesting, not UUID coercion",
+      "reference": "5ce57075-dffa-4c86-9703-1b6cf6c5fdf7",
+      "port": "6c32b320-2767-4105-9616-1cb67502542a",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:103",
+      "id": "PR-38"
+    },
+    {
+      "key": "nesting|resolve|ref",
+      "state": "CLOSED",
+      "note": "RESOLVE_REF resolved a genuine pair (record=5ce57075-dffa-4c86-9703-1b6cf6c5fdf7), so that side's `rp-real-pair-sub` leg asks with real ids and its verdict scores nesting, not UUID coercion",
+      "reference": "5ce57075-dffa-4c86-9703-1b6cf6c5fdf7",
+      "port": "6c32b320-2767-4105-9616-1cb67502542a",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-nesting.txt:93",
+      "id": "PR-37"
+    },
+    {
+      "key": "nesting|census-root|port",
+      "state": "CLOSED",
+      "note": "the port resolves `objectRecordCounts` itself now: 38 entries for 38 declared objects, one entry per object including the ones holding no rows, and the count is the whole table rather than the API-visible list - which is what the reference does (38 entries, 36 of them zero, 11 records, and companies counts=10 visible=2 where its counts exceed the visible rows). Both sides are counted by the same root, so the before/after census is a like-for-like read",
+      "reference": "objects=38 entries=38 records=11 zeroEntries=36",
+      "port": "objects=38 entries=38 core=companies:0 people:1",
+      "anchor": "rust/crates/server/src/metadata/api/handlers.rs:144",
+      "id": "PR-96"
+    },
+    {
+      "key": "roots|mutation|createOneRole",
+      "state": "CLOSED",
+      "note": "`createOneRole`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-39"
+    },
+    {
+      "key": "roots|mutation|deleteOneRole",
+      "state": "CLOSED",
+      "note": "`deleteOneRole`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-40"
+    },
+    {
+      "key": "roots|mutation|updateOneRole",
+      "state": "CLOSED",
+      "note": "`updateOneRole`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-41"
+    },
+    {
+      "key": "roots|mutation|updateWorkspaceMemberRole",
+      "state": "CLOSED",
+      "note": "`updateWorkspaceMemberRole`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-42"
+    },
+    {
+      "key": "roots|mutation|updateWorkspaceMemberSettings",
+      "state": "CLOSED",
+      "note": "`updateWorkspaceMemberSettings`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-43"
+    },
+    {
+      "key": "roots|mutation|upsertRowLevelPermissionRules",
+      "state": "CLOSED",
+      "note": "`upsertRowLevelPermissionRules`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-44"
+    },
+    {
+      "key": "roots|mutation|upsertObjectPermissions",
+      "state": "CLOSED",
+      "note": "`upsertObjectPermissions`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-45"
+    },
+    {
+      "key": "roots|mutation|upsertFieldPermissions",
+      "state": "CLOSED",
+      "note": "`upsertFieldPermissions`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-46"
+    },
+    {
+      "key": "roots|mutation|upsertPermissionFlags",
+      "state": "CLOSED",
+      "note": "`upsertPermissionFlags`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-47"
+    },
+    {
+      "key": "roots|mutation|assignRoleToAgent",
+      "state": "CLOSED",
+      "note": "`assignRoleToAgent`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-48"
+    },
+    {
+      "key": "roots|mutation|assignRoleToApiKey",
+      "state": "CLOSED",
+      "note": "`assignRoleToApiKey`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-49"
+    },
+    {
+      "key": "roots|mutation|removeRoleFromAgent",
+      "state": "CLOSED",
+      "note": "`removeRoleFromAgent`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-50"
+    },
+    {
+      "key": "roots|mutation|approveApplicationIframeMediaPermissions",
+      "state": "CLOSED",
+      "note": "`approveApplicationIframeMediaPermissions`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-51"
+    },
+    {
+      "key": "roots|mutation|updateWorkspaceIframeMediaPermissions",
+      "state": "CLOSED",
+      "note": "`updateWorkspaceIframeMediaPermissions`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-52"
+    },
+    {
+      "key": "roots|mutation|completeWorkspaceMemberProfilePictureUpload",
+      "state": "CLOSED",
+      "note": "`completeWorkspaceMemberProfilePictureUpload`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-53"
+    },
+    {
+      "key": "roots|query|getRole",
+      "state": "CLOSED",
+      "note": "`getRole`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-54"
+    },
+    {
+      "key": "roots|query|getRoles",
+      "state": "CLOSED",
+      "note": "`getRoles`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-55"
+    },
+    {
+      "key": "roots|query|getPermissionFlags",
+      "state": "CLOSED",
+      "note": "`getPermissionFlags`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-56"
+    },
+    {
+      "key": "roots|query|recordPermissions",
+      "state": "CLOSED",
+      "note": "`recordPermissions`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-57"
+    },
+    {
+      "key": "roots|query|agentChatChannelRoles",
+      "state": "CLOSED",
+      "note": "`agentChatChannelRoles`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-58"
+    },
+    {
+      "key": "roots|query|getApiKeyRoles",
+      "state": "CLOSED",
+      "note": "`getApiKeyRoles`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-59"
+    },
+    {
+      "key": "roots|query|workspaceApplicationConnectedMemberCounts",
+      "state": "CLOSED",
+      "note": "`workspaceApplicationConnectedMemberCounts`: declared on the SAME plane (metadata) by both sides",
+      "reference": "declared on metadata",
+      "port": "declared on metadata",
+      "anchor": "rust/parity/core/verb-allowance-2026-12-05/ci-ref-census.json (ref) + rust/parity/core/verb-allowance-2026-12-05/ci-schema-roots.json (port)",
+      "id": "PR-60"
+    },
+    {
+      "key": "rls-schema|result-shape",
+      "state": "CLOSED",
+      "note": "the reference declares predicates as a SIBLING list, not under the rule, and the port declares the same three lists with the same wrapper chains (`NON_NULL->LIST->NON_NULL->OBJECT:RowLevelPermission*`), with the same seven fields on `RowLevelPermissionRule`. PR-90's premise - that a null `rules[].predicates` is a missing field - is withdrawn: neither schema carries that field, so the shape is conformant and this leg is what keeps it that way",
+      "reference": "3 result lists, rule type 7 fields, nested predicates=absent",
+      "port": "3 result lists, rule type 7 fields, nested predicates=absent",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/rls-schema-contract.json",
+      "id": "PR-97"
+    },
+    {
+      "key": "rls-schema|payload-subfield-validation",
+      "state": "OPEN",
+      "note": "this root accepts an undeclared payload subfield: `rules{ notAFieldAtAll }` reaches execution and answers `Role not found`, while the reference answers `Cannot query field \"notAFieldAtAll\" on type \"RowLevelPermissionRule\".`. This is not a validator that checks nothing - the same unknown subfield under `__type` is refused by both sides (`ref: Cannot query field \"notAFieldAtAll\" on type \"__Type\".` / `port: Cannot query field \"notAFieldAtAll\" on type \"__Type\".`) and so is an unknown root, and the port refuses `notAFieldAtAll` under `getViews` - so the gap is per root, and it is not mutation specific: `getRoles`, `getPermissionFlags` and `webhooks` (queries) answer data for the same bogus field. The property that predicts it is ROOT_FIELDS membership, scored by the `payload-walk-coverage` leg below (PR-100): `unknown_root_rejection` is only the root-name guard, and a root with no (root, type) entry never gets a parent type to refuse against",
+      "reference": "http=200 Cannot query field \"notAFieldAtAll\" on type \"RowLevelPermissionRule\".",
+      "port": "http=200 Role not found (control: __type subfield refused on both)",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:4323 (`ROOT_FIELDS` - the entry `upsertRowLevelPermissionRules` lacks); rust/parity/coverage-census-2026-12-05/permissions/rls-schema-contract.json",
+      "id": "PR-98"
+    },
+    {
+      "key": "rls-schema|sibling-predicates-gate",
+      "state": "CEILING",
+      "note": "the reference refuses the list it declares: `Row level permission predicate feature is disabled` where the port answers `Role not found`. The gates differ but the difference is not scoreable as a divergence: the refusal is not workspace feature DATA - a read-only SELECT of the reference's core.featureFlag returns ? rows () and none names RLS or predicates, so the flag lives in the reference engine's code/env and cannot be read from a read-only reference. Until its state is known, `port serves predicates without the gate` and `port has the gate on` are the same observation",
+      "reference": "http=200 Row level permission predicate feature is disabled",
+      "port": "http=200 Role not found",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/rls-schema-contract.json (`referenceFeatureFlagCensus`)",
+      "id": "PR-99"
+    },
+    {
+      "key": "rls-schema|payload-walk-coverage",
+      "state": "OPEN",
+      "note": "the port's declared-field walk descends through `ROOT_FIELDS` (selection.rs:4323), and 66 roots the reference declares are not in it (55 of 299 mutations, 11 of 162 queries). `is_validated_root` (selection.rs:13709) also accepts ARG_SPECS names, but that only feeds the argument rules - with no (root, type) entry the walk has no parent type to refuse against, so an undeclared subfield reaches execution. Live witness from one window: the reference refuses the bogus subfield on 5/5 probes, the port on 1/5, and the one the port does refuse is getViews - the only probed root in ROOT_FIELDS, which is what makes this a coverage gap rather than a missing validator. The names are published in `permissions/unvalidated-roots.json` (regenerated by this leg); the first six are navigationMenuItem, validationRules, validationRulesReadingField, fields, getRoles, getRole",
+      "reference": "declares 162 query + 299 mutation roots; refuses 5/5 probes",
+      "port": "refuses 1/5 probes; 66 roots absent from ROOT_FIELDS",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:4323 (`ROOT_FIELDS`), :13709 (`is_validated_root`)",
+      "id": "PR-100"
+    },
+    {
+      "key": "rls-schema|schema-walk-fields",
+      "state": "OPEN",
+      "note": "a codegen that introspects through `__schema` sees an object type with NO fields: the port answers `fields: null` for all 272 OBJECT types (0 populated), where the reference populates 378/378 and names 2719 fields. This is not the registry - the same port answers `__type(name:\"ObjectRecordCount\"){fields{name}}` with both field names, and the same walk resolves `kind` and `name` for every type - it is the walk's own node map, which matches only `name` and `kind` and writes Null for anything else. Depth is not the cause either: `fields{name}`, `fields{name type{kind}}` and a four-level `ofType` chain all come back null, so no selection shape recovers them. The same node map drops `enumValues` with them: the port's metadata walk answers labels for 0/110 ENUM types (0 labels total) where the reference answers 112/112 (769). The port's CORE-plane walk is not affected - 125 labels over 23 enums, identical to the reference's core reading of 125 over 23 - so this is the metadata node map rather than introspection as a whole, and one fix site closes both projections. Captured 2026-12-06T04:52:39Z",
+      "reference": "objects=378/378 fields=2719 nullType=0",
+      "port": "objects=0/272 fields=0 nullType=0",
+      "anchor": "rust/crates/server/src/metadata/api/selection.rs:13392 (the walk emits name/kind only; the per-type path at selection.rs:13337 does answer fields)",
+      "id": "PR-101"
+    },
+    {
+      "key": "rls-schema|type-field-resolve",
+      "state": "OPEN",
+      "note": "closing PR-96 put a real resolver behind `objectRecordCounts`, but the type it returns is still declared by name only: the port names both fields and resolves `type: null` for both of them (port `objectNamePlural:null totalCount:null`) where the reference resolves `objectNamePlural:NON_NULL:None->SCALAR:String totalCount:NON_NULL:None->SCALAR:Int`. The object-type table carries `(name, [fieldNames], [inputNames])` with no per-field type, so a client that builds from `__type` gets two fields it cannot type. The same failure is measured on two unrelated types in the same window - `RowLevelPermissionPredicate.operand` and four of sixteen `WorkspaceMember` fields - so this is the table, not this root. The class includes the two enum leaves the rls legs answer through: RowLevelPermissionPredicate.operand:RowLevelPermissionPredicateOperand, RowLevelPermissionPredicateGroup.logicalOperator:RowLevelPermissionPredicateGroupLogicalOperator are ENUM-typed on the reference and type-null on the port, while `__type(name:)` on those same enums returns the full label set on both sides - the name is registered, the field's link to it is not",
+      "reference": "objectNamePlural:NON_NULL:None->SCALAR:String totalCount:NON_NULL:None->SCALAR:Int",
+      "port": "objectNamePlural:null totalCount:null",
+      "anchor": "rust/crates/server/src/metadata/api/handlers.rs:144 -> the declared shape lives in the object-type table at rust/crates/server/src/metadata/api/selection.rs:2344",
+      "id": "PR-102"
+    },
+    {
+      "key": "legs-record-permissions-dto.txt|shape",
+      "state": "CLOSED",
+      "note": "legs-record-permissions-dto.txt: 4 reference shapes vs 4 port shapes - the port declares the same types, kinds and field types as the reference, declared in a different order on RecordPermissionsDTO/RecordPermissionsResult (same members, different introspection order - not scored as a gap); RecordPermissionsObjectDTO is absent on both sides",
+      "reference": "RecordPermissionsResult, RecordPermissionsDTO, RecordPermissionsObjectDTO, RecordTargetInput",
+      "port": "RecordPermissionsResult, RecordPermissionsDTO, RecordPermissionsObjectDTO, RecordTargetInput",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-dto.txt",
+      "id": "PR-61"
+    },
+    {
+      "key": "legs-record-permissions-typerefs.txt|shape",
+      "state": "CLOSED",
+      "note": "legs-record-permissions-typerefs.txt: 3 reference shapes vs 3 port shapes - the port declares the same types, kinds and field types as the reference, declared in a different order on RecordPermissionsDTO/RecordPermissionsResult (same members, different introspection order - not scored as a gap)",
+      "reference": "RecordPermissionsResult, RecordPermissionsDTO, RecordTargetInput",
+      "port": "RecordPermissionsResult, RecordPermissionsDTO, RecordTargetInput",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-record-permissions-typerefs.txt",
+      "id": "PR-62"
+    },
+    {
+      "key": "live|mutation|createOneRole",
+      "state": "CLOSED",
+      "note": "reference declares mutation `createOneRole`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-63"
+    },
+    {
+      "key": "live|mutation|deleteOneRole",
+      "state": "CLOSED",
+      "note": "reference declares mutation `deleteOneRole`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-64"
+    },
+    {
+      "key": "live|mutation|updateOneRole",
+      "state": "CLOSED",
+      "note": "reference declares mutation `updateOneRole`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-65"
+    },
+    {
+      "key": "live|mutation|updateWorkspaceMemberRole",
+      "state": "CLOSED",
+      "note": "reference declares mutation `updateWorkspaceMemberRole`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-66"
+    },
+    {
+      "key": "live|mutation|updateWorkspaceMemberSettings",
+      "state": "CLOSED",
+      "note": "reference declares mutation `updateWorkspaceMemberSettings`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-67"
+    },
+    {
+      "key": "live|mutation|upsertRowLevelPermissionRules",
+      "state": "CLOSED",
+      "note": "reference declares mutation `upsertRowLevelPermissionRules`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-68"
+    },
+    {
+      "key": "live|mutation|upsertObjectPermissions",
+      "state": "CLOSED",
+      "note": "reference declares mutation `upsertObjectPermissions`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-69"
+    },
+    {
+      "key": "live|mutation|upsertFieldPermissions",
+      "state": "CLOSED",
+      "note": "reference declares mutation `upsertFieldPermissions`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-70"
+    },
+    {
+      "key": "live|mutation|upsertPermissionFlags",
+      "state": "CLOSED",
+      "note": "reference declares mutation `upsertPermissionFlags`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-71"
+    },
+    {
+      "key": "live|mutation|assignRoleToAgent",
+      "state": "CLOSED",
+      "note": "reference declares mutation `assignRoleToAgent`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-72"
+    },
+    {
+      "key": "live|mutation|assignRoleToApiKey",
+      "state": "CLOSED",
+      "note": "reference declares mutation `assignRoleToApiKey`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-73"
+    },
+    {
+      "key": "live|mutation|removeRoleFromAgent",
+      "state": "CLOSED",
+      "note": "reference declares mutation `removeRoleFromAgent`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-74"
+    },
+    {
+      "key": "live|mutation|approveApplicationIframeMediaPermissions",
+      "state": "CLOSED",
+      "note": "reference declares mutation `approveApplicationIframeMediaPermissions`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-75"
+    },
+    {
+      "key": "live|mutation|updateWorkspaceIframeMediaPermissions",
+      "state": "CLOSED",
+      "note": "reference declares mutation `updateWorkspaceIframeMediaPermissions`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-76"
+    },
+    {
+      "key": "live|mutation|completeWorkspaceMemberProfilePictureUpload",
+      "state": "CLOSED",
+      "note": "reference declares mutation `completeWorkspaceMemberProfilePictureUpload`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{mutationType{fields{name}}}",
+      "id": "PR-77"
+    },
+    {
+      "key": "live|query|getRole",
+      "state": "CLOSED",
+      "note": "reference declares query `getRole`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{queryType{fields{name}}}",
+      "id": "PR-78"
+    },
+    {
+      "key": "live|query|getRoles",
+      "state": "CLOSED",
+      "note": "reference declares query `getRoles`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{queryType{fields{name}}}",
+      "id": "PR-79"
+    },
+    {
+      "key": "live|query|getPermissionFlags",
+      "state": "CLOSED",
+      "note": "reference declares query `getPermissionFlags`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{queryType{fields{name}}}",
+      "id": "PR-80"
+    },
+    {
+      "key": "live|query|recordPermissions",
+      "state": "CLOSED",
+      "note": "reference declares query `recordPermissions`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{queryType{fields{name}}}",
+      "id": "PR-81"
+    },
+    {
+      "key": "live|query|agentChatChannelRoles",
+      "state": "CLOSED",
+      "note": "reference declares query `agentChatChannelRoles`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{queryType{fields{name}}}",
+      "id": "PR-82"
+    },
+    {
+      "key": "live|query|getApiKeyRoles",
+      "state": "CLOSED",
+      "note": "reference declares query `getApiKeyRoles`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{queryType{fields{name}}}",
+      "id": "PR-83"
+    },
+    {
+      "key": "live|query|workspaceApplicationConnectedMemberCounts",
+      "state": "CLOSED",
+      "note": "reference declares query `workspaceApplicationConnectedMemberCounts`; port __schema serves it",
+      "reference": "declared",
+      "port": "declared",
+      "anchor": "live __schema{queryType{fields{name}}}",
+      "id": "PR-84"
+    },
+    {
+      "key": "live|rls-behaviour|deny",
+      "state": "CLOSED",
+      "note": "object-level read-off with no rules: the port refuses the record list even though the same role carries canReadAllObjectRecords=true, so the RLS filter is applied and not short-circuited by the role flag",
+      "reference": "unaskable without a permission write to twenty_ref (read-only)",
+      "port": "http=403 code=PERMISSION_DENIED while 4 rows are live in SQL",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
+      "id": "PR-86"
+    },
+    {
+      "key": "live|rls-behaviour|narrow",
+      "state": "CLOSED",
+      "note": "row-level permission rules filter records at read time: `jobTitle IS <mark>` narrows the served set to exactly the matching rows",
+      "reference": "unaskable without a permission write to twenty_ref (read-only)",
+      "port": "served=2 == marked=2 of live=4",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
+      "id": "PR-87"
+    },
+    {
+      "key": "live|rls-behaviour|control",
+      "state": "CLOSED",
+      "note": "a rule matching no row serves nothing, which is the control that makes the narrow leg decisive: the predicate VALUE reaches SQL rather than the rule's mere presence",
+      "reference": "unaskable without a permission write to twenty_ref (read-only)",
+      "port": "served=0 of live=4 with value=PR-LEG-NO-SUCH-VALUE",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
+      "id": "PR-88"
+    },
+    {
+      "key": "live|rls-behaviour|restore",
+      "state": "CLOSED",
+      "note": "the leg undoes itself and proves it - this is what makes an enforcement leg safe to run inside a gate (v2 left the fixture without its Admin roleTarget)",
+      "reference": "unaskable without a permission write to twenty_ref (read-only)",
+      "port": "2 live rows back to baseline 2, rule_rows=0, predicate_rows=0, denied_perm_rows=0, roleTarget=1->1",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
+      "id": "PR-89"
+    },
+    {
+      "key": "live|rls-behaviour|predicate-echo",
+      "state": "CEILING",
+      "note": "upsertRowLevelPermissionRules answers `rules[].predicates = null` while the predicate row is in SQL (1 row(s)) and demonstrably filters. The reference half is now MEASURED and it changes the question, not the answer: the reference declares no `predicates` field inside `RowLevelPermissionRule` and REFUSES this very selection with `Cannot query field \"predicates\" on type \"RowLevelPermissionRule\"` (permissions/rls-schema-contract.json), so there is no reference echo to compare against - the port answered only because it does not schema-validate payload subfields, which the `payload-subfield-validation` row below scores",
+      "reference": "refuses the selection: no `predicates` field on RowLevelPermissionRule (measured two-sided in rls-schema-contract.json)",
+      "port": "rules[].predicates = null with 1 predicate row persisted",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
+      "id": "PR-90"
+    },
+    {
+      "key": "live|field-behaviour|field-read-mask",
+      "state": "CLOSED",
+      "note": "one canReadFieldValue=false row removes the field from the record list rather than denying the list: every sibling key and the row count survive, so the mask is applied per column at selection time",
+      "reference": "unaskable without a permission write to twenty_ref (read-only)",
+      "port": "3 records served with jobTitle on 0 of them (baseline 2/2), keys/record 15 vs 16, label still on 3",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
+      "id": "PR-91"
+    },
+    {
+      "key": "live|field-behaviour|field-explicit-reject",
+      "state": "CLOSED",
+      "note": "asking for the hidden field by name is refused and the refusal NAMES the field: the port folds unreadable into the same 400 as unknown, so a caller cannot tell a masked field from a misspelled one - the shape the ledger has no row for until now",
+      "reference": "unaskable without a permission write to twenty_ref (read-only)",
+      "port": "?fields=id,jobTitle,position -> http=400 \"'fields' parameter invalid. Unknown or unreadable fields on 'person': \" while ?fields=id,position -> 200 (3 rows); before the flip the hidden selection answered 200",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
+      "id": "PR-92"
+    },
+    {
+      "key": "live|field-behaviour|field-write-mask",
+      "state": "CLOSED",
+      "note": "canUpdateFieldValue=false is enforced per field on the write path, independently of the read flag: the hidden write is refused with the field named, a sibling write on the same record succeeds, and the read/write flags do not substitute for each other",
+      "reference": "unaskable without a permission write to twenty_ref (read-only)",
+      "port": "PATCH jobTitle -> 403 PERMISSION_DENIED \"Entity performing the request does not have permission: no permission \", PATCH position on the same record -> 200; with read back ON and write OFF the field is served again (3/3) and PATCH still -> 403",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
+      "id": "PR-93"
+    },
+    {
+      "key": "live|field-behaviour|field-label-identifier",
+      "state": "CLOSED",
+      "note": "the object's label identifier field cannot be hidden from reads: the port turns a read-off on it into an update restriction (restrict.rs:67-71), measured as the label still served while the write to it is refused with the field named",
+      "reference": "unaskable without a permission write to twenty_ref (read-only)",
+      "port": "read-off on the label field name: still served on 3/3 records, ?fields=id,name -> 200, PATCH name -> 403",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
+      "id": "PR-94"
+    },
+    {
+      "key": "live|field-behaviour|field-restore",
+      "state": "CLOSED",
+      "note": "the field legs undo themselves: the mask is lifted through the mutation (the permission cache is version-keyed, so a bare row delete would leave the mask answering), the rows are removed, and the census proves the workspace is back to what it was",
+      "reference": "unaskable without a permission write to twenty_ref (read-only)",
+      "port": "2 records back to the 2-row baseline with jobTitle on 2, fieldPermission rows for this role+object=0, roleTarget=1->1, swept at entry: 0 perm(s), 0 marker person(s)",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/emit-permission-rows.py",
+      "id": "PR-95"
+    },
+    {
+      "key": "core-breadth|vartype-nonsense-core",
+      "state": "OPEN",
+      "note": "leg=vartype-nonsense plane=CORE: the reference emits 2 validation errors and the port 1. The message the port is missing is `Unknown type \"DefinitelyNotAType123\".` - a name the error-count rows could not carry, and the same omission on the CORE plane means it is the validator, not the stub root",
+      "reference": "['Unknown type \"DefinitelyNotAType123\".', 'Variable \"$x\" is never used in operation \"Q\".']",
+      "port": "['Variable \"$x\" is never used in operation \"Q\".']",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-core-validation-breadth.txt",
+      "id": "PR-103"
+    },
+    {
+      "key": "core-breadth|vartype-nonsense-metadata",
+      "state": "OPEN",
+      "note": "leg=vartype-nonsense plane=METADATA: the reference emits 2 validation errors and the port 1. The message the port is missing is `Unknown type \"DefinitelyNotAType123\".` - a name the error-count rows could not carry, and the same omission on the METADATA plane means it is the validator, not the stub root",
+      "reference": "['Unknown type \"DefinitelyNotAType123\".', 'Variable \"$x\" is never used in operation \"Q\".']",
+      "port": "['Variable \"$x\" is never used in operation \"Q\".']",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-core-validation-breadth.txt",
+      "id": "PR-104"
+    },
+    {
+      "key": "core-breadth|vartype-metadata-input-core",
+      "state": "OPEN",
+      "note": "leg=vartype-metadata-input plane=CORE: the reference emits 2 validation errors and the port 1. The message the port is missing is `Unknown type \"WorkspaceWhereInput\".` - a name the error-count rows could not carry, and the same omission on the CORE plane means it is the validator, not the stub root",
+      "reference": "['Unknown type \"WorkspaceWhereInput\".', 'Variable \"$w\" is never used in operation \"Q\".']",
+      "port": "['Variable \"$w\" is never used in operation \"Q\".']",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-core-validation-breadth.txt",
+      "id": "PR-105"
+    },
+    {
+      "key": "core-breadth|vartype-metadata-input-metadata",
+      "state": "OPEN",
+      "note": "leg=vartype-metadata-input plane=METADATA: the reference emits 2 validation errors and the port 1. The message the port is missing is `Unknown type \"WorkspaceWhereInput\". Did you mean \"WorkspaceNameAndId\"?` - a name the error-count rows could not carry, and the same omission on the METADATA plane means it is the validator, not the stub root",
+      "reference": "['Unknown type \"WorkspaceWhereInput\". Did you mean \"WorkspaceNameAndId\"?', 'Variable \"$w\" is never used in operation \"Q\".']",
+      "port": "['Variable \"$w\" is never used in operation \"Q\".']",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-core-validation-breadth.txt",
+      "id": "PR-106"
+    },
+    {
+      "key": "core-breadth|vartype-in-root-core",
+      "state": "OPEN",
+      "note": "leg=vartype-in-root plane=CORE: the reference emits 2 validation errors and the port 1. The message the port is missing is `Unknown type \"RecordTargetInput\".` - a name the error-count rows could not carry, and the same omission on the CORE plane means it is the validator, not the stub root",
+      "reference": "['Cannot query field \"recordPermissions\" on type \"Query\".', 'Unknown type \"RecordTargetInput\".']",
+      "port": "['Cannot query field \"recordPermissions\" on type \"Query\".']",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-core-validation-breadth.txt",
+      "id": "PR-107"
+    },
+    {
+      "key": "core-breadth|type-absence-core",
+      "state": "CLOSED",
+      "note": "plane=CORE: `__type(name:\"RecordTargetInput\")` is `null` on the reference and `null` on the port - neither plane declares it, so the port's silence cannot be explained by a leaked registration - there is no local type for the validator to have found",
+      "reference": "null",
+      "port": "null",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-core-validation-breadth.txt",
+      "id": "PR-108"
+    },
+    {
+      "key": "core-breadth|type-absence-metadata",
+      "state": "CLOSED",
+      "note": "plane=METADATA: `__type(name:\"RecordTargetInput\")` is `present` on the reference and `present` on the port - both planes declare it here, so an `Unknown type` diagnostic on this plane can only come from a name absent on both - and the `vartype-nonsense`/`vartype-metadata-input` legs above use exactly such names and still get silence from the port",
+      "reference": "present",
+      "port": "present",
+      "anchor": "rust/parity/metadata-op-extra-2026-12-04/legs-core-validation-breadth.txt",
+      "id": "PR-109"
+    },
+    {
+      "key": "rls-reflection|label-set-permissionflagtype",
+      "state": "CLOSED",
+      "note": "`PermissionFlagType` label sets compared per-type on the metadata plane in one window: reference 27 labels, port 27, the sets are equal. The same name's labels in the aggregate `__schema` walk are ref 27 / port 0 - the walk half is scored once, in `rls-schema|schema-walk-fields`, because both projections fail or hold at the same node map",
+      "reference": "core absent(0), metadata per-type(27)",
+      "port": "core absent(0), metadata per-type(27)",
+      "anchor": "rust/parity/coverage-census-2026-12-05/workflow/reflection-eligibility.json (`named.PermissionFlagType.labels`); walk node map rust/crates/server/src/metadata/api/selection.rs:13392",
+      "id": "PR-110"
+    },
+    {
+      "key": "rls-reflection|label-set-rowlevelpermissionpredicategrouplogicaloperator",
+      "state": "CLOSED",
+      "note": "`RowLevelPermissionPredicateGroupLogicalOperator` label sets compared per-type on the metadata plane in one window: reference 2 labels, port 2, the sets are equal. The same name's labels in the aggregate `__schema` walk are ref 2 / port 0 - the walk half is scored once, in `rls-schema|schema-walk-fields`, because both projections fail or hold at the same node map",
+      "reference": "core absent(0), metadata per-type(2)",
+      "port": "core absent(0), metadata per-type(2)",
+      "anchor": "rust/parity/coverage-census-2026-12-05/workflow/reflection-eligibility.json (`named.RowLevelPermissionPredicateGroupLogicalOperator.labels`); walk node map rust/crates/server/src/metadata/api/selection.rs:13392",
+      "id": "PR-111"
+    },
+    {
+      "key": "rls-reflection|label-set-rowlevelpermissionpredicateoperand",
+      "state": "CLOSED",
+      "note": "`RowLevelPermissionPredicateOperand` label sets compared per-type on the metadata plane in one window: reference 16 labels, port 16, the sets are equal. The same name's labels in the aggregate `__schema` walk are ref 16 / port 0 - the walk half is scored once, in `rls-schema|schema-walk-fields`, because both projections fail or hold at the same node map",
+      "reference": "core absent(0), metadata per-type(16)",
+      "port": "core absent(0), metadata per-type(16)",
+      "anchor": "rust/parity/coverage-census-2026-12-05/workflow/reflection-eligibility.json (`named.RowLevelPermissionPredicateOperand.labels`); walk node map rust/crates/server/src/metadata/api/selection.rs:13392",
+      "id": "PR-112"
+    },
+    {
+      "key": "rls-reflection|label-set-workflowactiontype",
+      "state": "CLOSED",
+      "note": "`WorkflowActionType` label sets compared per-type on the metadata plane in one window: reference 23 labels, port 23, the sets are equal. The same name's labels in the aggregate `__schema` walk are ref 23 / port 0 - the walk half is scored once, in `rls-schema|schema-walk-fields`, because both projections fail or hold at the same node map",
+      "reference": "core absent(0), metadata per-type(23)",
+      "port": "core absent(0), metadata per-type(23)",
+      "anchor": "rust/parity/coverage-census-2026-12-05/workflow/reflection-eligibility.json (`named.WorkflowActionType.labels`); walk node map rust/crates/server/src/metadata/api/selection.rs:13392",
+      "id": "PR-113"
+    },
+    {
+      "key": "rls-reflection|label-set-workflowrunstatus",
+      "state": "CLOSED",
+      "note": "`WorkflowRunStatus` label sets compared per-type on the core plane in one window: reference 7 labels, port 7, the sets are equal. The same name's labels in the aggregate `__schema` walk are ref 0 / port 0 - the walk half is scored once, in `rls-schema|schema-walk-fields`, because both projections fail or hold at the same node map",
+      "reference": "core per-type(7), metadata absent(0)",
+      "port": "core per-type(7), metadata absent(0)",
+      "anchor": "rust/parity/coverage-census-2026-12-05/workflow/reflection-eligibility.json (`named.WorkflowRunStatus.labels`); walk node map rust/crates/server/src/metadata/api/selection.rs:13392",
+      "id": "PR-114"
+    },
+    {
+      "key": "rls-reflection|label-set-workflowstepstatus",
+      "state": "CEILING",
+      "note": "`WorkflowStepStatus` answers `__type: null` with no errors on 4 of 4 sides (port/core, port/metadata, reference/core, reference/metadata) - so the label set is not public on either implementation, and parity of the VALUES is unscoreable through reflection on this window. That is the measured reason, not the earlier unprobed one; captured 2026-12-06T04:52:39Z",
+      "reference": "core absent(0), metadata absent(0)",
+      "port": "core absent(0), metadata absent(0)",
+      "anchor": "rust/parity/coverage-census-2026-12-05/workflow/reflection-eligibility.json (`named.WorkflowStepStatus`)",
+      "id": "PR-115"
+    },
+    {
+      "key": "rls-reflection|rls-type-name-sets",
+      "state": "CLOSED",
+      "note": "the field-name sets of the 5 rls types match on both sides (count ref/port, same window): ObjectRecordCount 2/2, RowLevelPermissionPredicate 14/14, RowLevelPermissionPredicateGroup 11/11, RowLevelPermissionRule 7/7, UpsertRowLevelPermissionRulesResult 3/3; no field name is side-only. `operand` and `logicalOperator` are ENUM-typed on both sides by NAME, so the label sets above and this leg together are what a client needs; the per-field TYPE still fails to resolve for 4 port fields (ObjectRecordCount.objectNamePlural, ObjectRecordCount.totalCount, RowLevelPermissionPredicate.operand, RowLevelPermissionPredicateGroup.logicalOperator), which is `rls-schema|type-field-resolve`, not a new row. Captured 2026-12-06T04:35:56Z",
+      "reference": "5 types, names ObjectRecordCount 2/2, RowLevelPermissionPredicate 14/14, RowLevelPermissionPredicateGroup 11/11, RowLevelPermissionRule 7/7, UpsertRowLevelPermissionRulesResult 3/3",
+      "port": "side-only names: none; unresolved field types 4",
+      "anchor": "rust/parity/coverage-census-2026-12-05/permissions/rls-schema-contract.json (`sides.*.types`)",
+      "id": "PR-116"
+    }
+  ]
+}

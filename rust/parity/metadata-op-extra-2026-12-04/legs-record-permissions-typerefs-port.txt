@@ -1,0 +1,12 @@
+TYPE RecordPermissionsResult kind=OBJECT
+  FIELD objectMetadataId -> UUID! (NON_NULL)
+  FIELD permissions -> RecordPermissionsDTO! (NON_NULL)
+  FIELD recordId -> UUID! (NON_NULL)
+TYPE RecordPermissionsDTO kind=OBJECT
+  FIELD canDelete -> Boolean! (NON_NULL)
+  FIELD canRead -> Boolean! (NON_NULL)
+  FIELD canSoftDelete -> Boolean! (NON_NULL)
+  FIELD canUpdate -> Boolean! (NON_NULL)
+TYPE RecordTargetInput kind=INPUT_OBJECT
+  INPUT objectMetadataId -> UUID! (NON_NULL)
+  INPUT recordId -> UUID! (NON_NULL)

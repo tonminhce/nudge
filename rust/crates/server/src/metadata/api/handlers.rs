@@ -76,11 +76,13 @@ use crate::metadata::flat::UniversalFlatFieldMetadata;
 use crate::metadata::flat::UniversalFlatIndexFieldMetadata;
 use crate::metadata::flat::UniversalFlatIndexMetadata;
 use crate::metadata::flat::UniversalFlatObjectMetadata;
+use crate::metadata::names::compute_object_target_table;
 use crate::permissions::current_user_workspace_permissions_for_auth;
 use crate::state::AppState;
 use crate::webhook::signature::generate_webhook_secret;
 use crate::workspace_migrations::runner::run_workspace_migration;
 use crate::workspace_migrations::runner::RunnerInput;
+use crate::workspace_migrations::runner::DEPRECATED_TARGET_TABLE_NAME;
 
 pub struct ResponsePayload {
     pub data: Option<Value>,
@@ -139,6 +141,7 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         "webhooks" if ctx.is_query => list_webhooks(ctx).await,
         "webhook" if ctx.is_query => get_webhook(ctx).await,
         "objects" if ctx.is_query => list_objects(ctx).await,
+        "objectRecordCounts" if ctx.is_query => list_object_record_counts(ctx).await,
         "fields" if ctx.is_query => list_fields(ctx).await,
         "getViews" if ctx.is_query => get_views(ctx).await,
         "getView" if ctx.is_query => get_view(ctx).await,
@@ -3805,6 +3808,85 @@ async fn list_objects(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
         ],
     )
     .await
+}
+
+/// One entry per declared object of the workspace, whatever its table holds: the reference
+/// emits `totalCount: 0` for 36 of its 38 objects and counts soft-deleted rows, so an entry is
+/// not conditioned on a record existing and the count is not the API-visible one.
+async fn list_object_record_counts(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let maps = load_flat_maps(ctx.state, ctx.workspace_id).await?;
+    let mut objects: Vec<(String, String)> = maps
+        .object_metadata_maps
+        .by_universal_identifier
+        .values()
+        .map(|object| {
+            let table = object
+                .target_table_name
+                .as_deref()
+                .filter(|name| *name != DEPRECATED_TARGET_TABLE_NAME)
+                .map(str::to_owned)
+                .unwrap_or_else(|| {
+                    compute_object_target_table(
+                        &object.name_singular,
+                        &object.application_universal_identifier,
+                    )
+                });
+            (object.name_plural.clone(), table)
+        })
+        .collect();
+    objects.sort();
+
+    let schema = nudge_core::ids::workspace_schema_name(&ctx.workspace_id);
+    let existing: std::collections::HashSet<String> = sqlx::query_scalar::<_, String>(
+        "SELECT table_name FROM information_schema.tables WHERE table_schema = $1",
+    )
+    .bind(&schema)
+    .fetch_all(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?
+    .into_iter()
+    .collect();
+
+    let mut parts = Vec::new();
+    let mut names = Vec::new();
+    for (plural, name) in &objects {
+        let index = names.len() + 1;
+        names.push(plural.clone());
+        // The table name comes from metadata, so it is quoted and only counted when the workspace
+        // schema actually carries it; a declared object without a table still gets its zero entry.
+        let source = if existing.contains(name) {
+            format!(
+                "SELECT count(*) FROM \"{schema}\".\"{}\"",
+                name.replace('"', "\"\"")
+            )
+        } else {
+            "SELECT 0".to_string()
+        };
+        parts.push(format!(
+            "SELECT ${index} AS \"objectNamePlural\", ({source})::bigint AS \"totalCount\""
+        ));
+    }
+
+    if parts.is_empty() {
+        return Ok(Value::Array(Vec::new()));
+    }
+
+    let mut query = sqlx::query_as::<_, (String, i64)>(sqlx::AssertSqlSafe(
+        parts.join(" UNION ALL ").into_boxed_str(),
+    ));
+    for name in &names {
+        query = query.bind(name.clone());
+    }
+    let rows = query
+        .fetch_all(&ctx.state.core_pool)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    Ok(Value::Array(
+        rows.iter()
+            .map(|(plural, total)| json!({ "objectNamePlural": plural, "totalCount": total }))
+            .collect(),
+    ))
 }
 
 async fn list_fields(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -9793,6 +9875,7 @@ mod tests {
         let admin_role_id: Uuid = sqlx::query_scalar(
             "INSERT INTO core.\"role\" (label, \"workspaceId\", \"universalIdentifier\", \
              \"applicationId\", \"canUpdateAllSettings\") VALUES ('ADMIN', $1, $2, $3, true) \
+             ON CONFLICT (label, \"workspaceId\") DO UPDATE SET \"canUpdateAllSettings\" = true \
              RETURNING id",
         )
         .bind(workspace_id)
@@ -9803,7 +9886,9 @@ mod tests {
         .expect("granting the settings role");
         sqlx::query(
             "INSERT INTO core.\"roleTarget\" (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \
-             \"universalIdentifier\", \"applicationId\") VALUES ($1, $2, $3, $4, $5)",
+             \"universalIdentifier\", \"applicationId\") VALUES ($1, $2, $3, $4, $5) \
+             ON CONFLICT (\"workspaceId\", \"userWorkspaceId\") WHERE \"isSystemSideEffect\" = false \
+             DO UPDATE SET \"roleId\" = EXCLUDED.\"roleId\"",
         )
         .bind(workspace_id)
         .bind(admin_role_id)
@@ -11633,6 +11718,113 @@ mod tests {
             json!(friendly),
             "the reference's descriptor for {document}: {:?}",
             error.extensions
+        );
+    }
+}
+
+#[cfg(test)]
+mod object_record_count_tests {
+    use super::*;
+    use crate::metadata::api::test_support::fixture;
+    use crate::metadata::api::test_support::run;
+
+    const COUNTS_QUERY: &str = "query { objectRecordCounts { objectNamePlural totalCount } }";
+
+    fn plurals(rows: &[Value]) -> std::collections::BTreeSet<String> {
+        rows.iter()
+            .map(|row| {
+                row["objectNamePlural"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_string()
+            })
+            .collect()
+    }
+
+    #[tokio::test]
+    async fn object_record_counts_answer_one_entry_per_declared_object_counting_deleted_rows() {
+        let Some(fx) = fixture().await else {
+            return;
+        };
+
+        let (data, codes) = run(&fx, COUNTS_QUERY, json!({})).await;
+        assert!(
+            codes.is_empty(),
+            "objectRecordCounts has a real arm now, so the stub responder cannot answer it: {codes:?}"
+        );
+        let rows = data["objectRecordCounts"].as_array().expect("counts array");
+        assert!(
+            !rows.is_empty(),
+            "the stub default was the empty list, so an empty answer means the root went back to being a stub"
+        );
+
+        let (objects, codes) = run(
+            &fx,
+            "query { objects(paging: {first: 200}) { edges { node { namePlural } } } }",
+            json!({}),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        let declared = objects["objects"]["edges"]
+            .as_array()
+            .expect("object edges")
+            .iter()
+            .map(|edge| {
+                edge["node"]["namePlural"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_string()
+            })
+            .collect::<Vec<_>>();
+        assert!(
+            !declared.is_empty(),
+            "the fixture workspace declares objects"
+        );
+        assert_eq!(
+            plurals(rows),
+            declared
+                .into_iter()
+                .collect::<std::collections::BTreeSet<_>>(),
+            "every declared object gets an entry, including the ones holding no rows"
+        );
+
+        let schema = nudge_core::ids::workspace_schema_name(&fx.workspace_id);
+        let before: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+            "SELECT count(*)::bigint FROM \"{schema}\".\"person\""
+        )))
+        .fetch_one(&fx.state.core_pool)
+        .await
+        .expect("counting the fixture people");
+
+        let deleted_id = Uuid::new_v4();
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "INSERT INTO \"{schema}\".\"person\" (id, \"deletedAt\") VALUES ($1, now())"
+        )))
+        .bind(deleted_id)
+        .execute(&fx.state.core_pool)
+        .await
+        .expect("seeding a soft-deleted person");
+
+        let (data, codes) = run(&fx, COUNTS_QUERY, json!({})).await;
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DELETE FROM \"{schema}\".\"person\" WHERE id = $1"
+        )))
+        .bind(deleted_id)
+        .execute(&fx.state.core_pool)
+        .await
+        .expect("cleaning the seeded person");
+
+        assert!(codes.is_empty(), "{codes:?}");
+        let rows = data["objectRecordCounts"].as_array().expect("counts array");
+        let people = rows
+            .iter()
+            .find(|row| row["objectNamePlural"] == json!("people"))
+            .and_then(|row| row["totalCount"].as_i64())
+            .expect("a people entry");
+        assert_eq!(
+            people,
+            before + 1,
+            "the reference counts the row a list query hides, so a deletedAt row belongs in the total"
         );
     }
 }

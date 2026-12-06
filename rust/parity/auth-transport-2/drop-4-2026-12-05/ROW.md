@@ -1668,3 +1668,58 @@ The carrier's `sign_up` root still reads only `email`, `password`, `locale`
 (`metadata/api/handlers.rs:2718-2726`) and hardcodes `workspace_display_name: None, subdomain: None`,
 so a signed-up account gets the generated workspace name on both planes only if that root is extended -
 also a `metadata/api/*` item.
+
+## 2026-12-06 (f) - /auth/otp/provision removed from the REST plane
+
+The coordinator's carrier-root map made the argument list for every one of the fifteen measurable, and
+the port-side arm check settles which removals preserve capability. Arms were counted by resolving each
+twin name to either a literal dispatch arm or a `*_FIELD` const in `metadata/api/handlers.rs`:
+
+* **armed on the port carrier**: `signUp`, `signIn`, `getAuthTokensFromLoginToken` (`:1453`),
+  `renewToken` (`:1481`), `signOut` (`:1480`), `signUpInNewWorkspace`, `initiateOTPProvisioning`
+  (`:1466`), `getAuthTokensFromOTP` (`:1459`),
+  `getAuthTokensFromTwoFactorAuthenticationRecoveryCode` (`:1460`), `sendInvitations` (`:281`),
+  `checkWorkspaceInviteHashIsValid` (`:1474`), `findWorkspaceFromInviteHash` (`:1477`).
+* **no arm, so only the `STUB_ROOTS` fallback answers** (`handlers.rs:285` ->
+  `service.rs:14894-14914`): `verifyTwoFactorAuthenticationMethodForAuthenticatedUser`,
+  `generateTwoFactorAuthenticationBackupCodes`, `impersonate`, `stopImpersonation`, `activateWorkspace`.
+
+`/auth/otp/provision` sits in the armed list, so the removal landed:
+
+* `auth/two_factor.rs` - the `.route("/auth/otp/provision", post(provision))` registration, the
+  `provision` handler, `ProvisionInput`, and the two items that only it used
+  (`assert_enrollment_not_reserved_for_recovery` and `RECOVERY_ENROLLMENT_RESTRICTED_MESSAGE`) are gone.
+  The shared `pub async fn initiate_provisioning(` stays: it is what the carrier root `:2488` calls, and
+  the carrier derives the workspace from the login token
+  (`workspace_id_from_login_token`) instead of taking a `workspaceId` field.
+* `auth/routes.rs` - `(Method::POST, "/auth/otp/provision")` moved out of the still-mounted list into the
+  `dropped` array of `a_dropped_auth_path_answers_the_reference_cannot_route_frame`, plus
+  `auth_otp_provision_answers_the_reference_frame` (`assert_cannot_route_frame` over GET and POST) and
+  `the_login_token_provisioning_flow_is_routed_on_the_metadata_plane_only` in `two_factor.rs`, which
+  asserts the region before `#[cfg(test)]` so the test module's own needle cannot satisfy it.
+* `rust/tools/auth-e2e.sh` - `PROVISION_QUERY` (the root's two measured arguments, `loginToken` and
+  `origin`, selecting `uri`) and the `md_provision` wrapper beside `md_exchange`;
+  `rust/tools/e2e/two-factor.inc.sh:51,:59` now call `md_provision "$TFA_LOGIN_TOKEN"` instead of the
+  REST route, keeping the `check ... 200` plus the existing data assertions
+  (`uri present`, `secret extracted`, `same uri`), which is the house idiom for a plane that always
+  answers 200.
+
+Verdicts: `cargo test -j 1 -p nudge-server --lib auth::routes::tests` -> `27 passed; 0 failed`;
+`--lib auth::two_factor::tests` -> `20 passed; 0 failed`; `cargo check -j 1 -p nudge-server --all-targets`
+-> no warning, so nothing dead was left behind for the `-D warnings` leg; `cargo fmt -p nudge-server
+--check` rc 0; `sh -n` clean on both battery files. Flip proofs (`/tmp/at-provision-flips.log`):
+FLIP_1 restores `.route("/auth/otp/provision", post(verify_method))` -> `rc=101` with
+`auth_otp_provision_answers_the_reference_frame` and
+`the_login_token_provisioning_flow_is_routed_on_the_metadata_plane_only` FAILED; FLIP_2 revives
+`struct ProvisionInput` and `async fn provision(` -> `rc=101` with the metadata-plane pin FAILED;
+RESTORE -> `rc=0`, `8 passed; 0 failed`.
+
+UNMEASURED: the two re-homed battery legs were not executed - `auth-e2e.sh` needs a booted server and
+the canonical harness leg was live throughout, so only the shell syntax and the port-side arm were
+verified. The next CI run of the two-factor suite is the first live read of those legs.
+
+Still open in the thirteen: `/auth/otp/verify`, `/auth/otp/backup-codes`, `/auth/impersonate`,
+`/auth/stop-impersonation`, `/auth/workspace/activate` have no carrier arm, so removing them makes the
+flow unservable rather than migrated; `/auth/tokens`, `/auth/token`, `/auth/sign-out`,
+`/auth/impersonation/tokens` are armed but are the port's only cookie grant/revoke sites, and the
+carrier `signOut` body passes `None` as the session token (`handlers.rs:2911`).

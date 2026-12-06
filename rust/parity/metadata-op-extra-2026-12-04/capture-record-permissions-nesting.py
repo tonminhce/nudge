@@ -128,41 +128,93 @@ def connection_or_list(node):
     return []
 
 
-def resolve_object(url, hdrs):
+PREFERRED = ("people", "companies", "persons", "tasks", "notes")
+
+
+def record_counts(url, hdrs):
+    """`{pluralName: rows}` from the reference's own `objectRecordCounts` root, for candidate ordering.
+
+    `objects` is a paginated connection whose first ten entries are all empty tables on the parity workspace
+    (`timelineActivities`, `calendarEvents`, ...), so any pick that is not count-aware resolves an object with
+    no rows and the pair leg degrades to the literal string `unresolved`.
+    """
+    _, _, doc = ask(url, "query{ objectRecordCounts{ objectNamePlural totalCount } }", hdrs)
+    rows = (doc_of(doc).get("data") or {}).get("objectRecordCounts")
+    if not isinstance(rows, list):
+        return {}
+    out = {}
+    for r in rows:
+        try:
+            out[str(r.get("objectNamePlural"))] = int(r.get("totalCount") or 0)
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+def resolve_objects(url, hdrs):
+    """Every `(id, pluralName)` the plane lists, the ones with rows first.
+
+    This used to return `rows[0]` of the un-paginated read, which on the reference is `timelineActivities` - an
+    empty table. The row then scored the UUID coercion phase split instead of a real object/record pair, and the
+    PR-37 ceiling was filed as a dead token; the token was fine, the pick was not.
+    """
+    counts = record_counts(url, hdrs)
     for query in (
+        # `objects` is a connection with no `first`/`after` - the page size is an argument on `paging`, and the
+        # bare read stops at ten entries, all of them empty tables on the reference parity workspace. Measured:
+        # bare = 10 edges, `paging:{first:200}` = 38, and only the second contains `companies`.
+        "query{ objects(paging: {first: 200}){ edges{ node{ id namePlural } } } }",
+        "query{ objects(paging: {first: 200}){ edges{ node{ id pluralName } } } }",
+        "query{ objects{ edges{ node{ id namePlural } } } }",
         "query{ objects{ edges{ node{ id pluralName } } } }",
         "query{ objects{ id pluralName } }",
-        "query{ objects{ edges{ node{ id namePlural } } } }",
     ):
         _, _, doc = ask(url, query, hdrs)
         rows = connection_or_list((doc_of(doc).get("data") or {}).get("objects"))
+        out = []
         for row in rows:
             name = row.get("pluralName") or row.get("namePlural")
             if row.get("id") and name:
-                return str(row["id"]), str(name)
-    return "unresolved", "companies"
+                out.append((str(row["id"]), str(name)))
+        if out:
+            out.sort(key=lambda t: (-counts.get(t[1], 0), t[1].lower() not in PREFERRED, t[1]))
+            return out
+    return []
 
 
-def resolve_record(url, hdrs, plural):
-    for query in (
-        "query{ %s{ edges{ node{ id } } } }" % plural,
-        "query{ %s(limit: 1){ edges{ node{ id } } } }" % plural,
-        "query{ %s{ id } }" % plural,
-    ):
-        _, _, doc = ask(url, query, hdrs, path="/graphql")
-        for row in connection_or_list((doc_of(doc).get("data") or {}).get(plural)):
-            if row.get("id"):
-                return str(row["id"]), query
-    return "unresolved", "none"
+def resolve_record(url, hdrs, cands):
+    """Walk candidate objects, and try the metadata plane before the core one.
+
+    The record roots for standard objects are served on `/metadata`; `/graphql` was the only plane asked, which
+    is the second half of why a real pair was never found.
+    """
+    for obj_id, plural in cands[:8]:
+        for path in ("/metadata", "/graphql"):
+            for query in (
+                "query{ %s{ edges{ node{ id } } } }" % plural,
+                "query{ %s(limit: 1){ edges{ node{ id } } } }" % plural,
+                "query{ %s{ id } }" % plural,
+            ):
+                _, _, doc = ask(url, query, hdrs, path=path)
+                for row in connection_or_list((doc_of(doc).get("data") or {}).get(plural)):
+                    if row.get("id"):
+                        return obj_id, str(row["id"]), "%s+%s" % (query, path)
+    return "unresolved", "unresolved", "none"
+
+
+def host_of(token, base):
+    # A port token minted locally carries no `origin`; the reference's does and the container routes by it.
+    return urllib.parse.urlsplit(token["origin"]).netloc if token.get("origin") else urllib.parse.urlsplit(base).netloc
 
 
 for label, url, hdrs in (
-    ("ref", REF, headers(REF_TOKEN, REF, urllib.parse.urlsplit(REF_TOKEN["origin"]).netloc)),
-    ("port", PORT, headers(PORT_TOKEN, PORT, urllib.parse.urlsplit(PORT_TOKEN["origin"]).netloc)),
+    ("ref", REF, headers(REF_TOKEN, REF, host_of(REF_TOKEN, REF))),
+    ("port", PORT, headers(PORT_TOKEN, PORT, host_of(PORT_TOKEN, PORT))),
 ):
     print("CENSUS_%s_BEFORE=%s" % (label.upper(), census(url, hdrs)))
-    obj_id, plural = resolve_object(url, hdrs)
-    rec_id, rec_query = resolve_record(url, hdrs, plural)
+    cands = resolve_objects(url, hdrs)
+    obj_id, rec_id, rec_query = resolve_record(url, hdrs, cands)
+    plural = dict(cands).get(obj_id, "companies")
     print("RESOLVE_%s object=%s plural=%s record=%s via=%s" % (label.upper(), obj_id, plural, rec_id, rec_query))
 
     legs = (
@@ -179,8 +231,10 @@ for label, url, hdrs in (
     for name, query, variables in legs:
         status, hdr, doc = ask(url, query, hdrs, variables)
         print("side=%s plane=metadata leg=%s %s" % (label, name, shape(status, hdr, doc)))
-    if label == "port":
-        for name, query, variables in legs[3:]:
-            status, hdr, doc = ask(url, query, hdrs, variables, path="/graphql")
-            print("side=port plane=core leg=%s %s" % (name, shape(status, hdr, doc)))
+    # Both sides get a core-plane reading. This loop used to be `if label == "port"`, which left PR-23 and PR-25
+    # permanently CEILING: the port's core answer had no same-plane reference counterpart anywhere, so the
+    # emitter could not tell a plane split from a behaviour gap even when both servers were up.
+    for name, query, variables in legs[3:]:
+        status, hdr, doc = ask(url, query, hdrs, variables, path="/graphql")
+        print("side=%s plane=core leg=%s %s" % (label, name, shape(status, hdr, doc)))
     print("CENSUS_%s_AFTER=%s" % (label.upper(), census(url, hdrs)))

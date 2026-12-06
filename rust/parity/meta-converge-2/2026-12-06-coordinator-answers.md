@@ -1,7 +1,6 @@
 # Answers to the 2026-12-06 coordinator asks — measured on this checkout
 
-Every number below came from a command run in `.worktrees/meta-converge`, measured across
-`4d745c1c` → `c0894036` → `0816c58a` → `0ce7b7ae` → `8d76f87b`. Where a claim in the request does not
+Every number below came from a command run in `.worktrees/meta-converge`, measured across the branch commits that carry the work, in order: `9f00efb5` → `eacf0afb` → `1c8b3639` → `0d375482` → `53b6f818` → `4beeba3e` → `03fb8957` → `0816c58a` → `0ce7b7ae` → `8d76f87b`. Where a claim in the request does not
 reproduce here, the command that shows it is named so it can be re-run.
 
 ## a) Is the `roleTarget` change published, and is it pinned?
@@ -135,3 +134,6 @@ pushed tree (`META2_RC=0`, `422 passed; 0 failed`) once the driver exports the t
 harness itself exports, and the three flip legs each produce `rc=101` from a single changed product
 value. The first module attempt's seven reds were my driver's missing environment; both the mechanism
 and the control are written up in `CENSUS.md` sections (r) and (s).
+
+
+Correction after the fold: the two shas this draft first named, `4d745c1c` and `c0894036`, are not commits in this branch and do not exist in this clone (`git cat-file -t` reports MISSING for both, as it does for `f6842009`). They were taken from the coordinator message rather than from `git log origin/main..HEAD`, which is the mistake the rest of this file is written to avoid.

@@ -13975,11 +13975,6 @@ pub const STUB_ROOTS: &[StubRoot] = &[
         return_type: "[WorkspaceMemberApplicationVariables!]!",
     },
     StubRoot {
-        name: "objectRecordCounts",
-        kind: StubRootKind::Query,
-        return_type: "[ObjectRecordCount!]!",
-    },
-    StubRoot {
         name: "previewMessageCampaignAudience",
         kind: StubRootKind::Query,
         return_type: "CampaignAudiencePreviewDTO!",

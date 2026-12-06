@@ -14,3 +14,23 @@ RAW side=ref/core leg=one-unknown http=200 bytes=310 body={"errors":[{"message":
 RAW side=ref/core leg=two-unknown http=200 bytes=310 body={"errors":[{"message":"Unknown type \"RecordTargetInput\".","locations":[{"line":1,"column":36}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Cannot query field \"recordPermissions\" on type \"Query\".","locations":[{"line":1,"column":60}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
 RAW side=ref/core leg=null-entry http=200 bytes=310 body={"errors":[{"message":"Unknown type \"RecordTargetInput\".","locations":[{"line":1,"column":36}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Cannot query field \"recordPermissions\" on type \"Query\".","locations":[{"line":1,"column":60}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
 RAW side=ref/core leg=empty http=200 bytes=310 body={"errors":[{"message":"Unknown type \"RecordTargetInput\".","locations":[{"line":1,"column":36}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Cannot query field \"recordPermissions\" on type \"Query\".","locations":[{"line":1,"column":60}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+
+RAW side=port/metadata leg=one-unknown http=200 bytes=33 body={"data":{"recordPermissions":[]}}
+RAW side=port/metadata leg=two-unknown http=200 bytes=33 body={"data":{"recordPermissions":[]}}
+RAW side=port/metadata leg=null-entry http=400 bytes=131 body={"errors":[{"message":"Expected non-nullable type \"RecordTargetInput!\" not to be null.","extensions":{"code":"BAD_USER_INPUT"}}]}
+RAW side=port/metadata leg=empty http=200 bytes=33 body={"data":{"recordPermissions":[]}}
+RAW side=port/core leg=one-unknown http=200 bytes=173 body={"errors":[{"message":"Cannot query field \"recordPermissions\" on type \"Query\".","locations":[{"line":1,"column":60}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+RAW side=port/core leg=two-unknown http=200 bytes=173 body={"errors":[{"message":"Cannot query field \"recordPermissions\" on type \"Query\".","locations":[{"line":1,"column":60}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+RAW side=port/core leg=null-entry http=200 bytes=173 body={"errors":[{"message":"Cannot query field \"recordPermissions\" on type \"Query\".","locations":[{"line":1,"column":60}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+RAW side=port/core leg=empty http=200 bytes=173 body={"errors":[{"message":"Cannot query field \"recordPermissions\" on type \"Query\".","locations":[{"line":1,"column":60}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+
+# Port core/metadata __type answers, 2026-12-06, port 3094 against nudge_ui_parity (seed-parity-fixture PINNED), SECTION=planeprobe.
+# Taken because the two core-plane refusals above differ in error COUNT (ref 2, port 1) and the plain reading of that is
+# "the port core still registers RecordTargetInput". It does not - the probe says every record-permission type is absent
+# from the port core schema, so the difference is how many validation errors each parser reports for one invalid query.
+NOTE port-planeprobe plane=core type=RecordTargetInput absent
+NOTE port-planeprobe plane=metadata type=RecordTargetInput declared kind=INPUT_OBJECT members=[objectMetadataId recordId]
+NOTE port-planeprobe plane=core type=RecordPermissionsResult absent
+NOTE port-planeprobe plane=metadata type=RecordPermissionsResult declared kind=OBJECT members=[objectMetadataId permissions recordId]
+NOTE port-planeprobe plane=core type=RecordPermissionsDTO absent
+NOTE port-planeprobe plane=metadata type=RecordPermissionsDTO declared kind=OBJECT members=[canDelete canRead canSoftDelete canUpdate]

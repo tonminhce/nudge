@@ -1,0 +1,19 @@
+{
+  "/objects/people:command-menu|ref-only": 5,
+  "/objects/people:command-menu|tag": 4,
+  "/objects/people:row-hover|ref-only": 7,
+  "/objects/people:row-hover|tag": 6,
+  "/objects/people:side-panel|count": 9,
+  "/objects/people:side-panel|ref-only": 10,
+  "/objects/people:side-panel|tag": 8,
+  "/objects/people:tooltip|surface": 11,
+  "/objects/people|ref-only": 3,
+  "/objects/people|tag": 2,
+  "/settings|ref-only": 12,
+  "stability:agree": 18,
+  "stability:welcome": 17,
+  "token-format": 14,
+  "tooltip:/objects/people:tooltip|ref-only": 16,
+  "tooltip:/objects/people:tooltip|tag": 15,
+  "welcome|all": 13
+}

@@ -1,0 +1,215 @@
+{
+  "purpose": "PR-90's reference half: the upsertRowLevelPermissionRules RESULT shape, read-only, measured on both planes in one window with single-root __type(name:).",
+  "capturedAt": {
+    "reference": "2026-12-06T03:54:03Z",
+    "port": "2026-12-06T03:54:32Z"
+  },
+  "queryShape": "query($n:String!){__type(name:$n){fields{name type{kind name ofType{...}}}}} - list/non-null wrappers followed to the named element type",
+  "reference": {
+    "UpsertRowLevelPermissionRulesResult": {
+      "resolved": true,
+      "kind": "OBJECT",
+      "fields": [
+        {
+          "name": "rules",
+          "type": null,
+          "kind": "NON_NULL"
+        },
+        {
+          "name": "predicates",
+          "type": null,
+          "kind": "NON_NULL"
+        },
+        {
+          "name": "predicateGroups",
+          "type": null,
+          "kind": "NON_NULL"
+        }
+      ]
+    },
+    "RowLevelPermissionRule": {
+      "resolved": true,
+      "kind": "OBJECT",
+      "fields": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "objectMetadataId",
+          "type": "UUID",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "canCreateRecords",
+          "type": "Boolean",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "canReadRecords",
+          "type": "Boolean",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "canUpdateRecords",
+          "type": "Boolean",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "canSoftDeleteRecords",
+          "type": "Boolean",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "canDestroyRecords",
+          "type": "Boolean",
+          "kind": "SCALAR"
+        }
+      ]
+    },
+    "RowLevelPermissionPredicate": {
+      "resolved": true,
+      "kind": "OBJECT",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "fieldMetadataId",
+          "type": "String",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "relationFieldMetadataId",
+          "type": "String",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "objectMetadataId",
+          "type": "String",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "operand",
+          "type": "RowLevelPermissionPredicateOperand",
+          "kind": "ENUM"
+        },
+        {
+          "name": "subFieldName",
+          "type": "String",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "workspaceMemberFieldMetadataId",
+          "type": "String",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "workspaceMemberSubFieldName",
+          "type": "String",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "workspaceMemberRelationFieldMetadataId",
+          "type": "String",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "rowLevelPermissionPredicateGroupId",
+          "type": "String",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "positionInRowLevelPermissionPredicateGroup",
+          "type": "Float",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "roleId",
+          "type": "String",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "value",
+          "type": "JSON",
+          "kind": "SCALAR"
+        },
+        {
+          "name": "rowLevelPermissionRuleId",
+          "type": "String",
+          "kind": "SCALAR"
+        }
+      ]
+    }
+  },
+  "referenceElementTypes": {
+    "rules": "RowLevelPermissionRule",
+    "predicates": "RowLevelPermissionPredicate",
+    "predicateGroups": "RowLevelPermissionPredicateGroup"
+  },
+  "port": {
+    "UpsertRowLevelPermissionRulesResult": [
+      "predicateGroups:RowLevelPermissionPredicateGroup",
+      "predicates:RowLevelPermissionPredicate",
+      "rules:RowLevelPermissionRule"
+    ],
+    "RowLevelPermissionRule": [
+      "canCreateRecords",
+      "canDestroyRecords",
+      "canReadRecords",
+      "canSoftDeleteRecords",
+      "canUpdateRecords",
+      "id",
+      "objectMetadataId"
+    ],
+    "RowLevelPermissionPredicate": [
+      "fieldMetadataId",
+      "id",
+      "objectMetadataId",
+      "operand",
+      "positionInRowLevelPermissionPredicateGroup",
+      "relationFieldMetadataId",
+      "roleId",
+      "subFieldName",
+      "value",
+      "rowLevelPermissionRuleId"
+    ]
+  },
+  "verdict": "The declared SHAPE is equal two-sided: both planes expose three sibling lists on the result type, and neither nests predicates under a rule. So `rules[].predicates` is not a schema gap - the port's null is a VALUE leg, resolvable only by an upsert round trip on the port (never on the read-only reference).",
+  "referenceFieldNotes": {
+    "UpsertRowLevelPermissionRulesResult": [
+      "rules",
+      "predicates",
+      "predicateGroups"
+    ],
+    "RowLevelPermissionRule": [
+      "id",
+      "objectMetadataId",
+      "canCreateRecords",
+      "canReadRecords",
+      "canUpdateRecords",
+      "canSoftDeleteRecords",
+      "canDestroyRecords"
+    ],
+    "RowLevelPermissionPredicate": [
+      "id",
+      "fieldMetadataId",
+      "relationFieldMetadataId",
+      "objectMetadataId",
+      "operand(ENUM RowLevelPermissionPredicateOperand)",
+      "subFieldName",
+      "workspaceMemberFieldMetadataId",
+      "workspaceMemberSubFieldName",
+      "workspaceMemberRelationFieldMetadataId",
+      "rowLevelPermissionPredicateGroupId",
+      "positionInRowLevelPermissionPredicateGroup",
+      "roleId",
+      "value",
+      "rowLevelPermissionRuleId"
+    ]
+  },
+  "writeSafety": "introspection only; the reference answered __type and nothing was mutated"
+}

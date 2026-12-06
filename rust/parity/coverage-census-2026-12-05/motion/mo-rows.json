@@ -1,0 +1,182 @@
+{
+  "ref_capture": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json",
+  "port_capture": "rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+  "ref_capturedAt": "2026-12-05T11:59:43.793Z",
+  "port_capturedAt": "2026-12-05T12:02:09.629Z",
+  "pairs": [
+    {
+      "name": "base",
+      "ref": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json",
+      "port": "rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "ref_capturedAt": "2026-12-05T11:59:43.793Z",
+      "port_capturedAt": "2026-12-05T12:02:09.629Z",
+      "decidable_surfaces": 6
+    },
+    {
+      "name": "tooltip",
+      "ref": "rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-ref-2026-12-05.json",
+      "port": "rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-port-2026-12-05.json",
+      "ref_capturedAt": "2026-12-05T13:24:30.092Z",
+      "port_capturedAt": "2026-12-05T13:24:10.609Z",
+      "decidable_surfaces": 6
+    }
+  ],
+  "unstable_surfaces": [
+    "welcome"
+  ],
+  "rows": [
+    {
+      "key": "/objects/people|tag",
+      "state": "OPEN-VIS",
+      "note": "7 label(s) differ only because the two sides matched DIFFERENT components on an accessible name, so this pair cannot decide their element kind: Company: ref s5e6ds0 visible vs port t-menu-item not visible; Created by: ref s5e6ds0 visible vs port t-menu-item not visible ... - the port's node is `visible: false` (a closed field picker) and the reference's is the visible record-table cell. This is not a pass: the animated-node sets of the two surfaces really do differ, and a capture that reaches the port's open menu would compare like with like",
+      "reference": "23 labels (23 nodes)",
+      "port": "48 labels (51 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-2"
+    },
+    {
+      "key": "/objects/people|ref-only",
+      "state": "OPEN",
+      "note": "7 animated label(s) the reference has and the port does not: Command Menu, M My Workspace Home Settings, Opened People, icon.s19ruk3m ...",
+      "reference": "23 labels (23 nodes)",
+      "port": "48 labels (51 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-3"
+    },
+    {
+      "key": "/objects/people:command-menu|tag",
+      "state": "OPEN-VIS",
+      "note": "7 label(s) differ only because the two sides matched DIFFERENT components on an accessible name, so this pair cannot decide their element kind: Company: ref s5e6ds0 visible vs port t-menu-item not visible; Created by: ref s5e6ds0 visible vs port t-menu-item not visible ... - the port's node is `visible: false` (a closed field picker) and the reference's is the visible record-table cell. This is not a pass: the animated-node sets of the two surfaces really do differ, and a capture that reaches the port's open menu would compare like with like",
+      "reference": "31 labels (31 nodes)",
+      "port": "48 labels (51 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-4"
+    },
+    {
+      "key": "/objects/people:command-menu|ref-only",
+      "state": "OPEN",
+      "note": "15 animated label(s) the reference has and the port does not: - Workspace Member, A Acme Corp Company, B Bob Diaz Emails Created by, B Bob Diaz Person ...",
+      "reference": "31 labels (31 nodes)",
+      "port": "48 labels (51 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-5"
+    },
+    {
+      "key": "/objects/people:row-hover|tag",
+      "state": "OPEN-VIS",
+      "note": "7 label(s) differ only because the two sides matched DIFFERENT components on an accessible name, so this pair cannot decide their element kind: Company: ref s5e6ds0 visible vs port t-menu-item not visible; Created by: ref s5e6ds0 visible vs port t-menu-item not visible ... - the port's node is `visible: false` (a closed field picker) and the reference's is the visible record-table cell. This is not a pass: the animated-node sets of the two surfaces really do differ, and a capture that reaches the port's open menu would compare like with like",
+      "reference": "25 labels (25 nodes)",
+      "port": "48 labels (51 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-6"
+    },
+    {
+      "key": "/objects/people:row-hover|ref-only",
+      "state": "OPEN",
+      "note": "9 animated label(s) the reference has and the port does not: Command Menu, Edit field, M My Workspace Home Settings, Opened People ...",
+      "reference": "25 labels (25 nodes)",
+      "port": "48 labels (51 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-7"
+    },
+    {
+      "key": "/objects/people:side-panel|tag",
+      "state": "OPEN-VIS",
+      "note": "7 label(s) differ only because the two sides matched DIFFERENT components on an accessible name, so this pair cannot decide their element kind: Company: ref s5e6ds0 visible vs port t-menu-item not visible; Created by: ref s5e6ds0 visible vs port t-menu-item not visible ... - the port's node is `visible: false` (a closed field picker) and the reference's is the visible record-table cell. This is not a pass: the animated-node sets of the two surfaces really do differ, and a capture that reaches the port's open menu would compare like with like",
+      "reference": "29 labels (29 nodes)",
+      "port": "51 labels (55 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-8"
+    },
+    {
+      "key": "/objects/people:side-panel|count",
+      "state": "OPEN-COUNT",
+      "note": "values equal, multiplicities differ on 11 label/prop pair(s): Options.transitionProperty: ref x1 vs port x2",
+      "reference": "29 labels (29 nodes)",
+      "port": "51 labels (55 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-9"
+    },
+    {
+      "key": "/objects/people:side-panel|ref-only",
+      "state": "OPEN",
+      "note": "13 animated label(s) the reference has and the port does not: A Acme Corp, Add New, Command Menu, Edit field ...",
+      "reference": "29 labels (29 nodes)",
+      "port": "51 labels (55 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-10"
+    },
+    {
+      "key": "/objects/people:tooltip|surface",
+      "state": "CEILING",
+      "note": "only the port capture produced this surface - the pair cannot decide - the other tracked pair does produce it on both sides, so the rows keyed under that pair decide this surface, not this CEILING",
+      "reference": "\u2014",
+      "port": "present",
+      "anchor": "unmeasured (ref mode=reference, port mode=nudge)",
+      "id": "MO-11"
+    },
+    {
+      "key": "/settings|ref-only",
+      "state": "OPEN",
+      "note": "8 animated label(s) the reference has and the port does not: Community Documentation Logo, General Data model Layout Me, Logs, M My Workspace Home Settings ...",
+      "reference": "12 labels (12 nodes)",
+      "port": "19 labels (19 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-12"
+    },
+    {
+      "key": "welcome|all",
+      "state": "CLOSED",
+      "note": "3 shared labels x 11 props equal and no animated-label loss; fingerprints unique within each side",
+      "reference": "3 labels (3 nodes)",
+      "port": "3 labels (3 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05/frontui-motion-port-2026-12-05.json",
+      "id": "MO-13"
+    },
+    {
+      "key": "tooltip:/objects/people:tooltip|tag",
+      "state": "OPEN-VIS",
+      "note": "7 label(s) differ only because the two sides matched DIFFERENT components on an accessible name, so this pair cannot decide their element kind: Company: ref s5e6ds0 visible vs port t-menu-item not visible; Created by: ref s5e6ds0 visible vs port t-menu-item not visible ... - the port's node is `visible: false` (a closed field picker) and the reference's is the visible record-table cell. This is not a pass: the animated-node sets of the two surfaces really do differ, and a capture that reaches the port's open menu would compare like with like",
+      "reference": "23 labels (23 nodes)",
+      "port": "48 labels (51 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-port-2026-12-05.json",
+      "id": "MO-15"
+    },
+    {
+      "key": "tooltip:/objects/people:tooltip|ref-only",
+      "state": "OPEN",
+      "note": "7 animated label(s) the reference has and the port does not: Command Menu, M My Workspace Home Settings, Opened People, icon.s19ruk3m ...",
+      "reference": "23 labels (23 nodes)",
+      "port": "48 labels (51 nodes)",
+      "anchor": "rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-port-2026-12-05.json",
+      "id": "MO-16"
+    },
+    {
+      "key": "stability:welcome",
+      "state": "OPEN",
+      "note": "2 captures of this surface disagree: base [all:CLOSEDx3] vs tooltip [ref-only:OPENx2] - one of the two readings is capture noise, so neither retires the divergence on its own",
+      "reference": "2 captures (base, tooltip)",
+      "port": "verdict profiles differ",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json vs rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-ref-2026-12-05.json",
+      "id": "MO-17"
+    },
+    {
+      "key": "stability:agree",
+      "state": "CLOSED",
+      "note": "4 surface(s) scored by both capture pairs carry identical verdict profiles (/objects/people, /objects/people:command-menu, /objects/people:row-hover, /objects/people:side-panel) - the divergence or parity reading is reproducible",
+      "reference": "2 captures agree",
+      "port": "2 captures agree",
+      "anchor": "rust/parity/frontui/motion-2026-12-05/frontui-motion-ref-2026-12-05.json + rust/parity/frontui/motion-2026-12-05-tooltip/tooltip-ref-2026-12-05.json",
+      "id": "MO-18"
+    },
+    {
+      "key": "token-format",
+      "state": "CEILING",
+      "note": "token literals differ in format only (`.15` vs `0.15`) - same seconds, different source; the differ calls these cosmetic and they are not scored as parity",
+      "reference": ".15 / .3 / .075",
+      "port": "0.15 / 0.3 / 0.075",
+      "anchor": "crates/front-app/assets/drawer-tabs.css:213",
+      "id": "MO-14"
+    }
+  ]
+}

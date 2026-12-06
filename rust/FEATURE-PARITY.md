@@ -7678,3 +7678,312 @@ And the DTO gap moved: the `ROOT_TYPE_TEXTS` table on the folded tree holds **40
 (`upsertRowLevelPermissionRules -> UpsertRowLevelPermissionRulesResult`,
 `accessGroupPropagationProgress -> AccessGroupPropagationProgress`), and the port declares both type
 names. Verified artifact: `rust/parity/coordinator/root-type-edges-verified-2026-12-06.json`.
+
+### Dated open-row inventory across the seven generated blocks (2026-12-06 01:27Z, tree `c128280e`)
+
+| block | lines | OPEN | CLOSED | distinct ids |
+| --- | --- | --- | --- | --- |
+| `api-surface-diff` | 61 | 0 | 0 | 0 (its 15 rows are table rows; state is their presence) |
+| `ui-parity-diff` | 1607 | 0 | 1 | 3 |
+| `motion-parity-diff` | 32 | 0 | 0 | 0 |
+| `coverage-census` | 123 | 0 | 0 | 0 (an overview; its rows live in the block below) |
+| `coverage-census-rows` | 659 | 28 | 9 | 43 |
+| `front-ui-rows` | 374 | 0 | 0 | 3 |
+| `dto-field-rows` | 423 | 11 | 6 | 18 |
+| `workflow-rows` | 138 | 0 | 0 | 0 |
+| `coordinator-rows` | 106 | 5 | 2 | 8 |
+
+44 OPEN/SPLIT rows in total, and the distribution is the finding: the state lives in
+`coverage-census-rows` (28), `dto-field-rows` (11) and `coordinator-rows` (5), while `ui-parity-diff`
+(1607 lines), `motion-parity-diff`, `front-ui-rows` and `workflow-rows` still carry almost no state.
+That is the honest picture of items (2) and (3) of the objective: the frontend, motion and
+app-behavior tiers are NARRATIVE, and no row in them can fail a batch.
+
+One concrete drift found while counting: `coverage-census-rows` still lists CC-4..CC-9 as OPEN while the
+front-ui lane closed them with two-sided captures (CC-4, CC-7, CC-8, CC-9 CLOSED; CC-5 split into
+CC-27/CC-28; CC-6 premise-corrected into CEILING + OPEN). Two lanes filing the same rows is what
+makes the copies disagree - the fix is to reconcile or de-duplicate, not to leave both.
+
+## RESUME (2026-12-06 01:30Z, supersedes the 19:53Z resume note)
+
+Where the tree is: `origin/main` is still `316c2363` (batch BM6) because no batch has published since
+- every batch since BM6 was red on ONE test, the two-factor carrier's recovery guard, which the
+meta-converge lane's tip `0254a465` now addresses. Local main carries: the BM9/BM10/BM11/BM12 folds
+(meta-converge, workflow-tier, front-ui, coverage-census, dto-field-parity, auth-transport), five
+spliced ledger blocks, and the harness fixes (one private redis with three database indexes and a
+1024 accept backlog, `nudge_pg_recreate` refusing to drop the harness database under a live leg, the
+bounded aggregate drop) plus the pin re-anchors and the pin-count guard.
+
+BM12 is gating the folded tree as of 01:24:54Z; the leg was at 2260 lines with 0 failures and 0
+refusals. `bash /tmp/gate-bm12.sh` publishes it automatically when the gate is green: the publish
+requires `GATE_DONE` + `HARNESS_RC=0`, then re-measures, splices the api-surface block, commits the
+verdict and the gate logs, and pushes (`git push origin main`, `PUSH_RC`). `/tmp/bm11-queue.sh` is the
+supervisor: it folds every lane tip that is not yet an ancestor of main, gates it, publishes it, and
+loops - so a lane push needs no coordinator action.
+
+Measured since the last note:
+- **The DTO gap moved.** `ROOT_TYPE_TEXTS` on the folded tree holds 406 entries, up from 364: the
+  meta-converge tip added **42 of the 44** missing root-to-type edges. Two remain
+  (`upsertRowLevelPermissionRules -> UpsertRowLevelPermissionRulesResult`,
+  `accessGroupPropagationProgress -> AccessGroupPropagationProgress`), and the port declares both type
+  names. Artifact: `rust/parity/coordinator/root-type-edges-verified-2026-12-06.json`. The published
+  `dtoFields 83.3%` / `dtoTypes 87.3%` are STALE until the publish re-measures - the dto-field-parity
+  lane owns that re-measure.
+- **The workflow pick leg is closed by evidence**, not by argument: it passes in a leg with
+  `redis_refusals=0` and `db_loss_lines=0`. It was the redis outage, never the executor refactor.
+- **The ledger's open-row inventory is dated** (01:27Z): 44 OPEN/SPLIT rows, concentrated in
+  `coverage-census-rows` (28), `dto-field-rows` (11) and `coordinator-rows` (5); `ui-parity-diff`
+  (1607 lines), `motion-parity-diff`, `front-ui-rows` and `workflow-rows` still carry almost no state.
+- **Drift found:** `coverage-census-rows` still lists CC-4..CC-9 as OPEN while the front-ui lane
+  closed them with two-sided captures; the census lane owns the reconciliation.
+
+What each lane owes, with the file that carries the answer:
+- meta-converge: the 2 remaining edges; the recovery-guard mechanism (file:line); the intent of the
+  differ's `+259/-16` (three constants, four functions, no denominator moved).
+- auth-transport: remove the 13 remaining port-only route registrations, using the measured carrier
+  map at `rust/parity/auth-transport-2/carrier-root-map-2026-12-06.md`, re-anchoring each pin into
+  `assert_cannot_route_frame` against the captured 404 frame, and moving the battery legs in
+  `rust/tools/**/*.sh` with them.
+- coverage-census: re-measure CC-19..CC-22 per type and CC-23 on the folded tree; one scored row
+  family each for KS-1, MO-1 and PR-1; reconcile the duplicated CC rows; apply the row grammar to
+  their own headings.
+- dto-field-parity: the new `dtoFields`/`dtoTypes` numbers from a run, and whether their leg still
+  charges the old 703 units on a tree that now carries the edges.
+- workflow-tier: where the trigger kinds live on each side (the reference database exposes no trigger
+  enum at all) and what the MCP_TOOL ceiling (CC-1) is now.
+- front-ui: CC-13 focusables, with the reachability split (a `hidden` node is not a tab stop); CC-11
+  residue and the rest of its queue.
+
+## PUBLISHED: batch BM12 — the `/metadata` DTO plane is closed (2026-12-06 01:34Z)
+
+`origin/main = 6286978d` "Batch BM12: fold the lane tips, publish the measured ledger and the gate
+verdict". Gate stamps: `FMT_RC=0`, `CLIPPY_RC=0`, three wasm legs `0`, `HARNESS_RC=0`,
+`HARNESS_RESULT_LINES=11`, `HARNESS_REDIS_REFUSALS=0`, `GATE_DONE`. Publish stamps: `BUILD_RC=0`,
+`BIN_FRESH=1`, `SEED_RC=0`, `MEASURE_RC=0`, and the push landed.
+
+The measured movement on the `/metadata` plane, old to new, from the published block:
+
+| plane | operations | arguments | argument order | DTO fields | DTO types |
+| --- | --- | --- | --- | --- | --- |
+| BM6 `316c2363` | 477/477 (100.0%) | 569/569 (100.0%) | 92/92 (100.0%) | 3802/4562 (**83.3%**) | 357/409 (**87.3%**) |
+| BM12 `6286978d` | 477/477 (100.0%) | 569/569 (100.0%) | 92/92 (100.0%) | **4562/4562 (100.0%)** | **409/409 (100.0%)** |
+
+`core /graphql` is unchanged and still 100% on every column (534/534, 1296/1296, 268/268,
+15226/15226, 534/534).
+
+This is what the 42 `ROOT_TYPE_TEXTS` edges bought: 703 field units and 46 type units, closed by one
+table, and the gap was never 760 separate field defects - it was one registration table. The
+published 15 remaining rows are all `rest-route-extra` (the port's extra REST auth routes), owned by
+the auth-transport lane, and the reference's carrier root for each of them is measured at
+`rust/parity/auth-transport-2/carrier-root-map-2026-12-06.md`.
+
+### CORRECTION to the entry-count figures published earlier (2026-12-06 01:55Z)
+
+Two numbers I published are wrong, and the cause is my own counting method, not the tree.
+
+- "the table holds 406 entries, up from 364" and "42 of the 44 edges are already satisfied, 2 still
+  missing" were produced by a regex that required the closing parenthesis immediately after the second
+  string. `cargo fmt` had split 63 of the entries across several lines with a trailing comma, and that
+  regex silently skipped every one of them. Counting by STRUCTURE - a line that is exactly `    (` or
+  `    ("` inside the table - gives the real figures: **469 entries** (406 single-line + 63 multi-line),
+  every root appearing exactly once, on `origin/main` as well as on this tree.
+- The two edges I then "added" (`upsertRowLevelPermissionRules -> UpsertRowLevelPermissionRulesResult!`
+  and `accessGroupPropagationProgress -> AccessGroupPropagationProgress!`) were **already in
+  `origin/main`**: the meta-converge tip had added them. My edit therefore created DUPLICATED entries,
+  and the duplicates have been removed again; the table is byte-equivalent to `origin/main`'s, compiles
+  (`cargo check -p nudge-server` rc=0) and is `cargo fmt --all --check` clean.
+
+What survives of the original claim: the DIRECTION was right - the meta-converge tip grew the table and
+that is what moved `/metadata` DTO fields from 3802/4562 (83.3%) to 4562/4562 (100%) - but the exact
+before/after entry counts were wrong, and "two edges still missing" was an artefact of my parser, not a
+gap in the tree. There was never a 44-edge task outstanding on this table; the remaining DTO work is
+elsewhere.
+
+Two process lessons worth keeping, both paid for in rewrites:
+- a table written as a Rust slice is parsed two ways (single-line and multi-line entries), so ANY count
+  over it must handle both forms or it under-counts silently;
+- a "fix" that only ADDS to a file whose content I had just mis-measured is a fix to my own
+  mis-measurement. The tell was that the resulting count did not move: 406 + 2 was supposed to be 408
+  and stayed 471/469 unique.
+
+### CORRECTION: the KS / MO / PR / FO legs DID exist - in an unmerged branch (folded at 02:0xZ)
+
+I filed `KS-1`, `MO-1`, `PR-1` and `UI-1` on the grounds that no instrument existed for those tiers
+and the batch never ran one. The first half was wrong: the coverage-census lane had already BUILT the
+instrument - `ROW_FAMILY_LEGS` and `LEDGER_GRAMMAR` in `rust/tools/measure-batch-ledger.sh`, plus four
+spliced row families and their marker spans. The second half was the real defect: **their 17 commits
+were never folded**, so no published batch had ever run those legs. The proof was structural, not a
+timestamp: on `origin/main` the measure script was 255 lines against their 470, `ROW_FAMILY_LEGS` and
+`LEDGER_GRAMMAR` both counted 0, and `rust/UI_PARITY.md` carried none of the four
+`census-{ks,mo,pr,fo}-rows` marker pairs.
+
+Folded now: `origin/feature/coverage-census` at `f810f143` was a plain fast-forward onto `e56a4c3e`
+(`git merge-base --is-ancestor` confirmed), and the four empty marker spans were added to
+`rust/UI_PARITY.md` so the instrument has somewhere to splice. The next gate therefore RUNS the four
+family legs for the first time, and the ledger gains scored rows for hotkeys, motion, row-level
+permissions and app behaviour instead of narrative.
+
+Region counts the lane reports for those legs: **KS 30 / MO 17 / PR 98 / FO 16**, with PR OPEN
+22 -> 23 and PR-100 filed (the no-payload validation claim pruned to its measured class).
+
+Ownership notes that were wrong on my side and are corrected here:
+- the coverage-census lane is `feature/coverage-census` in `.worktrees/coverage-census`; front-ui is a
+  separate live session with its own worktree;
+- `CC-19`, `CC-20`, `CC-21`, `CC-22` and `CC-30` carry `meta-converge lane` in the published owner
+  column, so the type cluster is not blocked on the census lane and nothing needs handing back;
+- **PR-96** (`objectRecordCounts` registered as a StubRoot, so `stub_root_value` answers `json!([])`
+  for any list-typed stub root and the port reports a clean empty workspace while it holds records -
+  `selection.rs:6318` registration, `service.rs:13977-13981`, `api.rs:951` validation pass) is
+  granted to the coverage-census lane: implementing it for real needs a file set no other lane named,
+  and the lane has asked for it explicitly.
+
+### Coordinator-side ledger hygiene (2026-12-06 10:45Z)
+
+Three corrections to the ledger's own structure, all found by running the census lane's
+`check-ledger-grammar.py` against the PUBLISHED ledger rather than reading it by eye.
+
+1. **`CO-3` had six columns where its region declares five.** The checker's rule (`region_width`) takes
+   the width the region's own rows agree on, or the header's width when a separator row is present;
+   `coordinator-rows` is a five-column table. A row with a surplus column does not fail loudly - it
+   simply stops being counted, which is the same failure mode as a prose state cell. `CO-3`'s two
+   trailing cells are now merged into its description cell.
+2. **The coordinator's tier rows are renamed `CO-KS-1`, `CO-MO-1`, `CO-PR-1`, `CO-UI-1`.** The census
+   lane's four machine-written families use the ids `KS-1`, `MO-1`, `PR-1` and `FO-1` inside
+   `coverage-census-rows`; two different findings under one id is how a tally double-counts or hides a
+   row. The coordinator's rows are headings in a different region, so they never collided as table rows,
+   but a reader could not tell which `KS-1` was which.
+3. **The fold script spliced the census block from the LANE WORKTREE instead of the merged tree.** The
+   worktree copy can be older than the pushed tip, and it was: the published ledger carried 45 scored
+   rows where the merged tree carries 230. Re-splicing from `rust/parity/coverage-census-2026-12-05/ledger-rows.md`
+   in the merged tree restored the hotkey / motion / permission / app-behaviour families, and the
+   grammar violations fell from 23 to 10.
+
+What the remaining ten are, and who owns them: seven are COLUMN-WIDTH mismatches inside
+`coverage-census-rows` (`CC-18a` 7, `CC-29` 9, `KS-1` 7, `MO-1` 7, `PR-1` 8, `KS-1g` 7, `KS-1h` 6 against a five-column header - the census lane's own files), and three are prose state cells on `CC-11`, `CC-12`, `CC-13` in the front-ui lane's copies of rows the census lane also files.
+
+### The four objective tiers now carry scored state (measured on the BM11 tree, 10:46Z)
+
+Items (2), (3) and (4) of the objective - frontend surface, animation parity, app behaviour - and the
+row-level permission rules were, until this batch, NARRATIVE: the ledger held their evidence but no
+countable row, so a regression inside them could not fail a gate. After the census lane's emitters
+(`emit-{ab,db,cc}-rows.py`) and their four family legs ran, the published ledger carries:
+
+| tier | id family | rows | states |
+| --- | --- | --- | --- |
+| hotkeys | `KS-*` | 43 | OPEN 29, CLOSED 3, OPEN-DOC 10, OPEN-PORT 1 |
+| motion | `MO-*` | 18 | OPEN 7, CLOSED 3, OPEN-TAG 5, OPEN-COUNT 1, CEILING 2 |
+| row-level permission | `PR-*` | 99 | CLOSED 69, OPEN 23, CEILING 4, OPEN-PLANE 3 |
+| app behaviour | `FO-*` | 16 | OPEN 14, CLOSED 2 |
+| coordinator | `CO-*` | 4 | CLOSED 3, OPEN 1 |
+| cross-cutting | `CC-*` | 47 | spread over `coverage-census-rows` (35), `ui-parity-diff` (9), `front-ui-rows` (3) |
+
+227 scored rows in total, all inside generated regions, with the state cell in the vocabulary the
+grammar checker accepts (a bare token, optionally with a suffix such as `OPEN-DOC` or `OPEN-PLANE`).
+The machine-written family artifacts behind them are `rust/parity/coverage-census-2026-12-05/{hotkeys/ks-rows.json,
+motion/mo-rows.json, permissions/pr-rows.json, field-order/fo-rows.json}`.
+
+What is still true and worth stating plainly: this is the tier becoming COUNTED, not the tier being
+CLOSED. The open counts are real - 29 hotkey rows, 23 permission rows, 14 app-behaviour rows and 7
+motion rows are open, each with a file:line anchor and a capture behind it. What changed is that they
+now fail a gate when they regress, and that the census lane's PR-96 work (the `objectRecordCounts`
+stub that reports a clean empty workspace while the port holds records) is a product fix inside the
+99-row permission tier.
+
+Remaining grammar violations, ten, all in other lanes' files: seven COLUMN-WIDTH mismatches in
+`coverage-census-rows` (the census lane's own rows: `CC-18a` 7 columns, `CC-29` 9, `KS-1` 7, `MO-1` 7,
+`PR-1` 8, `KS-1g` 7, `KS-1h` 6 against a five-column header), and three prose state cells on `CC-11`,
+`CC-12`, `CC-13` in the front-ui copies of rows the census lane also files - one id, one owner.
+
+### The DTO leg exists but is not wired into the batch, and its expectations are stale
+
+`rust/tools/dto-field-parity-rootleg.py` (168 lines, the dto-field-parity lane's deliverable) replays two
+captured artifacts - `dto-port-live-metadata-2026-12-06.json` and
+`dto-reference-metadata-2026-12-06.json` - and fails when the replayed totals differ from its
+expectations, which default to `--expect-types 357/409` and `--expect-fields 3802/4562`. It is NOT
+invoked by `rust/tools/measure-batch-ledger.sh` (`grep` counts `dto-field-parity-rootleg` = 0), so today
+nothing re-checks the DTO plane in a batch and those numbers can go stale silently.
+
+Wiring it as it stands would red the next batch for the wrong reason: the published numbers are now
+`409/409` types and `4562/4562` fields, and the artifacts it replays predate the 42 edges, so a replay
+would still produce the pre-fold totals. The order is therefore: the lane re-captures both artifacts on
+the folded tree, sets the expectations to the totals its own fresh replay produces (so the leg is a
+regression check against the published numbers, not a hardcoded historical constant), and only then does
+the coordinator invoke it next to `check-ledger-grammar.py` in the measure script. A residual
+`chargedUnits` / `unpaired` count in that replay is the instrument for a root that still has no return
+type, and becomes a new open row with the root name and the missing edge's file:line.
+
+Also measured on this tree: the published `/metadata` plane is `477/477` operations, `569/569` arguments,
+`92/92` argument order, `4562/4562` DTO fields, `409/409` DTO types - 100% on every column - and
+`core /graphql` is 100% on every column. The published route-extra rows fell from 15 to 14.
+
+### The first port-only REST route is closed: the published rows fell 15 -> 14
+
+`/auth/otp/provision` is no longer a `rest-route-extra` row. Its reference carrier is
+`Mutation.initiateOTPProvisioning(loginToken, origin)`, and the port no longer answers the REST path -
+the registration is gone, the pin moved into `assert_cannot_route_frame` against the reference's
+captured 404 frame, the battery legs moved with it, and the differ's next measurement stopped counting
+the row. The fourteen that remain, with the file:line the ledger cites:
+
+    /auth/workspace-invitations          rust/crates/server/src/auth/account_tokens.rs:58
+    /auth/workspace-invitations/accept   rust/crates/server/src/auth/account_tokens.rs:62
+    /auth/sign-up                        rust/crates/server/src/auth/routes.rs:18
+    /auth/tokens                         rust/crates/server/src/auth/routes.rs:19
+    /auth/token                          rust/crates/server/src/auth/routes.rs:20
+    /auth/sign-out                       rust/crates/server/src/auth/routes.rs:21
+    /auth/otp/verify                     rust/crates/server/src/auth/two_factor.rs:1545
+    /auth/otp/backup-codes               rust/crates/server/src/auth/two_factor.rs:1546
+    /auth/otp/recovery/generate           rust/crates/server/src/auth/two_factor.rs:1547
+    /auth/workspace                      rust/crates/server/src/auth/workspace_lifecycle.rs:1581
+    /auth/workspace/activate             rust/crates/server/src/auth/workspace_lifecycle.rs:1582
+    /auth/impersonate                    rust/crates/server/src/auth/workspace_lifecycle.rs:1583
+    /auth/impersonation/tokens           rust/crates/server/src/auth/workspace_lifecycle.rs:1584
+    /auth/stop-impersonation             rust/crates/server/src/auth/workspace_lifecycle.rs:1585
+
+The carrier map for all fifteen is at `rust/parity/auth-transport-2/carrier-root-map-2026-12-06.md`.
+One caveat for whoever removes the next one: the differ keeps counting a route-extra row until the PORT
+stops answering the path, so the pin has to assert the reference's exact 404 frame rather than only that
+the route is absent - otherwise the row clears for the wrong reason.
+
+### The completion-audit baseline: 227 scored rows, 121 open (10:48Z)
+
+`python3 rust/tools/ledger-open-rows.py` lists the ledger's open rows per row rather than per tally, so a
+batch can be judged on the rows themselves. On the tree that carries the BM11 fold, the published
+ledger holds **227 scored rows** across 9 regions and **121 of them are open**:
+
+| family | tier | open | states |
+| --- | --- | --- | --- |
+| `KS-*` | hotkeys | 40 | OPEN 29, OPEN-DOC 10, OPEN-PORT 1 |
+| `PR-*` | row-level permission | 30 | OPEN 23, CEILING 4, OPEN-PLANE 3 |
+| `FO-*` | app behaviour | 14 | OPEN 14 |
+| `CC-*` | cross-cutting | 21 | OPEN 7, CEILING 6, OPEN-ORDER 4, OPEN-EVIDENCE 3, OPEN-DOM 1 |
+| `MO-*` | motion | 15 | OPEN 7, OPEN-TAG 5, CEILING 2, OPEN-COUNT 1 |
+| `CO-*` | coordinator | 1 | OPEN 1 |
+
+Eight ids appear in more than one region - `CC-11`, `CC-12`, `CC-13`, `CC-4`, `CC-6`, `CC-7`, `CC-8`,
+`CC-9` - because the front-ui lane's narrative lines inside the generated `ui-parity-diff` region reuse
+ids the census lane's machine-written rows already own. One id, one owner, one region.
+
+This is the number the objective's stopping condition is written against: stop when every row in the
+ledger is closed by measured evidence. The two api-surface planes are already at 100% on every column
+and the first port-only REST route is closed, so what remains is concentrated in the four tier
+families and the cross-cutting `CC-*` rows - and every one of those rows now has a file:line anchor and
+a capture behind it, which is what was missing before this batch.
+
+### Independent confirmation of the DTO plane (the dto lane's own leg, post-fold, two-sided)
+
+`rust/parity/dto-field-parity/root-return-type-leg-406-2026-12-06.json` (measured 08:43+0700 on the
+post-fold tree) carries the totals the lane's leg computed from BOTH captures:
+
+    richRoots 409 | paired 409 | fieldUnits 4562 | nameHits 4562 | chargedUnits 0 | unpaired 0
+
+`chargedUnits = 0` is the number that matters: nothing is left charged against the port, and no root is
+left unpaired. This is the same conclusion the published block reaches from the other side
+(`4562/4562` DTO fields, `409/409` DTO types on `/metadata`, and `core /graphql` 100% on every column),
+but it comes from the lane's own replay of a live port capture against a reference capture, so the two
+numbers are independent of each other.
+
+For the record, the sequence that produced it: the meta-converge tip added 42 root-to-type edges to
+`ROOT_TYPE_TEXTS`, the table went from 364 to 469 entries (the 406 figure I first published counted
+only the single-line entries, because a regex that required the closing parenthesis right after the
+second string skipped every entry rustfmt had split across lines), and the DTO plane closed from
+`3802/4562` + `357/409` to `4562/4562` + `409/409` in one step.

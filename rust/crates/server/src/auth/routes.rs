@@ -485,6 +485,7 @@ mod tests {
             "/auth/workspace-invitations/delete",
             "/auth/otp/backup-codes/status",
             "/auth/otp/method/delete",
+            "/auth/otp/provision",
             "/auth/otp/provision-user",
             "/auth/otp/tokens",
             "/auth/otp/recovery/tokens",
@@ -667,6 +668,14 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn auth_otp_provision_answers_the_reference_frame() {
+        let app = frame_probe_app();
+        for method in [axum::http::Method::GET, axum::http::Method::POST] {
+            assert_cannot_route_frame(&app, method, "/auth/otp/provision").await;
+        }
+    }
+
+    #[tokio::test]
     async fn auth_otp_provision_user_answers_the_reference_frame() {
         let app = frame_probe_app();
         for method in [axum::http::Method::GET, axum::http::Method::POST] {
@@ -746,7 +755,6 @@ mod tests {
         ));
 
         for (method, path) in [
-            (Method::POST, "/auth/otp/provision"),
             (Method::POST, "/auth/workspace-invitations"),
             (Method::GET, "/auth/workspace-invitations"),
             (Method::POST, "/auth/workspace-invitations/accept"),
