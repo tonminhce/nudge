@@ -7776,3 +7776,32 @@ table, and the gap was never 760 separate field defects - it was one registratio
 published 15 remaining rows are all `rest-route-extra` (the port's extra REST auth routes), owned by
 the auth-transport lane, and the reference's carrier root for each of them is measured at
 `rust/parity/auth-transport-2/carrier-root-map-2026-12-06.md`.
+
+### CORRECTION to the entry-count figures published earlier (2026-12-06 01:55Z)
+
+Two numbers I published are wrong, and the cause is my own counting method, not the tree.
+
+- "the table holds 406 entries, up from 364" and "42 of the 44 edges are already satisfied, 2 still
+  missing" were produced by a regex that required the closing parenthesis immediately after the second
+  string. `cargo fmt` had split 63 of the entries across several lines with a trailing comma, and that
+  regex silently skipped every one of them. Counting by STRUCTURE - a line that is exactly `    (` or
+  `    ("` inside the table - gives the real figures: **469 entries** (406 single-line + 63 multi-line),
+  every root appearing exactly once, on `origin/main` as well as on this tree.
+- The two edges I then "added" (`upsertRowLevelPermissionRules -> UpsertRowLevelPermissionRulesResult!`
+  and `accessGroupPropagationProgress -> AccessGroupPropagationProgress!`) were **already in
+  `origin/main`**: the meta-converge tip had added them. My edit therefore created DUPLICATED entries,
+  and the duplicates have been removed again; the table is byte-equivalent to `origin/main`'s, compiles
+  (`cargo check -p nudge-server` rc=0) and is `cargo fmt --all --check` clean.
+
+What survives of the original claim: the DIRECTION was right - the meta-converge tip grew the table and
+that is what moved `/metadata` DTO fields from 3802/4562 (83.3%) to 4562/4562 (100%) - but the exact
+before/after entry counts were wrong, and "two edges still missing" was an artefact of my parser, not a
+gap in the tree. There was never a 44-edge task outstanding on this table; the remaining DTO work is
+elsewhere.
+
+Two process lessons worth keeping, both paid for in rewrites:
+- a table written as a Rust slice is parsed two ways (single-line and multi-line entries), so ANY count
+  over it must handle both forms or it under-counts silently;
+- a "fix" that only ADDS to a file whose content I had just mis-measured is a fix to my own
+  mis-measurement. The tell was that the resulting count did not move: 406 + 2 was supposed to be 408
+  and stayed 471/469 unique.
