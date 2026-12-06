@@ -24,6 +24,7 @@ Usage: python3 .../emit-fr-rows.py [--check] [--write] [--json OUT] [--rev origi
 Exit: 0 = rows emitted, 3 = a tracked half is missing so at least one row is judged blind.
 """
 import json
+import hashlib
 import re
 import subprocess
 import sys
@@ -42,10 +43,12 @@ JSON_OUT = ARGS[ARGS.index("--json") + 1] if "--json" in ARGS else None
 
 
 def load(rel):
-    p = CAP / rel
-    if not p.exists():
-        return None
-    return json.loads(p.read_text(encoding="utf8"))
+    """Capture dir first; then this lane dir, where the live projection halves are kept beside the emitter."""
+    for base in (CAP, HERE):
+        p = base / rel
+        if p.exists():
+            return json.loads(p.read_text(encoding="utf8"))
+    return None
 
 
 def rows_of(side):
@@ -244,6 +247,92 @@ shown = {(s, rt): len(surfaced(s, rt)[0]) for s in ("ref", "port") for rt in ("p
 picked = {(s, rt): len(surfaced(s, rt)[1]) for s in ("ref", "port") for rt in ("people", "companies")}
 stamps = {at.get("measuredAt") for at in addcol.values() if at}
 
+
+def labelled_headers(side, route):
+    """The card's own column list, in the order the rendered grid puts it."""
+    art = addcol.get(("addcol2", side, route)) or {}
+    return list((art.get("recon") or {}).get("labelledHeaders") or [])
+
+
+def hdr_n(side, route):
+    return len(labelled_headers(side, route))
+
+
+hdr_order = {rt: labelled_headers("ref", rt) == labelled_headers("port", rt)
+             for rt in ("people", "companies")}
+
+
+# ---------------------------------------------------------------- live card projection
+# FR-1/FR-2 answer a question about a column, so their evidence is the projection that feeds the card,
+# taken live on both planes and carried in a tracked file. Absent that file the rows cannot claim a
+# mechanism, only an absence, so they go CEILING rather than CLOSED.
+LIVE = load("live-projection-2026-12-06.json") or {}
+LV = LIVE.get("sides") or {}
+LV_SUM = LIVE.get("summary") or {}
+LV_OK = all(s in LV and LV[s].get("objects") for s in ("ref", "port"))
+
+
+def cap_tree_sha(rel):
+    r = subprocess.run(["git", "rev-parse", f"HEAD:{rel}"], capture_output=True, text=True,
+                       cwd=str(HERE.parents[2]))
+    return r.stdout.strip()[:8] if r.returncode == 0 else "UNTRACKED"
+
+
+CAP_REL = "rust/parity/field-renderers/capture-2026-12-06"
+
+
+def const_names(path, const):
+    """Members of a Rust const array read off the revision the fold publishes into, never retyped here."""
+    r = subprocess.run(["git", "show", f"{REV}:{path}"], capture_output=True, text=True,
+                       cwd=str(HERE.parents[2]))
+    if r.returncode:
+        return []
+    m = re.search(rf"const {const}[^=]*=\s*\[[^\]]*\]", r.stdout)
+    return re.findall(r'"([^"]+)"', m.group(0)) if m else []
+
+CAP_SHA = cap_tree_sha(CAP_REL)
+CAP_ROWS = subprocess.run(["git", "ls-tree", "-r", "--name-only", "HEAD", "--", CAP_REL],
+                          capture_output=True, text=True, cwd=str(HERE.parents[2])).stdout.splitlines()
+LIVE_REL = "live-projection-2026-12-06.json"
+LIVE_SHA = (hashlib.sha256((HERE / LIVE_REL).read_bytes()).hexdigest()[:12]
+            if (HERE / LIVE_REL).exists() else "ABSENT")
+def lv(side, key):
+    return (LV.get(side) or {}).get(key)
+
+
+def lv_pos_index(side, obj):
+    order = ((LV.get(side) or {}).get("order") or {}).get(obj) or []
+    return order.index("position") if "position" in order else None
+
+
+def live_txt(ftype, name):
+    """One compact clause per plane: how many objects carry the field, and where the card's columns sit."""
+    key = "objects_with_position" if ftype == "POSITION" else "objects_with_searchVector"
+    return "; ".join(
+        f"{s}: {lv(s, 'objects')} objects / {lv(s, 'fields_total')} field rows / {lv(s, key)} carry "
+        f"{name} (person at {lv_pos_index(s, 'person')}, company at {lv_pos_index(s, 'company')})"
+        for s in ("ref", "port"))
+
+
+def side_port(side):
+    """The :PORT a live half was taken from, read out of the artifact instead of retyped."""
+    m = re.search(r"127\.0\.0\.1:(\d+)", str(lv(side, "origin") or ""))
+    return m.group(1) if m else "?"
+
+
+REF_SIDE = side_port("ref")
+PORT_SIDE = side_port("port")
+
+UNIT = (f"{lv('ref', 'fields_total')}/{lv('port', 'fields_total')} field-definition rows over "
+        f"{lv('ref', 'objects')}/{lv('port', 'objects')} objects (ref then port) - metadata rows, not DOM rows")
+SOURCE = (f"src {CAP_REL} tree {CAP_SHA} ({len(CAP_ROWS)}f) + {LIVE_REL} sha {LIVE_SHA}; unit {UNIT}; "
+          f"measured {LIVE.get('measuredAt', 'ABSENT')}")
+
+
+def anc(*pairs):
+    """Anchor cell: file:line with the crate prefix dropped, so it stays a citation not a paragraph."""
+    return "; ".join(p[0].replace("rust/crates/", "") for p in pairs if p[0])
+
 # ---------------------------------------------------------------- rows
 def row(rid, state, divergence, reference, port, anchor_txt, rowcount):
     cells = [rid, state, divergence, reference, port, anchor_txt, rowcount]
@@ -269,6 +358,10 @@ def pair_equal():
 
 a_hid = anchor("HIDDEN_SYSTEM_FIELD_NAMES", "rust/crates/front-app/src/record_index.rs",
                "const HIDDEN_SYSTEM_FIELD_NAMES")
+a_hidfn = anchor("is_hidden_system_field", "rust/crates/front-app/src/record_index.rs",
+                 "fn is_hidden_system_field")
+a_filt = anchor("field_is_filterable", "rust/crates/front-app/src/record_index.rs", "fn field_is_filterable")
+a_sort = anchor("field_is_sortable", "rust/crates/front-app/src/record_index.rs", "fn field_is_sortable")
 a_blank = anchor("blank-cell branch", "rust/crates/front-core/src/record_fields.rs",
                  '"NUMERIC" | "POSITION" | "TS_VECTOR"')
 a_form = anchor("record-form gate", "rust/crates/front-core/src/record_fields.rs",
@@ -282,57 +375,62 @@ a_splice = anchor("fr splice spec", "rust/tools/batch/supervisor-v11.sh", '"fiel
 
 rows = []
 
-# FR-1 POSITION
-p_pos_ref = people_pos["POSITION"]["ref"]
-p_pos_port = people_pos["POSITION"]["port"]
-c_pos_ref = companies_pos["POSITION"]["ref"]
-c_pos_port = companies_pos["POSITION"]["port"]
-fr1_state = "CLOSED" if (clean_pair("POSITION") and pair_equal() and not missing) else "OPEN"
+# FR-1 POSITION - the mechanism, not the absence, decides the state.
+fr1_state = ("CLOSED" if (LV_OK and clean_pair("POSITION") and pair_equal() and not missing
+                          and all(hdr_order.values()))
+             else ("CEILING" if clean_pair("POSITION") and not missing else "OPEN"))
 rows.append(row(
     "FR-1", fr1_state,
-    "No cell-renderer divergence is observable for POSITION because neither UI ever surfaces the column: "
-    "the port hides it by name in `HIDDEN_SYSTEM_FIELD_NAMES` and the reference simply never puts it on a "
-    "view. The mechanisms differ, so the divergence is latent - a non-POSITION custom field named "
-    "`position` would be hidden by the port and offered by the reference - and that leg is a CEILING "
-    "because creating a field writes to the read-only reference. Measured on the tracked halves: "
-    + "; ".join(f"{rt} ref {len(uns[('ref', rt)])} unsurfaced == port "
-                 f"{len(uns[('port', rt)])} unsurfaced (diff "
-                 f"{set_diff(uns[('ref', rt)], uns[('port', rt)])})" for rt in ("people", "companies"))
-    + "; POSITION surfaced: " + compact("POSITION", "people") + " (people) | "
-      + compact("POSITION", "companies") + " (companies)",
-    f"people {REF_F.get('people')} fields / {shown[('ref','people')]} labelled headers / "
-    f"{len(off['ref']['people'][0])} field offers (+{len(off['ref']['people'][1])} chrome); companies "
-    f"{REF_F.get('companies')} / {shown[('ref','companies')]} / {len(off['ref']['companies'][0])} "
-    f"(+{len(off['ref']['companies'][1])}); {totals['POSITION']['ref']} POSITION fields, 0 surfaced",
-    f"people {PORT_F.get('people')} fields / {shown[('port','people')]} labelled headers / "
-    f"{len(off['port']['people'][0])} field offers (+{len(off['port']['people'][1])} chrome "
-    f"{chrome_diff['people']}); companies {PORT_F.get('companies')} / {shown[('port','companies')]} / "
-    f"{len(off['port']['companies'][0])} (+{len(off['port']['companies'][1])} {chrome_diff['companies']}); "
-    f"{totals['POSITION']['port']} POSITION fields, 0 surfaced",
-    "; ".join(x[0] for x in (a_hid, a_blank, a_form) if x[0]),
-    f"field offers equal {len(off['ref']['people'][0])}=={len(off['port']['people'][0])} and "
-    f"{len(off['ref']['companies'][0])}=={len(off['port']['companies'][0])}; raw menu rows differ only by "
-    f"chrome {chrome_txt('people')}/{chrome_txt('companies')}; {len(stamps)} capture stamps"))
+    "POSITION on neither card, by two different rules. Port hides it by name (`is_hidden_system_field` over "
+    "`HIDDEN_SYSTEM_FIELD_NAMES`, honoured by filterable + sortable); the reference omits it from every view. "
+    f"Card columns equal in content and order (people {hdr_n('ref','people')}=={hdr_n('port','people')}, "
+    f"companies {hdr_n('ref','companies')}=={hdr_n('port','companies')}). Live: "
+    f"{lv('ref','objects_with_position')}=={lv('port','objects_with_position')} carriers, "
+    f"{LV_SUM.get('set_divergent_objects')} set-divergent; fieldsList order differs on "
+    f"{LV_SUM.get('order_only_divergent_objects')}/{LV_SUM.get('shared_objects')} objects (person idx "
+    f"{lv_pos_index('ref','person')} vs {lv_pos_index('port','person')}) - aggregate order, not a cell.",
+    f"live :{REF_SIDE} - {lv('ref','objects')} objects / {lv('ref','fields_total')} field rows / "
+    f"{lv('ref','objects_with_position')} position carriers (person idx {lv_pos_index('ref','person')}, company "
+    f"{lv_pos_index('ref','company')}); headers {hdr_n('ref','people')}/{hdr_n('ref','companies')}, 0 POSITION",
+    f"live :{PORT_SIDE} - {lv('port','objects')} objects / {lv('port','fields_total')} field rows / "
+    f"{lv('port','objects_with_position')} position carriers (person idx {lv_pos_index('port','person')}, company "
+    f"{lv_pos_index('port','company')}); headers {hdr_n('port','people')}/{hdr_n('port','companies')}, 0 POSITION",
+    anc(a_hidfn, a_filt, a_sort, a_panel),
+    SOURCE))
 
 # FR-2 TS_VECTOR
-fr2_state = "CLOSED" if (clean_pair("TS_VECTOR") and pair_equal() and not missing) else "OPEN"
+fr2_state = ("CLOSED" if (LV_OK and clean_pair("TS_VECTOR") and pair_equal() and not missing
+                          and all(hdr_order.values()))
+             else ("CEILING" if clean_pair("TS_VECTOR") and not missing else "OPEN"))
 rows.append(row(
     "FR-2", fr2_state,
-    "`searchVector` is absent from every surfaced set on both sides, so the port's TS_VECTOR empty-cell "
-    "branch is unreachable in the grid exactly as the reference's is. The port additionally hides it by name "
-    "in the grid AND in the record panel, while the reference never surfaces the column at all; the named-"
-    "field leg cannot be closed because it needs a created field on the read-only reference. "
-    f"Measured: {totals['TS_VECTOR']['ref']} TS_VECTOR fields on the reference half vs "
-    f"{totals['TS_VECTOR']['port']} on the port half, 0 in any header or picker on either side.",
-    f"people {len(off['ref']['people'][0])} field offers, companies {len(off['ref']['companies'][0])}, none "
-    f"carrying a vector label; field census {totals['TS_VECTOR']['ref']} TS_VECTOR",
-    f"people {len(off['port']['people'][0])} field offers, companies {len(off['port']['companies'][0])}, same "
-    f"absence; field census {totals['TS_VECTOR']['port']} TS_VECTOR",
-    "; ".join(x[0] for x in (a_hid, a_blank, a_panel) if x[0]),
-    f"field offers {len(off['ref']['people'][0])}=={len(off['port']['people'][0])} and "
-    f"{len(off['ref']['companies'][0])}=={len(off['port']['companies'][0])}; 0 vector labels; port-only menu "
-    f"chrome {chrome_txt('people')}/{chrome_txt('companies')} (the same label is footer text on both sides, so "
-    f"the row count is the only difference)"))
+    f"TS_VECTOR: {lv('ref','objects_with_searchVector')}=={lv('port','objects_with_searchVector')} objects carry "
+    "`searchVector` and it appears in no header and no picker on either plane, so the port's blank-cell branch "
+    "is unreachable exactly as the reference's is - the same name test as FR-1. Direction: neither side ahead.",
+    f"live :{REF_SIDE} - {totals['TS_VECTOR']['ref']} TS_VECTOR fields; headers "
+    f"{hdr_n('ref','people')}/{hdr_n('ref','companies')}, 0 vector labels; picker "
+    f"{len(off['ref']['people'][0])}/{len(off['ref']['companies'][0])}",
+    f"live :{PORT_SIDE} - {totals['TS_VECTOR']['port']} TS_VECTOR fields; headers "
+    f"{hdr_n('port','people')}/{hdr_n('port','companies')}, 0 vector labels; picker "
+    f"{len(off['port']['people'][0])}/{len(off['port']['companies'][0])} (port chrome {chrome_txt('people')})",
+    anc(a_hidfn, a_blank, a_panel),
+    SOURCE))
+
+# FR-6 the name test vs the per-view omission - the latent divergence FR-1/FR-2 cannot close.
+HIDDEN = const_names("rust/crates/front-app/src/record_index.rs", "HIDDEN_SYSTEM_FIELD_NAMES")
+carriage = {s: f"id/searchVector/position carried by {lv(s,'objects')}/{lv(s,'objects_with_searchVector')}/" \
+               f"{lv(s,'objects_with_position')} of {lv(s,'objects')} objects" for s in ("ref", "port")}
+fr6_state = "CEILING" if (HIDDEN and LV_OK and not missing) else "OPEN"
+rows.append(row(
+    "FR-6", fr6_state,
+    f"The port's hide is a NAME test over {len(HIDDEN)} literals ({', '.join(HIDDEN)}); the reference reaches the "
+    "same empty column by omitting the field per view. For a custom field taking one of those names the rules "
+    "disagree - the port hides it, the reference offers it. Creating a field writes to the read-only reference, so "
+    "this row names the mechanism and stops at a ceiling rather than claiming FR-1/FR-2 covered it.",
+    f"live :{REF_SIDE} - {carriage['ref']}; none of the three appears as a card header",
+    f"live :{PORT_SIDE} - {carriage['port']}; all three removed before the type check",
+    anc(a_hid, a_hidfn),
+    SOURCE))
 
 # FR-3 NUMERIC
 num_ref_obj = {o: type_count(REF, o, "NUMERIC") for o in ("agentChatThreads", "agentTurns")}
@@ -375,7 +473,7 @@ rows.append(row(
     f"{ref_trigger}",
     f"NUMERIC fields {sum(num_port_obj.values())}; grid headers {port_headers}, picker rows "
     f"{len(port_menu_all)} of which {len(port_menu)} NUMERIC ({', '.join(port_menu)})",
-    "; ".join(x[0] for x in (a_blank,) if x[0]),
+    anc(a_blank,),
     f"NUMERIC {sum(num_ref_obj.values())}=={sum(num_port_obj.values())}; picker NUMERIC offers ref="
     f"{len(ref_menu_numeric)} port={len(port_menu)}"))
 
@@ -395,7 +493,7 @@ rows.append(row(
     f"census; FieldSettings type {fieldsettings.get('__type')}",
     f"enum {len(enums['port'])} values incl. RATING (set-diff {set_diff(enums['ref'], enums['port'])}); "
     f"{rating_port} RATING fields; dedicated renderer",
-    "; ".join(x[0] for x in (a_rating, a_max) if x[0]),
+    anc(a_rating, a_max),
     f"0==0 RATING fields; enum {len(enums['ref'])}=={len(enums['port'])}"))
 
 # FR-5 carriage
@@ -423,7 +521,7 @@ rows.append(row(
     f"the supervisor declares the splice spec that copies this whole file into the published block "
     f"[{'; '.join(splice_main or ['absent'])[:90]}]. {len(clauses)} clauses are unmet. "
     + " ".join(f"({i + 1}) {c};" for i, c in enumerate(clauses))
-    + f" So the five rows are recognised by the tools but unscored by the published ledger until the next "
+    + f" So the {len(rows)} rows are recognised by the tools but unscored by the published ledger until the next "
     "batch splices them, and nothing re-measures them in the meantime. The row closes when the published "
     "file carries exactly this region's rows, counted from the published file, not on a claim that the "
     "wiring exists.",
@@ -431,17 +529,27 @@ rows.append(row(
     f"specs at lines {fam_lines} with FR {'present' if fr_in_loop else 'absent'}",
     f"{max(len(region_lines) - 2, 0)} FR rows in this region; emitter "
     f"{'present' if Path(__file__).exists() else 'absent'}; {len(clauses)} unmet carriage clauses",
-    "; ".join(x[0] for x in (a_idpat, a_splice, a_rowdir) if x[0]),
+    anc(a_idpat, a_splice, a_rowdir),
     f"published={len(published)} region={max(len(region_lines) - 2, 0)} clauses={len(clauses)}"))
 
 # ---------------------------------------------------------------- output
+rows.sort(key=lambda r: int(re.search(r"FR-(\d+)", r).group(1)))
 for r in rows:
     print(r)
 states = [r.split("|")[2].strip() for r in rows]
 tally = (f"FR_TALLY rows={len(rows)} " + " ".join(
     f"{s}={states.count(s)}" for s in ("CLOSED", "OPEN", "CEILING") if states.count(s)))
-anch = [x for x in (a_hid, a_blank, a_form, a_panel, a_rating, a_max, a_idpat, a_splice, a_rowdir)]
+anch = [x for x in (a_hid, a_hidfn, a_filt, a_sort, a_blank, a_form, a_panel, a_rating, a_max,
+                    a_idpat, a_splice, a_rowdir)]
 print(tally)
+print(f"FR_LIVE ok={int(LV_OK)} ref=:{REF_SIDE} port=:{PORT_SIDE} measured={LIVE.get('measuredAt', 'ABSENT')} "
+      f"hidden={','.join(HIDDEN) or 'NONE'} tree={CAP_SHA} live_sha={LIVE_SHA}")
+print(f"FR_HDR order_people={int(hdr_order['people'])} order_companies={int(hdr_order['companies'])} "
+      f"counts={hdr_n('ref', 'people')}/{hdr_n('port', 'people')} "
+      f"{hdr_n('ref', 'companies')}/{hdr_n('port', 'companies')}")
+print(f"FR_ORDER set_div={LV_SUM.get('set_divergent_objects')} "
+      f"order_div={LV_SUM.get('order_only_divergent_objects')} shared={LV_SUM.get('shared_objects')} "
+      f"pos_same_idx={LV_SUM.get('position_same_index_objects')} pos_idx={LV_SUM.get('position_index')}")
 print(f"FR_ANCHORS checked={len(anch)} missing={sum(1 for _, ok in anch if not ok)} "
       f"resolved={sum(1 for _, ok in anch if ok)} rev={REV}")
 print(f"FR_HALVES ref={len(load('ref-rows.json') or [])} port={len(load('port-rows.json') or [])} "

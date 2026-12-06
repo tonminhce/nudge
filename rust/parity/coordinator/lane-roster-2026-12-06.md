@@ -29,7 +29,7 @@ without any supervisor change, and it must push a fast-forward: no force-push, n
 inherited uncommitted work is read and kept.
 
 Two standing rules for every lane in this wave:
-- DO NOT edit `rust/crates/server/src/query/entry/selection.rs` — the meta-converge lane owns it.
+- DO NOT edit `rust/crates/server/src/metadata/api/selection.rs` — the meta-converge lane owns it.
 - DO NOT edit `rust/UI_PARITY.md` — the coordinator owns it and splices the generated blocks.
 
 ### The session ids of the lanes in this wave

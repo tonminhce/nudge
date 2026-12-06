@@ -8508,3 +8508,68 @@ Two readings of the publish's own output, so neither is mistaken for a defect la
   until the FR spec lands, the FR rows are honest MEASUREMENTS but not yet emitted by the batch's own
   instrument — the difference between "measured and pasted" and "measured and emitted", and the ledger
   says which.
+
+### Two corrections the permissions lane forced, recorded so they are not re-litigated
+
+(1) THE GATE GUARD MUST KEY ON THE GATE'S OWN FOOTPRINT, not on "is any cargo running". The lane
+shipped a guard that refuses while the `test-workspace.sh` wrapper is alive, while a live
+`gate-batch.sh` exists, or while any process runs out of the main tree's
+`rust/target/debug/deps/nudge_server-*` — and it exits 9 on an ORPHANED test binary even when the
+wrapper is already gone (`GATE_WRAPPER=none CANONICAL_TEST_BINARY=39874` ⇒ still refuses). That is
+the right predicate for two reasons: a sibling lane's build must not block the batch (a rule that can
+never open starves the whole fleet), and a wrapper that died while its test binary keeps writing the
+gate's log is exactly the case a `test-workspace.sh`-only check misses. The coordinator's earlier
+"do not start while `pgrep -x cargo` is nonzero" was wrong for that reason and is withdrawn.
+
+(2) THE MEMORY FIGURE IS DISK, NOT RAM. `vm_stat` on this 16 GiB box reports **4.16 GiB usable**
+((free 4034 + inactive 252867 + speculative 16248) x 16384) with 5.4 GiB of swap already in use.
+A sibling poller printing `avail_gib=33` was reading `df`, not memory — and a cold lane build that
+decides on a 33 GiB figure is deciding on disk space. `df -k /Users/<you>` for disk, and
+`(free + inactive + speculative) x 16384` for usable RAM; the `vm_stat` counters end with a PERIOD,
+so an unstripped `int()` silently reads 0.
+
+### The publication is blocked by exactly three rows, and the tree is green
+
+Three consecutive batches (BM121, BM122, BM123) had a GREEN gate and a REFUSED publish, all with the
+same cause:
+
+    PR_REGRESSION PR-86: ledger CLOSED -> measured OPEN
+    PR_REGRESSION PR-87: ledger CLOSED -> measured OPEN
+    PR_REGRESSION PR-88: ledger CLOSED -> measured OPEN
+    ABORT: ROW_FAMILY_LIVE_REGRESSION=1 - a CLOSED root-surface row reads open on the live port.
+
+So the enforcement family of the row-level permission plane is the ONLY thing standing between a green
+tree and a published ledger. Its rows are the ones that measure the fail-closed contract: a rule whose
+predicate cannot be evaluated must EXCLUDE rows, never admit them. The live leg distinguishes the two
+possible causes and must say which in its stamp: the port's rule still admits everything it should
+exclude, OR the leg's SETUP still cannot write its rules (the write returns 0 rows, so the leg has no
+material to enforce and every row reads OPEN). The second cause is the one observed on 2026-12-06
+(`rule_sql=0`).
+
+Two smaller items ride along: `MO_BLOCK_UNMARKED=1 rows_not_written=17` and
+`PR_BLOCK_UNMARKED=1 rows_not_written=120` — the motion and permissions rows files still lack their
+region's marker pair, so the batch refuses to WRITE those regions and they stay a paste rather than
+an emitted measurement.
+
+### WHICH of the two causes is still open for PR-86/87/88 — the tip says the product side is not done
+
+The permissions lane's branch tip at 15:5xZ was `75ea5b61`, three commits ahead of `origin/main`:
+
+    75ea5b61 Record the spec-meta pin's green and the rr script's own BUILD_RC bug
+    264eb2ff Publish the precondition stamps so the audit's lost readings carry their reason
+    31785b92 Prove the operand pin bites on the table row and correct the enum-walk reading
+
+and `git diff origin/main...origin/feature/permissions-parity` shows **no change** in
+`query/runner/rls.rs`, `events/record.rs` or `metadata/api/selection.rs`. So the work that landed is
+INSTRUMENT-side (precondition stamps, the operand pin, a script bug), and the fail-closed PRODUCT
+change for the enforcement family is NOT in the branch.
+
+That narrows the open question to two, and the leg must say which in its stamp:
+1. the product's enforcement path still admits rows it should exclude (the pin asserts the contract,
+   the runtime does not honour it yet), or
+2. the leg's SETUP still cannot write its rules — the write returns 0 rows, so the leg has no
+   material to enforce and every row reads OPEN by construction.
+
+Measured on 2026-12-06 the second shape was the one observed (`rule_sql=0`). Whichever it is, the fix
+belongs to the permissions lane, and the publish stays refused until the live leg reads those three
+rows CLOSED — a green gate that cannot publish is the system working, not failing.
