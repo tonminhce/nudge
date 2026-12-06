@@ -34,7 +34,7 @@ import sys
 # published ledger under `GENERATED dto-field-rows` - without the prefix here the whole family is invisible to
 # BOTH counters, so its state cells and column counts are never checked even though the batch splices them.
 # `AI` precedes `A` so the one-letter API prefix cannot shadow it.
-ID = re.compile(r"^(?:FU|CC|UI|MO|PR|KS|FO|DB|AI|DT|AB|A|WF)-[0-9]+[a-z]?$")
+ID = re.compile(r"^(?:FU|CC|UI|MO|PR|KS|FO|DB|AI|DT|AB|A|WF|FR)-[0-9]+[a-z]?$")
 STATE = re.compile(r"^(?:OPEN|CLOSED|CEILING|OPEN-[A-Z]+)$")
 DEFAULTS = (
     "rust/parity/coverage-census-2026-12-05/ledger-rows.md",

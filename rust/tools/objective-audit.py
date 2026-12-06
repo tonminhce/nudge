@@ -53,7 +53,7 @@ def main():
             if not t.startswith("|"):
                 continue
             cells = [c.strip().strip("`") for c in t.strip("|").split("|")]
-            if len(cells) < 2 or not re.match(r"^(CC|CO|DT|FU|KS|MO|PR|FO|UI|WF)-\d+[a-z]?$", cells[0]):
+            if len(cells) < 2 or not re.match(r"^(CC|CO|DT|FU|KS|MO|PR|FO|FR|UI|WF)-\d+[a-z]?$", cells[0]):
                 continue
             rows.append({"id": cells[0], "state": state_of(cells[1]), "region": name,
                          "note": cells[2] if len(cells) > 2 else "", "text": t})

@@ -8384,3 +8384,70 @@ The workflow tier's rows, as the lane measured them: 12 `WF-` rows → **5 CLOSE
   operands) → sweep:RAW_JSON **60/0** (was 8 divergent), and 276/390 cases throw identically.
 - WF-26 still OPEN: exactly three `S-DATE_TIME-IS_RELATIVE-*` cases remain, and the matrix holds no
   relative-date string it can parse yet — it must not be closed "by luck".
+
+### The fleet is down to ONE code defect, and it is the permission tree's shape
+
+Batch BM091: `FMT_RC=0`, `CLIPPY_RC=0`, and the harness red on exactly one test:
+
+    metadata::api::selection::tests::the_permission_tree_rejects_fields_the_reference_does_not_expose
+    ["Field \"operand\" of type \"RowLevelPermissionPredicateOperand!\" must have a selection of
+      subfields. Did you mean \"operand { ... }\"?"]
+
+The port declares `RowLevelPermissionPredicateOperand` as a LEAF in its permission tree, so a field of
+that type cannot be selected without a subfield selection; the reference exposes it as an OBJECT with
+subfields. That is a product shape divergence in `rust/crates/server/src/metadata/api/selection.rs`
+— the permission tree's own file, which the permissions lane (`8dc3da27`) owns — and it is also what
+makes the enforcement family unmeasurable: the leg writes its rules through that field, the write
+returns 0 rows (`rule_sql=0`), the setup never lands, and PR-86/87/88 run out of material.
+
+The reference cannot be re-asked for this shape (a permission WRITE to twenty_ref is forbidden), so
+the shape comes from the captured artifact, and the fix must make the port's introspection match it.
+The owner has the spec; the pin stays exactly as it is.
+
+Everything else in the fleet is green: `fmt` and `clippy` pass, the guard fixes hold, the two new
+ledger regions are spliced, and the published tally is honest for the first time — **367 scored rows,
+121 open** (`CC` 19 · `CO` 1 · `DT` 8 · `FO` 4 · `FU` 31 · `KS` 13 · `MO` 5 · `PR` 8 · `UI` 15 ·
+`WF` 17), with `dups=0` after the census lane removed the 131 duplicate MO/PR rows that had been
+inflating every count. The 28 permission rows the leg could not re-ask are listed by the audit as
+LOST READINGS: their CLOSED state is an earlier capture, not a fresh verification.
+
+### The gate must probe the plane before it arms, and the resolver premise was stale
+
+Two measured corrections from the permissions lane, recorded so no later session acts on the old
+story:
+
+(1) THE PLANE CAN BE DOWN, not merely busy. At 12:47-12:49Z `docker info` exited 1 with "Docker
+Desktop is unable to start" and NOTHING listened on 5432, 6379 or 3001. A harness leg armed in that
+window dies on the environment and publishes nothing, however good the tree is. So the supervisor must
+PROBE the plane before it arms a batch: if the database does not answer, bring the containers up
+(`docker start infra-db-1 infra-redis-1`), wait, and re-probe; only then gate. A batch that starts
+into a down plane burns its whole gate window and teaches nobody anything.
+
+(2) THE `recordPermissions` RESOLVER IS ALREADY DONE — the coordinator's headline premise was stale.
+Commit `9b53137e` ("Route the recordPermissions root past the stub and prove its two refusal
+frames") landed at 18:15 local, AFTER the tracked legs (04:41Z) the 36 open rows were scored from.
+A fresh two-sided capture under a newly minted reference token (38 objects on both sides) reads
+`rcount=1, 2, 3, 100` for 1/2/3/100 targets and `pkeys=canDelete, canRead, canSoftDelete, canUpdate`,
+byte-matching the reference INCLUDING the refusal frames. So the consumer contract's array shape, one
+entry per target, verbatim `objectMetadataId` and boolean-permission legs are already satisfied on
+main, and the re-capture alone flipped ten rows OPEN→CLOSED (PR-2, 4, 8, 10, 12, 14, 24, 26, 32, 34)
+with `closed_to_open=0`.
+
+WHAT IS ACTUALLY LEFT in that family is the VALIDATION DIAGNOSTIC, not the resolver: the port emits
+ONE error where the reference emits TWO, on both planes, because `variable_validation_errors` never
+checks a variable's TYPE. The lane implemented it (`c93bb917`, 3 files, +206/-17) with the core
+universe derived from the same `schema_type_specs` + `core_hidden_introspection_type` expression that
+backs the core plane's own `__type` lookup, so it is self-consistent by construction — but it is
+UNBUILT and UNTESTED (the daemon outage stopped it before cargo). It must not be folded until its
+pins run.
+
+(3) OWNERSHIP: `rust/crates/server/src/query/entry/selection.rs` does not exist. The file meta-converge
+reorders is `rust/crates/server/src/metadata/api/selection.rs` — the same file the permissions lane
+touches (+26 lines: `pub(super)` on `known_type` / `known_type_names` / `named_type`, and
+`unknown_type_error` split into `unknown_type_error_on`). The coordinator's earlier "do not edit
+selection.rs" was aimed at a path that does not exist, so it never protected anything; the collision
+is real and is ruled as follows: meta-converge's ORDER work is already landed (its commits are
+folded), the permissions lane's change is in the VALIDATION-diagnostic region of the same file, and
+the two concerns are disjoint — so the permissions lane merges `origin/main` into its branch so its
+diff against main is only those +26 lines, and if a conflict still remains the coordinator resolves
+it by keeping BOTH sides' hunks and gates the result.

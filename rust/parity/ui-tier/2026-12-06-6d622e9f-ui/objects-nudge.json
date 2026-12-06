@@ -1,0 +1,104 @@
+{
+  "capture": {
+    "selectors": {
+      "container": ".record-table",
+      "headerName": ".header-cell.record-table-column-field-0",
+      "headerEmails": ".header-cell.record-table-column-field-1",
+      "headerActor": ".header-cell.record-table-column-field-2",
+      "headerCreated": ".header-cell.record-table-column-field-5",
+      "headerAddColumn": ".header-cell.record-table-column-add-column-button",
+      "rowFirst": ".record-table-row",
+      "rowName": ".record-table-row > .record-table-cell:nth-child(3) .record-table-cell-display",
+      "rowEmails": ".record-table-row > .record-table-cell:nth-child(4) .record-table-cell-display",
+      "rowActor": ".record-table-row > .record-table-cell:nth-child(5) .record-table-cell-display",
+      "rowCreated": ".record-table-row > .record-table-cell:nth-child(8) .record-table-cell-display"
+    },
+    "settleMs": 900,
+    "svgChain": false,
+    "textLen": false,
+    "screenshot": true,
+    "format": "png",
+    "fullPage": false,
+    "origin": "http://127.0.0.1:3097",
+    "declaredRoute": "/objects/people",
+    "requires": [
+      "container",
+      "rowFirst"
+    ],
+    "fingerprint": {
+      "url": "http://127.0.0.1:3097/objects/people",
+      "domHash": "e552cc25",
+      "htmlLength": 22844,
+      "nodeCount": 312,
+      "bodyNodeCount": 268,
+      "headNodeCount": 41,
+      "pngSha256": "9247ca005369268a6ad567a54bc57f0e47b5eb7f204e9d50819862b2f1e4fe9e"
+    }
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 2
+  },
+  "document": {
+    "title": "Nudge",
+    "url": "http://127.0.0.1:3097/objects/people",
+    "scrollWidth": 1440,
+    "scrollHeight": 900,
+    "bodyBackground": "color(display-p3 0.114 0.114 0.114)",
+    "bodyFont": "Inter, sans-serif"
+  },
+  "selectors": {
+    "container": {
+      "found": false,
+      "matchCount": 0
+    },
+    "headerName": {
+      "found": false,
+      "matchCount": 0
+    },
+    "headerEmails": {
+      "found": false,
+      "matchCount": 0
+    },
+    "headerActor": {
+      "found": false,
+      "matchCount": 0
+    },
+    "headerCreated": {
+      "found": false,
+      "matchCount": 0
+    },
+    "headerAddColumn": {
+      "found": false,
+      "matchCount": 0
+    },
+    "rowFirst": {
+      "found": false,
+      "matchCount": 0
+    },
+    "rowName": {
+      "found": false,
+      "matchCount": 0
+    },
+    "rowEmails": {
+      "found": false,
+      "matchCount": 0
+    },
+    "rowActor": {
+      "found": false,
+      "matchCount": 0
+    },
+    "rowCreated": {
+      "found": false,
+      "matchCount": 0
+    }
+  },
+  "ready": "TIMEOUT",
+  "declaredRoute": "/objects/people",
+  "appliedWaits": {
+    "postNavigationSettleMs": 1200,
+    "readyPollCeilingMs": 30000,
+    "readyPollApplied": true
+  }
+}

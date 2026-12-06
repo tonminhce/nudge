@@ -15,7 +15,7 @@ import sys
 
 LEDGER = sys.argv[1] if len(sys.argv) > 1 else "rust/UI_PARITY.md"
 OPEN = ("OPEN", "CEILING")
-ID = re.compile(r"^((?:CC|CO|DT|FU|KS|MO|PR|FO|UI|WF)-[0-9]+[a-z]?)\b")
+ID = re.compile(r"^((?:CC|CO|DT|FU|KS|MO|PR|FO|FR|UI|WF)-[0-9]+[a-z]?)\b")
 
 if not os.path.exists(LEDGER):
     raise SystemExit("ledger not found: %s" % LEDGER)
