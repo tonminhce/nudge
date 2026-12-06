@@ -522,7 +522,9 @@ ids with `^((?:CC|CO|DT|KS|MO|PR|FO|UI|WF)-[0-9]+[a-z]?)\b`, which has no `FU` a
 31 rows (15 OPEN / 14 CLOSED / 2 CEILING) reach the published tally** — the 227 scored / 121 open reading is
 not coverage for this tier. Two ways to fix it, both the coordinator's call: widen that alternation to include
 `FU`, or have this lane re-key its rows into an already-counted family. The lane does not re-key unilaterally
-because the `FU-n` ids are cited by name in `ui-parity-diff.md` and in three lane docs.
+because the `FU-n` ids are cited by name in `ui-parity-diff.md` and in three lane docs. The measurement of both
+defects, and the paste-ready counted text for the census lane's `CC-13` row, are in
+`rust/parity/frontui/census-row-handoff-2026-12-06.md`.
 
 ### Headings in this file that are narrative, not rows
 
