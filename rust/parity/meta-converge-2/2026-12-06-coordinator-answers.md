@@ -165,3 +165,30 @@ run while a harness holds `nudge_workspace_test`. The gate should therefore show
 dedupe, the empty list, the 101-target cap, the inline execution-phase frame, and the anonymous
 `UNAUTHENTICATED` frame. A red on that pin is the cap/order legs, not the helper pins — those three are
 green here with `RUNNING=1` each.
+
+## g) The 44-root `ROOT_TYPE_TEXTS` list is closed on `origin/main` already, and it was 43
+
+Re-ran the coordinator's own comparison (`/tmp/mc-edge-check.py`, corrected in
+`/tmp/mc-edge-control.out`) on three trees, so the reading is two-sided rather than one green number:
+
+| tree | roots in the table | of the 44 listed |
+| --- | --- | --- |
+| `6f0cafd3` (the sha the list was measured on) | 426 | present 1, **missing 43** |
+| `origin/main` now | 469 | present 44, missing 0 |
+| this lane's tip `fa8ac21b` | 469 | present 44, missing 0 |
+
+So the fold that produced the current `origin/main` carried the edges, and the tier needs no further
+commit from this lane.
+
+Two things about the list itself:
+
+- the 44th row, `upsertRowLevelPermissionRules` → `UpsertRowLevelPermissionRulesResult`, was **not
+  missing** at `6f0cafd3` — it was there twice. `0d375482` dropped the duplicate; the edge remains at
+  `metadata/api/selection.rs:4926-4929`. That is the whole difference between `MISSING_ON_MAIN=44` and
+  the 43 this parse reports.
+- the same class of parse miss as the flip driver above: an entry rustfmt wrapped as
+  `(` / `"root",` / `"Type!",` / `)` with a trailing comma does not match a one-line
+  `("root", "Type")` regex. `MAIN_TABLE_ENTRIES=364` against this parse's 426 at the same sha is that
+  difference, not a change in the file. Normalising `[`, `]` and `!` matters too — the list roots
+  (`getRoles`, `validationRules`, every `createMany…`) are legitimately `[Type!]!` where the
+  reference's row names the element type.
