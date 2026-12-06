@@ -150,3 +150,35 @@ and printed the pre-fix `perm_write rows=0 err=Cannot query field "id"...`, whil
 Open item handed to the fold: the live stamp showed both `live_legs` and `rls_legs` minting (sibling name chained to
 `-pr-pr.json`). Fixed by memoizing one mint per origin per process and stripping the `-pr` stem before re-deriving;
 `dt-rls-stamp-test.py` now carries a `MEMO probes=2 mints=1` case for it.
+
+## 2026-12-06 17:25Z - merged main, re-passed the stamp test on the merged tree, tip is fold-ready
+
+`git merge origin/main` (main was `7685d8eb`) landed clean as `90b8a0d2`; `git merge-base --is-ancestor origin/main HEAD`
+= yes, so the branch contains every published batch. `72d53d5d`/`a70a2fbd` rewrote `ledger-rows.md` and
+`unvalidated-roots.json` on main, so the lane literals were re-grepped on the merged tree rather than assumed:
+`PR_RLS_CAUSE=2 PR_RLS_MATERIAL=2 PR_RLS_LEGS=2 _LEG_MINTED_TOKENS=3 reuses_this_runs_own_mint=1
+nothing_to_measure=2 PR_REGION_TARGET(measure)=1 rows=120 GRAMMAR=violations=0`.
+
+`python3 2026-12-06/dt-rls-stamp-test.py` on the merged tree: `rc=0`, `DISTINCT_CAUSES=4`
+(`setup_write_did_not_persist` / `nothing_to_measure` / `runtime_admits_what_the_rule_excludes` /
+`enforcement_answers`), `TOKEN_LINES=4 MINTED_YES=4 USED_MINTED=4 DISTINCT_FP=4`, `MEMO probes=2 mints=1`,
+0 MISMATCH. That leg is pure python with a fake `_pg`/`_http`, so it ran beside the live fleet without touching
+`nudge_workspace_test` or a port.
+
+Row states on the pushed tip: `112 CLOSED / 5 OPEN / 1 OPEN-WORDING / 2 CEILING`, and
+`| PR-86 | CLOSED |`, `| PR-87 | CLOSED |`, `| PR-88 | CLOSED |` - the same three the BM126 publish refused.
+
+Closed question from the last report, measured per commit rather than assumed. Counting rows inside the marker
+boundaries (my earlier `grep -c` was the artifact - it matched a pattern containing alternation):
+
+| commit | `census-pr-rows` rows | carrying the `reference `/`port ` label |
+| --- | --- | --- |
+| `b227017b` (BM127) | 120 | **22** |
+| `72d53d5d` .. `7685d8eb` | 120 | 120 |
+
+The emitter has exactly one row printer (`emit-permission-rows.py:546`) and it labels both cells unconditionally, so
+a 22/120 region cannot have come out of the current instrument: BM127 spliced a row file that pre-dates the label
+format (its PR-2 reference cell is a raw `{'status': '200', 'rows': 100, ...}` repr), and the very next commit
+published the labelled rendering for all 120. The published ledger on current main therefore agrees with what the
+instrument emits; nothing is outstanding on cell format. What is NOT settled is which step handed BM127 the stale
+file - that belongs to the batch wiring, and it is a format-only question, not a state one.
